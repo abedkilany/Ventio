@@ -233,6 +233,26 @@ void main() {
     expect((await target.read(_other, two.id)).metadata.byteCount, 4);
   });
 
+  test('AC02: concurrent upload cannot oversubscribe committed quota', () async {
+    final target = await open(maxFileBytes: 8, maxTotalBytes: 12);
+    Future<Object> attempt(AttachmentScope scope) async {
+      try {
+        return await upload(target, scope: scope, text: '12345678');
+      } on AttachmentException catch (error) {
+        return error;
+      }
+    }
+
+    final results = await Future.wait([attempt(_scope), attempt(_other)]);
+    expect(results.whereType<AttachmentMetadata>(), hasLength(1));
+    expect(results.whereType<AttachmentException>().single.code,
+        AttachmentError.quotaExceeded);
+    expect(await managedNames(), hasLength(1));
+    final reopened = await open(maxFileBytes: 8, maxTotalBytes: 12);
+    expect((await reopened.list(_scope)).length +
+        (await reopened.list(_other)).length, 1);
+  });
+
   test('AC03: service authorization fails closed for every operation', () async {
     final target = await open();
     final saved = await upload(target);
@@ -445,7 +465,13 @@ void main() {
     );
     expect(await exported.readAsBytes(), _bytes('do not overwrite'));
 
-    for (final unsafe in [root, files(), Directory(p.join(temp.path, 'missing'))]) {
+    for (final unsafe in [
+      root,
+      files(),
+      Directory(p.join(temp.path, 'missing')),
+      Directory('relative-export'),
+      Directory(r'\\example.invalid\share'),
+    ]) {
       await expectLater(
         target.export(scope: _scope, id: saved.id, destination: unsafe),
         throwsA(_error(AttachmentError.unsafeDestination)),
