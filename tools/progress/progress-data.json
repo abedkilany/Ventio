@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-28T22:43:25+02:00",
+  "updated_at": "2026-11-28T22:43:59+02:00",
   "active_stage": "006",
-  "active_task": "S006: create checkpoint from reviewed, verified scope",
-  "next_action": "Commit the verified S006 source, acceptance criteria, dashboard and reproducible transcripts, then push and confirm remote identity.",
+  "active_task": "S006: push committed checkpoint and verify remote identity",
+  "next_action": "Push the verified local S006 commit and progress record with a fast-forward update, then compare local and remote commit identities.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -506,9 +506,9 @@
         "S006 exports the effective schema. Cross-version package import/export and package overlay round-trip remain later package lifecycle capabilities."
       ],
       "obligations": [],
-      "next_action": "Commit the verified S006 source, acceptance criteria, dashboard and reproducible transcripts, then push and confirm remote identity.",
+      "next_action": "Push the verified local S006 commit and progress record with a fast-forward update, then compare local and remote commit identities.",
       "result_ref": "VENTIO_ROADMAP.md § Stage 006; docs/STANDALONE_ARCHITECTURE.md",
-      "updated_at": "2026-11-28T22:43:25+02:00"
+      "updated_at": "2026-11-28T22:43:59+02:00"
     },
     {
       "id": "007",
@@ -5188,6 +5188,19 @@
   ],
   "checkpoints": [
     {
+      "stage": "006",
+      "title": "Stage 006 automatically verified custom fields checkpoint",
+      "status": "PUSH_PENDING",
+      "branch": "codex/stage000-control-center",
+      "base_commit": "d4d4fdf1306f5cb14bdbb28da38b8f10275f2dd7",
+      "local_commit": "8298ec97fed28cf338cfc8002d8dedb5e8af97c0",
+      "remote_commit": null,
+      "remote_head_at_verification": null,
+      "pull_request_url": "https://github.com/abedkilany/Ventio/pull/1",
+      "updated_at": "2026-11-28T22:43:59+02:00",
+      "evidence": "Local implementation checkpoint 8298ec97fed28cf338cfc8002d8dedb5e8af97c0 was created with parent d4d4fdf1306f5cb14bdbb28da38b8f10275f2dd7. Before push, origin/codex/stage000-control-center matched that parent and origin/main remained 10479eb7b017b91b0952b43dc7a95bd1031457ee. Push pending; no force push or protection bypass."
+    },
+    {
       "stage": "004",
       "title": "Stage 004 automatically verified DocType creation checkpoint",
       "status": "PUSHED",
@@ -5351,6 +5364,12 @@
       "stage": "006",
       "title": "اجتازت مراجعة نطاق الالتزام وwhitespace",
       "detail": "تتضمن المنطقة المرحلية تنفيذ S006 واختباراته ومعايير القبول ولوحة التقدم والسجلات القابلة لإعادة المراجعة. اجتاز git diff --cached --check؛ لا تظهر ملفات بناء أو قواعد بيانات أو أسرار مولدة. يجري إنشاء نقطة التحقق."
+    },
+    {
+      "time": "2026-11-28T22:43:59+02:00",
+      "stage": "006",
+      "title": "أُنشئ الالتزام المحلي للتحقق الآلي من S006",
+      "detail": "الالتزام 8298ec97fed28cf338cfc8002d8dedb5e8af97c0 يتبع مباشرةً  d4d4fdf1306f5cb14bdbb28da38b8f10275f2dd7. قبل الدفع طابق الفرع البعيد الأب، وبقي origin/main عند 10479eb7b017b91b0952b43dc7a95bd1031457ee؛ الدفع العادي قيد التنفيذ."
     }
   ]
 }
