@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-28T18:27:06+02:00",
+  "updated_at": "2026-11-28T18:36:20+02:00",
   "active_stage": "000",
-  "active_task": "Audit whether any local roadmap work can proceed independently while dashboard interaction checks remain blocked.",
-  "next_action": "Keep Stage 001 queued until the dashboard filter, details and 30-second automatic refresh are verified through a policy-permitted local file inspection surface.",
+  "active_task": "Finalize the Stage 000 full-suite regression correction, evidence and Git checkpoint.",
+  "next_action": "Review the staged regression fixture and evidence files, commit and push them to codex/stage000-control-center, verify the remote SHA, and update the draft PR. Stage 001 remains queued for the blocked dashboard browser checks.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -97,8 +97,8 @@
       ],
       "obligations": [],
       "next_action": "Integrate and verify the offline Control Center, then create and push the Stage 000 checkpoint through the permitted GitHub workflow.",
-      "result_ref": "Report.md — final Stage 000 closeout appendix; current checkpoint is being prepared from baseline 10479eb7b017b91b0952b43dc7a95bd1031457ee.",
-      "updated_at": "2026-11-28T18:21:19+02:00"
+      "result_ref": "Report.md — Stage 000 revalidation and full native-client regression; docs/evidence/stage000/2026-11-28/flutter-native-full-tests-rerun.log (325 passed, 0 failed, 2 skipped).",
+      "updated_at": "2026-11-28T18:36:20+02:00"
     },
     {
       "id": "001",
@@ -2664,13 +2664,53 @@
     }
   ],
   "tests": {
-    "passed": 45,
+    "passed": 325,
     "failed": 0,
-    "skipped": 0,
-    "total": 45,
-    "run_id": "2026-11-28T18:15:15+02:00 focused Stage 000 suite"
+    "skipped": 2,
+    "total": 327,
+    "run_id": "2026-11-28T18:35:33+02:00 full native-client Flutter suite (exit 0; two environment-gated Host/PostgreSQL tests skipped)"
   },
   "runs": [
+    {
+      "stage": "000",
+      "command": "flutter analyze --no-pub (post-fixture correction)",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "No issues found; evidence: docs/evidence/stage000/2026-11-28/flutter-analyze-regression.log.",
+      "time": "2026-11-28T18:35:33+02:00"
+    },
+    {
+      "stage": "000",
+      "command": "dart format --output=none --set-exit-if-changed lib test (post-fixture correction)",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "112 Dart files checked, zero changes; evidence: docs/evidence/stage000/2026-11-28/dart-format-regression.log.",
+      "time": "2026-11-28T18:35:33+02:00"
+    },
+    {
+      "stage": "000",
+      "command": "flutter test --no-pub --reporter expanded --timeout=300s (packages/ventio_native_client; full rerun after migration fixture corrections)",
+      "status": "PASS_WITH_SKIPS",
+      "exit": 0,
+      "detail": "Full suite exited 0 with 325 passed, 0 failed, and 2 skipped (327 total). The skipped cases require a real Windows Host process, and explicitly enabled disposable loopback PostgreSQL test databases; skipped cases are not counted as passes. Evidence: docs/evidence/stage000/2026-11-28/flutter-native-full-tests-rerun.log.",
+      "time": "2026-11-28T18:32:52+02:00"
+    },
+    {
+      "stage": "000",
+      "command": "flutter test --no-pub --reporter expanded --timeout=300s test/database/wave2_workspace_store_test.dart test/host/host_setup_migration_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Both migration regression files passed: 24 passed, 0 failed, 0 skipped. Evidence: docs/evidence/stage000/2026-11-28/flutter-migration-regression-tests.log.",
+      "time": "2026-11-28T18:32:01+02:00"
+    },
+    {
+      "stage": "000",
+      "command": "flutter test --no-pub --reporter expanded --timeout=300s (packages/ventio_native_client; full native-client suite)",
+      "status": "FAILED",
+      "exit": 1,
+      "detail": "Full native-client suite finished with 323 passed, 2 failed, 2 skipped (327 total). Failures: test/database/wave2_workspace_store_test.dart — W2-S023 additive v12 upgrade preserves metadata and projected tampering fails closed; test/host/host_setup_migration_test.dart — Version 13 migration preserves existing Host profile. Full transcript: docs/evidence/stage000/2026-11-28/flutter-native-full-tests.log.",
+      "time": "2026-11-28T18:28:53+02:00"
+    },
     {
       "stage": "000",
       "command": "git push -u origin codex/stage000-control-center; git ls-remote origin refs/heads/main refs/heads/codex/stage000-control-center; git merge-base --is-ancestor 1780fba3f4933c844af113b13ebbf0f18447d6c1 <remote branch head>",
@@ -2842,6 +2882,13 @@
   ],
   "issues": [
     {
+      "title": "Historical v12/v13 migration fixtures retained post-version tables",
+      "status": "RESOLVED",
+      "stage": "000",
+      "detail": "Both fixtures created a v15 database then lowered user_version without removing v14/v15 tables. Updated them to model authentic v12/v13 layouts; verified the upgrade and retained data.",
+      "evidence": "24/24 targeted migration tests passed; full native-client suite 325 passed, 0 failed, 2 out-of-scope environment-gated tests skipped."
+    },
+    {
       "title": "قراءة Pub Cache",
       "status": "RESOLVED",
       "stage": "000",
@@ -2892,6 +2939,60 @@
     }
   ],
   "events": [
+    {
+      "time": "2026-11-28T18:36:20+02:00",
+      "stage": "000",
+      "title": "Post-correction formatter and analyzer passed",
+      "detail": "Dart formatter checked 112 files with zero changes; Flutter analyzer reported no issues. The only code changes since the initial checkpoint are the corrected legacy migration test fixtures."
+    },
+    {
+      "time": "2026-11-28T18:35:33+02:00",
+      "stage": "000",
+      "title": "Full native-client regression suite passed with two explicit skips",
+      "detail": "The corrected migration fixtures passed the targeted 24 tests; the 39-file native-client suite finished 325 passed, 0 failed, 2 skipped, exit 0. Both skipped tests require excluded live Host/PostgreSQL integration dependencies and are not counted as successes. Formatter and analyzer rechecks follow."
+    },
+    {
+      "time": "2026-11-28T18:33:54+02:00",
+      "stage": "000",
+      "title": "Full suite rerun continues without failures so far",
+      "detail": "Partial runner output is above 280 passed, zero failed, and two skipped. The skipped cases are explicitly gated by environment variables and will be reported as skipped; the process has not completed."
+    },
+    {
+      "time": "2026-11-28T18:32:52+02:00",
+      "stage": "000",
+      "title": "Targeted migration tests passed; full suite rerun started",
+      "detail": "Both affected regression test files passed 24/24. Stage 000 is in TESTING while the full 39-file native-client regression suite reruns; skipped cases will be reported separately."
+    },
+    {
+      "time": "2026-11-28T18:32:01+02:00",
+      "stage": "000",
+      "title": "Targeted legacy migration regression tests started",
+      "detail": "Running W2 workspace SQLite tests and Host setup migration tests after correcting simulated v12/v13 schemas. Full suite remains failed until targeted and full reruns pass."
+    },
+    {
+      "time": "2026-11-28T18:31:44+02:00",
+      "stage": "000",
+      "title": "Migration failure root cause isolated to stale legacy fixtures",
+      "detail": "Both test fixtures created a v15 database and lowered user_version while leaving local_workspace/local_users present; migrations correctly attempted to create those v15 tables. Update fixtures to remove only schema elements introduced after v12/v13, then verify upgrade and data preservation."
+    },
+    {
+      "time": "2026-11-28T18:30:57+02:00",
+      "stage": "000",
+      "title": "Full native-client suite completed with two migration failures",
+      "detail": "flutter test exited 1: 323 passed, 2 failed, 2 skipped. Both failures involve v12/v13 migration regression fixtures after the local identity schema addition. Defect/fixture root cause is being investigated; no failure is marked passing."
+    },
+    {
+      "time": "2026-11-28T18:30:13+02:00",
+      "stage": "000",
+      "title": "Full-suite interim migration regression observed",
+      "detail": "While the full suite remained active, the runner reported two failures and two skipped tests. One failure is test/host/host_setup_migration_test.dart: Version 13 migration preserves existing Host profile; investigation is pending final runner completion."
+    },
+    {
+      "time": "2026-11-28T18:28:53+02:00",
+      "stage": "000",
+      "title": "Full native-client regression suite started",
+      "detail": "Running flutter test --no-pub --reporter expanded --timeout=300s across all 39 test files in packages/ventio_native_client. Final totals will be recorded only after process completion."
+    },
     {
       "time": "2026-11-28T18:27:06+02:00",
       "stage": "000",

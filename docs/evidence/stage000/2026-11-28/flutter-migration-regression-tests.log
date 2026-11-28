@@ -1,0 +1,34 @@
+Command: flutter test --no-pub --reporter expanded --timeout=300s test/database/wave2_workspace_store_test.dart test/host/host_setup_migration_test.dart
+Started: 2026-11-28T18:32:08.0632592+02:00
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart
+00:00 +0: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: (setUpAll)
+00:00 +0: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S001 [C09,D09] unbound profiles cannot open the workspace
+00:00 +1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S002 [K09,C09] offline draft body and stable request survive reopening
+00:00 +2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S003 [K09,C09] a newer Host definition marks conflict without replacing local intent
+00:00 +3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S004 [K09] unchanged base revision does not overwrite a dirty local edit
+00:00 +4: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/host/host_setup_migration_test.dart: (setUpAll)
+00:00 +5: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/host/host_setup_migration_test.dart: (setUpAll)
+00:00 +5: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S006 [K09] stale acknowledgement cannot mark an intervening edit synced
+00:00 +6: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/host/host_setup_migration_test.dart: Version 13 migration preserves existing Host profile
+00:00 +7: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/host/host_setup_migration_test.dart: Version 13 migration preserves existing Host profile
+00:00 +8: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/host/host_setup_migration_test.dart: Version 13 migration preserves existing Host profile
+00:00 +9: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S009 [B09,C08,C09] owner isolation covers endpoint tenant company branch and actor
+00:00 +10: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S010 [C08,F05] cached package stays owner-isolated metadata and retains its original digest inputs
+00:00 +11: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S011 [J03,K09] import command IDs and sparse source rows persist before dispatch
+00:00 +12: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S012 [J03] invalid later batch rolls back all staged jobs atomically
+00:00 +13: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S013 [J03] missing source-row mapping and oversized batch leave no retry intent
+00:00 +14: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S014 [J03,C09] another owner cannot acknowledge pending import intent
+00:00 +15: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S015 [M05,M09] operation retry IDs persist and the twenty-pending bound fails closed
+00:00 +16: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S016 [M05,M09] discarding a local retry cannot discard another owner operation
+00:00 +17: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S017 [K09,J03,C09] workspace v1 to v3 preserves pending commands and dirty CAS drafts
+00:00 +18: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S018 [J03,C09] workspace v2 to v3 preserves import correlation and commands exactly
+00:00 +19: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S019 [C09,K09] real workspace connection uses WAL FULL and foreign-key enforcement
+00:00 +20: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S020 [B09,C09,C12] invalid authoritative receive is atomic and cannot erase valid local definitions
+00:01 +21: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S021 [C08,F05,B09] imported package identity survives reopen without draft catalog normalization
+00:01 +22: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S022 [C08,F05,B09] same-version catalog substitution is rejected and preserves installed identity
+00:01 +23: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: W2-S023 [C08,F05,B09] additive v12 upgrade preserves metadata and projected tampering fails closed
+00:01 +24: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/database/wave2_workspace_store_test.dart: (tearDownAll)
+00:01 +24: All tests passed!
+
+Exit: 0
+Finished: 2026-11-28T18:32:15.0474621+02:00

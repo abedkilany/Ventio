@@ -36,6 +36,10 @@ void main() {
     final legacy = await databaseFactoryFfi.openDatabase(path);
 
     try {
+      // These tables were introduced after v13; remove them so this fixture
+      // has the schema a real v13 installation would contain.
+      await legacy.execute('DROP TABLE local_users');
+      await legacy.execute('DROP TABLE local_workspace');
       await legacy.execute('DROP TABLE local_host_setup_draft');
       await legacy.execute('PRAGMA user_version = 13');
 
@@ -80,7 +84,7 @@ void main() {
     final upgraded = await databaseFactoryFfi.openDatabase(path);
 
     try {
-      expect(await upgraded.getVersion(), 14);
+      expect(await upgraded.getVersion(), 15);
     } finally {
       await upgraded.close();
     }

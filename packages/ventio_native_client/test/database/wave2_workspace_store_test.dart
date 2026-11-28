@@ -541,10 +541,14 @@ void main() {
       await local.activate(w2Module);
       await local.close();
       var db = await databaseFactoryFfi.openDatabase(file);
-      // The complete v12 layout is the current schema minus this one new column.
+      // Recreate the actual v12 layout by removing columns and tables added
+      // later. Keep the existing v12 extension and workspace metadata intact.
       await db.execute(
         'ALTER TABLE local_extensions DROP COLUMN installed_bundle_json',
       );
+      await db.execute('DROP TABLE local_users');
+      await db.execute('DROP TABLE local_workspace');
+      await db.execute('DROP TABLE local_host_setup_draft');
       await db.execute('PRAGMA user_version=12');
       final before = await db.query('local_extension_doctypes');
       await db.close();
