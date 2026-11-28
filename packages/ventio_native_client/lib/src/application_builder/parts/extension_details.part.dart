@@ -4,6 +4,7 @@ class ExtensionDetailsPage extends StatefulWidget {
   const ExtensionDetailsPage({
     required this.store,
     this.queue,
+    this.applicationService,
     required this.moduleId,
     required this.scope,
     this.hostProfile,
@@ -17,6 +18,7 @@ class ExtensionDetailsPage extends StatefulWidget {
 
   final LocalExtensionStore store;
   final LocalCommandQueue? queue;
+  final LocalApplicationService? applicationService;
   final String moduleId;
   final RecordScope scope;
   final HostConnectionProfile? hostProfile;
@@ -31,6 +33,9 @@ class ExtensionDetailsPage extends StatefulWidget {
 }
 
 class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
+  LocalApplicationService get _applications =>
+      widget.applicationService ?? LocalApplicationService(widget.store);
+
   LocalExtension? _extension;
   List<Map<String, dynamic>> _docTypes = const [];
   bool _loading = true;
@@ -46,8 +51,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
   Future<void> _load() async {
     try {
       final values = await Future.wait<Object?>([
-        widget.store.getExtension(widget.moduleId),
-        widget.store.listDocTypes(widget.moduleId),
+        _applications.getExtension(widget.moduleId),
+        _applications.listDocTypes(widget.moduleId),
       ]);
       if (!mounted) return;
       setState(() {
@@ -85,7 +90,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
   Future<void> _editExtension() async {
     final extension = _extension;
     if (extension == null) return;
-    final availableExtensions = await widget.store.listExtensions();
+    final availableExtensions = await _applications.listExtensions();
     if (!mounted) return;
     final values = await showDialog<_ExtensionFormValues>(
       context: context,
@@ -96,7 +101,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     );
     if (values == null) return;
     await _run(() async {
-      await widget.store.updateExtensionDetails(
+      await _applications.updateExtensionDetails(
         moduleId: extension.moduleId,
         displayName: values.displayName,
         description: values.description,
@@ -111,6 +116,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
       MaterialPageRoute<bool>(
         builder: (context) => DocTypeBuilderPage(
           store: widget.store,
+          applicationService: _applications,
           moduleId: widget.moduleId,
           existing: existing,
         ),
@@ -128,7 +134,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     );
     if (metadata == null) return;
     await _run(() async {
-      await widget.store.saveReportDefinition(
+      await _applications.saveReportDefinition(
         moduleId: widget.moduleId,
         metadata: metadata,
       );
@@ -146,7 +152,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     );
     if (metadata == null) return;
     await _run(() async {
-      await widget.store.savePrintFormatDefinition(
+      await _applications.savePrintFormatDefinition(
         moduleId: widget.moduleId,
         metadata: metadata,
       );
@@ -161,6 +167,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
       MaterialPageRoute<void>(
         builder: (context) => DynamicDocTypePage(
           store: widget.store,
+          applicationService: _applications,
           queue: widget.queue,
           moduleId: widget.moduleId,
           metadata: metadata,
@@ -177,7 +184,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
 
   Future<void> _exportBundle() async {
     try {
-      final bundle = await widget.store.exportBundle(widget.moduleId);
+      final bundle = await _applications.exportBundle(widget.moduleId);
       final source = const JsonEncoder.withIndent(
         '  ',
       ).convert(bundle.toJson());
@@ -225,7 +232,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     }
     late final ExtensionBundle bundle;
     try {
-      bundle = await widget.store.exportBundle(widget.moduleId);
+      bundle = await _applications.exportBundle(widget.moduleId);
     } catch (error) {
       _message(error.toString());
       return;
@@ -292,9 +299,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     if (extension == null) return;
     await _run(() async {
       if (extension.state == ExtensionState.active) {
-        await widget.store.disable(widget.moduleId);
+        await _applications.disable(widget.moduleId);
       } else {
-        await widget.store.activate(widget.moduleId);
+        await _applications.activate(widget.moduleId);
       }
     });
   }
@@ -331,7 +338,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
         );
         return;
       }
-      await widget.store.remove(widget.moduleId);
+      await _applications.remove(widget.moduleId);
       if (mounted) Navigator.pop(context);
     } catch (error) {
       _message(error.toString());

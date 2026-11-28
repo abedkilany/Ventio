@@ -14,6 +14,9 @@ import 'src/application_manager/local_extension_store.dart';
 import 'src/application_builder/extension_studio_page.dart';
 import 'src/synchronization/client_pairing_page.dart';
 import 'src/platform/onboarding/first_run_setup_page.dart';
+import 'src/platform/onboarding/local_workspace_gate_page.dart';
+import 'src/platform/workspaces/local_workspace_service.dart';
+import 'src/platform/applications/local_application_service.dart';
 import 'src/host/host_credentials.dart';
 import 'src/administration/account_sign_in.dart';
 import 'src/host/host_setup_windows.dart';
@@ -27,13 +30,14 @@ Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   VentioPerformanceProbe.event('app.binding.ready');
   _installFlutterUiFailureHandling();
+  final standaloneMode = !args.contains('--host-setup');
   final queueFuture = VentioPerformanceProbe.measure(
     'startup.command_queue.open',
-    openDefaultCommandQueue,
+    standaloneMode ? openStandaloneCommandQueue : openDefaultCommandQueue,
   );
   final extensionStoreFuture = VentioPerformanceProbe.measure(
     'startup.extension_store.open',
-    openDefaultExtensionStore,
+    () => openDefaultExtensionStore(enforceLocalIdentity: standaloneMode),
   );
   final queue = await queueFuture;
   final extensionStore = await extensionStoreFuture;
@@ -42,8 +46,11 @@ Future<void> main(List<String> args) async {
     VentioClientApp(
       queue: queue,
       extensionStore: extensionStore,
-      credentialVault: HostCredentialVault(PlatformHostCredentialBackend()),
-      forceHostSetup: args.contains('--host-setup'),
+      credentialVault: standaloneMode
+          ? null
+          : HostCredentialVault(PlatformHostCredentialBackend()),
+      forceHostSetup: !standaloneMode,
+      standaloneMode: standaloneMode,
     ),
   );
 }
@@ -169,6 +176,7 @@ class VentioClientApp extends StatefulWidget {
     this.diagnosticEventSource,
     this.localizations,
     this.forceHostSetup = false,
+    this.standaloneMode = false,
     super.key,
   });
 
@@ -178,6 +186,7 @@ class VentioClientApp extends StatefulWidget {
   final DiagnosticEventSource? diagnosticEventSource;
   final VentioLocalizationController? localizations;
   final bool forceHostSetup;
+  final bool standaloneMode;
 
   @override
   State<VentioClientApp> createState() => _VentioClientAppState();
@@ -190,20 +199,34 @@ class _VentioClientAppState extends State<VentioClientApp> {
   late final VentioLocalizationController _localizations =
       widget.localizations ?? VentioLocalizationController();
   late bool _showHostSetup = widget.forceHostSetup;
+  LocalWorkspaceSession? _localSession;
   bool _showFirstRun = false;
   bool _startupReady = false;
 
   @override
   void initState() {
     super.initState();
-    accountSessionInvalidated.addListener(_signOut);
-    _enrollmentChanges = widget.credentialVault?.authorizationInvalidations
-        .listen((_) => _signOut());
-    _loadStartupState();
-    _revocationTimer = Timer.periodic(
-      const Duration(seconds: 30),
-      (_) => unawaited(_retryPendingRevocations()),
-    );
+    if (widget.standaloneMode) {
+      _startupReady = true;
+    } else {
+      accountSessionInvalidated.addListener(_signOut);
+      _enrollmentChanges = widget.credentialVault?.authorizationInvalidations
+          .listen((_) => _signOut());
+      _loadStartupState();
+      _revocationTimer = Timer.periodic(
+        const Duration(seconds: 30),
+        (_) => unawaited(_retryPendingRevocations()),
+      );
+    }
+  }
+
+  void _signedInLocally(LocalWorkspaceSession session) {
+    setState(() => _localSession = session);
+  }
+
+  void _signOutLocally() {
+    LocalWorkspaceService(widget.extensionStore).signOut();
+    setState(() => _localSession = null);
   }
 
   Future<void> _loadStartupState() async {
@@ -447,7 +470,9 @@ class _VentioClientAppState extends State<VentioClientApp> {
     _leaseTimer?.cancel();
     _revocationTimer?.cancel();
     _enrollmentChanges?.cancel();
-    accountSessionInvalidated.removeListener(_signOut);
+    if (!widget.standaloneMode) {
+      accountSessionInvalidated.removeListener(_signOut);
+    }
     super.dispose();
   }
 
@@ -494,7 +519,27 @@ class _VentioClientAppState extends State<VentioClientApp> {
             child: child!,
           ),
         ),
-        home: _signingOut
+        home: widget.standaloneMode
+            ? !_startupReady
+                  ? const Scaffold(
+                      body: Center(child: CircularProgressIndicator()),
+                    )
+                  : _localSession == null
+                  ? LocalWorkspaceGatePage(
+                      service: LocalWorkspaceService(widget.extensionStore),
+                      onAuthenticated: _signedInLocally,
+                    )
+                  : ExtensionStudioPage(
+                      store: widget.extensionStore,
+                      queue: widget.queue,
+                      standaloneMode: true,
+                      applicationService: LocalApplicationService(
+                        widget.extensionStore,
+                      ),
+                      onSignOut: _signOutLocally,
+                      diagnosticEventSource: widget.diagnosticEventSource,
+                    )
+            : _signingOut
             ? const Scaffold(body: Center(child: CircularProgressIndicator()))
             : _sessionCleanupFailed
             ? Scaffold(

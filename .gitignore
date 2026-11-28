@@ -12,6 +12,27 @@ packages/ventio_core/pubspec.lock
 __pycache__/
 *.pyc
 
+# Keep the Stage 000 command transcripts as reviewable verification evidence.
+!docs/evidence/stage000/2026-11-28/*.log
+
+# Local workspace databases and credentials; tests use disposable temporary paths.
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.sqlite-journal
+*.sqlite3-journal
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+.secrets/
+secrets/
+*.p12
+*.pfx
+
 # Local packaging outputs and installer-validation residue.
 /dist/windows/
 /deliverables/

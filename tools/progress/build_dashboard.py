@@ -1,0 +1,125 @@
+"""Validate progress evidence and atomically render Ventio's offline dashboard."""
+
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import os
+import pathlib
+import tempfile
+
+
+BASE = pathlib.Path(__file__).resolve().parent
+REPO_ROOT = BASE.parent.parent
+STAGE_IDS = {f"{number:03}" for number in range(123)}
+CAPABILITY_REFERENCES = set(range(1, 127)) - {50, 51, 104, 106}
+EXPECTED_LOCAL_ORDER = [
+    *range(1, 19),
+    *range(21, 26),
+    19,
+    20,
+    *range(26, 34),
+    *range(35, 46),
+    34,
+    *range(46, 99),
+    101,
+]
+STAGE_STATUSES = {
+    "NOT-STARTED",
+    "AUDITING",
+    "IMPLEMENTING",
+    "TESTING",
+    "AUTO-VERIFIED",
+    "BLOCKED",
+    "FAILED",
+    "DEFERRED",
+    "HUMAN-ACCEPTED",
+}
+CHECK_STATUSES = {"PENDING", "RUNNING", "IMPLEMENTED", "PASS", "FAILED", "BLOCKED", "SKIP"}
+
+
+def validate(data: dict) -> None:
+    stages = data["stages"]
+    ids = [stage["id"] for stage in stages]
+    if len(ids) != 123 or set(ids) != STAGE_IDS:
+        raise ValueError("Expected exactly stage IDs 000–122")
+
+    references = {stage["reference"] for stage in stages if stage["id"] != "000"}
+    if len(references) != 122 or references != CAPABILITY_REFERENCES:
+        raise ValueError("Invalid original capability references")
+
+    local = [stage for stage in stages if stage["scope"] == "Local"]
+    deferred = [stage for stage in stages if stage["scope"] == "Deferred"]
+    if len(local) != 99 or len(deferred) != 23:
+        raise ValueError("Expected 99 local and 23 deferred capabilities")
+
+    ordered = sorted(local, key=lambda stage: stage["order"])
+    if [int(stage["id"]) for stage in ordered] != EXPECTED_LOCAL_ORDER:
+        raise ValueError("Local execution order does not match the approved roadmap")
+    if data["active_stage"] not in STAGE_IDS:
+        raise ValueError("Invalid active stage")
+
+    for stage in stages:
+        if stage["status"] not in STAGE_STATUSES:
+            raise ValueError("Invalid stage status " + stage["id"])
+        for check in stage.get("checks", []):
+            if check["status"] not in CHECK_STATUSES:
+                raise ValueError("Invalid checklist status in stage " + stage["id"])
+        if stage["status"] in {"AUTO-VERIFIED", "HUMAN-ACCEPTED"}:
+            if (
+                not stage.get("checks")
+                or any(check["status"] != "PASS" or not check.get("evidence") for check in stage["checks"])
+                or not stage.get("result_ref")
+                or not stage.get("updated_at")
+            ):
+                raise ValueError("Verified stage missing passing criteria, result reference or timestamp: " + stage["id"])
+        score = stage.get("score")
+        if score is not None and (type(score) is not int or not 0 <= score <= 10):
+            raise ValueError("Invalid readiness score")
+
+    tests = data["tests"]
+    counts = [tests.get(key) for key in ("passed", "failed", "skipped")]
+    if any(value is not None and (type(value) is not int or value < 0) for value in counts):
+        raise ValueError("Invalid test counts")
+    total = tests.get("total")
+    if total is not None and (None in counts or sum(counts) != total):
+        raise ValueError("Inconsistent test total")
+
+    for checkpoint in data.get("checkpoints", []):
+        if checkpoint.get("remote_commit") and checkpoint.get("local_commit") != checkpoint["remote_commit"]:
+            raise ValueError("Remote checkpoint identity differs from its local commit")
+
+
+def render(source: pathlib.Path) -> str:
+    data = json.loads(source.read_text(encoding="utf-8"))
+    validate(data)
+    payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    template = (BASE / "dashboard.template.html").read_text(encoding="utf-8")
+    return template.replace(
+        "__FALLBACK__", html.escape(data.get("updated_at") or data["snapshot_label"])
+    ).replace("__DATA__", payload)
+
+
+def write_atomically(output: pathlib.Path, content: str) -> None:
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=output.parent, delete=False, suffix=".tmp") as handle:
+        handle.write(content)
+        temporary = pathlib.Path(handle.name)
+    try:
+        os.replace(temporary, output)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data", type=pathlib.Path, default=BASE / "progress-data.json")
+    parser.add_argument("--output", type=pathlib.Path, default=REPO_ROOT / "Progress.html")
+    arguments = parser.parse_args()
+    write_atomically(arguments.output, render(arguments.data))
+    print(f"Generated {arguments.output} (123 stage records)")
+
+
+if __name__ == "__main__":
+    main()

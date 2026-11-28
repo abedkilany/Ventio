@@ -13,6 +13,7 @@ import 'package:ventio_native_client/src/host/host_device_management.dart';
 import 'package:ventio_native_client/src/application_manager/host_extension_packages.dart';
 import 'package:ventio_native_client/src/host/host_settings_page.dart';
 import 'package:ventio_native_client/src/database/local_command_queue.dart';
+import 'package:ventio_native_client/src/database/app_database.dart';
 import 'package:ventio_native_client/src/diagnostics/local_diagnostics.dart';
 import 'package:ventio_native_client/src/database/queued_record_reconciliation.dart';
 import 'package:ventio_native_client/src/testing/transport_fixture.dart';
@@ -32,6 +33,16 @@ class _MemoryCredentialBackend implements HostCredentialBackend {
   @override
   Future<void> delete(String key) async {
     values.remove(key);
+  }
+}
+
+class _NoNetworkHttpOverrides extends HttpOverrides {
+  var clientCreations = 0;
+
+  @override
+  HttpClient createHttpClient(SecurityContext? context) {
+    clientCreations++;
+    throw StateError('Network access is disabled for this test.');
   }
 }
 
@@ -4656,6 +4667,191 @@ void main() {
       expect(updated.values['name'], 'After');
       expect(updated.values['internalNote'], 'Retain this');
       expect(updated.values['flagged'], true);
+    },
+  );
+
+  testWidgets(
+    'Standalone Extension Builder creates and runs local data with networking disabled',
+    (tester) async {
+      final extensionDatabasePath =
+          '${directory.path}${Platform.pathSeparator}extensions.sqlite3';
+      await tester.runAsync(() async {
+        await queue.close();
+        queue = await openStandaloneCommandQueue();
+        await store.close();
+        store = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: extensionDatabasePath,
+          enforceLocalIdentity: true,
+        );
+        await store.createLocalWorkspace(
+          workspaceName: 'Standalone test workspace',
+          ownerDisplayName: 'Local owner',
+          username: 'owner',
+          password: 'maple-river-window-stone-2026',
+        );
+      });
+      final noNetwork = _NoNetworkHttpOverrides();
+      final previousOverrides = HttpOverrides.current;
+      HttpOverrides.global = noNetwork;
+      addTearDown(() => HttpOverrides.global = previousOverrides);
+      tester.view.physicalSize = const Size(1100, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ExtensionStudioPage(
+            store: store,
+            queue: queue,
+            standaloneMode: true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _openWorkspaceSection(tester, 'studio', parent: 'applications');
+      await tester.tap(find.text('Create your first extension'));
+      await tester.pumpAndSettle();
+      var fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'com.example.standalone_ui');
+      await tester.enterText(fields.at(1), 'Standalone UI');
+      await tester.enterText(fields.at(2), 'Created in local-only mode.');
+      await tester.tap(find.text('Create draft'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Add DocType'));
+      await tester.pumpAndSettle();
+      fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'Asset');
+      await tester.enterText(fields.at(1), 'Asset');
+      await tester.enterText(fields.at(2), 'A local asset record.');
+      await tester.tap(find.text('Add field'));
+      await tester.pumpAndSettle();
+      final fieldDialog = find.byType(AlertDialog);
+      final fieldInputs = find.descendant(
+        of: fieldDialog,
+        matching: find.byType(TextFormField),
+      );
+      await tester.enterText(fieldInputs.at(0), 'name');
+      await tester.enterText(fieldInputs.at(1), 'Name');
+      await tester.tap(find.text('Save field'));
+      await tester.pumpAndSettle();
+      final saveDocType = find.text('Save DocType');
+      await tester.scrollUntilVisible(
+        saveDocType,
+        240,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(saveDocType);
+      await tester.pumpAndSettle();
+      await tester.tap(saveDocType);
+      await tester.pumpAndSettle();
+
+      final detailsScroll = find
+          .descendant(
+            of: find.byType(ExtensionDetailsPage),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(
+        find.text('Activate on device'),
+        250,
+        scrollable: detailsScroll,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Activate on device').hitTestable());
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Open records'),
+        250,
+        scrollable: detailsScroll,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open records').hitTestable());
+      await tester.pump();
+      const scope = RecordScope(
+        organizationId: 'local-organization',
+        companyId: 'local-company',
+        branchId: 'local-branch',
+      );
+      await tester.runAsync(() async {
+        await queue.list(limit: 1000);
+        await store.listRecords(
+          moduleId: 'com.example.standalone_ui',
+          docTypeName: 'Asset',
+          scope: scope,
+        );
+      });
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(DynamicDocTypePage), findsOneWidget);
+      await tester.ensureVisible(find.text('New record'));
+      await tester.tap(find.text('New record').hitTestable());
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, 'Desk lamp');
+      final saveRecord = find.text('Save on device');
+      await tester.scrollUntilVisible(
+        saveRecord,
+        240,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(saveRecord);
+      await tester.pumpAndSettle();
+      final saveButton = tester.widget<FilledButton>(
+        find.ancestor(of: saveRecord, matching: find.byType(FilledButton)),
+      );
+      expect(saveButton.onPressed, isNotNull);
+      final formRoute = ModalRoute.of(
+        tester.element(find.byType(DynamicRecordFormPage)),
+      );
+      // Exercise the wired UI callback in real async time so FFI SQLite I/O
+      // can complete; testWidgets' fake clock otherwise leaves this operation
+      // pending even though the service-level persistence tests pass.
+      await tester.runAsync(() async {
+        final result = Function.apply(saveButton.onPressed!, const []);
+        if (result is Future) await result;
+      });
+      await tester.pump(const Duration(milliseconds: 500));
+      final persistedDuringSave = await tester.runAsync(
+        () => store.listRecords(
+          moduleId: 'com.example.standalone_ui',
+          docTypeName: 'Asset',
+          scope: scope,
+        ),
+      );
+      expect(formRoute?.isCurrent, isFalse);
+      final records = persistedDuringSave;
+      final saved = records!.single;
+      expect(saved.values['name'], 'Desk lamp');
+      expect(saved.authorityState, 'LOCAL_ONLY');
+      expect(saved.pendingCommandId, isNull);
+      expect(noNetwork.clientCreations, 0);
+
+      final restartCheck = await tester.runAsync(() async {
+        await store.close();
+        store = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: extensionDatabasePath,
+          enforceLocalIdentity: true,
+        );
+        final authenticated = await store.authenticateLocalOwner(
+          username: 'owner',
+          password: 'maple-river-window-stone-2026',
+        );
+        final restored = await store.getRecord(
+          moduleId: 'com.example.standalone_ui',
+          docTypeName: 'Asset',
+          recordId: saved.recordId,
+          scope: scope,
+        );
+        return <String, Object?>{
+          'authenticated': authenticated != null,
+          'values': restored?.values,
+        };
+      });
+      expect(restartCheck?['authenticated'], isTrue);
+      expect(restartCheck?['values'], {'name': 'Desk lamp'});
+      expect(tester.takeException(), isNull);
     },
   );
 }

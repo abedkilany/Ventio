@@ -1,5 +1,7 @@
 # Ventio Core Architecture Specification — V1.2
 
+> **Historical architecture document — superseded for the current product direction.** This document preserves the earlier Host-authoritative, distributed Windows/Android design and its original decisions. The approved current milestone is the standalone, single-device Windows application described in [`docs/STANDALONE_ARCHITECTURE.md`](docs/STANDALONE_ARCHITECTURE.md) and Stage 000 of [`VENTIO_ROADMAP.md`](VENTIO_ROADMAP.md). Host, Client networking, PostgreSQL and synchronization requirements here remain historical or deferred; they are not Stage 000 acceptance requirements.
+
 **Date:** 2026-10-23  
 **Status:** Proposed implementation baseline, not a production release or approval to rewrite the existing Ventio application.  
 **Basis:** Ventio Platform Architecture V1, Core Architecture V1.1, and the newly confirmed English-first localization requirement.

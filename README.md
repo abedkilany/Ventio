@@ -1,16 +1,32 @@
-# Ventio Framework
+# Ventio
 
-Standalone, English-first extension platform prototype, separate from the original Ventio application. It builds a framework for future extensions; it is not a ready-made ERP. Host is the final authority; offline client changes remain provisional until accepted by Host.
+Ventio is a native English-first platform for creating and running declarative business applications without writing code. The current authorized objective is a mature, standalone Windows application with one local SQLite workspace. SQLite is authoritative for local business data; Host, Client networking, PostgreSQL, pairing and synchronization are dormant future architecture and are not required by the normal app path.
 
-The stable Core Foundation tag is `v0.2.0`. Host Engine v0.1 was accepted on `feature/host-engine-v0.1`. Extension Builder development is isolated on `codex/extension-platform`, based on `feature/native-flutter-offline-proof` at `b60530a`. Neither `main`, `v0.2.0`, nor the original Ventio application is modified by this work.
+**Current status:** Stage 000 — Standalone Platform Foundation — is **VERIFIED for automated engineering acceptance** as of 2026-11-28. Flutter 3.44.1/Dart 3.12.1, locked dependency resolution, formatting, static analysis, all 45 tests in the two targeted standalone/Extension Studio files, and a Windows Release build passed. Final human acceptance tests have not been run and are reserved for the project owner. The owner's autonomous mission authorizes all 99 local roadmap stages in their corrected order; Stage 001 begins after the Control Center integration and Stage 000 checkpoint.
 
-## Current release gate
+- [Official 122-capability roadmap](VENTIO_ROADMAP.md)
+- [Standalone architecture](docs/STANDALONE_ARCHITECTURE.md)
+- [Development Control Center](Progress.html) · source data and generator: `tools/progress/`
+- [Historical Host-authoritative architecture](ARCHITECTURE_V1_2.md)
+- [Historical implementation status and prior evidence](docs/IMPLEMENTATION_STATUS.md)
 
-Host Engine v0.1 passed its bounded development engineering gate. The separate Flutter client now provides a declarative Extension Builder for packages, DocTypes, fields, relationships, generated list/form layouts, permission keys and allowed generic operations. It persists metadata and dynamic records in SQLite, previews and installs package files, manages local activation, submits a package for Host review, and browses the exact-scope Host-approved registry before installing a verified release.
+## Stage 000 foundation
+
+The default native application path creates or opens one local workspace, authenticates its local owner, and uses SQLite for application definitions and records. It must make no Host or network request and must not open, reconcile or replay the durable Host command queue. Existing Host profiles, pending commands, PostgreSQL migrations and distributed source are retained for possible future authorized work.
+
+The first local identity is a workspace owner. Subsequent local users, roles, detailed record/field permissions and broader authentication controls remain in their assigned capability stages. A local owner login protects ordinary application services, but a person with direct access to the Windows account or SQLite file remains outside the app's tamper-resistance boundary.
+
+See Stage 000 in `VENTIO_ROADMAP.md` for its mandatory acceptance criteria. Current verification must use disposable fixtures and report actual command results; historical green checks, source existence and static analysis alone do not demonstrate completion.
+
+## Historical Host/Client prototype
+
+The following material records the prior Host-authoritative prototype and its historical evidence. It does not describe the current standalone product direction and is not a claim that its old release gate is satisfied by this checkout.
+
+Host Engine v0.1 passed its bounded development engineering gate. The separate Flutter client provided a declarative Extension Builder for packages, DocTypes, fields, relationships, generated list/form layouts, permission keys and allowed generic operations. It persisted metadata and dynamic records in SQLite, previewed and installed package files, managed local activation, submitted a package for Host review, and browsed the exact-scope Host-approved registry before installing a verified release.
 
 Dynamic records now have a Host-authoritative path: authenticated clients can query an approved package's records at the selected exact tenant/company/branch scope, enqueue generic create/update commands while offline, and reconcile only Host command receipts. Local edits remain provisional until Host accepts them. The app checks that its installed declarative package digest matches the Host-approved release before displaying shared records.
 
-This is a first usable development prototype, not a production multi-device deployment. Current Windows Release and Android Release artifacts were rebuilt; the Windows process passed a startup smoke and the APK installed and launched on an API 37 Android emulator. The Host database integration was exercised on Windows using a disposable PostgreSQL container; no persistent Host database is configured. A physical Android install and a separate LAN-device end-to-end run have not been demonstrated. See the [prototype delivery guide](docs/FIRST_PROTOTYPE_DELIVERY.md) for install/configuration steps and the [implementation status](docs/IMPLEMENTATION_STATUS.md) for test evidence and remaining gates.
+These are historical claims from earlier work, not verification of Stage 000 or the current commit. A physical Android install and a separate LAN-device end-to-end run had not been demonstrated in that earlier report. See the [prototype delivery guide](docs/FIRST_PROTOTYPE_DELIVERY.md) and [implementation status](docs/IMPLEMENTATION_STATUS.md) as historical records only.
 
 - [Final engineering audit](docs/HOST_ENGINE_V0_1_FINAL_ENGINEERING_AUDIT.md): acceptance criteria, findings, evidence and limitations.
 - [Operations and recovery](docs/HOST_ENGINE_V0_1_OPERATIONS.md): separate OS/database identities, schema compatibility, witness upgrade, startup, shutdown and restore.
@@ -20,7 +36,9 @@ This is a first usable development prototype, not a production multi-device depl
 - [Native Flutter Phase 1 implementation notes](docs/NATIVE_FLUTTER_OFFLINE_FIRST_PHASE_1.md).
 - [Extension Builder device-local foundation and remaining security gates](docs/EXTENSION_BUILDER_FOUNDATION.md).
 
-## Packages and ownership
+## Retained distributed components (future Host/Client scope)
+
+The package list below describes preserved Host/Client infrastructure. These components are outside the current standalone milestone and must not be added to the default local startup path.
 
 | Package | Responsibility |
 | --- | --- |
@@ -32,7 +50,9 @@ This is a first usable development prototype, not a production multi-device depl
 
 PostgreSQL forced RLS and narrowly scoped database functions reinforce Host authorization. RLS does not validate the entire business payload or replace command handling. Generic operational create cannot post financial/inventory effects or execute uploaded code. The external recovery witness is independently writable by a trusted OS account; matching rollback of both witness and database remains a documented production blocker.
 
-## Verification
+## Historical distributed-repository verification
+
+The commands and CI coverage in this section belong to the earlier distributed Host/Client implementation. Their historical outcomes do not verify Stage 000. PostgreSQL, Host API, synchronization, and security suites remain available for later authorized work; they are not part of standalone acceptance unless an actual local runtime dependency is demonstrated.
 
 CI pins Dart 3.13.7 and PostgreSQL 16. From each Dart package, resolve dependencies, check formatting and analyze; test harnesses are executable Dart programs, not `dart test` suites. Database tests require explicitly guarded disposable fixtures. Never point them at original Ventio or customer databases.
 
@@ -67,6 +87,32 @@ The eight Actions workflows cover Core/contracts, PostgreSQL persistence, durabl
 
 All code, documentation, fixtures and base UI text are English. Optional translation modules, production sync and financial modules, AI Builder and Marketplace are future work.
 
-## Native client
+## Standalone Windows development (Stage 000)
 
-The app is in `packages/ventio_native_client`. The reviewed `android/` and `windows/` runners are tracked in Git. The matching `scripts/prepare_native_client_platforms` script validates and uses both folders when present, generates them only when both are absent, and rejects an incomplete checkout. Run `flutter pub get`, `flutter analyze` and `flutter test` before building. The client workflow builds Windows and Android targets. Host sync uses the authenticated command transport and keeps retryable/failed commands provisional; fixtures in tests do not represent Host acceptance.
+The application is in `packages/ventio_native_client`. The native CI workflow pins Flutter 3.44.1; the SDK bundled on the development machine must match that version and its Dart SDK. If a checkout was moved and its CMake cache still points to the former location, `flutter clean` clears generated build state before rebuilding. A reproducible local verification sequence is:
+
+```powershell
+cd packages/ventio_native_client
+flutter clean
+flutter pub get --enforce-lockfile
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze --no-pub
+flutter test --no-pub test/platform/standalone_foundation_test.dart test/application_builder/extension_studio_test.dart --reporter expanded --timeout=180s
+flutter build windows --release
+```
+
+Current results on Windows 11 26H2: dependency resolution succeeded with `--enforce-lockfile`; 31 newer package versions were reported as incompatible with the existing constraints and were not upgraded. Formatting passed for 112 Dart files, analysis reported no issues, and the two targeted test files passed 45/45. Their disposable SQLite fixtures cover local identity, authorization, rollback, schema-v14 migration, Host-pending data preservation, cold startup without Host/network, and the complete local builder/record round trip. One migration test intentionally injects a duplicate-table failure and verifies recovery; its SQLite error log is expected. Two existing PDF tests emitted Helvetica Unicode warnings without failing.
+
+The first Release build detected a stale `build/windows/x64/CMakeCache.txt` referencing a previous checkout at `C:\Ventio`. `flutter clean` removed only generated Flutter build state; a second `flutter build windows --release` succeeded and produced `build/windows/x64/runner/Release/ventio_native_client.exe`. `flutter doctor -v` confirmed Visual Studio Build Tools 2026 18.4 and Windows SDK 10.0.26100.0. Android license notices remain outside this standalone Windows gate. The repository's `global.json` asks for .NET SDK 10.0.404 while the machine has 8.0.421; no Stage 000 local dependency on .NET, PostgreSQL, Docker or Host was found, so that mismatch remains a deferred Host/Client environment limitation. No human acceptance test or full package-wide test suite was run. The standalone Windows installer and uninstaller remain future packaging work, not Stage 000 prerequisites.
+
+The previous Android runner, Host sync transport, command submission and pairing flows remain preserved future/distributed functionality. Their historical acceptance records and fixtures do not establish standalone behavior.
+
+## Development Control Center
+
+The root [Progress.html](Progress.html) is the official owner-facing dashboard. It is an Arabic RTL, offline HTML file and opens directly from disk without a server, network access or external assets. Its source data is `tools/progress/progress-data.json`; regenerate it after meaningful state changes, before lengthy operations and after their results with:
+
+```powershell
+python .\tools\progress\build_dashboard.py
+```
+
+The dashboard is a record of evidence, not an evidence source or a live observer. Keep commands, exits, test counts, evidence paths, blockers, activity timestamps, next action and local/remote Git checkpoint identities current. Never estimate progress or count skipped tests as passes. See the root `AGENTS.md` and [official roadmap](VENTIO_ROADMAP.md) for the mandatory maintenance protocol.

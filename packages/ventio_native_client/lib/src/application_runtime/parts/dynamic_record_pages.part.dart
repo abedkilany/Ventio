@@ -4,6 +4,7 @@ class DynamicRecordFormPage extends StatefulWidget {
   const DynamicRecordFormPage({
     required this.store,
     this.queue,
+    this.applicationService,
     required this.moduleId,
     required this.definition,
     required this.scope,
@@ -26,6 +27,7 @@ class DynamicRecordFormPage extends StatefulWidget {
 
   final LocalExtensionStore store;
   final LocalCommandQueue? queue;
+  final LocalApplicationService? applicationService;
   final String moduleId;
   final DocTypeDefinition definition;
   final RecordScope scope;
@@ -54,6 +56,9 @@ class DynamicRecordFormPage extends StatefulWidget {
 }
 
 class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
+  LocalApplicationService get _applications =>
+      widget.applicationService ?? LocalApplicationService(widget.store);
+
   final _formKey = GlobalKey<FormState>();
   String? _newRecordId;
   final Map<String, TextEditingController> _controllers = {};
@@ -226,7 +231,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       for (final reference in references) {
         _references[reference.key] = widget.referenceLoader != null
             ? await widget.referenceLoader!(reference.docType)
-            : await widget.store.listRecords(
+            : await _applications.listRecords(
                 moduleId: widget.moduleId,
                 docTypeName: reference.docType,
                 scope: widget.scope,
@@ -338,7 +343,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       late final LocalExtensionRecord saved;
       if (widget.record == null) {
         final recordId = _newRecordId ?? createCommandId();
-        saved = await widget.store.createRecord(
+        saved = await _applications.createRecord(
           moduleId: widget.moduleId,
           docTypeName: widget.definition.name,
           scope: widget.scope,
@@ -349,7 +354,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           creatableFields: _effectiveCreatableFields,
         );
       } else {
-        saved = await widget.store.updateRecord(
+        saved = await _applications.updateRecord(
           moduleId: widget.moduleId,
           docTypeName: widget.definition.name,
           recordId: widget.record!.recordId,
@@ -1241,6 +1246,7 @@ class DynamicRecordDetailsPage extends StatefulWidget {
   const DynamicRecordDetailsPage({
     required this.store,
     this.queue,
+    this.applicationService,
     required this.moduleId,
     required this.definition,
     required this.scope,
@@ -1258,6 +1264,7 @@ class DynamicRecordDetailsPage extends StatefulWidget {
 
   final LocalExtensionStore store;
   final LocalCommandQueue? queue;
+  final LocalApplicationService? applicationService;
   final String moduleId;
   final DocTypeDefinition definition;
   final RecordScope scope;
@@ -1277,6 +1284,9 @@ class DynamicRecordDetailsPage extends StatefulWidget {
 }
 
 class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
+  LocalApplicationService get _applications =>
+      widget.applicationService ?? LocalApplicationService(widget.store);
+
   late LocalExtensionRecord _record;
   List<PrintFormatDefinition> _printFormats = const [];
   bool _refreshingConflict = false;
@@ -1291,15 +1301,15 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
   }
 
   Future<void> _loadRecord() async {
-    final latest = await widget.store.getRecord(
+    final latest = await _applications.getRecord(
       moduleId: widget.moduleId,
       docTypeName: widget.definition.name,
       recordId: _record.recordId,
       scope: widget.scope,
     );
     if (!mounted || latest == null) return;
-    final extension = await widget.store.getExtension(widget.moduleId);
-    final typeDefinitions = (await widget.store.listDocTypes(
+    final extension = await _applications.getExtension(widget.moduleId);
+    final typeDefinitions = (await _applications.listDocTypes(
       widget.moduleId,
     )).map(DocTypeDefinition.fromJson).toList(growable: false);
     final formats =
@@ -1361,7 +1371,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
     if (selected == null || !mounted) return;
     setState(() => _printingRecord = true);
     try {
-      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+      final bundle = await _applications.readInstalledBundle(widget.moduleId);
       if (bundle.version != moduleVersion) {
         throw const HostPackageTransportException(
           'LOCAL_PACKAGE_VERSION_DIFFERS_FROM_HOST_APPROVED_RELEASE',
@@ -1461,7 +1471,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
             endpoint: Uri.parse(profile.endpoint),
             credentials: vault,
           );
-      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+      final bundle = await _applications.readInstalledBundle(widget.moduleId);
       final digest = sha256
           .convert(utf8.encode(canonicalJson(bundle.toJson())))
           .toString();
@@ -1527,7 +1537,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         writableFields: page.writableFields,
         creatableFields: page.creatableFields,
       );
-      final latest = await widget.store.getRecord(
+      final latest = await _applications.getRecord(
         moduleId: widget.moduleId,
         docTypeName: widget.definition.name,
         recordId: _record.recordId,
@@ -1589,7 +1599,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
     if (confirmed != true || !mounted) return;
     try {
       if (_record.hostRevision == null) {
-        await widget.store.deleteLocalRecord(
+        await _applications.deleteLocalRecord(
           moduleId: widget.moduleId,
           docTypeName: widget.definition.name,
           recordId: _record.recordId,

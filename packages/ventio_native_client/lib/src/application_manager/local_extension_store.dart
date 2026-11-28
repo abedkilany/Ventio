@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
@@ -12,15 +13,73 @@ const _recordsTable = 'local_extension_records';
 const _hostProfileTable = 'local_host_profile';
 const _hostRecordDenialsTable = 'local_host_record_read_denials';
 const _hostFieldPermissionsTable = 'local_host_field_permissions';
+const _localWorkspaceTable = 'local_workspace';
+const _localUsersTable = 'local_users';
+
+class LocalWorkspaceInfo {
+  const LocalWorkspaceInfo({
+    required this.workspaceId,
+    required this.workspaceName,
+    required this.ownerUserId,
+    required this.ownerUsername,
+    required this.ownerDisplayName,
+    required this.createdAtUtc,
+  });
+
+  final String workspaceId;
+  final String workspaceName;
+  final String ownerUserId;
+  final String ownerUsername;
+  final String ownerDisplayName;
+  final DateTime createdAtUtc;
+}
+
+/// In-memory owner session. The private store token prevents a session from
+/// one open database handle authorizing another handle.
+class LocalWorkspaceSession {
+  const LocalWorkspaceSession._({
+    required this.workspaceId,
+    required this.userId,
+    required this.displayName,
+    required this.permissions,
+    required this._token,
+  });
+
+  final String workspaceId;
+  final String userId;
+  final String displayName;
+  final Set<String> permissions;
+  final Object _token;
+}
+
+String _newLocalIdentityId() {
+  final random = Random.secure();
+  final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  final hex = bytes
+      .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
+      .join();
+  return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
+      '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
+}
 
 /// Durable device-local extension drafts, schemas and provisional records.
 /// This store deliberately has no Host transport or approval authority.
 class LocalExtensionStore {
-  LocalExtensionStore._(this._database, this._clock, this.platformApiVersion);
+  LocalExtensionStore._(
+    this._database,
+    this._clock,
+    this.platformApiVersion,
+    this.enforceLocalIdentity,
+  );
 
   final Database _database;
   final DateTime Function() _clock;
   final String platformApiVersion;
+  final bool enforceLocalIdentity;
+  final Object _sessionToken = Object();
+  LocalWorkspaceSession? _localSession;
   bool _closed = false;
 
   static Future<LocalExtensionStore> open({
@@ -28,12 +87,13 @@ class LocalExtensionStore {
     required String path,
     DateTime Function()? clock,
     String platformApiVersion = currentPlatformApiVersion,
+    bool enforceLocalIdentity = false,
   }) async {
     semverParts(platformApiVersion);
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 14,
+        version: 15,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
           await database.rawQuery('PRAGMA journal_mode = WAL');
@@ -41,6 +101,7 @@ class LocalExtensionStore {
         },
         onCreate: (database, version) async {
           await _createHostSetupDraftTable(database);
+          await _createLocalIdentityTables(database);
           await database.execute('''
             CREATE TABLE $_extensionsTable (
               module_id TEXT PRIMARY KEY NOT NULL,
@@ -353,6 +414,9 @@ class LocalExtensionStore {
               ''');
             }
           }
+          if (oldVersion < 15) {
+            await _createLocalIdentityTables(database);
+          }
         },
       ),
     );
@@ -360,7 +424,220 @@ class LocalExtensionStore {
       database,
       clock ?? DateTime.now,
       platformApiVersion,
+      enforceLocalIdentity,
     );
+  }
+
+  static Future<void> _createLocalIdentityTables(Database database) async {
+    await database.execute('''
+      CREATE TABLE $_localWorkspaceTable (
+        singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+        workspace_id TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        owner_user_id TEXT NOT NULL,
+        created_at_utc TEXT NOT NULL
+      )
+    ''');
+    await database.execute('''
+      CREATE TABLE $_localUsersTable (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role = 'OWNER'),
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES $_localWorkspaceTable(workspace_id)
+          ON DELETE CASCADE
+      )
+    ''');
+  }
+
+  /// Returns the one local workspace and its owner, if initial setup finished.
+  /// The password verifier is intentionally never exposed by this projection.
+  Future<LocalWorkspaceInfo?> getLocalWorkspaceInfo() async {
+    _ensureOpen();
+    final rows = await _database.rawQuery('''
+      SELECT w.workspace_id, w.display_name AS workspace_name,
+        w.created_at_utc, u.user_id, u.username, u.display_name AS owner_name
+      FROM $_localWorkspaceTable w
+      JOIN $_localUsersTable u ON u.user_id = w.owner_user_id
+      WHERE w.singleton = 1 AND u.role = 'OWNER' AND u.state = 'ACTIVE'
+    ''');
+    if (rows.isEmpty) return null;
+    final row = rows.single;
+    return LocalWorkspaceInfo(
+      workspaceId: row['workspace_id']! as String,
+      workspaceName: row['workspace_name']! as String,
+      ownerUserId: row['user_id']! as String,
+      ownerUsername: row['username']! as String,
+      ownerDisplayName: row['owner_name']! as String,
+      createdAtUtc: DateTime.parse(row['created_at_utc']! as String).toUtc(),
+    );
+  }
+
+  /// Atomically creates the local workspace and its first (owner) identity.
+  /// Password hashing uses Core's versioned PBKDF2 verifier and never stores
+  /// the supplied password.
+  Future<LocalWorkspaceSession> createLocalWorkspace({
+    required String workspaceName,
+    required String ownerDisplayName,
+    required String username,
+    required String password,
+  }) async {
+    _ensureOpen();
+    final normalizedWorkspace = workspaceName.trim();
+    final normalizedDisplayName = ownerDisplayName.trim();
+    final normalizedUsername = username.trim();
+    final usernameKey = normalizedUsername.toLowerCase();
+    if (normalizedWorkspace.isEmpty || normalizedWorkspace.length > 120) {
+      throw ArgumentError('Workspace name must contain 1 to 120 characters.');
+    }
+    if (normalizedDisplayName.isEmpty || normalizedDisplayName.length > 120) {
+      throw ArgumentError('Owner name must contain 1 to 120 characters.');
+    }
+    if (!AccountPassword.validUsername(normalizedUsername)) {
+      throw ArgumentError(
+        'Username must contain 3 to 64 supported letters, numbers or symbols.',
+      );
+    }
+    if (!AccountPassword.validPassword(password)) {
+      throw ArgumentError(
+        'Password must contain at least 15 characters and no more than 1,024 UTF-8 bytes.',
+      );
+    }
+    if ((await _database.query(_localWorkspaceTable, limit: 1)).isNotEmpty) {
+      throw StateError('A local workspace has already been created.');
+    }
+
+    final verifier = await AccountPassword.hash(password);
+    final workspaceId = _newLocalIdentityId();
+    final ownerId = _newLocalIdentityId();
+    final now = _now();
+    try {
+      await _database.transaction((transaction) async {
+        if ((await transaction.query(
+          _localWorkspaceTable,
+          limit: 1,
+        )).isNotEmpty) {
+          throw StateError('A local workspace has already been created.');
+        }
+        await transaction.insert(_localWorkspaceTable, {
+          'singleton': 1,
+          'workspace_id': workspaceId,
+          'display_name': normalizedWorkspace,
+          'owner_user_id': ownerId,
+          'created_at_utc': now,
+        });
+        await transaction.insert(_localUsersTable, {
+          'user_id': ownerId,
+          'workspace_id': workspaceId,
+          'username': normalizedUsername,
+          'username_key': usernameKey,
+          'display_name': normalizedDisplayName,
+          'password_verifier': verifier,
+          'role': 'OWNER',
+          'state': 'ACTIVE',
+          'created_at_utc': now,
+          'updated_at_utc': now,
+        });
+      });
+    } on DatabaseException catch (error) {
+      if (error.isUniqueConstraintError()) {
+        throw StateError('A local workspace or owner already exists.');
+      }
+      rethrow;
+    }
+    return _establishLocalSession(
+      workspaceId: workspaceId,
+      userId: ownerId,
+      displayName: normalizedDisplayName,
+    );
+  }
+
+  /// Authenticates the single local owner. Returns null for an invalid login.
+  Future<LocalWorkspaceSession?> authenticateLocalOwner({
+    required String username,
+    required String password,
+  }) async {
+    _ensureOpen();
+    final key = username.trim().toLowerCase();
+    final rows = await _database.query(
+      _localUsersTable,
+      where: "username_key = ? AND role = 'OWNER' AND state = 'ACTIVE'",
+      whereArgs: [key],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    final row = rows.single;
+    final verifier = row['password_verifier']! as String;
+    if (!await AccountPassword.verify(password, verifier)) return null;
+    final workspaceId = row['workspace_id']! as String;
+    final workspace = await _database.query(
+      _localWorkspaceTable,
+      where: 'workspace_id = ? AND singleton = 1',
+      whereArgs: [workspaceId],
+      limit: 1,
+    );
+    if (workspace.isEmpty ||
+        workspace.single['owner_user_id'] != row['user_id']) {
+      throw const FormatException('The local owner/workspace link is invalid.');
+    }
+    return _establishLocalSession(
+      workspaceId: workspaceId,
+      userId: row['user_id']! as String,
+      displayName: row['display_name']! as String,
+    );
+  }
+
+  LocalWorkspaceSession _establishLocalSession({
+    required String workspaceId,
+    required String userId,
+    required String displayName,
+  }) {
+    final session = LocalWorkspaceSession._(
+      workspaceId: workspaceId,
+      userId: userId,
+      displayName: displayName,
+      permissions: const {'*'},
+      token: _sessionToken,
+    );
+    _localSession = session;
+    return session;
+  }
+
+  void signOutLocalOwner() {
+    _localSession = null;
+  }
+
+  void _requireLocalPermission(String permission) {
+    if (!enforceLocalIdentity) return;
+    final session = _localSession;
+    if (session == null || !identical(session._token, _sessionToken)) {
+      throw const ExtensionStoreException(
+        'LOCAL_AUTH_REQUIRED',
+        'Sign in to the local workspace before using local data.',
+      );
+    }
+    if (!session.permissions.contains('*') &&
+        !session.permissions.contains(permission)) {
+      throw ExtensionStoreException(
+        'LOCAL_PERMISSION_DENIED',
+        'The local identity cannot perform $permission.',
+      );
+    }
+  }
+
+  void _requireHostOperationsEnabled() {
+    if (enforceLocalIdentity) {
+      throw const ExtensionStoreException(
+        'HOST_OPERATION_DISABLED',
+        'Host operations are disabled in standalone workspace mode.',
+      );
+    }
   }
 
   Future<void> createExtension({
@@ -371,6 +648,7 @@ class LocalExtensionStore {
     Map<String, String> dependencies = const {},
   }) async {
     _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
     final id = moduleId.trim();
     final name = displayName.trim();
     final summary = description.trim();
@@ -429,6 +707,7 @@ class LocalExtensionStore {
 
   Future<List<LocalExtension>> listExtensions() async {
     _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
     final rows = await _database.query(
       _extensionsTable,
       orderBy: 'display_name COLLATE NOCASE, module_id',
@@ -438,6 +717,7 @@ class LocalExtensionStore {
 
   Future<LocalExtension?> getExtension(String moduleId) async {
     _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
     final rows = await _database.query(
       _extensionsTable,
       where: 'module_id = ?',
@@ -683,6 +963,7 @@ class LocalExtensionStore {
   /// digest with the current authenticated Host-approved package.
   Future<ExtensionBundle> readInstalledBundle(String moduleId) async {
     _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
     final stored = await _database.transaction((tx) async {
       final rows = await tx.query(
         _extensionsTable,
@@ -745,6 +1026,7 @@ class LocalExtensionStore {
   /// The result is metadata only; exporting it does not grant Host approval.
   Future<ExtensionBundle> exportBundle(String moduleId) async {
     _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
     final extension = await getExtension(moduleId);
     if (extension == null) {
       throw const ExtensionStoreException(
@@ -1027,6 +1309,7 @@ class LocalExtensionStore {
   /// be called. A new package remains a local draft until explicitly activated.
   Future<void> installBundle(ExtensionBundle bundle) async {
     _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
     if (compareSemver(platformApiVersion, bundle.manifest.minPlatformApi) < 0) {
       throw const ExtensionStoreException(
         'INCOMPATIBLE_PLATFORM',
@@ -1247,6 +1530,7 @@ class LocalExtensionStore {
     Map<String, String>? dependencies,
   }) async {
     _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
     final name = displayName.trim();
     final summary = description.trim();
     semverParts(version);
@@ -1306,6 +1590,7 @@ class LocalExtensionStore {
 
   Future<List<Map<String, dynamic>>> listDocTypes(String moduleId) async {
     _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
     final rows = await _database.query(
       _docTypesTable,
       columns: const ['metadata_json'],
@@ -1323,6 +1608,7 @@ class LocalExtensionStore {
     String docTypeName,
   ) async {
     _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
     final rows = await _database.query(
       _docTypesTable,
       columns: const ['metadata_json'],
@@ -1335,6 +1621,7 @@ class LocalExtensionStore {
 
   Future<void> saveDocType(Map<String, dynamic> metadata) async {
     _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
     final definition = DocTypeDefinition.fromJson(metadata);
     if (definition.kind != 'operational') {
       throw const ExtensionStoreException(
@@ -1445,6 +1732,7 @@ class LocalExtensionStore {
     required Map<String, dynamic> metadata,
   }) async {
     _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
     final extension = await getExtension(moduleId);
     if (extension == null) {
       throw const ExtensionStoreException(
@@ -1497,6 +1785,7 @@ class LocalExtensionStore {
     required Map<String, dynamic> metadata,
   }) async {
     _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
     final extension = await getExtension(moduleId);
     if (extension == null) {
       throw const ExtensionStoreException(
@@ -1546,6 +1835,7 @@ class LocalExtensionStore {
 
   Future<void> activate(String moduleId) async {
     _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
     await _database.transaction((transaction) async {
       final module = await transaction.query(
         _extensionsTable,
@@ -1582,6 +1872,7 @@ class LocalExtensionStore {
 
   Future<void> disable(String moduleId) async {
     _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
     await _database.transaction((transaction) async {
       final modules = await transaction.query(
         _extensionsTable,
@@ -1605,6 +1896,7 @@ class LocalExtensionStore {
 
   Future<void> remove(String moduleId) async {
     _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
     await _database.transaction((transaction) async {
       await _ensureNoDependents(transaction, moduleId);
       final count = await _countRecords(transaction, moduleId);
@@ -1634,6 +1926,7 @@ class LocalExtensionStore {
     Iterable<String>? creatableFields,
   }) async {
     _ensureOpen();
+    _requireLocalPermission('platform.records.create');
     scope.validate();
     return _database.transaction((transaction) async {
       final metadata = await _loadActiveDocType(
@@ -1738,6 +2031,7 @@ class LocalExtensionStore {
     Iterable<String>? creatableFields,
   }) async {
     _ensureOpen();
+    _requireLocalPermission('platform.records.update');
     scope.validate();
     if (expectedRevision < 1) throw ArgumentError.value(expectedRevision);
     return _database.transaction((transaction) async {
@@ -1898,6 +2192,7 @@ class LocalExtensionStore {
     String operation = 'update',
   }) async {
     _ensureOpen();
+    _requireHostOperationsEnabled();
     scope.validate();
     if (commandId.isEmpty || commandId.length > 80) {
       throw ArgumentError.value(commandId, 'commandId');
@@ -1945,6 +2240,7 @@ class LocalExtensionStore {
     required String linkField,
   }) async {
     _ensureOpen();
+    _requireHostOperationsEnabled();
     scope.validate();
     if (expectedSourceRevision < 1 ||
         commandId.isEmpty ||
@@ -2161,6 +2457,7 @@ class LocalExtensionStore {
     required RecordScope scope,
   }) async {
     _ensureOpen();
+    _requireLocalPermission('platform.records.delete');
     scope.validate();
     final definition = DocTypeDefinition.fromJson(
       await _loadActiveDocType(_database, moduleId, docTypeName),
@@ -2200,6 +2497,7 @@ class LocalExtensionStore {
     Map<String, dynamic> valueUpdates = const {},
   }) async {
     _ensureOpen();
+    _requireHostOperationsEnabled();
     scope.validate();
     if (receipt.commandId != commandId) {
       throw const FormatException('Host receipt command ID mismatch.');
@@ -2306,6 +2604,7 @@ class LocalExtensionStore {
     HostConnectionProfile? profile,
   }) async {
     _ensureOpen();
+    _requireHostOperationsEnabled();
     scope.validate();
     final readable = Set<String>.of(readableFields);
     final writable = Set<String>.of(writableFields);
@@ -2404,6 +2703,7 @@ class LocalExtensionStore {
     Iterable<String>? creatableFields,
   }) async {
     _ensureOpen();
+    _requireHostOperationsEnabled();
     scope.validate();
     if (recordId.trim().isEmpty || revision < 1) {
       throw const FormatException('Invalid Host record identity.');
@@ -2549,6 +2849,7 @@ class LocalExtensionStore {
     Iterable<String>? creatableFields,
   }) async {
     _ensureOpen();
+    _requireHostOperationsEnabled();
     scope.validate();
     return _database.transaction((transaction) async {
       final rows = await transaction.query(
@@ -2674,6 +2975,7 @@ class LocalExtensionStore {
     required RecordScope scope,
   }) async {
     _ensureOpen();
+    _requireLocalPermission('platform.records.read');
     scope.validate();
     final definition = DocTypeDefinition.fromJson(
       await _loadActiveDocType(_database, moduleId, docTypeName),
@@ -2683,7 +2985,8 @@ class LocalExtensionStore {
       _recordsTable,
       where: '''record_id = ? AND module_id = ? AND doctype_name = ?
         AND organization_id = ? AND company_id = ?
-        AND branch_id = ? AND is_deleted = 0''',
+        AND branch_id = ? AND is_deleted = 0
+        ${enforceLocalIdentity ? "AND authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL" : ''}''',
       whereArgs: [
         recordId,
         moduleId,
@@ -2762,6 +3065,7 @@ class LocalExtensionStore {
     Set<String>? readableFields,
   }) async {
     _ensureOpen();
+    _requireLocalPermission('platform.records.read');
     scope.validate();
     if (limit < 1 || limit > 1000) {
       throw ArgumentError.value(limit, 'limit', 'Must be between 1 and 1000');
@@ -2798,6 +3102,11 @@ class LocalExtensionStore {
       'module_id = ? AND doctype_name = ? AND organization_id = ? '
           'AND company_id = ? AND branch_id = ? AND is_deleted = 0',
     ];
+    if (enforceLocalIdentity) {
+      conditions.add(
+        "authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL",
+      );
+    }
     final parameters = <Object?>[
       moduleId,
       docTypeName,
@@ -2886,6 +3195,7 @@ class LocalExtensionStore {
     int limit = 1000,
   }) async {
     _ensureOpen();
+    _requireLocalPermission('platform.records.read');
     scope.validate();
     if (limit < 1 || limit > 1000) {
       throw ArgumentError.value(limit, 'limit', 'Must be between 1 and 1000');
@@ -2904,6 +3214,7 @@ class LocalExtensionStore {
 
   Future<int> countRecords(String moduleId) async {
     _ensureOpen();
+    _requireLocalPermission('platform.records.read');
     return _countRecords(_database, moduleId);
   }
 

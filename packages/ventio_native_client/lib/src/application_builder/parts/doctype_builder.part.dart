@@ -3,12 +3,14 @@ part of '../extension_studio_page.dart';
 class DocTypeBuilderPage extends StatefulWidget {
   const DocTypeBuilderPage({
     required this.store,
+    this.applicationService,
     required this.moduleId,
     this.existing,
     super.key,
   });
 
   final LocalExtensionStore store;
+  final LocalApplicationService? applicationService;
   final String moduleId;
   final Map<String, dynamic>? existing;
 
@@ -17,6 +19,9 @@ class DocTypeBuilderPage extends StatefulWidget {
 }
 
 class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
+  LocalApplicationService get _applications =>
+      widget.applicationService ?? LocalApplicationService(widget.store);
+
   final _nameController = TextEditingController();
   final _labelController = TextEditingController();
   final _descriptionController = TextEditingController();
@@ -153,7 +158,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       _message('Enter a valid DocType ID before adding fields.');
       return;
     }
-    final docTypes = await widget.store.listDocTypes(widget.moduleId);
+    final docTypes = await _applications.listDocTypes(widget.moduleId);
     final targets = docTypes
         .map((item) => item['name']! as String)
         .where((name) => name != widget.existing?['name'])
@@ -521,7 +526,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     setState(() => _saving = true);
     try {
       DocTypeDefinition.fromJson(metadata);
-      await widget.store.saveDocType(metadata);
+      await _applications.saveDocType(metadata);
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
       _message(error.toString());
@@ -2309,6 +2314,7 @@ class DynamicDocTypePage extends StatefulWidget {
   const DynamicDocTypePage({
     required this.store,
     this.queue,
+    this.applicationService,
     required this.moduleId,
     required this.metadata,
     required this.scope,
@@ -2322,6 +2328,7 @@ class DynamicDocTypePage extends StatefulWidget {
 
   final LocalExtensionStore store;
   final LocalCommandQueue? queue;
+  final LocalApplicationService? applicationService;
   final String moduleId;
   final Map<String, dynamic> metadata;
   final RecordScope scope;
@@ -2336,6 +2343,9 @@ class DynamicDocTypePage extends StatefulWidget {
 }
 
 class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
+  LocalApplicationService get _applications =>
+      widget.applicationService ?? LocalApplicationService(widget.store);
+
   final _searchController = TextEditingController();
   final _filterController = TextEditingController();
   List<LocalExtensionRecord> _records = const [];
@@ -2432,7 +2442,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         _hostWarning = error.toString();
         await _rememberHostRecordReadDenial(error, generation: generation);
       }
-      final records = await widget.store.listRecords(
+      final records = await _applications.listRecords(
         moduleId: widget.moduleId,
         docTypeName: _definition.name,
         scope: _recordScope,
@@ -2471,7 +2481,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         offset: _hostCursor == null ? _hostOffset : 0,
         generation: generation,
       );
-      final records = await widget.store.listRecords(
+      final records = await _applications.listRecords(
         moduleId: widget.moduleId,
         docTypeName: _definition.name,
         scope: _recordScope,
@@ -2556,7 +2566,9 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
           endpoint: Uri.parse(profile.endpoint),
           credentials: vault,
         );
-    final localBundle = await widget.store.readInstalledBundle(widget.moduleId);
+    final localBundle = await _applications.readInstalledBundle(
+      widget.moduleId,
+    );
     final localDigest = sha256
         .convert(utf8.encode(canonicalJson(localBundle.toJson())))
         .toString();
@@ -2732,6 +2744,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         MaterialPageRoute<void>(
           builder: (context) => DynamicRecordFormPage(
             store: widget.store,
+            applicationService: _applications,
             moduleId: widget.moduleId,
             definition: _definition,
             scope: _recordScope,
@@ -2748,6 +2761,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
       MaterialPageRoute<bool>(
         builder: (context) => DynamicRecordFormPage(
           store: widget.store,
+          applicationService: _applications,
           queue: widget.queue,
           moduleId: widget.moduleId,
           definition: _definition,
@@ -2771,6 +2785,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
       MaterialPageRoute<bool>(
         builder: (context) => DynamicRecordDetailsPage(
           store: widget.store,
+          applicationService: _applications,
           queue: widget.queue,
           moduleId: widget.moduleId,
           definition: _definition,

@@ -4,6 +4,8 @@ class ExtensionStudioPage extends StatefulWidget {
   const ExtensionStudioPage({
     required this.store,
     required this.queue,
+    this.standaloneMode = false,
+    this.applicationService,
     this.credentialVault,
     this.onSignOut,
     this.onAccountSettings,
@@ -21,6 +23,8 @@ class ExtensionStudioPage extends StatefulWidget {
 
   final LocalExtensionStore store;
   final LocalCommandQueue queue;
+  final bool standaloneMode;
+  final LocalApplicationService? applicationService;
   final HostCredentialVault? credentialVault;
   final VoidCallback? onSignOut;
   final VoidCallback? onAccountSettings;
@@ -35,6 +39,9 @@ class ExtensionStudioPage extends StatefulWidget {
 }
 
 class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
+  LocalApplicationService get _applications =>
+      widget.applicationService ?? LocalApplicationService(widget.store);
+
   bool _loading = true;
   List<LocalExtension> _extensions = const [];
   HostConnectionProfile? _hostProfile;
@@ -55,7 +62,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
       _workspaceNavigator.currentState ?? Navigator.of(context);
 
   Future<void> _refreshWorkspaceQueue() async {
-    if (_queueReading || !mounted) return;
+    if (widget.standaloneMode || _queueReading || !mounted) return;
     _queueReading = true;
     try {
       final entries = await widget.queue.list(limit: 1000);
@@ -124,7 +131,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
     super.initState();
     _load();
     final interval = widget.workspacePollInterval;
-    if (interval != null) {
+    if (interval != null && !widget.standaloneMode) {
       _workspaceTimer = Timer.periodic(interval, (_) {
         if (!mounted) return;
         if (!_identityChecking) unawaited(_refreshHostIdentity());
@@ -143,6 +150,21 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
   Future<void> _load() async {
     _hostSetupCapability = null;
     try {
+      if (widget.standaloneMode) {
+        final extensions = await _applications.listExtensions();
+        if (!mounted) return;
+        setState(() {
+          _extensions = extensions;
+          _hostProfile = null;
+          _hostIdentity = null;
+          _accountLabel = null;
+          _connectionState = 'Local workspace';
+          _loading = false;
+          _loadError = null;
+          _queueRecoveryWarning = null;
+        });
+        return;
+      }
       final values = await Future.wait<Object?>([
         widget.store.listExtensions(),
         widget.store.getHostProfile(),
@@ -723,7 +745,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
     );
     if (values == null) return;
     try {
-      await widget.store.createExtension(
+      await _applications.createExtension(
         moduleId: values.moduleId,
         displayName: values.displayName,
         description: values.description,
@@ -820,7 +842,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         ),
       );
       if (install != true) return;
-      await widget.store.installBundle(bundle);
+      await _applications.installBundle(bundle);
       await _load();
       if (!mounted) return;
       _message('Package installed locally as a draft.');
@@ -1073,7 +1095,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         ),
       );
       if (install != true) return;
-      await widget.store.installBundle(bundle);
+      await _applications.installBundle(bundle);
       await _load();
       if (!mounted) return;
       _message('Host-approved extension installed as a local draft.');
@@ -1088,6 +1110,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
       MaterialPageRoute<void>(
         builder: (context) => ExtensionDetailsPage(
           store: widget.store,
+          applicationService: _applications,
           queue: widget.queue,
           moduleId: moduleId,
           scope: widget.scope,
@@ -1311,10 +1334,11 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
     context,
     id: 'home',
     title: 'Your workspace',
-    description:
-        'Open your applications, continue local work, or check synchronization.',
+    description: widget.standaloneMode
+        ? 'Create and use business applications stored on this computer.'
+        : 'Open your applications, continue local work, or check synchronization.',
     children: [
-      if (_queueRecoveryWarning != null)
+      if (!widget.standaloneMode && _queueRecoveryWarning != null)
         _StateCard(
           icon: Icons.warning_amber_outlined,
           title: context.ventioText(
@@ -1333,8 +1357,10 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
           VentioWorkspaceAction(
             label: 'Applications',
             icon: Icons.apps_outlined,
-            description: 'Open authorized modules and records.',
-            onPressed: _workspaceAvailable
+            description: widget.standaloneMode
+                ? 'Create applications and manage local records.'
+                : 'Open authorized modules and records.',
+            onPressed: (_workspaceAvailable || widget.standaloneMode)
                 ? () => VentioWorkspaceShell.selectSection(
                     context,
                     'applications',
@@ -1349,7 +1375,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
               onPressed: () =>
                   VentioWorkspaceShell.selectSection(context, 'workspaces'),
             ),
-          _workspaceQueue(context),
+          if (!widget.standaloneMode) _workspaceQueue(context),
         ],
       ),
     ],
@@ -1390,6 +1416,18 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
   );
 
   Widget _workspaceArea(BuildContext context, {required bool applications}) {
+    if (widget.standaloneMode) {
+      return applications
+          ? _workspaceStudio(context)
+          : _workspaceContent(
+              context,
+              id: 'workspaces',
+              title: 'Workspaces',
+              description:
+                  'Additional local workspace views are planned for later stages.',
+              children: const [],
+            );
+    }
     final profile = _hostProfile;
     final vault = widget.credentialVault;
     if (!_workspaceAvailable || profile == null || vault == null) {
@@ -1562,7 +1600,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
             _canReviewExtensions ||
             _canReadHostStatus);
     final connectionLabel = _hostProfile == null
-        ? 'Local device'
+        ? (widget.standaloneMode ? 'Local workspace' : 'Local device')
         : _connectionState;
     return VentioWorkspaceShell(
       navigatorKey: _workspaceNavigator,
@@ -1599,20 +1637,22 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
           parentId: 'applications',
           builder: _workspaceStudio,
         ),
-        VentioWorkspaceSection(
-          id: 'workspaces',
-          label: 'Workspaces',
-          icon: Icons.space_dashboard_outlined,
-          builder: (context) => _workspaceArea(context, applications: false),
-        ),
-        VentioWorkspaceSection(
-          id: 'synchronization',
-          label: 'Synchronization',
-          icon: Icons.sync_alt_outlined,
-          parentId: 'workspaces',
-          builder: _workspaceSynchronization,
-        ),
-        if (canAdminister)
+        if (!widget.standaloneMode)
+          VentioWorkspaceSection(
+            id: 'workspaces',
+            label: 'Workspaces',
+            icon: Icons.space_dashboard_outlined,
+            builder: (context) => _workspaceArea(context, applications: false),
+          ),
+        if (!widget.standaloneMode)
+          VentioWorkspaceSection(
+            id: 'synchronization',
+            label: 'Synchronization',
+            icon: Icons.sync_alt_outlined,
+            parentId: 'workspaces',
+            builder: _workspaceSynchronization,
+          ),
+        if (!widget.standaloneMode && canAdminister)
           VentioWorkspaceSection(
             id: 'administration',
             label: 'Administration',
