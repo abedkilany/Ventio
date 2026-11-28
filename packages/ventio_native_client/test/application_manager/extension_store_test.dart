@@ -27,6 +27,86 @@ Map<String, dynamic> _textField({
   'labelKey': 'asset_register.asset.${name.toLowerCase()}',
 };
 
+Map<String, dynamic> _customField({
+  String moduleId = _moduleId,
+  String docTypeName = 'Asset',
+  String name = 'custom_serial_number',
+  String type = 'text',
+  bool required = false,
+  String? readPermission,
+  String? writePermission,
+}) {
+  final namespace = moduleId.toLowerCase().replaceAll(
+    RegExp(r'[^a-z0-9]+'),
+    '_',
+  );
+  return {
+    'name': name,
+    'type': type,
+    'required': required,
+    if (type == 'text') 'maxLength': 80,
+    'label': name,
+    'labelKey':
+        'extension.$namespace.custom.${docTypeName.toLowerCase()}.field.$name.label',
+    'readPermission': ?readPermission,
+    'writePermission': ?writePermission,
+  };
+}
+
+Map<String, dynamic> _withCustomFields(
+  Map<String, dynamic> metadata,
+  List<Map<String, dynamic>> customFields,
+) {
+  final result = jsonDecode(jsonEncode(metadata)) as Map<String, dynamic>;
+  final previousCustomRaw = result['customFields'];
+  final previousCustom = previousCustomRaw is List
+      ? previousCustomRaw
+            .whereType<Map>()
+            .map((field) => field['name'])
+            .whereType<String>()
+            .toSet()
+      : <String>{};
+  final baseFields = (result['fields'] as List)
+      .cast<Map>()
+      .where((field) => !previousCustom.contains(field['name']))
+      .map((field) => Map<String, dynamic>.from(field))
+      .toList();
+  final nextCustomNames = customFields.map((field) => field['name']).toSet();
+  result['fields'] = [
+    ...baseFields,
+    ...customFields.map((field) => Map<String, dynamic>.from(field)),
+  ];
+  result['customFields'] = customFields
+      .map((field) => Map<String, dynamic>.from(field))
+      .toList();
+  final rawUi = result['ui'];
+  final ui = Map<String, dynamic>.from(
+    rawUi is Map ? rawUi : const <String, dynamic>{},
+  );
+  final baseNames = baseFields.map((field) => field['name'] as String).toList();
+  for (final key in const ['listColumns', 'formFields', 'detailFields']) {
+    final configuredRaw = ui[key];
+    final List<dynamic> configuredSource;
+    if (configuredRaw is List) {
+      configuredSource = configuredRaw;
+    } else if (key == 'listColumns') {
+      configuredSource = baseNames.take(4).toList();
+    } else {
+      configuredSource = baseNames;
+    }
+    final configured = configuredSource
+        .whereType<String>()
+        .where((name) => !previousCustom.contains(name))
+        .toList();
+    for (final name in nextCustomNames) {
+      if (!configured.contains(name)) configured.add(name);
+    }
+    ui[key] = configured;
+  }
+  result['ui'] = ui;
+  return result;
+}
+
 Map<String, dynamic> _docType({
   String moduleId = _moduleId,
   String name = 'Asset',
@@ -3124,6 +3204,445 @@ void main() {
         recordId: 'child-1',
       );
       expect(child.values['parentAsset'], 'parent-1');
+    },
+  );
+
+  test(
+    'Custom fields persist in an owner-bound overlay without rewriting base metadata',
+    () async {
+      await createActiveExtension();
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        values: {'name': 'Existing press'},
+        recordId: 'asset-before-customization',
+      );
+      final path =
+          '${directory.path}${Platform.pathSeparator}extensions.sqlite3';
+      await store.close();
+      final beforeDatabase = await databaseFactoryFfi.openDatabase(
+        path,
+        options: OpenDatabaseOptions(version: 16),
+      );
+      final baseBefore = (await beforeDatabase.query(
+        'local_extension_doctypes',
+        columns: const ['metadata_json'],
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: [_moduleId, 'Asset'],
+      )).single['metadata_json'];
+      await beforeDatabase.close();
+      await openStore();
+
+      final base = (await store.getDocType(_moduleId, 'Asset'))!;
+      final field = _customField();
+      await store.saveDocType(_withCustomFields(base, [field]));
+      final effective = (await store.getDocType(_moduleId, 'Asset'))!;
+      expect(
+        (effective['fields'] as List).cast<Map>().map((item) => item['name']),
+        ['name', 'custom_serial_number'],
+      );
+      expect(effective['customFields'], [field]);
+      expect(
+        (await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'asset-before-customization',
+          scope: _scope,
+        ))!.values,
+        {'name': 'Existing press'},
+      );
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        values: {'name': 'New press', 'custom_serial_number': 'SN-101'},
+        recordId: 'asset-with-custom-field',
+      );
+      final exported = await store.exportBundle(_moduleId);
+      expect(
+        (exported.docTypeJson.single['fields'] as List).cast<Map>().any(
+          (item) => item['name'] == 'custom_serial_number',
+        ),
+        isTrue,
+      );
+
+      await store.close();
+      final afterDatabase = await databaseFactoryFfi.openDatabase(
+        path,
+        options: OpenDatabaseOptions(version: 16),
+      );
+      try {
+        final row = (await afterDatabase.query(
+          'local_extension_doctypes',
+          columns: const ['metadata_json', 'custom_fields_json'],
+          where: 'module_id = ? AND doctype_name = ?',
+          whereArgs: [_moduleId, 'Asset'],
+        )).single;
+        expect(row['metadata_json'], baseBefore);
+        final overlay = jsonDecode(row['custom_fields_json']! as String) as Map;
+        expect(overlay['contractVersion'], 1);
+        expect(overlay['moduleId'], _moduleId);
+        expect(overlay['docType'], 'Asset');
+        expect(
+          (overlay['fields'] as List).single['name'],
+          'custom_serial_number',
+        );
+      } finally {
+        await afterDatabase.close();
+      }
+      await openStore();
+      expect((await store.getDocType(_moduleId, 'Asset'))!['customFields'], [
+        field,
+      ]);
+      expect(
+        (await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'asset-with-custom-field',
+          scope: _scope,
+        ))!.values,
+        {'name': 'New press', 'custom_serial_number': 'SN-101'},
+      );
+    },
+  );
+
+  test(
+    'Custom field collisions and invalid overlays roll back atomically',
+    () async {
+      const collisionId = 'custom_serial_number';
+      final base = _docType(
+        fields: [
+          _textField(),
+          _textField(name: collisionId, required: false),
+        ],
+      );
+      await createActiveExtension(docType: base);
+      final extensionBefore = (await store.getExtension(_moduleId))!;
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        values: {'name': 'Collision fixture', collisionId: 'base-value'},
+        recordId: 'asset-custom-collision',
+      );
+      final original = await store.getDocType(_moduleId, 'Asset');
+
+      await expectLater(
+        store.saveDocType(
+          _withCustomFields(original!, [_customField(name: collisionId)]),
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'CUSTOM_FIELD_ID_COLLISION',
+          ),
+        ),
+      );
+      final requiredField = _customField(name: 'custom_required')
+        ..['required'] = true;
+      await expectLater(
+        store.saveDocType(_withCustomFields(original, [requiredField])),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'INVALID_CUSTOM_FIELD',
+          ),
+        ),
+      );
+      final permissionOverride = _customField(
+        name: 'custom_permission_override',
+        readPermission: 'extension.com_example_asset_register.asset.read',
+        writePermission: 'extension.com_example_asset_register.asset.update',
+      );
+      await expectLater(
+        store.saveDocType(_withCustomFields(original, [permissionOverride])),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'INVALID_CUSTOM_FIELD',
+          ),
+        ),
+      );
+      final unsupportedType = _customField(
+        name: 'custom_reference',
+        type: 'reference',
+      )..['referenceTo'] = 'Asset';
+      await expectLater(
+        store.saveDocType(_withCustomFields(original, [unsupportedType])),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'INVALID_CUSTOM_FIELD',
+          ),
+        ),
+      );
+      expect(await store.getDocType(_moduleId, 'Asset'), original);
+      final extensionAfter = (await store.getExtension(_moduleId))!;
+      expect(
+        [
+          extensionAfter.moduleId,
+          extensionAfter.displayName,
+          extensionAfter.description,
+          extensionAfter.version,
+          extensionAfter.dependencies,
+          extensionAfter.reportDefinitions,
+          extensionAfter.printFormatDefinitions,
+          extensionAfter.state,
+          extensionAfter.updatedAtUtc,
+        ],
+        [
+          extensionBefore.moduleId,
+          extensionBefore.displayName,
+          extensionBefore.description,
+          extensionBefore.version,
+          extensionBefore.dependencies,
+          extensionBefore.reportDefinitions,
+          extensionBefore.printFormatDefinitions,
+          extensionBefore.state,
+          extensionBefore.updatedAtUtc,
+        ],
+      );
+      expect(
+        (await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'asset-custom-collision',
+          scope: _scope,
+        ))!.values,
+        {'name': 'Collision fixture', collisionId: 'base-value'},
+      );
+    },
+  );
+
+  test(
+    'Custom-field overlay writes require the authenticated local owner',
+    () async {
+      final path =
+          '${directory.path}${Platform.pathSeparator}owner-custom-fields.sqlite3';
+      await store.close();
+      store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfi,
+        path: path,
+        clock: () => DateTime.utc(2026, 10, 24, 2, sequence++),
+        enforceLocalIdentity: true,
+      );
+      await store.createLocalWorkspace(
+        workspaceName: 'Local owner workspace',
+        ownerDisplayName: 'Local Owner',
+        username: 'local.owner',
+        password: 'Correct-Horse-Battery-7!',
+      );
+      await store.createExtension(
+        moduleId: _moduleId,
+        displayName: 'Asset Register',
+        description: 'Track equipment assigned to each branch.',
+      );
+      await store.saveDocType(_docType());
+      await store.activate(_moduleId);
+      final base = (await store.getDocType(_moduleId, 'Asset'))!;
+
+      store.signOutLocalOwner();
+      await expectLater(
+        store.saveDocType(_withCustomFields(base, [_customField()])),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_AUTH_REQUIRED',
+          ),
+        ),
+      );
+
+      expect(
+        await store.authenticateLocalOwner(
+          username: 'local.owner',
+          password: 'Correct-Horse-Battery-7!',
+        ),
+        isNotNull,
+      );
+      expect(await store.getDocType(_moduleId, 'Asset'), base);
+    },
+  );
+
+  test('Custom field order and values survive SQLite reopen', () async {
+    await createActiveExtension();
+    final base = (await store.getDocType(_moduleId, 'Asset'))!;
+    final first = _customField(name: 'custom_first');
+    final second = _customField(name: 'custom_second');
+    await store.saveDocType(_withCustomFields(base, [first, second]));
+    await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      scope: _scope,
+      values: {
+        'name': 'Ordered fields',
+        'custom_first': 'first value',
+        'custom_second': 'second value',
+      },
+      recordId: 'asset-custom-order',
+    );
+
+    final current = (await store.getDocType(_moduleId, 'Asset'))!;
+    await store.saveDocType(_withCustomFields(current, [second, first]));
+    await store.close();
+    await openStore();
+
+    final restored = (await store.getDocType(_moduleId, 'Asset'))!;
+    expect(
+      (restored['fields'] as List).cast<Map>().map((field) => field['name']),
+      ['name', 'custom_second', 'custom_first'],
+    );
+    expect(
+      (restored['customFields'] as List).cast<Map>().map(
+        (field) => field['name'],
+      ),
+      ['custom_second', 'custom_first'],
+    );
+    expect(
+      (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-custom-order',
+        scope: _scope,
+      ))!.values,
+      {
+        'name': 'Ordered fields',
+        'custom_first': 'first value',
+        'custom_second': 'second value',
+      },
+    );
+  });
+
+  test(
+    'Custom-field removal permits unused fields and rejects stored keys',
+    () async {
+      await createActiveExtension();
+      final original = (await store.getDocType(_moduleId, 'Asset'))!;
+      final used = _customField(name: 'custom_used');
+      final unused = _customField(name: 'custom_unused');
+      await store.saveDocType(_withCustomFields(original, [used, unused]));
+      final record = await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        values: {'name': 'Removable overlay'},
+        recordId: 'asset-custom-removal',
+      );
+
+      var effective = (await store.getDocType(_moduleId, 'Asset'))!;
+      await store.saveDocType(_withCustomFields(effective, [used]));
+      effective = (await store.getDocType(_moduleId, 'Asset'))!;
+      expect(
+        (effective['customFields'] as List).cast<Map>().single['name'],
+        'custom_used',
+      );
+
+      var saved = await store.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: record.recordId,
+        scope: _scope,
+        expectedRevision: record.revision,
+        values: {'custom_used': 'stored value'},
+      );
+      await expectLater(
+        store.saveDocType(_withCustomFields(effective, const [])),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'CUSTOM_FIELD_DATA_IN_USE',
+          ),
+        ),
+      );
+      saved = await store.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: record.recordId,
+        scope: _scope,
+        expectedRevision: saved.revision,
+        values: {'custom_used': null},
+      );
+      await expectLater(
+        store.saveDocType(_withCustomFields(effective, const [])),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'CUSTOM_FIELD_DATA_IN_USE',
+          ),
+        ),
+      );
+      expect((await store.getDocType(_moduleId, 'Asset'))!['customFields'], [
+        used,
+      ]);
+      expect(saved.values, {'name': 'Removable overlay', 'custom_used': null});
+    },
+  );
+
+  test(
+    'Version-fifteen local stores gain the empty custom-field overlay column',
+    () async {
+      final path =
+          '${directory.path}${Platform.pathSeparator}legacy-v15.sqlite3';
+      final metadata = _docType();
+      final legacy = await databaseFactoryFfi.openDatabase(
+        path,
+        options: OpenDatabaseOptions(
+          version: 15,
+          onCreate: (database, version) async {
+            await database.execute('''
+            CREATE TABLE local_extension_doctypes (
+              module_id TEXT NOT NULL,
+              doctype_name TEXT NOT NULL,
+              schema_version INTEGER NOT NULL,
+              metadata_json TEXT NOT NULL,
+              PRIMARY KEY (module_id, doctype_name)
+            )
+          ''');
+            await database.insert('local_extension_doctypes', {
+              'module_id': _moduleId,
+              'doctype_name': 'Asset',
+              'schema_version': 1,
+              'metadata_json': canonicalJson(metadata),
+            });
+          },
+        ),
+      );
+      await legacy.close();
+
+      final migrated = await LocalExtensionStore.open(
+        factory: databaseFactoryFfi,
+        path: path,
+      );
+      try {
+        expect(await migrated.getDocType(_moduleId, 'Asset'), metadata);
+      } finally {
+        await migrated.close();
+      }
+      final current = await databaseFactoryFfi.openDatabase(
+        path,
+        options: OpenDatabaseOptions(version: 16),
+      );
+      try {
+        final columns = await current.rawQuery(
+          'PRAGMA table_info(local_extension_doctypes)',
+        );
+        expect(
+          columns.map((column) => column['name']),
+          contains('custom_fields_json'),
+        );
+        final row = (await current.query('local_extension_doctypes')).single;
+        expect(row['custom_fields_json'], '[]');
+        expect(row['metadata_json'], canonicalJson(metadata));
+      } finally {
+        await current.close();
+      }
     },
   );
 

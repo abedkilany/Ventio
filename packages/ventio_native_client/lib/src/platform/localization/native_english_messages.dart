@@ -391,6 +391,9 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.add_default': 'Add default',
   'native.ui.add_doctype': 'Add DocType',
   'native.ui.add_field': 'Add field',
+  'native.ui.add_custom_field': 'Add custom field',
+  'native.ui.move_custom_field_up': 'Move custom field up',
+  'native.ui.move_custom_field_down': 'Move custom field down',
   'native.ui.add_field_rename': 'Add field rename',
   'native.ui.add_fields_to_configure_this_layout':
       'Add fields to configure this layout.',

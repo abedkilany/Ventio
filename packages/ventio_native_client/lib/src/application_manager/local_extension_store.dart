@@ -9,6 +9,7 @@ part 'parts/extension_store_validation.part.dart';
 
 const _extensionsTable = 'local_extensions';
 const _docTypesTable = 'local_extension_doctypes';
+const _customFieldsJsonColumn = 'custom_fields_json';
 const _recordsTable = 'local_extension_records';
 const _hostProfileTable = 'local_host_profile';
 const _hostRecordDenialsTable = 'local_host_record_read_denials';
@@ -94,7 +95,7 @@ class LocalExtensionStore {
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 15,
+        version: 16,
         singleInstance: singleInstance,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
@@ -126,6 +127,7 @@ class LocalExtensionStore {
               doctype_name TEXT NOT NULL,
               schema_version INTEGER NOT NULL CHECK (schema_version > 0),
               metadata_json TEXT NOT NULL,
+              custom_fields_json TEXT NOT NULL DEFAULT '[]',
               PRIMARY KEY (module_id, doctype_name),
               FOREIGN KEY (module_id) REFERENCES $_extensionsTable(module_id)
                 ON DELETE CASCADE
@@ -419,6 +421,18 @@ class LocalExtensionStore {
           }
           if (oldVersion < 15) {
             await _createLocalIdentityTables(database);
+          }
+          if (oldVersion < 16) {
+            final table = await database.rawQuery(
+              "SELECT name FROM sqlite_master WHERE type='table' AND name=?",
+              [_docTypesTable],
+            );
+            if (table.isNotEmpty) {
+              await database.execute('''
+                ALTER TABLE $_docTypesTable
+                ADD COLUMN $_customFieldsJsonColumn TEXT NOT NULL DEFAULT '[]'
+              ''');
+            }
           }
         },
       ),
@@ -1048,7 +1062,13 @@ class LocalExtensionStore {
     final namespace =
         'extension.${moduleId.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}';
     final exportDocTypes = docTypes
-        .map((type) => jsonDecode(jsonEncode(type)) as Map<String, dynamic>)
+        .map((type) {
+          final exported = jsonDecode(jsonEncode(type)) as Map<String, dynamic>;
+          // Custom-field ownership is local persistence metadata. The bundle
+          // schema receives the effective field list, not this local overlay.
+          exported.remove('customFields');
+          return exported;
+        })
         .toList(growable: false);
     final exportReports = extension.reportDefinitions
         .map((report) => jsonDecode(jsonEncode(report)) as Map<String, dynamic>)
@@ -1083,7 +1103,10 @@ class LocalExtensionStore {
         );
       }
       final existing = catalog[key];
-      return existing != null && existing != label ? fallbackKey : key;
+      return existing != null && existing != label ||
+              !key.startsWith('$namespace.')
+          ? fallbackKey
+          : key;
     }
 
     final displayNameKey = '$namespace.module.name';
@@ -1374,8 +1397,26 @@ class LocalExtensionStore {
         }
         for (final entry in existingByName.entries) {
           final next = incomingByName[entry.key]!;
-          final previousDefinition = DocTypeDefinition.fromJson(entry.value);
-          final nextDefinition = DocTypeDefinition.fromJson(next);
+          final overlayRows = await transaction.query(
+            _docTypesTable,
+            columns: const [_customFieldsJsonColumn],
+            where: 'module_id = ? AND doctype_name = ?',
+            whereArgs: [moduleId, entry.key],
+            limit: 1,
+          );
+          final customFields = overlayRows.isEmpty
+              ? const <Map<String, dynamic>>[]
+              : _customFieldsFromStorage(
+                  overlayRows.single[_customFieldsJsonColumn],
+                  moduleId: moduleId,
+                  docTypeName: entry.key,
+                );
+          final previousDefinition = DocTypeDefinition.fromJson(
+            _effectiveDocTypeMetadata(entry.value, customFields),
+          );
+          final nextDefinition = DocTypeDefinition.fromJson(
+            _effectiveDocTypeMetadata(next, customFields),
+          );
           _validateDefinition(nextDefinition);
           if (nextDefinition.schemaVersion < previousDefinition.schemaVersion) {
             throw const ExtensionStoreException(
@@ -1504,11 +1545,29 @@ class LocalExtensionStore {
             'metadata_json': canonicalJson(entry.value),
           });
         } else if (canonicalJson(previous) != canonicalJson(entry.value)) {
-          final previousDefinition = DocTypeDefinition.fromJson(previous);
+          final overlayRows = await transaction.query(
+            _docTypesTable,
+            columns: const [_customFieldsJsonColumn],
+            where: 'module_id = ? AND doctype_name = ?',
+            whereArgs: [moduleId, entry.key],
+            limit: 1,
+          );
+          final customFields = overlayRows.isEmpty
+              ? const <Map<String, dynamic>>[]
+              : _customFieldsFromStorage(
+                  overlayRows.single[_customFieldsJsonColumn],
+                  moduleId: moduleId,
+                  docTypeName: entry.key,
+                );
+          final previousDefinition = DocTypeDefinition.fromJson(
+            _effectiveDocTypeMetadata(previous, customFields),
+          );
           await _migrateLocalRecords(
             transaction,
             previousDefinition: previousDefinition,
-            nextDefinition: definition,
+            nextDefinition: DocTypeDefinition.fromJson(
+              _effectiveDocTypeMetadata(entry.value, customFields),
+            ),
             now: now,
           );
           await transaction.update(
@@ -1596,13 +1655,23 @@ class LocalExtensionStore {
     _requireLocalPermission('platform.extensions.read');
     final rows = await _database.query(
       _docTypesTable,
-      columns: const ['metadata_json'],
+      columns: const ['doctype_name', 'metadata_json', _customFieldsJsonColumn],
       where: 'module_id = ?',
       whereArgs: [moduleId],
       orderBy: 'doctype_name COLLATE NOCASE',
     );
     return List.unmodifiable(
-      rows.map((row) => _decodeMap(row['metadata_json'])),
+      rows.map((row) {
+        final customFields = _customFieldsFromStorage(
+          row[_customFieldsJsonColumn],
+          moduleId: moduleId,
+          docTypeName: row['doctype_name']! as String,
+        );
+        return _effectiveDocTypeMetadata(
+          _decodeMap(row['metadata_json']),
+          customFields,
+        );
+      }),
     );
   }
 
@@ -1614,18 +1683,82 @@ class LocalExtensionStore {
     _requireLocalPermission('platform.extensions.read');
     final rows = await _database.query(
       _docTypesTable,
-      columns: const ['metadata_json'],
+      columns: const ['metadata_json', _customFieldsJsonColumn],
       where: 'module_id = ? AND doctype_name = ?',
       whereArgs: [moduleId, docTypeName],
       limit: 1,
     );
-    return rows.isEmpty ? null : _decodeMap(rows.single['metadata_json']);
+    if (rows.isEmpty) return null;
+    final customFields = _customFieldsFromStorage(
+      rows.single[_customFieldsJsonColumn],
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+    );
+    return _effectiveDocTypeMetadata(
+      _decodeMap(rows.single['metadata_json']),
+      customFields,
+    );
   }
 
   Future<void> saveDocType(Map<String, dynamic> metadata) async {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.manage');
-    final definition = DocTypeDefinition.fromJson(metadata);
+    final input = jsonDecode(jsonEncode(metadata)) as Map<String, dynamic>;
+    if (input.containsKey('customFields') && input['customFields'] is! List) {
+      throw const ExtensionStoreException(
+        'INVALID_CUSTOM_FIELD_OVERLAY',
+        'Custom fields must be a declarative field list.',
+      );
+    }
+    if (input['customFields'] is List &&
+        input['moduleId'] is String &&
+        input['name'] is String) {
+      final rows = await _database.query(
+        _docTypesTable,
+        columns: const [_customFieldsJsonColumn],
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: [input['moduleId'], input['name']],
+        limit: 1,
+      );
+      if (rows.isNotEmpty) {
+        final previousFields = _customFieldsFromStorage(
+          rows.single[_customFieldsJsonColumn],
+          moduleId: input['moduleId']! as String,
+          docTypeName: input['name']! as String,
+        );
+        final nextNames = (input['customFields'] as List)
+            .whereType<Map>()
+            .map((field) => field['name'])
+            .whereType<String>()
+            .toSet();
+        final removedNames = previousFields
+            .map((field) => field['name'] as String)
+            .where((name) => !nextNames.contains(name))
+            .toSet();
+        _removeCustomFieldsFromLayout(input, removedNames);
+      }
+    }
+    if (input['customFields'] is List && input['fields'] is List) {
+      final customNames = (input['customFields'] as List)
+          .whereType<Map>()
+          .map((field) => field['name'])
+          .whereType<String>()
+          .toSet();
+      final counts = <String, int>{};
+      for (final field in (input['fields'] as List).whereType<Map>()) {
+        final name = field['name'];
+        if (name is String && customNames.contains(name)) {
+          counts.update(name, (count) => count + 1, ifAbsent: () => 1);
+        }
+      }
+      if (counts.values.any((count) => count > 1)) {
+        throw const ExtensionStoreException(
+          'CUSTOM_FIELD_ID_COLLISION',
+          'A custom field ID cannot occur more than once in the effective schema.',
+        );
+      }
+    }
+    final definition = DocTypeDefinition.fromJson(input);
     if (definition.kind != 'operational') {
       throw const ExtensionStoreException(
         'UNSUPPORTED_DOCTYPE_KIND',
@@ -1633,61 +1766,179 @@ class LocalExtensionStore {
       );
     }
     _validateDefinition(definition);
-    final normalized = jsonDecode(jsonEncode(metadata)) as Map<String, dynamic>;
     final now = _now();
+    await _runLocalWriteTransaction(
+      (transaction) => _saveDocTypeInTransaction(
+        transaction,
+        input: input,
+        definition: definition,
+        now: now,
+      ),
+    );
+  }
 
-    await _runLocalWriteTransaction((transaction) async {
-      final extensions = await transaction.query(
-        _extensionsTable,
-        where: 'module_id = ?',
-        whereArgs: [definition.moduleId],
-        limit: 1,
+  Future<void> _saveDocTypeInTransaction(
+    Transaction transaction, {
+    required Map<String, dynamic> input,
+    required DocTypeDefinition definition,
+    required String now,
+  }) async {
+    final moduleId = definition.moduleId;
+    final extensions = await transaction.query(
+      _extensionsTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      limit: 1,
+    );
+    if (extensions.isEmpty) {
+      throw const ExtensionStoreException(
+        'UNKNOWN_MODULE',
+        'Create the extension before adding DocTypes.',
       );
-      if (extensions.isEmpty) {
-        throw const ExtensionStoreException(
-          'UNKNOWN_MODULE',
-          'Create the extension before adding DocTypes.',
+    }
+    final oldRows = await transaction.query(
+      _docTypesTable,
+      columns: const ['metadata_json', _customFieldsJsonColumn],
+      where: 'module_id = ? AND doctype_name = ?',
+      whereArgs: [moduleId, definition.name],
+      limit: 1,
+    );
+    final knownRows = await transaction.query(
+      _docTypesTable,
+      columns: const ['doctype_name'],
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+    );
+    final knownNames =
+        knownRows.map((row) => row['doctype_name']! as String).toSet()
+          ..add(definition.name);
+    for (final field in definition.allFields.where(
+      (item) => item.type == 'reference',
+    )) {
+      if (!knownNames.contains(field.referenceTo)) {
+        throw ExtensionStoreException(
+          'UNKNOWN_RELATION_TARGET',
+          '${field.name} refers to an unknown DocType: ${field.referenceTo}',
         );
       }
-      final oldRows = await transaction.query(
-        _docTypesTable,
-        where: 'module_id = ? AND doctype_name = ?',
-        whereArgs: [definition.moduleId, definition.name],
-        limit: 1,
-      );
-      final existingNames = await transaction.query(
-        _docTypesTable,
-        columns: const ['doctype_name'],
-        where: 'module_id = ?',
-        whereArgs: [definition.moduleId],
-      );
-      final knownNames =
-          existingNames.map((row) => row['doctype_name']! as String).toSet()
-            ..add(definition.name);
-      for (final field in definition.allFields.where(
-        (item) => item.type == 'reference',
-      )) {
-        if (!knownNames.contains(field.referenceTo)) {
-          throw ExtensionStoreException(
-            'UNKNOWN_RELATION_TARGET',
-            '${field.name} refers to an unknown DocType: ${field.referenceTo}',
+    }
+
+    final previousBaseJson = oldRows.isEmpty
+        ? null
+        : _decodeMap(oldRows.single['metadata_json']);
+    final previousCustomFields = oldRows.isEmpty
+        ? const <Map<String, dynamic>>[]
+        : _customFieldsFromStorage(
+            oldRows.single[_customFieldsJsonColumn],
+            moduleId: moduleId,
+            docTypeName: definition.name,
           );
-        }
+    final customFields = input.containsKey('customFields')
+        ? (input['customFields'] as List)
+              .map((item) {
+                if (item is! Map) {
+                  throw const ExtensionStoreException(
+                    'INVALID_CUSTOM_FIELD_OVERLAY',
+                    'Custom fields must be metadata objects.',
+                  );
+                }
+                return Map<String, dynamic>.from(item);
+              })
+              .toList(growable: false)
+        : previousCustomFields;
+    final customNames = customFields
+        .map((field) => field['name'] as String?)
+        .whereType<String>()
+        .toSet();
+    if (previousBaseJson == null && customFields.isNotEmpty) {
+      throw const ExtensionStoreException(
+        'CUSTOMIZATION_BASE_REQUIRED',
+        'Add custom fields to an existing DocType base definition.',
+      );
+    }
+    if (previousBaseJson != null) {
+      final previousBaseNames = (previousBaseJson['fields'] as List)
+          .whereType<Map>()
+          .map((field) => field['name'])
+          .whereType<String>()
+          .toSet();
+      if (customNames.intersection(previousBaseNames).isNotEmpty) {
+        throw const ExtensionStoreException(
+          'CUSTOM_FIELD_ID_COLLISION',
+          'A base field cannot be reassigned to the custom-field overlay.',
+        );
       }
-      if (oldRows.isNotEmpty) {
-        final oldJson = _decodeMap(oldRows.single['metadata_json']);
-        final previous = DocTypeDefinition.fromJson(oldJson);
-        if (definition.schemaVersion <= previous.schemaVersion) {
+    }
+    final incomingFields = (input['fields'] as List)
+        .map((item) => Map<String, dynamic>.from(item as Map))
+        .toList(growable: false);
+    for (final custom in customFields) {
+      final matches = incomingFields
+          .where((field) => field['name'] == custom['name'])
+          .toList(growable: false);
+      if (matches.length != 1 ||
+          canonicalJson(matches.single) != canonicalJson(custom)) {
+        throw const ExtensionStoreException(
+          'INVALID_CUSTOM_FIELD_OVERLAY',
+          'The effective field list must match its custom-field overlay.',
+        );
+      }
+    }
+    final baseMetadata = Map<String, dynamic>.from(input)
+      ..remove('customFields')
+      ..['fields'] = incomingFields
+          .where((field) => !customNames.contains(field['name']))
+          .toList(growable: false);
+    final customLayoutNames = {
+      ...previousCustomFields.map((field) => field['name'] as String),
+      ...customNames,
+    };
+    _removeCustomFieldsFromLayout(baseMetadata, customLayoutNames);
+    final candidateBase = DocTypeDefinition.fromJson(baseMetadata);
+    _validateDefinition(candidateBase);
+    _validateCustomFieldOverlay(candidateBase, customFields);
+    await _validateCustomFieldTransition(
+      transaction,
+      moduleId: moduleId,
+      docTypeName: definition.name,
+      previousFields: previousCustomFields,
+      nextFields: customFields,
+    );
+
+    final sameBase =
+        previousBaseJson != null &&
+        _sameBaseExceptGeneratedVersion(previousBaseJson, baseMetadata);
+    final nextBaseJson = sameBase ? previousBaseJson : baseMetadata;
+    final nextBase = DocTypeDefinition.fromJson(nextBaseJson);
+    final baseChanged =
+        previousBaseJson != null &&
+        canonicalJson(previousBaseJson) != canonicalJson(nextBaseJson);
+    final nextDefinition = DocTypeDefinition.fromJson(
+      _effectiveDocTypeMetadata(nextBaseJson, customFields),
+    );
+    _validateDefinition(nextDefinition);
+
+    if (oldRows.isNotEmpty) {
+      final previousBase = DocTypeDefinition.fromJson(previousBaseJson!);
+      if (baseChanged) {
+        if (nextBase.schemaVersion <= previousBase.schemaVersion) {
           throw const ExtensionStoreException(
             'SCHEMA_VERSION_REQUIRED',
             'A saved DocType update must increase its schema version.',
           );
         }
-        _validateNonDestructiveUpgrade(previous, definition);
+        final retainedPrevious = _effectiveDocTypeMetadata(
+          previousBaseJson,
+          previousCustomFields
+              .where((field) => customNames.contains(field['name']))
+              .toList(growable: false),
+        );
+        final previousForUpgrade = DocTypeDefinition.fromJson(retainedPrevious);
+        _validateNonDestructiveUpgrade(previousForUpgrade, nextDefinition);
         await _migrateLocalRecords(
           transaction,
-          previousDefinition: previous,
-          nextDefinition: definition,
+          previousDefinition: previousForUpgrade,
+          nextDefinition: nextDefinition,
           now: now,
         );
         final module = LocalExtension.fromRow(extensions.single);
@@ -1695,36 +1946,359 @@ class LocalExtensionStore {
           _extensionsTable,
           {'version': _nextPatch(module.version), 'updated_at_utc': now},
           where: 'module_id = ?',
-          whereArgs: [definition.moduleId],
+          whereArgs: [moduleId],
         );
         await transaction.update(
           _docTypesTable,
           {
-            'schema_version': definition.schemaVersion,
-            'metadata_json': canonicalJson(normalized),
+            'schema_version': nextBase.schemaVersion,
+            'metadata_json': canonicalJson(nextBaseJson),
           },
           where: 'module_id = ? AND doctype_name = ?',
-          whereArgs: [definition.moduleId, definition.name],
+          whereArgs: [moduleId, definition.name],
         );
-        return;
       }
-
-      await transaction.insert(_docTypesTable, {
-        'module_id': definition.moduleId,
-        'doctype_name': definition.name,
-        'schema_version': definition.schemaVersion,
-        'metadata_json': canonicalJson(normalized),
-      });
-      if (existingNames.isNotEmpty) {
-        final module = LocalExtension.fromRow(extensions.single);
+      final previousCustomJson = _encodeCustomFields(
+        moduleId: moduleId,
+        docTypeName: definition.name,
+        fields: previousCustomFields,
+      );
+      final nextCustomJson = _encodeCustomFields(
+        moduleId: moduleId,
+        docTypeName: definition.name,
+        fields: customFields,
+      );
+      if (previousCustomJson != nextCustomJson) {
         await transaction.update(
-          _extensionsTable,
-          {'version': _nextPatch(module.version), 'updated_at_utc': now},
-          where: 'module_id = ?',
-          whereArgs: [definition.moduleId],
+          _docTypesTable,
+          {_customFieldsJsonColumn: nextCustomJson},
+          where: 'module_id = ? AND doctype_name = ?',
+          whereArgs: [moduleId, definition.name],
         );
       }
+      return;
+    }
+
+    await transaction.insert(_docTypesTable, {
+      'module_id': moduleId,
+      'doctype_name': definition.name,
+      'schema_version': nextBase.schemaVersion,
+      'metadata_json': canonicalJson(nextBaseJson),
+      _customFieldsJsonColumn: _encodeCustomFields(
+        moduleId: moduleId,
+        docTypeName: definition.name,
+        fields: customFields,
+      ),
     });
+    if (knownRows.isNotEmpty) {
+      final module = LocalExtension.fromRow(extensions.single);
+      await transaction.update(
+        _extensionsTable,
+        {'version': _nextPatch(module.version), 'updated_at_utc': now},
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+    }
+  }
+
+  List<Map<String, dynamic>> _customFieldsFromStorage(
+    Object? value, {
+    required String moduleId,
+    required String docTypeName,
+  }) {
+    if (value == null || value == '[]') return const [];
+    if (value is! String) {
+      throw const ExtensionStoreException(
+        'INVALID_CUSTOM_FIELD_OVERLAY',
+        'Stored custom-field metadata is invalid.',
+      );
+    }
+    final decoded = jsonDecode(value);
+    if (decoded is List && decoded.isEmpty) return const [];
+    if (decoded is! Map ||
+        decoded['contractVersion'] != 1 ||
+        decoded['moduleId'] != moduleId ||
+        decoded['docType'] != docTypeName ||
+        decoded['fields'] is! List) {
+      throw const ExtensionStoreException(
+        'INVALID_CUSTOM_FIELD_OVERLAY',
+        'Stored custom-field ownership or contract version is invalid.',
+      );
+    }
+    final rawFields = decoded['fields'] as List;
+    if (rawFields.length > 20 || rawFields.any((field) => field is! Map)) {
+      throw const ExtensionStoreException(
+        'INVALID_CUSTOM_FIELD_OVERLAY',
+        'Stored custom fields exceed the limit or contain invalid metadata.',
+      );
+    }
+    return List.unmodifiable(
+      rawFields.map((field) => Map<String, dynamic>.from(field as Map)),
+    );
+  }
+
+  String _encodeCustomFields({
+    required String moduleId,
+    required String docTypeName,
+    required List<Map<String, dynamic>> fields,
+  }) => fields.isEmpty
+      ? '[]'
+      : canonicalJson({
+          'contractVersion': 1,
+          'moduleId': moduleId,
+          'docType': docTypeName,
+          'fields': fields,
+        });
+
+  Map<String, dynamic> _effectiveDocTypeMetadata(
+    Map<String, dynamic> baseMetadata,
+    List<Map<String, dynamic>> customFields,
+  ) {
+    final result = Map<String, dynamic>.from(baseMetadata);
+    result.remove('customFields');
+    if (customFields.isEmpty) return result;
+    final fields = (baseMetadata['fields'] as List)
+        .map((field) => Map<String, dynamic>.from(field as Map))
+        .toList();
+    final names = fields.map((field) => field['name'] as String).toSet();
+    for (final custom in customFields) {
+      final name = custom['name'];
+      if (name is! String || !names.add(name)) {
+        throw const ExtensionStoreException(
+          'CUSTOM_FIELD_ID_COLLISION',
+          'A custom field ID conflicts with a base or custom field.',
+        );
+      }
+      fields.add(Map<String, dynamic>.from(custom));
+    }
+    result['fields'] = fields;
+    result['customFields'] = customFields
+        .map((field) => Map<String, dynamic>.from(field))
+        .toList(growable: false);
+    final baseNames = fields
+        .take(fields.length - customFields.length)
+        .map((field) => field['name'] as String)
+        .toList(growable: false);
+    final ui = baseMetadata['ui'] is Map
+        ? Map<String, dynamic>.from(baseMetadata['ui'] as Map)
+        : <String, dynamic>{
+            'listColumns': baseNames.take(4).toList(),
+            'formFields': baseNames,
+            'detailFields': baseNames,
+          };
+    final customNames = customFields
+        .map((field) => field['name'] as String)
+        .toList(growable: false);
+    for (final key in const ['listColumns', 'formFields', 'detailFields']) {
+      final configured = ui[key] is List
+          ? (ui[key] as List).whereType<String>().toList()
+          : <String>[];
+      for (final name in customNames) {
+        if (!configured.contains(name)) configured.add(name);
+      }
+      ui[key] = configured;
+    }
+    result['ui'] = ui;
+    DocTypeDefinition.fromJson(result);
+    return result;
+  }
+
+  void _removeCustomFieldsFromLayout(
+    Map<String, dynamic> metadata,
+    Set<String> customNames,
+  ) {
+    final uiRaw = metadata['ui'];
+    if (uiRaw is! Map) return;
+    final ui = Map<String, dynamic>.from(uiRaw);
+    final baseNames = (metadata['fields'] as List)
+        .cast<Map>()
+        .map((field) => field['name'] as String)
+        .toList(growable: false);
+    for (final key in const ['listColumns', 'formFields', 'detailFields']) {
+      final value = ui[key];
+      if (value is! List) continue;
+      final retained = value
+          .whereType<String>()
+          .where((name) => !customNames.contains(name))
+          .toList(growable: false);
+      ui[key] = retained.isNotEmpty
+          ? retained
+          : key == 'listColumns'
+          ? baseNames.take(4).toList(growable: false)
+          : baseNames;
+    }
+    metadata['ui'] = ui;
+  }
+
+  bool _sameBaseExceptGeneratedVersion(
+    Map<String, dynamic> previous,
+    Map<String, dynamic> next,
+  ) {
+    Map<String, dynamic> body(Map<String, dynamic> source) {
+      final result = Map<String, dynamic>.from(source)
+        ..remove('schemaVersion')
+        ..remove('migrations')
+        ..remove('customFields');
+      final fields = (source['fields'] as List)
+          .cast<Map>()
+          .map((field) => Map<String, dynamic>.from(field))
+          .toList(growable: false);
+      final names = fields.map((field) => field['name'] as String).toList();
+      final rawUi = source['ui'];
+      final ui = rawUi is Map
+          ? Map<String, dynamic>.from(rawUi)
+          : <String, dynamic>{};
+      ui.putIfAbsent('listColumns', () => names.take(4).toList());
+      ui.putIfAbsent('formFields', () => names);
+      ui.putIfAbsent('detailFields', () => names);
+      ui.putIfAbsent('pageTitle', () => source['label']);
+      ui.putIfAbsent('pageTitleKey', () => source['labelKey']);
+      ui.putIfAbsent('pageIcon', () => 'list');
+      ui.putIfAbsent('pageOrder', () => 0);
+      result['ui'] = ui;
+      result.putIfAbsent('description', () => '');
+      if (result['description'] == '') result.remove('descriptionKey');
+      return result;
+    }
+
+    final oldBody = body(previous);
+    final nextBody = body(next);
+    if (canonicalJson(oldBody) != canonicalJson(nextBody)) return false;
+    final oldMigrations = previous['migrations'] as List? ?? const [];
+    final nextMigrations = next['migrations'] as List? ?? const [];
+    if (canonicalJson(oldMigrations) == canonicalJson(nextMigrations)) {
+      return true;
+    }
+    if (nextMigrations.length != oldMigrations.length + 1 ||
+        canonicalJson(nextMigrations.take(oldMigrations.length).toList()) !=
+            canonicalJson(oldMigrations)) {
+      return false;
+    }
+    final generated = nextMigrations.last;
+    return generated is Map &&
+        generated['fromVersion'] == previous['schemaVersion'] &&
+        generated['toVersion'] == next['schemaVersion'] &&
+        generated['steps'] is List &&
+        (generated['steps'] as List).isEmpty;
+  }
+
+  void _validateCustomFieldOverlay(
+    DocTypeDefinition base,
+    List<Map<String, dynamic>> customFields,
+  ) {
+    if (customFields.isEmpty) return;
+    if (customFields.length > 20 ||
+        base.fields.length + customFields.length > 100) {
+      throw const ExtensionStoreException(
+        'TOO_MANY_CUSTOM_FIELDS',
+        'A DocType may contain at most 20 custom fields and 100 fields total.',
+      );
+    }
+    final baseNames = base.fields.map((field) => field.name).toSet();
+    final names = <String>{};
+    final labelKeys = base.fields.map((field) => field.labelKey).toSet();
+    final namespace = '${_permissionPrefix(base.moduleId)}.custom.';
+    for (final metadata in customFields) {
+      late final FieldDefinition field;
+      try {
+        field = FieldDefinition.fromJson(metadata);
+      } on ContractError catch (error) {
+        throw ExtensionStoreException('INVALID_CUSTOM_FIELD', error.details);
+      }
+      if (!RegExp(r'^custom_[a-z][A-Za-z0-9_]{0,72}$').hasMatch(field.name) ||
+          !names.add(field.name) ||
+          baseNames.contains(field.name)) {
+        throw const ExtensionStoreException(
+          'CUSTOM_FIELD_ID_COLLISION',
+          'Custom field IDs must be unique and cannot replace base field IDs.',
+        );
+      }
+      if (!const {
+            'text',
+            'long_text',
+            'integer',
+            'decimal',
+            'boolean',
+            'date',
+            'datetime',
+          }.contains(field.type) ||
+          field.required ||
+          metadata.containsKey('default') ||
+          field.readOnly ||
+          field.calculation != null ||
+          field.childDocType != null ||
+          field.referenceTo != null ||
+          field.readPermission != null ||
+          field.writePermission != null ||
+          !field.labelKey.startsWith(namespace) ||
+          !labelKeys.add(field.labelKey)) {
+        throw const ExtensionStoreException(
+          'INVALID_CUSTOM_FIELD',
+          'Custom fields must be optional scalar metadata owned by the extension and inherit DocType permissions.',
+        );
+      }
+    }
+  }
+
+  Future<void> _validateCustomFieldTransition(
+    Transaction transaction, {
+    required String moduleId,
+    required String docTypeName,
+    required List<Map<String, dynamic>> previousFields,
+    required List<Map<String, dynamic>> nextFields,
+  }) async {
+    final previousByName = {
+      for (final field in previousFields) field['name'] as String: field,
+    };
+    final nextByName = {
+      for (final field in nextFields) field['name'] as String: field,
+    };
+    const presentationKeys = {
+      'label',
+      'labelKey',
+      'description',
+      'descriptionKey',
+    };
+    Map<String, dynamic> structural(Map<String, dynamic> field) => {
+      for (final entry in field.entries)
+        if (!presentationKeys.contains(entry.key)) entry.key: entry.value,
+    };
+    for (final entry in previousByName.entries) {
+      final updated = nextByName[entry.key];
+      if (updated != null &&
+          canonicalJson(structural(entry.value)) !=
+              canonicalJson(structural(updated))) {
+        throw const ExtensionStoreException(
+          'CUSTOM_FIELD_MIGRATION_REQUIRED',
+          'Changing a saved custom field structure requires the schema migration capability.',
+        );
+      }
+    }
+    final removed = previousByName.keys
+        .where((name) => !nextByName.containsKey(name))
+        .toSet();
+    if (removed.isEmpty) return;
+    final records = await transaction.query(
+      _recordsTable,
+      columns: const ['data_json', 'conflict_data_json'],
+      where: 'module_id = ? AND doctype_name = ?',
+      whereArgs: [moduleId, docTypeName],
+    );
+    for (final row in records) {
+      final values = _decodeMap(row['data_json']);
+      final conflictJson = row['conflict_data_json'];
+      final conflictValues = conflictJson is String
+          ? _decodeMap(conflictJson)
+          : const <String, dynamic>{};
+      if (removed.any(
+        (name) => values.containsKey(name) || conflictValues.containsKey(name),
+      )) {
+        throw const ExtensionStoreException(
+          'CUSTOM_FIELD_DATA_IN_USE',
+          'A custom field containing saved record data cannot be removed before a migration is available.',
+        );
+      }
+    }
   }
 
   Future<({LocalExtension extension, List<DocTypeDefinition> definitions})>
@@ -1746,17 +2320,27 @@ class LocalExtensionStore {
     }
     final docTypeRows = await transaction.query(
       _docTypesTable,
-      columns: const ['metadata_json'],
+      columns: const ['doctype_name', 'metadata_json', _customFieldsJsonColumn],
       where: 'module_id = ?',
       whereArgs: [moduleId],
     );
     return (
       extension: LocalExtension.fromRow(extensionRows.single),
       definitions: docTypeRows
-          .map(
-            (row) =>
-                DocTypeDefinition.fromJson(_decodeMap(row['metadata_json'])),
-          )
+          .map((row) {
+            final docTypeName = row['doctype_name']! as String;
+            final customFields = _customFieldsFromStorage(
+              row[_customFieldsJsonColumn],
+              moduleId: moduleId,
+              docTypeName: docTypeName,
+            );
+            return DocTypeDefinition.fromJson(
+              _effectiveDocTypeMetadata(
+                _decodeMap(row['metadata_json']),
+                customFields,
+              ),
+            );
+          })
           .toList(growable: false),
     );
   }
@@ -3274,13 +3858,21 @@ class LocalExtensionStore {
     }
     final rows = await transaction.query(
       _docTypesTable,
-      columns: const ['metadata_json'],
+      columns: const ['metadata_json', _customFieldsJsonColumn],
       where: 'module_id = ? AND doctype_name = ?',
       whereArgs: [moduleId, docTypeName],
       limit: 1,
     );
     if (rows.isEmpty) throw StateError('Unknown DocType: $docTypeName');
-    return _decodeMap(rows.single['metadata_json']);
+    final customFields = _customFieldsFromStorage(
+      rows.single[_customFieldsJsonColumn],
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+    );
+    return _effectiveDocTypeMetadata(
+      _decodeMap(rows.single['metadata_json']),
+      customFields,
+    );
   }
 
   void _requireOperation(DocTypeDefinition definition, String operation) {

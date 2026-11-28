@@ -1616,6 +1616,194 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'Builder adds and reorders optional custom fields used by generated records',
+    (tester) async {
+      tester.view.physicalSize = const Size(1000, 1300);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      const moduleId = 'com.example.custom_field_builder';
+      const permission = 'extension.com_example_custom_field_builder.asset';
+      const scope = RecordScope(
+        organizationId: 'tenant-custom',
+        companyId: 'company-custom',
+        branchId: 'branch-custom',
+      );
+      final base = <String, dynamic>{
+        'name': 'Asset',
+        'moduleId': moduleId,
+        'schemaVersion': 1,
+        'kind': 'operational',
+        'fields': [
+          {
+            'name': 'name',
+            'type': 'text',
+            'required': true,
+            'maxLength': 80,
+            'label': 'Name',
+            'labelKey': '$permission.name',
+          },
+        ],
+        'operations': ['read', 'create', 'update'],
+        'permissions': {
+          'read': '$permission.read',
+          'create': '$permission.create',
+          'update': '$permission.update',
+        },
+        'ui': {
+          'listColumns': ['name'],
+          'formFields': ['name'],
+          'detailFields': ['name'],
+        },
+        'label': 'Asset',
+        'labelKey': '$permission.label',
+        'description': '',
+        'descriptionKey': '$permission.description',
+      };
+      await store.createExtension(
+        moduleId: moduleId,
+        displayName: 'Custom Field Builder',
+        description: '',
+      );
+      await store.saveDocType(base);
+      await store.activate(moduleId);
+      final original = await store.createRecord(
+        moduleId: moduleId,
+        docTypeName: 'Asset',
+        scope: scope,
+        values: {'name': 'Pump'},
+        recordId: 'custom-builder-record',
+      );
+      final existing = (await store.getDocType(moduleId, 'Asset'))!;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: FilledButton(
+                  key: const ValueKey('open-custom-field-builder'),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<bool>(
+                      builder: (_) => DocTypeBuilderPage(
+                        store: store,
+                        moduleId: moduleId,
+                        existing: existing,
+                      ),
+                    ),
+                  ),
+                  child: const Text('Open builder'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('open-custom-field-builder')));
+      await tester.pumpAndSettle();
+
+      Future<void> addCustomField(String id, String label) async {
+        final add = find.text('Add custom field');
+        await tester.scrollUntilVisible(
+          add,
+          260,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(add);
+        await tester.tap(add);
+        await tester.pumpAndSettle();
+        final dialog = find.byType(AlertDialog).last;
+        Finder input(String label) => find.descendant(
+          of: dialog,
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is TextField && widget.decoration?.labelText == label,
+          ),
+        );
+        await tester.enterText(input('Field ID'), id);
+        await tester.enterText(input('Label'), label);
+        await tester.ensureVisible(find.text('Save field'));
+        await tester.tap(find.text('Save field'));
+        await tester.pumpAndSettle();
+      }
+
+      await addCustomField('custom_serial_number', 'Serial Number');
+      await addCustomField('custom_asset_tag', 'Asset Tag');
+      final moveUp = find.byTooltip('Move custom field up');
+      expect(moveUp, findsNWidgets(2));
+      await tester.tap(moveUp.last);
+      await tester.pumpAndSettle();
+      final save = find.text('Save DocType');
+      await tester.scrollUntilVisible(
+        save,
+        260,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+
+      final effective = (await store.getDocType(moduleId, 'Asset'))!;
+      expect(
+        (effective['customFields'] as List).cast<Map>().map(
+          (field) => field['name'],
+        ),
+        ['custom_asset_tag', 'custom_serial_number'],
+      );
+      expect(
+        (await store.getRecord(
+          moduleId: moduleId,
+          docTypeName: 'Asset',
+          recordId: original.recordId,
+          scope: scope,
+        ))!.values,
+        {'name': 'Pump'},
+      );
+      final reopenedRecord = (await store.getRecord(
+        moduleId: moduleId,
+        docTypeName: 'Asset',
+        recordId: original.recordId,
+        scope: scope,
+      ))!;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DynamicRecordFormPage(
+            store: store,
+            queue: queue,
+            moduleId: moduleId,
+            definition: DocTypeDefinition.fromJson(effective),
+            scope: scope,
+            record: reopenedRecord,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final generatedInputs = find.byType(TextFormField);
+      expect(generatedInputs, findsNWidgets(3));
+      await tester.enterText(generatedInputs.at(1), 'TAG-204');
+      final saveChanges = find.text('Save changes');
+      await tester.scrollUntilVisible(
+        saveChanges,
+        240,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(saveChanges);
+      await tester.tap(saveChanges);
+      await tester.pumpAndSettle();
+      final saved = (await store.getRecord(
+        moduleId: moduleId,
+        docTypeName: 'Asset',
+        recordId: original.recordId,
+        scope: scope,
+      ))!;
+      expect(saved.values['name'], 'Pump');
+      expect(saved.values['custom_asset_tag'], 'TAG-204');
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('Builder verifies Host and saves an exact granted scope', (
     tester,
   ) async {

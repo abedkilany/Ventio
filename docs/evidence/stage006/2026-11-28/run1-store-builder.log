@@ -1,0 +1,505 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart
+test/application_manager/extension_store_test.dart:85:14: Error: The method 'whereType' isn't defined for the type 'Object'.
+ - 'Object' is from 'dart:core'.
+Try correcting the name to the name of an existing method, or defining a method named 'whereType'.
+            .whereType<String>()
+             ^^^^^^^^^
+00:00 +0 -1: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart [E]
+  Failed to load "C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart":
+  Compilation failed for testPath=C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: test/application_manager/extension_store_test.dart:85:14: Error: The method 'whereType' isn't defined for the type 'Object'.
+   - 'Object' is from 'dart:core'.
+  Try correcting the name to the name of an existing method, or defining a method named 'whereType'.
+              .whereType<String>()
+               ^^^^^^^^^
+  .
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 34:3  throwToolExit
+  package:flutter_tools/src/compile.dart 1009:11   DefaultResidentCompiler._compile.<fn>
+  dart:async/zone_root.dart 48:47                  _rootRunUnary
+  dart:async/zone.dart 733:19                      _CustomZone.runUnary
+  dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 977:13               Future._propagateToListeners
+  dart:async/future_impl.dart 862:9                Future._propagateToListeners
+  dart:async/future_impl.dart 720:5                Future._completeWithValue
+  dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone_root.dart 35:13                  _rootRun
+  dart:async/zone.dart 726:19                      _CustomZone.run
+  dart:async/zone.dart 625:7                       _CustomZone.runGuarded
+  dart:async/zone.dart 666:23                      _CustomZone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage
+  
+00:00 +0 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: (setUpAll)
+00:00 +0 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:02 +1 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Removal is blocked by unresolved extension commands
+00:02 +2 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Extension Studio builds and exports a bounded report
+00:02 +3 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Extension Studio builds and exports a declarative print format
+00:03 +4 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated form round-trips long text and table rows
+00:03 +5 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Typed child grid edits rows and queues the parent atomically
+00:05 +6 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated form shows and queues provisional document names
+00:05 +7 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated form applies defaults and enforces field precision
+00:05 +8 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated typed form preserves optional boolean states and explicit null defaults
+00:06 +9 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder requires and saves decimal precision for new fields
+00:07 +10 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder adds and reorders optional custom fields used by generated records
+══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════
+The following assertion was thrown building Navigator-[GlobalObjectKey<NavigatorState>
+_WidgetsAppState#11b73](dependencies: [HeroControllerScope, InheritedCupertinoTheme,
+UnmanagedRestorationScope, _InheritedTheme, _LocalizationsScope-[GlobalKey#0b7cd]], state:
+NavigatorState#f3db1(tickers: tracking 0 tickers)):
+'package:flutter/src/widgets/navigator.dart': Failed assertion: line 5910 pos 12:
+'_history.isNotEmpty': is not true.
+
+Either the assertion indicates an error in the framework itself, or we should provide substantially
+more information in this error message to help you determine and fix the underlying cause.
+In either case, please report this assertion by filing a bug on GitHub:
+  https://github.com/flutter/flutter/issues/new?template=02_bug.yml
+
+The relevant error-causing widget was:
+  MaterialApp
+  MaterialApp:file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:1755:9
+
+When the exception was thrown, this was the stack:
+#2      NavigatorState.build (package:flutter/src/widgets/navigator.dart:5910:12)
+#3      StatefulElement.build (package:flutter/src/widgets/framework.dart:5931:27)
+#4      ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5817:15)
+#5      StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#6      Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#7      StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#8      Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#9      ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#10     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#11     ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#12     _InheritedNotifierElement.update (package:flutter/src/widgets/inherited_notifier.dart:108:11)
+#13     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#14     SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7122:14)
+#15     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#16     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#17     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#18     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#19     StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#20     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#21     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#22     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#23     ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#24     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#25     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#26     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#27     ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#28     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#29     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#30     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#31     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#32     StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#33     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#34     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#35     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#36     ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#37     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#38     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#39     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#40     ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#41     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#42     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#43     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#44     ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#45     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#46     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#47     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#48     ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#49     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#50     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#51     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#52     StatelessElement.update (package:flutter/src/widgets/framework.dart:5895:5)
+#53     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#54     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#55     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#56     ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#57     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#58     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#59     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#60     StatelessElement.update (package:flutter/src/widgets/framework.dart:5895:5)
+#61     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#62     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#63     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#64     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#65     StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#66     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#67     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#68     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#69     StatelessElement.update (package:flutter/src/widgets/framework.dart:5895:5)
+#70     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#71     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#72     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#73     ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#74     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#75     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#76     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#77     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#78     StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#79     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#80     SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7122:14)
+#81     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#82     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#83     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#84     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#85     StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#86     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#87     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#88     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#89     StatelessElement.update (package:flutter/src/widgets/framework.dart:5895:5)
+#90     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#91     SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7122:14)
+#92     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#93     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#94     Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#95     ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#96     _InheritedNotifierElement.update (package:flutter/src/widgets/inherited_notifier.dart:108:11)
+#97     Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#98     ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#99     StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#100    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#101    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#102    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#103    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#104    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#105    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#106    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#107    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#108    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#109    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#110    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#111    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#112    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#113    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#114    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#115    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#116    SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7122:14)
+#117    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#118    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#119    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#120    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#121    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#122    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#123    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#124    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#125    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#126    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#127    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#128    SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7122:14)
+#129    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#130    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#131    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#132    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#133    _InheritedNotifierElement.update (package:flutter/src/widgets/inherited_notifier.dart:108:11)
+#134    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#135    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#136    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#137    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#138    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#139    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#140    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#141    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#142    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#143    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#144    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#145    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#146    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#147    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#148    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#149    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#150    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#151    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#152    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#153    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#154    SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7122:14)
+#155    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#156    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#157    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#158    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#159    _InheritedNotifierElement.update (package:flutter/src/widgets/inherited_notifier.dart:108:11)
+#160    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#161    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#162    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#163    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#164    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#165    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#166    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#167    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#168    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#169    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#170    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#171    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#172    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#173    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#174    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#175    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#176    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#177    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#178    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#179    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#180    SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7122:14)
+#181    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#182    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#183    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#184    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#185    _InheritedNotifierElement.update (package:flutter/src/widgets/inherited_notifier.dart:108:11)
+#186    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#187    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#188    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#189    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#190    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#191    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#192    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#193    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#194    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#195    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#196    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#197    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#198    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#199    StatelessElement.update (package:flutter/src/widgets/framework.dart:5895:5)
+#200    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#201    SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7122:14)
+#202    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#203    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#204    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#205    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#206    _InheritedNotifierElement.update (package:flutter/src/widgets/inherited_notifier.dart:108:11)
+#207    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#208    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#209    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#210    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#211    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#212    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#213    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#214    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#215    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#216    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#217    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#218    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#219    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#220    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#221    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#222    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#223    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#224    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#225    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#226    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#227    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#228    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#229    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#230    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#231    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#232    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#233    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#234    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#235    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#236    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#237    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#238    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#239    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#240    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#241    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#242    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#243    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#244    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#245    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#246    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#247    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#248    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#249    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#250    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#251    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#252    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#253    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#254    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#255    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#256    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#257    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#258    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#259    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#260    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#261    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#262    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#263    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#264    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#265    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#266    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#267    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#268    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#269    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#270    _InheritedNotifierElement.update (package:flutter/src/widgets/inherited_notifier.dart:108:11)
+#271    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#272    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#273    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#274    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#275    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#276    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#277    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#278    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#279    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#280    _InheritedNotifierElement.update (package:flutter/src/widgets/inherited_notifier.dart:108:11)
+#281    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#282    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#283    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#284    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#285    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#286    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#287    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#288    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#289    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#290    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#291    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#292    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#293    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#294    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#295    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#296    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#297    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#298    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#299    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#300    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#301    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#302    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#303    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#304    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#305    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#306    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#307    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#308    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#309    _RawViewElement._updateChild (package:flutter/src/widgets/view.dart:481:16)
+#310    _RawViewElement.update (package:flutter/src/widgets/view.dart:568:5)
+#311    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#312    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#313    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#314    StatelessElement.update (package:flutter/src/widgets/framework.dart:5895:5)
+#315    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#316    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#317    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#318    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#319    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#320    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#321    RootElement._rebuild (package:flutter/src/widgets/binding.dart:2091:16)
+#322    RootElement.update (package:flutter/src/widgets/binding.dart:2069:5)
+#323    RootElement.performRebuild (package:flutter/src/widgets/binding.dart:2083:7)
+#324    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#325    BuildScope._tryRebuild (package:flutter/src/widgets/framework.dart:2750:15)
+#326    BuildScope._flushDirtyElements (package:flutter/src/widgets/framework.dart:2807:11)
+#327    BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3111:18)
+#328    AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2431:19)
+#329    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5)
+#330    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#331    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#332    AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2260:9)
+#335    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#336    AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2249:27)
+#337    WidgetTester.pumpWidget.<anonymous closure> (package:flutter_test/src/widget_tester.dart:598:22)
+#340    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#341    WidgetTester.pumpWidget (package:flutter_test/src/widget_tester.dart:595:27)
+#342    main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:1754:20)
+<asynchronous suspension>
+#343    testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#344    TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from class _AssertionError, dart:async, and package:stack_trace)
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly 3 matching candidates
+  Actual: _TypeWidgetFinder:<Found 0 widgets with type "TextFormField": []>
+   Which: means none were found but some were expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:1768:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart line 1768
+The test description was:
+  Builder adds and reorders optional custom fields used by generated records
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (2) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:08 +10 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder adds and reorders optional custom fields used by generated records [E]
+  Test failed. See exception logs above.
+  The test description was: Builder adds and reorders optional custom fields used by generated records
+  
+00:08 +10 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder verifies Host and saves an exact granted scope
+00:08 +11 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Users administration entry depends on the Host user permission, not device mode
+00:09 +12 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host overview and role admin entries require exact scoped permissions
+00:09 +13 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host device entry follows scoped user permissions, independent of device role
+00:10 +14 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: local diagnostics and Host settings are available before authentication
+00:10 +15 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host Settings binds a legacy profile to the authenticated admin device
+00:11 +16 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host Settings rejects a mismatched saved device identity
+00:11 +17 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Client enrollment entry is available without deriving permissions from device role
+00:11 +18 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: durable synchronization queue is available in the integrated app
+00:11 +19 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Changed Host profile identity stops sync before queue attempts
+00:12 +20 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder browses scoped approved packages and installs a draft
+00:12 +21 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder creates, previews, activates and runs a generated DocType
+00:14 +22 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Field editor configures Host-granted field permissions
+00:15 +23 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: DocType Builder authors a validated migration step
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<A RenderFlex overflowed by 181 pixels on the right.>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:2950:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart line 2950
+The test description was:
+  DocType Builder authors a validated migration step
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:15 +23 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: DocType Builder authors a validated migration step [E]
+  Test failed. See exception logs above.
+  The test description was: DocType Builder authors a validated migration step
+  
+00:15 +23 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: DocType Builder saves declarative numbering settings
+00:16 +24 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Governed operation commands persist and recover from the local queue
+00:16 +25 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: DocType Builder authors a typed child DocType
+00:18 +26 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Conflict review seeds a merge from the selected Host values
+00:18 +27 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Dynamic records read from Host and stay branch scoped
+00:18 +28 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Offline record saves enqueue a durable Host command
+00:19 +29 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host read denial hides cached records until an authorized refresh succeeds
+00:19 +30 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host field masks hide details and persist per identity
+00:19 +31 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Startup recovers a saved record missing its queued command
+00:19 +32 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder saves an explicitly selected extension dependency
+00:19 +33 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder saves configured list columns and form order
+00:21 +34 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated details follow the configured detail fields
+00:21 +35 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Printing refreshes an accepted record from its exact Host scope
+Helvetica-Bold has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+00:21 +36 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Amend queues a local draft copy for a cancelled document
+00:21 +37 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: The full builder setup flow fits a phone-sized viewport
+00:22 +38 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated record list and form fit a phone-sized viewport
+00:22 +39 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated forms follow configured order and preserve hidden values
+00:22 +40 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Standalone Extension Builder creates and runs local data with networking disabled
+00:38 +41 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: (tearDownAll)
+00:38 +41 -3: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder adds and reorders optional custom fields used by generated records
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: DocType Builder authors a validated migration step
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart
+EXIT_CODE=1

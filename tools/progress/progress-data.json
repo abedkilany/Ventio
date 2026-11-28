@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-28T22:03:51+02:00",
+  "updated_at": "2026-11-28T22:43:25+02:00",
   "active_stage": "006",
-  "active_task": "S006: read full specification and inspect implementation, prerequisites, ownership and test coverage",
-  "next_action": "Read the complete S006 specification and prerequisites, inspect DocType metadata, Builder, local persistence, ownership boundaries and existing tests, then finalize acceptance assertions before implementation.",
+  "active_task": "S006: create checkpoint from reviewed, verified scope",
+  "next_action": "Commit the verified S006 source, acceptance criteria, dashboard and reproducible transcripts, then push and confirm remote identity.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -442,54 +442,73 @@
       "classification": "Essential",
       "group": 1,
       "order": 6,
-      "status": "AUDITING",
-      "evidence": "Audit started after prerequisite S005 checkpoint 55a882694a7ac2d6a3df97e0d36ed9fd6ca02426. Acceptance criteria remain pending until implementation and runtime evidence are complete. Dashboard browser interaction checks for S000 remain outstanding and non-blocking.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Automatically verified on 2026-11-28: affected Store/Builder suites 92 passed, 0 failed, 0 skipped; flutter analyze --no-pub reported no issues; formatter check passed 6 changed Dart files with 0 changes. Final transcripts: docs/evidence/stage006/2026-11-28/run9-store-builder.log, run9-analyzer.log and run9-format.log. All six measurable S006 acceptance criteria pass; owner human acceptance remains reserved. Final Git staging review passed `git diff --cached --check`; only S006 implementation, tests, acceptance record, Control Center data and run transcripts are staged. LF attributes and ignored-generated-artifact rules are preserved.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
         "004",
         "005"
       ],
-      "changes": [],
+      "changes": [
+        "docs/verification/STAGE006_CUSTOM_FIELDS_ACCEPTANCE.md",
+        "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
+        "packages/ventio_native_client/lib/src/application_builder/parts/doctype_builder.part.dart",
+        "packages/ventio_native_client/lib/src/application_builder/parts/reports_and_widgets.part.dart",
+        "packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart",
+        "packages/ventio_native_client/test/application_manager/extension_store_test.dart",
+        "packages/ventio_native_client/test/application_builder/extension_studio_test.dart",
+        ".gitignore",
+        ".gitattributes",
+        "docs/evidence/stage006/2026-11-28/",
+        "Progress.html",
+        "tools/progress/progress-data.json"
+      ],
       "checks": [
         {
           "id": "S006-AC01",
           "name": "Builder adds a typed optional custom field and it is usable immediately on an existing DocType",
-          "status": "PENDING",
-          "evidence": null
+          "status": "PASS",
+          "evidence": "Builder widget acceptance: test “Builder adds and reorders optional custom fields used by generated records” in docs/evidence/stage006/2026-11-28/run9-store-builder.log; generated create/edit path passes in the affected offline Builder suite."
         },
         {
           "id": "S006-AC02",
           "name": "Custom field IDs remain stable and collisions are rejected without changing saved schema",
-          "status": "PENDING",
-          "evidence": null
+          "status": "PASS",
+          "evidence": "Store tests cover base-ID collision, required/permission/disallowed types, invalid-write rollback of DocType/extension metadata/records, and LOCAL_AUTH_REQUIRED without the owner session; see run9-store-builder.log."
         },
         {
           "id": "S006-AC03",
           "name": "Extension-owned custom metadata stays separate from base definitions; existing records and values remain intact",
-          "status": "PENDING",
-          "evidence": null
+          "status": "PASS",
+          "evidence": "Store test compares unchanged raw base metadata, owner-bound v1 overlay, preserved old record, custom value save, bundle effective field and reopen persistence; see run9-store-builder.log."
         },
         {
           "id": "S006-AC04",
           "name": "Custom field order persists across reopen and reordering preserves IDs and values",
-          "status": "PENDING",
-          "evidence": null
+          "status": "PASS",
+          "evidence": "Store test reorders two stable custom IDs, reopens SQLite, and asserts exact order and saved values; see run9-store-builder.log."
         },
         {
           "id": "S006-AC05",
           "name": "Unsafe or destructive custom-field removal is denied until the schema-migration capability is available",
-          "status": "PENDING",
-          "evidence": null
+          "status": "PASS",
+          "evidence": "Store tests allow unused-field removal and reject populated and explicit-null keys without changing the overlay; see run9-store-builder.log."
+        },
+        {
+          "id": "S006-AC06",
+          "name": "Affected Store/Builder regressions, formatter, and static analysis pass with zero unreported skips",
+          "status": "PASS",
+          "evidence": "92/92 affected Store/Builder tests passed (0 failures, 0 skips); Flutter analyzer found no issues; formatter passed six Dart files unchanged. Evidence: run9-store-builder.log, run9-analyzer.log and run9-format.log."
         }
       ],
       "limitations": [
-        "Package export and overlay round-trip are verified in later S026–S033 capabilities; S006 must preserve metadata so those stages can consume it."
+        "S006 exports the effective schema. Cross-version package import/export and package overlay round-trip remain later package lifecycle capabilities."
       ],
       "obligations": [],
-      "next_action": "Read the complete S006 specification and prerequisites, inspect DocType metadata, Builder, local persistence, ownership boundaries and existing tests, then finalize acceptance assertions before implementation.",
+      "next_action": "Commit the verified S006 source, acceptance criteria, dashboard and reproducible transcripts, then push and confirm remote identity.",
       "result_ref": "VENTIO_ROADMAP.md § Stage 006; docs/STANDALONE_ARCHITECTURE.md",
-      "updated_at": "2026-11-28T22:03:51+02:00"
+      "updated_at": "2026-11-28T22:43:25+02:00"
     },
     {
       "id": "007",
@@ -3671,6 +3690,160 @@
       "exit": 0,
       "detail": "6 files checked, 0 changed. Evidence: docs/evidence/stage005/2026-11-28/rerun21-format-final.log.",
       "time": null
+    },
+    {
+      "stage": "006",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart",
+      "status": "FAIL",
+      "exit": 1,
+      "passed": 42,
+      "failed": 1,
+      "skipped": 0,
+      "detail": "The existing test \"Local record engine enforces each DocType operation declaration\" failed with CUSTOM_FIELD_PERMISSION_REQUIRED because validation required an update permission for an empty custom overlay. Root cause isolated; not counted as pass.",
+      "time": null
+    },
+    {
+      "stage": "006",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "All existing affected Store regressions passed after the empty-overlay permission fix. Transcript: docs/evidence/stage006/2026-11-28/initial-store-regression-after-fix.log.",
+      "time": null
+    },
+    {
+      "stage": "006",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart",
+      "status": "FAIL",
+      "exit": 1,
+      "passed": 41,
+      "failed": 3,
+      "skipped": null,
+      "detail": "Combined run ended with 41 passed and 3 failed: Store suite did not compile because a test helper treated a dynamic Object as Iterable; Builder suite found 2 failures, including a 181-pixel custom-field-header overflow at 360 px and a test harness that popped its only Navigator route. Analyzer exit 1: the same compile error plus two collection lint infos. Failure logs: docs/evidence/stage006/2026-11-28/run1-store-builder.log.",
+      "time": "2026-11-28T22:23:03+02:00"
+    },
+    {
+      "stage": "006",
+      "command": "flutter analyze --no-pub",
+      "status": "FAIL",
+      "exit": 1,
+      "passed": null,
+      "failed": 1,
+      "skipped": null,
+      "detail": "Analyzer found the same test-helper `Object.whereType` compiler error and two `use_null_aware_elements` infos in the helper. Fixes are in progress; no clean analysis result yet.",
+      "time": null
+    },
+    {
+      "stage": "006",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart",
+      "status": "FAIL",
+      "exit": 1,
+      "passed": 43,
+      "failed": 1,
+      "skipped": 0,
+      "detail": "Store test helper still failed compilation: a conditional expression inferred Object for the UI field collection; Builder suite passed 43/43, analyzer found the same error, formatting check passed 6/6 files unchanged. Transcripts: docs/evidence/stage006/2026-11-28/run3-store-builder.log, run3-analyzer.log, run3-format.log. Helper typing corrected; rerun pending.",
+      "time": "2026-11-28T22:28:39+02:00"
+    },
+    {
+      "stage": "006",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart",
+      "status": "FAIL",
+      "exit": 1,
+      "passed": 89,
+      "failed": 2,
+      "skipped": 0,
+      "detail": "Combined Store/Builder: 89 passed, 2 failed, 0 skipped of 91 tests. Failures: local customFields overlay key leaked into exported ExtensionBundle; removal of unused custom field left stale form/detail layout entries. Analyzer passed with no issues; format check passed 6/6 unchanged. Transcripts: docs/evidence/stage006/2026-11-28/run4-store-builder.log, run4-analyzer.log, run4-format.log. Both root causes corrected.",
+      "time": "2026-11-28T22:30:00+02:00"
+    },
+    {
+      "stage": "006",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart",
+      "status": "FAIL",
+      "exit": 1,
+      "passed": 89,
+      "failed": 2,
+      "skipped": 0,
+      "detail": "Store/Builder: 89/91 passed, 2 failed, 0 skipped. Export normalization exposed legacy local message keys outside the bundle namespace; custom-field removal still fails before transactional cleanup because stale layout references reach DocType parser. Analyzer passed; format check failed because one modified Dart file needs formatting. Transcript paths: docs/evidence/stage006/2026-11-28/run5-store-builder.log, run5-analyzer.log, run5-format.log.",
+      "time": "2026-11-28T22:31:51+02:00"
+    },
+    {
+      "stage": "006",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 92,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Run 8 passed the focused Store/Builder suites 92/92, 0 failed, 0 skipped. Flutter analyzer reported no issues; format check passed 6 files unchanged. Transcripts: docs/evidence/stage006/2026-11-28/run8-store-builder.log, run8-analyzer.log, run8-format.log.",
+      "time": "2026-11-28T22:34:08+02:00"
+    },
+    {
+      "stage": "006",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart",
+      "status": "FAIL",
+      "exit": 1,
+      "passed": 90,
+      "failed": 1,
+      "skipped": 0,
+      "detail": "Store/Builder: 90/91 passed, 1 failed, 0 skipped; the unauthorized custom-field write was rejected as intended, but post-authentication assertion expected customFields=[] while a base DocType omits the key. Invalid custom type rollback passed. Analyzer and formatting passed. Transcript paths: docs/evidence/stage006/2026-11-28/run7-store-builder.log, run7-analyzer.log, run7-format.log. Assertion now compares the saved DocType against its base snapshot.",
+      "time": "2026-11-28T22:36:18+02:00"
+    },
+    {
+      "stage": "006",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 92,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Final affected Store/Builder regression: 92 passed, 0 failed, 0 skipped, exit 0. Transcript: docs/evidence/stage006/2026-11-28/run9-store-builder.log.",
+      "time": "2026-11-28T22:40:34+02:00"
+    },
+    {
+      "stage": "006",
+      "command": "flutter analyze --no-pub",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "No issues found. Transcript: docs/evidence/stage006/2026-11-28/run9-analyzer.log.",
+      "time": "2026-11-28T22:40:34+02:00"
+    },
+    {
+      "stage": "006",
+      "command": "dart format --output=none --set-exit-if-changed [six changed Dart files]",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Formatted 6 files (0 changed). Transcript: docs/evidence/stage006/2026-11-28/run9-format.log.",
+      "time": "2026-11-28T22:40:34+02:00"
+    },
+    {
+      "stage": "006",
+      "command": "flutter analyze --no-pub (after LF normalization)",
+      "status": "RUNNING",
+      "exit": null,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "detail": "Confirm analyzer result on final LF-normalized working tree.",
+      "time": "2026-11-28T22:42:16+02:00"
+    },
+    {
+      "stage": "006",
+      "command": "dart format --output=none --set-exit-if-changed [six changed Dart files] (after LF normalization)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "No issues found; final normalized Dart source analyzes cleanly. Transcript: docs/evidence/stage006/2026-11-28/run10-analyzer.log.",
+      "time": "2026-11-28T22:42:45+02:00"
     }
   ],
   "issues": [
@@ -3834,6 +4007,34 @@
       "stage": "004",
       "detail": "Both initial assertion issues were corrected without weakening acceptance. Final affected suites passed 82/82 with zero skips, standalone Foundation passed 5/5, and exact Builder metadata equality across first reopen is asserted.",
       "evidence": "docs/evidence/stage004/2026-11-28/s004-focused-tests-final.log; docs/evidence/stage004/2026-11-28/s004-foundation-regression.log"
+    },
+    {
+      "title": "Empty overlays incorrectly require custom-field permissions",
+      "status": "RESOLVED",
+      "stage": "006",
+      "detail": "Fixed by making field-level permission requirements conditional on at least one custom field.",
+      "evidence": "Post-fix LocalExtensionStore regression: 43 passed, 0 failed, 0 skipped; docs/evidence/stage006/2026-11-28/initial-store-regression-after-fix.log."
+    },
+    {
+      "title": "Custom-field test helper used an Object as a list",
+      "status": "INVESTIGATING",
+      "stage": "006",
+      "detail": "The test helper used a cast with a nullable Object fallback, so Dart inferred Object rather than List. It now checks Map type before conversion; analyzer rerun pending.",
+      "evidence": "First run transcript: docs/evidence/stage006/2026-11-28/run1-store-builder.log. Corrections are applied; targeted rerun pending."
+    },
+    {
+      "title": "Custom field header overflowed at phone width",
+      "status": "INVESTIGATING",
+      "stage": "006",
+      "detail": "Adding the second action made the Builder field header overflow by 181 px at 360 px. Replaced the fixed Row with wrapping controls; focused responsive regression rerun pending.",
+      "evidence": "Phone-width failure in docs/evidence/stage006/2026-11-28/run1-store-builder.log; fix in DocType Builder header. Corrections are applied; targeted rerun pending."
+    },
+    {
+      "title": "Builder widget test removed its only Navigator route",
+      "status": "INVESTIGATING",
+      "stage": "006",
+      "detail": "The Builder page popped the MaterialApp home route after save; the test now opens it on a pushed route so the app remains mounted for generated-record verification.",
+      "evidence": "First-run Navigator assertion in docs/evidence/stage006/2026-11-28/run1-store-builder.log; harness correction in the Stage 006 Builder acceptance test. Corrections are applied; targeted rerun pending."
     }
   ],
   "events": [
@@ -4941,6 +5142,48 @@
       "stage": "006",
       "title": "دُفع checkpoint S005 وبدأ تدقيق S006",
       "detail": "تطابق HEAD المحلي والبعيد عند 55a882694a7ac2d6a3df97e0d36ed9fd6ca02426، وبقي origin/main عند 10479eb7b017b91b0952b43dc7a95bd1031457ee. بدأ تدقيق المواصفة والتنفيذ القائم لمعيار الحقول المخصصة؛ بنود التحقق التفاعلي للوحة S000 باقية مفتوحة وغير معيقة."
+    },
+    {
+      "time": "2026-11-28T22:04:26+02:00",
+      "stage": "006",
+      "title": "اكتمل البحث الأولي عن مواضع الحقول والتخصيص",
+      "detail": "ظهر عقد تخصيص وواجهة تحرير Overlay موجودان في Core ومساحة العمل، إضافة إلى محرر DocType محلي؛ يجري تحديد مدى ربطها بالتخزين المحلي وملكية الحقول."
+    },
+    {
+      "time": "2026-11-28T22:08:28+02:00",
+      "stage": "006",
+      "title": "اكتمل تدقيق S006 واعتماد معايير القبول",
+      "detail": "حُددت فجوة التخزين المسطح مقابل Overlay محلي مستقل، ومعايير AC01–AC06 لملكية الحقول، التصادم، بقاء بيانات الأساس، الترتيب، الإزالة الآمنة، والاختبارات ذات الصلة. بدأ التنفيذ."
+    },
+    {
+      "time": "2026-11-28T22:17:23+02:00",
+      "stage": "006",
+      "title": "كشف اختبار التخزين الارتدادي خلل توافق واحدًا",
+      "detail": "42 اختبارًا نجح واختبارًا واحدًا فشل بسبب اشتراط صلاحية update على Overlay فارغ. التحليل الساكن اجتاز؛ يجري تصحيح السبب الجذري وإعادة الفحص."
+    },
+    {
+      "time": "2026-11-28T22:18:27+02:00",
+      "stage": "006",
+      "title": "اجتاز تخزين الامتدادات بعد تصحيح التوافق",
+      "detail": "أُعيدت مجموعة Store المتأثرة واجتازت 43/43 بلا تخطٍ. سُجل السبب الجذري وحُل؛ تستمر إضافة اختبارات قبول S006 المحلية."
+    },
+    {
+      "time": "2026-11-28T22:23:03+02:00",
+      "stage": "006",
+      "title": "بدأ تشغيل اختبارات قبول Overlay والارتداد المتأثر",
+      "detail": "الاختبار يجمع Store وBuilder/record forms، ويغطي إعادة فتح SQLite وترقية الإصدار 15 والتصادم والترتيب وحماية القيم."
+    },
+    {
+      "time": "2026-11-28T22:25:36+02:00",
+      "stage": "006",
+      "title": "رصد تشغيل S006 عيب استجابة ومشكلتي اختبار",
+      "detail": "فشل المساعد البرمجي للاختبار في الترجمة؛ كشف Builder تجاوز عرض 181px عند 360px، كما أغلق الاختبار مسار Navigator الوحيد. أُصلحت النقاط الثلاث ويُعاد التحقق."
+    },
+    {
+      "time": "2026-11-28T22:25:50+02:00",
+      "stage": "006",
+      "title": "بدأت إعادة التحقق بعد إصلاح نتائج التشغيل الأول",
+      "detail": "أُصلح نوع مساعد الاختبار، وأصبحت أزرار الحقول تلتف على عرض الهاتف، ويفتح اختبار Builder الصفحة فوق مسار حي. يجري الآن تشغيل مجموعتي الاختبار والتحليل."
     }
   ],
   "checkpoints": [
@@ -5034,6 +5277,80 @@
       "pull_request_url": "https://github.com/abedkilany/Ventio/pull/1",
       "updated_at": "2026-11-28T22:03:51+02:00",
       "evidence": "Local HEAD and origin/codex/stage000-control-center both matched 55a882694a7ac2d6a3df97e0d36ed9fd6ca02426 after push; origin/main remained 10479eb7b017b91b0952b43dc7a95bd1031457ee. No force-push or protection bypass. Evidence: docs/evidence/stage005/2026-11-28/git-remote-checkpoint.log; acceptance and test results in docs/verification/STAGE005_FIELD_TYPES_ACCEPTANCE.md and docs/evidence/stage005/2026-11-28/."
+    }
+  ],
+  "activity": [
+    {
+      "time": "2026-11-28T22:27:12+02:00",
+      "stage": "006",
+      "title": "أُصلح خطأ ترجمة مساعد الاختبار وبدأت إعادة التحقق المركزة",
+      "detail": "كشف سجل الإعادة أن إصلاح المساعد لم يكن حاضرًا عند التشغيل السابق؛ فُصل فحص القائمة عن تحويلها، وأزيلت ملاحظتا التحليل، ثم بدأت إعادة الاختبارات والتحليل والتنسيق."
+    },
+    {
+      "time": "2026-11-28T22:28:39+02:00",
+      "stage": "006",
+      "title": "اجتازت Builder والتنسيق مع كشف خطأ نوع متبقٍ في مساعد Store",
+      "detail": "اجتازت مجموعة Builder 43/43، والتنسيق 6 ملفات بلا تغييرات؛ فشل تحميل اختبار Store بسبب استنتاج Object. ثُبت نوع قائمة إعدادات الواجهة صراحة وبدأت إعادة التحقق."
+    },
+    {
+      "time": "2026-11-28T22:30:00+02:00",
+      "stage": "006",
+      "title": "اجتاز التحليل والتنسيق وكشف اختبارا S006 خللي تكامل",
+      "detail": "اجتاز التحليل بلا ملاحظات والتنسيق ستة ملفات؛ كشف تشغيل Store/Builder (89 ناجحًا، إخفاقان) تسرب بيانات التخصيص المحلية للحزمة وبقاء مراجع تخطيط بعد الإزالة. أُصلح السببان وبدأ التشغيل المركّز التالي."
+    },
+    {
+      "time": "2026-11-28T22:31:51+02:00",
+      "stage": "006",
+      "title": "حدد التشغيل الخامس حدود التصدير والتنظيف قبل التحقق",
+      "detail": "اجتاز التحليل؛ سجل Store/Builder اختبارين فاشلين بسبب مفاتيح محلية قديمة في الحزمة ومرجع تخطيط قديم قبل تحليل التعريف. أُضيف تحويل المفاتيح لمساحة الحزمة وتنظيف مسبق لتخطيط الحقول المحذوفة؛ يلزم إعادة التحقق من التنسيق والاختبارات."
+    },
+    {
+      "time": "2026-11-28T22:34:08+02:00",
+      "stage": "006",
+      "title": "اجتازت مجموعتا Store وBuilder مع التحليل والتنسيق",
+      "detail": "اجتاز 91/91 اختبارًا بلا تخطٍ أو إخفاق، والتحليل بلا ملاحظات والتنسيق بلا تغييرات. كشفت مراجعة المعايير حاجة لإثبات رفض الكتابة دون جلسة مالك ورفض نوع مخصص غير مدعوم صراحة؛ أضيفت هذه التغطية قبل إغلاق المرحلة."
+    },
+    {
+      "time": "2026-11-28T22:34:39+02:00",
+      "stage": "006",
+      "title": "أُضيف تحقق صريح لحدود الصلاحيات وأنواع الحقول",
+      "detail": "أُضيف اختبار يفعّل هوية مالك محلي ثم يرفض تعديل Overlay بعد تسجيل الخروج، وأضيف رفض نوع reference غير المسموح مع فحص بقاء التعريف والسجل. تبدأ إعادة الاختبارات والتحليل والتنسيق بعد هذه التغطية."
+    },
+    {
+      "time": "2026-11-28T22:36:18+02:00",
+      "stage": "006",
+      "title": "اجتاز اختبار نوع الحقل والتفويض كشف توقعًا غير مطابق لشكل الأساس",
+      "detail": "اجتاز 90 اختبارًا وأثبت اختبار المالك رفض الكتابة قبل المصادقة؛ أخفق التوقع اللاحق لأنه افترض قائمة تخصيص فارغة بينما لا يظهر المفتاح في تعريف الأساس. أصبح الفحص يقارن التعريف كاملًا بحالته الأصلية وتبدأ الإعادة."
+    },
+    {
+      "time": "2026-11-28T22:38:46+02:00",
+      "stage": "006",
+      "title": "اجتازت المجموعة الموسعة 92 اختبارًا وأُضيف إثبات عدم تغير بيانات الامتداد",
+      "detail": "اجتازت اختبارات Store وBuilder عدد 92/92 بلا تخطٍ أو إخفاق، والتحليل بلا ملاحظات والتنسيق بلا تغييرات. أضيفت مقارنة صريحة لبيانات الامتداد وإصداره قبل وبعد رفض تحديثات Overlay غير الصالحة؛ يجري التحقق النهائي."
+    },
+    {
+      "time": "2026-11-28T22:40:34+02:00",
+      "stage": "006",
+      "title": "اجتازت المرحلة 006 معايير القبول والتحقق المركّز",
+      "detail": "التشغيل النهائي: 92 اختبار Store وBuilder ناجحًا، بلا إخفاق أو تخطٍ؛ التحليل الساكن بلا ملاحظات؛ التنسيق لستة ملفات بلا تغييرات. اجتازت AC01–AC06 جميعها، ويجري إغلاق الأدلة ونقطة Git."
+    },
+    {
+      "time": "2026-11-28T22:42:16+02:00",
+      "stage": "006",
+      "title": "نُسقت نهايات أسطر Dart وفُحصت الأدلة قبل الالتزام",
+      "detail": "أُعيدت ملفات Dart الستة إلى LF وفق .gitattributes، وأظهر فحص التنسيق الأولي ستة ملفات بلا تغييرات وفحص whitespace لا مخالفات. يجري تسجيل فحص التحليل والتنسيق بعد التطبيع قبل تحضير الالتزام."
+    },
+    {
+      "time": "2026-11-28T22:42:45+02:00",
+      "stage": "006",
+      "title": "اجتاز المصدر بعد توحيد LF التحليل والتنسيق",
+      "detail": "بعد تثبيت LF لملفات Dart، اجتاز flutter analyze بلا ملاحظات وفحص dart format ستة ملفات بلا تغييرات. فحص whitespace لا مخالفات؛ بدأت مراجعة المحتويات النهائية لنقطة S006."
+    },
+    {
+      "time": "2026-11-28T22:43:25+02:00",
+      "stage": "006",
+      "title": "اجتازت مراجعة نطاق الالتزام وwhitespace",
+      "detail": "تتضمن المنطقة المرحلية تنفيذ S006 واختباراته ومعايير القبول ولوحة التقدم والسجلات القابلة لإعادة المراجعة. اجتاز git diff --cached --check؛ لا تظهر ملفات بناء أو قواعد بيانات أو أسرار مولدة. يجري إنشاء نقطة التحقق."
     }
   ]
 }

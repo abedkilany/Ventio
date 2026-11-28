@@ -37,6 +37,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   bool _pageTitleCustomized = false;
   final _formKey = GlobalKey<FormState>();
   final List<Map<String, dynamic>> _fields = [];
+  final Set<String> _customFieldIds = {};
   final List<String> _listColumns = [];
   final List<String> _formFields = [];
   final List<String> _detailFields = [];
@@ -109,6 +110,15 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
           (field) => Map<String, dynamic>.from(field as Map),
         ),
       );
+      final rawCustomFields = metadata['customFields'];
+      if (rawCustomFields is List) {
+        _customFieldIds.addAll(
+          rawCustomFields
+              .whereType<Map>()
+              .map((field) => field['name'])
+              .whereType<String>(),
+        );
+      }
       final names = _fields.map((field) => field['name']! as String).toList();
       final rawListColumns = ui is Map ? ui['listColumns'] : null;
       final rawFormFields = ui is Map ? ui['formFields'] : null;
@@ -151,7 +161,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     super.dispose();
   }
 
-  Future<void> _addField([Map<String, dynamic>? existing]) async {
+  Future<void> _addField({
+    Map<String, dynamic>? existing,
+    bool customField = false,
+  }) async {
     final docTypeName = _nameController.text.trim();
     final docTypeNameError = _docTypeIdentifierError(docTypeName);
     if (docTypeNameError != null) {
@@ -173,6 +186,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         availableFields: _fields
             .map((field) => Map<String, dynamic>.from(field))
             .toList(),
+        customField:
+            customField ||
+            (existing != null &&
+                _customFieldIds.contains(existing['name'] as String?)),
         existing: existing,
       ),
     );
@@ -181,13 +198,37 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       if (existing == null) {
         _fields.add(field);
         final name = field['name']! as String;
+        if (customField) _customFieldIds.add(name);
         _formFields.add(name);
         _detailFields.add(name);
         if (_listColumns.length < 4) _listColumns.add(name);
       } else {
         final index = _fields.indexOf(existing);
-        if (index >= 0) _fields[index] = field;
+        if (index >= 0) {
+          final previousName = existing['name']! as String;
+          _fields[index] = field;
+          if (_customFieldIds.remove(previousName)) {
+            _customFieldIds.add(field['name']! as String);
+          }
+        }
       }
+    });
+  }
+
+  void _moveCustomField(String name, int delta) {
+    final customFields = _fields
+        .where((field) => _customFieldIds.contains(field['name']))
+        .toList(growable: false);
+    final current = customFields.indexWhere((field) => field['name'] == name);
+    final destination = current + delta;
+    if (current < 0 || destination < 0 || destination >= customFields.length) {
+      return;
+    }
+    setState(() {
+      final firstIndex = _fields.indexOf(customFields[current]);
+      final secondIndex = _fields.indexOf(customFields[destination]);
+      final field = _fields.removeAt(firstIndex);
+      _fields.insert(secondIndex, field);
     });
   }
 
@@ -218,6 +259,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       setState(() {
         _fields.remove(field);
         final name = field['name']! as String;
+        _customFieldIds.remove(name);
         _listColumns.remove(name);
         _formFields.remove(name);
         _detailFields.remove(name);
@@ -482,6 +524,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       'schemaVersion': (previousVersion ?? 0) + 1,
       'kind': 'operational',
       'fields': fields,
+      'customFields': fields
+          .where((field) => _customFieldIds.contains(field['name']))
+          .map((field) => Map<String, dynamic>.from(field))
+          .toList(growable: false),
       'operations': List<String>.of(_operations),
       'permissions': permissions,
       if (businessOperations.isNotEmpty)
@@ -731,21 +777,37 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                Row(
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 16,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Expanded(
-                      child: Text(
-                        context.ventioText(
-                          'native.ui.fields_count',
-                          params: {'count': _fields.length},
-                        ),
-                        style: Theme.of(context).textTheme.titleLarge,
+                    Text(
+                      context.ventioText(
+                        'native.ui.fields_count',
+                        params: {'count': _fields.length},
                       ),
+                      style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    FilledButton.tonalIcon(
-                      onPressed: () => _addField(),
-                      icon: const Icon(Icons.add),
-                      label: const VentioText('native.ui.add_field'),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        FilledButton.tonalIcon(
+                          onPressed: () => _addField(),
+                          icon: const Icon(Icons.add),
+                          label: const VentioText('native.ui.add_field'),
+                        ),
+                        if (widget.existing != null)
+                          OutlinedButton.icon(
+                            onPressed: () => _addField(customField: true),
+                            icon: const Icon(Icons.add_circle_outline),
+                            label: const VentioText(
+                              'native.ui.add_custom_field',
+                            ),
+                          ),
+                      ],
                     ),
                   ],
                 ),
@@ -759,11 +821,27 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                     ),
                   )
                 else
-                  for (final field in _fields)
+                  for (var index = 0; index < _fields.length; index++)
                     _FieldCard(
-                      field: field,
-                      onEdit: () => _addField(field),
-                      onDelete: () => _removeField(field),
+                      field: _fields[index],
+                      isCustom: _customFieldIds.contains(
+                        _fields[index]['name'],
+                      ),
+                      onEdit: () => _addField(existing: _fields[index]),
+                      onDelete: () => _removeField(_fields[index]),
+                      onMoveUp: _customFieldIds.contains(_fields[index]['name'])
+                          ? () => _moveCustomField(
+                              _fields[index]['name']! as String,
+                              -1,
+                            )
+                          : null,
+                      onMoveDown:
+                          _customFieldIds.contains(_fields[index]['name'])
+                          ? () => _moveCustomField(
+                              _fields[index]['name']! as String,
+                              1,
+                            )
+                          : null,
                     ),
                 const SizedBox(height: 12),
                 Card(
@@ -1217,6 +1295,7 @@ class _FieldEditorDialog extends StatefulWidget {
     required this.moduleId,
     required this.docTypeName,
     required this.relationTargets,
+    this.customField = false,
     this.availableFields = const [],
     this.childField = false,
     this.existing,
@@ -1225,6 +1304,7 @@ class _FieldEditorDialog extends StatefulWidget {
   final String moduleId;
   final String docTypeName;
   final List<String> relationTargets;
+  final bool customField;
   final List<Map<String, dynamic>> availableFields;
   final bool childField;
   final Map<String, dynamic>? existing;
@@ -1334,16 +1414,26 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
     if (!_formKey.currentState!.validate()) return;
     final fieldName = _name.text.trim();
     final label = _label.text.trim();
-    final fieldNamespace =
-        '${_messageNamespace(widget.moduleId)}.'
-        '${widget.docTypeName.toLowerCase()}.field.${fieldName.toLowerCase()}';
+    final fieldNamespace = widget.customField
+        ? '${_messageNamespace(widget.moduleId)}.custom.'
+              '${widget.docTypeName.toLowerCase()}.field.${fieldName.toLowerCase()}'
+        : '${_messageNamespace(widget.moduleId)}.'
+              '${widget.docTypeName.toLowerCase()}.field.${fieldName.toLowerCase()}';
     final metadata = <String, dynamic>{
       'name': fieldName,
       'type': _type,
-      'required': _required,
+      'required': widget.customField ? false : _required,
       'label': label,
       'labelKey': '$fieldNamespace.label',
     };
+    final readPermission = _readPermission.text.trim();
+    final writePermission = _writePermission.text.trim();
+    if (!widget.customField && readPermission.isNotEmpty) {
+      metadata['readPermission'] = readPermission;
+    }
+    if (!widget.customField && writePermission.isNotEmpty) {
+      metadata['writePermission'] = writePermission;
+    }
     if (_type == 'text' || _type == 'long_text') {
       metadata['maxLength'] = int.parse(_maxLength.text);
       final minimumLength = int.tryParse(_minLength.text.trim());
@@ -1384,8 +1474,9 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
         _ => rawDefault,
       };
     }
-    metadata['readOnly'] =
-        _readOnly || (_calculationType == 'sum' && !widget.childField);
+    metadata['readOnly'] = widget.customField
+        ? false
+        : _readOnly || (_calculationType == 'sum' && !widget.childField);
     final description = _description.text.trim();
     if (description.isNotEmpty) {
       metadata['description'] = description;
@@ -1394,12 +1485,6 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
     if (_type == 'reference') metadata['referenceTo'] = _referenceTo;
     if (_type == 'table' && _childDocType != null) {
       metadata['childDocType'] = _childDocType;
-    }
-    final readPermission = _readPermission.text.trim();
-    final writePermission = _writePermission.text.trim();
-    if (readPermission.isNotEmpty) metadata['readPermission'] = readPermission;
-    if (writePermission.isNotEmpty) {
-      metadata['writePermission'] = writePermission;
     }
     if (_type == 'enum') {
       final values = _enumValues.text
@@ -1780,15 +1865,24 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
               children: [
                 TextFormField(
                   controller: _name,
+                  readOnly: widget.customField && widget.existing != null,
                   decoration: InputDecoration(
                     labelText: context.ventioText('native.ui.field_id'),
-                    hintText: 'serialNumber',
+                    hintText: widget.customField
+                        ? 'custom_serial_number'
+                        : 'serialNumber',
                   ),
-                  validator: (value) => _identifierError(
-                    value,
-                    RegExp(r'^[a-z][A-Za-z0-9_]*$'),
-                    'Use lower camel case, such as serialNumber.',
-                  ),
+                  validator: (value) => widget.customField
+                      ? _identifierError(
+                          value,
+                          RegExp(r'^custom_[a-z][A-Za-z0-9_]{0,72}$'),
+                          'Use a stable custom ID such as custom_serial_number.',
+                        )
+                      : _identifierError(
+                          value,
+                          RegExp(r'^[a-z][A-Za-z0-9_]*$'),
+                          'Use lower camel case, such as serialNumber.',
+                        ),
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
@@ -1812,7 +1906,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                       ? context.ventioText('native.ui.description_too_long')
                       : null,
                 ),
-                if (!widget.childField)
+                if (!widget.childField && !widget.customField)
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
                     title: VentioText('native.ui.read_only'),
@@ -1836,7 +1930,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                       value: 'long_text',
                       child: VentioText('native.ui.long_text'),
                     ),
-                    if (!widget.childField)
+                    if (!widget.childField && !widget.customField)
                       const DropdownMenuItem(
                         value: 'table',
                         child: VentioText('native.ui.child_table'),
@@ -1861,30 +1955,34 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                       value: 'datetime',
                       child: VentioText('native.ui.date_and_time'),
                     ),
-                    DropdownMenuItem(
-                      value: 'enum',
-                      child: VentioText('native.ui.choice_list'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'reference',
-                      child: VentioText('native.ui.relationship'),
-                    ),
+                    if (!widget.customField)
+                      DropdownMenuItem(
+                        value: 'enum',
+                        child: VentioText('native.ui.choice_list'),
+                      ),
+                    if (!widget.customField)
+                      DropdownMenuItem(
+                        value: 'reference',
+                        child: VentioText('native.ui.relationship'),
+                      ),
                   ],
-                  onChanged: (value) => setState(() {
-                    if (value == 'long_text' &&
-                        _maxLength.text.trim() == '160') {
-                      _maxLength.text = '2000';
-                    } else if (value == 'text' &&
-                        _maxLength.text.trim() == '2000') {
-                      _maxLength.text = '160';
-                    }
-                    if (value == 'decimal' &&
-                        _type != 'decimal' &&
-                        _precision.text.trim().isEmpty) {
-                      _precision.text = '2';
-                    }
-                    _type = value ?? 'text';
-                  }),
+                  onChanged: widget.customField && widget.existing != null
+                      ? null
+                      : (value) => setState(() {
+                          if (value == 'long_text' &&
+                              _maxLength.text.trim() == '160') {
+                            _maxLength.text = '2000';
+                          } else if (value == 'text' &&
+                              _maxLength.text.trim() == '2000') {
+                            _maxLength.text = '160';
+                          }
+                          if (value == 'decimal' &&
+                              _type != 'decimal' &&
+                              _precision.text.trim().isEmpty) {
+                            _precision.text = '2';
+                          }
+                          _type = value ?? 'text';
+                        }),
                 ),
                 if (widget.childField)
                   Padding(
@@ -1974,7 +2072,8 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                       _calculationEditor(context),
                   ],
                 ],
-                if (!['table', 'reference'].contains(_type)) ...[
+                if (!widget.customField &&
+                    !['table', 'reference'].contains(_type)) ...[
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _defaultValue,
@@ -1985,7 +2084,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                     validator: _defaultError,
                   ),
                 ],
-                if (_type == 'enum') ...[
+                if (_type == 'enum' && !widget.customField) ...[
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _enumValues,
@@ -2023,7 +2122,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                     },
                   ),
                 ],
-                if (_type == 'reference') ...[
+                if (_type == 'reference' && !widget.customField) ...[
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     initialValue: _referenceTo,
@@ -2044,14 +2143,15 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                   ),
                 ],
                 const SizedBox(height: 8),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const VentioText('native.ui.required_field'),
-                  value: _required,
-                  onChanged: (value) => setState(() => _required = value),
-                ),
+                if (!widget.customField)
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const VentioText('native.ui.required_field'),
+                    value: _required,
+                    onChanged: (value) => setState(() => _required = value),
+                  ),
                 const SizedBox(height: 8),
-                if (!widget.childField)
+                if (!widget.childField && !widget.customField)
                   TextFormField(
                     controller: _readPermission,
                     decoration: InputDecoration(
@@ -2065,7 +2165,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                     validator: _permissionError,
                   ),
                 const SizedBox(height: 8),
-                if (!widget.childField)
+                if (!widget.childField && !widget.customField)
                   TextFormField(
                     controller: _writePermission,
                     decoration: InputDecoration(
