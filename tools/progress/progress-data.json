@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-28T22:02:15+02:00",
-  "active_stage": "005",
-  "active_task": "S005: review exact working-tree scope and prepare the verified stage checkpoint",
-  "next_action": "Review Git diff and ignore/security scope, commit and push the verified S005 checkpoint through the permitted workflow, verify local/remote commit identities, then start S006 audit.",
+  "updated_at": "2026-11-28T22:03:51+02:00",
+  "active_stage": "006",
+  "active_task": "S006: read full specification and inspect implementation, prerequisites, ownership and test coverage",
+  "next_action": "Read the complete S006 specification and prerequisites, inspect DocType metadata, Builder, local persistence, ownership boundaries and existing tests, then finalize acceptance assertions before implementation.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -373,7 +373,7 @@
       "group": 1,
       "order": 5,
       "status": "AUTO-VERIFIED",
-      "evidence": "All six acceptance criteria automatically verified. Core contract runner: 82 passed/0 failed. Final affected Store and Builder/record-form regression: 85 passed/0 failed/0 skipped. Final flutter analyze reports no issues; final formatter check is clean. Evidence is reproducible under docs/evidence/stage005/2026-11-28/ and summarized in docs/verification/STAGE005_FIELD_TYPES_ACCEPTANCE.md. This is automated engineering verification, not human acceptance. Checkpoint commit/push is the next required action.",
+      "evidence": "All six acceptance criteria automatically verified: Core 82/82 and affected Flutter Store/Builder 85/85, no failed/skipped tests; analyze and format pass. Checkpoint 55a882694a7ac2d6a3df97e0d36ed9fd6ca02426 pushed and verified as remote branch HEAD; origin/main remains 10479eb7b017b91b0952b43dc7a95bd1031457ee. Evidence: docs/verification/STAGE005_FIELD_TYPES_ACCEPTANCE.md and docs/evidence/stage005/2026-11-28/.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -430,9 +430,9 @@
         "Owner human acceptance is reserved until the local roadmap is complete."
       ],
       "obligations": [],
-      "next_action": "Review working-tree scope, commit and push the verified S005 checkpoint, verify local and remote commit identities, then start Stage 006 audit.",
+      "next_action": "Checkpoint pushed; proceed with Stage 006 specification and implementation audit.",
       "result_ref": "docs/verification/STAGE005_FIELD_TYPES_ACCEPTANCE.md; docs/evidence/stage005/2026-11-28/; final affected regression 85/85 and Core 82/82.",
-      "updated_at": "2026-11-28T22:00:45+02:00"
+      "updated_at": "2026-11-28T22:03:51+02:00"
     },
     {
       "id": "006",
@@ -442,18 +442,54 @@
       "classification": "Essential",
       "group": 1,
       "order": 6,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "AUDITING",
+      "evidence": "Audit started after prerequisite S005 checkpoint 55a882694a7ac2d6a3df97e0d36ed9fd6ca02426. Acceptance criteria remain pending until implementation and runtime evidence are complete. Dashboard browser interaction checks for S000 remain outstanding and non-blocking.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "004",
+        "005"
+      ],
       "changes": [],
-      "checks": [],
-      "limitations": [],
+      "checks": [
+        {
+          "id": "S006-AC01",
+          "name": "Builder adds a typed optional custom field and it is usable immediately on an existing DocType",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S006-AC02",
+          "name": "Custom field IDs remain stable and collisions are rejected without changing saved schema",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S006-AC03",
+          "name": "Extension-owned custom metadata stays separate from base definitions; existing records and values remain intact",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S006-AC04",
+          "name": "Custom field order persists across reopen and reordering preserves IDs and values",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S006-AC05",
+          "name": "Unsafe or destructive custom-field removal is denied until the schema-migration capability is available",
+          "status": "PENDING",
+          "evidence": null
+        }
+      ],
+      "limitations": [
+        "Package export and overlay round-trip are verified in later S026–S033 capabilities; S006 must preserve metadata so those stages can consume it."
+      ],
       "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null
+      "next_action": "Read the complete S006 specification and prerequisites, inspect DocType metadata, Builder, local persistence, ownership boundaries and existing tests, then finalize acceptance assertions before implementation.",
+      "result_ref": "VENTIO_ROADMAP.md § Stage 006; docs/STANDALONE_ARCHITECTURE.md",
+      "updated_at": "2026-11-28T22:03:51+02:00"
     },
     {
       "id": "007",
@@ -4899,6 +4935,12 @@
       "stage": "005",
       "title": "اكتمل تدقيق نطاق checkpoint S005",
       "detail": "تأكدت معايير القبول الستة والنتائج النهائية 82 اختبار Core و85 اختبار Flutter متأثرًا، دون إخفاق أو تخطي؛ التحليل والتنسيق نظيفان. أضيف استثناء حفظ سجلات الأدلة القابلة للمراجعة من قاعدة تجاهل ملفات السجل."
+    },
+    {
+      "time": "2026-11-28T22:03:51+02:00",
+      "stage": "006",
+      "title": "دُفع checkpoint S005 وبدأ تدقيق S006",
+      "detail": "تطابق HEAD المحلي والبعيد عند 55a882694a7ac2d6a3df97e0d36ed9fd6ca02426، وبقي origin/main عند 10479eb7b017b91b0952b43dc7a95bd1031457ee. بدأ تدقيق المواصفة والتنفيذ القائم لمعيار الحقول المخصصة؛ بنود التحقق التفاعلي للوحة S000 باقية مفتوحة وغير معيقة."
     }
   ],
   "checkpoints": [
@@ -4979,6 +5021,19 @@
       "pull_request_url": "https://github.com/abedkilany/Ventio/pull/1",
       "updated_at": "2026-11-28T20:54:49+02:00",
       "evidence": "Commit 2cbfa11d1e37e64bc1bddcbe060e9fd7c8be5106 was pushed and verified with git ls-remote. Local HEAD and origin/codex/stage000-control-center match; origin/main remains 10479eb7b017b91b0952b43dc7a95bd1031457ee. Windows gate evidence: docs/evidence/stage001/2026-11-28/run-20261128T184705520Z/summary.json. Git evidence: docs/evidence/stage003/2026-11-28/git-remote-checkpoint.log."
+    },
+    {
+      "stage": "005",
+      "title": "Stage 005 automatically verified field types checkpoint",
+      "status": "PUSHED",
+      "branch": "codex/stage000-control-center",
+      "base_commit": "8fcb94e92b0b18eb6fd2365b513f42c0d0b7adb9",
+      "local_commit": "55a882694a7ac2d6a3df97e0d36ed9fd6ca02426",
+      "remote_commit": "55a882694a7ac2d6a3df97e0d36ed9fd6ca02426",
+      "remote_head_at_verification": "55a882694a7ac2d6a3df97e0d36ed9fd6ca02426",
+      "pull_request_url": "https://github.com/abedkilany/Ventio/pull/1",
+      "updated_at": "2026-11-28T22:03:51+02:00",
+      "evidence": "Local HEAD and origin/codex/stage000-control-center both matched 55a882694a7ac2d6a3df97e0d36ed9fd6ca02426 after push; origin/main remained 10479eb7b017b91b0952b43dc7a95bd1031457ee. No force-push or protection bypass. Evidence: docs/evidence/stage005/2026-11-28/git-remote-checkpoint.log; acceptance and test results in docs/verification/STAGE005_FIELD_TYPES_ACCEPTANCE.md and docs/evidence/stage005/2026-11-28/."
     }
   ]
 }
