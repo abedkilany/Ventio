@@ -2,18 +2,22 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../administration/diagnostics_center_page.dart';
 import '../../application_manager/local_extension_store.dart';
+import '../../diagnostics/local_diagnostics.dart';
 import '../workspaces/local_workspace_service.dart';
 
 /// First-run setup and subsequent local-owner sign-in for standalone mode.
 class LocalWorkspaceGatePage extends StatefulWidget {
   const LocalWorkspaceGatePage({
     required this.service,
+    this.diagnosticEventSource,
     required this.onAuthenticated,
     super.key,
   });
 
   final LocalWorkspaceService service;
+  final DiagnosticEventSource? diagnosticEventSource;
   final ValueChanged<LocalWorkspaceSession> onAuthenticated;
 
   @override
@@ -53,7 +57,8 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'The local workspace could not be opened.';
+        _error =
+            'The local workspace could not be opened. Review Local diagnostics for the correlation reference.';
       });
     }
   }
@@ -87,12 +92,11 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        final message = error.toString();
-        _error = message.startsWith('Bad state:')
-            ? message.substring('Bad state:'.length).trim()
-            : message.startsWith('Invalid argument(s):')
-            ? message.substring('Invalid argument(s):'.length).trim()
-            : 'Local workspace setup or sign-in failed.';
+        _error =
+            error is StateError &&
+                error.message == 'The username or password is incorrect.'
+            ? 'The username or password is incorrect.'
+            : 'Local workspace setup or sign-in failed. Review Local diagnostics for the correlation reference.';
       });
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -237,6 +241,13 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                                       : 'Sign in',
                                 ),
                               ),
+                              if (widget.diagnosticEventSource != null) ...[
+                                const SizedBox(height: 8),
+                                TextButton(
+                                  onPressed: _openLocalDiagnostics,
+                                  child: const Text('Local diagnostics'),
+                                ),
+                              ],
                               const SizedBox(height: 12),
                               const Text(
                                 'The workspace database is protected by your Windows account. Anyone with direct access to your files can still inspect or change local data.',
@@ -259,4 +270,14 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
       value == null || value.trim().isEmpty || value.trim().length > 120
       ? 'Enter a name with 1 to 120 characters.'
       : null;
+
+  Future<void> _openLocalDiagnostics() async {
+    final source = widget.diagnosticEventSource;
+    if (source == null || !mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => DiagnosticsCenterPage(store: source),
+      ),
+    );
+  }
 }

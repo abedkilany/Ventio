@@ -218,8 +218,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
           ],
         ),
       );
-    } catch (error) {
-      _message(error.toString());
+    } catch (_) {
+      if (mounted) {
+        _message(context.ventioText('native.ui.local_package_export_failed'));
+      }
     }
   }
 
@@ -233,8 +235,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     late final ExtensionBundle bundle;
     try {
       bundle = await _applications.exportBundle(widget.moduleId);
-    } catch (error) {
-      _message(error.toString());
+    } catch (_) {
+      if (!mounted) return;
+      _message(context.ventioText('native.ui.local_package_export_failed'));
       return;
     }
     if (!mounted) return;

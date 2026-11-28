@@ -40,7 +40,11 @@ class ExtensionStudioPage extends StatefulWidget {
 
 class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
   LocalApplicationService get _applications =>
-      widget.applicationService ?? LocalApplicationService(widget.store);
+      widget.applicationService ??
+      LocalApplicationService(
+        widget.store,
+        diagnosticEventSource: widget.diagnosticEventSource,
+      );
 
   bool _loading = true;
   List<LocalExtension> _extensions = const [];
@@ -767,6 +771,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
     );
     if (source == null || source.isEmpty) return;
 
+    late final ExtensionBundle bundle;
     try {
       if (source.length > ExtensionBundle.maxEncodedBytes) {
         throw const FormatException('Package JSON exceeds 1 MiB.');
@@ -775,10 +780,25 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
       if (decoded is! Map) {
         throw const FormatException('Package JSON must be an object.');
       }
-      final bundle = ExtensionBundle.fromJson(
-        Map<String, dynamic>.from(decoded),
+      bundle = ExtensionBundle.fromJson(Map<String, dynamic>.from(decoded));
+    } catch (failure, stackTrace) {
+      await recordLocalDiagnosticFailure(
+        source:
+            widget.diagnosticEventSource ??
+            widget.applicationService?.diagnosticEventSource,
+        operation: LocalDiagnosticOperation.packageWrite,
+        failure: failure,
+        stackTrace: stackTrace,
       );
-      if (!mounted) return;
+      if (mounted) {
+        _message(
+          context.ventioText('native.ui.local_package_validation_failed'),
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
+    try {
       final install = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
@@ -847,8 +867,10 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
       if (!mounted) return;
       _message('Package installed locally as a draft.');
       await _openExtension(bundle.moduleId);
-    } catch (error) {
-      _message(error.toString());
+    } catch (_) {
+      if (mounted) {
+        _message(context.ventioText('native.ui.local_package_install_failed'));
+      }
     }
   }
 

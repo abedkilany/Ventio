@@ -5,9 +5,13 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
+import '../application_manager/local_extension_store.dart';
 import '../database/app_database.dart';
 
 const int localDiagnosticsRetentionLimit = 500;
+const int localDiagnosticsExportLimit = 100;
+const int localDiagnosticTextUtf8ByteLimit = 1000;
+const int localDiagnosticsMaxExportBytes = 1024 * 1024;
 
 Future<LocalDiagnosticsStore> openDefaultLocalDiagnosticsStore() async {
   final directory = await ventioApplicationSupportDirectory();
@@ -23,6 +27,133 @@ abstract interface class DiagnosticEventSource {
   Future<List<ManagementDiagnosticEvent>> recent({int limit = 100});
 
   Future<String> exportJson({int limit = 100});
+}
+
+enum LocalDiagnosticOperation {
+  workspaceRead,
+  workspaceWrite,
+  applicationRead,
+  applicationWrite,
+  recordRead,
+  recordWrite,
+  packageRead,
+  packageWrite,
+}
+
+extension LocalDiagnosticOperationDetails on LocalDiagnosticOperation {
+  String get component => switch (this) {
+    LocalDiagnosticOperation.workspaceRead ||
+    LocalDiagnosticOperation.workspaceWrite => 'local.database.workspace',
+    LocalDiagnosticOperation.applicationRead ||
+    LocalDiagnosticOperation.applicationWrite => 'local.database.application',
+    LocalDiagnosticOperation.recordRead ||
+    LocalDiagnosticOperation.recordWrite => 'local.runtime.record',
+    LocalDiagnosticOperation.packageRead ||
+    LocalDiagnosticOperation.packageWrite => 'local.package.declarative',
+  };
+
+  ManagementDiagnosticCategory get category => switch (this) {
+    LocalDiagnosticOperation.workspaceRead ||
+    LocalDiagnosticOperation.workspaceWrite ||
+    LocalDiagnosticOperation.applicationRead ||
+    LocalDiagnosticOperation.applicationWrite =>
+      ManagementDiagnosticCategory.sqlitePersistence,
+    LocalDiagnosticOperation.recordRead ||
+    LocalDiagnosticOperation.recordWrite =>
+      ManagementDiagnosticCategory.apiExecution,
+    LocalDiagnosticOperation.packageRead ||
+    LocalDiagnosticOperation.packageWrite =>
+      ManagementDiagnosticCategory.schema,
+  };
+
+  String get failureCode => switch (this) {
+    LocalDiagnosticOperation.workspaceRead ||
+    LocalDiagnosticOperation.workspaceWrite ||
+    LocalDiagnosticOperation.applicationRead ||
+    LocalDiagnosticOperation.applicationWrite =>
+      'LOCAL_DATABASE_OPERATION_FAILED',
+    LocalDiagnosticOperation.recordRead ||
+    LocalDiagnosticOperation.recordWrite => 'LOCAL_RUNTIME_OPERATION_FAILED',
+    LocalDiagnosticOperation.packageRead ||
+    LocalDiagnosticOperation.packageWrite => 'LOCAL_PACKAGE_OPERATION_FAILED',
+  };
+
+  String get safeExplanation => switch (this) {
+    LocalDiagnosticOperation.workspaceRead ||
+    LocalDiagnosticOperation.workspaceWrite ||
+    LocalDiagnosticOperation.applicationRead ||
+    LocalDiagnosticOperation.applicationWrite =>
+      'A local workspace or application data operation could not be completed.',
+    LocalDiagnosticOperation.recordRead ||
+    LocalDiagnosticOperation.recordWrite =>
+      'A local record operation could not be completed.',
+    LocalDiagnosticOperation.packageRead ||
+    LocalDiagnosticOperation.packageWrite =>
+      'A declarative application package could not be processed locally.',
+  };
+
+  String get recommendedAction => switch (this) {
+    LocalDiagnosticOperation.workspaceRead ||
+    LocalDiagnosticOperation.workspaceWrite ||
+    LocalDiagnosticOperation.applicationRead ||
+    LocalDiagnosticOperation.applicationWrite =>
+      'Open Local diagnostics to review the correlation reference and check local storage before retrying.',
+    LocalDiagnosticOperation.recordRead ||
+    LocalDiagnosticOperation.recordWrite =>
+      'Open Local diagnostics to review the correlation reference and operation context before retrying.',
+    LocalDiagnosticOperation.packageRead ||
+    LocalDiagnosticOperation.packageWrite =>
+      'Open Local diagnostics, correct the package issue, and retry the local operation.',
+  };
+}
+
+/// Best-effort local capture for an operation that already failed. Raw error
+/// text, values, SQL and package contents never enter the event. A diagnostic
+/// storage failure returns null so it cannot replace the original operation
+/// result.
+Future<ManagementDiagnosticEvent?> recordLocalDiagnosticFailure({
+  required DiagnosticEventSource? source,
+  required LocalDiagnosticOperation operation,
+  required Object failure,
+  required StackTrace stackTrace,
+}) async {
+  if (source == null) return null;
+  final expectedInputFailure =
+      failure is ArgumentError ||
+      failure is FormatException ||
+      failure is ContractError ||
+      failure is ExtensionStoreException;
+  var code = operation.failureCode;
+  final candidateCode = switch (failure) {
+    ContractError(:final code) => code,
+    ExtensionStoreException(:final code) => code,
+    _ => null,
+  };
+  if (candidateCode != null &&
+      RegExp(r'^[A-Z][A-Z0-9_]{0,79}$').hasMatch(candidateCode)) {
+    code = candidateCode;
+  }
+  try {
+    return await source.record(
+      LocalDiagnosticInput(
+        code: code,
+        component: operation.component,
+        category: operation.category,
+        severity: expectedInputFailure
+            ? ManagementDiagnosticSeverity.warning
+            : ManagementDiagnosticSeverity.error,
+        retryable: !expectedInputFailure,
+        messageKey: 'native.diagnostics.local_operation_failed',
+        safeExplanation: operation.safeExplanation,
+        recommendedAction: operation.recommendedAction,
+        occurredAtUtc: DateTime.now().toUtc(),
+        protectedFailureType: safeDiagnosticFailureType(failure),
+        protectedFailureSource: safeDiagnosticFailureSource(stackTrace),
+      ),
+    );
+  } on Object {
+    return null;
+  }
 }
 
 /// Durable, identity-bound recovery state for a pairing request whose response
@@ -174,30 +305,32 @@ class LocalDiagnosticsStore
       protectedFailureType: input.protectedFailureType,
       protectedFailureSource: input.protectedFailureSource,
     );
-    await _database.insert('local_diagnostic_events', {
-      'code': event.code,
-      'component': event.component,
-      'category': event.category.wireValue,
-      'severity': event.severity.wireValue,
-      'occurred_at_utc': event.occurredAtUtc.toIso8601String(),
-      'correlation_id': event.correlationId,
-      'retryable': event.retryable ? 1 : 0,
-      'message_key': event.messageKey,
-      'safe_explanation': event.safeExplanation,
-      'recommended_action': event.recommendedAction,
-      'protected_technical_code': event.protectedTechnicalCode,
-      'protected_failure_type': event.protectedFailureType,
-      'protected_failure_source': event.protectedFailureSource,
+    await _database.transaction((transaction) async {
+      await transaction.insert('local_diagnostic_events', {
+        'code': event.code,
+        'component': event.component,
+        'category': event.category.wireValue,
+        'severity': event.severity.wireValue,
+        'occurred_at_utc': event.occurredAtUtc.toIso8601String(),
+        'correlation_id': event.correlationId,
+        'retryable': event.retryable ? 1 : 0,
+        'message_key': event.messageKey,
+        'safe_explanation': event.safeExplanation,
+        'recommended_action': event.recommendedAction,
+        'protected_technical_code': event.protectedTechnicalCode,
+        'protected_failure_type': event.protectedFailureType,
+        'protected_failure_source': event.protectedFailureSource,
+      });
+      await transaction.execute(
+        '''
+        DELETE FROM local_diagnostic_events
+        WHERE id NOT IN (
+          SELECT id FROM local_diagnostic_events ORDER BY id DESC LIMIT ?
+        )
+      ''',
+        [localDiagnosticsRetentionLimit],
+      );
     });
-    await _database.execute(
-      '''
-      DELETE FROM local_diagnostic_events
-      WHERE id NOT IN (
-        SELECT id FROM local_diagnostic_events ORDER BY id DESC LIMIT ?
-      )
-    ''',
-      [localDiagnosticsRetentionLimit],
-    );
     return event;
   }
 
@@ -219,12 +352,23 @@ class LocalDiagnosticsStore
   /// request payload, exception message, or credential can enter the export.
   @override
   Future<String> exportJson({int limit = 100}) async {
+    if (limit < 1 || limit > localDiagnosticsExportLimit) {
+      throw ArgumentError.value(
+        limit,
+        'limit',
+        'Must be between 1 and $localDiagnosticsExportLimit.',
+      );
+    }
     final events = await recent(limit: limit);
-    return const JsonEncoder.withIndent('  ').convert({
+    final exported = const JsonEncoder.withIndent('  ').convert({
       'managementApiVersion': managementApiVersion,
       'exportedAtUtc': _clock().toUtc().toIso8601String(),
       'events': [for (final event in events) event.toJson()],
     });
+    if (utf8.encode(exported).length > localDiagnosticsMaxExportBytes) {
+      throw StateError('Sanitized diagnostics export exceeds its size limit.');
+    }
+    return exported;
   }
 
   @override
@@ -367,7 +511,10 @@ String sanitizeDiagnosticText(String value) {
   if (value.trim().isEmpty || value.length > 4000) {
     throw ArgumentError('Diagnostic text is empty or too large.');
   }
-  var result = value;
+  var result = value
+      .replaceAll(RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
   result = result.replaceAll(
     RegExp(r'\bBearer\s+[A-Za-z0-9_-]{16,}', caseSensitive: false),
     'Bearer [redacted]',
@@ -412,7 +559,22 @@ String sanitizeDiagnosticText(String value) {
     ),
     '[private key redacted]',
   );
-  return result.length <= 1000 ? result : '${result.substring(0, 997)}...';
+  if (result.length > 1000) result = '${result.substring(0, 997)}...';
+  return _truncateUtf8(result, localDiagnosticTextUtf8ByteLimit);
+}
+
+String _truncateUtf8(String value, int byteLimit) {
+  if (utf8.encode(value).length <= byteLimit) return value;
+  final output = StringBuffer();
+  var bytes = 0;
+  for (final rune in value.runes) {
+    final character = String.fromCharCode(rune);
+    final characterBytes = utf8.encode(character).length;
+    if (bytes + characterBytes > byteLimit - 3) break;
+    output.write(character);
+    bytes += characterBytes;
+  }
+  return '$output...';
 }
 
 ManagementDiagnosticEvent _eventFromRow(Map<String, Object?> row) {

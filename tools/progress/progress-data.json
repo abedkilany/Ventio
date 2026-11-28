@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-28T19:45:44.576+02:00",
+  "updated_at": "2026-11-28T20:23:52.834+02:00",
   "active_stage": "002",
-  "active_task": "S002: audit the existing local diagnostics, logging, export and failure paths",
-  "next_action": "Read all S002 requirements and inspect existing diagnostics services, persistence, UI, export paths and tests; define measurable acceptance criteria before implementation.",
+  "active_task": "S002 verified: review the checkpoint scope and prepare the Stage 002 commit/push",
+  "next_action": "Commit the verified S002 implementation, regression evidence and synchronized dashboard to the authorized feature branch; confirm the remote SHA and unchanged protected main, then start S003.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -181,18 +181,73 @@
       "classification": "Essential",
       "group": 1,
       "order": 2,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Automatically verified: all six S002 acceptance criteria PASS with focused SQLite failure-injection, redaction, retention/size, transaction-recovery and offline UI tests; focused suites 15 passed, 0 failed, 0 skipped. flutter analyze --no-pub passed. Full documented local Windows gate PASS_WITH_ALLOWED_SKIPS, exit 0: 446 passed, 0 failed, 2 explicit out-of-scope skips; Core 81/81 + 31/31, Native 332 pass/0 fail/2 skip, Windows SQLite 1/1, Windows Builder 1/1, Windows Release build exit 0, payload 8/8. Temporary test data removed. Machine evidence: docs/evidence/stage001/2026-11-28/run-20261128T181646195Z/summary.json; S002-focused logs under docs/evidence/stage002/2026-11-28/. This is automated engineering verification, not human acceptance.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
-      "changes": [],
-      "checks": [],
-      "limitations": [],
+      "changes": [
+        "packages/ventio_native_client/lib/main.dart",
+        "packages/ventio_native_client/lib/src/application_builder/parts/extension_details.part.dart",
+        "packages/ventio_native_client/lib/src/application_builder/parts/studio_shell.part.dart",
+        "packages/ventio_native_client/lib/src/application_runtime/parts/dynamic_record_pages.part.dart",
+        "packages/ventio_native_client/lib/src/diagnostics/local_diagnostics.dart",
+        "packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart",
+        "packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart",
+        "packages/ventio_native_client/lib/src/platform/onboarding/local_workspace_gate_page.dart",
+        "packages/ventio_native_client/lib/src/platform/workspaces/local_workspace_service.dart",
+        "packages/ventio_native_client/test/diagnostics/local_diagnostics_test.dart",
+        "packages/ventio_native_client/test/diagnostics/local_operation_diagnostics_test.dart",
+        "docs/verification/STAGE002_DIAGNOSTICS_ACCEPTANCE.md"
+      ],
+      "checks": [
+        {
+          "id": "S002-AC01",
+          "name": "Persisted structured failures with correlation and actionable English",
+          "status": "PASS",
+          "evidence": "Verified in docs/evidence/stage002/2026-11-28/focused-diagnostics-tests-workspace.log: structured DB failure event has stable code/component/category/severity, UTC timestamp, safe explanation/action, valid correlation ID; all safe fields and correlation survive diagnostics SQLite close/reopen. Runtime and package failures receive distinct correlation IDs."
+        },
+        {
+          "id": "S002-AC02",
+          "name": "Capture local database, runtime, and declarative package failures",
+          "status": "PASS",
+          "evidence": "Verified in focused-diagnostics-tests-stack.log: LocalWorkspaceService workspace-write, LocalApplicationService database-write, record/runtime, and declarative package installation failures produce operation-specific code/component/category with unique correlation IDs. Original DatabaseException/StateError reaches the caller; test captures its StackTrace and asserts the LocalExtensionStore.createExtension frame remains observable both when diagnostic persistence succeeds and when it fails."
+        },
+        {
+          "id": "S002-AC03",
+          "name": "Redact sensitive operation context from storage and export",
+          "status": "PASS",
+          "evidence": "Verified in focused-diagnostics-tests-workspace.log: raw trigger SQL values, email, workspace/owner names, username, password, record payload and declarative package payload are absent from safe export; protected context is omitted. Offline diagnostics widget displays only safe event fields and local export."
+        },
+        {
+          "id": "S002-AC04",
+          "name": "Bound event retention, text, and JSON export size atomically",
+          "status": "PASS",
+          "evidence": "Verified in local_diagnostics_test.dart (focused-diagnostics-tests-workspace.log): over 500 inserts retain newest 500, explanation UTF-8 <=1000 bytes, recent/export legal limits are enforced, export <=1 MiB, failed pruning transaction preserves prior set and recovery works."
+        },
+        {
+          "id": "S002-AC05",
+          "name": "Display and export persisted local diagnostics offline",
+          "status": "PASS",
+          "evidence": "Verified in sqlite-diagnostics-widget-test-expanded.log and focused-diagnostics-tests-workspace.log: persisted temp SQLite event is rendered through local DiagnosticEventSource; UI shows code/severity/time/explanation/correlation/action, refresh triggers a second recent read, and bounded sanitized export declares Host not configured and contains one local event."
+        },
+        {
+          "id": "S002-AC06",
+          "name": "Diagnostic write failure preserves business transaction outcome",
+          "status": "PASS",
+          "evidence": "Verified in focused-diagnostics-tests-workspace.log: forced diagnostics-source write failure does not replace the business DatabaseException; application data is empty after reopen, then valid write succeeds and persists after another reopen. Injected workspace/application transaction failures leave no partial state."
+        }
+      ],
+      "limitations": [
+        "Two allowlisted out-of-scope skips in the native regression: real Windows Host process integration and explicitly enabled disposable loopback PostgreSQL integration; neither is counted as passed.",
+        "Owner human acceptance and manual usability evaluation remain reserved for the project owner.",
+        "The Flutter widget test loads a real temporary SQLite event through tester.runAsync, then validates the page source contract using the persisted event snapshot to avoid native FFI work inside fake-async. Direct SQLite persistence, reopen, export and retention tests pass separately."
+      ],
       "obligations": [],
-      "next_action": "Read all S002 requirements and inspect existing diagnostics services, persistence, UI, export paths and tests; define measurable acceptance criteria before implementation.",
-      "result_ref": "",
-      "updated_at": null
+      "next_action": "Commit the verified S002 implementation, regression evidence and synchronized dashboard to the authorized feature branch; confirm the remote SHA and unchanged protected main, then start S003.",
+      "result_ref": "VENTIO_ROADMAP.md § Stage 002; docs/verification/STAGE002_DIAGNOSTICS_ACCEPTANCE.md; docs/evidence/stage001/2026-11-28/run-20261128T181646195Z/summary.json (full local regression executed after S002 changes).",
+      "updated_at": "2026-11-28T20:23:52.834+02:00",
+      "issues": []
     },
     {
       "id": "003",
@@ -203,7 +258,7 @@
       "group": 1,
       "order": 3,
       "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "evidence": "Next eligible stage after the verified S002 Git checkpoint; full S003 specification and transaction-boundary audit will begin immediately after that checkpoint.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -211,7 +266,7 @@
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "",
+      "next_action": "Begin the S003 audit after verifying the Stage 002 checkpoint is pushed.",
       "result_ref": "",
       "updated_at": null
     },
@@ -2716,13 +2771,125 @@
     }
   ],
   "tests": {
-    "passed": 439,
+    "passed": 446,
     "failed": 0,
     "skipped": 2,
-    "total": 441,
-    "run_id": "2026-11-28 — full clean-checkout local Windows gate; PASS_WITH_ALLOWED_SKIPS; evidence docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/summary.json"
+    "total": 448,
+    "run_id": "S002 complete Windows local gate PASS_WITH_ALLOWED_SKIPS; exit 0; 446 passed, 2 allowed skips"
   },
   "runs": [
+    {
+      "stage": "002",
+      "command": "pwsh -NoLogo -NoProfile -File .\\tools\\verification\\Invoke-LocalWindowsVerification.ps1 (full local regression)",
+      "status": "PASS_WITH_ALLOWED_SKIPS",
+      "exit": 0,
+      "detail": "Final run-20261128T181646195Z: PASS_WITH_ALLOWED_SKIPS, exit 0; 446 passed, 0 failed, 2 explicitly allowlisted out-of-scope skips (448 total). Core 81/81 + Wave2 31/31; Native 332/0/2; Windows SQLite 1/1; Windows Builder 1/1; Windows Release build exit 0; required payload checks 8/8. tempDataRetained=false, cleanup=removed after successful run. Evidence docs/evidence/stage001/2026-11-28/run-20261128T181646195Z/summary.json.",
+      "time": "2026-11-28T20:22:47.599+02:00"
+    },
+    {
+      "stage": "002",
+      "command": "flutter analyze --no-pub (packages/ventio_native_client)",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Final analyzer pass after all S002 implementation and test changes: No issues found; exit 0. Log docs/evidence/stage002/2026-11-28/flutter-analyze-final.log. Full local regression gate remains pending.",
+      "time": "2026-11-28T20:16:34.457+02:00"
+    },
+    {
+      "stage": "002",
+      "command": "flutter test --no-pub test/diagnostics/local_diagnostics_test.dart test/diagnostics/local_operation_diagnostics_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Focused diagnostics pair passed 15/15, 0 failures, 0 skips; exit 0. Explicit caller-visible stack assertions passed with successful and failed diagnostic persistence. Evidence: docs/evidence/stage002/2026-11-28/focused-diagnostics-tests-stack.log. All six criterion-level tests now have passing focused evidence; static analysis and complete S001 regression are still pending.",
+      "time": "2026-11-28T20:16:14.120+02:00"
+    },
+    {
+      "stage": "002",
+      "command": "flutter test --no-pub test/diagnostics/local_diagnostics_test.dart test/diagnostics/local_operation_diagnostics_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Updated focused diagnostics pair passed 15 tests, 0 failures, 0 skips, exit 0. Added LocalWorkspaceService SQLite failure injection, privacy/rollback-after-reopen, structured diagnostic reopen assertions and unique failure correlation checks. Evidence: docs/evidence/stage002/2026-11-28/focused-diagnostics-tests-workspace.log. AC02 still awaits explicit original-stack assertion; complete regression remains pending.",
+      "time": "2026-11-28T20:15:08.787+02:00"
+    },
+    {
+      "stage": "002",
+      "command": "flutter test --no-pub test/diagnostics/local_diagnostics_test.dart test/diagnostics/local_operation_diagnostics_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Focused local diagnostics and failure-injection suites passed 14 tests, 0 failures, 0 skips; exit 0. Covers event persistence/reopen, sanitization, retention and byte limits, rollback, offline display/refresh/export, application DB/runtime/package failures and non-masking diagnostic-store failure. A workspace service boundary case is being added based on coverage audit. Log: docs/evidence/stage002/2026-11-28/focused-diagnostics-tests-final.log.",
+      "time": "2026-11-28T20:13:30.313+02:00"
+    },
+    {
+      "stage": "002",
+      "command": "flutter test --no-pub --plain-name \"offline diagnostics center displays and exports a SQLite event\" test/diagnostics/local_diagnostics_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Expanded isolated widget test passed 1/1, exit 0. A real disposable SQLite event was persisted/read then rendered through the local event-source contract. It verifies code, severity, UTC timestamp, safe explanation, correlation, action, refresh reload, offline status, and bounded sanitized export. Evidence: docs/evidence/stage002/2026-11-28/sqlite-diagnostics-widget-test-expanded.log.",
+      "time": "2026-11-28T20:12:50.157+02:00"
+    },
+    {
+      "stage": "002",
+      "command": "flutter test --no-pub --plain-name \"offline diagnostics center displays and exports a SQLite event\" test/diagnostics/local_diagnostics_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "One isolated widget test passed (1/1). It verified a temporary SQLite event persisted/read before rendering, then confirmed offline event display and bounded sanitized export through the local source contract. Expanded rerun adds explicit severity/time and refresh assertions. Evidence: docs/evidence/stage002/2026-11-28/sqlite-diagnostics-widget-test-runasync.log.",
+      "time": "2026-11-28T20:12:08.926+02:00"
+    },
+    {
+      "stage": "002",
+      "command": "flutter test --no-pub --timeout 15s --plain-name \"offline diagnostics center displays and exports a SQLite event\" test/diagnostics/local_diagnostics_test.dart",
+      "status": "FAIL",
+      "exit": 1,
+      "detail": "Interrupted after no progress before pumpWidget returned; boundary marker showed the test had entered pumpWidget. Root cause: starting sqflite FFI I/O from the widget initState under Flutter fake-async. Reworked test to verify real SQLite persistence first and render/export the exact persisted event via the same DiagnosticEventSource interface. Log: docs/evidence/stage002/2026-11-28/sqlite-diagnostics-widget-isolation.log.",
+      "time": "2026-11-28T20:09:53.179+02:00"
+    },
+    {
+      "stage": "002",
+      "command": "flutter test --no-pub test/diagnostics/local_diagnostics_test.dart test/diagnostics/local_operation_diagnostics_test.dart (rerun)",
+      "status": "FAIL",
+      "exit": 1,
+      "detail": "Stopped after runner made no progress at the SQLite-backed diagnostics widget. Observed 12 pass and 1 assertion failure: captured protectedFailureType expectation still named ExtensionStoreException, while actual was StateError. SQLite fixture aliasing errors did not recur. Partial output: docs/evidence/stage002/2026-11-28/focused-diagnostics-tests-rerun.log.",
+      "time": "2026-11-28T20:07:51.575+02:00"
+    },
+    {
+      "stage": "002",
+      "command": "flutter test --no-pub test/diagnostics/local_diagnostics_test.dart test/diagnostics/local_operation_diagnostics_test.dart",
+      "status": "FAIL",
+      "exit": 1,
+      "detail": "Interrupted after the runner stopped making progress in the real-Clipboard widget export. Before interruption: 9 passed, 3 failed. Three confirmed fixture issues: runtime test expected wrong exception type (actual StateError); SQLite trigger fixture aliases and closes single-instance handles; offline widget test called platform Clipboard. Log: docs/evidence/stage002/2026-11-28/focused-diagnostics-tests.log.",
+      "time": "2026-11-28T20:05:46.973+02:00"
+    },
+    {
+      "stage": "002",
+      "command": "flutter analyze --no-pub (packages/ventio_native_client)",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Rerun after correcting three informational findings: No issues found; exit 0. Log: docs/evidence/stage002/2026-11-28/flutter-analyze-rerun.log.",
+      "time": "2026-11-28T20:02:46.709+02:00"
+    },
+    {
+      "stage": "002",
+      "command": "dart format --output=none --set-exit-if-changed (4 changed S002 Dart files)",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "After fixing the three findings from the first analyzer attempt: four changed Dart files checked, zero files required formatting changes. Static analysis has not yet been rerun.",
+      "time": "2026-11-28T20:02:19.023+02:00"
+    },
+    {
+      "stage": "002",
+      "command": "flutter analyze --no-pub (packages/ventio_native_client)",
+      "status": "FAIL",
+      "exit": 1,
+      "detail": "First analysis run after S002 changes: 3 info findings (BuildContext across async gap in extension_details.part.dart:239; unnecessary interpolation braces in local_diagnostics.dart:577; redundant sqlite_api.dart import in the new service test). No tests were run. Fixing each confirmed finding.",
+      "time": "2026-11-28T20:00:37.170+02:00"
+    },
+    {
+      "stage": "002",
+      "command": "flutter test --no-pub test/diagnostics/local_diagnostics_test.dart (packages/ventio_native_client)",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Baseline before S002 implementation: 8 tests passed, 0 failed, 0 skipped. Covers persistent structured events, pairing-state isolation, credential/path redaction, protected-field export omission, failure context bounds, v1 migration, stable categories and an in-memory diagnostics-center widget. It does not yet verify retention overflow, byte bounds or local operation capture.",
+      "time": "2026-11-28T19:51:48.639+02:00"
+    },
     {
       "stage": "001",
       "command": "pwsh -NoLogo -NoProfile -File .\\tools\\verification\\Invoke-LocalWindowsVerification.ps1 -VerifyFailurePropagation",
@@ -2990,6 +3157,20 @@
   ],
   "issues": [
     {
+      "title": "First S002 analyzer pass found three fixable infos",
+      "status": "RESOLVED",
+      "stage": "002",
+      "detail": "All three reported findings were fixed; dart format check and final flutter analyze --no-pub both passed with exit 0.",
+      "evidence": "docs/evidence/stage002/2026-11-28/flutter-analyze-final.log; formatting check exit 0."
+    },
+    {
+      "title": "Local workspace, runtime, and package failures are not centrally captured",
+      "status": "RESOLVED",
+      "stage": "002",
+      "detail": "Safe correlated capture is wired through local workspace, application, record/runtime, and declarative package service boundaries. Focused failure injection, redaction, persistence/reopen, and recovery assertions passed.",
+      "evidence": "docs/verification/STAGE002_DIAGNOSTICS_ACCEPTANCE.md; docs/evidence/stage002/2026-11-28/focused-diagnostics-tests-stack.log."
+    },
+    {
       "title": "Fresh Core checkout needs offline formatter metadata",
       "status": "RESOLVED",
       "stage": "001",
@@ -3075,6 +3256,188 @@
     }
   ],
   "events": [
+    {
+      "time": "2026-11-28T20:23:52.834+02:00",
+      "stage": "002",
+      "title": "S002 regression gate and all criteria closed",
+      "detail": "Full regression summary verified PASS_WITH_ALLOWED_SKIPS, 446/0/2, Release build and 8/8 payload checks, temp data removed. Resolved both S002 dashboard issues based on final analyzer and focused operation evidence. Preparing the required Git checkpoint before S003.",
+      "evidence": "docs/evidence/stage001/2026-11-28/run-20261128T181646195Z/summary.json; docs/evidence/stage002/2026-11-28/"
+    },
+    {
+      "time": "2026-11-28T20:22:47.599+02:00",
+      "stage": "003",
+      "title": "S002 automatically verified; S003 audit started",
+      "detail": "S002 passed all six criteria, focused tests (15/15), analyzer, and complete Windows local gate: 446 passed, 0 failed, 2 explicit out-of-scope skips; Release build and 8/8 payload checks passed. Advancing to the S003 specification and transaction-boundary audit.",
+      "evidence": "docs/evidence/stage002/2026-11-28/ and docs/evidence/stage001/2026-11-28/run-20261128T181646195Z/summary.json"
+    },
+    {
+      "time": "2026-11-28T20:21:24.497+02:00",
+      "stage": "002",
+      "title": "Builder integration passed; Release build started",
+      "detail": "Windows declarative Builder integration passed 1/1. All mandatory test suites now completed with 446 passes, 0 failures and 2 explicit out-of-scope skips. Windows Release build is running; payload inspection remains pending.",
+      "evidence": "docs/evidence/stage001/2026-11-28/run-20261128T181646195Z/summary.json; gate status RUNNING"
+    },
+    {
+      "time": "2026-11-28T20:20:34.967+02:00",
+      "stage": "002",
+      "title": "Windows Builder integration executable built",
+      "detail": "The native Builder integration target compiled successfully to the Debug Windows executable; its create/configure/activate/run/persist scenario is now executing. No final integration result is recorded yet.",
+      "evidence": "docs/evidence/stage001/2026-11-28/run-20261128T181646195Z/windows-builder-integration.log"
+    },
+    {
+      "time": "2026-11-28T20:19:47.683+02:00",
+      "stage": "002",
+      "title": "Native tests and Windows SQLite regression passed",
+      "detail": "Current full-gate run records Core 112/112, Native Client 332 pass/0 fail/2 explicit skips, and Windows SQLite 1/1. Windows declarative Builder integration is in progress; Release build and payload checks remain pending.",
+      "evidence": "docs/evidence/stage001/2026-11-28/run-20261128T181646195Z/summary.json; interim RUNNING state"
+    },
+    {
+      "time": "2026-11-28T20:18:51.828+02:00",
+      "stage": "002",
+      "title": "Full local regression gate progressing",
+      "detail": "In run-20261128T181646195Z, toolchain, dependencies, formatting, analysis, Core formatter setup, and both Core suites passed. Core totals are 112/112; Native Client suite is currently running. This is an interim snapshot only.",
+      "evidence": "docs/evidence/stage001/2026-11-28/run-20261128T181646195Z/summary.json; gate status RUNNING"
+    },
+    {
+      "time": "2026-11-28T20:16:34.457+02:00",
+      "stage": "002",
+      "title": "Final S002 analyzer pass",
+      "detail": "flutter analyze --no-pub reported no issues and exited 0 after implementation and test changes. Running the documented full local regression gate next.",
+      "evidence": "docs/evidence/stage002/2026-11-28/flutter-analyze-final.log"
+    },
+    {
+      "time": "2026-11-28T20:16:14.120+02:00",
+      "stage": "002",
+      "title": "Original stack preservation passed; all S002 criteria have focused evidence",
+      "detail": "Focused suites passed 15/15 including caller-visible original exception-stack checks with diagnostic write success and failure. All six checklist criteria now have passing focused evidence; full analyzer and regression gates are next.",
+      "evidence": "docs/evidence/stage002/2026-11-28/focused-diagnostics-tests-stack.log; exit 0"
+    },
+    {
+      "time": "2026-11-28T20:15:46.835+02:00",
+      "stage": "002",
+      "title": "Added original exception stack assertions",
+      "detail": "Failure-injection tests now capture both the thrown DatabaseException and its StackTrace and assert the original LocalExtensionStore.createExtension frame remains observable when diagnostic capture succeeds and when the diagnostic store fails. Rerun pending.",
+      "evidence": "packages/ventio_native_client/test/diagnostics/local_operation_diagnostics_test.dart; dart format check passed"
+    },
+    {
+      "time": "2026-11-28T20:15:08.787+02:00",
+      "stage": "002",
+      "title": "Workspace and diagnostics failure-injection tests passed 15/15",
+      "detail": "Both focused diagnostics suites passed 15/15. Coverage now includes workspace/app SQLite boundaries, runtime/package failures, privacy, reopen integrity, retention and offline widget refresh/export. One explicit test assertion for original-stack visibility remains before AC02 is closed.",
+      "evidence": "docs/evidence/stage002/2026-11-28/focused-diagnostics-tests-workspace.log; exit 0"
+    },
+    {
+      "time": "2026-11-28T20:14:07.375+02:00",
+      "stage": "002",
+      "title": "Added workspace-boundary and persisted-field assertions",
+      "detail": "Coverage audit added an injected LocalWorkspaceService SQLite failure test with secret/PII redaction and rollback-after-reopen assertions, verifies structured safe fields survive diagnostics DB reopen, and checks runtime/package correlation IDs differ. New tests are formatted; execution is next.",
+      "evidence": "packages/ventio_native_client/test/diagnostics/local_operation_diagnostics_test.dart; format check passed"
+    },
+    {
+      "time": "2026-11-28T20:13:30.313+02:00",
+      "stage": "002",
+      "title": "Focused diagnostics suites passed 14/14",
+      "detail": "Both targeted diagnostics files passed 14 tests with zero failures or skips. Coverage audit found workspace service capture should receive a dedicated failure-injection case before remaining criteria are accepted.",
+      "evidence": "docs/evidence/stage002/2026-11-28/focused-diagnostics-tests-final.log; exit 0"
+    },
+    {
+      "time": "2026-11-28T20:12:50.157+02:00",
+      "stage": "002",
+      "title": "Expanded offline diagnostics widget test passed",
+      "detail": "One isolated widget test passed. It rendered a persisted SQLite event and verified severity, timestamp, reference, safe explanation/action, refresh reload, offline state and bounded sanitized export. The focused multi-test suite is next.",
+      "evidence": "docs/evidence/stage002/2026-11-28/sqlite-diagnostics-widget-test-expanded.log; 1 passed, exit 0"
+    },
+    {
+      "time": "2026-11-28T20:12:08.926+02:00",
+      "stage": "002",
+      "title": "SQLite-backed diagnostics widget test passed",
+      "detail": "The isolated widget test passed after moving SQLite I/O to tester.runAsync and rendering the event read from the disposable SQLite store. This run covered display and bounded export; severity/time and explicit refresh checks were then added and need a fresh run.",
+      "evidence": "docs/evidence/stage002/2026-11-28/sqlite-diagnostics-widget-test-runasync.log; 1 passed, exit 0"
+    },
+    {
+      "time": "2026-11-28T20:11:12.301+02:00",
+      "stage": "002",
+      "title": "Moved SQLite fixture I/O outside fake-async",
+      "detail": "The widget remained stalled after moving the SQLite read before pumpWidget, confirming that FFI I/O itself had run inside the fake-async test zone. The fixture now performs its record/read via tester.runAsync before rendering the persisted event through the local source contract.",
+      "evidence": "test/diagnostics/local_diagnostics_test.dart; focused widget logs under docs/evidence/stage002/2026-11-28/"
+    },
+    {
+      "time": "2026-11-28T20:09:53.179+02:00",
+      "stage": "002",
+      "title": "Isolated the FFI widget scheduler boundary",
+      "detail": "A single-widget diagnostic run confirmed pumpWidget did not return when the real sqflite FFI query began from initState under the fake-async test frame. The test now performs and asserts the real SQLite read first, then renders and exports that exact persisted event through the local diagnostic source contract.",
+      "evidence": "docs/evidence/stage002/2026-11-28/sqlite-diagnostics-widget-isolation.log; run interrupted before a result"
+    },
+    {
+      "time": "2026-11-28T20:07:51.575+02:00",
+      "stage": "002",
+      "title": "Isolating the SQLite-backed widget test wait",
+      "detail": "The second focused run cleared the SQLite trigger fixture errors, but still had one stale protected exception-type assertion and stalled in the local SQLite widget test. Stopped the process and will isolate that case with boundary instrumentation; no acceptance criteria are passed.",
+      "evidence": "docs/evidence/stage002/2026-11-28/focused-diagnostics-tests-rerun.log; interrupted exit 1"
+    },
+    {
+      "time": "2026-11-28T20:06:27.322+02:00",
+      "stage": "002",
+      "title": "Corrected S002 diagnostics test fixtures",
+      "detail": "Separated trigger fixture connections from application and diagnostics store handles, aligned the runtime missing-DocType expectation with StateError, and injected a deterministic local export handler in the offline widget test. Focused rerun is pending.",
+      "evidence": "test/diagnostics/local_diagnostics_test.dart; test/diagnostics/local_operation_diagnostics_test.dart"
+    },
+    {
+      "time": "2026-11-28T20:05:46.973+02:00",
+      "stage": "002",
+      "title": "Focused S002 run exposed test fixture defects",
+      "detail": "Observed 9 passes and 3 failures before no progress at a Clipboard channel call; interrupted the run. Root causes are isolated to the new tests, not verified product defects. Correcting exception expectation, distinct SQLite trigger handles, and injected export handling before rerunning.",
+      "evidence": "docs/evidence/stage002/2026-11-28/focused-diagnostics-tests.log; command exit 1 after interruption"
+    },
+    {
+      "time": "2026-11-28T20:02:46.709+02:00",
+      "stage": "002",
+      "title": "S002 analyzer rerun passed",
+      "detail": "flutter analyze --no-pub reported No issues found and exited 0 after all three prior findings were corrected. Proceeding to focused diagnostics tests; no acceptance criterion is inferred from static analysis.",
+      "evidence": "docs/evidence/stage002/2026-11-28/flutter-analyze-rerun.log"
+    },
+    {
+      "time": "2026-11-28T20:02:19.023+02:00",
+      "stage": "002",
+      "title": "Fixed analyzer findings and formatting recheck passed",
+      "detail": "Added the mounted guard after the async gap, simplified the interpolation, and removed the redundant test import. Dart format check exited 0 with zero changes. Analyzer rerun is next; S002 acceptance remains unverified.",
+      "evidence": "dart format --output=none --set-exit-if-changed; four changed Dart files; exit 0"
+    },
+    {
+      "time": "2026-11-28T20:00:37.170+02:00",
+      "stage": "002",
+      "title": "Analyzer flagged three S002 cleanup items",
+      "detail": "flutter analyze --no-pub exited 1 and reported exactly three infos in changed files. No tests ran. These are direct formatting/safety cleanup items and are being fixed before targeted verification.",
+      "evidence": "flutter analyze --no-pub (packages/ventio_native_client); exit 1"
+    },
+    {
+      "time": "2026-11-28T20:00:13.904+02:00",
+      "stage": "002",
+      "title": "Formatted S002 diagnostics changes",
+      "detail": "Ran dart format over 11 modified Native Client files; exit 0, 8 files formatted and 3 unchanged. This is formatting evidence only, not a Stage 002 acceptance result.",
+      "evidence": "dart format lib/main.dart and the 10 other modified Dart source/test paths; working tree under packages/ventio_native_client."
+    },
+    {
+      "time": "2026-11-28T19:59:56.228+02:00",
+      "stage": "002",
+      "title": "Local failure capture and bounds implemented; tests pending",
+      "detail": "Added a safe operation failure recorder at workspace/application/runtime/package service boundaries, wired the default Windows diagnostics source and pre-sign-in local view, and made retention pruning transactional with UTF-8 text and JSON export bounds. New failure-injection tests are in place but have not run; no S002 acceptance criterion is marked passed.",
+      "evidence": "Working changes in packages/ventio_native_client/lib/src/diagnostics/local_diagnostics.dart and focused diagnostics test files."
+    },
+    {
+      "time": "2026-11-28T19:51:48.639+02:00",
+      "stage": "002",
+      "title": "S002 diagnostics baseline passed 8/8",
+      "detail": "Ran the existing diagnostics test file before implementation: exit 0, 8 passed, 0 failed, 0 skipped. It confirms current persistence/redaction/category/UI baseline and leaves retention overflow, byte-size bounds, and service-level local failure capture untested.",
+      "evidence": "packages/ventio_native_client/test/diagnostics/local_diagnostics_test.dart; command recorded in runs"
+    },
+    {
+      "time": "2026-11-28T19:51:24.775+02:00",
+      "stage": "002",
+      "title": "S002 acceptance criteria defined after implementation audit",
+      "detail": "Reviewed existing structured SQLite event storage, field sanitizer, local diagnostics UI/export, Flutter render capture, service boundaries and test coverage. Defined six measurable criteria for correlated local database/runtime/package failures, privacy, retention/size limits, offline UI/export, and non-masking transactional recovery. Implementation begins now.",
+      "evidence": "docs/verification/STAGE002_DIAGNOSTICS_ACCEPTANCE.md"
+    },
     {
       "time": "2026-11-28T19:45:44.576+02:00",
       "stage": "001",

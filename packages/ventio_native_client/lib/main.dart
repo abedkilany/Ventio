@@ -29,7 +29,14 @@ Future<void> main(List<String> args) async {
   VentioPerformanceProbe.event('app.main.entered');
   WidgetsFlutterBinding.ensureInitialized();
   VentioPerformanceProbe.event('app.binding.ready');
-  _installFlutterUiFailureHandling();
+  LocalDiagnosticsStore? localDiagnostics;
+  try {
+    localDiagnostics = await openDefaultLocalDiagnosticsStore();
+  } catch (_) {
+    // The native application continues to open if its diagnostics database is
+    // unavailable; diagnostic persistence is best-effort.
+  }
+  _installFlutterUiFailureHandling(source: localDiagnostics);
   final standaloneMode = !args.contains('--host-setup');
   final queueFuture = VentioPerformanceProbe.measure(
     'startup.command_queue.open',
@@ -49,27 +56,35 @@ Future<void> main(List<String> args) async {
       credentialVault: standaloneMode
           ? null
           : HostCredentialVault(PlatformHostCredentialBackend()),
+      diagnosticEventSource: localDiagnostics,
       forceHostSetup: !standaloneMode,
       standaloneMode: standaloneMode,
     ),
   );
 }
 
-void _installFlutterUiFailureHandling() {
+void _installFlutterUiFailureHandling({DiagnosticEventSource? source}) {
   final previousHandler = FlutterError.onError;
   FlutterError.onError = (details) {
     if (kDebugMode) {
       previousHandler?.call(details);
     }
-    unawaited(_recordFlutterUiFailure(details.exception, details.stack));
+    unawaited(
+      _recordFlutterUiFailure(details.exception, details.stack, source: source),
+    );
   };
   ErrorWidget.builder = (_) => const _UiRenderFailureFallback();
 }
 
-Future<void> _recordFlutterUiFailure(Object error, StackTrace? stack) async {
+Future<void> _recordFlutterUiFailure(
+  Object error,
+  StackTrace? stack, {
+  DiagnosticEventSource? source,
+}) async {
   LocalDiagnosticsStore? store;
   try {
-    store = await openDefaultLocalDiagnosticsStore();
+    if (source == null) store = await openDefaultLocalDiagnosticsStore();
+    final eventSource = source ?? store!;
     final type = error.runtimeType.toString().replaceAll(
       RegExp(r'[^A-Za-z0-9_.]'),
       '',
@@ -81,7 +96,7 @@ Future<void> _recordFlutterUiFailure(Object error, StackTrace? stack) async {
     final frameSummary = sourceFrames.isEmpty
         ? ''
         : ' App frames: ${sourceFrames.join(', ')}.';
-    await store.record(
+    await eventSource.record(
       LocalDiagnosticInput(
         code: 'UI_RENDER_FAILED',
         component: 'client.ui',
@@ -526,7 +541,11 @@ class _VentioClientAppState extends State<VentioClientApp> {
                     )
                   : _localSession == null
                   ? LocalWorkspaceGatePage(
-                      service: LocalWorkspaceService(widget.extensionStore),
+                      service: LocalWorkspaceService(
+                        widget.extensionStore,
+                        diagnosticEventSource: widget.diagnosticEventSource,
+                      ),
+                      diagnosticEventSource: widget.diagnosticEventSource,
                       onAuthenticated: _signedInLocally,
                     )
                   : ExtensionStudioPage(
@@ -535,6 +554,7 @@ class _VentioClientAppState extends State<VentioClientApp> {
                       standaloneMode: true,
                       applicationService: LocalApplicationService(
                         widget.extensionStore,
+                        diagnosticEventSource: widget.diagnosticEventSource,
                       ),
                       onSignOut: _signOutLocally,
                       diagnosticEventSource: widget.diagnosticEventSource,

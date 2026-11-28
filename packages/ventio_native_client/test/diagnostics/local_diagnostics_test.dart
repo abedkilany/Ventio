@@ -10,6 +10,7 @@ import 'package:ventio_native_client/src/diagnostics/local_diagnostics.dart';
 
 void main() {
   late Directory directory;
+  late String diagnosticsPath;
   late LocalDiagnosticsStore store;
 
   setUpAll(() => sqfliteFfiInit());
@@ -18,9 +19,11 @@ void main() {
     directory = await Directory.systemTemp.createTemp(
       'ventio-local-diagnostics-',
     );
+    diagnosticsPath =
+        '${directory.path}${Platform.pathSeparator}diagnostics.sqlite3';
     store = await LocalDiagnosticsStore.open(
       factory: databaseFactoryFfi,
-      path: '${directory.path}${Platform.pathSeparator}diagnostics.sqlite3',
+      path: diagnosticsPath,
       clock: () => DateTime.utc(2026, 10, 29, 18),
     );
   });
@@ -48,7 +51,7 @@ void main() {
       await store.close();
       store = await LocalDiagnosticsStore.open(
         factory: databaseFactoryFfi,
-        path: '${directory.path}${Platform.pathSeparator}diagnostics.sqlite3',
+        path: diagnosticsPath,
         clock: () => DateTime.utc(2026, 10, 29, 19),
       );
       expect(
@@ -78,7 +81,7 @@ void main() {
       await store.close();
       store = await LocalDiagnosticsStore.open(
         factory: databaseFactoryFfi,
-        path: '${directory.path}${Platform.pathSeparator}diagnostics.sqlite3',
+        path: diagnosticsPath,
       );
       expect(
         (await store.pendingPairingOperation(identityKey))?.actorId,
@@ -279,6 +282,101 @@ void main() {
     );
   });
 
+  test('retention and UTF-8 event and export limits are enforced', () async {
+    for (var index = 0; index < localDiagnosticsRetentionLimit + 1; index++) {
+      await store.record(
+        _input(
+          code: 'DIAGNOSTIC_${index.toString().padLeft(3, '0')}',
+          correlationId: 'cor_${index.toRadixString(16).padLeft(32, '0')}',
+          safeExplanation: '😀' * 600,
+          recommendedAction: 'Retry the local operation.',
+        ),
+      );
+    }
+
+    final retained = await store.recent(limit: localDiagnosticsRetentionLimit);
+    expect(retained, hasLength(localDiagnosticsRetentionLimit));
+    expect(retained.first.code, 'DIAGNOSTIC_500');
+    expect(retained.last.code, 'DIAGNOSTIC_001');
+    expect(
+      utf8.encode(retained.first.safeExplanation).length,
+      lessThanOrEqualTo(localDiagnosticTextUtf8ByteLimit),
+    );
+    await expectLater(
+      store.recent(limit: localDiagnosticsRetentionLimit + 1),
+      throwsArgumentError,
+    );
+    await expectLater(store.exportJson(limit: 0), throwsArgumentError);
+    await expectLater(
+      store.exportJson(limit: localDiagnosticsExportLimit + 1),
+      throwsArgumentError,
+    );
+    final export = await store.exportJson(limit: localDiagnosticsExportLimit);
+    expect(
+      utf8.encode(export).length,
+      lessThanOrEqualTo(localDiagnosticsMaxExportBytes),
+    );
+    expect(
+      ((jsonDecode(export) as Map<String, dynamic>)['events'] as List),
+      hasLength(localDiagnosticsExportLimit),
+    );
+  });
+
+  test(
+    'failed retention pruning rolls its inserted event back atomically',
+    () async {
+      for (var index = 0; index < localDiagnosticsRetentionLimit; index++) {
+        await store.record(
+          _input(
+            code: 'DIAGNOSTIC_${index.toString().padLeft(3, '0')}',
+            correlationId: 'cor_${index.toRadixString(16).padLeft(32, '0')}',
+          ),
+        );
+      }
+      final triggerDb = await databaseFactoryFfi.openDatabase(
+        diagnosticsPath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      try {
+        await triggerDb.execute('''
+        CREATE TRIGGER fail_diagnostic_prune
+        BEFORE DELETE ON local_diagnostic_events
+        BEGIN SELECT RAISE(ABORT, 'diagnostic prune fixture failure'); END
+      ''');
+      } finally {
+        await triggerDb.close();
+      }
+
+      await expectLater(
+        store.record(_input(code: 'DIAGNOSTIC_500')),
+        throwsException,
+      );
+      final afterFailure = await store.recent(
+        limit: localDiagnosticsRetentionLimit,
+      );
+      expect(afterFailure, hasLength(localDiagnosticsRetentionLimit));
+      expect(afterFailure.first.code, 'DIAGNOSTIC_499');
+      expect(afterFailure.last.code, 'DIAGNOSTIC_000');
+
+      final dropTriggerDb = await databaseFactoryFfi.openDatabase(
+        diagnosticsPath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      try {
+        await dropTriggerDb.execute('DROP TRIGGER fail_diagnostic_prune');
+      } finally {
+        await dropTriggerDb.close();
+      }
+      await store.record(_input(code: 'DIAGNOSTIC_LAST'));
+      final afterRecovery = await store.recent(
+        limit: localDiagnosticsRetentionLimit,
+      );
+      expect(afterRecovery, hasLength(localDiagnosticsRetentionLimit));
+      expect(afterRecovery.first.code, 'DIAGNOSTIC_LAST');
+      expect(afterRecovery.last.code, 'DIAGNOSTIC_001');
+    },
+  );
+
   testWidgets('diagnostics center loads and exports without Host credentials', (
     tester,
   ) async {
@@ -311,12 +409,71 @@ void main() {
     expect(exported, contains('HOST_UNREACHABLE'));
     expect(find.text('Sanitized diagnostics copied.'), findsOneWidget);
   });
+
+  testWidgets(
+    'offline diagnostics center displays and exports a SQLite event',
+    (tester) async {
+      final persisted = await tester.runAsync(() async {
+        final event = await store.record(_input());
+        final records = await store.recent();
+        expect(records.single.correlationId, event.correlationId);
+        return records.single;
+      });
+      expect(persisted, isNotNull);
+      String? exported;
+      final source = _MemoryDiagnosticSource(persisted!);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DiagnosticsCenterPage(
+            // Load from SQLite before entering the widget-test frame. Flutter's
+            // fake-async frame scheduler cannot drive sqflite FFI I/O started
+            // during build; the page receives the persisted local event through
+            // the same DiagnosticEventSource contract used by the real store.
+            store: source,
+            exportHandler: (json) async => exported = json,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('HOST_UNREACHABLE'), findsOneWidget);
+      expect(find.text(persisted.severity.wireValue), findsOneWidget);
+      expect(
+        find.textContaining(persisted.occurredAtUtc.toIso8601String()),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Host is not reachable from this device.'),
+        findsOneWidget,
+      );
+      expect(find.text('Check the network address and retry.'), findsOneWidget);
+      expect(
+        find.text('Reference: ${persisted.correlationId}'),
+        findsOneWidget,
+      );
+      expect(source.recentCalls, 1);
+      await tester.tap(find.byTooltip('Refresh diagnostics'));
+      await tester.pumpAndSettle();
+      expect(source.recentCalls, 2);
+      expect(find.text('HOST_UNREACHABLE'), findsOneWidget);
+      await tester.tap(find.text('Copy sanitized export'));
+      await tester.pumpAndSettle();
+      expect(exported, isNotNull);
+      expect(exported, contains(persisted.correlationId));
+      final envelope = jsonDecode(exported!) as Map<String, dynamic>;
+      expect(envelope['hostDiagnosticsStatus'], 'not_configured');
+      expect(envelope['events'], hasLength(1));
+      expect(utf8.encode(exported!).length, lessThanOrEqualTo(1024 * 1024));
+      expect(find.text('Sanitized diagnostics copied.'), findsOneWidget);
+    },
+  );
 }
 
 class _MemoryDiagnosticSource implements DiagnosticEventSource {
   _MemoryDiagnosticSource(this.event);
 
   final ManagementDiagnosticEvent event;
+  int recentCalls = 0;
 
   @override
   Future<ManagementDiagnosticEvent> record(LocalDiagnosticInput input) async =>
@@ -334,9 +491,10 @@ class _MemoryDiagnosticSource implements DiagnosticEventSource {
       );
 
   @override
-  Future<List<ManagementDiagnosticEvent>> recent({int limit = 100}) async => [
-    event,
-  ];
+  Future<List<ManagementDiagnosticEvent>> recent({int limit = 100}) async {
+    recentCalls++;
+    return [event];
+  }
 
   @override
   Future<String> exportJson({int limit = 100}) async => jsonEncode({
@@ -358,18 +516,20 @@ ManagementDiagnosticEvent _event() => ManagementDiagnosticEvent(
 );
 
 LocalDiagnosticInput _input({
+  String code = 'HOST_UNREACHABLE',
+  String correlationId = 'cor_0123456789abcdef0123456789abcdef',
   String safeExplanation = 'Host is not reachable from this device.',
   String recommendedAction = 'Check the network address and retry.',
   String? protectedTechnicalCode,
   String? protectedFailureType,
   String? protectedFailureSource,
 }) => LocalDiagnosticInput(
-  code: 'HOST_UNREACHABLE',
+  code: code,
   component: 'host.connection',
   category: ManagementDiagnosticCategory.networkTls,
   severity: ManagementDiagnosticSeverity.error,
   occurredAtUtc: DateTime.utc(2026, 10, 29, 18),
-  correlationId: 'cor_0123456789abcdef0123456789abcdef',
+  correlationId: correlationId,
   retryable: true,
   messageKey: 'native.diagnostics.host_unreachable',
   safeExplanation: safeExplanation,

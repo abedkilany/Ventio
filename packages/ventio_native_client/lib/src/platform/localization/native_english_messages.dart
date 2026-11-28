@@ -802,6 +802,12 @@ const ventioNativeEnglishMessages = <String, String>{
       'Local activation controls this device only. Submit this declarative package for Host review before sharing its definition with other devices. Record commands stay provisional until Host receipts confirm acceptance.',
   'native.ui.local_command_queue': 'Local command queue',
   'native.ui.local_installation_only': 'Local installation only',
+  'native.ui.local_package_validation_failed':
+      'The declarative package could not be validated. Open Local diagnostics and review the correlation reference.',
+  'native.ui.local_package_install_failed':
+      'The declarative package could not be installed locally. Open Local diagnostics and review the correlation reference.',
+  'native.ui.local_package_export_failed':
+      'The declarative package could not be exported locally. Open Local diagnostics and review the correlation reference.',
   'native.ui.local_only': 'LOCAL ONLY',
   'native.ui.local_only_demonstration': 'Local-only demonstration',
   'native.ui.local_records_host_scope_unavailable':

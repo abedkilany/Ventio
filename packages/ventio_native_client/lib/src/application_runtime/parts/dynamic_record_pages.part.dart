@@ -1556,6 +1556,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
       MaterialPageRoute<bool>(
         builder: (context) => DynamicRecordFormPage(
           store: widget.store,
+          applicationService: _applications,
           queue: widget.queue,
           moduleId: widget.moduleId,
           definition: widget.definition,
