@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-28T18:24:14+02:00",
+  "updated_at": "2026-11-28T18:25:37+02:00",
   "active_stage": "000",
-  "active_task": "Finalize the reviewed Stage 000 checkpoint on codex/stage000-control-center.",
-  "next_action": "Commit the staged Stage 000 implementation, documentation, dashboard and reproducible verification evidence; then push only this branch and open a draft PR.",
+  "active_task": "Push verified Stage 000 commit 1780fba3f4933c844af113b13ebbf0f18447d6c1 to codex/stage000-control-center and verify remote identity.",
+  "next_action": "Push codex/stage000-control-center without force; verify origin branch identity, then open a draft PR and record its URL.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -2885,6 +2885,12 @@
   ],
   "events": [
     {
+      "time": "2026-11-28T18:25:37+02:00",
+      "stage": "000",
+      "title": "Stage 000 committed locally",
+      "detail": "Created commit 1780fba3f4933c844af113b13ebbf0f18447d6c1 on codex/stage000-control-center after the 35-path scope audit and clean cached whitespace check. origin/main remains at the verified base commit; pushing the codex branch is next."
+    },
+    {
       "time": "2026-11-28T18:24:14+02:00",
       "stage": "000",
       "title": "Stage 000 staged scope reviewed",
@@ -3051,13 +3057,13 @@
     {
       "stage": "000",
       "title": "Stage 000 — standalone foundation and Control Center adoption",
-      "status": "PREPARING",
+      "status": "COMMITTED",
       "branch": "codex/stage000-control-center",
       "base_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
-      "local_commit": null,
+      "local_commit": "1780fba3f4933c844af113b13ebbf0f18447d6c1",
       "remote_commit": null,
-      "updated_at": "2026-11-28T18:24:14+02:00",
-      "evidence": "Reviewed 35 staged paths; cached whitespace check passed; protected Host/PostgreSQL/SQL paths and generated binaries, caches, databases and credential files were absent. Local commit and push are the next actions. Browser interaction checks remain policy-blocked."
+      "updated_at": "2026-11-28T18:25:37+02:00",
+      "evidence": "Local commit 1780fba3f4933c844af113b13ebbf0f18447d6c1 created on codex/stage000-control-center from 10479eb7b017b91b0952b43dc7a95bd1031457ee. origin/main still points to the baseline. Push is pending; see docs/evidence/stage000/2026-11-28/git-local-checkpoint.log."
     }
   ]
 }

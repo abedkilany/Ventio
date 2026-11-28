@@ -1,0 +1,16 @@
+$ git rev-parse HEAD
+1780fba3f4933c844af113b13ebbf0f18447d6c1
+
+$ git show --no-patch --format=fuller HEAD
+commit 1780fba3f4933c844af113b13ebbf0f18447d6c1
+Author:     abedkilany <abedkilany@gmail.com>
+AuthorDate: Sat Nov 28 18:24:56 2026 +0200
+Commit:     abedkilany <abedkilany@gmail.com>
+CommitDate: Sat Nov 28 18:24:56 2026 +0200
+
+    Complete Stage 000 standalone foundation and adopt Control Center
+
+$ git status --short
+
+$ git ls-remote origin refs/heads/main
+10479eb7b017b91b0952b43dc7a95bd1031457ee	refs/heads/main
