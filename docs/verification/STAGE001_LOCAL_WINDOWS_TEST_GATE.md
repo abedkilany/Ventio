@@ -31,6 +31,7 @@ The native unit suite may contain explicit environment-gated Host/PostgreSQL cas
 
 - Workflow pin: `.github/workflows/native-flutter-client.yml` specifies Flutter 3.44.1 stable; the machine reports Dart 3.12.1 bundled with that Flutter SDK.
 - `packages/ventio_native_client/pubspec.lock` supplies the pinned dependency graph; dependency preparation must use `flutter pub get --enforce-lockfile --offline`.
+- `.gitattributes` pins Dart files to LF so `dart format --set-exit-if-changed` sees the same source in Windows checkouts even when Git has `core.autocrlf=true`.
 - Before gate implementation, Core `all_tests.dart` passed 81/81, Core `wave2_contracts_test.dart` passed 31/31, and a Flutter JSON reporter probe passed 5/5 visible tests. Evidence is under `docs/evidence/stage001/2026-11-28/`.
 - The last completed native client regression suite passed 325 tests, failed 0, and skipped 2, exit 0. The skipped cases remain separate from passes and require the real Windows Host integration runner or an explicitly enabled disposable loopback PostgreSQL database; both are outside this local gate. See `docs/evidence/stage000/2026-11-28/flutter-native-full-tests-rerun.log`.
 

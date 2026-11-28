@@ -6,8 +6,8 @@
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
   "updated_at": "2026-11-28T18:58:56.3430054+02:00",
   "active_stage": "001",
-  "active_task": "S001: finalize and commit corrected disposable failure probe",
-  "next_action": "Commit the formatted seed, evidence archival and temporary worktree cleanup fixes; run the probe from the clean committed tree.",
+  "active_task": "S001: pin Dart checkout line endings and verify clean-worktree formatting",
+  "next_action": "Commit the .gitattributes fix, verify Core/native formatting in a fresh default-config worktree, then rerun failure propagation.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -2971,11 +2971,18 @@
   ],
   "issues": [
     {
-      "title": "Failure-propagation probe stopped at the formatter gate",
+      "title": "Fresh Windows worktree line endings fail the Core format gate",
       "status": "INVESTIGATING",
       "stage": "001",
-      "detail": "The child gate correctly stopped before tests because Set-Content emitted CRLF for the seeded Dart file and the format check caught it. Replaced injection with UTF-8 no-BOM LF output; a formatter check of the exact extracted seed now exits 0. Child logs are archived outside the worktree before safe forced removal. The failure-propagation run remains pending.",
-      "evidence": "Child failure: docs/evidence/stage001/2026-11-28/run-20261128T171206595Z/summary.json; exact source formatter check: docs/evidence/stage001/2026-11-28/probe-seed-format.log."
+      "detail": "A clean temporary worktree created with core.autocrlf=true converted Dart source from LF blobs to CRLF; Core formatter reported 24 changed files before the seed test ran. Added *.dart text eol=lf in .gitattributes; verify a fresh default-config worktree before retrying.",
+      "evidence": "docs/evidence/stage001/2026-11-28/run-20261128T172313324Z/failure-probe-child/run-20261128T172315709Z/core-format.log and summary.json"
+    },
+    {
+      "title": "Failure-propagation probe stopped at the formatter gate",
+      "status": "RESOLVED",
+      "stage": "001",
+      "detail": "The seed was written as UTF-8 no-BOM LF; the exact injected source passed dart format --output=none --set-exit-if-changed, 0 changed. The remaining formatter failure came from Windows Git checkout line endings, tracked separately.",
+      "evidence": "docs/evidence/stage001/2026-11-28/probe-seed-format.log."
     },
     {
       "title": "Disposable probe worktree path exceeded Windows legacy path length",
@@ -3042,6 +3049,12 @@
     }
   ],
   "events": [
+    {
+      "time": "2026-11-28T19:25:53.9181058+02:00",
+      "stage": "001",
+      "title": "Clean-checkout Core formatter issue isolated",
+      "detail": "A short detached Windows worktree was created and the seeded test was formatter-compliant. Native format and analysis passed; Core format exited 1 because Git core.autocrlf=true checked out 24 Dart files as CRLF although committed blobs and the active checkout are LF. The child test was not reached; source stayed unchanged and evidence was archived before worktree cleanup. Added *.dart text eol=lf to .gitattributes; clean-checkout verification pending."
+    },
     {
       "time": "2026-11-28T19:23:00.0258308+02:00",
       "stage": "001",

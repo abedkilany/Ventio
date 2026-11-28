@@ -33,6 +33,7 @@
 ## Stage 001 local Windows test gate
 
 - Use `pwsh -NoLogo -NoProfile -File .\tools\verification\Invoke-LocalWindowsVerification.ps1` from the repository root as the reproducible local Core, Flutter, SQLite integration, and Windows Release gate. It requires Flutter 3.44.1 stable, Dart 3.12.1, PowerShell 7+, and Windows x64.
+- Preserve LF line endings for Dart files through `.gitattributes`; Windows Git `core.autocrlf` settings must not make formatter results differ between an existing checkout and a fresh worktree.
 - The gate resolves the tracked native lockfile offline, records individual command logs and machine-readable pass/fail/skip counts, and keeps Host/PostgreSQL, Android synchronization, installer execution, and human acceptance outside its scope. Unknown skips are failures.
 - After committing the gate and evidence, run `pwsh -NoLogo -NoProfile -File .\tools\verification\Invoke-LocalWindowsVerification.ps1 -VerifyFailurePropagation`. It tests nonzero failure propagation in a disposable detached worktree and must leave the active checkout untouched.
 - Store reproducible summaries and logs under `docs/evidence/stage001/`; never commit generated builds, temporary databases, credentials, or failed-run temporary data.

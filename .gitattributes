@@ -1,0 +1,2 @@
+# Keep Flutter formatter output stable across Windows Git checkout settings.
+*.dart text eol=lf
