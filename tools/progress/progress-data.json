@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-29T00:55:57+02:00",
-  "active_stage": "008",
-  "active_task": "S008: record and verify the pushed checkpoint, then inspect the complete S009 specification",
-  "next_action": "Persist the matching local/remote S008 checkpoint SHA and unchanged main in Progress.html; then read Stage 009 prerequisites/spec and baseline before opening it.",
+  "updated_at": "2026-11-29T01:11:03+02:00",
+  "active_stage": "009",
+  "active_task": "Integrate the authoritative S015 remote delivery and review the fetched final S018 corrective delivery; keep S009 audit/implementation independent",
+  "next_action": "Review S018 corrective diff and tests, then integrate S015/S018 in the authorized development branch and run only the focused verification needed for app wiring and Windows secure storage.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -680,18 +680,58 @@
       "classification": "Essential",
       "group": 1,
       "order": 9,
-      "status": "NOT-STARTED",
+      "status": "AUDITING",
       "evidence": "لا يوجد تحقق حديث مسجل",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "003",
+        "008"
+      ],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S009-AC01",
+          "name": "Declarative field and composite uniqueness validates and normalizes supported keys deterministically",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S009-AC02",
+          "name": "Documented null and collation semantics are enforced consistently by local persistence",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S009-AC03",
+          "name": "Concurrent duplicate creates and conflicting updates cannot both commit",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S009-AC04",
+          "name": "Reference integrity and delete/update behavior preserve declared targets without cross-scope leakage",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S009-AC05",
+          "name": "Existing collisions block schema activation atomically and errors do not expose sensitive data",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S009-AC06",
+          "name": "Stage-specific persistence/reopen/rollback, regression, analyzer, formatter and Git checks pass with recorded counts",
+          "status": "PENDING",
+          "evidence": null
+        }
+      ],
       "limitations": [],
       "obligations": [],
-      "next_action": "",
+      "next_action": "Complete implementation inventory and baseline; finalize S009 acceptance details in docs/verification/STAGE009_CONSTRAINTS_ACCEPTANCE.md before code changes.",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": "2026-11-29T01:00:38+02:00"
     },
     {
       "id": "010",
@@ -6730,6 +6770,78 @@
       "stage": "008",
       "title": "دُفع checkpoint S008 وتطابقت هويات الالتزام المحلي والبعيد",
       "detail": "أنشئ commit feat(stage008): add bounded data validation ثم دُفع fast-forward إلى origin/codex/stage000-control-center. تحقق HEAD المحلي والمرجع البعيد عند 9c195ee24ec14d2502d1cc23e244960c6a0f4a27، وبقي origin/main عند 10479eb7b017b91b0952b43dc7a95bd1031457ee. شجرة العمل نظيفة. تُسجل الهوية في اللوحة؛ بعدها يفتح S009 بالترتيب."
+    },
+    {
+      "time": "2026-11-29T00:56:51+02:00",
+      "stage": "015/018",
+      "title": "رُصدت نسخ جديدة من فرعي Cloud وChatGPT",
+      "detail": "أعاد origin فرع codex/cloud-s018-system-settings عند c1505d5d82e2036a9ebf92b9a6510edaa379c9ff، وفرع codex/chatgpt-s015-local-attachments عند 1790de1499f5988a1f253c921b8dcba30631700c. هذه refs فقط؛ لا دمج ولا تحقق مستقل ولا تشغيل لاختبارات المالك مسجل بعد. تُراجع الفروق ونقاط الأساس الآن."
+    },
+    {
+      "time": "2026-11-29T00:59:32+02:00",
+      "stage": "015",
+      "title": "بدأ تحقق S015 على نسخة التسليم النهائية",
+      "detail": "سجل Windows الحالي يثبت 15/15 على commit 91c46c4 قبل تغيير التنسيق؛ فحص formatter اللاحق مطبق على commit 1790de1 ولم تُعد الاختبارات عليه. أُبقيت S015 review-pending، وسيُختبر commit النهائي في worktree معزول على Windows قبل الدمج."
+    },
+    {
+      "time": "2026-11-29T01:00:38+02:00",
+      "stage": "009",
+      "title": "فُتحت S009 بعد إغلاق S008 والتحقق من التبعيات",
+      "detail": "تمت قراءة مواصفة Stage 009 كاملة؛ prerequisites هما S003 وS008 وكلاهما AUTO-VERIFIED عند الأساس الحالي. سجلت ستة معايير قابلة للقياس بانتظار الجرد، وبدأ فحص metadata وSQLite وعمليات التنشيط والاختبارات القائمة قبل تعريف acceptance النهائية."
+    },
+    {
+      "time": "2026-11-29T01:00:57+02:00",
+      "stage": "009",
+      "title": "عالجت رفض حالة غير معرفة في مولد اللوحة",
+      "detail": "فشل build_dashboard.py لأن قاموس Progress لا يسمح بالقيمة INSPECTING؛ يحدد الحالة AUDITING. لم يُكتب Progress.html الجديد في المحاولة الفاشلة؛ أعيد توليده الآن بالحالة المدعومة."
+    },
+    {
+      "time": "2026-11-29T01:02:24+02:00",
+      "stage": "015",
+      "title": "أُنشئ worktree معزول عند commit S015 النهائي",
+      "detail": "أنشأ Codex worktree مستقلًا عند 1790de1499f5988a1f253c921b8dcba30631700c في C:\\Users\\User\\.codex\\worktrees\\s015-verify\\Ventio. يبدأ pub get offline، ثم اختبار التخزين والـformatter والتحليل وفحص الفرع. S009 يظل المرحلة المحلية النشطة؛ لا تعديل مصدر على فرع Local Lead."
+    },
+    {
+      "time": "2026-11-29T01:02:46+02:00",
+      "stage": "015",
+      "title": "اكتملت استعادة الاعتماديات لـS015 دون إنترنت",
+      "detail": "نجح flutter pub get --offline --enforce-lockfile بخروج 0 في worktree المنعزل عند 1790de1. يبدأ الآن تشغيل 15 اختبارًا مركزًا على النسخة النهائية قبل فحص التنسيق والتحليل."
+    },
+    {
+      "time": "2026-11-29T01:03:39+02:00",
+      "stage": "015",
+      "title": "اجتازت اختبارات مرفقات S015 على commit التسليم 15/15",
+      "detail": "في worktree منفصل عند 1790de1499f5988a1f253c921b8dcba30631700c، نجح flutter test --no-pub test/platform/attachments --reporter expanded --timeout 180s: 15 ناجحة، 0 فاشلة، 0 متخطاة. السجل lead-windows-attachment-tests-final-1.log. النتيجة تخص خدمة الفرع فقط؛ يبدأ formatter والتحليل، ولا يزال تكامل التطبيق ومراجعة النطاق والدمج مطلوبًا."
+    },
+    {
+      "time": "2026-11-29T01:03:51+02:00",
+      "stage": "015",
+      "title": "اجتاز S015 فحص formatter على commit النهائي",
+      "detail": "اكتمل dart format --output=none --set-exit-if-changed على ملفي الخدمة والاختبار بخروج 0 و0 تغييرات. السجل lead-windows-format-final-1.log؛ يبدأ flutter analyze --no-pub قبل فحص diff."
+    },
+    {
+      "time": "2026-11-29T01:04:17+02:00",
+      "stage": "015",
+      "title": "اجتاز S015 التحليل الساكن على commit النهائي",
+      "detail": "اكتمل flutter analyze --no-pub داخل worktree Windows بخروج 0 ودون issues. السجل lead-windows-analyze-final-1.log. يبدأ فحص git diff --check والهوية والنطاق قبل تقرير التكامل."
+    },
+    {
+      "time": "2026-11-29T01:08:15+02:00",
+      "stage": "015/018",
+      "title": "استلمت إفادة التسليم؛ مراجعة الفرعين وسلامة worktree معلقة",
+      "detail": "أفاد المالك بأن ChatGPT سلّم S015 وأن Cloud سلّم تصحيح S018. لم تُجلب أو تُثبت بعد هوية S018 الجديدة. رُصدت تغييرات واسعة غير متوقعة في worktree تحقق S015؛ أوقف أي تنظيف حتى فحص مصدرها وأُبقي التحقق والتكامل معلقين."
+    },
+    {
+      "time": "2026-11-29T01:10:26+02:00",
+      "stage": "015/018",
+      "title": "جلبت التسليمين وأكدت رؤوسهما البعيدة",
+      "detail": "نجح git fetch origin بخروج 0. بقي رأس S015 عند 1790de1499f5988a1f253c921b8dcba30631700c، ورأس S018 التصحيحي عند c1505d5d82e2036a9ebf92b9a6510edaa379c9ff؛ كلا الفرعين مبني على 9c72b69a749fc5ed9260b18c918bb9a6a512af1b، وفحوص git diff --check لكل نطاق انتهت بخروج 0. worktree تحقق S015 محلي ومؤقت، تُرك كما هو، ولن يُستخدم مصدرًا للدمج."
+    },
+    {
+      "time": "2026-11-29T01:11:03+02:00",
+      "stage": "015/018",
+      "title": "سجل النسخ فشل لمسار S018 غير المنشأ ثم اكتمل",
+      "detail": "فشل Copy-Item أولًا بخروج 1 لأن مجلد docs/evidence/stage018/2026-11-29 غير موجود؛ لم يتغير مصدر أو فرع. أنشئ مجلد الأدلة ثم نُسخت مراجعة الفرع إليه بنجاح. يعاد توليد لوحة التقدم قبل مراجعة محتوى تصحيح S018."
     }
   ],
   "workers": {
@@ -6737,24 +6849,24 @@
       "name": "Local Lead",
       "status": "ACTIVE",
       "status_tone": "info",
-      "stage": "008",
-      "assignment": "Complete Stage 008 validation metadata, SQLite enforcement, Builder authoring, and generated-form field errors.",
-      "current_task": "Record the S008 checkpoint in the dashboard, then inspect Stage 009 prerequisites/specification.",
+      "stage": "009",
+      "assignment": "Stage 009 — Constraints and uniqueness, following verified S003 and S008.",
+      "current_task": "Remote heads fetched and confirmed; S015 worktree anomaly is disposable local formatting/dependency state. Continue review from authoritative remote commits and integrate both deliveries safely.",
       "branch": "codex/stage000-control-center",
-      "commit": "9c195ee24ec14d2502d1cc23e244960c6a0f4a27",
-      "last_activity": "2026-11-29T00:55:57+02:00",
+      "commit": "76c7d3af932cdc746f7f57eee604abb3c3202a7d",
+      "last_activity": "2026-11-29T01:10:26+02:00",
       "criteria_source": "Stage 008 checks shown in the active-stage panel."
     },
     "cloud_worker": {
       "name": "Cloud Worker",
-      "status": "COMMIT_AVAILABLE_REVIEW_PENDING",
+      "status": "LATEST_DELIVERY_FETCHED_REVIEW_PENDING",
       "status_tone": "warn",
       "stage": "018",
       "assignment": "Stage 018 — System settings; approved prompt is prepared and persisted in docs/coordination/STAGE018_CLOUD_ASSIGNMENT.md.",
-      "current_task": "Remote commit observed; Local Lead is reviewing the diff and reported Linux evidence. Stage is not integrated or verified.",
+      "current_task": "Latest S018 corrective delivery c1505d5d82e2036a9ebf92b9a6510edaa379c9ff fetched and confirmed. Review source/evidence; focused Windows secure-storage verification remains.",
       "branch": "codex/cloud-s018-system-settings",
-      "commit": "a7ec73ac433845d5e25d133374ff4f94e83cbf48",
-      "last_activity": "2026-11-29T00:31:35+02:00",
+      "commit": "c1505d5d82e2036a9ebf92b9a6510edaa379c9ff",
+      "last_activity": "2026-11-29T01:08:15+02:00",
       "dependencies": "S002 and S003 are AUTO-VERIFIED at base 9c72b69a749fc5ed9260b18c918bb9a6a512af1b.",
       "acceptance_criteria": [
         {
@@ -6793,22 +6905,22 @@
           "detail": "Standalone offline settings UI and failure states."
         }
       ],
-      "status_label": "وصل التزام؛ قيد المراجعة",
-      "observed_head": "a7ec73ac433845d5e25d133374ff4f94e83cbf48",
-      "commit_observed_at": "2026-11-29T00:31:35+02:00"
+      "status_label": "أُبلغ عن تسليم محدث؛ الجلب والمراجعة معلقان",
+      "observed_head": "c1505d5d82e2036a9ebf92b9a6510edaa379c9ff",
+      "commit_observed_at": "2026-11-29T01:10:26+02:00"
     },
     "chatgpt_worker": {
       "name": "ChatGPT Worker",
-      "status": "READY_TO_LAUNCH",
+      "status": "DELIVERY_FETCHED_REVIEW_PENDING",
       "status_tone": "warn",
-      "status_label": "التكليف جاهز — بانتظار الإطلاق",
+      "status_label": "وصل التسليم؛ مراجعة التكامل معلقة",
       "stage": "015",
       "assignment": "Stage 015 — Files and attachments. Acceptance IDs S015-AC01–AC07 are defined in docs/coordination/STAGE015_CHATGPT_ASSIGNMENT.md.",
-      "current_task": "Stage reserved; assignment prompt is prepared. No worker run, branch, commit, or test result is claimed yet.",
-      "branch": "codex/chatgpt-s015-local-attachments (planned; not created)",
-      "commit": null,
+      "current_task": "Authoritative S015 remote commit 1790de1499f5988a1f253c921b8dcba30631700c confirmed; Windows focused suite 15/15, formatter/analyzer clean. App wiring and final integration review pending.",
+      "branch": "codex/chatgpt-s015-local-attachments",
+      "commit": "1790de1499f5988a1f253c921b8dcba30631700c",
       "planned_base": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-      "last_activity": "2026-11-29T00:36:00+02:00",
+      "last_activity": "2026-11-29T01:08:15+02:00",
       "dependencies": "S003 and S004 are AUTO-VERIFIED at the exact base commit.",
       "acceptance_criteria": [
         {
@@ -6846,27 +6958,29 @@
           "status": "PENDING",
           "detail": "Explicit export never launches files or commands."
         }
-      ]
+      ],
+      "observed_head": "1790de1499f5988a1f253c921b8dcba30631700c",
+      "commit_observed_at": "2026-11-29T01:10:26+02:00"
     }
   },
   "pending_integrations": [
     {
       "stage": "018",
-      "status": "REVIEW_PENDING",
+      "status": "LATEST_CORRECTIVE_COMMIT_FETCHED_REVIEW_PENDING",
       "branch": "codex/cloud-s018-system-settings",
-      "commit": "a7ec73ac433845d5e25d133374ff4f94e83cbf48",
-      "detail": "Worker branch and commit are visible; Local Lead review of scope, tests, security and architecture is underway. Integration and independent verification are still pending."
+      "commit": "c1505d5d82e2036a9ebf92b9a6510edaa379c9ff",
+      "detail": "Latest corrective remote commit c1505d5d82e2036a9ebf92b9a6510edaa379c9ff fetched and confirmed. Linux evidence is worker-reported; Local Lead still reviews exact correction, integration/security, and Windows secure-storage behavior."
     },
     {
       "stage": "015",
-      "status": "RESERVED_PROMPT_READY",
-      "branch": "codex/chatgpt-s015-local-attachments (planned; not created)",
-      "commit": null,
-      "detail": "ChatGPT assignment is prepared and stage reserved. Await branch, owner-run PowerShell results, Local Lead review and integration."
+      "status": "REMOTE_HEAD_CONFIRMED_APPLICATION_WIRING_PENDING",
+      "branch": "codex/chatgpt-s015-local-attachments",
+      "commit": "1790de1499f5988a1f253c921b8dcba30631700c",
+      "detail": "Authoritative remote commit confirmed. The isolated disposable worktree had local formatter/dependency state and broad status noise; it is preserved, not repaired or used as the merge source. Exact remote source/tests are authoritative; Local Lead must complete app wiring and focused integration checks."
     }
   ],
   "parallel_metrics": {
-    "stage_started_at": "2026-11-28T23:47:22+02:00",
+    "stage_started_at": "2026-11-29T01:00:38+02:00",
     "completed_local_stages": 8,
     "total_local_stages": 99,
     "cloud_stage_started_at": null,
@@ -6874,19 +6988,20 @@
     "chatgpt_stage_reserved_at": "2026-11-29T00:36:00+02:00"
   },
   "last_test_counts": {
-    "passed": 44,
+    "passed": 15,
     "failed": 0,
     "skipped": 0,
-    "total": 44,
-    "command": "flutter test --no-pub test/application_builder/extension_studio_test.dart",
+    "total": 15,
+    "command": "flutter test --no-pub test/platform/attachments --reporter expanded --timeout 180s",
     "exit_code": 0,
-    "evidence": "docs/evidence/stage008/2026-11-29/extension-studio-regression-peer-bounds-2.log"
+    "evidence": "docs/evidence/stage015/2026-11-29/lead-windows-attachment-tests-final-1.log"
   },
   "last_command": {
-    "command": "git diff --cached --check",
-    "working_directory": ".",
+    "command": "flutter analyze --no-pub",
+    "working_directory": "S015 isolated worktree/packages/ventio_native_client",
     "exit_code": 0,
-    "result": "No whitespace errors."
+    "result": "No issues found (ran in 8.8s).",
+    "evidence": "docs/evidence/stage015/2026-11-29/lead-windows-analyze-final-1.log"
   },
   "git_checkpoint": {
     "stage": "008",
@@ -6897,6 +7012,9 @@
     "remote_checkpoint_commit": "9c195ee24ec14d2502d1cc23e244960c6a0f4a27",
     "remote_main_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
     "status": "PUSHED_AND_VERIFIED",
-    "pushed_at": "2026-11-29T00:55:57+02:00"
+    "pushed_at": "2026-11-29T00:55:57+02:00",
+    "latest_local_branch_head": "76c7d3af932cdc746f7f57eee604abb3c3202a7d",
+    "latest_remote_branch_head": "76c7d3af932cdc746f7f57eee604abb3c3202a7d",
+    "branch_head_status": "local_and_remote_match"
   }
 }
