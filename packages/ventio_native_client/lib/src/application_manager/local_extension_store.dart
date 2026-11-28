@@ -6,6 +6,7 @@ import 'package:ventio_core/ventio_core.dart';
 
 part 'parts/extension_store_models.part.dart';
 part 'parts/extension_store_validation.part.dart';
+part 'parts/extension_store_constraints.part.dart';
 
 const _extensionsTable = 'local_extensions';
 const _docTypesTable = 'local_extension_doctypes';
@@ -1941,6 +1942,7 @@ class LocalExtensionStore {
           nextDefinition: nextDefinition,
           now: now,
         );
+        await _validateExistingUniqueConstraints(transaction, nextDefinition);
         final module = LocalExtension.fromRow(extensions.single);
         await transaction.update(
           _extensionsTable,
@@ -2472,6 +2474,12 @@ class LocalExtensionStore {
           'Add at least one DocType before activating this extension.',
         );
       }
+      for (final row in definitions) {
+        await _validateExistingUniqueConstraints(
+          transaction,
+          DocTypeDefinition.fromJson(_decodeMap(row['metadata_json'])),
+        );
+      }
       await transaction.update(
         _extensionsTable,
         {
@@ -2596,6 +2604,12 @@ class LocalExtensionStore {
       }
       _validatePayload(definition, storedValues);
       await _validateReferences(transaction, definition, storedValues, scope);
+      await _validateUniqueConstraints(
+        transaction,
+        definition,
+        storedValues,
+        scope,
+      );
       final knownFields = definition.fields.map((field) => field.name).toSet();
       final readMask = readableFields == null
           ? null
@@ -2772,6 +2786,13 @@ class LocalExtensionStore {
       );
       _validatePayload(definition, calculatedValues, partial: true);
       await _validateReferences(transaction, definition, values, scope);
+      await _validateUniqueConstraints(
+        transaction,
+        definition,
+        calculatedValues,
+        scope,
+        excludingRecordId: recordId,
+      );
       final nextRevision = current.revision + 1;
       final now = _now();
       final changed = await transaction.update(
@@ -3116,6 +3137,13 @@ class LocalExtensionStore {
         await _loadActiveDocType(transaction, moduleId, docTypeName),
       );
       _requireOperation(definition, 'delete');
+      await _ensureNoReferencingRecords(
+        transaction,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        recordId: recordId,
+        scope: scope,
+      );
       final changed = await transaction.update(
         _recordsTable,
         {'is_deleted': 1, 'updated_at_utc': _now()},
