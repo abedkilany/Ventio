@@ -4,7 +4,7 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-28T19:44:51.347+02:00",
+  "updated_at": "2026-11-28T19:45:44.576+02:00",
   "active_stage": "002",
   "active_task": "S002: audit the existing local diagnostics, logging, export and failure paths",
   "next_action": "Read all S002 requirements and inspect existing diagnostics services, persistence, UI, export paths and tests; define measurable acceptance criteria before implementation.",
@@ -3076,6 +3076,13 @@
   ],
   "events": [
     {
+      "time": "2026-11-28T19:45:44.576+02:00",
+      "stage": "001",
+      "title": "Stage 001 checkpoint pushed and SHA verified",
+      "detail": "Pushed commit 3a64ffd5795bb8af02c58a81446982c2e2ef4176 through the existing codex branch. git ls-remote confirms the local and remote branch SHA match; origin/main remains at 10479eb7b017b91b0952b43dc7a95bd1031457ee.",
+      "evidence": "git rev-parse HEAD and git ls-remote origin refs/heads/codex/stage000-control-center refs/heads/main"
+    },
+    {
       "time": "2026-11-28T19:44:51.347+02:00",
       "stage": "002",
       "title": "Stage 001 automatically verified; S002 audit started",
@@ -3520,15 +3527,15 @@
     {
       "stage": "001",
       "title": "Stage 001 automatically verified local checkpoint",
-      "status": "LOCAL",
+      "status": "PUSHED",
       "branch": "codex/stage000-control-center",
       "base_commit": "88179a2669cb3349dbcf5c1491c4fdb245363fb8",
-      "local_commit": "e188fbfc42a98a4f728fc269c37703e0e067c76c",
-      "remote_commit": null,
-      "remote_head_at_verification": null,
+      "local_commit": "3a64ffd5795bb8af02c58a81446982c2e2ef4176",
+      "remote_commit": "3a64ffd5795bb8af02c58a81446982c2e2ef4176",
+      "remote_head_at_verification": "3a64ffd5795bb8af02c58a81446982c2e2ef4176",
       "pull_request_url": "https://github.com/abedkilany/Ventio/pull/1",
-      "updated_at": "2026-11-28T19:44:51.347+02:00",
-      "evidence": "Code and full-gate evidence were committed before the probe; the probe ran against this exact base commit. The probe result and stage closeout are recorded in a subsequent checkpoint commit before push."
+      "updated_at": "2026-11-28T19:45:44.576+02:00",
+      "evidence": "Verified after push: local HEAD and origin/codex/stage000-control-center both equal 3a64ffd5795bb8af02c58a81446982c2e2ef4176. origin/main remained 10479eb7b017b91b0952b43dc7a95bd1031457ee. Stage 001 full gate and failure-probe evidence are committed in this checkpoint."
     },
     {
       "stage": "000",
