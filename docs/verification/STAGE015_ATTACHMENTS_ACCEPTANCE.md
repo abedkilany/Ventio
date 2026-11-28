@@ -1,6 +1,6 @@
 # Stage 015 — Local files and attachments
 
-Status: IMPLEMENTATION AND OWNER-RUN VERIFICATION PENDING. This is not AUTO-VERIFIED.
+Status: IMPLEMENTATION AUTHORED; OWNER-RUN VERIFICATION AND INTEGRATION PENDING. This is not AUTO-VERIFIED.
 Roadmap reference 13, Essential, LOCAL; prerequisites S003/S004.
 Exact base: 9c72b69a749fc5ed9260b18c918bb9a6a512af1b.
 
@@ -20,7 +20,7 @@ Exact base: 9c72b69a749fc5ed9260b18c918bb9a6a512af1b.
 
 Isolated attachment repository under application support, separate SQLite metadata database and managed byte files. Existing business record SQLite, navigation and Host paths remain untouched. The caller must provide a trusted authorization policy, and later integration must derive record scope and owner from authenticated local records, not untrusted UI inputs. The current one-owner foundation does not establish multi-user role enforcement.
 
-Proposed file types: PDF, PNG, JPEG and UTF-8 plain text, recognized by an extension/MIME allowlist and bounded content checks. No executable extensions, binary executable payloads disguised as supported types, automatic launch or shell execution. These checks are not a malware scanner, complete image/PDF parser or proof that exported files are safe in external viewers.
+Supported file types: PDF, PNG, JPEG and UTF-8 plain text, recognized by an extension/MIME allowlist and bounded content checks. No executable extensions, binary executable payloads disguised as supported types, automatic launch or shell execution. These checks are not a malware scanner, complete image/PDF parser or proof that exported files are safe in external viewers.
 
 A random internal ID, never a supplied filename, determines managed byte paths. Each upload holds an exclusive SQLite transaction while writing and flushing a staging file, renaming to final storage, and inserting metadata. Only committed metadata makes bytes accessible through the service. Reconciliation under an exclusive transaction removes only unreferenced managed files and staging remnants; it never follows symbolic links or recursively removes unknown files. A failed or ambiguous transaction is reconciled against actual committed metadata, not blindly deleted. Explicit removal commits metadata deletion before cleaning unreferenced bytes; a crash in between leaves inaccessible orphan bytes for reconciliation. Read verifies bounded length and SHA-256. Physical disk/power loss can still cause missing or corrupt bytes, which must be surfaced rather than treated as successful reads.
 
@@ -29,3 +29,5 @@ Record deletion policy: explicit cascade of attachments for the exact owner/reco
 ## Verification
 
 All seven assertions are pending actual owner-run results. Focused tests use synthetic data, disposable directories and real on-disk SQLite. No full platform regression or Windows Release build required for this isolated service. Record exact commands, exits, counts and any failures under docs/evidence/stage015/2026-11-29/. No manual owner acceptance claimed.
+
+Implementation handoff, test mapping, and outstanding integration obligations: `docs/evidence/stage015/2026-11-29/owner-verification-pending.md`. Target: 15 tests, not yet executed.
