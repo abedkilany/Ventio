@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-28T18:58:56.3430054+02:00",
+  "updated_at": "2026-11-28T19:34:46.213+02:00",
   "active_stage": "001",
-  "active_task": "S001: pin Dart checkout line endings and verify clean-worktree formatting",
-  "next_action": "Commit the .gitattributes fix, verify Core/native formatting in a fresh default-config worktree, then rerun failure propagation.",
+  "active_task": "S001: commit the offline Core formatter setup and rerun the full Windows gate",
+  "next_action": "Commit the reviewed gate, documentation, and clean-checkout evidence; rerun the full Windows gate, then run -VerifyFailurePropagation in a disposable worktree.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -109,7 +109,7 @@
       "group": 1,
       "order": 1,
       "status": "TESTING",
-      "evidence": "Full gate PASS_WITH_ALLOWED_SKIPS: 439 passed, 0 failed, 2 explicit out-of-scope skips; exit 0. Core 81/81 and Wave 2 31/31; Flutter 325/0/2; Windows SQLite 1/1; Windows Builder 1/1; Release build exit 0 and 8/8 payload checks. Failure-propagation probe remains pending. Evidence: docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json",
+      "evidence": "Historical full gate PASS_WITH_ALLOWED_SKIPS: 439 passed, 0 failed, 2 explicit out-of-scope skips; exit 0. A fresh-worktree check now also confirms offline Core metadata setup and Core format 27/0. The full gate must be rerun with this correction; disposable failure-propagation probe remains pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -124,8 +124,8 @@
         {
           "id": "S001-AC02",
           "name": "One command covers Core, SQLite, Flutter, local integration and Windows packaging",
-          "status": "PASS",
-          "evidence": "Verified in docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json: both Core harnesses, all Flutter unit/widget tests, local Windows SQLite and Builder integration, and Windows Release packaging ran in one gate."
+          "status": "PENDING",
+          "evidence": "Historical full-run evidence covers all suites, but the gate now includes a clean-checkout Core formatter preparation step. Rerun the full command before confirming the revised gate end-to-end."
         },
         {
           "id": "S001-AC03",
@@ -166,9 +166,9 @@
       ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Commit the reviewed gate and full-run evidence, then run -VerifyFailurePropagation in a disposable detached worktree.",
+      "next_action": "Commit the reviewed gate, documentation, and clean-checkout evidence; rerun the full Windows gate, then run -VerifyFailurePropagation in a disposable worktree.",
       "result_ref": "VENTIO_ROADMAP.md § Stage 001; current Windows test inventory and CI workflows reviewed.",
-      "updated_at": "2026-11-28T19:07:47.9235651+02:00"
+      "updated_at": "2026-11-28T19:34:46.213+02:00"
     },
     {
       "id": "002",
@@ -2717,7 +2717,7 @@
     "failed": 0,
     "skipped": 2,
     "total": 441,
-    "run_id": "2026-11-28 19:01+02:00 — Stage 001 local Windows verification (exit 0; two allowed out-of-scope skips); evidence docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json"
+    "run_id": "Historical full gate 2026-11-28 19:01+02:00; predates clean-checkout Core setup. Fresh-worktree Core offline package preparation and 27-file format check passed separately; full rerun pending."
   },
   "runs": [
     {
@@ -2971,11 +2971,18 @@
   ],
   "issues": [
     {
-      "title": "Fresh Windows worktree line endings fail the Core format gate",
-      "status": "INVESTIGATING",
+      "title": "Fresh Core checkout needs offline formatter metadata",
+      "status": "RESOLVED",
       "stage": "001",
-      "detail": "A clean temporary worktree created with core.autocrlf=true converted Dart source from LF blobs to CRLF; Core formatter reported 24 changed files before the seed test ran. Added *.dart text eol=lf in .gitattributes; verify a fresh default-config worktree before retrying.",
-      "evidence": "docs/evidence/stage001/2026-11-28/run-20261128T172313324Z/failure-probe-child/run-20261128T172315709Z/core-format.log and summary.json"
+      "detail": "A fresh detached Windows worktree now runs dart pub get --offline in Core, then formats 27 files with 0 changes. The locally generated Core lock remains intentionally ignored; Core contract runners still use the tracked Native lock-derived configuration.",
+      "evidence": "docs/evidence/stage001/2026-11-28/core-offline-package-config.log"
+    },
+    {
+      "title": "Fresh Windows worktree line endings fail the Core format gate",
+      "status": "RESOLVED",
+      "stage": "001",
+      "detail": "The .gitattributes rule pins fresh Windows Dart checkouts to LF; Native Client formatting and analysis complete in the clean-checkout gate. Core formatting passes after offline package metadata preparation.",
+      "evidence": "docs/evidence/stage001/2026-11-28/clean-checkout-eol.log; git check-attr and Native format both exit 0."
     },
     {
       "title": "Failure-propagation probe stopped at the formatter gate",
@@ -3049,6 +3056,33 @@
     }
   ],
   "events": [
+    {
+      "time": "2026-11-28T19:34:46.213+02:00",
+      "stage": "001",
+      "title": "Fresh-checkout Core formatter setup resolved",
+      "detail": "A fresh detached worktree ran dart pub get --offline successfully; Core formatting reported 27 files and 0 changes. packages/ventio_core/pubspec.lock remains ignored, preserving the existing dependency boundary. The prior 439/0/2 full gate is retained as historical evidence pending rerun with the updated runner.",
+      "evidence": "docs/evidence/stage001/2026-11-28/core-offline-package-config.log"
+    },
+    {
+      "time": "2026-11-28T19:31:26.1994677+02:00",
+      "stage": "001",
+      "title": "Preserved the intentional Core lockfile boundary",
+      "detail": "Repository .gitignore explicitly excludes packages/ventio_core/pubspec.lock. I will not override that established choice. The Core contract tests use the Native lock-derived package configuration; test whether a local offline dart pub get supplies the Core language-version metadata required by dart format in a fresh checkout.",
+      "evidence": "git check-ignore -v packages/ventio_core/pubspec.lock; docs/evidence/stage001/2026-11-28/core-clean-checkout-format.log."
+    },
+    {
+      "time": "2026-11-28T19:30:30.1582791+02:00",
+      "stage": "001",
+      "title": "Clean Core formatter root cause isolated to untracked lock",
+      "detail": "The fresh worktree confirmed *.dart text=eol=lf and Native formatting passed, resolving Windows newline conversion. Dart Pub then exited 1 because --enforce-lockfile requires a tracked packages/ventio_core/pubspec.lock. The checkout had no Core .dart_tool config, so its formatter reported 24 changes. No product tests ran. The current active checkout contains an ignored local lock; reviewing it for reproducible tracking and adding Core offline resolution to the gate.",
+      "evidence": "docs/evidence/stage001/2026-11-28/core-clean-checkout-format.log"
+    },
+    {
+      "time": "2026-11-28T19:29:26.8077168+02:00",
+      "stage": "001",
+      "title": "LF checkout rule verified; Core format needs isolated package config",
+      "detail": "In a fresh default-config worktree, git check-attr reported text=set/eol=lf; Native Client format passed with 0 changed. Core format still exited 1 with 24 changed files. The fresh worktree had no Core .dart_tool/package_config.json, and Native format logged unresolved flutter_lints configuration. Investigating offline Core dependency preparation before its formatter check. Evidence: docs/evidence/stage001/2026-11-28/clean-checkout-eol.log."
+    },
     {
       "time": "2026-11-28T19:25:53.9181058+02:00",
       "stage": "001",
