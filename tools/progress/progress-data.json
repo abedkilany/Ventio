@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-28T19:39:59.373+02:00",
+  "updated_at": "2026-11-28T19:40:32.165+02:00",
   "active_stage": "001",
-  "active_task": "S001: verify nonzero failure propagation in the disposable detached worktree",
-  "next_action": "Run Invoke-LocalWindowsVerification.ps1 -VerifyFailurePropagation from the committed clean checkout; verify the seeded test identity, nonzero child exit, archived evidence, and unchanged active source.",
+  "active_task": "S001: run the seeded failure-propagation test in a disposable detached worktree",
+  "next_action": "Run pwsh -NoLogo -NoProfile -File .\\tools\\verification\\Invoke-LocalWindowsVerification.ps1 -VerifyFailurePropagation; confirm the exact seeded failure, nonzero child exit, evidence archive, cleanup, and unchanged active checkout.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -166,9 +166,9 @@
       ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Run Invoke-LocalWindowsVerification.ps1 -VerifyFailurePropagation from the committed clean checkout; verify the seeded test identity, nonzero child exit, archived evidence, and unchanged active source.",
+      "next_action": "Run pwsh -NoLogo -NoProfile -File .\\tools\\verification\\Invoke-LocalWindowsVerification.ps1 -VerifyFailurePropagation; confirm the exact seeded failure, nonzero child exit, evidence archive, cleanup, and unchanged active checkout.",
       "result_ref": "VENTIO_ROADMAP.md § Stage 001; current Windows test inventory and CI workflows reviewed.",
-      "updated_at": "2026-11-28T19:39:59.373+02:00"
+      "updated_at": "2026-11-28T19:40:32.165+02:00"
     },
     {
       "id": "002",
@@ -3064,6 +3064,13 @@
     }
   ],
   "events": [
+    {
+      "time": "2026-11-28T19:40:32.165+02:00",
+      "stage": "001",
+      "title": "Full gate evidence committed; failure probe ready",
+      "detail": "Committed the authoritative 439/0/2 full-gate result, all command logs, Release payload evidence and updated acceptance trace as cc9139e. The active checkout is committed for the required detached-worktree failure-propagation probe.",
+      "evidence": "cc9139e; docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/summary.json"
+    },
     {
       "time": "2026-11-28T19:39:59.373+02:00",
       "stage": "001",
