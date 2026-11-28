@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-29T01:22:14+02:00",
+  "updated_at": "2026-11-29T01:23:22+02:00",
   "active_stage": "015",
-  "active_task": "Stage S018 verification is complete and staged diff check now passes; commit/push its checkpoint and record remote identity.",
-  "next_action": "Commit the reviewed S015/S018 integration and verified S018 evidence, push the lead branch with a normal fast-forward, and verify the exact remote SHA.",
+  "active_task": "Complete S015 trusted application boundary and local record attachment UI/deletion wiring",
+  "next_action": "Inspect safe current owner/workspace identity access and record-detail lifecycle. Keep S009 audit preserved, implement S015 wiring on the lead branch, add targeted UI/persistence/delete recovery tests, then run formatter/analyzer and relevant focused regressions.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -955,8 +955,8 @@
       "classification": "Essential",
       "group": 1,
       "order": 18,
-      "status": "TESTING",
-      "evidence": "Merged implementation passed Windows FFI suite 7/7 and Windows Debug desktop integration 1/1; actual secure-storage plugin round-trip and standalone route passed. Formatter checked 4 files clean and native-client analyzer reported no issues. Evidence transcripts are captured; stage checkpoint still pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "All seven acceptance checks passed in the integrated branch: Windows FFI store suite 7/7, real Windows Debug secure-storage and standalone settings route integration 1/1, formatter 4 files/0 changes, analyzer clean. Evidence summary: docs/evidence/stage018/2026-11-29/lead-windows-acceptance-summary.json. Verified checkpoint 7bf6aea39c3782e29727913234557eb0c5afa823 is pushed to codex/stage000-control-center; origin/main unchanged.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -1008,8 +1008,8 @@
       "limitations": [],
       "obligations": [],
       "next_action": "Review remote implementation and evidence at a7ec73ac433845d5e25d133374ff4f94e83cbf48; integrate only after scope/security review and independent verification.",
-      "result_ref": "",
-      "updated_at": "2026-11-29T00:36:00+02:00",
+      "result_ref": "docs/evidence/stage018/2026-11-29/lead-windows-acceptance-summary.json",
+      "updated_at": "2026-11-29T01:22:42+02:00",
       "assigned_worker": "Cloud Worker"
     },
     {
@@ -6908,6 +6908,18 @@
       "stage": "015/018",
       "title": "اجتاز staged diff check بعد ضبط قواعد سجلات الأدلة",
       "detail": "أضيفت سمات eol=lf واستثناء padding لسجلات المراحل 015/018، دون تعديل محتوى السجلات. أعيد git add للنطاق المختار، واجتاز git diff --cached --check بخروج 0. لا توجد مخالفات source أو artifacts ضمن النطاق المعروض؛ ينشأ الآن commit ويدفع fast-forward."
+    },
+    {
+      "time": "2026-11-29T01:22:42+02:00",
+      "stage": "018",
+      "title": "أُغلق S018 AUTO-VERIFIED بعد checkpoint بعيد مطابق",
+      "detail": "دُفع checkpoint 7bf6aea39c3782e29727913234557eb0c5afa823 إلى codex/stage000-control-center وتطابق HEAD المحلي وorigin. بقاء origin/main عند 10479eb7b017b91b0952b43dc7a95bd1031457ee. أُغلق S018: 7 اختبارات FFI و1 اختبار Windows Debug أصلي دون إخفاق أو تخطٍ، تنسيق وتحليل نظيفان. لم ينفذ Release أو full regression. يستأنف الآن تكامل S015 فقط."
+    },
+    {
+      "time": "2026-11-29T01:23:22+02:00",
+      "stage": "018",
+      "title": "صححت بيانات إغلاق S018 التي طلبها مدقق اللوحة",
+      "detail": "فشلت محاولة بناء Progress بعد الإغلاق لأن سجل المرحلة AUTO-VERIFIED لم يملأ الحقلين الإلزاميين result_ref وupdated_at؛ رفض المولد الكتابة. أضيف المرجع إلى ملخص قبول Windows ووقت التحقق الموثق من checkpoint، وأعيد البناء الآن. لم يتغير وضع الاختبارات أو Git."
     }
   ],
   "workers": {
@@ -6915,24 +6927,24 @@
       "name": "Local Lead",
       "status": "ACTIVE",
       "status_tone": "info",
-      "stage": "015/018",
-      "assignment": "Integrate S015 attachments and S018 settings deliveries; continue S009 after cross-worker integration.",
-      "current_task": "Staged diff check passed after preserving transcript output. Commit/push the integrated S018 checkpoint and verify remote identity before resuming S015.",
+      "stage": "015",
+      "assignment": "Stage 015 — complete local attachment application wiring and integration verification; S009 audit remains preserved for later resumption.",
+      "current_task": "S018 is AUTO-VERIFIED at pushed checkpoint 7bf6aea. Complete S015 application service, record detail and delete cleanup wiring; preserve the current S009 audit.",
       "branch": "codex/stage000-control-center",
-      "commit": "76c7d3af932cdc746f7f57eee604abb3c3202a7d",
-      "last_activity": "2026-11-29T01:22:14+02:00",
+      "commit": "7bf6aea39c3782e29727913234557eb0c5afa823",
+      "last_activity": "2026-11-29T01:22:42+02:00",
       "criteria_source": "Stage 008 checks shown in the active-stage panel."
     },
     "cloud_worker": {
       "name": "Cloud Worker",
-      "status": "DELIVERED_INTEGRATION_CHECKS_PASS_CHECKPOINT_PENDING",
-      "status_tone": "warn",
+      "status": "INTEGRATED_AUTO_VERIFIED",
+      "status_tone": "success",
       "stage": "018",
       "assignment": "Stage 018 — System settings; approved prompt is prepared and persisted in docs/coordination/STAGE018_CLOUD_ASSIGNMENT.md.",
-      "current_task": "S018 source merged and Windows verification passed, including real secure-storage plugin and route. Local Lead is completing final static checks/checkpoint.",
+      "current_task": "Stage 018 corrective delivery c1505d5 integrated and AUTO-VERIFIED at lead checkpoint 7bf6aea. Windows secure storage and route integration passed.",
       "branch": "codex/cloud-s018-system-settings",
       "commit": "c1505d5d82e2036a9ebf92b9a6510edaa379c9ff",
-      "last_activity": "2026-11-29T01:18:34+02:00",
+      "last_activity": "2026-11-29T01:22:42+02:00",
       "dependencies": "S002 and S003 are AUTO-VERIFIED at base 9c72b69a749fc5ed9260b18c918bb9a6a512af1b.",
       "acceptance_criteria": [
         {
@@ -6971,7 +6983,7 @@
           "detail": "Standalone offline settings UI and failure states."
         }
       ],
-      "status_label": "دمجت S018 واجتازت التحقق المحلي؛ نقطة الإغلاق معلقة",
+      "status_label": "S018 مدمجة ومتحققة آليًا",
       "observed_head": "c1505d5d82e2036a9ebf92b9a6510edaa379c9ff",
       "commit_observed_at": "2026-11-29T01:10:26+02:00"
     },
@@ -7038,19 +7050,19 @@
       "detail": "Exact final service commit passed Windows focused tests 15/15 and clean format/analyze checks. S015 remains incomplete until the service is connected to authorized local record detail/create/delete flows and cleanup/reopen behavior is exercised."
     },
     {
-      "stage": "018",
-      "status": "ALL_CHECKS_PASS_CHECKPOINT_PENDING",
-      "branch": "codex/cloud-s018-system-settings",
-      "commit": "c1505d5d82e2036a9ebf92b9a6510edaa379c9ff",
-      "detail": "All S018 acceptance checks passed, including Windows real plugin/navigation integration, focused FFI tests, formatting and analysis. Commit/push and remote identity verification remain before AUTO-VERIFIED."
+      "stage": "015",
+      "status": "SERVICE_VERIFIED_APP_WIRING_PENDING",
+      "branch": "codex/chatgpt-s015-local-attachments",
+      "commit": "1790de1499f5988a1f253c921b8dcba30631700c",
+      "detail": "Service integration and exact-commit Windows service tests 15/15, formatting and analysis passed. App-level authorized local record attachment UI, deletion cleanup, reopen and consistency regressions remain. Stage is not AUTO-VERIFIED."
     }
   ],
   "parallel_metrics": {
     "stage_started_at": "2026-11-29T01:00:38+02:00",
-    "completed_local_stages": 8,
+    "completed_local_stages": 9,
     "total_local_stages": 99,
     "cloud_stage_started_at": null,
-    "cloud_stage_completed_at": null,
+    "cloud_stage_completed_at": "2026-11-29T01:22:42+02:00",
     "chatgpt_stage_reserved_at": "2026-11-29T00:36:00+02:00"
   },
   "last_test_counts": {
@@ -7070,17 +7082,17 @@
     "evidence": "docs/evidence/stage018/2026-11-29/lead-windows-analyze-final-1.log"
   },
   "git_checkpoint": {
-    "stage": "008",
+    "stage": "018",
     "local_branch": "codex/stage000-control-center",
-    "base_local_commit": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-    "base_remote_commit": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-    "local_commit": "9c195ee24ec14d2502d1cc23e244960c6a0f4a27",
-    "remote_checkpoint_commit": "9c195ee24ec14d2502d1cc23e244960c6a0f4a27",
+    "base_local_commit": "765f341e6b59bcbdfe0fd6f1fce1655f175187a8",
+    "base_remote_commit": "8ab4bb9a9e4ccb100a1bae86a643f68d9bff616b",
+    "local_commit": "7bf6aea39c3782e29727913234557eb0c5afa823",
+    "remote_checkpoint_commit": "7bf6aea39c3782e29727913234557eb0c5afa823",
     "remote_main_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
     "status": "PUSHED_AND_VERIFIED",
-    "pushed_at": "2026-11-29T00:55:57+02:00",
-    "latest_local_branch_head": "765f341e6b59bcbdfe0fd6f1fce1655f175187a8",
-    "latest_remote_branch_head": "8ab4bb9a9e4ccb100a1bae86a643f68d9bff616b",
-    "branch_head_status": "S015/S018 merged locally; S018 checks pass and verification checkpoint is pending"
+    "pushed_at": "2026-11-29T01:22:42+02:00",
+    "latest_local_branch_head": "7bf6aea39c3782e29727913234557eb0c5afa823",
+    "latest_remote_branch_head": "7bf6aea39c3782e29727913234557eb0c5afa823",
+    "branch_head_status": "local_and_remote_match"
   }
 }
