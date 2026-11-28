@@ -181,8 +181,30 @@ bool _recognizesContent(String type, Uint8List bytes) {
     case 'image/png':
       return bytes.length >= 45 &&
           _startsWith(bytes, const [137, 80, 78, 71, 13, 10, 26, 10]) &&
-          _startsWith(Uint8List.sublistView(bytes, 8), const [0, 0, 0, 13, 73, 72, 68, 82]) &&
-          _endsWith(bytes, const [0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130]);
+          _startsWith(Uint8List.sublistView(bytes, 8), const [
+            0,
+            0,
+            0,
+            13,
+            73,
+            72,
+            68,
+            82,
+          ]) &&
+          _endsWith(bytes, const [
+            0,
+            0,
+            0,
+            0,
+            73,
+            69,
+            78,
+            68,
+            174,
+            66,
+            96,
+            130,
+          ]);
     case 'image/jpeg':
       return bytes.length >= 4 &&
           _startsWith(bytes, const [255, 216, 255]) &&
@@ -194,7 +216,10 @@ bool _recognizesContent(String type, Uint8List bytes) {
       while (end > 0 && const [9, 10, 12, 13, 32].contains(bytes[end - 1])) {
         end--;
       }
-      return _endsWith(Uint8List.sublistView(bytes, 0, end), ascii.encode('%%EOF'));
+      return _endsWith(
+        Uint8List.sublistView(bytes, 0, end),
+        ascii.encode('%%EOF'),
+      );
     case 'text/plain':
       // Reject binary executables (including an otherwise ASCII MZ header),
       // script shebangs, NULs and other binary control characters.
@@ -449,8 +474,11 @@ class LocalAttachmentStore {
                   FileSystemEntityType.notFound ||
               await FileSystemEntity.type(published.path, followLinks: false) !=
                   FileSystemEntityType.notFound ||
-              (await txn.query('attachments', where: 'id = ?', whereArgs: [id]))
-                  .isNotEmpty) {
+              (await txn.query(
+                'attachments',
+                where: 'id = ?',
+                whereArgs: [id],
+              )).isNotEmpty) {
             throw const AttachmentException(AttachmentError.storageFailure);
           }
 
@@ -616,9 +644,8 @@ class LocalAttachmentStore {
 
   /// Trusted maintenance API. Deletes only unreferenced managed files, never
   /// valid attachment data, unknown files or directories. No metadata removed.
-  Future<int> reconcile() => _storage(
-    () => _database.transaction(_reconcileLocked, exclusive: true),
-  );
+  Future<int> reconcile() =>
+      _storage(() => _database.transaction(_reconcileLocked, exclusive: true));
 
   Future<int> _reconcileLocked(Transaction txn) async {
     await _checkDirectories();
@@ -631,10 +658,7 @@ class LocalAttachmentStore {
       if (name.endsWith('.blob') && committed.contains(name.substring(0, 32))) {
         continue;
       }
-      final type = await FileSystemEntity.type(
-        entity.path,
-        followLinks: false,
-      );
+      final type = await FileSystemEntity.type(entity.path, followLinks: false);
       if (type == FileSystemEntityType.file) {
         await File(entity.path).delete();
         removed++;
