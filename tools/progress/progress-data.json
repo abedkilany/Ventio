@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-29T00:55:06+02:00",
+  "updated_at": "2026-11-29T00:55:57+02:00",
   "active_stage": "008",
-  "active_task": "S008: commit and push the verified local checkpoint after the clean staged diff check",
-  "next_action": "Commit the reviewed S008 changes on codex/stage000-control-center, push normally, and verify exact local/remote commit identities without moving main.",
+  "active_task": "S008: record and verify the pushed checkpoint, then inspect the complete S009 specification",
+  "next_action": "Persist the matching local/remote S008 checkpoint SHA and unchanged main in Progress.html; then read Stage 009 prerequisites/spec and baseline before opening it.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -6086,6 +6086,18 @@
       "pull_request_url": "https://github.com/abedkilany/Ventio/pull/1",
       "updated_at": "2026-11-28T23:46:14+02:00",
       "evidence": "Stage 007 automatically verified, committed and pushed normally. Exact remote feature branch identity and unchanged main recorded in docs/evidence/stage007/2026-11-28/git-remote-checkpoint.log. Acceptance and test evidence: docs/verification/STAGE007_DEFAULT_VALUES_ACCEPTANCE.md and docs/evidence/stage007/2026-11-28/."
+    },
+    {
+      "stage": "008",
+      "title": "Stage 008 data validation automatically verified checkpoint",
+      "status": "PUSHED",
+      "branch": "codex/stage000-control-center",
+      "base_commit": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
+      "local_commit": "9c195ee24ec14d2502d1cc23e244960c6a0f4a27",
+      "remote_commit": "9c195ee24ec14d2502d1cc23e244960c6a0f4a27",
+      "main_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
+      "evidence": "docs/evidence/stage008/2026-11-29/verification-summary.json",
+      "verified_at": "2026-11-29T00:55:57+02:00"
     }
   ],
   "activity": [
@@ -6712,6 +6724,12 @@
       "stage": "008",
       "title": "اجتاز staged diff --check دون مخالفات",
       "detail": "بعد إزالة padding الطرفي من سجلات الطرفية وفواصل Markdown، اكتمل git diff --cached --check بخروج 0 ودون ملاحظات. قاعدة الفرع المحلي والبعيد لا تزال 9c72b69a749fc5ed9260b18c918bb9a6a512af1b؛ لم يتغير main. سيُنشأ الآن commit S008 ثم يدفع fast-forward فقط."
+    },
+    {
+      "time": "2026-11-29T00:55:57+02:00",
+      "stage": "008",
+      "title": "دُفع checkpoint S008 وتطابقت هويات الالتزام المحلي والبعيد",
+      "detail": "أنشئ commit feat(stage008): add bounded data validation ثم دُفع fast-forward إلى origin/codex/stage000-control-center. تحقق HEAD المحلي والمرجع البعيد عند 9c195ee24ec14d2502d1cc23e244960c6a0f4a27، وبقي origin/main عند 10479eb7b017b91b0952b43dc7a95bd1031457ee. شجرة العمل نظيفة. تُسجل الهوية في اللوحة؛ بعدها يفتح S009 بالترتيب."
     }
   ],
   "workers": {
@@ -6721,10 +6739,10 @@
       "status_tone": "info",
       "stage": "008",
       "assignment": "Complete Stage 008 validation metadata, SQLite enforcement, Builder authoring, and generated-form field errors.",
-      "current_task": "Review S008 source and evidence diff; push the verified checkpoint, then begin S009.",
+      "current_task": "Record the S008 checkpoint in the dashboard, then inspect Stage 009 prerequisites/specification.",
       "branch": "codex/stage000-control-center",
-      "commit": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-      "last_activity": "2026-11-29T00:52:59+02:00",
+      "commit": "9c195ee24ec14d2502d1cc23e244960c6a0f4a27",
+      "last_activity": "2026-11-29T00:55:57+02:00",
       "criteria_source": "Stage 008 checks shown in the active-stage panel."
     },
     "cloud_worker": {
@@ -6871,11 +6889,14 @@
     "result": "No whitespace errors."
   },
   "git_checkpoint": {
+    "stage": "008",
     "local_branch": "codex/stage000-control-center",
     "base_local_commit": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
     "base_remote_commit": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-    "checkpoint_commit": null,
-    "remote_checkpoint_commit": null,
-    "status": "S008 acceptance verified; staged whitespace check passed; commit and push pending"
+    "local_commit": "9c195ee24ec14d2502d1cc23e244960c6a0f4a27",
+    "remote_checkpoint_commit": "9c195ee24ec14d2502d1cc23e244960c6a0f4a27",
+    "remote_main_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
+    "status": "PUSHED_AND_VERIFIED",
+    "pushed_at": "2026-11-29T00:55:57+02:00"
   }
 }
