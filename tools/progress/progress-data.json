@@ -6,8 +6,8 @@
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
   "updated_at": "2026-11-28T18:58:56.3430054+02:00",
   "active_stage": "001",
-  "active_task": "S001: retry failure propagation in a short-path disposable worktree",
-  "next_action": "Re-run -VerifyFailurePropagation using the short unique worktree path; verify the injected failure, active checkout and cleanup.",
+  "active_task": "S001: finalize and commit corrected disposable failure probe",
+  "next_action": "Commit the formatted seed, evidence archival and temporary worktree cleanup fixes; run the probe from the clean committed tree.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -2971,11 +2971,18 @@
   ],
   "issues": [
     {
-      "title": "Disposable probe worktree path exceeded Windows legacy path length",
+      "title": "Failure-propagation probe stopped at the formatter gate",
       "status": "INVESTIGATING",
       "stage": "001",
-      "detail": "git worktree add failed before creating the probe because three preexisting nested evidence paths exceeded the Windows path limit. No probe test ran. Shortened the unique checkout basename under system temp; rerun will confirm checkout, failure propagation and cleanup.",
-      "evidence": "docs/evidence/stage001/2026-11-28/run-20261128T170957390Z/failure-propagation-worktree.log and summary.json"
+      "detail": "The child gate correctly stopped before tests because Set-Content emitted CRLF for the seeded Dart file and the format check caught it. Replaced injection with UTF-8 no-BOM LF output; a formatter check of the exact extracted seed now exits 0. Child logs are archived outside the worktree before safe forced removal. The failure-propagation run remains pending.",
+      "evidence": "Child failure: docs/evidence/stage001/2026-11-28/run-20261128T171206595Z/summary.json; exact source formatter check: docs/evidence/stage001/2026-11-28/probe-seed-format.log."
+    },
+    {
+      "title": "Disposable probe worktree path exceeded Windows legacy path length",
+      "status": "RESOLVED",
+      "stage": "001",
+      "detail": "The first attempt could not checkout three existing deeply nested evidence paths. The probe now uses a short generated vwp-* system-temp worktree path; the representative longest path was reduced below the Windows legacy limit.",
+      "evidence": "Successful short-path checkout in docs/evidence/stage001/2026-11-28/run-20261128T171204221Z/failure-propagation-worktree.log; worktree HEAD 06b8ade5cebe94a396923905db4e35f01f062985."
     },
     {
       "title": "Historical v12/v13 migration fixtures retained post-version tables",
@@ -3035,6 +3042,24 @@
     }
   ],
   "events": [
+    {
+      "time": "2026-11-28T19:23:00.0258308+02:00",
+      "stage": "001",
+      "title": "Failure probe setup failure accurately documented and cleaned",
+      "detail": "Recovered the child formatter-failure summary and logs outside the worktree. Confirmed the exact run-scoped temp directory was empty, removed it, and updated its summary. The source seed extracted from the runner passed dart format with exit 0; no failure-propagation claim is made yet. Evidence: docs/evidence/stage001/2026-11-28/probe-seed-format.log and the two probe attempt folders."
+    },
+    {
+      "time": "2026-11-28T19:22:17.6662302+02:00",
+      "stage": "001",
+      "title": "Exact failure-probe seed now passes Dart formatting",
+      "detail": "Extracted the injected Dart source from the current gate script without edits, wrote it with UTF-8 no BOM and LF, and ran dart format --output=none --set-exit-if-changed. Exit 0, 0 changed. This verifies seed formatting only; AC06 failure propagation is still pending. Evidence: docs/evidence/stage001/2026-11-28/probe-seed-format.log."
+    },
+    {
+      "time": "2026-11-28T19:18:48.1179618+02:00",
+      "stage": "001",
+      "title": "Short-path probe checkout succeeded; seed formatting issue isolated",
+      "detail": "The detached worktree was created. The child passed toolchain and dependency resolution but exited at native-format because the intentionally failing test needed Dart formatting; no test suite ran and the active source remained unchanged. Captured child logs and summary outside the disposable copy; verified the copy base SHA, then force-removed that unique worktree. Updated the seed to formatter output and cleanup to archive evidence before removing the copy."
+    },
     {
       "time": "2026-11-28T19:11:36.0239855+02:00",
       "stage": "001",

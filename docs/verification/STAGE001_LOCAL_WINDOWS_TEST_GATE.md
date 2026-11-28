@@ -50,7 +50,7 @@ After the gate implementation and evidence have been committed, verify failure p
 pwsh -NoLogo -NoProfile -File .\tools\verification\Invoke-LocalWindowsVerification.ps1 -VerifyFailurePropagation
 ```
 
-This probe injects a deliberate failing test only into a short, uniquely named system-temp worktree, runs the same gate there, asserts nonzero child exit and the exact failure identity, then removes the injected file and worktree. The short checkout path accommodates the repository's existing deeply nested evidence paths under Windows' legacy path limit. It refuses to run when tracked source changes are present in the active checkout.
+This probe writes a formatter-compliant deliberate failing test only into a short, uniquely named system-temp worktree, runs the same gate there, and checks nonzero child exit plus the exact failure identity. It archives child logs and JSON evidence outside the disposable checkout before force-removing that checkout, including generated files created by dependency resolution. The short checkout path accommodates the repository's existing deeply nested evidence paths under Windows' legacy path limit. It refuses to run when tracked source changes are present in the active checkout.
 
 The first baseline recorded before gate implementation (81 Core tests, 31 Wave 2 contracts, and 5 Flutter JSON reporter tests) is design evidence only; it is distinct from the completed full gate run below.
 
@@ -71,3 +71,5 @@ On 2026-11-28, the documented command completed on Windows x64 with Flutter 3.44
 The two skipped Native Client cases are `test/application_runtime/host_backed_extension_flow_test.dart` (needs a real Windows Host process runner) and `test/database/official_inventory_host_sqlite_integration_test.dart` (needs an explicitly enabled disposable loopback PostgreSQL database). Both remain skipped and excluded from the pass count. No Host, PostgreSQL, Android, installer, or human acceptance test was run.
 
 The summary records the per-run `TEMP`/`TMP` isolation root and confirms it was removed after this successful run. Full command transcripts and artifact paths are under `docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json`. The disposable failure-propagation probe is the remaining Stage 001 acceptance item.
+
+The first failure-propagation attempt could not check out the repository because existing nested evidence paths exceeded Windows' legacy path limit; no probe test ran. A short-path worktree then checked out successfully, but that child gate stopped at formatting because its seeded source used the wrong line-ending form. Both runs and the recovered child logs are retained under `docs/evidence/stage001/2026-11-28/`. The worktree root and seed have been corrected; the failure-propagation acceptance check remains pending a successful rerun.

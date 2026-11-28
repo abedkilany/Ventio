@@ -716,6 +716,8 @@ function Invoke-FailurePropagationProbe {
     $childLog = Join-Path $script:EvidenceRoot 'failure-propagation-child.log'
     $createdWorktree = $false
     $injected = $false
+    $childStarted = $false
+    $childEvidenceArchived = $false
     $childExit = $null
     $childSummary = $null
     $expectedFailureObserved = $false
@@ -726,10 +728,12 @@ function Invoke-FailurePropagationProbe {
         baseCommit = $gitHead
         injectedTest = 'packages/ventio_native_client/test/stage001_failure_propagation_probe_test.dart'
         childEvidence = Get-PathLabel $childEvidence
+        childSummary = $null
         childExitCode = $null
         expectedFailureObserved = $false
         sourceCheckoutUntouched = $null
         worktreeRemoved = $null
+        outcome = $null
     }
     $script:Summary.failureProbe = $probeRecord
     Write-Summary
@@ -752,25 +756,57 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('Stage 001 failure propagation probe must fail deliberately', () {
-    expect(false, isTrue, reason: 'Intentional probe in a disposable worktree.');
+    expect(
+      false,
+      isTrue,
+      reason: 'Intentional probe in a disposable worktree.',
+    );
   });
 }
 '@
-        Set-Content -LiteralPath $probePath -Value $probeSource -Encoding utf8
+        [System.IO.File]::WriteAllText(
+            $probePath,
+            $probeSource + "`n",
+            [System.Text.UTF8Encoding]::new($false)
+        )
         $injected = $true
         New-Item -ItemType Directory -Path $childEvidence -Force | Out-Null
 
-        "Command: $powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $worktreeFull 'tools\verification\Invoke-LocalWindowsVerification.ps1')`" -EvidenceRoot `"$childEvidence`"`r`n" |
+        "Command: $powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $worktreeFull 'tools\verification\Invoke-LocalWindowsVerification.ps1')`"`r`n" |
             Set-Content -LiteralPath $childLog -Encoding utf8
         $childScript = Join-Path $worktreeFull 'tools\verification\Invoke-LocalWindowsVerification.ps1'
-        & $powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File $childScript -EvidenceRoot $childEvidence 2>&1 |
+        $childStarted = $true
+        & $powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File $childScript 2>&1 |
             Tee-Object -FilePath $childLog -Append |
             Out-Null
         $childExit = $LASTEXITCODE
         $probeRecord.childExitCode = $childExit
         Add-Content -LiteralPath $childLog -Encoding utf8 -Value "`r`nChild exit: $childExit"
 
-        $childSummaryPath = Join-Path $childEvidence 'summary.json'
+        $summaryLine = Get-Content -LiteralPath $childLog |
+            Where-Object { $_ -like 'Verification summary: *' } |
+            Select-Object -Last 1
+        if ([string]::IsNullOrWhiteSpace($summaryLine)) {
+            throw 'The child did not report the location of its machine-readable summary.'
+        }
+        $reportedSummaryPath = ($summaryLine -replace '^Verification summary:\s*', '').Trim()
+        $reportedSummaryPath = [System.IO.Path]::GetFullPath($reportedSummaryPath)
+        $worktreeEvidencePrefix = [System.IO.Path]::GetFullPath(
+            (Join-Path $worktreeFull 'docs\evidence\stage001')
+        ).TrimEnd('\') + '\'
+        if (-not $reportedSummaryPath.StartsWith($worktreeEvidencePrefix, [StringComparison]::OrdinalIgnoreCase)) {
+            throw "Child evidence escaped the disposable worktree: $reportedSummaryPath"
+        }
+        $sourceEvidenceRoot = [System.IO.Path]::GetDirectoryName($reportedSummaryPath)
+        $archiveRunRoot = Join-Path $childEvidence ([System.IO.Path]::GetFileName($sourceEvidenceRoot))
+        if (Test-Path -LiteralPath $archiveRunRoot) {
+            throw "Child evidence archive already exists: $archiveRunRoot"
+        }
+        New-Item -ItemType Directory -Path $archiveRunRoot -Force | Out-Null
+        Get-ChildItem -LiteralPath $sourceEvidenceRoot -Force |
+            Copy-Item -Destination $archiveRunRoot -Recurse -Force
+        $childEvidenceArchived = $true
+        $childSummaryPath = Join-Path $archiveRunRoot 'summary.json'
         if (Test-Path -LiteralPath $childSummaryPath -PathType Leaf) {
             $childSummary = Get-Content -LiteralPath $childSummaryPath -Raw | ConvertFrom-Json -ErrorAction Stop
         }
@@ -807,8 +843,8 @@ void main() {
         if ($injected -and (Test-Path -LiteralPath $probePath -PathType Leaf)) {
             Remove-Item -LiteralPath $probePath -Force
         }
-        if ($createdWorktree) {
-            & $git -C $script:RepoRoot worktree remove $worktreeFull 2>&1 |
+        if ($createdWorktree -and (-not $childStarted -or $childEvidenceArchived)) {
+            & $git -C $script:RepoRoot worktree remove --force -- $worktreeFull 2>&1 |
                 Tee-Object -FilePath (Join-Path $script:EvidenceRoot 'failure-propagation-worktree.log') -Append |
                 Out-Null
             $removeExit = $LASTEXITCODE
@@ -817,6 +853,10 @@ void main() {
             if (-not $cleanupSucceeded) {
                 $script:GateFailed = $true
             }
+        }
+        elseif ($createdWorktree) {
+            $probeRecord.worktreeRemoved = $false
+            $script:GateFailed = $true
         }
 
         if ($null -ne $childSummary -and $childSummary.tempDataRetained -and $childSummary.tempDataRoot) {
@@ -854,6 +894,7 @@ void main() {
     }
     $script:Results.Add($step)
     Set-PlanStatus -Id 'failure-propagation-probe' -Status 'PASS'
+    $probeRecord.outcome = 'The seeded test was reported failed, the child gate exited nonzero, the active checkout remained unchanged, and the disposable worktree was removed after archiving child evidence.'
     $script:Summary.failureProbe = $probeRecord
     Write-Summary
     Write-Output "[PASS] Seeded Flutter test failed with child exit $childExit; disposable worktree removed; active source remained unchanged."
