@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-28T19:40:32.165+02:00",
-  "active_stage": "001",
-  "active_task": "S001: run the seeded failure-propagation test in a disposable detached worktree",
-  "next_action": "Run pwsh -NoLogo -NoProfile -File .\\tools\\verification\\Invoke-LocalWindowsVerification.ps1 -VerifyFailurePropagation; confirm the exact seeded failure, nonzero child exit, evidence archive, cleanup, and unchanged active checkout.",
+  "updated_at": "2026-11-28T19:44:51.347+02:00",
+  "active_stage": "002",
+  "active_task": "S002: audit the existing local diagnostics, logging, export and failure paths",
+  "next_action": "Read all S002 requirements and inspect existing diagnostics services, persistence, UI, export paths and tests; define measurable acceptance criteria before implementation.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -108,8 +108,8 @@
       "classification": "Essential",
       "group": 1,
       "order": 1,
-      "status": "TESTING",
-      "evidence": "Latest complete clean-checkout gate PASS_WITH_ALLOWED_SKIPS: 439 passed, 0 failed, 2 explicit out-of-scope skips (441 total), exit 0; Core formatter setup included, all local suites passed, Windows Release built and 8/8 payload checks passed. Disposable failure-propagation probe remains pending. Evidence: docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/summary.json",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Automatically verified: full clean-checkout gate PASS_WITH_ALLOWED_SKIPS (439 passed, 0 failed, 2 explicit out-of-scope skips; exit 0), Windows Release built with 8/8 payload checks, and failure propagation probe passed. Probe child produced the exact seeded failure and exited 1; parent probe exit 0, active checkout unchanged, disposable worktree removed. Evidence: run-20261128T173524782Z/summary.json and run-20261128T174035346Z/summary.json.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -148,8 +148,8 @@
         {
           "id": "S001-AC06",
           "name": "A seeded failing test proves nonzero failure propagation in a disposable checkout",
-          "status": "PENDING",
-          "evidence": "Trace plan: detached disposable Git worktree → add a temporary failing Flutter test there → run the committed gate → assert child exit nonzero → remove only the worktree; active checkout is not edited for injection."
+          "status": "PASS",
+          "evidence": "Probe run 20261128T174035346Z injected the exact named failure in a detached worktree based at e188fbf; child exit 1, 437 pass/1 fail/2 allowed skips, parent exit 0; sourceCheckoutUntouched=true and worktreeRemoved=true. Full child evidence archived."
         },
         {
           "id": "S001-AC07",
@@ -164,11 +164,14 @@
           "evidence": "Verified by docs/verification/STAGE001_LOCAL_WINDOWS_TEST_GATE.md and AGENTS.md: root command, scope, result semantics, evidence paths and failure probe documented."
         }
       ],
-      "limitations": [],
+      "limitations": [
+        "Two environment-gated Native cases remain explicit out-of-scope skips: real Windows Host process integration and an explicitly enabled disposable loopback PostgreSQL integration.",
+        "Owner human acceptance and usability evaluation have not been performed and remain reserved for the project owner."
+      ],
       "obligations": [],
-      "next_action": "Run pwsh -NoLogo -NoProfile -File .\\tools\\verification\\Invoke-LocalWindowsVerification.ps1 -VerifyFailurePropagation; confirm the exact seeded failure, nonzero child exit, evidence archive, cleanup, and unchanged active checkout.",
+      "next_action": "Stage 001 is automatically verified. Continue with Stage 002 diagnostics and error logs.",
       "result_ref": "VENTIO_ROADMAP.md § Stage 001; current Windows test inventory and CI workflows reviewed.",
-      "updated_at": "2026-11-28T19:40:32.165+02:00"
+      "updated_at": "2026-11-28T19:44:51.347+02:00"
     },
     {
       "id": "002",
@@ -187,7 +190,7 @@
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "",
+      "next_action": "Read all S002 requirements and inspect existing diagnostics services, persistence, UI, export paths and tests; define measurable acceptance criteria before implementation.",
       "result_ref": "",
       "updated_at": null
     },
@@ -2722,6 +2725,14 @@
   "runs": [
     {
       "stage": "001",
+      "command": "pwsh -NoLogo -NoProfile -File .\\tools\\verification\\Invoke-LocalWindowsVerification.ps1 -VerifyFailurePropagation",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Run 20261128T174035346Z: deliberate test failure propagated as child exit 1; active checkout unchanged and disposable worktree removed. See the parent summary and archived child summary.",
+      "time": "2026-11-28T19:43:19+02:00"
+    },
+    {
+      "stage": "001",
       "command": "pwsh -NoLogo -NoProfile -File .\\tools\\verification\\Invoke-LocalWindowsVerification.ps1",
       "status": "PASS_WITH_ALLOWED_SKIPS",
       "exit": 0,
@@ -3064,6 +3075,13 @@
     }
   ],
   "events": [
+    {
+      "time": "2026-11-28T19:44:51.347+02:00",
+      "stage": "002",
+      "title": "Stage 001 automatically verified; S002 audit started",
+      "detail": "All eight S001 criteria pass. The full clean-checkout gate reports 439 passed, 0 failed, 2 explicitly out-of-scope skips; the failure-propagation probe confirms the seeded failure, child exit 1, untouched active checkout and disposable worktree cleanup. Beginning S002 specification and implementation audit; browser-only dashboard checks remain explicitly non-blocking.",
+      "evidence": "docs/verification/STAGE001_LOCAL_WINDOWS_TEST_GATE.md; docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/summary.json; docs/evidence/stage001/2026-11-28/run-20261128T174035346Z/summary.json"
+    },
     {
       "time": "2026-11-28T19:40:32.165+02:00",
       "stage": "001",
@@ -3501,16 +3519,16 @@
   "checkpoints": [
     {
       "stage": "001",
-      "title": "Stage 001 local Windows gate",
+      "title": "Stage 001 automatically verified local checkpoint",
       "status": "LOCAL",
       "branch": "codex/stage000-control-center",
       "base_commit": "88179a2669cb3349dbcf5c1491c4fdb245363fb8",
-      "local_commit": "7d77fc55cbec783c5805a5d634857bafd0411545",
+      "local_commit": "e188fbfc42a98a4f728fc269c37703e0e067c76c",
       "remote_commit": null,
       "remote_head_at_verification": null,
       "pull_request_url": "https://github.com/abedkilany/Ventio/pull/1",
-      "updated_at": "2026-11-28T19:09:45.1741062+02:00",
-      "evidence": "Gate implementation and full-run evidence committed locally; S001-AC06 disposable failure-propagation probe remains pending."
+      "updated_at": "2026-11-28T19:44:51.347+02:00",
+      "evidence": "Code and full-gate evidence were committed before the probe; the probe ran against this exact base commit. The probe result and stage closeout are recorded in a subsequent checkpoint commit before push."
     },
     {
       "stage": "000",

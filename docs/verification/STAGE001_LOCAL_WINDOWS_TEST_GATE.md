@@ -1,6 +1,6 @@
 # Stage 001 — Local Windows Verification Gate
 
-**Status:** Full gate passed with two allowed out-of-scope skips. The disposable failure-propagation probe remains pending.
+**Status:** Automatically verified on 2026-11-28. The full gate passed with two allowed out-of-scope skips, and the disposable failure-propagation probe passed. This is engineering verification, not owner acceptance.
 **Roadmap stage:** S001 · reference 92 · local · prerequisite S000.
 **Scope:** Native Windows app and reusable local Core contracts. Host services, PostgreSQL services, Android, installers, and human acceptance are outside this gate.
 
@@ -76,4 +76,6 @@ The authoritative rerun, including offline Core formatter setup in the same gate
 
 The fresh-checkout correction was confirmed both independently and in the authoritative full rerun: `dart pub get --offline` exited 0 and Core formatting reported 27 files with 0 changes. The Core runtime harnesses still consume the Native Client package configuration generated from the tracked lock. See `docs/evidence/stage001/2026-11-28/core-offline-package-config.log` and the rerun summary.
 
-The first failure-propagation attempt could not check out the repository because existing nested evidence paths exceeded Windows' legacy path limit; no probe test ran. Later short-path worktrees exposed and resolved a Dart seed line-ending issue, then showed that clean Core checkouts need offline local package metadata before formatting. The `*.dart` LF rule is verified; offline Core preparation passed and Core formatting passed with zero changes in a fresh worktree. These setup attempts and recovered logs are retained under `docs/evidence/stage001/2026-11-28/`; the failure-propagation acceptance check remains pending a successful rerun.
+The setup failures and recovered logs from earlier probe attempts are retained under `docs/evidence/stage001/2026-11-28/`. The final probe passed from committed base `e188fbfc42a98a4f728fc269c37703e0e067c76c`: the exact seeded test `Stage 001 failure propagation probe must fail deliberately` produced a Flutter failure event; the child gate exited 1 with 437 passed, 1 failed, and 2 allowed skipped tests. The parent probe exited 0, archived the child summary and logs, confirmed the active checkout was untouched, and removed the disposable worktree. Evidence is `docs/evidence/stage001/2026-11-28/run-20261128T174035346Z/summary.json` and its `failure-probe-child/run-20261128T174038103Z/summary.json`.
+
+All eight S001 acceptance criteria are now automatically verified. The two Host/PostgreSQL cases listed above remain explicit out-of-scope skips. Owner acceptance and human usability evaluation remain reserved for the project owner.
