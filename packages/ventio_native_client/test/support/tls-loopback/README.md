@@ -1,0 +1,3 @@
+The TLS pin probe test generates a fresh self-signed localhost certificate and private key with a local OpenSSL executable in a unique system temporary directory. The test deletes that directory after closing its sockets and child process. No certificate or private key is checked into the repository, installed in the operating system trust store, or shipped with the application.
+
+The certificate contains only the `localhost` DNS name so the test can verify both certificate pinning and rejection of an IP-name mismatch. OpenSSL 1.1.1 or later is required for the `-addext` option. Set `OPENSSL_BINARY` when the executable is not available on `PATH`; Windows also checks the standard Git for Windows installation path.

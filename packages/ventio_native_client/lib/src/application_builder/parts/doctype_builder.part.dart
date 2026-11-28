@@ -1,0 +1,3136 @@
+part of '../extension_studio_page.dart';
+
+class DocTypeBuilderPage extends StatefulWidget {
+  const DocTypeBuilderPage({
+    required this.store,
+    required this.moduleId,
+    this.existing,
+    super.key,
+  });
+
+  final LocalExtensionStore store;
+  final String moduleId;
+  final Map<String, dynamic>? existing;
+
+  @override
+  State<DocTypeBuilderPage> createState() => _DocTypeBuilderPageState();
+}
+
+class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
+  final _nameController = TextEditingController();
+  final _labelController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  final _pageTitleController = TextEditingController();
+  final _pageOrderController = TextEditingController();
+  final _seriesIdController = TextEditingController();
+  final _seriesPrefixController = TextEditingController();
+  final _seriesPaddingController = TextEditingController(text: '6');
+  String? _seriesField;
+  bool _namingEnabled = false;
+  bool _governedLifecycleEnabled = false;
+  String _pageIcon = 'list';
+  bool _pageTitleCustomized = false;
+  final _formKey = GlobalKey<FormState>();
+  final List<Map<String, dynamic>> _fields = [];
+  final List<String> _listColumns = [];
+  final List<String> _formFields = [];
+  final List<String> _detailFields = [];
+  final List<String> _operations = [];
+  final List<Map<String, dynamic>> _migrationSteps = [];
+  final List<Map<String, dynamic>> _priorMigrations = [];
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final metadata = widget.existing;
+    if (metadata != null) {
+      _nameController.text = metadata['name'] as String;
+      _labelController.text = metadata['label'] as String;
+      _descriptionController.text = (metadata['description'] as String?) ?? '';
+      final ui = metadata['ui'];
+      _pageTitleController.text = ui is Map && ui['pageTitle'] is String
+          ? ui['pageTitle'] as String
+          : metadata['label'] as String;
+      _pageTitleCustomized =
+          _pageTitleController.text != (metadata['label'] as String);
+      _pageOrderController.text = ui is Map && ui['pageOrder'] is int
+          ? (ui['pageOrder'] as int).toString()
+          : '0';
+      _pageIcon = ui is Map && _generatedPageIcons.containsKey(ui['pageIcon'])
+          ? ui['pageIcon'] as String
+          : 'list';
+      final rawNaming = metadata['naming'];
+      if (rawNaming is Map) {
+        _namingEnabled = true;
+        _seriesIdController.text = rawNaming['seriesId'] as String? ?? '';
+        _seriesPrefixController.text = rawNaming['prefix'] as String? ?? '';
+        _seriesPaddingController.text = (rawNaming['padding'] as int? ?? 6)
+            .toString();
+        _seriesField = rawNaming['field'] as String?;
+      }
+      final rawBusinessOperations = metadata['businessOperations'];
+      _governedLifecycleEnabled =
+          rawBusinessOperations is List &&
+          rawBusinessOperations.any((operation) {
+            if (operation is! Map || operation['effects'] is! List) {
+              return false;
+            }
+            return (operation['effects'] as List).any(
+              (effect) =>
+                  effect is Map &&
+                  (effect['type'] == 'document.transition' ||
+                      effect['type'] == 'document.amend'),
+            );
+          });
+      final rawMigrations = metadata['migrations'];
+      if (rawMigrations is List) {
+        _priorMigrations.addAll(
+          rawMigrations.map(
+            (migration) => Map<String, dynamic>.from(migration as Map),
+          ),
+        );
+      }
+      final rawOperations = metadata['operations'];
+      _operations.addAll(
+        rawOperations is List
+            ? rawOperations.whereType<String>().where(
+                const {'read', 'create', 'update'}.contains,
+              )
+            : const ['read', 'create', 'update'],
+      );
+      _fields.addAll(
+        (metadata['fields'] as List).map(
+          (field) => Map<String, dynamic>.from(field as Map),
+        ),
+      );
+      final names = _fields.map((field) => field['name']! as String).toList();
+      final rawListColumns = ui is Map ? ui['listColumns'] : null;
+      final rawFormFields = ui is Map ? ui['formFields'] : null;
+      final rawDetailFields = ui is Map ? ui['detailFields'] : null;
+      _listColumns.addAll(
+        rawListColumns is List
+            ? rawListColumns.whereType<String>().where(names.contains)
+            : names.take(4),
+      );
+      _formFields.addAll(
+        rawFormFields is List
+            ? rawFormFields.whereType<String>().where(names.contains)
+            : names,
+      );
+      _detailFields.addAll(
+        rawDetailFields is List
+            ? rawDetailFields.whereType<String>().where(names.contains)
+            : names,
+      );
+      for (final field in _fields.where((item) => item['required'] == true)) {
+        final name = field['name']! as String;
+        if (!_formFields.contains(name)) _formFields.add(name);
+      }
+    } else {
+      _pageOrderController.text = '0';
+      _operations.addAll(const ['read', 'create', 'update']);
+    }
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _labelController.dispose();
+    _descriptionController.dispose();
+    _pageTitleController.dispose();
+    _pageOrderController.dispose();
+    _seriesIdController.dispose();
+    _seriesPrefixController.dispose();
+    _seriesPaddingController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _addField([Map<String, dynamic>? existing]) async {
+    final docTypeName = _nameController.text.trim();
+    final docTypeNameError = _docTypeIdentifierError(docTypeName);
+    if (docTypeNameError != null) {
+      _message('Enter a valid DocType ID before adding fields.');
+      return;
+    }
+    final docTypes = await widget.store.listDocTypes(widget.moduleId);
+    final targets = docTypes
+        .map((item) => item['name']! as String)
+        .where((name) => name != widget.existing?['name'])
+        .toList();
+    if (!mounted) return;
+    final field = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (context) => _FieldEditorDialog(
+        moduleId: widget.moduleId,
+        docTypeName: docTypeName,
+        relationTargets: targets,
+        availableFields: _fields
+            .map((field) => Map<String, dynamic>.from(field))
+            .toList(),
+        existing: existing,
+      ),
+    );
+    if (field == null) return;
+    setState(() {
+      if (existing == null) {
+        _fields.add(field);
+        final name = field['name']! as String;
+        _formFields.add(name);
+        _detailFields.add(name);
+        if (_listColumns.length < 4) _listColumns.add(name);
+      } else {
+        final index = _fields.indexOf(existing);
+        if (index >= 0) _fields[index] = field;
+      }
+    });
+  }
+
+  Future<void> _removeField(Map<String, dynamic> field) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const VentioText('native.ui.remove_field_from_this_draft'),
+        content: Text(
+          context.ventioText(
+            'native.ui.remove_field_confirmation',
+            params: {'fieldId': field['name']},
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const VentioText('native.ui.keep_field'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const VentioText('native.ui.remove_field'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      setState(() {
+        _fields.remove(field);
+        final name = field['name']! as String;
+        _listColumns.remove(name);
+        _formFields.remove(name);
+        _detailFields.remove(name);
+      });
+    }
+  }
+
+  Future<void> _addMigrationStep({required bool rename}) async {
+    final currentFields = _fields
+        .map((field) => field['name']! as String)
+        .toList(growable: false);
+    final result = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (_) =>
+          _MigrationStepDialog(rename: rename, fields: currentFields),
+    );
+    if (result != null) setState(() => _migrationSteps.add(result));
+  }
+
+  void _toggleLayoutField(List<String> selected, String name, bool checked) {
+    setState(() {
+      if (checked && !selected.contains(name)) {
+        selected.add(name);
+      } else if (!checked) {
+        selected.remove(name);
+      }
+    });
+  }
+
+  void _moveLayoutField(List<String> selected, int index, int delta) {
+    final destination = index + delta;
+    if (destination < 0 || destination >= selected.length) return;
+    setState(() {
+      final field = selected.removeAt(index);
+      selected.insert(destination, field);
+    });
+  }
+
+  List<Map<String, dynamic>> get _namingFieldCandidates => _fields
+      .where(
+        (field) =>
+            field['type'] == 'text' &&
+            field['readOnly'] == true &&
+            field['required'] != true &&
+            field['default'] == null &&
+            (field['maxLength'] == null || (field['maxLength'] as int) >= 42),
+      )
+      .toList(growable: false);
+
+  Widget _layoutCard({
+    required String title,
+    required String description,
+    required List<String> selected,
+    required bool requiredFieldsOnly,
+  }) {
+    final selectedRequired = _fields
+        .where((field) => field['required'] == true)
+        .map((field) => field['name']! as String)
+        .toSet();
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(description),
+            if (_fields.isEmpty)
+              const Padding(
+                padding: EdgeInsets.only(top: 12),
+                child: VentioText(
+                  'native.ui.add_fields_to_configure_this_layout',
+                ),
+              ),
+            for (final field in _fields)
+              Builder(
+                builder: (context) {
+                  final name = field['name']! as String;
+                  final index = selected.indexOf(name);
+                  final isRequired = selectedRequired.contains(name);
+                  return CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: index >= 0,
+                    title: Text(field['label']! as String),
+                    subtitle: Text('$name · ${field['type']}'),
+                    secondary: index < 0
+                        ? null
+                        : Wrap(
+                            spacing: 0,
+                            children: [
+                              IconButton(
+                                tooltip: context.ventioText(
+                                  'native.ui.move_field_up',
+                                  params: {'label': field['label']},
+                                ),
+                                onPressed: index == 0
+                                    ? null
+                                    : () =>
+                                          _moveLayoutField(selected, index, -1),
+                                icon: const Icon(Icons.arrow_upward),
+                              ),
+                              IconButton(
+                                tooltip: context.ventioText(
+                                  'native.ui.move_field_down',
+                                  params: {'label': field['label']},
+                                ),
+                                onPressed: index == selected.length - 1
+                                    ? null
+                                    : () =>
+                                          _moveLayoutField(selected, index, 1),
+                                icon: const Icon(Icons.arrow_downward),
+                              ),
+                            ],
+                          ),
+                    onChanged: requiredFieldsOnly && isRequired
+                        ? null
+                        : (checked) => _toggleLayoutField(
+                            selected,
+                            name,
+                            checked ?? false,
+                          ),
+                  );
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    if (_fields.isEmpty) {
+      _message('Add at least one field to the DocType.');
+      return;
+    }
+    if (_listColumns.isEmpty) {
+      _message('Choose at least one list column.');
+      return;
+    }
+    if (_formFields.isEmpty) {
+      _message('Choose at least one generated form field.');
+      return;
+    }
+    if (_detailFields.isEmpty) {
+      _message('Choose at least one detail page field.');
+      return;
+    }
+    final name = _nameController.text.trim();
+    final label = _labelController.text.trim();
+    final pageTitle = _pageTitleController.text.trim();
+    final pageOrder = int.parse(_pageOrderController.text.trim());
+    final previousVersion = widget.existing?['schemaVersion'] as int?;
+    final fields = List<Map<String, dynamic>>.from(_fields);
+    final namespace = _messageNamespace(widget.moduleId);
+    final labelKey =
+        widget.existing?['labelKey'] as String? ??
+        '$namespace.doctype.${name.toLowerCase()}.label';
+    final permissions = <String, String>{
+      for (final operation in _operations)
+        operation: permissionKey(widget.moduleId, name, operation),
+    };
+    if (_governedLifecycleEnabled) {
+      final amendedFromIndex = fields.indexWhere(
+        (field) => field['name'] == 'amendedFrom',
+      );
+      if (amendedFromIndex == -1) {
+        fields.add({
+          'name': 'amendedFrom',
+          'type': 'reference',
+          'label': 'Amended From',
+          'labelKey': '$namespace.${name.toLowerCase()}.amended_from',
+          'referenceTo': name,
+          'required': false,
+          'readOnly': true,
+        });
+        if (!_detailFields.contains('amendedFrom')) {
+          _detailFields.add('amendedFrom');
+        }
+      } else {
+        final existingLink = fields[amendedFromIndex];
+        if (existingLink['type'] != 'reference' ||
+            existingLink['referenceTo'] != name ||
+            existingLink['required'] == true ||
+            existingLink['readOnly'] != true) {
+          _message('native.ui.amendment_field_conflict');
+          return;
+        }
+      }
+    }
+    final priorBusinessOperations =
+        (widget.existing?['businessOperations'] as List? ?? const [])
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .where(
+              (operation) => !const {
+                'document.submit',
+                'document.cancel',
+                'document.amend',
+              }.contains(operation['id']),
+            )
+            .toList(growable: true);
+    final businessOperations = <Map<String, dynamic>>[
+      ...priorBusinessOperations,
+      if (_governedLifecycleEnabled)
+        {
+          'id': 'document.amend',
+          'version': 1,
+          'permission': permissionKey(widget.moduleId, name, 'amend'),
+          'inputs': <String, dynamic>{},
+          'outputs': <String, dynamic>{
+            'amendedRecordId': {'type': 'text', 'required': true},
+          },
+          'effects': [
+            {
+              'type': 'document.amend',
+              'linkField': 'amendedFrom',
+              'output': 'amendedRecordId',
+            },
+          ],
+        },
+      if (_governedLifecycleEnabled)
+        {
+          'id': 'document.submit',
+          'version': 1,
+          'permission': permissionKey(widget.moduleId, name, 'submit'),
+          'inputs': <String, dynamic>{},
+          'outputs': <String, dynamic>{
+            'status': {'type': 'integer', 'required': true},
+            if (_namingEnabled)
+              'officialNumber': {'type': 'text', 'required': true},
+          },
+          'effects': [
+            if (_namingEnabled)
+              {
+                'type': 'document.allocate_number',
+                'field': _seriesField,
+                'output': 'officialNumber',
+              },
+            {'type': 'document.transition', 'targetStatus': 1},
+          ],
+        },
+      if (_governedLifecycleEnabled)
+        {
+          'id': 'document.cancel',
+          'version': 1,
+          'permission': permissionKey(widget.moduleId, name, 'cancel'),
+          'inputs': <String, dynamic>{},
+          'outputs': <String, dynamic>{
+            'status': {'type': 'integer', 'required': true},
+          },
+          'effects': [
+            {'type': 'document.transition', 'targetStatus': 2},
+          ],
+        },
+    ];
+    final metadata = <String, dynamic>{
+      'name': name,
+      'moduleId': widget.moduleId,
+      'schemaVersion': (previousVersion ?? 0) + 1,
+      'kind': 'operational',
+      'fields': fields,
+      'operations': List<String>.of(_operations),
+      'permissions': permissions,
+      if (businessOperations.isNotEmpty)
+        'businessOperations': businessOperations,
+      'ui': {
+        'listColumns': List<String>.of(_listColumns),
+        'formFields': List<String>.of(_formFields),
+        'detailFields': List<String>.of(_detailFields),
+        'pageTitle': pageTitle,
+        'pageTitleKey': '$namespace.${name.toLowerCase()}.page_title',
+        'pageIcon': _pageIcon,
+        'pageOrder': pageOrder,
+      },
+      'label': label,
+      'labelKey': labelKey,
+      'description': _descriptionController.text.trim(),
+      'descriptionKey': '$namespace.${name.toLowerCase()}.description',
+    };
+    if (_namingEnabled) {
+      final field = _seriesField;
+      if (field == null) {
+        _message(context.ventioText('native.ui.choose_a_valid_number_field'));
+        return;
+      }
+      metadata['naming'] = {
+        'seriesId': _seriesIdController.text.trim(),
+        'field': field,
+        'prefix': _seriesPrefixController.text.trim(),
+        'padding': int.tryParse(_seriesPaddingController.text.trim()),
+      };
+    }
+    if (previousVersion != null) {
+      metadata['migrations'] = [
+        ..._priorMigrations,
+        {
+          'fromVersion': previousVersion,
+          'toVersion': previousVersion + 1,
+          'steps': List<Map<String, dynamic>>.of(_migrationSteps),
+        },
+      ];
+    }
+    setState(() => _saving = true);
+    try {
+      DocTypeDefinition.fromJson(metadata);
+      await widget.store.saveDocType(metadata);
+      if (mounted) Navigator.pop(context, true);
+    } catch (error) {
+      _message(error.toString());
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  void _message(String value) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(value)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final editing = widget.existing != null;
+    return Scaffold(
+      appBar: AppBar(title: Text(editing ? 'Edit DocType' : 'New DocType')),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 920),
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(24),
+              children: [
+                _LocalOnlyNotice(
+                  title: context.ventioText('native.ui.schema_designer'),
+                  body: context.ventioText(
+                    'native.ui.doctype_definitions_are_validated_metadata_they_cannot_contain_sql_scrip',
+                  ),
+                  icon: Icons.schema_outlined,
+                ),
+                const SizedBox(height: 20),
+                TextFormField(
+                  controller: _nameController,
+                  readOnly: editing,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText('native.ui.doctype_id'),
+                    hintText: context.ventioText('native.ui.asset'),
+                    helperText: context.ventioText(
+                      'native.ui.stable_identifier_use_letters_numbers_and_underscores',
+                    ),
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: _docTypeIdentifierError,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _labelController,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText('native.ui.display_name'),
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: (value) {
+                    if (!_pageTitleCustomized) {
+                      _pageTitleController.text = value;
+                    }
+                  },
+                  validator: (value) =>
+                      _requiredText(value, 'Enter a display name.'),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _descriptionController,
+                  minLines: 2,
+                  maxLines: 4,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText('native.ui.description'),
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        VentioText(
+                          'native.ui.generated_page_settings',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 4),
+                        const VentioText(
+                          'native.ui.each_doctype_creates_a_records_page_these_settings_control_its_navigatio',
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _pageTitleController,
+                          maxLength: 120,
+                          decoration: InputDecoration(
+                            labelText: context.ventioText(
+                              'native.ui.page_title',
+                            ),
+                            helperText: context.ventioText(
+                              'native.ui.shown_in_extension_navigation_and_on_the_records_page',
+                            ),
+                            border: OutlineInputBorder(),
+                          ),
+                          onChanged: (value) {
+                            _pageTitleCustomized =
+                                value.trim() != _labelController.text.trim();
+                          },
+                          validator: (value) {
+                            final trimmed = value?.trim() ?? '';
+                            if (trimmed.isEmpty) {
+                              return context.ventioText(
+                                'native.ui.enter_page_title',
+                              );
+                            }
+                            if (trimmed.length > 120) {
+                              return context.ventioText(
+                                'native.ui.use_120_characters_or_fewer',
+                              );
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 8),
+                        TextFormField(
+                          controller: _pageOrderController,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          decoration: InputDecoration(
+                            labelText: context.ventioText(
+                              'native.ui.navigation_order',
+                            ),
+                            helperText: context.ventioText(
+                              'native.ui.lower_values_appear_first_values_from_0_to_10000_are_supported',
+                            ),
+                            border: OutlineInputBorder(),
+                          ),
+                          validator: (value) {
+                            final order = int.tryParse(value?.trim() ?? '');
+                            if (order == null || order > 10000) {
+                              return context.ventioText(
+                                'native.ui.enter_navigation_order',
+                              );
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                        DropdownButtonFormField<String>(
+                          initialValue: _pageIcon,
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                            labelText: context.ventioText(
+                              'native.ui.navigation_icon',
+                            ),
+                            border: OutlineInputBorder(),
+                          ),
+                          items: [
+                            for (final entry in _generatedPageIcons.entries)
+                              DropdownMenuItem(
+                                value: entry.key,
+                                child: Row(
+                                  children: [
+                                    Icon(entry.value),
+                                    const SizedBox(width: 10),
+                                    Text(entry.key),
+                                  ],
+                                ),
+                              ),
+                          ],
+                          onChanged: (value) {
+                            if (value != null) {
+                              setState(() => _pageIcon = value);
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const VentioText(
+                            'native.ui.enable_governed_document_lifecycle',
+                          ),
+                          value: _governedLifecycleEnabled,
+                          onChanged: (enabled) => setState(
+                            () => _governedLifecycleEnabled = enabled,
+                          ),
+                        ),
+                        const VentioText(
+                          'native.ui.governed_document_lifecycle_help',
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        context.ventioText(
+                          'native.ui.fields_count',
+                          params: {'count': _fields.length},
+                        ),
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                    FilledButton.tonalIcon(
+                      onPressed: () => _addField(),
+                      icon: const Icon(Icons.add),
+                      label: const VentioText('native.ui.add_field'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (_fields.isEmpty)
+                  _StateCard(
+                    icon: Icons.view_list_outlined,
+                    title: context.ventioText('native.ui.add_the_first_field'),
+                    body: context.ventioText(
+                      'native.ui.fields_define_what_the_generated_form_validates_and_stores',
+                    ),
+                  )
+                else
+                  for (final field in _fields)
+                    _FieldCard(
+                      field: field,
+                      onEdit: () => _addField(field),
+                      onDelete: () => _removeField(field),
+                    ),
+                const SizedBox(height: 12),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const VentioText(
+                            'native.ui.enable_document_numbering',
+                          ),
+                          value: _namingEnabled,
+                          onChanged: (enabled) =>
+                              setState(() => _namingEnabled = enabled ?? false),
+                        ),
+                        const VentioText(
+                          'native.ui.document_numbers_are_provisional_offline_and_assigned_by_the_host_on_submit',
+                        ),
+                        if (_namingEnabled) ...[
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _seriesIdController,
+                            decoration: InputDecoration(
+                              labelText: context.ventioText(
+                                'native.ui.numbering_series_id',
+                              ),
+                              helperText: context.ventioText(
+                                'native.ui.stable_series_id_lowercase_letters_numbers_hyphens_or_underscores',
+                              ),
+                            ),
+                            validator: (value) {
+                              if (!_namingEnabled) return null;
+                              return RegExp(
+                                    r'^[a-z][a-z0-9_-]{0,63}$',
+                                  ).hasMatch(value?.trim() ?? '')
+                                  ? null
+                                  : context.ventioText(
+                                      'native.ui.enter_a_valid_numbering_series_id',
+                                    );
+                            },
+                          ),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            initialValue:
+                                _seriesField != null &&
+                                    _namingFieldCandidates.any(
+                                      (field) => field['name'] == _seriesField,
+                                    )
+                                ? _seriesField
+                                : null,
+                            decoration: InputDecoration(
+                              labelText: context.ventioText(
+                                'native.ui.official_number_field',
+                              ),
+                              helperText: context.ventioText(
+                                'native.ui.choose_an_optional_read_only_text_field_with_room_for_a_provisional_name',
+                              ),
+                            ),
+                            items: [
+                              for (final field in _namingFieldCandidates)
+                                DropdownMenuItem<String>(
+                                  value: field['name']! as String,
+                                  child: Text(field['label']! as String),
+                                ),
+                            ],
+                            onChanged: (field) =>
+                                setState(() => _seriesField = field),
+                            validator: (value) =>
+                                !_namingEnabled ||
+                                    (value != null &&
+                                        _namingFieldCandidates.any(
+                                          (field) => field['name'] == value,
+                                        ))
+                                ? null
+                                : context.ventioText(
+                                    'native.ui.choose_a_valid_number_field',
+                                  ),
+                          ),
+                          const SizedBox(height: 8),
+                          TextFormField(
+                            controller: _seriesPrefixController,
+                            maxLength: 24,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'[A-Z0-9._/-]'),
+                              ),
+                            ],
+                            decoration: InputDecoration(
+                              labelText: context.ventioText(
+                                'native.ui.number_prefix',
+                              ),
+                            ),
+                            validator: (value) =>
+                                !_namingEnabled ||
+                                    RegExp(
+                                      r'^[A-Z0-9._/-]{0,24}$',
+                                    ).hasMatch(value?.trim() ?? '')
+                                ? null
+                                : context.ventioText(
+                                    'native.ui.enter_a_literal_number_prefix',
+                                  ),
+                          ),
+                          const SizedBox(height: 8),
+                          TextFormField(
+                            controller: _seriesPaddingController,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            decoration: InputDecoration(
+                              labelText: context.ventioText(
+                                'native.ui.number_zero_padding',
+                              ),
+                              helperText: context.ventioText(
+                                'native.ui.choose_a_width_between_1_and_12',
+                              ),
+                            ),
+                            validator: (value) {
+                              if (!_namingEnabled) return null;
+                              final padding = int.tryParse(value?.trim() ?? '');
+                              return padding != null &&
+                                      padding >= 1 &&
+                                      padding <= 12
+                                  ? null
+                                  : context.ventioText(
+                                      'native.ui.choose_a_width_between_1_and_12',
+                                    );
+                            },
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                _layoutCard(
+                  title: context.ventioText('native.ui.list_page_columns'),
+                  description: context.ventioText(
+                    'native.ui.choose_visible_columns_and_their_order_in_generated_lists',
+                  ),
+                  selected: _listColumns,
+                  requiredFieldsOnly: false,
+                ),
+                const SizedBox(height: 12),
+                _layoutCard(
+                  title: context.ventioText('native.ui.generated_form_fields'),
+                  description: context.ventioText(
+                    'native.ui.choose_and_order_fields_shown_on_create_and_edit_forms_required_fields_s',
+                  ),
+                  selected: _formFields,
+                  requiredFieldsOnly: true,
+                ),
+                const SizedBox(height: 12),
+                _layoutCard(
+                  title: context.ventioText('native.ui.details_page_fields'),
+                  description: context.ventioText(
+                    'native.ui.choose_and_order_fields_shown_when_a_saved_record_is_opened_this_affects',
+                  ),
+                  selected: _detailFields,
+                  requiredFieldsOnly: false,
+                ),
+                const SizedBox(height: 12),
+                if (editing) ...[
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          VentioText(
+                            'native.ui.data_migration',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 4),
+                          const VentioText(
+                            'native.ui.supported_operations_preserve_data_rename_a_field_or_populate_a_constant',
+                          ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              OutlinedButton.icon(
+                                onPressed: () =>
+                                    _addMigrationStep(rename: true),
+                                icon: const Icon(
+                                  Icons.drive_file_rename_outline,
+                                ),
+                                label: const VentioText(
+                                  'native.ui.add_field_rename',
+                                ),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: () =>
+                                    _addMigrationStep(rename: false),
+                                icon: const Icon(Icons.data_object),
+                                label: const VentioText(
+                                  'native.ui.add_default',
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (_migrationSteps.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.only(top: 8),
+                              child: VentioText(
+                                'native.ui.no_data_transformations_safe_optional_additions_and_widened_constraints',
+                              ),
+                            ),
+                          for (final step in _migrationSteps)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.transform_outlined),
+                              title: Text(
+                                step['op'] == 'renameField'
+                                    ? 'Rename ${step['from']} → ${step['to']}'
+                                    : 'Default ${step['field']} to ${jsonEncode(step['value'])}',
+                              ),
+                              trailing: IconButton(
+                                tooltip: context.ventioText(
+                                  'native.ui.remove_migration_step',
+                                ),
+                                onPressed: () => setState(
+                                  () => _migrationSteps.remove(step),
+                                ),
+                                icon: const Icon(Icons.delete_outline),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        VentioText(
+                          'native.ui.declared_record_operations',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 6),
+                        const VentioText(
+                          'native.ui.choose_which_local_record_operations_this_doctype_supports_permission_ke',
+                        ),
+                        for (final operation in const [
+                          'read',
+                          'create',
+                          'update',
+                        ])
+                          CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(operation),
+                            value: _operations.contains(operation),
+                            onChanged: (checked) => setState(() {
+                              if (checked == true &&
+                                  !_operations.contains(operation)) {
+                                _operations.add(operation);
+                              } else if (checked == false) {
+                                _operations.remove(operation);
+                              }
+                            }),
+                          ),
+                        if (_operations.isEmpty)
+                          const VentioText(
+                            'native.ui.no_record_operations_are_enabled_for_this_doctype',
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton.icon(
+                    onPressed: _saving ? null : _save,
+                    icon: const Icon(Icons.save_outlined),
+                    label: Text(_saving ? 'Saving…' : 'Save DocType'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MigrationStepDialog extends StatefulWidget {
+  const _MigrationStepDialog({required this.rename, required this.fields});
+
+  final bool rename;
+  final List<String> fields;
+
+  @override
+  State<_MigrationStepDialog> createState() => _MigrationStepDialogState();
+}
+
+class _MigrationStepDialogState extends State<_MigrationStepDialog> {
+  final _fromController = TextEditingController();
+  final _toController = TextEditingController();
+  final _fieldController = TextEditingController();
+  final _valueController = TextEditingController();
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.fields.isNotEmpty) _fieldController.text = widget.fields.first;
+  }
+
+  @override
+  void dispose() {
+    _fromController.dispose();
+    _toController.dispose();
+    _fieldController.dispose();
+    _valueController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    try {
+      final step = widget.rename
+          ? <String, dynamic>{
+              'op': 'renameField',
+              'from': _fromController.text.trim(),
+              'to': _toController.text.trim(),
+            }
+          : <String, dynamic>{
+              'op': 'setDefault',
+              'field': _fieldController.text,
+              'value': jsonDecode(_valueController.text),
+            };
+      DocTypeMigrationStep.fromJson(step);
+      Navigator.pop(context, step);
+    } catch (error) {
+      setState(
+        () => _error = context.ventioText(
+          'native.wave2.invalid_migration_step_8bed6ee4',
+          params: {'v0': (error)},
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final contentWidth = (MediaQuery.sizeOf(context).width - 72)
+        .clamp(220.0, 420.0)
+        .toDouble();
+    return AlertDialog(
+      title: Text(
+        widget.rename ? 'Rename a saved field' : 'Set a default value',
+      ),
+      content: SingleChildScrollView(
+        child: SizedBox(
+          width: contentWidth,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.rename) ...[
+                TextField(
+                  controller: _fromController,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText(
+                      'native.ui.existing_field_id',
+                    ),
+                    helperText: context.ventioText(
+                      'native.ui.the_old_value_is_retained_under_the_new_id',
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _toController,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText('native.ui.new_field_id'),
+                    helperText: context.ventioText(
+                      'native.ui.it_must_exist_in_the_new_schema',
+                    ),
+                  ),
+                ),
+              ] else ...[
+                if (widget.fields.isEmpty)
+                  const VentioText(
+                    'native.ui.add_a_field_to_the_new_schema_first',
+                  )
+                else
+                  DropdownButtonFormField<String>(
+                    initialValue: widget.fields.first,
+                    decoration: InputDecoration(
+                      labelText: context.ventioText('native.ui.target_field'),
+                    ),
+                    items: [
+                      for (final name in widget.fields)
+                        DropdownMenuItem(value: name, child: Text(name)),
+                    ],
+                    onChanged: (value) => _fieldController.text = value ?? '',
+                  ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _valueController,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText(
+                      'native.ui.json_scalar_value',
+                    ),
+                    hintText: '"Unknown", 0, or false',
+                    helperText: context.ventioText(
+                      'native.ui.applied_only_when_the_saved_value_is_missing_or_null',
+                    ),
+                  ),
+                ),
+              ],
+              if (_error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                    _error!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const VentioText('native.ui.cancel'),
+        ),
+        FilledButton(
+          onPressed: !widget.rename && widget.fields.isEmpty ? null : _submit,
+          child: const VentioText('native.ui.add_step'),
+        ),
+      ],
+    );
+  }
+}
+
+class _FieldEditorDialog extends StatefulWidget {
+  const _FieldEditorDialog({
+    required this.moduleId,
+    required this.docTypeName,
+    required this.relationTargets,
+    this.availableFields = const [],
+    this.childField = false,
+    this.existing,
+  });
+
+  final String moduleId;
+  final String docTypeName;
+  final List<String> relationTargets;
+  final List<Map<String, dynamic>> availableFields;
+  final bool childField;
+  final Map<String, dynamic>? existing;
+
+  @override
+  State<_FieldEditorDialog> createState() => _FieldEditorDialogState();
+}
+
+class _FieldEditorDialogState extends State<_FieldEditorDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _name;
+  late final TextEditingController _label;
+  late final TextEditingController _minLength;
+  late final TextEditingController _maxLength;
+  late final TextEditingController _minValue;
+  late final TextEditingController _maxValue;
+  late final TextEditingController _precision;
+  late final TextEditingController _defaultValue;
+  late final TextEditingController _description;
+  late final TextEditingController _enumValues;
+  late final TextEditingController _readPermission;
+  late final TextEditingController _writePermission;
+  String _type = 'text';
+  String? _referenceTo;
+  Map<String, dynamic>? _childDocType;
+  bool _required = false;
+  bool _readOnly = false;
+  String? _calculationType;
+  String? _calculationLeft;
+  String? _calculationRight;
+  String? _calculationRows;
+  String? _calculationValue;
+
+  @override
+  void initState() {
+    super.initState();
+    final field = widget.existing;
+    _name = TextEditingController(text: field?['name'] as String? ?? '');
+    _label = TextEditingController(text: field?['label'] as String? ?? '');
+    _minLength = TextEditingController(
+      text: field?['minLength']?.toString() ?? '',
+    );
+    _maxLength = TextEditingController(
+      text:
+          field?['maxLength']?.toString() ??
+          (field?['type'] == 'long_text' ? '2000' : '160'),
+    );
+    _minValue = TextEditingController(
+      text: field?['minValue']?.toString() ?? '',
+    );
+    _maxValue = TextEditingController(
+      text: field?['maxValue']?.toString() ?? '',
+    );
+    _precision = TextEditingController(
+      text: field?['precision']?.toString() ?? '',
+    );
+    _defaultValue = TextEditingController(
+      text: field?['default']?.toString() ?? '',
+    );
+    _description = TextEditingController(
+      text: field?['description'] as String? ?? '',
+    );
+    _enumValues = TextEditingController(
+      text: ((field?['enumValues'] as List?) ?? const []).join(', '),
+    );
+    _readPermission = TextEditingController(
+      text: field?['readPermission'] as String? ?? '',
+    );
+    _writePermission = TextEditingController(
+      text: field?['writePermission'] as String? ?? '',
+    );
+    _type = field?['type'] as String? ?? 'text';
+    _referenceTo = field?['referenceTo'] as String?;
+    _childDocType = field?['childDocType'] is Map
+        ? Map<String, dynamic>.from(field!['childDocType'] as Map)
+        : null;
+    _required = field?['required'] as bool? ?? false;
+    _readOnly = field?['readOnly'] as bool? ?? false;
+    final calculation = field?['calculation'];
+    if (calculation is Map) {
+      _calculationType = calculation['type'] as String?;
+      _calculationLeft = calculation['leftField'] as String?;
+      _calculationRight = calculation['rightField'] as String?;
+      _calculationRows = calculation['rowsField'] as String?;
+      _calculationValue = calculation['valueField'] as String?;
+    }
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _label.dispose();
+    _minLength.dispose();
+    _maxLength.dispose();
+    _minValue.dispose();
+    _maxValue.dispose();
+    _precision.dispose();
+    _defaultValue.dispose();
+    _description.dispose();
+    _enumValues.dispose();
+    _readPermission.dispose();
+    _writePermission.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    if (!_formKey.currentState!.validate()) return;
+    final fieldName = _name.text.trim();
+    final label = _label.text.trim();
+    final fieldNamespace =
+        '${_messageNamespace(widget.moduleId)}.'
+        '${widget.docTypeName.toLowerCase()}.field.${fieldName.toLowerCase()}';
+    final metadata = <String, dynamic>{
+      'name': fieldName,
+      'type': _type,
+      'required': _required,
+      'label': label,
+      'labelKey': '$fieldNamespace.label',
+    };
+    if (_type == 'text' || _type == 'long_text') {
+      metadata['maxLength'] = int.parse(_maxLength.text);
+      final minimumLength = int.tryParse(_minLength.text.trim());
+      if (minimumLength != null) metadata['minLength'] = minimumLength;
+    }
+    if (_type == 'integer' || _type == 'decimal') {
+      final minimum = _parseBound(_minValue.text);
+      final maximum = _parseBound(_maxValue.text);
+      if (minimum != null) metadata['minValue'] = minimum;
+      if (maximum != null) metadata['maxValue'] = maximum;
+    }
+    if (_type == 'decimal' && _precision.text.trim().isNotEmpty) {
+      metadata['precision'] = int.parse(_precision.text.trim());
+    }
+    if (_type == 'decimal' && _calculationType != null) {
+      metadata['calculation'] = switch (_calculationType) {
+        'multiply' => {
+          'type': 'multiply',
+          'leftField': _calculationLeft,
+          'rightField': _calculationRight,
+        },
+        'sum' => {
+          'type': 'sum',
+          'rowsField': _calculationRows,
+          'valueField': _calculationValue,
+        },
+        _ => throw StateError('Unsupported calculation selection.'),
+      };
+      metadata['required'] = true;
+      if (!widget.childField) metadata['readOnly'] = true;
+    }
+    final rawDefault = _calculationType == null ? _defaultValue.text : '';
+    if (rawDefault.isNotEmpty) {
+      metadata['default'] = switch (_type) {
+        'integer' => int.parse(rawDefault.trim()),
+        'decimal' => num.parse(rawDefault.trim()),
+        'boolean' => rawDefault.trim() == 'true',
+        _ => rawDefault,
+      };
+    }
+    metadata['readOnly'] =
+        _readOnly || (_calculationType == 'sum' && !widget.childField);
+    final description = _description.text.trim();
+    if (description.isNotEmpty) {
+      metadata['description'] = description;
+      metadata['descriptionKey'] = '$fieldNamespace.description';
+    }
+    if (_type == 'reference') metadata['referenceTo'] = _referenceTo;
+    if (_type == 'table' && _childDocType != null) {
+      metadata['childDocType'] = _childDocType;
+    }
+    final readPermission = _readPermission.text.trim();
+    final writePermission = _writePermission.text.trim();
+    if (readPermission.isNotEmpty) metadata['readPermission'] = readPermission;
+    if (writePermission.isNotEmpty) {
+      metadata['writePermission'] = writePermission;
+    }
+    if (_type == 'enum') {
+      final values = _enumValues.text
+          .split(',')
+          .map((value) => value.trim())
+          .where((value) => value.isNotEmpty)
+          .toList(growable: false);
+      metadata['enumValues'] = values;
+      metadata['enumLabels'] = {
+        for (final value in values)
+          value: {
+            'label': value,
+            'labelKey': '$fieldNamespace.enum.${value.toLowerCase()}',
+          },
+      };
+    }
+    Navigator.pop(context, metadata);
+  }
+
+  Future<void> _configureChildDocType() async {
+    final child = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (context) => _ChildDocTypeEditorDialog(
+        moduleId: widget.moduleId,
+        parentDocTypeName: widget.docTypeName,
+        relationTargets: widget.relationTargets,
+        existing: _childDocType,
+      ),
+    );
+    if (child != null && mounted) setState(() => _childDocType = child);
+  }
+
+  num? _parseBound(String value) {
+    final raw = value.trim();
+    if (raw.isEmpty) return null;
+    return _type == 'integer' ? int.tryParse(raw) : num.tryParse(raw);
+  }
+
+  String? _boundError(String? value, {required bool minimum}) {
+    final raw = value?.trim() ?? '';
+    if (raw.isEmpty) return null;
+    final parsed = _parseBound(raw);
+    if (parsed == null || !parsed.isFinite) {
+      return _type == 'integer'
+          ? context.ventioText('native.ui.enter_whole_number')
+          : context.ventioText('native.ui.enter_finite_number');
+    }
+    final other = _parseBound(minimum ? _maxValue.text : _minValue.text);
+    if (other != null && (minimum ? parsed > other : parsed < other)) {
+      return minimum
+          ? context.ventioText('native.ui.minimum_must_not_exceed_maximum')
+          : context.ventioText('native.ui.maximum_must_not_be_below_minimum');
+    }
+    return null;
+  }
+
+  String? _lengthError(String? value, {required bool minimum}) {
+    final raw = value?.trim() ?? '';
+    if (raw.isEmpty && minimum) return null;
+    final parsed = int.tryParse(raw);
+    if (parsed == null || parsed < 1 || parsed > 65535) {
+      return context.ventioText('native.ui.enter_length_bound');
+    }
+    final other = int.tryParse(
+      (minimum ? _maxLength.text : _minLength.text).trim(),
+    );
+    if (other != null && (minimum ? parsed > other : parsed < other)) {
+      return minimum
+          ? context.ventioText(
+              'native.ui.minimum_length_must_not_exceed_maximum',
+            )
+          : context.ventioText(
+              'native.ui.maximum_length_must_not_be_below_minimum',
+            );
+    }
+    return null;
+  }
+
+  String? _precisionError(String? value) {
+    final raw = value?.trim() ?? '';
+    if (raw.isEmpty) return null;
+    final parsed = int.tryParse(raw);
+    return parsed != null && parsed >= 0 && parsed <= 9
+        ? null
+        : context.ventioText('native.ui.precision_error');
+  }
+
+  String? _defaultError(String? value) {
+    final raw = value ?? '';
+    if (raw.isEmpty) return null;
+    dynamic parsed;
+    switch (_type) {
+      case 'integer':
+        parsed = int.tryParse(raw.trim());
+        break;
+      case 'decimal':
+        parsed = num.tryParse(raw.trim());
+        if (parsed is num && !parsed.isFinite) parsed = null;
+        break;
+      case 'boolean':
+        if (raw.trim() != 'true' && raw.trim() != 'false') {
+          parsed = null;
+        } else {
+          parsed = raw.trim() == 'true';
+        }
+        break;
+      case 'enum':
+        final values = _enumValues.text
+            .split(',')
+            .map((item) => item.trim())
+            .where((item) => item.isNotEmpty);
+        if (!values.contains(raw)) {
+          parsed = null;
+        } else {
+          parsed = raw;
+        }
+        break;
+      case 'date':
+        parsed = _validIsoDate(raw) ? raw : null;
+        break;
+      case 'datetime':
+        parsed =
+            RegExp(r'(Z|[+-]\d\d:\d\d)$').hasMatch(raw) &&
+                DateTime.tryParse(raw) != null
+            ? raw
+            : null;
+        break;
+      default:
+        parsed = raw;
+    }
+    if (parsed == null) {
+      return context.ventioText('native.ui.invalid_field_default');
+    }
+    if (_type == 'text' || _type == 'long_text') {
+      final minimum = int.tryParse(_minLength.text.trim());
+      final maximum = int.tryParse(_maxLength.text.trim());
+      if ((minimum != null && (parsed as String).runes.length < minimum) ||
+          (maximum != null && (parsed as String).runes.length > maximum)) {
+        return context.ventioText('native.ui.invalid_field_default');
+      }
+    }
+    if (_type == 'decimal') {
+      final precision = int.tryParse(_precision.text.trim());
+      if (precision != null && _fractionalDigits(parsed) > precision) {
+        return context.ventioText('native.ui.invalid_field_default');
+      }
+    }
+    if (parsed is num) {
+      final minimum = _parseBound(_minValue.text);
+      final maximum = _parseBound(_maxValue.text);
+      if ((minimum != null && parsed < minimum) ||
+          (maximum != null && parsed > maximum)) {
+        return context.ventioText('native.ui.invalid_field_default');
+      }
+    }
+    return null;
+  }
+
+  int _fractionalDigits(num value) {
+    final parts = value.abs().toString().toLowerCase().split('e');
+    final mantissa = parts.first;
+    final exponent = parts.length == 2 ? int.tryParse(parts.last) ?? 0 : 0;
+    final fraction = mantissa.split('.').skip(1).firstOrNull ?? '';
+    return fraction.replaceFirst(RegExp(r'0+$'), '').length - exponent;
+  }
+
+  bool _validIsoDate(String value) {
+    if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)) return false;
+    final parsed = DateTime.tryParse(value);
+    return parsed != null && parsed.toIso8601String().startsWith(value);
+  }
+
+  String? _permissionError(String? value) {
+    final permission = value?.trim() ?? '';
+    if (permission.isEmpty) return null;
+    final prefix = permissionKey(
+      widget.moduleId,
+      widget.docTypeName,
+      'read',
+    ).replaceFirst(RegExp(r'\.read$'), '.');
+    if (!permission.startsWith(prefix) ||
+        permission.length > 200 ||
+        !RegExp(r'^[a-z][a-z0-9_.-]*$').hasMatch(permission)) {
+      return 'Use a permission key under $prefix';
+    }
+    return null;
+  }
+
+  List<Map<String, dynamic>> get _numericCalculationFields => widget
+      .availableFields
+      .where(
+        (field) =>
+            field['name'] != _name.text.trim() &&
+            {'integer', 'decimal'}.contains(field['type']) &&
+            field['calculation'] == null,
+      )
+      .toList(growable: false);
+
+  List<Map<String, dynamic>> get _calculationTables => widget.availableFields
+      .where(
+        (field) =>
+            field['name'] != _name.text.trim() &&
+            field['type'] == 'table' &&
+            field['childDocType'] is Map,
+      )
+      .toList(growable: false);
+
+  List<Map<String, dynamic>> get _calculationValues {
+    final table = _calculationTables.where(
+      (field) => field['name'] == _calculationRows,
+    );
+    if (table.isEmpty) return const [];
+    final child = table.single['childDocType'] as Map;
+    final fields = child['fields'];
+    if (fields is! List) return const [];
+    return fields
+        .whereType<Map>()
+        .map((field) => Map<String, dynamic>.from(field))
+        .where((field) => {'integer', 'decimal'}.contains(field['type']))
+        .toList(growable: false);
+  }
+
+  Widget _calculationEditor(BuildContext context) {
+    final canMultiply =
+        widget.childField && _numericCalculationFields.length >= 2;
+    final canSum = !widget.childField && _calculationTables.isNotEmpty;
+    final selectedType = switch (_calculationType) {
+      'multiply' when canMultiply => 'multiply',
+      'sum' when canSum => 'sum',
+      _ => null,
+    };
+    return Column(
+      children: [
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String?>(
+          initialValue: selectedType,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: context.ventioText('native.ui.calculation'),
+          ),
+          items: [
+            DropdownMenuItem<String?>(
+              value: null,
+              child: VentioText('native.ui.no_calculation'),
+            ),
+            if (canMultiply)
+              DropdownMenuItem<String?>(
+                value: 'multiply',
+                child: VentioText('native.ui.multiply_fields'),
+              ),
+            if (canSum)
+              DropdownMenuItem<String?>(
+                value: 'sum',
+                child: VentioText('native.ui.sum_child_rows'),
+              ),
+          ],
+          onChanged: (value) => setState(() {
+            _calculationType = value;
+            if (value == null) {
+              _calculationLeft = null;
+              _calculationRight = null;
+              _calculationRows = null;
+              _calculationValue = null;
+            } else {
+              _defaultValue.clear();
+            }
+          }),
+          validator: (value) =>
+              value == 'multiply' &&
+                      (_calculationLeft == null || _calculationRight == null) ||
+                  value == 'sum' &&
+                      (_calculationRows == null || _calculationValue == null)
+              ? context.ventioText('native.ui.complete_calculation')
+              : null,
+        ),
+        if (selectedType == 'multiply') ...[
+          const SizedBox(height: 8),
+          for (final pair in [
+            ('left', 'native.ui.calculation_left_field', _calculationLeft),
+            ('right', 'native.ui.calculation_right_field', _calculationRight),
+          ])
+            DropdownButtonFormField<String?>(
+              key: ValueKey<String>('calculation-${pair.$1}'),
+              initialValue:
+                  _numericCalculationFields.any(
+                    (field) => field['name'] == pair.$3,
+                  )
+                  ? pair.$3
+                  : null,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: context.ventioText(pair.$2),
+              ),
+              items: [
+                for (final field in _numericCalculationFields)
+                  DropdownMenuItem<String?>(
+                    value: field['name'] as String,
+                    child: Text(field['name'] as String),
+                  ),
+              ],
+              onChanged: (value) => setState(() {
+                if (pair.$1 == 'left') _calculationLeft = value;
+                if (pair.$1 == 'right') _calculationRight = value;
+              }),
+            ),
+        ],
+        if (selectedType == 'sum') ...[
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String?>(
+            initialValue:
+                _calculationTables.any(
+                  (field) => field['name'] == _calculationRows,
+                )
+                ? _calculationRows
+                : null,
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: context.ventioText('native.ui.calculation_table'),
+            ),
+            items: [
+              for (final field in _calculationTables)
+                DropdownMenuItem<String?>(
+                  value: field['name'] as String,
+                  child: Text(field['name'] as String),
+                ),
+            ],
+            onChanged: (value) => setState(() {
+              _calculationRows = value;
+              _calculationValue = null;
+            }),
+          ),
+          if (_calculationValues.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String?>(
+              initialValue:
+                  _calculationValues.any(
+                    (field) => field['name'] == _calculationValue,
+                  )
+                  ? _calculationValue
+                  : null,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: context.ventioText('native.ui.calculation_value'),
+              ),
+              items: [
+                for (final field in _calculationValues)
+                  DropdownMenuItem<String?>(
+                    value: field['name'] as String,
+                    child: Text(field['name'] as String),
+                  ),
+              ],
+              onChanged: (value) => setState(() => _calculationValue = value),
+            ),
+          ],
+        ],
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.existing == null ? 'Add field' : 'Edit field'),
+      content: SizedBox(
+        width: 520,
+        child: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: _name,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText('native.ui.field_id'),
+                    hintText: 'serialNumber',
+                  ),
+                  validator: (value) => _identifierError(
+                    value,
+                    RegExp(r'^[a-z][A-Za-z0-9_]*$'),
+                    'Use lower camel case, such as serialNumber.',
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _label,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText('native.ui.label'),
+                  ),
+                  validator: (value) =>
+                      _requiredText(value, 'Enter a field label.'),
+                ),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _description,
+                  maxLength: 500,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText(
+                      'native.ui.field_description',
+                    ),
+                  ),
+                  validator: (value) => (value?.length ?? 0) > 500
+                      ? context.ventioText('native.ui.description_too_long')
+                      : null,
+                ),
+                if (!widget.childField)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: VentioText('native.ui.read_only'),
+                    value: _readOnly,
+                    onChanged: (value) =>
+                        setState(() => _readOnly = value ?? false),
+                  ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  initialValue: _type,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText('native.ui.data_type'),
+                  ),
+                  items: [
+                    DropdownMenuItem(
+                      value: 'text',
+                      child: VentioText('native.ui.text'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'long_text',
+                      child: VentioText('native.ui.long_text'),
+                    ),
+                    if (!widget.childField)
+                      const DropdownMenuItem(
+                        value: 'table',
+                        child: VentioText('native.ui.child_table'),
+                      ),
+                    DropdownMenuItem(
+                      value: 'integer',
+                      child: VentioText('native.ui.whole_number'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'decimal',
+                      child: VentioText('native.ui.decimal'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'boolean',
+                      child: VentioText('native.ui.yes_no'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'date',
+                      child: VentioText('native.ui.date'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'datetime',
+                      child: VentioText('native.ui.date_and_time'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'enum',
+                      child: VentioText('native.ui.choice_list'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'reference',
+                      child: VentioText('native.ui.relationship'),
+                    ),
+                  ],
+                  onChanged: (value) => setState(() {
+                    if (value == 'long_text' &&
+                        _maxLength.text.trim() == '160') {
+                      _maxLength.text = '2000';
+                    } else if (value == 'text' &&
+                        _maxLength.text.trim() == '2000') {
+                      _maxLength.text = '160';
+                    }
+                    _type = value ?? 'text';
+                  }),
+                ),
+                if (widget.childField)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      context.ventioText(
+                        'native.ui.child_field_uses_parent_table_access',
+                      ),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                if (_type == 'table') ...[
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: _configureChildDocType,
+                    icon: const Icon(Icons.table_rows_outlined),
+                    label: Text(
+                      _childDocType == null
+                          ? context.ventioText(
+                              'native.ui.configure_child_doctype',
+                            )
+                          : context.ventioText(
+                              'native.ui.edit_child_doctype',
+                              params: {'name': _childDocType!['name']},
+                            ),
+                    ),
+                  ),
+                ],
+                if (_type == 'text' || _type == 'long_text') ...[
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _minLength,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: context.ventioText('native.ui.minimum_length'),
+                      hintText: context.ventioText('native.ui.optional'),
+                    ),
+                    validator: (value) => _lengthError(value, minimum: true),
+                  ),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _maxLength,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: context.ventioText('native.ui.maximum_length'),
+                    ),
+                    validator: (value) => _lengthError(value, minimum: false),
+                  ),
+                ],
+                if (_type == 'integer' || _type == 'decimal') ...[
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _minValue,
+                    keyboardType: _type == 'integer'
+                        ? TextInputType.number
+                        : const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(
+                      labelText: context.ventioText('native.ui.minimum_value'),
+                      hintText: context.ventioText('native.ui.optional'),
+                    ),
+                    validator: (value) => _boundError(value, minimum: true),
+                  ),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _maxValue,
+                    keyboardType: _type == 'integer'
+                        ? TextInputType.number
+                        : const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(
+                      labelText: context.ventioText('native.ui.maximum_value'),
+                      hintText: context.ventioText('native.ui.optional'),
+                    ),
+                    validator: (value) => _boundError(value, minimum: false),
+                  ),
+                  if (_type == 'decimal') ...[
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _precision,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: context.ventioText('native.ui.precision'),
+                        hintText: context.ventioText('native.ui.optional'),
+                      ),
+                      validator: _precisionError,
+                    ),
+                    if (widget.availableFields.isNotEmpty)
+                      _calculationEditor(context),
+                  ],
+                ],
+                if (!['table', 'reference'].contains(_type)) ...[
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _defaultValue,
+                    decoration: InputDecoration(
+                      labelText: context.ventioText('native.ui.field_default'),
+                      hintText: context.ventioText('native.ui.optional'),
+                    ),
+                    validator: _defaultError,
+                  ),
+                ],
+                if (_type == 'enum') ...[
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _enumValues,
+                    minLines: 2,
+                    maxLines: 3,
+                    decoration: InputDecoration(
+                      labelText: context.ventioText('native.ui.choice_values'),
+                      hintText: 'new, active, retired',
+                      helperText: context.ventioText(
+                        'native.ui.separate_stable_values_with_commas',
+                      ),
+                    ),
+                    validator: (value) {
+                      final values = (value ?? '')
+                          .split(',')
+                          .map((item) => item.trim())
+                          .where((item) => item.isNotEmpty)
+                          .toList();
+                      if (values.isEmpty) {
+                        return context.ventioText(
+                          'native.ui.add_at_least_one_choice',
+                        );
+                      }
+                      if (values.toSet().length != values.length) {
+                        return context.ventioText(
+                          'native.ui.choice_values_must_be_unique',
+                        );
+                      }
+                      if (values.any((item) => !_enumValue.hasMatch(item))) {
+                        return context.ventioText(
+                          'native.ui.use_lowercase_stable_choice_ids',
+                        );
+                      }
+                      return null;
+                    },
+                  ),
+                ],
+                if (_type == 'reference') ...[
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    initialValue: _referenceTo,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: context.ventioText(
+                        'native.ui.related_doctype',
+                      ),
+                    ),
+                    items: [
+                      for (final target in widget.relationTargets)
+                        DropdownMenuItem(value: target, child: Text(target)),
+                    ],
+                    onChanged: (value) => setState(() => _referenceTo = value),
+                    validator: (value) => value == null
+                        ? context.ventioText('native.ui.select_a_doctype')
+                        : null,
+                  ),
+                ],
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const VentioText('native.ui.required_field'),
+                  value: _required,
+                  onChanged: (value) => setState(() => _required = value),
+                ),
+                const SizedBox(height: 8),
+                if (!widget.childField)
+                  TextFormField(
+                    controller: _readPermission,
+                    decoration: InputDecoration(
+                      labelText: context.ventioText(
+                        'native.ui.read_permission_optional',
+                      ),
+                      helperText: context.ventioText(
+                        'native.ui.adds_a_host_grant_required_to_receive_this_field',
+                      ),
+                    ),
+                    validator: _permissionError,
+                  ),
+                const SizedBox(height: 8),
+                if (!widget.childField)
+                  TextFormField(
+                    controller: _writePermission,
+                    decoration: InputDecoration(
+                      labelText: context.ventioText(
+                        'native.ui.write_permission_optional',
+                      ),
+                      helperText: context.ventioText(
+                        'native.ui.adds_a_host_grant_required_to_create_or_change_this_field',
+                      ),
+                    ),
+                    validator: _permissionError,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const VentioText('native.ui.cancel'),
+        ),
+        FilledButton(
+          onPressed: _save,
+          child: const VentioText('native.ui.save_field'),
+        ),
+      ],
+    );
+  }
+}
+
+class _ChildDocTypeEditorDialog extends StatefulWidget {
+  const _ChildDocTypeEditorDialog({
+    required this.moduleId,
+    required this.parentDocTypeName,
+    required this.relationTargets,
+    this.existing,
+  });
+
+  final String moduleId;
+  final String parentDocTypeName;
+  final List<String> relationTargets;
+  final Map<String, dynamic>? existing;
+
+  @override
+  State<_ChildDocTypeEditorDialog> createState() =>
+      _ChildDocTypeEditorDialogState();
+}
+
+class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _name;
+  late final TextEditingController _label;
+  final List<Map<String, dynamic>> _fields = [];
+
+  @override
+  void initState() {
+    super.initState();
+    final existing = widget.existing;
+    _name = TextEditingController(text: existing?['name'] as String? ?? '');
+    _label = TextEditingController(text: existing?['label'] as String? ?? '');
+    final rawFields = existing?['fields'];
+    if (rawFields is List) {
+      _fields.addAll(
+        rawFields.map((field) => Map<String, dynamic>.from(field as Map)),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _label.dispose();
+    super.dispose();
+  }
+
+  Future<void> _editField([Map<String, dynamic>? existing]) async {
+    final childName = _name.text.trim();
+    if (!RegExp(r'^[A-Z][A-Za-z0-9_]{0,79}$').hasMatch(childName)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: VentioText('native.ui.enter_child_doctype_name_first'),
+        ),
+      );
+      return;
+    }
+    if (existing == null && _fields.length >= 50) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: VentioText('native.ui.child_doctype_field_limit')),
+      );
+      return;
+    }
+    final field = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (context) => _FieldEditorDialog(
+        moduleId: widget.moduleId,
+        docTypeName: childName,
+        relationTargets: widget.relationTargets,
+        availableFields: _fields
+            .map((field) => Map<String, dynamic>.from(field))
+            .toList(),
+        childField: true,
+        existing: existing,
+      ),
+    );
+    if (field == null || !mounted) return;
+    field
+      ..remove('readPermission')
+      ..remove('writePermission')
+      ..remove('readOnly');
+    try {
+      FieldDefinition.fromJson(field, childField: true);
+      final duplicate = _fields.any(
+        (item) => item['name'] == field['name'] && !identical(item, existing),
+      );
+      if (duplicate) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: VentioText('native.ui.child_field_ids_unique')),
+        );
+        return;
+      }
+      setState(() {
+        if (existing == null) {
+          _fields.add(field);
+        } else {
+          final index = _fields.indexOf(existing);
+          if (index >= 0) _fields[index] = field;
+        }
+      });
+    } on ContractError {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: VentioText('native.ui.invalid_child_field_schema')),
+      );
+    }
+  }
+
+  void _save() {
+    if (!_formKey.currentState!.validate()) return;
+    if (_fields.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: VentioText('native.ui.add_child_doctype_field')),
+      );
+      return;
+    }
+    final name = _name.text.trim();
+    final namespace =
+        '${_messageNamespace(widget.moduleId)}.'
+        '${widget.parentDocTypeName.toLowerCase()}.child.${name.toLowerCase()}';
+    final child = <String, dynamic>{
+      'name': name,
+      'label': _label.text.trim(),
+      'labelKey': '$namespace.label',
+      'fields': List<Map<String, dynamic>>.of(_fields),
+    };
+    try {
+      ChildDocTypeDefinition.fromJson(child);
+    } on ContractError {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: VentioText('native.ui.invalid_child_doctype')),
+      );
+      return;
+    }
+    Navigator.pop(context, child);
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const VentioText('native.ui.child_doctype'),
+    content: SizedBox(
+      width: 560,
+      child: Form(
+        key: _formKey,
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            TextFormField(
+              controller: _name,
+              decoration: InputDecoration(
+                labelText: context.ventioText('native.ui.child_doctype_id'),
+              ),
+              validator: (value) {
+                final raw = value?.trim() ?? '';
+                if (!RegExp(r'^[A-Z][A-Za-z0-9_]{0,79}$').hasMatch(raw)) {
+                  return context.ventioText(
+                    'native.ui.invalid_child_doctype_id',
+                  );
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 8),
+            TextFormField(
+              controller: _label,
+              decoration: InputDecoration(
+                labelText: context.ventioText('native.ui.child_doctype_label'),
+              ),
+              validator: (value) => (value?.trim().isNotEmpty ?? false)
+                  ? null
+                  : context.ventioText('native.ui.enter_child_doctype_label'),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              context.ventioText(
+                'native.ui.child_fields_inherit_parent_table_access',
+              ),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            for (final field in _fields)
+              ListTile(
+                title: Text(field['label'] as String),
+                subtitle: Text(
+                  '${field['name']} · ${field['type']}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailing: PopupMenuButton<String>(
+                  onSelected: (action) {
+                    if (action == 'edit') _editField(field);
+                    if (action == 'remove') {
+                      setState(() => _fields.remove(field));
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: 'edit',
+                      child: VentioText('native.ui.edit_field'),
+                    ),
+                    PopupMenuItem(
+                      value: 'remove',
+                      child: VentioText('native.ui.remove_field'),
+                    ),
+                  ],
+                ),
+              ),
+            OutlinedButton.icon(
+              onPressed: () => _editField(),
+              icon: const Icon(Icons.add),
+              label: const VentioText('native.ui.add_child_field'),
+            ),
+          ],
+        ),
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const VentioText('native.ui.cancel'),
+      ),
+      FilledButton(
+        onPressed: _save,
+        child: const VentioText('native.ui.save_child_doctype'),
+      ),
+    ],
+  );
+}
+
+class DynamicDocTypePage extends StatefulWidget {
+  const DynamicDocTypePage({
+    required this.store,
+    this.queue,
+    required this.moduleId,
+    required this.metadata,
+    required this.scope,
+    this.moduleVersion,
+    this.hostProfile,
+    this.credentialVault,
+    this.hostPackageClientFactory,
+    this.previewOnly = false,
+    super.key,
+  });
+
+  final LocalExtensionStore store;
+  final LocalCommandQueue? queue;
+  final String moduleId;
+  final Map<String, dynamic> metadata;
+  final RecordScope scope;
+  final String? moduleVersion;
+  final HostConnectionProfile? hostProfile;
+  final HostCredentialVault? credentialVault;
+  final HostExtensionPackageClientFactory? hostPackageClientFactory;
+  final bool previewOnly;
+
+  @override
+  State<DynamicDocTypePage> createState() => _DynamicDocTypePageState();
+}
+
+class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
+  final _searchController = TextEditingController();
+  final _filterController = TextEditingController();
+  List<LocalExtensionRecord> _records = const [];
+  bool _loading = false;
+  String? _error;
+  String? _filterField;
+  String? _sortField;
+  bool _ascending = true;
+  int _loadGeneration = 0;
+  int _hostOffset = 0;
+  String? _hostCursor;
+  bool _hostHasMore = false;
+  bool _hostQuerySucceeded = false;
+  bool _hostAccessDenied = false;
+  String? _hostAccessDenialCode;
+  String? _hostWarning;
+  Set<String>? _hostReadableFields;
+  Set<String>? _hostWritableFields;
+  Set<String>? _hostCreatableFields;
+
+  DocTypeDefinition get _definition =>
+      DocTypeDefinition.fromJson(widget.metadata);
+
+  RecordScope get _recordScope {
+    final profile = widget.hostProfile;
+    return profile == null
+        ? widget.scope
+        : RecordScope(
+            organizationId: profile.tenantId,
+            companyId: profile.companyId,
+            branchId: profile.branchId,
+          );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final defaultSortFields = _definition.fields
+        .where((field) => field.readPermission == null)
+        .toList(growable: false);
+    _sortField = defaultSortFields.isEmpty
+        ? null
+        : defaultSortFields.first.name;
+    if (!widget.previewOnly && _definition.operations.contains('read')) {
+      _loadRecords();
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _filterController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadRecords() async {
+    if (!_definition.operations.contains('read')) return;
+    final generation = ++_loadGeneration;
+    _hostOffset = 0;
+    _hostCursor = null;
+    _hostHasMore = false;
+    setState(() {
+      _loading = true;
+      _error = null;
+      _hostWarning = null;
+      _hostQuerySucceeded = false;
+    });
+    try {
+      final profile = widget.hostProfile;
+      _hostAccessDenialCode =
+          profile != null && profile.actorId != null && profile.deviceId != null
+          ? await widget.store.hostRecordReadDenialCode(
+              profile: profile,
+              moduleId: widget.moduleId,
+            )
+          : null;
+      _hostAccessDenied = _hostAccessDenialCode != null;
+      final cachedFieldPermissions = profile == null
+          ? null
+          : await widget.store.getHostFieldPermissions(
+              profile: profile,
+              moduleId: widget.moduleId,
+              docTypeName: _definition.name,
+            );
+      _hostReadableFields = cachedFieldPermissions?.readableFields;
+      _hostWritableFields = cachedFieldPermissions?.writableFields;
+      _hostCreatableFields = cachedFieldPermissions?.creatableFields;
+      if (widget.queue != null) {
+        await reconcileQueuedRecords(widget.store, widget.queue!);
+      }
+      try {
+        await _queryHostRecords(offset: 0, generation: generation);
+      } catch (error) {
+        _hostWarning = error.toString();
+        await _rememberHostRecordReadDenial(error, generation: generation);
+      }
+      final records = await widget.store.listRecords(
+        moduleId: widget.moduleId,
+        docTypeName: _definition.name,
+        scope: _recordScope,
+        search: _searchController.text,
+        filterField: _filterField,
+        filterContains: _filterController.text,
+        sortField: _sortField,
+        ascending: _ascending,
+        limit: 1000,
+        readableFields: _hostReadableFields,
+      );
+      if (!mounted || generation != _loadGeneration) return;
+      setState(() {
+        _records = _hostAccessDenied ? const [] : records;
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted || generation != _loadGeneration) return;
+      setState(() {
+        _loading = false;
+        _error = error.toString();
+      });
+    }
+  }
+
+  Future<void> _loadMoreHostRecords() async {
+    if (_loading || !_hostHasMore) return;
+    final generation = ++_loadGeneration;
+    setState(() {
+      _loading = true;
+      _hostWarning = null;
+    });
+    try {
+      await _queryHostRecords(
+        cursor: _hostCursor,
+        offset: _hostCursor == null ? _hostOffset : 0,
+        generation: generation,
+      );
+      final records = await widget.store.listRecords(
+        moduleId: widget.moduleId,
+        docTypeName: _definition.name,
+        scope: _recordScope,
+        search: _searchController.text,
+        filterField: _filterField,
+        filterContains: _filterController.text,
+        sortField: _sortField,
+        ascending: _ascending,
+        limit: 1000,
+        readableFields: _hostReadableFields,
+      );
+      if (!mounted || generation != _loadGeneration) return;
+      setState(() {
+        _records = records;
+        _loading = false;
+      });
+    } catch (error) {
+      await _rememberHostRecordReadDenial(error, generation: generation);
+      if (!mounted || generation != _loadGeneration) return;
+      setState(() {
+        if (_hostAccessDenied) _records = const [];
+        _loading = false;
+        _hostWarning = error.toString();
+      });
+    }
+  }
+
+  Future<void> _rememberHostRecordReadDenial(
+    Object error, {
+    required int generation,
+  }) async {
+    if (!mounted ||
+        generation != _loadGeneration ||
+        !_isHostRecordReadDenial(error)) {
+      return;
+    }
+    _hostAccessDenied = true;
+    final reasonCode = (error as HostPackageTransportException).code;
+    _hostAccessDenialCode = RegExp(r'^[A-Z0-9_]{1,80}$').hasMatch(reasonCode)
+        ? reasonCode
+        : 'HOST_ACCESS_DENIED';
+    final profile = widget.hostProfile;
+    if (profile == null ||
+        profile.actorId == null ||
+        profile.deviceId == null) {
+      return;
+    }
+    try {
+      await widget.store.markHostRecordReadDenied(
+        profile: profile,
+        moduleId: widget.moduleId,
+        reasonCode: _hostAccessDenialCode!,
+      );
+    } catch (storageError) {
+      _hostWarning =
+          '${error.toString()} (the local denial marker could not be saved: $storageError)';
+    }
+  }
+
+  Future<void> _queryHostRecords({
+    int offset = 0,
+    String? cursor,
+    required int generation,
+  }) async {
+    final profile = widget.hostProfile;
+    final vault = widget.credentialVault;
+    final version = widget.moduleVersion;
+    if (widget.previewOnly || profile == null) {
+      return;
+    }
+    if (vault == null || version == null) {
+      throw const HostPackageTransportException(
+        'HOST_CONFIGURATION_INCOMPLETE',
+      );
+    }
+    final client =
+        widget.hostPackageClientFactory?.call(
+          endpoint: Uri.parse(profile.endpoint),
+          credentials: vault,
+        ) ??
+        HostExtensionPackageClient(
+          endpoint: Uri.parse(profile.endpoint),
+          credentials: vault,
+        );
+    final localBundle = await widget.store.readInstalledBundle(widget.moduleId);
+    final localDigest = sha256
+        .convert(utf8.encode(canonicalJson(localBundle.toJson())))
+        .toString();
+    final page = await client.queryRecords(
+      companyId: profile.companyId,
+      branchId: profile.branchId,
+      moduleId: widget.moduleId,
+      version: version,
+      docType: _definition.name,
+      search: _searchController.text,
+      filterField: _filterField,
+      filterContains: _filterController.text,
+      sortField: _sortField,
+      descending: !_ascending,
+      cursor: cursor,
+      offset: offset,
+      limit: 50,
+    );
+    if (page.packageSha256 != localDigest) {
+      throw const HostPackageTransportException(
+        'LOCAL_PACKAGE_DIFFERS_FROM_HOST_APPROVED_RELEASE',
+      );
+    }
+    if (_definition.fields.any(
+          (field) =>
+              field.readPermission != null || field.writePermission != null,
+        ) &&
+        (page.readableFields == null ||
+            page.writableFields == null ||
+            page.creatableFields == null)) {
+      throw const HostPackageTransportException(
+        'HOST_FIELD_PERMISSIONS_MISSING',
+      );
+    }
+    _hostReadableFields = page.readableFields;
+    _hostWritableFields = page.writableFields;
+    _hostCreatableFields = page.creatableFields;
+    final readableFields = page.readableFields;
+    if (_filterField != null &&
+        readableFields != null &&
+        !readableFields.contains(_filterField)) {
+      _filterField = null;
+    }
+    if (_sortField != null &&
+        readableFields != null &&
+        !readableFields.contains(_sortField)) {
+      _sortField = readableFields.isEmpty
+          ? null
+          : (_definition.fields
+                .where((field) => readableFields.contains(field.name))
+                .toList(growable: false)
+                .first
+                .name);
+    }
+    if (readableFields != null && page.writableFields != null) {
+      final creatableFields = page.creatableFields;
+      if (creatableFields == null) {
+        throw const HostPackageTransportException(
+          'HOST_FIELD_PERMISSIONS_MISSING',
+        );
+      }
+      await widget.store.applyHostFieldPermissions(
+        moduleId: widget.moduleId,
+        docTypeName: _definition.name,
+        scope: _recordScope,
+        readableFields: readableFields,
+        writableFields: page.writableFields!,
+        creatableFields: creatableFields,
+        profile: profile,
+      );
+    }
+    for (final record in page.records) {
+      if (!mounted || generation != _loadGeneration) return;
+      await widget.store.applyHostRecord(
+        moduleId: widget.moduleId,
+        docTypeName: _definition.name,
+        scope: _recordScope,
+        recordId: record.recordId,
+        revision: record.revision,
+        values: record.values,
+        updatedAtUtc: DateTime.parse(record.updatedAtUtc),
+        readableFields: page.readableFields,
+        writableFields: page.writableFields,
+        creatableFields: page.creatableFields,
+      );
+    }
+    if (!mounted || generation != _loadGeneration) return;
+    if (profile.actorId != null && profile.deviceId != null) {
+      await widget.store.clearHostRecordReadDenial(
+        profile: profile,
+        moduleId: widget.moduleId,
+      );
+    }
+    _hostAccessDenied = false;
+    _hostAccessDenialCode = null;
+    _hostWarning = null;
+    _hostHasMore = page.hasMore;
+    _hostOffset = offset + page.records.length;
+    _hostCursor = page.nextCursor;
+    _hostQuerySucceeded = true;
+  }
+
+  Future<void> _syncPendingCommands() async {
+    final profile = widget.hostProfile;
+    final vault = widget.credentialVault;
+    final queue = widget.queue;
+    if (profile == null || vault == null || queue == null) return;
+    try {
+      final client =
+          widget.hostPackageClientFactory?.call(
+            endpoint: Uri.parse(profile.endpoint),
+            credentials: vault,
+          ) ??
+          HostExtensionPackageClient(
+            endpoint: Uri.parse(profile.endpoint),
+            credentials: vault,
+          );
+      final identity = await _requireHostSyncIdentity(client, profile);
+      final count = await HostSyncService(
+        queue: queue,
+        identity: identity,
+        transport: HttpHostCommandTransport(
+          endpoint: Uri.parse(profile.endpoint),
+          credentials: vault,
+        ),
+      ).syncPending();
+      await reconcileQueuedRecords(widget.store, queue);
+      await _loadRecords();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: VentioText(
+              'native.ui.host_resolved_commands',
+              params: {'count': count},
+            ),
+          ),
+        );
+      }
+    } catch (error) {
+      await reconcileQueuedRecords(widget.store, queue);
+      final failure = await _recordHostSyncFailure(error);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.ventioText(
+                'native.ui.sync_failed_message',
+                params: {
+                  'code': failure.code,
+                  'correlationId': failure.correlationId,
+                },
+              ),
+            ),
+          ),
+        );
+      }
+      await _loadRecords();
+    }
+  }
+
+  List<LocalExtensionRecord> get _visibleRecords => _records;
+
+  bool _canReadField(FieldDefinition field) =>
+      _hostReadableFields?.contains(field.name) ?? field.readPermission == null;
+
+  bool _canCreateField(FieldDefinition field) =>
+      _hostCreatableFields?.contains(field.name) ??
+      (field.writePermission == null && field.readPermission == null);
+
+  Future<void> _openForm([LocalExtensionRecord? record]) async {
+    if (widget.previewOnly) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (context) => DynamicRecordFormPage(
+            store: widget.store,
+            moduleId: widget.moduleId,
+            definition: _definition,
+            scope: _recordScope,
+            readableFields: _hostReadableFields,
+            writableFields: _hostWritableFields,
+            creatableFields: _hostCreatableFields,
+            previewOnly: true,
+          ),
+        ),
+      );
+      return;
+    }
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (context) => DynamicRecordFormPage(
+          store: widget.store,
+          queue: widget.queue,
+          moduleId: widget.moduleId,
+          definition: _definition,
+          scope: _recordScope,
+          moduleVersion: widget.moduleVersion,
+          hostProfile: widget.hostProfile,
+          credentialVault: widget.credentialVault,
+          hostPackageClientFactory: widget.hostPackageClientFactory,
+          record: record,
+          readableFields: _hostReadableFields,
+          writableFields: _hostWritableFields,
+          creatableFields: _hostCreatableFields,
+        ),
+      ),
+    );
+    if (changed == true) await _loadRecords();
+  }
+
+  Future<void> _openDetails(LocalExtensionRecord record) async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (context) => DynamicRecordDetailsPage(
+          store: widget.store,
+          queue: widget.queue,
+          moduleId: widget.moduleId,
+          definition: _definition,
+          scope: _recordScope,
+          moduleVersion: widget.moduleVersion,
+          hostProfile: widget.hostProfile,
+          credentialVault: widget.credentialVault,
+          hostPackageClientFactory: widget.hostPackageClientFactory,
+          readableFields: _hostReadableFields,
+          writableFields: _hostWritableFields,
+          creatableFields: _hostCreatableFields,
+          record: record,
+        ),
+      ),
+    );
+    if (changed == true) await _loadRecords();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final metadata = widget.metadata;
+    final title = context.extensionMetadataText(
+      _definition.pageTitleKey,
+      _definition.pageTitle,
+    );
+    final canRead = _definition.operations.contains('read');
+    final canCreate =
+        _definition.operations.contains('create') &&
+        _definition.fields
+            .where((field) => field.required && field.calculation == null)
+            .every(_canCreateField);
+    final readableFields = _definition.fields
+        .where(_canReadField)
+        .toList(growable: false);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(title),
+        actions: [
+          if (widget.hostProfile != null)
+            IconButton(
+              tooltip: context.ventioText(
+                'native.ui.sync_pending_commands_with_host',
+              ),
+              onPressed:
+                  widget.credentialVault == null ||
+                      widget.queue == null ||
+                      _loading
+                  ? null
+                  : _syncPendingCommands,
+              icon: const Icon(Icons.sync),
+            ),
+          IconButton(
+            tooltip: context.ventioText('native.ui.refresh_records'),
+            onPressed: _loading ? null : _loadRecords,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      floatingActionButton: widget.previewOnly || canCreate
+          ? FloatingActionButton.extended(
+              onPressed: () => _openForm(),
+              icon: Icon(
+                widget.previewOnly ? Icons.preview_outlined : Icons.add,
+              ),
+              label: VentioText(
+                widget.previewOnly
+                    ? 'native.ui.preview_form'
+                    : 'native.ui.new_record',
+              ),
+            )
+          : null,
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1080),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 20, 24, 96),
+            children: [
+              _LocalOnlyNotice(
+                title: _hostAccessDenied
+                    ? context.ventioText(
+                        'native.ui.host_authorization_required',
+                      )
+                    : widget.previewOnly
+                    ? context.ventioText('native.ui.metadata_preview')
+                    : widget.hostProfile == null
+                    ? context.ventioText('native.ui.provisional_local_records')
+                    : _hostQuerySucceeded
+                    ? context.ventioText('native.ui.host_authoritative_records')
+                    : context.ventioText(
+                        'native.ui.local_records_host_unavailable',
+                      ),
+                body: _hostAccessDenied
+                    ? context.ventioText(
+                        'native.ui.host_denied_list_query_body',
+                      )
+                    : widget.previewOnly
+                    ? context.ventioText(
+                        'native.ui.list_preview_activation_body',
+                      )
+                    : widget.hostProfile == null
+                    ? context.ventioText(
+                        'native.ui.local_records_need_host_connection',
+                      )
+                    : _hostQuerySucceeded
+                    ? context.ventioText(
+                        'native.ui.host_records_list_verified_scope',
+                      )
+                    : context.ventioText(
+                        'native.ui.local_records_host_scope_unavailable',
+                      ),
+                icon: _hostAccessDenied
+                    ? Icons.lock_outline
+                    : widget.previewOnly
+                    ? Icons.visibility_outlined
+                    : _hostQuerySucceeded
+                    ? Icons.verified_user_outlined
+                    : Icons.storage_outlined,
+              ),
+              if (_hostAccessDenied && _hostAccessDenialCode != null) ...[
+                const SizedBox(height: 8),
+                SelectableText(
+                  context.ventioText(
+                    'native.ui.host_error_code',
+                    params: {'code': _hostAccessDenialCode},
+                  ),
+                ),
+              ],
+              if (_hostWarning != null) ...[
+                const SizedBox(height: 10),
+                _StateCard(
+                  icon: Icons.cloud_off_outlined,
+                  title: context.ventioText(
+                    'native.ui.host_records_were_not_refreshed',
+                  ),
+                  body: context.ventioText(
+                    'native.ui.host_record_refresh_failed_body',
+                  ),
+                  action: TextButton.icon(
+                    onPressed: _loadRecords,
+                    icon: const Icon(Icons.refresh),
+                    label: const VentioText('native.ui.retry_host_query'),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 20),
+              Text(title, style: Theme.of(context).textTheme.headlineMedium),
+              if (metadata['description'] case final String description
+                  when description.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(description),
+              ],
+              const SizedBox(height: 12),
+              if (!widget.previewOnly && canRead && !_hostAccessDenied) ...[
+                TextField(
+                  controller: _searchController,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText('native.ui.search_records'),
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: IconButton(
+                      onPressed: () {
+                        _searchController.clear();
+                        _loadRecords();
+                      },
+                      icon: const Icon(Icons.clear),
+                    ),
+                    border: const OutlineInputBorder(),
+                  ),
+                  onChanged: (_) => _loadRecords(),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: 220,
+                      child: DropdownButtonFormField<String?>(
+                        initialValue: _filterField,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          labelText: context.ventioText(
+                            'native.ui.filter_field',
+                          ),
+                          border: OutlineInputBorder(),
+                        ),
+                        items: [
+                          const DropdownMenuItem<String?>(
+                            value: null,
+                            child: VentioText('native.ui.no_filter'),
+                          ),
+                          for (final field in readableFields)
+                            DropdownMenuItem<String?>(
+                              value: field.name,
+                              child: Text(
+                                context.extensionMetadataText(
+                                  field.labelKey,
+                                  field.label,
+                                ),
+                              ),
+                            ),
+                        ],
+                        onChanged: (value) {
+                          setState(() => _filterField = value);
+                          _loadRecords();
+                        },
+                      ),
+                    ),
+                    SizedBox(
+                      width: 220,
+                      child: TextField(
+                        controller: _filterController,
+                        enabled: _filterField != null,
+                        decoration: InputDecoration(
+                          labelText: context.ventioText('native.ui.contains'),
+                          border: OutlineInputBorder(),
+                        ),
+                        onChanged: (_) => _loadRecords(),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 220,
+                      child: DropdownButtonFormField<String?>(
+                        initialValue: _sortField,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          labelText: context.ventioText('native.ui.sort_by'),
+                          border: OutlineInputBorder(),
+                        ),
+                        items: [
+                          const DropdownMenuItem<String?>(
+                            value: null,
+                            child: VentioText('native.ui.last_updated'),
+                          ),
+                          for (final field in readableFields)
+                            DropdownMenuItem<String?>(
+                              value: field.name,
+                              child: Text(
+                                context.extensionMetadataText(
+                                  field.labelKey,
+                                  field.label,
+                                ),
+                              ),
+                            ),
+                        ],
+                        onChanged: (value) {
+                          setState(() => _sortField = value);
+                          _loadRecords();
+                        },
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: context.ventioText(
+                        _ascending
+                            ? 'native.ui.ascending'
+                            : 'native.ui.descending',
+                      ),
+                      onPressed: () {
+                        setState(() => _ascending = !_ascending);
+                        _loadRecords();
+                      },
+                      icon: Icon(
+                        _ascending ? Icons.arrow_upward : Icons.arrow_downward,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+              ],
+              if (widget.previewOnly)
+                _StateCard(
+                  icon: Icons.view_list_outlined,
+                  title: context.ventioText('native.ui.generated_list_view'),
+                  body: context.ventioText(
+                    'native.ui.generated_list_preview_summary',
+                    params: {
+                      'count': _definition.listColumns.length,
+                      'columns': _definition.listColumns.length == 1
+                          ? 'column'
+                          : 'columns',
+                    },
+                  ),
+                  action: OutlinedButton.icon(
+                    onPressed: () => _openForm(),
+                    icon: const Icon(Icons.open_in_new),
+                    label: const VentioText('native.ui.open_generated_form'),
+                  ),
+                )
+              else if (!canRead)
+                _StateCard(
+                  icon: Icons.lock_outline,
+                  title: context.ventioText(
+                    'native.ui.read_operation_is_not_declared',
+                  ),
+                  body: context.ventioText(
+                    'native.ui.this_doctype_does_not_permit_listing_or_opening_records_on_this_device',
+                  ),
+                )
+              else if (_loading)
+                const Center(child: CircularProgressIndicator())
+              else if (_hostAccessDenied)
+                _StateCard(
+                  icon: Icons.lock_outline,
+                  title: context.ventioText(
+                    'native.ui.host_denied_record_access',
+                  ),
+                  body: context.ventioText(
+                    'native.ui.cached_records_hidden_until_authorized',
+                  ),
+                )
+              else if (_error != null)
+                _StateCard(
+                  icon: Icons.error_outline,
+                  title: context.ventioText(
+                    'native.ui.records_could_not_be_loaded',
+                  ),
+                  body: context.ventioText(
+                    'native.ui.record_list_load_failed_body',
+                  ),
+                  action: TextButton.icon(
+                    onPressed: _loadRecords,
+                    icon: const Icon(Icons.refresh),
+                    label: const VentioText('native.ui.try_again'),
+                  ),
+                )
+              else if (_visibleRecords.isEmpty)
+                _StateCard(
+                  icon: Icons.inbox_outlined,
+                  title: context.ventioText('native.ui.no_matching_records'),
+                  body: context.ventioText(
+                    'native.ui.create_a_record_on_this_device_or_change_your_search_and_filters',
+                  ),
+                )
+              else
+                for (final record in _visibleRecords)
+                  _RecordCard(
+                    record: record,
+                    columns: _listColumns,
+                    onTap: () => _openDetails(record),
+                  ),
+              if (!widget.previewOnly && _hostHasMore && !_loading)
+                Center(
+                  child: OutlinedButton.icon(
+                    onPressed: _loadMoreHostRecords,
+                    icon: const Icon(Icons.expand_more),
+                    label: const VentioText('native.ui.load_more_host_records'),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<FieldDefinition> get _listColumns {
+    final byName = {for (final field in _definition.fields) field.name: field};
+    return _definition.listColumns
+        .map((name) => byName[name]!)
+        .where(_canReadField)
+        .toList(growable: false);
+  }
+}

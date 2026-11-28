@@ -1,0 +1,1702 @@
+part of '../extension_studio_page.dart';
+
+class ExtensionStudioPage extends StatefulWidget {
+  const ExtensionStudioPage({
+    required this.store,
+    required this.queue,
+    this.credentialVault,
+    this.onSignOut,
+    this.onAccountSettings,
+    this.accountSettingsBuilder,
+    this.workspacePollInterval,
+    this.hostPackageClientFactory,
+    this.diagnosticEventSource,
+    this.scope = const RecordScope(
+      organizationId: 'local-organization',
+      companyId: 'local-company',
+      branchId: 'local-branch',
+    ),
+    super.key,
+  });
+
+  final LocalExtensionStore store;
+  final LocalCommandQueue queue;
+  final HostCredentialVault? credentialVault;
+  final VoidCallback? onSignOut;
+  final VoidCallback? onAccountSettings;
+  final WidgetBuilder? accountSettingsBuilder;
+  final Duration? workspacePollInterval;
+  final HostExtensionPackageClientFactory? hostPackageClientFactory;
+  final DiagnosticEventSource? diagnosticEventSource;
+  final RecordScope scope;
+
+  @override
+  State<ExtensionStudioPage> createState() => _ExtensionStudioPageState();
+}
+
+class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
+  bool _loading = true;
+  List<LocalExtension> _extensions = const [];
+  HostConnectionProfile? _hostProfile;
+  HostSessionIdentity? _hostIdentity;
+  String? _loadError;
+  String? _queueRecoveryWarning;
+  final _workspaceNavigator = GlobalKey<NavigatorState>();
+  Timer? _workspaceTimer;
+  int _identityRequest = 0;
+  bool _identityChecking = false;
+  String _connectionState = 'Checking connection';
+  List<QueueEntry>? _workspaceQueueEntries;
+  bool _queueReading = false;
+  String? _accountLabel;
+  Future<bool>? _hostSetupCapability;
+
+  NavigatorState get _pageNavigator =>
+      _workspaceNavigator.currentState ?? Navigator.of(context);
+
+  Future<void> _refreshWorkspaceQueue() async {
+    if (_queueReading || !mounted) return;
+    _queueReading = true;
+    try {
+      final entries = await widget.queue.list(limit: 1000);
+      final previous = _workspaceQueueEntries;
+      if (mounted &&
+          (previous == null ||
+              previous.length != entries.length ||
+              Iterable<int>.generate(entries.length).any(
+                (index) =>
+                    previous[index].envelope.commandId !=
+                        entries[index].envelope.commandId ||
+                    previous[index].hostStatus != entries[index].hostStatus,
+              ))) {
+        setState(() => _workspaceQueueEntries = entries);
+      }
+    } catch (_) {
+      if (mounted && _workspaceQueueEntries != null) {
+        setState(() => _workspaceQueueEntries = null);
+      }
+    } finally {
+      _queueReading = false;
+    }
+  }
+
+  Future<void> _readAccountLabel(HostConnectionProfile? profile) async {
+    String? label;
+    try {
+      if (profile != null) {
+        final cache = await widget.credentialVault?.readOfflineAccount(
+          Uri.parse(profile.endpoint),
+        );
+        if (cache != null &&
+            cache['tenantId'] == profile.tenantId &&
+            cache['actorId'] == profile.actorId &&
+            cache['deviceId'] == profile.deviceId &&
+            cache['username'] is String) {
+          label = cache['username'] as String;
+        }
+      }
+    } catch (_) {
+      /* optional presentation only */
+    }
+    if (!mounted) return;
+    if (profile != null &&
+        (!_sameHostProfile(_hostProfile, profile) ||
+            _hostProfile?.deviceId != profile.deviceId)) {
+      return;
+    }
+    if (profile == null && _hostProfile != null) return;
+    if (_accountLabel != label) setState(() => _accountLabel = label);
+  }
+
+  Future<void> _openAccountSettings() async {
+    final builder = widget.accountSettingsBuilder;
+    if (builder != null) {
+      await _pageNavigator.push<void>(
+        MaterialPageRoute<void>(builder: builder),
+      );
+    } else {
+      widget.onAccountSettings?.call();
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    final interval = widget.workspacePollInterval;
+    if (interval != null) {
+      _workspaceTimer = Timer.periodic(interval, (_) {
+        if (!mounted) return;
+        if (!_identityChecking) unawaited(_refreshHostIdentity());
+        unawaited(_refreshWorkspaceQueue());
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _workspaceTimer?.cancel();
+    _identityRequest++;
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    _hostSetupCapability = null;
+    try {
+      final values = await Future.wait<Object?>([
+        widget.store.listExtensions(),
+        widget.store.getHostProfile(),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _extensions = values[0] as List<LocalExtension>;
+        final nextProfile = values[1] as HostConnectionProfile?;
+        if (nextProfile == null ||
+            !_sameHostProfile(_hostProfile, nextProfile) ||
+            _hostProfile?.deviceId != nextProfile.deviceId) {
+          _hostIdentity = null;
+          _accountLabel = null;
+          _connectionState = 'Checking connection';
+          _hostSetupCapability = null;
+        }
+        _hostProfile = nextProfile;
+        _loading = false;
+        _loadError = null;
+        _queueRecoveryWarning = null;
+      });
+      unawaited(_refreshHostIdentity());
+      await reconcileQueuedRecords(widget.store, widget.queue);
+      await _enqueueOrphanedHostRecords();
+      if (mounted) {
+        unawaited(_refreshWorkspaceQueue());
+        unawaited(_readAccountLabel(_hostProfile));
+      }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _loadError = error.toString();
+      });
+    }
+  }
+
+  Future<void> _refreshHostIdentity() async {
+    if (!mounted) return;
+    final request = ++_identityRequest;
+    final profile = _hostProfile;
+    final vault = widget.credentialVault;
+    _identityChecking = true;
+    bool current() =>
+        mounted &&
+        request == _identityRequest &&
+        (profile == null
+            ? _hostProfile == null
+            : _sameHostProfile(_hostProfile, profile) &&
+                  _hostProfile?.deviceId == profile.deviceId);
+    try {
+      if (profile == null || vault == null) {
+        if (current()) {
+          setState(() {
+            _hostIdentity = null;
+            _connectionState = profile == null
+                ? 'Local device'
+                : 'Not verified';
+            _hostSetupCapability = null;
+          });
+        }
+        return;
+      }
+      final identity = await _hostPackageClient(
+        endpoint: Uri.parse(profile.endpoint),
+        vault: vault,
+      ).session();
+      final verifiedProfile = bindHostProfileToIdentity(
+        profile: profile,
+        identity: identity,
+      );
+      if (!current()) return;
+      final persistedProfile = await widget.store.getHostProfile();
+      if (!current()) return;
+      if (!_sameHostProfile(persistedProfile, profile) ||
+          (persistedProfile?.deviceId != null &&
+              persistedProfile!.deviceId != identity.deviceId)) {
+        setState(() {
+          _hostIdentity = null;
+          _connectionState = 'Not verified';
+          _hostSetupCapability = null;
+        });
+        return;
+      }
+      if (persistedProfile!.deviceId == null) {
+        await widget.store.saveHostProfile(verifiedProfile);
+      }
+      if (!current()) return;
+      if (_connectionState == 'Online · last check' &&
+          _hostProfile?.deviceId == verifiedProfile.deviceId &&
+          _identityFingerprint(_hostIdentity) ==
+              _identityFingerprint(identity)) {
+        unawaited(_readAccountLabel(verifiedProfile));
+        return;
+      }
+      setState(() {
+        _hostProfile = verifiedProfile;
+        final previouslyAllowed = _canReadHostStatus;
+        _hostIdentity = identity;
+        if (previouslyAllowed != _canReadHostStatus) {
+          _hostSetupCapability = null;
+        }
+        _connectionState = 'Online · last check';
+      });
+      unawaited(_readAccountLabel(verifiedProfile));
+    } catch (error) {
+      if (current()) {
+        setState(() {
+          _hostIdentity = null;
+          _hostSetupCapability = null;
+          _connectionState =
+              error is HostPackageTransportException &&
+                  error.statusCode == null &&
+                  const {
+                    'HOST_UNREACHABLE',
+                    'HOST_REQUEST_TIMEOUT',
+                  }.contains(error.code)
+              ? 'Offline'
+              : 'Not verified';
+        });
+      }
+    } finally {
+      if (request == _identityRequest) _identityChecking = false;
+    }
+  }
+
+  String _identityFingerprint(HostSessionIdentity? identity) {
+    if (identity == null) return '';
+    final scopes = identity.scopes.map((scope) {
+      final permissions = scope.permissions.toList()..sort();
+      return jsonEncode([scope.companyId, scope.branchId, permissions]);
+    }).toList()..sort();
+    return jsonEncode([
+      identity.tenantId,
+      identity.actorId,
+      identity.deviceId,
+      identity.persistent,
+      identity.roleAdministrationAvailable,
+      scopes,
+    ]);
+  }
+
+  bool _sameHostProfile(
+    HostConnectionProfile? current,
+    HostConnectionProfile expected,
+  ) =>
+      current != null &&
+      current.endpoint == expected.endpoint &&
+      current.tenantId == expected.tenantId &&
+      current.companyId == expected.companyId &&
+      current.branchId == expected.branchId &&
+      current.actorId == expected.actorId;
+
+  bool get _canManageRoles {
+    final profile = _hostProfile;
+    final identity = _hostIdentity;
+    if (profile == null ||
+        identity == null ||
+        !identity.roleAdministrationAvailable) {
+      return false;
+    }
+    return identity.scopes.any(
+      (scope) =>
+          scope.companyId == profile.companyId &&
+          scope.branchId == profile.branchId &&
+          scope.permissions.contains(identityRolesManagePermission),
+    );
+  }
+
+  bool get _canManageUsers {
+    final profile = _hostProfile;
+    final identity = _hostIdentity;
+    if (profile == null || identity == null || !identity.persistent) {
+      return false;
+    }
+    return identity.scopes.any(
+      (scope) =>
+          scope.companyId == profile.companyId &&
+          scope.branchId == profile.branchId &&
+          scope.permissions.contains(identityUsersManagePermission),
+    );
+  }
+
+  bool get _canManageDevices {
+    final profile = _hostProfile;
+    final identity = _hostIdentity;
+    if (profile == null || identity == null || !identity.persistent) {
+      return false;
+    }
+    return identity.scopes.any(
+      (scope) =>
+          scope.companyId == profile.companyId &&
+          scope.branchId == profile.branchId &&
+          scope.permissions.contains(manageHostDevicesPermission),
+    );
+  }
+
+  bool get _canManagePairings {
+    final profile = _hostProfile;
+    final identity = _hostIdentity;
+    if (profile == null || identity == null || !identity.persistent) {
+      return false;
+    }
+    return identity.scopes.any(
+      (scope) =>
+          scope.companyId == profile.companyId &&
+          scope.branchId == profile.branchId &&
+          scope.permissions.contains(manageHostPairingPermission),
+    );
+  }
+
+  bool get _canReviewExtensions {
+    final profile = _hostProfile;
+    final identity = _hostIdentity;
+    if (profile == null || identity == null || !identity.persistent) {
+      return false;
+    }
+    return identity.scopes.any(
+      (scope) =>
+          scope.companyId == profile.companyId &&
+          scope.branchId == profile.branchId &&
+          scope.permissions.contains('extension.package.review'),
+    );
+  }
+
+  Future<void> _openExtensionReview() async {
+    final profile = _hostProfile;
+    final identity = _hostIdentity;
+    final vault = widget.credentialVault;
+    if (!_canReviewExtensions ||
+        profile == null ||
+        identity == null ||
+        vault == null) {
+      return;
+    }
+    await _pageNavigator.push<void>(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'extension-review'),
+        builder: (context) => HostExtensionReviewPage(
+          client: _hostPackageClient(
+            endpoint: Uri.parse(profile.endpoint),
+            vault: vault,
+          ),
+          companyId: profile.companyId,
+          branchId: profile.branchId,
+          actorId: identity.actorId,
+          isOwner: identity.scopes.any((s) => s.permissions.contains('*')),
+        ),
+      ),
+    );
+    await _refreshHostIdentity();
+  }
+
+  Future<void> _openDeviceManagement() async {
+    final profile = _hostProfile;
+    final identity = _hostIdentity;
+    final vault = widget.credentialVault;
+    if ((!_canManageDevices && !_canManagePairings) ||
+        profile == null ||
+        identity == null ||
+        vault == null) {
+      return;
+    }
+    DiagnosticEventSource? diagnosticSource = widget.diagnosticEventSource;
+    LocalDiagnosticsStore? ownedDiagnosticsStore;
+    if (diagnosticSource == null) {
+      try {
+        ownedDiagnosticsStore = await openDefaultLocalDiagnosticsStore();
+        diagnosticSource = ownedDiagnosticsStore;
+      } catch (_) {
+        // Device administration remains available if local diagnostics cannot
+        // be opened; unknown operations still stay safe within this session.
+      }
+    }
+    if (!mounted ||
+        (!_canManageDevices && !_canManagePairings) ||
+        !_sameHostProfile(_hostProfile, profile) ||
+        _hostIdentity?.deviceId != identity.deviceId) {
+      await ownedDiagnosticsStore?.close();
+      return;
+    }
+    try {
+      await _pageNavigator.push<void>(
+        MaterialPageRoute<void>(
+          settings: const RouteSettings(name: 'pairing-code'),
+          builder: (context) => DeviceManagementPage(
+            client: HostDeviceManagementClient(
+              endpoint: Uri.parse(profile.endpoint),
+              credentials: vault,
+              verifiedIdentity: identity,
+              companyId: profile.companyId,
+              branchId: profile.branchId,
+            ),
+            diagnosticEventSource: diagnosticSource,
+            userDirectory: _canManageUsers
+                ? HostUserManagementClient(
+                    endpoint: Uri.parse(profile.endpoint),
+                    credentials: vault,
+                    verifiedIdentity: identity,
+                    companyId: profile.companyId,
+                    branchId: profile.branchId,
+                  )
+                : null,
+          ),
+        ),
+      );
+    } finally {
+      await ownedDiagnosticsStore?.close();
+    }
+    await _refreshHostIdentity();
+  }
+
+  bool get _canReadHostStatus {
+    final profile = _hostProfile;
+    final identity = _hostIdentity;
+    if (profile == null || identity == null || !identity.persistent) {
+      return false;
+    }
+    return identity.scopes.any(
+      (scope) =>
+          scope.companyId == profile.companyId &&
+          scope.branchId == profile.branchId &&
+          scope.permissions.contains(hostStatusReadPermission),
+    );
+  }
+
+  bool get _canReadHostDiagnostics {
+    final profile = _hostProfile;
+    final identity = _hostIdentity;
+    if (profile == null || identity == null || !identity.persistent) {
+      return false;
+    }
+    return identity.scopes.any(
+      (scope) =>
+          scope.companyId == profile.companyId &&
+          scope.branchId == profile.branchId &&
+          scope.permissions.contains(hostDiagnosticsReadPermission),
+    );
+  }
+
+  Future<void> _openUserManagement() async {
+    final profile = _hostProfile;
+    final identity = _hostIdentity;
+    final vault = widget.credentialVault;
+    if (!_canManageUsers ||
+        profile == null ||
+        identity == null ||
+        vault == null) {
+      return;
+    }
+    await _pageNavigator.push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => UsersPermissionsPage(
+          client: HostUserManagementClient(
+            endpoint: Uri.parse(profile.endpoint),
+            credentials: vault,
+            verifiedIdentity: identity,
+            companyId: profile.companyId,
+            branchId: profile.branchId,
+          ),
+        ),
+      ),
+    );
+    await _refreshHostIdentity();
+  }
+
+  Future<void> _openHostOverview() async {
+    final profile = _hostProfile;
+    final identity = _hostIdentity;
+    final vault = widget.credentialVault;
+    if (!_canReadHostStatus ||
+        profile == null ||
+        identity == null ||
+        vault == null) {
+      return;
+    }
+    await _pageNavigator.push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => HostOverviewPage(
+          client: HostReadinessClient(
+            endpoint: Uri.parse(profile.endpoint),
+            credentials: vault,
+            verifiedIdentity: identity,
+            companyId: profile.companyId,
+            branchId: profile.branchId,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openHostSettings() async {
+    await _refreshHostIdentity();
+    if (!mounted) return;
+    final profile = _hostProfile;
+    final vault = widget.credentialVault;
+    await _pageNavigator.push<void>(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'host-settings'),
+        builder: (context) => HostSettingsPage(
+          profile: profile,
+          identity: _hostIdentity,
+          onRefreshHostCertificate: profile == null || vault == null
+              ? null
+              : (fingerprint) async {
+                  final endpoint = Uri.parse(profile.endpoint);
+                  final certificate = await vault.verifyAndFetchCertificate(
+                    endpoint,
+                    fingerprint,
+                  );
+                  await vault.saveTrustedCertificate(endpoint, certificate);
+                },
+          onConfigure: () {
+            Navigator.of(context).pop();
+            unawaited(_configureHost());
+          },
+        ),
+      ),
+    );
+    await _refreshHostIdentity();
+  }
+
+  Future<void> _openHostSetup() async {
+    final vault = widget.credentialVault;
+    if (vault == null) {
+      _message('Secure Host credential storage is unavailable on this build.');
+      return;
+    }
+    final completed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        settings: const RouteSettings(name: 'host-setup'),
+        builder: (context) => HostSetupPage(
+          credentialStore: LocalHostSetupCredentialStore(
+            credentials: vault,
+            store: widget.store,
+          ),
+        ),
+      ),
+    );
+    if (completed == true) await _load();
+  }
+
+  Future<void> _openClientPairing() async {
+    final vault = widget.credentialVault;
+    if (vault == null) {
+      _message('Secure Host credential storage is unavailable on this build.');
+      return;
+    }
+    final enrolled = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        settings: const RouteSettings(name: 'client-pairing'),
+        builder: (context) => ClientPairingPage(
+          store: widget.store,
+          credentials: vault,
+          initialEndpoint: _hostProfile?.endpoint,
+          diagnosticEventSource: widget.diagnosticEventSource,
+        ),
+      ),
+    );
+    if (enrolled == true) await _load();
+  }
+
+  Future<void> _openLocalDiagnostics() async {
+    DiagnosticEventSource? source = widget.diagnosticEventSource;
+    LocalDiagnosticsStore? ownedStore;
+    try {
+      if (source == null) {
+        ownedStore = await openDefaultLocalDiagnosticsStore();
+        source = ownedStore;
+      }
+      if (!mounted) return;
+      final profile = _hostProfile;
+      final identity = _hostIdentity;
+      final vault = widget.credentialVault;
+      final HostDiagnosticsClient? hostClient;
+      if (_canReadHostDiagnostics &&
+          profile != null &&
+          identity != null &&
+          vault != null) {
+        hostClient = HostDiagnosticsClient(
+          HostReadinessClient(
+            endpoint: Uri.parse(profile.endpoint),
+            credentials: vault,
+            verifiedIdentity: identity,
+            companyId: profile.companyId,
+            branchId: profile.branchId,
+          ),
+        );
+      } else {
+        hostClient = null;
+      }
+      await _pageNavigator.push<void>(
+        MaterialPageRoute<void>(
+          builder: (context) =>
+              DiagnosticsCenterPage(store: source!, hostClient: hostClient),
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        _message('Local diagnostics are unavailable on this device.');
+      }
+    } finally {
+      try {
+        await ownedStore?.close();
+      } catch (_) {
+        // Do not replace a completed UI flow with a raw local-storage error.
+      }
+    }
+  }
+
+  Future<void> _openRoleAdministration() async {
+    final profile = _hostProfile;
+    final vault = widget.credentialVault;
+    if (!_canManageRoles || profile == null || vault == null) return;
+    await _pageNavigator.push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => RoleAdministrationPage(
+          client: _hostPackageClient(
+            endpoint: Uri.parse(profile.endpoint),
+            vault: vault,
+          ),
+          tenantId: profile.tenantId,
+          companyId: profile.companyId,
+          branchId: profile.branchId,
+        ),
+      ),
+    );
+    await _refreshHostIdentity();
+  }
+
+  Future<void> _enqueueOrphanedHostRecords() async {
+    final profile = _hostProfile;
+    if (profile == null ||
+        profile.actorId == null ||
+        profile.deviceId == null) {
+      return;
+    }
+    final scope = RecordScope(
+      organizationId: profile.tenantId,
+      companyId: profile.companyId,
+      branchId: profile.branchId,
+    );
+    final records = await widget.store.listUnqueuedRecords(scope: scope);
+    for (final record in records) {
+      final extension = await widget.store.getExtension(record.moduleId);
+      if (extension?.state != ExtensionState.active) continue;
+      final metadata = await widget.store.listDocTypes(record.moduleId);
+      final matching = metadata.where(
+        (definition) => definition['name'] == record.docTypeName,
+      );
+      if (matching.length != 1) continue;
+      final definition = DocTypeDefinition.fromJson(matching.single);
+      final operation = record.hostRevision == null ? 'create' : 'update';
+      if (!definition.operations.contains(operation)) continue;
+      try {
+        await _queueDynamicRecordCommand(
+          queue: widget.queue,
+          store: widget.store,
+          profile: profile,
+          record: record,
+          moduleVersion: extension!.version,
+          definition: definition,
+          values: record.values,
+        );
+      } catch (error) {
+        if (mounted) {
+          setState(() => _queueRecoveryWarning = error.toString());
+        }
+      }
+    }
+  }
+
+  Future<void> _createExtension() async {
+    final values = await showDialog<_ExtensionFormValues>(
+      context: context,
+      builder: (context) =>
+          _ExtensionFormDialog(availableExtensions: _extensions),
+    );
+    if (values == null) return;
+    try {
+      await widget.store.createExtension(
+        moduleId: values.moduleId,
+        displayName: values.displayName,
+        description: values.description,
+        version: values.version,
+        dependencies: values.dependencies,
+      );
+      await _load();
+      if (!mounted) return;
+      await _openExtension(values.moduleId);
+    } catch (error) {
+      _message(error.toString());
+    }
+  }
+
+  Future<void> _installBundle() async {
+    final source = await showDialog<String>(
+      context: context,
+      builder: (context) => const _ExtensionBundleImportDialog(),
+    );
+    if (source == null || source.isEmpty) return;
+
+    try {
+      if (source.length > ExtensionBundle.maxEncodedBytes) {
+        throw const FormatException('Package JSON exceeds 1 MiB.');
+      }
+      final decoded = jsonDecode(source);
+      if (decoded is! Map) {
+        throw const FormatException('Package JSON must be an object.');
+      }
+      final bundle = ExtensionBundle.fromJson(
+        Map<String, dynamic>.from(decoded),
+      );
+      if (!mounted) return;
+      final install = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const VentioText('native.ui.review_extension_package'),
+          content: SizedBox(
+            width: 560,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.extensionMetadataText(
+                    bundle.manifest.displayNameKey,
+                    bundle.manifest.displayName,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                SelectableText('${bundle.moduleId} · ${bundle.version}'),
+                const SizedBox(height: 12),
+                Text(
+                  context.ventioText(
+                    'native.ui.doctypes_summary',
+                    params: {
+                      'names': bundle.docTypes
+                          .map((type) => type.name)
+                          .join(', '),
+                    },
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _LocalOnlyNotice(
+                  title: context.ventioText(
+                    'native.ui.local_installation_only',
+                  ),
+                  body: context.ventioText(
+                    'native.ui.installing_this_package_saves_a_local_draft_on_this_device_it_does_not_a',
+                  ),
+                  icon: Icons.phonelink_lock_outlined,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            if (widget.onAccountSettings != null)
+              IconButton(
+                onPressed: widget.onAccountSettings,
+                icon: const Icon(Icons.manage_accounts_outlined),
+                tooltip: context.ventioText(
+                  'native.ui.account_my_username_and_password',
+                ),
+              ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const VentioText('native.ui.cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const VentioText('native.ui.install_on_this_device'),
+            ),
+          ],
+        ),
+      );
+      if (install != true) return;
+      await widget.store.installBundle(bundle);
+      await _load();
+      if (!mounted) return;
+      _message('Package installed locally as a draft.');
+      await _openExtension(bundle.moduleId);
+    } catch (error) {
+      _message(error.toString());
+    }
+  }
+
+  Future<void> _configureHost() async {
+    final vault = widget.credentialVault;
+    if (vault == null) {
+      _message('Secure Host credential storage is unavailable on this build.');
+      return;
+    }
+    final values = await showDialog<_HostConnectionValues>(
+      context: context,
+      builder: (context) => _HostConnectionDialog(profile: _hostProfile),
+    );
+    if (values == null) return;
+    try {
+      final endpoint = HostCredentialVault.normalizeEndpoint(
+        Uri.parse(values.endpoint.trim()),
+      );
+      final generation = vault.sessionGeneration;
+      final oldEndpoint = _hostProfile?.endpoint;
+      final previousToken = await vault.read(endpoint);
+      final suppliedToken = values.token.trim();
+      if (oldEndpoint != null &&
+          (HostCredentialVault.normalizeEndpoint(Uri.parse(oldEndpoint)) !=
+                  endpoint ||
+              (suppliedToken.isNotEmpty && suppliedToken != previousToken))) {
+        throw const HostPackageTransportException('CLIENT_PAIRING_REQUIRED');
+      }
+      final token = suppliedToken.isNotEmpty ? suppliedToken : previousToken;
+      if (token == null) {
+        throw const HostPackageTransportException('HOST_CREDENTIAL_MISSING');
+      }
+      final client = _hostPackageClient(endpoint: endpoint, vault: vault);
+      final identity = await client.session(tokenOverride: token);
+      if (!identity.persistent) {
+        throw const HostPackageTransportException(
+          'PERSISTENT_HOST_IDENTITY_REQUIRED',
+        );
+      }
+      if (identity.scopes.isEmpty) {
+        throw const HostPackageTransportException('HOST_SCOPE_UNAVAILABLE');
+      }
+      if (!mounted) return;
+      final selected = await showDialog<HostScopeGrant>(
+        context: context,
+        builder: (context) => _HostScopeDialog(
+          tenantId: identity.tenantId,
+          scopes: identity.scopes,
+          initialCompanyId: _hostProfile?.companyId,
+          initialBranchId: _hostProfile?.branchId,
+        ),
+      );
+      if (selected == null || !mounted) return;
+      final profile = HostConnectionProfile(
+        endpoint: endpoint.toString(),
+        tenantId: identity.tenantId,
+        companyId: selected.companyId,
+        branchId: selected.branchId,
+        actorId: identity.actorId,
+        deviceId: identity.deviceId,
+      );
+      if (suppliedToken.isNotEmpty && suppliedToken != previousToken) {
+        // Legacy first-time configuration: never promote an arbitrary bearer
+        // to a device enrollment credential. Existing devices must re-pair.
+        await vault.commitPairingEnrollment(
+          endpoint: endpoint,
+          token: token,
+          expectedGeneration: generation,
+          installEnrollment: false,
+          saveProfile: () => widget.store.saveHostProfile(profile),
+        );
+      } else {
+        await vault.runSessionMutation(() async {
+          if (vault.sessionGeneration != generation ||
+              await vault.isLogoutPending(endpoint) ||
+              await vault.read(endpoint) != token ||
+              (oldEndpoint != null && oldEndpoint != endpoint.toString())) {
+            throw const HostPackageTransportException('SESSION_UNAVAILABLE');
+          }
+          await widget.store.saveHostProfile(profile);
+        });
+      }
+      if (!mounted) return;
+      await _load();
+      if (mounted) _message('Authenticated Host scope saved for this device.');
+    } catch (error) {
+      if (mounted) _message(error.toString());
+    }
+  }
+
+  Future<void> _disconnectHost() async {
+    final profile = _hostProfile;
+    if (profile == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const VentioText('native.ui.disconnect_this_device_from_host'),
+        content: const VentioText(
+          'native.ui.this_removes_the_saved_host_scope_and_this_endpoint_s_device_credential',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const VentioText('native.ui.cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const VentioText('native.ui.disconnect'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    final vault = widget.credentialVault;
+    if (vault != null) {
+      final endpoint = Uri.parse(profile.endpoint);
+      await vault.delete(endpoint);
+      await vault.deleteTrustedCertificate(endpoint);
+    }
+    await widget.store.clearHostProfile();
+    if (mounted) setState(() => _hostIdentity = null);
+    await _load();
+    _message('Host disconnected. Local work was preserved.');
+  }
+
+  Future<int> _syncPendingFromHost() async {
+    final profile = _hostProfile;
+    final vault = widget.credentialVault;
+    if (profile == null || vault == null) {
+      throw HostSyncFailureException(
+        code: 'HOST_CREDENTIAL_MISSING',
+        correlationId: newLocalCorrelationId(),
+        retryable: false,
+      );
+    }
+    try {
+      final identity = await _requireHostSyncIdentity(
+        _hostPackageClient(endpoint: Uri.parse(profile.endpoint), vault: vault),
+        profile,
+      );
+      final resolved = await HostSyncService(
+        queue: widget.queue,
+        identity: identity,
+        transport: HttpHostCommandTransport(
+          endpoint: Uri.parse(profile.endpoint),
+          credentials: vault,
+        ),
+      ).syncPending();
+      await reconcileQueuedRecords(widget.store, widget.queue);
+      await _load();
+      return resolved;
+    } catch (error) {
+      try {
+        await reconcileQueuedRecords(widget.store, widget.queue);
+      } catch (_) {
+        // Queue recovery remains visible through the dedicated recovery warning.
+      }
+      throw await _recordHostSyncFailure(
+        error,
+        source: widget.diagnosticEventSource,
+      );
+    }
+  }
+
+  Future<void> _installApprovedFromHost() async {
+    final profile = _hostProfile;
+    final vault = widget.credentialVault;
+    if (profile == null || vault == null) {
+      _message('Configure an authenticated Host connection first.');
+      return;
+    }
+    final client = _hostPackageClient(
+      endpoint: Uri.parse(profile.endpoint),
+      vault: vault,
+    );
+    final requested = await showDialog<HostApprovedPackageSummary>(
+      context: context,
+      builder: (context) => _HostApprovedPackageDialog(
+        client: client,
+        companyId: profile.companyId,
+        branchId: profile.branchId,
+      ),
+    );
+    if (requested == null) return;
+    try {
+      final bundle = await client.readApproved(
+        moduleId: requested.moduleId,
+        version: requested.version,
+        companyId: profile.companyId,
+        branchId: profile.branchId,
+        expectedPackageSha256: requested.packageSha256,
+      );
+      if (!mounted) return;
+      final install = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const VentioText('native.ui.install_host_approved_extension'),
+          content: SizedBox(
+            width: 560,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.extensionMetadataText(
+                    bundle.manifest.displayNameKey,
+                    bundle.manifest.displayName,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                SelectableText('${bundle.moduleId} · ${bundle.version}'),
+                const SizedBox(height: 12),
+                Text(
+                  context.ventioText(
+                    'native.ui.doctypes_summary',
+                    params: {
+                      'names': bundle.docTypes
+                          .map((type) => type.name)
+                          .join(', '),
+                    },
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _LocalOnlyNotice(
+                  title: context.ventioText('native.ui.host_approved_package'),
+                  body: context.ventioText(
+                    'native.ui.the_host_approved_this_metadata_package_installing_saves_it_on_this_devi',
+                  ),
+                  icon: Icons.verified_user_outlined,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const VentioText('native.ui.cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const VentioText('native.ui.install_on_this_device'),
+            ),
+          ],
+        ),
+      );
+      if (install != true) return;
+      await widget.store.installBundle(bundle);
+      await _load();
+      if (!mounted) return;
+      _message('Host-approved extension installed as a local draft.');
+      await _openExtension(bundle.moduleId);
+    } catch (error) {
+      _message(error.toString());
+    }
+  }
+
+  Future<void> _openExtension(String moduleId) async {
+    await _pageNavigator.push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => ExtensionDetailsPage(
+          store: widget.store,
+          queue: widget.queue,
+          moduleId: moduleId,
+          scope: widget.scope,
+          hostProfile: _hostProfile,
+          credentialVault: widget.credentialVault,
+          hostPackageClientFactory: widget.hostPackageClientFactory,
+        ),
+      ),
+    );
+    await _load();
+  }
+
+  Future<void> _openMaintenanceProof() async {
+    await _pageNavigator.push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => MaintenanceRequestPage(
+          queue: widget.queue,
+          transport: const DeterministicTransportFixture(),
+        ),
+      ),
+    );
+  }
+
+  void _message(String value) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(value)));
+  }
+
+  HostExtensionPackageClient _hostPackageClient({
+    required Uri endpoint,
+    required HostCredentialVault vault,
+  }) =>
+      widget.hostPackageClientFactory?.call(
+        endpoint: endpoint,
+        credentials: vault,
+      ) ??
+      HostExtensionPackageClient(endpoint: endpoint, credentials: vault);
+
+  // Wave 4: presentation only. Existing route callbacks retain all Host checks.
+  Widget _workspaceAction(
+    BuildContext context,
+    String key,
+    IconData icon,
+    VoidCallback? action, {
+    String? description,
+    Key? widgetKey,
+  }) => VentioWorkspaceAction(
+    key: widgetKey,
+    label: context.ventioText('native.ui.$key'),
+    icon: icon,
+    onPressed: action,
+    description: description,
+  );
+
+  bool get _workspaceAvailable =>
+      _hostProfile?.actorId != null &&
+      _hostProfile?.deviceId != null &&
+      widget.credentialVault != null;
+
+  Future<bool> _localHostSetupAvailable() async {
+    if (widget.credentialVault == null) return false;
+    final platform = createHostSetupPlatform();
+    if (!platform.supportsHostSetup) return false;
+    if (_hostProfile == null) return true;
+    // The Host device capability is separate from the user's Host grant.
+    // The existing setup wizard still requires Windows authorization.
+    if (!_canReadHostStatus) return false;
+    try {
+      final service = await platform.serviceState('VentioHost');
+      return service != HostWindowsServiceState.notInstalled &&
+          service != HostWindowsServiceState.unknown;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Widget _workspaceContent(
+    BuildContext context, {
+    required String id,
+    required String title,
+    required String description,
+    required List<Widget> children,
+  }) => RefreshIndicator(
+    onRefresh: _load,
+    child: ListView(
+      key: PageStorageKey('workspace-section-$id'),
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(24),
+      children: [
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1200),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (id == 'home') ...[
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                ],
+                Text(
+                  description,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                ...children,
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _workspaceHeading(BuildContext context, String title) => Padding(
+    padding: const EdgeInsets.only(top: 12, bottom: 10),
+    child: Text(
+      title,
+      style: Theme.of(
+        context,
+      ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+    ),
+  );
+
+  Widget _workspaceQueue(BuildContext context) {
+    final profile = _hostProfile;
+    if (profile == null ||
+        profile.actorId == null ||
+        profile.deviceId == null) {
+      return _workspaceAction(
+        context,
+        'synchronization',
+        Icons.sync_alt_outlined,
+        () => VentioWorkspaceShell.selectSection(context, 'synchronization'),
+        description: 'View the durable queue on this device.',
+      );
+    }
+    final entries = _workspaceQueueEntries;
+    var description =
+        'Queue status unavailable. Open synchronization to check.';
+    if (entries != null) {
+      final scoped = entries.where(
+        (entry) =>
+            entry.envelope.tenantId == profile.tenantId &&
+            entry.envelope.companyId == profile.companyId &&
+            entry.envelope.branchId == profile.branchId &&
+            entry.envelope.actorId == profile.actorId &&
+            entry.envelope.deviceId == profile.deviceId,
+      );
+      final pending = scoped.where((entry) => entry.isPending).length;
+      final attention = scoped
+          .where(
+            (entry) =>
+                entry.hostStatus == HostCommandStatus.conflict ||
+                entry.hostStatus == HostCommandStatus.rejected,
+          )
+          .length;
+      final suffix = entries.length == 1000
+          ? ' (latest 1,000 device entries)'
+          : '';
+      description =
+          '$pending pending or retryable · $attention need attention$suffix';
+    }
+    return _workspaceAction(
+      context,
+      'synchronization',
+      Icons.sync_alt_outlined,
+      () => VentioWorkspaceShell.selectSection(context, 'synchronization'),
+      description: description,
+    );
+  }
+
+  List<Widget> _workspaceExtensions(BuildContext context) => [
+    if (_loading)
+      const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: CircularProgressIndicator(),
+        ),
+      )
+    else if (_loadError != null)
+      _StateCard(
+        icon: Icons.error_outline,
+        title: context.ventioText('native.ui.extensions_could_not_be_loaded'),
+        body: _loadError!,
+        action: TextButton.icon(
+          onPressed: _load,
+          icon: const Icon(Icons.refresh),
+          label: const VentioText('native.ui.try_again'),
+        ),
+      )
+    else if (_extensions.isEmpty)
+      _StateCard(
+        icon: Icons.extension_outlined,
+        title: context.ventioText('native.ui.start_with_an_extension'),
+        body: context.ventioText(
+          'native.ui.create_a_local_draft_add_one_or_more_doctypes_then_preview_the_screens_g',
+        ),
+        action: FilledButton.icon(
+          onPressed: _createExtension,
+          icon: const Icon(Icons.add),
+          label: const VentioText('native.ui.create_your_first_extension'),
+        ),
+      )
+    else
+      for (final extension in _extensions)
+        _ExtensionCard(
+          extension: extension,
+          onTap: () => _openExtension(extension.moduleId),
+        ),
+  ];
+
+  Widget _workspaceHome(BuildContext context) => _workspaceContent(
+    context,
+    id: 'home',
+    title: 'Your workspace',
+    description:
+        'Open your applications, continue local work, or check synchronization.',
+    children: [
+      if (_queueRecoveryWarning != null)
+        _StateCard(
+          icon: Icons.warning_amber_outlined,
+          title: context.ventioText(
+            'native.ui.a_saved_record_could_not_enter_the_host_queue',
+          ),
+          body: _queueRecoveryWarning!,
+          action: TextButton.icon(
+            onPressed: _load,
+            icon: const Icon(Icons.refresh),
+            label: const VentioText('native.ui.retry_queue_recovery'),
+          ),
+        ),
+      _workspaceHeading(context, 'Quick access'),
+      VentioWorkspaceGrid(
+        children: [
+          VentioWorkspaceAction(
+            label: 'Applications',
+            icon: Icons.apps_outlined,
+            description: 'Open authorized modules and records.',
+            onPressed: _workspaceAvailable
+                ? () => VentioWorkspaceShell.selectSection(
+                    context,
+                    'applications',
+                  )
+                : null,
+          ),
+          if (_workspaceAvailable)
+            VentioWorkspaceAction(
+              label: 'Workspaces',
+              icon: Icons.space_dashboard_outlined,
+              description: 'Saved views, dashboards and jobs.',
+              onPressed: () =>
+                  VentioWorkspaceShell.selectSection(context, 'workspaces'),
+            ),
+          _workspaceQueue(context),
+        ],
+      ),
+    ],
+  );
+
+  Widget _workspaceStudio(BuildContext context) => _workspaceContent(
+    context,
+    id: 'studio',
+    title: 'Extension Studio',
+    description:
+        'Create, import and manage local declarative extension packages.',
+    children: [
+      Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          FilledButton.icon(
+            onPressed: _createExtension,
+            icon: const Icon(Icons.add),
+            label: const VentioText('native.ui.new_extension'),
+          ),
+          OutlinedButton.icon(
+            onPressed: _installBundle,
+            icon: const Icon(Icons.file_download_outlined),
+            label: const VentioText('native.ui.install_extension_package'),
+          ),
+          if (_hostProfile != null && widget.credentialVault != null)
+            OutlinedButton.icon(
+              onPressed: _installApprovedFromHost,
+              icon: const Icon(Icons.cloud_download_outlined),
+              label: const VentioText('native.ui.install_from_host'),
+            ),
+        ],
+      ),
+      _workspaceHeading(context, 'On this device'),
+      ..._workspaceExtensions(context),
+    ],
+  );
+
+  Widget _workspaceArea(BuildContext context, {required bool applications}) {
+    final profile = _hostProfile;
+    final vault = widget.credentialVault;
+    if (!_workspaceAvailable || profile == null || vault == null) {
+      return _workspaceContent(
+        context,
+        id: applications ? 'applications' : 'workspaces',
+        title: applications ? 'Applications' : 'Workspaces',
+        description:
+            'Connect an organization account to access authorized modules and workspaces.',
+        children: [],
+      );
+    }
+    return WorkspacePage(
+      key: ValueKey(
+        '${profile.endpoint}|${profile.tenantId}|${profile.companyId}|${profile.branchId}|${profile.actorId}|${profile.deviceId}|$applications',
+      ),
+      profile: profile,
+      extensions: widget.store,
+      queue: widget.queue,
+      client: _hostPackageClient(
+        endpoint: Uri.parse(profile.endpoint),
+        vault: vault,
+      ),
+      initialTab: applications ? 0 : 1,
+      embedded: true,
+      visibleTabs: applications ? const [0] : const [1, 2, 3, 4],
+    );
+  }
+
+  Widget _workspaceSynchronization(BuildContext context) => SynchronizationPage(
+    queue: widget.queue,
+    embedded: true,
+    onRetryPending: _hostProfile != null && widget.credentialVault != null
+        ? () async {
+            await _syncPendingFromHost();
+            await _refreshWorkspaceQueue();
+          }
+        : null,
+  );
+
+  Widget _workspaceAdministration(BuildContext context) => _workspaceContent(
+    context,
+    id: 'administration',
+    title: 'Administration',
+    description: 'Organization operations available to your verified account.',
+    children: [
+      if (_canManageUsers || _canManageRoles)
+        _workspaceHeading(context, 'Identity and access'),
+      if (_canManageUsers)
+        _workspaceAction(
+          context,
+          'users_permissions',
+          Icons.people_alt_outlined,
+          _openUserManagement,
+        ),
+      if (_canManageRoles)
+        _workspaceAction(
+          context,
+          'manage_roles_access',
+          Icons.manage_accounts_outlined,
+          _openRoleAdministration,
+        ),
+      if (_canManageDevices ||
+          _canManagePairings ||
+          _canReviewExtensions ||
+          _canReadHostStatus)
+        _workspaceHeading(context, 'Organization and operations'),
+      if (_canManageDevices || _canManagePairings)
+        _workspaceAction(
+          context,
+          'host_devices',
+          Icons.devices_other_outlined,
+          _openDeviceManagement,
+        ),
+      if (_canReviewExtensions)
+        _workspaceAction(
+          context,
+          'review_extension_candidates',
+          Icons.fact_check_outlined,
+          _openExtensionReview,
+        ),
+      if (_canReadHostStatus)
+        _workspaceAction(
+          context,
+          'host_overview',
+          Icons.monitor_heart_outlined,
+          _openHostOverview,
+        ),
+    ],
+  );
+
+  Widget _workspaceSettings(BuildContext context) => _workspaceContent(
+    context,
+    id: 'settings',
+    title: 'Settings',
+    description: 'Account, device connection and troubleshooting.',
+    children: [
+      if (widget.onAccountSettings != null ||
+          widget.accountSettingsBuilder != null) ...[
+        _workspaceHeading(context, 'Account'),
+        VentioWorkspaceAction(
+          label: 'Account and sign-in',
+          icon: Icons.person_outline,
+          onPressed: _openAccountSettings,
+        ),
+      ],
+      _workspaceHeading(context, 'Device and connection'),
+      _workspaceAction(
+        context,
+        'host_settings',
+        Icons.settings_outlined,
+        _openHostSettings,
+      ),
+      if (widget.credentialVault != null)
+        _workspaceAction(
+          context,
+          'enroll_client',
+          Icons.phonelink_setup_outlined,
+          _openClientPairing,
+          widgetKey: const ValueKey('client-pairing-open'),
+        ),
+      FutureBuilder<bool>(
+        future: _hostSetupCapability ??= _localHostSetupAvailable(),
+        builder: (context, snapshot) =>
+            snapshot.connectionState == ConnectionState.done &&
+                snapshot.data == true
+            ? _workspaceAction(
+                context,
+                'host_setup_menu',
+                Icons.settings_suggest_outlined,
+                _openHostSetup,
+              )
+            : const SizedBox.shrink(),
+      ),
+      if (_hostProfile != null) ...[
+        _workspaceHeading(context, 'Connection management'),
+        _workspaceAction(
+          context,
+          'disconnect_host',
+          Icons.link_off_outlined,
+          _disconnectHost,
+        ),
+      ],
+      _workspaceHeading(context, 'Support'),
+      VentioWorkspaceAction(
+        label: _localDiagnosticsLabel(context),
+        icon: Icons.health_and_safety_outlined,
+        onPressed: _openLocalDiagnostics,
+      ),
+      _workspaceAction(
+        context,
+        'offline_queue_proof',
+        Icons.cloud_off_outlined,
+        () async {
+          await _openMaintenanceProof();
+          await _refreshWorkspaceQueue();
+        },
+      ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final canAdminister =
+        widget.credentialVault != null &&
+        (_canManageUsers ||
+            _canManageRoles ||
+            _canManageDevices ||
+            _canManagePairings ||
+            _canReviewExtensions ||
+            _canReadHostStatus);
+    final connectionLabel = _hostProfile == null
+        ? 'Local device'
+        : _connectionState;
+    return VentioWorkspaceShell(
+      navigatorKey: _workspaceNavigator,
+      accountLabel: _accountLabel,
+      sidebarPreferenceScope: _hostProfile?.actorId == null
+          ? null
+          : jsonEncode([_hostProfile!.tenantId, _hostProfile!.actorId]),
+      authorizationRevision: _identityFingerprint(_hostIdentity),
+      connectionLabel: connectionLabel,
+      connectionIcon: _hostProfile == null
+          ? Icons.devices_outlined
+          : _hostIdentity == null
+          ? Icons.cloud_off_outlined
+          : Icons.cloud_done_outlined,
+      onRefresh: _load,
+      onSignOut: widget.onSignOut,
+      sections: [
+        VentioWorkspaceSection(
+          id: 'home',
+          label: 'Home',
+          icon: Icons.home_outlined,
+          builder: _workspaceHome,
+        ),
+        VentioWorkspaceSection(
+          id: 'applications',
+          label: 'Applications',
+          icon: Icons.apps_outlined,
+          builder: (context) => _workspaceArea(context, applications: true),
+        ),
+        VentioWorkspaceSection(
+          id: 'studio',
+          label: 'Extension Studio',
+          icon: Icons.extension_outlined,
+          parentId: 'applications',
+          builder: _workspaceStudio,
+        ),
+        VentioWorkspaceSection(
+          id: 'workspaces',
+          label: 'Workspaces',
+          icon: Icons.space_dashboard_outlined,
+          builder: (context) => _workspaceArea(context, applications: false),
+        ),
+        VentioWorkspaceSection(
+          id: 'synchronization',
+          label: 'Synchronization',
+          icon: Icons.sync_alt_outlined,
+          parentId: 'workspaces',
+          builder: _workspaceSynchronization,
+        ),
+        if (canAdminister)
+          VentioWorkspaceSection(
+            id: 'administration',
+            label: 'Administration',
+            icon: Icons.admin_panel_settings_outlined,
+            builder: _workspaceAdministration,
+          ),
+        if (canAdminister && _canManageUsers)
+          VentioWorkspaceSection(
+            id: 'users',
+            label: 'Users & permissions',
+            icon: Icons.people_alt_outlined,
+            parentId: 'administration',
+            builder: _workspaceAdministration,
+            onOpen: _openUserManagement,
+          ),
+        if (canAdminister && _canManageRoles)
+          VentioWorkspaceSection(
+            id: 'roles',
+            label: 'Roles & access',
+            icon: Icons.manage_accounts_outlined,
+            parentId: 'administration',
+            builder: _workspaceAdministration,
+            onOpen: _openRoleAdministration,
+          ),
+        if (canAdminister && (_canManageDevices || _canManagePairings))
+          VentioWorkspaceSection(
+            id: 'devices',
+            label: 'Devices & pairing',
+            icon: Icons.devices_other_outlined,
+            parentId: 'administration',
+            builder: _workspaceAdministration,
+            onOpen: _openDeviceManagement,
+          ),
+        if (canAdminister && _canReviewExtensions)
+          VentioWorkspaceSection(
+            id: 'review',
+            label: 'Extension review',
+            icon: Icons.fact_check_outlined,
+            parentId: 'administration',
+            builder: _workspaceAdministration,
+            onOpen: _openExtensionReview,
+          ),
+        if (canAdminister && _canReadHostStatus)
+          VentioWorkspaceSection(
+            id: 'host-overview',
+            label: 'Host overview',
+            icon: Icons.monitor_heart_outlined,
+            parentId: 'administration',
+            builder: _workspaceAdministration,
+            onOpen: _openHostOverview,
+          ),
+        VentioWorkspaceSection(
+          id: 'settings',
+          label: 'Settings',
+          icon: Icons.settings_outlined,
+          builder: _workspaceSettings,
+        ),
+        if (widget.onAccountSettings != null ||
+            widget.accountSettingsBuilder != null)
+          VentioWorkspaceSection(
+            id: 'account',
+            label: 'Account and sign-in',
+            icon: Icons.person_outline,
+            parentId: 'settings',
+            builder: _workspaceSettings,
+            onOpen: _openAccountSettings,
+          ),
+        VentioWorkspaceSection(
+          id: 'connection',
+          label: 'Host settings',
+          icon: Icons.settings_outlined,
+          parentId: 'settings',
+          builder: _workspaceSettings,
+          onOpen: _openHostSettings,
+        ),
+        VentioWorkspaceSection(
+          id: 'diagnostics',
+          label: 'Diagnostics',
+          icon: Icons.health_and_safety_outlined,
+          parentId: 'settings',
+          builder: _workspaceSettings,
+          onOpen: _openLocalDiagnostics,
+        ),
+      ],
+    );
+  }
+}

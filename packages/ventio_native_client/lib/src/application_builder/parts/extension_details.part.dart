@@ -1,0 +1,738 @@
+part of '../extension_studio_page.dart';
+
+class ExtensionDetailsPage extends StatefulWidget {
+  const ExtensionDetailsPage({
+    required this.store,
+    this.queue,
+    required this.moduleId,
+    required this.scope,
+    this.hostProfile,
+    this.credentialVault,
+    this.hostPackageClientFactory,
+    this.readableFields,
+    this.writableFields,
+    this.creatableFields,
+    super.key,
+  });
+
+  final LocalExtensionStore store;
+  final LocalCommandQueue? queue;
+  final String moduleId;
+  final RecordScope scope;
+  final HostConnectionProfile? hostProfile;
+  final HostCredentialVault? credentialVault;
+  final HostExtensionPackageClientFactory? hostPackageClientFactory;
+  final Set<String>? readableFields;
+  final Set<String>? writableFields;
+  final Set<String>? creatableFields;
+
+  @override
+  State<ExtensionDetailsPage> createState() => _ExtensionDetailsPageState();
+}
+
+class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
+  LocalExtension? _extension;
+  List<Map<String, dynamic>> _docTypes = const [];
+  bool _loading = true;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final values = await Future.wait<Object?>([
+        widget.store.getExtension(widget.moduleId),
+        widget.store.listDocTypes(widget.moduleId),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _extension = values[0] as LocalExtension?;
+        _docTypes =
+            List<Map<String, dynamic>>.of(
+              values[1] as List<Map<String, dynamic>>,
+            )..sort((left, right) {
+              final leftUi = left['ui'];
+              final rightUi = right['ui'];
+              final leftOrder = leftUi is Map && leftUi['pageOrder'] is int
+                  ? leftUi['pageOrder'] as int
+                  : 0;
+              final rightOrder = rightUi is Map && rightUi['pageOrder'] is int
+                  ? rightUi['pageOrder'] as int
+                  : 0;
+              final byOrder = leftOrder.compareTo(rightOrder);
+              if (byOrder != 0) return byOrder;
+              return (left['name'] as String).compareTo(
+                right['name'] as String,
+              );
+            });
+        _loading = false;
+        _error = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = error.toString();
+      });
+    }
+  }
+
+  Future<void> _editExtension() async {
+    final extension = _extension;
+    if (extension == null) return;
+    final availableExtensions = await widget.store.listExtensions();
+    if (!mounted) return;
+    final values = await showDialog<_ExtensionFormValues>(
+      context: context,
+      builder: (context) => _ExtensionFormDialog(
+        extension: extension,
+        availableExtensions: availableExtensions,
+      ),
+    );
+    if (values == null) return;
+    await _run(() async {
+      await widget.store.updateExtensionDetails(
+        moduleId: extension.moduleId,
+        displayName: values.displayName,
+        description: values.description,
+        version: values.version,
+        dependencies: values.dependencies,
+      );
+    });
+  }
+
+  Future<void> _addDocType([Map<String, dynamic>? existing]) async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (context) => DocTypeBuilderPage(
+          store: widget.store,
+          moduleId: widget.moduleId,
+          existing: existing,
+        ),
+      ),
+    );
+    if (saved == true) await _load();
+  }
+
+  Future<void> _addReport() async {
+    if (_docTypes.isEmpty) return;
+    final metadata = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (context) =>
+          _ReportBuilderDialog(moduleId: widget.moduleId, docTypes: _docTypes),
+    );
+    if (metadata == null) return;
+    await _run(() async {
+      await widget.store.saveReportDefinition(
+        moduleId: widget.moduleId,
+        metadata: metadata,
+      );
+    });
+  }
+
+  Future<void> _addPrintFormat() async {
+    if (_docTypes.isEmpty) return;
+    final metadata = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (context) => _PrintFormatBuilderDialog(
+        moduleId: widget.moduleId,
+        docTypes: _docTypes,
+      ),
+    );
+    if (metadata == null) return;
+    await _run(() async {
+      await widget.store.savePrintFormatDefinition(
+        moduleId: widget.moduleId,
+        metadata: metadata,
+      );
+    });
+  }
+
+  Future<void> _openPreview(
+    Map<String, dynamic> metadata, {
+    bool previewOnly = true,
+  }) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => DynamicDocTypePage(
+          store: widget.store,
+          queue: widget.queue,
+          moduleId: widget.moduleId,
+          metadata: metadata,
+          scope: widget.scope,
+          moduleVersion: _extension?.version,
+          hostProfile: widget.hostProfile,
+          credentialVault: widget.credentialVault,
+          hostPackageClientFactory: widget.hostPackageClientFactory,
+          previewOnly: previewOnly,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _exportBundle() async {
+    try {
+      final bundle = await widget.store.exportBundle(widget.moduleId);
+      final source = const JsonEncoder.withIndent(
+        '  ',
+      ).convert(bundle.toJson());
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          scrollable: true,
+          title: const VentioText('native.ui.declarative_extension_package'),
+          content: SizedBox(
+            width: 720,
+            height: MediaQuery.sizeOf(context).height * 0.6,
+            child: SelectableText(source),
+          ),
+          actions: [
+            TextButton.icon(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: source));
+                if (context.mounted) {
+                  Navigator.pop(context);
+                  _message('Package JSON copied to the clipboard.');
+                }
+              },
+              icon: const Icon(Icons.copy_outlined),
+              label: const VentioText('native.ui.copy_package_json'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const VentioText('native.ui.close'),
+            ),
+          ],
+        ),
+      );
+    } catch (error) {
+      _message(error.toString());
+    }
+  }
+
+  Future<void> _submitPackageForReview() async {
+    final profile = widget.hostProfile;
+    final vault = widget.credentialVault;
+    if (profile == null || vault == null) {
+      _message('Configure an authenticated Host connection first.');
+      return;
+    }
+    late final ExtensionBundle bundle;
+    try {
+      bundle = await widget.store.exportBundle(widget.moduleId);
+    } catch (error) {
+      _message(error.toString());
+      return;
+    }
+    if (!mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const VentioText('native.ui.submit_extension_for_host_review'),
+        content: SelectableText(
+          context.ventioText(
+            'native.ui.extension_review_submission',
+            params: {
+              'displayName': context.extensionMetadataText(
+                _extensionMessageKey(bundle.moduleId, 'name'),
+                bundle.manifest.displayName,
+              ),
+              'moduleId': bundle.moduleId,
+              'version': bundle.version,
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const VentioText('native.ui.cancel'),
+          ),
+          FilledButton.icon(
+            onPressed: () => Navigator.pop(context, true),
+            icon: const Icon(Icons.cloud_upload_outlined),
+            label: const VentioText('native.ui.submit_candidate'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    setState(() => _busy = true);
+    try {
+      final status =
+          await _hostPackageClient(
+            endpoint: Uri.parse(profile.endpoint),
+            vault: vault,
+          ).submit(
+            bundle: bundle,
+            companyId: profile.companyId,
+            branchId: profile.branchId,
+          );
+      if (mounted) {
+        _message(
+          status == HostPackageSubmissionStatus.submitted
+              ? 'Host stored the candidate. It is not shared until an operator approves it.'
+              : 'Host confirms this exact release is already approved.',
+        );
+      }
+    } catch (error) {
+      if (mounted) _message(error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _changeState() async {
+    final extension = _extension;
+    if (extension == null) return;
+    await _run(() async {
+      if (extension.state == ExtensionState.active) {
+        await widget.store.disable(widget.moduleId);
+      } else {
+        await widget.store.activate(widget.moduleId);
+      }
+    });
+  }
+
+  Future<void> _remove() async {
+    final approved = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const VentioText('native.ui.remove_this_local_extension'),
+        content: const VentioText(
+          'native.ui.removal_requires_no_data_or_pending_commands',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const VentioText('native.ui.cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const VentioText('native.ui.remove'),
+          ),
+        ],
+      ),
+    );
+    if (approved != true) return;
+    try {
+      final hasUnresolvedCommands =
+          await widget.queue?.hasUnresolvedCommandsForModule(widget.moduleId) ??
+          false;
+      if (!mounted) return;
+      if (hasUnresolvedCommands) {
+        _message(
+          context.ventioText('native.ui.remove_blocked_pending_commands'),
+        );
+        return;
+      }
+      await widget.store.remove(widget.moduleId);
+      if (mounted) Navigator.pop(context);
+    } catch (error) {
+      _message(error.toString());
+    }
+  }
+
+  Future<void> _run(Future<void> Function() action) async {
+    setState(() => _busy = true);
+    try {
+      await action();
+      await _load();
+    } catch (error) {
+      _message(error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _message(String value) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(value)));
+  }
+
+  HostExtensionPackageClient _hostPackageClient({
+    required Uri endpoint,
+    required HostCredentialVault vault,
+  }) =>
+      widget.hostPackageClientFactory?.call(
+        endpoint: endpoint,
+        credentials: vault,
+      ) ??
+      HostExtensionPackageClient(endpoint: endpoint, credentials: vault);
+
+  @override
+  Widget build(BuildContext context) {
+    final extension = _extension;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          extension == null
+              ? context.ventioText('native.ui.extension')
+              : context.extensionMetadataText(
+                  _extensionMessageKey(extension.moduleId, 'name'),
+                  extension.displayName,
+                ),
+        ),
+        actions: [
+          IconButton(
+            tooltip: context.ventioText(
+              'native.ui.submit_package_for_host_review',
+            ),
+            onPressed:
+                extension == null ||
+                    _docTypes.isEmpty ||
+                    _busy ||
+                    widget.hostProfile == null ||
+                    widget.credentialVault == null
+                ? null
+                : _submitPackageForReview,
+            icon: const Icon(Icons.cloud_upload_outlined),
+          ),
+          IconButton(
+            tooltip: context.ventioText('native.ui.export_declarative_package'),
+            onPressed: extension == null || _docTypes.isEmpty || _busy
+                ? null
+                : _exportBundle,
+            icon: const Icon(Icons.data_object_outlined),
+          ),
+        ],
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _error != null
+          ? Center(child: Text(_error!))
+          : extension == null
+          ? const Center(
+              child: VentioText('native.ui.this_extension_was_removed'),
+            )
+          : Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1080),
+                child: ListView(
+                  padding: const EdgeInsets.all(24),
+                  children: [
+                    _LocalOnlyNotice(
+                      title: context.ventioText(
+                        'native.ui.device_local_extension_copy',
+                      ),
+                      body: context.ventioText(
+                        'native.ui.local_activation_controls_this_device_only_submit_this_declarative_packa',
+                      ),
+                      icon: Icons.lock_clock_outlined,
+                    ),
+                    const SizedBox(height: 20),
+                    _extensionHeader(extension),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: VentioText(
+                            'native.ui.doctypes',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ),
+                        FilledButton.icon(
+                          onPressed: _busy ? null : () => _addDocType(),
+                          icon: const Icon(Icons.add),
+                          label: const VentioText('native.ui.add_doctype'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    if (_docTypes.isEmpty)
+                      _StateCard(
+                        icon: Icons.schema_outlined,
+                        title: context.ventioText('native.ui.no_doctypes_yet'),
+                        body: context.ventioText(
+                          'native.ui.a_doctype_defines_the_fields_relationships_validation_and_permissions_fo',
+                        ),
+                      )
+                    else
+                      for (final metadata in _docTypes)
+                        _DocTypeCard(
+                          metadata: metadata,
+                          active: extension.state == ExtensionState.active,
+                          onEdit: () => _addDocType(metadata),
+                          onPreview: () => _openPreview(metadata),
+                          onOpen: () =>
+                              _openPreview(metadata, previewOnly: false),
+                        ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: VentioText(
+                            'native.ui.reports',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ),
+                        FilledButton.icon(
+                          onPressed: _busy || _docTypes.isEmpty
+                              ? null
+                              : _addReport,
+                          icon: const Icon(Icons.add),
+                          label: const VentioText('native.ui.add_report'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    if (extension.reportDefinitions.isEmpty)
+                      _StateCard(
+                        icon: Icons.summarize_outlined,
+                        title: context.ventioText('native.ui.no_reports_yet'),
+                        body: context.ventioText(
+                          'native.ui.reports_are_saved_as_bounded_package_metadata_and_host_permissions_are_rechecked',
+                        ),
+                      )
+                    else
+                      for (final report in extension.reportDefinitions)
+                        Card(
+                          child: ListTile(
+                            leading: const Icon(Icons.summarize_outlined),
+                            title: Text(
+                              context.extensionMetadataText(
+                                report['labelKey'] as String,
+                                report['label'] as String,
+                              ),
+                            ),
+                            subtitle: Text(
+                              '${report['id']} · ${report['docType']}',
+                            ),
+                          ),
+                        ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: VentioText(
+                            'native.ui.print_formats',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ),
+                        FilledButton.icon(
+                          onPressed: _busy || _docTypes.isEmpty
+                              ? null
+                              : _addPrintFormat,
+                          icon: const Icon(Icons.print_outlined),
+                          label: const VentioText('native.ui.add_print_format'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    if (extension.printFormatDefinitions.isEmpty)
+                      _StateCard(
+                        icon: Icons.print_disabled_outlined,
+                        title: context.ventioText(
+                          'native.ui.no_print_formats_yet',
+                        ),
+                        body: context.ventioText(
+                          'native.ui.print_formats_use_authorized_record_fields',
+                        ),
+                      )
+                    else
+                      for (final format in extension.printFormatDefinitions)
+                        Card(
+                          child: ListTile(
+                            leading: const Icon(Icons.print_outlined),
+                            title: Text(
+                              context.extensionMetadataText(
+                                format['labelKey'] as String,
+                                format['label'] as String,
+                              ),
+                            ),
+                            subtitle: Text(
+                              '${format['id']} · ${format['docType']} · ${format['pageSize']} · ${format['orientation']}',
+                            ),
+                          ),
+                        ),
+                    const SizedBox(height: 20),
+                    _permissionsCard(_docTypes),
+                    const SizedBox(height: 20),
+                    _lifecycleCard(extension),
+                  ],
+                ),
+              ),
+            ),
+    );
+  }
+
+  Widget _extensionHeader(LocalExtension extension) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  context.extensionMetadataText(
+                    _extensionMessageKey(extension.moduleId, 'name'),
+                    extension.displayName,
+                  ),
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                _StatusPill(label: extension.state.databaseValue),
+                _StatusPill(label: context.ventioText('native.ui.local_only')),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              extension.description.isEmpty
+                  ? context.ventioText('native.ui.no_description')
+                  : context.extensionMetadataText(
+                      _extensionMessageKey(extension.moduleId, 'description'),
+                      extension.description,
+                    ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 16,
+              runSpacing: 8,
+              children: [
+                _MetadataText(
+                  label: context.ventioText('native.ui.module_id'),
+                  value: extension.moduleId,
+                ),
+                _MetadataText(
+                  label: context.ventioText('native.ui.version'),
+                  value: extension.version,
+                ),
+                _MetadataText(
+                  label: context.ventioText('native.ui.dependencies'),
+                  value: extension.dependencies.isEmpty
+                      ? 'None'
+                      : extension.dependencies.entries
+                            .map((entry) => _dependencyVersionRange(entry))
+                            .join(', '),
+                ),
+                _MetadataText(
+                  label: context.ventioText('native.ui.updated'),
+                  value: extension.updatedAtUtc
+                      .toLocal()
+                      .toString()
+                      .split('.')
+                      .first,
+                ),
+              ],
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: _busy ? null : _editExtension,
+                icon: const Icon(Icons.edit_outlined),
+                label: const VentioText('native.ui.edit_extension_details'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _permissionsCard(List<Map<String, dynamic>> definitions) {
+    final permissions = <String>{};
+    for (final metadata in definitions) {
+      final raw = metadata['permissions'];
+      if (raw is Map) permissions.addAll(raw.values.whereType<String>());
+    }
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            VentioText(
+              'native.ui.permissions_and_operations',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            const VentioText(
+              'native.ui.the_extension_declares_read_create_and_update_permission_keys_it_cannot',
+            ),
+            const SizedBox(height: 12),
+            if (permissions.isEmpty)
+              const VentioText(
+                'native.ui.add_a_doctype_to_define_permission_keys',
+              )
+            else
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final permission in permissions)
+                    Chip(
+                      avatar: const Icon(Icons.key_outlined, size: 16),
+                      label: Text(permission),
+                    ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _lifecycleCard(LocalExtension extension) {
+    final active = extension.state == ExtensionState.active;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 16,
+          runSpacing: 12,
+          children: [
+            SizedBox(
+              width: 540,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  VentioText(
+                    'native.ui.device_lifecycle',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    active
+                        ? 'Pages are active on this device. Disabling keeps local definitions and records.'
+                        : 'Activate this local draft to use its generated forms and records on this device.',
+                  ),
+                ],
+              ),
+            ),
+            Wrap(
+              spacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : _remove,
+                  icon: const Icon(Icons.delete_outline),
+                  label: const VentioText('native.ui.remove'),
+                ),
+                FilledButton.icon(
+                  onPressed: _busy ? null : _changeState,
+                  icon: Icon(
+                    active ? Icons.pause_circle_outline : Icons.play_arrow,
+                  ),
+                  label: Text(
+                    active ? 'Disable on device' : 'Activate on device',
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
