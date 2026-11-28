@@ -181,7 +181,7 @@ bool _recognizesContent(String type, Uint8List bytes) {
     case 'image/png':
       return bytes.length >= 45 &&
           _startsWith(bytes, const [137, 80, 78, 71, 13, 10, 26, 10]) &&
-          _startsWith(bytes.sublist(8), const [0, 0, 0, 13, 73, 72, 68, 82]) &&
+          _startsWith(Uint8List.sublistView(bytes, 8), const [0, 0, 0, 13, 73, 72, 68, 82]) &&
           _endsWith(bytes, const [0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130]);
     case 'image/jpeg':
       return bytes.length >= 4 &&
@@ -432,6 +432,8 @@ class LocalAttachmentStore {
       try {
         return await _database.transaction((txn) async {
           await _checkDirectories();
+          // Refuse new writes if previous orphan cleanup cannot complete.
+          await _reconcileLocked(txn);
           final rows = await txn.rawQuery(
             'SELECT COALESCE(SUM(byte_count), 0) AS used FROM attachments',
           );
@@ -615,32 +617,37 @@ class LocalAttachmentStore {
   /// Trusted maintenance API. Deletes only unreferenced managed files, never
   /// valid attachment data, unknown files or directories. No metadata removed.
   Future<int> reconcile() => _storage(
-    () => _database.transaction((txn) async {
-      await _checkDirectories();
-      final rows = await txn.query('attachments', columns: ['id']);
-      final committed = rows.map((row) => row['id'] as String).toSet();
-      var removed = 0;
-      await for (final entity in _files.list(followLinks: false)) {
-        final name = p.basename(entity.path);
-        if (!_wholeMatch(_managedPattern, name)) continue;
-        if (name.endsWith('.blob') && committed.contains(name.substring(0, 32))) {
-          continue;
-        }
-        final type = await FileSystemEntity.type(
-          entity.path,
-          followLinks: false,
-        );
-        if (type == FileSystemEntityType.file) {
-          await File(entity.path).delete();
-          removed++;
-        } else if (type == FileSystemEntityType.link) {
-          await Link(entity.path).delete();
-          removed++;
-        }
-      }
-      return removed;
-    }, exclusive: true),
+    () => _database.transaction(_reconcileLocked, exclusive: true),
   );
+
+  Future<int> _reconcileLocked(Transaction txn) async {
+    await _checkDirectories();
+    final rows = await txn.query('attachments', columns: ['id']);
+    final committed = rows.map((row) => row['id'] as String).toSet();
+    var removed = 0;
+    await for (final entity in _files.list(followLinks: false)) {
+      final name = p.basename(entity.path);
+      if (!_wholeMatch(_managedPattern, name)) continue;
+      if (name.endsWith('.blob') && committed.contains(name.substring(0, 32))) {
+        continue;
+      }
+      final type = await FileSystemEntity.type(
+        entity.path,
+        followLinks: false,
+      );
+      if (type == FileSystemEntityType.file) {
+        await File(entity.path).delete();
+        removed++;
+      } else if (type == FileSystemEntityType.link) {
+        await Link(entity.path).delete();
+        removed++;
+      } else if (type != FileSystemEntityType.notFound) {
+        // Do not descend into unexpected managed-name directories.
+        throw const AttachmentException(AttachmentError.unsafeStorage);
+      }
+    }
+    return removed;
+  }
 
   /// Explicit export into an existing caller-selected directory, no overwrite
   /// and no execution. An interrupted OS/process write may leave a partial
