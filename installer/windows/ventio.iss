@@ -59,6 +59,9 @@ UsePreviousAppDir=yes
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
+[Messages]
+ConfirmUninstall=Remove Ventio application files and Host services? Host data will be retained unless permanent deletion was selected.
+
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
 
@@ -81,6 +84,7 @@ Filename: "{app}\{#AppExeName}"; Description: "Launch Ventio"; WorkingDir: "{app
 [Code]
 var
   RemoveVentioHostData: Boolean;
+  HostRemovalRequired: Boolean;
   NativeMaintenanceHelper: String;
   NativeMaintenanceDirectory: String;
   HostFilesUpdateStarted: Boolean;
@@ -344,7 +348,7 @@ begin
   HostServicesStoppedForUpgrade := False;
 end;
 
-function ConfirmHostDataRemoval(var DeleteData: Boolean): Boolean; forward;
+function SelectHostDataRemoval(var DeleteData: Boolean): Boolean; forward;
 
 function IsSafeRemovalFailureCode(const Code: string): Boolean;
 var
@@ -368,15 +372,11 @@ end;
 
 function InitializeUninstall(): Boolean;
 var
-  ResultCode: Integer;
-  PowerShell: string;
   ScriptPath: string;
-  Parameters: string;
-  FailureCodePath: string;
-  FailureCode: string;
-  FailureCodeLines: TArrayOfString;
 begin
   Result := True;
+  HostRemovalRequired := False;
+  RemoveVentioHostData := False;
   ScriptPath := ExpandConstant('{app}\host-payload\setup\remove-host-installation.ps1');
   if not FileExists(ScriptPath) then begin
     if DirExists(ExpandConstant('{commonappdata}\Ventio')) or
@@ -390,81 +390,152 @@ begin
   if (not DirExists(ExpandConstant('{commonappdata}\Ventio'))) and
      (not RegKeyExists(HKLM, 'SYSTEM\CurrentControlSet\Services\VentioHost')) and
      (not RegKeyExists(HKLM, 'SYSTEM\CurrentControlSet\Services\VentioPostgres')) then exit;
-  RemoveVentioHostData := False;
-  if not UninstallSilent and
-     (DirExists(ExpandConstant('{commonappdata}\Ventio')) or
-      RegKeyExists(HKLM, 'SYSTEM\CurrentControlSet\Services\VentioHost') or
-      RegKeyExists(HKLM, 'SYSTEM\CurrentControlSet\Services\VentioPostgres')) then begin
-    if not ConfirmHostDataRemoval(RemoveVentioHostData) then begin
+  HostRemovalRequired := True;
+  if not UninstallSilent then begin
+    if not SelectHostDataRemoval(RemoveVentioHostData) then begin
       Result := False;
       exit;
     end;
   end;
+end;
+
+function IsSafeRemovalDiagnosticPath(const Path: string): Boolean;
+var
+  SetupDirectory: string;
+  FileName: string;
+  I: Integer;
+  C: Char;
+begin
+  Result := False;
+  SetupDirectory := ExpandConstant('{app}\host-payload\setup');
+  FileName := ExtractFileName(Path);
+  if (CompareText(ExtractFileDir(Path), SetupDirectory) <> 0) or
+     (Length(FileName) <> 50) or (Copy(FileName, 1, 14) <> 'remove-worker-') or
+     (Copy(FileName, 47, 4) <> '.log') then exit;
+  for I := 15 to 46 do begin
+    C := FileName[I];
+    if not (((C >= '0') and (C <= '9')) or
+            ((C >= 'a') and (C <= 'f')) or
+            ((C >= 'A') and (C <= 'F'))) then exit;
+  end;
+  Result := True;
+end;
+
+function RunHostRemovalPhase(const Phase: string; const StageName: string; DeleteData: Boolean): Boolean;
+var
+  ResultCode: Integer;
+  PowerShell: string;
+  ScriptPath: string;
+  Parameters: string;
+  FailureCodePath: string;
+  FailureCode: string;
+  FailureLogPath: string;
+  FailureCodeLines: TArrayOfString;
+  FailureMessage: string;
+begin
+  Result := False;
+  ScriptPath := ExpandConstant('{app}\host-payload\setup\remove-host-installation.ps1');
   PowerShell := ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe');
   FailureCodePath := ExpandConstant('{tmp}\ventio-host-removal-failure.txt');
   DeleteFile(FailureCodePath);
-  Parameters := '-NoLogo -NoProfile -NonInteractive -File "' + ScriptPath + '" -PayloadDirectory "' + ExpandConstant('{app}\host-payload') + '"';
-  if RemoveVentioHostData then Parameters := Parameters + ' -RemoveData';
+  Parameters := '-NoLogo -NoProfile -NonInteractive -File "' + ScriptPath + '" -PayloadDirectory "' + ExpandConstant('{app}\host-payload') + '" -Phase ' + Phase;
+  if DeleteData then Parameters := Parameters + ' -RemoveData';
   Parameters := Parameters + ' -FailureCodePath "' + FailureCodePath + '"';
-  if not Exec(PowerShell, Parameters, '', SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then begin
-    FailureCode := '';
-    if FileExists(FailureCodePath) then begin
-      if LoadStringsFromFile(FailureCodePath, FailureCodeLines) and
-         (GetArrayLength(FailureCodeLines) > 0) then
-        FailureCode := FailureCodeLines[0];
-    end;
+  if Exec(PowerShell, Parameters, '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0) then begin
     DeleteFile(FailureCodePath);
-    FailureCode := Trim(FailureCode);
-    if IsSafeRemovalFailureCode(FailureCode) then
-      MsgBox('Ventio could not safely complete Host removal. Uninstallation stopped; any Host data that was not removed remains on this device. Error code: ' + FailureCode + '. Retry the uninstall or contact an administrator.', mbError, MB_OK)
-    else
-      MsgBox('Ventio could not safely complete Host removal. Uninstallation stopped; any Host data that was not removed remains on this device. Retry the uninstall or contact an administrator.', mbError, MB_OK);
-    Result := False;
-  end else begin
-    DeleteFile(FailureCodePath);
+    Result := True;
+    exit;
+  end;
+
+  FailureCode := '';
+  FailureLogPath := '';
+  if FileExists(FailureCodePath) and LoadStringsFromFile(FailureCodePath, FailureCodeLines) then begin
+    if GetArrayLength(FailureCodeLines) > 0 then FailureCode := Trim(FailureCodeLines[0]);
+    if GetArrayLength(FailureCodeLines) > 1 then FailureLogPath := Trim(FailureCodeLines[1]);
+  end;
+  DeleteFile(FailureCodePath);
+  if not IsSafeRemovalFailureCode(FailureCode) then FailureCode := 'HOST_REMOVAL_FAILED';
+  FailureMessage := 'Ventio could not safely complete Host removal during ' + StageName + '. Uninstallation stopped; any Host data not removed remains on this device. Failure code: ' + FailureCode + '.';
+  if IsSafeRemovalDiagnosticPath(FailureLogPath) and FileExists(FailureLogPath) then
+    FailureMessage := FailureMessage + #13#10#13#10 + 'Diagnostic log: ' + FailureLogPath
+  else
+    FailureMessage := FailureMessage + #13#10#13#10 + 'No worker diagnostic log was created. The failure code and Task Scheduler result are available for troubleshooting.';
+  MsgBox(FailureMessage, mbError, MB_OK);
+end;
+
+procedure UpdateUninstallProgress(const Stage: string);
+begin
+  if not UninstallSilent then begin
+    UninstallProgressForm.StatusLabel.Caption := Stage;
+    UninstallProgressForm.Update;
   end;
 end;
 
-function ConfirmHostDataRemoval(var DeleteData: Boolean): Boolean;
+procedure InitializeUninstallProgressForm();
+begin
+  if not UninstallSilent then
+    UninstallProgressForm.StatusLabel.Caption := 'Preparing Ventio removal...';
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usUninstall then begin
+    if HostRemovalRequired then begin
+      UpdateUninstallProgress('Stopping Ventio Host and PostgreSQL services...');
+      if not RunHostRemovalPhase('stop-services', 'service shutdown', False) then Abort;
+      UpdateUninstallProgress('Removing Ventio Host and PostgreSQL services...');
+      if not RunHostRemovalPhase('remove-services', 'service removal', False) then Abort;
+      if RemoveVentioHostData then begin
+        UpdateUninstallProgress('Permanently removing Ventio Host data and backups...');
+        if not RunHostRemovalPhase('remove-data', 'Host data cleanup', True) then Abort;
+      end;
+    end;
+    UpdateUninstallProgress('Removing Ventio application files...');
+  end else if CurUninstallStep = usPostUninstall then begin
+    UpdateUninstallProgress('Ventio removal completed.');
+  end;
+end;
+
+function SelectHostDataRemoval(var DeleteData: Boolean): Boolean;
 var
   Form: TSetupForm;
   Description: TNewStaticText;
   DeleteCheckBox: TNewCheckBox;
-  UninstallButton: TNewButton;
+  ContinueButton: TNewButton;
   CancelButton: TNewButton;
   ButtonWidth: Integer;
   ButtonTop: Integer;
 begin
   Result := False;
   DeleteData := False;
-  Form := CreateCustomForm(520, 224, False, False);
+  Form := CreateCustomForm(520, 244, False, False);
   try
-    Form.Caption := 'Uninstall Ventio';
+    Form.Caption := 'Ventio Host data option';
     Form.BorderStyle := bsDialog;
     Form.BorderIcons := [biSystemMenu];
     Form.Position := poScreenCenter;
 
     Description := TNewStaticText.Create(Form);
     Description.Parent := Form;
-    Description.SetBounds(ScaleX(16), ScaleY(16), Form.ClientWidth - ScaleX(32), ScaleY(78));
+    Description.SetBounds(ScaleX(16), ScaleY(16), Form.ClientWidth - ScaleX(32), ScaleY(92));
     Description.AutoSize := False;
     Description.WordWrap := True;
-    Description.Caption := 'Ventio application files will be uninstalled and any Host services will be removed. The Host database, configuration, recovery evidence, diagnostics, backups, and other data under ProgramData\Ventio will stay on this device unless you select the option below. Deleting this data cannot be undone.';
+    Description.Caption := 'Choose what happens to Ventio Host data. If you continue and confirm the uninstall, application files and Host services will be removed. Host data, backups, configuration, and recovery evidence stay on this device unless you select permanent deletion below.';
 
     DeleteCheckBox := TNewCheckBox.Create(Form);
     DeleteCheckBox.Parent := Form;
-    DeleteCheckBox.SetBounds(ScaleX(16), ScaleY(108), Form.ClientWidth - ScaleX(32), ScaleY(28));
+    DeleteCheckBox.SetBounds(ScaleX(16), ScaleY(122), Form.ClientWidth - ScaleX(32), ScaleY(28));
     DeleteCheckBox.Caption := 'Permanently delete all Ventio Host data and backups';
     DeleteCheckBox.Checked := False;
 
-    ButtonWidth := Form.CalculateButtonWidth(['Uninstall', 'Cancel']);
+    ButtonWidth := Form.CalculateButtonWidth(['Continue to confirmation', 'Cancel']);
     ButtonTop := Form.ClientHeight - ScaleY(40);
 
-    UninstallButton := TNewButton.Create(Form);
-    UninstallButton.Parent := Form;
-    UninstallButton.Caption := 'Uninstall';
-    UninstallButton.SetBounds(Form.ClientWidth - ScaleX(16) - ButtonWidth * 2 - ScaleX(8), ButtonTop, ButtonWidth, ScaleY(26));
-    UninstallButton.ModalResult := mrOk;
+    ContinueButton := TNewButton.Create(Form);
+    ContinueButton.Parent := Form;
+    ContinueButton.Caption := 'Continue to confirmation';
+    ContinueButton.SetBounds(Form.ClientWidth - ScaleX(16) - ButtonWidth * 2 - ScaleX(8), ButtonTop, ButtonWidth, ScaleY(26));
+    ContinueButton.ModalResult := mrOk;
 
     CancelButton := TNewButton.Create(Form);
     CancelButton.Parent := Form;

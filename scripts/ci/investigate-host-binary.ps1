@@ -7,6 +7,10 @@ $repo = (Get-Location).Path
 $source = Join-Path $root 'source'
 $conventionalSource = Join-Path $root 'conventional-source'
 $original = 'fb341a78eca1bb897e2ce09f1271dae39bbd7d11'
+git cat-file -e ($original + '^{commit}') 2>$null
+if ($LASTEXITCODE -ne 0) {
+  throw "Frozen historical source $original is absent from this repository. Preserve the existing evidence; do not import history or substitute another commit."
+}
 git worktree add --detach $source $original
 if ($LASTEXITCODE -ne 0) { throw 'Frozen source checkout failed.' }
 git worktree add --detach $conventionalSource $original

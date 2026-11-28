@@ -1236,8 +1236,8 @@ class _WorkspacePageState extends State<WorkspacePage> {
                   color: Theme.of(context).colorScheme.primary,
                 ),
                 const SizedBox(height: 12),
-                Text(
-                  'No applications available',
+                VentioText(
+                  'native.ui.no_applications_available',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 6),
@@ -1250,7 +1250,7 @@ class _WorkspacePageState extends State<WorkspacePage> {
                   TextButton.icon(
                     onPressed: _busy ? null : _refresh,
                     icon: const Icon(Icons.refresh),
-                    label: const Text('Try again'),
+                    label: const VentioText('native.ui.try_again'),
                   ),
               ],
             ),

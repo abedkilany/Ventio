@@ -1515,4 +1515,30 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.account_lease_saved': 'Offline access duration saved.',
   'native.ui.account_lease_failed': 'Unable to save offline access duration.',
   'native.ui.account_username': 'Username',
+  'native.ui.product_name': 'Ventio',
+  'native.ui.secure_sign_out_retry': 'Retry secure sign out',
+  'native.ui.account_sign_in_guidance':
+      'Use your organization account to continue.',
+  'native.ui.account_offline_access_summary':
+      'Offline access is limited to your last verified session.',
+  'native.ui.account_device_and_account_setup': 'Device and account setup',
+  'native.ui.organization_id_label': 'Organization ID: {tenant}',
+  'native.ui.sidebar_preference_save_failed':
+      'Sidebar preference could not be saved.',
+  'native.ui.navigation_leave_page_title': 'Leave current page?',
+  'native.ui.navigation_leave_page_warning':
+      'Unsaved changes on this page may be lost.',
+  'native.ui.navigation_stay': 'Stay',
+  'native.ui.navigation_leave_page': 'Leave page',
+  'native.ui.workspace_section_title': 'WORKSPACE',
+  'native.ui.account_and_sign_in': 'Account and sign-in',
+  'native.ui.sign_out': 'Sign out',
+  'native.ui.close_navigation': 'Close navigation',
+  'native.ui.hide_navigation': 'Hide navigation',
+  'native.ui.open_navigation_keyboard_shortcut': 'Open navigation (Ctrl+B)',
+  'native.ui.refresh_workspace': 'Refresh workspace',
+  'native.ui.account_menu': 'Account menu',
+  'native.ui.no_applications_available': 'No applications available',
+  'native.ui.sync_embedded_explanation':
+      'Review local operations and Host confirmations.',
 };

@@ -2,7 +2,10 @@ param(
   [string] $PayloadDirectory = (Join-Path $env:ProgramFiles 'Ventio\host-payload'),
   [switch] $RemoveData,
   [switch] $SystemWorker,
+  [ValidateSet('all', 'stop-services', 'remove-services', 'remove-data')]
+  [string] $Phase = 'all',
   [string] $StatusPath,
+  [string] $DiagnosticPath,
   [string] $FailureCodePath
 )
 
@@ -21,6 +24,7 @@ $systemDirectory = [IO.Path]::GetFullPath([Environment]::GetFolderPath([Environm
 $systemPowerShell = Join-Path $systemDirectory 'WindowsPowerShell\v1.0\powershell.exe'
 $sc = Join-Path $systemDirectory 'sc.exe'
 $takeown = Join-Path $systemDirectory 'takeown.exe'
+$script:SystemWorkerDiagnosticPath = ''
 
 function Get-ValidatedService([string] $Name, [string] $Account, [string] $Executable, [string] $DataPath) {
   $service = Get-CimInstance -ClassName Win32_Service -Filter "Name='$Name'" -ErrorAction SilentlyContinue
@@ -444,6 +448,10 @@ function ConvertTo-WindowsCommandLineArgument([string] $Value) {
   return '"' + $escaped + '"'
 }
 
+function ConvertTo-PowerShellSingleQuotedLiteral([string] $Value) {
+  return "'" + $Value.Replace("'", "''") + "'"
+}
+
 function Assert-NoReparseWithinBoundary([string] $Path, [string] $Boundary) {
   $fullPath = [IO.Path]::GetFullPath($Path)
   $boundaryPath = [IO.Path]::GetFullPath($Boundary).TrimEnd('\')
@@ -535,7 +543,35 @@ function Write-SystemWorkerStatus([string] $State, [string] $FailureCode) {
   }
 }
 
-function Write-RemovalFailureCode([string] $FailureCode) {
+function Write-SystemWorkerDiagnostic(
+  [string] $Path,
+  [string] $Event,
+  [string] $FailureCode,
+  [string] $Message
+) {
+  try {
+    $statusDirectory = [IO.Path]::GetFullPath((Join-Path $payload 'setup'))
+    $fullPath = [IO.Path]::GetFullPath($Path)
+    $prefix = $statusDirectory.TrimEnd('\') + '\'
+    if (-not $fullPath.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) -or
+        [IO.Path]::GetFileName($fullPath) -notmatch '^remove-worker-[0-9a-f]{32}\.log$') {
+      return
+    }
+    $safeMessage = [regex]::Replace([string]$Message, '\s+', ' ').Trim()
+    if ($safeMessage.Length -gt 2048) { $safeMessage = $safeMessage.Substring(0, 2048) }
+    $entry = [ordered]@{
+      utc = [DateTime]::UtcNow.ToString('o')
+      phase = $Phase
+      event = $Event
+      failureCode = $FailureCode
+      message = $safeMessage
+    }
+    $line = ConvertTo-Json -InputObject $entry -Compress
+    [IO.File]::AppendAllText($fullPath, $line + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+  } catch { }
+}
+
+function Write-RemovalFailureCode([string] $FailureCode, [string] $WorkerDiagnosticPath) {
   try {
     if ([string]::IsNullOrWhiteSpace($FailureCodePath) -or
         $FailureCode -notmatch '^(HOST|POSTGRES)_[A-Z0-9_]{1,96}$') { return }
@@ -543,7 +579,17 @@ function Write-RemovalFailureCode([string] $FailureCode) {
     $temporaryPrefix = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\') + '\'
     if (-not $fullPath.StartsWith($temporaryPrefix, [StringComparison]::OrdinalIgnoreCase) -or
         [IO.Path]::GetFileName($fullPath) -cne 'ventio-host-removal-failure.txt') { return }
-    $bytes = [Text.Encoding]::ASCII.GetBytes($FailureCode)
+    $lines = @($FailureCode)
+    if (-not [string]::IsNullOrWhiteSpace($WorkerDiagnosticPath)) {
+      $diagnosticsDirectory = [IO.Path]::GetFullPath((Join-Path $payload 'setup')).TrimEnd('\') + '\'
+      $fullDiagnosticPath = [IO.Path]::GetFullPath($WorkerDiagnosticPath)
+      if ($fullDiagnosticPath.StartsWith($diagnosticsDirectory, [StringComparison]::OrdinalIgnoreCase) -and
+          [IO.Path]::GetFileName($fullDiagnosticPath) -match '^remove-worker-[0-9a-f]{32}\.log$' -and
+          (Test-Path -LiteralPath $fullDiagnosticPath -PathType Leaf)) {
+        $lines += $fullDiagnosticPath
+      }
+    }
+    $bytes = [Text.Encoding]::ASCII.GetBytes(($lines -join [Environment]::NewLine))
     $stream = [IO.File]::Open($fullPath, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::Read)
     try { $stream.Write($bytes, 0, $bytes.Length) } finally { $stream.Dispose() }
   } catch { }
@@ -552,40 +598,90 @@ function Write-RemovalFailureCode([string] $FailureCode) {
 function Assert-SystemWorkerRequest {
   $statusDirectory = [IO.Path]::GetFullPath((Join-Path $payload 'setup'))
   $fullStatusPath = [IO.Path]::GetFullPath($StatusPath)
+  $fullDiagnosticPath = [IO.Path]::GetFullPath($DiagnosticPath)
   $prefix = $statusDirectory.TrimEnd('\') + '\'
   if (-not $SystemWorker -or -not $RemoveData -or
+      $Phase -notin @('all', 'remove-data') -or
       [Security.Principal.WindowsIdentity]::GetCurrent().User.Value -cne 'S-1-5-18' -or
       -not $fullStatusPath.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) -or
       [IO.Path]::GetFileName($fullStatusPath) -notmatch '^remove-status-[0-9a-f]{32}\.json$' -or
-      (Test-Path -LiteralPath $fullStatusPath)) {
+      -not $fullDiagnosticPath.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) -or
+      [IO.Path]::GetFileName($fullDiagnosticPath) -notmatch '^remove-worker-[0-9a-f]{32}\.log$' -or
+      (Test-Path -LiteralPath $fullStatusPath) -or
+      (Test-Path -LiteralPath $fullDiagnosticPath)) {
     throw 'HOST_REMOVAL_SYSTEM_WORKER_REQUEST_INVALID'
   }
   Assert-TrustedRemovalScript
 }
 
-function Invoke-SystemRemovalWorker {
+function Get-SystemWorkerCompletionFailureCode(
+  [string] $TaskState,
+  [DateTime] $LastRunTime,
+  [long] $LastTaskResult
+) {
+  # Each worker has a fresh GUID task name. Ready plus a populated LastRunTime
+  # means this invocation has finished. LastRunTime is the run's start time,
+  # stored to whole seconds; comparing it with a millisecond parent timestamp
+  # can miss a same-second start and leave the parent waiting until its timeout.
+  if ($TaskState -cne 'Ready' -or $LastRunTime.Year -le 2020) { return $null }
+  if ($LastTaskResult -eq 0) { return 'HOST_REMOVAL_SYSTEM_WORKER_RESULT_MISSING' }
+  $unsignedResult = [uint32]($LastTaskResult -band 0xFFFFFFFFL)
+  if ($unsignedResult -eq 1) { return 'HOST_REMOVAL_SYSTEM_WORKER_EXITED_1' }
+  return 'HOST_REMOVAL_SYSTEM_WORKER_EXITED_' + $unsignedResult.ToString('X8')
+}
+
+function Invoke-SystemRemovalWorker([string] $WorkerPhase) {
   Assert-TrustedRemovalScript
   $statusDirectory = [IO.Path]::GetFullPath((Join-Path $payload 'setup'))
-  $statusPath = Join-Path $statusDirectory ('remove-status-' + [guid]::NewGuid().ToString('N') + '.json')
+  $workerId = [guid]::NewGuid().ToString('N')
+  $statusPath = Join-Path $statusDirectory ('remove-status-' + $workerId + '.json')
+  $diagnosticPath = Join-Path $statusDirectory ('remove-worker-' + $workerId + '.log')
+  $script:SystemWorkerDiagnosticPath = $diagnosticPath
   $taskName = 'Ventio.HostRemoval.' + [guid]::NewGuid().ToString('N')
   if (-not (Test-Path -LiteralPath $systemPowerShell -PathType Leaf)) { throw 'HOST_REMOVAL_SYSTEM_WORKER_UNAVAILABLE' }
 
-  $arguments = @(
-    '-NoLogo', '-NoProfile', '-NonInteractive',
-    '-File', (ConvertTo-WindowsCommandLineArgument $removalScriptPath),
-    '-PayloadDirectory', (ConvertTo-WindowsCommandLineArgument $payload),
-    '-RemoveData', '-SystemWorker', '-StatusPath', (ConvertTo-WindowsCommandLineArgument $statusPath)
-  ) -join ' '
+  $scriptInvocation = '& {0} -PayloadDirectory {1} -RemoveData -SystemWorker -Phase {2} -StatusPath {3} -DiagnosticPath {4}' -f `
+    (ConvertTo-PowerShellSingleQuotedLiteral $removalScriptPath),
+    (ConvertTo-PowerShellSingleQuotedLiteral $payload),
+    (ConvertTo-PowerShellSingleQuotedLiteral $WorkerPhase),
+    (ConvertTo-PowerShellSingleQuotedLiteral $statusPath),
+    (ConvertTo-PowerShellSingleQuotedLiteral $diagnosticPath)
+  $runner = @'
+$ErrorActionPreference = 'Stop'
+try {
+  __VENTIO_WORKER_INVOKE__
+} catch {
+  $failureMessage = $_.Exception.GetType().FullName + ': ' + $_.Exception.Message
+  if ($failureMessage.Length -gt 2048) { $failureMessage = $failureMessage.Substring(0, 2048) }
+  $entry = [ordered]@{
+    utc = [DateTime]::UtcNow.ToString('o')
+    phase = __VENTIO_PHASE__
+    event = 'worker-bootstrap-failed'
+    failureCode = 'HOST_REMOVAL_SYSTEM_WORKER_BOOTSTRAP_FAILED'
+    message = [regex]::Replace($failureMessage, '\s+', ' ').Trim()
+  }
+  try {
+    $line = ConvertTo-Json -InputObject $entry -Compress
+    [IO.File]::AppendAllText(__VENTIO_DIAGNOSTIC__, $line + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+  } catch { }
+  exit 1
+}
+'@
+  $runner = $runner.Replace('__VENTIO_WORKER_INVOKE__', $scriptInvocation)
+  $runner = $runner.Replace('__VENTIO_PHASE__', (ConvertTo-PowerShellSingleQuotedLiteral $WorkerPhase))
+  $runner = $runner.Replace('__VENTIO_DIAGNOSTIC__', (ConvertTo-PowerShellSingleQuotedLiteral $diagnosticPath))
+  $encodedRunner = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($runner))
+  $arguments = '-NoLogo -NoProfile -NonInteractive -EncodedCommand ' + $encodedRunner
   $action = New-ScheduledTaskAction -Execute $systemPowerShell -Argument $arguments -WorkingDirectory $payload
   $principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
-  $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Hours 1) -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-  $registered = $false
-  $startedAt = [DateTime]::Now
+  $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 20) -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+  $workerFailureCode = $null
+  $cleanupFailure = $false
+  $workerStartDeadline = [DateTime]::UtcNow.AddSeconds(15)
   try {
     Register-ScheduledTask -TaskName $taskName -Action $action -Principal $principal -Settings $settings -Force -ErrorAction Stop | Out-Null
-    $registered = $true
     Start-ScheduledTask -TaskName $taskName -ErrorAction Stop
-    $deadline = [DateTime]::UtcNow.AddHours(1)
+    $deadline = [DateTime]::UtcNow.AddMinutes(15)
     while ([DateTime]::UtcNow -lt $deadline) {
       if (Test-Path -LiteralPath $statusPath -PathType Leaf) {
         $result = Get-Content -LiteralPath $statusPath -Raw -ErrorAction Stop | ConvertFrom-Json
@@ -598,24 +694,45 @@ function Invoke-SystemRemovalWorker {
           }
           throw 'HOST_REMOVAL_SYSTEM_WORKER_FAILED'
         }
-        return
+        break
       }
       $task = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
-      if ($task -and $task.State -eq 'Ready' -and [DateTime]::Now -ge $startedAt.AddSeconds(10)) {
+      if (-not $task) {
+        throw 'HOST_REMOVAL_SYSTEM_WORKER_TASK_MISSING'
+      }
+      if ($task.State -eq 'Ready') {
         $taskInfo = Get-ScheduledTaskInfo -TaskName $taskName -ErrorAction SilentlyContinue
-        if ($taskInfo -and $taskInfo.LastRunTime -ge $startedAt) {
-          throw 'HOST_REMOVAL_SYSTEM_WORKER_RESULT_MISSING'
+        if ($taskInfo) {
+          $completedFailureCode = Get-SystemWorkerCompletionFailureCode `
+            ([string]$task.State) ([DateTime]$taskInfo.LastRunTime) ([long]$taskInfo.LastTaskResult)
+          if ($completedFailureCode) {
+            $exitDiagnostic = 'TaskState={0}; LastRunTime={1:o}; LastTaskResult={2}' -f `
+              $task.State, $taskInfo.LastRunTime, $taskInfo.LastTaskResult
+            Write-SystemWorkerDiagnostic $diagnosticPath 'worker-exited-without-status' $completedFailureCode $exitDiagnostic
+            throw $completedFailureCode
+          }
+          if ([DateTime]::UtcNow -ge $workerStartDeadline -and $taskInfo.LastRunTime.Year -le 2020) {
+            Write-SystemWorkerDiagnostic $diagnosticPath 'worker-did-not-start' 'HOST_REMOVAL_SYSTEM_WORKER_DID_NOT_START' 'Task remained Ready without a recorded run.'
+            throw 'HOST_REMOVAL_SYSTEM_WORKER_DID_NOT_START'
+          }
         }
       }
       Start-Sleep -Milliseconds 500
     }
-    throw 'HOST_REMOVAL_SYSTEM_WORKER_TIMEOUT'
+    if (-not (Test-Path -LiteralPath $statusPath -PathType Leaf)) {
+      throw 'HOST_REMOVAL_SYSTEM_WORKER_TIMEOUT'
+    }
+  } catch {
+    $workerFailureCode = [string]$_.Exception.Message
+    if ($workerFailureCode -notmatch '^(HOST|POSTGRES)_[A-Z0-9_]{1,96}$') {
+      $workerFailureCode = 'HOST_REMOVAL_SYSTEM_WORKER_FAILED'
+    }
   }
   finally {
     try {
-      if ($registered) {
-        $task = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
-        if ($task -and $task.State -ne 'Ready') {
+      $task = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
+      if ($task) {
+        if ($task.State -ne 'Ready') {
           try { Stop-ScheduledTask -TaskName $taskName -ErrorAction Stop } catch { }
           $stopDeadline = [DateTime]::UtcNow.AddSeconds(10)
           while ([DateTime]::UtcNow -lt $stopDeadline) {
@@ -627,23 +744,64 @@ function Invoke-SystemRemovalWorker {
         try {
           Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction Stop
         } catch {
-          throw 'HOST_REMOVAL_SYSTEM_TASK_CLEANUP_FAILED'
+          $cleanupFailure = $true
+          Write-SystemWorkerDiagnostic $diagnosticPath 'task-cleanup-failed' 'HOST_REMOVAL_SYSTEM_TASK_CLEANUP_FAILED' $_.Exception.Message
         }
         if (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue) {
-          throw 'HOST_REMOVAL_SYSTEM_TASK_CLEANUP_FAILED'
+          $cleanupFailure = $true
+          Write-SystemWorkerDiagnostic $diagnosticPath 'task-cleanup-failed' 'HOST_REMOVAL_SYSTEM_TASK_CLEANUP_FAILED' 'Scheduled task remains registered after unregister.'
         }
       }
+    } catch {
+      $cleanupFailure = $true
+      Write-SystemWorkerDiagnostic $diagnosticPath 'task-cleanup-failed' 'HOST_REMOVAL_SYSTEM_TASK_CLEANUP_FAILED' $_.Exception.Message
     } finally {
-      if (Test-Path -LiteralPath $statusPath -PathType Leaf) {
-        Remove-Item -LiteralPath $statusPath -Force -ErrorAction SilentlyContinue
+      try {
+        if (Test-Path -LiteralPath $statusPath -PathType Leaf) {
+          Remove-Item -LiteralPath $statusPath -Force -ErrorAction Stop
+        }
+        if (Test-Path -LiteralPath $statusPath -PathType Leaf) {
+          throw 'HOST_REMOVAL_STATUS_CLEANUP_FAILED'
+        }
+      } catch {
+        $cleanupFailure = $true
+        Write-SystemWorkerDiagnostic $diagnosticPath 'status-cleanup-failed' 'HOST_REMOVAL_SYSTEM_TASK_CLEANUP_FAILED' $_.Exception.Message
+      }
+      $statusPrefix = [IO.Path]::GetFileName($statusPath) + '.*.tmp'
+      try {
+        $temporaryStatusFiles = @(Get-ChildItem -LiteralPath $statusDirectory -Filter $statusPrefix -File -ErrorAction SilentlyContinue)
+        foreach ($temporaryStatusFile in $temporaryStatusFiles) {
+          Remove-Item -LiteralPath $temporaryStatusFile.FullName -Force -ErrorAction Stop
+        }
+        if (@(Get-ChildItem -LiteralPath $statusDirectory -Filter $statusPrefix -File -ErrorAction SilentlyContinue).Count -gt 0) {
+          throw 'HOST_REMOVAL_STATUS_TEMP_CLEANUP_FAILED'
+        }
+      } catch {
+        $cleanupFailure = $true
+        Write-SystemWorkerDiagnostic $diagnosticPath 'status-temp-cleanup-failed' 'HOST_REMOVAL_SYSTEM_TASK_CLEANUP_FAILED' $_.Exception.Message
+      }
+      if (-not $workerFailureCode -and -not $cleanupFailure -and
+          (Test-Path -LiteralPath $diagnosticPath -PathType Leaf)) {
+        try {
+          Remove-Item -LiteralPath $diagnosticPath -Force -ErrorAction Stop
+          if (Test-Path -LiteralPath $diagnosticPath -PathType Leaf) { throw 'HOST_REMOVAL_DIAGNOSTIC_CLEANUP_FAILED' }
+        } catch {
+          $cleanupFailure = $true
+          Write-SystemWorkerDiagnostic $diagnosticPath 'diagnostic-cleanup-failed' 'HOST_REMOVAL_SYSTEM_TASK_CLEANUP_FAILED' $_.Exception.Message
+        }
       }
     }
   }
+  if ($workerFailureCode) { throw $workerFailureCode }
+  if ($cleanupFailure) { throw 'HOST_REMOVAL_SYSTEM_TASK_CLEANUP_FAILED' }
 }
 
-function Invoke-HostRemoval {
+function Invoke-HostRemoval([string] $Operation) {
   if (-not $payload.Equals($expectedPayload, [StringComparison]::OrdinalIgnoreCase)) {
     throw 'HOST_PAYLOAD_PATH_INVALID'
+  }
+  if ($Operation -notin @('all', 'stop-services', 'remove-services', 'remove-data')) {
+    throw 'HOST_REMOVAL_OPERATION_INVALID'
   }
   $principal = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
   if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
@@ -661,27 +819,51 @@ function Invoke-HostRemoval {
     [void](Assert-PrivateProductRoot $programDataVentio)
   }
 
-  Remove-ValidatedLanFirewallRule (Join-Path $payload 'ventio_host.exe')
-  if ($hostService) { Stop-ValidatedService 'VentioHost' }
-  if ($postgres) { Stop-ValidatedService 'VentioPostgres' }
-  $servicesToRemove = @()
-  if ($hostService) { $servicesToRemove += 'VentioHost' }
-  if ($postgres) { $servicesToRemove += 'VentioPostgres' }
-  foreach ($name in $servicesToRemove) {
-    & $sc delete $name | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw 'HOST_SERVICE_REMOVAL_FAILED' }
-  }
-  if ($servicesToRemove.Count -gt 0) {
-    $deadline = [DateTime]::UtcNow.AddSeconds(30)
-    while ($true) {
-      $remaining = @(Get-CimInstance -ClassName Win32_Service | Where-Object { $_.Name -in @('VentioHost', 'VentioPostgres') })
-      if ($remaining.Count -eq 0) { break }
-      if ([DateTime]::UtcNow -ge $deadline) { throw 'HOST_SERVICE_REMOVAL_TIMEOUT' }
-      Start-Sleep -Milliseconds 500
+  if ($Operation -in @('all', 'stop-services')) {
+    Remove-ValidatedLanFirewallRule (Join-Path $payload 'ventio_host.exe')
+    if ($hostService) { Stop-ValidatedService 'VentioHost' }
+    if ($postgres) { Stop-ValidatedService 'VentioPostgres' }
+    if ($Operation -eq 'stop-services') {
+      Write-Output 'HOST_SERVICES_STOPPED'
+      return
     }
   }
 
-  if ($RemoveData) {
+  if ($Operation -eq 'remove-services') {
+    if (($hostService -and $hostService.State -cne 'Stopped') -or
+        ($postgres -and $postgres.State -cne 'Stopped')) {
+      throw 'HOST_SERVICE_NOT_STOPPED'
+    }
+  }
+  if ($Operation -eq 'remove-data') {
+    if (-not $RemoveData) { throw 'HOST_DATA_REMOVAL_NOT_REQUESTED' }
+    if ($hostService -or $postgres) { throw 'HOST_SERVICES_STILL_PRESENT' }
+  }
+
+  $servicesToRemove = @()
+  if ($hostService) { $servicesToRemove += 'VentioHost' }
+  if ($postgres) { $servicesToRemove += 'VentioPostgres' }
+  if ($Operation -in @('all', 'remove-services')) {
+    foreach ($name in $servicesToRemove) {
+      & $sc delete $name | Out-Null
+      if ($LASTEXITCODE -ne 0) { throw 'HOST_SERVICE_REMOVAL_FAILED' }
+    }
+    if ($servicesToRemove.Count -gt 0) {
+      $deadline = [DateTime]::UtcNow.AddSeconds(30)
+      while ($true) {
+        $remaining = @(Get-CimInstance -ClassName Win32_Service | Where-Object { $_.Name -in @('VentioHost', 'VentioPostgres') })
+        if ($remaining.Count -eq 0) { break }
+        if ([DateTime]::UtcNow -ge $deadline) { throw 'HOST_SERVICE_REMOVAL_TIMEOUT' }
+        Start-Sleep -Milliseconds 500
+      }
+    }
+    if ($Operation -eq 'remove-services') {
+      Write-Output 'HOST_SERVICES_REMOVED_DATA_RETAINED'
+      return
+    }
+  }
+
+  if ($Operation -eq 'remove-data' -or ($Operation -eq 'all' -and $RemoveData)) {
     Repair-PrivateProductDirectoryForRemoval $programDataVentio
     Assert-PrivateProductDirectory $programDataVentio
     if (Assert-PrivateProductRoot $programDataVentio) {
@@ -696,8 +878,11 @@ function Invoke-HostRemoval {
 try {
   if ($SystemWorker) {
     try {
+      Write-SystemWorkerDiagnostic $DiagnosticPath 'worker-started' $null ('Identity={0}; Phase={1}' -f [Security.Principal.WindowsIdentity]::GetCurrent().User.Value, $Phase)
       Assert-SystemWorkerRequest
-      Invoke-HostRemoval
+      Write-SystemWorkerDiagnostic $DiagnosticPath 'request-validated' $null 'SYSTEM identity and trusted removal paths validated.'
+      Invoke-HostRemoval $Phase
+      Write-SystemWorkerDiagnostic $DiagnosticPath 'operation-completed' $null 'Host removal operation completed.'
       Write-SystemWorkerStatus 'complete' $null
       exit 0
     } catch {
@@ -705,6 +890,9 @@ try {
       if ($failureCode -notmatch '^(HOST|POSTGRES)_[A-Z0-9_]{1,96}$') {
         $failureCode = 'HOST_REMOVAL_SYSTEM_WORKER_FAILED'
       }
+      $failureMessage = $_.Exception.GetType().FullName + ': ' + $_.Exception.Message
+      if ($failureMessage.Length -gt 2048) { $failureMessage = $failureMessage.Substring(0, 2048) }
+      Write-SystemWorkerDiagnostic $DiagnosticPath 'worker-failed' $failureCode $failureMessage
       try { Write-SystemWorkerStatus 'failed' $failureCode } catch { }
       exit 1
     }
@@ -715,18 +903,18 @@ try {
     if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
       throw 'HOST_UNINSTALL_ADMIN_ELEVATION_REQUIRED'
     }
-    Invoke-SystemRemovalWorker
+    Invoke-SystemRemovalWorker $Phase
     exit 0
   }
 
-  Invoke-HostRemoval
+  Invoke-HostRemoval $Phase
   exit 0
 } catch {
   $failureCode = [string]$_.Exception.Message
   if ($failureCode -notmatch '^(HOST|POSTGRES)_[A-Z0-9_]{1,96}$') {
     $failureCode = 'HOST_REMOVAL_FAILED'
   }
-  Write-RemovalFailureCode $failureCode
+  Write-RemovalFailureCode $failureCode $script:SystemWorkerDiagnosticPath
   Write-Error $failureCode
   exit 1
 }

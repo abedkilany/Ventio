@@ -13,7 +13,7 @@ $hostCertificateTrust = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'trust
 $hostPinnedTls = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'ventio-pinned-tls.psm1') -Raw
 $hostProvisioning = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'provision-host-installation.ps1') -Raw
 $localHostEngine = Get-Content -LiteralPath (Join-Path $repoRoot 'packages\ventio_host_api\bin\local_host.dart') -Raw
-$hostLanInfo = Get-Content -LiteralPath (Join-Path $repoRoot 'packages\ventio_native_client\lib\src\host_lan_info.dart') -Raw
+$hostLanInfo = Get-Content -LiteralPath (Join-Path $repoRoot 'packages\ventio_native_client\lib\src\host\host_lan_info.dart') -Raw
 $hostServiceStop = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'stop-host-services.ps1') -Raw
 $hostRemoval = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'remove-host-installation.ps1') -Raw
 $databaseUpgrade = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'upgrade-host-database.ps1') -Raw
@@ -26,10 +26,10 @@ $setupBroker = Get-Content -LiteralPath (Join-Path $repoRoot 'installer\windows\
 $setupBrokerProject = Get-Content -LiteralPath (Join-Path $repoRoot 'installer\windows\setup-broker\VentioSetupBroker.csproj') -Raw
 $setupBrokerManifest = Get-Content -LiteralPath (Join-Path $repoRoot 'installer\windows\setup-broker\VentioSetupBroker.manifest') -Raw
 $runnerManifest = Get-Content -LiteralPath (Join-Path $repoRoot 'packages\ventio_native_client\windows\runner\runner.exe.manifest') -Raw
-$hostSetupCoordinator = Get-Content -LiteralPath (Join-Path $repoRoot 'packages\ventio_native_client\lib\src\host_setup.dart') -Raw
-$firstRunPage = Get-Content -LiteralPath (Join-Path $repoRoot 'packages\ventio_native_client\lib\src\first_run_setup_page.dart') -Raw
+$hostSetupCoordinator = Get-Content -LiteralPath (Join-Path $repoRoot 'packages\ventio_native_client\lib\src\host\host_setup.dart') -Raw
+$firstRunPage = Get-Content -LiteralPath (Join-Path $repoRoot 'packages\ventio_native_client\lib\src\platform\onboarding\first_run_setup_page.dart') -Raw
 $nativeApp = Get-Content -LiteralPath (Join-Path $repoRoot 'packages\ventio_native_client\lib\main.dart') -Raw
-$nativeHostSetup = Get-Content -LiteralPath (Join-Path $repoRoot 'packages\ventio_native_client\lib\src\host_setup_windows.dart') -Raw
+$nativeHostSetup = Get-Content -LiteralPath (Join-Path $repoRoot 'packages\ventio_native_client\lib\src\host\host_setup_windows.dart') -Raw
 $payloadBuilder = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'build-host-payload.ps1') -Raw
 $installerBuilder = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'build-windows-installer.ps1') -Raw
 $installerValidator = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'validate-unified-installer.ps1') -Raw
@@ -107,7 +107,21 @@ Assert-Contract ($hostLanListener.Contains('HOST_LAN_HOST_SERVICE_MUST_BE_STOPPE
 Assert-Contract ($hostLanListener -notmatch 'SkipCertificateCheck|TrustAllCerts') 'HOST_LAN_SETUP_MUST_NOT_DISABLE_CERTIFICATE_VALIDATION'
 Assert-Contract ($hostLanListener.Contains('Read-HostLanCertificate') -and $hostLanListener.Contains('[Convert]::FromBase64String') -and $hostLanListener -notmatch 'X509Certificate2\]::CreateFromPemFile') 'HOST_LAN_TLS_SELF_TEST_MUST_SUPPORT_WINDOWS_POWERSHELL_5'
 Assert-Contract ($hostLanListener.Contains("Stop-ValidatedService 'VentioHost'") -and $hostLanListener.Contains('HOST_LAN_ROLLBACK_LISTENER_STILL_BOUND')) 'HOST_LAN_ROLLBACK_MUST_RESTART_HOST_AFTER_RESTORING_LOCAL_CONFIG'
-Assert-Contract ($installerSource -match '(?s)function InitializeUninstall.*?remove-host-installation\.ps1.*?-RemoveData') 'HOST_UNINSTALL_MUST_OFFER_EXPLICIT_DATA_REMOVAL'
+$initializeUninstallBlock = [regex]::Match($installerSource, '(?s)function InitializeUninstall\(\): Boolean;(.*?)\nend;\s*\nfunction IsSafeRemovalDiagnosticPath')
+$uninstallPhaseEventIndex = $installerSource.IndexOf('procedure CurUninstallStepChanged', [StringComparison]::Ordinal)
+$uninstallPhaseRunIndex = $installerSource.IndexOf('RunHostRemovalPhase(', $uninstallPhaseEventIndex, [StringComparison]::Ordinal)
+$uninstallPhaseAbortIndex = $installerSource.IndexOf('Abort', $uninstallPhaseRunIndex, [StringComparison]::Ordinal)
+Assert-Contract ($initializeUninstallBlock.Success -and
+  $initializeUninstallBlock.Groups[1].Value.Contains('SelectHostDataRemoval') -and
+  $initializeUninstallBlock.Groups[1].Value -notmatch 'Exec\(|RunHostRemovalPhase\(' -and
+  $uninstallPhaseEventIndex -ge 0 -and $uninstallPhaseRunIndex -gt $uninstallPhaseEventIndex) 'HOST_UNINSTALL_MUST_CONFIRM_BEFORE_RUNNING_REMOVAL_PHASES'
+Assert-Contract ($initializeUninstallBlock.Success -and $initializeUninstallBlock.Groups[1].Value.Contains('Result := False') -and
+  $uninstallPhaseAbortIndex -gt $uninstallPhaseRunIndex) 'HOST_UNINSTALL_MUST_ALLOW_CANCELLATION_BEFORE_MUTATION_AND_STOP_ON_PHASE_FAILURE'
+Assert-Contract ($installerSource -match '(?s)function RunHostRemovalPhase.*?-Phase \x27 \+ Phase.*?FailureCodePath') 'HOST_UNINSTALL_MUST_RUN_EXPLICIT_REMOVAL_PHASES_AFTER_CONFIRMATION'
+Assert-Contract ($installerSource.Contains('service shutdown') -and $installerSource.Contains('service removal') -and
+  $installerSource.Contains('Host data cleanup') -and $installerSource.Contains('Removing Ventio application files')) 'HOST_UNINSTALL_PROGRESS_MUST_REPORT_REAL_REMOVAL_STAGES'
+Assert-Contract ($installerSource.Contains('ConfirmUninstall=Remove Ventio application files and Host services?') -and
+  $installerSource.Contains('Continue to confirmation')) 'HOST_UNINSTALL_MUST_HAVE_ONE_CLEAR_CONFIRMATION_AND_A_SEPARATE_DATA_CHOICE'
 Assert-Contract ($installerSource -match "(?s)function InitializeUninstall.*?if not FileExists\(ScriptPath\).*?RegKeyExists\(HKLM, 'SYSTEM\\CurrentControlSet\\Services\\VentioHost'\).*?Result := False") 'HOST_UNINSTALL_MUST_STOP_IF_SERVICE_REMOVAL_HELPER_IS_MISSING'
 Assert-Contract ($postgresProvisioner.Contains("Join-Path `$env:ProgramFiles 'Ventio'")) 'POSTGRES_PROVISIONER_PROGRAM_FILES_BOUNDARY_MISSING'
 Assert-Contract ($postgresProvisioner.Contains('$pgRoot.StartsWith((Join-Path $env:ProgramFiles ''Ventio\''), [StringComparison]::OrdinalIgnoreCase)')) 'POSTGRES_APPLY_MUST_ENFORCE_PRODUCT_PAYLOAD_BOUNDARY'
@@ -160,6 +174,18 @@ Assert-Contract ($hostServiceStop.Contains('Read-HostMigrationCredential')) 'HOS
 Assert-Contract ($hostServiceStop.Contains('HOST_POSTGRES_STOPPED_FOR_INCOMPLETE_INSTALL_RECOVERY')) 'HOST_POSTGRES_ONLY_RECOVERY_STOP_MUST_BE_AUDITABLE'
 Assert-Contract ($hostRemoval.Contains('HOST_SERVICES_REMOVED_DATA_RETAINED')) 'HOST_UNINSTALL_MUST_SUPPORT_DATA_RETENTION'
 Assert-Contract ($hostRemoval.Contains('HOST_SERVICES_REMOVED_AND_DATA_DELETED')) 'HOST_UNINSTALL_MUST_SUPPORT_EXPLICIT_DATA_DELETION'
+Assert-Contract ($hostRemoval.Contains('Get-SystemWorkerCompletionFailureCode') -and
+  $hostRemoval.Contains('$TaskState -cne ''Ready''') -and $hostRemoval.Contains('$LastRunTime.Year -le 2020') -and
+  $hostRemoval.Contains('$LastTaskResult')) 'HOST_UNINSTALL_MUST_DETECT_COMPLETED_WORKERS_WITHOUT_SUBSECOND_TIMESTAMP_COMPARISON'
+Assert-Contract ($hostRemoval.Contains('HOST_REMOVAL_SYSTEM_WORKER_EXITED_1') -and
+  $hostRemoval.Contains('worker-exited-without-status') -and $hostRemoval.Contains('worker-failed') -and
+  $hostRemoval.Contains('worker-bootstrap-failed') -and $hostRemoval.Contains('-EncodedCommand') -and
+  $hostRemoval.Contains('HOST_REMOVAL_SYSTEM_WORKER_BOOTSTRAP_FAILED')) 'HOST_UNINSTALL_MUST_PRESERVE_WORKER_EXIT_AND_BOOTSTRAP_DIAGNOSTICS'
+Assert-Contract (($hostRemoval -match '(?s)finally \{.*?Unregister-ScheduledTask') -and
+  $hostRemoval.Contains('Remove-Item -LiteralPath $statusPath -Force -ErrorAction Stop') -and
+  $hostRemoval.Contains('$statusPrefix') -and $hostRemoval.Contains('.*.tmp')) 'HOST_UNINSTALL_MUST_CLEAN_WORKER_TASK_STATUS_AND_TEMPORARY_FILES'
+Assert-Contract ($hostRemoval.Contains("AddMinutes(15)") -and $hostRemoval.Contains("-Minutes 20") -and
+  -not $hostRemoval.Contains('AddHours(1)')) 'HOST_UNINSTALL_MUST_NOT_WAIT_ONE_HOUR_AFTER_A_CONFIRMED_WORKER_FAILURE'
 Assert-Contract ($hostRemoval.Contains('$fullPath.Equals($privateRoot, [StringComparison]::OrdinalIgnoreCase)') -and
   $hostRemoval.Contains('-not $fullPath.StartsWith($privateRootPrefix, [StringComparison]::OrdinalIgnoreCase)')) 'HOST_UNINSTALL_INSPECTION_MUST_STAY_WITHIN_THE_PRODUCT_DATA_ROOT'
 Assert-Contract ($hostRemoval.Contains('[IO.Directory]::EnumerateFileSystemEntries($current)')) 'HOST_UNINSTALL_MUST_CHECK_CHILD_REPARSE_POINTS_WITHOUT_FOLLOWING_THEM'
@@ -167,7 +193,10 @@ Assert-Contract ($hostRemoval.Contains('Assert-PostgresOnlyFailedInstallation'))
 Assert-Contract ($hostRemoval.Contains('HOST_DATABASE_RECOVERY_ROLE_ROTATION_FAILED')) 'HOST_UNINSTALL_MUST_RECOGNIZE_ONLY_THE_CONFIRMED_PARTIAL_FAILURE'
 Assert-Contract ($hostRemoval.Contains('HOST_RECOVERY_DIAGNOSTICS_ARCHIVE_VERIFICATION_FAILED')) 'HOST_UNINSTALL_MUST_VERIFY_PROTECTED_DIAGNOSTIC_ARCHIVE'
 Assert-Contract ($hostRemoval.Contains('HOST_RECOVERY_EVIDENCE_MANIFEST_ACL_INVALID')) 'HOST_UNINSTALL_MUST_PROTECT_DIAGNOSTIC_ARCHIVE_MANIFEST'
-Assert-Contract ($hostRemoval -match '(?s)if \(\$RemoveData\) \{\s*\[void\]\(Assert-PrivateProductRoot \$programDataVentio\).*?Repair-PrivateProductDirectoryForRemoval \$programDataVentio.*?Assert-PrivateProductDirectory \$programDataVentio.*?if \(Assert-PrivateProductRoot \$programDataVentio\) \{\s*Remove-Item -LiteralPath \$programDataVentio -Recurse -Force') 'HOST_UNINSTALL_MUST_VALIDATE_AND_DELETE_THE_COMPLETE_PRODUCT_DATA_ROOT'
+Assert-Contract ($hostRemoval.Contains('[void](Assert-PrivateProductRoot $programDataVentio)') -and
+  $hostRemoval.Contains('Repair-PrivateProductDirectoryForRemoval $programDataVentio') -and
+  $hostRemoval.Contains('Assert-PrivateProductDirectory $programDataVentio') -and
+  $hostRemoval.Contains('Remove-Item -LiteralPath $programDataVentio -Recurse -Force')) 'HOST_UNINSTALL_MUST_VALIDATE_AND_DELETE_THE_COMPLETE_PRODUCT_DATA_ROOT'
 Assert-Contract ($hostRemoval -match '(?m)^\s*if \(\$null -eq \$postgres -and \$null -ne \$hostService\)') 'HOST_UNINSTALL_MUST_STILL_REJECT_HOST_ONLY_PARTIAL_SERVICE_STATE'
 Assert-Contract ($databaseUpgrade.Contains('Get-HostDataInventory')) 'HOST_UPGRADE_MUST_CREATE_A_VERIFIED_POSTGRES_BACKUP'
 Assert-Contract ($databaseUpgrade.Contains('HOST_DATABASE_BACKUP_ROBOCOPY_EXIT_') -and $databaseUpgrade.Contains('HOST_DATABASE_BACKUP_INVENTORY_MISMATCH') -and $databaseUpgrade.Contains('HOST_DATABASE_BACKUP_ACL_VERIFICATION_FAILED')) 'HOST_BACKUP_MUST_DISTINGUISH_ROBOCOPY_INVENTORY_AND_NTFS_ACL_FAILURES'

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
 import '../../database/app_database.dart';
+import '../localization/app_localization.dart';
 
 /// Local presentation preference only; it is never authorization state.
 abstract interface class VentioSidebarPreferences {
@@ -154,7 +155,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell> {
         if (mounted && widget.sidebarPreferenceScope == scope) {
           ScaffoldMessenger.maybeOf(context)?.showSnackBar(
             const SnackBar(
-              content: Text('Sidebar preference could not be saved.'),
+              content: VentioText('native.ui.sidebar_preference_save_failed'),
             ),
           );
         }
@@ -260,16 +261,18 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell> {
         final leave = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Leave current page?'),
-            content: const Text('Unsaved changes on this page may be lost.'),
+            title: const VentioText('native.ui.navigation_leave_page_title'),
+            content: const VentioText(
+              'native.ui.navigation_leave_page_warning',
+            ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Stay'),
+                child: const VentioText('native.ui.navigation_stay'),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Leave page'),
+                child: const VentioText('native.ui.navigation_leave_page'),
               ),
             ],
           ),
@@ -423,8 +426,8 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell> {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                      'Ventio',
+                    child: VentioText(
+                      'native.ui.product_name',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
@@ -445,7 +448,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell> {
                     ),
                   if (drawer)
                     IconButton(
-                      tooltip: 'Close navigation',
+                      tooltip: context.ventioText('native.ui.close_navigation'),
                       onPressed: () => _scaffoldKey.currentState?.closeDrawer(),
                       icon: const Icon(Icons.close),
                     ),
@@ -457,7 +460,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 18, 12, 8),
             child: Text(
-              'WORKSPACE',
+              context.ventioText('native.ui.workspace_section_title'),
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: colors.onSurfaceVariant,
                 letterSpacing: 1.2,
@@ -480,7 +483,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell> {
             const Divider(height: 1),
             IconButton(
               key: const ValueKey('workspace-hide-navigation'),
-              tooltip: 'Hide navigation',
+              tooltip: context.ventioText('native.ui.hide_navigation'),
               onPressed: _closeSidebar,
               icon: const Icon(Icons.keyboard_double_arrow_left),
             ),
@@ -517,7 +520,9 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell> {
                 IconButton(
                   key: const ValueKey('workspace-open-navigation'),
                   focusNode: _menuFocus,
-                  tooltip: 'Open navigation (Ctrl+B)',
+                  tooltip: context.ventioText(
+                    'native.ui.open_navigation_keyboard_shortcut',
+                  ),
                   onPressed: () => _toggleNavigation(drawer, pinned),
                   icon: const Icon(Icons.menu),
                 ),
@@ -587,14 +592,14 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell> {
               ),
               const SizedBox(width: 4),
               IconButton(
-                tooltip: 'Refresh workspace',
+                tooltip: context.ventioText('native.ui.refresh_workspace'),
                 onPressed: widget.onRefresh,
                 icon: const Icon(Icons.refresh, size: 21),
               ),
               if (widget.onSignOut != null || _section('account') != null)
                 PopupMenuButton<String>(
                   key: const ValueKey('workspace-account-menu'),
-                  tooltip: 'Account menu',
+                  tooltip: context.ventioText('native.ui.account_menu'),
                   onSelected: (value) {
                     if (value == 'account') _select('account');
                     if (value == 'sign-out') widget.onSignOut?.call();
@@ -603,12 +608,12 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell> {
                     if (_section('account') != null)
                       const PopupMenuItem(
                         value: 'account',
-                        child: Text('Account and sign-in'),
+                        child: VentioText('native.ui.account_and_sign_in'),
                       ),
                     if (widget.onSignOut != null)
                       const PopupMenuItem(
                         value: 'sign-out',
-                        child: Text('Sign out'),
+                        child: VentioText('native.ui.sign_out'),
                       ),
                   ],
                   child: Padding(

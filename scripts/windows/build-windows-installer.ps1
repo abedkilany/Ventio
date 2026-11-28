@@ -44,9 +44,12 @@ $vcRuntimeModule = (Resolve-Path -LiteralPath $vcRuntimeModule).Path
 $vcRuntimePackageTestResult = & $vcRuntimePackageTest -RuntimeInstallerPath $VCRedistPath
 $vcRuntimeMinimumVersion = [string]$vcRuntimeManifest.minimumRuntimeVersion
 $pathContractTest = Join-Path $PSScriptRoot 'test-unified-installer-path-contract.ps1'
+$workerFailureTest = Join-Path $PSScriptRoot 'test-host-removal-worker-failure.ps1'
 $hostPrivilegeGuardTest = Join-Path $PSScriptRoot 'test-unified-installer-host-privilege-guard.ps1'
 if (-not (Test-Path -LiteralPath $pathContractTest -PathType Leaf)) { throw 'Unified installer path-contract test is missing.' }
+if (-not (Test-Path -LiteralPath $workerFailureTest -PathType Leaf)) { throw 'Host removal worker failure test is missing.' }
 if (-not (Test-Path -LiteralPath $hostPrivilegeGuardTest -PathType Leaf)) { throw 'Unified installer Host privilege-guard test is missing.' }
+& $workerFailureTest
 & $pathContractTest
 & (Join-Path $PSScriptRoot 'test-vc-runtime-prerequisite.ps1')
 if (-not (Test-Path -LiteralPath (Join-Path $hostPayload 'payload-manifest.json') -PathType Leaf)) {

@@ -63,9 +63,21 @@ class WorkflowOptimizationTests(unittest.TestCase):
             )
             for context in contexts:
                 suite = context + "-suite"
-                self.assertRegex(text, rf"(?m)^  {re.escape(suite)}:\n    needs: select-changes\n    if: needs\.select-changes\.outputs\.run_[a-z_]+ == 'true'$")
+                self.assertRegex(
+                    text,
+                    rf"(?m)^  {re.escape(suite)}:\n    needs: select-changes\n(?:    # .*\n)?    if: needs\.select-changes\.outputs\.run_[a-z_]+ == 'true'$",
+                )
             self.assertIn("uses: ./.github/workflows/ci-change-selector.yml", text)
             self.assertNotRegex(text, r"(?m)^    paths:\s*$")
+
+    def test_frozen_host_investigation_skip_is_explicit_and_preserves_check_context(self):
+        text = (WORKFLOWS / "host-security-investigation.yml").read_text(encoding="utf-8")
+        selector = (REPO_ROOT / "scripts/ci/select_ci_suites.py").read_text(encoding="utf-8")
+        investigation = (REPO_ROOT / "scripts/ci/investigate-host-binary.ps1").read_text(encoding="utf-8")
+        self.assertIn("Historical-only suite; selector keeps this false until the exact frozen source is supplied.", text)
+        self.assertIn("frozen historical Host Security Investigation was skipped because its exact source commit is absent", text)
+        self.assertIn('ALL_SUITES["host_security_investigation"] = False', selector)
+        self.assertIn("fb341a78eca1bb897e2ce09f1271dae39bbd7d11", investigation)
 
     def test_full_verification_is_manual_and_calls_every_existing_workflow(self):
         text = (WORKFLOWS / "full-verification.yml").read_text(encoding="utf-8")

@@ -501,7 +501,7 @@ class _VentioClientAppState extends State<VentioClientApp> {
                 body: Center(
                   child: FilledButton(
                     onPressed: _signOut,
-                    child: const Text('Retry secure sign out'),
+                    child: const VentioText('native.ui.secure_sign_out_retry'),
                   ),
                 ),
               )

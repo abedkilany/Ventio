@@ -39,6 +39,7 @@ jobs:
       ci_run_scope: ${{ inputs.ci_run_scope || '' }}
   reproduce-suite:
     needs: select-changes
+    # Historical-only suite; selector keeps this false until the exact frozen source is supplied.
     if: needs.select-changes.outputs.run_host_security_investigation == 'true'
     runs-on: windows-latest
     timeout-minutes: 30
@@ -87,4 +88,8 @@ jobs:
             echo "The selected verification suite did not succeed (result: $SUITE_RESULT)." >&2
             exit 1
           fi
-          echo "Required check passed; selected suite result: $SUITE_RESULT."
+          if [[ "$SHOULD_RUN" == "false" ]]; then
+            echo "Required check passed; frozen historical Host Security Investigation was skipped because its exact source commit is absent. Existing evidence is preserved; no replacement commit was used."
+          else
+            echo "Required check passed; selected suite result: $SUITE_RESULT."
+          fi

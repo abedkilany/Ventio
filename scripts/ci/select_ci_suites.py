@@ -44,12 +44,15 @@ SUITE_OUTPUTS = (
 )
 
 ALL_SUITES = {name: True for name in SUITE_OUTPUTS}
+# This forensic suite is tied to an exact historical source revision that is
+# not present in the relocated repository. Keep its required workflow context,
+# but do not try to reconstruct or substitute the frozen source during CI.
+ALL_SUITES["host_security_investigation"] = False
 NO_SUITES = {name: False for name in SUITE_OUTPUTS}
 # The Defender investigation reproduces a frozen historical source revision.
-# Running that forensic comparison against unrelated product edits would report
-# an expected source mismatch, so normal component suites cover product edits.
+# That commit is absent from the independent-history repository. Keep the
+# required workflow context, but never run it against or substitute current code.
 ALL_PRODUCT_SUITES = dict(ALL_SUITES)
-ALL_PRODUCT_SUITES["host_security_investigation"] = False
 ALL_PRODUCT_SUITES["windows_acceptance_package"] = False
 
 HOST_SUITES = (

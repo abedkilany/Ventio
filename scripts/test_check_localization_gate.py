@@ -10,6 +10,11 @@ SPEC.loader.exec_module(gate)
 
 
 class LocalizationGateTests(unittest.TestCase):
+    def test_relocated_client_catalog_passes_the_repository_gate(self):
+        client_root = Path(__file__).resolve().parents[1] / "packages" / "ventio_native_client"
+        self.assertTrue((client_root / "lib/src/platform/localization/native_english_messages.dart").is_file())
+        self.assertEqual(gate.check(client_root), [])
+
     def test_catalog_requires_valid_nonempty_unique_english_fallbacks(self):
         _, errors = gate.validate_catalog("'native.ui.ok': 'Okay',\n'bad-key': '',")
         self.assertTrue(any("invalid stable key" in error for error in errors))

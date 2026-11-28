@@ -101,7 +101,7 @@ def scan_dart(source: str, source_name: str, catalog_keys: set[str]) -> list[str
 
 
 def check(root: Path) -> list[str]:
-    catalog_path = root / "lib/src/native_english_messages.dart"
+    catalog_path = root / "lib/src/platform/localization/native_english_messages.dart"
     if not catalog_path.is_file():
         return [f"Missing English catalog: {catalog_path}"]
     entries, errors = validate_catalog(catalog_path.read_text(encoding="utf-8"))

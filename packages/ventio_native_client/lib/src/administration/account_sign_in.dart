@@ -731,8 +731,8 @@ class _AccountSignInPageState extends State<AccountSignInPage> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Text(
-                      'Ventio',
+                    VentioText(
+                      'native.ui.product_name',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.headlineMedium
                           ?.copyWith(fontWeight: FontWeight.w700),
@@ -744,8 +744,8 @@ class _AccountSignInPageState extends State<AccountSignInPage> {
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      'Use your organization account to continue.',
+                    VentioText(
+                      'native.ui.account_sign_in_guidance',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
@@ -875,14 +875,16 @@ class _AccountSignInPageState extends State<AccountSignInPage> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      'Offline access is limited to your last verified session.',
+                    VentioText(
+                      'native.ui.account_offline_access_summary',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const Divider(),
                     ExpansionTile(
-                      title: const Text('Device and account setup'),
+                      title: const VentioText(
+                        'native.ui.account_device_and_account_setup',
+                      ),
                       tilePadding: EdgeInsets.zero,
                       childrenPadding: const EdgeInsets.only(bottom: 8),
                       children: [
@@ -921,8 +923,9 @@ class _AccountSignInPageState extends State<AccountSignInPage> {
                           'native.ui.account_existing_installation_without_an_owner_use_ventio_organization_owner_setup_and_recovery_on',
                         ),
                         const SizedBox(height: 8),
-                        SelectableText(
-                          'Organization ID: ${widget.signIn.profile.tenantId}',
+                        VentioText(
+                          'native.ui.organization_id_label',
+                          params: {'tenant': widget.signIn.profile.tenantId},
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],

@@ -83,8 +83,18 @@ class ChangeSelectionTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(classify_paths([path]).suites, ALL_SUITES)
 
-    def test_manual_full_verification_selects_every_suite(self):
-        self.assertEqual(classify_paths([], force_full=True).suites, ALL_SUITES)
+    def test_manual_full_verification_selects_every_runnable_suite(self):
+        selected = classify_paths([], force_full=True).suites
+        expected = dict(ALL_SUITES)
+        expected["host_security_investigation"] = False
+        self.assertEqual(selected, expected)
+        self.assertTrue(selected["native_client"])
+        self.assertTrue(selected["windows_acceptance_package"])
+
+    def test_frozen_investigation_remains_disabled_for_unknown_full_scope(self):
+        selected = classify_paths(["unclassified/product.bin"]).suites
+        self.assertFalse(selected["host_security_investigation"])
+        self.assertTrue(selected["native_client"])
 
     def test_empty_compare_does_not_claim_documentation_validation(self):
         result = classify_paths([])

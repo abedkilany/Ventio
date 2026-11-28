@@ -111,9 +111,7 @@ class _SynchronizationPageState extends State<SynchronizationPage> {
               Row(
                 children: [
                   const Expanded(
-                    child: Text(
-                      'Review local operations and Host confirmations.',
-                    ),
+                    child: VentioText('native.ui.sync_embedded_explanation'),
                   ),
                   IconButton(
                     tooltip: _text('refresh_sync_status'),
