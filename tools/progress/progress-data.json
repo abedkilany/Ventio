@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-28T21:17:38+02:00",
-  "active_stage": "004",
-  "active_task": "S004: review and push the verified stage checkpoint",
-  "next_action": "Stage only S004 implementation, criteria/evidence, the owner-directed verification-policy docs, dashboard data and root dashboard; inspect ignored artifacts, commit and push to the authorized PR branch, verify remote SHA and unchanged main, then begin S005.",
+  "updated_at": "2026-11-28T22:02:15+02:00",
+  "active_stage": "005",
+  "active_task": "S005: review exact working-tree scope and prepare the verified stage checkpoint",
+  "next_action": "Review Git diff and ignore/security scope, commit and push the verified S005 checkpoint through the permitted workflow, verify local/remote commit identities, then start S006 audit.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -360,9 +360,9 @@
       ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Stage only S004 implementation, criteria/evidence, the owner-directed verification-policy docs, dashboard data and root dashboard; inspect ignored artifacts, commit and push to the authorized PR branch, verify remote SHA and unchanged main, then begin S005.",
-      "result_ref": "docs/verification/STAGE004_DOCTYPE_CREATION_ACCEPTANCE.md; docs/evidence/stage004/2026-11-28/s004-focused-tests-final.log; s004-foundation-regression.log; s004-analyze-final.log; s004-format-check-final-rerun3.log.",
-      "updated_at": "2026-11-28T21:15:06+02:00"
+      "next_action": "S004 automatically verified and checkpoint 8fcb94e92b0b18eb6fd2365b513f42c0d0b7adb9 pushed; proceed with S005 field-types audit.",
+      "result_ref": "docs/verification/STAGE004_DOCTYPE_CREATION_ACCEPTANCE.md; docs/evidence/stage004/2026-11-28/summary.json; docs/evidence/stage004/2026-11-28/git-remote-checkpoint.log.",
+      "updated_at": "2026-11-28T21:19:36+02:00"
     },
     {
       "id": "005",
@@ -372,18 +372,67 @@
       "classification": "Essential",
       "group": 1,
       "order": 5,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "AUTO-VERIFIED",
+      "evidence": "All six acceptance criteria automatically verified. Core contract runner: 82 passed/0 failed. Final affected Store and Builder/record-form regression: 85 passed/0 failed/0 skipped. Final flutter analyze reports no issues; final formatter check is clean. Evidence is reproducible under docs/evidence/stage005/2026-11-28/ and summarized in docs/verification/STAGE005_FIELD_TYPES_ACCEPTANCE.md. This is automated engineering verification, not human acceptance. Checkpoint commit/push is the next required action.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
-      "changes": [],
-      "checks": [],
-      "limitations": [],
+      "changes": [
+        "packages/ventio_core/test/all_tests.dart",
+        "packages/ventio_native_client/lib/src/application_builder/parts/doctype_builder.part.dart",
+        "packages/ventio_native_client/lib/src/application_runtime/parts/dynamic_record_pages.part.dart",
+        "packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart",
+        "packages/ventio_native_client/test/application_builder/extension_studio_test.dart",
+        "packages/ventio_native_client/test/application_manager/extension_store_test.dart",
+        "docs/verification/STAGE005_FIELD_TYPES_ACCEPTANCE.md",
+        "docs/evidence/stage005/2026-11-28/"
+      ],
+      "checks": [
+        {
+          "id": "S005-AC01",
+          "name": "Core supported types, null/default semantics and malformed metadata",
+          "status": "PASS",
+          "evidence": "Core `dart run test/all_tests.dart`: 82 passed/0 failed; type matrix, malformed metadata, null/default rules and boundaries. docs/evidence/stage005/2026-11-28/rerun3-core-tests.log."
+        },
+        {
+          "id": "S005-AC02",
+          "name": "Typed JSON persistence and disposable SQLite reopen",
+          "status": "PASS",
+          "evidence": "On-disk field matrix persists and reopens scalar, enum, reference, table, default and explicit-null values; invalid payload is rejected without a record. docs/evidence/stage005/2026-11-28/rerun4-store-type-matrix.log."
+        },
+        {
+          "id": "S005-AC03",
+          "name": "Generated form/detail create, display, edit and Boolean null/false/true",
+          "status": "PASS",
+          "evidence": "Widget tests create/edit, reopen SQLite, retain explicit null/default, transition booleans null/false/true, and render all typed values on details page. docs/evidence/stage005/2026-11-28/rerun20-typed-details.log; rerun18/rerun21 final regression logs."
+        },
+        {
+          "id": "S005-AC04",
+          "name": "Builder requires decimal precision; scales and legacy schemas remain compatible",
+          "status": "PASS",
+          "evidence": "Builder blank precision rejected; scale 4 saved. Core scale 0/9 and excess scale tested; precision-less legacy decimal parsed and stored. docs/evidence/stage005/2026-11-28/rerun11-builder-precision.log; rerun3-core-tests.log; rerun4-store-type-matrix.log."
+        },
+        {
+          "id": "S005-AC05",
+          "name": "Calendar date and explicit timezone validation/preservation",
+          "status": "PASS",
+          "evidence": "Core validates leap day, rejects invalid date/no-zone datetime, accepts Z/signed offsets; SQLite reopens the original -04:00 offset string unchanged. docs/evidence/stage005/2026-11-28/rerun3-core-tests.log and rerun4-store-type-matrix.log."
+        },
+        {
+          "id": "S005-AC06",
+          "name": "Affected regressions, formatter and static analysis per owner policy",
+          "status": "PASS",
+          "evidence": "Core 82/82; affected Store/Builder Flutter 85/85, 0 skipped; final analyzer no issues; six Dart files format-check with 0 changes. docs/evidence/stage005/2026-11-28/rerun3-core-tests.log, rerun21-flutter-final.log, rerun21-flutter-analyze.log, rerun21-format-final.log."
+        }
+      ],
+      "limitations": [
+        "The comprehensive full-platform regression and Windows Release build remain scheduled for mission completion under the optimized owner-directed verification policy; S005 acceptance was exercised with Flutter widget tests and disposable on-disk SQLite.",
+        "Owner human acceptance is reserved until the local roadmap is complete."
+      ],
       "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null
+      "next_action": "Review working-tree scope, commit and push the verified S005 checkpoint, verify local and remote commit identities, then start Stage 006 audit.",
+      "result_ref": "docs/verification/STAGE005_FIELD_TYPES_ACCEPTANCE.md; docs/evidence/stage005/2026-11-28/; final affected regression 85/85 and Core 82/82.",
+      "updated_at": "2026-11-28T22:00:45+02:00"
     },
     {
       "id": "006",
@@ -2844,13 +2893,229 @@
     }
   ],
   "tests": {
-    "passed": 87,
+    "passed": 167,
     "failed": 0,
     "skipped": 0,
-    "total": 87,
-    "run_id": "S004 focused affected regressions + standalone foundation; final accepted runs"
+    "total": 167,
+    "run_id": "S005 final Core 82/82 + affected Store/Builder suite 85/85"
   },
   "runs": [
+    {
+      "stage": "005",
+      "command": "dart format --output=none --set-exit-if-changed <six changed Dart files>, rerun21",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "6 files checked, 0 changed. docs/evidence/stage005/2026-11-28/rerun21-format-final.log.",
+      "time": "2026-11-28T21:59:03+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "flutter analyze --no-pub (packages/ventio_native_client), rerun21",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "No issues found. docs/evidence/stage005/2026-11-28/rerun21-flutter-analyze.log.",
+      "time": "2026-11-28T21:59:03+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "flutter test --no-pub --reporter expanded --timeout 60s --plain-name \"Generated typed form preserves optional boolean states and explicit null defaults\" test\\application_builder\\extension_studio_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "1 passed, 0 failed, 0 skipped; generated details render every typed display fixture including enum label, reference, date/time offset and null. docs/evidence/stage005/2026-11-28/rerun20-typed-details.log.",
+      "time": "2026-11-28T21:58:20+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart, rerun18",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "85 passed, 0 failed, 0 skipped. Includes nullable typed child Boolean retained across row reordering and save. docs/evidence/stage005/2026-11-28/rerun18-flutter-final.log.",
+      "time": "2026-11-28T21:55:59+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "flutter test --no-pub --reporter expanded --plain-name \"Typed child grid edits rows and queues the parent atomically\" test\\application_builder\\extension_studio_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "1 passed, 0 failed, 0 skipped; optional child Boolean starts null, transitions to false and persists with its reordered row. docs/evidence/stage005/2026-11-28/rerun17-child-boolean.log.",
+      "time": "2026-11-28T21:54:50+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "flutter test --no-pub --reporter expanded --plain-name \"Typed child grid edits rows and queues the parent atomically\" test\\application_builder\\extension_studio_test.dart",
+      "status": "FAIL",
+      "exit": 1,
+      "detail": "Test target Boolean checkbox was outside the hit-test viewport; tap warning and expected false but value remained null. Bring it into view and rerun. docs/evidence/stage005/2026-11-28/rerun16-child-boolean.log.",
+      "time": "2026-11-28T21:54:08+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "dart format --output=none --set-exit-if-changed <six changed Dart files>, rerun14",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Six changed Dart files checked; 0 changed. docs/evidence/stage005/2026-11-28/rerun14-format-final.log.",
+      "time": "2026-11-28T21:50:51+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "flutter analyze --no-pub (packages/ventio_native_client), rerun14",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "No issues found. docs/evidence/stage005/2026-11-28/rerun14-flutter-analyze.log.",
+      "time": "2026-11-28T21:50:51+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "dart format --output=none --set-exit-if-changed <six changed Dart files>",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "6 files checked, 0 changed. docs/evidence/stage005/2026-11-28/rerun13-format-final.log.",
+      "time": "2026-11-28T21:50:00+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "flutter analyze --no-pub (packages/ventio_native_client)",
+      "status": "FAIL",
+      "exit": 1,
+      "detail": "3 warnings in extension_studio_test.dart: unnecessary ?. on non-null TextField.decoration.labelText. docs/evidence/stage005/2026-11-28/rerun13-flutter-analyze.log.",
+      "time": "2026-11-28T21:50:00+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "85 passed, 0 failed, 0 skipped. Includes all existing affected store/Builder regressions and S005 persistence, typed form and Builder scale acceptance. docs/evidence/stage005/2026-11-28/rerun12-flutter-focused.log.",
+      "time": "2026-11-28T21:49:25+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "flutter test --no-pub --reporter expanded --plain-name \"Builder requires and saves decimal precision for new fields\" test\\application_builder\\extension_studio_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "1 passed, 0 failed, 0 skipped; blank precision rejected, valid precision persisted. docs/evidence/stage005/2026-11-28/rerun11-builder-precision.log.",
+      "time": "2026-11-28T21:48:16+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "dart format --output=none --set-exit-if-changed <six changed Dart files>",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Six changed Dart files checked; 0 changed. docs/evidence/stage005/2026-11-28/rerun10-format-check.log.",
+      "time": "2026-11-28T21:47:29+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart",
+      "status": "FAIL",
+      "exit": 1,
+      "detail": "84 passed, 1 failed, 0 skipped. New Builder test passed required blank precision validation and field save; then ensureVisible could not find lazy Save DocType button. Add scrollUntilVisible; no product defect identified. docs/evidence/stage005/2026-11-28/rerun10-flutter-focused-final.log.",
+      "time": "2026-11-28T21:47:29+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "flutter test --no-pub --reporter expanded --timeout 60s --plain-name \"Generated typed form preserves optional boolean states and explicit null defaults\" test\\application_builder\\extension_studio_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "1 passed, 0 failed, 0 skipped; real SQLite create/close/reopen/read and generated-form create/edit preserved null, false and true. docs/evidence/stage005/2026-11-28/rerun9-typed-form.log.",
+      "time": "2026-11-28T21:46:06+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "flutter test --no-pub --reporter expanded --timeout 60s --plain-name \"Generated typed form preserves optional boolean states and explicit null defaults\" test\\application_builder\\extension_studio_test.dart",
+      "status": "FAIL",
+      "exit": 1,
+      "detail": "Initial create, type/nullable/default assertions and SQLite close/reopen/read passed; editing remount failed because Navigator was empty after the form save popped its root route. 0 completed tests; one test failed. docs/evidence/stage005/2026-11-28/rerun8-typed-form.log.",
+      "time": "2026-11-28T21:45:15+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "flutter test --no-pub --reporter expanded --timeout 60s --plain-name \"Generated typed form preserves optional boolean states and explicit null defaults\" test\\application_builder\\extension_studio_test.dart",
+      "status": "FAIL",
+      "exit": 1,
+      "detail": "Compilation/load failure before test body: runAsync return-type inference expected non-nullable LocalExtensionRecord but getRecord is nullable. 0 test cases executed. docs/evidence/stage005/2026-11-28/rerun7-typed-form.log.",
+      "time": "2026-11-28T21:44:22+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "flutter test --no-pub --reporter expanded --timeout 60s --plain-name \"Generated typed form preserves optional boolean states and explicit null defaults\" test\\application_builder\\extension_studio_test.dart, diagnostic rerun6",
+      "status": "INCOMPLETE",
+      "exit": 1,
+      "detail": "Reached initial save/value assertions and store.close; LocalExtensionStore.open stalled in fakeAsync. Interrupted; no final test summary. docs/evidence/stage005/2026-11-28/rerun6-typed-form.log.",
+      "time": "2026-11-28T21:43:19+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "flutter test --no-pub --reporter expanded --timeout 60s --plain-name \"Generated typed form preserves optional boolean states and explicit null defaults\" test\\application_builder\\extension_studio_test.dart",
+      "status": "INCOMPLETE",
+      "exit": 1,
+      "detail": "No phase checkpoint was reached after initial pumpForm; interrupted while initial reference form was mounting. No completed test summary. docs/evidence/stage005/2026-11-28/rerun5-typed-form-diagnostic.log.",
+      "time": "2026-11-28T21:42:14+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "flutter test --no-pub --reporter expanded --plain-name \"Supported field values and explicit null survive SQLite reopen\" test\\application_manager\\extension_store_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "1 passed, 0 failed, 0 skipped. Real temporary SQLite close/reopen; all supported kinds and values, explicit null/default, invalid write rollback/rejection. docs/evidence/stage005/2026-11-28/rerun4-store-type-matrix.log.",
+      "time": "2026-11-28T21:40:28+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "flutter test --no-pub --reporter expanded --plain-name \"Generated typed form preserves optional boolean states and explicit null defaults\" test\\application_builder\\extension_studio_test.dart",
+      "status": "INCOMPLETE",
+      "exit": 1,
+      "detail": "Isolated generated-form test did not finish; interrupted without a pass/fail/skip summary after injecting the reference record. Log: docs/evidence/stage005/2026-11-28/rerun3-typed-form.log.",
+      "time": "2026-11-28T21:39:49+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "dart run test/all_tests.dart (packages/ventio_core), rerun3",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "82 passed, 0 failed. docs/evidence/stage005/2026-11-28/rerun3-core-tests.log.",
+      "time": "2026-11-28T21:39:49+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart, rerun2",
+      "status": "INCOMPLETE",
+      "exit": 1,
+      "detail": "50 tests completed before the new generated form widget test stalled in pumpAndSettle while waiting on the live SQLite reference loader/indeterminate progress indicator. Interrupted; no final suite summary, no skip count. docs/evidence/stage005/2026-11-28/rerun2-flutter-focused.log.",
+      "time": "2026-11-28T21:37:42+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "dart run test/all_tests.dart (packages/ventio_core), rerun2",
+      "status": "FAIL",
+      "exit": 255,
+      "detail": "81 passed, 1 failed: null/default assertion fixture omitted the required name value. docs/evidence/stage005/2026-11-28/rerun2-core-tests.log.",
+      "time": "2026-11-28T21:35:46+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "dart run test/all_tests.dart (packages/ventio_core)",
+      "status": "FAIL",
+      "exit": 255,
+      "detail": "81 passed, 1 failed. New type matrix fixture used an invalid camelCase message key. docs/evidence/stage005/2026-11-28/initial-core-tests.log.",
+      "time": "2026-11-28T21:34:28+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart",
+      "status": "FAIL",
+      "exit": 1,
+      "detail": "42 passed, 3 failed/loader errors. New store fixture used an invalid message key; widget test compile error from local variable shadowing temp Directory, causing test load failure. docs/evidence/stage005/2026-11-28/initial-flutter-focused.log.",
+      "time": "2026-11-28T21:34:28+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "dart format --output=none --set-exit-if-changed <six changed Dart files>",
+      "status": "FAIL",
+      "exit": 1,
+      "detail": "Three Dart files require formatting; no files were changed by this check. Correct and rerun formatter.",
+      "time": "2026-11-28T21:34:28+02:00"
+    },
     {
       "stage": "004",
       "command": "dart format --output=none --set-exit-if-changed lib\\src\\application_builder\\parts\\doctype_builder.part.dart test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart",
@@ -3338,9 +3603,76 @@
       "exit": 0,
       "detail": "Completed: full Windows gate PASS_WITH_ALLOWED_SKIPS; 451 passed, 0 failed, 2 explicit out-of-scope skips, total 453; Release build succeeded, payload checks 8/8, temporary run data removed. Summary: docs/evidence/stage001/2026-11-28/run-20261128T184705520Z/summary.json.",
       "time": "2026-11-28T20:53:06+02:00"
+    },
+    {
+      "stage": "005",
+      "command": "dart run test/all_tests.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "82 passed, 0 failed. Evidence: docs/evidence/stage005/2026-11-28/rerun3-core-tests.log.",
+      "time": null
+    },
+    {
+      "stage": "005",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "85 passed, 0 failed, 0 skipped. Evidence: docs/evidence/stage005/2026-11-28/rerun21-flutter-final.log.",
+      "time": null
+    },
+    {
+      "stage": "005",
+      "command": "flutter analyze --no-pub",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "No issues found. Evidence: docs/evidence/stage005/2026-11-28/rerun21-flutter-analyze.log.",
+      "time": null
+    },
+    {
+      "stage": "005",
+      "command": "dart format --output=none --set-exit-if-changed <six changed Dart files>",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "6 files checked, 0 changed. Evidence: docs/evidence/stage005/2026-11-28/rerun21-format-final.log.",
+      "time": null
     }
   ],
   "issues": [
+    {
+      "title": "Child-grid Boolean test target is outside the hit-test viewport",
+      "status": "RESOLVED",
+      "stage": "005",
+      "detail": "The test now ensures the checkbox is visible, asserts hit-testability, and passes with false preserved through row reorder/save.",
+      "evidence": "docs/evidence/stage005/2026-11-28/rerun17-child-boolean.log."
+    },
+    {
+      "title": "S005 analyzer reports three unnecessary null-aware operators in test finders",
+      "status": "RESOLVED",
+      "stage": "005",
+      "detail": "Removed the three unnecessary null-aware operators. flutter analyze --no-pub now reports no issues.",
+      "evidence": "docs/evidence/stage005/2026-11-28/rerun14-flutter-analyze.log."
+    },
+    {
+      "title": "Builder decimal precision test did not scroll to the final save action",
+      "status": "RESOLVED",
+      "stage": "005",
+      "detail": "Fixed by scrolling the Builder list to the Save DocType control; isolated acceptance passed with scale 4 persisted.",
+      "evidence": "docs/evidence/stage005/2026-11-28/rerun11-builder-precision.log."
+    },
+    {
+      "title": "Generated typed-form edit test reuses an empty Navigator",
+      "status": "RESOLVED",
+      "stage": "005",
+      "detail": "Resolved in the final typed-form fixture: SynchronousFuture plus bounded frame pumps for injected reference data, tester.runAsync for SQLite reopen/read, and a fresh UniqueKey MaterialApp per create/edit session. Test fixtures now use valid lowercase message keys and required default inputs.",
+      "evidence": "docs/evidence/stage005/2026-11-28/rerun3-core-tests.log; rerun4-store-type-matrix.log; rerun9-typed-form.log."
+    },
+    {
+      "title": "Initial S005 focused tests exposed fixture and formatting errors",
+      "status": "RESOLVED",
+      "stage": "005",
+      "detail": "Resolved in the final typed-form fixture: SynchronousFuture plus bounded frame pumps for injected reference data, tester.runAsync for SQLite reopen/read, and a fresh UniqueKey MaterialApp per create/edit session. Test fixtures now use valid lowercase message keys and required default inputs.",
+      "evidence": "docs/evidence/stage005/2026-11-28/rerun3-core-tests.log; rerun4-store-type-matrix.log; rerun9-typed-form.log."
+    },
     {
       "title": "Concurrent report and print definition updates can overwrite stale snapshots",
       "status": "INVESTIGATING",
@@ -3469,6 +3801,241 @@
     }
   ],
   "events": [
+    {
+      "at": "2026-11-28T22:00:45+02:00",
+      "stage": "005",
+      "kind": "acceptance-completed",
+      "summary": "Stage 005 automated acceptance AC01–AC06 PASS; Core 82/82, affected Flutter 85/85 with no skips, analyzer clean and format clean. Preparing Git checkpoint."
+    },
+    {
+      "at": "2026-11-28T21:59:03+02:00",
+      "stage": "005",
+      "kind": "verification-result",
+      "summary": "Final Native analyzer and format passed; complete affected Flutter suite is still running."
+    },
+    {
+      "at": "2026-11-28T21:58:20+02:00",
+      "stage": "005",
+      "kind": "verification-result",
+      "summary": "Isolated generated typed form/details test PASS 1/1, including the new detail rendering assertions. Running the final combined regressions and static checks."
+    },
+    {
+      "at": "2026-11-28T21:57:51+02:00",
+      "stage": "005",
+      "kind": "test-added",
+      "summary": "Added generated record-details rendering assertions for typed scalar, enum, reference, date/time offset, Boolean and null values."
+    },
+    {
+      "at": "2026-11-28T21:57:34+02:00",
+      "stage": "005",
+      "kind": "acceptance-tightened",
+      "summary": "Added generated detail-page display assertions to explicitly cover enum label, reference ID, date/time string, Boolean and null presentation."
+    },
+    {
+      "at": "2026-11-28T21:55:59+02:00",
+      "stage": "005",
+      "kind": "verification-result",
+      "summary": "Final affected Flutter suite PASS: 85 passed, 0 failed, 0 skipped, including the child-row Boolean regression. Final static checks are next."
+    },
+    {
+      "at": "2026-11-28T21:54:50+02:00",
+      "stage": "005",
+      "kind": "verification-result",
+      "summary": "Typed child-grid Boolean tri-state regression PASS 1/1; running final combined affected regression now."
+    },
+    {
+      "at": "2026-11-28T21:54:19+02:00",
+      "stage": "005",
+      "kind": "failure-correction",
+      "summary": "Added ensureVisible and a hitTestable assertion before tapping the child-row Boolean checkbox."
+    },
+    {
+      "at": "2026-11-28T21:54:08+02:00",
+      "stage": "005",
+      "kind": "verification-failed",
+      "summary": "Child-grid Boolean test tap missed a checkbox outside the horizontal viewport; add ensureVisible and verify hit-testability."
+    },
+    {
+      "at": "2026-11-28T21:52:53+02:00",
+      "stage": "005",
+      "kind": "test-added",
+      "summary": "Added nullable child-row Boolean null-to-false and row-reorder persistence assertions to existing typed child-grid regression."
+    },
+    {
+      "at": "2026-11-28T21:52:34+02:00",
+      "stage": "005",
+      "kind": "coverage-expanded",
+      "summary": "Added a final planned regression assertion for nullable Boolean values in typed child-table rows, covering the child checkbox change."
+    },
+    {
+      "at": "2026-11-28T21:50:51+02:00",
+      "stage": "005",
+      "kind": "verification-result",
+      "summary": "Native analyzer PASS with no issues; format check PASS, 6 files/0 changed. Rerunning complete affected store/Builder suite on this revision."
+    },
+    {
+      "at": "2026-11-28T21:50:21+02:00",
+      "stage": "005",
+      "kind": "failure-correction",
+      "summary": "Removed unnecessary null-aware access from the three DropdownButtonFormField label predicates flagged by flutter analyze."
+    },
+    {
+      "at": "2026-11-28T21:50:00+02:00",
+      "stage": "005",
+      "kind": "verification-failed",
+      "summary": "Formatting passed; flutter analyze found three new-test warnings for unnecessary nullable access. Correct and rerun analysis."
+    },
+    {
+      "at": "2026-11-28T21:49:25+02:00",
+      "stage": "005",
+      "kind": "verification-result",
+      "summary": "Combined affected Store and Builder/widget regressions PASS: 85 passed, 0 failed, 0 skipped. Final Native analysis and format are starting."
+    },
+    {
+      "at": "2026-11-28T21:48:16+02:00",
+      "stage": "005",
+      "kind": "verification-result",
+      "summary": "Builder decimal scale acceptance PASS 1/1. Running full affected store and Builder regressions next."
+    },
+    {
+      "at": "2026-11-28T21:47:39+02:00",
+      "stage": "005",
+      "kind": "failure-correction",
+      "summary": "Added scrollUntilVisible on the Builder scrollable before ensuring visibility and tapping Save DocType."
+    },
+    {
+      "at": "2026-11-28T21:47:29+02:00",
+      "stage": "005",
+      "kind": "verification-failed",
+      "summary": "Focused Flutter regression 84 passed/1 failed/0 skipped. Builder precision test reached scale validation but did not scroll to the lazy Save DocType action. Formatter passed six files."
+    },
+    {
+      "at": "2026-11-28T21:46:06+02:00",
+      "stage": "005",
+      "kind": "verification-result",
+      "summary": "Core 82/82, isolated SQLite type matrix 1/1, and generated typed form 1/1 passed. All temporary diagnostic stalls and fixture errors are resolved; combined affected suites, format and analyzer are next."
+    },
+    {
+      "at": "2026-11-28T21:45:29+02:00",
+      "stage": "005",
+      "kind": "failure-correction",
+      "summary": "Assigned a fresh UniqueKey MaterialApp for each generated form create/edit session to reset Navigator history after Save pops the root route."
+    },
+    {
+      "at": "2026-11-28T21:45:15+02:00",
+      "stage": "005",
+      "kind": "verification-failed",
+      "summary": "Rerun8 reached successful typed create and SQLite reopen assertions, then the edit remount failed because a reused MaterialApp Navigator had an empty route stack."
+    },
+    {
+      "at": "2026-11-28T21:44:31+02:00",
+      "stage": "005",
+      "kind": "failure-correction",
+      "summary": "Explicitly typed the runAsync callback as Future<LocalExtensionRecord?> and awaited the nullable getRecord result."
+    },
+    {
+      "at": "2026-11-28T21:44:22+02:00",
+      "stage": "005",
+      "kind": "verification-failed",
+      "summary": "Rerun7 compile failed before test execution due nullable getRecord result in the runAsync test closure; correct type inference and rerun."
+    },
+    {
+      "at": "2026-11-28T21:43:55+02:00",
+      "stage": "005",
+      "kind": "failure-correction",
+      "summary": "Moved real SQLite close/open/getRecord into tester.runAsync and removed temporary diagnostics from the widget test."
+    },
+    {
+      "at": "2026-11-28T21:43:19+02:00",
+      "stage": "005",
+      "kind": "diagnostic-result",
+      "summary": "Widget checkpoints confirmed form mount, typed entry, validation and initial save; the wait is LocalExtensionStore.open after close inside fakeAsync. Use tester.runAsync for reopen/read."
+    },
+    {
+      "at": "2026-11-28T21:42:39+02:00",
+      "stage": "005",
+      "kind": "diagnostic-adjustment",
+      "summary": "Used SynchronousFuture for the injected reference list and replaced initial pumpAndSettle with bounded frame pumps plus a loading-indicator assertion."
+    },
+    {
+      "at": "2026-11-28T21:42:14+02:00",
+      "stage": "005",
+      "kind": "verification-incomplete",
+      "summary": "Diagnostic widget run remained inside initial form pumpAndSettle; no post-mount checkpoint appeared. Use a synchronously completed injected reference result and repeat."
+    },
+    {
+      "at": "2026-11-28T21:40:47+02:00",
+      "stage": "005",
+      "kind": "diagnostic-started",
+      "summary": "Added temporary phase markers to the generated typed-form test to identify the incomplete await; markers will be removed after diagnosis."
+    },
+    {
+      "at": "2026-11-28T21:40:28+02:00",
+      "stage": "005",
+      "kind": "verification-result",
+      "summary": "S005 Core type matrix PASS 82/82 and isolated on-disk SQLite type matrix PASS 1/1. Generated-form widget diagnosis continues; no stage criterion status changed."
+    },
+    {
+      "at": "2026-11-28T21:39:49+02:00",
+      "stage": "005",
+      "kind": "verification-result",
+      "summary": "Core rerun3 PASS: 82/82. Isolated typed-form widget test remained incomplete and was interrupted; no stage acceptance claim."
+    },
+    {
+      "at": "2026-11-28T21:38:04+02:00",
+      "stage": "005",
+      "kind": "failure-correction",
+      "summary": "Added the required name value to the Core default/null fixture and injected the stored Directory record into the widget test reference loader, avoiding SQLite work under fakeAsync."
+    },
+    {
+      "at": "2026-11-28T21:37:42+02:00",
+      "stage": "005",
+      "kind": "verification-incomplete",
+      "summary": "Flutter rerun2 interrupted after 50 completed tests because reference loading kept pumpAndSettle active in the new widget test; no completed suite result. Core rerun2 found one incomplete required-field test fixture."
+    },
+    {
+      "at": "2026-11-28T21:35:46+02:00",
+      "stage": "005",
+      "kind": "verification-failed",
+      "summary": "Rerun2 Core: 81 passed/1 failed because the newly added DocType fixture omitted required name. Flutter focused rerun2 remains in progress."
+    },
+    {
+      "at": "2026-11-28T21:34:55+02:00",
+      "stage": "005",
+      "kind": "failure-correction",
+      "summary": "Corrected malformed lowercase message keys in new test fixtures and renamed the shadowed Directory DocType variable. Initial failure logs remain preserved; corrections are not yet verified."
+    },
+    {
+      "at": "2026-11-28T21:34:28+02:00",
+      "stage": "005",
+      "kind": "verification-failed",
+      "summary": "Initial focused attempts: Core 81 passed/1 failed; Flutter 42 passed/3 failed/loader errors; formatter exit 1 with three files needing format. Failures trace to test fixtures and a shadowed test path, not yet resolved."
+    },
+    {
+      "at": "2026-11-28T21:32:48+02:00",
+      "stage": "005",
+      "kind": "verification-started",
+      "summary": "Added Core type-boundary/null/default tests, on-disk SQLite field matrix and generated form/Builder widget acceptance tests. Starting affected tests, formatting and analyzer; no outcomes recorded yet."
+    },
+    {
+      "at": "2026-11-28T21:28:40+02:00",
+      "stage": "005",
+      "kind": "implementation",
+      "summary": "Fixed nullable boolean coercion, explicit-null/default editing, and Builder decimal scale requirement with legacy compatibility; acceptance tests are being added. No tests run yet."
+    },
+    {
+      "at": "2026-11-28T21:27:01+02:00",
+      "stage": "005",
+      "kind": "acceptance-defined",
+      "summary": "Audited current field metadata/store/forms, recorded six measurable criteria and compatibility semantics; confirmed three form/Builder defects. No tests run yet."
+    },
+    {
+      "time": "2026-11-28T21:19:36+02:00",
+      "stage": "005",
+      "title": "بدأ تدقيق S005 تلقائيًا بعد تحقق نقطة S004",
+      "detail": "دُفع checkpoint S004 وتطابقت هوية commit المحلي والفرع البعيد 8fcb94e92b0b18eb6fd2365b513f42c0d0b7adb9؛ بقي origin/main على 10479eb7b017b91b0952b43dc7a95bd1031457ee. بدأ تدقيق أنواع الحقول، دلالات decimal/date-time، واجهة Builder والتسلسل والاختبارات قبل أي تعديل.",
+      "evidence": "docs/evidence/stage004/2026-11-28/git-remote-checkpoint.log; VENTIO_ROADMAP.md § Stage 005"
+    },
     {
       "time": "2026-11-28T21:17:38+02:00",
       "stage": "004",
@@ -4326,9 +4893,28 @@
       "stage": "004",
       "title": "اكتمل تدقيق S004 وتحديد فجوات التغطية",
       "detail": "المحرر ومحرك SQLite موجودان؛ معايير القبول تضيف إثباتًا آليًا لرفض التكرار ودورة CRUD عبر الشاشة المولدة مع إعادة فتح التخزين، دون Host أو شبكة."
+    },
+    {
+      "time": "2026-11-28T22:02:15+02:00",
+      "stage": "005",
+      "title": "اكتمل تدقيق نطاق checkpoint S005",
+      "detail": "تأكدت معايير القبول الستة والنتائج النهائية 82 اختبار Core و85 اختبار Flutter متأثرًا، دون إخفاق أو تخطي؛ التحليل والتنسيق نظيفان. أضيف استثناء حفظ سجلات الأدلة القابلة للمراجعة من قاعدة تجاهل ملفات السجل."
     }
   ],
   "checkpoints": [
+    {
+      "stage": "004",
+      "title": "Stage 004 automatically verified DocType creation checkpoint",
+      "status": "PUSHED",
+      "branch": "codex/stage000-control-center",
+      "base_commit": "2cbfa11d1e37e64bc1bddcbe060e9fd7c8be5106",
+      "local_commit": "8fcb94e92b0b18eb6fd2365b513f42c0d0b7adb9",
+      "remote_commit": "8fcb94e92b0b18eb6fd2365b513f42c0d0b7adb9",
+      "remote_head_at_verification": "8fcb94e92b0b18eb6fd2365b513f42c0d0b7adb9",
+      "pull_request_url": "https://github.com/abedkilany/Ventio/pull/1",
+      "updated_at": "2026-11-28T21:19:36+02:00",
+      "evidence": "Local HEAD and origin/codex/stage000-control-center both matched 8fcb94e92b0b18eb6fd2365b513f42c0d0b7adb9 after push; origin/main remained 10479eb7b017b91b0952b43dc7a95bd1031457ee. No force push or protection bypass. Evidence: docs/evidence/stage004/2026-11-28/git-remote-checkpoint.log; acceptance and tests in docs/verification/STAGE004_DOCTYPE_CREATION_ACCEPTANCE.md and docs/evidence/stage004/2026-11-28/."
+    },
     {
       "stage": "002",
       "title": "Stage 002 automatically verified diagnostics checkpoint",

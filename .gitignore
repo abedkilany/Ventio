@@ -17,6 +17,7 @@ __pycache__/
 
 # Keep local-roadmap verification transcripts as reviewable evidence.
 !docs/evidence/stage001/**/*.log
+!docs/evidence/stage005/**/*.log
 
 # Local workspace databases and credentials; tests use disposable temporary paths.
 *.sqlite

@@ -1280,6 +1280,152 @@ void main() {
     check(previousField['precision'] == 4, 'Previous precision was mutated');
   });
 
+  test('Field type matrix validates nulls, boundaries, and timezone strings',
+      () {
+    Map<String, dynamic> field(String name, String type,
+            {bool required = false, Map<String, dynamic>? extra}) =>
+        {
+          'name': name,
+          'type': type,
+          'required': required,
+          'label': name,
+          'labelKey': 'extension.example.fields.${name.toLowerCase()}',
+          ...?extra,
+        };
+
+    final cases = <({Map<String, dynamic> metadata, Object value})>[
+      (metadata: field('title', 'text'), value: 'Asset'),
+      (metadata: field('notes', 'long_text'), value: 'Several lines\nfollow'),
+      (metadata: field('quantity', 'integer'), value: 0),
+      (
+        metadata: field('amount', 'decimal', extra: {'precision': 9}),
+        value: 0.123456789,
+      ),
+      (metadata: field('enabled', 'boolean'), value: false),
+      (metadata: field('dueDate', 'date'), value: '2024-02-29'),
+      (
+        metadata: field('occurredAt', 'datetime'),
+        value: '2026-11-28T12:15:00+05:30',
+      ),
+      (
+        metadata: field('status', 'enum', extra: {
+          'enumValues': ['active'],
+          'enumLabels': {
+            'active': {
+              'label': 'Active',
+              'labelKey': 'extension.example.fields.status.active',
+            },
+          },
+        }),
+        value: 'active',
+      ),
+      (
+        metadata: field('directory', 'reference', extra: {
+          'referenceTo': 'Directory',
+        }),
+        value: 'directory-record-1',
+      ),
+      (
+        metadata: field('lines', 'table'),
+        value: [
+          {'item': 'A-1', 'count': 2},
+        ]
+      ),
+    ];
+    for (final entry in cases) {
+      final definition = FieldDefinition.fromJson(entry.metadata);
+      check(
+        definition.validate(entry.value) == null,
+        'Valid ${definition.type} value was rejected',
+      );
+      check(
+        definition.validate(null) == null,
+        'Optional ${definition.type} did not accept null',
+      );
+    }
+
+    final requiredFlag = FieldDefinition.fromJson(
+      field('requiredFlag', 'boolean', required: true),
+    );
+    final flag = FieldDefinition.fromJson(field('flag', 'boolean'));
+    check(
+      requiredFlag.validate(null) == 'REQUIRED' &&
+          flag.validate(null) == null &&
+          flag.validate(false) == null,
+      'Boolean null and false were not distinguished',
+    );
+    final scaleZero = FieldDefinition.fromJson(
+      field('wholeDecimal', 'decimal', extra: {'precision': 0}),
+    );
+    final scaleNine = FieldDefinition.fromJson(
+      field('fineDecimal', 'decimal', extra: {'precision': 9}),
+    );
+    check(
+      scaleZero.validate(12) == null &&
+          scaleZero.validate(12.1) == 'INVALID_PRECISION' &&
+          scaleNine.validate(0.123456789) == null &&
+          scaleNine.validate(0.1234567891) == 'INVALID_PRECISION',
+      'Decimal scale boundaries were rounded or accepted incorrectly',
+    );
+    check(
+      FieldDefinition.fromJson(field('legacyDecimal', 'decimal'))
+              .validate(1.23456789) ==
+          null,
+      'Legacy decimal metadata without precision was rejected',
+    );
+
+    final date = FieldDefinition.fromJson(field('date', 'date'));
+    final datetime = FieldDefinition.fromJson(field('datetime', 'datetime'));
+    check(
+      date.validate('2023-02-29') == 'INVALID_DATE' &&
+          date.validate('2024-02-29') == null &&
+          datetime.validate('2026-11-28T12:15:00Z') == null &&
+          datetime.validate('2026-11-28T12:15:00-04:00') == null &&
+          datetime.validate('2026-11-28T12:15:00') == 'INVALID_DATETIME',
+      'Date/calendar or explicit timezone validation failed',
+    );
+    checkThrows(
+      () => FieldDefinition.fromJson(field('unknown', 'currency')),
+      'An unknown field type was accepted',
+    );
+    checkThrows(
+      () => FieldDefinition.fromJson(
+        field('badScale', 'decimal', extra: {'precision': 10}),
+      ),
+      'An out-of-range decimal scale was accepted',
+    );
+    checkThrows(
+      () => FieldDefinition.fromJson(field('badDefault', 'date', extra: {
+        'default': '2023-02-29',
+      })),
+      'An invalid date default was accepted',
+    );
+
+    final rawType = (extensionBundleJson()['docTypes'] as List).single
+        as Map<String, dynamic>;
+    (rawType['fields'] as List).add({
+      'name': 'optionalFlag',
+      'type': 'boolean',
+      'required': false,
+      'default': true,
+      'label': 'Optional flag',
+      'labelKey': 'extension.com_example_assets.asset.optional_flag',
+    });
+    final docType = DocTypeDefinition.fromJson(rawType);
+    final defaulted = docType.applyDefaults({'name': 'Asset'});
+    final explicitlyNull = docType.applyDefaults({
+      'name': 'Asset',
+      'optionalFlag': null,
+    });
+    check(
+      defaulted['optionalFlag'] == true &&
+          explicitlyNull.containsKey('optionalFlag') &&
+          explicitlyNull['optionalFlag'] == null &&
+          docType.validatePayload(explicitlyNull).isEmpty,
+      'Defaults replaced explicit null or optional null failed validation',
+    );
+  });
+
   test('Host rejects extension records outside declared field bounds', () {
     const fixture = '../../fixtures/inspection';
     final modules = ModuleRegistry();

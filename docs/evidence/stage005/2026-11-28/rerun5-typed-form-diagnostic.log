@@ -1,0 +1,10 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: Generated typed form preserves optional boolean states and explicit null defaults
+S005 widget checkpoint: initial form mounted
+S005 widget checkpoint: scalar inputs entered
+S005 widget checkpoint: enum and reference selected
+S005 widget checkpoint: required boolean validation shown
+S005 widget checkpoint: initial record saved
+S005 widget checkpoint: initial persisted values checked
+S005 widget checkpoint: store closed

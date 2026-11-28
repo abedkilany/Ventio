@@ -1480,7 +1480,14 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
 
   String? _precisionError(String? value) {
     final raw = value?.trim() ?? '';
-    if (raw.isEmpty) return null;
+    if (raw.isEmpty) {
+      final isLegacyUnscaledDecimal =
+          widget.existing?['type'] == 'decimal' &&
+          widget.existing?['precision'] == null;
+      return _type != 'decimal' || isLegacyUnscaledDecimal
+          ? null
+          : context.ventioText('native.ui.precision_required');
+    }
     final parsed = int.tryParse(raw);
     return parsed != null && parsed >= 0 && parsed <= 9
         ? null
@@ -1871,6 +1878,11 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                         _maxLength.text.trim() == '2000') {
                       _maxLength.text = '160';
                     }
+                    if (value == 'decimal' &&
+                        _type != 'decimal' &&
+                        _precision.text.trim().isEmpty) {
+                      _precision.text = '2';
+                    }
                     _type = value ?? 'text';
                   }),
                 ),
@@ -1954,7 +1966,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
                         labelText: context.ventioText('native.ui.precision'),
-                        hintText: context.ventioText('native.ui.optional'),
+                        hintText: '0–9',
                       ),
                       validator: _precisionError,
                     ),

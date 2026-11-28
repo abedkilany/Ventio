@@ -1,7 +1,7 @@
 # Stage 004 — DocType Creation
 
 **Roadmap stage:** S004 · reference 1 · Essential · Local · prerequisite S003 (automatically verified).
-**Implementation status:** AUTO-VERIFIED. The native Builder preserves `delete` in edited metadata and offers it as an explicit opt-in operation for new DocTypes. A local authenticated Builder flow and the repository checks now verify namespace rules, generated-screen CRUD, metadata round-trip and deletion durability. The automated Git checkpoint is being prepared. This is engineering verification, not owner acceptance.
+**Implementation status:** AUTO-VERIFIED. The native Builder preserves `delete` in edited metadata and offers it as an explicit opt-in operation for new DocTypes. A local authenticated Builder flow and the repository checks verify namespace rules, generated-screen CRUD, metadata round-trip and deletion durability. Checkpoint `8fcb94e92b0b18eb6fd2365b513f42c0d0b7adb9` was pushed and matched the remote branch head; `origin/main` remained at `10479eb7b017b91b0952b43dc7a95bd1031457ee`. Remote verification: `docs/evidence/stage004/2026-11-28/git-remote-checkpoint.log`; PR: https://github.com/abedkilany/Ventio/pull/1. This is engineering verification, not owner acceptance.
 **Scope:** Declarative DocType metadata, Native Builder authoring, and generated local records screens backed by the standalone SQLite store. Host use is not required. Cross-module authorization checks introduced by S041 remain assigned to that later stage.
 
 ## Specification and implementation inventory

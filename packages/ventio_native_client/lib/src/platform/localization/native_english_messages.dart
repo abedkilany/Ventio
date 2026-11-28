@@ -643,6 +643,8 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.field_default': 'Default value',
   'native.ui.precision': 'Decimal places',
   'native.ui.precision_error': 'Enter a number from 0 to 9.',
+  'native.ui.precision_required': 'Enter decimal places from 0 to 9.',
+  'native.ui.select_boolean_value': 'Select true, false, or not set.',
   'native.ui.calculation': 'Calculated value',
   'native.ui.no_calculation': 'No calculation',
   'native.ui.multiply_fields': 'Multiply two row fields',

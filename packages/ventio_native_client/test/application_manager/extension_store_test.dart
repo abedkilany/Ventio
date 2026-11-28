@@ -132,6 +132,184 @@ void main() {
   });
 
   test(
+    'Supported field values and explicit null survive SQLite reopen',
+    () async {
+      Map<String, dynamic> typedField(
+        String name,
+        String type, {
+        bool required = false,
+        Map<String, dynamic> extra = const {},
+      }) => {
+        'name': name,
+        'type': type,
+        'required': required,
+        'label': name,
+        'labelKey': 'asset_register.typed.${name.toLowerCase()}',
+        ...extra,
+      };
+
+      const targetId = 'directory-record-1';
+      const recordId = 'typed-record-1';
+      final target = _docType(name: 'Directory', fields: [_textField()]);
+      final typed = _docType(
+        name: 'TypedAsset',
+        fields: [
+          typedField('name', 'text', required: true, extra: {'maxLength': 80}),
+          typedField('notes', 'long_text', extra: {'maxLength': 2000}),
+          typedField('quantity', 'integer', required: true),
+          typedField(
+            'amount',
+            'decimal',
+            required: true,
+            extra: {'precision': 9},
+          ),
+          typedField('legacyAmount', 'decimal'),
+          typedField('enabled', 'boolean'),
+          typedField('unsetFlag', 'boolean'),
+          typedField('dueDate', 'date', required: true),
+          typedField('occurredAt', 'datetime', required: true),
+          typedField(
+            'status',
+            'enum',
+            required: true,
+            extra: {
+              'enumValues': ['active', 'retired'],
+              'enumLabels': {
+                'active': {
+                  'label': 'Active',
+                  'labelKey': 'asset_register.typed.status.active',
+                },
+                'retired': {
+                  'label': 'Retired',
+                  'labelKey': 'asset_register.typed.status.retired',
+                },
+              },
+            },
+          ),
+          typedField(
+            'directory',
+            'reference',
+            required: true,
+            extra: {'referenceTo': 'Directory'},
+          ),
+          typedField('lines', 'table'),
+          typedField(
+            'defaultedText',
+            'text',
+            extra: {'maxLength': 80, 'default': 'Configured'},
+          ),
+          typedField(
+            'nullableText',
+            'text',
+            extra: {
+              'maxLength': 80,
+              'default': 'Must not replace explicit null',
+            },
+          ),
+          typedField('omittedText', 'text', extra: {'maxLength': 80}),
+        ],
+      );
+      await store.createExtension(
+        moduleId: _moduleId,
+        displayName: 'Asset Register',
+        description: '',
+      );
+      await store.saveDocType(target);
+      await store.saveDocType(typed);
+      await store.activate(_moduleId);
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Directory',
+        scope: _scope,
+        recordId: targetId,
+        values: const {'name': 'Workshop'},
+      );
+      final created = await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'TypedAsset',
+        scope: _scope,
+        recordId: recordId,
+        values: {
+          'name': 'Pump',
+          'notes': 'First line\nSecond line',
+          'quantity': 0,
+          'amount': 0.123456789,
+          'legacyAmount': 123.456789,
+          'enabled': false,
+          'unsetFlag': null,
+          'dueDate': '2024-02-29',
+          'occurredAt': '2026-11-28T12:15:00-04:00',
+          'status': 'active',
+          'directory': targetId,
+          'lines': const [
+            {'code': 'SEAL-1', 'quantity': 2},
+          ],
+          'nullableText': null,
+        },
+      );
+      expect(created.values['defaultedText'], 'Configured');
+      expect(created.values.containsKey('omittedText'), isFalse);
+      expect(created.values.containsKey('nullableText'), isTrue);
+      expect(created.values['nullableText'], isNull);
+
+      await store.close();
+      await openStore();
+      final reopened = (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'TypedAsset',
+        recordId: recordId,
+        scope: _scope,
+      ))!;
+      expect(reopened.values, {
+        'name': 'Pump',
+        'notes': 'First line\nSecond line',
+        'quantity': 0,
+        'amount': 0.123456789,
+        'legacyAmount': 123.456789,
+        'enabled': false,
+        'unsetFlag': null,
+        'dueDate': '2024-02-29',
+        'occurredAt': '2026-11-28T12:15:00-04:00',
+        'status': 'active',
+        'directory': targetId,
+        'lines': [
+          {'code': 'SEAL-1', 'quantity': 2},
+        ],
+        'defaultedText': 'Configured',
+        'nullableText': null,
+      });
+
+      await expectLater(
+        store.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'TypedAsset',
+          scope: _scope,
+          recordId: 'invalid-typed-record',
+          values: {
+            'name': 'Bad precision',
+            'quantity': 1,
+            'amount': 0.1234567891,
+            'dueDate': '2026-02-29',
+            'occurredAt': '2026-11-28T12:15:00',
+            'status': 'active',
+            'directory': targetId,
+          },
+        ),
+        throwsA(isA<ExtensionStoreException>()),
+      );
+      expect(
+        await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'TypedAsset',
+          recordId: 'invalid-typed-record',
+          scope: _scope,
+        ),
+        isNull,
+      );
+    },
+  );
+
+  test(
     'Official inventory package stores provisional offline creates and edits across SQLite restart',
     () async {
       const moduleId = 'com.ventio.inventory_operations';

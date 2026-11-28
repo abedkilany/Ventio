@@ -66,7 +66,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
   // requires explicit intent for every field, including booleans and tables.
   final Set<String> _replaceProtected = {};
   Map<String, dynamic> _initialControlValues = {};
-  final Map<String, bool> _booleans = {};
+  final Map<String, bool?> _booleans = {};
   final Map<String, String?> _selections = {};
   final Map<String, List<LocalExtensionRecord>> _references = {};
   final Map<String, List<Map<String, dynamic>>> _childRows = {};
@@ -153,7 +153,10 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           ? null
           : initialValues != null && initialValues.containsKey(field.name)
           ? initialValues[field.name]
-          : widget.record?.values[field.name] ?? field.defaultValue;
+          : widget.record != null &&
+                widget.record!.values.containsKey(field.name)
+          ? widget.record!.values[field.name]
+          : field.defaultValue;
       final displayValue =
           value == null &&
               !widget.previewOnly &&
@@ -162,7 +165,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           ? widget.definition.namingSeries!.provisionalName(_newRecordId!)
           : value;
       if (field.type == 'boolean') {
-        _booleans[field.name] = displayValue as bool? ?? false;
+        _booleans[field.name] = displayValue as bool?;
       } else if (field.type == 'enum' || field.type == 'reference') {
         _selections[field.name] = displayValue as String?;
       } else if (field.type == 'table' && field.childDocType != null) {
@@ -262,7 +265,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         continue;
       }
       if (field.type == 'boolean') {
-        values[field.name] = _booleans[field.name] ?? false;
+        values[field.name] = _booleans[field.name];
       } else if (field.type == 'enum' || field.type == 'reference') {
         values[field.name] = _selections[field.name];
       } else {
@@ -808,7 +811,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     }
     if (field.type == 'boolean') {
       return Checkbox(
-        value: value as bool? ?? false,
+        tristate: true,
+        value: value as bool?,
         onChanged: editable
             ? (next) => setState(
                 () => _setChildValue(tableField, rowIndex, field, next),
@@ -901,16 +905,41 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       return _childRowsGrid(field, editable: editable);
     }
     if (field.type == 'boolean') {
-      return SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(context.extensionMetadataText(field.labelKey, field.label)),
-        subtitle: VentioText(
-          field.required ? 'native.ui.required' : 'native.ui.optional',
+      return FormField<bool?>(
+        initialValue: _booleans[field.name],
+        validator: (value) => field.required && value == null
+            ? context.ventioText('native.ui.select_boolean_value')
+            : null,
+        builder: (state) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              tristate: true,
+              title: Text(
+                context.extensionMetadataText(field.labelKey, field.label),
+              ),
+              subtitle: VentioText(
+                field.required ? 'native.ui.required' : 'native.ui.optional',
+              ),
+              value: state.value,
+              onChanged: widget.previewOnly || !editable
+                  ? null
+                  : (value) {
+                      state.didChange(value);
+                      setState(() => _booleans[field.name] = value);
+                    },
+            ),
+            if (state.errorText != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 16, bottom: 8),
+                child: Text(
+                  state.errorText!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+          ],
         ),
-        value: _booleans[field.name] ?? false,
-        onChanged: widget.previewOnly || !editable
-            ? null
-            : (value) => setState(() => _booleans[field.name] = value),
       );
     }
     if (field.type == 'enum') {

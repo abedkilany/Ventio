@@ -1,0 +1,94 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart
+test/application_builder/extension_studio_test.dart:1412:24: Error: The getter 'path' isn't defined for the type 'Map<String, dynamic>'.
+ - 'Map' is from 'dart:core'.
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'path'.
+          '${directory.path}${Platform.pathSeparator}extensions.sqlite3';
+                       ^^^^
+00:00 +0: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: (setUpAll)
+00:00 +0: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Extension metadata and lifecycle survive database reopen
+00:00 +1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Supported field values and explicit null survive SQLite reopen
+00:00 +1 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Supported field values and explicit null survive SQLite reopen [E]
+  INVALID_FIELD: Field labelKey must be a namespaced message key
+  package:ventio_core/src/metadata.dart 221:7                                              new FieldDefinition.fromJson
+  package:ventio_core/src/metadata.dart 664:41                                             new DocTypeDefinition.fromJson.<fn>
+  dart:_internal                                                                           ListIterable.toList
+  package:ventio_core/src/metadata.dart 665:10                                             new DocTypeDefinition.fromJson
+  package:ventio_native_client/src/application_manager/local_extension_store.dart 1628:42  LocalExtensionStore.saveDocType
+  test\application_manager\extension_store_test.dart 203:17                                main.<fn>
+  
+00:00 +1 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Official inventory package stores provisional offline creates and edits across SQLite restart
+00:00 +1 -2: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart [E]
+  Failed to load "C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart":
+  Compilation failed for testPath=C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: test/application_builder/extension_studio_test.dart:1412:24: Error: The getter 'path' isn't defined for the type 'Map<String, dynamic>'.
+   - 'Map' is from 'dart:core'.
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'path'.
+            '${directory.path}${Platform.pathSeparator}extensions.sqlite3';
+                         ^^^^
+  .
+00:00 +1 -3: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart [E]
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 34:3  throwToolExit
+  package:flutter_tools/src/compile.dart 1009:11   DefaultResidentCompiler._compile.<fn>
+  dart:async/zone_root.dart 48:47                  _rootRunUnary
+  dart:async/zone.dart 733:19                      _CustomZone.runUnary
+  dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 977:13               Future._propagateToListeners
+  dart:async/future_impl.dart 862:9                Future._propagateToListeners
+  dart:async/future_impl.dart 720:5                Future._completeWithValue
+  dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone_root.dart 35:13                  _rootRun
+  dart:async/zone.dart 726:19                      _CustomZone.run
+  dart:async/zone.dart 625:7                       _CustomZone.runGuarded
+  dart:async/zone.dart 666:23                      _CustomZone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage
+  
+00:00 +2 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Saved report definitions persist and export with package labels
+00:00 +3 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Saved print formats persist and export with English package labels
+00:00 +4 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Accepted governed operation receipt reconciles status and official number
+00:00 +5 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Amend stores and reconciles a durable local draft copy
+00:01 +6 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Draft delete tombstones are hidden and rejected pending deletes restore
+00:01 +7 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Module identifiers are validated and duplicate installs fail closed
+00:01 +8 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Long text and table values survive SQLite record restart
+00:01 +9 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Typed child rows validate references and survive SQLite restart
+00:01 +10 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Field defaults persist and read-only fields reject client changes
+00:01 +11 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Naming series drafts use a provisional label without client input
+00:01 +12 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Host scope profile persists across a database reopen
+00:01 +13 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Version-five stores migrate scoped Host record denial state
+00:01 +14 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Host receipts and refreshes preserve provisional offline edits
+00:01 +15 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Host field masks scrub cached values and constrain partial edits
+00:01 +16 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Conflict and rejection receipts preserve the local draft
+00:01 +17 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Conflict can explicitly adopt the latest Host snapshot
+00:01 +18 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Host record imports remain isolated by exact branch scope
+00:01 +19 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: A local extension exports a bounded declarative package
+00:01 +20 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: A declarative package installs atomically and upgrades saved records
+00:02 +21 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: A package requiring a newer platform is rejected before install
+00:02 +22 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Version-one local databases gain an empty dependency manifest
+00:02 +23 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Version-four record data survives the conflict snapshot migration
+00:02 +24 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Dependencies enforce install order and compatible versions
+00:02 +25 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Dependency cycles and missing versions are rejected
+00:02 +26 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Two independent extensions use the same generated data engine
+00:02 +27 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: DocType names are unique within a module and isolated across modules
+00:02 +28 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: An extension cannot declare permissions outside its namespace
+00:02 +29 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Records are scoped by organization, company and branch
+00:02 +30 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Record updates use optimistic revisions and preserve scope
+00:02 +31 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+00:05 +32 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Record filters and ordering run in SQLite using declared fields
+00:05 +33 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search treats user wildcards as literal text
+00:05 +34 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Local record engine enforces each DocType operation declaration
+00:05 +35 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Relationships cannot cross organization, company or branch scope
+00:05 +36 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Schema upgrades preserve records and reject destructive changes
+00:05 +37 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Reviewed rename and default migrations transform saved records
+00:05 +38 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Data migrations wait for unresolved Host commands
+00:05 +39 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Numeric validation and schema upgrades preserve saved records
+00:05 +40 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Text length validation blocks destructive schema tightening
+00:05 +41 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Removal refuses to destroy data; disable keeps it readable offline
+00:05 +42 -3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: (tearDownAll)
+00:05 +42 -3: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Supported field values and explicit null survive SQLite reopen
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart
