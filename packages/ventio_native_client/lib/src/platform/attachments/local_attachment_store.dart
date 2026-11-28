@@ -658,6 +658,15 @@ class LocalAttachmentStore {
     required Directory destination,
   }) async {
     await _checkPolicy(AttachmentAction.export, scope);
+    // Reject relative paths, UNC shares and Windows device namespace paths
+    // before making any filesystem call against the selected destination.
+    if (!destination.isAbsolute ||
+        destination.path.startsWith(r'\\') ||
+        destination.path.startsWith('//') ||
+        (Platform.isWindows &&
+            !RegExp(r'^[A-Za-z]:[\\/]').hasMatch(destination.path))) {
+      throw const AttachmentException(AttachmentError.unsafeDestination);
+    }
     final content = await read(scope, id);
     return _storage(() async {
       _validateName(content.metadata.filename);
