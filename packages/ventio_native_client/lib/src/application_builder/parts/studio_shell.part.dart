@@ -130,6 +130,15 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
     }
   }
 
+  Future<void> _openSystemSettings() async {
+    await _pageNavigator.push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            SystemSettingsPage(factory: databaseFactoryForCurrentPlatform()),
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -1360,6 +1369,11 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         ? 'Create and use business applications stored on this computer.'
         : 'Open your applications, continue local work, or check synchronization.',
     children: [
+      VentioWorkspaceAction(
+        label: 'System settings',
+        icon: Icons.tune,
+        onPressed: _openSystemSettings,
+      ),
       if (!widget.standaloneMode && _queueRecoveryWarning != null)
         _StateCard(
           icon: Icons.warning_amber_outlined,
