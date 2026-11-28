@@ -699,9 +699,11 @@ function Invoke-FailurePropagationProbe {
     }
 
     $tempParent = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath())
-    $worktree = Join-Path $tempParent ('ventio-stage001-probe-' + $script:Summary.runId)
+    # Keep the absolute checkout path below Windows' legacy path limit. The
+    # repository contains older, deeply nested evidence files.
+    $worktree = Join-Path $tempParent ('vwp-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
     $worktreeFull = [System.IO.Path]::GetFullPath($worktree)
-    $tempPrefix = $tempParent.TrimEnd('\') + '\ventio-stage001-probe-'
+    $tempPrefix = $tempParent.TrimEnd('\') + '\vwp-'
     if (-not $worktreeFull.StartsWith($tempPrefix, [StringComparison]::OrdinalIgnoreCase)) {
         throw 'Refusing a disposable worktree path outside the system temp directory.'
     }
@@ -726,8 +728,8 @@ function Invoke-FailurePropagationProbe {
         childEvidence = Get-PathLabel $childEvidence
         childExitCode = $null
         expectedFailureObserved = $false
-        sourceCheckoutUntouched = $false
-        worktreeRemoved = $false
+        sourceCheckoutUntouched = $null
+        worktreeRemoved = $null
     }
     $script:Summary.failureProbe = $probeRecord
     Write-Summary
@@ -795,6 +797,13 @@ void main() {
         }
     }
     finally {
+        if (-not $sourceUntouched) {
+            $sourceStatusAfter = & $git -C $script:RepoRoot status --porcelain=v1 --untracked-files=no 2>&1
+            $sourceStatusExit = $LASTEXITCODE
+            $activeProbeFile = Join-Path $script:RepoRoot 'packages\ventio_native_client\test\stage001_failure_propagation_probe_test.dart'
+            $sourceUntouched = $sourceStatusExit -eq 0 -and [string]::IsNullOrWhiteSpace(($sourceStatusAfter | Out-String).Trim()) -and -not (Test-Path -LiteralPath $activeProbeFile)
+            $probeRecord.sourceCheckoutUntouched = $sourceUntouched
+        }
         if ($injected -and (Test-Path -LiteralPath $probePath -PathType Leaf)) {
             Remove-Item -LiteralPath $probePath -Force
         }

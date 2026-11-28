@@ -6,8 +6,8 @@
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
   "updated_at": "2026-11-28T18:58:56.3430054+02:00",
   "active_stage": "001",
-  "active_task": "S001: run -VerifyFailurePropagation against the committed gate",
-  "next_action": "Verify the deliberate failing test causes the child gate to exit nonzero, preserves the active checkout, and removes its temporary worktree.",
+  "active_task": "S001: retry failure propagation in a short-path disposable worktree",
+  "next_action": "Re-run -VerifyFailurePropagation using the short unique worktree path; verify the injected failure, active checkout and cleanup.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -2971,6 +2971,13 @@
   ],
   "issues": [
     {
+      "title": "Disposable probe worktree path exceeded Windows legacy path length",
+      "status": "INVESTIGATING",
+      "stage": "001",
+      "detail": "git worktree add failed before creating the probe because three preexisting nested evidence paths exceeded the Windows path limit. No probe test ran. Shortened the unique checkout basename under system temp; rerun will confirm checkout, failure propagation and cleanup.",
+      "evidence": "docs/evidence/stage001/2026-11-28/run-20261128T170957390Z/failure-propagation-worktree.log and summary.json"
+    },
+    {
       "title": "Historical v12/v13 migration fixtures retained post-version tables",
       "status": "RESOLVED",
       "stage": "000",
@@ -3028,6 +3035,12 @@
     }
   ],
   "events": [
+    {
+      "time": "2026-11-28T19:11:36.0239855+02:00",
+      "stage": "001",
+      "title": "Long worktree path root cause corrected",
+      "detail": "The first probe attempt exited 128 while checking out the repository: three existing nested evidence paths exceeded Windows path length. The detached checkout did not register, the active tree was unchanged, and no test ran. Shortened the unique system-temp worktree name and made early-failure source status explicit. Rerun pending."
+    },
     {
       "time": "2026-11-28T19:09:45.1741062+02:00",
       "stage": "001",

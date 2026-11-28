@@ -50,7 +50,7 @@ After the gate implementation and evidence have been committed, verify failure p
 pwsh -NoLogo -NoProfile -File .\tools\verification\Invoke-LocalWindowsVerification.ps1 -VerifyFailurePropagation
 ```
 
-This probe injects a deliberate failing test only into a uniquely named system-temp worktree, runs the same gate there, asserts nonzero child exit and the exact failure identity, then removes the injected file and worktree. It refuses to run when tracked source changes are present in the active checkout.
+This probe injects a deliberate failing test only into a short, uniquely named system-temp worktree, runs the same gate there, asserts nonzero child exit and the exact failure identity, then removes the injected file and worktree. The short checkout path accommodates the repository's existing deeply nested evidence paths under Windows' legacy path limit. It refuses to run when tracked source changes are present in the active checkout.
 
 The first baseline recorded before gate implementation (81 Core tests, 31 Wave 2 contracts, and 5 Flutter JSON reporter tests) is design evidence only; it is distinct from the completed full gate run below.
 
