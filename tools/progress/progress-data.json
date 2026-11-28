@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-28T18:36:20+02:00",
+  "updated_at": "2026-11-28T18:38:17+02:00",
   "active_stage": "000",
-  "active_task": "Finalize the Stage 000 full-suite regression correction, evidence and Git checkpoint.",
-  "next_action": "Review the staged regression fixture and evidence files, commit and push them to codex/stage000-control-center, verify the remote SHA, and update the draft PR. Stage 001 remains queued for the blocked dashboard browser checks.",
+  "active_task": "Keep Stage 001 queued while the remaining local dashboard browser interactions await a policy-permitted inspection surface.",
+  "next_action": "Verify the dashboard filter, details and 30-second automatic refresh through a policy-permitted local file browser surface; then start Stage 001. Do not bypass the file URL policy.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -2673,6 +2673,14 @@
   "runs": [
     {
       "stage": "000",
+      "command": "git push origin codex/stage000-control-center; git ls-remote origin refs/heads/codex/stage000-control-center refs/heads/main",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Local and remote revalidation checkpoint SHA f8de7129dfb5a998d6cbcdde1b5b3d86e9482803 matched; origin/main remains at the original baseline. Evidence: docs/evidence/stage000/2026-11-28/git-revalidation-remote.log.",
+      "time": "2026-11-28T18:38:17+02:00"
+    },
+    {
+      "stage": "000",
       "command": "flutter analyze --no-pub (post-fixture correction)",
       "status": "PASS",
       "exit": 0,
@@ -2940,6 +2948,12 @@
   ],
   "events": [
     {
+      "time": "2026-11-28T18:38:17+02:00",
+      "stage": "000",
+      "title": "Stage 000 regression revalidation pushed; draft PR updated",
+      "detail": "Pushed revalidation commit f8de7129dfb5a998d6cbcdde1b5b3d86e9482803; it matched the remote SHA, and origin/main remained unchanged. PR #1 remains open and draft with full test counts and skip reasons updated. Stage 001 remains queued for the unresolved file URL browser-policy checks."
+    },
+    {
       "time": "2026-11-28T18:36:20+02:00",
       "stage": "000",
       "title": "Post-correction formatter and analyzer passed",
@@ -3169,6 +3183,19 @@
     }
   ],
   "checkpoints": [
+    {
+      "stage": "000",
+      "title": "Stage 000 full native regression revalidation",
+      "status": "PUSHED",
+      "branch": "codex/stage000-control-center",
+      "base_commit": "1780fba3f4933c844af113b13ebbf0f18447d6c1",
+      "local_commit": "f8de7129dfb5a998d6cbcdde1b5b3d86e9482803",
+      "remote_commit": "f8de7129dfb5a998d6cbcdde1b5b3d86e9482803",
+      "remote_head_at_verification": "f8de7129dfb5a998d6cbcdde1b5b3d86e9482803",
+      "pull_request_url": "https://github.com/abedkilany/Ventio/pull/1",
+      "updated_at": "2026-11-28T18:38:17+02:00",
+      "evidence": "Full native-client suite: 325 passed, 0 failed, 2 intentionally skipped; migration files: 24/24 passed; format and analyze passed. Remote SHA verified and origin/main unchanged. Evidence in docs/evidence/stage000/2026-11-28/."
+    },
     {
       "stage": "000",
       "title": "Stage 000 — standalone foundation and Control Center adoption",

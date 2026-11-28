@@ -181,3 +181,7 @@
 يجري الآن فحص التنسيق والتحليل بعد تعديل الاختبارات. لا يبدأ Stage 001 ما دامت فحوص التصفية والتفاصيل وإعادة التحميل التلقائي للوحة غير محسومة بسبب سياسة `file://`.
 
 فحصا `dart format --output=none --set-exit-if-changed lib test` و`flutter analyze --no-pub` أُعيدا بعد تصحيح fixtures: 112 ملفاً بلا تغييرات، و`No issues found`؛ exit 0 لكليهما. التغيير البرمجي اللاحق لهذا التحقق اقتصر على fixtures اختبار الترحيل، ولم يتغير كود التطبيق.
+
+### Revalidation checkpoint
+
+Commit `f8de7129dfb5a998d6cbcdde1b5b3d86e9482803` contains the migration fixture corrections and full-suite verification evidence. Local and remote checkpoint identities matched; `origin/main` remained at `10479eb7b017b91b0952b43dc7a95bd1031457ee`. PR #1 remains an open draft and its description now includes 325 passed, 0 failed, 2 explicitly skipped, and the skip reasons. Remote evidence: `docs/evidence/stage000/2026-11-28/git-revalidation-remote.log`. The working branch is not merged.
