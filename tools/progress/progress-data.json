@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-28T23:45:05+02:00",
-  "active_stage": "007",
-  "active_task": "S007: implement and verify deterministic creation defaults without historical backfill",
-  "next_action": "Commit the clean staged S007 implementation and evidence, push the feature branch normally, verify local/remote commit identities and unchanged main, then close the stage in the dashboard.",
+  "updated_at": "2026-11-28T23:46:14+02:00",
+  "active_stage": "008",
+  "active_task": "S008: audit data validation requirements and existing local enforcement",
+  "next_action": "Read the complete S008 specification and prerequisites; inventory Core metadata, SQLite persistence, generated forms and existing tests; define stable measurable acceptance assertions before implementation.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -518,8 +518,8 @@
       "classification": "Essential",
       "group": 1,
       "order": 7,
-      "status": "TESTING",
-      "evidence": "All six acceptance criteria and automated suites/analyzers pass. Final Git review found Windows autocrlf had left the two modified Core Dart files physically CRLF despite the repository LF attributes; Stage007 evidence logs also need the established .gitignore/.gitattributes exceptions to be trackable. Normalize Dart line endings, add evidence exceptions, rerun format/diff checks, then checkpoint. The post-normalization `git diff --check` had no whitespace errors, but Git emitted a CRLF conversion warning for `.gitattributes`; explicitly pin repository control files to LF and rerun before staging. Final `git diff --check` exits 0 without warnings. The modified-file inventory is restricted to the S007 implementation, tests, acceptance/evidence, dashboard/progress and evidence/line-ending attributes; no generated builds, databases or credentials appear. Local and remote feature branch base both match dfa94e9bc477f5069857cd4a3152ef70404dfd7b; origin/main is unchanged at 10479eb7b017b91b0952b43dc7a95bd1031457ee. Reproducible Git scope audit passed: `git diff --check` exit 0, no generated builds/databases/credentials in visible scope, 18 S007 logs visible for commit; local/remote base identities matched and main remained unchanged. Audit: docs/evidence/stage007/2026-11-28/git-scope-audit.log. First staged-diff review found trailing Markdown hard-break spaces in the acceptance report, one extra blank line at EOF in a preserved failed-run transcript, and a Git CRLF warning for the crash log. These are repository hygiene findings, not product test failures; they are being corrected before commit. The Markdown trailing spaces and failed-run transcript EOF blank are removed; S007 logs are now pinned to LF. The cached diff check exits 0. Git still emits a harmless CRLF conversion warning for the new acceptance Markdown, so its line ending will also be pinned to LF before the final staged check. Final staged diff check now exits 0 with no warnings after cleaning Markdown whitespace and pinning stage documentation/logs to LF.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "All six acceptance criteria and automated suites/analyzers pass. Final Git review found Windows autocrlf had left the two modified Core Dart files physically CRLF despite the repository LF attributes; Stage007 evidence logs also need the established .gitignore/.gitattributes exceptions to be trackable. Normalize Dart line endings, add evidence exceptions, rerun format/diff checks, then checkpoint. The post-normalization `git diff --check` had no whitespace errors, but Git emitted a CRLF conversion warning for `.gitattributes`; explicitly pin repository control files to LF and rerun before staging. Final `git diff --check` exits 0 without warnings. The modified-file inventory is restricted to the S007 implementation, tests, acceptance/evidence, dashboard/progress and evidence/line-ending attributes; no generated builds, databases or credentials appear. Local and remote feature branch base both match dfa94e9bc477f5069857cd4a3152ef70404dfd7b; origin/main is unchanged at 10479eb7b017b91b0952b43dc7a95bd1031457ee. Reproducible Git scope audit passed: `git diff --check` exit 0, no generated builds/databases/credentials in visible scope, 18 S007 logs visible for commit; local/remote base identities matched and main remained unchanged. Audit: docs/evidence/stage007/2026-11-28/git-scope-audit.log. First staged-diff review found trailing Markdown hard-break spaces in the acceptance report, one extra blank line at EOF in a preserved failed-run transcript, and a Git CRLF warning for the crash log. These are repository hygiene findings, not product test failures; they are being corrected before commit. The Markdown trailing spaces and failed-run transcript EOF blank are removed; S007 logs are now pinned to LF. The cached diff check exits 0. Git still emits a harmless CRLF conversion warning for the new acceptance Markdown, so its line ending will also be pinned to LF before the final staged check. Final staged diff check now exits 0 with no warnings after cleaning Markdown whitespace and pinning stage documentation/logs to LF. Clean verified Stage007 snapshot is committed locally as 30968ce526a8715437315877654062c251dd5b33; push and exact remote identity verification are pending. Remote identity confirmed: local HEAD and origin/codex/stage000-control-center both equal 30968ce526a8715437315877654062c251dd5b33; origin/main remains 10479eb7b017b91b0952b43dc7a95bd1031457ee. Evidence: docs/evidence/stage007/2026-11-28/git-remote-checkpoint.log.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -578,9 +578,9 @@
       ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Commit the clean staged S007 implementation and evidence, push the feature branch normally, verify local/remote commit identities and unchanged main, then close the stage in the dashboard.",
-      "result_ref": "",
-      "updated_at": "2026-11-28T23:16:06+02:00"
+      "next_action": "Automatically verified and pushed as 30968ce526a8715437315877654062c251dd5b33; continue in corrected roadmap order with S008 Data validation.",
+      "result_ref": "docs/verification/STAGE007_DEFAULT_VALUES_ACCEPTANCE.md",
+      "updated_at": "2026-11-28T23:46:14+02:00"
     },
     {
       "id": "008",
@@ -590,18 +590,21 @@
       "classification": "Essential",
       "group": 1,
       "order": 8,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "AUDITING",
+      "evidence": "Stage 008 is opened in corrected execution order after verified prerequisites S005 and S007. Audit the complete Data validation specification, current local Core/SQLite/form implementation and affected tests before defining stable acceptance assertions. No S008 implementation changes have started.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "005",
+        "007"
+      ],
       "changes": [],
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "",
+      "next_action": "Read the complete S008 specification and prerequisites; inventory Core metadata, SQLite persistence, generated forms and existing tests; define stable measurable acceptance assertions before implementation.",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": "2026-11-28T23:46:14+02:00"
     },
     {
       "id": "009",
@@ -4115,6 +4118,28 @@
       "skipped": 0,
       "detail": "Final cached diff whitespace check passed with exit 0 and no warnings after Markdown/log LF and whitespace cleanup.",
       "time": "2026-11-28T23:43:53+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "git push origin codex/stage000-control-center",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Normal push succeeded: dfa94e9..30968ce, feature branch advanced without force. Exact remote SHA and main branch identity verification pending.",
+      "time": "2026-11-28T23:45:24+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "git rev-parse HEAD; git ls-remote origin refs/heads/codex/stage000-control-center refs/heads/main",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Local HEAD and origin/codex/stage000-control-center exactly equal 30968ce526a8715437315877654062c251dd5b33; origin/main remains 10479eb7b017b91b0952b43dc7a95bd1031457ee. Identity transcript: docs/evidence/stage007/2026-11-28/git-remote-checkpoint.log.",
+      "time": "2026-11-28T23:45:42+02:00"
     }
   ],
   "issues": [
@@ -5575,6 +5600,19 @@
       "pull_request_url": "https://github.com/abedkilany/Ventio/pull/1",
       "updated_at": "2026-11-28T22:03:51+02:00",
       "evidence": "Local HEAD and origin/codex/stage000-control-center both matched 55a882694a7ac2d6a3df97e0d36ed9fd6ca02426 after push; origin/main remained 10479eb7b017b91b0952b43dc7a95bd1031457ee. No force-push or protection bypass. Evidence: docs/evidence/stage005/2026-11-28/git-remote-checkpoint.log; acceptance and test results in docs/verification/STAGE005_FIELD_TYPES_ACCEPTANCE.md and docs/evidence/stage005/2026-11-28/."
+    },
+    {
+      "stage": "007",
+      "title": "Stage 007 — deterministic local defaults and historical-row preservation",
+      "status": "PUSHED",
+      "branch": "codex/stage000-control-center",
+      "base_commit": "dfa94e9bc477f5069857cd4a3152ef70404dfd7b",
+      "local_commit": "30968ce526a8715437315877654062c251dd5b33",
+      "remote_commit": "30968ce526a8715437315877654062c251dd5b33",
+      "remote_head_at_verification": "30968ce526a8715437315877654062c251dd5b33",
+      "pull_request_url": "https://github.com/abedkilany/Ventio/pull/1",
+      "updated_at": "2026-11-28T23:46:14+02:00",
+      "evidence": "Stage 007 automatically verified, committed and pushed normally. Exact remote feature branch identity and unchanged main recorded in docs/evidence/stage007/2026-11-28/git-remote-checkpoint.log. Acceptance and test evidence: docs/verification/STAGE007_DEFAULT_VALUES_ACCEPTANCE.md and docs/evidence/stage007/2026-11-28/."
     }
   ],
   "activity": [
@@ -5865,6 +5903,24 @@
       "stage": "007",
       "title": "اجتاز الفحص المرحلي بعد تنظيف الوثائق والأدلة",
       "detail": "اجتاز `git diff --cached --check` بخروج 0 ودون تحذيرات. التقرير وسجلات المحاولات محفوظة مع نهايات LF؛ كل الملفات staged تنتمي لتطبيق S007 أو أدلته واللوحة. أصبح التغيير جاهزًا لالتزام التحقق."
+    },
+    {
+      "time": "2026-11-28T23:45:24+02:00",
+      "stage": "007",
+      "title": "أُنشئ الالتزام المحلي المتحقق للمرحلة 007",
+      "detail": "حُفظت تغييرات Stage007 وأدلتها في الالتزام المحلي 30968ce526a8715437315877654062c251dd5b33 على فرع codex/stage000-control-center. الحالة نظيفة بعد الالتزام؛ يجري دفع عادي والتحقق من SHA البعيد دون force-push."
+    },
+    {
+      "time": "2026-11-28T23:45:42+02:00",
+      "stage": "007",
+      "title": "دُفع التزام S007 إلى فرع العمل دون تجاوز الحماية",
+      "detail": "نجح `git push origin codex/stage000-control-center` سريعًا: dfa94e9..30968ce. لم يُستخدم force-push. يبدأ الآن فحص ls-remote للتأكد من SHA البعيد ومن عدم تغير main."
+    },
+    {
+      "time": "2026-11-28T23:46:14+02:00",
+      "stage": "007",
+      "title": "اكتمل التحقق التلقائي من S007 وطابق الالتزام البعيد",
+      "detail": "اجتازت معايير S007 الستة، ورُفع الالتزام 30968ce526a8715437315877654062c251dd5b33. أثبت ls-remote تطابق HEAD والفرع البعيد وبقاء main دون تغيير. انتقل التنفيذ إلى تدقيق S008 Data validation وفق الترتيب المصحح."
     }
   ]
 }

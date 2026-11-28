@@ -1,6 +1,6 @@
 # Stage 007 — Default Values Acceptance
 
-**Status:** AUTOMATICALLY VERIFIED — Git checkpoint pending
+**Status:** AUTOMATICALLY VERIFIED AND PUSHED
 **Roadmap:** Local capability 007, reference 8, Essential. Prerequisites S005 and S006 are automatically verified.
 **Scope:** Core field metadata contract as consumed by the standalone Builder, generated record UI and authoritative local SQLite. No Host behavior or network service is added.
 **Specification:** \`VENTIO_ROADMAP.md\` § Stage 007.
@@ -131,3 +131,12 @@ All S007 acceptance criteria are verified. Automated results do not constitute o
 - Command: `dart format --output=none --set-exit-if-changed` over all eight changed Dart files after LF normalization.
 - Exit: 0; 8 files, none changed.
 - Transcript: `docs/evidence/stage007/2026-11-28/format-check-3.log`.
+
+
+### Git checkpoint
+
+- Branch: `codex/stage000-control-center`
+- Local and remote Stage007 commit: `30968ce526a8715437315877654062c251dd5b33`
+- Prior checkpoint/base: `dfa94e9bc477f5069857cd4a3152ef70404dfd7b`
+- `origin/main` remained `10479eb7b017b91b0952b43dc7a95bd1031457ee`; no force-push or branch protection bypass.
+- Remote identity transcript: `docs/evidence/stage007/2026-11-28/git-remote-checkpoint.log`.
