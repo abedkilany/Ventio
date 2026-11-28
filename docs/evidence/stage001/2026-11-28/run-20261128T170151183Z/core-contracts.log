@@ -1,0 +1,86 @@
+Command: C:\flutter\bin\dart.bat --packages=C:\Users\User\Desktop\Ventio\packages\ventio_native_client\.dart_tool\package_config.json test/all_tests.dart
+Working directory: C:\Users\User\Desktop\Ventio\packages\ventio_core
+Started: 2026-11-28T19:02:11.8340404+02:00
+
+PASS: Business amend effects require a Host-owned self-reference
+PASS: Business operation contracts are bounded and data-only
+PASS: Business operation commands have a strict bounded wire shape
+PASS: Principal grants stay bound to exact company and branch pairs
+PASS: Extension bundles are declarative, namespaced and versioned
+PASS: Numeric field bounds are typed, finite and enforced
+PASS: Partial updates validate supplied fields without requiring omitted ones
+PASS: Text length bounds are typed and enforced
+PASS: Long text and table fields preserve their typed value shapes
+PASS: Child DocType rows validate defaults, fields, references and bounds
+PASS: Declarative line and parent totals use exact decimal arithmetic
+PASS: Reports validate bounded fields, aggregates and package labels
+PASS: Print formats are bounded, data-only, namespaced and round trip
+PASS: Field precision, defaults, read-only and descriptions are enforced
+PASS: Host rejects extension records outside declared field bounds
+PASS: Generic extension record commands have a strict offline wire shape
+PASS: V1.2 fixture bootstraps an operational module
+PASS: Dynamic layouts retain order and keep required fields visible
+PASS: DocType and field identifiers are validated by Core metadata
+PASS: Document naming series metadata is bounded and protected
+PASS: DocTypes default operations and can restrict their declared surface
+PASS: English is built in without a translation module
+PASS: Enum metadata preserves stable label keys and English fallbacks
+PASS: English catalog supports interpolation
+PASS: Duplicate English keys are rejected
+PASS: Optional display catalogs preserve English fallbacks and placeholders
+PASS: Optional display catalogs reject unknown keys and changed placeholders
+PASS: Module manifest parses V1.2 declarations
+PASS: Module and dependency IDs fail closed when invalid
+PASS: Malformed manifest version is rejected
+PASS: Missing command capability declaration is rejected
+PASS: Duplicate module installation is rejected
+PASS: Missing module dependency is rejected
+PASS: Missing trusted capability is rejected
+PASS: Minimum platform API is enforced
+PASS: Pure Dart Host accepts valid maintenance creation
+PASS: Identical retries do not duplicate business effects
+PASS: Reusing commandId with different content is rejected
+PASS: An untrusted actor cannot replay another actor command
+PASS: Untrusted device scope is rejected
+PASS: Cross-tenant command is rejected
+PASS: Cross-branch command is rejected
+PASS: Permission is denied by default
+PASS: Permission on another scope cannot authorize a Host command
+PASS: Invalid field type is rejected before any effect
+PASS: Unknown payload fields are rejected
+PASS: Missing required field is rejected
+PASS: Invalid enum value is rejected
+PASS: Max length is enforced
+PASS: Outdated DocType schema version is rejected
+PASS: Outdated module version is rejected
+PASS: Unregistered command cannot execute
+PASS: Unexpected revision on create is a conflict
+PASS: Different commands cannot create duplicate records in one scope
+PASS: Record ID can be reused in a different branch without collision
+PASS: Pending dependencies return retry later
+PASS: Accepted dependencies allow subsequent commands
+PASS: Read access requires permissions
+PASS: Stored record cannot be changed via returned data map
+PASS: Sensitive DocTypes cannot be bound to generic operational create
+PASS: Invalid UUID fails command parsing
+PASS: Canonical JSON is independent of key order
+PASS: Second operational module installs without Core modifications
+PASS: Two independent module commands preserve separate records and effects
+PASS: Unauthorized cross-module command is rejected
+PASS: Missing English translation aborts installation without partial state
+PASS: Duplicate DocType aborts installation without partial state
+PASS: Invalid English catalog aborts installation without partial state
+PASS: Unknown capability rejects second module before any installation
+PASS: Offline metadata cannot bypass a Host capability restriction
+PASS: Installed module dependency is accepted in the correct order
+PASS: Permission mismatch between command and trusted capability is rejected
+PASS: Nested command values cannot diverge from their fingerprint
+PASS: A caller cannot corrupt a journaled receipt through its output
+PASS: Nonfinite JSON values cannot enter an envelope
+PASS: Host receipts parse and round-trip through the shared Core contract
+PASS: Malformed Host receipt combinations fail closed
+PASS: Official Ventio Inventory Operations package is ordinary declarative metadata
+PASS: Management readiness contract is versioned and self-consistent
+PASS: Management diagnostics serialize safe fields and reject secret material
+PASS: Management inventory and synchronization contracts omit credentials
+RESULT: 81 passed, 0 failed

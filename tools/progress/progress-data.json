@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-28T18:38:17+02:00",
-  "active_stage": "000",
-  "active_task": "Keep Stage 001 queued while the remaining local dashboard browser interactions await a policy-permitted inspection surface.",
-  "next_action": "Verify the dashboard filter, details and 30-second automatic refresh through a policy-permitted local file browser surface; then start Stage 001. Do not bypass the file URL policy.",
+  "updated_at": "2026-11-28T18:58:56.3430054+02:00",
+  "active_stage": "001",
+  "active_task": "S001: audit and commit gate plus full-run evidence",
+  "next_action": "Audit the Stage 001 file scope, whitespace and evidence, then commit and push the checkpoint before the isolated failure probe.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -108,18 +108,67 @@
       "classification": "Essential",
       "group": 1,
       "order": 1,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Full gate PASS_WITH_ALLOWED_SKIPS: 439 passed, 0 failed, 2 explicit out-of-scope skips; exit 0. Core 81/81 and Wave 2 31/31; Flutter 325/0/2; Windows SQLite 1/1; Windows Builder 1/1; Release build exit 0 and 8/8 payload checks. Failure-propagation probe remains pending. Evidence: docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S001-AC01",
+          "name": "Pinned Windows toolchain preflight",
+          "status": "PASS",
+          "evidence": "Verified in docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json: Flutter 3.44.1 stable, Dart 3.12.1, PowerShell 7.6.9 and Windows x64 preflight passed."
+        },
+        {
+          "id": "S001-AC02",
+          "name": "One command covers Core, SQLite, Flutter, local integration and Windows packaging",
+          "status": "PASS",
+          "evidence": "Verified in docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json: both Core harnesses, all Flutter unit/widget tests, local Windows SQLite and Builder integration, and Windows Release packaging ran in one gate."
+        },
+        {
+          "id": "S001-AC03",
+          "name": "Machine-readable per-suite results distinguish pass, fail and skip",
+          "status": "PASS",
+          "evidence": "Verified in docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json: machine summary records 439 passed, 0 failed, 2 skipped and 441 total; skip reasons are explicit and out of scope."
+        },
+        {
+          "id": "S001-AC04",
+          "name": "Test data is temporary and time-dependent cases use deterministic clocks",
+          "status": "PASS",
+          "evidence": "Verified in docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json: run-scoped TEMP/TMP isolation and successful temp cleanup; local test fixtures and deterministic clock coverage documented."
+        },
+        {
+          "id": "S001-AC05",
+          "name": "Protected Host/PostgreSQL suites stay outside the local gate",
+          "status": "PASS",
+          "evidence": "Verified in docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json: only local native suites ran; Host/PostgreSQL, Android and distributed package suites remained excluded. Two gated cases are explicit skips."
+        },
+        {
+          "id": "S001-AC06",
+          "name": "A seeded failing test proves nonzero failure propagation in a disposable checkout",
+          "status": "PENDING",
+          "evidence": "Trace plan: detached disposable Git worktree → add a temporary failing Flutter test there → run the committed gate → assert child exit nonzero → remove only the worktree; active checkout is not edited for injection."
+        },
+        {
+          "id": "S001-AC07",
+          "name": "Windows Release package output is built and inspected without installation",
+          "status": "PASS",
+          "evidence": "Verified in docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json: Release build exited 0 and all eight required executable, runtime and asset checks passed without installation."
+        },
+        {
+          "id": "S001-AC08",
+          "name": "A reproducible local command and evidence protocol are documented",
+          "status": "PASS",
+          "evidence": "Verified by docs/verification/STAGE001_LOCAL_WINDOWS_TEST_GATE.md and AGENTS.md: root command, scope, result semantics, evidence paths and failure probe documented."
+        }
+      ],
       "limitations": [],
       "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null
+      "next_action": "Commit the reviewed gate and full-run evidence, then run -VerifyFailurePropagation in a disposable detached worktree.",
+      "result_ref": "VENTIO_ROADMAP.md § Stage 001; current Windows test inventory and CI workflows reviewed.",
+      "updated_at": "2026-11-28T19:07:47.9235651+02:00"
     },
     {
       "id": "002",
@@ -2664,13 +2713,45 @@
     }
   ],
   "tests": {
-    "passed": 325,
+    "passed": 439,
     "failed": 0,
     "skipped": 2,
-    "total": 327,
-    "run_id": "2026-11-28T18:35:33+02:00 full native-client Flutter suite (exit 0; two environment-gated Host/PostgreSQL tests skipped)"
+    "total": 441,
+    "run_id": "2026-11-28 19:01+02:00 — Stage 001 local Windows verification (exit 0; two allowed out-of-scope skips); evidence docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json"
   },
   "runs": [
+    {
+      "stage": "001",
+      "command": "pwsh -NoLogo -NoProfile -File .\\tools\\verification\\Invoke-LocalWindowsVerification.ps1",
+      "status": "PASS_WITH_ALLOWED_SKIPS",
+      "exit": 0,
+      "detail": "Flutter 3.44.1 stable/Dart 3.12.1; Core 81, Wave 2 31, Flutter 325, Windows SQLite 1, Builder 1 passed; 0 failed; two explicitly excluded Host/PostgreSQL tests skipped; Release built and eight payload checks passed. docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json",
+      "time": "2026-11-28T19:07:47.9235651+02:00"
+    },
+    {
+      "stage": "001",
+      "command": "flutter test --no-pub --reporter=json test/platform/standalone_foundation_test.dart (reporter probe)",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Flutter JSON reporter probe: 5 visible tests passed, 0 failed, 0 skipped. `testDone` events expose `result`, `skipped`, and `hidden`; suite-level `done.success` is present. Transcript: docs/evidence/stage001/2026-11-28/flutter-json-reporter-probe.log.",
+      "time": "2026-11-28T18:44:43+02:00"
+    },
+    {
+      "stage": "001",
+      "command": "dart --packages=../ventio_native_client/.dart_tool/package_config.json test/wave2_contracts_test.dart (packages/ventio_core)",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Core declarative contract suite: 31 PASS cases, 0 failed, 0 skipped. Transcript: docs/evidence/stage001/2026-11-28/core-wave2-contracts.log.",
+      "time": "2026-11-28T18:44:43+02:00"
+    },
+    {
+      "stage": "001",
+      "command": "dart --packages=../ventio_native_client/.dart_tool/package_config.json test/all_tests.dart (packages/ventio_core)",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Core harness: 81 passed, 0 failed, 0 skipped. Reused the exact locked dependency graph through the native client package_config.json. Transcript: docs/evidence/stage001/2026-11-28/core-all-tests.log.",
+      "time": "2026-11-28T18:44:43+02:00"
+    },
     {
       "stage": "000",
       "command": "git push origin codex/stage000-control-center; git ls-remote origin refs/heads/codex/stage000-control-center refs/heads/main",
@@ -2926,10 +3007,10 @@
     },
     {
       "title": "Remaining local-file browser interaction checks",
-      "status": "BLOCKED",
+      "status": "RECHECK",
       "stage": "000",
-      "detail": "The browser URL policy allows only http/https and explicitly forbids using an alternate browser surface or indirect automation to inspect the file:// dashboard. Filter, detail and 30-second reload behavior remain unverified.",
-      "evidence": "Browser policy rejection when binding the existing file:///C:/Users/User/Desktop/Ventio/Progress.html Edge tab, 2026-11-28."
+      "detail": "Outstanding dashboard verification items; the project owner explicitly made these non-blocking on 2026-11-28. Edge rendering, search, counters and timestamp were observed. Filter selection, details and 30-second auto-refresh are still unverified.",
+      "evidence": "Owner instruction received 2026-11-28: proceed with S001 and the 99-stage mission; keep these dashboard checks outstanding, do not claim them verified."
     },
     {
       "title": "Dashboard JavaScript syntax command used unsupported extension",
@@ -2947,6 +3028,114 @@
     }
   ],
   "events": [
+    {
+      "time": "2026-11-28T19:08:53.9609411+02:00",
+      "stage": "001",
+      "title": "Stage 001 full-run results and acceptance trace documented",
+      "detail": "Documented exact gate command, toolchain, included/excluded suites, 439 pass / 0 fail / 2 allowed skip counts, Windows integration results, Release build and 8/8 payload inspection. Criteria AC01–AC05 and AC07–AC08 have passing run evidence; AC06 remains pending the disposable probe."
+    },
+    {
+      "time": "2026-11-28T19:07:47.9235651+02:00",
+      "stage": "001",
+      "title": "Full local Windows gate passed with two documented skips",
+      "detail": "Summary PASS_WITH_ALLOWED_SKIPS; exit 0; 439 passed, 0 failed, 2 skipped (out of scope), 441 total. Core 81/81, Wave 2 31/31, Flutter 325/0/2, Windows SQLite 1/1, Builder 1/1, Release build 0 and payload 8/8. Successful-run temporary root was deleted. AC01–AC05 and AC07–AC08 have passing evidence; AC06 failure propagation remains pending. docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json"
+    },
+    {
+      "time": "2026-11-28T19:06:18.150233+02:00",
+      "stage": "001",
+      "title": "Both Windows integration tests passed",
+      "detail": "Run 20261128T170151183Z: platform SQLite persistence test passed 1/1 and the native declarative Builder workflow passed 1/1; both JSON suites reported success, 0 failures and 0 skips. The standalone Windows Release build is now running."
+    },
+    {
+      "time": "2026-11-28T19:04:58.9515541+02:00",
+      "stage": "001",
+      "title": "Windows SQLite integration passed",
+      "detail": "Run 20261128T170151183Z executed flutter test --no-pub --reporter=json -d windows integration_test/database/app_database_platform_test.dart; the local platform SQLite persistence test passed 1/1, 0 failed, 0 skipped, suite success true, exit 0. Windows Builder integration is running."
+    },
+    {
+      "time": "2026-11-28T19:04:00.0508572+02:00",
+      "stage": "001",
+      "title": "Native Flutter suite passed with two explicit skips",
+      "detail": "Run 20261128T170151183Z: Flutter JSON suite completed 325 passed, 0 failed, 2 skipped, suite done.success=true, exit 0. The two skips are the documented live Windows Host and explicitly enabled PostgreSQL integration cases; they remain excluded and are not passes. Windows SQLite integration has started."
+    },
+    {
+      "time": "2026-11-28T19:02:46.1814933+02:00",
+      "stage": "001",
+      "title": "Core Wave 2 contract harness passed",
+      "detail": "Run 20261128T170151183Z: Core unit harness passed 81/81; declarative Wave 2 contract harness passed 31/31; both exited 0. The full Native Client JSON-reported unit/widget suite is running."
+    },
+    {
+      "time": "2026-11-28T19:02:25.1271822+02:00",
+      "stage": "001",
+      "title": "Core 81-test harness passed in the full gate",
+      "detail": "Run 20261128T170151183Z: toolchain preflight, offline lockfile resolution, Native format/analyze, Core format all exited 0; Core all_tests.dart parsed 81 passed, 0 failed, 0 skipped. Core Wave 2 harness is currently running; full gate is incomplete."
+    },
+    {
+      "time": "2026-11-28T19:01:50.5957346+02:00",
+      "stage": "001",
+      "title": "Core command argument separation verified; full rerun started",
+      "detail": "Core argument builder now produces two arguments independently: --packages=<locked package_config> and the harness path. The rendered command line no longer groups them. PowerShell parse and whitespace checks are clean; rerunning all gate steps."
+    },
+    {
+      "time": "2026-11-28T19:01:44.6395868+02:00",
+      "stage": "001",
+      "title": "Gate correctly stopped on malformed Core command",
+      "detail": "The second invocation passed toolchain, offline lockfile resolution, Native Client format/analyze, and Core format. Core unit harness exited 64 because the PowerShell array expression joined --packages and the Dart file into one argument. Later steps were recorded NOT-RUN. Evidence: docs/evidence/stage001/2026-11-28/run-20261128T170019591Z/core-contracts.log and summary.json. Changed the runner to construct each Core argument explicitly."
+    },
+    {
+      "time": "2026-11-28T19:00:18.9482874+02:00",
+      "stage": "001",
+      "title": "Corrected Stage 001 gate rerun started",
+      "detail": "Initialized summary fields and zero-result aggregation were corrected. PowerShell parse and git diff --check passed; the failed run temp root was empty and removed. Starting the complete gate again; results remain pending."
+    },
+    {
+      "time": "2026-11-28T19:00:07.8077456+02:00",
+      "stage": "001",
+      "title": "Gate initialization defect captured for correction",
+      "detail": "The first gate invocation exited 1 before any test or build. Toolchain preflight passed (Flutter 3.44.1 stable, Dart 3.12.1, PowerShell 7.6.9, Windows x64). Root causes: summary lacked initialized temp isolation fields and empty final test aggregation assumed a Sum property. Evidence: docs/evidence/stage001/2026-11-28/run-20261128T165912424Z/summary.json. No tests were run."
+    },
+    {
+      "time": "2026-11-28T18:59:11.8093638+02:00",
+      "stage": "001",
+      "title": "Full Stage 001 Windows gate started",
+      "detail": "Starting the documented PowerShell gate: pinned toolchain and offline lockfile, Core harnesses, full Flutter unit/widget suite, local Windows SQLite and Builder integration, and Release package build/payload inspection. Results are pending; no test counts are presumed."
+    },
+    {
+      "time": "2026-11-28T18:58:56.3430054+02:00",
+      "stage": "001",
+      "title": "Stage 001 gate implementation reviewed and parsed",
+      "detail": "Implemented the PowerShell local Windows runner, corrected command/test result aggregation, records preflight evidence, and marks work after a failed step NOT-RUN. Parser check found 15 unique functions; git diff --check was clean. Full gate and failure-injection verification have not run yet."
+    },
+    {
+      "time": "2026-11-28T18:52:22+02:00",
+      "stage": "001",
+      "title": "Stage 001 acceptance trace documented; gate implementation started",
+      "detail": "Added docs/verification/STAGE001_LOCAL_WINDOWS_TEST_GATE.md with eight stable assertion IDs, scope boundaries, test inventory, baseline counts and exact evidence requirements. Proceeding to the PowerShell orchestrator."
+    },
+    {
+      "time": "2026-11-28T18:47:41+02:00",
+      "stage": "001",
+      "title": "Stage 001 baseline confirmed Core and JSON reporting",
+      "detail": "The existing Core harnesses passed 81/81 and 31/31. The Flutter JSON reporter probe passed 5/5 visible tests and demonstrated per-test result/skipped/hidden fields plus a suite-level done.success flag."
+    },
+    {
+      "time": "2026-11-28T18:44:43+02:00",
+      "stage": "001",
+      "title": "Stage 001 baseline runner probes started",
+      "detail": "Checking both Core harnesses using the dependency graph resolved by the Flutter lockfile, and a focused Flutter JSON reporter output to design an evidence parser. These are existing tests; no source was seeded or altered."
+    },
+    {
+      "time": "2026-11-28T18:44:18+02:00",
+      "stage": "001",
+      "title": "Stage 001 acceptance criteria and trace IDs defined",
+      "detail": "Defined eight pending criteria for exact toolchain, one command, pass/fail/skip reporting, isolated temp data and clocks, protected-scope exclusions, disposable failure injection, Windows Release packaging and reproducible documentation. No Stage 001 implementation has begun yet."
+    },
+    {
+      "time": "2026-11-28T18:39:05+02:00",
+      "stage": "001",
+      "title": "Stage 001 audit started; dashboard checks made non-blocking",
+      "detail": "Owner directed that filter, details and auto-refresh remain outstanding dashboard verification items and not block unrelated platform development. Starting the complete S001 specification and test-infrastructure audit."
+    },
     {
       "time": "2026-11-28T18:38:17+02:00",
       "stage": "000",

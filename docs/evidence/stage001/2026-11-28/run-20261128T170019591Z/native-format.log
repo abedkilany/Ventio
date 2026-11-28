@@ -1,0 +1,5 @@
+Command: C:\flutter\bin\dart.bat format --output=none --set-exit-if-changed lib test integration_test
+Working directory: C:\Users\User\Desktop\Ventio\packages\ventio_native_client
+Started: 2026-11-28T19:00:29.6587508+02:00
+
+Formatted 120 files (0 changed) in 1.71 seconds.

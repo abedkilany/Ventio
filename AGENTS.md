@@ -29,3 +29,10 @@
 - Record exact reproducible commands, exit codes, counts and evidence. A documentation assertion, compile, mock, source inspection, dashboard refresh or old build output does not prove runtime behavior.
 - Create and push each verified checkpoint through the repository's permitted workflow. Preserve branch protection and security controls; never force-push or bypass required review/checks. Keep exact local and remote commit identities in the progress data.
 - Keep the Windows standalone app buildable. Generated Flutter build state, temporary databases, local credentials and secret material must not enter commits.
+
+## Stage 001 local Windows test gate
+
+- Use `pwsh -NoLogo -NoProfile -File .\tools\verification\Invoke-LocalWindowsVerification.ps1` from the repository root as the reproducible local Core, Flutter, SQLite integration, and Windows Release gate. It requires Flutter 3.44.1 stable, Dart 3.12.1, PowerShell 7+, and Windows x64.
+- The gate resolves the tracked native lockfile offline, records individual command logs and machine-readable pass/fail/skip counts, and keeps Host/PostgreSQL, Android synchronization, installer execution, and human acceptance outside its scope. Unknown skips are failures.
+- After committing the gate and evidence, run `pwsh -NoLogo -NoProfile -File .\tools\verification\Invoke-LocalWindowsVerification.ps1 -VerifyFailurePropagation`. It tests nonzero failure propagation in a disposable detached worktree and must leave the active checkout untouched.
+- Store reproducible summaries and logs under `docs/evidence/stage001/`; never commit generated builds, temporary databases, credentials, or failed-run temporary data.
