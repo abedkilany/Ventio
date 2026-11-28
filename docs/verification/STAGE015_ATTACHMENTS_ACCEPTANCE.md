@@ -1,6 +1,6 @@
 # Stage 015 — Local files and attachments
 
-Status: IMPLEMENTATION AUTHORED; OWNER-RUN VERIFICATION AND INTEGRATION PENDING. This is not AUTO-VERIFIED.
+Status: FOCUSED WINDOWS SERVICE TESTS PASSED (15/15); LOCAL LEAD REVIEW AND INTEGRATION PENDING. This is not AUTO-VERIFIED.
 Roadmap reference 13, Essential, LOCAL; prerequisites S003/S004.
 Exact base: 9c72b69a749fc5ed9260b18c918bb9a6a512af1b.
 
@@ -28,6 +28,6 @@ Record deletion policy: explicit cascade of attachments for the exact owner/reco
 
 ## Verification
 
-All seven assertions are pending actual owner-run results. Focused tests use synthetic data, disposable directories and real on-disk SQLite. No full platform regression or Windows Release build required for this isolated service. Record exact commands, exits, counts and any failures under docs/evidence/stage015/2026-11-29/. No manual owner acceptance claimed.
+All seven assertions have passing focused service-level test evidence at the original tested commit; full stage acceptance remains pending integration and review. Focused tests use synthetic data, disposable directories and real on-disk SQLite. No full platform regression or Windows Release build required for this isolated service. Record exact commands, exits, counts and any failures under docs/evidence/stage015/2026-11-29/. No manual owner acceptance claimed.
 
-Implementation handoff, test mapping, and outstanding integration obligations: `docs/evidence/stage015/2026-11-29/owner-verification-pending.md`. Target: 15 tests, not yet executed.
+Implementation handoff, test mapping, and outstanding integration obligations: `docs/evidence/stage015/2026-11-29/owner-verification-pending.md`. Original handoff retained for history. Actual results: `docs/evidence/stage015/2026-11-29/windows-focused-results.md`. 15 passed, 0 failed, 0 skipped; static analysis clean; initial formatting failure corrected using the owner's exact two-file patch. Tests were run before the formatting-only correction.
