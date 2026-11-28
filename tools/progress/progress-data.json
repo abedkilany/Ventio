@@ -6,8 +6,8 @@
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
   "updated_at": "2026-11-28T18:58:56.3430054+02:00",
   "active_stage": "001",
-  "active_task": "S001: audit and commit gate plus full-run evidence",
-  "next_action": "Audit the Stage 001 file scope, whitespace and evidence, then commit and push the checkpoint before the isolated failure probe.",
+  "active_task": "S001: run -VerifyFailurePropagation against the committed gate",
+  "next_action": "Verify the deliberate failing test causes the child gate to exit nonzero, preserves the active checkout, and removes its temporary worktree.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -3029,6 +3029,12 @@
   ],
   "events": [
     {
+      "time": "2026-11-28T19:09:45.1741062+02:00",
+      "stage": "001",
+      "title": "Stage 001 gate and full-run evidence committed locally",
+      "detail": "Commit 7d77fc55cbec783c5805a5d634857bafd0411545 records the gate implementation, documentation, acceptance evidence and full-run results. The working tree is clean. Running the required failure-propagation probe against this committed revision next."
+    },
+    {
       "time": "2026-11-28T19:08:53.9609411+02:00",
       "stage": "001",
       "title": "Stage 001 full-run results and acceptance trace documented",
@@ -3372,6 +3378,19 @@
     }
   ],
   "checkpoints": [
+    {
+      "stage": "001",
+      "title": "Stage 001 local Windows gate",
+      "status": "LOCAL",
+      "branch": "codex/stage000-control-center",
+      "base_commit": "88179a2669cb3349dbcf5c1491c4fdb245363fb8",
+      "local_commit": "7d77fc55cbec783c5805a5d634857bafd0411545",
+      "remote_commit": null,
+      "remote_head_at_verification": null,
+      "pull_request_url": "https://github.com/abedkilany/Ventio/pull/1",
+      "updated_at": "2026-11-28T19:09:45.1741062+02:00",
+      "evidence": "Gate implementation and full-run evidence committed locally; S001-AC06 disposable failure-propagation probe remains pending."
+    },
     {
       "stage": "000",
       "title": "Stage 000 full native regression revalidation",
