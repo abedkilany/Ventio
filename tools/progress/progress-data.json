@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-28T19:34:46.213+02:00",
+  "updated_at": "2026-11-28T19:39:59.373+02:00",
   "active_stage": "001",
-  "active_task": "S001: commit the offline Core formatter setup and rerun the full Windows gate",
-  "next_action": "Commit the reviewed gate, documentation, and clean-checkout evidence; rerun the full Windows gate, then run -VerifyFailurePropagation in a disposable worktree.",
+  "active_task": "S001: verify nonzero failure propagation in the disposable detached worktree",
+  "next_action": "Run Invoke-LocalWindowsVerification.ps1 -VerifyFailurePropagation from the committed clean checkout; verify the seeded test identity, nonzero child exit, archived evidence, and unchanged active source.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -109,7 +109,7 @@
       "group": 1,
       "order": 1,
       "status": "TESTING",
-      "evidence": "Historical full gate PASS_WITH_ALLOWED_SKIPS: 439 passed, 0 failed, 2 explicit out-of-scope skips; exit 0. A fresh-worktree check now also confirms offline Core metadata setup and Core format 27/0. The full gate must be rerun with this correction; disposable failure-propagation probe remains pending.",
+      "evidence": "Latest complete clean-checkout gate PASS_WITH_ALLOWED_SKIPS: 439 passed, 0 failed, 2 explicit out-of-scope skips (441 total), exit 0; Core formatter setup included, all local suites passed, Windows Release built and 8/8 payload checks passed. Disposable failure-propagation probe remains pending. Evidence: docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/summary.json",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -119,31 +119,31 @@
           "id": "S001-AC01",
           "name": "Pinned Windows toolchain preflight",
           "status": "PASS",
-          "evidence": "Verified in docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json: Flutter 3.44.1 stable, Dart 3.12.1, PowerShell 7.6.9 and Windows x64 preflight passed."
+          "evidence": "Verified in docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/summary.json: Flutter 3.44.1 stable, Dart 3.12.1, PowerShell 7.6.9 and Windows x64 preflight passed."
         },
         {
           "id": "S001-AC02",
           "name": "One command covers Core, SQLite, Flutter, local integration and Windows packaging",
-          "status": "PENDING",
-          "evidence": "Historical full-run evidence covers all suites, but the gate now includes a clean-checkout Core formatter preparation step. Rerun the full command before confirming the revised gate end-to-end."
+          "status": "PASS",
+          "evidence": "Latest one-command run 20261128T173524782Z executed Core, Native Flutter, local Windows SQLite/Builder integration, and Release packaging; offline Core formatter metadata preparation passed in the same run. See summary.json and per-command logs."
         },
         {
           "id": "S001-AC03",
           "name": "Machine-readable per-suite results distinguish pass, fail and skip",
           "status": "PASS",
-          "evidence": "Verified in docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json: machine summary records 439 passed, 0 failed, 2 skipped and 441 total; skip reasons are explicit and out of scope."
+          "evidence": "Verified in docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/summary.json: machine summary records 439 passed, 0 failed, 2 skipped and 441 total; skip reasons are explicit and out of scope."
         },
         {
           "id": "S001-AC04",
           "name": "Test data is temporary and time-dependent cases use deterministic clocks",
           "status": "PASS",
-          "evidence": "Verified in docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json: run-scoped TEMP/TMP isolation and successful temp cleanup; local test fixtures and deterministic clock coverage documented."
+          "evidence": "Verified in docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/summary.json: run-scoped TEMP/TMP isolation and successful temp cleanup; local test fixtures and deterministic clock coverage documented."
         },
         {
           "id": "S001-AC05",
           "name": "Protected Host/PostgreSQL suites stay outside the local gate",
           "status": "PASS",
-          "evidence": "Verified in docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json: only local native suites ran; Host/PostgreSQL, Android and distributed package suites remained excluded. Two gated cases are explicit skips."
+          "evidence": "Verified in docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/summary.json: only local native suites ran; Host/PostgreSQL, Android and distributed package suites remained excluded. Two gated cases are explicit skips."
         },
         {
           "id": "S001-AC06",
@@ -155,7 +155,7 @@
           "id": "S001-AC07",
           "name": "Windows Release package output is built and inspected without installation",
           "status": "PASS",
-          "evidence": "Verified in docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json: Release build exited 0 and all eight required executable, runtime and asset checks passed without installation."
+          "evidence": "Verified in docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/summary.json: Release build exited 0 and all eight required executable, runtime and asset checks passed without installation."
         },
         {
           "id": "S001-AC08",
@@ -166,9 +166,9 @@
       ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Commit the reviewed gate, documentation, and clean-checkout evidence; rerun the full Windows gate, then run -VerifyFailurePropagation in a disposable worktree.",
+      "next_action": "Run Invoke-LocalWindowsVerification.ps1 -VerifyFailurePropagation from the committed clean checkout; verify the seeded test identity, nonzero child exit, archived evidence, and unchanged active source.",
       "result_ref": "VENTIO_ROADMAP.md § Stage 001; current Windows test inventory and CI workflows reviewed.",
-      "updated_at": "2026-11-28T19:34:46.213+02:00"
+      "updated_at": "2026-11-28T19:39:59.373+02:00"
     },
     {
       "id": "002",
@@ -2717,9 +2717,17 @@
     "failed": 0,
     "skipped": 2,
     "total": 441,
-    "run_id": "Historical full gate 2026-11-28 19:01+02:00; predates clean-checkout Core setup. Fresh-worktree Core offline package preparation and 27-file format check passed separately; full rerun pending."
+    "run_id": "2026-11-28 — full clean-checkout local Windows gate; PASS_WITH_ALLOWED_SKIPS; evidence docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/summary.json"
   },
   "runs": [
+    {
+      "stage": "001",
+      "command": "pwsh -NoLogo -NoProfile -File .\\tools\\verification\\Invoke-LocalWindowsVerification.ps1",
+      "status": "PASS_WITH_ALLOWED_SKIPS",
+      "exit": 0,
+      "detail": "Run 20261128T173524782Z. Core 81/81, Wave 2 31/31, Native Flutter 325 passed/0 failed/2 explicit out-of-scope skips, Windows SQLite 1/1, Builder 1/1; Release build exit 0 and 8/8 payload checks. Total 439 passed, 0 failed, 2 skipped, 441 tests. TEMP/TMP isolation root removed. Evidence: docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/summary.json",
+      "time": "2026-11-28T19:39:23.0907230+02:00"
+    },
     {
       "stage": "001",
       "command": "pwsh -NoLogo -NoProfile -File .\\tools\\verification\\Invoke-LocalWindowsVerification.ps1",
@@ -3056,6 +3064,27 @@
     }
   ],
   "events": [
+    {
+      "time": "2026-11-28T19:39:59.373+02:00",
+      "stage": "001",
+      "title": "Authoritative Stage 001 full gate passed",
+      "detail": "The complete clean-checkout command finished exit 0: 439 passed, 0 failed, 2 explicitly allowed out-of-scope skips (441 total). Both Core harnesses, all native tests, Windows SQLite/Builder integrations, Release build and eight payload checks passed. Temporary data was removed. Only the seeded failure-propagation assertion remains.",
+      "evidence": "docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/summary.json"
+    },
+    {
+      "time": "2026-11-28T19:38:24.049+02:00",
+      "stage": "001",
+      "title": "Full gate passed Core, Flutter and SQLite suites",
+      "detail": "Run 20261128T173524782Z: Core 81/81, declarative contracts 31/31, Native Flutter 325 passed/0 failed/2 explicit skips, and Windows SQLite integration 1/1. Windows Builder integration is running; Release packaging has not started.",
+      "evidence": "docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/summary.json and per-command logs"
+    },
+    {
+      "time": "2026-11-28T19:35:20.407+02:00",
+      "stage": "001",
+      "title": "Clean-checkout correction committed; full gate rerun started",
+      "detail": "Committed the offline Core formatter package setup and fresh-worktree evidence as fef34fb. Starting the documented complete Windows verification command; Stage 001 remains TESTING until the full run and failure-propagation probe both pass.",
+      "evidence": "fef34fb; tools/verification/Invoke-LocalWindowsVerification.ps1"
+    },
     {
       "time": "2026-11-28T19:34:46.213+02:00",
       "stage": "001",

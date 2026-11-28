@@ -1,6 +1,6 @@
 # Stage 001 — Local Windows Verification Gate
 
-**Status:** The initial full gate passed; the offline Core formatter setup is now added and awaits a full rerun. The disposable failure-propagation probe remains pending.
+**Status:** Full gate passed with two allowed out-of-scope skips. The disposable failure-propagation probe remains pending.
 **Roadmap stage:** S001 · reference 92 · local · prerequisite S000.
 **Scope:** Native Windows app and reusable local Core contracts. Host services, PostgreSQL services, Android, installers, and human acceptance are outside this gate.
 
@@ -58,7 +58,7 @@ The first baseline recorded before gate implementation (81 Core tests, 31 Wave 2
 
 ## Completed full-gate run
 
-On 2026-11-28, the documented command completed on Windows x64 with Flutter 3.44.1 stable, Dart 3.12.1 and PowerShell 7.6.9. The overall machine summary reports `PASS_WITH_ALLOWED_SKIPS`, exit 0, **439 passed, 0 failed, 2 skipped, 441 total**:
+On 2026-11-28, the documented command completed on Windows x64 with Flutter 3.44.1 stable, Dart 3.12.1 and PowerShell 7.6.9. The latest overall machine summary reports `PASS_WITH_ALLOWED_SKIPS`, exit 0, **439 passed, 0 failed, 2 skipped, 441 total**:
 
 | Suite / check | Result |
 |---|---|
@@ -72,8 +72,8 @@ On 2026-11-28, the documented command completed on Windows x64 with Flutter 3.44
 
 The two skipped Native Client cases are `test/application_runtime/host_backed_extension_flow_test.dart` (needs a real Windows Host process runner) and `test/database/official_inventory_host_sqlite_integration_test.dart` (needs an explicitly enabled disposable loopback PostgreSQL database). Both remain skipped and excluded from the pass count. No Host, PostgreSQL, Android, installer, or human acceptance test was run.
 
-The summary records the per-run `TEMP`/`TMP` isolation root and confirms it was removed after this successful run. Full command transcripts and artifact paths are under `docs/evidence/stage001/2026-11-28/run-20261128T170151183Z/summary.json`. The disposable failure-propagation probe is the remaining Stage 001 acceptance item.
+The authoritative rerun, including offline Core formatter setup in the same gate, records per-run `TEMP`/`TMP` isolation and confirms the temporary data root was removed after success. Full command transcripts and artifact paths are under `docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/summary.json`. The first full run at `run-20261128T170151183Z` is retained as historical evidence. The disposable failure-propagation probe is the remaining Stage 001 acceptance item.
 
-That full-gate result predates adding Core's offline formatter package setup. The setup has since passed in a fresh Windows worktree: `dart pub get --offline` exited 0 and Core formatting reported 27 files with 0 changes. A complete gate rerun will supersede the historical summary before Stage 001 closes. See `docs/evidence/stage001/2026-11-28/core-offline-package-config.log`.
+The fresh-checkout correction was confirmed both independently and in the authoritative full rerun: `dart pub get --offline` exited 0 and Core formatting reported 27 files with 0 changes. The Core runtime harnesses still consume the Native Client package configuration generated from the tracked lock. See `docs/evidence/stage001/2026-11-28/core-offline-package-config.log` and the rerun summary.
 
 The first failure-propagation attempt could not check out the repository because existing nested evidence paths exceeded Windows' legacy path limit; no probe test ran. Later short-path worktrees exposed and resolved a Dart seed line-ending issue, then showed that clean Core checkouts need offline local package metadata before formatting. The `*.dart` LF rule is verified; offline Core preparation passed and Core formatting passed with zero changes in a fresh worktree. These setup attempts and recovered logs are retained under `docs/evidence/stage001/2026-11-28/`; the failure-propagation acceptance check remains pending a successful rerun.
