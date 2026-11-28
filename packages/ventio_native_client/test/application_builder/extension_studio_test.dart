@@ -4737,11 +4737,29 @@ void main() {
       await tester.enterText(fieldInputs.at(1), 'Name');
       await tester.tap(find.text('Save field'));
       await tester.pumpAndSettle();
+      final builderScroll = find
+          .descendant(
+            of: find.byType(DocTypeBuilderPage),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      final deleteOperation = find.widgetWithText(CheckboxListTile, 'delete');
+      await tester.scrollUntilVisible(
+        deleteOperation,
+        240,
+        scrollable: builderScroll,
+      );
+      await tester.ensureVisible(deleteOperation);
+      await tester.pumpAndSettle();
+      expect(tester.widget<CheckboxListTile>(deleteOperation).value, isFalse);
+      await tester.tap(deleteOperation);
+      await tester.pumpAndSettle();
+      expect(tester.widget<CheckboxListTile>(deleteOperation).value, isTrue);
       final saveDocType = find.text('Save DocType');
       await tester.scrollUntilVisible(
         saveDocType,
         240,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: builderScroll,
       );
       await tester.ensureVisible(saveDocType);
       await tester.pumpAndSettle();
@@ -4827,6 +4845,9 @@ void main() {
       expect(saved.pendingCommandId, isNull);
       expect(noNetwork.clientCreations, 0);
 
+      final metadataBeforeRestart = await tester.runAsync(
+        () => store.getDocType('com.example.standalone_ui', 'Asset'),
+      );
       final restartCheck = await tester.runAsync(() async {
         await store.close();
         store = await LocalExtensionStore.open(
@@ -4838,6 +4859,10 @@ void main() {
           username: 'owner',
           password: 'maple-river-window-stone-2026',
         );
+        final metadata = await store.getDocType(
+          'com.example.standalone_ui',
+          'Asset',
+        );
         final restored = await store.getRecord(
           moduleId: 'com.example.standalone_ui',
           docTypeName: 'Asset',
@@ -4846,11 +4871,148 @@ void main() {
         );
         return <String, Object?>{
           'authenticated': authenticated != null,
+          'metadata': metadata,
           'values': restored?.values,
+          'recordId': restored?.recordId,
+          'revision': restored?.revision,
         };
       });
       expect(restartCheck?['authenticated'], isTrue);
+      expect(restartCheck?['metadata'], metadataBeforeRestart);
+      final restoredMetadata = Map<String, dynamic>.from(
+        restartCheck?['metadata']! as Map,
+      );
+      expect(restoredMetadata['name'], 'Asset');
+      expect(restoredMetadata['moduleId'], 'com.example.standalone_ui');
+      expect(restoredMetadata['schemaVersion'], 1);
+      expect(restoredMetadata['label'], 'Asset');
+      expect(restoredMetadata['operations'], [
+        'read',
+        'create',
+        'update',
+        'delete',
+      ]);
       expect(restartCheck?['values'], {'name': 'Desk lamp'});
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DynamicDocTypePage(
+            store: store,
+            moduleId: 'com.example.standalone_ui',
+            metadata: restoredMetadata,
+            scope: scope,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.runAsync(() async {
+        await store.listRecords(
+          moduleId: 'com.example.standalone_ui',
+          docTypeName: 'Asset',
+          scope: scope,
+        );
+      });
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(DynamicDocTypePage), findsOneWidget);
+      expect(find.text('Desk lamp').first, findsOneWidget);
+      await tester.tap(find.text('Desk lamp').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
+      expect(find.text('Desk lamp'), findsWidgets);
+
+      await tester.tap(find.text('Edit record'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextFormField).first,
+        'Updated desk lamp',
+      );
+      final saveChanges = find.text('Save changes');
+      await tester.scrollUntilVisible(
+        saveChanges,
+        240,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(saveChanges);
+      await tester.pumpAndSettle();
+      final updateButton = tester.widget<FilledButton>(
+        find.ancestor(of: saveChanges, matching: find.byType(FilledButton)),
+      );
+      expect(updateButton.onPressed, isNotNull);
+      await tester.runAsync(() async {
+        final result = Function.apply(updateButton.onPressed!, const []);
+        if (result is Future) await result;
+      });
+      await tester.pump(const Duration(milliseconds: 500));
+      final updated = await tester.runAsync(
+        () => store.getRecord(
+          moduleId: 'com.example.standalone_ui',
+          docTypeName: 'Asset',
+          recordId: restartCheck?['recordId']! as String,
+          scope: scope,
+        ),
+      );
+      expect(updated?.values, {'name': 'Updated desk lamp'});
+      expect(updated?.revision, 2);
+
+      await tester.tap(find.text('Updated desk lamp').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
+      expect(find.byTooltip('Delete record'), findsOneWidget);
+      await tester.tap(find.byTooltip('Delete record'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.tap(find.text('Delete record').last);
+      await tester.pump();
+      final recordsAfterDelete = await tester.runAsync(
+        () => store.listRecords(
+          moduleId: 'com.example.standalone_ui',
+          docTypeName: 'Asset',
+          scope: scope,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(recordsAfterDelete, isEmpty);
+      expect(find.text('Updated desk lamp'), findsNothing);
+
+      final secondRestart = await tester.runAsync(() async {
+        await store.close();
+        store = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: extensionDatabasePath,
+          enforceLocalIdentity: true,
+        );
+        final authenticated = await store.authenticateLocalOwner(
+          username: 'owner',
+          password: 'maple-river-window-stone-2026',
+        );
+        final metadata = await store.getDocType(
+          'com.example.standalone_ui',
+          'Asset',
+        );
+        final deleted = await store.getRecord(
+          moduleId: 'com.example.standalone_ui',
+          docTypeName: 'Asset',
+          recordId: restartCheck?['recordId']! as String,
+          scope: scope,
+        );
+        final records = await store.listRecords(
+          moduleId: 'com.example.standalone_ui',
+          docTypeName: 'Asset',
+          scope: scope,
+        );
+        return <String, Object?>{
+          'authenticated': authenticated != null,
+          'metadata': metadata,
+          'deleted': deleted == null,
+          'recordCount': records.length,
+        };
+      });
+      expect(secondRestart?['authenticated'], isTrue);
+      expect(secondRestart?['metadata'], restoredMetadata);
+      expect(secondRestart?['deleted'], isTrue);
+      expect(secondRestart?['recordCount'], 0);
+      expect(await tester.runAsync(() => queue.list(limit: 1000)), isEmpty);
+      expect(noNetwork.clientCreations, 0);
       expect(tester.takeException(), isNull);
     },
   );

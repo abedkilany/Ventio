@@ -100,7 +100,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       _operations.addAll(
         rawOperations is List
             ? rawOperations.whereType<String>().where(
-                const {'read', 'create', 'update'}.contains,
+                const {'read', 'create', 'update', 'delete'}.contains,
               )
             : const ['read', 'create', 'update'],
       );
@@ -1018,6 +1018,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                           'read',
                           'create',
                           'update',
+                          'delete',
                         ])
                           CheckboxListTile(
                             contentPadding: EdgeInsets.zero,

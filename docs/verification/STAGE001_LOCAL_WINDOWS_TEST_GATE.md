@@ -4,6 +4,8 @@
 **Roadmap stage:** S001 · reference 92 · local · prerequisite S000.
 **Scope:** Native Windows app and reusable local Core contracts. Host services, PostgreSQL services, Android, installers, and human acceptance are outside this gate.
 
+**Current use:** This remains the comprehensive local regression and Release packaging gate. The owner-directed `docs/verification/LOCAL_STAGE_VERIFICATION_POLICY.md` makes focused stage acceptance tests, affected regressions, formatter and analyzer the routine checks. Run this comprehensive command after the 99 local capabilities are complete, or earlier for a documented major architectural change with broad impact.
+
 ## Acceptance trace
 
 | Assertion | Requirement | Runtime, data, and test trace | Planned command and evidence |
@@ -36,7 +38,7 @@ The native unit suite may contain explicit environment-gated Host/PostgreSQL cas
 - Before gate implementation, Core `all_tests.dart` passed 81/81, Core `wave2_contracts_test.dart` passed 31/31, and a Flutter JSON reporter probe passed 5/5 visible tests. Evidence is under `docs/evidence/stage001/2026-11-28/`.
 - The last completed native client regression suite passed 325 tests, failed 0, and skipped 2, exit 0. The skipped cases remain separate from passes and require the real Windows Host integration runner or an explicitly enabled disposable loopback PostgreSQL database; both are outside this local gate. See `docs/evidence/stage000/2026-11-28/flutter-native-full-tests-rerun.log`.
 
-## Run the gate
+## Run the comprehensive gate
 
 From the repository root in PowerShell 7, run:
 
@@ -72,7 +74,7 @@ On 2026-11-28, the documented command completed on Windows x64 with Flutter 3.44
 
 The two skipped Native Client cases are `test/application_runtime/host_backed_extension_flow_test.dart` (needs a real Windows Host process runner) and `test/database/official_inventory_host_sqlite_integration_test.dart` (needs an explicitly enabled disposable loopback PostgreSQL database). Both remain skipped and excluded from the pass count. No Host, PostgreSQL, Android, installer, or human acceptance test was run.
 
-The authoritative rerun, including offline Core formatter setup in the same gate, records per-run `TEMP`/`TMP` isolation and confirms the temporary data root was removed after success. Full command transcripts and artifact paths are under `docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/summary.json`. The first full run at `run-20261128T170151183Z` is retained as historical evidence. The disposable failure-propagation probe is the remaining Stage 001 acceptance item.
+The authoritative rerun, including offline Core formatter setup in the same gate, records per-run `TEMP`/`TMP` isolation and confirms the temporary data root was removed after success. Full command transcripts and artifact paths are under `docs/evidence/stage001/2026-11-28/run-20261128T173524782Z/summary.json`. The first full run at `run-20261128T170151183Z` is retained as historical evidence. The disposable failure-propagation probe subsequently passed as recorded below; no Stage 001 acceptance item remains open.
 
 The fresh-checkout correction was confirmed both independently and in the authoritative full rerun: `dart pub get --offline` exited 0 and Core formatting reported 27 files with 0 changes. The Core runtime harnesses still consume the Native Client package configuration generated from the tracked lock. See `docs/evidence/stage001/2026-11-28/core-offline-package-config.log` and the rerun summary.
 

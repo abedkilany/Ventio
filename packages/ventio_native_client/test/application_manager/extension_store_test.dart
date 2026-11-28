@@ -2510,6 +2510,61 @@ void main() {
   );
 
   test(
+    'DocType names are unique within a module and isolated across modules',
+    () async {
+      const secondModuleId = 'com.example.site_registry';
+      await createActiveExtension();
+      final original = (await store.getDocType(_moduleId, 'Asset'))!;
+
+      final duplicate = Map<String, dynamic>.from(original)
+        ..['label'] = 'Conflicting duplicate';
+      await expectLater(
+        store.saveDocType(duplicate),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'SCHEMA_VERSION_REQUIRED',
+          ),
+        ),
+      );
+      await expectLater(
+        store.saveDocType(_docType(name: 'Invalid Type')),
+        throwsA(
+          isA<ContractError>().having(
+            (error) => error.code,
+            'code',
+            'INVALID_DOCTYPE',
+          ),
+        ),
+      );
+
+      await store.createExtension(
+        moduleId: secondModuleId,
+        displayName: 'Site Registry',
+        description: '',
+      );
+      final sameNameOtherNamespace = _docType(
+        moduleId: secondModuleId,
+        name: 'Asset',
+      );
+      await store.saveDocType(sameNameOtherNamespace);
+      expect(await store.listDocTypes(_moduleId), hasLength(1));
+      expect(await store.listDocTypes(secondModuleId), hasLength(1));
+
+      await store.close();
+      await openStore();
+      expect(await store.getDocType(_moduleId, 'Asset'), original);
+      expect(
+        await store.getDocType(secondModuleId, 'Asset'),
+        sameNameOtherNamespace,
+      );
+      expect(await store.listDocTypes(_moduleId), hasLength(1));
+      expect(await store.listDocTypes(secondModuleId), hasLength(1));
+    },
+  );
+
+  test(
     'An extension cannot declare permissions outside its namespace',
     () async {
       await store.createExtension(

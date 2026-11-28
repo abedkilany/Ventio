@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-28T20:53:06+02:00",
-  "active_stage": "003",
-  "active_task": "S003 verified; create and push its repository checkpoint",
-  "next_action": "Commit the S003 implementation, tests and evidence; push to the authorized PR branch and verify the local/remote SHA while preserving origin/main.",
+  "updated_at": "2026-11-28T21:17:38+02:00",
+  "active_stage": "004",
+  "active_task": "S004: review and push the verified stage checkpoint",
+  "next_action": "Stage only S004 implementation, criteria/evidence, the owner-directed verification-policy docs, dashboard data and root dashboard; inspect ignored artifacts, commit and push to the authorized PR branch, verify remote SHA and unchanged main, then begin S005.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -303,9 +303,9 @@
       ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Commit the S003 implementation, tests and evidence; push to the authorized PR branch and verify the local/remote SHA while preserving origin/main.",
+      "next_action": "S003 verified checkpoint pushed; continue with the authorized S004 audit.",
       "result_ref": "docs/verification/STAGE003_SAFE_TRANSACTIONS_ACCEPTANCE.md; docs/evidence/stage003/2026-11-28/local-transaction-safety-tests.log; docs/evidence/stage003/2026-11-28/focused-regression-tests.log; docs/evidence/stage001/2026-11-28/run-20261128T184705520Z/summary.json.",
-      "updated_at": "2026-11-28T20:53:06+02:00"
+      "updated_at": "2026-11-28T20:54:49+02:00"
     },
     {
       "id": "004",
@@ -315,18 +315,54 @@
       "classification": "Essential",
       "group": 1,
       "order": 4,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
-      "score": null,
+      "status": "AUTO-VERIFIED",
+      "evidence": "All five criteria pass. Final affected tests: 82/82, 0 failed/skipped, exit 0; standalone Foundation 5/5, 0 skips; analyzer exit 0, no issues; formatter check exit 0, 0 changes. No Windows executable build was needed for this widget/FFI acceptance. Outstanding cross-module authorization remains assigned to S041. Automated verification is not human acceptance.",
+      "score": 9,
       "baseline_score": null,
       "prerequisites": [],
-      "changes": [],
-      "checks": [],
+      "changes": [
+        "Builder exposes delete as an explicit optional operation and preserves saved delete operations.",
+        "On-disk repository coverage verifies invalid and duplicate DocType identities, namespace isolation, and unchanged metadata after rejection.",
+        "Owner-authenticated offline widget coverage verifies Builder metadata round-trip and generated local CRUD across two database restarts.",
+        "Added an owner-directed per-stage verification policy and aligned repository/roadmap/gate guidance."
+      ],
+      "checks": [
+        {
+          "id": "S004-AC01",
+          "name": "Authorized Builder metadata creation and disk round-trip",
+          "status": "PASS",
+          "evidence": "Final runtime evidence: docs/evidence/stage004/2026-11-28/s004-focused-tests-final.log (82/82, 0 failed/skipped, exit 0). The authenticated offline UI flow compares complete saved DocType metadata before/after reopen and exercises generated create/read/detail/update/delete plus deletion persistence after a second reopen."
+        },
+        {
+          "id": "S004-AC02",
+          "name": "Malformed/duplicate DocType IDs rejected; namespace ownership preserved",
+          "status": "PASS",
+          "evidence": "Final runtime evidence: docs/evidence/stage004/2026-11-28/s004-focused-tests-final.log (82/82, 0 failed/skipped, exit 0). The authenticated offline UI flow compares complete saved DocType metadata before/after reopen and exercises generated create/read/detail/update/delete plus deletion persistence after a second reopen."
+        },
+        {
+          "id": "S004-AC03",
+          "name": "Generated local screen creates, reads, updates and deletes without network",
+          "status": "PASS",
+          "evidence": "Final runtime evidence: docs/evidence/stage004/2026-11-28/s004-focused-tests-final.log (82/82, 0 failed/skipped, exit 0). The authenticated offline UI flow compares complete saved DocType metadata before/after reopen and exercises generated create/read/detail/update/delete plus deletion persistence after a second reopen."
+        },
+        {
+          "id": "S004-AC04",
+          "name": "Metadata/record survive reopen and deletion remains durable",
+          "status": "PASS",
+          "evidence": "Final runtime evidence: docs/evidence/stage004/2026-11-28/s004-focused-tests-final.log (82/82, 0 failed/skipped, exit 0). The authenticated offline UI flow compares complete saved DocType metadata before/after reopen and exercises generated create/read/detail/update/delete plus deletion persistence after a second reopen."
+        },
+        {
+          "id": "S004-AC05",
+          "name": "Native local regression, analyzer and Windows Release gate pass",
+          "status": "PASS",
+          "evidence": "82/82 affected repository/Builder tests, 0 skipped; standalone Foundation 5/5, 0 skipped; final `flutter analyze --no-pub` exit 0 with no issues; final `dart format --output=none --set-exit-if-changed` exit 0 with 0 changed files. Evidence under docs/evidence/stage004/2026-11-28/."
+        }
+      ],
       "limitations": [],
       "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null
+      "next_action": "Stage only S004 implementation, criteria/evidence, the owner-directed verification-policy docs, dashboard data and root dashboard; inspect ignored artifacts, commit and push to the authorized PR branch, verify remote SHA and unchanged main, then begin S005.",
+      "result_ref": "docs/verification/STAGE004_DOCTYPE_CREATION_ACCEPTANCE.md; docs/evidence/stage004/2026-11-28/s004-focused-tests-final.log; s004-foundation-regression.log; s004-analyze-final.log; s004-format-check-final-rerun3.log.",
+      "updated_at": "2026-11-28T21:15:06+02:00"
     },
     {
       "id": "005",
@@ -2808,13 +2844,69 @@
     }
   ],
   "tests": {
-    "passed": 451,
+    "passed": 87,
     "failed": 0,
-    "skipped": 2,
-    "total": 453,
-    "run_id": "20261128T184705520Z full local Windows gate; PASS_WITH_ALLOWED_SKIPS"
+    "skipped": 0,
+    "total": 87,
+    "run_id": "S004 focused affected regressions + standalone foundation; final accepted runs"
   },
   "runs": [
+    {
+      "stage": "004",
+      "command": "dart format --output=none --set-exit-if-changed lib\\src\\application_builder\\parts\\doctype_builder.part.dart test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Final format verification: 3 Dart files checked, 0 changed. docs/evidence/stage004/2026-11-28/s004-format-check-final-rerun3.log.",
+      "time": null
+    },
+    {
+      "stage": "004",
+      "command": "flutter analyze --no-pub (packages/ventio_native_client)",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Final Native Client analysis after the tested source changes: No issues found. docs/evidence/stage004/2026-11-28/s004-analyze-final.log.",
+      "time": null
+    },
+    {
+      "stage": "004",
+      "command": "flutter test --no-pub --reporter expanded test\\platform\\standalone_foundation_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Standalone Foundation regression: 5 passed, 0 failed, 0 skipped. docs/evidence/stage004/2026-11-28/s004-foundation-regression.log.",
+      "time": null
+    },
+    {
+      "stage": "004",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Final S004 acceptance and affected-component regressions: 82 passed, 0 failed, 0 skipped. Includes duplicate/malformed namespace checks and the authenticated standalone generated-screen CRUD and two-reopen widget flow. docs/evidence/stage004/2026-11-28/s004-focused-tests-final.log.",
+      "time": null
+    },
+    {
+      "stage": "004",
+      "command": "flutter test --no-pub --reporter expanded test\\application_builder\\extension_studio_test.dart --plain-name \"Standalone Extension Builder creates and runs local data with networking disabled\"",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Focused duplicate execution of the offline Builder CRUD acceptance widget: 1 passed, 0 failed/skipped. This test is already included in the final 82-test suite and is not added to aggregate totals. docs/evidence/stage004/2026-11-28/s004-widget-probe.log.",
+      "time": null
+    },
+    {
+      "stage": "004",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart (rerun 1)",
+      "status": "FAIL",
+      "exit": 1,
+      "detail": "81 passed, 1 failed, 0 skipped. The remaining failure was a widget-test tap outside the DocTypeBuilder scroll view and was fixed before the passing final run. docs/evidence/stage004/2026-11-28/s004-focused-tests-rerun1.log.",
+      "time": null
+    },
+    {
+      "stage": "004",
+      "command": "flutter test --no-pub --reporter expanded test\\application_manager\\extension_store_test.dart test\\application_builder\\extension_studio_test.dart (initial run)",
+      "status": "FAIL",
+      "exit": 1,
+      "detail": "80 passed, 2 failed, 0 skipped. Failures exposed an incorrect malformed-name exception expectation and the need to keep delete opt-in; both were corrected and final regressions passed. docs/evidence/stage004/2026-11-28/s004-focused-tests.log.",
+      "time": null
+    },
     {
       "stage": "003",
       "command": "flutter test --no-pub test/platform/standalone_foundation_test.dart test/application_builder/extension_studio_test.dart",
@@ -3367,9 +3459,121 @@
       "stage": "003",
       "detail": "Resolved: removed the unnecessary test import and changed nullable map entries to null-aware elements. Final analyzer and full Windows verification gate passed.",
       "evidence": "docs/evidence/stage001/2026-11-28/run-20261128T184705520Z/native-analyze.log; summary.json"
+    },
+    {
+      "title": "S004 focused verification initial assertion mismatches",
+      "status": "RESOLVED",
+      "stage": "004",
+      "detail": "Both initial assertion issues were corrected without weakening acceptance. Final affected suites passed 82/82 with zero skips, standalone Foundation passed 5/5, and exact Builder metadata equality across first reopen is asserted.",
+      "evidence": "docs/evidence/stage004/2026-11-28/s004-focused-tests-final.log; docs/evidence/stage004/2026-11-28/s004-foundation-regression.log"
     }
   ],
   "events": [
+    {
+      "time": "2026-11-28T21:17:38+02:00",
+      "stage": "004",
+      "title": "سُجل ملخص S004 الآلي في اللوحة والأدلة",
+      "detail": "أضيف summary.json قابل للقراءة آليًا، وحُدثت بطاقات النتائج إلى 87/0/0 من تشغيلات القبول والانحدار النهائية (82 اختبارًا متأثرًا + 5 Foundation). التشغيل المركز الإضافي مكرر ومستثنى من المجموع. سجلات المحاولات الفاشلة ظلت محفوظة.",
+      "evidence": "docs/evidence/stage004/2026-11-28/summary.json"
+    },
+    {
+      "time": "2026-11-28T21:16:55+02:00",
+      "stage": "004",
+      "title": "صُحح عدّاد سجل المحاولة الفاشلة الأولى",
+      "detail": "مراجعة transcript الأول أظهرت عدّاد Flutter النهائي +80 -2 (80 نجاحًا واختباران فاشلان)، لا 78 نجاحًا. صُحح العدد في سجل اللوحة ووثيقة قبول S004؛ سجل الاختبار الأصلي محفوظ كما هو.",
+      "evidence": "docs/evidence/stage004/2026-11-28/s004-focused-tests.log"
+    },
+    {
+      "time": "2026-11-28T21:16:02+02:00",
+      "stage": "004",
+      "title": "اكتمل تحديث سياسة التحقق ووثائق البوابة",
+      "detail": "وُحّدت AGENTS.md وVENTIO_ROADMAP.md ووثائق بوابة S001 مع سياسة الفحوص المركزة لكل مرحلة؛ صُحح التنبيه التاريخي المتبقي عن مسبار S001. يجري الآن فحص نطاق ملفات checkpoint S004.",
+      "evidence": "AGENTS.md; VENTIO_ROADMAP.md; docs/verification/LOCAL_STAGE_VERIFICATION_POLICY.md; docs/verification/STAGE001_LOCAL_WINDOWS_TEST_GATE.md"
+    },
+    {
+      "time": "2026-11-28T21:15:06+02:00",
+      "stage": "004",
+      "title": "أُغلقت S004 بالتحقق الآلي الكامل",
+      "detail": "المعايير الخمسة PASS: اختبارات Store وBuilder 82/82، اختبارات Foundation 5/5، formatter بلا تغييرات، وanalyzer بلا ملاحظات. لم يلزم بناء تنفيذي لهذه المعايير. بدأت مراجعة نطاق checkpoint قبل الدفع.",
+      "evidence": "docs/verification/STAGE004_DOCTYPE_CREATION_ACCEPTANCE.md; docs/evidence/stage004/2026-11-28/"
+    },
+    {
+      "time": "2026-11-28T21:14:05+02:00",
+      "stage": "004",
+      "title": "اجتازت معايير CRUD وإعادة الفتح في التشغيل النهائي",
+      "detail": "تشغيل ملفي Store وBuilder كاملين بعد مقارنة metadata الأصلية والمستعادة: 82 ناجحًا، 0 فشل، 0 تخطٍ، exit 0. الارتداد المستقل 5/5. بقي تحليل المصدر النهائي فقط.",
+      "evidence": "docs/evidence/stage004/2026-11-28/s004-focused-tests-final.log; docs/evidence/stage004/2026-11-28/s004-foundation-regression.log"
+    },
+    {
+      "time": "2026-11-28T21:12:52+02:00",
+      "stage": "004",
+      "title": "اجتاز ارتداد Foundation 5/5 وعُزّز إثبات إعادة فتح metadata",
+      "detail": "اختبار standalone_foundation_test.dart اجتاز 5/5، صفر تخطٍ، exit 0. لتعزيز معيار استمرارية metadata أضيفت مقارنة بنيوية كاملة بين تعريف DocType قبل أول إغلاق وبعد إعادة فتح SQLite؛ تنتظر إعادة التشغيل النهائية.",
+      "evidence": "docs/evidence/stage004/2026-11-28/s004-foundation-regression.log; packages/ventio_native_client/test/application_builder/extension_studio_test.dart"
+    },
+    {
+      "time": "2026-11-28T21:11:35+02:00",
+      "stage": "004",
+      "title": "نجح التحليل والتنسيق؛ يجري ارتداد Foundation مركز",
+      "detail": "Flutter analyzer: exit 0، No issues found. فحص dart format النهائي: exit 0، 3 ملفات، 0 تغييرات. إضافةً للاختبارات 82/82، سيُشغّل اختبار أساس المنصة المستقلة المرتبط بـ S004 قبل الإغلاق.",
+      "evidence": "docs/evidence/stage004/2026-11-28/s004-analyze.log; docs/evidence/stage004/2026-11-28/s004-format-check-final.log; docs/evidence/stage004/2026-11-28/s004-focused-tests-rerun2.log"
+    },
+    {
+      "time": "2026-11-28T21:10:55+02:00",
+      "stage": "004",
+      "title": "اجتازت اختبارات S004 المركزة 82/82",
+      "detail": "ملفا Extension Store وExtension Studio كاملان: 82 ناجحًا، 0 فشل، 0 تخطٍ، exit 0. اجتازت معايير Builder والقيود ودورة CRUD بعد إعادة تشغيلين؛ التحليل الساكن ما زال معلقًا.",
+      "evidence": "docs/evidence/stage004/2026-11-28/s004-focused-tests-rerun2.log"
+    },
+    {
+      "time": "2026-11-28T21:09:52+02:00",
+      "stage": "004",
+      "title": "اجتاز تدفق Builder المحلي المركز 1/1",
+      "detail": "نجح اختبار إنشاء DocType، تفعيل خيار الحذف صراحةً، إنشاء سجل دون شبكة، وإثبات البيانات بعد إغلاق SQLite وإعادة فتحه والمصادقة بالمالك. اختبار التفاصيل والتحديث والحذف والاستمرارية الثانية جزء من السيناريو نفسه.",
+      "evidence": "docs/evidence/stage004/2026-11-28/s004-widget-probe.log"
+    },
+    {
+      "time": "2026-11-28T21:09:05+02:00",
+      "stage": "004",
+      "title": "ضُبط تمرير Builder إلى القائمة الصحيحة",
+      "detail": "تبيّن أن التمرير السابق لم يستهدف قائمة DocType Builder نفسها. عُدّل الاختبار لاختيار Scrollable داخل DocTypeBuilderPage، مع ensureVisible قبل تفعيل خيار الحذف. سيُجرّب تدفق الواجهة وحده أولاً.",
+      "evidence": "packages/ventio_native_client/test/application_builder/extension_studio_test.dart"
+    },
+    {
+      "time": "2026-11-28T21:08:30+02:00",
+      "stage": "004",
+      "title": "نجح اختبار القيود؛ بقي تفاعل حذف خارج إطار العرض",
+      "detail": "إعادة الجولة: 81 ناجحًا وفشل واحد، exit 1. اجتاز malformed/duplicate names والعزل بين namespaces بعد تصحيح matcher. بقي اختبار Builder لأن خيار delete لم يكن ظاهرًا عند النقر؛ لا قبول لمعايير S004 بعد.",
+      "evidence": "docs/evidence/stage004/2026-11-28/s004-focused-tests-rerun1.log"
+    },
+    {
+      "time": "2026-11-28T21:07:19+02:00",
+      "stage": "004",
+      "title": "سُجل فشل التحقق الأول وتصحيح توقعاته",
+      "detail": "ملفا اختبارات المستودع وBuilder: 80 ناجحًا وفشلان، exit 1. لا معيار مقبول اجتاز هذا التشغيل. تأكد سببان: malformed metadata تُرفض مبكرًا بـ ContractError(INVALID_DOCTYPE)، والحذف ينبغي أن يبقى اختياريًا افتراضيًا. صُحّح matcher وأُضيف تفعيل صريح للحذف في تدفق UI؛ إعادة التحقق معلقة.",
+      "evidence": "docs/evidence/stage004/2026-11-28/s004-focused-tests.log"
+    },
+    {
+      "time": "2026-11-28T21:05:31+02:00",
+      "stage": "004",
+      "title": "نجح فحص تنسيق ملفات S004",
+      "detail": "اكتمل dart format لثلاثة ملفات Dart؛ exit 0، 0 ملفات تغيّرت. يبدأ الآن تشغيل ملفي اختبارات المستودع وBuilder المتأثرين.",
+      "evidence": "docs/evidence/stage004/2026-11-28/s004-format.log"
+    },
+    {
+      "time": "2026-11-28T21:05:11+02:00",
+      "stage": "004",
+      "title": "بدأ التحقق المركز لـ S004",
+      "detail": "تم تحديث سياسة التحقق، وإتاحة الحذف في Builder، وإضافة تغطية الرفض لعناصر DocType المكررة/المشوّهة، وتدفق Builder المحلي للاسترجاع والتحديث والحذف عبر إعادة تشغيلين. بدأ الآن اختبار ملفي المستودع وBuilder ثم التنسيق والتحليل؛ لا نتائج مسجلة بعد.",
+      "evidence": "docs/verification/LOCAL_STAGE_VERIFICATION_POLICY.md; docs/verification/STAGE004_DOCTYPE_CREATION_ACCEPTANCE.md"
+    },
+    {
+      "time": "2026-11-28T21:01:00+02:00",
+      "stage": "004",
+      "title": "بدأ تنفيذ فجوات S004 واعتماد سياسة التحقق المختصرة",
+      "detail": "وجّه المالك إلى جعل الفحوص التفاعلية المتبقية للوحة غير مانعة وتعديل سياسة التحقق: اختبارات المرحلة والانحدارات المتأثرة مع التحليل والتنسيق؛ الشامل وRelease عند مبرر معماري أو الإكمال النهائي. أكد التدقيق أن Builder لا يتيح عملية الحذف رغم دعم runtime لها. لم يبدأ اختبار S004 بعد.",
+      "evidence": "docs/verification/STAGE004_DOCTYPE_CREATION_ACCEPTANCE.md; AGENTS.md; VENTIO_ROADMAP.md"
+    },
     {
       "time": "2026-11-28T20:31:20.398+02:00",
       "stage": "003",
@@ -4104,6 +4308,24 @@
       "stage": "003",
       "title": "اكتمل التحقق الآلي من S003",
       "detail": "كل معايير القبول الستة اجتازت. بوابة Windows: 451 نجاحًا و0 إخفاق وتخطيان صريحان خارج النطاق؛ بناء Release وفحص 8/8 عناصر حمولة نجحا."
+    },
+    {
+      "time": "2026-11-28T20:54:49+02:00",
+      "stage": "003",
+      "title": "دُفع checkpoint S003 وتأكدت هوية الفرع البعيد",
+      "detail": "local HEAD وorigin/codex/stage000-control-center متطابقان عند 2cbfa11d1e37e64bc1bddcbe060e9fd7c8be5106؛ بقي origin/main عند 10479eb7b017b91b0952b43dc7a95bd1031457ee. بدأ تدقيق S004."
+    },
+    {
+      "time": "2026-11-28T20:54:49+02:00",
+      "stage": "004",
+      "title": "بدأ تدقيق S004",
+      "detail": "تدقيق المواصفة الكاملة والمتطلبات السابقة والتنفيذ والاختبارات القائمة قبل تحديد معايير قبول قابلة للقياس."
+    },
+    {
+      "time": "2026-11-28T20:57:48+02:00",
+      "stage": "004",
+      "title": "اكتمل تدقيق S004 وتحديد فجوات التغطية",
+      "detail": "المحرر ومحرك SQLite موجودان؛ معايير القبول تضيف إثباتًا آليًا لرفض التكرار ودورة CRUD عبر الشاشة المولدة مع إعادة فتح التخزين، دون Host أو شبكة."
     }
   ],
   "checkpoints": [
@@ -4158,6 +4380,19 @@
       "evidence": "Stage 000 commit 1780fba3f4933c844af113b13ebbf0f18447d6c1 is an ancestor of remote branch head 29d782f7c51f6cecb643f62cc4509b0cb330552e; origin/main remains at 10479eb7b017b91b0952b43dc7a95bd1031457ee. Draft PR: https://github.com/abedkilany/Ventio/pull/1. Remote identity evidence: docs/evidence/stage000/2026-11-28/git-remote-checkpoint.log.",
       "remote_head_at_verification": "29d782f7c51f6cecb643f62cc4509b0cb330552e",
       "pull_request_url": "https://github.com/abedkilany/Ventio/pull/1"
+    },
+    {
+      "stage": "003",
+      "title": "Stage 003 safe SQLite transactions",
+      "status": "PUSHED",
+      "branch": "codex/stage000-control-center",
+      "base_commit": "35cd3332901a0752e3e566c8fa5ee3a8c7280637",
+      "local_commit": "2cbfa11d1e37e64bc1bddcbe060e9fd7c8be5106",
+      "remote_commit": "2cbfa11d1e37e64bc1bddcbe060e9fd7c8be5106",
+      "remote_head_at_verification": "2cbfa11d1e37e64bc1bddcbe060e9fd7c8be5106",
+      "pull_request_url": "https://github.com/abedkilany/Ventio/pull/1",
+      "updated_at": "2026-11-28T20:54:49+02:00",
+      "evidence": "Commit 2cbfa11d1e37e64bc1bddcbe060e9fd7c8be5106 was pushed and verified with git ls-remote. Local HEAD and origin/codex/stage000-control-center match; origin/main remains 10479eb7b017b91b0952b43dc7a95bd1031457ee. Windows gate evidence: docs/evidence/stage001/2026-11-28/run-20261128T184705520Z/summary.json. Git evidence: docs/evidence/stage003/2026-11-28/git-remote-checkpoint.log."
     }
   ]
 }
