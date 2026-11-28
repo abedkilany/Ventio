@@ -6,11 +6,10 @@ Commands from `packages/ventio_native_client` (environment: Flutter 3.44.1, Dart
 
 | Command | Exit | Result |
 |---|---:|---|
-| `dart format --output=none --set-exit-if-changed lib/src/platform/system_settings lib/src/application_builder/extension_studio_page.dart lib/src/application_builder/parts/studio_shell.part.dart test/platform/system_settings` | 0 | 5 files, no pending formatting changes |
-| `flutter test --no-pub test/platform/system_settings/system_settings_test.dart --reporter expanded` | 0 | 4 passed, 0 failed, 0 skipped |
+| `dart format --output=none --set-exit-if-changed lib/src/platform/system_settings test/platform/system_settings` | 0 | 3 files, no pending formatting changes |
+| `flutter analyze` | 0 | No issues found (full native-client analyzer) |
+| `flutter test --no-pub test/platform/system_settings/system_settings_test.dart --reporter expanded` | 0 | 7 passed, 0 failed, 0 skipped |
 
-The four SQLite FFI tests cover defaults and on-disk reopen, invalid value preservation and explicit reset, missing/unsupported schema version rejection, and denied administrative reads/writes. The first test attempt failed because the test fixture accessed a protected value without an authorized principal; the fixture was corrected to inject an allowing authorizer and the rerun passed.
+The seven tests cover defaults and on-disk reopen, invalid key/type/range/value preservation and explicit reset, missing/unsupported schema versions, corrupt database rejection, secret separation/redaction, offline settings UI/reset confirmation, and denied administrative reads/writes. An initial fixture failure was fixed by injecting the expected authorizer. An initial widget pump timed out while opening FFI in the widget zone; the page now has an injectable repository boundary and the focused UI test uses a fake, while persistence remains covered against on-disk SQLite.
 
-`flutter analyze` (same working directory) exited 1 with 11 info-level lints in the new settings files (curly-brace style, deprecated `DropdownButtonFormField.value`, and an initializing-formal suggestion); it reported no warnings/errors after removing its unused import. Formatting passed. Full analyzer gate is therefore not claimed.
-
-Linux FFI provides SQLite runtime evidence. Windows secure-storage plugin behavior and Windows native build remain unverified. UI navigation has been wired into the existing Settings workspace, but a dedicated S018 navigation/reset widget test remains outstanding. No credentials or database contents are included in this evidence.
+Earlier analysis runs found only style/deprecation infos, all corrected. The final analyzer returned exit 0 with no issues. Linux FFI provides SQLite runtime evidence. Windows secure-storage plugin behavior and Windows native build remain unverified. No credentials or database contents are included in this evidence.

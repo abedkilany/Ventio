@@ -3,14 +3,19 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'system_settings_store.dart';
 
 class SystemSettingsPage extends StatefulWidget {
-  const SystemSettingsPage({required this.factory, super.key});
+  const SystemSettingsPage({
+    required this.factory,
+    this.storeFactory,
+    super.key,
+  });
   final DatabaseFactory factory;
+  final Future<SystemSettingsRepository> Function()? storeFactory;
   @override
   State<SystemSettingsPage> createState() => _SystemSettingsPageState();
 }
 
 class _SystemSettingsPageState extends State<SystemSettingsPage> {
-  SystemSettingsStore? _store;
+  SystemSettingsRepository? _store;
   String? _error;
   String _theme = 'system';
   bool _busy = true;
@@ -22,9 +27,9 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
 
   Future<void> _load() async {
     try {
-      final store = await SystemSettingsStore.openDefault(
-        factory: widget.factory,
-      );
+      final store =
+          await (widget.storeFactory?.call() ??
+              SystemSettingsStore.openDefault(factory: widget.factory));
       final value = await store.read(SettingScope.device, 'theme') as String;
       if (!mounted) {
         await store.close();
@@ -36,11 +41,12 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
         _busy = false;
       });
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _error = 'Settings could not be loaded.';
           _busy = false;
         });
+      }
     }
   }
 
@@ -55,18 +61,20 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
     setState(() => _busy = true);
     try {
       await _store!.set(SettingScope.device, 'theme', value);
-      if (mounted)
+      if (mounted) {
         setState(() {
           _theme = value;
           _error = null;
           _busy = false;
         });
+      }
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _error = 'The setting was not saved.';
           _busy = false;
         });
+      }
     }
   }
 
@@ -90,16 +98,21 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
         ],
       ),
     );
-    if (confirmed != true || _store == null) return;
+    if (confirmed != true || _store == null) {
+      return;
+    }
     try {
       await _store!.reset(SettingScope.device, confirmed: true);
-      if (mounted)
+      if (mounted) {
         setState(() {
           _theme = 'system';
           _error = null;
         });
+      }
     } catch (_) {
-      if (mounted) setState(() => _error = 'Settings could not be reset.');
+      if (mounted) {
+        setState(() => _error = 'Settings could not be reset.');
+      }
     }
   }
 
@@ -118,7 +131,7 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
               const Text('Device preferences'),
               DropdownButtonFormField<String>(
                 key: const ValueKey('settings-theme'),
-                value: _theme,
+                initialValue: _theme,
                 decoration: const InputDecoration(labelText: 'Theme'),
                 items: const [
                   DropdownMenuItem(value: 'system', child: Text('System')),

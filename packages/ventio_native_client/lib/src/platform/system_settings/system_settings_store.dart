@@ -28,9 +28,7 @@ abstract interface class SettingsSecretStore {
 
 /// Credentials use the OS-backed secure-storage plugin, never the settings DB.
 class FlutterSettingsSecretStore implements SettingsSecretStore {
-  FlutterSettingsSecretStore({
-    FlutterSecureStorage storage = const FlutterSecureStorage(),
-  }) : _storage = storage;
+  FlutterSettingsSecretStore({this._storage = const FlutterSecureStorage()});
   final FlutterSecureStorage _storage;
   @override
   Future<void> write(String name, String value) =>
@@ -47,7 +45,14 @@ class SettingsDenied implements Exception {
   const SettingsDenied();
 }
 
-class SystemSettingsStore {
+abstract interface class SystemSettingsRepository {
+  Future<Object> read(SettingScope scope, String key);
+  Future<void> set(SettingScope scope, String key, Object value);
+  Future<void> reset(SettingScope scope, {required bool confirmed});
+  Future<void> close();
+}
+
+class SystemSettingsStore implements SystemSettingsRepository {
   SystemSettingsStore._(this._db, {this.authorizer, this.onCommitted});
   static const schemaVersion = 1;
   final Database _db;
@@ -84,8 +89,9 @@ class SystemSettingsStore {
         final tables = await db.rawQuery(
           "SELECT name FROM sqlite_master WHERE type='table' AND name='settings_meta'",
         );
-        if (tables.isEmpty)
+        if (tables.isEmpty) {
           throw const FormatException('Settings schema version is missing.');
+        }
         final rows = await db.query('settings_meta', where: 'id = 1');
         if (rows.length != 1 || rows.single['version'] != schemaVersion) {
           throw const FormatException(
@@ -130,10 +136,12 @@ class SystemSettingsStore {
     }
   }
 
+  @override
   Future<Object> read(SettingScope scope, String key) async {
     final fallback = defaults[scope]?[key];
-    if (fallback == null)
+    if (fallback == null) {
       throw ArgumentError.value(key, 'key', 'Unknown setting');
+    }
     await _authorize(SettingsAction.read, scope, key);
     final rows = await _db.query(
       'settings',
@@ -154,6 +162,7 @@ class SystemSettingsStore {
     return result;
   }
 
+  @override
   Future<void> set(SettingScope scope, String key, Object value) async {
     _validate(scope, key, value);
     await _authorize(SettingsAction.write, scope, key);
@@ -167,13 +176,15 @@ class SystemSettingsStore {
     onCommitted?.call(SettingsHistoryEvent(scope, [key]));
   }
 
+  @override
   Future<void> reset(SettingScope scope, {required bool confirmed}) async {
-    if (!confirmed)
+    if (!confirmed) {
       throw ArgumentError.value(
         confirmed,
         'confirmed',
         'Explicit confirmation is required.',
       );
+    }
     for (final key in defaults[scope]!.keys) {
       await _authorize(SettingsAction.reset, scope, key);
     }
@@ -189,12 +200,14 @@ class SystemSettingsStore {
     );
   }
 
+  @override
   Future<void> close() => _db.close();
 
   static void _validate(SettingScope scope, String key, Object value) {
     final expected = defaults[scope]?[key];
-    if (expected == null)
+    if (expected == null) {
       throw ArgumentError.value(key, 'key', 'Unknown setting');
+    }
     final valid = switch (key) {
       'theme' => value is String && {'system', 'light', 'dark'}.contains(value),
       'language' => value == 'en',
@@ -203,7 +216,8 @@ class SystemSettingsStore {
       'idleLockMinutes' => value is int && value >= 1 && value <= 240,
       _ => value.runtimeType == expected.runtimeType,
     };
-    if (!valid || value.runtimeType != expected.runtimeType)
+    if (!valid || value.runtimeType != expected.runtimeType) {
       throw ArgumentError.value(value, key, 'Invalid setting value');
+    }
   }
 }
