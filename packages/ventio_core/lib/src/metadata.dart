@@ -5,6 +5,13 @@ import 'exact_decimal.dart';
 final RegExp _docTypeIdentifier = RegExp(r'^[A-Z][A-Za-z0-9_]*$');
 final RegExp _docFieldIdentifier = RegExp(r'^[a-z][A-Za-z0-9_]*$');
 const maxRowsPerTableField = 500;
+const currentDateDefaultContext = 'currentDate';
+
+String _formatDefaultDate(DateTime value) => [
+      value.year.toString().padLeft(4, '0'),
+      value.month.toString().padLeft(2, '0'),
+      value.day.toString().padLeft(2, '0'),
+    ].join('-');
 
 class FieldDefinition {
   final String name;
@@ -20,6 +27,7 @@ class FieldDefinition {
   final num? maxValue;
   final int? precision;
   final Object? defaultValue;
+  final String? defaultContext;
   final bool readOnly;
   final String? description;
   final String? descriptionKey;
@@ -44,6 +52,7 @@ class FieldDefinition {
       this.maxValue,
       this.precision,
       this.defaultValue,
+      this.defaultContext,
       this.readOnly = false,
       this.description,
       this.descriptionKey,
@@ -53,6 +62,22 @@ class FieldDefinition {
       required this.referenceTo,
       this.childDocType,
       this.calculation});
+
+  bool get hasDefault => defaultContext != null || defaultValue != null;
+
+  Object? resolveDefault({DateTime? now}) {
+    if (defaultContext == null) return defaultValue;
+    if (defaultContext == currentDateDefaultContext && type == 'date') {
+      if (now == null) {
+        throw const ContractError(
+          'DEFAULT_CONTEXT_REQUIRES_CLOCK',
+          'A deterministic clock is required to resolve this field default.',
+        );
+      }
+      return _formatDefaultDate(now);
+    }
+    throw const ContractError('INVALID_FIELD', 'Invalid field default');
+  }
 
   factory FieldDefinition.fromJson(
     Map<String, dynamic> json, {
@@ -145,14 +170,28 @@ class FieldDefinition {
       );
     }
     final rawDefault = json['default'];
-    if (json.containsKey('default') &&
-        (rawDefault == null ||
-            rawDefault is Map ||
+    Object? defaultValue;
+    String? defaultContext;
+    if (json.containsKey('default')) {
+      if (rawDefault is Map) {
+        if (rawDefault.length != 1 ||
+            !rawDefault.containsKey('context') ||
+            rawDefault['context'] != currentDateDefaultContext ||
+            type != 'date') {
+          throw const ContractError('INVALID_FIELD', 'Invalid field default');
+        }
+        defaultContext = currentDateDefaultContext;
+      } else {
+        if (rawDefault == null ||
             rawDefault is List ||
-            (rawDefault is num && !rawDefault.isFinite))) {
-      throw const ContractError('INVALID_FIELD', 'Invalid field default');
+            (rawDefault is num && !rawDefault.isFinite)) {
+          throw const ContractError('INVALID_FIELD', 'Invalid field default');
+        }
+        defaultValue = rawDefault;
+      }
     }
-    if (rawDefault != null && (type == 'table' || type == 'reference')) {
+    if ((defaultValue != null || defaultContext != null) &&
+        (type == 'table' || type == 'reference')) {
       throw const ContractError(
         'INVALID_FIELD',
         'Defaults are not supported for table or reference fields',
@@ -278,7 +317,8 @@ class FieldDefinition {
         minValue: minValue as num?,
         maxValue: maxValue as num?,
         precision: precision as int?,
-        defaultValue: rawDefault,
+        defaultValue: defaultValue,
+        defaultContext: defaultContext,
         readOnly: readOnly,
         description: description as String?,
         descriptionKey: descriptionKey as String?,
@@ -288,7 +328,7 @@ class FieldDefinition {
         referenceTo: referenceTo,
         childDocType: childDocType,
         calculation: calculation);
-    if (rawDefault != null && field.validate(rawDefault) != null) {
+    if (defaultValue != null && field.validate(defaultValue) != null) {
       throw const ContractError(
         'INVALID_FIELD',
         'The field default does not satisfy its declared type and constraints',
@@ -728,7 +768,7 @@ class DocTypeDefinition {
           target.type != 'text' ||
           target.required ||
           !target.readOnly ||
-          target.defaultValue != null ||
+          target.hasDefault ||
           (target.maxLength != null && target.maxLength! < 42)) {
         throw const ContractError(
           'INVALID_NAMING_SERIES',
@@ -899,8 +939,11 @@ class DocTypeDefinition {
     }
   }
 
-  Map<String, dynamic> applyDefaults(Map<String, dynamic> payload) {
-    return calculateValues(payload);
+  Map<String, dynamic> applyDefaults(
+    Map<String, dynamic> payload, {
+    DateTime? now,
+  }) {
+    return calculateValues(payload, applyDefaults: true, now: now);
   }
 
   /// Applies defaults and recomputes derived fields. When requested, a
@@ -909,18 +952,23 @@ class DocTypeDefinition {
   Map<String, dynamic> calculateValues(
     Map<String, dynamic> payload, {
     Set<String> verifyCalculatedFields = const {},
+    bool applyDefaults = true,
+    DateTime? now,
   }) {
     final values = Map<String, dynamic>.of(payload);
     for (final field in fields) {
-      if (!values.containsKey(field.name) && field.defaultValue != null) {
-        values[field.name] = field.defaultValue;
+      if (applyDefaults &&
+          !values.containsKey(field.name) &&
+          field.hasDefault) {
+        values[field.name] = field.resolveDefault(now: now);
       }
       final child = field.childDocType;
       final rows = values[field.name];
       if (child != null && rows is List) {
         values[field.name] = rows.map((rawRow) {
           if (rawRow is! Map) return rawRow;
-          final row = _applyChildDefaults(rawRow, child);
+          final row = _applyChildDefaults(rawRow, child,
+              now: now, applyDefaults: applyDefaults);
           for (final childField in child.fields) {
             final calculation = childField.calculation;
             if (calculation == null) continue;
@@ -1056,13 +1104,12 @@ class DocTypeDefinition {
   }
 
   Map<String, dynamic> _applyChildDefaults(
-    Map rawRow,
-    ChildDocTypeDefinition child,
-  ) {
+      Map rawRow, ChildDocTypeDefinition child,
+      {DateTime? now, bool applyDefaults = true}) {
     final row = Map<String, dynamic>.from(rawRow);
     for (final field in child.fields) {
-      if (!row.containsKey(field.name) && field.defaultValue != null) {
-        row[field.name] = field.defaultValue;
+      if (applyDefaults && !row.containsKey(field.name) && field.hasDefault) {
+        row[field.name] = field.resolveDefault(now: now);
       }
     }
     return row;

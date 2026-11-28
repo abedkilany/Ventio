@@ -644,6 +644,9 @@ const ventioNativeEnglishMessages = <String, String>{
       'Keep the description under 500 characters.',
   'native.ui.read_only': 'Read only',
   'native.ui.field_default': 'Default value',
+  'native.ui.use_current_date': 'Use current date',
+  'native.ui.current_date_default_created_once':
+      'Set once when a new record or row is created.',
   'native.ui.precision': 'Decimal places',
   'native.ui.precision_error': 'Enter a number from 0 to 9.',
   'native.ui.precision_required': 'Enter decimal places from 0 to 9.',

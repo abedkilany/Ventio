@@ -1332,6 +1332,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
   Map<String, dynamic>? _childDocType;
   bool _required = false;
   bool _readOnly = false;
+  bool _useCurrentDate = false;
   String? _calculationType;
   String? _calculationLeft;
   String? _calculationRight;
@@ -1361,8 +1362,12 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
     _precision = TextEditingController(
       text: field?['precision']?.toString() ?? '',
     );
+    final existingDefault = field?['default'];
+    _useCurrentDate =
+        existingDefault is Map &&
+        existingDefault['context'] == currentDateDefaultContext;
     _defaultValue = TextEditingController(
-      text: field?['default']?.toString() ?? '',
+      text: existingDefault is Map ? '' : existingDefault?.toString() ?? '',
     );
     _description = TextEditingController(
       text: field?['description'] as String? ?? '',
@@ -1466,7 +1471,9 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
       if (!widget.childField) metadata['readOnly'] = true;
     }
     final rawDefault = _calculationType == null ? _defaultValue.text : '';
-    if (rawDefault.isNotEmpty) {
+    if (_useCurrentDate && _type == 'date' && !widget.customField) {
+      metadata['default'] = {'context': currentDateDefaultContext};
+    } else if (rawDefault.isNotEmpty) {
       metadata['default'] = switch (_type) {
         'integer' => int.parse(rawDefault.trim()),
         'decimal' => num.parse(rawDefault.trim()),
@@ -1580,6 +1587,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
   }
 
   String? _defaultError(String? value) {
+    if (_useCurrentDate && _type == 'date' && !widget.customField) return null;
     final raw = value ?? '';
     if (raw.isEmpty) return null;
     dynamic parsed;
@@ -1981,6 +1989,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                               _precision.text.trim().isEmpty) {
                             _precision.text = '2';
                           }
+                          if (value != 'date') _useCurrentDate = false;
                           _type = value ?? 'text';
                         }),
                 ),
@@ -2072,8 +2081,22 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                       _calculationEditor(context),
                   ],
                 ],
+                if (!widget.customField && _type == 'date')
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: VentioText('native.ui.use_current_date'),
+                    subtitle: VentioText(
+                      'native.ui.current_date_default_created_once',
+                    ),
+                    value: _useCurrentDate,
+                    onChanged: (value) => setState(() {
+                      _useCurrentDate = value ?? false;
+                      if (_useCurrentDate) _defaultValue.clear();
+                    }),
+                  ),
                 if (!widget.customField &&
-                    !['table', 'reference'].contains(_type)) ...[
+                    !['table', 'reference'].contains(_type) &&
+                    !_useCurrentDate) ...[
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _defaultValue,

@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-28T23:07:48+02:00",
+  "updated_at": "2026-11-28T23:45:05+02:00",
   "active_stage": "007",
-  "active_task": "S007: read complete specification, audit implementation, and define acceptance criteria",
-  "next_action": "Study the full S007 roadmap section, prerequisites and current local behavior, then write stable measurable acceptance assertions before implementation.",
+  "active_task": "S007: implement and verify deterministic creation defaults without historical backfill",
+  "next_action": "Commit the clean staged S007 implementation and evidence, push the feature branch normally, verify local/remote commit identities and unchanged main, then close the stage in the dashboard.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -518,18 +518,69 @@
       "classification": "Essential",
       "group": 1,
       "order": 7,
-      "status": "IMPLEMENTING",
-      "evidence": "Stage 006 checkpoint is pushed and verified. S007 audit begins in the authorized order; the stage specification, prerequisites, existing local implementation, tests and measurable criteria are being reviewed.",
+      "status": "TESTING",
+      "evidence": "All six acceptance criteria and automated suites/analyzers pass. Final Git review found Windows autocrlf had left the two modified Core Dart files physically CRLF despite the repository LF attributes; Stage007 evidence logs also need the established .gitignore/.gitattributes exceptions to be trackable. Normalize Dart line endings, add evidence exceptions, rerun format/diff checks, then checkpoint. The post-normalization `git diff --check` had no whitespace errors, but Git emitted a CRLF conversion warning for `.gitattributes`; explicitly pin repository control files to LF and rerun before staging. Final `git diff --check` exits 0 without warnings. The modified-file inventory is restricted to the S007 implementation, tests, acceptance/evidence, dashboard/progress and evidence/line-ending attributes; no generated builds, databases or credentials appear. Local and remote feature branch base both match dfa94e9bc477f5069857cd4a3152ef70404dfd7b; origin/main is unchanged at 10479eb7b017b91b0952b43dc7a95bd1031457ee. Reproducible Git scope audit passed: `git diff --check` exit 0, no generated builds/databases/credentials in visible scope, 18 S007 logs visible for commit; local/remote base identities matched and main remained unchanged. Audit: docs/evidence/stage007/2026-11-28/git-scope-audit.log. First staged-diff review found trailing Markdown hard-break spaces in the acceptance report, one extra blank line at EOF in a preserved failed-run transcript, and a Git CRLF warning for the crash log. These are repository hygiene findings, not product test failures; they are being corrected before commit. The Markdown trailing spaces and failed-run transcript EOF blank are removed; S007 logs are now pinned to LF. The cached diff check exits 0. Git still emits a harmless CRLF conversion warning for the new acceptance Markdown, so its line ending will also be pinned to LF before the final staged check. Final staged diff check now exits 0 with no warnings after cleaning Markdown whitespace and pinning stage documentation/logs to LF.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
-      "changes": [],
-      "checks": [],
+      "prerequisites": [
+        "005",
+        "006"
+      ],
+      "changes": [
+        ".gitattributes",
+        ".gitignore",
+        "docs/verification/STAGE007_DEFAULT_VALUES_ACCEPTANCE.md",
+        "packages/ventio_core/lib/src/metadata.dart",
+        "packages/ventio_core/test/all_tests.dart",
+        "packages/ventio_native_client/lib/src/application_builder/parts/doctype_builder.part.dart",
+        "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
+        "packages/ventio_native_client/lib/src/application_runtime/parts/dynamic_record_pages.part.dart",
+        "packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart",
+        "packages/ventio_native_client/test/application_manager/extension_store_test.dart"
+      ],
+      "checks": [
+        {
+          "id": "S007-AC01",
+          "name": "Typed literal defaults preserve types and are validated before metadata persistence",
+          "status": "PASS",
+          "evidence": "docs/evidence/stage007/2026-11-28/core-contract-tests-1.log (83 passed, 0 failed, exit 0)"
+        },
+        {
+          "id": "S007-AC02",
+          "name": "Date-only currentDate context is bounded, rejected when malformed and resolved from the injected clock",
+          "status": "PASS",
+          "evidence": "docs/evidence/stage007/2026-11-28/core-contract-tests-1.log (83 passed, 0 failed, exit 0)"
+        },
+        {
+          "id": "S007-AC03",
+          "name": "Missing values receive defaults on creation; valid explicit values and explicit null take precedence",
+          "status": "PASS",
+          "evidence": "docs/evidence/stage007/2026-11-28/store-tests-2.log (51 passed, 0 failed, 0 skipped, exit 0)"
+        },
+        {
+          "id": "S007-AC04",
+          "name": "Historical rows stay unchanged until an explicit migration backfills them",
+          "status": "PASS",
+          "evidence": "docs/evidence/stage007/2026-11-28/store-tests-2.log (51 passed, 0 failed, 0 skipped, exit 0)"
+        },
+        {
+          "id": "S007-AC05",
+          "name": "Builder and generated forms display creation defaults without synthesizing absent values on historical edits",
+          "status": "PASS",
+          "evidence": "docs/evidence/stage007/2026-11-28/builder-authoring-isolated-1.log (1/1, exit 0); form-isolated-4.log (1/1, exit 0)"
+        },
+        {
+          "id": "S007-AC06",
+          "name": "Affected Core/Store/Builder suites, static analysis and formatting pass with zero unreported skips",
+          "status": "PASS",
+          "evidence": "Core 83/83: docs/evidence/stage007/2026-11-28/core-contract-tests-1.log; Store 51/51: store-tests-2.log; Extension Studio 44/44: builder-form-tests-2.log; Flutter/Dart analysis clean: native-analyze-2.log, core-analyze-1.log; eight-file formatter no-change: format-check-3.log."
+        }
+      ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Study the full S007 roadmap section, prerequisites and current local behavior, then write stable measurable acceptance assertions before implementation.",
+      "next_action": "Commit the clean staged S007 implementation and evidence, push the feature branch normally, verify local/remote commit identities and unchanged main, then close the stage in the dashboard.",
       "result_ref": "",
-      "updated_at": "2026-11-28T23:07:48+02:00"
+      "updated_at": "2026-11-28T23:16:06+02:00"
     },
     {
       "id": "008",
@@ -2948,11 +2999,11 @@
     }
   ],
   "tests": {
-    "passed": 167,
+    "passed": 51,
     "failed": 0,
     "skipped": 0,
-    "total": 167,
-    "run_id": "S005 final Core 82/82 + affected Store/Builder suite 85/85"
+    "total": 51,
+    "run_id": "S007 final LocalExtensionStore suite; all component suite results are recorded in runs"
   },
   "runs": [
     {
@@ -3844,6 +3895,226 @@
       "skipped": 0,
       "detail": "No issues found; final normalized Dart source analyzes cleanly. Transcript: docs/evidence/stage006/2026-11-28/run10-analyzer.log.",
       "time": "2026-11-28T22:42:45+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "dart run test/all_tests.dart (workdir: packages/ventio_core)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 83,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Core contract suite passed; contextual metadata rejection/resolution, typed literal defaults, precedence and normalization without defaults all passed. Transcript: docs/evidence/stage007/2026-11-28/core-contract-tests-1.log.",
+      "time": "2026-11-28T23:23:56+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "flutter test --no-pub test/application_manager/extension_store_test.dart (workdir: packages/ventio_native_client)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "SQLite Store acceptance and affected regressions passed, including deterministic record/child defaults, explicit null/value precedence, restart persistence, and historical rows unchanged through schema upgrade, read, restart and unrelated edit. Transcript: docs/evidence/stage007/2026-11-28/store-tests-1.log.",
+      "time": "2026-11-28T23:24:19+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "flutter test --no-pub test/application_builder/extension_studio_test.dart (workdir: packages/ventio_native_client)",
+      "status": "FAIL",
+      "exit": null,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "detail": "No final result: output stopped at the new generated-form widget test and remained unchanged for over 30 seconds with the Dart test process idle. The process was terminated; partial transcript retained at docs/evidence/stage007/2026-11-28/builder-form-tests-1.log.",
+      "time": "2026-11-28T23:26:24+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "flutter test --no-pub --timeout 30s --plain-name \"Generated forms display creation defaults and preserve historical omissions\" test/application_builder/extension_studio_test.dart (workdir: packages/ventio_native_client)",
+      "status": "FAIL",
+      "exit": 1,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Flutter crashed before executing tests because it could not delete locked build/native_assets/windows/sqlite3.dll. Identified and stopped orphan flutter_tester.exe left by the previous stalled suite. Crash report preserved.",
+      "time": "2026-11-28T23:29:39+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "flutter test --no-pub --timeout 45s --plain-name \"Generated forms display creation defaults and preserve historical omissions\" test/application_builder/extension_studio_test.dart (workdir: packages/ventio_native_client)",
+      "status": "FAIL",
+      "exit": 1,
+      "passed": 0,
+      "failed": null,
+      "skipped": null,
+      "detail": "Isolated retry entered the test but stalled for 60 seconds before assertions; interrupted. No final result. Transcript: docs/evidence/stage007/2026-11-28/form-isolated-2.log.",
+      "time": "2026-11-28T23:29:58+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "flutter test --no-pub --timeout 45s --plain-name \"Generated forms display creation defaults and preserve historical omissions\" test/application_builder/extension_studio_test.dart (workdir: packages/ventio_native_client)",
+      "status": "FAIL",
+      "exit": 1,
+      "passed": 0,
+      "failed": null,
+      "skipped": null,
+      "detail": "Isolated test reached its name then stalled for 60 seconds before assertions; runner was interrupted. No final result. Transcript: docs/evidence/stage007/2026-11-28/form-isolated-2.log.",
+      "time": "2026-11-28T23:31:36+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "flutter test --no-pub --timeout 45s --plain-name \"Generated forms display creation defaults and preserve historical omissions\" test/application_builder/extension_studio_test.dart (workdir: packages/ventio_native_client)",
+      "status": "FAIL",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "detail": "Isolated widget ran and failed in the test harness after the historical edit form popped the root route; replacing it with a second MaterialApp reused an empty Navigator history. The product assertions before that point passed, including the historical form showing an empty date and saved omission. Full transcript: docs/evidence/stage007/2026-11-28/form-isolated-3.log.",
+      "time": "2026-11-28T23:32:12+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "flutter test --no-pub --timeout 45s --plain-name \"Generated forms display creation defaults and preserve historical omissions\" test/application_builder/extension_studio_test.dart (workdir: packages/ventio_native_client)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Isolated form acceptance passed: the legacy record field remained blank and absent after an unrelated edit, while a new form displayed the injected date 2034-07-08. Fresh MaterialApp keys avoid reusing the popped root Navigator. Transcript: docs/evidence/stage007/2026-11-28/form-isolated-4.log.",
+      "time": "2026-11-28T23:33:18+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "flutter test --no-pub --timeout 45s --plain-name \"Builder requires and saves decimal precision for new fields\" test/application_builder/extension_studio_test.dart (workdir: packages/ventio_native_client)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Isolated DocType Builder test passed. It authored and persisted the date-only currentDate context alongside the existing typed literal default. Transcript: docs/evidence/stage007/2026-11-28/builder-authoring-isolated-1.log.",
+      "time": "2026-11-28T23:33:44+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "flutter test --no-pub test/application_builder/extension_studio_test.dart (workdir: packages/ventio_native_client)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "All affected Extension Studio widget regressions passed, including the exact currentDate Builder authoring test and the new form historical omission/injected-clock display test. Transcript: docs/evidence/stage007/2026-11-28/builder-form-tests-2.log.",
+      "time": "2026-11-28T23:34:16+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "flutter analyze --no-pub (workdir: packages/ventio_native_client)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Flutter analyzer reported no issues. Transcript: docs/evidence/stage007/2026-11-28/native-analyze-1.log.",
+      "time": "2026-11-28T23:35:41+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "dart analyze (workdir: packages/ventio_core)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Dart analyzer reported no issues for ventio_core. Transcript: docs/evidence/stage007/2026-11-28/core-analyze-1.log.",
+      "time": "2026-11-28T23:36:12+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "dart format --output=none --set-exit-if-changed packages/ventio_core/lib/src/metadata.dart packages/ventio_core/test/all_tests.dart packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart packages/ventio_native_client/lib/src/application_runtime/parts/dynamic_record_pages.part.dart packages/ventio_native_client/lib/src/application_builder/parts/doctype_builder.part.dart packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart packages/ventio_native_client/test/application_manager/extension_store_test.dart packages/ventio_native_client/test/application_builder/extension_studio_test.dart (workdir: repository root)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Final no-change formatter check passed for all eight changed Dart files. Transcript: docs/evidence/stage007/2026-11-28/format-check-1.log.",
+      "time": "2026-11-28T23:36:33+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "flutter test --no-pub test/application_manager/extension_store_test.dart (workdir: packages/ventio_native_client)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Final Store rerun passed 51/51 with zero failures/skips, including package export preserving currentDate metadata plus create, child row, explicit null/value, restart and historical no-backfill acceptance. Transcript: docs/evidence/stage007/2026-11-28/store-tests-2.log.",
+      "time": "2026-11-28T23:38:10+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "flutter analyze --no-pub (workdir: packages/ventio_native_client; final after Store test addition)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Final Flutter analyzer reported no issues. Transcript: docs/evidence/stage007/2026-11-28/native-analyze-2.log.",
+      "time": "2026-11-28T23:38:40+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "dart format --output=none --set-exit-if-changed packages/ventio_core/lib/src/metadata.dart packages/ventio_core/test/all_tests.dart packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart packages/ventio_native_client/lib/src/application_runtime/parts/dynamic_record_pages.part.dart packages/ventio_native_client/lib/src/application_builder/parts/doctype_builder.part.dart packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart packages/ventio_native_client/test/application_manager/extension_store_test.dart packages/ventio_native_client/test/application_builder/extension_studio_test.dart (workdir: repository root)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Final check passed: eight changed Dart files, none required formatting changes. Transcript: docs/evidence/stage007/2026-11-28/format-check-2.log.",
+      "time": "2026-11-28T23:38:57+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "dart format --output=none --set-exit-if-changed [eight changed Dart files] after LF normalization (workdir: repository root)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "After LF normalization, the final formatter check passed for eight Dart files with none changed. Transcript: docs/evidence/stage007/2026-11-28/format-check-3.log.",
+      "time": "2026-11-28T23:40:37+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "git diff --check; git status --short; enumerate non-ignored S007 evidence (workdir: repository root)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Final diff whitespace check exited 0 with no warnings after LF normalization. Status is limited to S007 code/tests/docs/dashboard, .gitignore/.gitattributes, and 17 Stage007 evidence logs. Local and remote feature branch both equal prior checkpoint dfa94e9bc477f5069857cd4a3152ef70404dfd7b; origin/main remains 10479eb7b017b91b0952b43dc7a95bd1031457ee.",
+      "time": "2026-11-28T23:41:16+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "Git scope audit: diff check, changed-path inventory, untracked evidence inventory, local HEAD and remote branch identities (repository root)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "git diff --check exited 0; only S007 code/tests/docs/dashboard, attributes/ignore rules and 18 current S007 logs are visible. Local/remote feature base both dfa94e9bc477f5069857cd4a3152ef70404dfd7b; origin/main remains 10479eb7b017b91b0952b43dc7a95bd1031457ee. Transcript: docs/evidence/stage007/2026-11-28/git-scope-audit.log.",
+      "time": "2026-11-28T23:42:51+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "git diff --cached --check (repository root)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Final cached diff whitespace check passed with exit 0 and no warnings after Markdown/log LF and whitespace cleanup.",
+      "time": "2026-11-28T23:43:53+02:00"
     }
   ],
   "issues": [
@@ -4017,24 +4288,38 @@
     },
     {
       "title": "Custom-field test helper used an Object as a list",
-      "status": "INVESTIGATING",
+      "status": "RESOLVED",
       "stage": "006",
-      "detail": "The test helper used a cast with a nullable Object fallback, so Dart inferred Object rather than List. It now checks Map type before conversion; analyzer rerun pending.",
-      "evidence": "First run transcript: docs/evidence/stage006/2026-11-28/run1-store-builder.log. Corrections are applied; targeted rerun pending."
+      "detail": "Resolved during S006 implementation; final affected suite passed 92/92 with zero skips, analysis was clean and formatter checks passed.",
+      "evidence": "docs/evidence/stage006/2026-11-28/run9-store-builder.log; docs/evidence/stage006/2026-11-28/run10-analyzer.log; docs/evidence/stage006/2026-11-28/run10-format.log"
     },
     {
       "title": "Custom field header overflowed at phone width",
-      "status": "INVESTIGATING",
+      "status": "RESOLVED",
       "stage": "006",
-      "detail": "Adding the second action made the Builder field header overflow by 181 px at 360 px. Replaced the fixed Row with wrapping controls; focused responsive regression rerun pending.",
-      "evidence": "Phone-width failure in docs/evidence/stage006/2026-11-28/run1-store-builder.log; fix in DocType Builder header. Corrections are applied; targeted rerun pending."
+      "detail": "Resolved during S006 implementation; final affected suite passed 92/92 with zero skips, analysis was clean and formatter checks passed.",
+      "evidence": "docs/evidence/stage006/2026-11-28/run9-store-builder.log; docs/evidence/stage006/2026-11-28/run10-analyzer.log; docs/evidence/stage006/2026-11-28/run10-format.log"
     },
     {
       "title": "Builder widget test removed its only Navigator route",
-      "status": "INVESTIGATING",
+      "status": "RESOLVED",
       "stage": "006",
-      "detail": "The Builder page popped the MaterialApp home route after save; the test now opens it on a pushed route so the app remains mounted for generated-record verification.",
-      "evidence": "First-run Navigator assertion in docs/evidence/stage006/2026-11-28/run1-store-builder.log; harness correction in the Stage 006 Builder acceptance test. Corrections are applied; targeted rerun pending."
+      "detail": "Resolved during S006 implementation; final affected suite passed 92/92 with zero skips, analysis was clean and formatter checks passed.",
+      "evidence": "docs/evidence/stage006/2026-11-28/run9-store-builder.log; docs/evidence/stage006/2026-11-28/run10-analyzer.log; docs/evidence/stage006/2026-11-28/run10-format.log"
+    },
+    {
+      "title": "S007 generated-form widget suite stalled during new acceptance test",
+      "status": "RESOLVED",
+      "stage": "007",
+      "detail": "Resolved in the widget harness: Store close/reopen now runs inside tester.runAsync, and each root MaterialApp gets a fresh UniqueKey. The isolated generated-form test passed 1/1 and confirmed historic omission plus exact injected-clock display.",
+      "evidence": "docs/evidence/stage007/2026-11-28/form-isolated-4.log"
+    },
+    {
+      "title": "S007 widget test reused a popped root Navigator",
+      "status": "RESOLVED",
+      "stage": "007",
+      "detail": "Resolved in the widget harness: Store close/reopen now runs inside tester.runAsync, and each root MaterialApp gets a fresh UniqueKey. The isolated generated-form test passed 1/1 and confirmed historic omission plus exact injected-clock display.",
+      "evidence": "docs/evidence/stage007/2026-11-28/form-isolated-4.log"
     }
   ],
   "events": [
@@ -5382,6 +5667,204 @@
       "stage": "006",
       "title": "تأكد دفع سجل نقطة S006 والانتقال إلى تدقيق S007",
       "detail": "طابق HEAD المحلي والبعيد عند 8fe2719fca8da02b27601d8e89c2d6e9aa133513، واحتوى الفرع التزام تنفيذ S006، وبقي main بلا تغيير. بدأ الآن فحص مواصفة S007 ومقدماتها قبل التنفيذ."
+    },
+    {
+      "time": "2026-11-28T23:12:34+02:00",
+      "stage": "007",
+      "title": "اكتمل تدقيق دعم القيم الافتراضية الحالية",
+      "detail": "تؤكد الاختبارات الحالية دعم القيم الحرفية المtyped والتحقق والحفظ وإعادة الفتح، بينما لا يوجد سياق تاريخ حالي. كشف تدقيق النموذج أن التحرير قد يعرض القيمة الافتراضية لسجل تاريخي يفتقد المفتاح. ستغطي معايير S007 الحتمية، أسبقية null والقيم، عدم التقييم أثناء القراءة، وأمان السجل التاريخي والترحيل الصريح."
+    },
+    {
+      "time": "2026-11-28T23:16:06+02:00",
+      "stage": "007",
+      "title": "اعتُمدت معايير قبول S007 قبل بدء التنفيذ",
+      "detail": "حُددت AC01–AC06 للقيم الحرفية typed، وسياق currentDate المقيّد والساعة المحقونة، وأسبقية القيمة وnull، وعدم ترحيل السجلات القديمة دون خطوة صريحة، وسلوك Builder والنماذج، والاختبارات المتأثرة. المرجع docs/verification/STAGE007_DEFAULT_VALUES_ACCEPTANCE.md."
+    },
+    {
+      "time": "2026-11-28T23:23:13+02:00",
+      "stage": "007",
+      "title": "نُفذ التقييم السياقي مع منع تغيير السجلات التاريخية",
+      "detail": "أضيفت currentDate محصورة بحقول التاريخ وتستخدم ساعة المخزن المحقونة عند الإنشاء؛ أصبحت تعديلات السجل والتحقق وإعادة الحساب لا تطبق الافتراضات ضمنيًا. أضيفت اختبارات Core وStore للحالات الصريحة والصفوف وإعادة الفتح وعدم الترحيل؛ لم يبدأ تشغيلها بعد."
+    },
+    {
+      "time": "2026-11-28T23:23:56+02:00",
+      "stage": "007",
+      "title": "اكتمل التنسيق وبدأ تشغيل اختبارات Core",
+      "detail": "نسق dart format ملفات Core وStore والنموذج والمحرر والاختبارات (7 ملفات؛ 6 تغيرت). يبدأ الآن مشغل عقود Core؛ لم تُسجل نتيجة قبل اكتمال الأمر."
+    },
+    {
+      "time": "2026-11-28T23:24:19+02:00",
+      "stage": "007",
+      "title": "اجتاز Core عدد 83 اختبارًا وبدأ تحقق SQLite",
+      "detail": "النتيجة المسجلة: 83 نجاحًا، صفر إخفاق أو تخطٍ، وخروج 0. نجح AC01 وAC02 من أدلة Core؛ يبدأ اختبار Store المركّز للتحقق من التخزين الفعلي وإعادة الفتح وعدم تعديل السجلات التاريخية."
+    },
+    {
+      "time": "2026-11-28T23:26:24+02:00",
+      "stage": "007",
+      "title": "اجتاز SQLite 51 اختبارًا وبدأ اختبار Builder والنماذج",
+      "detail": "اجتازت مجموعة Store المركّزة 51/51 بلا إخفاق أو تخطٍ. ثبتت القيم من الساعة المحقونة، صفوف الأطفال، أسبقية الإدخال وnull، وبقاء السجل التاريخي غائب الحقل بعد ترقية المخطط وإعادة الفتح وتعديل غير متعلق. يبدأ اختبار واجهة Builder والنموذج."
+    },
+    {
+      "time": "2026-11-28T23:28:25+02:00",
+      "stage": "007",
+      "title": "توقف اختبار واجهة النموذج وسُجل دون احتساب نتيجة",
+      "detail": "توقفت مجموعة Extension Studio عند اختبار النموذج الجديد لأكثر من 30 ثانية دون تحديث أو استخدام CPU. أُوقفت عملية الاختبار؛ بقي السجل جزئيًا بلا خلاصة أو رمز خروج. يبدأ الآن العزل بمهلة صريحة."
+    },
+    {
+      "time": "2026-11-28T23:29:39+02:00",
+      "stage": "007",
+      "title": "حُرر قفل DLL وحُفظ سجل تعطل Flutter",
+      "detail": "كشف الفحص أن flutter_tester.exe بقي حيًا بعد إيقاف المشغل وأمسك sqlite3.dll، لذلك انهار Flutter قبل تشغيل الاختبار المعزول (خروج 1، صفر اختبارات منفذة). أوقفت العملية المحددة، ونسخت سجل التعطل إلى evidence وحذفت التقرير المولد من جذر الحزمة؛ أصبح القفل محررًا."
+    },
+    {
+      "time": "2026-11-28T23:29:58+02:00",
+      "stage": "007",
+      "title": "أعيد تشغيل اختبار النموذج بعد تحرير القفل",
+      "detail": "أزيل سبب تعطل Flutter السابق: توقف flutter_tester اليتيم وتحرر ملف DLL. يبدأ الآن الاختبار المعزول بمهلة 45 ثانية؛ النتيجة لم تصدر بعد."
+    },
+    {
+      "time": "2026-11-28T23:31:36+02:00",
+      "stage": "007",
+      "title": "عُزل التعليق إلى حد إعادة فتح SQLite داخل الاختبار",
+      "detail": "الاختبار المعزول توقف فور بدء جسمه، قبل أي تحقق، ثم أُوقف بعد 60 ثانية (خروج 1 دون خلاصة). أول خطوة كانت إغلاق Store وإعادة فتحه من نطاق fakeAsync؛ تتبع اختبارات الواجهة المجاورة يستخدم tester.runAsync لهذا I/O. يجري تطبيق النمط المعتمد لإثبات السبب."
+    },
+    {
+      "time": "2026-11-28T23:32:12+02:00",
+      "stage": "007",
+      "title": "أُصلح حد I/O في الاختبار ويعاد تشغيله",
+      "detail": "نُقل إغلاق وإعادة فتح SQLite إلى tester.runAsync كما في اختبارات الواجهة الموجودة. أُنسق الملف ثم يبدأ الاختبار المعزول من جديد بمهلة صريحة؛ لا توجد نتيجة بعد."
+    },
+    {
+      "time": "2026-11-28T23:32:47+02:00",
+      "stage": "007",
+      "title": "اجتاز فحص السجل التاريخي وكشف Navigator الاختبار",
+      "detail": "وصل الاختبار إلى تحرير السجل التاريخي: بقي حقل التاريخ فارغًا ولم يُضف المفتاح بعد تعديل الاسم. أخفق بعدها تركيب نموذج الإنشاء لأن الحفظ أفرغ Navigator الجذري ثم أعاد MaterialApp غير المميز استخدامه. النتيجة 0/1 وخروج 1؛ الإصلاح التالي مفتاح جديد للتطبيق."
+    },
+    {
+      "time": "2026-11-28T23:33:18+02:00",
+      "stage": "007",
+      "title": "أُضيف مفتاح جديد لعزل Navigator ويعاد اختبار النموذج",
+      "detail": "أصبح لكل تركيب MaterialApp في الاختبار مفتاح جديد لتجنب إعادة استخدام Navigator الذي أُفرغ بعد حفظ النموذج السابق. اكتمل التنسيق ويبدأ التشغيل المعزول؛ النتيجة لم تصدر."
+    },
+    {
+      "time": "2026-11-28T23:33:44+02:00",
+      "stage": "007",
+      "title": "اجتاز نموذج السجل التاريخي والجديد الاختبار المعزول",
+      "detail": "اجتاز اختبار النموذج 1/1 وخروج 0: عرض سجل قديم الحقل فارغًا وبقي المفتاح غائبًا بعد تحديث غير متعلق، وعرض نموذج الإنشاء 2034-07-08 من الساعة المحقونة. عولجت تهيئة I/O وNavigator في الاختبار؛ بدأ الآن تحقق محرر DocType."
+    },
+    {
+      "time": "2026-11-28T23:34:16+02:00",
+      "stage": "007",
+      "title": "اجتاز محرر DocType حفظ currentDate وبدأت مراجعة واجهة كاملة",
+      "detail": "اجتاز اختبار Builder المعزول 1/1 وخروج 0، وحُفظ default ككائن السياق المسموح. اجتازت AC05 بدمج دليلي المحرر والنموذج؛ يبدأ الآن ملف Extension Studio كاملًا كاختبار رجعي للمكون المتأثر."
+    },
+    {
+      "time": "2026-11-28T23:35:41+02:00",
+      "stage": "007",
+      "title": "اجتازت واجهة Extension Studio عدد 44 اختبارًا",
+      "detail": "اجتازت المجموعة المتأثرة كاملة 44/44 بلا تخطٍ أو إخفاق، وشملت إنشاء default السياقي في Builder وعرضه في النموذج وحماية السجل التاريخي. يبدأ الآن flutter analyze للحزمة الأصلية قبل تحليل Core وفحص التنسيق."
+    },
+    {
+      "time": "2026-11-28T23:36:12+02:00",
+      "stage": "007",
+      "title": "اجتاز flutter analyze بلا ملاحظات",
+      "detail": "اكتمل الأمر `flutter analyze --no-pub` بخروج 0 وعبارة No issues found. سجل الخرج في أدلة S007؛ يبدأ الآن تحليل حزمة Core."
+    },
+    {
+      "time": "2026-11-28T23:36:33+02:00",
+      "stage": "007",
+      "title": "اجتاز dart analyze لحزمة Core بلا ملاحظات",
+      "detail": "اكتمل `dart analyze` لحزمة Core بخروج 0 وعبارة No issues found. تبقى بوابة التنسيق النهائي ومراجعة diff ونطاق Git قبل إغلاق المرحلة."
+    },
+    {
+      "time": "2026-11-28T23:37:33+02:00",
+      "stage": "007",
+      "title": "اجتاز التنسيق والتحليل وأضيف فحص تكامل التصدير للمراجعة النهائية",
+      "detail": "اجتاز dart format دون تغييرات الملفات الثمانية؛ التحليل الساكن لكل من Core وFlutter بلا ملاحظات. كشفت مراجعة التكامل أن بقاء currentDate في تصدير حزمة الامتداد يستحق إثباتًا مباشرًا؛ سيضاف assertion ويعاد Store قبل إغلاق AC06."
+    },
+    {
+      "time": "2026-11-28T23:38:10+02:00",
+      "stage": "007",
+      "title": "أضيف إثبات تصدير currentDate ويعاد اختبار Store",
+      "detail": "أضيف فحص يقرأ حزمة الامتداد المصدرة ويثبت أن default السياقي محفوظ في metadata بعد التصدير، ثم نُسق ملف الاختبار. يبدأ الآن تشغيل Store المركّز كاملًا لإعادة إثبات 51 حالة مع التكامل الجديد."
+    },
+    {
+      "time": "2026-11-28T23:38:24+02:00",
+      "stage": "007",
+      "title": "اجتاز Store النهائي 51 اختبارًا مع إثبات التصدير",
+      "detail": "اجتازت مجموعة SQLite بعد إضافة فحص التصدير 51/51 بلا إخفاق أو تخطٍ. تؤكد حزمة الامتداد المصدرة احتفاظ currentDate، مع نجاح الإنشاء والصفوف وإعادة الفتح والحفاظ على السجلات التاريخية. يبدأ التحليل والتنسيق النهائيان."
+    },
+    {
+      "time": "2026-11-28T23:38:40+02:00",
+      "stage": "007",
+      "title": "بدأ تحليل Flutter النهائي بعد تحديث الاختبار",
+      "detail": "يُعاد `flutter analyze --no-pub` بعد إضافة فحص تصدير currentDate في اختبار Store، لضمان سلامة جميع الملفات المعدلة قبل الإغلاق."
+    },
+    {
+      "time": "2026-11-28T23:38:57+02:00",
+      "stage": "007",
+      "title": "اجتاز تحليل Flutter النهائي بلا مشكلات",
+      "detail": "أعاد `flutter analyze --no-pub` الفحص بعد آخر تعديل للاختبارات: لا مشكلات، خروج 0. يبدأ الآن فحص التنسيق النهائي لجميع ملفات Dart الثمانية."
+    },
+    {
+      "time": "2026-11-28T23:39:22+02:00",
+      "stage": "007",
+      "title": "اجتازت المرحلة جميع معايير الاختبار والتحليل والتنسيق",
+      "detail": "اجتاز AC06: Core 83/83، Store 51/51، Extension Studio 44/44، بلا تخطٍ؛ تحليلا Dart وFlutter نظيفان؛ وفحص التنسيق لثمانية ملفات بلا تغييرات. تبدأ مراجعة diff ونطاق Git قبل إنشاء نقطة التحقق."
+    },
+    {
+      "time": "2026-11-28T23:40:09+02:00",
+      "stage": "007",
+      "title": "كشفت مراجعة Git حاجة لتثبيت LF وتتبع أدلة المرحلة",
+      "detail": "راجعت diff وتبين أن core.autocrlf=true أعاد نهايتي CRLF لملفي Core Dart رغم وجود eol=lf؛ كما أن استثناءات .gitignore و.gitattributes لا تشمل سجلات S007 بعد. سأعيد تطبيع الملفات إلى LF وأضيف استثناءات السجلات قبل فحص diff النهائي."
+    },
+    {
+      "time": "2026-11-28T23:40:37+02:00",
+      "stage": "007",
+      "title": "طُبعت نهايات Dart إلى LF وأصبحت أدلة S007 قابلة للتتبع",
+      "detail": "نُظمت ملفات Dart المعدلة الثمانية إلى LF وتحقق ذلك على مستوى البايتات. أضيفت استثناءات .gitignore و.gitattributes لسجلات S007 مع تجاهل الفراغات الطرفية؛ يبدأ فحص formatter النهائي بعد التطبيع."
+    },
+    {
+      "time": "2026-11-28T23:41:16+02:00",
+      "stage": "007",
+      "title": "اجتاز formatter بعد تثبيت LF بلا تغييرات",
+      "detail": "بعد تطبيع CRLF إلى LF، اجتاز فحص Dart formatter ملفات المصدر والاختبار الثمانية من دون أن يغير أي ملف. تبدأ الآن مراجعة whitespace ونطاق الملفات قبل staging."
+    },
+    {
+      "time": "2026-11-28T23:41:45+02:00",
+      "stage": "007",
+      "title": "عولج تحذير EOL المتبقي في ملف السمات",
+      "detail": "نجح git diff --check بلا أخطاء، لكن Git حذر من تحويل .gitattributes إلى CRLF بسبب core.autocrlf=true. سأثبت LF لملفي التحكم .gitattributes و.gitignore ثم أعيد الفحص."
+    },
+    {
+      "time": "2026-11-28T23:42:33+02:00",
+      "stage": "007",
+      "title": "اجتاز Git diff check وتطابق الفرع المحلي والبعيد",
+      "detail": "خرج git diff --check بالرمز 0 بلا تحذيرات بعد تثبيت LF. النطاق الظاهر يقتصر على S007 واللوحة والأدلة وإعدادات تتبعها. تطابق HEAD والفرع البعيد عند dfa94e9... وظل origin/main عند 10479eb...؛ سيُحفظ تدقيق النطاق ثم تبدأ عملية staging الصريحة."
+    },
+    {
+      "time": "2026-11-28T23:43:18+02:00",
+      "stage": "007",
+      "title": "اجتاز تدقيق نطاق Git وأكد بقاء main دون تغيير",
+      "detail": "حُفظ تدقيق git diff --check بخروج 0. أظهر النطاق ملفات S007 فقط، و18 سجل دليل قابلة للتتبع، بلا مخرجات بناء أو قواعد بيانات أو أسرار. تطابق الفرع المحلي والبعيد عند dfa94e9... وبقي main عند 10479eb...؛ يبدأ staging الصريح."
+    },
+    {
+      "time": "2026-11-28T23:43:53+02:00",
+      "stage": "007",
+      "title": "كشفت مراجعة staged whitespace تنسيقات قابلة للإصلاح",
+      "detail": "أظهر git diff --cached --check مسافات نهاية سطر متعمدة في ترويسة Markdown وسطرًا فارغًا زائدًا بنهاية سجل محاولة، مع تحذير CRLF لسجل التعطل. هذه ملاحظات توثيقية فقط؛ ستزال المسافات الزائدة وتثبت نهايات أسطر الأدلة ثم يعاد الفحص قبل الالتزام."
+    },
+    {
+      "time": "2026-11-28T23:44:27+02:00",
+      "stage": "007",
+      "title": "أزيلت المسافات والتذييل الفارغ في الأدلة",
+      "detail": "حُذفت المسافات النهائية من تقرير القبول والسطر الفارغ الزائد من transcript، وضُبطت سجلات S007 على LF. اجتاز cached diff check بخروج 0؛ بقي تحذير تحويل line endings لتقرير Markdown الجديد، وسيُضبط صراحة قبل الفحص النهائي."
+    },
+    {
+      "time": "2026-11-28T23:45:05+02:00",
+      "stage": "007",
+      "title": "اجتاز الفحص المرحلي بعد تنظيف الوثائق والأدلة",
+      "detail": "اجتاز `git diff --cached --check` بخروج 0 ودون تحذيرات. التقرير وسجلات المحاولات محفوظة مع نهايات LF؛ كل الملفات staged تنتمي لتطبيق S007 أو أدلته واللوحة. أصبح التغيير جاهزًا لالتزام التحقق."
     }
   ]
 }

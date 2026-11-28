@@ -1245,6 +1245,152 @@ void main() {
   });
 
   testWidgets(
+    'Generated forms display creation defaults and preserve historical omissions',
+    (tester) async {
+      const moduleId = 'com.example.context_defaults';
+      const scope = RecordScope(
+        organizationId: 'tenant-context',
+        companyId: 'company-context',
+        branchId: 'branch-context',
+      );
+      await tester.runAsync(() async {
+        await store.close();
+        store = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: '${directory.path}${Platform.pathSeparator}extensions.sqlite3',
+          clock: () => DateTime(2034, 7, 8, 12),
+        );
+      });
+      final original = <String, dynamic>{
+        'name': 'Asset',
+        'moduleId': moduleId,
+        'schemaVersion': 1,
+        'kind': 'operational',
+        'fields': [
+          {
+            'name': 'name',
+            'type': 'text',
+            'required': true,
+            'maxLength': 80,
+            'label': 'Name',
+            'labelKey': 'extension.com_example_context_defaults.asset.name',
+          },
+        ],
+        'operations': ['read', 'create', 'update'],
+        'permissions': {
+          'read': 'extension.com_example_context_defaults.asset.read',
+          'create': 'extension.com_example_context_defaults.asset.create',
+          'update': 'extension.com_example_context_defaults.asset.update',
+        },
+        'ui': {
+          'listColumns': ['name'],
+          'formFields': ['name'],
+          'detailFields': ['name'],
+        },
+        'label': 'Asset',
+        'labelKey': 'extension.com_example_context_defaults.asset.label',
+      };
+      await store.createExtension(
+        moduleId: moduleId,
+        displayName: 'Context Defaults',
+        description: '',
+      );
+      await store.saveDocType(original);
+      await store.activate(moduleId);
+      final historical = await store.createRecord(
+        moduleId: moduleId,
+        docTypeName: 'Asset',
+        scope: scope,
+        recordId: 'context-historical-record',
+        values: const {'name': 'Original'},
+      );
+      final upgraded = <String, dynamic>{
+        ...original,
+        'schemaVersion': 2,
+        'fields': [
+          ...(original['fields'] as List).cast<Map<String, dynamic>>(),
+          {
+            'name': 'effectiveOn',
+            'type': 'date',
+            'required': false,
+            'default': {'context': currentDateDefaultContext},
+            'label': 'Effective on',
+            'labelKey':
+                'extension.com_example_context_defaults.asset.effective_on',
+          },
+        ],
+        'ui': {
+          'listColumns': ['name', 'effectiveOn'],
+          'formFields': ['name', 'effectiveOn'],
+          'detailFields': ['name', 'effectiveOn'],
+        },
+      };
+      await store.saveDocType(upgraded);
+      final definition = DocTypeDefinition.fromJson(upgraded);
+      final persistedHistorical = (await store.getRecord(
+        moduleId: moduleId,
+        docTypeName: 'Asset',
+        recordId: historical.recordId,
+        scope: scope,
+      ))!;
+      expect(persistedHistorical.values.containsKey('effectiveOn'), isFalse);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          key: UniqueKey(),
+          home: DynamicRecordFormPage(
+            store: store,
+            queue: queue,
+            moduleId: moduleId,
+            definition: definition,
+            scope: scope,
+            record: persistedHistorical,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Finder labeledField(String label) => find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField && widget.decoration?.labelText == label,
+      );
+      expect(
+        tester.widget<TextField>(labeledField('Effective on')).controller!.text,
+        isEmpty,
+      );
+      await tester.enterText(labeledField('Name'), 'Edited historical');
+      await tester.ensureVisible(find.text('Save changes'));
+      await tester.tap(find.text('Save changes'));
+      await tester.pumpAndSettle();
+      final edited = (await store.getRecord(
+        moduleId: moduleId,
+        docTypeName: 'Asset',
+        recordId: historical.recordId,
+        scope: scope,
+      ))!;
+      expect(edited.values, {'name': 'Edited historical'});
+
+      await tester.pumpWidget(
+        MaterialApp(
+          key: UniqueKey(),
+          home: DynamicRecordFormPage(
+            store: store,
+            queue: queue,
+            moduleId: moduleId,
+            definition: definition,
+            scope: scope,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(labeledField('Effective on')).controller!.text,
+        '2034-07-08',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'Generated typed form preserves optional boolean states and explicit null defaults',
     (tester) async {
       tester.view.physicalSize = const Size(1000, 1400);
@@ -1601,6 +1747,25 @@ void main() {
     await tester.ensureVisible(find.text('Save field'));
     await tester.tap(find.text('Save field'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Add field'));
+    await tester.tap(find.text('Add field'));
+    await tester.pumpAndSettle();
+    await tester.enterText(dialogInput('Field ID'), 'effectiveOn');
+    await tester.enterText(dialogInput('Label'), 'Effective on');
+    await tester.tap(type);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Date').last);
+    await tester.pumpAndSettle();
+    final currentDateDefault = find.widgetWithText(
+      CheckboxListTile,
+      'Use current date',
+    );
+    await tester.ensureVisible(currentDateDefault);
+    await tester.tap(currentDateDefault);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Save field'));
+    await tester.tap(find.text('Save field'));
+    await tester.pumpAndSettle();
     final saveDocType = find.text('Save DocType');
     await tester.scrollUntilVisible(
       saveDocType,
@@ -1612,7 +1777,14 @@ void main() {
     await tester.pumpAndSettle();
     final saved = await store.getDocType(moduleId, 'Invoice');
     final fields = (saved!['fields'] as List).cast<Map>();
-    expect(fields.single['precision'], 4);
+    expect(
+      fields.singleWhere((field) => field['name'] == 'amount')['precision'],
+      4,
+    );
+    expect(
+      fields.singleWhere((field) => field['name'] == 'effectiveOn')['default'],
+      {'context': currentDateDefaultContext},
+    );
     expect(tester.takeException(), isNull);
   });
 

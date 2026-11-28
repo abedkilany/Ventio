@@ -110,9 +110,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     if (editing) return _formFields.any(_isEditable);
     final requiredFields = widget.definition.fields.where(
       (field) =>
-          field.required &&
-          field.defaultValue == null &&
-          field.calculation == null,
+          field.required && !field.hasDefault && field.calculation == null,
     );
     return requiredFields.every(
       (field) => _effectiveCreatableFields.contains(field.name),
@@ -145,6 +143,9 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     if (widget.record == null && widget.definition.namingSeries != null) {
       _newRecordId ??= createCommandId();
     }
+    final creationDefaults = widget.record == null
+        ? widget.store.defaultValuesForNewRecord(widget.definition)
+        : const <String, dynamic>{};
     for (final field in _formFields) {
       final initialValues = widget.initialValues;
       final canRead =
@@ -156,7 +157,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           : widget.record != null &&
                 widget.record!.values.containsKey(field.name)
           ? widget.record!.values[field.name]
-          : field.defaultValue;
+          : creationDefaults[field.name];
       final displayValue =
           value == null &&
               !widget.previewOnly &&
@@ -287,15 +288,25 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         }
       }
     }
-    if (changedOnly &&
-        widget.record != null &&
-        widget.submitGovernedDraft != null) {
-      values.removeWhere(
-        (name, value) =>
-            _effectiveReadableFields.contains(name) &&
-            !widget.initialChangedFields.contains(name) &&
-            canonicalJson(value) == canonicalJson(_initialControlValues[name]),
-      );
+    if (changedOnly && widget.record != null) {
+      if (widget.submitGovernedDraft != null) {
+        values.removeWhere(
+          (name, value) =>
+              _effectiveReadableFields.contains(name) &&
+              !widget.initialChangedFields.contains(name) &&
+              canonicalJson(value) ==
+                  canonicalJson(_initialControlValues[name]),
+        );
+      } else {
+        // An absent optional field on a historical record must remain absent
+        // when the user edits an unrelated field.
+        values.removeWhere(
+          (name, value) =>
+              !widget.record!.values.containsKey(name) &&
+              canonicalJson(value) ==
+                  canonicalJson(_initialControlValues[name]),
+        );
+      }
     }
     return values;
   }
@@ -314,7 +325,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     try {
       values = widget.submitGovernedDraft != null
           ? _values()
-          : widget.definition.calculateValues(_values());
+          : widget.definition.calculateValues(_values(), applyDefaults: false);
     } on ContractError {
       _message('native.ui.correct_form_errors_before_saving');
       return;
@@ -544,10 +555,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     final rows = _childRows[tableField.name] ??= [];
     if (rows.length >= 500) return;
     setState(() {
-      rows.add({
-        for (final field in child.fields)
-          if (field.defaultValue != null) field.name: field.defaultValue,
-      });
+      rows.add(widget.store.defaultValuesForNewChildRow(child));
       (_childRowKeys[tableField.name] ??= []).add(Object());
       _refreshCalculatedValues();
     });
@@ -595,7 +603,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       try {
         final calculated = widget.definition.calculateValues({
           tableField.name: _childRows[tableField.name] ?? const [],
-        });
+        }, applyDefaults: false);
         _childRows[tableField.name] = (calculated[tableField.name] as List)
             .map((row) => Map<String, dynamic>.from(row as Map))
             .toList();
@@ -609,7 +617,10 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     }
     if (widget.submitGovernedDraft != null) return;
     try {
-      final calculated = widget.definition.calculateValues(_values());
+      final calculated = widget.definition.calculateValues(
+        _values(),
+        applyDefaults: false,
+      );
       for (final field in widget.definition.fields.where(
         (item) => item.calculation != null,
       )) {

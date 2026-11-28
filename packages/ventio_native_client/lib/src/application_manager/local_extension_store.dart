@@ -2529,6 +2529,30 @@ class LocalExtensionStore {
     });
   }
 
+  /// Resolve declared defaults for a new generated form without persisting them.
+  Map<String, dynamic> defaultValuesForNewRecord(DocTypeDefinition definition) {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
+    final now = _clock();
+    return {
+      for (final field in definition.fields)
+        if (field.hasDefault) field.name: field.resolveDefault(now: now),
+    };
+  }
+
+  /// Resolve declared defaults for a newly added child row without persistence.
+  Map<String, dynamic> defaultValuesForNewChildRow(
+    ChildDocTypeDefinition definition,
+  ) {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
+    final now = _clock();
+    return {
+      for (final field in definition.fields)
+        if (field.hasDefault) field.name: field.resolveDefault(now: now),
+    };
+  }
+
   Future<LocalExtensionRecord> createRecord({
     required String moduleId,
     required String docTypeName,
@@ -2550,13 +2574,14 @@ class LocalExtensionStore {
       );
       final definition = DocTypeDefinition.fromJson(metadata);
       _requireOperation(definition, 'create');
-      final storedValues = definition.applyDefaults(values);
+      final creationTime = _clock();
+      final storedValues = definition.applyDefaults(values, now: creationTime);
       if (definition.fields.any(
         (field) =>
             field.readOnly &&
             field.calculation == null &&
             values.containsKey(field.name) &&
-            values[field.name] != field.defaultValue,
+            values[field.name] != field.resolveDefault(now: creationTime),
       )) {
         throw const ExtensionStoreException(
           'READ_ONLY_FIELD',
@@ -2734,7 +2759,10 @@ class LocalExtensionStore {
       if (effectiveReadMask case final readMask?) {
         mergedValues.removeWhere((field, _) => !readMask.contains(field));
       }
-      final calculatedValues = definition.calculateValues(mergedValues);
+      final calculatedValues = definition.calculateValues(
+        mergedValues,
+        applyDefaults: false,
+      );
       _validatePayload(definition, calculatedValues, partial: true);
       await _validateReferences(transaction, definition, values, scope);
       final nextRevision = current.revision + 1;
@@ -2984,7 +3012,10 @@ class LocalExtensionStore {
       final amendedValues = Map<String, dynamic>.of(source.values)
         ..remove(namingSeries?.field)
         ..[linkField] = sourceRecordId;
-      final storedValues = definition.applyDefaults(amendedValues);
+      final storedValues = definition.applyDefaults(
+        amendedValues,
+        now: _clock(),
+      );
       if (namingSeries != null) {
         storedValues[namingSeries.field] = namingSeries.provisionalName(
           commandId,
@@ -3970,7 +4001,7 @@ class LocalExtensionStore {
     Map<String, dynamic> values, {
     bool partial = false,
   }) {
-    final normalized = definition.calculateValues(values);
+    final normalized = definition.calculateValues(values, applyDefaults: false);
     final issues = definition.validatePayload(normalized, partial: partial);
     if (issues.isNotEmpty) {
       throw ExtensionStoreException('INVALID_RECORD', issues.join(', '));

@@ -390,6 +390,174 @@ void main() {
   );
 
   test(
+    'currentDate defaults are deterministic on record and child creation',
+    () async {
+      final metadata = _docType(
+        name: 'DatedAsset',
+        fields: [
+          _textField(),
+          {
+            'name': 'createdOn',
+            'type': 'date',
+            'required': false,
+            'default': {'context': currentDateDefaultContext},
+            'label': 'Created on',
+            'labelKey': 'asset_register.dated_asset.created_on',
+          },
+          {
+            'name': 'selectedOn',
+            'type': 'date',
+            'required': false,
+            'default': {'context': currentDateDefaultContext},
+            'label': 'Selected on',
+            'labelKey': 'asset_register.dated_asset.selected_on',
+          },
+          {
+            'name': 'nullableText',
+            'type': 'text',
+            'required': false,
+            'maxLength': 80,
+            'default': 'Fallback',
+            'label': 'Nullable text',
+            'labelKey': 'asset_register.dated_asset.nullable_text',
+          },
+          {
+            'name': 'lines',
+            'type': 'table',
+            'required': false,
+            'label': 'Lines',
+            'labelKey': 'asset_register.dated_asset.lines',
+            'childDocType': {
+              'name': 'DatedAssetLine',
+              'label': 'Dated asset line',
+              'labelKey': 'asset_register.dated_asset.line',
+              'fields': [
+                {
+                  'name': 'effectiveOn',
+                  'type': 'date',
+                  'required': false,
+                  'default': {'context': currentDateDefaultContext},
+                  'label': 'Effective on',
+                  'labelKey': 'asset_register.dated_asset.line.effective_on',
+                },
+              ],
+            },
+          },
+        ],
+      );
+      await createActiveExtension(docType: metadata);
+      final definition = DocTypeDefinition.fromJson(metadata);
+      expect(store.defaultValuesForNewRecord(definition), {
+        'createdOn': '2026-10-24',
+        'selectedOn': '2026-10-24',
+        'nullableText': 'Fallback',
+      });
+
+      final created = await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'DatedAsset',
+        scope: _scope,
+        recordId: 'dated-asset-1',
+        values: {
+          'name': 'Press',
+          'selectedOn': '2030-05-06',
+          'nullableText': null,
+          'lines': [{}],
+        },
+      );
+      expect(created.values['createdOn'], '2026-10-24');
+      expect(created.values['selectedOn'], '2030-05-06');
+      expect(created.values.containsKey('nullableText'), isTrue);
+      expect(created.values['nullableText'], isNull);
+      expect(
+        (created.values['lines'] as List).single['effectiveOn'],
+        '2026-10-24',
+      );
+      final exported = await store.exportBundle(_moduleId);
+      expect(
+        exported.docTypes
+            .singleWhere((docType) => docType.name == 'DatedAsset')
+            .fields
+            .singleWhere((field) => field.name == 'createdOn')
+            .defaultContext,
+        currentDateDefaultContext,
+      );
+
+      await store.close();
+      await openStore();
+      final reopened = (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'DatedAsset',
+        recordId: 'dated-asset-1',
+        scope: _scope,
+      ))!;
+      expect(reopened.values, created.values);
+    },
+  );
+
+  test(
+    'Adding a default does not rewrite historical records during reads or edits',
+    () async {
+      await createActiveExtension(docType: _docType());
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: 'asset-before-default',
+        values: {'name': 'Before default'},
+      );
+      final next = _docType(
+        schemaVersion: 2,
+        fields: [
+          _textField(),
+          {
+            'name': 'effectiveOn',
+            'type': 'date',
+            'required': false,
+            'default': {'context': currentDateDefaultContext},
+            'label': 'Effective on',
+            'labelKey': 'asset_register.asset.effective_on',
+          },
+        ],
+      );
+      await store.saveDocType(next);
+      var historical = (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-before-default',
+        scope: _scope,
+      ))!;
+      expect(historical.values.containsKey('effectiveOn'), isFalse);
+
+      await store.close();
+      await openStore();
+      historical = (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-before-default',
+        scope: _scope,
+      ))!;
+      expect(historical.values.containsKey('effectiveOn'), isFalse);
+      await store.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: historical.recordId,
+        scope: _scope,
+        expectedRevision: historical.revision,
+        values: const {'name': 'Renamed'},
+      );
+      final edited = (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-before-default',
+        scope: _scope,
+      ))!;
+      expect(edited.values, {'name': 'Renamed'});
+      expect(edited.values.containsKey('effectiveOn'), isFalse);
+    },
+  );
+
+  test(
     'Official inventory package stores provisional offline creates and edits across SQLite restart',
     () async {
       const moduleId = 'com.ventio.inventory_operations';

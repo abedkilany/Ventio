@@ -1426,6 +1426,93 @@ void main() {
     );
   });
 
+  test('Contextual defaults are bounded and resolve from an explicit clock',
+      () {
+    final field = FieldDefinition.fromJson({
+      'name': 'effectiveDate',
+      'type': 'date',
+      'required': false,
+      'default': {'context': currentDateDefaultContext},
+      'label': 'Effective date',
+      'labelKey': 'extension.example.asset.effective_date',
+    });
+    check(
+      field.defaultContext == currentDateDefaultContext &&
+          field.resolveDefault(now: DateTime(2031, 2, 3, 23, 59)) ==
+              '2031-02-03',
+      'The currentDate default did not use the supplied calendar date',
+    );
+    checkThrows(
+      () => field.resolveDefault(),
+      'A contextual default resolved without a deterministic clock',
+    );
+
+    for (final invalidDefault in [
+      {'context': 'today'},
+      {'context': currentDateDefaultContext, 'fallback': '2026-11-28'},
+      {'context': currentDateDefaultContext},
+    ]) {
+      checkThrows(
+        () => FieldDefinition.fromJson({
+          'name': 'badDate',
+          'type': 'text',
+          'required': false,
+          'default': invalidDefault,
+          'label': 'Bad date',
+          'labelKey': 'extension.example.asset.bad_date',
+        }),
+        'An unknown, extended or wrong-type context was accepted',
+      );
+    }
+    checkThrows(
+      () => FieldDefinition.fromJson({
+        'name': 'badDate',
+        'type': 'date',
+        'required': false,
+        'default': {'context': 'today'},
+        'label': 'Bad date',
+        'labelKey': 'extension.example.asset.bad_date',
+      }),
+      'An unknown date context was accepted',
+    );
+
+    final raw = (extensionBundleJson()['docTypes'] as List).single
+        as Map<String, dynamic>;
+    (raw['fields'] as List).add({
+      'name': 'effectiveDate',
+      'type': 'date',
+      'required': false,
+      'default': {'context': currentDateDefaultContext},
+      'label': 'Effective date',
+      'labelKey': 'extension.com_example_assets.asset.effective_date',
+    });
+    final definition = DocTypeDefinition.fromJson(raw);
+    final created = definition.applyDefaults(
+      {'name': 'New asset'},
+      now: DateTime(2031, 2, 3),
+    );
+    final explicitlySet = definition.applyDefaults(
+      {'name': 'New asset', 'effectiveDate': '2030-01-02'},
+      now: DateTime(2031, 2, 3),
+    );
+    final explicitlyNull = definition.applyDefaults(
+      {'name': 'New asset', 'effectiveDate': null},
+      now: DateTime(2031, 2, 3),
+    );
+    final unchanged = definition.calculateValues(
+      {'name': 'Historical asset'},
+      applyDefaults: false,
+    );
+    check(
+      created['effectiveDate'] == '2031-02-03' &&
+          explicitlySet['effectiveDate'] == '2030-01-02' &&
+          explicitlyNull.containsKey('effectiveDate') &&
+          explicitlyNull['effectiveDate'] == null &&
+          !unchanged.containsKey('effectiveDate'),
+      'Missing, explicit value/null, or no-default normalization semantics failed',
+    );
+  });
+
   test('Host rejects extension records outside declared field bounds', () {
     const fixture = '../../fixtures/inspection';
     final modules = ModuleRegistry();
