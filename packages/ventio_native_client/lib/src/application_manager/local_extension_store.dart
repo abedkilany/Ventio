@@ -88,16 +88,19 @@ class LocalExtensionStore {
     DateTime Function()? clock,
     String platformApiVersion = currentPlatformApiVersion,
     bool enforceLocalIdentity = false,
+    bool singleInstance = true,
   }) async {
     semverParts(platformApiVersion);
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
         version: 15,
+        singleInstance: singleInstance,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
           await database.rawQuery('PRAGMA journal_mode = WAL');
           await database.execute('PRAGMA synchronous = FULL');
+          await database.execute('PRAGMA busy_timeout = 5000');
         },
         onCreate: (database, version) async {
           await _createHostSetupDraftTable(database);
@@ -518,7 +521,7 @@ class LocalExtensionStore {
     final ownerId = _newLocalIdentityId();
     final now = _now();
     try {
-      await _database.transaction((transaction) async {
+      await _runLocalWriteTransaction((transaction) async {
         if ((await transaction.query(
           _localWorkspaceTable,
           limit: 1,
@@ -674,7 +677,7 @@ class LocalExtensionStore {
     final normalizedDependencies = _normalizeDependencies(id, dependencies);
     final now = _now();
     try {
-      await _database.transaction((transaction) async {
+      await _runLocalWriteTransaction((transaction) async {
         await _validateDependencyGraph(
           transaction,
           moduleId: id,
@@ -1327,7 +1330,7 @@ class LocalExtensionStore {
     final incomingPrintFormats = canonicalJson(bundle.printFormatJson);
     final now = _now();
 
-    await _database.transaction((transaction) async {
+    await _runLocalWriteTransaction((transaction) async {
       final modules = await transaction.query(
         _extensionsTable,
         where: 'module_id = ?',
@@ -1540,7 +1543,7 @@ class LocalExtensionStore {
         'Enter a name up to 120 characters and a description up to 2,000 characters.',
       );
     }
-    await _database.transaction((transaction) async {
+    await _runLocalWriteTransaction((transaction) async {
       final rows = await transaction.query(
         _extensionsTable,
         where: 'module_id = ?',
@@ -1633,7 +1636,7 @@ class LocalExtensionStore {
     final normalized = jsonDecode(jsonEncode(metadata)) as Map<String, dynamic>;
     final now = _now();
 
-    await _database.transaction((transaction) async {
+    await _runLocalWriteTransaction((transaction) async {
       final extensions = await transaction.query(
         _extensionsTable,
         where: 'module_id = ?',
@@ -1724,6 +1727,40 @@ class LocalExtensionStore {
     });
   }
 
+  Future<({LocalExtension extension, List<DocTypeDefinition> definitions})>
+  _loadExtensionDefinitionSnapshot(
+    Transaction transaction,
+    String moduleId,
+  ) async {
+    final extensionRows = await transaction.query(
+      _extensionsTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      limit: 1,
+    );
+    if (extensionRows.isEmpty) {
+      throw const ExtensionStoreException(
+        'UNKNOWN_MODULE',
+        'Create the extension before adding a report or print format.',
+      );
+    }
+    final docTypeRows = await transaction.query(
+      _docTypesTable,
+      columns: const ['metadata_json'],
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+    );
+    return (
+      extension: LocalExtension.fromRow(extensionRows.single),
+      definitions: docTypeRows
+          .map(
+            (row) =>
+                DocTypeDefinition.fromJson(_decodeMap(row['metadata_json'])),
+          )
+          .toList(growable: false),
+    );
+  }
+
   /// Saves one data-only report definition in the local extension draft.
   /// The definition is exported with the ordinary package and gains no Host
   /// authority until that package is reviewed and approved.
@@ -1733,50 +1770,47 @@ class LocalExtensionStore {
   }) async {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.manage');
-    final extension = await getExtension(moduleId);
-    if (extension == null) {
-      throw const ExtensionStoreException(
-        'UNKNOWN_MODULE',
-        'Create the extension before adding a report.',
+    await _runLocalWriteTransaction((transaction) async {
+      final snapshot = await _loadExtensionDefinitionSnapshot(
+        transaction,
+        moduleId,
       );
-    }
-    final definitions = (await listDocTypes(
-      moduleId,
-    )).map(DocTypeDefinition.fromJson).toList(growable: false);
-    final report = ReportDefinition.fromJson(
-      metadata,
-      moduleId: moduleId,
-      docTypes: definitions,
-    );
-    final reports = extension.reportDefinitions
-        .map((item) => Map<String, dynamic>.from(item))
-        .toList();
-    final existing = reports.indexWhere((item) => item['id'] == report.id);
-    if (existing < 0 &&
-        reports.length >= ReportDefinition.maxReportsPerBundle) {
-      throw const ExtensionStoreException(
-        'TOO_MANY_REPORTS',
-        'An extension may define at most 32 reports.',
+      final report = ReportDefinition.fromJson(
+        metadata,
+        moduleId: moduleId,
+        docTypes: snapshot.definitions,
       );
-    }
-    if (existing < 0) {
-      reports.add(report.toJson());
-    } else {
-      if (canonicalJson(reports[existing]) == canonicalJson(report.toJson())) {
-        return;
+      final reports = snapshot.extension.reportDefinitions
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+      final existing = reports.indexWhere((item) => item['id'] == report.id);
+      if (existing < 0 &&
+          reports.length >= ReportDefinition.maxReportsPerBundle) {
+        throw const ExtensionStoreException(
+          'TOO_MANY_REPORTS',
+          'An extension may define at most 32 reports.',
+        );
       }
-      reports[existing] = report.toJson();
-    }
-    await _database.update(
-      _extensionsTable,
-      {
-        'reports_json': canonicalJson(reports),
-        'version': _nextPatch(extension.version),
-        'updated_at_utc': _now(),
-      },
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-    );
+      if (existing < 0) {
+        reports.add(report.toJson());
+      } else {
+        if (canonicalJson(reports[existing]) ==
+            canonicalJson(report.toJson())) {
+          return;
+        }
+        reports[existing] = report.toJson();
+      }
+      await transaction.update(
+        _extensionsTable,
+        {
+          'reports_json': canonicalJson(reports),
+          'version': _nextPatch(snapshot.extension.version),
+          'updated_at_utc': _now(),
+        },
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+    });
   }
 
   /// Saves a bounded data-only print format in an ordinary extension draft.
@@ -1786,57 +1820,53 @@ class LocalExtensionStore {
   }) async {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.manage');
-    final extension = await getExtension(moduleId);
-    if (extension == null) {
-      throw const ExtensionStoreException(
-        'UNKNOWN_MODULE',
-        'Create the extension before adding a print format.',
+    await _runLocalWriteTransaction((transaction) async {
+      final snapshot = await _loadExtensionDefinitionSnapshot(
+        transaction,
+        moduleId,
       );
-    }
-    final definitions = (await listDocTypes(
-      moduleId,
-    )).map(DocTypeDefinition.fromJson).toList(growable: false);
-    final format = PrintFormatDefinition.fromJson(
-      metadata,
-      moduleId: moduleId,
-      docTypes: definitions,
-    );
-    final formats = extension.printFormatDefinitions
-        .map((item) => Map<String, dynamic>.from(item))
-        .toList();
-    final existing = formats.indexWhere((item) => item['id'] == format.id);
-    if (existing < 0 &&
-        formats.length >= PrintFormatDefinition.maxFormatsPerBundle) {
-      throw const ExtensionStoreException(
-        'TOO_MANY_PRINT_FORMATS',
-        'An extension may define at most 32 print formats.',
+      final format = PrintFormatDefinition.fromJson(
+        metadata,
+        moduleId: moduleId,
+        docTypes: snapshot.definitions,
       );
-    }
-    if (existing >= 0 &&
-        canonicalJson(formats[existing]) == canonicalJson(format.toJson())) {
-      return;
-    }
-    if (existing < 0) {
-      formats.add(format.toJson());
-    } else {
-      formats[existing] = format.toJson();
-    }
-    await _database.update(
-      _extensionsTable,
-      {
-        'print_formats_json': canonicalJson(formats),
-        'version': _nextPatch(extension.version),
-        'updated_at_utc': _now(),
-      },
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-    );
+      final formats = snapshot.extension.printFormatDefinitions
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+      final existing = formats.indexWhere((item) => item['id'] == format.id);
+      if (existing < 0 &&
+          formats.length >= PrintFormatDefinition.maxFormatsPerBundle) {
+        throw const ExtensionStoreException(
+          'TOO_MANY_PRINT_FORMATS',
+          'An extension may define at most 32 print formats.',
+        );
+      }
+      if (existing >= 0 &&
+          canonicalJson(formats[existing]) == canonicalJson(format.toJson())) {
+        return;
+      }
+      if (existing < 0) {
+        formats.add(format.toJson());
+      } else {
+        formats[existing] = format.toJson();
+      }
+      await transaction.update(
+        _extensionsTable,
+        {
+          'print_formats_json': canonicalJson(formats),
+          'version': _nextPatch(snapshot.extension.version),
+          'updated_at_utc': _now(),
+        },
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+    });
   }
 
   Future<void> activate(String moduleId) async {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.manage');
-    await _database.transaction((transaction) async {
+    await _runLocalWriteTransaction((transaction) async {
       final module = await transaction.query(
         _extensionsTable,
         where: 'module_id = ?',
@@ -1873,7 +1903,7 @@ class LocalExtensionStore {
   Future<void> disable(String moduleId) async {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.manage');
-    await _database.transaction((transaction) async {
+    await _runLocalWriteTransaction((transaction) async {
       final modules = await transaction.query(
         _extensionsTable,
         where: 'module_id = ?',
@@ -1897,7 +1927,7 @@ class LocalExtensionStore {
   Future<void> remove(String moduleId) async {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.manage');
-    await _database.transaction((transaction) async {
+    await _runLocalWriteTransaction((transaction) async {
       await _ensureNoDependents(transaction, moduleId);
       final count = await _countRecords(transaction, moduleId);
       if (count != 0) {
@@ -1928,7 +1958,7 @@ class LocalExtensionStore {
     _ensureOpen();
     _requireLocalPermission('platform.records.create');
     scope.validate();
-    return _database.transaction((transaction) async {
+    return _runLocalWriteTransaction((transaction) async {
       final metadata = await _loadActiveDocType(
         transaction,
         moduleId,
@@ -2034,7 +2064,7 @@ class LocalExtensionStore {
     _requireLocalPermission('platform.records.update');
     scope.validate();
     if (expectedRevision < 1) throw ArgumentError.value(expectedRevision);
-    return _database.transaction((transaction) async {
+    return _runLocalWriteTransaction((transaction) async {
       final definition = DocTypeDefinition.fromJson(
         await _loadActiveDocType(transaction, moduleId, docTypeName),
       );
@@ -2459,32 +2489,34 @@ class LocalExtensionStore {
     _ensureOpen();
     _requireLocalPermission('platform.records.delete');
     scope.validate();
-    final definition = DocTypeDefinition.fromJson(
-      await _loadActiveDocType(_database, moduleId, docTypeName),
-    );
-    _requireOperation(definition, 'delete');
-    final changed = await _database.update(
-      _recordsTable,
-      {'is_deleted': 1, 'updated_at_utc': _now()},
-      where: '''record_id = ? AND module_id = ? AND doctype_name = ?
-        AND organization_id = ? AND company_id = ? AND branch_id = ?
-        AND host_revision IS NULL AND pending_command_id IS NULL
-        AND is_deleted = 0''',
-      whereArgs: [
-        recordId,
-        moduleId,
-        docTypeName,
-        scope.organizationId,
-        scope.companyId,
-        scope.branchId,
-      ],
-    );
-    if (changed != 1) {
-      throw const ExtensionStoreException(
-        'RECORD_SYNC_STATE_CHANGED',
-        'Only an unshared local record with no pending command can be removed locally.',
+    await _runLocalWriteTransaction((transaction) async {
+      final definition = DocTypeDefinition.fromJson(
+        await _loadActiveDocType(transaction, moduleId, docTypeName),
       );
-    }
+      _requireOperation(definition, 'delete');
+      final changed = await transaction.update(
+        _recordsTable,
+        {'is_deleted': 1, 'updated_at_utc': _now()},
+        where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+          AND organization_id = ? AND company_id = ? AND branch_id = ?
+          AND host_revision IS NULL AND pending_command_id IS NULL
+          AND is_deleted = 0''',
+        whereArgs: [
+          recordId,
+          moduleId,
+          docTypeName,
+          scope.organizationId,
+          scope.companyId,
+          scope.branchId,
+        ],
+      );
+      if (changed != 1) {
+        throw const ExtensionStoreException(
+          'RECORD_SYNC_STATE_CHANGED',
+          'Only an unshared local record with no pending command can be removed locally.',
+        );
+      }
+    });
   }
 
   Future<void> applyHostReceipt({
@@ -3598,6 +3630,15 @@ class LocalExtensionStore {
   }
 
   String _now() => _clock().toUtc().toIso8601String();
+
+  Future<T> _runLocalWriteTransaction<T>(
+    Future<T> Function(Transaction transaction) action,
+  ) {
+    _ensureOpen();
+    // BEGIN IMMEDIATE reserves the SQLite writer before code reads mutable
+    // state, preventing deferred lock upgrades and stale read/modify/write.
+    return _database.transaction(action, exclusive: false);
+  }
 
   void _ensureOpen() {
     if (_closed) throw StateError('Extension store is closed.');

@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-28T20:23:52.834+02:00",
-  "active_stage": "002",
-  "active_task": "S002 verified: review the checkpoint scope and prepare the Stage 002 commit/push",
-  "next_action": "Commit the verified S002 implementation, regression evidence and synchronized dashboard to the authorized feature branch; confirm the remote SHA and unchanged protected main, then start S003.",
+  "updated_at": "2026-11-28T20:53:06+02:00",
+  "active_stage": "003",
+  "active_task": "S003 verified; create and push its repository checkpoint",
+  "next_action": "Commit the S003 implementation, tests and evidence; push to the authorized PR branch and verify the local/remote SHA while preserving origin/main.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -182,7 +182,7 @@
       "group": 1,
       "order": 2,
       "status": "AUTO-VERIFIED",
-      "evidence": "Automatically verified: all six S002 acceptance criteria PASS with focused SQLite failure-injection, redaction, retention/size, transaction-recovery and offline UI tests; focused suites 15 passed, 0 failed, 0 skipped. flutter analyze --no-pub passed. Full documented local Windows gate PASS_WITH_ALLOWED_SKIPS, exit 0: 446 passed, 0 failed, 2 explicit out-of-scope skips; Core 81/81 + 31/31, Native 332 pass/0 fail/2 skip, Windows SQLite 1/1, Windows Builder 1/1, Windows Release build exit 0, payload 8/8. Temporary test data removed. Machine evidence: docs/evidence/stage001/2026-11-28/run-20261128T181646195Z/summary.json; S002-focused logs under docs/evidence/stage002/2026-11-28/. This is automated engineering verification, not human acceptance.",
+      "evidence": "Automatically verified: all six S002 acceptance criteria PASS with focused SQLite failure-injection, redaction, retention/size, transaction-recovery and offline UI tests; focused suites 15 passed, 0 failed, 0 skipped. flutter analyze --no-pub passed. Full documented local Windows gate PASS_WITH_ALLOWED_SKIPS, exit 0: 446 passed, 0 failed, 2 explicit out-of-scope skips; Core 81/81 + 31/31, Native 332 pass/0 fail/2 skip, Windows SQLite 1/1, Windows Builder 1/1, Windows Release build exit 0, payload 8/8. Temporary test data removed. Machine evidence: docs/evidence/stage001/2026-11-28/run-20261128T181646195Z/summary.json; S002-focused logs under docs/evidence/stage002/2026-11-28/. This is automated engineering verification, not human acceptance. Checkpoint commit 35cd3332901a0752e3e566c8fa5ee3a8c7280637 pushed and verified on origin/codex/stage000-control-center; origin/main remains 10479eb7b017b91b0952b43dc7a95bd1031457ee.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -244,9 +244,9 @@
         "The Flutter widget test loads a real temporary SQLite event through tester.runAsync, then validates the page source contract using the persisted event snapshot to avoid native FFI work inside fake-async. Direct SQLite persistence, reopen, export and retention tests pass separately."
       ],
       "obligations": [],
-      "next_action": "Commit the verified S002 implementation, regression evidence and synchronized dashboard to the authorized feature branch; confirm the remote SHA and unchanged protected main, then start S003.",
+      "next_action": "S002 verified and pushed; continue with the S003 safe database transactions audit.",
       "result_ref": "VENTIO_ROADMAP.md § Stage 002; docs/verification/STAGE002_DIAGNOSTICS_ACCEPTANCE.md; docs/evidence/stage001/2026-11-28/run-20261128T181646195Z/summary.json (full local regression executed after S002 changes).",
-      "updated_at": "2026-11-28T20:23:52.834+02:00",
+      "updated_at": "2026-11-28T20:25:16.758+02:00",
       "issues": []
     },
     {
@@ -257,18 +257,55 @@
       "classification": "Essential",
       "group": 1,
       "order": 3,
-      "status": "NOT-STARTED",
-      "evidence": "Next eligible stage after the verified S002 Git checkpoint; full S003 specification and transaction-boundary audit will begin immediately after that checkpoint.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Full local Windows gate PASS_WITH_ALLOWED_SKIPS (451 passed, 0 failed, 2 explicit out-of-scope skips; exit 0); Windows Release succeeded and payload 8/8. Stage 003 focused on-disk suite passed 5/5; existing Foundation + Builder + transaction regression passed 50/50. All six acceptance checks pass. Evidence: docs/evidence/stage003/2026-11-28/ and docs/evidence/stage001/2026-11-28/run-20261128T184705520Z/summary.json.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S003-AC01",
+          "name": "Central local write boundary and safe writer reservation",
+          "status": "PASS",
+          "evidence": "Standalone business writes use _runLocalWriteTransaction/BEGIN IMMEDIATE; Host-only direct mutation paths remain unchanged. Independent writers passed. Formatter, analyzer, and full Windows gate passed (451/0/2, exit 0)."
+        },
+        {
+          "id": "S003-AC02",
+          "name": "Rollback after every related workspace/package/schema write",
+          "status": "PASS",
+          "evidence": "Rollback trigger tests after workspace, owner, extension, Product DocType and Movement DocType writes all passed after close/reopen; existing injected DocType migration failure preserved record payload/revision, schema version and extension version. Evidence: local-transaction-safety-tests.log and focused-regression-tests.log."
+        },
+        {
+          "id": "S003-AC03",
+          "name": "Runtime schema version, foreign keys, WAL and FULL durability",
+          "status": "PASS",
+          "evidence": "Actual store connection: user_version=15, foreign_keys=1, journal_mode=wal, synchronous=2/FULL, busy_timeout=5000. Invalid FK write rejected and PRAGMA integrity_check=ok. local-transaction-safety-tests.log."
+        },
+        {
+          "id": "S003-AC04",
+          "name": "Concurrent metadata merge and optimistic record revision conflict",
+          "status": "PASS",
+          "evidence": "Two isolate-owned SQLite connections concurrently saved unique report/print definitions and updated one record from expectedRevision 1. Definitions survived reopen; exactly one update won, one returned REVISION_CONFLICT; winner persisted at revision 2. concurrent-writers-isolation.log."
+        },
+        {
+          "id": "S003-AC05",
+          "name": "Parameterized data, invalid input and constraint integrity",
+          "status": "PASS",
+          "evidence": "SQL syntax text round-tripped as literal extension description; invalid DocType metadata did not mutate rows; orphan FK insert was rejected. local-transaction-safety-tests.log."
+        },
+        {
+          "id": "S003-AC06",
+          "name": "SQLite integrity and regression/Windows Release compatibility",
+          "status": "PASS",
+          "evidence": "Focused suite 5/5, focused regression 50/50, all 0 skipped; full Windows gate PASS_WITH_ALLOWED_SKIPS, 451 passed/0 failed/2 explicit out-of-scope skips, exit 0; Release payload 8/8; temporary run data removed. run-20261128T184705520Z/summary.json."
+        }
+      ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Begin the S003 audit after verifying the Stage 002 checkpoint is pushed.",
-      "result_ref": "",
-      "updated_at": null
+      "next_action": "Commit the S003 implementation, tests and evidence; push to the authorized PR branch and verify the local/remote SHA while preserving origin/main.",
+      "result_ref": "docs/verification/STAGE003_SAFE_TRANSACTIONS_ACCEPTANCE.md; docs/evidence/stage003/2026-11-28/local-transaction-safety-tests.log; docs/evidence/stage003/2026-11-28/focused-regression-tests.log; docs/evidence/stage001/2026-11-28/run-20261128T184705520Z/summary.json.",
+      "updated_at": "2026-11-28T20:53:06+02:00"
     },
     {
       "id": "004",
@@ -2771,13 +2808,21 @@
     }
   ],
   "tests": {
-    "passed": 446,
+    "passed": 451,
     "failed": 0,
     "skipped": 2,
-    "total": 448,
-    "run_id": "S002 complete Windows local gate PASS_WITH_ALLOWED_SKIPS; exit 0; 446 passed, 2 allowed skips"
+    "total": 453,
+    "run_id": "20261128T184705520Z full local Windows gate; PASS_WITH_ALLOWED_SKIPS"
   },
   "runs": [
+    {
+      "stage": "003",
+      "command": "flutter test --no-pub test/platform/standalone_foundation_test.dart test/application_builder/extension_studio_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Pre-implementation baseline passed 45 tests, 0 failed, 0 skipped; exit 0. Covers five standalone foundation scenarios plus the 40-test Extension Studio suite. The migration collision text was an expected injected failure and the test passed. Log docs/evidence/stage003/2026-11-28/transaction-baseline-tests.log.",
+      "time": "2026-11-28T20:31:20.398+02:00"
+    },
     {
       "stage": "002",
       "command": "pwsh -NoLogo -NoProfile -File .\\tools\\verification\\Invoke-LocalWindowsVerification.ps1 (full local regression)",
@@ -3153,9 +3198,64 @@
       "exit": 0,
       "detail": "Report.md final closeout appendix: no whitespace errors; CRLF notices only.",
       "time": null
+    },
+    {
+      "stage": "003",
+      "command": "flutter test --no-pub test/database/local_transaction_safety_test.dart",
+      "status": "FAIL",
+      "exit": 1,
+      "detail": "Initial focused suite attempt produced SQLITE_BUSY at BEGIN IMMEDIATE during concurrent writers and one invalid test label; this was a test-harness issue and later corrected. The raw first stdout was overwritten by the passing rerun, so no original raw failure log is claimed; details are preserved in this run record.",
+      "time": "2026-11-28T20:38:04+02:00"
+    },
+    {
+      "stage": "003",
+      "command": "flutter test --no-pub test/database/local_transaction_safety_test.dart --plain-name 'independent writers preserve definitions and reject stale record revisions'",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "Independent writer isolation: concurrent reports and print formats persisted; one same-revision record update won and one returned REVISION_CONFLICT; final revision 2 and integrity check ok. Evidence: docs/evidence/stage003/2026-11-28/concurrent-writers-isolation.log.",
+      "time": "2026-11-28T20:43:08+02:00"
+    },
+    {
+      "stage": "003",
+      "command": "flutter test --no-pub test/database/local_transaction_safety_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "5 passed, 0 failed, 0 skipped. Covered PRAGMAs/FK, rollback after workspace/owner and each package write, SQL literal and invalid metadata, independent connection report/print concurrency, same-revision conflict, reopen persistence and integrity_check. Evidence: docs/evidence/stage003/2026-11-28/local-transaction-safety-tests.log.",
+      "time": "2026-11-28T20:44:31+02:00"
+    },
+    {
+      "stage": "003",
+      "command": "flutter test --no-pub test/platform/standalone_foundation_test.dart test/application_builder/extension_studio_test.dart test/database/local_transaction_safety_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "detail": "50 passed, 0 failed, 0 skipped. Includes existing standalone authorization/reopen/migration rollback and Builder regressions plus all Stage 003 transaction cases. Evidence: docs/evidence/stage003/2026-11-28/focused-regression-tests.log.",
+      "time": "2026-11-28T20:45:43+02:00"
+    },
+    {
+      "stage": "003",
+      "command": "pwsh -NoLogo -NoProfile -File .\\tools\\verification\\Invoke-LocalWindowsVerification.ps1",
+      "status": "FAIL",
+      "exit": 1,
+      "detail": "Gate stopped before test counts: 0 passed, 0 failed, 0 skipped. Summary: docs/evidence/stage001/2026-11-28/run-20261128T184547384Z/summary.json; investigating preflight failure.",
+      "time": "2026-11-28T20:46:21+02:00"
+    },
+    {
+      "stage": "003",
+      "command": "pwsh -NoLogo -NoProfile -File .\\tools\\verification\\Invoke-LocalWindowsVerification.ps1",
+      "status": "PASS_WITH_ALLOWED_SKIPS",
+      "exit": 0,
+      "detail": "Completed: full Windows gate PASS_WITH_ALLOWED_SKIPS; 451 passed, 0 failed, 2 explicit out-of-scope skips, total 453; Release build succeeded, payload checks 8/8, temporary run data removed. Summary: docs/evidence/stage001/2026-11-28/run-20261128T184705520Z/summary.json.",
+      "time": "2026-11-28T20:53:06+02:00"
     }
   ],
   "issues": [
+    {
+      "title": "Concurrent report and print definition updates can overwrite stale snapshots",
+      "status": "INVESTIGATING",
+      "stage": "003",
+      "detail": "saveReportDefinition and savePrintFormatDefinition read extension metadata and DocTypes before a direct single-row JSON update, outside one transaction. Concurrent updates to the same collection can silently lose one writer.",
+      "evidence": "Audit of packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart; runtime concurrency test pending."
+    },
     {
       "title": "First S002 analyzer pass found three fixable infos",
       "status": "RESOLVED",
@@ -3253,9 +3353,51 @@
       "stage": "000",
       "detail": "Created the repository-level docs/evidence path and reran flutter pub get; exit 0 and output was captured.",
       "evidence": "docs/evidence/stage000/2026-11-28/flutter-pub-get.log"
+    },
+    {
+      "title": "S003: SQLITE_BUSY at BEGIN IMMEDIATE under independent writers",
+      "status": "RESOLVED",
+      "stage": "003",
+      "detail": "Resolved as a test-harness limitation: default sqflite_common_ffi used a shared native-call worker that blocked the first transaction commit during the second connection busy wait. The concurrency suite now uses separate Dart isolates and per-isolate no-isolate FFI factories; the independent-writer test passed with the required merge/conflict results.",
+      "evidence": "docs/evidence/stage003/2026-11-28/concurrent-writers-isolation.log; docs/evidence/stage003/2026-11-28/local-transaction-safety-tests.log"
+    },
+    {
+      "title": "S003 Windows verification gate analyzer findings",
+      "status": "RESOLVED",
+      "stage": "003",
+      "detail": "Resolved: removed the unnecessary test import and changed nullable map entries to null-aware elements. Final analyzer and full Windows verification gate passed.",
+      "evidence": "docs/evidence/stage001/2026-11-28/run-20261128T184705520Z/native-analyze.log; summary.json"
     }
   ],
   "events": [
+    {
+      "time": "2026-11-28T20:31:20.398+02:00",
+      "stage": "003",
+      "title": "S003 pre-implementation baseline passed 45/45",
+      "detail": "Standalone foundation and Extension Studio suites completed before code changes: 45 passed, 0 failed, 0 skipped, exit 0. The logged local_users collision was the expected migration failure fixture. Starting implementation and dedicated transaction tests.",
+      "evidence": "docs/evidence/stage003/2026-11-28/transaction-baseline-tests.log"
+    },
+    {
+      "time": "2026-11-28T20:31:04.454+02:00",
+      "stage": "003",
+      "title": "S003 pre-implementation regression baseline started",
+      "detail": "Running the documented standalone foundation and Extension Studio test files before any S003 code edits. A migration test emits a deliberate schema collision as its failure fixture; final counts are pending.",
+      "evidence": "docs/evidence/stage003/2026-11-28/transaction-baseline-tests.log; command still running"
+    },
+    {
+      "time": "2026-11-28T20:30:05.113+02:00",
+      "stage": "003",
+      "title": "S003 audit and acceptance plan recorded",
+      "detail": "Reviewed the complete roadmap requirement and standalone architecture. Existing multi-row transactions cover most local operations; report/print read-modify-write is outside a transaction. Defined six measurable criteria, including trigger-injected reopen rollback, FK/PRAGMA, cross-connection concurrency, parameterized data, and integrity check. Baseline is next.",
+      "evidence": "docs/verification/STAGE003_SAFE_TRANSACTIONS_ACCEPTANCE.md; VENTIO_ROADMAP.md § Stage 003"
+    },
+    {
+      "time": "2026-11-28T20:25:16.758+02:00",
+      "stage": "003",
+      "title": "Stage 002 checkpoint pushed and verified; S003 audit began",
+      "detail": "Commit 35cd3332901a0752e3e566c8fa5ee3a8c7280637 is present on the authorized feature branch locally and remotely. origin/main remains unchanged at 10479eb7b017b91b0952b43dc7a95bd1031457ee. Beginning the S003 specification and SQLite transaction-boundary audit.",
+      "evidence": "git rev-parse HEAD, git rev-parse origin/codex/stage000-control-center, and git ls-remote; all feature branch identities match."
+    },
     {
       "time": "2026-11-28T20:23:52.834+02:00",
       "stage": "002",
@@ -3884,9 +4026,100 @@
       "stage": "000",
       "title": "التقرير الأول: BLOCKED",
       "detail": "تعذر تشغيل الاختبارات والبناء ومقارنة Git؛ دليل تاريخي لا نتيجة حديثة"
+    },
+    {
+      "time": "2026-11-28T20:37:05+02:00",
+      "stage": "003",
+      "title": "اكتملت إضافة اختبارات معاملات SQLite على ملفات مؤقتة",
+      "detail": "تغطي قيم PRAGMA والقيود المرجعية، التراجع بعد كل كتابة للمساحة والحزمة، القيم المرتبطة، وحفظ التعريفات وتعارضات المراجعات عبر اتصالين."
+    },
+    {
+      "time": "2026-11-28T20:38:04+02:00",
+      "stage": "003",
+      "title": "فشل أولي لاختبار اتصالَي كتابة مستقلين",
+      "detail": "4 اختبارات نجحت؛ اختبار التزامن كشف SQLITE_BUSY عند BEGIN IMMEDIATE. معيار التزامن غير محقق ويجري تحديد السبب."
+    },
+    {
+      "time": "2026-11-28T20:39:11+02:00",
+      "stage": "003",
+      "title": "عُزل سبب الاختبار الأولي إلى بيانات تعريف غير صالحة مع استمرار تحقيق قفل SQLite",
+      "detail": "أظهر فحص إضافي أن labelKey في نسخ التقرير لم يطابق نطاق تقرير/طباعة الحزمة. صُحح الاختبار؛ ستعاد تجربة قفل BEGIN IMMEDIATE منفصلة."
+    },
+    {
+      "time": "2026-11-28T20:42:46+02:00",
+      "stage": "003",
+      "title": "نُقلت محاكاة تنافس SQLite إلى عزلين مستقلين",
+      "detail": "أُبقي إعداد مهلة busy_timeout واختبار اتصالين مستقلين، وأزيل اعتماد نتيجة التزامن على عامل FFI المشترك الذي يحجب COMMIT أثناء الانتظار."
+    },
+    {
+      "time": "2026-11-28T20:43:08+02:00",
+      "stage": "003",
+      "title": "اجتاز اختبار الكتاب والكاتب المتزامنين",
+      "detail": "نجح حفظ تعريفات التقرير والطباعة بالتوازي، ورفض تعارض المراجعة القديمة بعد حفظ تحديث واحد؛ حُل قصور العامل المشترك في FFI بعزل اتصال كل كاتب."
+    },
+    {
+      "time": "2026-11-28T20:44:31+02:00",
+      "stage": "003",
+      "title": "اجتازت مجموعة معاملات S003 المركزة (5/5)",
+      "detail": "نجحت اختبارات الإعداد المرجعي، التراجع بعد كل كتابة، القيم المرتبطة، التزامن المستقل، تعارض المراجعات وإعادة الفتح؛ يجري الآن تشغيل الانحدارات القائمة."
+    },
+    {
+      "time": "2026-11-28T20:45:43+02:00",
+      "stage": "003",
+      "title": "اجتازت انحدارات SQLite وBuilder (50/50)",
+      "detail": "اجتازت اختبارات الأساس المستقل وBuilder ومعاملات S003 بلا تخطٍ؛ اختبار الترحيل الفاشل تحقق من بقاء المخطط والسجل بعد إعادة الفتح."
+    },
+    {
+      "time": "2026-11-28T20:46:21+02:00",
+      "stage": "003",
+      "title": "توقفت بوابة Windows قبل تشغيل الاختبارات",
+      "detail": "أعادت exit 1 وعدادات صفرية؛ لم تُعلن S003 مكتملة ويجري فحص ملخص وسجل preflight."
+    },
+    {
+      "time": "2026-11-28T20:46:45+02:00",
+      "stage": "003",
+      "title": "تحديد سبب فشل بوابة Windows",
+      "detail": "اجتاز preflight وحل الاعتماديات والتنسيق؛ أوقف المحلل ثلاثة تنبيهات تنسيق/استيراد في الاختبار الجديد فقط."
+    },
+    {
+      "time": "2026-11-28T20:47:02+02:00",
+      "stage": "003",
+      "title": "اجتاز Dart format بعد إصلاح المحلل",
+      "detail": "تنسيق ملفات Native Client كلها تحقق دون تغييرات أو تنبيهات؛ أُعيدت بوابة Windows الكاملة."
+    },
+    {
+      "time": "2026-11-28T20:50:23+02:00",
+      "stage": "003",
+      "title": "نتائج البوابة المرحلية: 450 ناجحًا و2 تخطٍ مسموح",
+      "detail": "اجتاز Core وNative وتكامل Windows SQLite؛ اختبار Builder ما زال جاريًا، لذا هذه ليست نتيجة البوابة النهائية."
+    },
+    {
+      "time": "2026-11-28T20:51:09+02:00",
+      "stage": "003",
+      "title": "اجتاز تكامل Builder على Windows وبدأ Release",
+      "detail": "أصبح مجموع الاختبارات المكتملة 451 نجاحًا وصفر إخفاق وتخطيان مسموحان؛ البناء وفحص الحمولة لا يزالان قيد التنفيذ."
+    },
+    {
+      "time": "2026-11-28T20:53:06+02:00",
+      "stage": "003",
+      "title": "اكتمل التحقق الآلي من S003",
+      "detail": "كل معايير القبول الستة اجتازت. بوابة Windows: 451 نجاحًا و0 إخفاق وتخطيان صريحان خارج النطاق؛ بناء Release وفحص 8/8 عناصر حمولة نجحا."
     }
   ],
   "checkpoints": [
+    {
+      "stage": "002",
+      "title": "Stage 002 automatically verified diagnostics checkpoint",
+      "status": "PUSHED",
+      "branch": "codex/stage000-control-center",
+      "base_commit": "7a7935fa6ca80a0ad32096d607fb390dc4710dcc",
+      "local_commit": "35cd3332901a0752e3e566c8fa5ee3a8c7280637",
+      "remote_commit": "35cd3332901a0752e3e566c8fa5ee3a8c7280637",
+      "remote_head_at_verification": "35cd3332901a0752e3e566c8fa5ee3a8c7280637",
+      "pull_request_url": "https://github.com/abedkilany/Ventio/pull/1",
+      "updated_at": "2026-11-28T20:25:16.758+02:00",
+      "evidence": "Local HEAD and origin/codex/stage000-control-center both equal 35cd3332901a0752e3e566c8fa5ee3a8c7280637; git ls-remote matched. origin/main remained 10479eb7b017b91b0952b43dc7a95bd1031457ee. Six S002 criteria pass; full Windows local regression PASS_WITH_ALLOWED_SKIPS (446/0/2), Release payload 8/8. Evidence: docs/verification/STAGE002_DIAGNOSTICS_ACCEPTANCE.md and docs/evidence/stage001/2026-11-28/run-20261128T181646195Z/summary.json."
+    },
     {
       "stage": "001",
       "title": "Stage 001 automatically verified local checkpoint",

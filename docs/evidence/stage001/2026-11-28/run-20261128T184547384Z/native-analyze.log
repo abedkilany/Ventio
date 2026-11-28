@@ -1,0 +1,11 @@
+Command: C:\flutter\bin\flutter.bat analyze --no-pub
+Working directory: C:\Users\User\Desktop\Ventio\packages\ventio_native_client
+Started: 2026-11-28T20:46:00.2168009+02:00
+
+Analyzing ventio_native_client...
+
+   info - The import of 'package:sqflite_common/sqlite_api.dart' is unnecessary because all of the used elements are also provided by the import of 'package:sqflite_common_ffi/sqflite_ffi.dart'. Try removing the import directive - test\database\local_transaction_safety_test.dart:6:8 - unnecessary_import
+   info - Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' - test\database\local_transaction_safety_test.dart:107:7 - use_null_aware_elements
+   info - Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' - test\database\local_transaction_safety_test.dart:108:7 - use_null_aware_elements
+
+3 issues found. (ran in 5.6s)
