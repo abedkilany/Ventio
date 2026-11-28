@@ -133,7 +133,7 @@ from the Wave 2 source inventory are updated to their new paths.
 The Windows Builder UI acceptance test initially exposed a navigation mismatch: the app starts at Home, while the test searched for Extension Studio actions. The test now opens Extension Studio before searching after each app launch; no app behavior changed and no assertions were removed or weakened. The final Windows run passed (1 test, 0 failures, 43 seconds). Host/PostgreSQL integration cases requiring an explicitly configured disposable database remained guarded and were not run. No commit or push has been made; the prepared result is awaiting user review.
 
 
-## Final actions and publication review (2026-11-28 10:23:41 Asia/Beirut)
+## Final actions and publication review (2026-11-28 10:40:21 Asia/Beirut)
 
 ### Windows Builder acceptance
 
@@ -146,20 +146,16 @@ The Windows Builder UI acceptance test initially exposed a navigation mismatch: 
 - All three original `expect` assertions were compared with the inherited test and are unchanged. The child TLS probe logic is unchanged; its package import path reflects the prior source reorganization. No application code or security behavior changed.
 - Only the affected test was rerun: `C:\flutter\bin\flutter.bat test test/host/host_tls_probe_test.dart --no-pub --reporter expanded`. Result: **PASS**, 1/1, in under one second. No other test suites were run for this remediation.
 
-### Fresh `main` and retained inherited history
+### Fresh history and publication
 
-- The complete inherited history is preserved in local branch `archive/inherited-main-1b36c28` and verified bundle `C:\Users\User\Desktop\Ventio Framework\Ventio-inherited-history-1b36c28.bundle` (7,760,472 bytes). `git bundle verify` confirmed the complete history, including the inherited main ref and `v0.2.0` tag.
-- `HEAD` names an unborn local `main`; its index was cleared without changing worktree files. The inherited ref remains separate. The prepared `main` tree is a root snapshot with no inherited parent; pushing only `main` will not send the archive ref or bundle.
-- The exact intended tree is staged for review: 1,515 files. The index contains no TLS PEM, `q`, PNG, or generated checksum manifest. No commit or push has been made.
-- `origin` remains the private `abedkilany/Ventio` repository and has no remote refs. Its default branch can be established after the first branch is approved and pushed.
+- The inherited history is preserved locally in branch `archive/inherited-main-1b36c28` and bundle `C:\Users\User\Desktop\Ventio Framework\Ventio-inherited-history-1b36c28.bundle` (7,760,472 bytes). `git bundle verify` confirmed the complete history and inherited tag. Neither the archive branch nor any tag was pushed.
+- The initial commit on `main` is `3122a2755cc3316de2c9097367d6087fca28524e`. It has zero parents and is the only commit in its root history. It was pushed with the explicit refspec `refs/heads/main:refs/heads/main`; the first post-push local and remote hashes matched.
+- The remote reports only `refs/heads/main`, no tags, and `HEAD branch: main`. The private repository's visibility was left unchanged.
+- The staged project tree contained 1,515 files and was scanned by Gitleaks `v8.30.1` with full redaction: 7 generic test/hash pattern matches and 0 private-key matches. No match values are reproduced.
+- `q`, the two empty PNG files, and generated `dist/windows/SHA256SUMS.txt` remain locally and are excluded. The retained Wave 2 evidence logs are included. No compiled build output, database dump, or archive is in the project tree.
 
-### Intended publication snapshot scan
+### Final state
 
-- Gitleaks `v8.30.1` (official Windows release checksum verified) scanned the staged 1,515-file snapshot with full redaction. Result: 7 `generic-api-key` pattern matches and **0 private-key matches**.
-- The 7 patterns are in three unit-test data strings and four fixed 64-character hexadecimal schema-profile hashes. No production credential was confirmed; no match values are reproduced. The former TLS test key is absent from the staged tree.
-- The snapshot deliberately includes the existing Wave 2 evidence logs that the fresh index would otherwise ignore. `q`, the two empty PNGs, and generated `dist/windows/SHA256SUMS.txt` are excluded locally and remain on disk. No compiled build output, database dump, or archive is in the project snapshot.
-- The source inventory contains 1,515 staged project files plus the three local-only items. Earlier structural and package verification remains recorded above; no unrelated tests were rerun for this TLS change.
-
-### Final approval checkpoint
-
-The exact staged tree is ready for review. The next Git action is the initial commit on the fresh `main`; no commit or push will occur until the user gives final approval. The original `W:\` repository remains untouched with its original six modified files and three untracked files.
+- The Arabic self-contained `Progress.html` now records the approved publication and completion state; it refreshes every 30 seconds.
+- No Host/PostgreSQL integration suite was reopened. Earlier analysis, build, and test results remain recorded above; for the TLS change, only its affected test was rerun.
+- The original `W:\` repository remains untouched with its original six modified files and three untracked files.
