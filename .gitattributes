@@ -7,3 +7,5 @@
 docs/evidence/stage005/**/*.log whitespace=-blank-at-eol
 docs/evidence/stage006/**/*.log whitespace=-blank-at-eol
 docs/evidence/stage007/**/*.log text eol=lf whitespace=-blank-at-eol
+docs/evidence/stage015/**/*.log text eol=lf whitespace=-blank-at-eol
+docs/evidence/stage018/**/*.log text eol=lf whitespace=-blank-at-eol

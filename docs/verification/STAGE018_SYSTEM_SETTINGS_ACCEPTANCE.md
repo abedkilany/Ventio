@@ -29,3 +29,16 @@ Focused automated tests are in `packages/ventio_native_client/test/platform/syst
 Current focused evidence: `docs/evidence/stage018/2026-11-29/linux-focused-results.md`.
 
 This document records engineering evidence only. It does not claim owner acceptance, Windows plugin behavior, or production readiness.
+
+## Local Lead Windows verification
+
+The latest corrective delivery was integrated at `c1505d5d82e2036a9ebf92b9a6510edaa379c9ff` through merge commit `765f341e6b59bcbdfe0fd6f1fce1655f175187a8`.
+
+| Check | Command | Result |
+|---|---|---|
+| Focused store, persistence, reset, redaction and authorization tests | `flutter test --no-pub test/platform/system_settings/system_settings_test.dart --reporter expanded` | PASS, 7 passed, 0 failed, 0 skipped, Windows-hosted FFI. |
+| Real Windows secure-storage plugin and standalone settings navigation | `flutter test --no-pub integration_test/platform/system_settings_windows_test.dart -d windows --reporter expanded` | PASS, 1 passed, 0 failed, 0 skipped. Windows Debug app built and ran; plugin write/read/delete round-trip and standalone route passed. |
+| Formatting | `dart format --output=none --set-exit-if-changed lib/src/platform/system_settings test/platform/system_settings integration_test/platform/system_settings_windows_test.dart` | PASS, 4 files, 0 changes. |
+| Static analysis | `flutter analyze --no-pub` | PASS, no issues. |
+
+Reproducible logs: `docs/evidence/stage018/2026-11-29/lead-windows-system-settings-tests-1.log`, `lead-windows-native-integration-1.log`, `lead-windows-format-final-1.log`, and `lead-windows-analyze-final-1.log`. The integration test uses a temporary non-secret probe key and removes it in `finally`; its value is not included in logs. The test touches only temporary databases under the system temp directory. No human acceptance or Windows Release build is claimed.

@@ -55,3 +55,5 @@ secrets/
 /installer/windows/setup-broker/obj/
 /installer/windows/setup-broker.tests/bin/
 /installer/windows/setup-broker.tests/obj/
+!docs/evidence/stage015/**/*.log
+!docs/evidence/stage018/**/*.log
