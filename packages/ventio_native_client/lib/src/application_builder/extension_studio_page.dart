@@ -39,6 +39,8 @@ import '../testing/transport_fixture.dart';
 import '../administration/users_permissions_page.dart';
 import '../host/host_setup_windows.dart';
 import '../platform/navigation/unified_workspace_shell.dart';
+import '../database/app_database.dart';
+import '../platform/system_settings/system_settings_page.dart';
 
 part 'parts/studio_shell.part.dart';
 part 'parts/host_dialogs.part.dart';
