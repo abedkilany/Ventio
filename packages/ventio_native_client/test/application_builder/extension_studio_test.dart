@@ -2771,6 +2771,13 @@ void main() {
       );
       await tester.enterText(nameDialogFields.at(0), 'name');
       await tester.enterText(nameDialogFields.at(1), 'Name');
+      final namePatternField = find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField &&
+            widget.decoration?.labelText == 'Text pattern (optional)',
+      );
+      await tester.ensureVisible(namePatternField);
+      await tester.enterText(namePatternField, r'[A-Za-z0-9 ]+');
       final minimumLengthField = find.byWidgetPredicate(
         (widget) =>
             widget is TextField &&
@@ -2782,6 +2789,19 @@ void main() {
       await tester.tap(find.text('Save field'));
       await tester.pumpAndSettle();
       expect(find.text('Save field'), findsNothing);
+
+      await tester.tap(find.byTooltip('Edit field'));
+      await tester.pumpAndSettle();
+      final editedNamePatternField = find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField &&
+            widget.decoration?.labelText == 'Text pattern (optional)',
+      );
+      await tester.ensureVisible(editedNamePatternField);
+      await tester.enterText(editedNamePatternField, r'[A-Z][A-Za-z0-9 ]*');
+      await tester.ensureVisible(find.text('Save field'));
+      await tester.tap(find.text('Save field'));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.text('Add field'));
       await tester.pumpAndSettle();
@@ -2817,6 +2837,102 @@ void main() {
       await tester.ensureVisible(find.text('Save field'));
       await tester.tap(find.text('Save field'));
       await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Add field'));
+      await tester.pumpAndSettle();
+      final minimumDialog = find.byType(AlertDialog);
+      final minimumDialogFields = find.descendant(
+        of: minimumDialog,
+        matching: find.byType(TextFormField),
+      );
+      await tester.enterText(minimumDialogFields.at(0), 'minimum');
+      await tester.enterText(minimumDialogFields.at(1), 'Minimum');
+      await tester.tap(find.byType(DropdownButtonFormField<String>).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Whole number').last);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Save field'));
+      await tester.tap(find.text('Save field'));
+      await tester.pumpAndSettle();
+
+      final addCrossFieldRule = find.byTooltip('Add a cross-field rule');
+      await tester.ensureVisible(addCrossFieldRule);
+      await tester.tap(addCrossFieldRule);
+      await tester.pumpAndSettle();
+      var ruleDropdowns = find.byType(DropdownButtonFormField<String>);
+      await tester.tap(ruleDropdowns.at(0));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('quantity').last);
+      await tester.pumpAndSettle();
+      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
+      await tester.tap(ruleDropdowns.at(1));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('greaterThanOrEqual').last);
+      await tester.pumpAndSettle();
+      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
+      await tester.tap(ruleDropdowns.at(2));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('minimum').last);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Save'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final createdRule = find.textContaining('greaterThanOrEqual');
+      await tester.ensureVisible(createdRule);
+      await tester.tap(createdRule);
+      await tester.pumpAndSettle();
+      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
+      await tester.tap(ruleDropdowns.at(1));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('greaterThan').last);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Save'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('greaterThan  minimum'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Remove cross-field rule'));
+      await tester.pumpAndSettle();
+      expect(find.text('No cross-field rules are configured.'), findsOneWidget);
+
+      final builderScrollable = find
+          .descendant(
+            of: find.byType(DocTypeBuilderPage),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.drag(builderScrollable, const Offset(0, 180));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(addCrossFieldRule);
+      await tester.tap(addCrossFieldRule);
+      await tester.pumpAndSettle();
+      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
+      await tester.tap(ruleDropdowns.at(0));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('quantity').last);
+      await tester.pumpAndSettle();
+      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
+      await tester.tap(ruleDropdowns.at(1));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('greaterThanOrEqual').last);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Save'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
       final saveDocTypeButton = find.text('Save DocType');
       await tester.scrollUntilVisible(
         saveDocTypeButton,
@@ -2831,11 +2947,25 @@ void main() {
       final savedDefinition = (await store.listDocTypes(
         'com.example.asset_register',
       )).single;
-      final savedQuantity = (savedDefinition['fields'] as List).last as Map;
+      final savedFields = (savedDefinition['fields'] as List)
+          .cast<Map<String, dynamic>>();
+      final savedQuantity = savedFields.singleWhere(
+        (field) => field['name'] == 'quantity',
+      );
       expect(savedQuantity['minValue'], 1);
       expect(savedQuantity['maxValue'], 10);
-      final savedName = (savedDefinition['fields'] as List).first as Map;
+      final savedName = savedFields.singleWhere(
+        (field) => field['name'] == 'name',
+      );
       expect(savedName['minLength'], 3);
+      expect(savedName['pattern'], r'[A-Z][A-Za-z0-9 ]*');
+      expect(savedDefinition['crossFieldValidations'], [
+        {
+          'field': 'quantity',
+          'operator': 'greaterThanOrEqual',
+          'otherField': 'minimum',
+        },
+      ]);
 
       expect(find.text('Asset · operational DocType'), findsOneWidget);
       await tester.tap(find.text('Preview'));
@@ -2888,9 +3018,18 @@ void main() {
       final recordFields = find.byType(TextFormField);
       await tester.enterText(recordFields.at(0), 'AB');
       await tester.enterText(recordFields.at(1), '3');
+      await tester.enterText(recordFields.at(2), '2');
       await tester.tap(find.text('Save on device'));
       await tester.pumpAndSettle();
       expect(find.text('Enter at least 3 characters.'), findsOneWidget);
+      await tester.tap(recordFields.at(0));
+      await tester.enterText(recordFields.at(0), 'laptop 42');
+      await tester.tap(find.text('Save on device'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Enter a value that matches the required pattern.'),
+        findsOneWidget,
+      );
       await tester.tap(recordFields.at(0));
       await tester.enterText(recordFields.at(0), 'Laptop 42');
       await tester.enterText(recordFields.at(1), '0');
@@ -2899,6 +3038,13 @@ void main() {
       expect(find.text('Enter a value of at least 1.'), findsOneWidget);
       await tester.tap(recordFields.at(1));
       await tester.enterText(recordFields.at(1), '3');
+      await tester.tap(recordFields.at(2));
+      await tester.enterText(recordFields.at(2), '5');
+      await tester.tap(find.text('Save on device'));
+      await tester.pumpAndSettle();
+      expect(find.text('This value must be at least Minimum.'), findsOneWidget);
+      await tester.tap(recordFields.at(2));
+      await tester.enterText(recordFields.at(2), '2');
       await tester.tap(find.text('Save on device'));
       await tester.pumpAndSettle();
 
@@ -2915,6 +3061,7 @@ void main() {
       expect(records, hasLength(1));
       expect(records.single.values['name'], 'Laptop 42');
       expect(records.single.values['quantity'], 3);
+      expect(records.single.values['minimum'], 2);
       expect(records.single.syncState, 'LOCAL_ONLY');
     },
   );
@@ -4482,6 +4629,11 @@ void main() {
     await tester.tap(find.text('Save field'));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('List page columns'),
+      180,
+      scrollable: builderScroll,
+    );
     final nameColumn = find.widgetWithText(CheckboxListTile, 'Name').first;
     await tester.ensureVisible(nameColumn);
     await tester.tap(nameColumn);

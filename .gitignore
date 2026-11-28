@@ -20,6 +20,7 @@ __pycache__/
 !docs/evidence/stage005/**/*.log
 !docs/evidence/stage006/**/*.log
 !docs/evidence/stage007/**/*.log
+!docs/evidence/stage008/**/*.log
 
 # Local workspace databases and credentials; tests use disposable temporary paths.
 *.sqlite

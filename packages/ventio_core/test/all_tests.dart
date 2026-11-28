@@ -766,6 +766,253 @@ void main() {
     );
   });
 
+  test('Safe text patterns match bounded full-string expressions', () {
+    Map<String, dynamic> field({
+      String type = 'text',
+      bool required = true,
+      required String pattern,
+    }) =>
+        {
+          'name': 'code',
+          'type': type,
+          'required': required,
+          'pattern': pattern,
+          'label': 'Code',
+          'labelKey': 'extension.example.asset.code',
+        };
+
+    final code = FieldDefinition.fromJson(
+      field(pattern: '[A-Z][a-z]*[0-9]?'),
+    );
+    check(
+      code.validate('Ventio7') == null &&
+          code.validate('Ventio') == null &&
+          code.validate('ventio') == 'PATTERN_MISMATCH' &&
+          code.validate('Ventio77') == 'PATTERN_MISMATCH',
+      'Safe pattern matching did not enforce a full-string match',
+    );
+    check(
+      FieldDefinition.fromJson(field(pattern: r'a\.b')).validate('a.b') ==
+              null &&
+          FieldDefinition.fromJson(field(pattern: r'a\.b')).validate('axb') ==
+              'PATTERN_MISMATCH',
+      'Escaped metacharacters were not treated as literals',
+    );
+    check(
+      FieldDefinition.fromJson(field(pattern: r'😀+')).validate('😀😀') == null,
+      'Safe matching did not handle Unicode scalar values',
+    );
+    check(
+      FieldDefinition.fromJson(
+            field(pattern: '[a-z]+', required: false),
+          ).validate('') ==
+          null,
+      'An absent optional pattern value was rejected',
+    );
+    check(
+      FieldDefinition.fromJson(field(pattern: 'a*'))
+              .validate(List.filled(4097, 'a').join()) ==
+          'PATTERN_INPUT_TOO_LONG',
+      'Pattern matching accepted an oversized input',
+    );
+    for (final unsupported in [
+      '(a)',
+      'a|b',
+      'a{1,3}',
+      '[z-a]',
+      'a**',
+      r'\d+',
+      '[abc',
+      '',
+      List.filled(129, 'a').join(),
+    ]) {
+      checkThrows(
+        () => FieldDefinition.fromJson(field(pattern: unsupported)),
+        'Malformed, unsupported, or oversized pattern was accepted: $unsupported',
+      );
+    }
+    checkThrows(
+      () => FieldDefinition.fromJson(
+        field(type: 'integer', pattern: '[0-9]+'),
+      ),
+      'A text pattern was accepted for a non-text field',
+    );
+  });
+
+  test('Cross-field comparisons validate bounded typed declarations', () {
+    final raw = changed(
+      (extensionBundleJson()['docTypes'] as List).single
+          as Map<String, dynamic>,
+    );
+    final fields = raw['fields'] as List;
+    for (final name in ['start', 'end']) {
+      fields.add({
+        'name': name,
+        'type': 'integer',
+        'required': false,
+        if (name == 'start') 'maxValue': 100,
+        if (name == 'end') 'maxValue': 50,
+        'label': name,
+        'labelKey': 'extension.example.asset.$name',
+      });
+    }
+    fields.add({
+      'name': 'name2',
+      'type': 'text',
+      'required': false,
+      'label': 'Name 2',
+      'labelKey': 'extension.example.asset.name2',
+    });
+    raw['crossFieldValidations'] = [
+      {
+        'field': 'end',
+        'operator': 'greaterThanOrEqual',
+        'otherField': 'start',
+      },
+    ];
+    final definition = DocTypeDefinition.fromJson(raw);
+    check(
+      definition.validatePayload(
+              {'name': 'Asset', 'start': 2, 'end': 2}).isEmpty &&
+          definition
+              .validatePayload({'name': 'Asset', 'start': 2, 'end': 3}).isEmpty,
+      'Inclusive cross-field boundaries or valid ordering were rejected',
+    );
+    check(
+      definition.validatePayload(
+              {'name': 'Asset', 'start': 3, 'end': 2}).contains(
+            'end:CROSS_FIELD_FAILURE:greaterThanOrEqual:start',
+          ) &&
+          definition.validatePayload({'name': 'Asset', 'end': 2},
+              partial: true).isEmpty,
+      'Cross-field error attribution or optional partial semantics failed',
+    );
+    check(
+      definition
+          .validatePayload({'name': 'Asset', 'start': 75, 'end': 50}).contains(
+              'end:CROSS_FIELD_FAILURE:greaterThanOrEqual:start'),
+      'Cross-field comparison was skipped because peer fields have different bounds',
+    );
+
+    final invalidUnknownField = changed(raw)
+      ..['crossFieldValidations'] = [
+        {'field': 'end', 'operator': 'greaterThan', 'otherField': 'missing'},
+      ];
+    checkThrows(
+      () => DocTypeDefinition.fromJson(invalidUnknownField),
+      'A cross-field rule referencing an unknown field was accepted',
+    );
+    final invalidTypePair = changed(raw)
+      ..['crossFieldValidations'] = [
+        {'field': 'end', 'operator': 'equals', 'otherField': 'name'},
+      ];
+    checkThrows(
+      () => DocTypeDefinition.fromJson(invalidTypePair),
+      'A cross-field rule comparing different types was accepted',
+    );
+    final invalidOperator = changed(raw)
+      ..['crossFieldValidations'] = [
+        {'field': 'name', 'operator': 'greaterThan', 'otherField': 'name2'},
+      ];
+    checkThrows(
+      () => DocTypeDefinition.fromJson(invalidOperator),
+      'An unsupported cross-field operator was accepted',
+    );
+    final invalidShape = changed(raw)
+      ..['crossFieldValidations'] = [
+        {
+          'field': 'end',
+          'operator': 'greaterThan',
+          'otherField': 'start',
+          'expression': 'arbitrary code',
+        },
+      ];
+    checkThrows(
+      () => DocTypeDefinition.fromJson(invalidShape),
+      'An unsupported cross-field rule property was accepted',
+    );
+    final tooMany = changed(raw)
+      ..['fields'] = [
+        ...(raw['fields'] as List),
+        for (var index = 0; index < 17; index++)
+          for (final fieldName in ['left$index', 'right$index'])
+            {
+              'name': fieldName,
+              'type': 'integer',
+              'required': false,
+              'label': fieldName,
+              'labelKey': 'extension.example.asset.$fieldName',
+            },
+      ]
+      ..['crossFieldValidations'] = [
+        for (var index = 0; index < 17; index++)
+          {
+            'field': 'left$index',
+            'operator': 'lessThan',
+            'otherField': 'right$index',
+          },
+        for (var index = 0; index < 16; index++)
+          {
+            'field': 'right$index',
+            'operator': 'greaterThanOrEqual',
+            'otherField': 'left$index',
+          },
+      ];
+    checkThrows(
+      () => DocTypeDefinition.fromJson(tooMany),
+      'An oversized cross-field rule list was accepted',
+    );
+  });
+
+  test('Extension bundles preserve pattern and cross-field metadata', () {
+    final source = extensionBundleJson();
+    final docType = (source['docTypes'] as List).single as Map<String, dynamic>;
+    final fields = List<Map<String, Object>>.from(docType['fields'] as List);
+    final nameField = Map<String, Object>.from(fields.first as Map)
+      ..['pattern'] = r'[A-Z][A-Za-z0-9 ]*';
+    fields[0] = nameField;
+    fields.addAll(<Map<String, Object>>[
+      {
+        'name': 'start',
+        'type': 'integer',
+        'required': false,
+        'label': 'Start',
+        'labelKey': 'extension.com_example_assets.asset.start',
+      },
+      {
+        'name': 'end',
+        'type': 'integer',
+        'required': false,
+        'label': 'End',
+        'labelKey': 'extension.com_example_assets.asset.end',
+      },
+    ]);
+    docType['fields'] = fields;
+    docType['crossFieldValidations'] = [
+      {
+        'field': 'end',
+        'operator': 'greaterThanOrEqual',
+        'otherField': 'start',
+      },
+    ];
+    (source['englishCatalog'] as Map<String, dynamic>)
+      ..['extension.com_example_assets.asset.start'] = 'Start'
+      ..['extension.com_example_assets.asset.end'] = 'End';
+
+    final encoded = ExtensionBundle.fromJson(source).toJson();
+    final roundTrip = ExtensionBundle.fromJson(encoded).toJson();
+    final resultDocType =
+        (roundTrip['docTypes'] as List).single as Map<String, dynamic>;
+    final resultFields = resultDocType['fields'] as List;
+    check(
+      (resultFields.first as Map<String, dynamic>)['pattern'] ==
+              r'[A-Z][A-Za-z0-9 ]*' &&
+          canonicalJson(resultDocType['crossFieldValidations']) ==
+              canonicalJson(docType['crossFieldValidations']),
+      'Extension package round-trip dropped validation metadata',
+    );
+  });
+
   test('Long text and table fields preserve their typed value shapes', () {
     final longText = FieldDefinition.fromJson({
       'name': 'notes',

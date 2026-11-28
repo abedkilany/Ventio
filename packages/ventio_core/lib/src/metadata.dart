@@ -1,6 +1,7 @@
 import 'contracts.dart';
 import 'business_operations.dart';
 import 'exact_decimal.dart';
+import 'safe_text_pattern.dart';
 
 final RegExp _docTypeIdentifier = RegExp(r'^[A-Z][A-Za-z0-9_]*$');
 final RegExp _docFieldIdentifier = RegExp(r'^[a-z][A-Za-z0-9_]*$');
@@ -26,6 +27,8 @@ class FieldDefinition {
   final num? minValue;
   final num? maxValue;
   final int? precision;
+  final String? pattern;
+  final SafeTextPattern? _compiledPattern;
   final Object? defaultValue;
   final String? defaultContext;
   final bool readOnly;
@@ -51,6 +54,8 @@ class FieldDefinition {
       this.minValue,
       this.maxValue,
       this.precision,
+      this.pattern,
+      SafeTextPattern? compiledPattern,
       this.defaultValue,
       this.defaultContext,
       this.readOnly = false,
@@ -61,7 +66,8 @@ class FieldDefinition {
       this.enumLabelKeys = const {},
       required this.referenceTo,
       this.childDocType,
-      this.calculation});
+      this.calculation})
+      : _compiledPattern = compiledPattern;
 
   bool get hasDefault => defaultContext != null || defaultValue != null;
 
@@ -168,6 +174,26 @@ class FieldDefinition {
         'INVALID_FIELD',
         'Precision must be between zero and nine and only applies to decimal fields',
       );
+    }
+    final rawPattern = json['pattern'];
+    String? pattern;
+    SafeTextPattern? compiledPattern;
+    if (json.containsKey('pattern')) {
+      if (rawPattern is! String || (type != 'text' && type != 'long_text')) {
+        throw const ContractError(
+          'INVALID_FIELD',
+          'Pattern validation requires a text field and a supported pattern.',
+        );
+      }
+      try {
+        compiledPattern = SafeTextPattern.parse(rawPattern);
+      } on FormatException {
+        throw const ContractError(
+          'INVALID_FIELD',
+          'Pattern validation syntax is malformed, unsupported, or oversized.',
+        );
+      }
+      pattern = rawPattern;
     }
     final rawDefault = json['default'];
     Object? defaultValue;
@@ -317,6 +343,8 @@ class FieldDefinition {
         minValue: minValue as num?,
         maxValue: maxValue as num?,
         precision: precision as int?,
+        pattern: pattern,
+        compiledPattern: compiledPattern,
         defaultValue: defaultValue,
         defaultContext: defaultContext,
         readOnly: readOnly,
@@ -353,6 +381,12 @@ class FieldDefinition {
         }
         if (maxLength != null && value.runes.length > maxLength!)
           return 'TOO_LONG';
+        if (_compiledPattern != null && value.isNotEmpty) {
+          if (value.runes.length > SafeTextPattern.maxInputScalars) {
+            return 'PATTERN_INPUT_TOO_LONG';
+          }
+          if (!_compiledPattern.matches(value)) return 'PATTERN_MISMATCH';
+        }
         return null;
       case 'table':
         if (value is! List ||
@@ -581,6 +615,103 @@ class DocTypeReferenceValue {
 
 final RegExp _messageKey = RegExp(r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$');
 
+class CrossFieldValidationRule {
+  const CrossFieldValidationRule({
+    required this.field,
+    required this.operator,
+    required this.otherField,
+  });
+
+  final String field;
+  final String operator;
+  final String otherField;
+
+  factory CrossFieldValidationRule.fromJson(Map<String, dynamic> json) {
+    const keys = {'field', 'operator', 'otherField'};
+    final field = requireString(json, 'field');
+    final operator = requireString(json, 'operator');
+    final otherField = requireString(json, 'otherField');
+    const operators = {
+      'equals',
+      'notEquals',
+      'greaterThan',
+      'greaterThanOrEqual',
+      'lessThan',
+      'lessThanOrEqual',
+    };
+    if (json.keys.toSet().difference(keys).isNotEmpty ||
+        keys.difference(json.keys.toSet()).isNotEmpty ||
+        !_docFieldIdentifier.hasMatch(field) ||
+        !_docFieldIdentifier.hasMatch(otherField) ||
+        field == otherField ||
+        !operators.contains(operator)) {
+      throw const ContractError(
+        'INVALID_VALIDATION_RULE',
+        'Cross-field comparison uses an unsupported bounded shape.',
+      );
+    }
+    return CrossFieldValidationRule(
+      field: field,
+      operator: operator,
+      otherField: otherField,
+    );
+  }
+
+  String get issueCode => 'CROSS_FIELD_FAILURE:$operator:$otherField';
+
+  bool fails(
+    Map<String, dynamic> values,
+    FieldDefinition target,
+    FieldDefinition other,
+  ) {
+    if (!values.containsKey(field) || !values.containsKey(otherField)) {
+      return false;
+    }
+    final left = values[field];
+    final right = values[otherField];
+    if (left == null || right == null) return false;
+    if (target.validate(left) != null || other.validate(right) != null) {
+      return false;
+    }
+    if (operator == 'equals') {
+      return !_equivalent(left, right, target.type);
+    }
+    if (operator == 'notEquals') {
+      return _equivalent(left, right, target.type);
+    }
+    final comparison = _compare(left, right, target.type);
+    return switch (operator) {
+      'greaterThan' => comparison <= 0,
+      'greaterThanOrEqual' => comparison < 0,
+      'lessThan' => comparison >= 0,
+      'lessThanOrEqual' => comparison > 0,
+      _ => true,
+    };
+  }
+
+  static bool _equivalent(Object left, Object right, String type) {
+    if (type == 'date' || type == 'datetime') {
+      return DateTime.parse(left as String).isAtSameMomentAs(
+        DateTime.parse(right as String),
+      );
+    }
+    return left == right;
+  }
+
+  static int _compare(Object left, Object right, String type) {
+    if (left is num && right is num) return left.compareTo(right);
+    if (type == 'date' || type == 'datetime') {
+      return DateTime.parse(left as String).compareTo(
+        DateTime.parse(right as String),
+      );
+    }
+    throw const ContractError(
+      'INVALID_VALIDATION_RULE',
+      'Cross-field values cannot be ordered with this operator.',
+    );
+  }
+}
+
 /// Bounded declarative configuration for a Host-assigned official number.
 /// Number allocation is a governed Host effect, never extension code.
 class DocumentNamingSeries {
@@ -660,6 +791,7 @@ class DocTypeDefinition {
   final List<DocTypeMigration> migrations;
   final DocumentNamingSeries? namingSeries;
   final List<BusinessOperationDefinition> businessOperations;
+  final List<CrossFieldValidationRule> crossFieldValidations;
 
   const DocTypeDefinition(
       {required this.name,
@@ -680,7 +812,8 @@ class DocTypeDefinition {
       this.pageOrder = 0,
       this.migrations = const [],
       this.namingSeries,
-      this.businessOperations = const []})
+      this.businessOperations = const [],
+      this.crossFieldValidations = const []})
       : pageTitle = pageTitle ?? label,
         pageTitleKey = pageTitleKey ?? labelKey;
 
@@ -703,6 +836,56 @@ class DocTypeDefinition {
     final fields = rawFields
         .map((field) => FieldDefinition.fromJson(requireMap(field, 'fields[]')))
         .toList();
+    final rawCrossFieldRules = json['crossFieldValidations'];
+    if (json.containsKey('crossFieldValidations') &&
+        rawCrossFieldRules is! List) {
+      throw const ContractError(
+        'INVALID_VALIDATION_RULE',
+        'crossFieldValidations must be a bounded list.',
+      );
+    }
+    final crossFieldValidations = rawCrossFieldRules == null
+        ? const <CrossFieldValidationRule>[]
+        : (rawCrossFieldRules as List)
+            .map((raw) => CrossFieldValidationRule.fromJson(
+                  requireMap(raw, 'crossFieldValidations[]'),
+                ))
+            .toList(growable: false);
+    if (crossFieldValidations.length > 32 ||
+        crossFieldValidations
+                .map((rule) =>
+                    '${rule.field}:${rule.operator}:${rule.otherField}')
+                .toSet()
+                .length !=
+            crossFieldValidations.length) {
+      throw const ContractError(
+        'INVALID_VALIDATION_RULE',
+        'Cross-field validation rules must be unique and limited to 32.',
+      );
+    }
+    final fieldsByName = {for (final field in fields) field.name: field};
+    for (final rule in crossFieldValidations) {
+      final target = fieldsByName[rule.field];
+      final other = fieldsByName[rule.otherField];
+      if (target == null || other == null || target.type != other.type) {
+        throw const ContractError(
+          'INVALID_VALIDATION_RULE',
+          'Cross-field rules require two known fields of the same type.',
+        );
+      }
+      final equalityOperator =
+          rule.operator == 'equals' || rule.operator == 'notEquals';
+      final comparableType = target.type == 'integer' ||
+          target.type == 'decimal' ||
+          target.type == 'date' ||
+          target.type == 'datetime';
+      if (target.type == 'table' || (!equalityOperator && !comparableType)) {
+        throw const ContractError(
+          'INVALID_VALIDATION_RULE',
+          'Cross-field operator is unsupported for the declared field type.',
+        );
+      }
+    }
     final kind = requireString(json, 'kind');
     if (!['operational', 'sensitive'].contains(kind)) {
       throw const ContractError('INVALID_DOCTYPE', 'Unknown DocType kind');
@@ -909,7 +1092,8 @@ class DocTypeDefinition {
         pageOrder: pageOrder,
         migrations: List.unmodifiable(migrations),
         namingSeries: namingSeries,
-        businessOperations: List.unmodifiable(businessOperations));
+        businessOperations: List.unmodifiable(businessOperations),
+        crossFieldValidations: List.unmodifiable(crossFieldValidations));
   }
 
   List<String> validatePayload(
@@ -928,6 +1112,15 @@ class DocTypeDefinition {
           : field.defaultValue;
       final issue = field.validate(value);
       if (issue != null) issues.add('${field.name}:$issue');
+    }
+    for (final rule in crossFieldValidations) {
+      final target = defined[rule.field];
+      final other = defined[rule.otherField];
+      if (target != null &&
+          other != null &&
+          rule.fails(payload, target, other)) {
+        issues.add('${rule.field}:${rule.issueCode}');
+      }
     }
     return issues;
   }

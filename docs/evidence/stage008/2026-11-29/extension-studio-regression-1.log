@@ -1,0 +1,79 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: Builder exports, reviews and installs a declarative package locally
+00:02 +1: Removal is blocked by unresolved extension commands
+00:03 +2: Extension Studio builds and exports a bounded report
+00:03 +3: Extension Studio builds and exports a declarative print format
+00:05 +4: Generated form round-trips long text and table rows
+00:05 +5: Typed child grid edits rows and queues the parent atomically
+00:07 +6: Generated form shows and queues provisional document names
+00:07 +7: Generated form applies defaults and enforces field precision
+00:07 +8: Generated forms display creation defaults and preserve historical omissions
+00:08 +9: Generated typed form preserves optional boolean states and explicit null defaults
+00:09 +10: Builder requires and saves decimal precision for new fields
+00:11 +11: Builder adds and reorders optional custom fields used by generated records
+00:12 +12: Builder verifies Host and saves an exact granted scope
+00:12 +13: Users administration entry depends on the Host user permission, not device mode
+00:13 +14: Host overview and role admin entries require exact scoped permissions
+00:13 +15: Host device entry follows scoped user permissions, independent of device role
+00:14 +16: local diagnostics and Host settings are available before authentication
+00:14 +17: Host Settings binds a legacy profile to the authenticated admin device
+00:15 +18: Host Settings rejects a mismatched saved device identity
+00:15 +19: Client enrollment entry is available without deriving permissions from device role
+00:15 +20: durable synchronization queue is available in the integrated app
+00:16 +21: Changed Host profile identity stops sync before queue attempts
+00:16 +22: Builder browses scoped approved packages and installs a draft
+00:16 +23: Builder creates, previews, activates and runs a generated DocType
+00:20 +24: Field editor configures Host-granted field permissions
+00:21 +25: DocType Builder authors a validated migration step
+00:21 +26: DocType Builder saves declarative numbering settings
+00:22 +27: Governed operation commands persist and recover from the local queue
+00:22 +28: DocType Builder authors a typed child DocType
+00:25 +29: Conflict review seeds a merge from the selected Host values
+00:25 +30: Dynamic records read from Host and stay branch scoped
+00:26 +31: Offline record saves enqueue a durable Host command
+00:27 +32: Host read denial hides cached records until an authorized refresh succeeds
+00:28 +33: Host field masks hide details and persist per identity
+00:28 +34: Startup recovers a saved record missing its queued command
+00:28 +35: Builder saves an explicitly selected extension dependency
+00:29 +36: Builder saves configured list columns and form order
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test:
+Bad state: No element
+
+When the exception was thrown, this was the stack:
+#0      Iterable.first (dart:core/iterable.dart:663:7)
+#1      _FirstFinderMixin.filter (package:flutter_test/src/finders.dart:1383:28)
+#3      Iterable.single (dart:core/iterable.dart:694:13)
+#4      WidgetController.element (package:flutter_test/src/controller.dart:888:30)
+#5      WidgetController.ensureVisible (package:flutter_test/src/controller.dart:2389:32)
+#6      main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:4633:18)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 2 frames from dart:async-patch and package:stack_trace)
+
+The test description was:
+  Builder saves configured list columns and form order
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:32 +36 -1: Builder saves configured list columns and form order [E]
+  Test failed. See exception logs above.
+  The test description was: Builder saves configured list columns and form order
+
+00:32 +36 -1: Generated details follow the configured detail fields
+00:33 +37 -1: Printing refreshes an accepted record from its exact Host scope
+Helvetica-Bold has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+00:33 +38 -1: Amend queues a local draft copy for a cancelled document
+00:33 +39 -1: The full builder setup flow fits a phone-sized viewport
+00:34 +40 -1: Generated record list and form fit a phone-sized viewport
+00:34 +41 -1: Generated forms follow configured order and preserve hidden values
+00:34 +42 -1: Standalone Extension Builder creates and runs local data with networking disabled
+00:47 +43 -1: (tearDownAll)
+00:47 +43 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder saves configured list columns and form order

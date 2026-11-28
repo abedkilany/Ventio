@@ -911,6 +911,71 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     );
   }
 
+  Map<String, dynamic> _visibleValidationValues() {
+    final values = <String, dynamic>{};
+    for (final field in _formFields) {
+      if (widget.record != null &&
+          !_effectiveReadableFields.contains(field.name)) {
+        continue;
+      }
+      if (field.type == 'boolean') {
+        values[field.name] = _booleans[field.name];
+      } else if (field.type == 'enum' || field.type == 'reference') {
+        values[field.name] = _selections[field.name];
+      } else if (field.type == 'table') {
+        continue;
+      } else {
+        final raw = _controllers[field.name]?.text.trim() ?? '';
+        if (raw.isEmpty) {
+          values[field.name] = null;
+        } else if (field.type == 'integer') {
+          values[field.name] = int.tryParse(raw);
+        } else if (field.type == 'decimal') {
+          values[field.name] = num.tryParse(raw);
+        } else {
+          values[field.name] = raw;
+        }
+      }
+    }
+    return values;
+  }
+
+  String? _crossFieldValidationMessage(FieldDefinition field) {
+    final values = _visibleValidationValues();
+    for (final rule in widget.definition.crossFieldValidations.where(
+      (rule) => rule.field == field.name,
+    )) {
+      final other = widget.definition.fields
+          .where((candidate) => candidate.name == rule.otherField)
+          .firstOrNull;
+      if (other == null ||
+          !values.containsKey(rule.otherField) ||
+          !rule.fails(values, field, other)) {
+        continue;
+      }
+      final messageKey = switch (rule.operator) {
+        'equals' => 'native.ui.cross_field_equals',
+        'notEquals' => 'native.ui.cross_field_not_equal',
+        'greaterThan' => 'native.ui.cross_field_greater_than',
+        'greaterThanOrEqual' => 'native.ui.cross_field_greater_than_or_equal',
+        'lessThan' => 'native.ui.cross_field_less_than',
+        'lessThanOrEqual' => 'native.ui.cross_field_less_than_or_equal',
+        _ => null,
+      };
+      if (messageKey == null) continue;
+      return context.ventioText(
+        messageKey,
+        params: {
+          'otherField': context.extensionMetadataText(
+            other.labelKey,
+            other.label,
+          ),
+        },
+      );
+    }
+    return null;
+  }
+
   Widget _fieldInput(FieldDefinition field, {required bool editable}) {
     if (field.type == 'table' && field.childDocType != null) {
       return _childRowsGrid(field, editable: editable);
@@ -918,9 +983,12 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     if (field.type == 'boolean') {
       return FormField<bool?>(
         initialValue: _booleans[field.name],
-        validator: (value) => field.required && value == null
-            ? context.ventioText('native.ui.select_boolean_value')
-            : null,
+        validator: (value) {
+          if (field.required && value == null) {
+            return context.ventioText('native.ui.select_boolean_value');
+          }
+          return _crossFieldValidationMessage(field);
+        },
         builder: (state) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -976,16 +1044,19 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         onChanged: widget.previewOnly || !editable
             ? null
             : (value) => setState(() => _selections[field.name] = value),
-        validator: (value) => field.required && value == null
-            ? context.ventioText(
-                'native.ui.select_field',
-                params: {
-                  'label': context
-                      .extensionMetadataText(field.labelKey, field.label)
-                      .toLowerCase(),
-                },
-              )
-            : null,
+        validator: (value) {
+          if (field.required && value == null) {
+            return context.ventioText(
+              'native.ui.select_field',
+              params: {
+                'label': context
+                    .extensionMetadataText(field.labelKey, field.label)
+                    .toLowerCase(),
+              },
+            );
+          }
+          return _crossFieldValidationMessage(field);
+        },
       );
     }
     if (field.type == 'reference') {
@@ -1025,12 +1096,15 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         onChanged: widget.previewOnly || !editable
             ? null
             : (value) => setState(() => _selections[field.name] = value),
-        validator: (value) => field.required && value == null
-            ? context.ventioText(
-                'native.ui.select_related_record',
-                params: {'doctype': field.referenceTo!},
-              )
-            : null,
+        validator: (value) {
+          if (field.required && value == null) {
+            return context.ventioText(
+              'native.ui.select_related_record',
+              params: {'doctype': field.referenceTo!},
+            );
+          }
+          return _crossFieldValidationMessage(field);
+        },
       );
     }
     final numericBounds = <String>[
@@ -1129,7 +1203,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
             },
           );
         }
-        if (raw.isEmpty) return null;
+        if (raw.isEmpty) return _crossFieldValidationMessage(field);
         if (field.type == 'text') {
           final issue = field.validate(raw);
           if (issue == 'TOO_SHORT') {
@@ -1143,6 +1217,12 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
               'native.ui.too_long',
               params: {'maxLength': field.maxLength!},
             );
+          }
+          if (issue == 'PATTERN_MISMATCH') {
+            return context.ventioText('native.ui.pattern_mismatch');
+          }
+          if (issue == 'PATTERN_INPUT_TOO_LONG') {
+            return context.ventioText('native.ui.pattern_input_too_long');
           }
         }
         if (field.type == 'long_text') {
@@ -1158,6 +1238,12 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
               'native.ui.too_long',
               params: {'maxLength': field.maxLength!},
             );
+          }
+          if (issue == 'PATTERN_MISMATCH') {
+            return context.ventioText('native.ui.pattern_mismatch');
+          }
+          if (issue == 'PATTERN_INPUT_TOO_LONG') {
+            return context.ventioText('native.ui.pattern_input_too_long');
           }
         }
         if (field.type == 'table') {
@@ -1175,7 +1261,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           if (parsed == null) {
             return context.ventioText('native.ui.enter_whole_number');
           }
-          return _numericValidationMessage(field, parsed);
+          final message = _numericValidationMessage(field, parsed);
+          return message ?? _crossFieldValidationMessage(field);
         }
         if (field.type == 'decimal') {
           final parsed = num.tryParse(raw);
@@ -1192,7 +1279,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
               params: {'precision': field.precision!},
             );
           }
-          return _numericValidationMessage(field, parsed);
+          final message = _numericValidationMessage(field, parsed);
+          return message ?? _crossFieldValidationMessage(field);
         }
         if (field.type == 'date' && field.validate(raw) != null) {
           return context.ventioText('native.ui.enter_valid_date');
@@ -1200,7 +1288,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         if (field.type == 'datetime' && field.validate(raw) != null) {
           return context.ventioText('native.ui.enter_valid_datetime');
         }
-        return null;
+        return _crossFieldValidationMessage(field);
       },
     );
   }

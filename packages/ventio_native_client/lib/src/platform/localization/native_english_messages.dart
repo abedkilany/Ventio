@@ -1555,4 +1555,38 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.no_applications_available': 'No applications available',
   'native.ui.sync_embedded_explanation':
       'Review local operations and Host confirmations.',
+  'native.ui.text_pattern': 'Text pattern (optional)',
+  'native.ui.safe_pattern_syntax_help':
+      'Full match: literals, ., character classes and ?, * or +. Groups and alternation are not supported.',
+  'native.ui.invalid_safe_text_pattern':
+      'Use a supported pattern up to 128 characters.',
+  'native.ui.pattern_mismatch':
+      'Enter a value that matches the required pattern.',
+  'native.ui.pattern_input_too_long':
+      'Use no more than 4,096 characters for this patterned value.',
+  'native.ui.cross_field_validation': 'Cross-field validation',
+  'native.ui.add_cross_field_rule': 'Add a cross-field rule',
+  'native.ui.cross_field_rules_compare_known_fields_without_scripts':
+      'Compare compatible fields with a bounded rule. No scripts are evaluated.',
+  'native.ui.no_cross_field_rules': 'No cross-field rules are configured.',
+  'native.ui.remove_cross_field_rule': 'Remove cross-field rule',
+  'native.ui.cross_field_rule_duplicate':
+      'That cross-field rule is already present.',
+  'native.ui.edit_cross_field_rule': 'Cross-field rule',
+  'native.ui.cross_field_rule_needs_compatible_fields':
+      'Add two compatible scalar fields before defining a comparison.',
+  'native.ui.validation_field': 'Field to validate',
+  'native.ui.validation_rule': 'Comparison',
+  'native.ui.compared_field': 'Compare with field',
+  'native.ui.cross_field_equals': 'This value must equal {otherField}.',
+  'native.ui.cross_field_not_equal':
+      'This value must differ from {otherField}.',
+  'native.ui.cross_field_greater_than':
+      'This value must be greater than {otherField}.',
+  'native.ui.cross_field_greater_than_or_equal':
+      'This value must be at least {otherField}.',
+  'native.ui.cross_field_less_than':
+      'This value must be less than {otherField}.',
+  'native.ui.cross_field_less_than_or_equal':
+      'This value must be no greater than {otherField}.',
 };

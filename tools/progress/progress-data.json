@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-28T23:46:14+02:00",
+  "updated_at": "2026-11-29T00:55:06+02:00",
   "active_stage": "008",
-  "active_task": "S008: audit data validation requirements and existing local enforcement",
-  "next_action": "Read the complete S008 specification and prerequisites; inventory Core metadata, SQLite persistence, generated forms and existing tests; define stable measurable acceptance assertions before implementation.",
+  "active_task": "S008: commit and push the verified local checkpoint after the clean staged diff check",
+  "next_action": "Commit the reviewed S008 changes on codex/stage000-control-center, push normally, and verify exact local/remote commit identities without moving main.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -578,7 +578,7 @@
       ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Automatically verified and pushed as 30968ce526a8715437315877654062c251dd5b33; continue in corrected roadmap order with S008 Data validation.",
+      "next_action": "Complete. S007 implementation/evidence checkpoint 30968ce was pushed; progress closure is synchronized at branch head 9c72b69.",
       "result_ref": "docs/verification/STAGE007_DEFAULT_VALUES_ACCEPTANCE.md",
       "updated_at": "2026-11-28T23:46:14+02:00"
     },
@@ -590,8 +590,8 @@
       "classification": "Essential",
       "group": 1,
       "order": 8,
-      "status": "AUDITING",
-      "evidence": "Stage 008 is opened in corrected execution order after verified prerequisites S005 and S007. Audit the complete Data validation specification, current local Core/SQLite/form implementation and affected tests before defining stable acceptance assertions. No S008 implementation changes have started.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "All six criteria pass after correction: Core 86/86; disk-backed Store acceptance 1/1; full LocalExtensionStore 52/52; full affected Extension Studio 44/44; zero failed/skipped on passing runs; Core and Flutter analyzers clean; final format check 11 files, 0 changes. See docs/evidence/stage008/2026-11-29/verification-summary.json.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -599,12 +599,78 @@
         "007"
       ],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S008-AC01",
+          "name": "Existing required, length, range, enum and type rules remain shared and enforceable at the local persistence boundary",
+          "status": "PASS",
+          "evidence": "Core shared type/required/length/range/enum boundary contracts passed in core-contract-tests-5.log (86/86); all 52 LocalExtensionStore regressions passed in store-regression-1.log, including direct local validation and persistence regressions."
+        },
+        {
+          "id": "S008-AC02",
+          "name": "A bounded safe pattern subset validates text fields; malformed, oversized and unsupported patterns are rejected",
+          "status": "PASS",
+          "evidence": "core-contract-tests-5.log covers supported/invalid/oversized bounded syntax and adversarial matcher cases; extension bundle round-trip and Builder author/edit persistence are proven by core-contract-tests-5.log and builder-form-focused-6.log."
+        },
+        {
+          "id": "S008-AC03",
+          "name": "Declarative cross-field comparisons validate known compatible fields, including partial updates against stored values",
+          "status": "PASS",
+          "evidence": "Each comparison side is validated against its own FieldDefinition. Core 86/86 and disk-backed partial-update acceptance 1/1 passed with different bounds; complete Store 52/52 and Extension Studio 44/44 passed; analyzers and formatter clean. See verification-summary.json."
+        },
+        {
+          "id": "S008-AC04",
+          "name": "Generated form and builder expose actionable field errors and author the supported validation metadata",
+          "status": "PASS",
+          "evidence": "builder-form-focused-6.log verified pattern author/edit, cross-field create/edit/remove/re-add, persisted metadata, actionable field errors and valid SQLite record save (1/1)."
+        },
+        {
+          "id": "S008-AC05",
+          "name": "Direct SQLite create/update APIs reject invalid records and transaction rollback preserves prior persisted data",
+          "status": "PASS",
+          "evidence": "A direct LocalExtensionStore caller bypassed UI, invalid pattern/cross-field create and partial update were rejected, record count and revision remained unchanged, and prior values survived on-disk database close/reopen in docs/evidence/stage008/2026-11-29/sqlite-validation-focused-2.log."
+        },
+        {
+          "id": "S008-AC06",
+          "name": "Boundary, malformed-rule, oversized-rule, persistence/reopen and focused regression suites pass with no uncounted skips",
+          "status": "PASS",
+          "evidence": "Each comparison side is validated against its own FieldDefinition. Core 86/86 and disk-backed partial-update acceptance 1/1 passed with different bounds; complete Store 52/52 and Extension Studio 44/44 passed; analyzers and formatter clean. See verification-summary.json."
+        }
+      ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Read the complete S008 specification and prerequisites; inventory Core metadata, SQLite persistence, generated forms and existing tests; define stable measurable acceptance assertions before implementation.",
-      "result_ref": "",
-      "updated_at": "2026-11-28T23:46:14+02:00"
+      "next_action": "Commit and push the verified S008 checkpoint; then open S009 in the approved order.",
+      "result_ref": "VENTIO_ROADMAP.md § Stage 008; docs/verification/STAGE008_DATA_VALIDATION_ACCEPTANCE.md; docs/evidence/stage008/2026-11-29/verification-summary.json.",
+      "updated_at": "2026-11-29T00:52:17+02:00",
+      "issues": [
+        {
+          "id": "S008-REG-EXTENSION-STUDIO-01",
+          "status": "RESOLVED",
+          "summary": "Full Extension Studio regression exited 1: 43 passed, 1 failed, 0 skipped. The existing configured list-columns/form-order test could not find its Name CheckboxListTile after the Builder UI changes.",
+          "evidence": "docs/evidence/stage008/2026-11-29/extension-studio-regression-1.log",
+          "next_action": "The focused formerly failing test passed 1/1; run the full affected Extension Studio regression file.",
+          "resolution": "The test now scrolls to the list-columns heading before locating the lazy CheckboxListTile; focused test passed 1/1 and the complete Extension Studio suite passed 44/44, 0 skipped.",
+          "resolution_evidence": "docs/evidence/stage008/2026-11-29/builder-layout-regression-retry-2.log; docs/evidence/stage008/2026-11-29/extension-studio-regression-2.log"
+        },
+        {
+          "id": "S008-EVIDENCE-GITIGNORE-01",
+          "status": "RESOLVED",
+          "summary": "S008 command transcripts are excluded by the repository-wide *.log ignore rule, so successful and failed verification evidence would be missing from a checkpoint.",
+          "evidence": ".gitignore:8 and git check-ignore -v docs/evidence/stage008/2026-11-29/extension-studio-regression-2.log",
+          "next_action": "Add a narrowly scoped S008 evidence exception and commit the reproducible transcript/result summary.",
+          "resolution": "Added the narrowly scoped !docs/evidence/stage008/**/*.log exception and created a machine-readable verification summary.",
+          "resolution_evidence": " .gitignore; docs/evidence/stage008/2026-11-29/verification-summary.json"
+        },
+        {
+          "id": "S008-CROSSFIELD-PEER-CONSTRAINT-01",
+          "status": "RESOLVED",
+          "summary": "Cross-field rule evaluation uses the target FieldDefinition to validate both peer values. Different individual bounds can cause a valid peer value to skip the cross-field comparison, allowing an invalid relation.",
+          "evidence": "Code review of CrossFieldValidationRule.fails in packages/ventio_core/lib/src/metadata.dart and its call in DocTypeDefinition.validatePayload.",
+          "next_action": "Verify all call sites compile, then rerun Native analysis and the complete Extension Studio suite.",
+          "resolution_evidence": "docs/evidence/stage008/2026-11-29/core-contract-tests-peer-bounds-1.log; docs/evidence/stage008/2026-11-29/sqlite-peer-bounds-regression-1.log; docs/evidence/stage008/2026-11-29/store-regression-peer-bounds-1.log; docs/evidence/stage008/2026-11-29/extension-studio-regression-peer-bounds-2.log",
+          "resolution": "CrossFieldValidationRule.fails now accepts both definitions and validates each side with its own constraints. Core and on-disk partial-update regressions plus full Store and Extension Studio suites pass."
+        }
+      ]
     },
     {
       "id": "009",
@@ -746,12 +812,58 @@
       "baseline_score": null,
       "prerequisites": [],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S015-AC01",
+          "name": "Authorized upload/read/reopen preserves safe metadata, bytes and SHA-256",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S015-AC02",
+          "name": "Invalid names/path traversal, types, executables, per-file size and quota fail closed",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S015-AC03",
+          "name": "Service-boundary authorization protects upload/read/export/remove",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S015-AC04",
+          "name": "Interrupted writes/recovery leave no accessible orphan and preserve valid files",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S015-AC05",
+          "name": "Missing/corrupt attachment data is detected without false reads",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S015-AC06",
+          "name": "Removal and record-deletion policy are explicit and tested",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S015-AC07",
+          "name": "Controlled export is explicit and never launches files or commands",
+          "status": "PENDING",
+          "evidence": null
+        }
+      ],
       "limitations": [],
       "obligations": [],
-      "next_action": "",
+      "next_action": "ChatGPT assignment is prepared and stage is reserved; implementation has not launched.",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": "2026-11-29T00:36:00+02:00",
+      "assigned_worker": "ChatGPT Worker",
+      "assignment_status": "RESERVED_PROMPT_READY",
+      "assignment_ref": "docs/coordination/STAGE015_CHATGPT_ASSIGNMENT.md"
     },
     {
       "id": "016",
@@ -803,18 +915,62 @@
       "classification": "Essential",
       "group": 1,
       "order": 18,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "IMPLEMENTING",
+      "evidence": "Cloud Worker contribution is present on codex/cloud-s018-system-settings at a7ec73ac433845d5e25d133374ff4f94e83cbf48, parented by authorized base 9c72b69a749fc5ed9260b18c918bb9a6a512af1b. It is reported implementation awaiting lead review, integration, and independent verification; not AUTO-VERIFIED.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S018-AC01",
+          "name": "Typed scoped defaults and durable set/read/reopen",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S018-AC02",
+          "name": "Invalid values and missing/unsupported version fail without mutation",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S018-AC03",
+          "name": "Explicit reset atomically restores defaults without silent secret deletion",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S018-AC04",
+          "name": "Post-commit history hook contains scope/keys and excludes values/secrets",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S018-AC05",
+          "name": "Secret storage is separate and redaction is verified",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S018-AC06",
+          "name": "Administrative settings enforce service-boundary authorization",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S018-AC07",
+          "name": "Standalone offline settings UI and failure states are available",
+          "status": "PENDING",
+          "evidence": null
+        }
+      ],
       "limitations": [],
       "obligations": [],
-      "next_action": "",
+      "next_action": "Review remote implementation and evidence at a7ec73ac433845d5e25d133374ff4f94e83cbf48; integrate only after scope/security review and independent verification.",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": "2026-11-29T00:36:00+02:00",
+      "assigned_worker": "Cloud Worker"
     },
     {
       "id": "019",
@@ -3002,13 +3158,46 @@
     }
   ],
   "tests": {
-    "passed": 51,
+    "passed": 52,
     "failed": 0,
     "skipped": 0,
-    "total": 51,
-    "run_id": "S007 final LocalExtensionStore suite; all component suite results are recorded in runs"
+    "total": 52,
+    "run_id": "S008 LocalExtensionStore regression file"
   },
   "runs": [
+    {
+      "stage": "008",
+      "command": "flutter test --no-pub test/application_manager/extension_store_test.dart --plain-name \"Patterns and cross-field rules reject direct SQLite writes atomically\" --reporter expanded --timeout 180s",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "The on-disk LocalExtensionStore acceptance case passed invalid create/pattern, invalid cross-field create, cross-field violation from a one-field update patch, transaction rollback, record count/revision preservation and database reopen. Transcript: docs/evidence/stage008/2026-11-29/sqlite-validation-focused-2.log. The initial test compilation defect is recorded separately in the following FAIL run entry.",
+      "time": "2026-11-29T00:05:03+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "flutter test --no-pub test/application_manager/extension_store_test.dart --plain-name \"Patterns and cross-field rules reject direct SQLite writes atomically\" --reporter expanded --timeout 180s",
+      "status": "FAIL",
+      "exit": 1,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "detail": "Test compilation failed because ExtensionStoreException has a message field and no details getter; no test case executed. This is a test-code defect, not evidence of a product failure. Preserved transcript: docs/evidence/stage008/2026-11-29/sqlite-validation-focused-1.log.",
+      "time": "2026-11-29T00:02:22+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "dart run test/all_tests.dart (packages/ventio_core)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 85,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Core contract runner passed 85/85 with no skips, including new safe-pattern parser/matcher and cross-field metadata/evaluation assertions. Transcript: docs/evidence/stage008/2026-11-28/core-contract-tests-1.log.",
+      "time": "2026-11-29T00:00:08+02:00"
+    },
     {
       "stage": "005",
       "command": "dart format --output=none --set-exit-if-changed <six changed Dart files>, rerun21",
@@ -4140,6 +4329,248 @@
       "skipped": 0,
       "detail": "Local HEAD and origin/codex/stage000-control-center exactly equal 30968ce526a8715437315877654062c251dd5b33; origin/main remains 10479eb7b017b91b0952b43dc7a95bd1031457ee. Identity transcript: docs/evidence/stage007/2026-11-28/git-remote-checkpoint.log.",
       "time": "2026-11-28T23:45:42+02:00"
+    },
+    {
+      "stage": "007",
+      "command": "git push origin codex/stage000-control-center",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Progress-closure push succeeded. Local HEAD and origin/codex/stage000-control-center both equal 9c72b69a749fc5ed9260b18c918bb9a6a512af1b; origin/main remains 10479eb7b017b91b0952b43dc7a95bd1031457ee.",
+      "time": "2026-11-28T23:47:22+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "dart format packages/ventio_core/lib/src/safe_text_pattern.dart packages/ventio_core/lib/src/metadata.dart packages/ventio_core/lib/src/extension_bundle.dart packages/ventio_core/lib/ventio_core.dart packages/ventio_core/test/all_tests.dart packages/ventio_native_client/lib/src/application_builder/parts/doctype_builder.part.dart packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart packages/ventio_native_client/lib/src/application_runtime/parts/dynamic_record_pages.part.dart packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart packages/ventio_native_client/test/application_manager/extension_store_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Dart formatter completed successfully; 10 files inspected, 2 Builder/localization files formatted, 8 unchanged.",
+      "time": "2026-11-29T00:13:24+02:00"
+    },
+    {
+      "stage": "018",
+      "command": "python .\\tools\\progress\\build_dashboard.py",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Dashboard generator validated and regenerated root Progress.html with two worker cards, stage acceptance statuses, planned branch/commit state, pending integration, and timestamp-derived duration/throughput; 123 stage records retained.",
+      "time": "2026-11-29T00:18:53+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "dart format packages/ventio_core/test/all_tests.dart packages/ventio_native_client/test/application_builder/extension_studio_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Formatter completed; 2 test files inspected and the Extension Studio acceptance test formatted; Core test harness unchanged by formatter.",
+      "time": "2026-11-29T00:19:11+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "dart run test/all_tests.dart (packages/ventio_core)",
+      "status": "FAIL",
+      "exit": 255,
+      "passed": 85,
+      "failed": 1,
+      "skipped": 0,
+      "detail": "The new Extension bundles preserve pattern and cross-field metadata round-trip assertion failed with a runtime Map<String,dynamic> to Map<String,Object> cast. Other 85 Core contract cases passed. Full transcript: docs/evidence/stage008/2026-11-29/core-contract-tests-2.log. Root cause is under investigation.",
+      "time": "2026-11-29T00:19:41+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "dart run test/all_tests.dart (packages/ventio_core)",
+      "status": "FAIL",
+      "exit": 255,
+      "passed": 85,
+      "failed": 1,
+      "skipped": 0,
+      "detail": "After fixing the first map assignment type, the new bundle round-trip assertion still failed because the fixture passed List<dynamic> to a typed addAll. 85 other Core contract tests passed. Transcript: docs/evidence/stage008/2026-11-29/core-contract-tests-3.log. Correct fixture collection typing; no acceptance criterion passes from this rerun.",
+      "time": "2026-11-29T00:21:11+02:00"
+    },
+    {
+      "stage": "018",
+      "command": "git ls-remote --heads origin codex/cloud-s018-system-settings",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Read-only remote check completed; no matching branch ref was visible at this timestamp. This does not contradict the owner-reported running task and does not prove any worker progress.",
+      "time": "2026-11-29T00:21:35+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "dart format test/all_tests.dart (packages/ventio_core)",
+      "status": "FAIL",
+      "exit": 1,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "detail": "Formatter could not parse line 962: the typed-list constructor was written as <Map<String,Object>>.from instead of List<Map<String,Object>>.from. No files were formatted; Core was not run in this attempt. Correct syntax before retry.",
+      "time": "2026-11-29T00:21:52+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "dart format test/all_tests.dart (packages/ventio_core)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Formatter completed with no changes after fixing typed-list syntax.",
+      "time": "2026-11-29T00:22:26+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "dart run test/all_tests.dart (packages/ventio_core)",
+      "status": "FAIL",
+      "exit": 255,
+      "passed": 85,
+      "failed": 1,
+      "skipped": 0,
+      "detail": "Core harness reached the new round-trip assertion; package parsing/serialization completed, but the test compared separately decoded maps with identity equality. Failure: “Extension package round-trip dropped validation metadata.” Transcript: docs/evidence/stage008/2026-11-29/core-contract-tests-4.log. Change assertion to compare canonical JSON; do not weaken metadata checks.",
+      "time": "2026-11-29T00:22:26+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "dart format test/all_tests.dart (packages/ventio_core)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Formatter passed with no changes after canonical JSON round-trip assertion update.",
+      "time": "2026-11-29T00:23:02+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "dart run test/all_tests.dart (packages/ventio_core)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Expanded Core contract harness passed 86/86. Added extension bundle round-trip proved pattern and crossFieldValidations survive canonical serialization. Transcript: docs/evidence/stage008/2026-11-29/core-contract-tests-5.log. Previous fixture/type and map-identity failures remain preserved in earlier logs.",
+      "time": "2026-11-29T00:23:02+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "flutter test --no-pub test/application_builder/extension_studio_test.dart --plain-name \"Builder creates, previews, activates and runs a generated DocType\" --reporter expanded --timeout 180s",
+      "status": "FAIL",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "detail": "Test failed during application localization fallback registration before the widget test body ran: INVALID_MESSAGE_KEY for native.ui.cross_field_notEquals. The uppercase operator-derived key violates the English catalog grammar. Full transcript: docs/evidence/stage008/2026-11-29/builder-form-focused-1.log. Normalize operator message keys and rerun; no Builder acceptance assertions executed.",
+      "time": "2026-11-29T00:23:49+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "flutter test --no-pub test/application_builder/extension_studio_test.dart --plain-name \"Builder creates, previews, activates and runs a generated DocType\" --reporter expanded --timeout 180s",
+      "status": "FAIL",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "detail": "After the localization fix, the test reached the rule editor but found no dropdowns: it initialized the target to the first scalar field (text) with no same-type partner, although two integer fields were available. The dialog rendered its “compatible fields” empty state. Transcript: docs/evidence/stage008/2026-11-29/builder-form-focused-2.log. Fix target initialization to choose a field with a compatible peer; no acceptance assertions completed.",
+      "time": "2026-11-29T00:25:11+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "flutter test --no-pub test/application_builder/extension_studio_test.dart --plain-name \"Builder creates, previews, activates and runs a generated DocType\" --reporter expanded --timeout 180s",
+      "status": "FAIL",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "detail": "The corrected rule editor opened and the Builder saved the rule and pattern. Test then failed at the old assertion that the last field was quantity; the new minimum field is last, so quantity.minValue was null. Update the test to select fields by name. Transcript: docs/evidence/stage008/2026-11-29/builder-form-focused-3.log.",
+      "time": "2026-11-29T00:26:09+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "dart format packages/ventio_native_client/lib/src/application_builder/parts/doctype_builder.part.dart packages/ventio_native_client/lib/src/application_runtime/parts/dynamic_record_pages.part.dart packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart packages/ventio_native_client/test/application_builder/extension_studio_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Formatter completed; 4 files inspected and only doctype_builder.part.dart required changes after compatible-peer initialization fix.",
+      "time": "2026-11-29T00:27:48+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "flutter test --no-pub test/application_builder/extension_studio_test.dart --plain-name \"Builder creates, previews, activates and runs a generated DocType\" --reporter expanded --timeout 180s",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Focused widget integration passed 1/1. Builder saved a safe text pattern and quantity>=minimum rule, generated form surfaced required-length, pattern, numeric-bound and cross-field messages, and valid local record persisted. Transcript: docs/evidence/stage008/2026-11-29/builder-form-focused-4.log. AC04 edit/removal interaction assertions remain to be added before full AC closure.",
+      "time": "2026-11-29T00:27:48+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "flutter test --no-pub test/application_builder/extension_studio_test.dart --plain-name \"Builder creates, previews, activates and runs a generated DocType\" --reporter expanded --timeout 180s",
+      "status": "FAIL",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "detail": "The test edited the pattern, edited the cross-field operator, removed the rule and asserted the empty state. After card collapse, Add a cross-field rule was scrolled under the app bar; Flutter warned the tap missed (global y=37), then the test found no dialog dropdowns. This is an interaction-position issue in the test; explicitly reposition the Builder scroll viewport before tapping. Transcript: docs/evidence/stage008/2026-11-29/builder-form-focused-5.log.",
+      "time": "2026-11-29T00:29:38+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "dart format test/application_builder/extension_studio_test.dart (packages/ventio_native_client)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Formatter completed after adding explicit edit/remove interactions; 1 test file formatted.",
+      "time": "2026-11-29T00:30:39+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "flutter test --no-pub test/application_builder/extension_studio_test.dart --plain-name \"Builder creates, previews, activates and runs a generated DocType\" --reporter expanded --timeout 180s",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Focused widget integration passed 1/1 with no skips. Verified safe pattern creation/edit, cross-field rule create/edit/remove/re-add, saved metadata, required/length/pattern/range/cross-field messages, and valid local record persistence. Transcript: docs/evidence/stage008/2026-11-29/builder-form-focused-6.log.",
+      "time": "2026-11-29T00:30:39+02:00"
+    },
+    {
+      "stage": "018",
+      "command": "git ls-remote --heads origin codex/cloud-s018-system-settings; git fetch origin codex/cloud-s018-system-settings",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Remote branch is visible and fetched for read-only review. Observed tip: a7ec73ac433845d5e25d133374ff4f94e83cbf48. Diff contains seven files; no integration or AUTO-VERIFIED status yet.",
+      "time": "2026-11-29T00:31:35+02:00"
+    },
+    {
+      "stage": "008",
+      "command": "flutter test --no-pub test/application_manager/extension_store_test.dart --reporter expanded --timeout 180s",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 52,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "All 52 LocalExtensionStore tests passed on the current S008 working tree, including direct validation/rollback/reopen and existing constraints, numeric validation, schema and owner-bound overlay regressions. Transcript: docs/evidence/stage008/2026-11-29/store-regression-1.log.",
+      "time": "2026-11-29T00:36:00+02:00"
     }
   ],
   "issues": [
@@ -4345,6 +4776,48 @@
       "stage": "007",
       "detail": "Resolved in the widget harness: Store close/reopen now runs inside tester.runAsync, and each root MaterialApp gets a fresh UniqueKey. The isolated generated-form test passed 1/1 and confirmed historic omission plus exact injected-clock display.",
       "evidence": "docs/evidence/stage007/2026-11-28/form-isolated-4.log"
+    },
+    {
+      "title": "لم يتوفر مشغّل لإنشاء مهمة Codex Cloud",
+      "status": "RESOLVED",
+      "stage": "018",
+      "detail": "أفاد المالك أنه أطلق S018 يدويًا؛ زال مانع الإطلاق. يبقى التحقق من ظهور الفرع البعيد والمتابعة عبر Git. لا توجد بعد بيانات فرع/التزام مؤكدة.",
+      "evidence": "نتيجة list_cloud_environments أعادت Ventio status=ready/runnable=true؛ مخطط create_thread لا يحتوي cloud target؛ AGENTS computer-use skill يمنع التحكم بواجهة Codex."
+    },
+    {
+      "title": "S008 round-trip test compared rule maps by identity",
+      "status": "RESOLVED",
+      "stage": "008",
+      "detail": "Resolved in the test assertion by comparing canonical JSON rather than Map identity. The package round-trip now passes and preserves both pattern and cross-field metadata.",
+      "evidence": "docs/evidence/stage008/2026-11-29/core-contract-tests-4.log"
+    },
+    {
+      "title": "S008 cross-field message key violates localization key grammar",
+      "status": "RESOLVED",
+      "stage": "008",
+      "detail": "Resolved with explicit lowercase message keys; the focused widget integration now passes.",
+      "evidence": "docs/evidence/stage008/2026-11-29/builder-form-focused-1.log"
+    },
+    {
+      "title": "S008 cross-field rule editor selects an incompatible initial target",
+      "status": "RESOLVED",
+      "stage": "008",
+      "detail": "Resolved by selecting an initial field with a compatible peer; focused Builder test now reaches save and form runtime.",
+      "evidence": "docs/evidence/stage008/2026-11-29/builder-form-focused-2.log"
+    },
+    {
+      "title": "S008 Builder test assumed quantity remained the last field",
+      "status": "RESOLVED",
+      "stage": "008",
+      "detail": "Resolved by selecting stored Builder fields by name rather than assuming the quantity field remains last.",
+      "evidence": "docs/evidence/stage008/2026-11-29/builder-form-focused-3.log"
+    },
+    {
+      "title": "S008 Builder edit/remove test missed add button after card collapsed",
+      "status": "RESOLVED",
+      "stage": "008",
+      "detail": "Resolved in the test harness by scrolling the DocTypeBuilderPage viewport below the app bar before the second add action; the full focused edit/remove/form test passed without warnings.",
+      "evidence": "docs/evidence/stage008/2026-11-29/builder-form-focused-5.log"
     }
   ],
   "events": [
@@ -5921,6 +6394,488 @@
       "stage": "007",
       "title": "اكتمل التحقق التلقائي من S007 وطابق الالتزام البعيد",
       "detail": "اجتازت معايير S007 الستة، ورُفع الالتزام 30968ce526a8715437315877654062c251dd5b33. أثبت ls-remote تطابق HEAD والفرع البعيد وبقاء main دون تغيير. انتقل التنفيذ إلى تدقيق S008 Data validation وفق الترتيب المصحح."
+    },
+    {
+      "time": "2026-11-28T23:47:22+02:00",
+      "stage": "007",
+      "title": "حُفظت لوحة S007 المعتمدة في التزام الإغلاق المحلي",
+      "detail": "أُنشئ التزام تحديث اللوحة وسجل checkpoint وفتح S008: 9c72b69a749fc5ed9260b18c918bb9a6a512af1b. الالتزام الوظيفي S007 30968ce سبق دفعه والتحقق منه؛ يجري الآن دفع سجل الإغلاق."
+    },
+    {
+      "time": "2026-11-29T00:02:22+02:00",
+      "stage": "008",
+      "title": "كُشف خطأ ترجمة في اختبار SQLite قبل تنفيذ الحالات",
+      "detail": "انتهى أمر Flutter بخروج 1 أثناء تحميل الاختبار لأن ExtensionStoreException تعرض message لا details؛ لم تنفذ أي حالة، ولا يُسجل ذلك كفشل منتج أو نتيجة قبول. حُفظ السجل sqlite-validation-focused-1.log، ويجري تصحيح خاصية assertion ثم ستعاد المجموعة المركّزة."
+    },
+    {
+      "time": "2026-11-29T00:05:03+02:00",
+      "stage": "008",
+      "title": "اجتاز مسار SQLite المباشر اختبار النمط والمقارنة",
+      "detail": "بعد تصحيح اختبار compile، نجح الاختبار المركّز 1/1 بلا تخطٍ. رفض المخزن إنشاءً بمخالفة نمط وإنشاءً بمقارنة cross-field غير صالحة، ورفض patch جزئيًا خالف القيمة المخزنة، مع حفظ القيم والمراجعة والعدد بعد إغلاق SQLite وإعادة فتحها. الانتقال إلى واجهة Builder والنموذج؛ فشل الترجمة الأول محفوظ كسجل تاريخي."
+    },
+    {
+      "time": "2026-11-29T00:13:24+02:00",
+      "stage": "008",
+      "title": "اكتمل تنسيق تكامل Builder والنموذج وبدأ التحقق المتأثر",
+      "detail": "اكتمل dart format لخمس حزم من ملفات Core وFlutter واختبار المخزن، خروج 0؛ فُق ملفا Builder ورسائل الواجهة وأُعيد تنسيقُهما، وبقيت ثمانية ملفات بلا تغييرات. يبدأ الآن تشغيل عقود Core واختبارات Builder والنموذج المتأثرة قبل التحليل النهائي."
+    },
+    {
+      "time": "2026-11-29T00:17:14+02:00",
+      "stage": "018",
+      "title": "تأكد تعذر إطلاق عامل Cloud بهذه الجلسة وسُجل العائق",
+      "detail": "بيئة Ventio محفوظة وجاهزة، لكن واجهات Codex المتاحة لا تعرض سوى جرد البيئات ولا تدعم إنشاء مهمة Cloud؛ إنشاء thread يدعم local/worktree فقط، وتعليمات التحكم بالكمبيوتر تمنع أتمتة واجهة Codex. لم يُطلق العامل أو يُنشأ فرع؛ يستمر S008 محليًا والتكليف محفوظ للإطلاق عند توفر المسار."
+    },
+    {
+      "time": "2026-11-29T00:18:53+02:00",
+      "stage": "018",
+      "title": "أضيف عرض حالة العمل المتوازي والدمج المعلّق إلى لوحة التقدم",
+      "detail": "حُفظ تكليف S018 في docs/coordination/STAGE018_CLOUD_ASSIGNMENT.md، وأضيفت بطاقتا Local Lead وCloud Worker ومعايير S018 المعلقة والفرع المخطط والدمج المنتظر ومقاييس مشتقة من الطوابع المسجلة. اجتاز build_dashboard.py التحقق وأعاد توليد Progress.html؛ لم يُطلق عامل Cloud."
+    },
+    {
+      "time": "2026-11-29T00:19:11+02:00",
+      "stage": "008",
+      "title": "أضيفت تغطية حفظ قواعد التحقق في الحزمة وواجهة Builder وبدأ الاختبار",
+      "detail": "أضيف اختبار round-trip لحزمة الامتداد، ووسّع اختبار Builder والنموذج للتحقق من تحرير النمط وقاعدة cross-field وحفظهما وظهور أخطاء الحقول للمستخدم. اكتمل dart format لملفي الاختبار بخروج 0؛ لم تصدر نتائج الاختبارات الموسعة بعد."
+    },
+    {
+      "time": "2026-11-29T00:19:41+02:00",
+      "stage": "008",
+      "title": "كشف Core إخفاقًا في اختبار round-trip الجديد وحُفظ السجل",
+      "detail": "اجتازت 85 حالة Core، وأخفق الاختبار الجديد لحفظ نمط وقواعد cross-field في حزمة الامتداد بخطأ cast بين Map<String,dynamic> وMap<String,Object>؛ الخروج 255. السجل الكامل محفوظ في core-contract-tests-2.log، والسبب لم يُحسم بعد."
+    },
+    {
+      "time": "2026-11-29T00:20:28+02:00",
+      "stage": "008",
+      "title": "عُزل إخفاق round-trip إلى نوع الخريطة في fixture وصُحح",
+      "detail": "كان الاختبار يضع Map<String,dynamic> داخل قائمة fixture ذات عنصر Map<String,Object>؛ لا يدل ذلك وحده على عيب في المُسلسِل. حُوّل الحقل إلى Map<String,Object> صراحة مع الاحتفاظ بالتحقق، وسيعاد التنسيق وتشغيل عقود Core."
+    },
+    {
+      "time": "2026-11-29T00:21:11+02:00",
+      "stage": "018",
+      "title": "أكد المالك إطلاق عامل S018 يدويًا وبدأت متابعة الفرع",
+      "detail": "سُجل العامل كقيد التنفيذ بحسب تأكيد المالك. الفرع والتزامه لم يُرصدَا بعد؛ ستتم متابعة codex/cloud-s018-system-settings عبر GitHub دون اعتبار أي تنفيذ مكتملًا قبل ظهور أدلة."
+    },
+    {
+      "time": "2026-11-29T00:21:11+02:00",
+      "stage": "008",
+      "title": "تكرر إخفاق round-trip بسبب نوع قائمة fixture بعد إصلاح النوع الأول",
+      "detail": "أظهر core-contract-tests-3.log نتيجة 85 نجاحًا وحالة واحدة فاشلة؛ صار الخطأ List<dynamic> إلى Iterable<Map<String,Object>> عند addAll للحقول. السبب ما زال محصورًا في fixture الاختبار قيد التصحيح؛ حفظ السجل ويعاد ضبط نوع القائمة صراحة."
+    },
+    {
+      "time": "2026-11-29T00:21:35+02:00",
+      "stage": "018",
+      "title": "لم يظهر فرع S018 في أول فحص بعيد",
+      "detail": "اكتمل git ls-remote --heads origin codex/cloud-s018-system-settings بخروج 0 ولم يُرجع ref مطابقًا. هذا لا ينفي تأكيد المالك إطلاق العامل، ولا يثبت تقدمًا؛ ستستمر المتابعة بالتزامن مع S008."
+    },
+    {
+      "time": "2026-11-29T00:21:52+02:00",
+      "stage": "008",
+      "title": "رُصد خطأ صياغة Dart في تصحيح قائمة fixture",
+      "detail": "فشل dart format بخروج 1 عند line 962 لأن منشئ القائمة المكتوب <Map<String,Object>>.from صياغة غير صالحة؛ لم تُنسق ملفات ولم تُشغل اختبارات. سيُستبدل بـ List<Map<String,Object>>.from ثم تعاد الفحوص."
+    },
+    {
+      "time": "2026-11-29T00:22:26+02:00",
+      "stage": "008",
+      "title": "حُسم نوع قائمة fixture وبقيت مقارنة خرائط الهوية في assertion",
+      "detail": "اجتاز التنسيق بعد إصلاح صيغة القائمة. انتهى Core بـ85 نجاحًا وواحدة فاشلة؛ لم يسقط serializer metadata، بل قارن الاختبار map منفصلة بالهوية. سيستخدم canonical JSON لمقارنة rule exact ثم يعاد تشغيل Core."
+    },
+    {
+      "time": "2026-11-29T00:23:02+02:00",
+      "stage": "008",
+      "title": "اجتاز Core 86 عقدًا وتأكد round-trip للحزمة",
+      "detail": "بعد تصحيح نوع fixture ومقارنة خرائط cross-field عبر canonical JSON، اجتاز مشغل Core 86/86 بخروج 0 ودون تخطٍ. أثبت round-trip حفظ pattern وcrossFieldValidations؛ السجلات السابقة محفوظة. يبدأ الآن اختبار Builder والنموذج المركّز."
+    },
+    {
+      "time": "2026-11-29T00:23:49+02:00",
+      "stage": "008",
+      "title": "فشل تركيب واجهة Builder بسبب مفتاح ترجمة بحروف كبيرة",
+      "detail": "فشل الاختبار المركّز قبل جسمه مع INVALID_MESSAGE_KEY لـ native.ui.cross_field_notEquals؛ قواعد الترجمة تشترط مفاتيح lowercase. حُفظ builder-form-focused-1.log؛ ستُربط operators بمفاتيح ثابتة lowercase ثم يعاد التشغيل."
+    },
+    {
+      "time": "2026-11-29T00:24:12+02:00",
+      "stage": "008",
+      "title": "رُبطت أسماء operators بمفاتيح ترجمة lowercase صريحة",
+      "detail": "استُبدل تركيب مفتاح الرسالة من rule.operator camel-case بخريطة صريحة من المقارنات الست إلى مفاتيح lowercase قانونية، وأُعيدت تسمية الرسائل الإنجليزية دون تغيير نصها. الإصلاح لم يتحقق بعد؛ يبدأ formatter ثم يعاد الاختبار المركّز."
+    },
+    {
+      "time": "2026-11-29T00:25:11+02:00",
+      "stage": "008",
+      "title": "تجاوزت الواجهة خطأ الترجمة وكشفت اختيارًا أوليًا غير متوافق للمحرر",
+      "detail": "أصبح تركيب واجهة التطبيق سليمًا بعد مفاتيح lowercase. أخفق اختبار Builder عند ruleDropdowns لأن المحرر بدأ بحقل name النصي المنفرد وعرض empty state مع أن quantity/minimum يشكلان زوجًا صحيحًا. سيختار المحرر أول حقل له شريك مطابق النوع قبل إعادة الاختبار."
+    },
+    {
+      "time": "2026-11-29T00:25:27+02:00",
+      "stage": "008",
+      "title": "عُدل تهيئة محرر المقارنة لاختيار حقل ذي شريك متوافق",
+      "detail": "يحسب dialog الآن حقولًا لها شريك بنفس النوع ويختار أحدها افتراضيًا، مع الاحتفاظ بالقاعدة الموجودة فقط إذا بقي target متوافقًا. التغيير لم يتحقق بعد؛ يبدأ التنسيق والاختبار المركز."
+    },
+    {
+      "time": "2026-11-29T00:26:09+02:00",
+      "stage": "008",
+      "title": "حفظ Builder النمط والقاعدة وتوقف assertion عند افتراض ترتيب قديم",
+      "detail": "اجتاز الاختبار محرر cross-field ووجد metadata محفوظًا؛ أخفق assertion عند توقع أن آخر حقل هو quantity بعد إضافة minimum. السبب في فهرسة الاختبار لا المنتج. حُفظ builder-form-focused-3.log؛ سيختار الاختبار الحقول بالاسم ثم يعيد التنفيذ."
+    },
+    {
+      "time": "2026-11-29T00:27:48+02:00",
+      "stage": "008",
+      "title": "اجتاز اختبار Builder والنموذج 1/1 وأثبت رسائل التحقق وسجلًا محفوظًا",
+      "detail": "اجتاز الاختبار المركّز 1/1 بلا تخطٍ. أثبت تأليف النمط وقاعدة quantity>=minimum وحفظهما، ورسائل required/length وpattern وnumeric bound وcross-field في الحقول، ثم حفظ سجل صحيح محليًا. ستضاف assertions مستقلة للتعديل والإزالة قبل إغلاق AC04."
+    },
+    {
+      "time": "2026-11-29T00:28:36+02:00",
+      "stage": "008",
+      "title": "أضيفت assertions صريحة لتعديل النمط وتعديل/إزالة قاعدة cross-field",
+      "detail": "توسع الاختبار ليحفظ النمط الأولي ثم يحرره، ويغير operator لقاعدة محفوظة، يزيل القاعدة ويؤكد غيابها، ثم يعيد إنشاء القاعدة المعتمدة قبل حفظ DocType. يبدأ الآن formatter والاختبار المركّز؛ لم تصدر نتيجة هذه التغطية بعد."
+    },
+    {
+      "time": "2026-11-29T00:29:38+02:00",
+      "stage": "008",
+      "title": "تقدمت تغطية edit/remove ثم لمست محاولة إضافة القاعدة أسفل AppBar",
+      "detail": "أثبت اختبار الواجهة تعديل pattern وتغيير operator وإزالة القاعدة وعرض empty state. فشل بعدها فتح إضافة جديدة بسبب زر عند y=37 تحت شريط التطبيق بعد تقلص البطاقة؛ سجل Flutter hit-test warning ثم لم تظهر dropdowns. سيُعاد موضع التمرير قبل النقر؛ لا تُسجل AC04 كنجاح حتى يمر كامل المسار."
+    },
+    {
+      "time": "2026-11-29T00:29:53+02:00",
+      "stage": "008",
+      "title": "وُضع تمرير Builder أسفل الزر قبل إعادة إضافة القاعدة",
+      "detail": "أضيف drag محدود داخل DocTypeBuilderPage بعد إزالة القاعدة لتحريك محتوى البطاقة بعيدًا عن AppBar، ثم ensureVisible قبل النقر. هذا تعديل في تهيئة الاختبار ويعاد التحقق دون كتم تحذيرات اللمس."
+    },
+    {
+      "time": "2026-11-29T00:30:39+02:00",
+      "stage": "008",
+      "title": "اجتاز Builder edit/remove والنموذج المركّز 1/1",
+      "detail": "اجتاز الاختبار 1/1 دون تحذيرات. تحقق إنشاء/تعديل pattern، إنشاء/تعديل/إزالة/إعادة قاعدة cross-field، حفظ metadata، رسائل length/pattern/range/comparison، وحفظ سجل محلي صحيح. أغلقت AC02 وAC04؛ تبدأ الآن مجموعتا regressions المتأثرتان."
+    },
+    {
+      "time": "2026-11-29T00:31:35+02:00",
+      "stage": "018",
+      "title": "ظهر التزام Cloud الأول على الفرع المخصص وبدأت مراجعته",
+      "detail": "أعاد origin فرع codex/cloud-s018-system-settings عند a7ec73ac433845d5e25d133374ff4f94e83cbf48. حُفظت نسخة المرجع البعيد للمراجعة؛ diff سبعة ملفات ضمن وحدة settings والاختبارات والأدلة ونقطتي دمج في Extension Studio. نتائج العامل ما زالت مُبلّغًا عنها فقط؛ لا دمج ولا تحقق مستقل حتى الآن."
+    },
+    {
+      "time": "2026-11-29T00:36:00+02:00",
+      "stage": "008",
+      "title": "اجتازت اختبارات LocalExtensionStore المتأثرة 52/52",
+      "detail": "اجتازت كامل مجموعة test/application_manager/extension_store_test.dart عدد 52/52 بلا إخفاق أو تخطٍ، ومنها تكامل S008 على SQLite والإغلاق وإعادة الفتح، إضافة إلى التراجعات الحالية للمخزن. السجل store-regression-1.log؛ يبدأ ملف Extension Studio الكامل."
+    },
+    {
+      "time": "2026-11-29T00:36:00+02:00",
+      "stage": "015",
+      "title": "حُجزت Stage 015 للمساهم الثالث وأُعد تكليف قابل للتنفيذ",
+      "detail": "Stage 015 Files and attachments تعتمد على S003 وS004 المتحققين، ولا تتداخل مع ملفات S008 أو S018. حُددت AC01–AC07 والقاعدة والفرع والملفات والأوامر في docs/coordination/STAGE015_CHATGPT_ASSIGNMENT.md. المرحلة محجوزة؛ لم يُطلق المساهم ولم ينشأ فرع."
+    },
+    {
+      "time": "2026-11-29T00:39:17+02:00",
+      "stage": "008",
+      "title": "سُجل إخفاق تراجع Extension Studio وبدأ تشخيصه",
+      "detail": "انتهى تشغيل ملف extension_studio_test.dart بخروج 1: اجتازت 43 حالة وفشلت واحدة دون تخطٍ. أخفق اختبار الأعمدة وترتيب النموذج في العثور على CheckboxListTile للاسم؛ حُفظ النص الكامل في docs/evidence/stage008/2026-11-29/extension-studio-regression-1.log. بقيت AC06 مفتوحة ويجري فحص الاختبار وبنية Builder."
+    },
+    {
+      "time": "2026-11-29T00:39:50+02:00",
+      "stage": "008",
+      "title": "أصلح اختبار Builder افتراض تمرير القائمة الكسولة",
+      "detail": "تأكد من المكدس أن Name CheckboxListTile لا يُنشأ قبل ظهوره في ListView الكسول بعد إدراج بطاقة cross-field. أضيف scrollUntilVisible في اختبار الأعمدة قبل ensureVisible والنقر؛ لم تُنفذ إعادة التحقق بعد."
+    },
+    {
+      "time": "2026-11-29T00:40:01+02:00",
+      "stage": "008",
+      "title": "اكتمل تنسيق اختبار Builder المتأثر",
+      "detail": "نجح dart format لملف extension_studio_test.dart بخروج 0 بعد إضافة تمرير صريح للعنصر في القائمة الكسولة. تبدأ الآن إعادة تشغيل الحالة التي فشلت."
+    },
+    {
+      "time": "2026-11-29T00:40:42+02:00",
+      "stage": "008",
+      "title": "لم ينجح finder قبل بناء عنصر القائمة الكسولة",
+      "detail": "فشلت إعادة الحالة المفردة 0/1؛ scrollUntilVisible استقبل Finder منتهيًا بـ.first، فيرمي Bad state عندما لا يكون العنصر قد أُنشئ بعد. السجل builder-layout-regression-retry-1.log. سيُمرر الاختبار إلى عنوان بطاقة List page columns أولًا ثم يبحث عن CheckboxListTile."
+    },
+    {
+      "time": "2026-11-29T00:41:03+02:00",
+      "stage": "008",
+      "title": "أصبح اختبار الأعمدة يمرر إلى عنوان البطاقة قبل العنصر",
+      "detail": "أُزيل scrollUntilVisible على finder ذي .first واستُبدل بالتمرير إلى عنوان List page columns ثم تحديد خانة Name. تحقق dart format بخروج 0 ولم يغير الملف؛ إعادة اختبار الحالة المفردة بانتظار النتيجة."
+    },
+    {
+      "time": "2026-11-29T00:41:27+02:00",
+      "stage": "008",
+      "title": "اجتاز اختبار أعمدة Builder المفرد 1/1",
+      "detail": "اجتاز الاختبار الذي فشل سابقًا بعد التمرير إلى عنوان بطاقة List page columns، بخروج 0 ودون تخطٍ. السجل builder-layout-regression-retry-2.log. أعيد الآن ملف Extension Studio المتأثر كاملًا قبل التحليل النهائي."
+    },
+    {
+      "time": "2026-11-29T00:42:29+02:00",
+      "stage": "008",
+      "title": "اجتازت تراجعات Extension Studio 44/44",
+      "detail": "اكتمل flutter test --no-pub test/application_builder/extension_studio_test.dart بخروج 0: 44 ناجحة و0 فاشلة و0 متخطاة. مر اختبار configured list columns/form order بعد تصحيح تمرير الواجهة. السجل extension-studio-regression-2.log؛ يبدأ الآن التحليل الساكن والتنسيق النهائي."
+    },
+    {
+      "time": "2026-11-29T00:42:58+02:00",
+      "stage": "008",
+      "title": "اجتاز Core وFlutter التحليل الساكن",
+      "detail": "اكتمل dart analyze داخل packages/ventio_core وflutter analyze --no-pub داخل packages/ventio_native_client بخروج 0 لكل منهما ودون ملاحظات. السجلان core-dart-analyze-1.log وnative-flutter-analyze-1.log. يبدأ فحص formatter النهائي لكل ملفات Dart المتغيرة."
+    },
+    {
+      "time": "2026-11-29T00:43:51+02:00",
+      "stage": "008",
+      "title": "اكتمل التحليل الساكن وفحص تنسيق Dart دون ملاحظات",
+      "detail": "نجح dart analyze في ventio_core وflutter analyze --no-pub في ventio_native_client بخروج 0؛ تحقق dart format --output=none --set-exit-if-changed على 11 ملف Dart بخروج 0 و0 تغييرات. أظهر فحص Git أن قاعدة *.log تتجاهل transcripts الخاصة بـS008، لذا سيُسمح فقط بأدلة هذه المرحلة وتُضاف خلاصة تحقق قابلة للمراجعة قبل الإغلاق."
+    },
+    {
+      "time": "2026-11-29T00:46:55+02:00",
+      "stage": "008",
+      "title": "أُعيد فتح S008 بعد اكتشاف تجاوز مقارنة cross-field مع حدود مختلفة",
+      "detail": "كشفت مراجعة ما قبل checkpoint أن fails كان يطبق FieldDefinition الهدف على قيمة الحقل المقارَن؛ إذا كانت حدود كل حقل مختلفة قد يتخطى cross-field comparison. أعيد فتح AC03 وAC06، وخفّض العداد من 8 إلى 7 محليًا حتى إصلاح الحالة واختبارها."
+    },
+    {
+      "time": "2026-11-29T00:47:43+02:00",
+      "stage": "008",
+      "title": "صُحح تقييم قواعد المقارنة بإسناد تعريف كل حقل إلى جانبه",
+      "detail": "تستعمل CrossFieldValidationRule.fails الآن تعريف الحقل الهدف لتعريف قيمة اليسار وتعريف الحقل المقارَن لقيمة اليمين. أضيف اختبار Core بحدّين مختلفين، واختبار SQLite يجعل تحديثًا جزئيًا غير صالح رغم صلاحية كل قيمة منفردة؛ لم تُشغل الفحوص بعد."
+    },
+    {
+      "time": "2026-11-29T00:48:02+02:00",
+      "stage": "008",
+      "title": "نُسقت ملفات التصحيح واختبارا الحدود المختلفة",
+      "detail": "اكتمل dart format لثلاثة ملفات، غُير ملف الاختبار فقط. تبدأ الآن اختبارات Core والتخزين على قرص مؤقت لإثبات أن تحديثًا جزئيًا لا يتجاوز قاعدة comparison عندما تختلف حدود الطرفين."
+    },
+    {
+      "time": "2026-11-29T00:48:28+02:00",
+      "stage": "008",
+      "title": "اجتاز Core 86/86 واختبار SQLite المركّز 1/1 بعد إصلاح peer bounds",
+      "detail": "dart run test/all_tests.dart نجح 86/86؛ واختبار Patterns and cross-field rules reject direct SQLite writes atomically نجح 1/1 على مخزن SQLite مؤقت مع اختبار رفض تحديث جزئي غير صالح بعد الدمج. السجلان core-contract-tests-peer-bounds-1.log وsqlite-peer-bounds-regression-1.log. يبدأ تراجع المخزن الكامل."
+    },
+    {
+      "time": "2026-11-29T00:49:02+02:00",
+      "stage": "008",
+      "title": "اجتازت تراجعات LocalExtensionStore 52/52 بعد إصلاح الحدود",
+      "detail": "اكتمل flutter test --no-pub test/application_manager/extension_store_test.dart بخروج 0: 52 ناجحة، 0 فاشلة، 0 متخطاة، بما في ذلك فحص الـSQLite للحدود المختلفة والتحديث الجزئي والrollback وإعادة الفتح. السجل store-regression-peer-bounds-1.log؛ يبدأ تراجع Extension Studio الكامل."
+    },
+    {
+      "time": "2026-11-29T00:49:28+02:00",
+      "stage": "008",
+      "title": "توقف تحميل Extension Studio بسبب توقيع جديد في مستمع النموذج",
+      "detail": "فشل flutter test قبل تشغيل الاختبارات بخروج 1: dynamic_record_pages.part.dart ما زال يستدعي rule.fails(values, field) بعد توسيع التوقيع ليأخذ تعريف الطرفين. السجل extension-studio-regression-peer-bounds-1.log؛ سيُمرر تعريف الحقل المقارَن ثم يعاد التحقق."
+    },
+    {
+      "time": "2026-11-29T00:49:43+02:00",
+      "stage": "008",
+      "title": "مُرر تعريف الحقل المقارَن إلى تحقق النموذج المباشر",
+      "detail": "نُقل البحث عن تعريف الحقل other قبل استدعاء القاعدة، وتُمرر الآن قيمته مع تعريف field الهدف إلى rule.fails. تعديل الإصلاح لم يُتحقق بعد؛ ستسبق إعادة الاختبار عملية التنسيق والتحليل."
+    },
+    {
+      "time": "2026-11-29T00:49:56+02:00",
+      "stage": "008",
+      "title": "مر formatter على ملفات التحقق المتأثرة دون تغييرات",
+      "detail": "اكتمل dart format على metadata وCore tests وdynamic_record_pages واختبار Store، خروج 0 و0 تغييرات. يبدأ التحليل الساكن لكشف أي استدعاء متبقي أو مشكلة نوع بعد تعديل توقيع fails."
+    },
+    {
+      "time": "2026-11-29T00:50:19+02:00",
+      "stage": "008",
+      "title": "Core ו-Flutter analysis נקיים بعد تعديل استدعاء النموذج",
+      "detail": "اجتاز dart analyze داخل ventio_core وflutter analyze --no-pub داخل ventio_native_client بخروج 0 دون issues بعد تعديل الـlive-form call. السجلان core-dart-analyze-peer-bounds-1.log وnative-flutter-analyze-peer-bounds-1.log. يبدأ Extension Studio كاملًا."
+    },
+    {
+      "time": "2026-11-29T00:51:30+02:00",
+      "stage": "008",
+      "title": "اجتازت تراجعات Extension Studio 44/44 مع حدود peer مختلفة",
+      "detail": "اكتمل flutter test --no-pub test/application_builder/extension_studio_test.dart بعد التصحيح بخروج 0: 44 ناجحة و0 فاشلة و0 متخطاة. سجل التنفيذ extension-studio-regression-peer-bounds-2.log. يبدأ فحص no-change formatter على كامل تغييرات Dart."
+    },
+    {
+      "time": "2026-11-29T00:52:17+02:00",
+      "stage": "008",
+      "title": "اكتمل التحقق النهائي بعد معالجة حدود الحقول المتباينة",
+      "detail": "اجتاز Core 86/86؛ اختبار SQLite الجزئي 1/1؛ تراجع Store 52/52؛ وتراجع Extension Studio 44/44 بلا إخفاق أو تخطٍ. اجتاز dart analyze وflutter analyze --no-pub دون issues، كما اجتاز formatter النهائي 11 ملفًا مع 0 تغييرات. تحديث verification-summary.json يوثق التصحيح الجديد والفشل التاريخي المحلول؛ يبدأ فحص diff وظهور الأدلة في Git قبل checkpoint."
+    },
+    {
+      "time": "2026-11-29T00:52:59+02:00",
+      "stage": "008",
+      "title": "اجتازت الفحوص النهائية لـS008 بعد معالجة اختلاف قيود الحقول",
+      "detail": "بعد تعديل Core وموضع التحقق الحي في النموذج، اجتاز Core 86/86، وSQLite acceptance 1/1، وتراجع Store 52/52، وتراجع Extension Studio 44/44؛ كل النتائج بلا فشل أو تخطٍ. اجتاز التحليل الساكن والتحقق النهائي للمنسق (11 ملفًا، 0 تغيير). التحقق-summary محدث، والفشلين التاريخيين وحلولهم محفوظة؛ يبدأ فحص Git النهائي قبل إنشاء checkpoint."
+    },
+    {
+      "time": "2026-11-29T00:53:29+02:00",
+      "stage": "008",
+      "title": "اجتاز diff --check وفُحصت قاعدة الفرع قبل checkpoint",
+      "detail": "نجح git diff --check بخروج 0. الفرع الحالي codex/stage000-control-center، وكانت قاعدة HEAD المحلية والبعيدة متطابقة عند 9c72b69a749fc5ed9260b18c918bb9a6a512af1b؛ origin/main بقي 10479eb7b017b91b0952b43dc7a95bd1031457ee. لم تُدرج مخرجات build أو قواعد بيانات أو أسرار؛ تُراجع الآن قائمة الملفات المسجلة قبل الالتزام."
+    },
+    {
+      "time": "2026-11-29T00:54:02+02:00",
+      "stage": "008",
+      "title": "كشف فحص Git مسافات طرفية في Markdown وtranscripts",
+      "detail": "فشل git diff --cached --check بسبب مسافتين مقصودتين كفاصل Markdown وثلاثة أسطر Flutter منتهية بمسافات؛ لم تظهر مخالفات source أخرى. سيزال padding الطرفي فقط، مع الحفاظ على محتوى الأخطاء والنتائج وعدد الاختبارات."
+    },
+    {
+      "time": "2026-11-29T00:54:34+02:00",
+      "stage": "008",
+      "title": "أزيل padding الطرفي مع إبقاء محتوى أدلة الاختبار كما هو",
+      "detail": "أزيلت المسافات وعلامات tab التي كانت في نهاية السطر من 8 transcripts فقط؛ لم تتغير رسائل الاختبار أو counts. حُولت مسافات فواصل Markdown إلى أسطر فارغة في تكليف S018 ووثيقة S008؛ فحص Git الأول كان تشخيصيًا ولم يُحفظ exit code لذلك بقي null. يعاد الآن فحص staged diff."
+    },
+    {
+      "time": "2026-11-29T00:55:06+02:00",
+      "stage": "008",
+      "title": "اجتاز staged diff --check دون مخالفات",
+      "detail": "بعد إزالة padding الطرفي من سجلات الطرفية وفواصل Markdown، اكتمل git diff --cached --check بخروج 0 ودون ملاحظات. قاعدة الفرع المحلي والبعيد لا تزال 9c72b69a749fc5ed9260b18c918bb9a6a512af1b؛ لم يتغير main. سيُنشأ الآن commit S008 ثم يدفع fast-forward فقط."
     }
-  ]
+  ],
+  "workers": {
+    "local_lead": {
+      "name": "Local Lead",
+      "status": "ACTIVE",
+      "status_tone": "info",
+      "stage": "008",
+      "assignment": "Complete Stage 008 validation metadata, SQLite enforcement, Builder authoring, and generated-form field errors.",
+      "current_task": "Review S008 source and evidence diff; push the verified checkpoint, then begin S009.",
+      "branch": "codex/stage000-control-center",
+      "commit": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
+      "last_activity": "2026-11-29T00:52:59+02:00",
+      "criteria_source": "Stage 008 checks shown in the active-stage panel."
+    },
+    "cloud_worker": {
+      "name": "Cloud Worker",
+      "status": "COMMIT_AVAILABLE_REVIEW_PENDING",
+      "status_tone": "warn",
+      "stage": "018",
+      "assignment": "Stage 018 — System settings; approved prompt is prepared and persisted in docs/coordination/STAGE018_CLOUD_ASSIGNMENT.md.",
+      "current_task": "Remote commit observed; Local Lead is reviewing the diff and reported Linux evidence. Stage is not integrated or verified.",
+      "branch": "codex/cloud-s018-system-settings",
+      "commit": "a7ec73ac433845d5e25d133374ff4f94e83cbf48",
+      "last_activity": "2026-11-29T00:31:35+02:00",
+      "dependencies": "S002 and S003 are AUTO-VERIFIED at base 9c72b69a749fc5ed9260b18c918bb9a6a512af1b.",
+      "acceptance_criteria": [
+        {
+          "id": "S018-AC01",
+          "status": "PENDING",
+          "detail": "Typed scoped defaults and durable on-disk set/read/reopen."
+        },
+        {
+          "id": "S018-AC02",
+          "status": "PENDING",
+          "detail": "Invalid values and unsupported/missing schema version fail without mutation."
+        },
+        {
+          "id": "S018-AC03",
+          "status": "PENDING",
+          "detail": "Explicit atomic reset restores defaults without silently deleting secrets."
+        },
+        {
+          "id": "S018-AC04",
+          "status": "PENDING",
+          "detail": "Post-commit history hook includes keys/scope and excludes values/secrets."
+        },
+        {
+          "id": "S018-AC05",
+          "status": "PENDING",
+          "detail": "Separate secret storage and secret redaction."
+        },
+        {
+          "id": "S018-AC06",
+          "status": "PENDING",
+          "detail": "Service-boundary authorization denies administrative access."
+        },
+        {
+          "id": "S018-AC07",
+          "status": "PENDING",
+          "detail": "Standalone offline settings UI and failure states."
+        }
+      ],
+      "status_label": "وصل التزام؛ قيد المراجعة",
+      "observed_head": "a7ec73ac433845d5e25d133374ff4f94e83cbf48",
+      "commit_observed_at": "2026-11-29T00:31:35+02:00"
+    },
+    "chatgpt_worker": {
+      "name": "ChatGPT Worker",
+      "status": "READY_TO_LAUNCH",
+      "status_tone": "warn",
+      "status_label": "التكليف جاهز — بانتظار الإطلاق",
+      "stage": "015",
+      "assignment": "Stage 015 — Files and attachments. Acceptance IDs S015-AC01–AC07 are defined in docs/coordination/STAGE015_CHATGPT_ASSIGNMENT.md.",
+      "current_task": "Stage reserved; assignment prompt is prepared. No worker run, branch, commit, or test result is claimed yet.",
+      "branch": "codex/chatgpt-s015-local-attachments (planned; not created)",
+      "commit": null,
+      "planned_base": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
+      "last_activity": "2026-11-29T00:36:00+02:00",
+      "dependencies": "S003 and S004 are AUTO-VERIFIED at the exact base commit.",
+      "acceptance_criteria": [
+        {
+          "id": "S015-AC01",
+          "status": "PENDING",
+          "detail": "Authorized upload/read/reopen preserves metadata, bytes and SHA-256."
+        },
+        {
+          "id": "S015-AC02",
+          "status": "PENDING",
+          "detail": "Unsafe names, paths, types, executables, size and quota fail closed."
+        },
+        {
+          "id": "S015-AC03",
+          "status": "PENDING",
+          "detail": "Authorization protects upload/read/export/remove at the service boundary."
+        },
+        {
+          "id": "S015-AC04",
+          "status": "PENDING",
+          "detail": "Interrupted writes/recovery expose no orphan and preserve valid files."
+        },
+        {
+          "id": "S015-AC05",
+          "status": "PENDING",
+          "detail": "Missing/corrupt bytes are detected."
+        },
+        {
+          "id": "S015-AC06",
+          "status": "PENDING",
+          "detail": "Removal and record-deletion policy are explicit."
+        },
+        {
+          "id": "S015-AC07",
+          "status": "PENDING",
+          "detail": "Explicit export never launches files or commands."
+        }
+      ]
+    }
+  },
+  "pending_integrations": [
+    {
+      "stage": "018",
+      "status": "REVIEW_PENDING",
+      "branch": "codex/cloud-s018-system-settings",
+      "commit": "a7ec73ac433845d5e25d133374ff4f94e83cbf48",
+      "detail": "Worker branch and commit are visible; Local Lead review of scope, tests, security and architecture is underway. Integration and independent verification are still pending."
+    },
+    {
+      "stage": "015",
+      "status": "RESERVED_PROMPT_READY",
+      "branch": "codex/chatgpt-s015-local-attachments (planned; not created)",
+      "commit": null,
+      "detail": "ChatGPT assignment is prepared and stage reserved. Await branch, owner-run PowerShell results, Local Lead review and integration."
+    }
+  ],
+  "parallel_metrics": {
+    "stage_started_at": "2026-11-28T23:47:22+02:00",
+    "completed_local_stages": 8,
+    "total_local_stages": 99,
+    "cloud_stage_started_at": null,
+    "cloud_stage_completed_at": null,
+    "chatgpt_stage_reserved_at": "2026-11-29T00:36:00+02:00"
+  },
+  "last_test_counts": {
+    "passed": 44,
+    "failed": 0,
+    "skipped": 0,
+    "total": 44,
+    "command": "flutter test --no-pub test/application_builder/extension_studio_test.dart",
+    "exit_code": 0,
+    "evidence": "docs/evidence/stage008/2026-11-29/extension-studio-regression-peer-bounds-2.log"
+  },
+  "last_command": {
+    "command": "git diff --cached --check",
+    "working_directory": ".",
+    "exit_code": 0,
+    "result": "No whitespace errors."
+  },
+  "git_checkpoint": {
+    "local_branch": "codex/stage000-control-center",
+    "base_local_commit": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
+    "base_remote_commit": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
+    "checkpoint_commit": null,
+    "remote_checkpoint_commit": null,
+    "status": "S008 acceptance verified; staged whitespace check passed; commit and push pending"
+  }
 }

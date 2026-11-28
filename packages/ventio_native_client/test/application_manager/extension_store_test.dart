@@ -4061,6 +4061,127 @@ void main() {
     },
   );
 
+  test(
+    'Patterns and cross-field rules reject direct SQLite writes atomically',
+    () async {
+      final definition =
+          _docType(
+              fields: [
+                _textField(),
+                {
+                  'name': 'code',
+                  'type': 'text',
+                  'required': true,
+                  'pattern': '[A-Z]+',
+                  'label': 'Code',
+                  'labelKey': 'asset_register.asset.code',
+                },
+                for (final name in ['start', 'end'])
+                  {
+                    'name': name,
+                    'type': 'integer',
+                    'required': false,
+                    if (name == 'start') 'maxValue': 100,
+                    if (name == 'end') 'maxValue': 3,
+                    'label': name,
+                    'labelKey': 'asset_register.asset.$name',
+                  },
+              ],
+            )
+            ..['crossFieldValidations'] = [
+              {
+                'field': 'end',
+                'operator': 'greaterThanOrEqual',
+                'otherField': 'start',
+              },
+            ];
+      await createActiveExtension(docType: definition);
+      final saved = await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: 'valid-pattern-record',
+        values: {'name': 'Range', 'code': 'VENTIO', 'start': 2, 'end': 3},
+      );
+      expect(saved.values['code'], 'VENTIO');
+      await expectLater(
+        store.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+          recordId: 'invalid-pattern-record',
+          values: {
+            'name': 'Bad format',
+            'code': 'Ventio',
+            'start': 1,
+            'end': 1,
+          },
+        ),
+        throwsA(
+          isA<ExtensionStoreException>()
+              .having((error) => error.code, 'code', 'INVALID_RECORD')
+              .having(
+                (error) => error.message,
+                'details',
+                contains('code:PATTERN_MISMATCH'),
+              ),
+        ),
+      );
+      await expectLater(
+        store.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+          recordId: 'invalid-range-record',
+          values: {'name': 'Bad range', 'code': 'VALID', 'start': 3, 'end': 2},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.message,
+            'details',
+            contains('end:CROSS_FIELD_FAILURE:greaterThanOrEqual:start'),
+          ),
+        ),
+      );
+      expect(await store.countRecords(_moduleId), 1);
+
+      await expectLater(
+        store.updateRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: saved.recordId,
+          scope: _scope,
+          expectedRevision: saved.revision,
+          values: {'start': 4},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.message,
+            'details',
+            contains('end:CROSS_FIELD_FAILURE:greaterThanOrEqual:start'),
+          ),
+        ),
+      );
+      expect(await store.countRecords(_moduleId), 1);
+      await store.close();
+      await openStore();
+      final afterRollback = (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: saved.recordId,
+        scope: _scope,
+      ))!;
+      expect(afterRollback.values, {
+        'name': 'Range',
+        'code': 'VENTIO',
+        'start': 2,
+        'end': 3,
+      });
+      expect(afterRollback.revision, 1);
+      expect(await store.countRecords(_moduleId), 1);
+    },
+  );
+
   test('Text length validation blocks destructive schema tightening', () async {
     Map<String, dynamic> titleField({int? minimum = 2, int? maximum = 10}) {
       final field = <String, dynamic>{

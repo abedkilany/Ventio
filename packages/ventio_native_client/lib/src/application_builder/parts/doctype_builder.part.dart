@@ -37,6 +37,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   bool _pageTitleCustomized = false;
   final _formKey = GlobalKey<FormState>();
   final List<Map<String, dynamic>> _fields = [];
+  final List<Map<String, dynamic>> _crossFieldRules = [];
   final Set<String> _customFieldIds = {};
   final List<String> _listColumns = [];
   final List<String> _formFields = [];
@@ -110,6 +111,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
           (field) => Map<String, dynamic>.from(field as Map),
         ),
       );
+      final rawCrossFieldRules = metadata['crossFieldValidations'];
+      if (rawCrossFieldRules is List) {
+        _crossFieldRules.addAll(
+          rawCrossFieldRules.map(
+            (rule) => Map<String, dynamic>.from(rule as Map),
+          ),
+        );
+      }
       final rawCustomFields = metadata['customFields'];
       if (rawCustomFields is List) {
         _customFieldIds.addAll(
@@ -263,8 +272,44 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         _listColumns.remove(name);
         _formFields.remove(name);
         _detailFields.remove(name);
+        _crossFieldRules.removeWhere(
+          (rule) => rule['field'] == name || rule['otherField'] == name,
+        );
       });
     }
+  }
+
+  Future<void> _editCrossFieldRule([Map<String, dynamic>? existing]) async {
+    if (_fields.length < 2) return;
+    final result = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (context) => _CrossFieldValidationEditorDialog(
+        fields: _fields
+            .map((field) => Map<String, dynamic>.from(field))
+            .toList(growable: false),
+        existing: existing,
+      ),
+    );
+    if (result == null || !mounted) return;
+    final duplicate = _crossFieldRules.any(
+      (rule) =>
+          !identical(rule, existing) &&
+          rule['field'] == result['field'] &&
+          rule['operator'] == result['operator'] &&
+          rule['otherField'] == result['otherField'],
+    );
+    if (duplicate) {
+      _message(context.ventioText('native.ui.cross_field_rule_duplicate'));
+      return;
+    }
+    setState(() {
+      if (existing == null) {
+        _crossFieldRules.add(result);
+      } else {
+        final index = _crossFieldRules.indexOf(existing);
+        if (index >= 0) _crossFieldRules[index] = result;
+      }
+    });
   }
 
   Future<void> _addMigrationStep({required bool rename}) async {
@@ -524,6 +569,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       'schemaVersion': (previousVersion ?? 0) + 1,
       'kind': 'operational',
       'fields': fields,
+      if (_crossFieldRules.isNotEmpty)
+        'crossFieldValidations': _crossFieldRules
+            .map((rule) => Map<String, dynamic>.from(rule))
+            .toList(growable: false),
       'customFields': fields
           .where((field) => _customFieldIds.contains(field['name']))
           .map((field) => Map<String, dynamic>.from(field))
@@ -843,6 +892,63 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                             )
                           : null,
                     ),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: VentioText(
+                                'native.ui.cross_field_validation',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: context.ventioText(
+                                'native.ui.add_cross_field_rule',
+                              ),
+                              onPressed: _fields.length < 2
+                                  ? null
+                                  : () => _editCrossFieldRule(),
+                              icon: const Icon(Icons.add),
+                            ),
+                          ],
+                        ),
+                        const VentioText(
+                          'native.ui.cross_field_rules_compare_known_fields_without_scripts',
+                        ),
+                        if (_crossFieldRules.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(
+                              context.ventioText(
+                                'native.ui.no_cross_field_rules',
+                              ),
+                            ),
+                          ),
+                        for (final rule in _crossFieldRules)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              '${rule['field']}  ${rule['operator']}  ${rule['otherField']}',
+                            ),
+                            onTap: () => _editCrossFieldRule(rule),
+                            trailing: IconButton(
+                              tooltip: context.ventioText(
+                                'native.ui.remove_cross_field_rule',
+                              ),
+                              onPressed: () =>
+                                  setState(() => _crossFieldRules.remove(rule)),
+                              icon: const Icon(Icons.delete_outline),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 12),
                 Card(
                   child: Padding(
@@ -1319,6 +1425,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
   late final TextEditingController _label;
   late final TextEditingController _minLength;
   late final TextEditingController _maxLength;
+  late final TextEditingController _pattern;
   late final TextEditingController _minValue;
   late final TextEditingController _maxValue;
   late final TextEditingController _precision;
@@ -1353,6 +1460,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
           field?['maxLength']?.toString() ??
           (field?['type'] == 'long_text' ? '2000' : '160'),
     );
+    _pattern = TextEditingController(text: field?['pattern'] as String? ?? '');
     _minValue = TextEditingController(
       text: field?['minValue']?.toString() ?? '',
     );
@@ -1404,6 +1512,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
     _label.dispose();
     _minLength.dispose();
     _maxLength.dispose();
+    _pattern.dispose();
     _minValue.dispose();
     _maxValue.dispose();
     _precision.dispose();
@@ -1443,6 +1552,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
       metadata['maxLength'] = int.parse(_maxLength.text);
       final minimumLength = int.tryParse(_minLength.text.trim());
       if (minimumLength != null) metadata['minLength'] = minimumLength;
+      if (_pattern.text.trim().isNotEmpty) metadata['pattern'] = _pattern.text;
     }
     if (_type == 'integer' || _type == 'decimal') {
       final minimum = _parseBound(_minValue.text);
@@ -2040,6 +2150,30 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                     ),
                     validator: (value) => _lengthError(value, minimum: false),
                   ),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _pattern,
+                    maxLength: SafeTextPattern.maxPatternScalars,
+                    decoration: InputDecoration(
+                      labelText: context.ventioText('native.ui.text_pattern'),
+                      hintText: '[A-Z]+',
+                      helperText: context.ventioText(
+                        'native.ui.safe_pattern_syntax_help',
+                      ),
+                    ),
+                    validator: (value) {
+                      final raw = value ?? '';
+                      if (raw.trim().isEmpty) return null;
+                      try {
+                        SafeTextPattern.parse(raw);
+                        return null;
+                      } on FormatException {
+                        return context.ventioText(
+                          'native.ui.invalid_safe_text_pattern',
+                        );
+                      }
+                    },
+                  ),
                 ],
                 if (_type == 'integer' || _type == 'decimal') ...[
                   const SizedBox(height: 8),
@@ -2441,6 +2575,184 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
       FilledButton(
         onPressed: _save,
         child: const VentioText('native.ui.save_child_doctype'),
+      ),
+    ],
+  );
+}
+
+class _CrossFieldValidationEditorDialog extends StatefulWidget {
+  const _CrossFieldValidationEditorDialog({
+    required this.fields,
+    this.existing,
+  });
+
+  final List<Map<String, dynamic>> fields;
+  final Map<String, dynamic>? existing;
+
+  @override
+  State<_CrossFieldValidationEditorDialog> createState() =>
+      _CrossFieldValidationEditorDialogState();
+}
+
+class _CrossFieldValidationEditorDialogState
+    extends State<_CrossFieldValidationEditorDialog> {
+  late String? _field;
+  late String? _otherField;
+  late String _operator;
+
+  List<Map<String, dynamic>> get _scalarFields => widget.fields
+      .where((field) => field['type'] != 'table')
+      .toList(growable: false);
+
+  String? get _fieldType =>
+      _scalarFields
+              .where((field) => field['name'] == _field)
+              .firstOrNull?['type']
+          as String?;
+
+  List<String> get _otherFieldNames => _scalarFields
+      .where((field) => field['type'] == _fieldType && field['name'] != _field)
+      .map((field) => field['name']! as String)
+      .toList(growable: false);
+
+  List<String> get _operators {
+    const equality = ['equals', 'notEquals'];
+    final type = _fieldType;
+    if (type == 'integer' ||
+        type == 'decimal' ||
+        type == 'date' ||
+        type == 'datetime') {
+      return [
+        ...equality,
+        'greaterThan',
+        'greaterThanOrEqual',
+        'lessThan',
+        'lessThanOrEqual',
+      ];
+    }
+    return equality;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final available = _scalarFields;
+    final previousField = widget.existing?['field'] as String?;
+    final fieldsWithCompatiblePeers = available
+        .where(
+          (field) => available.any(
+            (candidate) =>
+                candidate['type'] == field['type'] &&
+                candidate['name'] != field['name'],
+          ),
+        )
+        .toList(growable: false);
+    _field =
+        fieldsWithCompatiblePeers.any((field) => field['name'] == previousField)
+        ? previousField
+        : fieldsWithCompatiblePeers.firstOrNull?['name'] as String?;
+    final otherFields = _otherFieldNames;
+    final previousOther = widget.existing?['otherField'] as String?;
+    _otherField = otherFields.contains(previousOther)
+        ? previousOther
+        : otherFields.firstOrNull;
+    final previousOperator = widget.existing?['operator'] as String?;
+    _operator = _operators.contains(previousOperator)
+        ? previousOperator!
+        : _operators.first;
+  }
+
+  void _changeField(String? value) {
+    if (value == null) return;
+    setState(() {
+      _field = value;
+      if (!_otherFieldNames.contains(_otherField)) {
+        _otherField = _otherFieldNames.firstOrNull;
+      }
+      if (!_operators.contains(_operator)) _operator = _operators.first;
+    });
+  }
+
+  void _submit() {
+    final otherFields = _otherFieldNames;
+    if (_field == null ||
+        _otherField == null ||
+        !otherFields.contains(_otherField)) {
+      return;
+    }
+    Navigator.pop(context, {
+      'field': _field,
+      'operator': _operator,
+      'otherField': _otherField,
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const VentioText('native.ui.edit_cross_field_rule'),
+    content: SizedBox(
+      width: 460,
+      child: _scalarFields.length < 2 || _otherFieldNames.isEmpty
+          ? const VentioText(
+              'native.ui.cross_field_rule_needs_compatible_fields',
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<String>(
+                  initialValue: _field,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText('native.ui.validation_field'),
+                  ),
+                  items: [
+                    for (final field in _scalarFields)
+                      DropdownMenuItem(
+                        value: field['name'] as String,
+                        child: Text(field['name'] as String),
+                      ),
+                  ],
+                  onChanged: _changeField,
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: _operator,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText('native.ui.validation_rule'),
+                  ),
+                  items: [
+                    for (final operator in _operators)
+                      DropdownMenuItem(value: operator, child: Text(operator)),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) setState(() => _operator = value);
+                  },
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: _otherField,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText('native.ui.compared_field'),
+                  ),
+                  items: [
+                    for (final name in _otherFieldNames)
+                      DropdownMenuItem(value: name, child: Text(name)),
+                  ],
+                  onChanged: (value) => setState(() => _otherField = value),
+                ),
+              ],
+            ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const VentioText('native.ui.cancel'),
+      ),
+      FilledButton(
+        onPressed: _otherFieldNames.isEmpty ? null : _submit,
+        child: const VentioText('native.ui.save'),
       ),
     ],
   );

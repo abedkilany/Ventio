@@ -2756,6 +2756,13 @@ class LocalExtensionStore {
       _validatePayload(definition, values, partial: true);
       final mergedValues = Map<String, dynamic>.of(current.values)
         ..addAll(values);
+      final completeCandidate = definition.calculateValues(
+        mergedValues,
+        applyDefaults: false,
+      );
+      // Cross-field rules must see the full persisted record before a read
+      // mask removes values the caller is not allowed to inspect.
+      _validatePayload(definition, completeCandidate, partial: true);
       if (effectiveReadMask case final readMask?) {
         mergedValues.removeWhere((field, _) => !readMask.contains(field));
       }
