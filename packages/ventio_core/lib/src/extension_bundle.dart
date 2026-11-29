@@ -151,6 +151,7 @@ class ExtensionBundle {
           'naming',
           'businessOperations',
           'crossFieldValidations',
+          'uniqueConstraints',
           'ui',
           'migrations',
         },

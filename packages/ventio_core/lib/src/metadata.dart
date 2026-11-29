@@ -771,6 +771,49 @@ class DocumentNamingSeries {
       };
 }
 
+class UniqueConstraintDefinition {
+  const UniqueConstraintDefinition({
+    required this.id,
+    required this.fields,
+    required this.collation,
+    required this.nullsDistinct,
+  });
+
+  final String id;
+  final List<String> fields;
+
+  /// `binary` or `unicode_ci` (trim + Unicode lowercase).
+  final String collation;
+  final bool nullsDistinct;
+
+  factory UniqueConstraintDefinition.fromJson(Map<String, dynamic> json) {
+    const keys = {'id', 'fields', 'collation', 'nullsDistinct'};
+    final id = requireString(json, 'id');
+    final fields = strings(requireList(json, 'fields'), 'fields');
+    final collation = requireString(json, 'collation');
+    final distinct = json['nullsDistinct'];
+    if (json.keys.toSet().difference(keys).isNotEmpty ||
+        keys.difference(json.keys.toSet()).isNotEmpty ||
+        !RegExp(r'^[a-z][a-z0-9_-]{0,63}$').hasMatch(id) ||
+        fields.isEmpty ||
+        fields.length > 16 ||
+        fields.toSet().length != fields.length ||
+        !{'binary', 'unicode_ci'}.contains(collation) ||
+        distinct != true) {
+      throw const ContractError(
+        'INVALID_UNIQUE_CONSTRAINT',
+        'Unique constraints require a valid ID, one to sixteen distinct fields, supported collation, and NULLS DISTINCT behavior.',
+      );
+    }
+    return UniqueConstraintDefinition(
+      id: id,
+      fields: List.unmodifiable(fields),
+      collation: collation,
+      nullsDistinct: true,
+    );
+  }
+}
+
 class DocTypeDefinition {
   final String name;
   final String moduleId;
@@ -792,6 +835,7 @@ class DocTypeDefinition {
   final DocumentNamingSeries? namingSeries;
   final List<BusinessOperationDefinition> businessOperations;
   final List<CrossFieldValidationRule> crossFieldValidations;
+  final List<UniqueConstraintDefinition> uniqueConstraints;
 
   const DocTypeDefinition(
       {required this.name,
@@ -813,7 +857,8 @@ class DocTypeDefinition {
       this.migrations = const [],
       this.namingSeries,
       this.businessOperations = const [],
-      this.crossFieldValidations = const []})
+      this.crossFieldValidations = const [],
+      this.uniqueConstraints = const []})
       : pageTitle = pageTitle ?? label,
         pageTitleKey = pageTitleKey ?? labelKey;
 
@@ -851,6 +896,39 @@ class DocTypeDefinition {
                   requireMap(raw, 'crossFieldValidations[]'),
                 ))
             .toList(growable: false);
+    final rawUnique = json['uniqueConstraints'];
+    if (json.containsKey('uniqueConstraints') && rawUnique is! List) {
+      throw const ContractError(
+        'INVALID_UNIQUE_CONSTRAINT',
+        'uniqueConstraints must be a bounded list.',
+      );
+    }
+    final uniqueConstraints = rawUnique == null
+        ? const <UniqueConstraintDefinition>[]
+        : (rawUnique as List)
+            .map((raw) => UniqueConstraintDefinition.fromJson(
+                  requireMap(raw, 'uniqueConstraints[]'),
+                ))
+            .toList(growable: false);
+    if (uniqueConstraints.length > 32 ||
+        uniqueConstraints.map((constraint) => constraint.id).toSet().length !=
+            uniqueConstraints.length) {
+      throw const ContractError(
+        'INVALID_UNIQUE_CONSTRAINT',
+        'Unique constraint IDs must be unique and at most 32 may be declared.',
+      );
+    }
+    for (final constraint in uniqueConstraints) {
+      if (constraint.fields.any((name) => !fields.any((field) =>
+          field.name == name &&
+          field.childDocType == null &&
+          field.type != 'table'))) {
+        throw const ContractError(
+          'INVALID_UNIQUE_CONSTRAINT',
+          'Unique constraints must reference known top-level scalar fields.',
+        );
+      }
+    }
     if (crossFieldValidations.length > 32 ||
         crossFieldValidations
                 .map((rule) =>
@@ -1093,7 +1171,8 @@ class DocTypeDefinition {
         migrations: List.unmodifiable(migrations),
         namingSeries: namingSeries,
         businessOperations: List.unmodifiable(businessOperations),
-        crossFieldValidations: List.unmodifiable(crossFieldValidations));
+        crossFieldValidations: List.unmodifiable(crossFieldValidations),
+        uniqueConstraints: List.unmodifiable(uniqueConstraints));
   }
 
   List<String> validatePayload(

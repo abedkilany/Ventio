@@ -6,6 +6,7 @@ import 'package:ventio_core/ventio_core.dart';
 
 part 'parts/extension_store_models.part.dart';
 part 'parts/extension_store_validation.part.dart';
+part 'parts/extension_store_constraints.part.dart';
 
 const _extensionsTable = 'local_extensions';
 const _docTypesTable = 'local_extension_doctypes';
@@ -1971,6 +1972,7 @@ class LocalExtensionStore {
           nextDefinition: nextDefinition,
           now: now,
         );
+        await _validateExistingUniqueConstraints(transaction, nextDefinition);
         final module = LocalExtension.fromRow(extensions.single);
         await transaction.update(
           _extensionsTable,
@@ -2502,6 +2504,12 @@ class LocalExtensionStore {
           'Add at least one DocType before activating this extension.',
         );
       }
+      for (final row in definitions) {
+        await _validateExistingUniqueConstraints(
+          transaction,
+          DocTypeDefinition.fromJson(_decodeMap(row['metadata_json'])),
+        );
+      }
       await transaction.update(
         _extensionsTable,
         {
@@ -2626,6 +2634,12 @@ class LocalExtensionStore {
       }
       _validatePayload(definition, storedValues);
       await _validateReferences(transaction, definition, storedValues, scope);
+      await _validateUniqueConstraints(
+        transaction,
+        definition,
+        storedValues,
+        scope,
+      );
       final knownFields = definition.fields.map((field) => field.name).toSet();
       final readMask = readableFields == null
           ? null
@@ -2802,6 +2816,13 @@ class LocalExtensionStore {
       );
       _validatePayload(definition, calculatedValues, partial: true);
       await _validateReferences(transaction, definition, values, scope);
+      await _validateUniqueConstraints(
+        transaction,
+        definition,
+        calculatedValues,
+        scope,
+        excludingRecordId: recordId,
+      );
       final nextRevision = current.revision + 1;
       final now = _now();
       final changed = await transaction.update(
@@ -3146,6 +3167,13 @@ class LocalExtensionStore {
         await _loadActiveDocType(transaction, moduleId, docTypeName),
       );
       _requireOperation(definition, 'delete');
+      await _ensureNoReferencingRecords(
+        transaction,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        recordId: recordId,
+        scope: scope,
+      );
       final changed = await transaction.update(
         _recordsTable,
         {'is_deleted': 1, 'updated_at_utc': _now()},
@@ -3985,7 +4013,8 @@ class LocalExtensionStore {
         _recordsTable,
         columns: const ['record_id'],
         where: '''record_id = ? AND module_id = ? AND doctype_name = ?
-          AND organization_id = ? AND company_id = ? AND branch_id = ?''',
+          AND organization_id = ? AND company_id = ? AND branch_id = ?
+          AND is_deleted = 0''',
         whereArgs: [
           reference.recordId,
           definition.moduleId,
@@ -4315,11 +4344,27 @@ class LocalExtensionStore {
 
   Future<T> _runLocalWriteTransaction<T>(
     Future<T> Function(Transaction transaction) action,
-  ) {
+  ) async {
     _ensureOpen();
     // BEGIN IMMEDIATE reserves the SQLite writer before code reads mutable
     // state, preventing deferred lock upgrades and stale read/modify/write.
-    return _database.transaction(action, exclusive: false);
+    // Separate store handles (for example two isolates) may still race to
+    // reserve that writer. Retry only SQLite BUSY/LOCKED failures; once the
+    // competing transaction commits, rerunning the full transaction reads
+    // fresh state and lets the declared constraint return its stable error.
+    for (var attempt = 0; ; attempt++) {
+      try {
+        return await _database.transaction(action, exclusive: false);
+      } on DatabaseException catch (error) {
+        final resultCode = error.getResultCode();
+        final primaryResultCode = resultCode == null ? null : resultCode & 0xff;
+        if ((primaryResultCode != 5 && primaryResultCode != 6) ||
+            attempt >= 5) {
+          rethrow;
+        }
+        await Future<void>.delayed(Duration(milliseconds: 10 << attempt));
+      }
+    }
   }
 
   void _ensureOpen() {
