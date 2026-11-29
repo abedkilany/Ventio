@@ -57,7 +57,7 @@ dart format --output=none --set-exit-if-changed packages/ventio_core/lib/src/met
 git diff --check
 ```
 
-Create/append a GitHub verification issue after checkpoint commit; include the final commit SHA, S012, changed source/test paths and these exact commands. Windows pending is not an implementation failure.
+GitHub Windows verification issue: [#3](https://github.com/abedkilany/Ventio/issues/3). It records S012, final checkpoint SHA, changed source/test paths, exact commands and expected assertions. Windows pending is not an implementation failure.
 
 ## Limitations and later obligations
 
