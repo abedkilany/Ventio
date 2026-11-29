@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 
 const _module = 'com.example.constraints';
 const _scope = RecordScope(
@@ -30,6 +31,16 @@ Map<String, Object?> _field(
   'labelKey': 'extension.constraints.field.$name',
   if (type == 'text') 'maxLength': 80,
   'referenceTo': ?target,
+};
+
+Map<String, Object?> _tableFieldWithReference(String target) => {
+  ..._field('lines', type: 'table'),
+  'childDocType': {
+    'name': 'Line',
+    'label': 'Line',
+    'labelKey': 'extension.constraints.child.line',
+    'fields': [_field('parent', type: 'reference', target: target)],
+  },
 };
 
 Map<String, Object?> _type(
@@ -76,12 +87,15 @@ void main() {
   late Directory temp;
   late String path;
   late LocalExtensionStore store;
-  Future<LocalExtensionStore> open({bool singleInstance = true}) =>
-      LocalExtensionStore.open(
-        factory: databaseFactoryFfi,
-        path: path,
-        singleInstance: singleInstance,
-      );
+  Future<LocalExtensionStore> open({
+    bool singleInstance = true,
+    bool enforceLocalIdentity = false,
+  }) => LocalExtensionStore.open(
+    factory: databaseFactoryFfi,
+    path: path,
+    singleInstance: singleInstance,
+    enforceLocalIdentity: enforceLocalIdentity,
+  );
   Future<void> setup(List<Map<String, Object?>> types) async {
     await store.createExtension(
       moduleId: _module,
@@ -287,27 +301,42 @@ void main() {
         throwsA(isA<ExtensionStoreException>()),
       );
       final second = await open(singleInstance: false);
+      Future<ExtensionStoreException?> attemptCreate(
+        LocalExtensionStore target,
+        String recordId,
+      ) async {
+        try {
+          await target.createRecord(
+            moduleId: _module,
+            docTypeName: 'Item',
+            scope: _scope,
+            recordId: recordId,
+            values: {'name': 'race'},
+          );
+          return null;
+        } on ExtensionStoreException catch (error) {
+          return error;
+        }
+      }
+
       final results = await Future.wait([
-        store
-            .createRecord(
-              moduleId: _module,
-              docTypeName: 'Item',
-              scope: _scope,
-              recordId: 'race-a',
-              values: {'name': 'race'},
-            )
-            .then((_) => true, onError: (_) => false),
-        second
-            .createRecord(
-              moduleId: _module,
-              docTypeName: 'Item',
-              scope: _scope,
-              recordId: 'race-b',
-              values: {'name': 'RACE'},
-            )
-            .then((_) => true, onError: (_) => false),
+        attemptCreate(store, 'race-a'),
+        attemptCreate(second, 'race-b'),
       ]);
-      expect(results.where((ok) => ok), hasLength(1));
+      expect(results.where((error) => error == null), hasLength(1));
+      final rejected = results.whereType<ExtensionStoreException>();
+      expect(rejected, hasLength(1));
+      expect(rejected.single.code, 'UNIQUE_CONSTRAINT_VIOLATION');
+      final persisted = await store.listRecords(
+        moduleId: _module,
+        docTypeName: 'Item',
+        scope: _scope,
+        limit: 10,
+      );
+      expect(
+        persisted.where((record) => record.values['name'] == 'race'),
+        hasLength(1),
+      );
       await second.close();
     },
   );
@@ -319,6 +348,35 @@ void main() {
         _type('Parent', [_field('name')]),
         _type('Child', [_field('parent', type: 'reference', target: 'Parent')]),
       ]);
+      await store.createRecord(
+        moduleId: _module,
+        docTypeName: 'Parent',
+        scope: _scope,
+        recordId: 'deleted-parent',
+        values: {'name': 'Gone'},
+      );
+      await store.deleteLocalRecord(
+        moduleId: _module,
+        docTypeName: 'Parent',
+        recordId: 'deleted-parent',
+        scope: _scope,
+      );
+      await expectLater(
+        store.createRecord(
+          moduleId: _module,
+          docTypeName: 'Child',
+          scope: _scope,
+          recordId: 'deleted-target-ref',
+          values: {'parent': 'deleted-parent'},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'reference error code',
+            'INVALID_REFERENCE',
+          ),
+        ),
+      );
       await store.createRecord(
         moduleId: _module,
         docTypeName: 'Parent',
@@ -351,6 +409,154 @@ void main() {
           values: {'parent': 'parent'},
         ),
         throwsA(isA<ExtensionStoreException>()),
+      );
+    },
+  );
+
+  test('deletion scans references in typed child rows', () async {
+    await setup([
+      _type('Parent', [_field('name')]),
+      _type('Child', [_tableFieldWithReference('Parent')]),
+    ]);
+    await store.createRecord(
+      moduleId: _module,
+      docTypeName: 'Parent',
+      scope: _scope,
+      recordId: 'deleted-parent',
+      values: {'name': 'Gone'},
+    );
+    await store.deleteLocalRecord(
+      moduleId: _module,
+      docTypeName: 'Parent',
+      recordId: 'deleted-parent',
+      scope: _scope,
+    );
+    await expectLater(
+      store.createRecord(
+        moduleId: _module,
+        docTypeName: 'Child',
+        scope: _scope,
+        recordId: 'deleted-child-reference',
+        values: {
+          'lines': [
+            {'parent': 'deleted-parent'},
+          ],
+        },
+      ),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'reference error code',
+          'INVALID_REFERENCE',
+        ),
+      ),
+    );
+    await store.createRecord(
+      moduleId: _module,
+      docTypeName: 'Parent',
+      scope: _scope,
+      recordId: 'parent',
+      values: {'name': 'P'},
+    );
+    await store.createRecord(
+      moduleId: _module,
+      docTypeName: 'Child',
+      scope: _scope,
+      recordId: 'child',
+      values: {
+        'lines': [
+          {'parent': 'parent'},
+        ],
+      },
+    );
+
+    await expectLater(
+      store.deleteLocalRecord(
+        moduleId: _module,
+        docTypeName: 'Parent',
+        recordId: 'parent',
+        scope: _scope,
+      ),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'reference error code',
+          'REFERENCE_IN_USE',
+        ),
+      ),
+    );
+  });
+
+  test(
+    'application service route cannot bypass standalone unique checks',
+    () async {
+      await store.close();
+      store = await open(enforceLocalIdentity: true);
+      await store.createLocalWorkspace(
+        workspaceName: 'Disposable S009 Workspace',
+        ownerDisplayName: 'Test Owner',
+        username: 's009-owner',
+        password: 'Synthetic test password 2026!',
+      );
+      await setup([
+        _type(
+          'Item',
+          [_field('name')],
+          constraints: [
+            _unique('name', ['name']),
+          ],
+        ),
+      ]);
+      final application = LocalApplicationService(store);
+      await application.createRecord(
+        moduleId: _module,
+        docTypeName: 'Item',
+        scope: _scope,
+        recordId: 'service-one',
+        values: {'name': 'A'},
+      );
+      await expectLater(
+        application.createRecord(
+          moduleId: _module,
+          docTypeName: 'Item',
+          scope: _scope,
+          recordId: 'service-duplicate',
+          values: {'name': 'a'},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'constraint error code',
+            'UNIQUE_CONSTRAINT_VIOLATION',
+          ),
+        ),
+      );
+      expect(
+        await store.getRecord(
+          moduleId: _module,
+          docTypeName: 'Item',
+          recordId: 'service-duplicate',
+          scope: _scope,
+        ),
+        isNull,
+      );
+      await expectLater(
+        store.applyHostRecord(
+          moduleId: _module,
+          docTypeName: 'Item',
+          scope: _scope,
+          recordId: 'host-write',
+          revision: 1,
+          values: {'name': 'Host'},
+          updatedAtUtc: DateTime.utc(2026),
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'standalone Host gate',
+            'HOST_OPERATION_DISABLED',
+          ),
+        ),
       );
     },
   );

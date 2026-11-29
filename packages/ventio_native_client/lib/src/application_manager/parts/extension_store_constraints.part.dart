@@ -127,32 +127,39 @@ extension _LocalExtensionConstraintEnforcement on LocalExtensionStore {
       final definition = DocTypeDefinition.fromJson(
         _decodeMap(row['metadata_json']),
       );
-      for (final field in definition.fields.where(
+      if (!definition.allFields.any(
         (field) =>
             field.type == 'reference' && field.referenceTo == docTypeName,
       )) {
-        final records = await transaction.query(
-          _recordsTable,
-          columns: const ['data_json'],
-          where: '''module_id=? AND doctype_name=? AND organization_id=?
-            AND company_id=? AND branch_id=? AND is_deleted=0''',
-          whereArgs: [
-            moduleId,
-            definition.name,
-            scope.organizationId,
-            scope.companyId,
-            scope.branchId,
-          ],
+        continue;
+      }
+      final records = await transaction.query(
+        _recordsTable,
+        columns: const ['data_json'],
+        where: '''module_id=? AND doctype_name=? AND organization_id=?
+          AND company_id=? AND branch_id=? AND is_deleted=0''',
+        whereArgs: [
+          moduleId,
+          definition.name,
+          scope.organizationId,
+          scope.companyId,
+          scope.branchId,
+        ],
+      );
+      if (records.any((candidate) {
+        final data = _decodeConstraintRecord(candidate['data_json']);
+        return definition
+            .referencesIn(data)
+            .any(
+              (reference) =>
+                  reference.targetDocType == docTypeName &&
+                  reference.recordId == recordId,
+            );
+      })) {
+        throw const ExtensionStoreException(
+          'REFERENCE_IN_USE',
+          'The record is referenced by another local record and cannot be deleted.',
         );
-        if (records.any((candidate) {
-          final data = _decodeConstraintRecord(candidate['data_json']);
-          return data[field.name] == recordId;
-        })) {
-          throw const ExtensionStoreException(
-            'REFERENCE_IN_USE',
-            'The record is referenced by another local record and cannot be deleted.',
-          );
-        }
       }
     }
   }

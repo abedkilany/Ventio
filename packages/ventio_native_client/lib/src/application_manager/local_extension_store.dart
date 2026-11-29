@@ -3961,7 +3961,8 @@ class LocalExtensionStore {
         _recordsTable,
         columns: const ['record_id'],
         where: '''record_id = ? AND module_id = ? AND doctype_name = ?
-          AND organization_id = ? AND company_id = ? AND branch_id = ?''',
+          AND organization_id = ? AND company_id = ? AND branch_id = ?
+          AND is_deleted = 0''',
         whereArgs: [
           reference.recordId,
           definition.moduleId,
@@ -4291,11 +4292,27 @@ class LocalExtensionStore {
 
   Future<T> _runLocalWriteTransaction<T>(
     Future<T> Function(Transaction transaction) action,
-  ) {
+  ) async {
     _ensureOpen();
     // BEGIN IMMEDIATE reserves the SQLite writer before code reads mutable
     // state, preventing deferred lock upgrades and stale read/modify/write.
-    return _database.transaction(action, exclusive: false);
+    // Separate store handles (for example two isolates) may still race to
+    // reserve that writer. Retry only SQLite BUSY/LOCKED failures; once the
+    // competing transaction commits, rerunning the full transaction reads
+    // fresh state and lets the declared constraint return its stable error.
+    for (var attempt = 0; ; attempt++) {
+      try {
+        return await _database.transaction(action, exclusive: false);
+      } on DatabaseException catch (error) {
+        final resultCode = error.getResultCode();
+        final primaryResultCode = resultCode == null ? null : resultCode & 0xff;
+        if ((primaryResultCode != 5 && primaryResultCode != 6) ||
+            attempt >= 5) {
+          rethrow;
+        }
+        await Future<void>.delayed(Duration(milliseconds: 10 << attempt));
+      }
+    }
   }
 
   void _ensureOpen() {
