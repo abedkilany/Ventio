@@ -1021,7 +1021,109 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Generated form shows and queues provisional document names', (
+  testWidgets(
+    'Standalone generated forms preview and assign automatic numbers',
+    (tester) async {
+      const moduleId = 'com.example.standalone_numbered';
+      const permission = 'extension.com_example_standalone_numbered.asset';
+      const scope = RecordScope(
+        organizationId: 'tenant-1',
+        companyId: 'company-1',
+        branchId: 'branch-1',
+      );
+      final metadata = <String, dynamic>{
+        'name': 'Asset',
+        'moduleId': moduleId,
+        'schemaVersion': 1,
+        'kind': 'operational',
+        'fields': [
+          {
+            'name': 'name',
+            'type': 'text',
+            'required': true,
+            'maxLength': 80,
+            'label': 'Name',
+            'labelKey': '$permission.name',
+          },
+          {
+            'name': 'documentNumber',
+            'type': 'text',
+            'required': false,
+            'readOnly': true,
+            'maxLength': 64,
+            'label': 'Document Number',
+            'labelKey': '$permission.document_number',
+          },
+        ],
+        'operations': ['read', 'create', 'update'],
+        'permissions': {
+          'read': '$permission.read',
+          'create': '$permission.create',
+          'update': '$permission.update',
+        },
+        'ui': {
+          'listColumns': ['documentNumber', 'name'],
+          'formFields': ['name', 'documentNumber'],
+          'detailFields': ['documentNumber', 'name'],
+        },
+        'naming': {
+          'seriesId': 'asset-series',
+          'field': 'documentNumber',
+          'prefix': 'AST-',
+          'padding': 6,
+        },
+        'label': 'Asset',
+        'labelKey': '$permission.label',
+      };
+      await store.createExtension(
+        moduleId: moduleId,
+        displayName: 'Standalone Numbered Assets',
+        description: '',
+      );
+      await store.saveDocType(metadata);
+      await store.activate(moduleId);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DynamicRecordFormPage(
+            store: store,
+            moduleId: moduleId,
+            definition: DocTypeDefinition.fromJson(metadata),
+            scope: scope,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final numberField = tester.widget<TextField>(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is TextField &&
+              widget.decoration?.labelText == 'Document Number',
+        ),
+      );
+      expect(numberField.controller!.text, 'AST-000001');
+      await tester.enterText(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is TextField && widget.decoration?.labelText == 'Name',
+        ),
+        'Standalone Pump',
+      );
+      final save = find.text('Save on device');
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      final record = (await store.listRecords(
+        moduleId: moduleId,
+        docTypeName: 'Asset',
+        scope: scope,
+      )).single;
+      expect(record.values['documentNumber'], 'AST-000001');
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('Host-backed generated forms show provisional document names', (
     tester,
   ) async {
     const moduleId = 'com.example.named_assets';

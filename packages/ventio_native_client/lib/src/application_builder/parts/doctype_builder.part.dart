@@ -30,7 +30,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   final _seriesIdController = TextEditingController();
   final _seriesPrefixController = TextEditingController();
   final _seriesPaddingController = TextEditingController(text: '6');
+  final _seriesDateFormatController = TextEditingController();
   String? _seriesField;
+  String _seriesResetPolicy = 'never';
+  String _seriesGapPolicy = 'preserve';
+  String _seriesScope = 'doctype';
   bool _namingEnabled = false;
   bool _governedLifecycleEnabled = false;
   String _pageIcon = 'list';
@@ -75,6 +79,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         _seriesPaddingController.text = (rawNaming['padding'] as int? ?? 6)
             .toString();
         _seriesField = rawNaming['field'] as String?;
+        _seriesDateFormatController.text =
+            rawNaming['dateFormat'] as String? ?? '';
+        _seriesResetPolicy = rawNaming['resetPolicy'] as String? ?? 'never';
+        _seriesGapPolicy = rawNaming['gapPolicy'] as String? ?? 'preserve';
+        _seriesScope = rawNaming['scope'] as String? ?? 'doctype';
       }
       final rawBusinessOperations = metadata['businessOperations'];
       _governedLifecycleEnabled =
@@ -606,6 +615,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         'field': field,
         'prefix': _seriesPrefixController.text.trim(),
         'padding': int.tryParse(_seriesPaddingController.text.trim()),
+        if (_seriesDateFormatController.text.trim().isNotEmpty)
+          'dateFormat': _seriesDateFormatController.text.trim(),
+        if (_seriesResetPolicy != 'never') 'resetPolicy': _seriesResetPolicy,
+        if (_seriesGapPolicy != 'preserve') 'gapPolicy': _seriesGapPolicy,
+        if (_seriesScope != 'doctype') 'scope': _seriesScope,
       };
     }
     if (previousVersion != null) {
@@ -1078,6 +1092,99 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                                       'native.ui.choose_a_width_between_1_and_12',
                                     );
                             },
+                          ),
+                          const SizedBox(height: 8),
+                          TextFormField(
+                            controller: _seriesDateFormatController,
+                            decoration: const InputDecoration(
+                              labelText: 'Optional date format',
+                              helperText: 'Use yyyy, yy-MM, or yyyy-MM-dd.',
+                            ),
+                            validator: (value) {
+                              if (!_namingEnabled ||
+                                  (value?.trim().isEmpty ?? true)) {
+                                return null;
+                              }
+                              return RegExp(
+                                    r'^(yyyy|yy)(?:[-/.]MM)?(?:[-/.]dd)?$',
+                                  ).hasMatch(value!.trim())
+                                  ? null
+                                  : 'Use yyyy, yy-MM, or yyyy-MM-dd.';
+                            },
+                          ),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            initialValue: _seriesResetPolicy,
+                            decoration: const InputDecoration(
+                              labelText: 'Sequence reset period',
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'never',
+                                child: Text('Never'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'yearly',
+                                child: Text('Yearly'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'monthly',
+                                child: Text('Monthly'),
+                              ),
+                            ],
+                            onChanged: (value) => setState(
+                              () => _seriesResetPolicy = value ?? 'never',
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            initialValue: _seriesScope,
+                            decoration: const InputDecoration(
+                              labelText: 'Numbering scope',
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'doctype',
+                                child: Text('DocType'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'organization',
+                                child: Text('Organization'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'company',
+                                child: Text('Company'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'branch',
+                                child: Text('Branch'),
+                              ),
+                            ],
+                            onChanged: (value) => setState(
+                              () => _seriesScope = value ?? 'doctype',
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            initialValue: _seriesGapPolicy,
+                            decoration: const InputDecoration(
+                              labelText: 'Deleted number policy',
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'preserve',
+                                child: Text('Preserve deleted numbers'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'reuse_latest',
+                                child: Text(
+                                  'Reuse the latest deleted number when safe',
+                                ),
+                              ),
+                            ],
+                            onChanged: (value) => setState(
+                              () => _seriesGapPolicy = value ?? 'preserve',
+                            ),
                           ),
                         ],
                       ],

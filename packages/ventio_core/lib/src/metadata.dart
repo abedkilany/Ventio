@@ -719,17 +719,25 @@ class CrossFieldValidationRule {
   }
 }
 
-/// Bounded declarative configuration for a Host-assigned official number.
-/// Number allocation is a governed Host effect, never extension code.
+/// Bounded declarative configuration for a DocType's display number.
+/// Standalone SQLite allocates locally; Host-backed drafts retain provisional
+/// names and may continue through their separately governed Host effects.
 class DocumentNamingSeries {
   static final RegExp _idPattern = RegExp(r'^[a-z][a-z0-9_-]{0,63}$');
   static final RegExp _prefixPattern = RegExp(r'^[A-Z0-9._/-]{0,24}$');
+  static final RegExp _dateFormatPattern = RegExp(
+    r'^(yyyy|yy)(?:[-/.]MM)?(?:[-/.]dd)?$',
+  );
 
   const DocumentNamingSeries({
     required this.seriesId,
     required this.field,
     required this.prefix,
     required this.padding,
+    this.dateFormat,
+    this.resetPolicy = 'never',
+    this.gapPolicy = 'preserve',
+    this.scope = 'doctype',
   });
 
   final String seriesId;
@@ -737,26 +745,67 @@ class DocumentNamingSeries {
   final String prefix;
   final int padding;
 
+  /// Optional date suffix format: `yyyy`, `yy-MM`, or `yyyy-MM-dd`.
+  final String? dateFormat;
+
+  /// Counter period boundary. Date formatting is independent of resetting.
+  final String resetPolicy;
+
+  /// `preserve` keeps deleted values as gaps; `reuse_latest` reuses a safely
+  /// deleted last value. Failed allocations always roll back transactionally.
+  final String gapPolicy;
+
+  /// Optional record-scope partition below workspace/application/DocType.
+  final String scope;
+
   String provisionalName(String recordId) => 'LOCAL-$recordId';
 
-  String formatNumber(int number) {
+  String formatNumber(int number, {DateTime? date}) {
     if (number < 1)
       throw RangeError.value(number, 'number', 'Must be positive');
-    return '$prefix${number.toString().padLeft(padding, '0')}';
+    final timestamp = (date ?? DateTime.now()).toUtc();
+    final datePart = dateFormat == null
+        ? ''
+        : dateFormat!
+            .replaceAll('yyyy', timestamp.year.toString().padLeft(4, '0'))
+            .replaceAll('yy', (timestamp.year % 100).toString().padLeft(2, '0'))
+            .replaceAll('MM', timestamp.month.toString().padLeft(2, '0'))
+            .replaceAll('dd', timestamp.day.toString().padLeft(2, '0'));
+    return '$prefix${datePart.isEmpty ? '' : '$datePart-'}'
+        '${number.toString().padLeft(padding, '0')}';
   }
 
   factory DocumentNamingSeries.fromJson(Map<String, dynamic> json) {
-    const keys = {'seriesId', 'field', 'prefix', 'padding'};
+    const requiredKeys = {'seriesId', 'field', 'prefix', 'padding'};
+    const keys = {
+      'seriesId',
+      'field',
+      'prefix',
+      'padding',
+      'dateFormat',
+      'resetPolicy',
+      'gapPolicy',
+      'scope',
+    };
     final seriesId = requireString(json, 'seriesId');
     final field = requireString(json, 'field');
     final prefix = requireString(json, 'prefix');
     final padding = requireInt(json, 'padding', min: 1);
+    final dateFormat = optionalString(json, 'dateFormat');
+    final resetPolicy = optionalString(json, 'resetPolicy') ?? 'never';
+    final gapPolicy = optionalString(json, 'gapPolicy') ?? 'preserve';
+    final scope = optionalString(json, 'scope') ?? 'doctype';
     if (json.keys.toSet().difference(keys).isNotEmpty ||
-        keys.difference(json.keys.toSet()).isNotEmpty ||
+        requiredKeys.difference(json.keys.toSet()).isNotEmpty ||
         !_idPattern.hasMatch(seriesId) ||
         !_docFieldIdentifier.hasMatch(field) ||
         !_prefixPattern.hasMatch(prefix) ||
-        padding > 12) {
+        padding > 12 ||
+        (dateFormat != null && !_dateFormatPattern.hasMatch(dateFormat)) ||
+        !const {'never', 'yearly', 'monthly'}.contains(resetPolicy) ||
+        !const {'preserve', 'reuse_latest'}.contains(gapPolicy) ||
+        !const {'doctype', 'organization', 'company', 'branch'}
+            .contains(scope)) {
       throw const ContractError(
         'INVALID_NAMING_SERIES',
         'Naming series must use a stable ID, known field name, literal safe prefix, and padding from one to twelve.',
@@ -767,6 +816,10 @@ class DocumentNamingSeries {
       field: field,
       prefix: prefix,
       padding: padding,
+      dateFormat: dateFormat,
+      resetPolicy: resetPolicy,
+      gapPolicy: gapPolicy,
+      scope: scope,
     );
   }
 
@@ -775,6 +828,10 @@ class DocumentNamingSeries {
         'field': field,
         'prefix': prefix,
         'padding': padding,
+        if (dateFormat != null) 'dateFormat': dateFormat,
+        if (resetPolicy != 'never') 'resetPolicy': resetPolicy,
+        if (gapPolicy != 'preserve') 'gapPolicy': gapPolicy,
+        if (scope != 'doctype') 'scope': scope,
       };
 }
 
@@ -1048,6 +1105,11 @@ class DocTypeDefinition {
       );
     }
     if (namingSeries != null) {
+      final formattedLength = namingSeries.prefix.length +
+          (namingSeries.dateFormat?.length ?? 0) +
+          (namingSeries.dateFormat == null ? 0 : 1) +
+          namingSeries.padding;
+      final requiredNameLength = formattedLength > 42 ? formattedLength : 42;
       final targetFields = fields.where(
         (field) => field.name == namingSeries.field,
       );
@@ -1058,10 +1120,11 @@ class DocTypeDefinition {
           target.required ||
           !target.readOnly ||
           target.hasDefault ||
-          (target.maxLength != null && target.maxLength! < 42)) {
+          (target.maxLength != null &&
+              target.maxLength! < requiredNameLength)) {
         throw const ContractError(
           'INVALID_NAMING_SERIES',
-          'A naming series requires an operational DocType and an optional, read-only text field without a default and with room for a provisional local name.',
+          'A naming series requires an operational DocType and an optional, read-only text field with enough room for the formatted number.',
         );
       }
     }

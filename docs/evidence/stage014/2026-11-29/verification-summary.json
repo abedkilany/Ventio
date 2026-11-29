@@ -1,0 +1,148 @@
+{
+  "stage": "S014",
+  "date": "2026-11-29",
+  "environment": {
+    "os": "Linux x86_64",
+    "flutter": "3.44.1 stable",
+    "dart": "3.12.1",
+    "windows_verified": false
+  },
+  "prerequisites": {
+    "S003": "AUTO-VERIFIED at base commit; current regression passed",
+    "S009": "AUTO-VERIFIED at base commit; current regression passed"
+  },
+  "assertions": {
+    "S014-AC01": "PASS",
+    "S014-AC02": "PASS",
+    "S014-AC03": "PASS",
+    "S014-AC04": "PASS",
+    "S014-AC05": "PASS",
+    "S014-AC06": "PASS",
+    "S014-AC07": "PASS",
+    "S014-AC08": "PASS",
+    "S014-AC09": "PASS",
+    "S014-AC10": "PASS",
+    "S014-AC11": "PASS",
+    "S014-AC12": "PASS"
+  },
+  "test_totals": {
+    "passed": 164,
+    "failed": 0,
+    "skipped": 0,
+    "total": 164
+  },
+  "commands": [
+    {
+      "command": "/workspace/.tools/flutter/bin/flutter test test/application_manager/stage014_numbering_test.dart --reporter expanded",
+      "cwd": "packages/ventio_native_client",
+      "exit_code": 0,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "acceptance-tests.log"
+    },
+    {
+      "command": "/workspace/.tools/dart-sdk/bin/dart run test/all_tests.dart",
+      "cwd": "packages/ventio_core",
+      "exit_code": 0,
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "core-contract-regression.log"
+    },
+    {
+      "command": "/workspace/.tools/flutter/bin/flutter test test/database/local_transaction_safety_test.dart --reporter expanded",
+      "cwd": "packages/ventio_native_client",
+      "exit_code": 0,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "s003-transaction-regression.log"
+    },
+    {
+      "command": "/workspace/.tools/flutter/bin/flutter test test/application_manager/stage009_constraints_test.dart --reporter expanded",
+      "cwd": "packages/ventio_native_client",
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "s009-uniqueness-regression.log"
+    },
+    {
+      "command": "/workspace/.tools/flutter/bin/flutter test test/application_manager/extension_store_test.dart --reporter expanded",
+      "cwd": "packages/ventio_native_client",
+      "exit_code": 0,
+      "passed": 52,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "record-store-regression.log"
+    },
+    {
+      "command": "/workspace/.tools/flutter/bin/flutter test test/application_builder/extension_studio_test.dart --plain-name 'Standalone generated forms preview and assign automatic numbers' --reporter expanded",
+      "cwd": "packages/ventio_native_client",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "../builder-standalone-regression.log"
+    },
+    {
+      "command": "/workspace/.tools/flutter/bin/flutter test test/application_builder/extension_studio_test.dart --plain-name 'Host-backed generated forms show provisional document names' --reporter expanded",
+      "cwd": "packages/ventio_native_client",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "../builder-host-regression.log"
+    },
+    {
+      "command": "/workspace/.tools/flutter/bin/flutter test test/application_builder/extension_studio_test.dart --plain-name 'DocType Builder saves declarative numbering settings' --reporter expanded",
+      "cwd": "packages/ventio_native_client",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "../builder-config-regression.log"
+    },
+    {
+      "command": "/workspace/.tools/flutter/bin/flutter analyze --no-pub",
+      "cwd": "packages/ventio_native_client",
+      "exit_code": 0,
+      "issues": 0,
+      "evidence": "../flutter-analyze.log"
+    },
+    {
+      "command": "/workspace/.tools/dart-sdk/bin/dart analyze",
+      "cwd": "packages/ventio_core",
+      "exit_code": 0,
+      "issues": 0,
+      "evidence": "../core-analyze.log"
+    },
+    {
+      "command": "/workspace/.tools/dart-sdk/bin/dart format --output=none --set-exit-if-changed packages/ventio_core/lib/src/metadata.dart packages/ventio_native_client/lib/src/application_builder/parts/doctype_builder.part.dart packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart packages/ventio_native_client/lib/src/application_manager/parts/local_numbering.part.dart packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart packages/ventio_native_client/lib/src/application_runtime/parts/dynamic_record_pages.part.dart packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart packages/ventio_native_client/test/application_manager/extension_store_test.dart packages/ventio_native_client/test/application_builder/extension_studio_test.dart packages/ventio_native_client/test/database/local_transaction_safety_test.dart",
+      "cwd": "repository root",
+      "exit_code": 0,
+      "formatted_files": 11,
+      "changed_files": 0,
+      "evidence": "../formatter-check.log"
+    },
+    {
+      "command": "git diff --check",
+      "cwd": "repository root",
+      "exit_code": 0,
+      "evidence": "git-diff-check.log"
+    },
+    {
+      "command": "/workspace/.tools/dart-sdk/bin/dart pub get --offline",
+      "cwd": "packages/ventio_core",
+      "exit_code": 0,
+      "evidence": "core-dependencies.log"
+    },
+    {
+      "command": "/workspace/.tools/flutter/bin/flutter pub get --offline",
+      "cwd": "packages/ventio_native_client",
+      "exit_code": 0,
+      "evidence": "native-dependencies.log"
+    }
+  ]
+}

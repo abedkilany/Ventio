@@ -190,6 +190,7 @@ class LocalApplicationService {
     required RecordScope scope,
     required Map<String, dynamic> values,
     required String recordId,
+    bool assignAutomaticNumber = true,
     Iterable<String>? readableFields,
     Iterable<String>? writableFields,
     Iterable<String>? creatableFields,
@@ -201,9 +202,25 @@ class LocalApplicationService {
       scope: scope,
       values: values,
       recordId: recordId,
+      assignAutomaticNumber: assignAutomaticNumber,
       readableFields: readableFields,
       writableFields: writableFields,
       creatableFields: creatableFields,
+    ),
+  );
+
+  Future<String?> previewDocumentNumber({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    DateTime? at,
+  }) => _observe(
+    LocalDiagnosticOperation.recordRead,
+    () => _repository.previewDocumentNumber(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+      at: at,
     ),
   );
 
