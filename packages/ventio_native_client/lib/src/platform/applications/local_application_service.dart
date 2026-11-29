@@ -4,6 +4,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../../application_manager/local_customization_package.dart';
+import '../../application_manager/local_application_templates.dart';
 
 import '../../application_manager/local_extension_store.dart';
 import '../../database/app_database.dart';
@@ -264,6 +265,20 @@ class LocalApplicationService {
     LocalDiagnosticOperation.packageWrite,
     () => _repository.installBundle(bundle),
   );
+
+  Future<void> instantiateTemplate({
+    required String templateId,
+    required String moduleId,
+    required String displayName,
+  }) {
+    final bundle = LocalApplicationTemplateCatalog.byId(
+      templateId,
+    ).instantiate(moduleId: moduleId, displayName: displayName);
+    return _observe(
+      LocalDiagnosticOperation.packageWrite,
+      () => _repository.installBundle(bundle),
+    );
+  }
 
   Future<void> installLocalPackage(Map<String, dynamic> source) => _observe(
     LocalDiagnosticOperation.packageWrite,

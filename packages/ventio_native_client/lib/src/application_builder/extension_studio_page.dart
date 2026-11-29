@@ -15,6 +15,7 @@ import '../synchronization/command_id.dart';
 import '../administration/diagnostics_center_page.dart';
 import '../administration/device_management_page.dart';
 import '../application_manager/local_extension_store.dart';
+import '../application_manager/local_application_templates.dart';
 import '../platform/applications/local_application_service.dart';
 import '../host/host_credentials.dart';
 import '../host/host_diagnostics.dart';

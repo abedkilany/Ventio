@@ -835,6 +835,90 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
     }
   }
 
+  Future<void> _createFromTemplate() async {
+    final templates = LocalApplicationTemplateCatalog.templates;
+    final moduleId = TextEditingController(text: 'com.example.inventory');
+    final displayName = TextEditingController(text: 'Inventory');
+    var selectedTemplate = templates.first.templateId;
+    try {
+      final values = await showDialog<Map<String, String>>(
+        context: context,
+        builder: (context) => StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: const Text('Create from application template'),
+            content: SizedBox(
+              width: 560,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<String>(
+                    initialValue: selectedTemplate,
+                    decoration: const InputDecoration(labelText: 'Template'),
+                    items: [
+                      for (final template in templates)
+                        DropdownMenuItem(
+                          value: template.templateId,
+                          child: Text(template.name),
+                        ),
+                    ],
+                    onChanged: (value) =>
+                        setDialogState(() => selectedTemplate = value!),
+                  ),
+                  TextField(
+                    controller: displayName,
+                    decoration: const InputDecoration(
+                      labelText: 'Application name',
+                    ),
+                  ),
+                  TextField(
+                    controller: moduleId,
+                    decoration: const InputDecoration(
+                      labelText: 'New application ID',
+                      helperText: 'Must be unique and reverse DNS style.',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    LocalApplicationTemplateCatalog.byId(
+                      selectedTemplate,
+                    ).description,
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, {
+                  'templateId': selectedTemplate,
+                  'moduleId': moduleId.text.trim(),
+                  'displayName': displayName.text.trim(),
+                }),
+                child: const Text('Create editable draft'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (values == null) return;
+      await _applications.instantiateTemplate(
+        templateId: values['templateId']!,
+        moduleId: values['moduleId']!,
+        displayName: values['displayName']!,
+      );
+      await _load();
+      if (mounted) await _openExtension(values['moduleId']!);
+    } catch (error) {
+      if (mounted) _message('Template was not created: $error');
+    } finally {
+      moduleId.dispose();
+      displayName.dispose();
+    }
+  }
+
   Future<void> _installBundle() async {
     final source = await showDialog<String>(
       context: context,
@@ -1730,6 +1814,11 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
             onPressed: _createExtension,
             icon: const Icon(Icons.add),
             label: const VentioText('native.ui.new_extension'),
+          ),
+          OutlinedButton.icon(
+            onPressed: _createFromTemplate,
+            icon: const Icon(Icons.dashboard_customize_outlined),
+            label: const Text('Start from template'),
           ),
           OutlinedButton.icon(
             onPressed: _installBundle,
