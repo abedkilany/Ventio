@@ -18,7 +18,7 @@
 | Stage | Status | Assertions | Evidence / commands | Windows / limitations | Checkpoint |
 |---|---|---|---|---|---|
 | S011 Child Tables | IMPLEMENTED_WINDOWS_PENDING | S011-AC01–AC06 | `docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage011/2026-11-29/` | Windows issue [#2](https://github.com/abedkilany/Ventio/issues/2) | `ad6ffc6` |
-| S012 Hierarchical Data | NOT_STARTED | S012-AC01–AC06 | Preparation exists; audit when stage begins | None determined yet | — |
+| S012 Hierarchical Data | IMPLEMENTED_WINDOWS_PENDING | S012-AC01–AC06 | `docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md`; `docs/evidence/stage012/2026-11-29/` | Windows issue to create after checkpoint | pending |
 | S013 Calculations | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S016 Schema Changes | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S017 Data Migrations | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -53,6 +53,16 @@ Detailed per-stage records follow. Do not infer success from source inspection o
 - **Windows:** Pending at issue [#2](https://github.com/abedkilany/Ventio/issues/2), with exact command set, source paths and expected assertions.
 - **Limitations/later obligations:** Child IDs live as reserved internal metadata in embedded parent values. Revalidate through S013, S016/S017, S020, S028/S029 and S042. S010/S014 remain centrally AUTO-VERIFIED and were not reopened.
 - **Stage checkpoint:** `ad6ffc6` (`feat(stage011): add stable child row identities`).
+
+### S012 — Hierarchical Data
+
+- **Status:** `IMPLEMENTED_WINDOWS_PENDING`.
+- **Assertions:** S012-AC01–AC06 focused verified on Linux; acceptance outcomes and AC mapping are in `docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md`.
+- **Implementation:** explicit bounded same-DocType hierarchy metadata; transaction-safe create/move validation; cycle, parent, subtree-depth and corrupt-graph checks; bounded deterministic descendants and valid parent candidates; non-leaf deletion restriction; Builder configuration and runtime selector. Changed paths are listed in the acceptance report.
+- **Commands/results:** stage SQLite/widget acceptance 7/7; Core contracts 87/87; Core and native analyzers clean; seven changed Dart files format clean; `git diff --check` clean. Exact outputs are in `docs/evidence/stage012/2026-11-29/`.
+- **Windows:** pending focused commands and GitHub issue reference to be recorded after checkpoint SHA is available.
+- **Limitations/later obligations:** permission-filtered traversal is S042; full tree UI is S066; follow-up integrity checks for calculations, schema/data migrations, backup/restore and updates/rollback are recorded in the acceptance report. No SQLite migration was needed.
+- **Stage checkpoint:** pending.
 
 ### Prerequisite baseline
 

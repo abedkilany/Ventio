@@ -1673,6 +1673,57 @@ void main() {
     );
   });
 
+  test(
+      'Hierarchy metadata requires an optional self-reference and bounded depth',
+      () {
+    final raw = (extensionBundleJson()['docTypes'] as List).single
+        as Map<String, dynamic>;
+    (raw['fields'] as List).add({
+      'name': 'parent',
+      'type': 'reference',
+      'referenceTo': 'Asset',
+      'required': false,
+      'label': 'Parent',
+      'labelKey': 'extension.com_example_assets.asset.parent',
+    });
+    raw['hierarchy'] = {'parentField': 'parent', 'maxDepth': 4};
+    final definition = DocTypeDefinition.fromJson(raw);
+    check(
+      definition.hierarchy?.parentField == 'parent' &&
+          definition.hierarchy?.maxDepth == 4,
+      'A valid self-reference hierarchy was not preserved',
+    );
+
+    final missing = Map<String, dynamic>.from(raw)
+      ..['hierarchy'] = {'parentField': 'unknown', 'maxDepth': 4};
+    checkThrows(
+      () => DocTypeDefinition.fromJson(missing),
+      'An undeclared hierarchy parent field was accepted',
+    );
+    final foreign = Map<String, dynamic>.from(raw)
+      ..['fields'] = [
+        ...(raw['fields'] as List).take(1),
+        {
+          'name': 'parent',
+          'type': 'reference',
+          'referenceTo': 'OtherType',
+          'required': false,
+          'label': 'Parent',
+          'labelKey': 'extension.com_example_assets.asset.parent',
+        },
+      ];
+    checkThrows(
+      () => DocTypeDefinition.fromJson(foreign),
+      'A hierarchy parent outside its DocType was accepted',
+    );
+    final tooDeep = Map<String, dynamic>.from(raw)
+      ..['hierarchy'] = {'parentField': 'parent', 'maxDepth': 33};
+    checkThrows(
+      () => DocTypeDefinition.fromJson(tooDeep),
+      'An unbounded hierarchy depth was accepted',
+    );
+  });
+
   test('Contextual defaults are bounded and resolve from an explicit clock',
       () {
     final field = FieldDefinition.fromJson({

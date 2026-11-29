@@ -184,6 +184,38 @@ class LocalApplicationService {
     ),
   );
 
+  Future<List<LocalExtensionRecord>> getHierarchyDescendants({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    Set<String>? readableFields,
+  }) => _observe(
+    LocalDiagnosticOperation.applicationRead,
+    () => _repository.getHierarchyDescendants(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      recordId: recordId,
+      scope: scope,
+      readableFields: readableFields,
+    ),
+  );
+
+  Future<List<LocalExtensionRecord>> listHierarchyParentCandidates({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String? currentRecordId,
+  }) => _observe(
+    LocalDiagnosticOperation.applicationRead,
+    () => _repository.listHierarchyParentCandidates(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+      currentRecordId: currentRecordId,
+    ),
+  );
+
   Future<LocalExtensionRecord> createRecord({
     required String moduleId,
     required String docTypeName,

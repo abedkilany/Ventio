@@ -39,6 +39,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   bool _governedLifecycleEnabled = false;
   String _pageIcon = 'list';
   bool _pageTitleCustomized = false;
+  String? _hierarchyParentField;
+  int _hierarchyMaxDepth = 16;
   final _formKey = GlobalKey<FormState>();
   final List<Map<String, dynamic>> _fields = [];
   final List<Map<String, dynamic>> _crossFieldRules = [];
@@ -72,6 +74,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       _pageIcon = ui is Map && _generatedPageIcons.containsKey(ui['pageIcon'])
           ? ui['pageIcon'] as String
           : 'list';
+      final rawHierarchy = metadata['hierarchy'];
+      if (rawHierarchy is Map) {
+        _hierarchyParentField = rawHierarchy['parentField'] as String?;
+        _hierarchyMaxDepth = rawHierarchy['maxDepth'] as int? ?? 16;
+      }
       final rawNaming = metadata['naming'];
       if (rawNaming is Map) {
         _namingEnabled = true;
@@ -199,10 +206,12 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       return;
     }
     final docTypes = await _applications.listDocTypes(widget.moduleId);
-    final targets = docTypes
-        .map((item) => item['name']! as String)
-        .where((name) => name != widget.existing?['name'])
-        .toList();
+    final targets = <String>{
+      ...docTypes
+          .map((item) => item['name']! as String)
+          .where((name) => name != widget.existing?['name']),
+      docTypeName,
+    }.toList();
     if (!mounted) return;
     final field = await showDialog<Map<String, dynamic>>(
       context: context,
@@ -339,6 +348,97 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       ),
     ),
   );
+
+  Future<void> _configureHierarchy() async {
+    final selfName = _nameController.text.trim();
+    final candidates = _fields
+        .where(
+          (field) =>
+              field['type'] == 'reference' &&
+              field['referenceTo'] == selfName &&
+              field['required'] != true &&
+              field['childDocType'] == null,
+        )
+        .map((field) => field['name']! as String)
+        .toList(growable: false);
+    String? parentField = _hierarchyParentField;
+    var depthText = _hierarchyMaxDepth.toString();
+    final result = await showDialog<({String? parentField, int maxDepth})>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Hierarchy'),
+          content: SizedBox(
+            width: 420,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Choose one optional self-reference as the parent field. The maximum depth is limited to 32.',
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<String?>(
+                  initialValue: candidates.contains(parentField)
+                      ? parentField
+                      : null,
+                  decoration: const InputDecoration(labelText: 'Parent field'),
+                  items: [
+                    const DropdownMenuItem<String?>(
+                      value: null,
+                      child: Text('No hierarchy'),
+                    ),
+                    for (final candidate in candidates)
+                      DropdownMenuItem<String?>(
+                        value: candidate,
+                        child: Text(candidate),
+                      ),
+                  ],
+                  onChanged: (value) =>
+                      setDialogState(() => parentField = value),
+                ),
+                if (parentField != null) ...[
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    initialValue: depthText,
+                    keyboardType: TextInputType.number,
+                    onChanged: (value) => depthText = value,
+                    decoration: const InputDecoration(
+                      labelText: 'Maximum hierarchy depth',
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final depth = int.tryParse(depthText.trim());
+                if (parentField != null &&
+                    (depth == null || depth < 1 || depth > 32)) {
+                  return;
+                }
+                Navigator.pop(context, (
+                  parentField: parentField,
+                  maxDepth: parentField == null ? 16 : depth!,
+                ));
+              },
+              child: const Text('Apply'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      _hierarchyParentField = result.parentField;
+      _hierarchyMaxDepth = result.maxDepth;
+    });
+  }
 
   void _moveCustomField(String name, int delta) {
     final customFields = _fields
@@ -693,6 +793,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         'relationships': _relationships
             .map((relationship) => Map<String, dynamic>.from(relationship))
             .toList(growable: false),
+      if (_hierarchyParentField != null)
+        'hierarchy': {
+          'parentField': _hierarchyParentField,
+          'maxDepth': _hierarchyMaxDepth,
+        },
       'customFields': fields
           .where((field) => _customFieldIds.contains(field['name']))
           .map((field) => Map<String, dynamic>.from(field))
@@ -772,6 +877,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             tooltip: 'Manage relationships',
             onPressed: _manageRelationships,
             icon: const Icon(Icons.hub_outlined),
+          ),
+          IconButton(
+            tooltip: 'Configure hierarchy',
+            onPressed: _configureHierarchy,
+            icon: const Icon(Icons.account_tree_outlined),
           ),
         ],
       ),

@@ -260,14 +260,26 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     setState(() => _loadingReferences = true);
     try {
       for (final reference in references) {
-        _references[reference.key] = widget.referenceLoader != null
-            ? await widget.referenceLoader!(reference.docType)
-            : await _applications.listRecords(
+        if (widget.referenceLoader != null) {
+          _references[reference.key] = await widget.referenceLoader!(
+            reference.docType,
+          );
+        } else if (widget.definition.hierarchy?.parentField == reference.key) {
+          _references[reference.key] = await _applications
+              .listHierarchyParentCandidates(
                 moduleId: widget.moduleId,
-                docTypeName: reference.docType,
+                docTypeName: widget.definition.name,
                 scope: widget.scope,
-                limit: 500,
+                currentRecordId: widget.record?.recordId ?? _newRecordId,
               );
+        } else {
+          _references[reference.key] = await _applications.listRecords(
+            moduleId: widget.moduleId,
+            docTypeName: reference.docType,
+            scope: widget.scope,
+            limit: 500,
+          );
+        }
       }
     } catch (_) {
       // A reference list can be empty in a preview; saving still validates it.
@@ -1105,7 +1117,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
               value: null,
               child: VentioText('native.ui.not_set'),
             ),
-          if (widget.referenceLoader != null &&
+          if ((widget.referenceLoader != null ||
+                  widget.definition.hierarchy?.parentField == field.name) &&
               _selections[field.name] != null &&
               !records.any(
                 (record) => record.recordId == _selections[field.name],

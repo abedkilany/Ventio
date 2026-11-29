@@ -23,6 +23,7 @@ const _hostFieldPermissionsTable = 'local_host_field_permissions';
 const _localWorkspaceTable = 'local_workspace';
 const _localUsersTable = 'local_users';
 const _localNumberingTable = 'local_numbering_counters';
+const _maxHierarchyNodes = 10000;
 
 class LocalWorkspaceInfo {
   const LocalWorkspaceInfo({
@@ -2008,6 +2009,7 @@ class LocalExtensionStore {
     required String now,
   }) async {
     final moduleId = definition.moduleId;
+    await _validateStoredHierarchyGraph(transaction, definition);
     final extensions = await transaction.query(
       _extensionsTable,
       where: 'module_id = ?',
@@ -2207,6 +2209,7 @@ class LocalExtensionStore {
           nextDefinition: nextDefinition,
           now: now,
         );
+        await _validateStoredHierarchyGraph(transaction, nextDefinition);
         await _validateExistingUniqueConstraints(transaction, nextDefinition);
         final module = LocalExtension.fromRow(extensions.single);
         await transaction.update(
@@ -2744,6 +2747,7 @@ class LocalExtensionStore {
           _decodeMap(row['metadata_json']),
         );
         await _validateExistingUniqueConstraints(transaction, definition);
+        await _validateStoredHierarchyGraph(transaction, definition);
         if (definition.namingSeries != null) {
           await _validateNumberingHistory(
             transaction,
@@ -2888,6 +2892,13 @@ class LocalExtensionStore {
       }
       _validatePayload(definition, storedValues);
       await _validateReferences(transaction, definition, storedValues, scope);
+      await _validateHierarchyCandidate(
+        transaction,
+        definition,
+        recordId: recordId,
+        scope: scope,
+        values: storedValues,
+      );
       await _validateUniqueConstraints(
         transaction,
         definition,
@@ -3072,6 +3083,13 @@ class LocalExtensionStore {
       // Cross-field rules must see the full persisted record before a read
       // mask removes values the caller is not allowed to inspect.
       _validatePayload(definition, completeCandidate, partial: true);
+      await _validateHierarchyCandidate(
+        transaction,
+        definition,
+        recordId: recordId,
+        scope: scope,
+        values: completeCandidate,
+      );
       if (effectiveReadMask case final readMask?) {
         mergedValues.removeWhere((field, _) => !readMask.contains(field));
       }
@@ -4334,6 +4352,330 @@ class LocalExtensionStore {
         );
       }
     }
+  }
+
+  Future<Map<String, String?>> _loadHierarchyParents(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+    RecordScope scope,
+  ) async {
+    final conditions = <String>[
+      '''module_id = ? AND doctype_name = ? AND organization_id = ?
+        AND company_id = ? AND branch_id = ? AND is_deleted = 0''',
+    ];
+    if (enforceLocalIdentity) {
+      conditions.add(
+        "authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL",
+      );
+    }
+    final rows = await executor.query(
+      _recordsTable,
+      columns: const ['record_id', 'data_json'],
+      where: conditions.join(' AND '),
+      whereArgs: [
+        definition.moduleId,
+        definition.name,
+        scope.organizationId,
+        scope.companyId,
+        scope.branchId,
+      ],
+      limit: _maxHierarchyNodes + 1,
+    );
+    if (rows.length > _maxHierarchyNodes) {
+      throw const ExtensionStoreException(
+        'HIERARCHY_NODE_LIMIT',
+        'This hierarchy exceeds the supported traversal limit.',
+      );
+    }
+    final hierarchy = definition.hierarchy!;
+    final parents = <String, String?>{};
+    for (final row in rows) {
+      final recordId = row['record_id']! as String;
+      final values = _decodeMap(row['data_json']);
+      final parent = values[hierarchy.parentField];
+      if (parent != null && parent is! String) {
+        throw const ExtensionStoreException(
+          'INVALID_HIERARCHY',
+          'A stored hierarchy parent value is invalid.',
+        );
+      }
+      parents[recordId] = parent as String?;
+    }
+    return parents;
+  }
+
+  void _validateHierarchyGraph(
+    Map<String, String?> parents,
+    HierarchyDefinition hierarchy,
+  ) {
+    for (final recordId in parents.keys) {
+      final visited = <String>{};
+      var current = recordId;
+      var depth = 0;
+      while (true) {
+        if (!visited.add(current)) {
+          throw const ExtensionStoreException(
+            'HIERARCHY_CYCLE',
+            'The proposed hierarchy contains a cycle.',
+          );
+        }
+        depth++;
+        if (depth > hierarchy.maxDepth) {
+          throw const ExtensionStoreException(
+            'HIERARCHY_DEPTH_EXCEEDED',
+            'The proposed hierarchy exceeds its declared maximum depth.',
+          );
+        }
+        final parent = parents[current];
+        if (parent == null) break;
+        if (!parents.containsKey(parent)) {
+          throw const ExtensionStoreException(
+            'INVALID_HIERARCHY_PARENT',
+            'A hierarchy parent is missing or outside this scope.',
+          );
+        }
+        current = parent;
+      }
+    }
+  }
+
+  Future<void> _validateHierarchyCandidate(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition, {
+    required String recordId,
+    required RecordScope scope,
+    required Map<String, dynamic> values,
+  }) async {
+    final hierarchy = definition.hierarchy;
+    if (hierarchy == null) return;
+    final parents = await _loadHierarchyParents(executor, definition, scope);
+    if (!parents.containsKey(recordId)) parents[recordId] = null;
+    final parent = values[hierarchy.parentField];
+    if (parent != null && parent is! String) {
+      throw const ExtensionStoreException(
+        'INVALID_HIERARCHY_PARENT',
+        'Choose a valid parent record or leave the record at the root.',
+      );
+    }
+    parents[recordId] = parent as String?;
+    _validateHierarchyGraph(parents, hierarchy);
+  }
+
+  Future<void> _validateStoredHierarchyGraph(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+  ) async {
+    final hierarchy = definition.hierarchy;
+    if (hierarchy == null) return;
+    final scopes = await executor.rawQuery(
+      '''SELECT DISTINCT organization_id, company_id, branch_id
+        FROM $_recordsTable WHERE module_id = ? AND doctype_name = ?
+        AND is_deleted = 0 LIMIT ?''',
+      [definition.moduleId, definition.name, _maxHierarchyNodes + 1],
+    );
+    if (scopes.length > _maxHierarchyNodes) {
+      throw const ExtensionStoreException(
+        'HIERARCHY_SCOPE_LIMIT',
+        'This DocType has too many scopes for hierarchy validation.',
+      );
+    }
+    for (final row in scopes) {
+      final scope = RecordScope(
+        organizationId: row['organization_id']! as String,
+        companyId: row['company_id']! as String,
+        branchId: row['branch_id']! as String,
+      );
+      final parents = await _loadHierarchyParents(executor, definition, scope);
+      _validateHierarchyGraph(parents, hierarchy);
+    }
+  }
+
+  /// Returns stable, scope-local descendants in breadth-first order.
+  Future<List<LocalExtensionRecord>> getHierarchyDescendants({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    Set<String>? readableFields,
+  }) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.records.read');
+    scope.validate();
+    final definition = DocTypeDefinition.fromJson(
+      await _loadActiveDocType(_database, moduleId, docTypeName),
+    );
+    _requireOperation(definition, 'read');
+    final hierarchy = definition.hierarchy;
+    if (hierarchy == null) {
+      throw const ExtensionStoreException(
+        'HIERARCHY_NOT_CONFIGURED',
+        'This DocType has no declared hierarchy.',
+      );
+    }
+    final parents = await _loadHierarchyParents(_database, definition, scope);
+    _validateHierarchyGraph(parents, hierarchy);
+    if (!parents.containsKey(recordId)) {
+      throw const ExtensionStoreException(
+        'RECORD_NOT_FOUND',
+        'The hierarchy root is not available in this scope.',
+      );
+    }
+    final children = <String, List<String>>{};
+    for (final entry in parents.entries) {
+      final parent = entry.value;
+      if (parent != null) (children[parent] ??= []).add(entry.key);
+    }
+    for (final items in children.values) {
+      items.sort();
+    }
+    final descendants = <String>[];
+    final queue = <String>[recordId];
+    for (var index = 0; index < queue.length; index++) {
+      final current = queue[index];
+      for (final child in children[current] ?? const <String>[]) {
+        descendants.add(child);
+        queue.add(child);
+      }
+      if (queue.length > _maxHierarchyNodes) {
+        throw const ExtensionStoreException(
+          'HIERARCHY_NODE_LIMIT',
+          'This hierarchy exceeds the supported traversal limit.',
+        );
+      }
+    }
+    if (descendants.isEmpty) return const [];
+    final recordConditions = <String>[
+      'module_id = ? AND doctype_name = ? AND organization_id = ? '
+          'AND company_id = ? AND branch_id = ? AND is_deleted = 0',
+    ];
+    if (enforceLocalIdentity) {
+      recordConditions.add(
+        "authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL",
+      );
+    }
+    final rows = await _database.query(
+      _recordsTable,
+      where: recordConditions.join(' AND '),
+      whereArgs: [
+        moduleId,
+        docTypeName,
+        scope.organizationId,
+        scope.companyId,
+        scope.branchId,
+      ],
+      limit: _maxHierarchyNodes + 1,
+    );
+    if (rows.length > _maxHierarchyNodes) {
+      throw const ExtensionStoreException(
+        'HIERARCHY_NODE_LIMIT',
+        'This hierarchy exceeds the supported traversal limit.',
+      );
+    }
+    final scopedRows = {
+      for (final row in rows) row['record_id'] as String: row,
+    };
+    final byId = {
+      for (final id in descendants)
+        if (scopedRows[id] != null) id: scopedRows[id]!,
+    };
+    final visibleFields =
+        readableFields ??
+        definition.fields
+            .where((field) => field.readPermission == null)
+            .map((field) => field.name)
+            .toSet();
+    return List.unmodifiable([
+      for (final id in descendants)
+        if (byId[id] case final row?)
+          _projectHierarchyRecord(
+            LocalExtensionRecord.fromRow(row),
+            visibleFields,
+          ),
+    ]);
+  }
+
+  /// Returns only parent choices whose resulting tree remains valid.
+  Future<List<LocalExtensionRecord>> listHierarchyParentCandidates({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String? currentRecordId,
+  }) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.records.read');
+    scope.validate();
+    final definition = DocTypeDefinition.fromJson(
+      await _loadActiveDocType(_database, moduleId, docTypeName),
+    );
+    _requireOperation(definition, 'read');
+    final hierarchy = definition.hierarchy;
+    if (hierarchy == null) {
+      throw const ExtensionStoreException(
+        'HIERARCHY_NOT_CONFIGURED',
+        'This DocType has no declared hierarchy.',
+      );
+    }
+    final parents = await _loadHierarchyParents(_database, definition, scope);
+    _validateHierarchyGraph(parents, hierarchy);
+    var candidateId = currentRecordId ?? _newLocalIdentityId();
+    while (currentRecordId == null && parents.containsKey(candidateId)) {
+      candidateId = _newLocalIdentityId();
+    }
+    final records = await listRecords(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+      limit: 1000,
+    );
+    final result = <LocalExtensionRecord>[];
+    for (final record in records) {
+      if (record.recordId == currentRecordId) continue;
+      final proposed = Map<String, String?>.of(parents)
+        ..[candidateId] = record.recordId;
+      try {
+        _validateHierarchyGraph(proposed, hierarchy);
+        result.add(record);
+      } on ExtensionStoreException catch (error) {
+        if (!{
+          'HIERARCHY_CYCLE',
+          'HIERARCHY_DEPTH_EXCEEDED',
+          'INVALID_HIERARCHY_PARENT',
+        }.contains(error.code)) {
+          rethrow;
+        }
+      }
+    }
+    return List.unmodifiable(result);
+  }
+
+  LocalExtensionRecord _projectHierarchyRecord(
+    LocalExtensionRecord record,
+    Set<String> readableFields,
+  ) {
+    final values = Map<String, dynamic>.of(record.values)
+      ..removeWhere((field, _) => !readableFields.contains(field));
+    return LocalExtensionRecord(
+      recordId: record.recordId,
+      moduleId: record.moduleId,
+      docTypeName: record.docTypeName,
+      scope: record.scope,
+      schemaVersion: record.schemaVersion,
+      revision: record.revision,
+      values: Map.unmodifiable(values),
+      updatedAtUtc: record.updatedAtUtc,
+      hostRevision: record.hostRevision,
+      pendingCommandId: record.pendingCommandId,
+      authorityState: record.authorityState,
+      conflictRevision: record.conflictRevision,
+      conflictValues: record.conflictValues == null
+          ? null
+          : Map.unmodifiable(
+              Map<String, dynamic>.of(record.conflictValues!)
+                ..removeWhere((field, _) => !readableFields.contains(field)),
+            ),
+      readableFields: readableFields,
+      writableFields: record.writableFields,
+    );
   }
 
   void _validateDefinition(DocTypeDefinition definition) {
