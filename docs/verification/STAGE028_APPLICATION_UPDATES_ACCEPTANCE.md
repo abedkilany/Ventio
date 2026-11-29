@@ -42,8 +42,8 @@ Distinct focused test total for this stage and direct regressions: 12 passed, 0 
 
 ## Windows verification and later obligations
 
-- `S028-WINDOWS_VERIFICATION_PENDING`: execute the stage-specific update SQLite tests on Windows x64 and exercise the Studio update-review/install flow. Issue request will record the checkpoint SHA, exact commands, prerequisites, source/test paths and expected assertions.
+- `S028-WINDOWS_VERIFICATION_PENDING`: execute the stage-specific SQLite update test on Windows x64. The exact command, prerequisites, source/test paths, expected assertions and checkpoint SHA are tracked at [issue #16](https://github.com/abedkilany/Ventio/issues/16).
 - No Windows Release build, comprehensive regression run, manual acceptance or central closure was performed.
 - S029 must consume these durable recovery points and prove safe rollback with verified snapshot/migration compatibility; S030/S031 retain extension records and recovery/package history on removal; S019/S020 retain the recovery table through backup/restore.
 
-**Checkpoint:** recorded after commit.
+**Checkpoint:** `7eba78e1d1804b9832e71b9ec2649d4c975258ff` (`feat(stage028): implement safe local application updates`), pushed to `codex/cloud-implementation-through-s036`.
