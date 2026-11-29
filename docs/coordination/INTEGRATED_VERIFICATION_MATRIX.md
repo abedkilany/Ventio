@@ -1,6 +1,6 @@
 # Integrated Windows acceptance command matrix
 
-Status: prepared before execution; every listed acceptance obligation remains pending on the integrated candidate until its command runs and evidence is recorded. Source revisions: central `fbd5ebe2115fc1f709956a849321fe062f0fa019`, cloud `e201d7c44af6861e0c7d93dbe652f8e317fbadc5`; candidate merge not yet committed. GitHub issues #2–#23 were fetched directly on 2026-11-29. Detailed criterion IDs and fixture/assertion semantics remain authoritative in each `docs/verification/STAGE*_ACCEPTANCE.md` report and its issue.
+Status: execution partial; all listed obligations remain unverified unless a passing command and evidence are explicitly recorded. Source revisions: central `fbd5ebe2115fc1f709956a849321fe062f0fa019`, cloud `e201d7c44af6861e0c7d93dbe652f8e317fbadc5`; WIP integration merge commit `a317aba2e2e12dc5b08fbda0e8b32e9325c4345d`. The comprehensive gate failed before Windows integration/build, and later source edits are not covered by it. GitHub issues #2–#23 were fetched directly on 2026-11-29. Detailed criterion IDs and fixture/assertion semantics remain authoritative in each `docs/verification/STAGE*_ACCEPTANCE.md` report and its issue.
 
 ## Deduplicated command inventory
 
@@ -339,14 +339,15 @@ Acceptance report: `docs/verification/S036_*ACCEPTANCE.md`. The report is the au
 
 ## Current unfinished cloud handoff snapshot (2026-11-30 Asia/Beirut)
 
-This snapshot describes the WIP integration candidate before its merge commit. It is intentionally **not verified**.
+This snapshot describes the committed WIP integration candidate. It is intentionally **not verified**.
 
 - Worktree: `C:\Users\User\Desktop\Ventio-Integration-S036`
 - Branch: `codex/integration-cloud-s036`
-- `HEAD` / central parent: `fbd5ebe2115fc1f709956a849321fe062f0fa019`
-- Pending `MERGE_HEAD` / cloud parent: `e201d7c44af6861e0c7d93dbe652f8e317fbadc5`
+- WIP merge commit: `a317aba2e2e12dc5b08fbda0e8b32e9325c4345d`
+- First parent / central: `fbd5ebe2115fc1f709956a849321fe062f0fa019`
+- Second parent / cloud: `e201d7c44af6861e0c7d93dbe652f8e317fbadc5`
 - Merge base: `4c27b9be664f1c7d585896af2c3a0413e04ad1db`
-- The index contains cloud integration changes; additional corrections/tests are in the working tree. The merge has not yet been committed.
+- The cloud delivery and correction/evidence state are committed together. The merge is complete; no `MERGE_HEAD` remains. A later documentation-only handoff checkpoint records final status.
 - The original checkout `C:\Users\User\Desktop\Ventio` was not modified by this handoff.
 - `Progress.html` and `tools/progress/progress-data.json` remain project-lead-owned and were not changed here.
 
@@ -409,7 +410,7 @@ Latest focused follow-up command:
 
 ### Resume instructions for cloud worker
 
-1. Start in this worktree and branch. Check `git status`, `HEAD`, and `MERGE_HEAD` before any action. The in-progress merge is the complete cloud delivery onto the requested central checkpoint; do not cherry-pick the 22 stages individually.
+1. Start in this worktree and branch. Check `git status` and `HEAD`. The WIP merge commit has the specified central and cloud checkpoints as its two parents; do not cherry-pick the 22 stages individually.
 2. Preserve all changes and evidence. Do not reset or clean. The original checkout is separate and contains owner work.
 3. Continue from the exact focused failures and S030/S027 obligations above. Do not repeat completed focused passing tests on unchanged inputs. After corrections stabilize, run the consolidated mandatory checks and comprehensive Windows gate once for the final candidate.
 4. Before declaring verification, complete all matrix obligations, obtain the project lead's review, and only then coordinate owner dashboard updates. This WIP does not authorize issue closure or stage verification claims.

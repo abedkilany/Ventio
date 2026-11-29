@@ -2,8 +2,8 @@
 
 **Mission status:** active; no stage is closed or declared AUTO-VERIFIED by this worker.  
 **Source checkpoints:** central `fbd5ebe2115fc1f709956a849321fe062f0fa019`; cloud `e201d7c44af6861e0c7d93dbe652f8e317fbadc5`.  
-**Integration candidate:** `codex/integration-cloud-s036`, currently central + cloud history merged in an isolated worktree. The merge is not committed.  
-**Current candidate SHA:** not finalized; read from Git at each evidence checkpoint.  
+**Integration candidate:** `codex/integration-cloud-s036`, WIP merge commit `a317aba2e2e12dc5b08fbda0e8b32e9325c4345d` in the isolated worktree.  
+**Current candidate SHA:** `a317aba2e2e12dc5b08fbda0e8b32e9325c4345d`; this WIP commit has not passed final verification.  
 **Active checkout:** untouched; it had 486 modified paths before the task.  
 **Acceptance matrix:** `docs/coordination/INTEGRATED_VERIFICATION_MATRIX.md`.
 
@@ -21,7 +21,7 @@
 | Divergence | Confirmed: central-only commits include S023 and central progress; cloud-only history contains S011–S036 delivery |
 | Integration setup | `git worktree add -b codex/integration-cloud-s036 C:\Users\User\Desktop\Ventio-Integration-S036 origin/codex/stage000-control-center`, exit 0 |
 | Cloud integration | `git merge --no-commit --no-ff origin/codex/cloud-implementation-through-s036`, exit 0, automatic merge clean |
-| Final integration SHA / remote push | Pending |
+| WIP integration SHA / remote push | `a317aba2e2e12dc5b08fbda0e8b32e9325c4345d` / push pending |
 
 The central progress dashboard is project-lead-owned. This worker keeps its correction ledger and acceptance matrix on the isolated integration branch and reports changes for the lead's dashboard update.
 
@@ -64,13 +64,14 @@ Status meanings: **Pending review** = not yet validated against integrated runti
 | Test counts / exits / evidence | Partial; integrated gate failed | S011 6/6, S013 4/4, S019 3/3, S020 7/7 and S036 3/3 focused Windows suites passed at recorded revisions. Gate run `20261129T212755980Z` stopped before Windows integration/build: 606 passed, 27 failed, 2 allowed out-of-scope skips. Focused follow-up failures remain; no comprehensive pass or Release artifact is claimed. |
 | Branch protection, push and project-lead proposal | Pending | No push or PR exists |
 
-## Current work and next actions
+## Current handoff checkpoint
 
-- Completed: fetched and verified remote refs; proved branch divergence; created isolated integration branch/worktree; merged complete cloud history cleanly; collected issue command sources and prepared deduplicated matrix.
-- In progress: inspect official acceptance criteria and integrated source against findings; reproduce concrete defects with focused tests. Gate coverage is understood; its overlap with the matrix is recorded above.
-- Remaining: minimal corrections and targeted regressions; final matrix execution and comprehensive Windows gate; ledger/evidence closeout; commit and normal push; one integration proposal for project-lead review.
-- Blockers: S030 persistence-boundary bypass is confirmed and unresolved; S027 UI/isolation and Windows locking evidence are incomplete; comprehensive Windows gate and Release build have not passed. Candidate Flutter tests also retain five failures in the last focused run. Toolchain confirmed: Flutter 3.44.1 stable, Dart 3.12.1, PowerShell 7.6.9, Windows x64.
-- Completed this checkpoint: corrected S025 checksum downgrade and safe legacy opt-in; corrected missing S028 migration-history integration with atomic history assertions. Focused counts: S025 5 + UI 1 + S023 dependency 3 + S028 4 passed.
-- Current checkpoint: fixed the incompatible-platform preview path so it can display the actionable platform requirement; installation remains blocked. The S023 UI suite passes after this change. Focused extension studio suite is 42 passed/5 failed in the latest run; failures include package export finder, Host records navigation, offline record navigation, phone viewport overflow, and studio navigation settling.
-- In progress: S030 archive receipt boundary and the five remaining focused test failures. The comprehensive Windows gate run `20261129T212755980Z` failed earlier with 606 passed, 27 failed, 2 allowed skips; SQLite integration, Builder integration and Release build did not run.
-- Next action: diagnose the remaining focused failures, resolve S030 safely, continue verification-only and unreviewed criteria, then rerun the focused set and the final integrated Windows gate only after corrections stabilize.
+- Completed: synchronized the specified central/cloud checkpoints; integrated cloud history without cherry-picking stages; prepared the issue acceptance matrix; preserved source corrections, regression coverage, acceptance reports and failed/passing transcripts.
+- WIP merge commit: `a317aba2e2e12dc5b08fbda0e8b32e9325c4345d` (first parent central `fbd5ebe2115fc1f709956a849321fe062f0fa019`, second parent cloud `e201d7c44af6861e0c7d93dbe652f8e317fbadc5`). It remains intentionally unfinished and has not passed the final integrated gate.
+- The comprehensive Windows gate run `20261129T212755980Z` exited 1: 606 passed, 27 failed, 2 allowed out-of-scope skips; Native Client suite 488 passed, 27 failed, 2 skipped. Format, analysis, and Core suites passed. SQLite integration, Builder integration, Release build and payload checks did not run.
+- Latest focused follow-up command in `INTEGRATED_VERIFICATION_MATRIX.md`: 42 passed, 5 failed, 0 skipped. The S023 package preview tests pass after a source correction made after the comprehensive run. Five `extension_studio_test.dart` failures remain; exact names and symptoms are recorded in the matrix.
+- Other observed fixture-focused command: 156 passed, 9 failed, 0 skipped; transcript is preserved as an earlier, superseded diagnostic run.
+- Confirmed unresolved: S030 direct persistence purge can bypass verified archive protection. S027 still lacks an accepted Studio UI isolation assertion and Windows exclusive-lock evidence. S021/S022/S024/S032 and all other mandatory Windows acceptance remain open until the matrix evidence is complete.
+- No stage is marked AUTO-VERIFIED or closed. No release claim is made. The comprehensive gate and Windows Release build have not passed.
+- Handoff actions for the cloud worker: resume in `C:\Users\User\Desktop\Ventio-Integration-S036` on `codex/integration-cloud-s036`; inspect the clean WIP status; address the five focused test failures and S030/S027 obligations; complete remaining matrix items without repeating unaffected passing tests; run the comprehensive Windows gate once after corrections stabilize. Keep the original active checkout and owner dashboard untouched; do not close issues or stages.
+- Evidence was staged after a credential-pattern scan with no matches. Disposable gate data remains outside the repository in its isolated system temp root; no databases, secrets, build output or binaries are part of the WIP commit.
