@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-29T15:39:15.562+02:00",
-  "active_stage": "011",
-  "active_task": "S010/S014 closed; Cloud 1 S011→S013 and Cloud 2 S012 packages ready, not launched",
-  "next_action": "Owner submits the two packages from the new central integrated checkpoint. No S016 before package integration.",
+  "updated_at": "2026-11-29T16:40:00.055+02:00",
+  "active_stage": "012",
+  "active_task": "Single cloud implementation mission through S036; S011 delivered, S012 started (worker report)",
+  "next_action": "Continue sequential 22-stage mission without interruption. Review consolidated Windows requests and run comprehensive closure after S036.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -828,8 +828,8 @@
       "classification": "Essential",
       "group": 1,
       "order": 11,
-      "status": "NOT-STARTED",
-      "evidence": "Source audit and implementation/acceptance preparation completed by ChatGPT; no implementation or new test execution.",
+      "status": "TESTING",
+      "evidence": "Cloud ledger confirms S011 implementation checkpoint ad6ffc6 and Linux focused results: 6/6 acceptance, 2/2 targeted widget/store, 5/5 migration, 86/86 Core. Windows verification issue #2 open; final review pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -842,47 +842,49 @@
         {
           "id": "S011-AC01",
           "name": "Owned typed child rows have stable persisted identity, ordered rows and bounded non-nested schema.",
-          "status": "PENDING",
-          "evidence": null
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud ledger fc463d66e6d389fca9e0afd38faf55b11e59bab1; focused Linux evidence reported; Windows issue #2 and final review pending."
         },
         {
           "id": "S011-AC02",
           "name": "Builder and native form support add, edit, reorder, remove and validate child fields without losing row identity.",
-          "status": "PENDING",
-          "evidence": null
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud ledger fc463d66e6d389fca9e0afd38faf55b11e59bab1; focused Linux evidence reported; Windows issue #2 and final review pending."
         },
         {
           "id": "S011-AC03",
           "name": "Parent and child edits commit atomically; invalid row or stale revision leaves all prior state intact.",
-          "status": "PENDING",
-          "evidence": null
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud ledger fc463d66e6d389fca9e0afd38faf55b11e59bab1; focused Linux evidence reported; Windows issue #2 and final review pending."
         },
         {
           "id": "S011-AC04",
           "name": "Owned rows cannot be independently accessed or transferred across parent, field, application or scope; parent deletion follows explicit ownership policy.",
-          "status": "PENDING",
-          "evidence": null
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud ledger fc463d66e6d389fca9e0afd38faf55b11e59bab1; focused Linux evidence reported; Windows issue #2 and final review pending."
         },
         {
           "id": "S011-AC05",
           "name": "Legacy data, empty and maximum-size lists, reopen and migration preserve values, IDs and order without duplication.",
-          "status": "PENDING",
-          "evidence": null
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud ledger fc463d66e6d389fca9e0afd38faf55b11e59bab1; focused Linux evidence reported; Windows issue #2 and final review pending."
         },
         {
           "id": "S011-AC06",
           "name": "S009/S010 reference and uniqueness, S015 attachment cleanup, existing calculations and affected regressions pass; evidence and Windows verification recorded.",
-          "status": "PENDING",
-          "evidence": null
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud ledger fc463d66e6d389fca9e0afd38faf55b11e59bab1; focused Linux evidence reported; Windows issue #2 and final review pending."
         }
       ],
       "limitations": [],
-      "obligations": [],
-      "next_action": "Owner submits package from new central integration checkpoint.",
-      "result_ref": "docs/coordination/STAGE011_CHILD_TABLES_PREPARATION.md",
-      "updated_at": "2026-11-29T15:39:15.562+02:00",
+      "obligations": [
+        "Revalidate child IDs through S013, S016/S017, S020, S028/S029 and S042; Windows issue #2."
+      ],
+      "next_action": "Defer Windows verification and lead closure until end of S036 mission.",
+      "result_ref": "docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md",
+      "updated_at": "2026-11-29T16:40:00.055+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "READY_NOT_LAUNCHED",
+      "assignment_status": "IMPLEMENTED_WINDOWS_PENDING",
       "assignment_ref": "docs/coordination/STAGE011_CHILD_TABLES_PREPARATION.md"
     },
     {
@@ -893,7 +895,7 @@
       "classification": "Essential",
       "group": 1,
       "order": 12,
-      "status": "NOT-STARTED",
+      "status": "AUDITING",
       "evidence": "Source audit and implementation/acceptance preparation completed by ChatGPT; no implementation or new test execution.",
       "score": null,
       "baseline_score": null,
@@ -941,11 +943,11 @@
       ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Owner submits package from new central integration checkpoint.",
+      "next_action": "Worker reports starting S012; await stage delivery.",
       "result_ref": "docs/coordination/STAGE012_HIERARCHY_PREPARATION.md",
-      "updated_at": "2026-11-29T15:39:15.562+02:00",
-      "assigned_worker": "Cloud 2",
-      "assignment_status": "READY_NOT_LAUNCHED",
+      "updated_at": "2026-11-29T16:40:00.055+02:00",
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "IN_PROGRESS_REPORTED",
       "assignment_ref": "docs/coordination/STAGE012_HIERARCHY_PREPARATION.md"
     },
     {
@@ -973,7 +975,7 @@
       "result_ref": "",
       "updated_at": "2026-11-29T15:39:15.562+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "READY_NOT_LAUNCHED"
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "014",
@@ -1195,7 +1197,9 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": null,
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "017",
@@ -1216,7 +1220,9 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": null,
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "018",
@@ -1302,7 +1308,9 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": null,
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "020",
@@ -1323,7 +1331,9 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": null,
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "021",
@@ -1344,7 +1354,9 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": null,
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "022",
@@ -1365,7 +1377,9 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": null,
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "023",
@@ -1386,7 +1400,9 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": null,
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "024",
@@ -1407,7 +1423,9 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": null,
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "025",
@@ -1428,7 +1446,9 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": null,
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "026",
@@ -1449,7 +1469,9 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": null,
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "027",
@@ -1470,7 +1492,9 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": null,
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "028",
@@ -1491,7 +1515,9 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": null,
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "029",
@@ -1512,7 +1538,9 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": null,
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "030",
@@ -1533,7 +1561,9 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": null,
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "031",
@@ -1554,7 +1584,9 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": null,
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "032",
@@ -1575,7 +1607,9 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": null,
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "033",
@@ -1596,7 +1630,9 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": null,
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "034",
@@ -1638,7 +1674,9 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": null,
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "036",
@@ -1659,7 +1697,9 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": null,
+      "assigned_worker": "Cloud 1",
+      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
     },
     {
       "id": "037",
@@ -5296,6 +5336,12 @@
   ],
   "events": [
     {
+      "at": "2026-11-29T16:40:00.055+02:00",
+      "stage": "011",
+      "kind": "sequential-delivery",
+      "summary": "S011 implementation delivered and issue #2 verified on GitHub. S012 in progress per worker report. 13/99 central verified, 1/22 new mission stages delivered pending Windows and closure; Cloud 2 paused."
+    },
+    {
       "at": "2026-11-29T15:39:15.562+02:00",
       "stage": "014",
       "kind": "integrated-verified",
@@ -7808,27 +7854,27 @@
     "local_lead": {
       "name": "Local Lead",
       "status": "AVAILABLE",
-      "status_tone": "success",
+      "status_tone": "info",
       "stage": "014",
-      "assignment": "Office integration of S010/S014",
-      "current_task": "Office delivery accepted; no further tests requested.",
+      "assignment": "Windows verification and comprehensive closure after S036",
+      "current_task": "Do not execute intermediate Windows requests; consolidate at mission end.",
       "branch": "codex/integration-s010-s014-office",
       "commit": "615ac0d8df090d28930d599aec01ef60ec719678",
-      "last_activity": "2026-11-29T15:39:15.562+02:00",
+      "last_activity": "2026-11-29T16:40:00.055+02:00",
       "criteria_source": "Stage 008 checks shown in the active-stage panel.",
-      "status_label": "الدمج مكتمل — جاهز للحزمة التالية"
+      "status_label": "بانتظار مرحلة Windows النهائية"
     },
     "cloud_worker": {
       "name": "Cloud 1",
-      "status": "READY_NOT_LAUNCHED",
-      "status_label": "حزمة جاهزة — لم تُطلق",
+      "status": "ACTIVE",
+      "status_label": "S011 منفذة — S012 قيد العمل",
       "status_tone": "info",
-      "stage": "011",
-      "assignment": "S011 Child tables → S013 Calculations",
-      "current_task": "Await owner submission; execute S011 then S013 on one branch.",
-      "branch": "codex/cloud1-s011-s013",
-      "commit": null,
-      "last_activity": "2026-11-29T15:39:15.562+02:00"
+      "stage": "012",
+      "assignment": "Single sequential 22-stage implementation mission through S036 (excluding S034)",
+      "current_task": "S011 Linux focused gate passed; Windows issue #2 open; S012 started per worker report.",
+      "branch": "codex/cloud-implementation-through-s036",
+      "commit": "fc463d66e6d389fca9e0afd38faf55b11e59bab1",
+      "last_activity": "2026-11-29T16:40:00.055+02:00"
     },
     "chatgpt_worker": {
       "name": "ChatGPT — Project Lead",
@@ -7837,11 +7883,11 @@
       "status_label": "مراجعة التسليم والدمج",
       "stage": "010",
       "assignment": "S011 and S012 source audit and preparation",
-      "current_task": "Owner submits the two packages from the new central integrated checkpoint. No S016 before package integration.",
+      "current_task": "Continue sequential 22-stage mission without interruption. Review consolidated Windows requests and run comprehensive closure after S036.",
       "branch": "codex/stage000-control-center",
       "commit": "1300992914bf546412c24ee6510d21c888eb3582",
       "planned_base": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-      "last_activity": "2026-11-29T15:39:15.562+02:00",
+      "last_activity": "2026-11-29T16:40:00.055+02:00",
       "dependencies": "S011: S003/S005/S010; S012: S010.",
       "acceptance_criteria": [],
       "observed_head": "1790de1499f5988a1f253c921b8dcba30631700c",
@@ -7849,18 +7895,26 @@
     },
     "cloud2": {
       "name": "Cloud 2",
-      "status": "READY_NOT_LAUNCHED",
+      "status": "PAUSED",
       "status_tone": "info",
-      "stage": "012",
-      "assignment": "S012 Hierarchical data",
-      "current_task": "Await owner submission from central verified base.",
-      "last_activity": "2026-11-29T15:39:15.562+02:00",
-      "branch": "codex/cloud2-s012-hierarchy",
-      "status_label": "حزمة جاهزة — لم تُطلق",
+      "stage": null,
+      "assignment": "No active assignment during sequential mission",
+      "current_task": "Paused; avoid parallel implementation conflicts.",
+      "last_activity": "2026-11-29T16:40:00.055+02:00",
+      "branch": null,
+      "status_label": "متوقف — مطوّر سحابي واحد",
       "commit": null
     }
   },
-  "pending_integrations": [],
+  "pending_integrations": [
+    {
+      "stage": "011",
+      "status": "IMPLEMENTED_WINDOWS_PENDING",
+      "branch": "codex/cloud-implementation-through-s036",
+      "commit": "fc463d66e6d389fca9e0afd38faf55b11e59bab1",
+      "detail": "Windows issue #2; Linux focused tests passed per committed ledger; central closure deferred until mission end."
+    }
+  ],
   "parallel_metrics": {
     "stage_started_at": "2026-11-29T01:00:38+02:00",
     "completed_local_stages": 13,
@@ -7870,13 +7924,13 @@
     "chatgpt_stage_reserved_at": "2026-11-29T00:36:00+02:00"
   },
   "last_test_counts": {
-    "passed": 103,
+    "passed": 99,
     "failed": 0,
-    "skipped": 0,
-    "total": 103,
+    "skipped": null,
+    "total": 99,
     "exit_code": 0,
-    "command": "Targeted S014 17/17 + Core 86/86 (not additive to prior 215)",
-    "evidence": "docs/evidence/stage014/2026-11-29/targeted-prefix-candidate-correction/verification-summary.md"
+    "command": "S011 reported focused Linux suites: 6+1+1+5+86; Windows not run",
+    "evidence": "docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md"
   },
   "last_command": {
     "command": "dart format --output=none --set-exit-if-changed lib/src/metadata.dart lib/src/extension_bundle.dart",
