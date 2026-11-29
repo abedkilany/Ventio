@@ -468,7 +468,7 @@ void main() {
       );
       expect(
         (await upgraded.rawQuery('PRAGMA user_version')).single['user_version'],
-        18,
+        19,
       );
     } finally {
       await upgraded.close();
