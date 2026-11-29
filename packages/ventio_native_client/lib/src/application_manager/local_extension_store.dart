@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
@@ -23,6 +24,7 @@ const _hostFieldPermissionsTable = 'local_host_field_permissions';
 const _localWorkspaceTable = 'local_workspace';
 const _localUsersTable = 'local_users';
 const _localNumberingTable = 'local_numbering_counters';
+const _schemaMigrationHistoryTable = 'local_schema_migration_history';
 const _maxHierarchyNodes = 10000;
 
 class LocalWorkspaceInfo {
@@ -78,6 +80,37 @@ class LocalSchemaChangePreview {
       changedRecordCount > 0;
 
   bool get canApply => blockingReasons.isEmpty;
+}
+
+class LocalSchemaMigrationHistoryEntry {
+  const LocalSchemaMigrationHistoryEntry({
+    required this.moduleId,
+    required this.docTypeName,
+    required this.fromVersion,
+    required this.toVersion,
+    required this.checksum,
+    required this.recordCount,
+    required this.appliedAtUtc,
+  });
+
+  final String moduleId;
+  final String docTypeName;
+  final int fromVersion;
+  final int toVersion;
+  final String checksum;
+  final int recordCount;
+  final DateTime appliedAtUtc;
+
+  factory LocalSchemaMigrationHistoryEntry.fromRow(Map<String, Object?> row) =>
+      LocalSchemaMigrationHistoryEntry(
+        moduleId: row['module_id']! as String,
+        docTypeName: row['doctype_name']! as String,
+        fromVersion: row['from_version']! as int,
+        toVersion: row['to_version']! as int,
+        checksum: row['checksum']! as String,
+        recordCount: row['record_count']! as int,
+        appliedAtUtc: DateTime.parse(row['applied_at_utc']! as String),
+      );
 }
 
 /// In-memory owner session. The private store token prevents a session from
@@ -170,7 +203,7 @@ class LocalExtensionStore {
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 20,
+        version: 21,
         singleInstance: singleInstance,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
@@ -182,6 +215,7 @@ class LocalExtensionStore {
           await _createHostSetupDraftTable(database);
           await _createLocalIdentityTables(database);
           await _createLocalNumberingTable(database);
+          await _createSchemaMigrationHistoryTable(database);
           await database.execute('''
             CREATE TABLE $_extensionsTable (
               module_id TEXT PRIMARY KEY NOT NULL,
@@ -523,6 +557,9 @@ class LocalExtensionStore {
           if (oldVersion < 20) {
             await _migrateLocalChildRowIdentities(database);
           }
+          if (oldVersion < 21) {
+            await _createSchemaMigrationHistoryTable(database);
+          }
         },
       ),
     );
@@ -578,6 +615,24 @@ class LocalExtensionStore {
             scope_key, period_key)
         )
       ''');
+
+  static Future<void> _createSchemaMigrationHistoryTable(
+    DatabaseExecutor database,
+  ) => database.execute('''
+    CREATE TABLE IF NOT EXISTS $_schemaMigrationHistoryTable (
+      module_id TEXT NOT NULL,
+      doctype_name TEXT NOT NULL,
+      from_version INTEGER NOT NULL CHECK (from_version > 0),
+      to_version INTEGER NOT NULL CHECK (to_version = from_version + 1),
+      checksum TEXT NOT NULL CHECK (length(checksum) = 64),
+      record_count INTEGER NOT NULL CHECK (record_count >= 0),
+      applied_at_utc TEXT NOT NULL,
+      PRIMARY KEY (module_id, doctype_name, from_version, to_version),
+      FOREIGN KEY (module_id, doctype_name)
+        REFERENCES $_docTypesTable(module_id, doctype_name)
+        ON DELETE RESTRICT
+    )
+  ''');
 
   static Future<void> _migrateLocalChildRowIdentities(
     DatabaseExecutor database,
@@ -1981,6 +2036,23 @@ class LocalExtensionStore {
     );
   }
 
+  Future<List<LocalSchemaMigrationHistoryEntry>> listSchemaMigrationHistory(
+    String moduleId,
+    String docTypeName,
+  ) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
+    final rows = await _database.query(
+      _schemaMigrationHistoryTable,
+      where: 'module_id = ? AND doctype_name = ?',
+      whereArgs: [moduleId, docTypeName],
+      orderBy: 'from_version ASC',
+    );
+    return List.unmodifiable(
+      rows.map(LocalSchemaMigrationHistoryEntry.fromRow),
+    );
+  }
+
   Future<LocalSchemaChangePreview> previewDocTypeUpgrade(
     Map<String, dynamic> metadata,
   ) async {
@@ -2424,11 +2496,30 @@ class LocalExtensionStore {
         );
         final previousForUpgrade = DocTypeDefinition.fromJson(retainedPrevious);
         _validateNonDestructiveUpgrade(previousForUpgrade, nextDefinition);
-        await _migrateLocalRecords(
+        final migrationPath = _migrationPath(
+          nextDefinition,
+          fromVersion: previousForUpgrade.schemaVersion,
+          toVersion: nextDefinition.schemaVersion,
+        );
+        await _validateMigrationHistory(
+          transaction,
+          definition: nextDefinition,
+          installedVersion: previousForUpgrade.schemaVersion,
+          targetVersion: nextDefinition.schemaVersion,
+        );
+        final migratedCounts = await _migrateLocalRecords(
           transaction,
           previousDefinition: previousForUpgrade,
           nextDefinition: nextDefinition,
           now: now,
+        );
+        await _recordSchemaMigrations(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: definition.name,
+          path: migrationPath,
+          migratedCounts: migratedCounts,
+          appliedAtUtc: now,
         );
         await _validateStoredHierarchyGraph(transaction, nextDefinition);
         await _validateExistingUniqueConstraints(transaction, nextDefinition);
@@ -4972,7 +5063,117 @@ class LocalExtensionStore {
     }
   }
 
-  Future<void> _migrateLocalRecords(
+  List<DocTypeMigration> _migrationPath(
+    DocTypeDefinition definition, {
+    required int fromVersion,
+    required int toVersion,
+  }) {
+    final path =
+        definition.migrations
+            .where(
+              (migration) =>
+                  migration.fromVersion >= fromVersion &&
+                  migration.toVersion <= toVersion,
+            )
+            .toList()
+          ..sort(
+            (left, right) => left.fromVersion.compareTo(right.fromVersion),
+          );
+    var cursor = fromVersion;
+    for (final migration in path) {
+      if (migration.fromVersion != cursor) {
+        throw const ExtensionStoreException(
+          'INVALID_MIGRATION_CHAIN',
+          'Migration path has a gap.',
+        );
+      }
+      cursor = migration.toVersion;
+    }
+    if (cursor != toVersion) {
+      if (path.isEmpty && toVersion == fromVersion + 1) {
+        return [
+          DocTypeMigration(
+            fromVersion: fromVersion,
+            toVersion: toVersion,
+            steps: const [],
+          ),
+        ];
+      }
+      throw const ExtensionStoreException(
+        'INVALID_MIGRATION_CHAIN',
+        'Migration path does not reach the target schema version.',
+      );
+    }
+    return path;
+  }
+
+  String _migrationChecksum(DocTypeMigration migration) =>
+      sha256.convert(utf8.encode(canonicalJson(migration.toJson()))).toString();
+
+  Future<void> _validateMigrationHistory(
+    DatabaseExecutor executor, {
+    required DocTypeDefinition definition,
+    required int installedVersion,
+    required int targetVersion,
+  }) async {
+    final rows = await executor.query(
+      _schemaMigrationHistoryTable,
+      where: 'module_id = ? AND doctype_name = ?',
+      whereArgs: [definition.moduleId, definition.name],
+      orderBy: 'from_version ASC',
+    );
+    for (final row in rows) {
+      final from = row['from_version']! as int;
+      final to = row['to_version']! as int;
+      DocTypeMigration? declaration;
+      for (final migration in definition.migrations) {
+        if (migration.fromVersion == from && migration.toVersion == to) {
+          declaration = migration;
+          break;
+        }
+      }
+      declaration ??= DocTypeMigration(
+        fromVersion: from,
+        toVersion: to,
+        steps: const [],
+      );
+      if (_migrationChecksum(declaration) != row['checksum']) {
+        throw ExtensionStoreException(
+          'MIGRATION_CHECKSUM_MISMATCH',
+          'The declared migration $from → $to does not match the applied migration history.',
+        );
+      }
+      if (from >= installedVersion && to <= targetVersion) {
+        throw ExtensionStoreException(
+          'MIGRATION_ALREADY_APPLIED',
+          'Migration $from → $to already exists in history and cannot be applied again.',
+        );
+      }
+    }
+  }
+
+  Future<void> _recordSchemaMigrations(
+    DatabaseExecutor executor, {
+    required String moduleId,
+    required String docTypeName,
+    required List<DocTypeMigration> path,
+    required Map<int, int> migratedCounts,
+    required String appliedAtUtc,
+  }) async {
+    for (final migration in path) {
+      await executor.insert(_schemaMigrationHistoryTable, {
+        'module_id': moduleId,
+        'doctype_name': docTypeName,
+        'from_version': migration.fromVersion,
+        'to_version': migration.toVersion,
+        'checksum': _migrationChecksum(migration),
+        'record_count': migratedCounts[migration.fromVersion] ?? 0,
+        'applied_at_utc': appliedAtUtc,
+      });
+    }
+  }
+
+  Future<Map<int, int>> _migrateLocalRecords(
     DatabaseExecutor executor, {
     required DocTypeDefinition previousDefinition,
     required DocTypeDefinition nextDefinition,
@@ -4990,6 +5191,12 @@ class LocalExtensionStore {
       ],
       where: 'module_id = ? AND doctype_name = ?',
       whereArgs: [previousDefinition.moduleId, previousDefinition.name],
+    );
+    final migratedCounts = <int, int>{};
+    final migrationPath = _migrationPath(
+      nextDefinition,
+      fromVersion: previousDefinition.schemaVersion,
+      toVersion: nextDefinition.schemaVersion,
     );
     final hasTransformations = nextDefinition.migrations.any(
       (migration) => migration.steps.isNotEmpty,
@@ -5012,6 +5219,15 @@ class LocalExtensionStore {
 
     for (final row in rows) {
       final fromVersion = row['schema_version']! as int;
+      for (final migration in migrationPath) {
+        if (fromVersion <= migration.fromVersion) {
+          migratedCounts.update(
+            migration.fromVersion,
+            (count) => count + 1,
+            ifAbsent: () => 1,
+          );
+        }
+      }
       Map<String, dynamic> values;
       try {
         values = applyDocTypeMigrations(
@@ -5043,6 +5259,7 @@ class LocalExtensionStore {
         whereArgs: [row['record_id']],
       );
     }
+    return migratedCounts;
   }
 
   Future<void> _validateDependencyTargets(
