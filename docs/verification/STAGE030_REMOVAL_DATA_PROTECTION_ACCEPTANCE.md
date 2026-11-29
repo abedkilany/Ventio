@@ -41,7 +41,7 @@ Distinct focused tests: 7 passed, 0 failed, 0 skipped. A first fixture placed it
 
 ## Windows verification and later obligations
 
-- `S030-WINDOWS_VERIFICATION_PENDING`: targeted Windows issue will record the checkpoint SHA and exact `stage030_removal_data_protection_test.dart` and S020 restore regression commands.
+- `S030-WINDOWS_VERIFICATION_PENDING`: targeted Windows commands, prerequisites, source/test paths and expected results are tracked at [issue #18](https://github.com/abedkilany/Ventio/issues/18).
 - S031 owns the lifecycle UI that calls this policy; it must not implement another purge path. Attachment removal stays record-scoped. S019/S020 backup/restore retain archives; S031 must preserve reinstall data and pending-command safety.
 
-**Checkpoint:** recorded after commit.
+**Checkpoint:** `1ff2282231073475cda6965ed53f1aae79af722d` (`feat(stage030): protect local data on removal`), pushed to `codex/cloud-implementation-through-s036`.
