@@ -76,10 +76,34 @@ Future<void> _createRelationshipLinksTable(DatabaseExecutor database) async {
 }
 
 Future<void> _migrateRelationshipLinkIdentity(Database database) async {
+  final tables = await database.rawQuery(
+    "SELECT name FROM sqlite_master WHERE type='table' AND name=?",
+    [_relationshipLinksTable],
+  );
+  if (tables.isEmpty) {
+    // S014's independent v17 database has numbering counters but predates
+    // relationship storage. Create the final relationship shape directly.
+    await _createRelationshipLinksTable(database);
+    return;
+  }
+
   final columns = await database.rawQuery(
     'PRAGMA table_info($_relationshipLinksTable)',
   );
   if (columns.any((column) => column['name'] == 'source_doctype')) return;
+
+  final invalidLinks = await database.rawQuery('''
+    SELECT COUNT(*) AS link_count
+    FROM $_relationshipLinksTable AS links
+    LEFT JOIN $_recordsTable AS source ON source.record_id = links.source_record_id
+    LEFT JOIN $_recordsTable AS target ON target.record_id = links.target_record_id
+    WHERE source.record_id IS NULL OR target.record_id IS NULL
+  ''');
+  if ((invalidLinks.single['link_count']! as int) != 0) {
+    throw StateError(
+      'Relationship identity migration found links without matching record identities.',
+    );
+  }
 
   await database.execute(
     'DROP INDEX IF EXISTS local_relationship_links_target',

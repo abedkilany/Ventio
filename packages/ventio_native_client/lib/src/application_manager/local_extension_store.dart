@@ -8,6 +8,7 @@ part 'parts/extension_store_models.part.dart';
 part 'parts/extension_store_validation.part.dart';
 part 'parts/extension_store_constraints.part.dart';
 part 'parts/extension_store_relationships.part.dart';
+part 'parts/local_numbering.part.dart';
 
 const _extensionsTable = 'local_extensions';
 const _docTypesTable = 'local_extension_doctypes';
@@ -18,6 +19,7 @@ const _hostRecordDenialsTable = 'local_host_record_read_denials';
 const _hostFieldPermissionsTable = 'local_host_field_permissions';
 const _localWorkspaceTable = 'local_workspace';
 const _localUsersTable = 'local_users';
+const _localNumberingTable = 'local_numbering_counters';
 
 class LocalWorkspaceInfo {
   const LocalWorkspaceInfo({
@@ -97,7 +99,7 @@ class LocalExtensionStore {
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 18,
+        version: 19,
         singleInstance: singleInstance,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
@@ -108,6 +110,7 @@ class LocalExtensionStore {
         onCreate: (database, version) async {
           await _createHostSetupDraftTable(database);
           await _createLocalIdentityTables(database);
+          await _createLocalNumberingTable(database);
           await database.execute('''
             CREATE TABLE $_extensionsTable (
               module_id TEXT PRIMARY KEY NOT NULL,
@@ -443,6 +446,9 @@ class LocalExtensionStore {
           if (oldVersion < 18) {
             await _migrateRelationshipLinkIdentity(database);
           }
+          if (oldVersion < 19) {
+            await _createLocalNumberingTable(database);
+          }
         },
       ),
     );
@@ -481,6 +487,22 @@ class LocalExtensionStore {
       )
     ''');
   }
+
+  static Future<void> _createLocalNumberingTable(DatabaseExecutor database) =>
+      database.execute('''
+        CREATE TABLE IF NOT EXISTS $_localNumberingTable (
+          workspace_id TEXT NOT NULL,
+          module_id TEXT NOT NULL,
+          doctype_name TEXT NOT NULL,
+          series_id TEXT NOT NULL,
+          scope_key TEXT NOT NULL,
+          period_key TEXT NOT NULL,
+          next_value INTEGER NOT NULL CHECK (next_value > 0),
+          config_fingerprint TEXT NOT NULL,
+          PRIMARY KEY (workspace_id, module_id, doctype_name, series_id,
+            scope_key, period_key)
+        )
+      ''');
 
   /// Returns the one local workspace and its owner, if initial setup finished.
   /// The password verifier is intentionally never exposed by this projection.
@@ -1977,6 +1999,38 @@ class LocalExtensionStore {
     );
     _validateDefinition(nextDefinition);
 
+    if (nextDefinition.namingSeries != null) {
+      await _validateNumberingHistory(
+        transaction,
+        series: nextDefinition.namingSeries!,
+        moduleId: moduleId,
+        docTypeName: definition.name,
+      );
+      await _validateExistingNumberingRecords(transaction, nextDefinition);
+      if (previousBaseJson != null) {
+        final previousSeries = DocTypeDefinition.fromJson(
+          previousBaseJson,
+        ).namingSeries;
+        if (previousSeries != null &&
+            canonicalJson(previousSeries.toJson()) !=
+                canonicalJson(nextDefinition.namingSeries!.toJson())) {
+          final records = await transaction.query(
+            _recordsTable,
+            columns: const ['record_id'],
+            where: 'module_id = ? AND doctype_name = ?',
+            whereArgs: [moduleId, definition.name],
+            limit: 1,
+          );
+          if (records.isNotEmpty) {
+            throw const ExtensionStoreException(
+              'NUMBERING_CONFIGURATION_CONFLICT',
+              'A numbering series cannot be changed after records have been created.',
+            );
+          }
+        }
+      }
+    }
+
     if (oldRows.isNotEmpty) {
       final previousBase = DocTypeDefinition.fromJson(previousBaseJson!);
       if (baseChanged) {
@@ -2533,10 +2587,19 @@ class LocalExtensionStore {
         );
       }
       for (final row in definitions) {
-        await _validateExistingUniqueConstraints(
-          transaction,
-          DocTypeDefinition.fromJson(_decodeMap(row['metadata_json'])),
+        final definition = DocTypeDefinition.fromJson(
+          _decodeMap(row['metadata_json']),
         );
+        await _validateExistingUniqueConstraints(transaction, definition);
+        if (definition.namingSeries != null) {
+          await _validateNumberingHistory(
+            transaction,
+            series: definition.namingSeries!,
+            moduleId: definition.moduleId,
+            docTypeName: definition.name,
+          );
+          await _validateExistingNumberingRecords(transaction, definition);
+        }
       }
       await transaction.update(
         _extensionsTable,
@@ -2656,9 +2719,16 @@ class LocalExtensionStore {
       }
       final namingSeries = definition.namingSeries;
       if (namingSeries != null) {
-        storedValues[namingSeries.field] = namingSeries.provisionalName(
-          recordId,
-        );
+        storedValues[namingSeries.field] = enforceLocalIdentity
+            ? await _allocateNumber(
+                transaction,
+                series: namingSeries,
+                moduleId: moduleId,
+                docTypeName: docTypeName,
+                scope: scope,
+                at: creationTime,
+              )
+            : namingSeries.provisionalName(recordId);
       }
       _validatePayload(definition, storedValues);
       await _validateReferences(transaction, definition, storedValues, scope);
@@ -2684,7 +2754,11 @@ class LocalExtensionStore {
         throw const FormatException('Host field permission mask is invalid.');
       }
       if (readMask != null) {
-        storedValues.removeWhere((field, _) => !readMask.contains(field));
+        storedValues.removeWhere(
+          (field, _) =>
+              !readMask.contains(field) &&
+              !(enforceLocalIdentity && field == namingSeries?.field),
+        );
       }
       final now = _now();
       await transaction.insert(_recordsTable, {
@@ -3209,6 +3283,36 @@ class LocalExtensionStore {
         recordId: recordId,
         scope: scope,
       );
+      final namingSeries = definition.namingSeries;
+      if (namingSeries?.gapPolicy == 'reuse_latest') {
+        final rows = await transaction.query(
+          _recordsTable,
+          columns: const ['data_json', 'created_at_utc'],
+          where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+            AND organization_id = ? AND company_id = ? AND branch_id = ?
+            AND is_deleted = 0''',
+          whereArgs: [
+            recordId,
+            moduleId,
+            docTypeName,
+            scope.organizationId,
+            scope.companyId,
+            scope.branchId,
+          ],
+          limit: 1,
+        );
+        if (rows.isNotEmpty) {
+          await _reclaimLatestDeletedNumber(
+            transaction,
+            series: namingSeries!,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            scope: scope,
+            deletedRow: rows.single,
+            recordId: recordId,
+          );
+        }
+      }
       final changed = await transaction.update(
         _recordsTable,
         {'is_deleted': 1, 'updated_at_utc': _now()},
@@ -4394,10 +4498,10 @@ class LocalExtensionStore {
         final resultCode = error.getResultCode();
         final primaryResultCode = resultCode == null ? null : resultCode & 0xff;
         if ((primaryResultCode != 5 && primaryResultCode != 6) ||
-            attempt >= 5) {
+            attempt >= 8) {
           rethrow;
         }
-        await Future<void>.delayed(Duration(milliseconds: 10 << attempt));
+        await Future<void>.delayed(Duration(milliseconds: 20 << attempt));
       }
     }
   }

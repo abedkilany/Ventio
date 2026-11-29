@@ -207,6 +207,21 @@ class LocalApplicationService {
     ),
   );
 
+  Future<String?> previewDocumentNumber({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    DateTime? at,
+  }) => _observe(
+    LocalDiagnosticOperation.recordRead,
+    () => _repository.previewDocumentNumber(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+      at: at,
+    ),
+  );
+
   Future<LocalExtensionRecord> updateRecord({
     required String moduleId,
     required String docTypeName,
