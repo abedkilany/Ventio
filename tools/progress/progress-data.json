@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-29T12:33:03.378+02:00",
+  "updated_at": "2026-11-29T12:40:38.799+02:00",
   "active_stage": "010",
-  "active_task": "Owner-approved work-package policy; S010/S014 integration remains next",
-  "next_action": "Office Codex Local: verify readiness, integrate S010/S014 with existing targeted gates. After central closure, assign Cloud 1 S011→S013 and Cloud 2 S012.",
+  "active_task": "Office environment preflight reported; pinned Flutter channel normalization and integration next",
+  "next_action": "Preserve local dashboard edits separately; fetch latest lead policy; verify official Flutter tag, normalize pinned SDK stable channel without upgrading; integrate S010/S014 on dedicated branch.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -5290,6 +5290,12 @@
   ],
   "events": [
     {
+      "at": "2026-11-29T12:40:38.799+02:00",
+      "stage": "010",
+      "kind": "office-readiness",
+      "summary": "Office environment report received; no stage tests run. Pinned Flutter version and Dart verified by worker, stable channel label requires correction for comprehensive gate. Core/Native offline dependency checks passed; local dashboard edits must not overwrite central progress."
+    },
+    {
       "at": "2026-11-29T12:33:03.378+02:00",
       "stage": "010",
       "kind": "policy-updated",
@@ -7775,13 +7781,13 @@
       "status": "READY_NOT_LAUNCHED",
       "status_tone": "info",
       "stage": "010",
-      "assignment": "Integrate corrected S010 and S014; focused Windows verification",
-      "current_task": "Local integration worker to merge both exact deliveries in isolated branch and resolve migration/preview gates; no main merge.",
+      "assignment": "Office integration of S010/S014",
+      "current_task": "Owner supplied office readiness report: pinned tool versions, Core/Native offline dependencies, Git access; Flutter channel label needs normalization; local dashboard edits must be preserved separately. Host dependency cache is outside scope.",
       "branch": "codex/stage000-control-center",
-      "commit": "887f96fce06706b8554ac26b4e56525ad6fa27d9",
-      "last_activity": "2026-11-29T10:04:55.202+02:00",
+      "commit": "734fb7ab55e9f8aa6120d1e6833172d9c03cb5eb",
+      "last_activity": "2026-11-29T12:40:38.799+02:00",
       "criteria_source": "Stage 008 checks shown in the active-stage panel.",
-      "status_label": "جاهز للدمج — لم يُطلق"
+      "status_label": "بيئة المكتب جاهزة مشروطاً — الدمج لم يبدأ"
     },
     "cloud_worker": {
       "name": "Cloud 1",
