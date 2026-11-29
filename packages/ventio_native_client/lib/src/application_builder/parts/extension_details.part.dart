@@ -193,10 +193,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
 
   Future<void> _exportBundle() async {
     try {
-      final bundle = await _applications.exportBundle(widget.moduleId);
-      final source = const JsonEncoder.withIndent(
-        '  ',
-      ).convert(bundle.toJson());
+      final package = await _applications.exportLocalPackage(widget.moduleId);
+      final source = const JsonEncoder.withIndent('  ').convert(package);
       if (!mounted) return;
       await showDialog<void>(
         context: context,

@@ -155,6 +155,14 @@ class LocalApplicationService {
     () => _repository.exportBundle(moduleId),
   );
 
+  Future<Map<String, dynamic>> exportLocalPackage(String moduleId) => _observe(
+    LocalDiagnosticOperation.packageRead,
+    () => _repository.exportLocalPackage(moduleId),
+  );
+
+  ExtensionBundle parseLocalPackage(Map<String, dynamic> source) =>
+      _repository.parseLocalPackage(source);
+
   Future<ExtensionBundle> readInstalledBundle(String moduleId) => _observe(
     LocalDiagnosticOperation.packageRead,
     () => _repository.readInstalledBundle(moduleId),
@@ -163,6 +171,11 @@ class LocalApplicationService {
   Future<void> installBundle(ExtensionBundle bundle) => _observe(
     LocalDiagnosticOperation.packageWrite,
     () => _repository.installBundle(bundle),
+  );
+
+  Future<void> installLocalPackage(Map<String, dynamic> source) => _observe(
+    LocalDiagnosticOperation.packageWrite,
+    () => _repository.installLocalPackage(source),
   );
 
   Future<void> activate(String moduleId) => _observe(

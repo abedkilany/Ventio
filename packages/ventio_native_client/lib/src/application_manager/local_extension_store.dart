@@ -1772,6 +1772,47 @@ class LocalExtensionStore {
     });
   }
 
+  /// Creates a portable local JSON package with a canonical SHA-256 integrity
+  /// checksum. The checksum detects accidental or uncoordinated content edits;
+  /// it does not authenticate the package author or replace Host approval.
+  Future<Map<String, dynamic>> exportLocalPackage(String moduleId) async {
+    final payload = (await exportBundle(moduleId)).toJson();
+    final digest = sha256
+        .convert(utf8.encode(canonicalJson(payload)))
+        .toString();
+    return Map.unmodifiable({...payload, 'packageSha256': digest});
+  }
+
+  /// Validates an imported local package before preview or persistence. Legacy
+  /// manifest-v0 JSON without a digest remains readable; when supplied, the
+  /// digest must match the exact canonical JSON payload.
+  ExtensionBundle parseLocalPackage(Map<String, dynamic> source) {
+    final payload = Map<String, dynamic>.from(source)..remove('packageSha256');
+    final bundle = ExtensionBundle.fromJson(payload);
+    if (source.containsKey('packageSha256')) {
+      final supplied = source['packageSha256'];
+      final actual = sha256
+          .convert(utf8.encode(canonicalJson(payload)))
+          .toString();
+      if (supplied is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(supplied) ||
+          supplied != actual) {
+        throw const ExtensionStoreException(
+          'PACKAGE_DIGEST_MISMATCH',
+          'The package checksum does not match its content.',
+        );
+      }
+    }
+    return bundle;
+  }
+
+  /// Revalidates package integrity at the persistence boundary, then installs
+  /// atomically as a draft. Activation remains an explicit separate action.
+  Future<void> installLocalPackage(Map<String, dynamic> source) async {
+    final bundle = parseLocalPackage(source);
+    await installBundle(bundle);
+  }
+
   /// Captures the current draft as an immutable local semantic-version release.
   /// Releasing only records declarative metadata; it never activates the app.
   Future<LocalExtensionRelease> releaseExtensionVersion(String moduleId) async {

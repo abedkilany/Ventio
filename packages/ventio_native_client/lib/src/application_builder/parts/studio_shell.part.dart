@@ -821,6 +821,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
     );
     if (source == null || source.isEmpty) return;
 
+    late final Map<String, dynamic> localPackage;
     late final ExtensionBundle bundle;
     try {
       if (source.length > ExtensionBundle.maxEncodedBytes) {
@@ -830,7 +831,8 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
       if (decoded is! Map) {
         throw const FormatException('Package JSON must be an object.');
       }
-      bundle = ExtensionBundle.fromJson(Map<String, dynamic>.from(decoded));
+      localPackage = Map<String, dynamic>.from(decoded);
+      bundle = _applications.parseLocalPackage(localPackage);
     } catch (failure, stackTrace) {
       await recordLocalDiagnosticFailure(
         source:
@@ -958,7 +960,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         ),
       );
       if (install != true) return;
-      await _applications.installBundle(bundle);
+      await _applications.installLocalPackage(localPackage);
       await _load();
       if (!mounted) return;
       _message('Package installed locally as a draft.');
