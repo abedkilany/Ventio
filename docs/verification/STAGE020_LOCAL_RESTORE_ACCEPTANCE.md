@@ -37,7 +37,7 @@ All data was disposable. No S010/S014 tests, comprehensive regression suites, or
 
 ## Windows verification
 
-`S020-WINDOWS_VERIFICATION_PENDING`: Windows x64 execution is required for `GetDiskFreeSpaceEx`, `RandomAccessFile` lock semantics, same-volume replacement and rollback behavior, startup argument handling, and filesystem rename behavior. The packaged executable is `ventio_native_client.exe`. Issue and checkpoint details will be attached after the implementation commit.
+`S020-WINDOWS_VERIFICATION_PENDING`: Windows x64 execution is required for `GetDiskFreeSpaceEx`, `RandomAccessFile` lock semantics, same-volume replacement and rollback behavior, startup argument handling, and filesystem rename behavior. The packaged executable is `ventio_native_client.exe`. The exact Windows automated commands, startup smoke prerequisites and assertions are tracked at [issue #13](https://github.com/abedkilany/Ventio/issues/13), against checkpoint `0f6ba2c4b6eee92d983d149aa35f852ccbb648b4`.
 
 ## Later obligations
 
