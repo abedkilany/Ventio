@@ -25,7 +25,7 @@
 | S021 Application Creation | IMPLEMENTED_WINDOWS_PENDING | S021-AC01–AC06 focused verified; AC07 pending | `docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage021/2026-11-29/` | Windows issue [#7](https://github.com/abedkilany/Ventio/issues/7) | `d00c140737f018f569aae6585a6f87a08f2da01e` |
 | S022 Application Versions | IMPLEMENTED_WINDOWS_PENDING | S022-AC01–AC07 Linux focused verified | `docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage022/2026-11-29/` | Windows issue [#8](https://github.com/abedkilany/Ventio/issues/8) | `311337952850d22f2601904923db943f8e9802ae` |
 | S023 Extension Dependencies | IMPLEMENTED_WINDOWS_PENDING | S023-AC01–AC06 Linux focused verified | `docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage023/2026-11-29/` | [#9](https://github.com/abedkilany/Ventio/issues/9) | `d4e7b5c` |
-| S024 Version Compatibility | IMPLEMENTED_WINDOWS_PENDING | S024-AC01–AC05 Linux focused verified | `docs/verification/STAGE024_VERSION_COMPATIBILITY_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage024/2026-11-29/` | Targeted Windows issue pending checkpoint | Pending |
+| S024 Version Compatibility | IMPLEMENTED_WINDOWS_PENDING | S024-AC01–AC05 Linux focused verified | `docs/verification/STAGE024_VERSION_COMPATIBILITY_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage024/2026-11-29/` | [#10](https://github.com/abedkilany/Ventio/issues/10) | `186960321405130425f0e662a916626a3282d7b8` |
 | S025 Application Installation | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S019 Backup | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S020 Restore | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -137,8 +137,8 @@ Detailed per-stage records follow. Do not infer success from source inspection o
 - **Changed paths:** `packages/ventio_native_client/lib/src/application_builder/parts/studio_shell.part.dart`, `packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart`, `packages/ventio_native_client/test/application_manager/stage024_version_compatibility_test.dart`, and `packages/ventio_native_client/test/application_builder/stage023_dependency_package_preview_test.dart`.
 - **Commands/results:** version compatibility SQLite tests 3/3; package review tests 2/2 (one S024 assertion and one direct S023 regression); native analyzer clean; four-file format check clean; `git diff --check` clean. S024 distinct focused tests: 4 passed, 0 failed, 0 skipped; the S023 regression is excluded from that count.
 - **Limitations/later obligations:** package format compatibility is the existing exact `manifestVersion: 0` contract; DocType data schema compatibility remains governed by the existing schema migration engine. S025 and S026 must reuse compatibility preflight; S028/S029 must preserve it across update/rollback; backups/removal must preserve local package history.
-- **Windows:** pending a targeted test/analyzer/formatter issue with the committed checkpoint SHA.
-- **Stage checkpoint:** pending commit.
+- **Windows:** pending targeted test/analyzer/formatter execution in [#10](https://github.com/abedkilany/Ventio/issues/10).
+- **Stage checkpoint:** `186960321405130425f0e662a916626a3282d7b8` (`feat(stage024): preflight platform compatibility`), pushed to `codex/cloud-implementation-through-s036`.
 
 ### Prerequisite baseline
 

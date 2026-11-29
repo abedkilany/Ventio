@@ -39,7 +39,7 @@ No database migration was required. Tests use disposable SQLite files. No S010/S
 - `flutter analyze --no-pub`
 - `dart format --output=none --set-exit-if-changed lib/src/application_builder/parts/studio_shell.part.dart lib/src/platform/localization/native_english_messages.dart test/application_manager/stage024_version_compatibility_test.dart test/application_builder/stage023_dependency_package_preview_test.dart`
 
-Expected: the two test files report 5 tests passed, 0 failed, 0 skipped (including one affected S023 regression); analyzer and formatter pass. The issue will identify the checkpoint SHA, changed source paths and test paths.
+Expected: the two test files report 5 tests passed, 0 failed, 0 skipped (including one affected S023 regression); analyzer and formatter pass. GitHub issue [#10](https://github.com/abedkilany/Ventio/issues/10) records checkpoint SHA `186960321405130425f0e662a916626a3282d7b8`, changed source/test paths and exact commands.
 
 ## Later obligations
 
