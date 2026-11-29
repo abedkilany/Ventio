@@ -2,7 +2,7 @@
 
 **Status:** `IMPLEMENTED_WINDOWS_PENDING`  
 **Scope:** Local declarative application drafts; no Host connection or executable extension code.  
-**Stage checkpoint:** Recorded in the mission ledger after commit.
+**Stage checkpoint:** `d00c140737f018f569aae6585a6f87a08f2da01e`.
 
 ## Assertions
 
@@ -51,7 +51,8 @@ Detailed command output is under `docs/evidence/stage021/2026-11-29/`. The first
 - Expected assertions: all three S021 SQLite acceptance tests pass; draft and DocType persist through close/reopen; exported manifest round-trips owned DocType entry points; duplicate/reserved IDs and malformed/executable package declarations fail closed; offline standalone startup reaches local workspace creation without Host configuration or HTTP client creation.
 - Source paths: `packages/ventio_core/lib/src/contracts.dart`, `packages/ventio_core/lib/src/modules.dart`, `packages/ventio_core/lib/src/extension_bundle.dart`, `packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart`.
 - Test paths: `packages/ventio_native_client/test/application_manager/stage021_application_creation_test.dart`, `packages/ventio_native_client/test/platform/standalone_foundation_test.dart`.
-- Checkpoint SHA and issue URL: added to the ledger after committing and creating the issue.
+- Checkpoint SHA: `d00c140737f018f569aae6585a6f87a08f2da01e`.
+- Windows issue: [#7](https://github.com/abedkilany/Ventio/issues/7).
 
 ## Later obligations
 
