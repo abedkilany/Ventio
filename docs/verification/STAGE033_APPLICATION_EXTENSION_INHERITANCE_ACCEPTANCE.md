@@ -51,6 +51,6 @@ Distinct focused tests in this stage verification: 15 passed, 0 failed, 0 skippe
 
 ## Windows verification and later obligations
 
-`S033-WINDOWS_VERIFICATION_PENDING`: targeted Windows commands and assertions will be tracked at the stage issue and mission ledger. Verify migration to v25, multiple overlay persistence/reopen, field conflict rollback, disable/rebase behavior and S020 restore on Windows. Revalidate overlay permissions after S045 role authorization and application update/recovery under Windows before central closure.
+`S033-WINDOWS_VERIFICATION_PENDING`: targeted Windows commands and assertions are tracked at [issue #21](https://github.com/abedkilany/Ventio/issues/21). Verify migration to v25, multiple overlay persistence/reopen, field conflict rollback, disable/rebase behavior and S020 restore on Windows. Revalidate overlay permissions after S045 role authorization and application update/recovery under Windows before central closure.
 
-**Checkpoint:** recorded in the mission ledger after commit.
+**Checkpoint:** `afa3dcbe1b29f0624b91596ee8faa2f4df9dd2ce` (`feat(stage033): add safe application overlays`), pushed to `codex/cloud-implementation-through-s036`.

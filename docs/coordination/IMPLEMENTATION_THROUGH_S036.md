@@ -36,7 +36,7 @@
 | S030 Data Protection on Removal | IMPLEMENTED_WINDOWS_PENDING | S030-AC01–AC05 Linux focused verified | `docs/verification/STAGE030_REMOVAL_DATA_PROTECTION_ACCEPTANCE.md`; `docs/evidence/stage030/2026-11-29/` | Windows issue [#18](https://github.com/abedkilany/Ventio/issues/18) | `1ff2282231073475cda6965ed53f1aae79af722d` |
 | S031 Application Removal | IMPLEMENTED_WINDOWS_PENDING | S031-AC01–AC06 | `docs/verification/STAGE031_APPLICATION_REMOVAL_ACCEPTANCE.md`; `docs/evidence/stage031/2026-11-29/` | Windows issue [#19](https://github.com/abedkilany/Ventio/issues/19) | `63bb278fe6453ef20a0a168388091ecd35a8663b` |
 | S032 Customization Import/Export | IMPLEMENTED_WINDOWS_PENDING | S032-AC01–AC06 | `docs/verification/STAGE032_CUSTOMIZATION_IMPORT_EXPORT_ACCEPTANCE.md`; `docs/evidence/stage032/2026-11-29/` | Windows issue [#20](https://github.com/abedkilany/Ventio/issues/20) | `b8c40ce40032cd0ac1d855cfadde0d0cbaf6d4af` |
-| S033 Application Extension and Inheritance | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
+| S033 Application Extension and Inheritance | IMPLEMENTED_WINDOWS_PENDING | S033-AC01–AC06 | `docs/verification/STAGE033_APPLICATION_EXTENSION_INHERITANCE_ACCEPTANCE.md`; `docs/evidence/stage033/2026-11-29/` | Windows issue [#21](https://github.com/abedkilany/Ventio/issues/21) | `afa3dcbe1b29f0624b91596ee8faa2f4df9dd2ce` |
 | S035 Application Templates | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S036 Application Cloning | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 
@@ -250,3 +250,14 @@ The authorized base is `4c27b9be664f1c7d585896af2c3a0413e04ad1db`. Its central `
 - **Windows:** `WINDOWS_VERIFICATION_PENDING`; targeted request at [#20](https://github.com/abedkilany/Ventio/issues/20).
 - **Limitations/later obligations:** package checksum is an integrity check, not a signature. Import currently previews a merged package; S033 will persist and manage overlays independently to preserve base bytes and support disable/rebase.
 - **Stage checkpoint:** `b8c40ce40032cd0ac1d855cfadde0d0cbaf6d4af` (`feat(stage032): add canonical customization packages`), pushed.
+
+
+### S033 — Application Extension and Inheritance
+
+- **Status:** `IMPLEMENTED_WINDOWS_PENDING`; S033-AC01–AC06 passed focused Linux acceptance.
+- **Implementation:** schema v25 stores canonical overlays separately; enabled overlays compose deterministically into effective runtime DocTypes and field validation without modifying the installed base. Studio supports JSON import/export and enable/disable. Duplicate fields and competing presentation overrides fail explicitly. Base edits and upstream updates are blocked while overlays are active; all retained overlays rebase atomically after the base update.
+- **Changed paths:** local extension store/model, customization package/service, Extension Details, restore compatibility and focused acceptance/migration tests; report lists full paths.
+- **Focused results:** S033 4/4; direct S032 package 3/3; S031 store 2/2 and Studio 1/1; v21→v25 migration 1/1; S020 restore 4/4; analyzer clean; eight-file formatter and diff check clean. Distinct current run 15 passed, 0 failed, 0 skipped; prior stage totals are unchanged.
+- **Windows:** `WINDOWS_VERIFICATION_PENDING`; targeted issue [#21](https://github.com/abedkilany/Ventio/issues/21).
+- **Limitations/later obligations:** application updates require overlays to be disabled then explicitly rebased; unsafe mappings/conflicts block the whole transaction. Recheck role-based effective field permissions after S045. S020 restore now supports schema v25.
+- **Stage checkpoint:** `afa3dcbe1b29f0624b91596ee8faa2f4df9dd2ce` (`feat(stage033): add safe application overlays`), pushed.
