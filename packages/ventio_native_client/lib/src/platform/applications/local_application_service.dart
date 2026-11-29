@@ -5,6 +5,7 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../../application_manager/local_customization_package.dart';
 import '../../application_manager/local_application_templates.dart';
+import '../../application_manager/local_application_cloning.dart';
 
 import '../../application_manager/local_extension_store.dart';
 import '../../database/app_database.dart';
@@ -278,6 +279,42 @@ class LocalApplicationService {
       LocalDiagnosticOperation.packageWrite,
       () => _repository.installBundle(bundle),
     );
+  }
+
+  Future<LocalApplicationCloneResult> previewApplicationClone({
+    required String sourceModuleId,
+    required String moduleId,
+    required String displayName,
+  }) => _observe(LocalDiagnosticOperation.packageRead, () async {
+    final source = await _repository.exportBundle(sourceModuleId);
+    final overlays = await _repository.listCustomizations(sourceModuleId);
+    return LocalApplicationCloner.clone(
+      source: source,
+      moduleId: moduleId,
+      displayName: displayName,
+      unsupportedMappings: overlays.isEmpty
+          ? const []
+          : const [
+              'Customization overlays are stored separately and must be exported/reimported through the S032 overlay flow.',
+            ],
+    );
+  });
+
+  Future<LocalApplicationCloneResult> cloneApplication({
+    required String sourceModuleId,
+    required String moduleId,
+    required String displayName,
+  }) async {
+    final result = await previewApplicationClone(
+      sourceModuleId: sourceModuleId,
+      moduleId: moduleId,
+      displayName: displayName,
+    );
+    await _observe(
+      LocalDiagnosticOperation.packageWrite,
+      () => _repository.installBundle(result.bundle),
+    );
+    return result;
   }
 
   Future<void> installLocalPackage(Map<String, dynamic> source) => _observe(

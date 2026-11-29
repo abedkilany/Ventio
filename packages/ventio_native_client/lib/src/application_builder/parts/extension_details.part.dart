@@ -405,6 +405,96 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     }
   }
 
+  Future<void> _cloneApplication() async {
+    final targetId = TextEditingController(text: 'com.example.app_copy');
+    final displayName = TextEditingController(
+      text: '${_extension?.displayName ?? 'Application'} copy',
+    );
+    try {
+      final values = await showDialog<Map<String, String>>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Clone application definition'),
+          content: SizedBox(
+            width: 560,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: displayName,
+                  decoration: const InputDecoration(labelText: 'New name'),
+                ),
+                TextField(
+                  controller: targetId,
+                  decoration: const InputDecoration(
+                    labelText: 'New application ID',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, {
+                'displayName': displayName.text.trim(),
+                'moduleId': targetId.text.trim(),
+              }),
+              child: const Text('Review clone'),
+            ),
+          ],
+        ),
+      );
+      if (values == null || !mounted) return;
+      final preview = await _applications.previewApplicationClone(
+        sourceModuleId: widget.moduleId,
+        moduleId: values['moduleId']!,
+        displayName: values['displayName']!,
+      );
+      if (!mounted) return;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Review application clone'),
+          content: Text(
+            'The new draft contains ${preview.bundle.docTypeJson.length} DocTypes and ${preview.bundle.dependencyVersions.length} external dependencies. Business records are not copied. '
+            '${preview.unsupportedMappings.isEmpty ? 'All declarative package metadata is supported.' : preview.unsupportedMappings.join('\n')}',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Create clone'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+      setState(() => _busy = true);
+      await _applications.cloneApplication(
+        sourceModuleId: widget.moduleId,
+        moduleId: values['moduleId']!,
+        displayName: values['displayName']!,
+      );
+      if (mounted) {
+        _message('Independent application draft created.');
+        Navigator.of(context).pop();
+      }
+    } catch (error) {
+      if (mounted) _message('Application clone was rejected: $error');
+    } finally {
+      targetId.dispose();
+      displayName.dispose();
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _exportBundle() async {
     try {
       final package = await _applications.exportLocalPackage(widget.moduleId);
@@ -966,12 +1056,22 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                     ],
                     Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: FilledButton.icon(
-                        onPressed: _busy ? null : _previewApplication,
-                        icon: const Icon(Icons.preview_outlined),
-                        label: const VentioText(
-                          'native.ui.preview_application',
-                        ),
+                      child: Wrap(
+                        spacing: 10,
+                        children: [
+                          FilledButton.icon(
+                            onPressed: _busy ? null : _previewApplication,
+                            icon: const Icon(Icons.preview_outlined),
+                            label: const VentioText(
+                              'native.ui.preview_application',
+                            ),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: _busy ? null : _cloneApplication,
+                            icon: const Icon(Icons.library_add_outlined),
+                            label: const Text('Clone application'),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 24),

@@ -5,6 +5,7 @@ export 'src/database/local_command_queue.dart';
 export 'src/application_manager/local_extension_store.dart';
 export 'src/application_manager/local_customization_package.dart';
 export 'src/application_manager/local_application_templates.dart';
+export 'src/application_manager/local_application_cloning.dart';
 export 'src/testing/transport_fixture.dart';
 export 'src/host/host_credentials.dart';
 export 'src/host/client_credential_reissue.dart';
