@@ -1,0 +1,54 @@
+00:00 +0: loading /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: many-to-many CRUD persists stable target IDs across reopen
+00:00 +1: S010-RC01: package export and import preserve relationship metadata
+00:00 +1 -1: S010-RC01: package export and import preserve relationship metadata [E]
+  UNSUPPORTED_METADATA: DocType contains unsupported keys: relationships
+  package:ventio_core/src/extension_bundle.dart 709:5                                      _checkKeys
+  package:ventio_core/src/extension_bundle.dart 136:7                                      new ExtensionBundle.fromJson.<fn>
+  dart:_internal                                                                           ListIterable.toList
+  package:ventio_core/src/extension_bundle.dart 285:8                                      new ExtensionBundle.fromJson
+  package:ventio_native_client/src/application_manager/local_extension_store.dart 1341:28  LocalExtensionStore.exportBundle
+
+00:00 +1 -1: S010-RC02: relationship IDs are scoped by source DocType
+00:00 +1 -2: S010-RC02: relationship IDs are scoped by source DocType [E]
+  RELATIONSHIP_IN_USE: The record is used by a declared relationship and cannot be deleted.
+  package:ventio_native_client/src/application_manager/parts/extension_store_relationships.part.dart 471:11  LocalExtensionRelationships._applyRelationshipDeletePolicies
+
+00:00 +1 -2: S010-RC04: schema changes ignore links owned by another source DocType
+00:00 +1 -3: S010-RC04: schema changes ignore links owned by another source DocType [E]
+  RELATIONSHIP_SCHEMA_IN_USE: A relationship with saved links cannot be removed or structurally changed.
+  package:ventio_native_client/src/application_manager/parts/extension_store_relationships.part.dart 104:9  LocalExtensionRelationships._validateRelationshipChanges
+
+00:00 +1 -3: S010-RC03: unlink authorizes both live local endpoints
+00:00 +1 -4: S010-RC03: unlink authorizes both live local endpoints [E]
+  Expected: throws <Instance of 'ExtensionStoreException'> with `unauthorized endpoint code`: 'INVALID_RELATIONSHIP_TARGET'
+    Actual: <Instance of 'Future<void>'>
+     Which: emitted <null>
+
+  package:matcher                                                   expectLater
+  package:flutter_test/src/widget_tester.dart 507:8                 expectLater
+  test/application_manager/stage010_relationships_test.dart 325:15  main.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                        _CustomZone.registerUnaryCallback
+  test/application_manager/stage010_relationships_test.dart 299:5   main.<fn>
+
+00:00 +1 -4: version sixteen database upgrade creates relationship storage
+00:00 +2 -4: one-to-one and one-to-many enforce bounded endpoint cardinality
+00:00 +3 -4: restrict and configured cascade are atomic on endpoint deletion
+00:00 +4 -4: relationship rollback preserves attachments and successful cascade cleans both
+00:03 +5 -4: wrong-type, missing, deleted and cross-scope targets are rejected
+00:03 +6 -4: cross-scope reads cannot reveal relationship targets
+00:03 +7 -4: concurrent one-to-one writers cannot both commit
+00:03 +8 -4: native relationship selector displays and links local targets
+00:04 +9 -4: DocType Builder authors and persists a named relationship
+00:06 +10 -4: saved links prevent relationship removal or structural changes
+00:06 +11 -4: malformed declarations and cross-extension targets fail closed
+00:06 +12 -4: (tearDownAll)
+00:06 +12 -4: Some tests failed.
+
+Failing tests:
+  /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: S010-RC01: package export and import preserve relationship metadata
+  /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: S010-RC02: relationship IDs are scoped by source DocType
+  /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: S010-RC03: unlink authorizes both live local endpoints
+  /workspace/Ventio/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart: S010-RC04: schema changes ignore links owned by another source DocType
