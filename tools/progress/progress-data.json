@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-29T03:04:37.734+02:00",
+  "updated_at": "2026-11-29T09:33:45.570+02:00",
   "active_stage": "010",
-  "active_task": "S010/S014 cloud assignments submitted by owner; S011/S012 preparation completed",
-  "next_action": "Review S010 and S014 deliveries; S011/S012 wait for verified S010.",
+  "active_task": "Both cloud deliveries received; source review and coordinated SQLite migration pending",
+  "next_action": "Review S010/S014; integrate shared version-17 migrations and verify upgrades/fresh installs on Windows before closure.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -742,7 +742,7 @@
       "group": 1,
       "order": 10,
       "status": "AUDITING",
-      "evidence": "Owner reports sending Cloud assignment; cloud task execution not independently confirmed.",
+      "evidence": "Worker reports 12/12 S010 tests, 82/82 focused regressions, clean analyzer/formatter; broad Builder 43 pass, 1 failure reproduced on unchanged base. Windows and review pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -751,12 +751,50 @@
         "009"
       ],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S010-AC01",
+          "name": "Bounded named declarations and migration/reopen",
+          "status": "IMPLEMENTED",
+          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE010_RELATIONSHIPS_ACCEPTANCE.md"
+        },
+        {
+          "id": "S010-AC02",
+          "name": "Cardinality, duplicate prevention and endpoint validation",
+          "status": "IMPLEMENTED",
+          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE010_RELATIONSHIPS_ACCEPTANCE.md"
+        },
+        {
+          "id": "S010-AC03",
+          "name": "Native relationship selector and display",
+          "status": "IMPLEMENTED",
+          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE010_RELATIONSHIPS_ACCEPTANCE.md"
+        },
+        {
+          "id": "S010-AC04",
+          "name": "Transactional restrict/cascade and attachment integrity",
+          "status": "IMPLEMENTED",
+          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE010_RELATIONSHIPS_ACCEPTANCE.md"
+        },
+        {
+          "id": "S010-AC05",
+          "name": "Persistence, concurrent operations and rollback",
+          "status": "IMPLEMENTED",
+          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE010_RELATIONSHIPS_ACCEPTANCE.md"
+        },
+        {
+          "id": "S010-AC06",
+          "name": "Focused regressions, analyzer, formatter and Git checks",
+          "status": "IMPLEMENTED",
+          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE010_RELATIONSHIPS_ACCEPTANCE.md"
+        }
+      ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Await delivery and inspect exact worker commit and evidence.",
-      "result_ref": "",
-      "updated_at": "2026-11-29T03:04:37.734+02:00"
+      "next_action": "Independent source review, coordinated schema integration and Windows focused verification.",
+      "result_ref": "docs/verification/STAGE010_RELATIONSHIPS_ACCEPTANCE.md",
+      "updated_at": "2026-11-29T09:33:45.570+02:00",
+      "assignment_status": "DELIVERED_REVIEW_PENDING"
     },
     {
       "id": "011",
@@ -916,7 +954,7 @@
       "group": 1,
       "order": 14,
       "status": "AUDITING",
-      "evidence": "Owner reports sending Cloud assignment; cloud task execution not independently confirmed.",
+      "evidence": "Worker reports 164 passing checks, no failures or skips in reported final suites; 12 acceptance assertions, clean analyzers/formatter. Windows and review pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -924,12 +962,86 @@
         "009"
       ],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S014-AC01",
+          "name": "Prefix, padding and date formatting",
+          "status": "IMPLEMENTED",
+          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+        },
+        {
+          "id": "S014-AC02",
+          "name": "Scoped sequence keys",
+          "status": "IMPLEMENTED",
+          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+        },
+        {
+          "id": "S014-AC03",
+          "name": "Concurrent allocation",
+          "status": "IMPLEMENTED",
+          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+        },
+        {
+          "id": "S014-AC04",
+          "name": "On-disk reopen",
+          "status": "IMPLEMENTED",
+          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+        },
+        {
+          "id": "S014-AC05",
+          "name": "Atomic rollback",
+          "status": "IMPLEMENTED",
+          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+        },
+        {
+          "id": "S014-AC06",
+          "name": "Period changes and safe reset",
+          "status": "IMPLEMENTED",
+          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+        },
+        {
+          "id": "S014-AC07",
+          "name": "Configuration validation",
+          "status": "IMPLEMENTED",
+          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+        },
+        {
+          "id": "S014-AC08",
+          "name": "Exhaustion",
+          "status": "IMPLEMENTED",
+          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+        },
+        {
+          "id": "S014-AC09",
+          "name": "Immutable assigned number",
+          "status": "IMPLEMENTED",
+          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+        },
+        {
+          "id": "S014-AC10",
+          "name": "Preview isolation",
+          "status": "IMPLEMENTED",
+          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+        },
+        {
+          "id": "S014-AC11",
+          "name": "S003/S009 regressions",
+          "status": "IMPLEMENTED",
+          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+        },
+        {
+          "id": "S014-AC12",
+          "name": "Deletion gap policy",
+          "status": "IMPLEMENTED",
+          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+        }
+      ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Await delivery and inspect exact worker commit and evidence.",
-      "result_ref": "",
-      "updated_at": "2026-11-29T03:04:37.734+02:00"
+      "next_action": "Independent source review, coordinated schema integration and Windows focused verification.",
+      "result_ref": "docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md",
+      "updated_at": "2026-11-29T09:33:45.570+02:00",
+      "assignment_status": "DELIVERED_REVIEW_PENDING"
     },
     {
       "id": "015",
@@ -4835,6 +4947,13 @@
   ],
   "issues": [
     {
+      "stage": "010",
+      "title": "Parallel S010/S014 SQLite schema version 17 overlap",
+      "status": "OPEN",
+      "detail": "Both deliveries independently add a different table in version 17. Integrate fresh creation and upgrade paths; verify both tables and migration from each worker's v17 database if applicable. Shared store, Builder and runtime files also overlap.",
+      "evidence": "S010/S014 delivery reports and local_extension_store.dart on both branches."
+    },
+    {
       "stage": "009",
       "title": "Two Core files fail merged Windows formatter gate",
       "status": "RESOLVED",
@@ -5088,6 +5207,18 @@
     }
   ],
   "events": [
+    {
+      "at": "2026-11-29T09:33:45.570+02:00",
+      "stage": "014",
+      "kind": "worker-delivered",
+      "summary": "Worker reports 164 passing checks, no failures or skips in reported final suites; 12 acceptance assertions, clean analyzers/formatter. Windows and review pending."
+    },
+    {
+      "at": "2026-11-29T09:33:45.570+02:00",
+      "stage": "010",
+      "kind": "worker-delivered",
+      "summary": "Worker reports 12/12 S010 tests, 82/82 focused regressions, clean analyzer/formatter; broad Builder 43 pass, 1 failure reproduced on unchanged base. Windows and review pending."
+    },
     {
       "at": "2026-11-29T03:04:37.734+02:00",
       "stage": "011",
@@ -7542,28 +7673,28 @@
     },
     "cloud_worker": {
       "name": "Cloud 1",
-      "status": "SUBMITTED_UNCONFIRMED",
-      "status_label": "أُرسلت المهمة — بانتظار دليل التنفيذ",
-      "status_tone": "info",
+      "status": "PENDING_INTEGRATION",
+      "status_label": "تم التسليم — المراجعة معلقة",
+      "status_tone": "warn",
       "stage": "010",
       "assignment": "S010 relationships — planned, not launched",
-      "current_task": "Owner reports sending Cloud assignment; cloud task execution not independently confirmed.",
+      "current_task": "Worker reports 12/12 S010 tests, 82/82 focused regressions, clean analyzer/formatter; broad Builder 43 pass, 1 failure reproduced on unchanged base. Windows and review pending.",
       "branch": "codex/cloud1-s010-relationships",
-      "commit": null,
-      "last_activity": "2026-11-29T03:04:37.734+02:00"
+      "commit": "98321262d0c8ff42988ee2c19281891d97c3a909",
+      "last_activity": "2026-11-29T09:33:45.570+02:00"
     },
     "chatgpt_worker": {
       "name": "ChatGPT — Project Lead",
-      "status": "PREPARATION_COMPLETE",
-      "status_tone": "success",
-      "status_label": "التحضير مكتمل — بانتظار S010",
-      "stage": "011",
+      "status": "ACTIVE",
+      "status_tone": "info",
+      "status_label": "مراجعة التسليم والدمج",
+      "stage": "010",
       "assignment": "S011 and S012 source audit and preparation",
-      "current_task": "Both plans saved; implementation waits for S010. No new tests executed.",
+      "current_task": "Review S010/S014; integrate shared version-17 migrations and verify upgrades/fresh installs on Windows before closure.",
       "branch": "codex/stage000-control-center",
       "commit": "1300992914bf546412c24ee6510d21c888eb3582",
       "planned_base": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-      "last_activity": "2026-11-29T03:04:37.734+02:00",
+      "last_activity": "2026-11-29T09:33:45.570+02:00",
       "dependencies": "S011: S003/S005/S010; S012: S010.",
       "acceptance_criteria": [],
       "observed_head": "1790de1499f5988a1f253c921b8dcba30631700c",
@@ -7571,17 +7702,33 @@
     },
     "cloud2": {
       "name": "Cloud 2",
-      "status": "SUBMITTED_UNCONFIRMED",
-      "status_tone": "info",
+      "status": "PENDING_INTEGRATION",
+      "status_tone": "warn",
       "stage": "014",
       "assignment": "S014 automatic numbering — planned, not launched",
-      "current_task": "Owner reports sending Cloud assignment; cloud task execution not independently confirmed.",
-      "last_activity": "2026-11-29T03:04:37.734+02:00",
+      "current_task": "Worker reports 164 passing checks, no failures or skips in reported final suites; 12 acceptance assertions, clean analyzers/formatter. Windows and review pending.",
+      "last_activity": "2026-11-29T09:33:45.570+02:00",
       "branch": "codex/cloud2-s014-numbering",
-      "status_label": "أُرسلت المهمة — بانتظار دليل التنفيذ"
+      "status_label": "تم التسليم — المراجعة معلقة",
+      "commit": "60c9e630c2d8320132d48712513aafbaa9be9aae"
     }
   },
-  "pending_integrations": [],
+  "pending_integrations": [
+    {
+      "stage": "010",
+      "status": "DELIVERED_REVIEW_PENDING",
+      "branch": "codex/cloud1-s010-relationships",
+      "commit": "98321262d0c8ff42988ee2c19281891d97c3a909",
+      "detail": "Worker reports 12/12 S010 tests, 82/82 focused regressions, clean analyzer/formatter; broad Builder 43 pass, 1 failure reproduced on unchanged base. Windows and review pending."
+    },
+    {
+      "stage": "014",
+      "status": "DELIVERED_REVIEW_PENDING",
+      "branch": "codex/cloud2-s014-numbering",
+      "commit": "60c9e630c2d8320132d48712513aafbaa9be9aae",
+      "detail": "Worker reports 164 passing checks, no failures or skips in reported final suites; 12 acceptance assertions, clean analyzers/formatter. Windows and review pending."
+    }
+  ],
   "parallel_metrics": {
     "stage_started_at": "2026-11-29T01:00:38+02:00",
     "completed_local_stages": 11,
