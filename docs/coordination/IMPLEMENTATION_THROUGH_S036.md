@@ -34,7 +34,7 @@
 | S028 Application Updates | IMPLEMENTED_WINDOWS_PENDING | S028-AC01–AC05 Linux focused verified | `docs/verification/STAGE028_APPLICATION_UPDATES_ACCEPTANCE.md`; `docs/evidence/stage028/2026-11-29/` | Windows issue [#16](https://github.com/abedkilany/Ventio/issues/16) | `7eba78e1d1804b9832e71b9ec2649d4c975258ff` (S029 adds post-update rollback baseline) |
 | S029 Update Rollback | IMPLEMENTED_WINDOWS_PENDING | S029-AC01–AC05 Linux focused verified | `docs/verification/STAGE029_UPDATE_ROLLBACK_ACCEPTANCE.md`; `docs/evidence/stage029/2026-11-29/` | Windows issue [#17](https://github.com/abedkilany/Ventio/issues/17) | `8991197b9eae8f8f7c999313cf936ae359e696b3` |
 | S030 Data Protection on Removal | IMPLEMENTED_WINDOWS_PENDING | S030-AC01–AC05 Linux focused verified | `docs/verification/STAGE030_REMOVAL_DATA_PROTECTION_ACCEPTANCE.md`; `docs/evidence/stage030/2026-11-29/` | Windows issue [#18](https://github.com/abedkilany/Ventio/issues/18) | `1ff2282231073475cda6965ed53f1aae79af722d` |
-| S031 Application Removal | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
+| S031 Application Removal | IMPLEMENTED_WINDOWS_PENDING | S031-AC01–AC06 | `docs/verification/STAGE031_APPLICATION_REMOVAL_ACCEPTANCE.md`; `docs/evidence/stage031/2026-11-29/` | Windows issue [#19](https://github.com/abedkilany/Ventio/issues/19) | `63bb278fe6453ef20a0a168388091ecd35a8663b` |
 | S032 Customization Import/Export | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S033 Application Extension and Inheritance | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S035 Application Templates | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -229,3 +229,13 @@ The authorized base is `4c27b9be664f1c7d585896af2c3a0413e04ad1db`. Its central `
 - **Windows:** `WINDOWS_VERIFICATION_PENDING`; targeted S030/S020 Windows requests [#18](https://github.com/abedkilany/Ventio/issues/18) include exact commands, prerequisites, checkpoint SHA, paths and expected results.
 - **Limitations/later obligations:** S031 must provide the lifecycle UI and call this policy, preserve business data on uninstall, and handle pending commands/dependency graph; it must not duplicate purge logic. Attachments cannot be purged as part of this operation and must be managed through their record-scoped flow; full workspace backup includes them.
 - **Stage checkpoint:** `1ff2282231073475cda6965ed53f1aae79af722d` (`feat(stage030): protect local data on removal`), pushed.
+
+### S031 — Application Removal
+
+- **Status:** `IMPLEMENTED_WINDOWS_PENDING`; S031-AC01–AC06 passed focused Linux acceptance.
+- **Implementation:** schema v24 installation-state migration; uninstall disables access and removes the app from the installed catalog while preserving metadata, schemas and records; compatible package import reinstalls the retained app as a draft; dependencies block uninstall; pending Host commands block Studio flow. Explicit record purge delegates to S030's verified archive-and-purge service.
+- **Changed paths:** local extension store/models, local application service, Extension Details, restore compatibility and focused migration/store/UI tests; full paths in the acceptance report.
+- **Focused results:** S031 store 2/2; pending-command Studio 1/1; v21→v24 migration 1/1; direct S020 restore regression 4/4; analyzer clean; eight-file formatter clean; diff check clean. Distinct tests: 8 passed, 0 failed, 0 skipped. Evidence: `docs/evidence/stage031/2026-11-29/`.
+- **Windows:** `WINDOWS_VERIFICATION_PENDING`; commands and expected assertions at [#19](https://github.com/abedkilany/Ventio/issues/19).
+- **Limitations/later obligations:** S030 remains owner of data purge policy; verify Windows catalog/reopen/migration behavior at issue #19. The changed S020 restore test is a focused regression only, not a comprehensive restore rerun.
+- **Stage checkpoint:** `63bb278fe6453ef20a0a168388091ecd35a8663b` (`feat(stage031): implement safe application uninstall`), pushed.

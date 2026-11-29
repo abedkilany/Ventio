@@ -48,6 +48,6 @@ Distinct focused tests: 8 passed, 0 failed, 0 skipped (2 S031 store + 1 pending-
 
 ## Windows verification and later obligations
 
-`S031-WINDOWS_VERIFICATION_PENDING`: run the stage SQLite and Extension Studio targeted tests on Windows, including migration/reopen consistency and the pending-command blocker. Issue reference and exact commands will be recorded in this report and the mission ledger. Recheck install-state migration, navigation catalog and retained data under Windows filesystem/database behavior before central closure. S030 owns purge safety; this stage does not add a second deletion policy.
+`S031-WINDOWS_VERIFICATION_PENDING`: run the stage SQLite and Extension Studio targeted tests on Windows, including migration/reopen consistency and the pending-command blocker. Exact commands, prerequisites, expected assertions and paths are tracked at [issue #19](https://github.com/abedkilany/Ventio/issues/19). Recheck install-state migration, navigation catalog and retained data under Windows filesystem/database behavior before central closure. S030 owns purge safety; this stage does not add a second deletion policy.
 
-**Checkpoint:** recorded in the mission ledger after commit.
+**Checkpoint:** `63bb278fe6453ef20a0a168388091ecd35a8663b` (`feat(stage031): implement safe application uninstall`), pushed to `codex/cloud-implementation-through-s036`.
