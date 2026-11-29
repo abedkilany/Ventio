@@ -51,7 +51,7 @@ dart format --output=none --set-exit-if-changed packages/ventio_native_client/li
 git diff --check
 ```
 
-Windows issue to create after implementation checkpoint; include the S013 ID, final SHA, source/test paths, exact command list and expected outcomes. Windows status remains pending, not failed.
+GitHub Windows verification issue: [#4](https://github.com/abedkilany/Ventio/issues/4). It includes the S013 ID, checkpoint SHA, source/test paths, exact command list and expected outcomes. Windows status remains pending, not failed.
 
 ## Limitations and later obligations
 

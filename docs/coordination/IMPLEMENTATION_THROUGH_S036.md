@@ -19,7 +19,7 @@
 |---|---|---|---|---|---|
 | S011 Child Tables | IMPLEMENTED_WINDOWS_PENDING | S011-AC01–AC06 | `docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage011/2026-11-29/` | Windows issue [#2](https://github.com/abedkilany/Ventio/issues/2) | `ad6ffc6` |
 | S012 Hierarchical Data | IMPLEMENTED_WINDOWS_PENDING | S012-AC01–AC06 | `docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md`; `docs/evidence/stage012/2026-11-29/` | Windows issue [#3](https://github.com/abedkilany/Ventio/issues/3) | `36aae4032ba29a6b62483f5b2fbc28c94567eb78` |
-| S013 Calculations | IMPLEMENTED_WINDOWS_PENDING | S013-AC01–AC04 | `docs/verification/STAGE013_CALCULATIONS_ACCEPTANCE.md`; `docs/evidence/stage013/2026-11-29/` | Windows issue to create after checkpoint | pending |
+| S013 Calculations | IMPLEMENTED_WINDOWS_PENDING | S013-AC01–AC04 | `docs/verification/STAGE013_CALCULATIONS_ACCEPTANCE.md`; `docs/evidence/stage013/2026-11-29/` | Windows issue [#4](https://github.com/abedkilany/Ventio/issues/4) | `5b8fe168542a28ef2c8d4ad5a57712eaba21f815` |
 | S016 Schema Changes | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S017 Data Migrations | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S021 Application Creation | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -70,9 +70,9 @@ Detailed per-stage records follow. Do not infer success from source inspection o
 - **Assertions:** S013-AC01–AC04 focused verified on Linux under the accepted ADR-012 calculation contract; scope and exact interpretation are in the acceptance report.
 - **Implementation:** existing shared exact `multiply`/bounded `sum` calculation system re-audited and verified; LocalExtensionStore now retains S011 row IDs on same-cardinality positional updates where a caller omits the internal ID. New stage acceptance proves recomputation, exact values, restart persistence, ID retention and invalid metadata rejection.
 - **Commands/results:** new calculation test 2/2; S011 identity regressions 6/6; child calculation/reference/reopen regression 1/1; calculation Builder authoring 1/1; native analyzer clean; formatter and diff checks clean. No Core/Host code changed. Details are in `docs/verification/STAGE013_CALCULATIONS_ACCEPTANCE.md`.
-- **Windows:** issue reference to be recorded after the stage checkpoint SHA is available.
+- **Windows:** pending focused commands at [issue #4](https://github.com/abedkilany/Ventio/issues/4), including final checkpoint SHA, source/test paths, command list and expected outcomes.
 - **Limitations/later obligations:** formula vocabulary remains `multiply` and `sum` per ADR-012; cross-field conditions are validation rules, with no branch-valued formulas, arbitrary expression language, division or implicit rounding. S016/S017 and S020/S028/S029 must preserve/recompute calculations and child IDs.
-- **Stage checkpoint:** pending.
+- **Stage checkpoint:** `5b8fe168542a28ef2c8d4ad5a57712eaba21f815` (`fix(stage013): preserve child identities during recalculation`).
 
 ### Prerequisite baseline
 
