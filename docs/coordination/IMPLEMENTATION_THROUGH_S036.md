@@ -28,7 +28,7 @@
 | S024 Version Compatibility | IMPLEMENTED_WINDOWS_PENDING | S024-AC01–AC05 Linux focused verified | `docs/verification/STAGE024_VERSION_COMPATIBILITY_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage024/2026-11-29/` | [#10](https://github.com/abedkilany/Ventio/issues/10) | `186960321405130425f0e662a916626a3282d7b8` |
 | S025 Application Installation | IMPLEMENTED_WINDOWS_PENDING | S025-AC01–AC06 Linux focused verified | `docs/verification/STAGE025_APPLICATION_INSTALLATION_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage025/2026-11-29/` | [#11](https://github.com/abedkilany/Ventio/issues/11) | `0fdef8607db8330c51d20ed7d65315ea3bc8057b` |
 | S019 Backup | IMPLEMENTED_WINDOWS_PENDING | S019-AC01–AC06 Linux focused verified | `docs/verification/STAGE019_LOCAL_BACKUP_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage019/2026-11-29/` | [#12](https://github.com/abedkilany/Ventio/issues/12) | `9bdc23e361e5e6869b0c19bdd8048df4b34e8bb3` |
-| S020 Restore | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
+| S020 Restore | IMPLEMENTED_WINDOWS_PENDING | S020-AC01–AC07 Linux focused verified | `docs/verification/STAGE020_LOCAL_RESTORE_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage020/2026-11-29/` | Targeted Windows issue pending checkpoint | Pending |
 | S026 Application Preview | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S027 Sandbox | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S028 Application Updates | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -161,6 +161,17 @@ Detailed per-stage records follow. Do not infer success from source inspection o
 - **Limitations/later obligations:** digest values detect changes but do not authenticate origin. Durable Host queue and OS credential-store secrets are excluded; local owner verifiers are removed and S020 must require reconfiguration. S020 must preserve attachments and avoid Host-operation replay.
 - **Windows:** pending the exact test/analyzer/formatter commands in [#12](https://github.com/abedkilany/Ventio/issues/12), including checkpoint, source/test paths and expected outcomes.
 - **Stage checkpoint:** `9bdc23e361e5e6869b0c19bdd8048df4b34e8bb3` (`feat(stage019): create verified local workspace backups`), pushed to `codex/cloud-implementation-through-s036`.
+
+### S020 — Restore
+
+- **Status:** `IMPLEMENTED_WINDOWS_PENDING`.
+- **Assertions:** S020-AC01–AC07 passed in focused Linux tests. Round-trip restores two installed declarative packages, records, schema, attachment metadata/bytes and Host-pending markers; rejects invalid inputs before replacement; recovers the original database and attachment bytes after simulated interruption; and requires local owner credential reconfiguration. Details are in `docs/verification/STAGE020_LOCAL_RESTORE_ACCEPTANCE.md`.
+- **Implementation:** `LocalWorkspaceRestoreService` validates the S019 manifest, both databases, package snapshots, attachments, supported local schema 22, paths and available space. It stages a complete copy, preserves old files in rollback storage, journals replacement, verifies before committing, recovers interrupted work before startup opens workspace databases, and strips no extra queue/credential state. Windows uses `GetDiskFreeSpaceEx`. The standalone app holds an exclusive process lock and supports `--restore-local-backup <folder>` before database startup; normal restore remains standalone and never opens the durable Host queue. A restored-workspace gate recreates owner credentials against the retained workspace and owner identity.
+- **Changed paths:** `packages/ventio_native_client/lib/src/platform/backup/local_workspace_restore_service.dart`, `packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart`, `packages/ventio_native_client/lib/main.dart`, `packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart`, `packages/ventio_native_client/lib/src/platform/workspaces/local_workspace_service.dart`, `packages/ventio_native_client/lib/src/platform/onboarding/local_workspace_gate_page.dart`, `packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart`, and `packages/ventio_native_client/lib/src/application_builder/parts/studio_shell.part.dart`.
+- **Commands/results:** restore acceptance 4/4; Native Client analyzer clean; eight-file formatter check clean; `git diff --check` clean. Distinct S020 tests: 4 passed, 0 failed, 0 skipped. Transcripts are in `docs/evidence/stage020/2026-11-29/`.
+- **Limitations/later obligations:** local backups are integrity-checked but unsigned. Restore keeps diagnostics, OS credential-store and durable Host queue files untouched; pending Host markers remain unchanged and standalone startup does not replay them. Recheck effective permissions and retained markers after S045 before central closure. Platform-native disk-space and process-lock behavior remain Windows pending.
+- **Windows:** exact tests, analyzer, formatter and startup smoke instructions will be tracked at a targeted issue created with this stage checkpoint.
+- **Stage checkpoint:** pending commit.
 
 ### Prerequisite baseline
 

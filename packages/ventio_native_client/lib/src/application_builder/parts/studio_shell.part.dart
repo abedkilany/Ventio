@@ -1464,12 +1464,20 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         icon: Icons.tune,
         onPressed: _openSystemSettings,
       ),
-      if (widget.standaloneMode)
+      if (widget.standaloneMode) ...[
         VentioWorkspaceAction(
           label: _backupBusy ? 'Creating local backup…' : 'Create local backup',
           icon: Icons.backup_outlined,
           onPressed: _backupBusy ? null : _createLocalBackup,
         ),
+        VentioWorkspaceAction(
+          label: _backupBusy ? 'Checking backup…' : 'Restore local backup',
+          icon: Icons.restore_outlined,
+          description:
+              'Requires closing Ventio and running a verified startup restore.',
+          onPressed: _backupBusy ? null : _prepareLocalRestore,
+        ),
+      ],
       if (_attachmentCleanupWarning != null)
         _StateCard(
           icon: Icons.warning_amber_outlined,
@@ -1575,6 +1583,77 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
           'Backup created and verified: ${result.directory.path} (${result.packageCount} packages, ${result.fileCount} files).',
         );
       }
+    } on Object catch (error) {
+      if (mounted) _message(error.toString());
+    } finally {
+      if (mounted) setState(() => _backupBusy = false);
+    }
+  }
+
+  Future<void> _prepareLocalRestore() async {
+    final controller = TextEditingController();
+    final backupPath = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Restore local backup'),
+        content: SizedBox(
+          width: 520,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Restoration runs before workspace databases open. Choose the verified backup folder; close every Ventio window before using the startup command.',
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                autofocus: true,
+                decoration: const InputDecoration(
+                  labelText: 'Backup folder path',
+                  hintText: r'C:\Users\you\Documents\VentioBackup_…',
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: const Text('Verify backup'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (backupPath == null || backupPath.trim().isEmpty || !mounted) return;
+    setState(() => _backupBusy = true);
+    try {
+      await _applications.preflightLocalRestore(
+        backup: Directory(backupPath.trim()),
+      );
+      if (!mounted) return;
+      final command =
+          'ventio_native_client.exe --restore-local-backup "${backupPath.trim()}"';
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Backup verified'),
+          content: SelectableText(
+            'Close all Ventio windows, then run this command from the folder containing ventio_native_client.exe:\n\n$command\n\nThe app verifies the backup again and restores both local databases before opening them. Your local owner credentials must be set again after restore.',
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Done'),
+            ),
+          ],
+        ),
+      );
     } on Object catch (error) {
       if (mounted) _message(error.toString());
     } finally {

@@ -984,6 +984,77 @@ class LocalExtensionStore {
     );
   }
 
+  Future<bool> requiresLocalOwnerReauthentication() async {
+    _ensureOpen();
+    final workspace = await _database.query(_localWorkspaceTable, limit: 1);
+    if (workspace.isEmpty) return false;
+    final owners = await _database.query(
+      _localUsersTable,
+      where: "role = 'OWNER' AND state = 'ACTIVE'",
+      limit: 1,
+    );
+    return owners.isEmpty;
+  }
+
+  /// Recreates only the local owner credential row after a backup restore.
+  /// Existing workspace identity and data remain intact; this cannot replace
+  /// credentials for a workspace that still has an active owner.
+  Future<LocalWorkspaceSession> reconfigureRestoredLocalOwner({
+    required String ownerDisplayName,
+    required String username,
+    required String password,
+  }) async {
+    _ensureOpen();
+    final displayName = ownerDisplayName.trim();
+    final normalizedUsername = username.trim();
+    if (displayName.isEmpty || displayName.length > 120) {
+      throw ArgumentError('Owner name must contain 1 to 120 characters.');
+    }
+    if (!AccountPassword.validUsername(normalizedUsername)) {
+      throw ArgumentError(
+        'Username must contain 3 to 64 supported letters, numbers or symbols.',
+      );
+    }
+    if (!AccountPassword.validPassword(password)) {
+      throw ArgumentError(
+        'Password must contain at least 15 characters and no more than 1,024 UTF-8 bytes.',
+      );
+    }
+    final workspaces = await _database.query(
+      _localWorkspaceTable,
+      where: 'singleton = 1',
+      limit: 1,
+    );
+    if (workspaces.isEmpty ||
+        (await _database.query(_localUsersTable, limit: 1)).isNotEmpty) {
+      throw StateError('The restored workspace is not awaiting owner setup.');
+    }
+    final workspace = workspaces.single;
+    final workspaceId = workspace['workspace_id']! as String;
+    final userId = workspace['owner_user_id']! as String;
+    final verifier = await AccountPassword.hash(password);
+    final now = _now();
+    await _runLocalWriteTransaction((transaction) async {
+      await transaction.insert(_localUsersTable, {
+        'user_id': userId,
+        'workspace_id': workspaceId,
+        'username': normalizedUsername,
+        'username_key': normalizedUsername.toLowerCase(),
+        'display_name': displayName,
+        'password_verifier': verifier,
+        'role': 'OWNER',
+        'state': 'ACTIVE',
+        'created_at_utc': now,
+        'updated_at_utc': now,
+      }, conflictAlgorithm: ConflictAlgorithm.abort);
+    });
+    return _establishLocalSession(
+      workspaceId: workspaceId,
+      userId: userId,
+      displayName: displayName,
+    );
+  }
+
   /// Authenticates the single local owner. Returns null for an invalid login.
   Future<LocalWorkspaceSession?> authenticateLocalOwner({
     required String username,

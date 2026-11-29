@@ -34,9 +34,12 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
   LocalWorkspaceInfo? _workspace;
   bool _loading = true;
   bool _submitting = false;
+  bool _reauthenticationRequired = false;
   String? _error;
 
-  bool get _isSetup => _workspace == null;
+  bool get _isSetup => _workspace == null && !_reauthenticationRequired;
+  bool get _isReauthentication =>
+      _workspace == null && _reauthenticationRequired;
 
   @override
   void initState() {
@@ -47,10 +50,17 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
   Future<void> _load() async {
     try {
       final workspace = await widget.service.loadWorkspace();
+      final reauthentication = workspace == null
+          ? await widget.service.requiresOwnerReauthentication()
+          : false;
       if (!mounted) return;
       setState(() {
         _workspace = workspace;
-        if (workspace != null) _username.text = workspace.ownerUsername;
+        _reauthenticationRequired = reauthentication;
+        if (workspace != null) {
+          _username.text = workspace.ownerUsername;
+          _ownerName.text = workspace.ownerDisplayName;
+        }
         _loading = false;
       });
     } catch (_) {
@@ -65,7 +75,8 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
 
   Future<void> _submit() async {
     if (_submitting || !_formKey.currentState!.validate()) return;
-    if (_isSetup && _password.text != _confirmPassword.text) {
+    if ((_isSetup || _isReauthentication) &&
+        _password.text != _confirmPassword.text) {
       setState(() => _error = 'The passwords do not match.');
       return;
     }
@@ -77,6 +88,12 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
       final session = _isSetup
           ? await widget.service.createWorkspace(
               workspaceName: _workspaceName.text,
+              ownerDisplayName: _ownerName.text,
+              username: _username.text,
+              password: _password.text,
+            )
+          : _isReauthentication
+          ? await widget.service.reconfigureRestoredOwner(
               ownerDisplayName: _ownerName.text,
               username: _username.text,
               password: _password.text,
@@ -139,6 +156,8 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                               Text(
                                 _isSetup
                                     ? 'Create your local workspace'
+                                    : _isReauthentication
+                                    ? 'Restore workspace access'
                                     : 'Sign in to Ventio',
                                 style: Theme.of(
                                   context,
@@ -149,6 +168,8 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                               Text(
                                 _isSetup
                                     ? 'Your applications and records will be stored on this computer.'
+                                    : _isReauthentication
+                                    ? 'This restored workspace needs a new local owner name, username and password.'
                                     : 'Workspace: ${workspace?.workspaceName ?? ''}',
                                 textAlign: TextAlign.center,
                               ),
@@ -163,6 +184,17 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                                   validator: _requiredName,
                                 ),
                                 const SizedBox(height: 12),
+                                TextFormField(
+                                  controller: _ownerName,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Owner name',
+                                  ),
+                                  textInputAction: TextInputAction.next,
+                                  validator: _requiredName,
+                                ),
+                                const SizedBox(height: 12),
+                              ],
+                              if (_isReauthentication) ...[
                                 TextFormField(
                                   controller: _ownerName,
                                   decoration: const InputDecoration(
@@ -192,10 +224,11 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                                   labelText: 'Password',
                                 ),
                                 obscureText: true,
-                                textInputAction: _isSetup
+                                textInputAction:
+                                    (_isSetup || _isReauthentication)
                                     ? TextInputAction.next
                                     : TextInputAction.done,
-                                autofillHints: _isSetup
+                                autofillHints: (_isSetup || _isReauthentication)
                                     ? const [AutofillHints.newPassword]
                                     : const [AutofillHints.password],
                                 validator: (value) =>
@@ -205,7 +238,7 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                                 onFieldSubmitted: (_) =>
                                     _isSetup ? null : _submit(),
                               ),
-                              if (_isSetup) ...[
+                              if (_isSetup || _isReauthentication) ...[
                                 const SizedBox(height: 12),
                                 TextFormField(
                                   controller: _confirmPassword,
@@ -238,6 +271,8 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                                       ? 'Please wait…'
                                       : _isSetup
                                       ? 'Create workspace'
+                                      : _isReauthentication
+                                      ? 'Set new owner credentials'
                                       : 'Sign in',
                                 ),
                               ),

@@ -46,6 +46,24 @@ class LocalWorkspaceService {
     ),
   );
 
+  Future<bool> requiresOwnerReauthentication() => _observe(
+    LocalDiagnosticOperation.workspaceRead,
+    _repository.requiresLocalOwnerReauthentication,
+  );
+
+  Future<LocalWorkspaceSession> reconfigureRestoredOwner({
+    required String ownerDisplayName,
+    required String username,
+    required String password,
+  }) => _observe(
+    LocalDiagnosticOperation.workspaceWrite,
+    () => _repository.reconfigureRestoredLocalOwner(
+      ownerDisplayName: ownerDisplayName,
+      username: username,
+      password: password,
+    ),
+  );
+
   Future<LocalWorkspaceSession?> signIn({
     required String username,
     required String password,
