@@ -39,6 +39,6 @@ Commands ran from `packages/ventio_native_client`; transcript is in `docs/eviden
 
 ## Windows verification and later obligations
 
-`S035-WINDOWS_VERIFICATION_PENDING`: verify the Studio template selector, install/restart flow and SQLite tests on Windows. The targeted command, prerequisites, assertions and paths will be listed in the linked issue and mission ledger. The catalog currently contains one maintained inventory starter; adding more templates does not require a new package format.
+`S035-WINDOWS_VERIFICATION_PENDING`: verify the Studio template selector, install/restart flow and SQLite tests on Windows. The targeted commands, prerequisites, assertions and paths are tracked at [issue #22](https://github.com/abedkilany/Ventio/issues/22). The catalog currently contains one maintained inventory starter; adding more templates does not require a new package format.
 
-**Checkpoint:** recorded in the mission ledger after commit.
+**Checkpoint:** `411a79a315c78665c033eed076d692aaf5862325` (`feat(stage035): add reusable application templates`), pushed to `codex/cloud-implementation-through-s036`.

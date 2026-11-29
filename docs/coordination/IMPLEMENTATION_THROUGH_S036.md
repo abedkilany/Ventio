@@ -37,7 +37,7 @@
 | S031 Application Removal | IMPLEMENTED_WINDOWS_PENDING | S031-AC01–AC06 | `docs/verification/STAGE031_APPLICATION_REMOVAL_ACCEPTANCE.md`; `docs/evidence/stage031/2026-11-29/` | Windows issue [#19](https://github.com/abedkilany/Ventio/issues/19) | `63bb278fe6453ef20a0a168388091ecd35a8663b` |
 | S032 Customization Import/Export | IMPLEMENTED_WINDOWS_PENDING | S032-AC01–AC06 | `docs/verification/STAGE032_CUSTOMIZATION_IMPORT_EXPORT_ACCEPTANCE.md`; `docs/evidence/stage032/2026-11-29/` | Windows issue [#20](https://github.com/abedkilany/Ventio/issues/20) | `b8c40ce40032cd0ac1d855cfadde0d0cbaf6d4af` |
 | S033 Application Extension and Inheritance | IMPLEMENTED_WINDOWS_PENDING | S033-AC01–AC06 | `docs/verification/STAGE033_APPLICATION_EXTENSION_INHERITANCE_ACCEPTANCE.md`; `docs/evidence/stage033/2026-11-29/` | Windows issue [#21](https://github.com/abedkilany/Ventio/issues/21) | `afa3dcbe1b29f0624b91596ee8faa2f4df9dd2ce` |
-| S035 Application Templates | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
+| S035 Application Templates | IMPLEMENTED_WINDOWS_PENDING | S035-AC01–AC05 | `docs/verification/STAGE035_APPLICATION_TEMPLATES_ACCEPTANCE.md`; `docs/evidence/stage035/2026-11-29/` | Windows issue [#22](https://github.com/abedkilany/Ventio/issues/22) | `411a79a315c78665c033eed076d692aaf5862325` |
 | S036 Application Cloning | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 
 ## Stage execution records
@@ -261,3 +261,14 @@ The authorized base is `4c27b9be664f1c7d585896af2c3a0413e04ad1db`. Its central `
 - **Windows:** `WINDOWS_VERIFICATION_PENDING`; targeted issue [#21](https://github.com/abedkilany/Ventio/issues/21).
 - **Limitations/later obligations:** application updates require overlays to be disabled then explicitly rebased; unsafe mappings/conflicts block the whole transaction. Recheck role-based effective field permissions after S045. S020 restore now supports schema v25.
 - **Stage checkpoint:** `afa3dcbe1b29f0624b91596ee8faa2f4df9dd2ce` (`feat(stage033): add safe application overlays`), pushed.
+
+
+### S035 — Application Templates
+
+- **Status:** `IMPLEMENTED_WINDOWS_PENDING`; S035-AC01–AC05 passed focused Linux acceptance.
+- **Implementation:** maintained declarative inventory starter; distinct Studio template selector creates package-validated DRAFT applications with remapped module/permission/localization identity. No records, credentials or implicit dependencies. Instances use the normal S025 installation/serializer path.
+- **Changed paths:** template catalog, LocalApplicationService, Extension Studio and acceptance test; full paths in report.
+- **Focused results:** 3/3 passed; analyzer clean; five-file formatter clean; diff check clean. Evidence under `docs/evidence/stage035/2026-11-29/`.
+- **Windows:** `WINDOWS_VERIFICATION_PENDING`; targeted issue [#22](https://github.com/abedkilany/Ventio/issues/22).
+- **Limitations/later obligations:** one maintained starter is currently available; adding further definitions uses the same validated catalog API. S036 clones user packages independently of template instantiation.
+- **Stage checkpoint:** `411a79a315c78665c033eed076d692aaf5862325` (`feat(stage035): add reusable application templates`), pushed.
