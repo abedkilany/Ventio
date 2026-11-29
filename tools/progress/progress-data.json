@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-29T17:53:35.801+02:00",
-  "active_stage": "022",
-  "active_task": "Six of 22 cloud stages delivered; S022 next in sequence",
-  "next_action": "Continue single sequential mission. Consolidate Windows issues #2–#7 at final closure; no intermediate broad reruns.",
+  "updated_at": "2026-11-29T18:19:39.156+02:00",
+  "active_stage": "023",
+  "active_task": "Seven of 22 cloud stages delivered; S023 next in sequence",
+  "next_action": "Continue sequential implementation. Consolidate Windows issues #2–#8 at final closure; no intermediate broad reruns.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -1527,20 +1527,69 @@
       "classification": "Essential",
       "group": 2,
       "order": 20,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Cloud ledger b39fc6cca3e213592671d7e061440520ebc60558: 5/5 release/history/integrity/migration, 1/1 release UI, 1/1 fresh schema; native analyzer/formatter/diff clean; Windows issue #8 open; final review pending.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "021"
+      ],
       "changes": [],
-      "checks": [],
-      "limitations": [],
-      "obligations": [],
-      "next_action": "Next in authorized order; execution not independently observed yet.",
-      "result_ref": "",
-      "updated_at": null,
+      "checks": [
+        {
+          "id": "S022-AC01",
+          "name": "S022 acceptance criterion 1 (see worker acceptance report)",
+          "status": "IMPLEMENTED",
+          "evidence": "docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md; Linux focused evidence reported; Windows #8 and final review pending."
+        },
+        {
+          "id": "S022-AC02",
+          "name": "S022 acceptance criterion 2 (see worker acceptance report)",
+          "status": "IMPLEMENTED",
+          "evidence": "docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md; Linux focused evidence reported; Windows #8 and final review pending."
+        },
+        {
+          "id": "S022-AC03",
+          "name": "S022 acceptance criterion 3 (see worker acceptance report)",
+          "status": "IMPLEMENTED",
+          "evidence": "docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md; Linux focused evidence reported; Windows #8 and final review pending."
+        },
+        {
+          "id": "S022-AC04",
+          "name": "S022 acceptance criterion 4 (see worker acceptance report)",
+          "status": "IMPLEMENTED",
+          "evidence": "docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md; Linux focused evidence reported; Windows #8 and final review pending."
+        },
+        {
+          "id": "S022-AC05",
+          "name": "S022 acceptance criterion 5 (see worker acceptance report)",
+          "status": "IMPLEMENTED",
+          "evidence": "docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md; Linux focused evidence reported; Windows #8 and final review pending."
+        },
+        {
+          "id": "S022-AC06",
+          "name": "S022 acceptance criterion 6 (see worker acceptance report)",
+          "status": "IMPLEMENTED",
+          "evidence": "docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md; Linux focused evidence reported; Windows #8 and final review pending."
+        },
+        {
+          "id": "S022-AC07",
+          "name": "S022 acceptance criterion 7 (see worker acceptance report)",
+          "status": "IMPLEMENTED",
+          "evidence": "docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md; Linux focused evidence reported; Windows #8 and final review pending."
+        }
+      ],
+      "limitations": [
+        "Strict major.minor.patch stable versions; version rows cascade on removal, requiring S030/S031 protection."
+      ],
+      "obligations": [
+        "Windows issue #8; preserve immutable version snapshots through S019/S020 and S028/S029."
+      ],
+      "next_action": "Consolidate Windows verification and review at S036 mission closure.",
+      "result_ref": "docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md",
+      "updated_at": "2026-11-29T18:19:39.156+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "NEXT_IN_SEQUENCE"
+      "assignment_status": "IMPLEMENTED_WINDOWS_PENDING"
     },
     {
       "id": "023",
@@ -1554,16 +1603,19 @@
       "evidence": "لا يوجد تحقق حديث مسجل",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "021",
+        "022"
+      ],
       "changes": [],
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "",
+      "next_action": "Next in authorized order; execution not independently observed yet.",
       "result_ref": "",
       "updated_at": null,
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "NEXT_IN_SEQUENCE"
     },
     {
       "id": "024",
@@ -5497,6 +5549,12 @@
   ],
   "events": [
     {
+      "at": "2026-11-29T18:19:39.156+02:00",
+      "stage": "022",
+      "kind": "sequential-delivery",
+      "summary": "Cloud ledger b39fc6cca3e213592671d7e061440520ebc60558: seven implemented stages; Windows issues #2–#8 pending. S023 next. Central verified remains 13/99."
+    },
+    {
       "at": "2026-11-29T17:53:35.801+02:00",
       "stage": "021",
       "kind": "sequential-delivery",
@@ -8034,14 +8092,14 @@
     "cloud_worker": {
       "name": "Cloud 1",
       "status": "ACTIVE",
-      "status_label": "6/22 منفذة — S022 التالية",
+      "status_label": "7/22 منفذة — S023 التالية",
       "status_tone": "info",
-      "stage": "022",
+      "stage": "023",
       "assignment": "Single sequential 22-stage implementation mission through S036 (excluding S034)",
-      "current_task": "Six of 22 cloud stages delivered; S022 next in sequence",
+      "current_task": "Seven of 22 cloud stages delivered; S023 next in sequence",
       "branch": "codex/cloud-implementation-through-s036",
-      "commit": "dcd0125105de5fbdd8c8ba69b652c660c9e10a77",
-      "last_activity": "2026-11-29T17:53:35.801+02:00"
+      "commit": "b39fc6cca3e213592671d7e061440520ebc60558",
+      "last_activity": "2026-11-29T18:19:39.156+02:00"
     },
     "chatgpt_worker": {
       "name": "ChatGPT — Project Lead",
@@ -8050,11 +8108,11 @@
       "status_label": "مراجعة التسليم والدمج",
       "stage": "010",
       "assignment": "S011 and S012 source audit and preparation",
-      "current_task": "Continue single sequential mission. Consolidate Windows issues #2–#7 at final closure; no intermediate broad reruns.",
+      "current_task": "Continue sequential implementation. Consolidate Windows issues #2–#8 at final closure; no intermediate broad reruns.",
       "branch": "codex/stage000-control-center",
       "commit": "1300992914bf546412c24ee6510d21c888eb3582",
       "planned_base": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-      "last_activity": "2026-11-29T17:53:35.801+02:00",
+      "last_activity": "2026-11-29T18:19:39.156+02:00",
       "dependencies": "S011: S003/S005/S010; S012: S010.",
       "acceptance_criteria": [],
       "observed_head": "1790de1499f5988a1f253c921b8dcba30631700c",
@@ -8115,6 +8173,13 @@
       "branch": "codex/cloud-implementation-through-s036",
       "commit": "d00c140737f018f569aae6585a6f87a08f2da01e",
       "detail": "3/3 SQLite plus 1/1 export, 1/1 Builder, 1/1 offline cold-start; Windows issue #7; no central closure."
+    },
+    {
+      "stage": "022",
+      "status": "IMPLEMENTED_WINDOWS_PENDING",
+      "branch": "codex/cloud-implementation-through-s036",
+      "commit": "311337952850d22f2601904923db943f8e9802ae",
+      "detail": "7 focused tests passed; Windows issue #8; final review pending."
     }
   ],
   "parallel_metrics": {
@@ -8126,13 +8191,13 @@
     "chatgpt_stage_reserved_at": "2026-11-29T00:36:00+02:00"
   },
   "last_test_counts": {
-    "passed": 6,
+    "passed": 7,
     "failed": 0,
     "skipped": 0,
-    "total": 6,
+    "total": 7,
     "exit_code": 0,
-    "command": "S021 focused Linux acceptance (distinct tests)",
-    "evidence": "docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md"
+    "command": "S022 focused Linux acceptance (distinct tests)",
+    "evidence": "docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md"
   },
   "last_command": {
     "command": "dart format --output=none --set-exit-if-changed lib/src/metadata.dart lib/src/extension_bundle.dart",
