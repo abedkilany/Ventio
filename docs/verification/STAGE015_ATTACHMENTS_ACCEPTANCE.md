@@ -1,33 +1,49 @@
-# Stage 015 — Local files and attachments
+# Stage 015 — Files and attachments
 
-Status: FOCUSED WINDOWS SERVICE TESTS PASSED (15/15); LOCAL LEAD REVIEW AND INTEGRATION PENDING. This is not AUTO-VERIFIED.
-Roadmap reference 13, Essential, LOCAL; prerequisites S003/S004.
-Exact base: 9c72b69a749fc5ed9260b18c918bb9a6a512af1b.
+Status: All seven acceptance assertions pass on the integrated local branch. The verified implementation checkpoint is being committed and pushed; the dashboard will record its exact SHA after Git confirms it.
 
-## Stable acceptance assertions
+Roadmap reference 13, Essential, LOCAL. Prerequisites S003 and S004 are AUTO-VERIFIED. Authoritative specification: `VENTIO_ROADMAP.md`, Stage 015.
 
-| ID | Required observable evidence |
-| --- | --- |
-| S015-AC01 | Authorized upload, metadata and exact bytes after closing and reopening real SQLite; filename, owner/workspace/application/DocType/record, MIME, length and SHA-256 match. |
-| S015-AC02 | Invalid/reserved/traversal names, unsupported/mismatched MIME, executable binary content, per-file oversize and aggregate quota rejected; nothing readable is created. |
-| S015-AC03 | Service policy rejects upload/read/list/export/remove/record cleanup for a denied principal; cross-scope lookups never reveal another record's attachment. |
-| S015-AC04 | Inject failures after staging, publishing bytes and metadata insertion; rollback and reconciliation remove unreferenced managed bytes; restart preserves valid attachments and removes interrupted-write remnants. |
-| S015-AC05 | Missing, truncated, oversized or same-length modified bytes return typed integrity errors on read/reopen; cleanup does not silently discard committed metadata. |
-| S015-AC06 | Explicit attachment removal and record-level cleanup delete committed references and intended bytes without deleting another record's attachments. |
-| S015-AC07 | Explicit export verifies bytes, writes only a new file inside a selected directory; rejects overwrite, unsafe directories and unauthorized requests. No automatic process, shell or network launch. |
+## Acceptance assertions
 
-## Scope and design
+| ID | Result | Evidence |
+| --- | --- | --- |
+| S015-AC01 | PASS | Real SQLite persistence/reopen, exact bytes, SHA-256 and scope: `lead-windows-attachment-tests-final-3.log`; the authoritative worker suite also covered metadata and reopen at commit `1790de1499f5988a1f253c921b8dcba30631700c`. |
+| S015-AC02 | PASS | Traversal/reserved names, MIME/content mismatch, executable bytes, per-file and total quotas and concurrent quota: `lead-windows-attachment-tests-final-3.log`. |
+| S015-AC03 | PASS | Low-level deny policy for every action, cross-scope isolation, and owner-session invalidation after sign-out: `lead-windows-attachment-tests-final-3.log`. Future role-specific regressions remain an S042 obligation. |
+| S015-AC04 | PASS | Interrupted writes at all storage points, actual SQLite abort, reconciliation, active-record preservation, deleted-record cleanup and retry: `lead-windows-attachment-tests-final-3.log`. |
+| S015-AC05 | PASS | Missing, truncated, expanded and modified bytes return integrity errors: `lead-windows-attachment-tests-final-3.log`. |
+| S015-AC06 | PASS | Scoped individual removal, record deletion journal, ambiguous SQLite delete failure, restart recovery and startup retry UI: `lead-windows-attachment-tests-final-3.log`; actual Windows UI deletion removes managed bytes: `lead-windows-native-attachments-5.log`. |
+| S015-AC07 | PASS | Explicit export, safe selected destination, no overwrite and no automatic file/process launch: storage tests in `lead-windows-attachment-tests-final-3.log`; Windows UI exported a file and verified its bytes in `lead-windows-native-attachments-5.log`. |
 
-Isolated attachment repository under application support, separate SQLite metadata database and managed byte files. Existing business record SQLite, navigation and Host paths remain untouched. The caller must provide a trusted authorization policy, and later integration must derive record scope and owner from authenticated local records, not untrusted UI inputs. The current one-owner foundation does not establish multi-user role enforcement.
+All evidence paths above are relative to `docs/evidence/stage015/2026-11-29/`.
 
-Supported file types: PDF, PNG, JPEG and UTF-8 plain text, recognized by an extension/MIME allowlist and bounded content checks. No executable extensions, binary executable payloads disguised as supported types, automatic launch or shell execution. These checks are not a malware scanner, complete image/PDF parser or proof that exported files are safe in external viewers.
+## Verification performed
 
-A random internal ID, never a supplied filename, determines managed byte paths. Each upload holds an exclusive SQLite transaction while writing and flushing a staging file, renaming to final storage, and inserting metadata. Only committed metadata makes bytes accessible through the service. Reconciliation under an exclusive transaction removes only unreferenced managed files and staging remnants; it never follows symbolic links or recursively removes unknown files. A failed or ambiguous transaction is reconciled against actual committed metadata, not blindly deleted. Explicit removal commits metadata deletion before cleaning unreferenced bytes; a crash in between leaves inaccessible orphan bytes for reconciliation. Read verifies bounded length and SHA-256. Physical disk/power loss can still cause missing or corrupt bytes, which must be surfaced rather than treated as successful reads.
+Commands ran from `packages/ventio_native_client` on Windows, using temporary directories and disposable SQLite databases:
 
-Record deletion policy: explicit cascade of attachments for the exact owner/record scope, invoked by later business-record deletion integration. No implicit edits to business records or foreign keys across databases; deletion coordinator must handle the cross-store boundary and retries. Backup/restore and uninstall/removal stages must include this store and coordinate a consistent snapshot/maintenance boundary. Later S042 permission coverage must exercise actual role/record policy and multiple owners, including cleanup of all authorized owners on record deletion. No production data or existing installation is used.
+| Command | Exit | Result |
+| --- | ---: | --- |
+| `flutter test --no-pub test/platform/attachments --reporter expanded --timeout 180s` | 0 | 22 passed, 0 failed, 0 skipped. |
+| `flutter test --no-pub integration_test/platform/record_attachments_windows_test.dart -d windows --reporter expanded --timeout 240s` | 0 | 1 passed, 0 failed, 0 skipped; Windows Debug executable built. |
+| `dart format --output=none --set-exit-if-changed lib/src/platform/attachments lib/src/application_builder/extension_studio_page.dart lib/src/application_builder/parts/studio_shell.part.dart lib/src/application_manager/local_extension_store.dart lib/src/application_runtime/parts/dynamic_record_pages.part.dart test/platform/attachments integration_test/platform/record_attachments_windows_test.dart` | 0 | 10 files, 0 changes. |
+| `flutter analyze --no-pub` | 0 | No issues found. |
 
-## Verification
+The Windows Debug integration used actual Windows files and SQLite. It opened a standalone local record without Host, uploaded a file through the detail UI, previewed it, exported another attachment to the explicitly selected directory, removed one attachment, deleted the record and verified managed bytes were cleaned while the exported copy remained.
 
-All seven assertions have passing focused service-level test evidence at the original tested commit; full stage acceptance remains pending integration and review. Focused tests use synthetic data, disposable directories and real on-disk SQLite. No full platform regression or Windows Release build required for this isolated service. Record exact commands, exits, counts and any failures under docs/evidence/stage015/2026-11-29/. No manual owner acceptance claimed.
+The final focused suite includes a version-1 database migration check. Existing attachment metadata and bytes stayed readable after upgrading to schema version 2, and the new record-deletion journal became usable.
 
-Implementation handoff, test mapping, and outstanding integration obligations: `docs/evidence/stage015/2026-11-29/owner-verification-pending.md`. Original handoff retained for history. Actual results: `docs/evidence/stage015/2026-11-29/windows-focused-results.md`. 15 passed, 0 failed, 0 skipped; static analysis clean; initial formatting failure corrected using the owner's exact two-file patch. Tests were run before the formatting-only correction.
+Earlier failed attempts and their corrections remain in the evidence directory. The final passing command logs above are authoritative. No full platform regression suite or Windows Release build was run, consistent with `docs/verification/LOCAL_STAGE_VERIFICATION_POLICY.md`; neither was required by this isolated change. No manual usability review or owner acceptance is claimed.
+
+## Design, scope and remaining obligations
+
+- The application-support attachment repository derives workspace, owner, application, DocType and record scope from the authenticated local session and revalidated local-only record. The existing business-record schema is unchanged.
+- Record deletion first persists a separate cleanup intent, then deletes the record, then removes attachment metadata and managed bytes. If the record transaction reports an error, the intent remains until recovery checks the committed record state. A failed deletion preserves an active record's files; a completed deletion removes them on retry/startup.
+- Uploads accept bounded PDF, PNG, JPEG and UTF-8 text. Filenames never determine managed paths. Reads verify size and SHA-256. Export is explicit and never opens a process, shell or network connection.
+- The current UI asks the user to enter an absolute local source path and export directory; a graphical file picker is not included. Text and images preview in the application; PDF content is integrity-checked and exported for explicit external use rather than rendered inline.
+- Type/signature checks are bounded validation, not malware scanning or full PDF/image parsing. Physical storage damage is surfaced as missing/corrupt data.
+- After Stage 042, rerun actual role/record permission regressions for upload, read, export, remove, delete cleanup and multi-owner cleanup. Reopen S015 if they fail.
+- Backup/restore, extension removal and broader workspace disposition must include this separate metadata/byte store under their own roadmap policies.
+- The project owner's human acceptance remains outstanding and is not represented by these automated checks.
+
+The original worker handoff and owner-run results are retained as historical records: `docs/evidence/stage015/2026-11-29/owner-verification-pending.md` and `windows-focused-results.md`. The lead's machine-readable final summary is `lead-windows-acceptance-summary.json`.

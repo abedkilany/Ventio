@@ -1386,6 +1386,7 @@ class DynamicRecordDetailsPage extends StatefulWidget {
     this.writableFields,
     this.creatableFields,
     this.printPdf,
+    this.attachmentServiceFactory,
     required this.record,
     super.key,
   });
@@ -1404,6 +1405,7 @@ class DynamicRecordDetailsPage extends StatefulWidget {
   final Set<String>? writableFields;
   final Set<String>? creatableFields;
   final Future<void> Function(String name, List<int> bytes)? printPdf;
+  final LocalRecordAttachmentServiceFactory? attachmentServiceFactory;
   final LocalExtensionRecord record;
 
   @override
@@ -1415,17 +1417,30 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
   LocalApplicationService get _applications =>
       widget.applicationService ?? LocalApplicationService(widget.store);
 
+  Future<LocalRecordAttachmentService> _openRecordAttachments() =>
+      widget.attachmentServiceFactory?.call(widget.store) ??
+      LocalRecordAttachmentService.openDefault(records: widget.store);
+
   late LocalExtensionRecord _record;
   List<PrintFormatDefinition> _printFormats = const [];
   bool _refreshingConflict = false;
   String? _conflictRefreshError;
   bool _printingRecord = false;
+  LocalRecordAttachmentService? _recordAttachments;
+  String? _attachmentError;
 
   @override
   void initState() {
     super.initState();
     _record = widget.record;
     _loadRecord();
+  }
+
+  @override
+  void dispose() {
+    final attachments = _recordAttachments;
+    if (attachments != null) unawaited(attachments.close());
+    super.dispose();
   }
 
   Future<void> _loadRecord() async {
@@ -1452,9 +1467,29 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
             .where((format) => format.docType == widget.definition.name)
             .toList(growable: false) ??
         const <PrintFormatDefinition>[];
+    LocalRecordAttachmentService? attachments = _recordAttachments;
+    String? attachmentError = _attachmentError;
+    if (attachments == null &&
+        latest.hostRevision == null &&
+        latest.pendingCommandId == null &&
+        latest.authorityState == 'LOCAL_ONLY' &&
+        widget.store.authenticatedLocalSession != null) {
+      try {
+        attachments = await _openRecordAttachments();
+        attachmentError = null;
+      } on Object {
+        attachmentError = 'Local attachments could not be opened.';
+      }
+    }
+    if (!mounted) {
+      if (attachments != _recordAttachments) await attachments?.close();
+      return;
+    }
     setState(() {
       _record = latest;
       _printFormats = formats;
+      _recordAttachments = attachments;
+      _attachmentError = attachmentError;
     });
     if (latest.authorityState == 'CONFLICT' && latest.conflictValues == null) {
       await _refreshConflictSnapshot();
@@ -1728,12 +1763,23 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
     if (confirmed != true || !mounted) return;
     try {
       if (_record.hostRevision == null) {
-        await _applications.deleteLocalRecord(
-          moduleId: widget.moduleId,
-          docTypeName: widget.definition.name,
-          recordId: _record.recordId,
-          scope: widget.scope,
-        );
+        final session = widget.store.authenticatedLocalSession;
+        if (session != null) {
+          final attachments =
+              _recordAttachments ?? await _openRecordAttachments();
+          _recordAttachments = attachments;
+          await attachments.deleteLocalRecord(
+            record: _record,
+            scope: widget.scope,
+          );
+        } else {
+          await _applications.deleteLocalRecord(
+            moduleId: widget.moduleId,
+            docTypeName: widget.definition.name,
+            recordId: _record.recordId,
+            scope: widget.scope,
+          );
+        }
       } else {
         final profile = widget.hostProfile;
         final queue = widget.queue;
@@ -1774,6 +1820,17 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         );
       }
       if (mounted) Navigator.pop(context, true);
+    } on AttachmentCleanupPendingException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'The record was deleted. Attachment cleanup will retry when the local workspace opens.',
+            ),
+          ),
+        );
+        Navigator.pop(context, true);
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -2145,6 +2202,19 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
                   ),
                 ),
               ),
+              if (_recordAttachments case final attachments?)
+                LocalRecordAttachmentsPanel(
+                  service: attachments,
+                  record: record,
+                  scope: widget.scope,
+                )
+              else if (_attachmentError != null)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text(_attachmentError!),
+                  ),
+                ),
             ],
           ),
         ),

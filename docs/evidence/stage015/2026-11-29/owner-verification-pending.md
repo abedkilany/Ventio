@@ -1,5 +1,7 @@
 # S015 implementation handoff — owner verification pending
 
+> Historical handoff, superseded by Local Lead integration and verification on 2026-11-29. Owner-run verification is no longer pending. See `docs/verification/STAGE015_ATTACHMENTS_ACCEPTANCE.md` and `lead-windows-acceptance-summary.json` for final results. This original record is retained to preserve the contributor's scope and initial test history.
+
 Base: 9c72b69a749fc5ed9260b18c918bb9a6a512af1b
 Dedicated branch: codex/chatgpt-s015-local-attachments
 Implementation and focused test files are present on the dedicated branch. No Dart/Flutter executable was available in the contributor's runtime. No automated Dart/Flutter test, formatter, analyzer, Windows build, or git diff --check command has been executed by the contributor. Source review is not runtime evidence. All S015-AC01–AC07 remain PENDING.

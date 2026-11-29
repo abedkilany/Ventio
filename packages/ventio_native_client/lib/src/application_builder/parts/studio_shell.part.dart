@@ -13,6 +13,7 @@ class ExtensionStudioPage extends StatefulWidget {
     this.workspacePollInterval,
     this.hostPackageClientFactory,
     this.diagnosticEventSource,
+    this.recoverPendingAttachmentDeletions,
     this.scope = const RecordScope(
       organizationId: 'local-organization',
       companyId: 'local-company',
@@ -32,6 +33,8 @@ class ExtensionStudioPage extends StatefulWidget {
   final Duration? workspacePollInterval;
   final HostExtensionPackageClientFactory? hostPackageClientFactory;
   final DiagnosticEventSource? diagnosticEventSource;
+  final Future<int> Function(LocalExtensionStore store)?
+  recoverPendingAttachmentDeletions;
   final RecordScope scope;
 
   @override
@@ -52,6 +55,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
   HostSessionIdentity? _hostIdentity;
   String? _loadError;
   String? _queueRecoveryWarning;
+  String? _attachmentCleanupWarning;
   final _workspaceNavigator = GlobalKey<NavigatorState>();
   Timer? _workspaceTimer;
   int _identityRequest = 0;
@@ -164,6 +168,15 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
     _hostSetupCapability = null;
     try {
       if (widget.standaloneMode) {
+        String? attachmentCleanupWarning;
+        if (widget.store.authenticatedLocalSession != null) {
+          try {
+            await _recoverAttachmentDeletions();
+          } on Object {
+            attachmentCleanupWarning =
+                'Some deleted-record attachments still need cleanup. Retry below.';
+          }
+        }
         final extensions = await _applications.listExtensions();
         if (!mounted) return;
         setState(() {
@@ -175,6 +188,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
           _loading = false;
           _loadError = null;
           _queueRecoveryWarning = null;
+          _attachmentCleanupWarning = attachmentCleanupWarning;
         });
         return;
       }
@@ -212,6 +226,33 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         _loading = false;
         _loadError = error.toString();
       });
+    }
+  }
+
+  Future<int> _recoverAttachmentDeletions() async {
+    final injected = widget.recoverPendingAttachmentDeletions;
+    if (injected != null) return injected(widget.store);
+    final attachments = await LocalRecordAttachmentService.openDefault(
+      records: widget.store,
+    );
+    try {
+      return await attachments.recoverPendingRecordDeletions();
+    } finally {
+      await attachments.close();
+    }
+  }
+
+  Future<void> _retryAttachmentCleanup() async {
+    try {
+      await _recoverAttachmentDeletions();
+      if (mounted) setState(() => _attachmentCleanupWarning = null);
+    } on Object {
+      if (mounted) {
+        setState(
+          () => _attachmentCleanupWarning =
+              'Some deleted-record attachments still need cleanup. Retry below.',
+        );
+      }
     }
   }
 
@@ -1374,6 +1415,17 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         icon: Icons.tune,
         onPressed: _openSystemSettings,
       ),
+      if (_attachmentCleanupWarning != null)
+        _StateCard(
+          icon: Icons.warning_amber_outlined,
+          title: 'Attachment cleanup needs attention',
+          body: _attachmentCleanupWarning!,
+          action: TextButton.icon(
+            onPressed: _retryAttachmentCleanup,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Retry cleanup'),
+          ),
+        ),
       if (!widget.standaloneMode && _queueRecoveryWarning != null)
         _StateCard(
           icon: Icons.warning_amber_outlined,

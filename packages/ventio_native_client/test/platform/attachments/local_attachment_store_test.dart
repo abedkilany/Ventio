@@ -134,6 +134,70 @@ void main() {
   });
 
   test(
+    'upgrades version-1 storage without losing existing attachments',
+    () async {
+      const id = '0123456789abcdef0123456789abcdef';
+      final original = _bytes('legacy attachment');
+      final legacyFiles = Directory(p.join(root.path, 'files'));
+      await legacyFiles.create(recursive: true);
+      await File(
+        p.join(legacyFiles.path, '$id.blob'),
+      ).writeAsBytes(original, flush: true);
+      final legacy = await databaseFactoryFfi.openDatabase(
+        p.join(root.path, 'attachments.sqlite3'),
+        options: OpenDatabaseOptions(
+          version: 1,
+          onCreate: (db, version) async {
+            await db.execute('''
+            CREATE TABLE attachments (
+              id TEXT PRIMARY KEY NOT NULL CHECK(length(id) = 32),
+              workspace_id TEXT NOT NULL,
+              application_id TEXT NOT NULL,
+              doctype_id TEXT NOT NULL,
+              record_id TEXT NOT NULL,
+              owner_id TEXT NOT NULL,
+              filename TEXT NOT NULL,
+              content_type TEXT NOT NULL,
+              byte_count INTEGER NOT NULL CHECK(byte_count > 0),
+              sha256_hex TEXT NOT NULL CHECK(length(sha256_hex) = 64)
+            )
+          ''');
+            await db.execute('''
+            CREATE INDEX attachment_scope ON attachments(
+              workspace_id, application_id, doctype_id, record_id, owner_id
+            )
+          ''');
+          },
+        ),
+      );
+      await legacy.insert('attachments', {
+        'id': id,
+        'workspace_id': _scope.workspaceId,
+        'application_id': _scope.applicationId,
+        'doctype_id': _scope.docTypeId,
+        'record_id': _scope.recordId,
+        'owner_id': _scope.ownerId,
+        'filename': 'legacy.txt',
+        'content_type': 'text/plain',
+        'byte_count': original.length,
+        'sha256_hex': sha256.convert(original).toString(),
+      });
+      await legacy.close();
+
+      final migrated = await open();
+      expect((await migrated.read(_scope, id)).bytes, orderedEquals(original));
+      await migrated.prepareRecordDeletion(_scope);
+      expect(
+        await migrated.pendingRecordDeletions(
+          workspaceId: _scope.workspaceId,
+          ownerId: _scope.ownerId,
+        ),
+        hasLength(1),
+      );
+    },
+  );
+
+  test(
     'AC02: rejects traversal, reserved names and invalid Windows names',
     () async {
       final target = await open();

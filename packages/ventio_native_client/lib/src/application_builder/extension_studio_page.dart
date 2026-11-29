@@ -41,6 +41,8 @@ import '../host/host_setup_windows.dart';
 import '../platform/navigation/unified_workspace_shell.dart';
 import '../database/app_database.dart';
 import '../platform/system_settings/system_settings_page.dart';
+import '../platform/attachments/local_record_attachment_service.dart';
+import '../platform/attachments/local_record_attachments_panel.dart';
 
 part 'parts/studio_shell.part.dart';
 part 'parts/host_dialogs.part.dart';

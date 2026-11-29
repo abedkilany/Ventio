@@ -10,7 +10,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 
 import '../../database/app_database.dart';
 
-enum AttachmentAction { upload, read, export, remove }
+enum AttachmentAction { upload, read, export, remove, deleteRecord, cleanup }
 
 enum AttachmentError {
   denied,
@@ -109,6 +109,18 @@ class AttachmentContent {
 }
 
 enum AttachmentWritePoint { staged, published, metadataInserted }
+
+Future<void> _createRecordCleanupTable(DatabaseExecutor database) =>
+    database.execute('''
+      CREATE TABLE attachment_record_cleanup (
+        workspace_id TEXT NOT NULL,
+        application_id TEXT NOT NULL,
+        doctype_id TEXT NOT NULL,
+        record_id TEXT NOT NULL,
+        owner_id TEXT NOT NULL,
+        PRIMARY KEY(workspace_id, application_id, doctype_id, record_id, owner_id)
+      )
+    ''');
 
 /// Test fault injection; production composition leaves this unset.
 typedef AttachmentWriteProbe = void Function(AttachmentWritePoint point);
@@ -327,7 +339,7 @@ class LocalAttachmentStore {
     final database = await factory.openDatabase(
       databasePath,
       options: OpenDatabaseOptions(
-        version: 1,
+        version: 2,
         singleInstance: false,
         onConfigure: (db) async {
           await db.execute('PRAGMA synchronous = FULL');
@@ -353,9 +365,10 @@ class LocalAttachmentStore {
               workspace_id, application_id, doctype_id, record_id, owner_id
             )
           ''');
+          await _createRecordCleanupTable(db);
         },
         onUpgrade: (db, oldVersion, newVersion) async {
-          throw const AttachmentException(AttachmentError.unsafeStorage);
+          if (oldVersion < 2) await _createRecordCleanupTable(db);
         },
         onDowngrade: (db, oldVersion, newVersion) async {
           throw const AttachmentException(AttachmentError.unsafeStorage);
@@ -617,7 +630,7 @@ class LocalAttachmentStore {
   /// Record deletion integration must call this for each authorized owner scope.
   /// Idempotent metadata deletion allows safe retry after interrupted cleanup.
   Future<int> removeForRecord(AttachmentScope scope) async {
-    await _checkPolicy(AttachmentAction.remove, scope);
+    await _checkPolicy(AttachmentAction.deleteRecord, scope);
     return _storage(() async {
       final count = await _database.transaction(
         (txn) => txn.delete(
@@ -629,6 +642,79 @@ class LocalAttachmentStore {
       );
       await _cleanupAfterRemoval();
       return count;
+    });
+  }
+
+  /// Persists intent before the business record is soft-deleted. The separate
+  /// databases cannot share a transaction, so this journal makes cleanup
+  /// recoverable if the process stops between the two commits.
+  Future<void> prepareRecordDeletion(AttachmentScope scope) async {
+    await _checkPolicy(AttachmentAction.deleteRecord, scope);
+    await _storage(
+      () => _database
+          .insert(
+            'attachment_record_cleanup',
+            {
+              'workspace_id': scope.workspaceId,
+              'application_id': scope.applicationId,
+              'doctype_id': scope.docTypeId,
+              'record_id': scope.recordId,
+              'owner_id': scope.ownerId,
+            },
+            conflictAlgorithm: ConflictAlgorithm.ignore,
+          )
+          .then((_) {}),
+    );
+  }
+
+  Future<void> cancelRecordDeletion(AttachmentScope scope) async {
+    await _checkPolicy(AttachmentAction.deleteRecord, scope);
+    await _storage(
+      () => _database
+          .delete(
+            'attachment_record_cleanup',
+            where: _scopeWhere,
+            whereArgs: scope._values,
+          )
+          .then((_) {}),
+    );
+  }
+
+  Future<void> completeRecordDeletion(AttachmentScope scope) =>
+      cancelRecordDeletion(scope);
+
+  /// Returns only cleanup intents owned by the authenticated local workspace.
+  /// The caller must verify each parent record before pruning attachments.
+  Future<List<AttachmentScope>> pendingRecordDeletions({
+    required String workspaceId,
+    required String ownerId,
+  }) async {
+    final probe = AttachmentScope(
+      workspaceId: workspaceId,
+      applicationId: 'cleanup',
+      docTypeId: 'cleanup',
+      recordId: 'cleanup',
+      ownerId: ownerId,
+    );
+    await _checkPolicy(AttachmentAction.cleanup, probe);
+    return _storage(() async {
+      final rows = await _database.query(
+        'attachment_record_cleanup',
+        where: 'workspace_id = ? AND owner_id = ?',
+        whereArgs: [workspaceId, ownerId],
+        orderBy: 'application_id, doctype_id, record_id',
+        limit: 10000,
+      );
+      return [
+        for (final row in rows)
+          AttachmentScope(
+            workspaceId: row['workspace_id']! as String,
+            applicationId: row['application_id']! as String,
+            docTypeId: row['doctype_id']! as String,
+            recordId: row['record_id']! as String,
+            ownerId: row['owner_id']! as String,
+          ),
+      ];
     });
   }
 

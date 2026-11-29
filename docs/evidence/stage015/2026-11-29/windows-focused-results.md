@@ -1,5 +1,7 @@
 # S015 — Owner-run Windows focused verification
 
+> Historical report of the ChatGPT Worker’s service-only verification. The Local Lead subsequently integrated the service and completed application, startup recovery, SQLite migration, and Windows Debug UI verification; see `docs/verification/STAGE015_ATTACHMENTS_ACCEPTANCE.md` and `lead-windows-acceptance-summary.json`. The 15-test worker result below remains valid for the worker's original source revision.
+
 Date: 2026-11-29 (project conversation).
 Source: owner-provided PowerShell console transcript and subsequent S015-Format.patch, reviewed by ChatGPT Worker. This record transcribes reported command output; the contributor did not execute Windows commands independently.
 

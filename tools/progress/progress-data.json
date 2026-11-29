@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-29T01:23:22+02:00",
+  "updated_at": "2026-11-29T02:20:09+02:00",
   "active_stage": "015",
-  "active_task": "Complete S015 trusted application boundary and local record attachment UI/deletion wiring",
-  "next_action": "Inspect safe current owner/workspace identity access and record-detail lifecycle. Keep S009 audit preserved, implement S015 wiring on the lead branch, add targeted UI/persistence/delete recovery tests, then run formatter/analyzer and relevant focused regressions.",
+  "active_task": "Finalize and publish the reviewed S015 Windows integration checkpoint",
+  "next_action": "Commit the reviewed S015 implementation and evidence; push the checkpoint normally; verify local and remote identities and unchanged main.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -846,8 +846,8 @@
       "classification": "Essential",
       "group": 1,
       "order": 15,
-      "status": "IMPLEMENTING",
-      "evidence": "S015 service merged from exact remote commit 1790de1499f5988a1f253c921b8dcba30631700c by merge 650f261f6407b404df7f4ce397fbd2659e10747d. Application record attachment UI/lifecycle wiring remains incomplete.",
+      "status": "TESTING",
+      "evidence": "All seven acceptance checks pass with 22 focused Windows tests and one Windows Debug native UI integration; formatter and analyzer are clean. Commit/push identity verification remains pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -857,50 +857,56 @@
           "id": "S015-AC01",
           "name": "Authorized upload/read/reopen preserves safe metadata, bytes and SHA-256",
           "status": "PASS",
-          "evidence": "Exact final remote commit 1790de1499f5988a1f253c921b8dcba30631700c; Local Lead Windows suite 15/15, 0 failed, 0 skipped; see docs/evidence/stage015/2026-11-29/lead-windows-attachment-tests-final-1.log."
+          "evidence": "22/22 focused tests and 1/1 native Windows Debug integration; lead-windows-attachment-tests-final-3.log and lead-windows-native-attachments-5.log."
         },
         {
           "id": "S015-AC02",
           "name": "Invalid names/path traversal, types, executables, per-file size and quota fail closed",
           "status": "PASS",
-          "evidence": "Exact final remote commit 1790de1499f5988a1f253c921b8dcba30631700c; Local Lead Windows suite 15/15, 0 failed, 0 skipped; see docs/evidence/stage015/2026-11-29/lead-windows-attachment-tests-final-1.log."
+          "evidence": "22/22 focused tests; invalid names, traversal, types, executable signatures, per-file size and quota rejection are covered by lead-windows-attachment-tests-final-3.log."
         },
         {
           "id": "S015-AC03",
           "name": "Service-boundary authorization protects upload/read/export/remove",
           "status": "PASS",
-          "evidence": "Exact final remote commit 1790de1499f5988a1f253c921b8dcba30631700c; Local Lead Windows suite 15/15, 0 failed, 0 skipped; see docs/evidence/stage015/2026-11-29/lead-windows-attachment-tests-final-1.log."
+          "evidence": "22/22 focused tests verify owner session, permissions, record scope, sign-out, and removal boundaries; lead-windows-attachment-tests-final-3.log."
         },
         {
           "id": "S015-AC04",
           "name": "Interrupted writes/recovery leave no accessible orphan and preserve valid files",
           "status": "PASS",
-          "evidence": "Exact final remote commit 1790de1499f5988a1f253c921b8dcba30631700c; Local Lead Windows suite 15/15, 0 failed, 0 skipped; see docs/evidence/stage015/2026-11-29/lead-windows-attachment-tests-final-1.log."
+          "evidence": "22/22 focused tests include migration, retained cleanup intent after SQLite abort, and active/deleted record recovery; Windows startup recovery and UI path in lead-windows-native-attachments-5.log."
         },
         {
           "id": "S015-AC05",
           "name": "Missing/corrupt attachment data is detected without false reads",
           "status": "PASS",
-          "evidence": "Exact final remote commit 1790de1499f5988a1f253c921b8dcba30631700c; Local Lead Windows suite 15/15, 0 failed, 0 skipped; see docs/evidence/stage015/2026-11-29/lead-windows-attachment-tests-final-1.log."
+          "evidence": "22/22 focused tests cover missing/corrupt data and integrity checks; lead-windows-attachment-tests-final-3.log."
         },
         {
           "id": "S015-AC06",
           "name": "Removal and record-deletion policy are explicit and tested",
-          "status": "PENDING",
-          "evidence": "Storage-level record cleanup API and explicit policy are documented; application record-delete wiring and post-reopen cleanup integration are not yet implemented or verified."
+          "status": "PASS",
+          "evidence": "22/22 focused tests plus 1/1 Windows Debug integration cover removal, failed record deletion, cleanup recovery, warning/retry, and UI delete; lead-windows-attachment-tests-final-3.log and lead-windows-native-attachments-5.log."
         },
         {
           "id": "S015-AC07",
           "name": "Controlled export is explicit and never launches files or commands",
           "status": "PASS",
-          "evidence": "Exact final remote commit 1790de1499f5988a1f253c921b8dcba30631700c; Local Lead Windows suite 15/15, 0 failed, 0 skipped; see docs/evidence/stage015/2026-11-29/lead-windows-attachment-tests-final-1.log."
+          "evidence": "22/22 focused tests and 1/1 Windows Debug integration cover explicit export without launching; lead-windows-attachment-tests-final-3.log and lead-windows-native-attachments-5.log."
         }
       ],
       "limitations": [],
-      "obligations": [],
-      "next_action": "ChatGPT assignment is prepared and stage is reserved; implementation has not launched.",
-      "result_ref": "",
-      "updated_at": "2026-11-29T00:36:00+02:00",
+      "obligations": [
+        {
+          "id": "S015-PERMISSIONS-AFTER-S042",
+          "status": "OPEN",
+          "detail": "After Stage 042 permissions are implemented, rerun attachment upload/read/export/remove/delete authorization regressions and reopen S015 if any check regresses."
+        }
+      ],
+      "next_action": "Create the S015 checkpoint, push normally, verify local/remote branch identity and unchanged main, then record AUTO-VERIFIED.",
+      "result_ref": "docs/evidence/stage015/2026-11-29/lead-windows-acceptance-summary.json",
+      "updated_at": "2026-11-29T02:20:09+02:00",
       "assigned_worker": "ChatGPT Worker",
       "assignment_status": "RESERVED_PROMPT_READY",
       "assignment_ref": "docs/coordination/STAGE015_CHATGPT_ASSIGNMENT.md"
@@ -1007,9 +1013,9 @@
       ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Review remote implementation and evidence at a7ec73ac433845d5e25d133374ff4f94e83cbf48; integrate only after scope/security review and independent verification.",
+      "next_action": "AUTO-VERIFIED and pushed at checkpoint 7bf6aea39c3782e29727913234557eb0c5afa823; no further S018 work is pending in this assignment.",
       "result_ref": "docs/evidence/stage018/2026-11-29/lead-windows-acceptance-summary.json",
-      "updated_at": "2026-11-29T01:22:42+02:00",
+      "updated_at": "2026-11-29T01:38:05+02:00",
       "assigned_worker": "Cloud Worker"
     },
     {
@@ -3198,13 +3204,57 @@
     }
   ],
   "tests": {
-    "passed": 52,
+    "passed": 22,
     "failed": 0,
     "skipped": 0,
-    "total": 52,
-    "run_id": "S008 LocalExtensionStore regression file"
+    "total": 22,
+    "run_id": "S015 focused Windows attachments suite"
   },
   "runs": [
+    {
+      "stage": "015",
+      "command": "flutter test --no-pub test/platform/attachments --reporter expanded --timeout 180s",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Focused attachment storage, migration, authorization, recovery and UI-service tests passed. Transcript: docs/evidence/stage015/2026-11-29/lead-windows-attachment-tests-final-3.log.",
+      "time": "2026-11-29T02:10:02+02:00"
+    },
+    {
+      "stage": "015",
+      "command": "flutter test --no-pub integration_test/platform/record_attachments_windows_test.dart -d windows --reporter expanded --timeout 240s",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Native Windows Debug lifecycle: upload, read, export, remove, record deletion and exported-copy retention. Transcript: docs/evidence/stage015/2026-11-29/lead-windows-native-attachments-5.log.",
+      "time": "2026-11-29T01:57:09+02:00"
+    },
+    {
+      "stage": "015",
+      "command": "dart format --output=none --set-exit-if-changed lib/src/platform/attachments lib/src/application_builder/extension_studio_page.dart lib/src/application_builder/parts/studio_shell.part.dart lib/src/application_manager/local_extension_store.dart lib/src/application_runtime/parts/dynamic_record_pages.part.dart test/platform/attachments integration_test/platform/record_attachments_windows_test.dart",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "10 files checked, 0 changed. Transcript: docs/evidence/stage015/2026-11-29/lead-windows-format-final-6.log.",
+      "time": "2026-11-29T02:11:37+02:00"
+    },
+    {
+      "stage": "015",
+      "command": "flutter analyze --no-pub",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "No issues found. Transcript: docs/evidence/stage015/2026-11-29/lead-windows-analyze-final-6.log.",
+      "time": "2026-11-29T02:11:28+02:00"
+    },
     {
       "stage": "008",
       "command": "flutter test --no-pub test/application_manager/extension_store_test.dart --plain-name \"Patterns and cross-field rules reject direct SQLite writes atomically\" --reporter expanded --timeout 180s",
@@ -6920,6 +6970,324 @@
       "stage": "018",
       "title": "صححت بيانات إغلاق S018 التي طلبها مدقق اللوحة",
       "detail": "فشلت محاولة بناء Progress بعد الإغلاق لأن سجل المرحلة AUTO-VERIFIED لم يملأ الحقلين الإلزاميين result_ref وupdated_at؛ رفض المولد الكتابة. أضيف المرجع إلى ملخص قبول Windows ووقت التحقق الموثق من checkpoint، وأعيد البناء الآن. لم يتغير وضع الاختبارات أو Git."
+    },
+    {
+      "time": "2026-11-29T01:27:56+02:00",
+      "stage": "015",
+      "title": "أغلقت توثيق S018 على الفرع ثم استأنفت تكامل S015",
+      "detail": "وصل فرع codex/stage000-control-center إلى f9d7da6f5613cc26434816ca99aae02deee58b35 بعد دفع تحديث لوحة S018، وتطابق الرأس المحلي والبعيد؛ checkpoint تحقق S018 هو 7bf6aea. S018 مغلقة. استأنف Local Lead فقط تكامل S015، مع إبقاء سجل تدقيق S009 كما هو وعدم بدء مرحلة جديدة."
+    },
+    {
+      "time": "2026-11-29T01:34:54+02:00",
+      "stage": "015",
+      "title": "وصل تكامل المرفقات إلى واجهة السجل واسترداد الحذف عند بدء التشغيل",
+      "detail": "أضيفت تغييرات غير متحققة بعد لربط الخدمة بهوية المالك والسجلات المحلية، ولوحة إرفاق داخل صفحة التفاصيل، وسجل تنظيف حذف قابل للاسترداد، ومحاولة استرداد عند بدء مساحة العمل. لم تُشغّل اختبارات هذه التغييرات بعد؛ الحالة تنفيذ جارٍ."
+    },
+    {
+      "time": "2026-11-29T01:38:05+02:00",
+      "stage": "015",
+      "title": "أضيفت اختبارات تكامل المرفقات قبل تشغيلها",
+      "detail": "أضيفت اختبارات مخزن وواجهة تغطي التفويض بعد تسجيل الخروج، حذف السجل وسياسة التنظيف، استرداد النية بعد إعادة الفتح مع حفظ السجلات النشطة وتنظيف المحذوفة، والرفع/القراءة/التصدير/الإزالة في صفحة التفاصيل. فصلت صلاحية تنظيف حذف السجل عن إزالة مرفق منفرد. النتائج ما زالت غير معروفة إلى أن تنفذ الأوامر."
+    },
+    {
+      "time": "2026-11-29T01:38:58+02:00",
+      "stage": "015",
+      "title": "رصد إخفاق تحميل اختبار بسبب نوع بايتات غير متطابق",
+      "detail": "الأمر flutter test --no-pub test/platform/attachments --reporter expanded --timeout 180s خرج 1. اجتازت اختبارات مخزن المرفقات 15/15، لكن ملف اختبار التكامل الجديد لم يُحمّل: LocalRecordAttachmentService.upload مرر List<int> إلى واجهة تتطلب Uint8List. جرى تحديد موضع الإصلاح، والنتيجة المسجلة فشل واحد وليس نجاحًا."
+    },
+    {
+      "time": "2026-11-29T01:39:17+02:00",
+      "stage": "015",
+      "title": "أُصلح تحويل بيانات الرفع قبل إعادة الاختبار المركّز",
+      "detail": "تعدلت خدمة التكامل لنسخ المدخلات إلى Uint8List عند حد التخزين، مع الحفاظ على التحقق والمحتوى. سأنفذ ملف اختبار التكامل الجديد فقط أولًا؛ لم تُعرف نتيجته بعد."
+    },
+    {
+      "time": "2026-11-29T01:40:23+02:00",
+      "stage": "015",
+      "title": "سُجل إخفاق إعداد fixture قبل اختبارات السلوك",
+      "detail": "الأمر flutter test --no-pub test/platform/attachments/local_record_attachment_service_test.dart --reporter expanded --timeout 180s خرج 1: صفر نجاح و4 إخفاقات إعداد بسبب labelKey غير صالح ذي مقطعين. لم تُنفذ اختبارات القبول. سيُصحح المفتاح إلى ثلاثة مقاطع وتُعاد التجربة."
+    },
+    {
+      "time": "2026-11-29T01:40:37+02:00",
+      "stage": "015",
+      "title": "صُحح مفتاح التسمية في بيانات الاختبار",
+      "detail": "أصبح labelKey الخاص بالـDocType التجريبي من ثلاثة مقاطع وفق نمط Ventio. يبدأ الآن تشغيل ملف الاختبارات الجديد فقط لإظهار سلوك الخدمة والواجهة؛ لا توجد نتيجة بعد."
+    },
+    {
+      "time": "2026-11-29T01:41:27+02:00",
+      "stage": "015",
+      "title": "اختباران سلوكيان نجحا وإخفاقان قيد المعالجة",
+      "detail": "الأمر المركّز على local_record_attachment_service_test.dart خرج 1: التفويض بعد تسجيل الخروج والاسترداد عند وجود/حذف السجل نجحا (2). اختبار حذف السجل لم ينتظر Future عبر expectLater، واختبار واجهة التفاصيل لم ير لوحة المرفقات؛ كلاهما فشل وغير محتسب قبولًا حتى إصلاح التحقق وتشخيص التحميل."
+    },
+    {
+      "time": "2026-11-29T01:41:59+02:00",
+      "stage": "015",
+      "title": "أُصلح انتظار Future وأضيف تشخيص استدعاء خدمة الصفحة",
+      "detail": "تحول تحقق حذف المرفقات إلى expectLater، وأضيف عداد لاستدعاء مصنع الخدمة وانتظار قصير في نطاق async الحقيقي قبل فحص اللوحة. سيُشغّل الآن اختبار واجهة التفاصيل منفردًا لتحديد سبب غياب اللوحة."
+    },
+    {
+      "time": "2026-11-29T01:42:39+02:00",
+      "stage": "015",
+      "title": "استمر غياب اللوحة رغم استدعاء مصنع الخدمة",
+      "detail": "شُغل اختبار التفاصيل منفردًا، وخروج الأمر 1 مع 0 نجاح/1 فشل. عداد المصنع أكد استدعاءه مرة، لكن اللوحة بقيت غائبة بعد الانتظار. لم تُثبت وظيفة العرض بعد؛ ستضاف نتيجة اكتمال الفتح أو خطئه إلى تشخيص الاختبار."
+    },
+    {
+      "time": "2026-11-29T01:43:03+02:00",
+      "stage": "015",
+      "title": "أضيفت نتيجة فتح الخدمة إلى تشخيص صفحة التفاصيل",
+      "detail": "أصبح اختبار الصفحة يميز بين استدعاء المصنع، اكتمال فتح SQLite، والخطأ الملتقط، مع انتظار I/O قصيرًا قبل فحص الواجهة. سيُعاد الاختبار المحدد الآن؛ لم تتغير نتيجة القبول بعد."
+    },
+    {
+      "time": "2026-11-29T01:43:47+02:00",
+      "stage": "015",
+      "title": "تبيّن أن اختبار الواجهة يعلّق فتح SQLite داخل fake_async",
+      "detail": "أظهر الاختبار أن مصنع خدمة التفاصيل استُدعي لكن Future الفتح بقي معلقًا بلا استثناء في سياق fake_async، لذا لم يظهر المكوّن. هذا قيد إعداد الاختبار، وليس نجاحًا سلوكيًا. ستُفتح قاعدة الاختبار مسبقًا عبر tester.runAsync وتُحقن الخدمة المكتملة في الصفحة."
+    },
+    {
+      "time": "2026-11-29T01:44:16+02:00",
+      "stage": "015",
+      "title": "نُقل فتح مخزن SQLite إلى إعداد async الحقيقي للاختبار",
+      "detail": "يفتح الاختبار الآن خدمة المرفقات ذات قاعدة SQLite القرصية ومجلدًا مؤقتًا داخل tester.runAsync قبل تركيب الصفحة، ثم يحقن الخدمة المكتملة في DynamicRecordDetailsPage. هذا يبقي تغطية الصفحة والتفاعلات حقيقية مع تجنب تعليق fake_async في إعداد الخدمة."
+    },
+    {
+      "time": "2026-11-29T01:45:33+02:00",
+      "stage": "015",
+      "title": "تأكد ظهور اللوحة ونُقلت تفاعلات الملفات إلى Windows Debug",
+      "detail": "في اختبار صفحة التفاصيل اكتمل فتح الخدمة بعد تهيئتها مسبقًا وظهرت لوحة المرفقات؛ تعلقت قراءة المسار المحلي داخل fake_async الخاص باختبار widget، لذلك لن تُحسب تفاعلات الملفات من هذه المحاكاة. يجري إعداد integration_test يعمل على Windows Debug للتحقق من الرفع والقراءة والتصدير والإزالة وحذف السجل."
+    },
+    {
+      "time": "2026-11-29T01:46:42+02:00",
+      "stage": "015",
+      "title": "أضيف اختبار سطح مكتب Windows لدورة المرفقات الكاملة",
+      "detail": "أضيف integration_test لتطبيق Windows الفعلي يغطي فتح تفاصيل سجل محلي دون Host، إرفاق ملفين، عرض محتوى، تصدير إلى مجلد مختار، إزالة ملف منفرد، حذف السجل وتنظيف الملف المتبقي مع الحفاظ على النسخة المصدرة. اختبار widget العادي قُصر على ظهور اللوحة، وستبدأ الآن اختبارات الخدمة المصححة."
+    },
+    {
+      "time": "2026-11-29T01:47:25+02:00",
+      "stage": "015",
+      "title": "اجتازت اختبارات الخدمة وصفحة التفاصيل 4 من 4",
+      "detail": "flutter test --no-pub test/platform/attachments/local_record_attachment_service_test.dart --reporter expanded --timeout 180s خرج 0: 4 نجاح، 0 إخفاق، 0 تخطٍ. نجح تفويض الجلسة الحية، الحذف وتنظيفه، الاسترداد بعد إعادة الفتح للسجل النشط والمحذوف، وعرض لوحة المرفقات. يبدأ الآن اختبار Windows Debug ذي I/O فعلي."
+    },
+    {
+      "time": "2026-11-29T01:48:43+02:00",
+      "stage": "015",
+      "title": "بُني Windows Debug وفشل إعداد الصلاحيات التجريبي",
+      "detail": "flutter test --no-pub integration_test/platform/record_attachments_windows_test.dart -d windows --reporter expanded --timeout 240s خرج 1. نجح بناء build\\windows\\x64\\runner\\Debug\\ventio_native_client.exe، ثم أوقف PERMISSION_NAMESPACE حفظ DocType لأن مفاتيح الصلاحيات ليست ضمن extension.com_example_windows_attachments. لم تُشغل عمليات UI؛ سيتم تصحيح الـfixture وإعادة التكامل."
+    },
+    {
+      "time": "2026-11-29T01:49:05+02:00",
+      "stage": "015",
+      "title": "صُحح namespace لصلاحيات DocType قبل إعادة اختبار Windows",
+      "detail": "مفاتيح read/create/update/delete أصبحت ضمن extension.com_example_windows_attachments.asset. الاختبار السابق توقف قبل UI عند validation؛ يبدأ الآن تشغيل Windows Debug نفسه مجددًا."
+    },
+    {
+      "time": "2026-11-29T01:50:26+02:00",
+      "stage": "015",
+      "title": "وصل Windows Debug إلى الواجهة وفشل رفع الملف الثاني",
+      "detail": "أعاد Flutter بناء Debug بنجاح. ضمن الاختبار الحقيقي ظهرت صفحة السجل، ونجح رفع guide.txt وقراءة محتواه. لم يظهر contract.txt بعد محاولة الرفع الثانية، لذلك انتهى الاختبار 0 نجاح/1 إخفاق قبل التصدير والإزالة والحذف. سيتم فحص رسالة اللوحة وقيمة المسار للتفريق بين سلوك المنتج وخطأ تفاعل الاختبار."
+    },
+    {
+      "time": "2026-11-29T01:51:02+02:00",
+      "stage": "015",
+      "title": "أضيف تشخيص مسار الملف ورسالة اللوحة إلى الاختبار الأصلي",
+      "detail": "قبل إعادة تشغيل Windows Debug، أضيف تحقق أن حقل المسار يحتوي على contract.txt فعليًا ورسالة سبب واضحة تتضمن نصوص اللوحة المرئية عند غياب الملف. الهدف تمييز خطأ ملء الحقل من فشل رفع المنتج."
+    },
+    {
+      "time": "2026-11-29T01:52:41+02:00",
+      "stage": "015",
+      "title": "حدد تشخيص Windows أن حقل المسار الثاني فارغ قبل الضغط",
+      "detail": "أعاد Debug build النجاح، ونجح رفع guide.txt وقراءة محتواه. أظهر assertion أن controller لحقل المسار عاد فارغًا بعد إدخال مسار contract.txt عقب إغلاق dialog، قبل تنفيذ رفع ثانٍ. سيُبسط التسلسل إلى رفع UI واحد ومرفق ثانٍ مزروع مسبقًا بالخدمة لاختبار التصدير والإزالة وحذف السجل."
+    },
+    {
+      "time": "2026-11-29T01:53:38+02:00",
+      "stage": "015",
+      "title": "بُسط تدفق Windows لاختبار الرفع مرة واحدة وعمليات الملفين",
+      "detail": "زرع الاختبار contract.txt بخدمة التخزين الحقيقية قبل تركيب الصفحة؛ يرفع guide.txt من واجهة Windows ويقرأه، ثم يصدّر contract.txt إلى مجلد صريح، يزيل guide منفردًا، ويحذف السجل للتحقق من تنظيف contract مع بقاء النسخة المصدرة. هذا يتجنب حقل مصدر ثانٍ دون إسقاط معيار الحذف."
+    },
+    {
+      "time": "2026-11-29T01:55:57+02:00",
+      "stage": "015",
+      "title": "استقر اختبار Windows على حقل مصدر واحد مع مرفق ثانٍ قائم",
+      "detail": "عُدّل تدفق التكامل لتجنب إعادة إدخال مسار مصدر بعد إغلاق المعاينة: يُرفع guide.txt من UI، ويُزرع contract.txt عبر الخدمة الحقيقية قبل تركيب الصفحة. يظل الاختبار يختبر التصدير والإزالة الفردية وحذف السجل وتنظيف الملف المدَار."
+    },
+    {
+      "time": "2026-11-29T01:57:25+02:00",
+      "stage": "015",
+      "title": "اجتاز تكامل Windows لدورة المرفقات 1 من 1",
+      "detail": "flutter test --no-pub integration_test/platform/record_attachments_windows_test.dart -d windows --reporter expanded --timeout 240s خرج 0. بُني Windows Debug، واجتاز اختبارًا واحدًا دون تخطٍ: رفع UI وقراءة/معاينة، تصدير صريح، إزالة مرفق منفرد، حذف السجل وتنظيف الملفات المدارة، وبقاء نسخة التصدير. سيعاد الآن كامل مجلد اختبارات المرفقات ثم التنسيق والتحليل."
+    },
+    {
+      "time": "2026-11-29T01:58:23+02:00",
+      "stage": "015",
+      "title": "اجتازت مجموعة S015 المركزة 19 اختبارًا",
+      "detail": "flutter test --no-pub test/platform/attachments --reporter expanded --timeout 180s خرج 0: 19 نجاحًا، 0 إخفاق، 0 تخطٍ. تشمل 15 اختبار مخزن و4 اختبارات خدمة/واجهة، إضافة إلى اختبار Windows Debug مستقل 1/1 لعمليات UI. بقي فحص formatter وanalyzer والتوثيق وGit."
+    },
+    {
+      "time": "2026-11-29T01:58:46+02:00",
+      "stage": "015",
+      "title": "اجتاز فحص Dart formatter دون تغييرات",
+      "detail": "dart format --output=none --set-exit-if-changed على نطاق ملفات S015 خرج 0: 10 ملفات، 0 تغييرات. يبدأ الآن flutter analyze --no-pub على عميل Flutter."
+    },
+    {
+      "time": "2026-11-29T01:59:16+02:00",
+      "stage": "015",
+      "title": "رصد analyzer استيرادًا واحدًا غير مستخدم",
+      "detail": "flutter analyze --no-pub خرج 1 مع تحذير واحد فقط في local_record_attachment_service.dart: استيراد ventio_core غير مستخدم. سيحذف هذا السطر ثم يعاد التحليل وحده لأن التغيير لا يمس السلوك المختبَر."
+    },
+    {
+      "time": "2026-11-29T01:59:27+02:00",
+      "stage": "015",
+      "title": "حُذف الاستيراد غير المستخدم قبل إعادة التحليل",
+      "detail": "حُذف استيراد ventio_core غير المستخدم فقط من خدمة المرفقات. سيعاد الآن analyzer للتحقق من اختفاء التحذير، دون إعادة 19 اختبارًا أو بناء Windows."
+    },
+    {
+      "time": "2026-11-29T01:59:53+02:00",
+      "stage": "015",
+      "title": "اجتاز analyzer دون أي ملاحظات",
+      "detail": "أعيد flutter analyze --no-pub بعد إزالة الاستيراد غير المستخدم؛ خرج 0 مع No issues found! خلال 4.7 ثوان. لم تُكرر الاختبارات أو البناء بعد هذا التعديل غير السلوكي. يجري فحص التنسيق النهائي ومراجعة diff."
+    },
+    {
+      "time": "2026-11-29T02:00:44+02:00",
+      "stage": "015",
+      "title": "اجتاز فحص التنسيق النهائي 10 ملفات دون تغييرات",
+      "detail": "أعيد dart format --output=none --set-exit-if-changed بعد تعديل الاستيراد؛ خرج 0، 10 ملفات، دون تغييرات. مراجعة المخطط لاحظت ترقية v1→v2 لجدول سجل الحذف، لذا يضاف الآن اختبار ترحيل يحافظ على metadata والبايتات الموجودة."
+    },
+    {
+      "time": "2026-11-29T02:01:26+02:00",
+      "stage": "015",
+      "title": "أضيف اختبار ترحيل v1→v2 للمرفقات",
+      "detail": "أضيف اختبار ينشئ ملف SQLite بإصدار مخطط 1 وبيانات مرفق حقيقية، ثم يفتحه بإصدار 2 ويتحقق من القراءة المطابقة وإمكانية إنشاء واستعلام سجل التنظيف. سيُشغل الاختبار منفردًا أولًا."
+    },
+    {
+      "time": "2026-11-29T02:02:16+02:00",
+      "stage": "015",
+      "title": "نجح ترحيل قاعدة المرفقات القديمة مع حفظ البيانات",
+      "detail": "اختبار v1→v2 المركّز خرج 0: 1 نجاح، 0 إخفاق، 0 تخطٍ. أنشأ قاعدة SQLite قديمة مع metadata وبايتات حقيقية؛ فتح v2 حافظ على القراءة وأضاف سجل تنظيف حذف صالحًا. سيضاف الآن اختبار وصلة الاسترداد عند بدء مساحة العمل وتنبيه المحاولة."
+    },
+    {
+      "time": "2026-11-29T02:02:52+02:00",
+      "stage": "015",
+      "title": "أضيف اختبار تحذير الاسترداد وإعادة المحاولة عند تشغيل مساحة العمل",
+      "detail": "اختبار ExtensionStudioPage standalone يمرر متجر المالك وطابورًا في الذاكرة، يحاكي فشل استرداد أولًا، ويتحقق من ظهور تنبيه ثم اختفائه بعد نجاح Retry. سيشغل الاختبار منفردًا ثم المجموعة المركزة كاملة."
+    },
+    {
+      "time": "2026-11-29T02:03:28+02:00",
+      "stage": "015",
+      "title": "اجتاز اختبار بدء الاسترداد والتنبيه وإعادة المحاولة",
+      "detail": "الاختبار المحدد لحالة standalone خرج 0: 1 نجاح، 0 إخفاق، 0 تخطٍ. استدعى التعافي عند startup، عرض التنبيه بعد خطأ مصطنع، ثم أخفاه بعد نجاح إعادة المحاولة. يجري الآن مجموع اختبار المرفقات النهائي."
+    },
+    {
+      "time": "2026-11-29T02:04:23+02:00",
+      "stage": "015",
+      "title": "اجتازت مجموعة S015 النهائية 21 اختبارًا",
+      "detail": "flutter test --no-pub test/platform/attachments --reporter expanded --timeout 180s خرج 0: 21 نجاحًا، 0 إخفاق، 0 تخطٍ. تتضمن 16 اختبار تخزين/ترحيل و5 خدمة/تفاصيل/استرداد startup. يعاد الآن formatter وanalyzer قبل إغلاق الدليل."
+    },
+    {
+      "time": "2026-11-29T02:04:44+02:00",
+      "stage": "015",
+      "title": "اجتاز formatter النهائي بعد إضافة الاختبارات الجديدة",
+      "detail": "أعيد فحص التنسيق على 10 ملفات Dart بعد اختبار الترحيل واسترداد startup؛ خرج 0 ولم يجد تغييرات. الخطوة التالية analyzer النهائي."
+    },
+    {
+      "time": "2026-11-29T02:05:09+02:00",
+      "stage": "015",
+      "title": "رصد analyzer استيراد queue غير مستخدم",
+      "detail": "flutter analyze --no-pub خرج 1 بتحذير واحد في اختبار الخدمة لأن local_command_queue.dart غير مستخدم صراحة؛ نوع الطابور مستنتج من openStandaloneCommandQueue. سيحذف الاستيراد فقط ويعاد analyzer."
+    },
+    {
+      "time": "2026-11-29T02:05:23+02:00",
+      "stage": "015",
+      "title": "حُذف استيراد queue الزائد قبل التحليل الأخير",
+      "detail": "أزيل استيراد local_command_queue.dart من الاختبار دون تعديل السلوك. سيعاد analyzer وحده؛ لا حاجة لإعادة الاختبارات بسبب التغيير غير السلوكي."
+    },
+    {
+      "time": "2026-11-29T02:06:53+02:00",
+      "stage": "015",
+      "title": "اجتاز analyzer النهائي دون ملاحظات",
+      "detail": "flutter analyze --no-pub أُعيد بعد إزالة استيراد queue؛ خرج 0 مع No issues found! خلال 5.7 ثوان. لا يعاد الاختبار أو البناء؛ يجري الآن تدقيق التغييرات والتوثيق قبل Git."
+    },
+    {
+      "time": "2026-11-29T02:07:52+02:00",
+      "stage": "015",
+      "title": "أعيد فتح معيار حذف السجل لمعالجة نتيجة SQLite الملتبسة",
+      "detail": "مراجعة الكود وجدت أن catch عند خطأ حذف سجل كان يلغي cleanup intent رغم احتمال التزام معاملة SQLite. لتجنب تسرب مرفقات عند التزام ملتبس، ستبقى النية كي يفحص الاسترداد حالة السجل؛ سيختبر ذلك بحقن trigger حقيقي ثم التحقق من بقاء مرفقات السجل النشط."
+    },
+    {
+      "time": "2026-11-29T02:08:34+02:00",
+      "stage": "015",
+      "title": "أضيف اختبار فشل SQLite يثبت بقاء نية التنظيف",
+      "detail": "خدمة الحذف لم تعد تلغي cleanup intent تلقائيًا عند الاستثناء؛ تترك قرار الاسترداد لحالة السجل الملتزمة. أضيف اختبار يحقن RAISE(ABORT) من trigger على local_extension_records، يتحقق من بقاء intent، ثم يثبت أن استرداد سجل نشط يبقي المرفق قابلًا للقراءة قبل نجاح الحذف لاحقًا."
+    },
+    {
+      "time": "2026-11-29T02:09:07+02:00",
+      "stage": "015",
+      "title": "اجتاز فشل SQLite المحقون واسترداد المرفق 1 من 1",
+      "detail": "الاختبار المحدد خرج 0. RAISE(ABORT) أسقط معاملة الحذف، وبقي journal intent؛ فحصت الاستعادة السجل النشط وأبقت الملف قابلًا للقراءة، ثم نجح الحذف بعد إزالة trigger. يعاد الآن كامل مجلد المرفقات على الكود المصحح."
+    },
+    {
+      "time": "2026-11-29T02:10:06+02:00",
+      "stage": "015",
+      "title": "اجتازت مجموعة المرفقات المصححة 22 اختبارًا",
+      "detail": "flutter test --no-pub test/platform/attachments --reporter expanded --timeout 180s خرج 0: 22 نجاحًا، 0 إخفاق، 0 تخطٍ. شملت اختبار فشل SQLite الملتبس واسترداد cleanup intent مع الحفاظ على بيانات السجل النشط. يعاد الآن formatter وanalyzer على الكود النهائي."
+    },
+    {
+      "time": "2026-11-29T02:10:29+02:00",
+      "stage": "015",
+      "title": "اجتاز formatter النهائي للكود المصحح دون تغييرات",
+      "detail": "dart format --output=none --set-exit-if-changed شمل 10 ملفات Dart بعد تغيير catch الحذف واختبار SQLite؛ خرج 0 و0 تغييرات. يبدأ analyzer النهائي."
+    },
+    {
+      "time": "2026-11-29T02:10:56+02:00",
+      "stage": "015",
+      "title": "رصد analyzer استيراد SQLite غير الضروري",
+      "detail": "flutter analyze --no-pub خرج 1 بسبب info واحد: sqflite_common_ffi.dart يصدّر DatabaseException، لذا فإن استيراد sqlite_api.dart زائد. سيحذف السطر ويعاد analyzer فقط؛ لا يتأثر الاختبار أو runtime."
+    },
+    {
+      "time": "2026-11-29T02:11:09+02:00",
+      "stage": "015",
+      "title": "أزيل استيراد SQLite المكرر",
+      "detail": "حُذف استيراد sqlite_api.dart الزائد لأن sqflite_common_ffi.dart يوفّر الاستثناء المستخدم. سيعاد flutter analyze --no-pub للتحقق النهائي."
+    },
+    {
+      "time": "2026-11-29T02:11:41+02:00",
+      "stage": "015",
+      "title": "اكتملت اختبارات S015 والتحليل والتنسيق على الكود النهائي",
+      "detail": "بعد تصحيح مسار فشل SQLite، نجحت 22/22 اختبارات مركزة؛ تكامل Windows Debug 1/1، ترحيل المخطط وstartup recovery، formatter 10 ملفات/0 تغييرات، وflutter analyze دون ملاحظات. يجري إغلاق وثيقة القبول ومراجعة Git قبل checkpoint."
+    },
+    {
+      "time": "2026-11-29T02:14:36+02:00",
+      "stage": "015",
+      "title": "حُدّثت وثيقة القبول وأُبقيت سجلات العامل التاريخية",
+      "detail": "سجلت الوثيقة الرسمية نتائج S015 النهائية وحدود المنتج والالتزام المستقبلي بعد S042. أضيفت ملاحظة بأن owner-verification-pending.md وwindows-focused-results.md تقارير تاريخية حلّ محلها تكامل Local Lead. لم تتغير الشيفرة؛ checkpoint ما زال pending."
+    },
+    {
+      "time": "2026-11-29T02:15:45+02:00",
+      "stage": "015",
+      "title": "رُصد تعارض أسماء مع أدلة العامل الأصلية",
+      "detail": "مراجعة git diff أظهرت أن lead-windows-analyze-final-1.log وlead-windows-attachment-tests-final-1.log وlead-windows-format-final-1.log كانت سجلات أصلية متتبعة من التسليم السابق. سأحفظ محتواي الحالي بأسماء جديدة وأستعيد النسخ الأصلية حرفيًا قبل staging."
+    },
+    {
+      "time": "2026-11-29T02:16:17+02:00",
+      "stage": "015",
+      "title": "حُفظت محاولات Lead واستعيدت سجلات العامل الأصلية",
+      "detail": "نُسخت مخرجات Lead الحالية بأسماء فريدة مع تطابق SHA-256، ثم استعيدت النسخ الأصلية المتتبعة من سجلات test/analyzer/formatter. اجتاز git diff --exit-code لهذه المسارات الثلاثة. تستمر الآن مراجعة JSON ونطاق الملفات."
+    },
+    {
+      "time": "2026-11-29T02:16:56+02:00",
+      "stage": "015",
+      "title": "تأكدت سلامة JSON واستبعاد بناء Debug من Git",
+      "detail": "تحقق parser من progress-data.json وملخص قبول S015 بنجاح؛ git check-ignore أكد استبعاد build\\windows\\x64\\runner\\Debug\\ventio_native_client.exe. استعيدت الأدلة التاريخية الأصلية. ستتم الآن مراجعة النطاق وفحص رأس origin قبل commit."
+    },
+    {
+      "time": "2026-11-29T02:17:15+02:00",
+      "stage": "015",
+      "title": "تطابق الفرع البعيد قبل إنشاء checkpoint",
+      "detail": "نجح git fetch origin. HEAD المحلي f9d7da6f5613cc26434816ca99aae02deee58b35 يطابق origin/codex/stage000-control-center؛ origin/main عند 10479eb7b017b91b0952b43dc7a95bd1031457ee بلا تغيير. سيُجهز الآن نطاق S015 المحدد فقط."
+    },
+    {
+      "time": "2026-11-29T02:20:09+02:00",
+      "stage": "015",
+      "title": "سُجلت نتائج التحقق النهائي ومراجعة Git",
+      "detail": "22/22 اختبارًا مركزًا، 1/1 تكامل Windows Debug، تنسيق 10 ملفات بلا تغييرات، وتحليل Flutter بلا ملاحظات. اجتاز git diff --cached --check (exit 0) على 46 مسارًا. بقي إنشاء checkpoint والتحقق من الدفع."
     }
   ],
   "workers": {
@@ -6929,10 +7297,10 @@
       "status_tone": "info",
       "stage": "015",
       "assignment": "Stage 015 — complete local attachment application wiring and integration verification; S009 audit remains preserved for later resumption.",
-      "current_task": "S018 is AUTO-VERIFIED at pushed checkpoint 7bf6aea. Complete S015 application service, record detail and delete cleanup wiring; preserve the current S009 audit.",
+      "current_task": "Fetched origin. Local integration branch HEAD f9d7da6 matches origin/codex/stage000-control-center; origin/main remains 10479eb7. Preparing the reviewed S015 commit without touching main.",
       "branch": "codex/stage000-control-center",
-      "commit": "7bf6aea39c3782e29727913234557eb0c5afa823",
-      "last_activity": "2026-11-29T01:22:42+02:00",
+      "commit": "f9d7da6f5613cc26434816ca99aae02deee58b35",
+      "last_activity": "2026-11-29T02:17:15+02:00",
       "criteria_source": "Stage 008 checks shown in the active-stage panel."
     },
     "cloud_worker": {
@@ -6994,7 +7362,7 @@
       "status_label": "وصل التسليم؛ مراجعة التكامل معلقة",
       "stage": "015",
       "assignment": "Stage 015 — Files and attachments. Acceptance IDs S015-AC01–AC07 are defined in docs/coordination/STAGE015_CHATGPT_ASSIGNMENT.md.",
-      "current_task": "S015 service delivered and independently tested on Windows; Local Lead is implementing outstanding record/UI wiring. Worker is available for next assignment after S009 dependency review.",
+      "current_task": "S015 implementation delivered at authoritative commit 1790de1499f5988a1f253c921b8dcba30631700c; Local Lead integration and verification remain pending.",
       "branch": "codex/chatgpt-s015-local-attachments",
       "commit": "1790de1499f5988a1f253c921b8dcba30631700c",
       "planned_base": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
@@ -7044,17 +7412,10 @@
   "pending_integrations": [
     {
       "stage": "015",
-      "status": "SERVICE_VERIFIED_APPLICATION_WIRING_IN_PROGRESS",
-      "branch": "codex/chatgpt-s015-local-attachments",
+      "status": "VERIFICATION_PASSED_CHECKPOINT_PENDING",
+      "branch": "codex/stage000-control-center",
       "commit": "1790de1499f5988a1f253c921b8dcba30631700c",
-      "detail": "Exact final service commit passed Windows focused tests 15/15 and clean format/analyze checks. S015 remains incomplete until the service is connected to authorized local record detail/create/delete flows and cleanup/reopen behavior is exercised."
-    },
-    {
-      "stage": "015",
-      "status": "SERVICE_VERIFIED_APP_WIRING_PENDING",
-      "branch": "codex/chatgpt-s015-local-attachments",
-      "commit": "1790de1499f5988a1f253c921b8dcba30631700c",
-      "detail": "Service integration and exact-commit Windows service tests 15/15, formatting and analysis passed. App-level authorized local record attachment UI, deletion cleanup, reopen and consistency regressions remain. Stage is not AUTO-VERIFIED."
+      "detail": "All S015 acceptance checks and final tests pass; the official acceptance page now records results and limitations. Machine-readable summary and Git checkpoint remain."
     }
   ],
   "parallel_metrics": {
@@ -7066,20 +7427,20 @@
     "chatgpt_stage_reserved_at": "2026-11-29T00:36:00+02:00"
   },
   "last_test_counts": {
-    "passed": 1,
+    "passed": 22,
     "failed": 0,
     "skipped": 0,
-    "total": 1,
-    "command": "flutter test --no-pub integration_test/platform/system_settings_windows_test.dart -d windows --reporter expanded",
+    "total": 22,
+    "command": "flutter test --no-pub test/platform/attachments --reporter expanded --timeout 180s",
     "exit_code": 0,
-    "evidence": "docs/evidence/stage018/2026-11-29/lead-windows-native-integration-1.log"
+    "evidence": "docs/evidence/stage015/2026-11-29/lead-windows-attachment-tests-final-3.log"
   },
   "last_command": {
     "command": "git diff --cached --check",
     "working_directory": ".",
     "exit_code": 0,
-    "result": "Clean after adding stage-specific LF/terminal-padding attributes; captured console output was preserved byte-for-byte.",
-    "evidence": "docs/evidence/stage018/2026-11-29/lead-windows-analyze-final-1.log"
+    "result": "Staged whitespace/conflict-marker check passed for 46 intended paths; final progress refresh will be checked again before commit.",
+    "evidence": null
   },
   "git_checkpoint": {
     "stage": "018",
@@ -7091,8 +7452,8 @@
     "remote_main_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
     "status": "PUSHED_AND_VERIFIED",
     "pushed_at": "2026-11-29T01:22:42+02:00",
-    "latest_local_branch_head": "7bf6aea39c3782e29727913234557eb0c5afa823",
-    "latest_remote_branch_head": "7bf6aea39c3782e29727913234557eb0c5afa823",
-    "branch_head_status": "local_and_remote_match"
+    "latest_local_branch_head": "f9d7da6f5613cc26434816ca99aae02deee58b35",
+    "latest_remote_branch_head": "f9d7da6f5613cc26434816ca99aae02deee58b35",
+    "branch_head_status": "local_and_remote_match_at_verified_S018_follow_up_head"
   }
 }

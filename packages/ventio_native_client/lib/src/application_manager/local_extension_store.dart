@@ -630,6 +630,36 @@ class LocalExtensionStore {
     _localSession = null;
   }
 
+  /// The current session is an in-memory capability bound to this exact store
+  /// handle. Consumers must not construct a session from persisted identity
+  /// rows or retain it after sign-out.
+  LocalWorkspaceSession? get authenticatedLocalSession {
+    _ensureOpen();
+    final session = _localSession;
+    if (session == null || !identical(session._token, _sessionToken)) {
+      return null;
+    }
+    return session;
+  }
+
+  LocalWorkspaceSession requireAuthenticatedLocalOwner() {
+    final session = authenticatedLocalSession;
+    if (session == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_AUTH_REQUIRED',
+        'Sign in to the local workspace before using local data.',
+      );
+    }
+    return session;
+  }
+
+  /// Public service-boundary check for capabilities that live outside this
+  /// repository, such as local attachment storage.
+  void requireLocalPermission(String permission) {
+    _ensureOpen();
+    _requireLocalPermission(permission);
+  }
+
   void _requireLocalPermission(String permission) {
     if (!enforceLocalIdentity) return;
     final session = _localSession;
@@ -3653,6 +3683,28 @@ class LocalExtensionStore {
     );
     if (rows.isEmpty) return null;
     return LocalExtensionRecord.fromRow(rows.single);
+  }
+
+  /// Used by the attachment cleanup journal after a record has been
+  /// soft-deleted. Record IDs are globally unique in this database; the exact
+  /// module and DocType must also match before any attachment scope is pruned.
+  Future<bool> hasActiveLocalRecordForAttachments({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+  }) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.records.read');
+    final rows = await _database.query(
+      _recordsTable,
+      columns: const ['record_id'],
+      where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+        AND host_revision IS NULL AND pending_command_id IS NULL
+        AND authority_state = 'LOCAL_ONLY' AND is_deleted = 0''',
+      whereArgs: [recordId, moduleId, docTypeName],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
   }
 
   Future<LocalRecordFieldPermissions?> getHostFieldPermissions({
