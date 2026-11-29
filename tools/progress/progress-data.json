@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-29T02:45:37.245+02:00",
-  "active_stage": "009",
-  "active_task": "S009 AUTO-VERIFIED; preparing parallel Cloud 1 S010 and Cloud 2 S014",
-  "next_action": "S009 closed. Cloud 1 S010 and Cloud 2 S014 may be assigned from the verified integration head. Human acceptance deferred.",
+  "updated_at": "2026-11-29T03:04:37.734+02:00",
+  "active_stage": "010",
+  "active_task": "S010/S014 cloud assignments submitted by owner; S011/S012 preparation completed",
+  "next_action": "Review S010 and S014 deliveries; S011/S012 wait for verified S010.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -741,18 +741,22 @@
       "classification": "Essential",
       "group": 1,
       "order": 10,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "AUDITING",
+      "evidence": "Owner reports sending Cloud assignment; cloud task execution not independently confirmed.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "004",
+        "008",
+        "009"
+      ],
       "changes": [],
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "",
+      "next_action": "Await delivery and inspect exact worker commit and evidence.",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": "2026-11-29T03:04:37.734+02:00"
     },
     {
       "id": "011",
@@ -763,17 +767,61 @@
       "group": 1,
       "order": 11,
       "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "evidence": "Source audit and implementation/acceptance preparation completed by ChatGPT; no implementation or new test execution.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "003",
+        "005",
+        "010"
+      ],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S011-AC01",
+          "name": "Owned typed child rows have stable persisted identity, ordered rows and bounded non-nested schema.",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S011-AC02",
+          "name": "Builder and native form support add, edit, reorder, remove and validate child fields without losing row identity.",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S011-AC03",
+          "name": "Parent and child edits commit atomically; invalid row or stale revision leaves all prior state intact.",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S011-AC04",
+          "name": "Owned rows cannot be independently accessed or transferred across parent, field, application or scope; parent deletion follows explicit ownership policy.",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S011-AC05",
+          "name": "Legacy data, empty and maximum-size lists, reopen and migration preserve values, IDs and order without duplication.",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S011-AC06",
+          "name": "S009/S010 reference and uniqueness, S015 attachment cleanup, existing calculations and affected regressions pass; evidence and Windows verification recorded.",
+          "status": "PENDING",
+          "evidence": null
+        }
+      ],
       "limitations": [],
       "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null
+      "next_action": "Wait for S010 AUTO-VERIFIED; re-audit integrated source before implementation.",
+      "result_ref": "docs/coordination/STAGE011_CHILD_TABLES_PREPARATION.md",
+      "updated_at": "2026-11-29T03:04:37.734+02:00",
+      "assigned_worker": "ChatGPT Project Lead",
+      "assignment_status": "PREPARATION_COMPLETE_WAITING_PREREQUISITE",
+      "assignment_ref": "docs/coordination/STAGE011_CHILD_TABLES_PREPARATION.md"
     },
     {
       "id": "012",
@@ -784,17 +832,59 @@
       "group": 1,
       "order": 12,
       "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "evidence": "Source audit and implementation/acceptance preparation completed by ChatGPT; no implementation or new test execution.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "010"
+      ],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S012-AC01",
+          "name": "Declarative self-reference configuration validates same-DocType parent field and bounded depth.",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S012-AC02",
+          "name": "Scoped parent selection and descendant traversal return valid live targets with stable IDs.",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S012-AC03",
+          "name": "Create and move reject self-parent, cycles, missing or cross-scope parents and depth overflow, including descendants.",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S012-AC04",
+          "name": "Hierarchy mutation and documented deletion policy are atomic and preserve valid trees under concurrent operations.",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S012-AC05",
+          "name": "Reopen and activation over existing data preserve valid trees and reject invalid legacy graphs without partial changes.",
+          "status": "PENDING",
+          "evidence": null
+        },
+        {
+          "id": "S012-AC06",
+          "name": "Relationship/uniqueness/attachment regressions, focused tests, analyzer, formatter and Git checks pass; later S042 access filtering and S066 tree UI tracked.",
+          "status": "PENDING",
+          "evidence": null
+        }
+      ],
       "limitations": [],
       "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null
+      "next_action": "Wait for S010 AUTO-VERIFIED; re-audit integrated source before implementation.",
+      "result_ref": "docs/coordination/STAGE012_HIERARCHY_PREPARATION.md",
+      "updated_at": "2026-11-29T03:04:37.734+02:00",
+      "assigned_worker": "ChatGPT Project Lead",
+      "assignment_status": "PREPARATION_COMPLETE_WAITING_PREREQUISITE",
+      "assignment_ref": "docs/coordination/STAGE012_HIERARCHY_PREPARATION.md"
     },
     {
       "id": "013",
@@ -825,18 +915,21 @@
       "classification": "Essential",
       "group": 1,
       "order": 14,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "AUDITING",
+      "evidence": "Owner reports sending Cloud assignment; cloud task execution not independently confirmed.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "003",
+        "009"
+      ],
       "changes": [],
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "",
+      "next_action": "Await delivery and inspect exact worker commit and evidence.",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": "2026-11-29T03:04:37.734+02:00"
     },
     {
       "id": "015",
@@ -4996,6 +5089,12 @@
   ],
   "events": [
     {
+      "at": "2026-11-29T03:04:37.734+02:00",
+      "stage": "011",
+      "kind": "preparation-completed",
+      "summary": "S011 and S012 source audit, provisional design, acceptance ledgers and test plans saved. No application code changed."
+    },
+    {
       "at": "2026-11-29T02:45:37.245+02:00",
       "stage": "009",
       "kind": "acceptance-completed",
@@ -7443,78 +7542,43 @@
     },
     "cloud_worker": {
       "name": "Cloud 1",
-      "status": "READY_NOT_LAUNCHED",
-      "status_label": "S010 جاهزة — لم تُطلق",
+      "status": "SUBMITTED_UNCONFIRMED",
+      "status_label": "أُرسلت المهمة — بانتظار دليل التنفيذ",
       "status_tone": "info",
       "stage": "010",
       "assignment": "S010 relationships — planned, not launched",
-      "current_task": "Await explicit task launch.",
+      "current_task": "Owner reports sending Cloud assignment; cloud task execution not independently confirmed.",
       "branch": "codex/cloud1-s010-relationships",
       "commit": null,
-      "last_activity": "2026-11-29T02:45:37.245+02:00"
+      "last_activity": "2026-11-29T03:04:37.734+02:00"
     },
     "chatgpt_worker": {
       "name": "ChatGPT — Project Lead",
-      "status": "ACTIVE",
-      "status_tone": "info",
-      "status_label": "إدارة المشروع والتكامل",
-      "stage": "009",
-      "assignment": "Review and close S009; coordinate two Cloud workers.",
-      "current_task": "S009 verified; prepare S010/S014 parallel assignments.",
+      "status": "PREPARATION_COMPLETE",
+      "status_tone": "success",
+      "status_label": "التحضير مكتمل — بانتظار S010",
+      "stage": "011",
+      "assignment": "S011 and S012 source audit and preparation",
+      "current_task": "Both plans saved; implementation waits for S010. No new tests executed.",
       "branch": "codex/stage000-control-center",
       "commit": "1300992914bf546412c24ee6510d21c888eb3582",
       "planned_base": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-      "last_activity": "2026-11-29T02:45:37.245+02:00",
-      "dependencies": "S003 and S004 are AUTO-VERIFIED at the exact base commit.",
-      "acceptance_criteria": [
-        {
-          "id": "S015-AC01",
-          "status": "PENDING",
-          "detail": "Authorized upload/read/reopen preserves metadata, bytes and SHA-256."
-        },
-        {
-          "id": "S015-AC02",
-          "status": "PENDING",
-          "detail": "Unsafe names, paths, types, executables, size and quota fail closed."
-        },
-        {
-          "id": "S015-AC03",
-          "status": "PENDING",
-          "detail": "Authorization protects upload/read/export/remove at the service boundary."
-        },
-        {
-          "id": "S015-AC04",
-          "status": "PENDING",
-          "detail": "Interrupted writes/recovery expose no orphan and preserve valid files."
-        },
-        {
-          "id": "S015-AC05",
-          "status": "PENDING",
-          "detail": "Missing/corrupt bytes are detected."
-        },
-        {
-          "id": "S015-AC06",
-          "status": "PENDING",
-          "detail": "Removal and record-deletion policy are explicit."
-        },
-        {
-          "id": "S015-AC07",
-          "status": "PENDING",
-          "detail": "Explicit export never launches files or commands."
-        }
-      ],
+      "last_activity": "2026-11-29T03:04:37.734+02:00",
+      "dependencies": "S011: S003/S005/S010; S012: S010.",
+      "acceptance_criteria": [],
       "observed_head": "1790de1499f5988a1f253c921b8dcba30631700c",
       "commit_observed_at": "2026-11-29T01:10:26+02:00"
     },
     "cloud2": {
       "name": "Cloud 2",
-      "status": "READY_NOT_LAUNCHED",
+      "status": "SUBMITTED_UNCONFIRMED",
       "status_tone": "info",
       "stage": "014",
       "assignment": "S014 automatic numbering — planned, not launched",
-      "current_task": "Await explicit task launch.",
-      "last_activity": "2026-11-29T02:45:37.245+02:00",
-      "branch": "codex/cloud2-s014-numbering"
+      "current_task": "Owner reports sending Cloud assignment; cloud task execution not independently confirmed.",
+      "last_activity": "2026-11-29T03:04:37.734+02:00",
+      "branch": "codex/cloud2-s014-numbering",
+      "status_label": "أُرسلت المهمة — بانتظار دليل التنفيذ"
     }
   },
   "pending_integrations": [],
