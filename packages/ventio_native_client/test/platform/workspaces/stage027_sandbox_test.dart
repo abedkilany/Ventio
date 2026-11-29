@@ -2,10 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/application_builder/extension_studio_page.dart';
+import 'package:ventio_native_client/src/platform/navigation/unified_workspace_shell.dart';
 import 'package:ventio_native_client/src/platform/workspaces/local_sandbox_service.dart';
 
 const _moduleId = 'com.example.stage027_sandbox';
@@ -251,4 +254,93 @@ void main() {
       await service.delete(second);
     },
   );
+
+  test('Windows exclusive file lock protects an active sandbox', () async {
+    if (!Platform.isWindows) {
+      markTestSkipped('Windows exclusive file-lock semantics require Windows.');
+      return;
+    }
+    const abandonedId = 'fedcba9876543210fedcba9876543210';
+    await sandboxRoot.create(recursive: true);
+    final abandoned = Directory(
+      p.join(sandboxRoot.path, 'sandbox-$abandonedId'),
+    );
+    await abandoned.create();
+    await File(p.join(abandoned.path, '.ventio-sandbox.json')).writeAsString(
+      jsonEncode({
+        'formatVersion': 1,
+        'sandboxId': abandonedId,
+        'copyPolicy': 'EMPTY_WORKSPACE_NO_RECORDS_OR_FILES',
+      }),
+    );
+    final lockFile = File(p.join(abandoned.path, '.active.lock'));
+    final heldLock = await lockFile.open(mode: FileMode.append);
+    await heldLock.lock(FileLock.exclusive);
+    try {
+      final active = await service.create();
+      expect(await abandoned.exists(), isTrue);
+      await service.delete(active);
+    } finally {
+      await heldLock.unlock();
+      await heldLock.close();
+    }
+    final next = await service.create();
+    expect(await abandoned.exists(), isFalse);
+    await service.delete(next);
+  });
+
+  testWidgets('sandbox Studio hides shared workspace and Host controls', (
+    tester,
+  ) async {
+    final sandbox =
+        await tester.runAsync(service.create) as LocalSandboxSession;
+    await tester.runAsync(
+      () => sandbox.store.createExtension(
+        moduleId: 'com.example.sandbox_ui',
+        displayName: 'Sandbox UI app',
+        description: 'Owned by this disposable workspace.',
+      ),
+    );
+    tester.view.physicalSize = const Size(1100, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ExtensionStudioPage(
+          store: sandbox.store,
+          queue: sandbox.queue,
+          standaloneMode: true,
+          sandboxMode: true,
+          recoverPendingAttachmentDeletions: (_) async => 0,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final shell = tester.widget<VentioWorkspaceShell>(
+      find.byType(VentioWorkspaceShell),
+    );
+    expect(
+      shell.sections.map((section) => section.id),
+      isNot(contains('settings')),
+    );
+    expect(
+      shell.sections.map((section) => section.id),
+      isNot(contains('administration')),
+    );
+    expect(
+      shell.sections.map((section) => section.id),
+      isNot(contains('synchronization')),
+    );
+    expect(find.text('System settings'), findsNothing);
+    expect(find.text('Create local backup'), findsNothing);
+    expect(find.text('Open disposable sandbox'), findsNothing);
+    await tester.runAsync(() async {
+      expect(await sandbox.store.listExtensions(), hasLength(1));
+      expect(await liveStore.listExtensions(), hasLength(1));
+    });
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.runAsync(() => service.delete(sandbox));
+  });
 }

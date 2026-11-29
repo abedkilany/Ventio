@@ -154,6 +154,7 @@ class ExtensionBundle {
             'crossFieldValidations',
             'uniqueConstraints',
             'relationships',
+            'hierarchy',
             'ui',
             'migrations',
           },

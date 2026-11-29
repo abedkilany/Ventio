@@ -282,7 +282,7 @@ class LocalApplicationService {
     ).instantiate(moduleId: moduleId, displayName: displayName);
     return _observe(
       LocalDiagnosticOperation.packageWrite,
-      () => _repository.installBundle(bundle),
+      () => _repository.installBundle(bundle, requireNewApplication: true),
     );
   }
 
@@ -317,7 +317,8 @@ class LocalApplicationService {
     );
     await _observe(
       LocalDiagnosticOperation.packageWrite,
-      () => _repository.installBundle(result.bundle),
+      () =>
+          _repository.installBundle(result.bundle, requireNewApplication: true),
     );
     return result;
   }
@@ -489,10 +490,21 @@ class LocalApplicationService {
     await LocalWorkspaceRestoreService(
       factory: databaseFactory ?? databaseFactoryForCurrentPlatform(),
     ).preflight(backup: archive.directory, supportDirectory: supportDirectory);
+    final attachmentRecheck = await _openAttachmentService();
+    try {
+      if (await attachmentRecheck.countForApplication(moduleId) != 0) {
+        throw const ExtensionStoreException(
+          'ATTACHMENTS_RETAINED',
+          'Remove application attachments before purging its records.',
+        );
+      }
+    } finally {
+      await attachmentRecheck.close();
+    }
     final purged = await _repository.purgeExtensionRecords(
       moduleId,
       confirmed: confirmed,
-      expectedRecordCount: preview.impact.recordCount,
+      verifiedArchive: archive.directory,
     );
     return LocalApplicationPurgeResult(
       purgedRecordCount: purged,

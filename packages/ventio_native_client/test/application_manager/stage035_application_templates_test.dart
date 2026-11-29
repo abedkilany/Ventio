@@ -5,6 +5,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_application_templates.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 
 void main() {
   late Directory directory;
@@ -114,6 +115,38 @@ void main() {
       );
     },
   );
+
+  test('template creation cannot replace an existing application ID', () async {
+    await store.createExtension(
+      moduleId: 'com.example.existing_template_id',
+      displayName: 'Existing application',
+      description: 'Keep this application unchanged.',
+    );
+    await expectLater(
+      LocalApplicationService(store).instantiateTemplate(
+        templateId: 'inventory_starter',
+        moduleId: 'com.example.existing_template_id',
+        displayName: 'Replacement',
+      ),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'APPLICATION_ID_COLLISION',
+        ),
+      ),
+    );
+    expect(
+      (await store.getExtension(
+        'com.example.existing_template_id',
+      ))!.displayName,
+      'Existing application',
+    );
+    expect(
+      await store.listDocTypes('com.example.existing_template_id'),
+      isEmpty,
+    );
+  });
 
   test('exported template instance installs and opens after restart', () async {
     final bundle = LocalApplicationTemplateCatalog.byId('inventory_starter')

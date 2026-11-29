@@ -240,6 +240,75 @@ void main() {
     },
   );
 
+  test('direct persistence purge rejects an unverified archive', () async {
+    await store.disable(_moduleId);
+    await expectLater(
+      store.purgeExtensionRecords(
+        _moduleId,
+        confirmed: true,
+        verifiedArchive: Directory('${archives.path}/not-a-backup'),
+      ),
+      throwsA(isA<Object>()),
+    );
+    expect(
+      (await applications.previewExtensionRemoval(
+        _moduleId,
+      )).impact.recordCount,
+      1,
+    );
+  });
+
+  test('purge rejects records changed after archive creation', () async {
+    final archive = await applications.createLocalBackup(
+      destinationParent: archives,
+    );
+    final current = (await store.getRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'asset-1',
+      scope: _scope,
+    ))!;
+    await store.updateRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: current.recordId,
+      scope: _scope,
+      expectedRevision: current.revision,
+      values: const {'name': 'Changed after archive'},
+    );
+    await store.disable(_moduleId);
+    await expectLater(
+      store.purgeExtensionRecords(
+        _moduleId,
+        confirmed: true,
+        verifiedArchive: archive.directory,
+      ),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'REMOVAL_IMPACT_CHANGED',
+        ),
+      ),
+    );
+    expect(
+      (await applications.previewExtensionRemoval(
+        _moduleId,
+      )).impact.recordCount,
+      1,
+    );
+    await store.activate(_moduleId);
+    expect(
+      (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-1',
+        scope: _scope,
+      ))?.values['name'],
+      'Changed after archive',
+    );
+  });
+
   test('dependent applications block destructive data purge', () async {
     await store.createExtension(
       moduleId: 'com.example.stage030_dependent',

@@ -273,6 +273,42 @@ void main() {
     },
   );
 
+  test('clone persistence rejects an existing identity atomically', () async {
+    final candidate = LocalApplicationCloner.clone(
+      source: await store.exportBundle(_sourceId),
+      moduleId: 'com.example.clone_collision',
+      displayName: 'First clone',
+    );
+    await store.installBundle(candidate.bundle);
+    final before = canonicalJson(
+      (await store.exportBundle('com.example.clone_collision')).toJson(),
+    );
+    await expectLater(
+      LocalApplicationService(store).cloneApplication(
+        sourceModuleId: _sourceId,
+        moduleId: 'com.example.clone_collision',
+        displayName: 'Replacement clone',
+      ),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'APPLICATION_ID_COLLISION',
+        ),
+      ),
+    );
+    expect(
+      (await store.getExtension('com.example.clone_collision'))!.displayName,
+      'First clone',
+    );
+    expect(
+      canonicalJson(
+        (await store.exportBundle('com.example.clone_collision')).toJson(),
+      ),
+      before,
+    );
+  });
+
   test(
     'clone preview reports separately stored customization overlays',
     () async {

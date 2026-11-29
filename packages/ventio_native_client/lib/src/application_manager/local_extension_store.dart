@@ -9,6 +9,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import 'local_customization_package.dart';
+import '../platform/backup/local_workspace_backup_service.dart';
 
 part 'parts/extension_store_models.part.dart';
 part 'parts/extension_store_validation.part.dart';
@@ -346,6 +347,7 @@ Future<T> _withLocalDatabaseWriteQueue<T>(
 class LocalExtensionStore {
   LocalExtensionStore._(
     this._database,
+    this._factory,
     this._clock,
     this.platformApiVersion,
     this.enforceLocalIdentity,
@@ -353,6 +355,7 @@ class LocalExtensionStore {
   );
 
   final Database _database;
+  final DatabaseFactory _factory;
   final String _writeQueueKey;
   final DateTime Function() _clock;
   final String platformApiVersion;
@@ -754,6 +757,7 @@ class LocalExtensionStore {
     );
     return LocalExtensionStore._(
       database,
+      factory,
       clock ?? DateTime.now,
       platformApiVersion,
       enforceLocalIdentity,
@@ -3145,7 +3149,10 @@ class LocalExtensionStore {
   /// Executable content is rejected by ExtensionBundle before this method can
   /// be called. A new package remains a local draft; an existing disabled
   /// package is migrated and reactivated in the same transaction.
-  Future<void> installBundle(ExtensionBundle bundle) async {
+  Future<void> installBundle(
+    ExtensionBundle bundle, {
+    bool requireNewApplication = false,
+  }) async {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.manage');
     if (compareSemver(platformApiVersion, bundle.manifest.minPlatformApi) < 0) {
@@ -3173,6 +3180,12 @@ class LocalExtensionStore {
         whereArgs: [moduleId],
         limit: 1,
       );
+      if (requireNewApplication && modules.isNotEmpty) {
+        throw const ExtensionStoreException(
+          'APPLICATION_ID_COLLISION',
+          'An application with this ID already exists on this device.',
+        );
+      }
       await _validateDependencyGraph(
         transaction,
         moduleId: moduleId,
@@ -4881,7 +4894,7 @@ class LocalExtensionStore {
   Future<int> purgeExtensionRecords(
     String moduleId, {
     required bool confirmed,
-    required int expectedRecordCount,
+    required Directory verifiedArchive,
   }) async {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.manage');
@@ -4891,7 +4904,31 @@ class LocalExtensionStore {
         'Explicit confirmation is required to purge local application records.',
       );
     }
+    // A caller supplied count or confirmation is not proof of protection.
+    // Validate the archive manifest and compare the actual backed-up record
+    // rows with the live rows before entering the destructive transaction.
+    await LocalWorkspaceBackupService(
+      factory: _factory,
+    ).verify(verifiedArchive);
+    final archivedDatabase = await _factory.openDatabase(
+      p.join(verifiedArchive.path, 'data', 'ventio_extensions.sqlite3'),
+      options: OpenDatabaseOptions(readOnly: true, singleInstance: false),
+    );
+    late final List<Map<String, Object?>> archivedRecords;
+    try {
+      archivedRecords = await archivedDatabase.query(
+        _recordsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+        orderBy: 'record_id',
+      );
+    } finally {
+      await archivedDatabase.close();
+    }
     return _runLocalWriteTransaction((transaction) async {
+      await LocalWorkspaceBackupService(
+        factory: _factory,
+      ).verify(verifiedArchive);
       final rows = await transaction.query(
         _extensionsTable,
         columns: const ['state'],
@@ -4907,11 +4944,17 @@ class LocalExtensionStore {
         );
       }
       await _ensureNoDependents(transaction, moduleId);
-      final count = await _countRecords(transaction, moduleId);
-      if (count != expectedRecordCount) {
+      final liveRecords = await transaction.query(
+        _recordsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+        orderBy: 'record_id',
+      );
+      final count = liveRecords.length;
+      if (canonicalJson(liveRecords) != canonicalJson(archivedRecords)) {
         throw const ExtensionStoreException(
           'REMOVAL_IMPACT_CHANGED',
-          'Application data changed after the removal impact was reviewed.',
+          'Application record content differs from the verified archive.',
         );
       }
       await transaction.delete(

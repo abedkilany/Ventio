@@ -120,6 +120,28 @@ void main() {
     await temp.delete(recursive: true);
   });
 
+  test('hierarchy metadata survives package export and install', () async {
+    await setup();
+    final package = await store.exportLocalPackage(_module);
+    await store.disable(_module);
+    await store.remove(_module);
+    await store.installLocalPackage(package);
+    await store.activate(_module);
+    final installed = await store.exportBundle(_module);
+    expect(installed.docTypeJson.single['hierarchy'], {
+      'parentField': 'parent',
+      'maxDepth': 3,
+    });
+    expect(
+      (await store.listHierarchyParentCandidates(
+        moduleId: _module,
+        docTypeName: 'Category',
+        scope: _scope,
+      )),
+      isEmpty,
+    );
+  });
+
   test('declarative hierarchy validates and survives restart', () async {
     await setup();
     final root = await create('root');
