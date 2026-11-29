@@ -159,11 +159,10 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           ? widget.record!.values[field.name]
           : creationDefaults[field.name];
       final displayValue =
-          value == null &&
-              !widget.previewOnly &&
-              widget.record == null &&
-              widget.definition.namingSeries?.field == field.name
-          ? widget.definition.namingSeries!.provisionalName(_newRecordId!)
+          value == null && widget.definition.namingSeries?.field == field.name
+          ? widget.hostProfile == null
+                ? null
+                : widget.definition.namingSeries!.provisionalName(_newRecordId!)
           : value;
       if (field.type == 'boolean') {
         _booleans[field.name] = displayValue as bool?;
@@ -200,7 +199,32 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       jsonDecode(canonicalJson(_values(changedOnly: false))),
       'initial controls',
     );
+    _loadNumberPreview();
     _loadReferences();
+  }
+
+  Future<void> _loadNumberPreview() async {
+    final series = widget.definition.namingSeries;
+    if (widget.previewOnly ||
+        widget.record != null ||
+        widget.hostProfile != null ||
+        series == null) {
+      return;
+    }
+    try {
+      final preview = await _applications.previewDocumentNumber(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+        scope: widget.scope,
+      );
+      if (!mounted || preview == null) return;
+      _controllers[series.field]?.text = preview;
+      _initialControlValues[series.field] = preview;
+      setState(() {});
+    } on Object {
+      // The display remains empty if metadata is not active yet; allocation
+      // still happens only in the record-create transaction.
+    }
   }
 
   @override

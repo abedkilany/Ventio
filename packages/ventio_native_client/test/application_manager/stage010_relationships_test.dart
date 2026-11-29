@@ -467,8 +467,14 @@ void main() {
         hasLength(1),
       );
       expect(
+        await upgraded.rawQuery(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'local_numbering_counters'",
+        ),
+        hasLength(1),
+      );
+      expect(
         (await upgraded.rawQuery('PRAGMA user_version')).single['user_version'],
-        18,
+        19,
       );
     } finally {
       await upgraded.close();
@@ -543,6 +549,98 @@ void main() {
       'migration-target',
     );
   });
+
+  test(
+    'integrated version 19 creates both feature tables for every lineage',
+    () async {
+      await setup([_type('Item')]);
+      await makeRecord('Item', 'record-preserved-across-lineages');
+      Future<void> verifyLineage({
+        required int version,
+        required bool dropRelationships,
+        required bool dropNumbering,
+      }) async {
+        await store.close();
+        final legacy = await databaseFactoryFfi.openDatabase(
+          path,
+          options: OpenDatabaseOptions(singleInstance: false),
+        );
+        try {
+          if (dropRelationships) {
+            await legacy.execute(
+              'DROP TABLE IF EXISTS local_relationship_links',
+            );
+          }
+          if (dropNumbering) {
+            await legacy.execute(
+              'DROP TABLE IF EXISTS local_numbering_counters',
+            );
+          }
+          await legacy.execute('PRAGMA user_version = $version');
+        } finally {
+          await legacy.close();
+        }
+        store = await open();
+        expect(
+          await store.getRecord(
+            moduleId: _module,
+            docTypeName: 'Item',
+            recordId: 'record-preserved-across-lineages',
+            scope: _scope,
+          ),
+          isNotNull,
+        );
+        final upgraded = await databaseFactoryFfi.openDatabase(
+          path,
+          options: OpenDatabaseOptions(singleInstance: false),
+        );
+        try {
+          for (final table in [
+            'local_relationship_links',
+            'local_numbering_counters',
+          ]) {
+            expect(
+              await upgraded.rawQuery(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name=?",
+                [table],
+              ),
+              hasLength(1),
+              reason: 'missing $table after upgrading version $version',
+            );
+          }
+          expect(
+            (await upgraded.rawQuery(
+              'PRAGMA user_version',
+            )).single['user_version'],
+            19,
+          );
+        } finally {
+          await upgraded.close();
+        }
+      }
+
+      await verifyLineage(
+        version: 17,
+        dropRelationships: false,
+        dropNumbering: true,
+      );
+      await verifyLineage(
+        version: 17,
+        dropRelationships: true,
+        dropNumbering: false,
+      );
+      await verifyLineage(
+        version: 18,
+        dropRelationships: false,
+        dropNumbering: true,
+      );
+      await verifyLineage(
+        version: 19,
+        dropRelationships: false,
+        dropNumbering: false,
+      );
+    },
+  );
 
   test(
     'one-to-one and one-to-many enforce bounded endpoint cardinality',

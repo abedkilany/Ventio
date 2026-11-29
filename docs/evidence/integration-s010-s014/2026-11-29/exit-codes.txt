@@ -1,0 +1,16 @@
+s010-relationships=0
+s003-transactions=0
+s009-constraints=0
+s015-attachment-store=0
+s015-record-attachments=0
+s014-authenticated-ui=0
+integrated-migrations=0
+builder-standalone-baseline=1
+builder-numbering-ui=0
+core-contracts=0
+native-analyze=0
+core-analyze=0
+formatter=0
+git-diff-check-source=0
+git-diff-check-all=2
+s014-acceptance=1 (AC03 timed out; suite showed 15 passed, 1 failed)

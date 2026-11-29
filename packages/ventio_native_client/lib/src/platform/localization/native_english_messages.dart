@@ -1045,7 +1045,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.business_operation_queue_failed':
       'The operation could not be saved to the durable Host queue.',
   'native.ui.document_numbers_are_provisional_offline_and_assigned_by_the_host_on_submit':
-      'Names shown offline are provisional. The Host assigns the official number when the document is submitted.',
+      'Numbers are assigned automatically in SQLite and remain unchanged after the record is created.',
   'native.ui.numbering_series_id': 'Numbering series ID',
   'native.ui.stable_series_id_lowercase_letters_numbers_hyphens_or_underscores':
       'Use a stable ID with lowercase letters, numbers, hyphens or underscores.',
@@ -1053,7 +1053,7 @@ const ventioNativeEnglishMessages = <String, String>{
       'Enter a valid numbering series ID.',
   'native.ui.official_number_field': 'Official number field',
   'native.ui.choose_an_optional_read_only_text_field_with_room_for_a_provisional_name':
-      'Choose an optional, read-only text field with room for a provisional name.',
+      'Choose an optional, read-only text field to store the immutable display number.',
   'native.ui.choose_a_valid_number_field':
       'Choose a valid read-only text field for the number.',
   'native.ui.number_prefix': 'Number prefix',

@@ -2292,6 +2292,21 @@ void main() {
       'A template or executable expression was accepted as a series prefix',
     );
 
+    final reservedPrefix =
+        loadJsonFile('$root/examples/maintenance_doctype.json')
+          ..['naming'] = {
+            'seriesId': 'maintenance-request',
+            'field': 'documentNumber',
+            'prefix': 'LOCAL-',
+            'padding': 6,
+          };
+    (reservedPrefix['fields'] as List).add((valid['fields'] as List).last);
+    reservedPrefix['ui']['formFields'].add('documentNumber');
+    checkThrows(
+      () => DocTypeDefinition.fromJson(reservedPrefix),
+      'The reserved provisional LOCAL- namespace was accepted for official numbers',
+    );
+
     final writableField =
         loadJsonFile('$root/examples/maintenance_doctype.json')
           ..['naming'] = valid['naming'];
