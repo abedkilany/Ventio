@@ -3171,6 +3171,8 @@ class DynamicDocTypePage extends StatefulWidget {
     this.credentialVault,
     this.hostPackageClientFactory,
     this.previewOnly = false,
+    this.previewValues,
+    this.previewReferenceLoader,
     super.key,
   });
 
@@ -3185,6 +3187,9 @@ class DynamicDocTypePage extends StatefulWidget {
   final HostCredentialVault? credentialVault;
   final HostExtensionPackageClientFactory? hostPackageClientFactory;
   final bool previewOnly;
+  final Map<String, dynamic>? previewValues;
+  final Future<List<LocalExtensionRecord>> Function(String docType)?
+  previewReferenceLoader;
 
   @override
   State<DynamicDocTypePage> createState() => _DynamicDocTypePageState();
@@ -3239,6 +3244,19 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         : defaultSortFields.first.name;
     if (!widget.previewOnly && _definition.operations.contains('read')) {
       _loadRecords();
+    } else if (widget.previewOnly) {
+      _records = [
+        LocalExtensionRecord(
+          recordId: 'preview-sample',
+          moduleId: widget.moduleId,
+          docTypeName: _definition.name,
+          scope: widget.scope,
+          schemaVersion: _definition.schemaVersion,
+          revision: 0,
+          values: Map<String, dynamic>.of(widget.previewValues ?? const {}),
+          updatedAtUtc: DateTime.utc(2000),
+        ),
+      ];
     }
   }
 
@@ -3600,6 +3618,8 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
             writableFields: _hostWritableFields,
             creatableFields: _hostCreatableFields,
             previewOnly: true,
+            initialValues: record?.values ?? widget.previewValues,
+            referenceLoader: widget.previewReferenceLoader,
           ),
         ),
       );
@@ -3904,23 +3924,38 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
                 const SizedBox(height: 14),
               ],
               if (widget.previewOnly)
-                _StateCard(
-                  icon: Icons.view_list_outlined,
-                  title: context.ventioText('native.ui.generated_list_view'),
-                  body: context.ventioText(
-                    'native.ui.generated_list_preview_summary',
-                    params: {
-                      'count': _definition.listColumns.length,
-                      'columns': _definition.listColumns.length == 1
-                          ? 'column'
-                          : 'columns',
-                    },
-                  ),
-                  action: OutlinedButton.icon(
-                    onPressed: () => _openForm(),
-                    icon: const Icon(Icons.open_in_new),
-                    label: const VentioText('native.ui.open_generated_form'),
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _StateCard(
+                      icon: Icons.view_list_outlined,
+                      title: context.ventioText(
+                        'native.ui.generated_list_view',
+                      ),
+                      body: context.ventioText(
+                        'native.ui.generated_list_preview_summary',
+                        params: {
+                          'count': _definition.listColumns.length,
+                          'columns': _definition.listColumns.length == 1
+                              ? 'column'
+                              : 'columns',
+                        },
+                      ),
+                      action: OutlinedButton.icon(
+                        onPressed: () => _openForm(),
+                        icon: const Icon(Icons.open_in_new),
+                        label: const VentioText(
+                          'native.ui.open_generated_form',
+                        ),
+                      ),
+                    ),
+                    for (final record in _visibleRecords)
+                      _RecordCard(
+                        record: record,
+                        columns: _listColumns,
+                        onTap: () => _openForm(record),
+                      ),
+                  ],
                 )
               else if (!canRead)
                 _StateCard(

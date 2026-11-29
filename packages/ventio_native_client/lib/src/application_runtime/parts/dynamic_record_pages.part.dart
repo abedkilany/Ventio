@@ -98,7 +98,9 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           .map((field) => field.name)
           .toSet();
 
-  bool _isEditable(FieldDefinition field) => widget.record == null
+  bool _isEditable(FieldDefinition field) => widget.previewOnly
+      ? !field.readOnly
+      : widget.record == null
       ? !field.readOnly && _effectiveCreatableFields.contains(field.name)
       : !field.readOnly && _effectiveWritableFields.contains(field.name);
 
@@ -260,7 +262,12 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     setState(() => _loadingReferences = true);
     try {
       for (final reference in references) {
-        if (widget.referenceLoader != null) {
+        if (widget.previewOnly) {
+          final loader = widget.referenceLoader;
+          _references[reference.key] = loader == null
+              ? const <LocalExtensionRecord>[]
+              : await loader(reference.docType);
+        } else if (widget.referenceLoader != null) {
           _references[reference.key] = await widget.referenceLoader!(
             reference.docType,
           );
@@ -734,7 +741,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
                 params: {'count': rows.length},
               ),
             ),
-            if (editable && !widget.previewOnly)
+            if (editable)
               IconButton(
                 tooltip: context.ventioText('native.ui.add_child_row'),
                 onPressed: rows.length >= 500
@@ -766,7 +773,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
                       ),
                     ),
                   ),
-                if (editable && !widget.previewOnly)
+                if (editable)
                   DataColumn(
                     label: Text(context.ventioText('native.ui.row_actions')),
                   ),
@@ -787,11 +794,11 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
                               tableField,
                               childField,
                               rowIndex,
-                              editable: editable && !widget.previewOnly,
+                              editable: editable,
                             ),
                           ),
                         ),
-                      if (editable && !widget.previewOnly)
+                      if (editable)
                         DataCell(
                           Row(
                             mainAxisSize: MainAxisSize.min,
@@ -1041,7 +1048,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
                 field.required ? 'native.ui.required' : 'native.ui.optional',
               ),
               value: state.value,
-              onChanged: widget.previewOnly || !editable
+              onChanged: !editable
                   ? null
                   : (value) {
                       state.didChange(value);
@@ -1080,7 +1087,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
               child: Text(_enumLabel(context, field, value)),
             ),
         ],
-        onChanged: widget.previewOnly || !editable
+        onChanged: !editable
             ? null
             : (value) => setState(() => _selections[field.name] = value),
         validator: (value) {
@@ -1133,7 +1140,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
               child: Text(_recordTitle(record)),
             ),
         ],
-        onChanged: widget.previewOnly || !editable
+        onChanged: !editable
             ? null
             : (value) => setState(() => _selections[field.name] = value),
         validator: (value) {
@@ -1181,7 +1188,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     }
     return TextFormField(
       controller: _controllers[field.name],
-      readOnly: widget.previewOnly || !editable,
+      readOnly: !editable,
       keyboardType: field.type == 'long_text' || field.type == 'table'
           ? TextInputType.multiline
           : switch (field.type) {

@@ -782,6 +782,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.generated_list_view': 'Generated list view',
   'native.ui.generated_list_preview_summary':
       'The list shows {count} configured {columns} and will support search and local filters when activated.',
+  'native.ui.preview_application': 'Preview application',
   'native.ui.host_authorization_required': 'Host authorization required',
   'native.ui.host_authoritative_records': 'Host-authoritative records',
   'native.ui.host_denied_list_query_body':

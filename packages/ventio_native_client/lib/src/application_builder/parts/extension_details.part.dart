@@ -1,5 +1,150 @@
 part of '../extension_studio_page.dart';
 
+class LocalApplicationPreviewPage extends StatelessWidget {
+  const LocalApplicationPreviewPage({
+    required this.store,
+    required this.applicationService,
+    required this.queue,
+    required this.moduleId,
+    required this.moduleName,
+    required this.moduleVersion,
+    required this.requiredApi,
+    required this.compatible,
+    required this.dependencyPreview,
+    required this.migrationWarnings,
+    required this.docTypes,
+    required this.scope,
+    super.key,
+  });
+
+  final LocalExtensionStore store;
+  final LocalApplicationService applicationService;
+  final LocalCommandQueue? queue;
+  final String moduleId;
+  final String moduleName;
+  final String moduleVersion;
+  final String requiredApi;
+  final bool compatible;
+  final LocalDependencyPreview dependencyPreview;
+  final List<String> migrationWarnings;
+  final List<Map<String, dynamic>> docTypes;
+  final RecordScope scope;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const VentioText('native.ui.preview_application')),
+    body: ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        Text(moduleName, style: Theme.of(context).textTheme.headlineMedium),
+        SelectableText('$moduleId · $moduleVersion'),
+        const SizedBox(height: 16),
+        _LocalOnlyNotice(
+          title: context.ventioText('native.ui.metadata_preview'),
+          body: context.ventioText('native.ui.form_preview_cannot_save'),
+          icon: Icons.visibility_outlined,
+        ),
+        const SizedBox(height: 16),
+        ListTile(
+          leading: Icon(
+            compatible ? Icons.check_circle_outline : Icons.error_outline,
+          ),
+          title: Text('Platform API: $requiredApi'),
+          subtitle: Text(
+            compatible
+                ? 'Compatible with $currentPlatformApiVersion'
+                : 'Requires $requiredApi; detected $currentPlatformApiVersion',
+          ),
+        ),
+        ListTile(
+          leading: Icon(
+            dependencyPreview.canActivate ? Icons.link : Icons.link_off,
+          ),
+          title: const VentioText('native.ui.dependency_preview'),
+          subtitle: Text(
+            dependencyPreview.canActivate
+                ? dependencyPreview.activationOrder.join(' → ')
+                : dependencyPreview.issues
+                      .map((issue) => '${issue.code}: ${issue.message}')
+                      .join('\n'),
+          ),
+        ),
+        if (migrationWarnings.isEmpty)
+          const ListTile(
+            leading: Icon(Icons.check_circle_outline),
+            title: Text('Migration preview'),
+            subtitle: Text('No schema migration warnings.'),
+          )
+        else
+          for (final warning in migrationWarnings)
+            ListTile(
+              leading: const Icon(Icons.warning_amber_outlined),
+              title: const Text('Migration warning'),
+              subtitle: Text(warning),
+            ),
+        const Divider(),
+        for (final metadata in docTypes)
+          Card(
+            child: ListTile(
+              leading: Icon(
+                _generatedPageIcon(
+                  (metadata['ui'] as Map?)?['pageIcon'] as String?,
+                ),
+              ),
+              title: Text(
+                metadata['label'] as String? ?? metadata['name'] as String,
+              ),
+              subtitle: Text('${metadata['name']} · generated list and form'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (context) => DynamicDocTypePage(
+                    store: store,
+                    applicationService: applicationService,
+                    queue: queue,
+                    moduleId: moduleId,
+                    metadata: metadata,
+                    scope: scope,
+                    previewOnly: true,
+                    previewValues: _syntheticPreviewValues(metadata),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+Map<String, dynamic> _syntheticPreviewValues(Map<String, dynamic> metadata) {
+  final result = <String, dynamic>{};
+  final fields = metadata['fields'];
+  if (fields is! List) return result;
+  for (final raw in fields.whereType<Map>()) {
+    final name = raw['name'];
+    if (name is! String) continue;
+    final defaultValue = raw['defaultValue'];
+    if (raw.containsKey('defaultValue')) {
+      result[name] = defaultValue;
+      continue;
+    }
+    result[name] = switch (raw['type']) {
+      'text' ||
+      'long_text' ||
+      'email' ||
+      'url' => 'Sample ${raw['label'] ?? name}',
+      'integer' => 3,
+      'decimal' => 12.5,
+      'boolean' => true,
+      'enum' => (raw['enumValues'] as List?)?.firstOrNull,
+      'table' => const <Object>[],
+      _ => null,
+    };
+  }
+  return result;
+}
+
 class ExtensionDetailsPage extends StatefulWidget {
   const ExtensionDetailsPage({
     required this.store,
@@ -189,6 +334,59 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
         ),
       ),
     );
+  }
+
+  Future<void> _previewApplication() async {
+    final extension = _extension;
+    if (extension == null || _docTypes.isEmpty) return;
+    try {
+      final package = await _applications.exportLocalPackage(widget.moduleId);
+      final bundle = _applications.parseLocalPackage(package);
+      final compatible =
+          compareSemver(
+            currentPlatformApiVersion,
+            bundle.manifest.minPlatformApi,
+          ) >=
+          0;
+      final dependency = await _applications.previewDependencyActivation(
+        widget.moduleId,
+        dependencies: bundle.dependencyVersions,
+      );
+      final migrationWarnings = <String>[];
+      for (final metadata in _docTypes) {
+        final preview = await _applications.previewDocTypeUpgrade(metadata);
+        if (preview.blockingReasons.isNotEmpty ||
+            preview.addedFields.isNotEmpty ||
+            preview.removedFields.isNotEmpty ||
+            preview.typeChanges.isNotEmpty ||
+            preview.constraintChanges.isNotEmpty) {
+          migrationWarnings.add(
+            '${metadata['name']}: ${[...preview.blockingReasons, if (preview.addedFields.isNotEmpty) 'Added fields: ${preview.addedFields.join(', ')}', if (preview.removedFields.isNotEmpty) 'Removed fields: ${preview.removedFields.join(', ')}', ...preview.typeChanges, ...preview.constraintChanges].join('; ')}',
+          );
+        }
+      }
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (context) => LocalApplicationPreviewPage(
+            store: widget.store,
+            applicationService: _applications,
+            queue: widget.queue,
+            moduleId: widget.moduleId,
+            moduleName: bundle.manifest.displayName,
+            moduleVersion: bundle.version,
+            requiredApi: bundle.manifest.minPlatformApi,
+            compatible: compatible,
+            dependencyPreview: dependency,
+            migrationWarnings: migrationWarnings,
+            docTypes: bundle.docTypeJson,
+            scope: widget.scope,
+          ),
+        ),
+      );
+    } catch (error) {
+      if (mounted) _message('Preview could not be prepared: $error');
+    }
   }
 
   Future<void> _exportBundle() async {
@@ -493,6 +691,17 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                     _extensionHeader(extension),
                     const SizedBox(height: 24),
                     _versionHistoryCard(extension),
+                    const SizedBox(height: 24),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FilledButton.icon(
+                        onPressed: _busy ? null : _previewApplication,
+                        icon: const Icon(Icons.preview_outlined),
+                        label: const VentioText(
+                          'native.ui.preview_application',
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 24),
                     if (_dependencyPreview case final dependencyPreview?) ...[
                       _dependencyPreviewCard(dependencyPreview),
