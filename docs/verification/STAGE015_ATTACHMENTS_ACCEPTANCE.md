@@ -1,6 +1,6 @@
 # Stage 015 — Files and attachments
 
-Status: All seven acceptance assertions pass on the integrated local branch. The verified implementation checkpoint is being committed and pushed; the dashboard will record its exact SHA after Git confirms it.
+Status: **AUTO-VERIFIED** on the integrated Windows branch. All seven acceptance assertions pass. The verified implementation checkpoint `99f47462998cba99a4b1bb973b821cad2eb6a338` was pushed normally; local and remote branch heads matched after the push, and `origin/main` remained `10479eb7b017b91b0952b43dc7a95bd1031457ee`.
 
 Roadmap reference 13, Essential, LOCAL. Prerequisites S003 and S004 are AUTO-VERIFIED. Authoritative specification: `VENTIO_ROADMAP.md`, Stage 015.
 
@@ -47,3 +47,5 @@ Earlier failed attempts and their corrections remain in the evidence directory. 
 - The project owner's human acceptance remains outstanding and is not represented by these automated checks.
 
 The original worker handoff and owner-run results are retained as historical records: `docs/evidence/stage015/2026-11-29/owner-verification-pending.md` and `windows-focused-results.md`. The lead's machine-readable final summary is `lead-windows-acceptance-summary.json`.
+
+Git checkpoint evidence: `docs/evidence/stage015/2026-11-29/git-remote-checkpoint.log`.

@@ -3,16 +3,17 @@
   "stage": "015",
   "name": "Files and attachments",
   "scope": "Local",
-  "status": "ACCEPTANCE_PASS_CHECKPOINT_PENDING",
-  "verified_at": "2026-11-29T02:14:36+02:00",
+  "status": "AUTO-VERIFIED",
+  "verified_at": "2026-11-29T02:22:31+02:00",
   "branch": "codex/stage000-control-center",
   "branch_base_commit": "f9d7da6f5613cc26434816ca99aae02deee58b35",
   "authoritative_worker_commit": "1790de1499f5988a1f253c921b8dcba30631700c",
   "git_checkpoint": {
-    "local_commit": null,
-    "remote_commit": null,
+    "local_commit": "99f47462998cba99a4b1bb973b821cad2eb6a338",
+    "remote_commit": "99f47462998cba99a4b1bb973b821cad2eb6a338",
     "remote_main_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
-    "status": "PENDING_COMMIT_AND_PUSH"
+    "status": "PUSHED_AND_VERIFIED",
+    "evidence": "git-remote-checkpoint.log"
   },
   "acceptance_assertions": [
     {
@@ -26,12 +27,16 @@
     {
       "id": "S015-AC02",
       "status": "PASS",
-      "evidence": ["lead-windows-attachment-tests-final-3.log"]
+      "evidence": [
+        "lead-windows-attachment-tests-final-3.log"
+      ]
     },
     {
       "id": "S015-AC03",
       "status": "PASS",
-      "evidence": ["lead-windows-attachment-tests-final-3.log"],
+      "evidence": [
+        "lead-windows-attachment-tests-final-3.log"
+      ],
       "future_regression_obligation": "Rerun role/record authorization coverage after Stage 042; reopen S015 if any check regresses."
     },
     {
@@ -45,7 +50,9 @@
     {
       "id": "S015-AC05",
       "status": "PASS",
-      "evidence": ["lead-windows-attachment-tests-final-3.log"]
+      "evidence": [
+        "lead-windows-attachment-tests-final-3.log"
+      ]
     },
     {
       "id": "S015-AC06",
@@ -105,7 +112,8 @@
     "Verification used temporary local files and disposable SQLite databases; no production data, installation, service, network setting or OS setting was changed.",
     "The Windows integration ran before a final service change that only retains the cleanup journal when record deletion reports an error. That changed branch was then exercised by a real SQLite trigger test included in the final 22-test suite; the successful Windows delete path was unchanged.",
     "No full platform regression or Windows Release build was run under the approved optimized policy.",
-    "No manual owner acceptance or usability evaluation is claimed."
+    "No manual owner acceptance or usability evaluation is claimed.",
+    "The implementation checkpoint was committed and pushed normally; local and origin branch heads matched at 99f47462998cba99a4b1bb973b821cad2eb6a338, and origin/main remained unchanged at 10479eb7b017b91b0952b43dc7a95bd1031457ee. No force push or protection bypass."
   ],
   "limitations": [
     "The UI accepts explicit absolute paths instead of using a graphical file picker.",
