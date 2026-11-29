@@ -2272,6 +2272,21 @@ void main() {
           definition.namingSeries!.formatNumber(1000000) == 'MR-1000000',
       'Official number formatting did not pad without truncating',
     );
+    check(
+      definition.namingSeries!.provisionalName('legacy-1') == 'LOCAL-legacy-1',
+      'A genuine provisional document name was changed',
+    );
+    final reservedLocalPrefix = changed(valid)
+      ..['naming'] = {
+        'seriesId': 'maintenance-request',
+        'field': 'documentNumber',
+        'prefix': 'LOCAL-',
+        'padding': 6,
+      };
+    checkThrows(
+      () => DocTypeDefinition.fromJson(reservedLocalPrefix),
+      'The reserved provisional prefix was accepted as an official series',
+    );
     checkThrows(
       () => definition.namingSeries!.formatNumber(0),
       'Zero or negative series values were accepted',

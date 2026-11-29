@@ -480,6 +480,44 @@ void main() {
     );
   });
 
+  test(
+    'preview and allocation agree when the next candidate is occupied',
+    () async {
+      final occupied = await create('occupied-preview-candidate');
+      expect(occupied.values['documentNumber'], 'INV-2026-01-0001');
+
+      final db = await databaseFactoryFfi.openDatabase(
+        path,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      try {
+        await db.delete(
+          'local_numbering_counters',
+          where: 'module_id = ? AND doctype_name = ?',
+          whereArgs: ['com.example.numbering', 'Invoice'],
+        );
+      } finally {
+        await db.close();
+      }
+
+      final firstPreview = await store.previewDocumentNumber(
+        moduleId: 'com.example.numbering',
+        docTypeName: 'Invoice',
+        scope: _scope,
+      );
+      final repeatedPreview = await store.previewDocumentNumber(
+        moduleId: 'com.example.numbering',
+        docTypeName: 'Invoice',
+        scope: _scope,
+      );
+      expect(firstPreview, 'INV-2026-01-0002');
+      expect(repeatedPreview, firstPreview);
+
+      final allocated = await create('after-occupied-preview-candidate');
+      expect(allocated.values['documentNumber'], firstPreview);
+    },
+  );
+
   test('S014-AC13 reset periods require distinguishing date components', () {
     expect(
       () => DocumentNamingSeries.fromJson({

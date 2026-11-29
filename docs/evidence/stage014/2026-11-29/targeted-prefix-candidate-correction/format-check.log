@@ -1,0 +1,6 @@
+Native package: dart format --output=none --set-exit-if-changed lib/src/application_manager/parts/local_numbering.part.dart test/application_manager/stage014_numbering_test.dart
+Formatted 2 files (0 changed) in 0.03 seconds.
+Native EXIT_CODE=0
+Core package: dart format --output=none --set-exit-if-changed lib/src/metadata.dart test/all_tests.dart
+Formatted 2 files (0 changed) in 0.05 seconds.
+Core EXIT_CODE=0

@@ -790,6 +790,12 @@ class DocumentNamingSeries {
     final seriesId = requireString(json, 'seriesId');
     final field = requireString(json, 'field');
     final prefix = requireString(json, 'prefix');
+    if (prefix.startsWith('LOCAL-')) {
+      throw const ContractError(
+        'INVALID_NAMING_SERIES',
+        'The LOCAL- prefix is reserved for provisional document names.',
+      );
+    }
     final padding = requireInt(json, 'padding', min: 1);
     final dateFormat = optionalString(json, 'dateFormat');
     final resetPolicy = optionalString(json, 'resetPolicy') ?? 'never';

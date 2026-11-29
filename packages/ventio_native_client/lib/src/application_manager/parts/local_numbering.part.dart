@@ -30,6 +30,55 @@ String _numberingFingerprint(DocumentNamingSeries series) => canonicalJson({
   'scope': series.scope,
 });
 
+Future<int> _selectAvailableNumber(
+  DatabaseExecutor executor, {
+  required DocumentNamingSeries series,
+  required String moduleId,
+  required String docTypeName,
+  required RecordScope scope,
+  required DateTime at,
+  required int candidate,
+}) async {
+  final maximum = pow(10, series.padding).toInt() - 1;
+  final existing = await executor.query(
+    _recordsTable,
+    columns: const ['organization_id', 'company_id', 'branch_id', 'data_json'],
+    where: 'module_id = ? AND doctype_name = ? AND is_deleted = 0',
+    whereArgs: [moduleId, docTypeName],
+  );
+  bool isUsed(int number) {
+    final display = series.formatNumber(number, date: at);
+    return existing.any((row) {
+      final sameScope = switch (series.scope) {
+        'organization' => row['organization_id'] == scope.organizationId,
+        'company' =>
+          row['organization_id'] == scope.organizationId &&
+              row['company_id'] == scope.companyId,
+        'branch' =>
+          row['organization_id'] == scope.organizationId &&
+              row['company_id'] == scope.companyId &&
+              row['branch_id'] == scope.branchId,
+        _ => true,
+      };
+      if (!sameScope) return false;
+      final values = jsonDecode(row['data_json']! as String);
+      final value = values is Map ? values[series.field] : null;
+      return value is String && !value.startsWith('LOCAL-') && value == display;
+    });
+  }
+
+  while (candidate <= maximum && isUsed(candidate)) {
+    candidate++;
+  }
+  if (candidate > maximum) {
+    throw const ExtensionStoreException(
+      'NUMBERING_SEQUENCE_EXHAUSTED',
+      'The configured document number sequence is exhausted.',
+    );
+  }
+  return candidate;
+}
+
 extension LocalNumbering on LocalExtensionStore {
   Future<void> _validateNumberingHistory(
     DatabaseExecutor executor, {
@@ -294,7 +343,6 @@ extension LocalNumbering on LocalExtensionStore {
       limit: 1,
     );
     var number = rows.isEmpty ? 1 : rows.single['next_value']! as int;
-    final maximum = pow(10, series.padding).toInt() - 1;
     await _validateNumberingHistory(
       transaction,
       series: series,
@@ -302,47 +350,15 @@ extension LocalNumbering on LocalExtensionStore {
       docTypeName: docTypeName,
     );
     // Legacy records and allocations from earlier periods can predate this counter.
-    // Never issue an identical display value within the declared scope.
-    final existing = await transaction.query(
-      _recordsTable,
-      columns: const [
-        'organization_id',
-        'company_id',
-        'branch_id',
-        'data_json',
-      ],
-      where: 'module_id = ? AND doctype_name = ? AND is_deleted = 0',
-      whereArgs: [moduleId, docTypeName],
+    number = await _selectAvailableNumber(
+      transaction,
+      series: series,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+      at: at,
+      candidate: number,
     );
-    bool isUsed(int candidate) {
-      final display = series.formatNumber(candidate, date: at);
-      return existing.any((row) {
-        final sameScope = switch (series.scope) {
-          'organization' => row['organization_id'] == scope.organizationId,
-          'company' =>
-            row['organization_id'] == scope.organizationId &&
-                row['company_id'] == scope.companyId,
-          'branch' =>
-            row['organization_id'] == scope.organizationId &&
-                row['company_id'] == scope.companyId &&
-                row['branch_id'] == scope.branchId,
-          _ => true,
-        };
-        if (!sameScope) return false;
-        final values = jsonDecode(row['data_json']! as String);
-        return values is Map && values[series.field] == display;
-      });
-    }
-
-    while (number <= maximum && isUsed(number)) {
-      number++;
-    }
-    if (number > maximum) {
-      throw const ExtensionStoreException(
-        'NUMBERING_SEQUENCE_EXHAUSTED',
-        'The configured document number sequence is exhausted.',
-      );
-    }
     if (rows.isNotEmpty && rows.single['config_fingerprint'] != fingerprint) {
       throw const ExtensionStoreException(
         'NUMBERING_CONFIGURATION_CONFLICT',
@@ -416,7 +432,15 @@ extension LocalNumbering on LocalExtensionStore {
         'The numbering configuration changed after values were allocated.',
       );
     }
-    return rows.isEmpty ? 1 : rows.single['next_value']! as int;
+    return _selectAvailableNumber(
+      executor,
+      series: series,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+      at: at,
+      candidate: rows.isEmpty ? 1 : rows.single['next_value']! as int,
+    );
   }
 
   /// Shows the next local number without advancing its persistent counter.
@@ -441,13 +465,6 @@ extension LocalNumbering on LocalExtensionStore {
       scope: scope,
       at: now,
     );
-    final maximum = pow(10, series.padding).toInt() - 1;
-    if (next > maximum) {
-      throw const ExtensionStoreException(
-        'NUMBERING_SEQUENCE_EXHAUSTED',
-        'The configured document number sequence is exhausted.',
-      );
-    }
     return series.formatNumber(next, date: now);
   }
 }
