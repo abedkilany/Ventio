@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-29T09:33:45.570+02:00",
+  "updated_at": "2026-11-29T09:37:39.473+02:00",
   "active_stage": "010",
-  "active_task": "Both cloud deliveries received; source review and coordinated SQLite migration pending",
-  "next_action": "Review S010/S014; integrate shared version-17 migrations and verify upgrades/fresh installs on Windows before closure.",
+  "active_task": "Independent source review found S010 package/identity issues and S014 numbering collision risks",
+  "next_action": "Owner launches corrective tasks on original worker branches; review corrected evidence before coordinated migration integration.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -791,10 +791,10 @@
       ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Independent source review, coordinated schema integration and Windows focused verification.",
+      "next_action": "Source review: ExtensionBundle strict DocType whitelist omits relationships (exportBundle preserves it); link/declaration queries omit source DocType identity even though IDs are validated per declaration list; removeRelationshipLink does not validate endpoints. Correct and test before integration.",
       "result_ref": "docs/verification/STAGE010_RELATIONSHIPS_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T09:33:45.570+02:00",
-      "assignment_status": "DELIVERED_REVIEW_PENDING"
+      "updated_at": "2026-11-29T09:37:39.473+02:00",
+      "assignment_status": "CORRECTION_REQUIRED"
     },
     {
       "id": "011",
@@ -1038,10 +1038,10 @@
       ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Independent source review, coordinated schema integration and Windows focused verification.",
+      "next_action": "Source review: resetPolicy independent of dateFormat permits duplicate display numbers across periods; configuration fingerprint query partitions by series_id, so new series ID can bypass existing-counter guard. Verify legacy/migration and scope-aware uniqueness. Correct and test before integration.",
       "result_ref": "docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T09:33:45.570+02:00",
-      "assignment_status": "DELIVERED_REVIEW_PENDING"
+      "updated_at": "2026-11-29T09:37:39.473+02:00",
+      "assignment_status": "CORRECTION_REQUIRED"
     },
     {
       "id": "015",
@@ -4947,6 +4947,20 @@
   ],
   "issues": [
     {
+      "stage": "014",
+      "title": "Independent review findings — correction required",
+      "status": "OPEN",
+      "detail": "Source review: resetPolicy independent of dateFormat permits duplicate display numbers across periods; configuration fingerprint query partitions by series_id, so new series ID can bypass existing-counter guard. Verify legacy/migration and scope-aware uniqueness. Correct and test before integration.",
+      "evidence": "60c9e630c2d8320132d48712513aafbaa9be9aae: metadata.dart:725–840; local_numbering.part.dart:126–228; local_extension_store.dart:2630–2710."
+    },
+    {
+      "stage": "010",
+      "title": "Independent review findings — correction required",
+      "status": "OPEN",
+      "detail": "Source review: ExtensionBundle strict DocType whitelist omits relationships (exportBundle preserves it); link/declaration queries omit source DocType identity even though IDs are validated per declaration list; removeRelationshipLink does not validate endpoints. Correct and test before integration.",
+      "evidence": "98321262d0c8ff42988ee2c19281891d97c3a909: extension_bundle.dart:130–165; local_extension_store.dart:1080–1160; extension_store_relationships.part.dart."
+    },
+    {
       "stage": "010",
       "title": "Parallel S010/S014 SQLite schema version 17 overlap",
       "status": "OPEN",
@@ -5207,6 +5221,18 @@
     }
   ],
   "events": [
+    {
+      "at": "2026-11-29T09:37:39.473+02:00",
+      "stage": "014",
+      "kind": "review-finding",
+      "summary": "Source review: resetPolicy independent of dateFormat permits duplicate display numbers across periods; configuration fingerprint query partitions by series_id, so new series ID can bypass existing-counter guard. Verify legacy/migration and scope-aware uniqueness. Correct and test before integration."
+    },
+    {
+      "at": "2026-11-29T09:37:39.473+02:00",
+      "stage": "010",
+      "kind": "review-finding",
+      "summary": "Source review: ExtensionBundle strict DocType whitelist omits relationships (exportBundle preserves it); link/declaration queries omit source DocType identity even though IDs are validated per declaration list; removeRelationshipLink does not validate endpoints. Correct and test before integration."
+    },
     {
       "at": "2026-11-29T09:33:45.570+02:00",
       "stage": "014",
@@ -7673,15 +7699,15 @@
     },
     "cloud_worker": {
       "name": "Cloud 1",
-      "status": "PENDING_INTEGRATION",
-      "status_label": "تم التسليم — المراجعة معلقة",
+      "status": "CORRECTION_REQUIRED",
+      "status_label": "تصحيحات مطلوبة — لم تُرسل بعد",
       "status_tone": "warn",
       "stage": "010",
       "assignment": "S010 relationships — planned, not launched",
-      "current_task": "Worker reports 12/12 S010 tests, 82/82 focused regressions, clean analyzer/formatter; broad Builder 43 pass, 1 failure reproduced on unchanged base. Windows and review pending.",
+      "current_task": "Source review: ExtensionBundle strict DocType whitelist omits relationships (exportBundle preserves it); link/declaration queries omit source DocType identity even though IDs are validated per declaration list; removeRelationshipLink does not validate endpoints. Correct and test before integration.",
       "branch": "codex/cloud1-s010-relationships",
       "commit": "98321262d0c8ff42988ee2c19281891d97c3a909",
-      "last_activity": "2026-11-29T09:33:45.570+02:00"
+      "last_activity": "2026-11-29T09:37:39.473+02:00"
     },
     "chatgpt_worker": {
       "name": "ChatGPT — Project Lead",
@@ -7690,11 +7716,11 @@
       "status_label": "مراجعة التسليم والدمج",
       "stage": "010",
       "assignment": "S011 and S012 source audit and preparation",
-      "current_task": "Review S010/S014; integrate shared version-17 migrations and verify upgrades/fresh installs on Windows before closure.",
+      "current_task": "Owner launches corrective tasks on original worker branches; review corrected evidence before coordinated migration integration.",
       "branch": "codex/stage000-control-center",
       "commit": "1300992914bf546412c24ee6510d21c888eb3582",
       "planned_base": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-      "last_activity": "2026-11-29T09:33:45.570+02:00",
+      "last_activity": "2026-11-29T09:37:39.473+02:00",
       "dependencies": "S011: S003/S005/S010; S012: S010.",
       "acceptance_criteria": [],
       "observed_head": "1790de1499f5988a1f253c921b8dcba30631700c",
@@ -7702,31 +7728,31 @@
     },
     "cloud2": {
       "name": "Cloud 2",
-      "status": "PENDING_INTEGRATION",
+      "status": "CORRECTION_REQUIRED",
       "status_tone": "warn",
       "stage": "014",
       "assignment": "S014 automatic numbering — planned, not launched",
-      "current_task": "Worker reports 164 passing checks, no failures or skips in reported final suites; 12 acceptance assertions, clean analyzers/formatter. Windows and review pending.",
-      "last_activity": "2026-11-29T09:33:45.570+02:00",
+      "current_task": "Source review: resetPolicy independent of dateFormat permits duplicate display numbers across periods; configuration fingerprint query partitions by series_id, so new series ID can bypass existing-counter guard. Verify legacy/migration and scope-aware uniqueness. Correct and test before integration.",
+      "last_activity": "2026-11-29T09:37:39.473+02:00",
       "branch": "codex/cloud2-s014-numbering",
-      "status_label": "تم التسليم — المراجعة معلقة",
+      "status_label": "تصحيحات مطلوبة — لم تُرسل بعد",
       "commit": "60c9e630c2d8320132d48712513aafbaa9be9aae"
     }
   },
   "pending_integrations": [
     {
       "stage": "010",
-      "status": "DELIVERED_REVIEW_PENDING",
+      "status": "CORRECTION_REQUIRED",
       "branch": "codex/cloud1-s010-relationships",
       "commit": "98321262d0c8ff42988ee2c19281891d97c3a909",
-      "detail": "Worker reports 12/12 S010 tests, 82/82 focused regressions, clean analyzer/formatter; broad Builder 43 pass, 1 failure reproduced on unchanged base. Windows and review pending."
+      "detail": "Source review: ExtensionBundle strict DocType whitelist omits relationships (exportBundle preserves it); link/declaration queries omit source DocType identity even though IDs are validated per declaration list; removeRelationshipLink does not validate endpoints. Correct and test before integration."
     },
     {
       "stage": "014",
-      "status": "DELIVERED_REVIEW_PENDING",
+      "status": "CORRECTION_REQUIRED",
       "branch": "codex/cloud2-s014-numbering",
       "commit": "60c9e630c2d8320132d48712513aafbaa9be9aae",
-      "detail": "Worker reports 164 passing checks, no failures or skips in reported final suites; 12 acceptance assertions, clean analyzers/formatter. Windows and review pending."
+      "detail": "Source review: resetPolicy independent of dateFormat permits duplicate display numbers across periods; configuration fingerprint query partitions by series_id, so new series ID can bypass existing-counter guard. Verify legacy/migration and scope-aware uniqueness. Correct and test before integration."
     }
   ],
   "parallel_metrics": {
