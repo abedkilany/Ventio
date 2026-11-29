@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-29T02:37:52+02:00",
+  "updated_at": "2026-11-29T02:45:37.245+02:00",
   "active_stage": "009",
-  "active_task": "Merged S009: 81/81 tests passed; final Core formatter correction pending",
-  "next_action": "Correct formatting in metadata.dart and extension_bundle.dart, verify formatting-only diff and Core analyzer/affected tests, then close S009.",
+  "active_task": "S009 AUTO-VERIFIED; preparing parallel Cloud 1 S010 and Cloud 2 S014",
+  "next_action": "S009 closed. Cloud 1 S010 and Cloud 2 S014 may be assigned from the verified integration head. Human acceptance deferred.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -680,8 +680,8 @@
       "classification": "Essential",
       "group": 1,
       "order": 9,
-      "status": "TESTING",
-      "evidence": "Windows isolated 59/59; merged Windows 81/81, native analyzer clean, diff check clean. Merge pushed. Two Core files fail formatting; final closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "S009 integrated and automatically verified: 81/81 native Windows integration tests, 86/86 Core tests, clean analyzers, final formatter passed; formatting checkpoint pushed.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -723,15 +723,15 @@
         {
           "id": "S009-AC06",
           "name": "Stage-specific persistence/reopen/rollback, regression, analyzer, formatter and Git checks pass with recorded counts",
-          "status": "FAILED",
-          "evidence": "docs/evidence/stage009/2026-11-29/windows-integration-results.md: 81/81, native analyzer and diff passed; format failed in two Core files."
+          "status": "PASS",
+          "evidence": "docs/evidence/stage009/2026-11-29/windows-final-closure.md; Windows integration, Core suite, analyzer, formatter and Git evidence."
         }
       ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Correct formatting in metadata.dart and extension_bundle.dart, verify formatting-only diff and Core analyzer/affected tests, then close S009.",
-      "result_ref": "docs/evidence/stage009/2026-11-29/windows-integration-results.md",
-      "updated_at": "2026-11-29T02:37:52+02:00"
+      "next_action": "S009 closed. Cloud 1 S010 and Cloud 2 S014 may be assigned from the verified integration head. Human acceptance deferred.",
+      "result_ref": "docs/evidence/stage009/2026-11-29/windows-final-closure.md",
+      "updated_at": "2026-11-29T02:45:37.245+02:00"
     },
     {
       "id": "010",
@@ -3204,13 +3204,46 @@
     }
   ],
   "tests": {
-    "passed": 81,
+    "passed": 86,
     "failed": 0,
     "skipped": 0,
-    "total": 81,
-    "run_id": "S009 + S015 Windows integration"
+    "total": 86,
+    "run_id": "S009 Core Windows suite (latest test run)"
   },
   "runs": [
+    {
+      "stage": "009",
+      "command": "dart format --output=none --set-exit-if-changed (2 Core files)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": null,
+      "detail": "0 changed; exact blobs verified.",
+      "time": "2026-11-29T02:45:37.245+02:00"
+    },
+    {
+      "stage": "009",
+      "command": "dart run test/all_tests.dart",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "docs/evidence/stage009/2026-11-29/windows-final-closure.md",
+      "time": "2026-11-29T02:45:37.245+02:00"
+    },
+    {
+      "stage": "009",
+      "command": "dart analyze (Core)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": null,
+      "detail": "No issues found.",
+      "time": "2026-11-29T02:45:37.245+02:00"
+    },
     {
       "stage": "009",
       "command": "dart format --output=none --set-exit-if-changed (5 Dart files)",
@@ -4711,9 +4744,9 @@
     {
       "stage": "009",
       "title": "Two Core files fail merged Windows formatter gate",
-      "status": "OPEN",
-      "detail": "Correct formatting before AUTO-VERIFIED; functional tests passed.",
-      "evidence": "docs/evidence/stage009/2026-11-29/windows-integration-results.md"
+      "status": "RESOLVED",
+      "detail": "Correct formatting before AUTO-VERIFIED; functional tests passed. Final formatter check passed; exact formatted blobs published.",
+      "evidence": "docs/evidence/stage009/2026-11-29/windows-final-closure.md"
     },
     {
       "title": "Child-grid Boolean test target is outside the hit-test viewport",
@@ -4962,6 +4995,12 @@
     }
   ],
   "events": [
+    {
+      "at": "2026-11-29T02:45:37.245+02:00",
+      "stage": "009",
+      "kind": "acceptance-completed",
+      "summary": "S009 integrated and automatically verified: 81/81 native Windows integration tests, 86/86 Core tests, clean analyzers, final formatter passed; formatting checkpoint pushed."
+    },
     {
       "at": "2026-11-29T02:37:52+02:00",
       "stage": "009",
@@ -6117,6 +6156,17 @@
     }
   ],
   "checkpoints": [
+    {
+      "stage": "009",
+      "title": "S009 verified integration and formatting checkpoint",
+      "status": "PUSHED",
+      "branch": "codex/stage000-control-center",
+      "base_commit": "887f96fce06706b8554ac26b4e56525ad6fa27d9",
+      "local_commit": "1300992914bf546412c24ee6510d21c888eb3582",
+      "remote_commit": "1300992914bf546412c24ee6510d21c888eb3582",
+      "updated_at": "2026-11-29T02:45:37.245+02:00",
+      "evidence": "docs/evidence/stage009/2026-11-29/windows-final-closure.md"
+    },
     {
       "stage": "009",
       "title": "S009 merge pushed; formatter gate pending",
@@ -7393,15 +7443,15 @@
     },
     "cloud_worker": {
       "name": "Cloud 1",
-      "status": "INTEGRATED",
-      "status_label": "S009 مدمجة — التنسيق معلق",
-      "status_tone": "warn",
-      "stage": "009",
-      "assignment": "S009 constraints and uniqueness",
-      "current_task": "Cloud delivery integrated; awaiting final local format gate.",
-      "branch": "codex/cloud1-s009-constraints",
-      "commit": "3ae66d56e67c35368b1e5c808dacdbea89b76ce5",
-      "last_activity": "2026-11-29T02:37:52+02:00"
+      "status": "READY_NOT_LAUNCHED",
+      "status_label": "S010 جاهزة — لم تُطلق",
+      "status_tone": "info",
+      "stage": "010",
+      "assignment": "S010 relationships — planned, not launched",
+      "current_task": "Await explicit task launch.",
+      "branch": "codex/cloud1-s010-relationships",
+      "commit": null,
+      "last_activity": "2026-11-29T02:45:37.245+02:00"
     },
     "chatgpt_worker": {
       "name": "ChatGPT — Project Lead",
@@ -7410,11 +7460,11 @@
       "status_label": "إدارة المشروع والتكامل",
       "stage": "009",
       "assignment": "Review and close S009; coordinate two Cloud workers.",
-      "current_task": "Correct formatting in metadata.dart and extension_bundle.dart, verify formatting-only diff and Core analyzer/affected tests, then close S009.",
+      "current_task": "S009 verified; prepare S010/S014 parallel assignments.",
       "branch": "codex/stage000-control-center",
-      "commit": "b0c6bccb4c4335e1aabfe894d0b06ddeb96f1bb5",
+      "commit": "1300992914bf546412c24ee6510d21c888eb3582",
       "planned_base": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-      "last_activity": "2026-11-29T02:37:52+02:00",
+      "last_activity": "2026-11-29T02:45:37.245+02:00",
       "dependencies": "S003 and S004 are AUTO-VERIFIED at the exact base commit.",
       "acceptance_criteria": [
         {
@@ -7462,55 +7512,43 @@
       "status_tone": "info",
       "stage": "014",
       "assignment": "S014 automatic numbering — planned, not launched",
-      "current_task": "Wait for S009 closure and exact base.",
-      "last_activity": "2026-11-29T02:37:52+02:00"
+      "current_task": "Await explicit task launch.",
+      "last_activity": "2026-11-29T02:45:37.245+02:00",
+      "branch": "codex/cloud2-s014-numbering"
     }
   },
-  "pending_integrations": [
-    {
-      "stage": "009",
-      "status": "MERGED_FORMAT_CORRECTION_PENDING",
-      "branch": "codex/stage000-control-center",
-      "commit": "b0c6bccb4c4335e1aabfe894d0b06ddeb96f1bb5",
-      "detail": "Windows isolated 59/59; merged Windows 81/81, native analyzer clean, diff check clean. Merge pushed. Two Core files fail formatting; final closure pending."
-    }
-  ],
+  "pending_integrations": [],
   "parallel_metrics": {
     "stage_started_at": "2026-11-29T01:00:38+02:00",
-    "completed_local_stages": 10,
+    "completed_local_stages": 11,
     "total_local_stages": 99,
     "cloud_stage_started_at": null,
     "cloud_stage_completed_at": "2026-11-29T01:22:42+02:00",
     "chatgpt_stage_reserved_at": "2026-11-29T00:36:00+02:00"
   },
   "last_test_counts": {
-    "passed": 81,
+    "passed": 86,
     "failed": 0,
     "skipped": 0,
-    "total": 81,
+    "total": 86,
     "exit_code": 0,
-    "command": "flutter test --no-pub [S009, extension store, attachments]",
-    "evidence": "docs/evidence/stage009/2026-11-29/windows-integration-results.md"
+    "command": "dart run test/all_tests.dart",
+    "evidence": "docs/evidence/stage009/2026-11-29/windows-final-closure.md"
   },
   "last_command": {
-    "command": "git push origin HEAD:refs/heads/codex/stage000-control-center",
+    "command": "dart format --output=none --set-exit-if-changed lib/src/metadata.dart lib/src/extension_bundle.dart",
+    "working_directory": "packages/ventio_core",
     "exit_code": 0,
-    "working_directory": "Ventio-Integration-S009",
-    "result": "Normal push succeeded; merge head confirmed. Format gate remains failed.",
-    "evidence": "docs/evidence/stage009/2026-11-29/windows-integration-results.md"
+    "result": "2 files, 0 changed; owner transcript. Exact formatted blobs published.",
+    "evidence": "docs/evidence/stage009/2026-11-29/windows-final-closure.md"
   },
   "git_checkpoint": {
-    "stage": "015",
+    "stage": "009",
     "local_branch": "codex/stage000-control-center",
-    "base_local_commit": "f9d7da6f5613cc26434816ca99aae02deee58b35",
-    "base_remote_commit": "f9d7da6f5613cc26434816ca99aae02deee58b35",
-    "local_commit": "99f47462998cba99a4b1bb973b821cad2eb6a338",
-    "remote_checkpoint_commit": "99f47462998cba99a4b1bb973b821cad2eb6a338",
-    "remote_main_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
+    "local_commit": "1300992914bf546412c24ee6510d21c888eb3582",
+    "remote_checkpoint_commit": "1300992914bf546412c24ee6510d21c888eb3582",
     "status": "PUSHED_AND_VERIFIED",
-    "pushed_at": "2026-11-29T02:22:31+02:00",
-    "latest_local_branch_head": "99f47462998cba99a4b1bb973b821cad2eb6a338",
-    "latest_remote_branch_head": "99f47462998cba99a4b1bb973b821cad2eb6a338",
-    "branch_head_status": "local_and_remote_match_at_S015_code_checkpoint_before_dashboard_closeout_commit"
+    "remote_main_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
+    "pushed_at": "2026-11-29T02:45:37.245+02:00"
   }
 }
