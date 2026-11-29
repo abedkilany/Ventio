@@ -61,7 +61,7 @@ dart format --output=none --set-exit-if-changed packages/ventio_native_client/li
 git diff --check
 ```
 
-The Windows issue will record the final commit SHA, S016, changed paths, these commands and expected assertions. Windows remains pending rather than passed.
+GitHub Windows verification issue: [#5](https://github.com/abedkilany/Ventio/issues/5). It records the final commit SHA, S016, changed paths, exact commands and expected assertions. Windows remains pending rather than passed.
 
 ## Limitations and later obligations
 
