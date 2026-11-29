@@ -43,9 +43,9 @@ Transcripts: `docs/evidence/stage026/2026-11-29/{test.log,analyze.log,format.log
 
 ## Windows verification and later obligations
 
-- **Windows-specific test command:** `flutter test test/application_builder/stage026_application_preview_test.dart --reporter expanded` from `packages/ventio_native_client`; expect 1 passed, 0 failed, 0 skipped. Also run the analyzer and formatter commands above. The stage issue will contain the checkpoint SHA and exact paths.
+- **Windows-specific test command:** `flutter test test/application_builder/stage026_application_preview_test.dart --reporter expanded` from `packages/ventio_native_client`; expect 1 passed, 0 failed, 0 skipped. Also run the analyzer and formatter commands above. Tracked at [issue #14](https://github.com/abedkilany/Ventio/issues/14), which contains the checkpoint SHA and exact paths.
 - Status is `WINDOWS_VERIFICATION_PENDING`; the Linux result does not claim Windows integration.
 - Migration preview is read-only. Revalidate the warning paths against S028/S029 upgrade/rollback and later permission-filtered metadata at S042.
 - No S010/S014 suite was reopened. No comprehensive suite or Windows Release build was run.
 
-**Checkpoint:** to be filled after commit.
+**Checkpoint:** `2dca6d342d960457fae3349faa9456c6e2a1e80a` (`feat(stage026): isolate declarative application previews`), pushed to `codex/cloud-implementation-through-s036`.

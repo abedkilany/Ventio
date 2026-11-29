@@ -29,7 +29,7 @@
 | S025 Application Installation | IMPLEMENTED_WINDOWS_PENDING | S025-AC01–AC06 Linux focused verified | `docs/verification/STAGE025_APPLICATION_INSTALLATION_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage025/2026-11-29/` | [#11](https://github.com/abedkilany/Ventio/issues/11) | `0fdef8607db8330c51d20ed7d65315ea3bc8057b` |
 | S019 Backup | IMPLEMENTED_WINDOWS_PENDING | S019-AC01–AC06 Linux focused verified | `docs/verification/STAGE019_LOCAL_BACKUP_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage019/2026-11-29/` | [#12](https://github.com/abedkilany/Ventio/issues/12) | `9bdc23e361e5e6869b0c19bdd8048df4b34e8bb3` |
 | S020 Restore | IMPLEMENTED_WINDOWS_PENDING | S020-AC01–AC07 Linux focused verified | `docs/verification/STAGE020_LOCAL_RESTORE_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage020/2026-11-29/` | [#13](https://github.com/abedkilany/Ventio/issues/13) | `0f6ba2c4b6eee92d983d149aa35f852ccbb648b4` |
-| S026 Application Preview | IMPLEMENTED_WINDOWS_PENDING | S026-AC01–AC05 Linux focused verified | `docs/verification/STAGE026_APPLICATION_PREVIEW_ACCEPTANCE.md`; `docs/evidence/stage026/2026-11-29/` | Windows issue to be filed with checkpoint | checkpoint below |
+| S026 Application Preview | IMPLEMENTED_WINDOWS_PENDING | S026-AC01–AC05 Linux focused verified | `docs/verification/STAGE026_APPLICATION_PREVIEW_ACCEPTANCE.md`; `docs/evidence/stage026/2026-11-29/` | Windows issue [#14](https://github.com/abedkilany/Ventio/issues/14) | `2dca6d342d960457fae3349faa9456c6e2a1e80a` |
 | S027 Sandbox | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S028 Application Updates | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S029 Update Rollback | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -180,9 +180,9 @@ Detailed per-stage records follow. Do not infer success from source inspection o
 - **Implementation:** Extension Details now opens a package-level preview showing compatibility, dependency resolution and schema migration impact. The generated list/form renderer receives synthetic records/values. Reference dropdowns never query live records in preview mode; form changes stay in page state, save is disabled and guarded, and number allocation/side effects are skipped.
 - **Changed paths:** `packages/ventio_native_client/lib/src/application_builder/parts/extension_details.part.dart`, `packages/ventio_native_client/lib/src/application_builder/parts/doctype_builder.part.dart`, `packages/ventio_native_client/lib/src/application_runtime/parts/dynamic_record_pages.part.dart`, `packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart`, and `packages/ventio_native_client/test/application_builder/stage026_application_preview_test.dart`.
 - **Commands/results:** focused widget+SQLite test 1/1; Native Client analyzer clean; five-file formatter check 0 changes; `git diff --check` clean. Exact transcripts are under `docs/evidence/stage026/2026-11-29/`.
-- **Windows:** pending; the targeted verification issue will be created after the code checkpoint is pushed.
+- **Windows:** pending targeted verification at [#14](https://github.com/abedkilany/Ventio/issues/14).
 - **Limitations/later obligations:** preview test verifies unchanged live records and hides real reference data; preview is in-memory and cannot save or enqueue commands. Revalidate migration warnings through S028/S029 and permission-filtered metadata at S042. Invalid/tampered package rejection remains covered by the S025 package gate; preview starts from a validated package.
-- **Stage checkpoint:** fill after checkpoint commit.
+- **Stage checkpoint:** `2dca6d342d960457fae3349faa9456c6e2a1e80a` (`feat(stage026): isolate declarative application previews`), pushed to `codex/cloud-implementation-through-s036`.
 
 ### Prerequisite baseline
 
