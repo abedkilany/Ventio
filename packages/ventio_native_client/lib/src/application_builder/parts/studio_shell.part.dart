@@ -878,10 +878,10 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
             bundle.manifest.minPlatformApi,
           ) >=
           0;
-      final dependencyPreview = await _applications.previewDependencyActivation(
-        bundle.moduleId,
-        dependencies: bundle.dependencyVersions,
+      final updatePreview = await _applications.previewLocalPackageUpdate(
+        localPackage,
       );
+      final dependencyPreview = updatePreview.dependencies;
       if (!mounted) return;
       final install = await showDialog<bool>(
         context: context,
@@ -901,6 +901,11 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                 ),
                 const SizedBox(height: 4),
                 SelectableText('${bundle.moduleId} · ${bundle.version}'),
+                if (updatePreview.installedVersion case final installedVersion?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text('Installed version: $installedVersion'),
+                  ),
                 const SizedBox(height: 12),
                 Text(
                   context.ventioText(
@@ -918,6 +923,16 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                       context.ventioText(
                         'native.ui.platform_compatibility_blocked',
                       ),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
+                for (final reason in updatePreview.blockingReasons)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      reason,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
                       ),
@@ -945,6 +960,17 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                 else
                   for (final issue in dependencyPreview.issues)
                     Text('${issue.code}: ${issue.message}'),
+                if (updatePreview.schemaChanges.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  const Text('Migration impact'),
+                  for (final entry in updatePreview.schemaChanges.entries)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        '${entry.key}: ${entry.value.currentVersion ?? 'new'} → ${entry.value.nextVersion}; ${entry.value.recordCount} records, ${entry.value.changedRecordCount} changed; ${[...entry.value.addedFields.map((field) => 'add $field'), ...entry.value.renamedFields, ...entry.value.removedFields.map((field) => 'remove $field'), ...entry.value.typeChanges, ...entry.value.constraintChanges].join(', ')}',
+                      ),
+                    ),
+                ],
                 const SizedBox(height: 12),
                 _LocalOnlyNotice(
                   title: context.ventioText(
@@ -972,7 +998,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
               child: const VentioText('native.ui.cancel'),
             ),
             FilledButton(
-              onPressed: dependencyPreview.canActivate && platformCompatible
+              onPressed: updatePreview.canInstall && platformCompatible
                   ? () => Navigator.pop(context, true)
                   : null,
               child: const VentioText('native.ui.install_on_this_device'),

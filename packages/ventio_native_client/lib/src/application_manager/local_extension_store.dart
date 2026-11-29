@@ -26,6 +26,7 @@ const _localUsersTable = 'local_users';
 const _localNumberingTable = 'local_numbering_counters';
 const _schemaMigrationHistoryTable = 'local_schema_migration_history';
 const _extensionVersionsTable = 'local_extension_versions';
+const _updateRecoveryTable = 'local_extension_update_recovery_points';
 const _maxHierarchyNodes = 10000;
 
 class LocalWorkspaceInfo {
@@ -81,6 +82,47 @@ class LocalSchemaChangePreview {
       changedRecordCount > 0;
 
   bool get canApply => blockingReasons.isEmpty;
+}
+
+class LocalPackageUpdatePreview {
+  const LocalPackageUpdatePreview({
+    required this.moduleId,
+    required this.installedVersion,
+    required this.packageVersion,
+    required this.dependencies,
+    required this.schemaChanges,
+    required this.blockingReasons,
+  });
+
+  final String moduleId;
+  final String? installedVersion;
+  final String packageVersion;
+  final LocalDependencyPreview dependencies;
+  final Map<String, LocalSchemaChangePreview> schemaChanges;
+  final List<String> blockingReasons;
+
+  bool get canInstall => blockingReasons.isEmpty && dependencies.canActivate;
+  bool get isUpdate => installedVersion != null;
+}
+
+class LocalExtensionUpdateRecoveryPoint {
+  const LocalExtensionUpdateRecoveryPoint({
+    required this.recoveryId,
+    required this.moduleId,
+    required this.fromVersion,
+    required this.toVersion,
+    required this.contentSha256,
+    required this.snapshot,
+    required this.createdAtUtc,
+  });
+
+  final String recoveryId;
+  final String moduleId;
+  final String fromVersion;
+  final String toVersion;
+  final String contentSha256;
+  final Map<String, dynamic> snapshot;
+  final DateTime createdAtUtc;
 }
 
 class LocalSchemaMigrationHistoryEntry {
@@ -288,7 +330,7 @@ class LocalExtensionStore {
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 22,
+        version: 23,
         singleInstance: singleInstance,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
@@ -317,6 +359,7 @@ class LocalExtensionStore {
             )
           ''');
           await _createExtensionVersionsTable(database);
+          await _createUpdateRecoveryTable(database);
           await database.execute('''
             CREATE TABLE $_docTypesTable (
               module_id TEXT NOT NULL,
@@ -649,6 +692,9 @@ class LocalExtensionStore {
           if (oldVersion < 22) {
             await _createExtensionVersionsTable(database);
           }
+          if (oldVersion < 23) {
+            await _createUpdateRecoveryTable(database);
+          }
         },
       ),
     );
@@ -746,6 +792,21 @@ class LocalExtensionStore {
       END
     ''');
   }
+
+  static Future<void> _createUpdateRecoveryTable(DatabaseExecutor database) =>
+      database.execute('''
+    CREATE TABLE IF NOT EXISTS $_updateRecoveryTable (
+      recovery_id TEXT PRIMARY KEY NOT NULL,
+      module_id TEXT NOT NULL,
+      from_version TEXT NOT NULL,
+      to_version TEXT NOT NULL,
+      snapshot_json TEXT NOT NULL,
+      content_sha256 TEXT NOT NULL CHECK (length(content_sha256) = 64),
+      created_at_utc TEXT NOT NULL,
+      FOREIGN KEY (module_id) REFERENCES $_extensionsTable(module_id)
+        ON DELETE CASCADE
+    )
+  ''');
 
   static Future<void> _migrateLocalChildRowIdentities(
     DatabaseExecutor database,
@@ -1891,6 +1952,121 @@ class LocalExtensionStore {
     return bundle;
   }
 
+  /// Read-only package preflight for an install or update. This check repeats
+  /// at install time inside the authoritative transaction.
+  Future<LocalPackageUpdatePreview> previewLocalPackageUpdate(
+    Map<String, dynamic> source,
+  ) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    final bundle = parseLocalPackage(source);
+    if (compareSemver(platformApiVersion, bundle.manifest.minPlatformApi) < 0) {
+      throw const ExtensionStoreException(
+        'INCOMPATIBLE_PLATFORM',
+        'This Ventio version does not satisfy the package platform requirement.',
+      );
+    }
+    final extension = await getExtension(bundle.moduleId);
+    final dependencies = await previewDependencyActivation(
+      bundle.moduleId,
+      dependencies: bundle.dependencyVersions,
+    );
+    final blockers = <String>[];
+    final schemaChanges = <String, LocalSchemaChangePreview>{};
+    if (extension != null) {
+      final versionOrder = compareSemver(bundle.version, extension.version);
+      if (versionOrder < 0) {
+        blockers.add(
+          'VERSION_DOWNGRADE: Installed version cannot move backwards.',
+        );
+      }
+      if (versionOrder == 0) {
+        try {
+          final installed = await readInstalledBundle(bundle.moduleId);
+          if (canonicalJson(installed.toJson()) !=
+              canonicalJson(bundle.toJson())) {
+            blockers.add(
+              'VERSION_CONFLICT: Same-version package content differs.',
+            );
+          }
+        } on Object catch (error) {
+          blockers.add('PACKAGE_INTEGRITY: $error');
+        }
+      }
+      if (versionOrder > 0) {
+        if (extension.state == ExtensionState.active) {
+          blockers.add(
+            'DISABLE_BEFORE_UPDATE: Disable the application before updating.',
+          );
+        }
+        final currentTypes = await listDocTypes(bundle.moduleId);
+        final currentNames = currentTypes.map((type) => type['name']).toSet();
+        final incomingNames = bundle.docTypeJson
+            .map((type) => type['name'])
+            .toSet();
+        if (!incomingNames.containsAll(currentNames)) {
+          blockers.add(
+            'DESTRUCTIVE_PACKAGE_UPDATE: A package cannot remove an installed DocType or its saved data.',
+          );
+        }
+        try {
+          await _database.transaction(
+            (transaction) => _validateDependentsForVersion(
+              transaction,
+              bundle.moduleId,
+              bundle.version,
+            ),
+          );
+        } on Object catch (error) {
+          blockers.add(error.toString());
+        }
+        for (final metadata in bundle.docTypeJson) {
+          try {
+            final preview = await previewDocTypeUpgrade(metadata);
+            schemaChanges[metadata['name'] as String] = preview;
+            blockers.addAll(preview.blockingReasons);
+            if (preview.currentVersion case final currentVersion?
+                when preview.nextVersion > currentVersion) {
+              final definition = DocTypeDefinition.fromJson(metadata);
+              _migrationPath(
+                definition,
+                fromVersion: currentVersion,
+                toVersion: preview.nextVersion,
+              );
+              await _validateMigrationHistory(
+                _database,
+                definition: definition,
+                installedVersion: currentVersion,
+                targetVersion: preview.nextVersion,
+              );
+            }
+          } on Object catch (error) {
+            blockers.add(error.toString());
+          }
+        }
+        final inactiveDependencies = dependencies.activationOrder
+            .where((id) => id != bundle.moduleId)
+            .toList(growable: false);
+        if (inactiveDependencies.isNotEmpty) {
+          blockers.add(
+            'DEPENDENCY_NOT_ACTIVE: Activate dependencies first: ${inactiveDependencies.join(', ')}.',
+          );
+        }
+      }
+    }
+    blockers.addAll(
+      dependencies.issues.map((issue) => '${issue.code}: ${issue.message}'),
+    );
+    return LocalPackageUpdatePreview(
+      moduleId: bundle.moduleId,
+      installedVersion: extension?.version,
+      packageVersion: bundle.version,
+      dependencies: dependencies,
+      schemaChanges: Map.unmodifiable(schemaChanges),
+      blockingReasons: List.unmodifiable(blockers),
+    );
+  }
+
   /// Revalidates package integrity at the persistence boundary, then installs
   /// atomically as a draft. Activation remains an explicit separate action.
   Future<void> installLocalPackage(Map<String, dynamic> source) async {
@@ -2002,6 +2178,52 @@ class LocalExtensionStore {
       limit: 1,
     );
     return rows.isEmpty ? null : _localExtensionReleaseFromRow(rows.single);
+  }
+
+  Future<LocalExtensionUpdateRecoveryPoint?> getLatestUpdateRecoveryPoint(
+    String moduleId,
+  ) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
+    final rows = await _database.query(
+      _updateRecoveryTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      orderBy: 'created_at_utc DESC, recovery_id DESC',
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    try {
+      final row = rows.single;
+      final decoded = jsonDecode(row['snapshot_json']! as String);
+      if (decoded is! Map) {
+        throw const FormatException('snapshot is not an object');
+      }
+      final snapshot = Map<String, dynamic>.from(decoded);
+      final digest = sha256
+          .convert(utf8.encode(canonicalJson(snapshot)))
+          .toString();
+      if (digest != row['content_sha256']! as String ||
+          snapshot['moduleId'] != moduleId ||
+          snapshot['fromVersion'] != row['from_version'] ||
+          snapshot['toVersion'] != row['to_version']) {
+        throw const FormatException('snapshot identity or checksum mismatch');
+      }
+      return LocalExtensionUpdateRecoveryPoint(
+        recoveryId: row['recovery_id']! as String,
+        moduleId: moduleId,
+        fromVersion: row['from_version']! as String,
+        toVersion: row['to_version']! as String,
+        contentSha256: digest,
+        snapshot: immutableJson(snapshot) as Map<String, dynamic>,
+        createdAtUtc: DateTime.parse(row['created_at_utc']! as String).toUtc(),
+      );
+    } on Object {
+      throw const ExtensionStoreException(
+        'UPDATE_RECOVERY_INTEGRITY_FAILED',
+        'The latest local update recovery point failed its integrity check.',
+      );
+    }
   }
 
   /// Preflights a stored extension or a package's candidate dependency list.
@@ -2215,7 +2437,8 @@ class LocalExtensionStore {
 
   /// Installs or upgrades a metadata-only package atomically.
   /// Executable content is rejected by ExtensionBundle before this method can
-  /// be called. A new package remains a local draft until explicitly activated.
+  /// be called. A new package remains a local draft; an existing disabled
+  /// package is migrated and reactivated in the same transaction.
   Future<void> installBundle(ExtensionBundle bundle) async {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.manage');
@@ -2371,12 +2594,53 @@ class LocalExtensionStore {
           moduleId,
           bundle.version,
         );
+        await _validateDependenciesActive(transaction, dependencies);
+        final recoverySnapshot = <String, dynamic>{
+          'formatVersion': 1,
+          'moduleId': moduleId,
+          'fromVersion': current.version,
+          'toVersion': bundle.version,
+          'extension': Map<String, Object?>.from(modules.single),
+          'docTypes': (await transaction.query(
+            _docTypesTable,
+            where: 'module_id = ?',
+            whereArgs: [moduleId],
+          )).map(Map<String, Object?>.from).toList(growable: false),
+          'records': (await transaction.query(
+            _recordsTable,
+            where: 'module_id = ?',
+            whereArgs: [moduleId],
+          )).map(Map<String, Object?>.from).toList(growable: false),
+          'migrationHistory': (await transaction.query(
+            _schemaMigrationHistoryTable,
+            where: 'module_id = ?',
+            whereArgs: [moduleId],
+          )).map(Map<String, Object?>.from).toList(growable: false),
+          'numberingCounters': (await transaction.query(
+            _localNumberingTable,
+            where: 'module_id = ?',
+            whereArgs: [moduleId],
+          )).map(Map<String, Object?>.from).toList(growable: false),
+        };
+        final recoveryJson = canonicalJson(recoverySnapshot);
+        await transaction.insert(_updateRecoveryTable, {
+          'recovery_id': _newLocalIdentityId(),
+          'module_id': moduleId,
+          'from_version': current.version,
+          'to_version': bundle.version,
+          'snapshot_json': recoveryJson,
+          'content_sha256': sha256
+              .convert(utf8.encode(recoveryJson))
+              .toString(),
+          'created_at_utc': now,
+        });
         await transaction.update(
           _extensionsTable,
           {
             'display_name': displayName,
             'description': description,
             'version': bundle.version,
+            'state': ExtensionState.active.databaseValue,
             'dependencies_json': canonicalJson(dependencies),
             'reports_json': incomingReports,
             'print_formats_json': incomingPrintFormats,

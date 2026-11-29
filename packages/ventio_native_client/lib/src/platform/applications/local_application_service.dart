@@ -185,6 +185,20 @@ class LocalApplicationService {
     () => _repository.installLocalPackage(source),
   );
 
+  Future<LocalPackageUpdatePreview> previewLocalPackageUpdate(
+    Map<String, dynamic> source,
+  ) => _observe(
+    LocalDiagnosticOperation.packageRead,
+    () => _repository.previewLocalPackageUpdate(source),
+  );
+
+  Future<LocalExtensionUpdateRecoveryPoint?> getLatestUpdateRecoveryPoint(
+    String moduleId,
+  ) => _observe(
+    LocalDiagnosticOperation.packageRead,
+    () => _repository.getLatestUpdateRecoveryPoint(moduleId),
+  );
+
   Future<LocalWorkspaceBackupResult> createLocalBackup({
     required Directory destinationParent,
     DatabaseFactory? databaseFactory,

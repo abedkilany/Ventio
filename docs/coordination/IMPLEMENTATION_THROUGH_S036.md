@@ -31,7 +31,7 @@
 | S020 Restore | IMPLEMENTED_WINDOWS_PENDING | S020-AC01–AC07 Linux focused verified | `docs/verification/STAGE020_LOCAL_RESTORE_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage020/2026-11-29/` | [#13](https://github.com/abedkilany/Ventio/issues/13) | `0f6ba2c4b6eee92d983d149aa35f852ccbb648b4` |
 | S026 Application Preview | IMPLEMENTED_WINDOWS_PENDING | S026-AC01–AC05 Linux focused verified | `docs/verification/STAGE026_APPLICATION_PREVIEW_ACCEPTANCE.md`; `docs/evidence/stage026/2026-11-29/` | Windows issue [#14](https://github.com/abedkilany/Ventio/issues/14) | `2dca6d342d960457fae3349faa9456c6e2a1e80a` |
 | S027 Sandbox | IMPLEMENTED_WINDOWS_PENDING | S027-AC01–AC07 Linux focused verified | `docs/verification/STAGE027_SANDBOX_ACCEPTANCE.md`; `docs/evidence/stage027/2026-11-29/` | Windows issue [#15](https://github.com/abedkilany/Ventio/issues/15) | `766762c86c5b7d4c6ffabcdfb50207b6bb0222ad` |
-| S028 Application Updates | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
+| S028 Application Updates | IMPLEMENTED_WINDOWS_PENDING | S028-AC01–AC05 Linux focused verified | `docs/verification/STAGE028_APPLICATION_UPDATES_ACCEPTANCE.md`; `docs/evidence/stage028/2026-11-29/` | Windows issue to be recorded with checkpoint SHA | Pending commit |
 | S029 Update Rollback | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S030 Data Protection on Removal | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S031 Application Removal | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -198,3 +198,14 @@ Detailed per-stage records follow. Do not infer success from source inspection o
 ### Prerequisite baseline
 
 The authorized base is `4c27b9be664f1c7d585896af2c3a0413e04ad1db`. Its central `tools/progress/progress-data.json` marks S010 and S014 `AUTO-VERIFIED`, including Windows integration. Per owner direction these stages will not be reopened or retested. S011/S012 preparation documents were re-audited against this integrated source; their baseline-only observations remain advisory.
+
+### S028 — Application Updates
+
+- **Status:** `IMPLEMENTED_WINDOWS_PENDING`; S028-AC01–AC05 focused SQLite acceptance passed on Linux.
+- **Implementation:** schema v23 durable hashed update recovery snapshots; preflight for compatibility, dependencies and migration impact; atomic package update, migration and activation; rollback on persistence failure; Studio displays update impact and blockers before proceeding.
+- **Direct regressions:** S025 installation 4/4 and S020 restore 4/4; S020 now accepts legacy schema 22 and current schema 23. These regression runs were not added to previous S025/S020 totals.
+- **Changed paths:** native extension store, application service, Studio shell, restore service and new S028 acceptance test (full paths in the acceptance report).
+- **Focused results:** S028 4/4, direct S025 4/4, direct S020 4/4; analyzer clean; five-file formatter clean; diff check clean. Distinct total 12 passed, 0 failed, 0 skipped. Exact commands and exits are recorded in the S028 acceptance report; transcripts are under `docs/evidence/stage028/2026-11-29/`.
+- **Windows:** `WINDOWS_VERIFICATION_PENDING`; issue and checkpoint SHA to be added after checkpoint creation.
+- **Limitations/later obligations:** S029 must validate/use snapshots for safe rollback; S019/S020 backup persistence for new recovery data and S030/S031 removal data protection remain due.
+- **Stage checkpoint:** pending commit.
