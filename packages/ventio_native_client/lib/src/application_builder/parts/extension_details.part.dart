@@ -186,6 +186,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
   LocalExtension? _extension;
   List<Map<String, dynamic>> _docTypes = const [];
   List<LocalExtensionRelease> _versions = const [];
+  List<LocalCustomizationEntry> _customizations = const [];
   LocalDependencyPreview? _dependencyPreview;
   LocalExtensionRollbackPreview? _rollbackPreview;
   bool _loading = true;
@@ -204,6 +205,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
         _applications.getExtension(widget.moduleId),
         _applications.listDocTypes(widget.moduleId),
         _applications.listExtensionVersions(widget.moduleId),
+        _applications.listCustomizations(widget.moduleId),
       ]);
       final extension = values[0] as LocalExtension?;
       final dependencyPreview = extension == null
@@ -222,6 +224,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
       setState(() {
         _extension = extension;
         _versions = values[2] as List<LocalExtensionRelease>;
+        _customizations = values[3] as List<LocalCustomizationEntry>;
         _dependencyPreview = dependencyPreview;
         _rollbackPreview = rollbackPreview;
         _docTypes =
@@ -440,6 +443,142 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
       if (mounted) {
         _message(context.ventioText('native.ui.local_package_export_failed'));
       }
+    }
+  }
+
+  Future<void> _importCustomization() async {
+    final controller = TextEditingController();
+    try {
+      final sourceText = await showDialog<String>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Import customization overlay'),
+          content: SizedBox(
+            width: 680,
+            child: TextField(
+              controller: controller,
+              minLines: 8,
+              maxLines: 14,
+              decoration: const InputDecoration(
+                labelText: 'Canonical customization package JSON',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, controller.text),
+              child: const Text('Review overlay'),
+            ),
+          ],
+        ),
+      );
+      if (sourceText == null || !mounted) return;
+      final decoded = jsonDecode(sourceText);
+      if (decoded is! Map) throw const FormatException('Expected JSON object.');
+      final source = Map<String, dynamic>.from(decoded);
+      if (source['moduleId'] != widget.moduleId) {
+        throw const FormatException(
+          'Import a customization package for this application.',
+        );
+      }
+      final merged = await _applications.previewCustomizationImport(source);
+      if (!mounted) return;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Review customization conflicts'),
+          content: Text(
+            'The overlay is compatible with ${merged.moduleId} v${merged.version}. '
+            'The base package remains unchanged. Effective DocTypes: ${merged.docTypeJson.length}. '
+            'A field or label conflict prevents import; no overwrite will occur.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Import overlay'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+      setState(() => _busy = true);
+      await _applications.importCustomization(source);
+      await _load();
+      if (mounted) _message('Customization overlay imported.');
+    } catch (error) {
+      if (mounted) _message('Customization import was rejected: $error');
+    } finally {
+      controller.dispose();
+      if (mounted && _busy) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _copyCustomization(LocalCustomizationEntry entry) async {
+    await Clipboard.setData(
+      ClipboardData(
+        text: const JsonEncoder.withIndent(
+          '  ',
+        ).convert(entry.package.toJson()),
+      ),
+    );
+    if (mounted) _message('Customization package copied to the clipboard.');
+  }
+
+  Future<void> _setCustomizationEnabled(
+    LocalCustomizationEntry entry,
+    bool enabled,
+  ) async {
+    try {
+      await _applications.setCustomizationEnabled(
+        moduleId: entry.moduleId,
+        customizationId: entry.customizationId,
+        enabled: enabled,
+      );
+      await _load();
+    } catch (error) {
+      if (mounted) _message('Customization was not changed: $error');
+    }
+  }
+
+  Future<void> _rebaseCustomizations() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Rebase customization overlays?'),
+        content: const Text(
+          'Each overlay will be mapped to the currently installed base package. Conflicts or unsupported field mappings abort the entire rebase and preserve every current overlay.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Rebase overlays'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      setState(() => _busy = true);
+      await _applications.rebaseCustomizations(widget.moduleId);
+      await _load();
+      if (mounted) _message('Customization overlays rebased.');
+    } catch (error) {
+      if (mounted) _message('Customization rebase was rejected: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -840,6 +979,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                       _dependencyPreviewCard(dependencyPreview),
                       const SizedBox(height: 24),
                     ],
+                    _customizationsCard(),
+                    const SizedBox(height: 24),
                     Row(
                       children: [
                         Expanded(
@@ -1225,6 +1366,68 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
       ),
     );
   }
+
+  Widget _customizationsCard() => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Customization overlays',
+                  style: TextStyle(fontSize: 20),
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: _busy ? null : _importCustomization,
+                icon: const Icon(Icons.file_download_outlined),
+                label: const Text('Import overlay'),
+              ),
+              if (_customizations.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : _rebaseCustomizations,
+                  icon: const Icon(Icons.sync_alt),
+                  label: const Text('Rebase overlays'),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Overlays add permitted fields and presentation metadata without rewriting the installed base package.',
+          ),
+          if (_customizations.isEmpty)
+            const ListTile(
+              leading: Icon(Icons.layers_outlined),
+              title: Text('No customization overlays'),
+            )
+          else
+            for (final entry in _customizations)
+              SwitchListTile(
+                value: entry.enabled,
+                onChanged: _busy
+                    ? null
+                    : (enabled) => _setCustomizationEnabled(entry, enabled),
+                title: Text(
+                  '${entry.package.overlay.docType} · ${entry.customizationId.substring(0, 12)}',
+                ),
+                subtitle: Text(
+                  '${(entry.package.overlay.json['fields'] as List).length} custom fields · ${entry.enabled ? 'Enabled' : 'Disabled'}',
+                ),
+                secondary: IconButton(
+                  tooltip: 'Export customization package',
+                  onPressed: () => _copyCustomization(entry),
+                  icon: const Icon(Icons.copy_outlined),
+                ),
+              ),
+        ],
+      ),
+    ),
+  );
 
   Widget _lifecycleCard(LocalExtension extension) {
     final active = extension.state == ExtensionState.active;

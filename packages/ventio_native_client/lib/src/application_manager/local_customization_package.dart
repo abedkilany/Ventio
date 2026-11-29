@@ -94,7 +94,7 @@ class LocalCustomizationPackage {
       );
     }
     return LocalCustomizationPackage._(
-      Map<String, dynamic>.unmodifiable(source),
+      _freezePackageValue(source) as Map<String, dynamic>,
       overlay,
     );
   }
@@ -115,4 +115,28 @@ class LocalCustomizationPackage {
     }
     return overlay.merge(base);
   }
+
+  LocalCustomizationPackage rebaseOnto(
+    ExtensionBundle target, {
+    required DateTime createdAtUtc,
+  }) {
+    final digest = sha256
+        .convert(utf8.encode(canonicalJson(target.toJson())))
+        .toString();
+    final rebased = overlay.rebase(target, digest);
+    return LocalCustomizationPackage.create(
+      overlay: rebased,
+      createdAtUtc: createdAtUtc,
+      source: 'imported',
+    );
+  }
 }
+
+Object? _freezePackageValue(Object? value) => switch (value) {
+  Map() => Map<String, dynamic>.unmodifiable({
+    for (final entry in value.entries)
+      entry.key as String: _freezePackageValue(entry.value),
+  }),
+  List() => List<dynamic>.unmodifiable(value.map(_freezePackageValue)),
+  _ => value,
+};

@@ -41,7 +41,7 @@ All data was disposable. No S010/S014 tests, comprehensive regression suites, or
 
 ## S028 compatibility regression
 
-S028 raised the current extensions database schema to 23; S031 raises it to 24. This directly affected S020 restore-compatibility check was rerun on 2026-11-29 with `flutter test test/platform/backup/local_workspace_restore_service_test.dart --reporter expanded` from `packages/ventio_native_client`: exit 0, 4 passed, 0 failed, 0 skipped. Transcript: `docs/evidence/stage028/2026-11-29/stage020-regression.log`. The restore preflight accepts schema 22 historical backups and schemas 23–24 current workspaces. This focused regression does not rerun unrelated S020 criteria; Windows checks at issue #13 remain pending.
+S028 raised the current extensions database schema to 23; S031 raises it to 24. This directly affected S020 restore-compatibility check was rerun on 2026-11-29 with `flutter test test/platform/backup/local_workspace_restore_service_test.dart --reporter expanded` from `packages/ventio_native_client`: exit 0, 4 passed, 0 failed, 0 skipped. Transcript: `docs/evidence/stage028/2026-11-29/stage020-regression.log`. The restore preflight accepts schema 22 historical backups and schemas 23–25 current workspaces. This focused regression does not rerun unrelated S020 criteria; Windows checks at issue #13 remain pending.
 
 ## Later obligations
 
@@ -49,3 +49,5 @@ S028 raised the current extensions database schema to 23; S031 raises it to 24. 
 - S028/S029 must retain update rollback journal safety and immutable package/version identity.
 - S030/S031 must retain application records, migration history, attachments and backup files under their approved protection/removal rules.
 - Restore handles only the two local workspace data roots. It intentionally leaves diagnostics, durable Host queue files, Host credentials and other app-support state untouched.
+
+S033 raised the SQLite schema to v25 for independent customization overlays. The S020 restore test was rerun directly on 2026-11-29 and passed 4/4 with v25 workspace fixtures; transcript is in `docs/evidence/stage033/2026-11-29/focused-results.txt`.

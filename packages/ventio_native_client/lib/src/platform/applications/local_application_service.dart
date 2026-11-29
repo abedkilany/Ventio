@@ -234,6 +234,32 @@ class LocalApplicationService {
     return package.previewApply(base);
   });
 
+  Future<LocalCustomizationEntry> importCustomization(
+    Map<String, dynamic> source,
+  ) => _observe(
+    LocalDiagnosticOperation.packageWrite,
+    () => _repository.importCustomization(source),
+  );
+
+  Future<List<LocalCustomizationEntry>> listCustomizations(String moduleId) =>
+      _observe(
+        LocalDiagnosticOperation.packageRead,
+        () => _repository.listCustomizations(moduleId),
+      );
+
+  Future<void> setCustomizationEnabled({
+    required String moduleId,
+    required String customizationId,
+    required bool enabled,
+  }) => _observe(
+    LocalDiagnosticOperation.packageWrite,
+    () => _repository.setCustomizationEnabled(
+      moduleId: moduleId,
+      customizationId: customizationId,
+      enabled: enabled,
+    ),
+  );
+
   Future<void> installBundle(ExtensionBundle bundle) => _observe(
     LocalDiagnosticOperation.packageWrite,
     () => _repository.installBundle(bundle),
@@ -297,6 +323,11 @@ class LocalApplicationService {
       await attachments.close();
     }
   });
+
+  Future<void> rebaseCustomizations(String moduleId) => _observe(
+    LocalDiagnosticOperation.packageWrite,
+    () => _repository.rebaseCustomizations(moduleId),
+  );
 
   Future<void> preflightLocalRestore({
     required Directory backup,

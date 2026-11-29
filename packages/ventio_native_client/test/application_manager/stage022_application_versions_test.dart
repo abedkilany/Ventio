@@ -264,12 +264,12 @@ void main() {
     await store.close();
     final migrated = await databaseFactoryFfi.openDatabase(
       databasePath,
-      options: OpenDatabaseOptions(version: 24),
+      options: OpenDatabaseOptions(version: 25),
     );
     final rows = await migrated.query('local_extensions');
     expect(rows.single['module_id'], 'com.example.historical');
     expect(await migrated.rawQuery('PRAGMA user_version'), [
-      {'user_version': 24},
+      {'user_version': 25},
     ]);
     await migrated.close();
     await openStore();

@@ -8,6 +8,8 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
+import 'local_customization_package.dart';
+
 part 'parts/extension_store_models.part.dart';
 part 'parts/extension_store_validation.part.dart';
 part 'parts/extension_store_constraints.part.dart';
@@ -27,6 +29,7 @@ const _localNumberingTable = 'local_numbering_counters';
 const _schemaMigrationHistoryTable = 'local_schema_migration_history';
 const _extensionVersionsTable = 'local_extension_versions';
 const _updateRecoveryTable = 'local_extension_update_recovery_points';
+const _customizationsTable = 'local_extension_customizations';
 const _maxHierarchyNodes = 10000;
 
 class LocalWorkspaceInfo {
@@ -370,7 +373,7 @@ class LocalExtensionStore {
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 24,
+        version: 25,
         singleInstance: singleInstance,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
@@ -402,6 +405,7 @@ class LocalExtensionStore {
           ''');
           await _createExtensionVersionsTable(database);
           await _createUpdateRecoveryTable(database);
+          await _createCustomizationsTable(database);
           await database.execute('''
             CREATE TABLE $_docTypesTable (
               module_id TEXT NOT NULL,
@@ -744,6 +748,7 @@ class LocalExtensionStore {
                 CHECK (installation_state IN ('INSTALLED', 'UNINSTALLED'))
             ''');
           }
+          if (oldVersion < 25) await _createCustomizationsTable(database);
         },
       ),
     );
@@ -754,6 +759,23 @@ class LocalExtensionStore {
       enforceLocalIdentity,
       _localDatabaseWriteQueueKey(path, database),
     );
+  }
+
+  static Future<void> _createCustomizationsTable(
+    DatabaseExecutor executor,
+  ) async {
+    await executor.execute('''
+      CREATE TABLE IF NOT EXISTS $_customizationsTable (
+        module_id TEXT NOT NULL,
+        customization_id TEXT NOT NULL,
+        package_json TEXT NOT NULL,
+        enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1)),
+        created_at_utc TEXT NOT NULL,
+        PRIMARY KEY (module_id, customization_id),
+        FOREIGN KEY (module_id) REFERENCES $_extensionsTable(module_id)
+          ON DELETE CASCADE
+      )
+    ''');
   }
 
   static Future<void> _createLocalIdentityTables(Database database) async {
@@ -1685,6 +1707,261 @@ class LocalExtensionStore {
     return stored ?? await exportBundle(moduleId);
   }
 
+  Future<List<LocalCustomizationEntry>> listCustomizations(
+    String moduleId,
+  ) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
+    final rows = await _database.query(
+      _customizationsTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      orderBy: 'customization_id ASC',
+    );
+    return List.unmodifiable(rows.map(_customizationEntryFromRow));
+  }
+
+  /// Validates and atomically imports a customization overlay. The original
+  /// installed bundle remains byte-for-byte unchanged.
+  Future<LocalCustomizationEntry> importCustomization(
+    Map<String, dynamic> source,
+  ) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    final package = LocalCustomizationPackage.fromJson(source);
+    final moduleId = package.overlay.moduleId;
+    final base = await readInstalledBundle(moduleId);
+    package.previewApply(base);
+    final id = package.json['packageSha256']! as String;
+    return _runLocalWriteTransaction((transaction) async {
+      final storedBase = await _storedBaseBundle(transaction, moduleId);
+      final baseDigest = sha256
+          .convert(utf8.encode(canonicalJson(storedBase.toJson())))
+          .toString();
+      if (baseDigest != package.overlay.baseSha256) {
+        throw const ExtensionStoreException(
+          'CUSTOMIZATION_BASE_INCOMPATIBLE',
+          'The installed base changed while the customization was being imported.',
+        );
+      }
+      final rows = await transaction.query(
+        _customizationsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+        orderBy: 'customization_id ASC',
+      );
+      if (rows.any((row) => row['customization_id'] == id)) {
+        throw const ExtensionStoreException(
+          'CUSTOMIZATION_ALREADY_IMPORTED',
+          'This customization is already present.',
+        );
+      }
+      await _composeCustomizationRows(storedBase, [
+        ...rows,
+        {'package_json': canonicalJson(package.toJson()), 'enabled': 1},
+      ]);
+      final now = _now();
+      await transaction.insert(_customizationsTable, {
+        'module_id': moduleId,
+        'customization_id': id,
+        'package_json': canonicalJson(package.toJson()),
+        'enabled': 1,
+        'created_at_utc': now,
+      });
+      return LocalCustomizationEntry(
+        moduleId: moduleId,
+        customizationId: id,
+        package: package,
+        enabled: true,
+        createdAtUtc: DateTime.parse(now).toUtc(),
+      );
+    });
+  }
+
+  Future<void> setCustomizationEnabled({
+    required String moduleId,
+    required String customizationId,
+    required bool enabled,
+  }) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    await _runLocalWriteTransaction((transaction) async {
+      final base = await _storedBaseBundle(transaction, moduleId);
+      final rows = await transaction.query(
+        _customizationsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+        orderBy: 'customization_id ASC',
+      );
+      if (!rows.any((row) => row['customization_id'] == customizationId)) {
+        throw const ExtensionStoreException(
+          'CUSTOMIZATION_NOT_FOUND',
+          'The customization is not installed.',
+        );
+      }
+      final prospective = rows
+          .map(
+            (row) => {
+              ...row,
+              if (row['customization_id'] == customizationId)
+                'enabled': enabled ? 1 : 0,
+            },
+          )
+          .toList();
+      await _composeCustomizationRows(base, prospective);
+      await transaction.update(
+        _customizationsTable,
+        {'enabled': enabled ? 1 : 0},
+        where: 'module_id = ? AND customization_id = ?',
+        whereArgs: [moduleId, customizationId],
+      );
+    });
+  }
+
+  /// Rebases every retained overlay together against the currently installed
+  /// package. A failed mapping or competing override leaves all prior rows.
+  Future<void> rebaseCustomizations(String moduleId) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    await _runLocalWriteTransaction((transaction) async {
+      final base = await _storedBaseBundle(transaction, moduleId);
+      final rows = await transaction.query(
+        _customizationsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+        orderBy: 'customization_id ASC',
+      );
+      if (rows.isEmpty) return;
+      final now = _now();
+      final rebasedRows = <Map<String, Object?>>[];
+      for (final row in rows) {
+        final package = LocalCustomizationPackage.fromJson(
+          _decodeMap(row['package_json']),
+        );
+        final updated = package.overlay.moduleVersion == base.version
+            ? package
+            : package.rebaseOnto(base, createdAtUtc: DateTime.parse(now));
+        rebasedRows.add({
+          'module_id': moduleId,
+          'customization_id': updated.json['packageSha256']! as String,
+          'package_json': canonicalJson(updated.toJson()),
+          'enabled': row['enabled'],
+          'created_at_utc': row['enabled'] == 1 ? now : row['created_at_utc'],
+        });
+      }
+      await _composeCustomizationRows(base, rebasedRows);
+      await transaction.delete(
+        _customizationsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+      for (final row in rebasedRows) {
+        await transaction.insert(_customizationsTable, row);
+      }
+    });
+  }
+
+  LocalCustomizationEntry _customizationEntryFromRow(Map<String, Object?> row) {
+    final package = LocalCustomizationPackage.fromJson(
+      _decodeMap(row['package_json']),
+    );
+    return LocalCustomizationEntry(
+      moduleId: row['module_id']! as String,
+      customizationId: row['customization_id']! as String,
+      package: package,
+      enabled: row['enabled'] == 1,
+      createdAtUtc: DateTime.parse(row['created_at_utc']! as String).toUtc(),
+    );
+  }
+
+  Future<ExtensionBundle> _storedBaseBundle(
+    DatabaseExecutor executor,
+    String moduleId,
+  ) async {
+    final rows = await executor.query(
+      _extensionsTable,
+      columns: const ['installed_bundle_json'],
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      limit: 1,
+    );
+    if (rows.isEmpty || rows.single['installed_bundle_json'] == null) {
+      throw const ExtensionStoreException(
+        'CUSTOMIZATION_BASE_UNAVAILABLE',
+        'Install the base declarative package before importing customizations.',
+      );
+    }
+    return ExtensionBundle.fromJson(
+      _decodeMap(rows.single['installed_bundle_json']),
+    );
+  }
+
+  Future<ExtensionBundle> _composeCustomizationRows(
+    ExtensionBundle base,
+    List<Map<String, Object?>> rows,
+  ) async {
+    final digest = sha256
+        .convert(utf8.encode(canonicalJson(base.toJson())))
+        .toString();
+    var effective = base;
+    for (final row in rows.where((row) => row['enabled'] == 1)) {
+      final package = LocalCustomizationPackage.fromJson(
+        _decodeMap(row['package_json']),
+      );
+      if (package.overlay.moduleId != base.moduleId ||
+          package.overlay.moduleVersion != base.version ||
+          package.overlay.baseSha256 != digest) {
+        throw const ExtensionStoreException(
+          'CUSTOMIZATION_REBASE_REQUIRED',
+          'This customization is pinned to a different base package. Rebase it before enabling.',
+        );
+      }
+      try {
+        final baseDoc = base.docTypeJson
+            .where((item) => item['name'] == package.overlay.docType)
+            .single;
+        final currentDoc = effective.docTypeJson
+            .where((item) => item['name'] == package.overlay.docType)
+            .single;
+        final overlayJson = package.overlay.json;
+        final baseProperties = baseDoc['properties'] is Map
+            ? baseDoc['properties'] as Map
+            : const <Object?, Object?>{};
+        final currentProperties = currentDoc['properties'] is Map
+            ? currentDoc['properties'] as Map
+            : const <Object?, Object?>{};
+        for (final entry in (overlayJson['properties'] as Map).entries) {
+          if (currentProperties[entry.key] != baseProperties[entry.key] &&
+              currentProperties[entry.key] != entry.value) {
+            throw const ContractError(
+              'CUSTOMIZATION_PRESENTATION_CONFLICT',
+              'Two overlays set different values for the same DocType label.',
+            );
+          }
+        }
+        final baseUi = baseDoc['ui'] as Map;
+        final currentUi = currentDoc['ui'] as Map;
+        for (final entry in (overlayJson['ui'] as Map).entries) {
+          if (currentUi[entry.key] != baseUi[entry.key] &&
+              canonicalJson(currentUi[entry.key]) !=
+                  canonicalJson(entry.value)) {
+            throw const ContractError(
+              'CUSTOMIZATION_PRESENTATION_CONFLICT',
+              'Two overlays configure the same layout or page property differently.',
+            );
+          }
+        }
+        effective = package.overlay.merge(effective);
+      } on ContractError catch (error) {
+        throw ExtensionStoreException(
+          'CUSTOMIZATION_CONFLICT',
+          'Customization ${row['customization_id']} conflicts: ${error.details}',
+        );
+      }
+    }
+    return effective;
+  }
+
   /// Produces a bounded declarative package from the persisted local draft.
   /// The result is metadata only; exporting it does not grant Host approval.
   Future<ExtensionBundle> exportBundle(String moduleId) async {
@@ -1697,7 +1974,26 @@ class LocalExtensionStore {
         'Create the extension before exporting it.',
       );
     }
-    final docTypes = await listDocTypes(moduleId);
+    final baseRows = await _database.query(
+      _docTypesTable,
+      columns: const ['doctype_name', 'metadata_json', _customFieldsJsonColumn],
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      orderBy: 'doctype_name COLLATE NOCASE',
+    );
+    final docTypes = baseRows
+        .map((row) {
+          final name = row['doctype_name']! as String;
+          return _effectiveDocTypeMetadata(
+            _decodeMap(row['metadata_json']),
+            _customFieldsFromStorage(
+              row[_customFieldsJsonColumn],
+              moduleId: moduleId,
+              docTypeName: name,
+            ),
+          );
+        })
+        .toList(growable: false);
     if (docTypes.isEmpty) {
       throw const ExtensionStoreException(
         'EMPTY_EXTENSION',
@@ -2055,6 +2351,17 @@ class LocalExtensionStore {
         }
       }
       if (versionOrder > 0) {
+        final customizations = await _database.query(
+          _customizationsTable,
+          where: 'module_id = ? AND enabled = 1',
+          whereArgs: [bundle.moduleId],
+          limit: 1,
+        );
+        if (customizations.isNotEmpty) {
+          blockers.add(
+            'CUSTOMIZATION_REBASE_REQUIRED: Disable or explicitly rebase application overlays before updating the base release.',
+          );
+        }
         if (extension.state == ExtensionState.active) {
           blockers.add(
             'DISABLE_BEFORE_UPDATE: Disable the application before updating.',
@@ -2840,6 +3147,20 @@ class LocalExtensionStore {
             'Installed extension versions cannot move backwards.',
           );
         }
+        if (versionOrder > 0) {
+          final customizations = await transaction.query(
+            _customizationsTable,
+            where: 'module_id = ? AND enabled = 1',
+            whereArgs: [moduleId],
+            limit: 1,
+          );
+          if (customizations.isNotEmpty) {
+            throw const ExtensionStoreException(
+              'CUSTOMIZATION_REBASE_REQUIRED',
+              'Disable or rebase active application customizations before updating the base package.',
+            );
+          }
+        }
         for (final entry in existingByName.entries) {
           final next = incomingByName[entry.key]!;
           final overlayRows = await transaction.query(
@@ -3206,15 +3527,34 @@ class LocalExtensionStore {
       whereArgs: [moduleId],
       orderBy: 'doctype_name COLLATE NOCASE',
     );
+    final customizationRows = await _database.query(
+      _customizationsTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      orderBy: 'customization_id ASC',
+    );
+    final effectiveByName = <String, Map<String, dynamic>>{};
+    if (customizationRows.any((row) => row['enabled'] == 1)) {
+      final effective = await _composeCustomizationRows(
+        await readInstalledBundle(moduleId),
+        customizationRows,
+      );
+      effectiveByName.addEntries(
+        effective.docTypeJson.map(
+          (item) => MapEntry(item['name'] as String, item),
+        ),
+      );
+    }
     return List.unmodifiable(
       rows.map((row) {
+        final name = row['doctype_name']! as String;
         final customFields = _customFieldsFromStorage(
           row[_customFieldsJsonColumn],
           moduleId: moduleId,
-          docTypeName: row['doctype_name']! as String,
+          docTypeName: name,
         );
         return _effectiveDocTypeMetadata(
-          _decodeMap(row['metadata_json']),
+          effectiveByName[name] ?? _decodeMap(row['metadata_json']),
           customFields,
         );
       }),
@@ -3235,13 +3575,27 @@ class LocalExtensionStore {
       limit: 1,
     );
     if (rows.isEmpty) return null;
+    final customizationRows = await _database.query(
+      _customizationsTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      orderBy: 'customization_id ASC',
+    );
+    final overlaid = customizationRows.any((row) => row['enabled'] == 1)
+        ? (await _composeCustomizationRows(
+                await readInstalledBundle(moduleId),
+                customizationRows,
+              )).docTypeJson
+              .where((item) => item['name'] == docTypeName)
+              .firstOrNull
+        : null;
     final customFields = _customFieldsFromStorage(
       rows.single[_customFieldsJsonColumn],
       moduleId: moduleId,
       docTypeName: docTypeName,
     );
     return _effectiveDocTypeMetadata(
-      _decodeMap(rows.single['metadata_json']),
+      overlaid ?? _decodeMap(rows.single['metadata_json']),
       customFields,
     );
   }
@@ -3512,6 +3866,18 @@ class LocalExtensionStore {
     required String now,
   }) async {
     final moduleId = definition.moduleId;
+    final activeOverlays = await transaction.query(
+      _customizationsTable,
+      where: 'module_id = ? AND enabled = 1',
+      whereArgs: [moduleId],
+      limit: 1,
+    );
+    if (activeOverlays.isNotEmpty) {
+      throw const ExtensionStoreException(
+        'CUSTOMIZATION_REBASE_REQUIRED',
+        'Disable active customization overlays before changing base metadata.',
+      );
+    }
     await _validateStoredHierarchyGraph(transaction, definition);
     final extensions = await transaction.query(
       _extensionsTable,
@@ -5957,8 +6323,25 @@ class LocalExtensionStore {
       moduleId: moduleId,
       docTypeName: docTypeName,
     );
+    final customizationRows = await transaction.query(
+      _customizationsTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      orderBy: 'customization_id ASC',
+    );
+    final activeCustomizations = customizationRows.any(
+      (row) => row['enabled'] == 1,
+    );
+    final overlaidMetadata = activeCustomizations
+        ? (await _composeCustomizationRows(
+                await _storedBaseBundle(transaction, moduleId),
+                customizationRows,
+              )).docTypeJson
+              .where((item) => item['name'] == docTypeName)
+              .firstOrNull
+        : null;
     return _effectiveDocTypeMetadata(
-      _decodeMap(rows.single['metadata_json']),
+      overlaidMetadata ?? _decodeMap(rows.single['metadata_json']),
       customFields,
     );
   }

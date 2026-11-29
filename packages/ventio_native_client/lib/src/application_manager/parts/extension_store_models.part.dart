@@ -97,6 +97,22 @@ class LocalExtension {
   }
 }
 
+class LocalCustomizationEntry {
+  const LocalCustomizationEntry({
+    required this.moduleId,
+    required this.customizationId,
+    required this.package,
+    required this.enabled,
+    required this.createdAtUtc,
+  });
+
+  final String moduleId;
+  final String customizationId;
+  final LocalCustomizationPackage package;
+  final bool enabled;
+  final DateTime createdAtUtc;
+}
+
 class RecordScope {
   const RecordScope({
     required this.organizationId,
