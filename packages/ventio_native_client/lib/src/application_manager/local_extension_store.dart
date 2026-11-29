@@ -616,15 +616,19 @@ class LocalExtensionStore {
       final rows = (result[field.name] as List)
           .map((raw) => Map<String, dynamic>.from(raw as Map))
           .toList(growable: false);
-      final existingRows = existingValues?[field.name] is List
+      final priorRows = existingValues?[field.name] is List
           ? (existingValues![field.name] as List)
-                .whereType<Map>()
-                .map((row) => row[childRowIdentityKey])
-                .whereType<String>()
-                .toSet()
-          : <String>{};
+                .map((raw) => raw is Map ? raw[childRowIdentityKey] : null)
+                .toList(growable: false)
+          : const <Object?>[];
+      final existingRows = priorRows.whereType<String>().toSet();
+      final explicitIdentities = rows
+          .map((row) => row[childRowIdentityKey])
+          .whereType<String>()
+          .toSet();
       final seen = <String>{};
-      for (final row in rows) {
+      for (var index = 0; index < rows.length; index++) {
+        final row = rows[index];
         final supplied = row[childRowIdentityKey];
         if (existingValues == null) {
           if (supplied != null) {
@@ -635,7 +639,22 @@ class LocalExtensionStore {
           }
           row[childRowIdentityKey] = _newLocalIdentityId();
         } else if (supplied == null) {
-          row[childRowIdentityKey] = _newLocalIdentityId();
+          // When an API update submits the full child list without internal
+          // IDs, preserve identity by position only when the list cardinality
+          // is unchanged. For insertions/removals, the caller must send the
+          // IDs of retained rows so a reorder or deletion cannot transfer
+          // identity to a different row.
+          final prior =
+              rows.length == priorRows.length && index < priorRows.length
+              ? priorRows[index]
+              : null;
+          if (prior is String &&
+              !explicitIdentities.contains(prior) &&
+              seen.add(prior)) {
+            row[childRowIdentityKey] = prior;
+          } else {
+            row[childRowIdentityKey] = _newLocalIdentityId();
+          }
         } else if (supplied is! String ||
             !existingRows.contains(supplied) ||
             !seen.add(supplied)) {
