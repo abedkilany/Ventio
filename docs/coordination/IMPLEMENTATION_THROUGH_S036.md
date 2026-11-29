@@ -26,7 +26,7 @@
 | S022 Application Versions | IMPLEMENTED_WINDOWS_PENDING | S022-AC01–AC07 Linux focused verified | `docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage022/2026-11-29/` | Windows issue [#8](https://github.com/abedkilany/Ventio/issues/8) | `311337952850d22f2601904923db943f8e9802ae` |
 | S023 Extension Dependencies | IMPLEMENTED_WINDOWS_PENDING | S023-AC01–AC06 Linux focused verified | `docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage023/2026-11-29/` | [#9](https://github.com/abedkilany/Ventio/issues/9) | `d4e7b5c` |
 | S024 Version Compatibility | IMPLEMENTED_WINDOWS_PENDING | S024-AC01–AC05 Linux focused verified | `docs/verification/STAGE024_VERSION_COMPATIBILITY_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage024/2026-11-29/` | [#10](https://github.com/abedkilany/Ventio/issues/10) | `186960321405130425f0e662a916626a3282d7b8` |
-| S025 Application Installation | IMPLEMENTED_WINDOWS_PENDING | S025-AC01–AC06 Linux focused verified | `docs/verification/STAGE025_APPLICATION_INSTALLATION_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage025/2026-11-29/` | Targeted Windows issue pending checkpoint | Pending |
+| S025 Application Installation | IMPLEMENTED_WINDOWS_PENDING | S025-AC01–AC06 Linux focused verified | `docs/verification/STAGE025_APPLICATION_INSTALLATION_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage025/2026-11-29/` | [#11](https://github.com/abedkilany/Ventio/issues/11) | `0fdef8607db8330c51d20ed7d65315ea3bc8057b` |
 | S019 Backup | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S020 Restore | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S026 Application Preview | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -148,8 +148,8 @@ Detailed per-stage records follow. Do not infer success from source inspection o
 - **Changed paths:** `packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart`, `packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart`, `packages/ventio_native_client/lib/src/application_builder/parts/extension_details.part.dart`, `packages/ventio_native_client/lib/src/application_builder/parts/studio_shell.part.dart`, and the S025 Native Client application-manager and Builder tests.
 - **Commands/results:** installation persistence/rollback tests 4/4; visible draft/DocType screen UI test 1/1; directly affected S023/S024 package review regressions 2/2; native analyzer clean; six Dart files format clean; `git diff --check` clean. Distinct S025 tests: 5 passed, 0 failed, 0 skipped.
 - **Limitations/later obligations:** checksum detects payload changes but is not an author signature. S026 must preserve read-only preview; S027 isolates previews; S028/S029 preserve checksum/version identity through updates and rollback; S019/S020/S030/S031 preserve package history and data.
-- **Windows:** pending the targeted test/analyzer/formatter issue with committed checkpoint details.
-- **Stage checkpoint:** pending commit.
+- **Windows:** pending targeted test/analyzer/formatter execution in [#11](https://github.com/abedkilany/Ventio/issues/11).
+- **Stage checkpoint:** `0fdef8607db8330c51d20ed7d65315ea3bc8057b` (`feat(stage025): verify and install local packages`), pushed to `codex/cloud-implementation-through-s036`.
 
 ### Prerequisite baseline
 

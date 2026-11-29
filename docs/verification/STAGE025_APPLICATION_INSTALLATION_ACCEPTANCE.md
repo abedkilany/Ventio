@@ -44,7 +44,7 @@ Tests use disposable SQLite files and a temporary SQLite trigger for the injecte
 - `flutter analyze --no-pub`
 - `dart format --output=none --set-exit-if-changed lib/src/application_manager/local_extension_store.dart lib/src/platform/applications/local_application_service.dart lib/src/application_builder/parts/extension_details.part.dart lib/src/application_builder/parts/studio_shell.part.dart test/application_manager/stage025_application_installation_test.dart test/application_builder/stage025_application_installation_ui_test.dart`
 
-Expected: 7 distinct tests pass, 0 fail, 0 skip across the three test files (5 S025 and 2 affected regressions); analyzer and formatter pass. A GitHub issue will record checkpoint SHA, source/test paths and exact commands.
+Expected: 7 distinct tests pass, 0 fail, 0 skip across the three test files (5 S025 and 2 affected regressions); analyzer and formatter pass. GitHub issue [#11](https://github.com/abedkilany/Ventio/issues/11) records checkpoint SHA `0fdef8607db8330c51d20ed7d65315ea3bc8057b`, source/test paths and exact commands.
 
 ## Later obligations
 
