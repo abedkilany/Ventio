@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-29T10:04:55.202+02:00",
+  "updated_at": "2026-11-29T12:33:03.378+02:00",
   "active_stage": "010",
-  "active_task": "Corrected S010/S014 delivered; integrated Windows verification pending",
-  "next_action": "Local integration worker to merge both exact deliveries in isolated branch and resolve migration/preview gates; no main merge.",
+  "active_task": "Owner-approved work-package policy; S010/S014 integration remains next",
+  "next_action": "Office Codex Local: verify readiness, integrate S010/S014 with existing targeted gates. After central closure, assign Cloud 1 S011→S013 and Cloud 2 S012.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -5290,6 +5290,12 @@
   ],
   "events": [
     {
+      "at": "2026-11-29T12:33:03.378+02:00",
+      "stage": "010",
+      "kind": "policy-updated",
+      "summary": "Owner approved dependency-consistent work packages, focused per-stage gates, prompt package integration, and comprehensive Windows milestones at 20/40/60/80/99 integrated local stages. No acceptance requirements reduced."
+    },
+    {
       "at": "2026-11-29T10:04:55.202+02:00",
       "stage": "014",
       "kind": "corrected-delivery",
@@ -7796,11 +7802,11 @@
       "status_label": "مراجعة التسليم والدمج",
       "stage": "010",
       "assignment": "S011 and S012 source audit and preparation",
-      "current_task": "Review integration delivery and authorize stage closure only after passing evidence.",
+      "current_task": "Office Codex Local: verify readiness, integrate S010/S014 with existing targeted gates. After central closure, assign Cloud 1 S011→S013 and Cloud 2 S012.",
       "branch": "codex/stage000-control-center",
       "commit": "1300992914bf546412c24ee6510d21c888eb3582",
       "planned_base": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-      "last_activity": "2026-11-29T10:04:55.202+02:00",
+      "last_activity": "2026-11-29T12:33:03.378+02:00",
       "dependencies": "S011: S003/S005/S010; S012: S010.",
       "acceptance_criteria": [],
       "observed_head": "1790de1499f5988a1f253c921b8dcba30631700c",

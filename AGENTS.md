@@ -3,7 +3,7 @@
 ## Product and scope
 
 - Treat `VENTIO_ROADMAP.md` as the official capability specification and `docs/STANDALONE_ARCHITECTURE.md` as the current native standalone architecture.
-- The owner authorized all 99 local capabilities in the roadmap's corrected order in the 2026-11-28 autonomous mission. Continue between those stages without requesting per-stage approval. Keep all 23 deferred capabilities out of implementation scope.
+- The owner authorized all 99 local capabilities in the roadmap's corrected order in the 2026-11-28 autonomous mission. Continue without per-stage approval within a lead-assigned work package, subject to prerequisite and focused gate success. Keep all 23 deferred capabilities out of implementation scope.
 - Preserve the native Windows Flutter application, SQLite as authoritative local storage, English product content, and historical Host/Client/PostgreSQL/synchronization source. Do not modify production data, installations, services or network/OS settings.
 - Preserve all original capability IDs, classifications, dependencies and approved execution order. Never weaken acceptance criteria or count skipped, mocked-only or unexecuted tests as successful.
 - Codex performs engineering verification. Do not request or claim manual usability checks or owner acceptance during development.
@@ -11,7 +11,7 @@
 ## Mandatory Development Control Center
 
 - Root `Progress.html` is the official owner-facing dashboard. Its structured source is `tools/progress/progress-data.json`; maintain the Arabic RTL interface and fully offline direct-file behavior.
-- Before changing project state, update the progress record for the active task. Regenerate `Progress.html` whenever a meaningful task changes state, before lengthy operations, after receiving their results, after failures/recovery, and at stage closure:
+- The project lead updates the central progress record for the active task; isolated workers record stage-level activity in their own evidence and report it to the lead. Regenerate `Progress.html` whenever a meaningful task changes state, before lengthy operations, after receiving their results, after failures/recovery, and at stage closure:
 
   ```powershell
   python .\tools\progress\build_dashboard.py
@@ -24,15 +24,25 @@
 
 ## Stage workflow
 
-- Open one stage at a time in the roadmap's authorized order. Read its full specification and prerequisites, inventory existing implementation, baseline and tests, and define measurable stable assertion IDs before implementation.
+- Execute one stage at a time within the project lead's assigned work package, in dependency order. Read its full specification and prerequisites, inventory existing implementation, baseline and tests, and define measurable stable assertion IDs before implementation.
 - Implement only missing local behavior, then integrate and run meaningful automated tests with disposable local data. Check normal, invalid, boundary, persistence, authorization and recovery paths as applicable.
 - Record exact reproducible commands, exit codes, counts and evidence. A documentation assertion, compile, mock, source inspection, dashboard refresh or old build output does not prove runtime behavior.
-- Create and push each verified checkpoint through the repository's permitted workflow. Preserve branch protection and security controls; never force-push or bypass required review/checks. Keep exact local and remote commit identities in the progress data.
+- Create and push each stage-specific checkpoint on the assigned worker branch after its focused gate passes. A worker's passing checkpoint is a delivery, not central AUTO-VERIFIED status; the lead closes the stage only after integrated evidence. Preserve branch protection and security controls; never force-push or bypass required review/checks. Keep exact local and remote commit identities in the progress data.
 - Keep the Windows standalone app buildable. Generated Flutter build state, temporary databases, local credentials and secret material must not enter commits.
+
+## Owner-approved work-package policy (2026-11-29)
+
+- ChatGPT is project lead and owns the central progress files, dependency scheduling, reviews and closure. Cloud workers receive explicitly bounded work packages, normally 3–5 stages when prerequisites allow; fewer stages are valid. Each works on its own branch. The office Codex Local worker performs coordinated integration and Windows gates in isolated worktrees.
+- A worker may continue within its assigned package after the prior stage's mandatory focused tests, affected regressions, formatter and analyzer pass, with its checkpoint pushed. Prerequisites outside that package must already have approved integrated evidence. Do not start unassigned work, skip dependencies or wait unnecessarily for per-stage owner approval within an authorized package.
+- Integrate at package boundaries (normally 3–5 stages), earlier for shared schemas, migrations, security contracts, overlapping changes or a prerequisite needed by another worker. Do not accumulate 20 unmerged stages. Review changes and run only affected cross-package acceptance/regression checks at routine integration.
+- Workers maintain their own stage evidence, not the central dashboard or integration/main branches. The lead updates the central dashboard at meaningful delivery, blocker, integration and verification events. A local worker must not overwrite an active checkout or discard user changes. No force-push.
+- Keep mandatory stage acceptance and security coverage intact. Do not rerun unaffected suites routinely, duplicate the same suite for both workers at the same integrated revision, or build Release for every stage. Record every mandatory check and unresolved obligation. Windows-specific runtime assertions must be exercised on Windows before central closure.
+- Comprehensive integrated Windows milestones: 20, 40, 60, 80 and final 99 local stages (excluding S000 and deferred stages). These are major checkpoints, not permission to postpone routine integration. Use the existing comprehensive gate including Release at those major checkpoints, and earlier only when justified. Final human acceptance remains owner-only.
+- Current exception: complete the already assigned S010/S014 integration and its targeted migration/numbering/relationship/attachment gates before releasing S011/S013 and S012 packages. Do not drop outstanding correction findings under this policy.
 
 ## Stage 001 local Windows test gate
 
-- Follow `docs/verification/LOCAL_STAGE_VERIFICATION_POLICY.md` for verification frequency. The Stage 001 command below is a comprehensive local regression and Windows Release gate; it is not the routine test command for every stage. Run comprehensive regression after all 99 local stages, or earlier only when a documented major architectural change genuinely requires it.
+- Follow `docs/verification/LOCAL_STAGE_VERIFICATION_POLICY.md` for verification frequency. The Stage 001 command below is a comprehensive local regression and Windows Release gate; it is not the routine test command for every stage. Run comprehensive Windows milestone gates at 20, 40, 60, 80 and 99 integrated local capabilities, or earlier when a documented major architectural/security/data-integrity change genuinely requires it.
 - For each stage, run its acceptance tests, relevant regressions for affected components, formatter and static analysis. Build Windows Debug only when executable behavior is needed and the existing artifact is insufficient; do not rebuild when a suitable build already verifies the change. Never reduce acceptance or security coverage to save time.
 - Use `pwsh -NoLogo -NoProfile -File .\tools\verification\Invoke-LocalWindowsVerification.ps1` from the repository root when a comprehensive gate is warranted. It covers local Core, Flutter, SQLite integration, and Windows Release packaging. It requires Flutter 3.44.1 stable, Dart 3.12.1, PowerShell 7+, and Windows x64.
 - Preserve LF line endings for Dart files through `.gitattributes`; Windows Git `core.autocrlf` settings must not make formatter results differ between an existing checkout and a fresh worktree.
