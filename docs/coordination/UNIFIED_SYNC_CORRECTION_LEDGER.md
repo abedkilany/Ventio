@@ -21,7 +21,8 @@
 | Divergence | Confirmed: central-only commits include S023 and central progress; cloud-only history contains S011–S036 delivery |
 | Integration setup | `git worktree add -b codex/integration-cloud-s036 C:\Users\User\Desktop\Ventio-Integration-S036 origin/codex/stage000-control-center`, exit 0 |
 | Cloud integration | `git merge --no-commit --no-ff origin/codex/cloud-implementation-through-s036`, exit 0, automatic merge clean |
-| WIP integration SHA / remote push | `a317aba2e2e12dc5b08fbda0e8b32e9325c4345d` / push pending |
+| WIP integration merge SHA | `a317aba2e2e12dc5b08fbda0e8b32e9325c4345d` (parents are the exact central and cloud checkpoints) |
+| Initial handoff docs commit / first push verification | `117300ddd330e2a88c6d3a1a444c8eb2d47f35a9`; normal push succeeded and `ls-remote` matched this SHA before the final status-record update |
 
 The central progress dashboard is project-lead-owned. This worker keeps its correction ledger and acceptance matrix on the isolated integration branch and reports changes for the lead's dashboard update.
 
@@ -68,10 +69,11 @@ Status meanings: **Pending review** = not yet validated against integrated runti
 
 - Completed: synchronized the specified central/cloud checkpoints; integrated cloud history without cherry-picking stages; prepared the issue acceptance matrix; preserved source corrections, regression coverage, acceptance reports and failed/passing transcripts.
 - WIP merge commit: `a317aba2e2e12dc5b08fbda0e8b32e9325c4345d` (first parent central `fbd5ebe2115fc1f709956a849321fe062f0fa019`, second parent cloud `e201d7c44af6861e0c7d93dbe652f8e317fbadc5`). It remains intentionally unfinished and has not passed the final integrated gate.
+- Normal push succeeded to `origin/codex/integration-cloud-s036`; first remote verification resolved the branch to `117300ddd330e2a88c6d3a1a444c8eb2d47f35a9`. This ledger status correction is a subsequent docs-only commit and is pushed separately.
 - The comprehensive Windows gate run `20261129T212755980Z` exited 1: 606 passed, 27 failed, 2 allowed out-of-scope skips; Native Client suite 488 passed, 27 failed, 2 skipped. Format, analysis, and Core suites passed. SQLite integration, Builder integration, Release build and payload checks did not run.
 - Latest focused follow-up command in `INTEGRATED_VERIFICATION_MATRIX.md`: 42 passed, 5 failed, 0 skipped. The S023 package preview tests pass after a source correction made after the comprehensive run. Five `extension_studio_test.dart` failures remain; exact names and symptoms are recorded in the matrix.
 - Other observed fixture-focused command: 156 passed, 9 failed, 0 skipped; transcript is preserved as an earlier, superseded diagnostic run.
 - Confirmed unresolved: S030 direct persistence purge can bypass verified archive protection. S027 still lacks an accepted Studio UI isolation assertion and Windows exclusive-lock evidence. S021/S022/S024/S032 and all other mandatory Windows acceptance remain open until the matrix evidence is complete.
 - No stage is marked AUTO-VERIFIED or closed. No release claim is made. The comprehensive gate and Windows Release build have not passed.
-- Handoff actions for the cloud worker: resume in `C:\Users\User\Desktop\Ventio-Integration-S036` on `codex/integration-cloud-s036`; inspect the clean WIP status; address the five focused test failures and S030/S027 obligations; complete remaining matrix items without repeating unaffected passing tests; run the comprehensive Windows gate once after corrections stabilize. Keep the original active checkout and owner dashboard untouched; do not close issues or stages.
+- Handoff actions for the cloud worker: resume in `C:\Users\User\Desktop\Ventio-Integration-S036` on `codex/integration-cloud-s036`; inspect the remote branch tip and clean WIP status; address the five focused test failures and S030/S027 obligations; complete remaining matrix items without repeating unaffected passing tests; run the comprehensive Windows gate once after corrections stabilize. Keep the original active checkout and owner dashboard untouched; do not close issues or stages.
 - Evidence was staged after a credential-pattern scan with no matches. Disposable gate data remains outside the repository in its isolated system temp root; no databases, secrets, build output or binaries are part of the WIP commit.
