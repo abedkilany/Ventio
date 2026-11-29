@@ -21,7 +21,7 @@
 | S012 Hierarchical Data | IMPLEMENTED_WINDOWS_PENDING | S012-AC01–AC06 | `docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md`; `docs/evidence/stage012/2026-11-29/` | Windows issue [#3](https://github.com/abedkilany/Ventio/issues/3) | `36aae4032ba29a6b62483f5b2fbc28c94567eb78` |
 | S013 Calculations | IMPLEMENTED_WINDOWS_PENDING | S013-AC01–AC04 | `docs/verification/STAGE013_CALCULATIONS_ACCEPTANCE.md`; `docs/evidence/stage013/2026-11-29/` | Windows issue [#4](https://github.com/abedkilany/Ventio/issues/4) | `5b8fe168542a28ef2c8d4ad5a57712eaba21f815` |
 | S016 Schema Changes | IMPLEMENTED_WINDOWS_PENDING | S016-AC01–AC05 | `docs/verification/STAGE016_SCHEMA_CHANGES_ACCEPTANCE.md`; `docs/evidence/stage016/2026-11-29/` | Windows issue [#5](https://github.com/abedkilany/Ventio/issues/5) | `9ed6620e3315aa8133ef3c298851681bfeb68258` |
-| S017 Data Migrations | IMPLEMENTED_WINDOWS_PENDING | S017-AC01–AC04 | `docs/verification/STAGE017_DATA_MIGRATIONS_ACCEPTANCE.md`; `docs/evidence/stage017/2026-11-29/` | Windows issue to create after checkpoint | pending |
+| S017 Data Migrations | IMPLEMENTED_WINDOWS_PENDING | S017-AC01–AC04 | `docs/verification/STAGE017_DATA_MIGRATIONS_ACCEPTANCE.md`; `docs/evidence/stage017/2026-11-29/` | Windows issue [#6](https://github.com/abedkilany/Ventio/issues/6) | `2ecad3379b050df55242ca4b496be0ecd4b88259` |
 | S021 Application Creation | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S022 Application Versions | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S023 Extension Dependencies | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -90,9 +90,9 @@ Detailed per-stage records follow. Do not infer success from source inspection o
 - **Assertions:** S017-AC01–AC04 focused verified on Linux; report covers checksums, transactional history, retry, replay prevention and historical data compatibility.
 - **Implementation:** SQLite schema v21 migration-history table; deterministic SHA-256 over canonical migration JSON; row counts/timestamps; checksum/path validation; migration data, history and DocType metadata updated in one SQLite transaction; history query API; deterministic empty history step for a safe one-version schema change without value transforms.
 - **Commands/results:** migration-history 1/1; injected rollback/retry 1/1; safe/destructive schema 1/1; rename/default migration 1/1; unresolved command guard 1/1; fresh/v16/v17/v18 SQLite schema compatibility 5/5; direct v20→v21 preservation 1/1; v19 child identity migration regression 1/1; native analyzer/formatter/diff clean. The integrated S010/S014 schema file was run only because the SQLite version changed; no S010/S014 feature suites were reopened.
-- **Windows:** pending; issue reference to be recorded after the stage checkpoint SHA is available.
+- **Windows:** pending focused verification at [issue #6](https://github.com/abedkilany/Ventio/issues/6), which includes checkpoint SHA, paths, commands and expected outcomes.
 - **Limitations/later obligations:** only rename and scalar default migration steps are supported; old pre-v21 migrations have no retroactive trustworthy checksum; migration history has a restrictive DocType FK and must be handled by S019/S020 and S031.
-- **Stage checkpoint:** pending.
+- **Stage checkpoint:** `2ecad3379b050df55242ca4b496be0ecd4b88259` (`feat(stage017): record deterministic data migrations`).
 
 ### Prerequisite baseline
 

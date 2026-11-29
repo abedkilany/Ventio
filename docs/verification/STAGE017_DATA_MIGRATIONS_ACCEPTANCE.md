@@ -61,7 +61,7 @@ dart format --output=none --set-exit-if-changed packages/ventio_native_client/li
 git diff --check
 ```
 
-Create the Windows issue after the implementation checkpoint SHA is available. Include S017, paths, exact commands and expected outcomes. Do not interpret pending Windows execution as implementation failure.
+GitHub Windows verification issue: [#6](https://github.com/abedkilany/Ventio/issues/6). It includes S017, final checkpoint SHA, paths, exact commands and expected outcomes. Do not interpret pending Windows execution as implementation failure.
 
 ## Limitations and later obligations
 
