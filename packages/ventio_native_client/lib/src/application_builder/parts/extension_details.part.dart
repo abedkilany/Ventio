@@ -38,6 +38,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
 
   LocalExtension? _extension;
   List<Map<String, dynamic>> _docTypes = const [];
+  List<LocalExtensionRelease> _versions = const [];
   bool _loading = true;
   bool _busy = false;
   String? _error;
@@ -53,10 +54,12 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
       final values = await Future.wait<Object?>([
         _applications.getExtension(widget.moduleId),
         _applications.listDocTypes(widget.moduleId),
+        _applications.listExtensionVersions(widget.moduleId),
       ]);
       if (!mounted) return;
       setState(() {
         _extension = values[0] as LocalExtension?;
+        _versions = values[2] as List<LocalExtensionRelease>;
         _docTypes =
             List<Map<String, dynamic>>.of(
               values[1] as List<Map<String, dynamic>>,
@@ -309,6 +312,52 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     });
   }
 
+  Future<void> _releaseVersion() async {
+    final extension = _extension;
+    if (extension == null ||
+        extension.state != ExtensionState.draft ||
+        _docTypes.isEmpty) {
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          context.ventioText(
+            'native.ui.release_local_version_title',
+            params: {'version': extension.version},
+          ),
+        ),
+        content: const VentioText(
+          'native.ui.release_local_version_confirmation',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const VentioText('native.ui.cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const VentioText('native.ui.release_version'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await _run(() async {
+      final release = await _applications.releaseExtensionVersion(
+        extension.moduleId,
+      );
+      if (!mounted) return;
+      _message(
+        context.ventioText(
+          'native.ui.local_version_released',
+          params: {'version': release.version},
+        ),
+      );
+    });
+  }
+
   Future<void> _remove() async {
     final approved = await showDialog<bool>(
       context: context,
@@ -438,6 +487,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                     ),
                     const SizedBox(height: 20),
                     _extensionHeader(extension),
+                    const SizedBox(height: 24),
+                    _versionHistoryCard(extension),
                     const SizedBox(height: 24),
                     Row(
                       children: [
@@ -643,6 +694,63 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                 label: const VentioText('native.ui.edit_extension_details'),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _versionHistoryCard(LocalExtension extension) {
+    final draft = extension.state == ExtensionState.draft;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: VentioText(
+                    'native.ui.version_history',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                FilledButton.icon(
+                  onPressed: _busy || !draft || _docTypes.isEmpty
+                      ? null
+                      : _releaseVersion,
+                  icon: const Icon(Icons.lock_outline),
+                  label: const VentioText('native.ui.release_version'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              draft
+                  ? context.ventioText(
+                      'native.ui.editable_draft_version',
+                      params: {'version': extension.version},
+                    )
+                  : context.ventioText(
+                      'native.ui.installed_local_version',
+                      params: {'version': extension.version},
+                    ),
+            ),
+            const SizedBox(height: 12),
+            if (_versions.isEmpty)
+              const VentioText('native.ui.no_released_versions')
+            else
+              for (final release in _versions)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.verified_outlined),
+                  title: Text(release.releaseId),
+                  subtitle: SelectableText(
+                    'SHA-256 · ${release.contentSha256}',
+                  ),
+                  trailing: const _StatusPill(label: 'RELEASED · LOCAL'),
+                ),
           ],
         ),
       ),

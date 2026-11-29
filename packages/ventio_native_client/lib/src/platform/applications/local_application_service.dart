@@ -72,6 +72,26 @@ class LocalApplicationService {
     ),
   );
 
+  Future<LocalExtensionRelease> releaseExtensionVersion(String moduleId) =>
+      _observe(
+        LocalDiagnosticOperation.applicationWrite,
+        () => _repository.releaseExtensionVersion(moduleId),
+      );
+
+  Future<List<LocalExtensionRelease>> listExtensionVersions(String moduleId) =>
+      _observe(
+        LocalDiagnosticOperation.applicationRead,
+        () => _repository.listExtensionVersions(moduleId),
+      );
+
+  Future<LocalExtensionRelease?> getExtensionVersion(
+    String moduleId,
+    String version,
+  ) => _observe(
+    LocalDiagnosticOperation.applicationRead,
+    () => _repository.getExtensionVersion(moduleId, version),
+  );
+
   Future<List<Map<String, dynamic>>> listDocTypes(String moduleId) => _observe(
     LocalDiagnosticOperation.applicationRead,
     () => _repository.listDocTypes(moduleId),

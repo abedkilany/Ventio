@@ -25,6 +25,7 @@ const _localWorkspaceTable = 'local_workspace';
 const _localUsersTable = 'local_users';
 const _localNumberingTable = 'local_numbering_counters';
 const _schemaMigrationHistoryTable = 'local_schema_migration_history';
+const _extensionVersionsTable = 'local_extension_versions';
 const _maxHierarchyNodes = 10000;
 
 class LocalWorkspaceInfo {
@@ -113,6 +114,25 @@ class LocalSchemaMigrationHistoryEntry {
       );
 }
 
+/// Immutable, locally released declarative extension snapshot.
+class LocalExtensionRelease {
+  const LocalExtensionRelease({
+    required this.moduleId,
+    required this.version,
+    required this.contentSha256,
+    required this.snapshotJson,
+    required this.releasedAtUtc,
+  });
+
+  final String moduleId;
+  final String version;
+  final String contentSha256;
+  final Map<String, dynamic> snapshotJson;
+  final DateTime releasedAtUtc;
+
+  String get releaseId => '$moduleId@$version';
+}
+
 /// In-memory owner session. The private store token prevents a session from
 /// one open database handle authorizing another handle.
 class LocalWorkspaceSession {
@@ -141,6 +161,41 @@ String _newLocalIdentityId() {
       .join();
   return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
       '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
+}
+
+LocalExtensionRelease _localExtensionReleaseFromRow(Map<String, Object?> row) {
+  try {
+    final moduleId = row['module_id']! as String;
+    final version = row['version']! as String;
+    semverParts(version);
+    final source = jsonDecode(row['snapshot_json']! as String);
+    if (source is! Map) {
+      throw const FormatException('Release snapshot must be an object.');
+    }
+    final snapshot = Map<String, dynamic>.from(source);
+    final digest = sha256
+        .convert(utf8.encode(canonicalJson(snapshot)))
+        .toString();
+    if (digest != row['content_sha256']! as String) {
+      throw const FormatException('Release snapshot digest is invalid.');
+    }
+    final bundle = ExtensionBundle.fromJson(snapshot);
+    if (bundle.moduleId != moduleId || bundle.version != version) {
+      throw const FormatException('Release identity does not match snapshot.');
+    }
+    return LocalExtensionRelease(
+      moduleId: moduleId,
+      version: version,
+      contentSha256: digest,
+      snapshotJson: immutableJson(snapshot) as Map<String, dynamic>,
+      releasedAtUtc: DateTime.parse(row['released_at_utc']! as String),
+    );
+  } on Object {
+    throw const ExtensionStoreException(
+      'RELEASE_INTEGRITY_FAILURE',
+      'A stored extension release failed its integrity checks.',
+    );
+  }
 }
 
 final Map<String, Future<void>> _localDatabaseWriteQueues = {};
@@ -203,7 +258,7 @@ class LocalExtensionStore {
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 21,
+        version: 22,
         singleInstance: singleInstance,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
@@ -231,6 +286,7 @@ class LocalExtensionStore {
               updated_at_utc TEXT NOT NULL
             )
           ''');
+          await _createExtensionVersionsTable(database);
           await database.execute('''
             CREATE TABLE $_docTypesTable (
               module_id TEXT NOT NULL,
@@ -560,6 +616,9 @@ class LocalExtensionStore {
           if (oldVersion < 21) {
             await _createSchemaMigrationHistoryTable(database);
           }
+          if (oldVersion < 22) {
+            await _createExtensionVersionsTable(database);
+          }
         },
       ),
     );
@@ -633,6 +692,30 @@ class LocalExtensionStore {
         ON DELETE RESTRICT
     )
   ''');
+
+  static Future<void> _createExtensionVersionsTable(
+    DatabaseExecutor database,
+  ) async {
+    await database.execute('''
+      CREATE TABLE IF NOT EXISTS $_extensionVersionsTable (
+        module_id TEXT NOT NULL,
+        version TEXT NOT NULL,
+        content_sha256 TEXT NOT NULL CHECK (length(content_sha256) = 64),
+        snapshot_json TEXT NOT NULL,
+        released_at_utc TEXT NOT NULL,
+        PRIMARY KEY (module_id, version),
+        FOREIGN KEY (module_id) REFERENCES $_extensionsTable(module_id)
+          ON DELETE CASCADE
+      )
+    ''');
+    await database.execute('''
+      CREATE TRIGGER IF NOT EXISTS local_extension_versions_immutable
+      BEFORE UPDATE ON $_extensionVersionsTable
+      BEGIN
+        SELECT RAISE(ABORT, 'Released extension versions are immutable.');
+      END
+    ''');
+  }
 
   static Future<void> _migrateLocalChildRowIdentities(
     DatabaseExecutor database,
@@ -1657,6 +1740,112 @@ class LocalExtensionStore {
       'dependencyVersions': extension.dependencies,
       'englishCatalog': catalog,
     });
+  }
+
+  /// Captures the current draft as an immutable local semantic-version release.
+  /// Releasing only records declarative metadata; it never activates the app.
+  Future<LocalExtensionRelease> releaseExtensionVersion(String moduleId) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    return _withLocalDatabaseWriteQueue(_writeQueueKey, () async {
+      final extension = await getExtension(moduleId);
+      if (extension == null) {
+        throw const ExtensionStoreException(
+          'UNKNOWN_MODULE',
+          'Create the extension before releasing a version.',
+        );
+      }
+      if (extension.state != ExtensionState.draft) {
+        throw const ExtensionStoreException(
+          'RELEASE_REQUIRES_DRAFT',
+          'Disable the extension before capturing an editable draft release.',
+        );
+      }
+      final bundle = await exportBundle(moduleId);
+      final snapshot = bundle.toJson();
+      final snapshotJson = canonicalJson(snapshot);
+      final digest = sha256.convert(utf8.encode(snapshotJson)).toString();
+      final now = _now();
+      return _database.transaction((transaction) async {
+        final sameVersionRows = await transaction.query(
+          _extensionVersionsTable,
+          where: 'module_id = ? AND version = ?',
+          whereArgs: [moduleId, bundle.version],
+          limit: 1,
+        );
+        if (sameVersionRows.isNotEmpty) {
+          final previous = _localExtensionReleaseFromRow(
+            sameVersionRows.single,
+          );
+          if (previous.contentSha256 == digest) return previous;
+          throw const ExtensionStoreException(
+            'RELEASE_VERSION_IMMUTABLE',
+            'This semantic version already identifies different content.',
+          );
+        }
+        final historyRows = await transaction.query(
+          _extensionVersionsTable,
+          columns: ['version'],
+          where: 'module_id = ?',
+          whereArgs: [moduleId],
+        );
+        for (final row in historyRows) {
+          if (compareSemver(bundle.version, row['version']! as String) <= 0) {
+            throw const ExtensionStoreException(
+              'VERSION_DOWNGRADE',
+              'A new local release must have a higher semantic version.',
+            );
+          }
+        }
+        await transaction.insert(_extensionVersionsTable, {
+          'module_id': moduleId,
+          'version': bundle.version,
+          'content_sha256': digest,
+          'snapshot_json': snapshotJson,
+          'released_at_utc': now,
+        });
+        return LocalExtensionRelease(
+          moduleId: moduleId,
+          version: bundle.version,
+          contentSha256: digest,
+          snapshotJson: immutableJson(snapshot) as Map<String, dynamic>,
+          releasedAtUtc: DateTime.parse(now),
+        );
+      });
+    });
+  }
+
+  /// Returns validated local releases in semantic version order.
+  Future<List<LocalExtensionRelease>> listExtensionVersions(
+    String moduleId,
+  ) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
+    final rows = await _database.query(
+      _extensionVersionsTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+    );
+    final releases = rows.map(_localExtensionReleaseFromRow).toList()
+      ..sort((left, right) => compareSemver(left.version, right.version));
+    return List.unmodifiable(releases);
+  }
+
+  /// Looks up one release by its stable module ID and semantic version.
+  Future<LocalExtensionRelease?> getExtensionVersion(
+    String moduleId,
+    String version,
+  ) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
+    semverParts(version);
+    final rows = await _database.query(
+      _extensionVersionsTable,
+      where: 'module_id = ? AND version = ?',
+      whereArgs: [moduleId, version],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : _localExtensionReleaseFromRow(rows.single);
   }
 
   /// Installs or upgrades a metadata-only package atomically.

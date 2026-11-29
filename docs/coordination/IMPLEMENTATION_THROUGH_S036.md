@@ -23,7 +23,7 @@
 | S016 Schema Changes | IMPLEMENTED_WINDOWS_PENDING | S016-AC01–AC05 | `docs/verification/STAGE016_SCHEMA_CHANGES_ACCEPTANCE.md`; `docs/evidence/stage016/2026-11-29/` | Windows issue [#5](https://github.com/abedkilany/Ventio/issues/5) | `9ed6620e3315aa8133ef3c298851681bfeb68258` |
 | S017 Data Migrations | IMPLEMENTED_WINDOWS_PENDING | S017-AC01–AC04 | `docs/verification/STAGE017_DATA_MIGRATIONS_ACCEPTANCE.md`; `docs/evidence/stage017/2026-11-29/` | Windows issue [#6](https://github.com/abedkilany/Ventio/issues/6) | `2ecad3379b050df55242ca4b496be0ecd4b88259` |
 | S021 Application Creation | IMPLEMENTED_WINDOWS_PENDING | S021-AC01–AC06 focused verified; AC07 pending | `docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage021/2026-11-29/` | Windows issue [#7](https://github.com/abedkilany/Ventio/issues/7) | `d00c140737f018f569aae6585a6f87a08f2da01e` |
-| S022 Application Versions | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
+| S022 Application Versions | IMPLEMENTED_WINDOWS_PENDING | S022-AC01–AC07 Linux focused verified | `docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage022/2026-11-29/` | Targeted Windows issue pending checkpoint | Pending |
 | S023 Extension Dependencies | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S024 Version Compatibility | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S025 Application Installation | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -104,6 +104,18 @@ Detailed per-stage records follow. Do not infer success from source inspection o
 - **Windows:** pending targeted Windows execution of the draft/manifest SQLite acceptance and no-network startup UI test at issue [#7](https://github.com/abedkilany/Ventio/issues/7); the issue includes checkpoint SHA, paths, prerequisites and assertions.
 - **Limitations/later obligations:** entry points are bounded DocType navigation roots, not executable hooks. S022 must include them in release digest; S023–S025 preserve declarative-only behavior; S019/S020/S031 preserve migration history; S032/S033/S035/S036 preserve entry-point ownership through export, inheritance, templates and cloning.
 - **Stage checkpoint:** `d00c140737f018f569aae6585a6f87a08f2da01e` (`feat(stage021): define declarative application drafts`).
+
+### S022 — Application Versions
+
+- **Status:** `IMPLEMENTED_WINDOWS_PENDING`.
+- **Assertions:** S022-AC01–AC07 passed on Linux; Windows runner coverage is pending. See `docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md`.
+- **Implementation:** bumped local extension database schema from v21 to v22 with append-only `local_extension_versions` snapshots; stable identity is `(moduleId, strict major.minor.patch)`; SHA-256 covers canonical declarative package JSON; repeat identical release is idempotent, changed content under an existing version is rejected, and new releases must be numerically higher. An SQLite update trigger and read-time checksum plus manifest identity validation protect snapshots. Draft and active version states are labeled distinctly in Extension Studio; release requires explicit confirmation and does not activate the app.
+- **Changed source/test paths:** `packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart`, `packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart`, `packages/ventio_native_client/lib/src/application_builder/parts/extension_details.part.dart`, `packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart`, `packages/ventio_native_client/test/application_manager/stage022_application_versions_test.dart`, `packages/ventio_native_client/test/application_builder/stage022_version_history_test.dart`, and the existing schema expectation in `packages/ventio_native_client/test/application_manager/s010_s014_schema_migration_test.dart`.
+- **Commands/results:** release/history/integrity/migration tests 5/5; Extension Studio release UI 1/1; focused fresh v22 schema check 1/1; native analyzer clean; seven Dart files format clean; `git diff --check` clean. Total distinct tests: 7 passed, 0 failed, 0 skipped. Failure causes and corrections are in the evidence summary.
+- **S010/S014 boundary:** The combined historical schema fixture's expected latest version was updated from 21 to 22. Only its explicitly filtered fresh-v22 schema assertion was run; no S010 or S014 feature acceptance was run.
+- **Windows:** pending targeted execution of the S022 backend, UI and v22 fresh-schema tests; issue, SHA, exact commands, prerequisites and expected assertions are added after the checkpoint commit.
+- **Limitations/later obligations:** strict versions use Ventio's current stable `major.minor.patch` subset. Version rows cascade when an extension is removed, so S030/S031 must protect or export snapshots before removal; S019/S020 must preserve them through backups/restores, and S028/S029 must preserve immutable identities across updates/rollback.
+- **Stage checkpoint:** pending commit.
 
 ### Prerequisite baseline
 
