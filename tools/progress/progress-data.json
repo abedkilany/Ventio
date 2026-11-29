@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-29T12:40:38.799+02:00",
-  "active_stage": "010",
-  "active_task": "Office environment preflight reported; pinned Flutter channel normalization and integration next",
-  "next_action": "Preserve local dashboard edits separately; fetch latest lead policy; verify official Flutter tag, normalize pinned SDK stable channel without upgrading; integrate S010/S014 on dedicated branch.",
+  "updated_at": "2026-11-29T14:57:57.543+02:00",
+  "active_stage": "014",
+  "active_task": "Office integration delivered; targeted numbering preview correction remains",
+  "next_action": "Correct occupied-number preview and reserved provisional prefix handling on office delivery branch; targeted regression only, then central review and closure.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -742,7 +742,7 @@
       "group": 1,
       "order": 10,
       "status": "AUDITING",
-      "evidence": "Corrected delivery reviewed: 17/17 relationships, 59/59 store/S009, 22/22 attachments, 86/86 Core; clean analyzers and formatter. Package contract, source DocType identity and endpoint removal corrected. Shared schema migration still pending.",
+      "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; 17/17 relationship tests, five migration tests, Windows authenticated relationship UI passed.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -756,69 +756,69 @@
           "id": "S010-AC01",
           "name": "Bounded named declarations and migration/reopen",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S010-AC02",
           "name": "Cardinality, duplicate prevention and endpoint validation",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S010-AC03",
           "name": "Native relationship selector and display",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S010-AC04",
           "name": "Transactional restrict/cascade and attachment integrity",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S010-AC05",
           "name": "Persistence, concurrent operations and rollback",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S010-AC06",
           "name": "Focused regressions, analyzer, formatter and Git checks",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S010-RC01",
           "name": "Relationship package export/import round trip",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S010-RC02",
           "name": "Independent same-ID declarations by source DocType",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S010-RC03",
           "name": "Both endpoints validated on link removal",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S010-RC04",
           "name": "Scoped schema changes and v17 relationship identity migration",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         }
       ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Coordinated Windows integration, migration and focused acceptance review.",
+      "next_action": "Preserve passing integrated evidence; central closure pending final combined delivery.",
       "result_ref": "docs/verification/STAGE010_RELATIONSHIPS_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T10:04:55.202+02:00",
-      "assignment_status": "CORRECTED_DELIVERY_INTEGRATION_PENDING"
+      "updated_at": "2026-11-29T14:57:57.543+02:00",
+      "assignment_status": "OFFICE_INTEGRATION_DELIVERED_REVIEW_PENDING"
     },
     {
       "id": "011",
@@ -978,7 +978,7 @@
       "group": 1,
       "order": 14,
       "status": "AUDITING",
-      "evidence": "Corrected delivery reviewed: 16/16 numbering tests, 169 total passing checks reported, clean analyzers and formatter. Reset date validation, historical configuration guard and scope-aware reclamation added. Integration must verify preview versus actual allocation with existing occupied numbers and authenticated native UI.",
+      "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; 16/16 numbering tests, concurrent writer fix, Windows authenticated UI passed. Review found occupied-number preview mismatch remains.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -991,111 +991,111 @@
           "id": "S014-AC01",
           "name": "Prefix, padding and date formatting",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S014-AC02",
           "name": "Scoped sequence keys",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S014-AC03",
           "name": "Concurrent allocation",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S014-AC04",
           "name": "On-disk reopen",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S014-AC05",
           "name": "Atomic rollback",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S014-AC06",
           "name": "Period changes and safe reset",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S014-AC07",
           "name": "Configuration validation",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S014-AC08",
           "name": "Exhaustion",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S014-AC09",
           "name": "Immutable assigned number",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S014-AC10",
           "name": "Preview isolation",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+          "evidence": "Partial evidence: normal preview does not consume counter; _peekNumber still returns raw counter, while _allocateNumber skips occupied legacy values. Targeted correction and regression required."
         },
         {
           "id": "S014-AC11",
           "name": "S003/S009 regressions",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S014-AC12",
           "name": "Deletion gap policy",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S014-AC13",
           "name": "Period-distinguishing date formats",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S014-AC14",
           "name": "Series ID cannot bypass history",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S014-AC15",
           "name": "Scope-wide reclamation",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S014-AC16",
           "name": "Atomic rejection of existing collisions",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         },
         {
           "id": "S014-AC17",
           "name": "Legacy provisional numbers preserved",
           "status": "IMPLEMENTED",
-          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+          "evidence": "Office delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; see docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md. Central closure pending."
         }
       ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Coordinated Windows integration, migration and focused acceptance review.",
+      "next_action": "Correct occupied-number preview and reserved provisional prefix handling on office delivery branch; targeted regression only, then central review and closure.",
       "result_ref": "docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T10:04:55.202+02:00",
-      "assignment_status": "CORRECTED_DELIVERY_INTEGRATION_PENDING"
+      "updated_at": "2026-11-29T14:57:57.543+02:00",
+      "assignment_status": "OFFICE_INTEGRATION_DELIVERED_REVIEW_PENDING"
     },
     {
       "id": "015",
@@ -5003,16 +5003,16 @@
     {
       "stage": "010",
       "title": "Integration migration must handle both independent schemas",
-      "status": "OPEN",
+      "status": "RESOLVED",
       "detail": "S010 v18 migration assumes relationship table exists; a numbering-only v17 database does not have it. S010-only v18 lacks numbering table. Use a new integrated schema revision with idempotent table creation/migration; test fresh, v16, both v17 variants and S010 v18 without losing records, links, counters or attachments.",
-      "evidence": "45562ec: _migrateRelationshipLinkIdentity; 302b382: numbering table migration."
+      "evidence": "4e2860f486fe39d3b5a9a19012b805ba5c98c401: v19 migration matrix 5/5, reopen preservation reported."
     },
     {
       "stage": "014",
       "title": "Integration verification: preview versus occupied legacy number",
       "status": "OPEN",
-      "detail": "_allocateNumber skips existing occupied display numbers, but _peekNumber returns the raw counter. Require shared non-mutating candidate selection; verify actual authenticated native form preview/create, reserved LOCAL- prefix semantics and history on every metadata install/update path.",
-      "evidence": "302b382: local_numbering.part.dart:293–343,374–419; corrected acceptance report."
+      "detail": "Office Windows acceptance and writer contention fix passed; independent source review confirms _peekNumber returns raw counter, unlike _allocateNumber. Add regression with a legacy occupied next display value, non-consuming repeated preview and save equality; reject official reserved LOCAL- prefix without changing genuine provisional semantics. No broad rerun.",
+      "evidence": "4e2860f486fe39d3b5a9a19012b805ba5c98c401: packages/ventio_native_client/lib/src/application_manager/parts/local_numbering.part.dart; final S014 test log has no occupied-preview case."
     },
     {
       "stage": "014",
@@ -5289,6 +5289,12 @@
     }
   ],
   "events": [
+    {
+      "at": "2026-11-29T14:57:57.543+02:00",
+      "stage": "014",
+      "kind": "office-delivery-review",
+      "summary": "Office integration 4e2860f486fe39d3b5a9a19012b805ba5c98c401 verified present on GitHub. Reported 215 passing tests; migration and Windows contention addressed. Independent source review found occupied-number preview mismatch; central closure remains pending."
+    },
     {
       "at": "2026-11-29T12:40:38.799+02:00",
       "stage": "010",
@@ -7778,16 +7784,16 @@
   "workers": {
     "local_lead": {
       "name": "Local Lead",
-      "status": "READY_NOT_LAUNCHED",
-      "status_tone": "info",
-      "stage": "010",
+      "status": "CORRECTION_REQUIRED",
+      "status_tone": "warn",
+      "stage": "014",
       "assignment": "Office integration of S010/S014",
-      "current_task": "Owner supplied office readiness report: pinned tool versions, Core/Native offline dependencies, Git access; Flutter channel label needs normalization; local dashboard edits must be preserved separately. Host dependency cache is outside scope.",
-      "branch": "codex/stage000-control-center",
-      "commit": "734fb7ab55e9f8aa6120d1e6833172d9c03cb5eb",
-      "last_activity": "2026-11-29T12:40:38.799+02:00",
+      "current_task": "Correct occupied-number preview and reserved provisional prefix handling on office delivery branch; targeted regression only, then central review and closure.",
+      "branch": "codex/integration-s010-s014-office",
+      "commit": "4e2860f486fe39d3b5a9a19012b805ba5c98c401",
+      "last_activity": "2026-11-29T14:57:57.543+02:00",
       "criteria_source": "Stage 008 checks shown in the active-stage panel.",
-      "status_label": "بيئة المكتب جاهزة مشروطاً — الدمج لم يبدأ"
+      "status_label": "التسليم وصل — تصحيح مركّز"
     },
     "cloud_worker": {
       "name": "Cloud 1",
@@ -7808,11 +7814,11 @@
       "status_label": "مراجعة التسليم والدمج",
       "stage": "010",
       "assignment": "S011 and S012 source audit and preparation",
-      "current_task": "Office Codex Local: verify readiness, integrate S010/S014 with existing targeted gates. After central closure, assign Cloud 1 S011→S013 and Cloud 2 S012.",
+      "current_task": "Correct occupied-number preview and reserved provisional prefix handling on office delivery branch; targeted regression only, then central review and closure.",
       "branch": "codex/stage000-control-center",
       "commit": "1300992914bf546412c24ee6510d21c888eb3582",
       "planned_base": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-      "last_activity": "2026-11-29T12:33:03.378+02:00",
+      "last_activity": "2026-11-29T14:57:57.543+02:00",
       "dependencies": "S011: S003/S005/S010; S012: S010.",
       "acceptance_criteria": [],
       "observed_head": "1790de1499f5988a1f253c921b8dcba30631700c",
@@ -7834,17 +7840,17 @@
   "pending_integrations": [
     {
       "stage": "010",
-      "status": "CORRECTED_DELIVERY_INTEGRATION_PENDING",
+      "status": "OFFICE_INTEGRATION_DELIVERED_REVIEW_PENDING",
       "branch": "codex/cloud1-s010-relationships",
       "commit": "45562ec53aed143eb1a394f8662d1fd43c0d1e6a",
-      "detail": "Corrected delivery reviewed: 17/17 relationships, 59/59 store/S009, 22/22 attachments, 86/86 Core; clean analyzers and formatter. Package contract, source DocType identity and endpoint removal corrected. Shared schema migration still pending."
+      "detail": "Office integrated delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; 215 focused passing tests reported. Targeted S014 preview correction pending central closure."
     },
     {
       "stage": "014",
-      "status": "CORRECTED_DELIVERY_INTEGRATION_PENDING",
+      "status": "OFFICE_INTEGRATION_DELIVERED_REVIEW_PENDING",
       "branch": "codex/cloud2-s014-numbering",
       "commit": "302b382d2bf56568e7a1cb84b061aee886ec977d",
-      "detail": "Corrected delivery reviewed: 16/16 numbering tests, 169 total passing checks reported, clean analyzers and formatter. Reset date validation, historical configuration guard and scope-aware reclamation added. Integration must verify preview versus actual allocation with existing occupied numbers and authenticated native UI."
+      "detail": "Office integrated delivery 4e2860f486fe39d3b5a9a19012b805ba5c98c401; 215 focused passing tests reported. Targeted S014 preview correction pending central closure."
     }
   ],
   "parallel_metrics": {
@@ -7856,13 +7862,13 @@
     "chatgpt_stage_reserved_at": "2026-11-29T00:36:00+02:00"
   },
   "last_test_counts": {
-    "passed": 86,
+    "passed": 215,
     "failed": 0,
     "skipped": 0,
-    "total": 86,
+    "total": 215,
     "exit_code": 0,
-    "command": "dart run test/all_tests.dart",
-    "evidence": "docs/evidence/stage009/2026-11-29/windows-final-closure.md"
+    "command": "Office integrated focused gates (12 suites/checks; see summary)",
+    "evidence": "docs/evidence/integration-s010-s014/2026-11-29/verification-summary.md"
   },
   "last_command": {
     "command": "dart format --output=none --set-exit-if-changed lib/src/metadata.dart lib/src/extension_bundle.dart",
