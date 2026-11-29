@@ -398,7 +398,7 @@ Latest focused follow-up command:
 
 - Exit 1; 42 passed, 5 failed, 0 skipped. Transcript: `docs/evidence/integration-mission/2026-11-29/focused-post-gate-regressions.log`.
 - Both S023 package preview tests pass after the platform-preview correction made after the comprehensive gate. This later source change was not covered by the comprehensive run.
-- Remaining focused failures: `Builder exports, reviews and installs a declarative package locally` (module ID finder); `Dynamic records read from Host and stay branch scoped` (Host Records route does not expose the expected “Open records” control); `Offline record saves enqueue a durable Host command` (same route/control issue); `The full builder setup flow fits a phone-sized viewport` (RenderFlex overflow by 98 px at 360 px width); `Standalone Extension Builder creates and runs local data with networking disabled` (navigation helper `pumpAndSettle` timeout).
+- At the 2026-11-30 Linux full Studio rerun, export/review/install and branch-scoped Host records passed; three failures remain: `Offline record saves enqueue a durable Host command` (Open records control is absent), `The full builder setup flow fits a phone-sized viewport` (RenderFlex overflow by 98 px at 360 px width), and `Standalone Extension Builder creates and runs local data with networking disabled` (record deletion does not remove the persisted row). Transcript: `docs/evidence/integration-mission/2026-11-30/linux-studio-regression.log`.
 - A preceding fixture-focused run recorded 156 passed, 9 failed, 0 skipped in `docs/evidence/integration-mission/2026-11-29/windows-gate-fixture-regressions-final.log`. It is superseded by subsequent test fixture edits and must not be treated as the latest status.
 
 ### Known unresolved defects and acceptance obligations
@@ -415,3 +415,26 @@ Latest focused follow-up command:
 2. Preserve all changes and evidence. Do not reset or clean. The original checkout is separate and contains owner work.
 3. Continue from the exact focused failures and S030/S027 obligations above. Do not repeat completed focused passing tests on unchanged inputs. After corrections stabilize, run the consolidated mandatory checks and comprehensive Windows gate once for the final candidate.
 4. Before declaring verification, complete all matrix obligations, obtain the project lead's review, and only then coordinate owner dashboard updates. This WIP does not authorize issue closure or stage verification claims.
+
+
+## Linux continuation — 2026-11-30 (supersedes earlier continuation status below)
+
+| Command | Exit / result | Evidence |
+|---|---|---|
+| `flutter test --no-pub test/application_manager/stage030_removal_data_protection_test.dart test/application_manager/stage012_hierarchy_test.dart test/application_manager/stage035_application_templates_test.dart test/application_manager/stage036_application_cloning_test.dart test/platform/workspaces/stage027_sandbox_test.dart --reporter expanded` | 0; 26 passed, 0 failed, 1 skipped (Windows-only exclusive lock) | `docs/evidence/integration-mission/2026-11-30/linux-focused-corrections.log` |
+| `flutter test --no-pub test/application_builder/extension_studio_test.dart --reporter expanded` | 1; 42 passed, 3 failed, 0 skipped at pre-fix revision | `docs/evidence/integration-mission/2026-11-30/linux-studio-regression.log` |
+| `flutter analyze --no-pub` | 0; no issues at final current source revision | `docs/evidence/integration-mission/2026-11-30/linux-flutter-analyze-final.log` |
+| Windows exclusive file-lock semantics | Not run; Linux test reports its platform-specific skip | same focused corrections log |
+
+### Latest reconciliation
+
+The consolidated Linux Native Client run completed with exit 1: **513 passed, 8 failed, 3 skipped**. It predates the follow-up corrections listed below. See `docs/evidence/integration-mission/2026-11-30/linux-failure-triage.md` for classification of every failure and skip.
+
+| Follow-up | Result | Evidence |
+|---|---|---|
+| S030 purge boundary, S012 hierarchy, S035/S036 identity collisions, S027 sandbox UI/filesystem | 26 passed, 0 failed, 1 Windows-only skip; exit 0 | `linux-focused-corrections.log` |
+| Offline Host command queue, responsive phone Builder, S023 migration projection, Host selector fixture, attachment retry viewport, cold local owner, child process PATH | Focused follow-ups pass; no Host implementation changes. Queue recovery uses pinned Dart SDK on PATH. | `linux-offline-command-final.log`, `linux-phone-flow-final.log`, `linux-wave2-migration-test.log`, `linux-host-device-selector-test.log`, `linux-attachment-cleanup-test.log`, `linux-cold-owner-test.log`, `linux-child-process-queue-test.log` |
+| Standalone Builder local record deletion | **Unresolved blocker:** persisted record remains after delete confirmation in the no-network UI flow. Two or more targeted debugging approaches did not isolate a root cause; retain the assertion and stop speculative attempts. | `linux-standalone-builder-blocker.log` |
+| Core suite / analyzer / formatter | Core 87 passed; analyzer clean; formatter and `git diff --check` clean. These checks do not constitute a final consolidated post-correction Flutter pass. | `linux-core-tests-final.log`, `linux-flutter-analyze-final.log`; formatter command in ledger |
+
+S013 was reviewed against `docs/verification/STAGE013_CALCULATIONS_ACCEPTANCE.md`; AC01–AC04 pass within the explicitly bounded arithmetic contract and no additional defect was established. S030 and S027 Linux obligations listed above are now addressed; Windows file-lock verification remains pending. The historical Windows gate's 27 failures are **not yet reconciled one-to-one**. S021/S022/S024/S032 remain review-only, while S023 lifecycle, S026, S028/S029, S031 and S033 require further review/evidence. No stage is closed and no Windows result is inferred from Linux.

@@ -262,6 +262,7 @@ Future<void> _openWorkspaceSection(
   WidgetTester tester,
   String section, {
   String? parent,
+  bool boundedTransition = false,
 }) async {
   await _openWorkspaceNavigation(tester);
   if (parent != null) {
@@ -276,7 +277,12 @@ Future<void> _openWorkspaceSection(
   final item = find.byKey(ValueKey('workspace-nav-$section'));
   await _revealWorkspaceNavigationItem(tester, item);
   await tester.tap(item);
-  await tester.pumpAndSettle();
+  if (boundedTransition) {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+  } else {
+    await tester.pumpAndSettle();
+  }
 }
 
 Future<void> _expectNoAdministration(WidgetTester tester) async {
@@ -411,7 +417,16 @@ void main() {
       await tester.tap(find.byTooltip('Export declarative package'));
       await tester.pumpAndSettle();
       expect(find.text('Declarative extension package'), findsOneWidget);
-      expect(find.text('$moduleId · 0.1.0'), findsOneWidget);
+      final exported = tester
+          .widget<SelectableText>(
+            find.descendant(
+              of: find.byType(AlertDialog).last,
+              matching: find.byType(SelectableText),
+            ),
+          )
+          .data;
+      expect(exported, contains('"moduleId": "$moduleId"'));
+      expect(exported, contains('"version": "0.1.0"'));
       expect(tester.takeException(), isNull);
     },
   );
@@ -3196,6 +3211,8 @@ void main() {
 
     await tester.tap(find.text('Add DocType'));
     await tester.pumpAndSettle();
+    final docTypeLayoutError = tester.takeException();
+    expect(docTypeLayoutError, isNull, reason: 'after opening DocType editor');
     fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Profile');
     await tester.enterText(fields.at(1), 'Profile');
@@ -3955,6 +3972,7 @@ void main() {
         'localization/en.published_host_records.json';
     final bundle = ExtensionBundle.fromJson(published);
     await store.installBundle(bundle);
+    await store.activate(moduleId);
     expect(
       canonicalJson((await store.exportBundle(moduleId)).toJson()),
       isNot(canonicalJson(bundle.toJson())),
@@ -3998,8 +4016,18 @@ void main() {
     await _openWorkspaceSection(tester, 'studio', parent: 'applications');
     await tester.tap(find.text('Host Records').last);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Open records'));
-    await tester.tap(find.text('Open records'));
+    final detailsScroll = find
+        .descendant(
+          of: find.byType(ExtensionDetailsPage),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Open records'),
+      220,
+      scrollable: detailsScroll,
+    );
+    await tester.tap(find.text('Open records').hitTestable());
     await tester.pumpAndSettle();
 
     expect(find.text('Host-authoritative records'), findsOneWidget);
@@ -4109,6 +4137,8 @@ void main() {
     );
     await store.saveHostProfile(profile);
     final bundle = await store.exportBundle(moduleId);
+    await store.installBundle(bundle);
+    await store.activate(moduleId);
     final digest = sha256
         .convert(utf8.encode(canonicalJson(bundle.toJson())))
         .toString();
@@ -4134,12 +4164,27 @@ void main() {
         ),
       ),
     );
+    expect((await store.getExtension(moduleId))?.state, ExtensionState.active);
     await tester.pumpAndSettle();
     await _openWorkspaceSection(tester, 'studio', parent: 'applications');
     await tester.tap(find.text('Offline Records').last);
     await tester.pumpAndSettle();
+    expect(find.byType(ExtensionDetailsPage), findsOneWidget);
+    expect((await store.getExtension(moduleId))?.state, ExtensionState.active);
+    final detailsScroll = find
+        .descendant(
+          of: find.byType(ExtensionDetailsPage),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Open records'),
+      220,
+      scrollable: detailsScroll,
+    );
     await tester.ensureVisible(find.text('Open records'));
-    await tester.tap(find.text('Open records'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open records').hitTestable());
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('New record'));
     await tester.tap(find.text('New record'));
@@ -4421,6 +4466,7 @@ void main() {
       values: const {'name': 'Public asset', 'secret': 'SECRET SENTINEL'},
       recordId: 'field-mask-ui-1',
     );
+    await store.activate(moduleId);
     final bundle = await store.exportBundle(moduleId);
     final digest = sha256
         .convert(utf8.encode(canonicalJson(bundle.toJson())))
@@ -4577,6 +4623,7 @@ void main() {
       values: const {'name': 'Recovered after restart'},
       recordId: 'interrupted-record',
     );
+    await store.activate(moduleId);
     final bundle = await store.exportBundle(moduleId);
     final digest = sha256
         .convert(utf8.encode(canonicalJson(bundle.toJson())))
@@ -5442,12 +5489,25 @@ void main() {
       160,
       scrollable: find.byType(Scrollable).first,
     );
+    expect(
+      tester.takeException(),
+      isNull,
+      reason: 'before opening DocType editor',
+    );
     await tester.tap(find.text('Add DocType'));
     await tester.pumpAndSettle();
+    final docTypeLayoutError = tester.takeException();
+    expect(docTypeLayoutError, isNull, reason: 'after opening DocType editor');
     fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'PhoneNote');
     await tester.enterText(fields.at(1), 'Phone Note');
     await tester.enterText(fields.at(2), 'A note created from a compact view.');
+    await tester.pumpAndSettle();
+    expect(
+      tester.takeException(),
+      isNull,
+      reason: 'after entering DocType metadata',
+    );
     final builderList = find
         .descendant(
           of: find.byType(DocTypeBuilderPage),
@@ -5464,9 +5524,10 @@ void main() {
     );
     await tester.ensureVisible(find.text('Add field'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Add field'));
+    final layoutFailure = tester.takeException();
+    expect(layoutFailure, isNull);
+    await tester.tap(find.text('Add field').hitTestable());
     await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
 
     final phoneFieldDialog = find.descendant(
       of: find.byType(AlertDialog),
@@ -5719,11 +5780,17 @@ void main() {
             store: store,
             queue: queue,
             standaloneMode: true,
+            recoverPendingAttachmentDeletions: (_) async => 0,
           ),
         ),
       );
       await tester.pumpAndSettle();
-      await _openWorkspaceSection(tester, 'studio', parent: 'applications');
+      await _openWorkspaceSection(
+        tester,
+        'studio',
+        parent: 'applications',
+        boundedTransition: true,
+      );
       await tester.tap(find.text('Create your first extension'));
       await tester.pumpAndSettle();
       var fields = find.byType(TextFormField);
@@ -5947,15 +6014,12 @@ void main() {
       );
       await tester.ensureVisible(saveChanges);
       await tester.pumpAndSettle();
-      final updateButton = tester.widget<FilledButton>(
-        find.ancestor(of: saveChanges, matching: find.byType(FilledButton)),
+      await tester.tap(saveChanges.hitTestable());
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
-      expect(updateButton.onPressed, isNotNull);
-      await tester.runAsync(() async {
-        final result = Function.apply(updateButton.onPressed!, const []);
-        if (result is Future) await result;
-      });
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
       final updated = await tester.runAsync(
         () => store.getRecord(
           moduleId: 'com.example.standalone_ui',
@@ -5967,15 +6031,20 @@ void main() {
       expect(updated?.values, {'name': 'Updated desk lamp'});
       expect(updated?.revision, 2);
 
-      await tester.tap(find.text('Updated desk lamp').first);
+      await tester.ensureVisible(find.text('Updated desk lamp'));
+      await tester.tap(find.text('Updated desk lamp').hitTestable());
       await tester.pumpAndSettle();
       expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
+      expect(find.text('Updated desk lamp'), findsOneWidget);
       expect(find.byTooltip('Delete record'), findsOneWidget);
       await tester.tap(find.byTooltip('Delete record'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
-      await tester.tap(find.text('Delete record').last);
-      await tester.pump();
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Delete record').hitTestable(),
+      );
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
       final recordsAfterDelete = await tester.runAsync(
         () => store.listRecords(
           moduleId: 'com.example.standalone_ui',

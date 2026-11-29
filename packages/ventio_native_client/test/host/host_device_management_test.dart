@@ -694,6 +694,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('rotated-device-credential')),
       200,
+      scrollable: find.byType(Scrollable).first,
     );
 
     expect(

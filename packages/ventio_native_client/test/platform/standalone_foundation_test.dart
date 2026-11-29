@@ -10,6 +10,7 @@ import 'package:ventio_native_client/main.dart' as app;
 import 'package:ventio_native_client/src/database/app_database.dart';
 import 'package:ventio_native_client/src/database/local_command_queue.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
+import 'package:ventio_native_client/src/platform/workspaces/local_workspace_service.dart';
 
 const _moduleId = 'com.example.standalone_records';
 const _scope = RecordScope(
@@ -247,7 +248,10 @@ void main() {
         standaloneMode: true,
       ),
     );
-    await tester.runAsync(() => store!.getLocalWorkspaceInfo());
+    await tester.runAsync(() => LocalWorkspaceService(store!).loadWorkspace());
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pump();
     for (
       var frame = 0;

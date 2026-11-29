@@ -663,7 +663,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       builder: (context) => AlertDialog(
         title: const Text('Schema change preview'),
         content: SizedBox(
-          width: 520,
+          width: MediaQuery.sizeOf(context).width * .9 < 520
+              ? MediaQuery.sizeOf(context).width * .9
+              : 520,
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -936,18 +938,20 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(editing ? 'Edit DocType' : 'New DocType'),
-        actions: [
-          IconButton(
-            tooltip: 'Manage relationships',
-            onPressed: _manageRelationships,
-            icon: const Icon(Icons.hub_outlined),
-          ),
-          IconButton(
-            tooltip: 'Configure hierarchy',
-            onPressed: _configureHierarchy,
-            icon: const Icon(Icons.account_tree_outlined),
-          ),
-        ],
+        actions: MediaQuery.sizeOf(context).width < 600
+            ? null
+            : [
+                IconButton(
+                  tooltip: 'Manage relationships',
+                  onPressed: _manageRelationships,
+                  icon: const Icon(Icons.hub_outlined),
+                ),
+                IconButton(
+                  tooltip: 'Configure hierarchy',
+                  onPressed: _configureHierarchy,
+                  icon: const Icon(Icons.account_tree_outlined),
+                ),
+              ],
       ),
       body: Center(
         child: ConstrainedBox(
@@ -957,6 +961,22 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             child: ListView(
               padding: const EdgeInsets.all(24),
               children: [
+                if (MediaQuery.sizeOf(context).width < 600)
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: _manageRelationships,
+                        icon: const Icon(Icons.hub_outlined),
+                        label: const Text('Manage relationships'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: _configureHierarchy,
+                        icon: const Icon(Icons.account_tree_outlined),
+                        label: const Text('Configure hierarchy'),
+                      ),
+                    ],
+                  ),
                 _LocalOnlyNotice(
                   title: context.ventioText('native.ui.schema_designer'),
                   body: context.ventioText(
@@ -2379,7 +2399,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
     return AlertDialog(
       title: Text(widget.existing == null ? 'Add field' : 'Edit field'),
       content: SizedBox(
-        width: 520,
+        width: MediaQuery.sizeOf(context).width < 600 ? null : 520,
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
@@ -2897,7 +2917,7 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
   Widget build(BuildContext context) => AlertDialog(
     title: const VentioText('native.ui.child_doctype'),
     content: SizedBox(
-      width: 560,
+      width: MediaQuery.sizeOf(context).width < 600 ? null : 560,
       child: Form(
         key: _formKey,
         child: ListView(

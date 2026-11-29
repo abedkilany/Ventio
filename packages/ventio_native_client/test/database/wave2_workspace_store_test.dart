@@ -589,7 +589,25 @@ void main() {
       );
       await local.close();
       db = await databaseFactoryFfi.openDatabase(file);
-      expect(await db.query('local_extension_doctypes'), before);
+      expect(
+        await db.query(
+          'local_extension_doctypes',
+          columns: const [
+            'module_id',
+            'doctype_name',
+            'schema_version',
+            'metadata_json',
+          ],
+        ),
+        before,
+      );
+      expect(
+        (await db.query(
+          'local_extension_doctypes',
+          columns: const ['custom_fields_json'],
+        )).single['custom_fields_json'],
+        '[]',
+      );
       await db.update(
         'local_extensions',
         {'display_name': 'Unapproved projected label'},

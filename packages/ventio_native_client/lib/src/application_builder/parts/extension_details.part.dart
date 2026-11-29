@@ -1081,13 +1081,15 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                     ],
                     _customizationsCard(),
                     const SizedBox(height: 24),
-                    Row(
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
-                        Expanded(
-                          child: VentioText(
-                            'native.ui.doctypes',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
+                        VentioText(
+                          'native.ui.doctypes',
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
                         FilledButton.icon(
                           onPressed: _busy ? null : () => _addDocType(),
@@ -1116,13 +1118,15 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                               _openPreview(metadata, previewOnly: false),
                         ),
                     const SizedBox(height: 24),
-                    Row(
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
-                        Expanded(
-                          child: VentioText(
-                            'native.ui.reports',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
+                        VentioText(
+                          'native.ui.reports',
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
                         FilledButton.icon(
                           onPressed: _busy || _docTypes.isEmpty
@@ -1159,13 +1163,15 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                           ),
                         ),
                     const SizedBox(height: 24),
-                    Row(
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
-                        Expanded(
-                          child: VentioText(
-                            'native.ui.print_formats',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
+                        VentioText(
+                          'native.ui.print_formats',
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
                         FilledButton.icon(
                           onPressed: _busy || _docTypes.isEmpty
@@ -1342,13 +1348,15 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                Expanded(
-                  child: VentioText(
-                    'native.ui.version_history',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
+                VentioText(
+                  'native.ui.version_history',
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
                 FilledButton.icon(
                   onPressed: _busy || !draft || _docTypes.isEmpty
@@ -1473,27 +1481,32 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              const Expanded(
-                child: Text(
-                  'Customization overlays',
-                  style: TextStyle(fontSize: 20),
-                ),
+              const Text(
+                'Customization overlays',
+                style: TextStyle(fontSize: 20),
               ),
-              OutlinedButton.icon(
-                onPressed: _busy ? null : _importCustomization,
-                icon: const Icon(Icons.file_download_outlined),
-                label: const Text('Import overlay'),
+              Wrap(
+                spacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : _importCustomization,
+                    icon: const Icon(Icons.file_download_outlined),
+                    label: const Text('Import overlay'),
+                  ),
+                  if (_customizations.isNotEmpty)
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : _rebaseCustomizations,
+                      icon: const Icon(Icons.sync_alt),
+                      label: const Text('Rebase overlays'),
+                    ),
+                ],
               ),
-              if (_customizations.isNotEmpty) ...[
-                const SizedBox(width: 8),
-                OutlinedButton.icon(
-                  onPressed: _busy ? null : _rebaseCustomizations,
-                  icon: const Icon(Icons.sync_alt),
-                  label: const Text('Rebase overlays'),
-                ),
-              ],
             ],
           ),
           const SizedBox(height: 8),

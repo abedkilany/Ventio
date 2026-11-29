@@ -405,6 +405,8 @@ void main() {
     expect(find.text('Attachment cleanup needs attention'), findsOneWidget);
     expect(find.text('Retry cleanup'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Retry cleanup'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Retry cleanup'));
     await tester.pumpAndSettle();
     expect(attempts, 2);
