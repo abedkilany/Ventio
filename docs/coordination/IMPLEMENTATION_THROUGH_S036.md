@@ -24,7 +24,7 @@
 | S017 Data Migrations | IMPLEMENTED_WINDOWS_PENDING | S017-AC01–AC04 | `docs/verification/STAGE017_DATA_MIGRATIONS_ACCEPTANCE.md`; `docs/evidence/stage017/2026-11-29/` | Windows issue [#6](https://github.com/abedkilany/Ventio/issues/6) | `2ecad3379b050df55242ca4b496be0ecd4b88259` |
 | S021 Application Creation | IMPLEMENTED_WINDOWS_PENDING | S021-AC01–AC06 focused verified; AC07 pending | `docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage021/2026-11-29/` | Windows issue [#7](https://github.com/abedkilany/Ventio/issues/7) | `d00c140737f018f569aae6585a6f87a08f2da01e` |
 | S022 Application Versions | IMPLEMENTED_WINDOWS_PENDING | S022-AC01–AC07 Linux focused verified | `docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage022/2026-11-29/` | Windows issue [#8](https://github.com/abedkilany/Ventio/issues/8) | `311337952850d22f2601904923db943f8e9802ae` |
-| S023 Extension Dependencies | IMPLEMENTED_WINDOWS_PENDING | S023-AC01–AC06 Linux focused verified | `docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage023/2026-11-29/` | Targeted Windows issue pending checkpoint | Pending |
+| S023 Extension Dependencies | IMPLEMENTED_WINDOWS_PENDING | S023-AC01–AC06 Linux focused verified | `docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage023/2026-11-29/` | [#9](https://github.com/abedkilany/Ventio/issues/9) | `d4e7b5c` |
 | S024 Version Compatibility | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S025 Application Installation | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S019 Backup | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -126,7 +126,8 @@ Detailed per-stage records follow. Do not infer success from source inspection o
 - **Commands/results:** stage preview graph tests 3/3; local package review/offline UI 1/1; dependency lifecycle/update/removal regression 1/1; dependency cycle/missing regression 1/1; direct S022 UI regression 1/1; native analyzer clean; nine Dart files format clean; `git diff --check` clean. Total distinct tests: 7 passed, 0 failed, 0 skipped.
 - **Limitations/later obligations:** compatibility ranges retain the existing lower-bound plus same-major (or same 0.x minor) rule; arbitrary range syntax is rejected. S024 handles platform API compatibility; S025 must preserve offline dependency review; S019/S020 and S031 must protect versions/dependencies in backup, restore and removal; updates/rollback in S028/S029 must re-run the preview.
 - **Windows:** pending the targeted UI/SQLite regression set in an issue to be created with the committed checkpoint SHA.
-- **Stage checkpoint:** pending commit.
+- **Stage checkpoint:** `d4e7b5c` (`feat(stage023): preview local extension dependencies`), pushed to `codex/cloud-implementation-through-s036`.
+- **Windows request:** [#9](https://github.com/abedkilany/Ventio/issues/9); S023 remains `IMPLEMENTED_WINDOWS_PENDING` until the exact Windows commands in the acceptance record pass.
 
 ### Prerequisite baseline
 

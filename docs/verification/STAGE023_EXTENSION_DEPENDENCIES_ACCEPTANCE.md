@@ -44,7 +44,7 @@ The first final-log attempt targeted a directory relative to the package instead
 - `flutter test test/application_manager/extension_store_test.dart --plain-name "Dependency cycles and missing versions are rejected" --reporter expanded`
 - `flutter test test/application_builder/stage022_version_history_test.dart --reporter expanded`
 
-Expected: 7 tests pass with no skips, including offline preview, dependency order, compatibility guards and local Builder package review. The issue will include checkpoint SHA and exact source/test paths after commit.
+Expected: 7 tests pass with no skips, including offline preview, dependency order, compatibility guards and local Builder package review. GitHub issue [#9](https://github.com/abedkilany/Ventio/issues/9) records checkpoint SHA `d4e7b5c`, exact source/test paths, prerequisites and commands.
 
 ## Later obligations
 
