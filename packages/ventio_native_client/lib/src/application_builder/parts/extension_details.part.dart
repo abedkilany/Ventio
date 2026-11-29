@@ -39,6 +39,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
   LocalExtension? _extension;
   List<Map<String, dynamic>> _docTypes = const [];
   List<LocalExtensionRelease> _versions = const [];
+  LocalDependencyPreview? _dependencyPreview;
   bool _loading = true;
   bool _busy = false;
   String? _error;
@@ -56,10 +57,15 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
         _applications.listDocTypes(widget.moduleId),
         _applications.listExtensionVersions(widget.moduleId),
       ]);
+      final extension = values[0] as LocalExtension?;
+      final dependencyPreview = extension == null
+          ? null
+          : await _applications.previewDependencyActivation(widget.moduleId);
       if (!mounted) return;
       setState(() {
-        _extension = values[0] as LocalExtension?;
+        _extension = extension;
         _versions = values[2] as List<LocalExtensionRelease>;
+        _dependencyPreview = dependencyPreview;
         _docTypes =
             List<Map<String, dynamic>>.of(
               values[1] as List<Map<String, dynamic>>,
@@ -490,6 +496,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                     const SizedBox(height: 24),
                     _versionHistoryCard(extension),
                     const SizedBox(height: 24),
+                    if (_dependencyPreview case final dependencyPreview?) ...[
+                      _dependencyPreviewCard(dependencyPreview),
+                      const SizedBox(height: 24),
+                    ],
                     Row(
                       children: [
                         Expanded(
@@ -751,6 +761,39 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                   ),
                   trailing: const _StatusPill(label: 'RELEASED · LOCAL'),
                 ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _dependencyPreviewCard(LocalDependencyPreview preview) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            VentioText(
+              'native.ui.dependency_preview',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            if (preview.canActivate) ...[
+              const VentioText('native.ui.dependency_preview_ready'),
+              const SizedBox(height: 8),
+              SelectableText(preview.activationOrder.join(' → ')),
+            ] else ...[
+              const VentioText('native.ui.dependency_preview_blocked'),
+              const SizedBox(height: 8),
+              for (final issue in preview.issues)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.error_outline),
+                  title: Text(issue.code),
+                  subtitle: Text(issue.message),
+                ),
+            ],
           ],
         ),
       ),

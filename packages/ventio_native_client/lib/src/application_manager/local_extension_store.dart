@@ -133,6 +133,36 @@ class LocalExtensionRelease {
   String get releaseId => '$moduleId@$version';
 }
 
+/// One actionable problem found while resolving a local dependency graph.
+class LocalDependencyIssue {
+  const LocalDependencyIssue({
+    required this.code,
+    required this.moduleId,
+    required this.message,
+    required this.path,
+  });
+
+  final String code;
+  final String moduleId;
+  final String message;
+  final List<String> path;
+}
+
+/// Read-only resolution of dependencies needed to activate one extension.
+class LocalDependencyPreview {
+  const LocalDependencyPreview({
+    required this.rootModuleId,
+    required this.activationOrder,
+    required this.issues,
+  });
+
+  final String rootModuleId;
+  final List<String> activationOrder;
+  final List<LocalDependencyIssue> issues;
+
+  bool get canActivate => issues.isEmpty;
+}
+
 /// In-memory owner session. The private store token prevents a session from
 /// one open database handle authorizing another handle.
 class LocalWorkspaceSession {
@@ -1846,6 +1876,215 @@ class LocalExtensionStore {
       limit: 1,
     );
     return rows.isEmpty ? null : _localExtensionReleaseFromRow(rows.single);
+  }
+
+  /// Preflights a stored extension or a package's candidate dependency list.
+  /// This is a local-only read; it never fetches dependencies from a network.
+  Future<LocalDependencyPreview> previewDependencyActivation(
+    String moduleId, {
+    Map<String, String>? dependencies,
+  }) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
+    final rows = await _database.query(
+      _extensionsTable,
+      columns: const ['module_id', 'version', 'state', 'dependencies_json'],
+      orderBy: 'module_id ASC',
+    );
+    final installed = <String, Map<String, Object?>>{
+      for (final row in rows) row['module_id']! as String: row,
+    };
+    if (dependencies == null && !installed.containsKey(moduleId)) {
+      throw const ExtensionStoreException(
+        'UNKNOWN_MODULE',
+        'Create or import the application before previewing its dependencies.',
+      );
+    }
+
+    final issues = <LocalDependencyIssue>[];
+    void addIssue(
+      String code,
+      String dependencyId,
+      String message,
+      List<String> path,
+    ) {
+      if (issues.any(
+        (issue) =>
+            issue.code == code &&
+            issue.moduleId == dependencyId &&
+            issue.path.join('\u0000') == path.join('\u0000'),
+      )) {
+        return;
+      }
+      issues.add(
+        LocalDependencyIssue(
+          code: code,
+          moduleId: dependencyId,
+          message: message,
+          path: List.unmodifiable(path),
+        ),
+      );
+    }
+
+    Map<String, String> candidateDependencies = {};
+    if (dependencies != null) {
+      if (dependencies.length > 32) {
+        addIssue(
+          'TOO_MANY_DEPENDENCIES',
+          moduleId,
+          'An application may declare at most 32 dependencies.',
+          [moduleId],
+        );
+      }
+      final orderedDependencies = dependencies.entries.toList()
+        ..sort((left, right) => left.key.compareTo(right.key));
+      for (final entry in orderedDependencies) {
+        if (!isValidModuleId(entry.key) || isReservedModuleId(entry.key)) {
+          addIssue(
+            'INVALID_DEPENDENCY_ID',
+            entry.key,
+            'Dependency IDs must use a non-reserved lowercase namespace.',
+            [moduleId, entry.key],
+          );
+          continue;
+        }
+        if (entry.key == moduleId) {
+          addIssue(
+            'INVALID_DEPENDENCY',
+            entry.key,
+            'An application cannot depend on itself.',
+            [moduleId, entry.key],
+          );
+          continue;
+        }
+        try {
+          semverParts(entry.value);
+        } on ContractError {
+          addIssue(
+            'INVALID_DEPENDENCY_VERSION',
+            entry.key,
+            'Use a compatible minimum version in major.minor.patch form.',
+            [moduleId, entry.key],
+          );
+          continue;
+        }
+        candidateDependencies[entry.key] = entry.value;
+      }
+    } else {
+      try {
+        candidateDependencies = _decodeDependencies(
+          installed[moduleId]!['dependencies_json']! as String,
+        );
+      } on Object {
+        addIssue(
+          'INVALID_DEPENDENCY_METADATA',
+          moduleId,
+          'Stored dependency metadata is invalid and needs repair.',
+          [moduleId],
+        );
+      }
+    }
+
+    final graph = <String, Map<String, String>>{};
+    for (final row in rows) {
+      final id = row['module_id']! as String;
+      try {
+        graph[id] = _decodeDependencies(row['dependencies_json']! as String);
+      } on Object {
+        addIssue(
+          'INVALID_DEPENDENCY_METADATA',
+          id,
+          'Stored dependency metadata is invalid and needs repair.',
+          [moduleId, id],
+        );
+        graph[id] = const {};
+      }
+    }
+    graph[moduleId] = candidateDependencies;
+
+    final visiting = <String>[];
+    final visited = <String>{};
+    final activationOrder = <String>[];
+    void visit(String current) {
+      if (visiting.contains(current)) {
+        final cycleStart = visiting.indexOf(current);
+        final cycle = [...visiting.skip(cycleStart), current];
+        addIssue(
+          'DEPENDENCY_CYCLE',
+          current,
+          'Dependency cycle: ${cycle.join(' → ')}.',
+          cycle,
+        );
+        return;
+      }
+      if (!visited.add(current)) return;
+      visiting.add(current);
+      final dependencies = graph[current] ?? const <String, String>{};
+      final orderedDependencies = dependencies.entries.toList()
+        ..sort((left, right) => left.key.compareTo(right.key));
+      for (final entry in orderedDependencies) {
+        final dependency = installed[entry.key];
+        if (dependency == null) {
+          addIssue(
+            'MISSING_DEPENDENCY',
+            entry.key,
+            'Install ${entry.key} on this device before activating $moduleId.',
+            [...visiting, entry.key],
+          );
+          continue;
+        }
+        var compatible = false;
+        try {
+          compatible = _versionSatisfies(
+            dependency['version']! as String,
+            entry.value,
+          );
+        } on Object {
+          addIssue(
+            'INVALID_DEPENDENCY_VERSION',
+            entry.key,
+            'The version requirement for ${entry.key} is invalid.',
+            [...visiting, entry.key],
+          );
+        }
+        if (!compatible) {
+          addIssue(
+            'INCOMPATIBLE_DEPENDENCY',
+            entry.key,
+            '${entry.key} ${dependency['version']} does not satisfy the compatible minimum ${entry.value}.',
+            [...visiting, entry.key],
+          );
+        }
+        visit(entry.key);
+      }
+      visiting.removeLast();
+      final currentRow = installed[current];
+      if (current != moduleId &&
+          currentRow?['state'] != ExtensionState.active.databaseValue) {
+        activationOrder.add(current);
+      }
+    }
+
+    if (!isValidModuleId(moduleId) || isReservedModuleId(moduleId)) {
+      addIssue(
+        'INVALID_MODULE_ID',
+        moduleId,
+        'Application IDs must use a non-reserved lowercase namespace.',
+        [moduleId],
+      );
+    }
+    visit(moduleId);
+    final root = installed[moduleId];
+    if (root == null || root['state'] != ExtensionState.active.databaseValue) {
+      activationOrder.add(moduleId);
+    }
+    return LocalDependencyPreview(
+      rootModuleId: moduleId,
+      activationOrder: issues.isEmpty
+          ? List.unmodifiable(activationOrder)
+          : const [],
+      issues: List.unmodifiable(issues),
+    );
   }
 
   /// Installs or upgrades a metadata-only package atomically.

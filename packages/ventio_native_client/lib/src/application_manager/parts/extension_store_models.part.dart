@@ -53,7 +53,7 @@ class LocalExtension {
     for (final entry in rawDependencies.entries) {
       final id = entry.key as String;
       final version = entry.value as String;
-      if (!_moduleId.hasMatch(id)) {
+      if (!_moduleId.hasMatch(id) || isReservedModuleId(id)) {
         throw const FormatException(
           'Stored extension dependency ID is invalid.',
         );

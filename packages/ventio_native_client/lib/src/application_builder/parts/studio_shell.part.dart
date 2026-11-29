@@ -849,6 +849,11 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
     }
     if (!mounted) return;
     try {
+      final dependencyPreview = await _applications.previewDependencyActivation(
+        bundle.moduleId,
+        dependencies: bundle.dependencyVersions,
+      );
+      if (!mounted) return;
       final install = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
@@ -879,6 +884,17 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                   ),
                 ),
                 const SizedBox(height: 12),
+                Text(
+                  context.ventioText('native.ui.dependency_preview'),
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 4),
+                if (dependencyPreview.canActivate)
+                  SelectableText(dependencyPreview.activationOrder.join(' → '))
+                else
+                  for (final issue in dependencyPreview.issues)
+                    Text('${issue.code}: ${issue.message}'),
+                const SizedBox(height: 12),
                 _LocalOnlyNotice(
                   title: context.ventioText(
                     'native.ui.local_installation_only',
@@ -905,7 +921,9 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
               child: const VentioText('native.ui.cancel'),
             ),
             FilledButton(
-              onPressed: () => Navigator.pop(context, true),
+              onPressed: dependencyPreview.canActivate
+                  ? () => Navigator.pop(context, true)
+                  : null,
               child: const VentioText('native.ui.install_on_this_device'),
             ),
           ],

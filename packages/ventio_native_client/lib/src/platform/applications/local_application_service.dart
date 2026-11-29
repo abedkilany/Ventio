@@ -92,6 +92,17 @@ class LocalApplicationService {
     () => _repository.getExtensionVersion(moduleId, version),
   );
 
+  Future<LocalDependencyPreview> previewDependencyActivation(
+    String moduleId, {
+    Map<String, String>? dependencies,
+  }) => _observe(
+    LocalDiagnosticOperation.applicationRead,
+    () => _repository.previewDependencyActivation(
+      moduleId,
+      dependencies: dependencies,
+    ),
+  );
+
   Future<List<Map<String, dynamic>>> listDocTypes(String moduleId) => _observe(
     LocalDiagnosticOperation.applicationRead,
     () => _repository.listDocTypes(moduleId),

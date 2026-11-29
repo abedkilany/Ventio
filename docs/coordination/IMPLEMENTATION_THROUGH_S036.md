@@ -24,7 +24,7 @@
 | S017 Data Migrations | IMPLEMENTED_WINDOWS_PENDING | S017-AC01–AC04 | `docs/verification/STAGE017_DATA_MIGRATIONS_ACCEPTANCE.md`; `docs/evidence/stage017/2026-11-29/` | Windows issue [#6](https://github.com/abedkilany/Ventio/issues/6) | `2ecad3379b050df55242ca4b496be0ecd4b88259` |
 | S021 Application Creation | IMPLEMENTED_WINDOWS_PENDING | S021-AC01–AC06 focused verified; AC07 pending | `docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage021/2026-11-29/` | Windows issue [#7](https://github.com/abedkilany/Ventio/issues/7) | `d00c140737f018f569aae6585a6f87a08f2da01e` |
 | S022 Application Versions | IMPLEMENTED_WINDOWS_PENDING | S022-AC01–AC07 Linux focused verified | `docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage022/2026-11-29/` | Windows issue [#8](https://github.com/abedkilany/Ventio/issues/8) | `311337952850d22f2601904923db943f8e9802ae` |
-| S023 Extension Dependencies | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
+| S023 Extension Dependencies | IMPLEMENTED_WINDOWS_PENDING | S023-AC01–AC06 Linux focused verified | `docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage023/2026-11-29/` | Targeted Windows issue pending checkpoint | Pending |
 | S024 Version Compatibility | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S025 Application Installation | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S019 Backup | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -116,6 +116,17 @@ Detailed per-stage records follow. Do not infer success from source inspection o
 - **Windows:** pending targeted execution of the S022 backend, UI and v22 fresh-schema tests at [issue #8](https://github.com/abedkilany/Ventio/issues/8), with checkpoint SHA, exact commands, prerequisites and expected assertions.
 - **Limitations/later obligations:** strict versions use Ventio's current stable `major.minor.patch` subset. Version rows cascade when an extension is removed, so S030/S031 must protect or export snapshots before removal; S019/S020 must preserve them through backups/restores, and S028/S029 must preserve immutable identities across updates/rollback.
 - **Stage checkpoint:** `311337952850d22f2601904923db943f8e9802ae` (`feat(stage022): add immutable local release history`).
+
+### S023 — Extension Dependencies
+
+- **Status:** `IMPLEMENTED_WINDOWS_PENDING`.
+- **Assertions:** S023-AC01–AC06 passed on Linux; targeted Windows execution is pending. Per-assertion outcomes are in `docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md`.
+- **Implementation:** strict local dependency normalization now rejects reserved IDs; read-only `previewDependencyActivation` supports stored or candidate dependencies, detects missing/incompatible/malformed/cyclic paths with actionable reasons, and returns a stable topological activation sequence for valid dependency graphs. Extension Details shows the local check/order; imported package review displays candidate dependency errors and disables install until resolved. Preview uses only local SQLite data; no downloader/network path was added.
+- **Changed paths:** `packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart`, `packages/ventio_native_client/lib/src/application_manager/parts/extension_store_models.part.dart`, `packages/ventio_native_client/lib/src/application_manager/parts/extension_store_validation.part.dart`, `packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart`, `packages/ventio_native_client/lib/src/application_builder/parts/extension_details.part.dart`, `packages/ventio_native_client/lib/src/application_builder/parts/studio_shell.part.dart`, `packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart`, and the stage-specific Native Client tests.
+- **Commands/results:** stage preview graph tests 3/3; local package review/offline UI 1/1; dependency lifecycle/update/removal regression 1/1; dependency cycle/missing regression 1/1; direct S022 UI regression 1/1; native analyzer clean; nine Dart files format clean; `git diff --check` clean. Total distinct tests: 7 passed, 0 failed, 0 skipped.
+- **Limitations/later obligations:** compatibility ranges retain the existing lower-bound plus same-major (or same 0.x minor) rule; arbitrary range syntax is rejected. S024 handles platform API compatibility; S025 must preserve offline dependency review; S019/S020 and S031 must protect versions/dependencies in backup, restore and removal; updates/rollback in S028/S029 must re-run the preview.
+- **Windows:** pending the targeted UI/SQLite regression set in an issue to be created with the committed checkpoint SHA.
+- **Stage checkpoint:** pending commit.
 
 ### Prerequisite baseline
 

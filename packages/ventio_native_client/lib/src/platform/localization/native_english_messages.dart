@@ -496,6 +496,11 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.description': 'Description',
   'native.ui.details_page_fields': 'Details page fields',
   'native.ui.device_lifecycle': 'Device lifecycle',
+  'native.ui.dependency_preview': 'Dependency preview',
+  'native.ui.dependency_preview_blocked':
+      'Resolve the listed dependency issues before activation.',
+  'native.ui.dependency_preview_ready':
+      'Ready for local activation in this order:',
   'native.ui.device_local_extension_copy': 'Device-local extension copy',
   'native.ui.device_model': 'Device model',
   'native.ui.discard_local_edits_and_use_host_version':
