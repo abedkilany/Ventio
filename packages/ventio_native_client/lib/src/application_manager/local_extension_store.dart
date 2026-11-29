@@ -995,10 +995,10 @@ class LocalExtensionStore {
     final id = moduleId.trim();
     final name = displayName.trim();
     final summary = description.trim();
-    if (!_moduleId.hasMatch(id) || id.length > 128) {
+    if (!_moduleId.hasMatch(id) || id.length > 128 || isReservedModuleId(id)) {
       throw const ExtensionStoreException(
         'INVALID_MODULE_ID',
-        'Use a lowercase namespaced ID such as com.example.asset_register.',
+        'Use a non-reserved lowercase namespaced ID such as com.example.asset_register.',
       );
     }
     if (name.isEmpty || name.length > 120) {
@@ -1642,6 +1642,9 @@ class LocalExtensionStore {
             'localization/en.${namespace.substring('extension.'.length)}.json',
         'dependencies': extension.dependencies.keys.toList()..sort(),
         'docTypes': exportDocTypes
+            .map((type) => type['name'] as String)
+            .toList(),
+        'entryPoints': exportDocTypes
             .map((type) => type['name'] as String)
             .toList(),
         'commands': <Object>[],
