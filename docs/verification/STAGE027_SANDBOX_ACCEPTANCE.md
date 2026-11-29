@@ -47,9 +47,9 @@ An initial draft of the SQLite/filesystem test compared SQLite `-shm` bytes and 
 
 ## Windows verification and later obligations
 
-- Windows test command: `flutter test test/platform/workspaces/stage027_sandbox_test.dart --reporter expanded` from `packages/ventio_native_client`; expect 4 passed, 0 failed, 0 skipped. Also run analyzer and formatter commands above.
+- Windows test command: `flutter test test/platform/workspaces/stage027_sandbox_test.dart --reporter expanded` from `packages/ventio_native_client`; expect 4 passed, 0 failed, 0 skipped. Also run analyzer and formatter commands above. Tracked at [issue #15](https://github.com/abedkilany/Ventio/issues/15), which records the checkpoint and source/test paths.
 - Status: `WINDOWS_VERIFICATION_PENDING`; Windows file-lock and Flutter standalone integration are not claimed as passed. The issue will contain checkpoint SHA, changed paths and commands.
 - Existing S026 preview remains on the isolated app store. Recheck sandbox app-update and rollback flows after S028/S029 and permission-sensitive paths at S042.
 - No comprehensive suite or Windows Release build was run.
 
-**Checkpoint:** to be filled after commit.
+**Checkpoint:** `766762c86c5b7d4c6ffabcdfb50207b6bb0222ad` (`feat(stage027): add isolated local sandbox workspaces`), pushed to `codex/cloud-implementation-through-s036`.

@@ -30,7 +30,7 @@
 | S019 Backup | IMPLEMENTED_WINDOWS_PENDING | S019-AC01–AC06 Linux focused verified | `docs/verification/STAGE019_LOCAL_BACKUP_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage019/2026-11-29/` | [#12](https://github.com/abedkilany/Ventio/issues/12) | `9bdc23e361e5e6869b0c19bdd8048df4b34e8bb3` |
 | S020 Restore | IMPLEMENTED_WINDOWS_PENDING | S020-AC01–AC07 Linux focused verified | `docs/verification/STAGE020_LOCAL_RESTORE_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage020/2026-11-29/` | [#13](https://github.com/abedkilany/Ventio/issues/13) | `0f6ba2c4b6eee92d983d149aa35f852ccbb648b4` |
 | S026 Application Preview | IMPLEMENTED_WINDOWS_PENDING | S026-AC01–AC05 Linux focused verified | `docs/verification/STAGE026_APPLICATION_PREVIEW_ACCEPTANCE.md`; `docs/evidence/stage026/2026-11-29/` | Windows issue [#14](https://github.com/abedkilany/Ventio/issues/14) | `2dca6d342d960457fae3349faa9456c6e2a1e80a` |
-| S027 Sandbox | IMPLEMENTED_WINDOWS_PENDING | S027-AC01–AC07 Linux focused verified | `docs/verification/STAGE027_SANDBOX_ACCEPTANCE.md`; `docs/evidence/stage027/2026-11-29/` | Windows issue to be filed with checkpoint | checkpoint below |
+| S027 Sandbox | IMPLEMENTED_WINDOWS_PENDING | S027-AC01–AC07 Linux focused verified | `docs/verification/STAGE027_SANDBOX_ACCEPTANCE.md`; `docs/evidence/stage027/2026-11-29/` | Windows issue [#15](https://github.com/abedkilany/Ventio/issues/15) | `766762c86c5b7d4c6ffabcdfb50207b6bb0222ad` |
 | S028 Application Updates | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S029 Update Rollback | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S030 Data Protection on Removal | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -191,9 +191,9 @@ Detailed per-stage records follow. Do not infer success from source inspection o
 - **Implementation:** added disposable empty local workspace support with its own enforced local owner session, extension SQLite store, command queue database and attachment storage. The app-support sandbox root validates directory links; scoped cleanup validates a generated ID and marker. Reset creates a fresh identity, startup failure cleans partial state, and next-launch cleanup removes crash leftovers while preserving active sandboxes. Standalone Extension Studio opens against the isolated services and hides global/Host actions in sandbox mode.
 - **Changed paths:** `packages/ventio_native_client/lib/src/platform/workspaces/local_sandbox_service.dart`, `packages/ventio_native_client/lib/src/application_builder/parts/local_sandbox.part.dart`, `packages/ventio_native_client/lib/src/application_builder/parts/studio_shell.part.dart`, `packages/ventio_native_client/lib/src/application_builder/extension_studio_page.dart`, and `packages/ventio_native_client/test/platform/workspaces/stage027_sandbox_test.dart`.
 - **Commands/results:** sandbox isolation/reset/cleanup test 4/4; Native Client analyzer clean; five-file formatter check 0 changes; `git diff --check` clean. Durable main SQLite/WAL and attachment hashes remained unchanged. Transcripts are under `docs/evidence/stage027/2026-11-29/`.
-- **Windows:** pending Windows file-lock and integration checks; issue to be filed after the code checkpoint.
+- **Windows:** pending Windows file-lock and integration checks at [#15](https://github.com/abedkilany/Ventio/issues/15).
 - **Limitations/later obligations:** no live data is copied; app packages must be imported explicitly. A nested-Studio widget smoke experiment failed to settle in the test harness and is not counted as a pass; OS lock and sandbox UI visibility are Windows pending. Revalidate S028/S029 update behavior and S042 permission filtering.
-- **Stage checkpoint:** fill after checkpoint commit.
+- **Stage checkpoint:** `766762c86c5b7d4c6ffabcdfb50207b6bb0222ad` (`feat(stage027): add isolated local sandbox workspaces`), pushed to `codex/cloud-implementation-through-s036`.
 
 ### Prerequisite baseline
 
