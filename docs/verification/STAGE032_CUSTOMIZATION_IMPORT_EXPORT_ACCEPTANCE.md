@@ -38,6 +38,6 @@ Commands ran from `packages/ventio_native_client`; transcript: `docs/evidence/st
 
 ## Windows verification and limitations
 
-`S032-WINDOWS_VERIFICATION_PENDING`: run the stage acceptance on Windows and verify canonical import rejection and package compatibility against the Windows SQLite/runtime. Exact commands, prerequisites, assertions, source/test paths and checkpoint SHA will be recorded in the linked issue and mission ledger. This stage currently exposes import preview through the service API; persistence of active overlays as independently enabled/disabled entities is the follow-on S033 implementation, which builds on the shared serializer.
+`S032-WINDOWS_VERIFICATION_PENDING`: run the stage acceptance on Windows and verify canonical import rejection and package compatibility against the Windows SQLite/runtime. Exact commands, prerequisites, assertions, source/test paths and checkpoint SHA are tracked at [issue #20](https://github.com/abedkilany/Ventio/issues/20). This stage currently exposes import preview through the service API; persistence of active overlays as independently enabled/disabled entities is the follow-on S033 implementation, which builds on the shared serializer.
 
-**Checkpoint:** recorded in the mission ledger after commit.
+**Checkpoint:** `b8c40ce40032cd0ac1d855cfadde0d0cbaf6d4af` (`feat(stage032): add canonical customization packages`), pushed to `codex/cloud-implementation-through-s036`.

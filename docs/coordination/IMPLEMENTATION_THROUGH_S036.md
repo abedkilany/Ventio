@@ -35,7 +35,7 @@
 | S029 Update Rollback | IMPLEMENTED_WINDOWS_PENDING | S029-AC01–AC05 Linux focused verified | `docs/verification/STAGE029_UPDATE_ROLLBACK_ACCEPTANCE.md`; `docs/evidence/stage029/2026-11-29/` | Windows issue [#17](https://github.com/abedkilany/Ventio/issues/17) | `8991197b9eae8f8f7c999313cf936ae359e696b3` |
 | S030 Data Protection on Removal | IMPLEMENTED_WINDOWS_PENDING | S030-AC01–AC05 Linux focused verified | `docs/verification/STAGE030_REMOVAL_DATA_PROTECTION_ACCEPTANCE.md`; `docs/evidence/stage030/2026-11-29/` | Windows issue [#18](https://github.com/abedkilany/Ventio/issues/18) | `1ff2282231073475cda6965ed53f1aae79af722d` |
 | S031 Application Removal | IMPLEMENTED_WINDOWS_PENDING | S031-AC01–AC06 | `docs/verification/STAGE031_APPLICATION_REMOVAL_ACCEPTANCE.md`; `docs/evidence/stage031/2026-11-29/` | Windows issue [#19](https://github.com/abedkilany/Ventio/issues/19) | `63bb278fe6453ef20a0a168388091ecd35a8663b` |
-| S032 Customization Import/Export | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
+| S032 Customization Import/Export | IMPLEMENTED_WINDOWS_PENDING | S032-AC01–AC06 | `docs/verification/STAGE032_CUSTOMIZATION_IMPORT_EXPORT_ACCEPTANCE.md`; `docs/evidence/stage032/2026-11-29/` | Windows issue [#20](https://github.com/abedkilany/Ventio/issues/20) | `b8c40ce40032cd0ac1d855cfadde0d0cbaf6d4af` |
 | S033 Application Extension and Inheritance | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S035 Application Templates | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S036 Application Cloning | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -239,3 +239,14 @@ The authorized base is `4c27b9be664f1c7d585896af2c3a0413e04ad1db`. Its central `
 - **Windows:** `WINDOWS_VERIFICATION_PENDING`; commands and expected assertions at [#19](https://github.com/abedkilany/Ventio/issues/19).
 - **Limitations/later obligations:** S030 remains owner of data purge policy; verify Windows catalog/reopen/migration behavior at issue #19. The changed S020 restore test is a focused regression only, not a comprehensive restore rerun.
 - **Stage checkpoint:** `63bb278fe6453ef20a0a168388091ecd35a8663b` (`feat(stage031): implement safe application uninstall`), pushed.
+
+
+### S032 — Customization Import/Export
+
+- **Status:** `IMPLEMENTED_WINDOWS_PENDING`; S032-AC01–AC06 passed focused Linux acceptance.
+- **Implementation:** added canonical versioned customization envelope with provenance, module/version/base digest, strict metadata-only overlay validation and package checksum; pure preview import checks exact base compatibility and returns a merged declarative package. No base or SQLite changes occur on failed conflict validation, and business records are excluded. Service API is exposed for app flows; S033 owns independent overlay persistence/activation.
+- **Changed paths:** `local_customization_package.dart`, LocalApplicationService, package barrel export, focused SQLite acceptance test; complete paths are listed in the report.
+- **Focused results:** 3/3 tests passed; analyzer clean; three-file formatter check clean; diff check clean. Evidence under `docs/evidence/stage032/2026-11-29/`.
+- **Windows:** `WINDOWS_VERIFICATION_PENDING`; targeted request at [#20](https://github.com/abedkilany/Ventio/issues/20).
+- **Limitations/later obligations:** package checksum is an integrity check, not a signature. Import currently previews a merged package; S033 will persist and manage overlays independently to preserve base bytes and support disable/rebase.
+- **Stage checkpoint:** `b8c40ce40032cd0ac1d855cfadde0d0cbaf6d4af` (`feat(stage032): add canonical customization packages`), pushed.
