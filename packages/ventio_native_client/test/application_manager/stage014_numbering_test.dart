@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -85,8 +86,23 @@ void main() {
         factory: databaseFactoryFfi,
         path: path,
         clock: () => clockValue,
+        enforceLocalIdentity: true,
         singleInstance: singleInstance,
       );
+
+  Future<void> signIn(
+    LocalExtensionStore target, {
+    String username = 'numbering-owner',
+    String password = 'S014-Numbering-Password-2026!',
+  }) async {
+    expect(
+      await target.authenticateLocalOwner(
+        username: username,
+        password: password,
+      ),
+      isNotNull,
+    );
+  }
 
   Future<void> addType(
     String moduleId,
@@ -136,7 +152,6 @@ void main() {
     scope: scope,
     recordId: id,
     values: values,
-    assignAutomaticNumber: true,
   );
 
   setUp(() async {
@@ -223,10 +238,16 @@ void main() {
         factory: databaseFactoryFfi,
         path: secondPath,
         clock: () => clockValue,
+        enforceLocalIdentity: true,
       );
       await other.createLocalWorkspace(
         workspaceName: 'Other S014 Workspace',
         ownerDisplayName: 'Other Owner',
+        username: 'other-numbering-owner',
+        password: 'S014-Other-Numbering-Password-2026!',
+      );
+      await signIn(
+        other,
         username: 'other-numbering-owner',
         password: 'S014-Other-Numbering-Password-2026!',
       );
@@ -250,7 +271,6 @@ void main() {
         scope: _scope,
         recordId: 'other-workspace',
         values: const {'title': 'Other workspace'},
-        assignAutomaticNumber: true,
       );
       expect(
         separateWorkspaceRecord.values['documentNumber'],
@@ -262,6 +282,7 @@ void main() {
 
   test('S014-AC03 concurrent allocations are unique', () async {
     final second = await open(singleInstance: false);
+    await signIn(second);
     final results = await Future.wait([
       for (var index = 0; index < 24; index++)
         (index.isEven ? store : second).createRecord(
@@ -270,7 +291,6 @@ void main() {
           scope: _scope,
           recordId: 'parallel-$index',
           values: {'title': 'Parallel $index'},
-          assignAutomaticNumber: true,
         ),
     ]);
     final numbers = results
@@ -289,6 +309,7 @@ void main() {
     );
     await store.close();
     store = await open();
+    await signIn(store);
     expect(
       (await create('persist-2')).values['documentNumber'],
       'INV-2026-01-0002',
@@ -382,9 +403,8 @@ void main() {
         scope: 'branch',
         prefix: 'ALT-',
       )..['schemaVersion'] = 2;
-      await store.saveDocType(changedDefinition);
       await expectLater(
-        create('changed-config'),
+        store.saveDocType(changedDefinition),
         throwsA(
           isA<ExtensionStoreException>().having(
             (error) => error.code,
@@ -459,6 +479,214 @@ void main() {
       'INV-2026-01-0001',
     );
   });
+
+  test('S014-AC13 reset periods require distinguishing date components', () {
+    expect(
+      () => DocumentNamingSeries.fromJson({
+        'seriesId': 'monthly',
+        'field': 'documentNumber',
+        'prefix': 'INV-',
+        'padding': 4,
+        'resetPolicy': 'monthly',
+        'dateFormat': 'MM',
+      }),
+      throwsA(isA<ContractError>()),
+    );
+    expect(
+      () => DocumentNamingSeries.fromJson({
+        'seriesId': 'annual',
+        'field': 'documentNumber',
+        'prefix': 'INV-',
+        'padding': 4,
+        'resetPolicy': 'yearly',
+        'dateFormat': 'yy',
+      }),
+      throwsA(isA<ContractError>()),
+    );
+  });
+
+  test('S014-AC14 series ID cannot bypass allocation history', () async {
+    await create('identity-history');
+    final changed = _definition(
+      'com.example.numbering',
+      'Invoice',
+      dateFormat: 'yyyy-MM',
+      resetPolicy: 'monthly',
+      scope: 'branch',
+    );
+    (changed['naming'] as Map)['seriesId'] = 'replacement';
+    changed['schemaVersion'] = 2;
+    await expectLater(
+      store.saveDocType(changed),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'NUMBERING_CONFIGURATION_CONFLICT',
+        ),
+      ),
+    );
+    expect(
+      DocTypeDefinition.fromJson(
+        (await store.getDocType('com.example.numbering', 'Invoice'))!,
+      ).namingSeries!.seriesId,
+      'invoice',
+    );
+  });
+
+  test('S014-AC15 reuse_latest checks the entire organization scope', () async {
+    await addType(
+      'com.example.numbering',
+      'ReusableOrganization',
+      gapPolicy: 'reuse_latest',
+      scope: 'organization',
+    );
+    final allocated = await create(
+      'reuse-org-a',
+      typeName: 'ReusableOrganization',
+    );
+    final otherBranch = await create(
+      'reuse-org-b',
+      typeName: 'ReusableOrganization',
+      scope: const RecordScope(
+        organizationId: 'org',
+        companyId: 'company',
+        branchId: 'branch-b',
+      ),
+    );
+    expect(otherBranch.values['documentNumber'], 'INV-0002');
+    // Reproduce a legacy import collision in a different branch of this shared
+    // organization sequence; reclamation must not reset the counter to 1.
+    final db = await databaseFactoryFfi.openDatabase(path);
+    try {
+      final values = Map<String, Object?>.of(otherBranch.values)
+        ..['documentNumber'] = allocated.values['documentNumber'];
+      await db.update(
+        'local_extension_records',
+        {'data_json': jsonEncode(values)},
+        where: 'record_id = ?',
+        whereArgs: [otherBranch.recordId],
+      );
+      await store.deleteLocalRecord(
+        moduleId: allocated.moduleId,
+        docTypeName: allocated.docTypeName,
+        recordId: allocated.recordId,
+        scope: _scope,
+      );
+      expect(
+        (await create(
+          'reuse-org-next',
+          typeName: 'ReusableOrganization',
+        )).values['documentNumber'],
+        'INV-0003',
+      );
+    } finally {
+      await db.close();
+    }
+  });
+
+  test(
+    'S014-AC16 schema upgrades reject legacy collisions atomically',
+    () async {
+      final first = await create('legacy-first');
+      final second = await create('legacy-second');
+      final db = await databaseFactoryFfi.openDatabase(path);
+      try {
+        await db.update(
+          'local_extension_records',
+          {
+            'data_json': jsonEncode({
+              ...second.values,
+              'documentNumber': first.values['documentNumber'],
+            }),
+          },
+          where: 'record_id = ?',
+          whereArgs: [second.recordId],
+        );
+        final changed = _definition(
+          'com.example.numbering',
+          'Invoice',
+          dateFormat: 'yyyy-MM',
+          resetPolicy: 'monthly',
+          scope: 'branch',
+        )..['schemaVersion'] = 2;
+        await expectLater(
+          store.saveDocType(changed),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'code',
+              'NUMBERING_EXISTING_COLLISION',
+            ),
+          ),
+        );
+        final persisted = DocTypeDefinition.fromJson(
+          (await store.getDocType('com.example.numbering', 'Invoice'))!,
+        );
+        expect(persisted.schemaVersion, 1);
+        expect(
+          (await store.getRecord(
+            moduleId: 'com.example.numbering',
+            docTypeName: 'Invoice',
+            recordId: second.recordId,
+            scope: _scope,
+          ))!.values['documentNumber'],
+          first.values['documentNumber'],
+        );
+        await store.disable('com.example.numbering');
+        await expectLater(
+          store.activate('com.example.numbering'),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'code',
+              'NUMBERING_EXISTING_COLLISION',
+            ),
+          ),
+        );
+        expect(
+          (await store.getExtension('com.example.numbering'))!.state,
+          ExtensionState.disabled,
+        );
+      } finally {
+        await db.close();
+      }
+    },
+  );
+
+  test(
+    'S014-AC17 legacy provisional names do not consume display numbers',
+    () async {
+      final legacy = await create('legacy-provisional');
+      final db = await databaseFactoryFfi.openDatabase(path);
+      try {
+        await db.update(
+          'local_extension_records',
+          {
+            'data_json': jsonEncode({
+              ...legacy.values,
+              'documentNumber': 'LOCAL-legacy-provisional',
+            }),
+          },
+          where: 'record_id = ?',
+          whereArgs: [legacy.recordId],
+        );
+        final next = await create('after-legacy-provisional');
+        expect(next.values['documentNumber'], 'INV-2026-01-0002');
+        expect(
+          (await store.getRecord(
+            moduleId: legacy.moduleId,
+            docTypeName: legacy.docTypeName,
+            recordId: legacy.recordId,
+            scope: _scope,
+          ))!.values['documentNumber'],
+          'LOCAL-legacy-provisional',
+        );
+      } finally {
+        await db.close();
+      }
+    },
+  );
 
   test(
     'S014-AC12 reuse_latest only reclaims the latest deleted value',

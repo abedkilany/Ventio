@@ -30,6 +30,11 @@ rollback, uniqueness, collision and concurrent-writer evidence.
 | S014-AC10 | Preview returns the next formatted number without advancing the persistent counter. |
 | S014-AC11 | Relevant S003 transaction and S009 uniqueness regressions pass without skips. |
 | S014-AC12 | The explicit `reuse_latest` gap policy reclaims only the safely deleted last allocation; `preserve` leaves gaps. |
+| S014-AC13 | Yearly and monthly resets require date components that distinguish all reset periods. |
+| S014-AC14 | Changing a series ID cannot bypass allocation history or silently renumber an existing DocType. |
+| S014-AC15 | `reuse_latest` checks the entire configured organization/company/branch/DocType scope. |
+| S014-AC16 | Schema upgrades fail atomically when existing numbered records collide. |
+| S014-AC17 | Legacy `LOCAL-…` provisional values remain intact and do not consume automatic display numbers. |
 
 ## Implementation and evidence
 
@@ -66,6 +71,49 @@ outside S014.
 | S014-AC10 | PASS — repeat preview leaves the production counter unchanged | `acceptance-tests.log`, `builder-standalone-regression.log` |
 | S014-AC11 | PASS — S003 5/5 and S009 7/7, no skips | `s003-transaction-regression.log`, `s009-uniqueness-regression.log` |
 | S014-AC12 | PASS — preserve leaves a gap; reuse_latest reclaims the last safe value | `acceptance-tests.log` |
+| S014-AC13 | PASS — reset-period date requirements reject colliding formats | `review-corrections/acceptance-final.log` |
+| S014-AC14 | PASS — series ID change rejected after existing allocation | `review-corrections/acceptance-final.log` |
+| S014-AC15 | PASS — organization-wide deleted-number reclamation sees the other branch | `review-corrections/acceptance-final.log` |
+| S014-AC16 | PASS — imported duplicate numbers reject schema upgrade without changing stored schema or records | `review-corrections/acceptance-final.log` |
+| S014-AC17 | PASS — legacy provisional number remains unchanged; next allocation is unique | `review-corrections/acceptance-final.log` |
+
+### Independent review correction results
+
+The post-review Linux correction run passed 16 S014 acceptance tests, S003 5/5,
+S009 7/7, the affected extension store suite 52/52, three focused Builder
+cases, and all 86 Core contract checks: 169 passed, 0 failed and 0 skipped.
+Flutter and Dart analyzers reported no issues; the seven-file formatter check
+reported no changed files; `git diff --check` was clean. Transcripts and check
+output are preserved in
+`docs/evidence/stage014/2026-11-29/review-corrections/`.
+
+The reachable creation API no longer accepts an `assignAutomaticNumber`
+override. Number allocation is controlled by the store's standalone local
+identity mode, which the native standalone entry point already enables;
+Host-backed/provisional stores retain their legacy `LOCAL-…` creation path.
+Updates continue to enforce the declared read-only number field.
+
+| Command (run in `packages/ventio_native_client`, unless stated) | Exit | Result |
+|---|---:|---|
+| `flutter test test/application_manager/stage014_numbering_test.dart --reporter expanded` | 0 | 16 passed, 0 failed, 0 skipped |
+| `flutter test test/database/local_transaction_safety_test.dart --reporter expanded` | 0 | 5 passed, 0 failed, 0 skipped |
+| `flutter test test/application_manager/stage009_constraints_test.dart --reporter expanded` | 0 | 7 passed, 0 failed, 0 skipped |
+| `flutter test test/application_manager/extension_store_test.dart --reporter expanded` | 0 | 52 passed, 0 failed, 0 skipped |
+| `flutter test test/application_builder/extension_studio_test.dart --plain-name 'Generated forms preview numbers without standalone identity enforcement' --reporter expanded` | 0 | 1 passed, 0 failed, 0 skipped |
+| `flutter test test/application_builder/extension_studio_test.dart --plain-name 'Host-backed generated forms show provisional document names' --reporter expanded` | 0 | 1 passed, 0 failed, 0 skipped |
+| `flutter test test/application_builder/extension_studio_test.dart --plain-name 'DocType Builder saves declarative numbering settings' --reporter expanded` | 0 | 1 passed, 0 failed, 0 skipped |
+| `flutter analyze --no-pub` | 0 | No issues found |
+| `dart run test/all_tests.dart` (Core) | 0 | 86 passed, 0 failed |
+| `dart analyze` (Core) | 0 | No issues found |
+| `dart format --output=none --set-exit-if-changed` on the seven changed Dart files | 0 | 7 files, 0 changed |
+| `git diff --check` | 0 | Clean |
+
+One earlier Builder invocation still expected automatic assignment from a
+store opened without standalone local identity, and failed with the expected
+provisional `LOCAL-…` value. Its assertion was corrected to verify preview
+without granting the store a public allocation override. Exploratory attempts
+to create an authenticated local workspace inside the widget fake-async test
+timed out; those transcripts are retained and excluded from passing counts.
 
 ### Exact verification commands
 
@@ -106,7 +154,7 @@ flutter test test\application_manager\stage014_numbering_test.dart --reporter ex
 flutter test test\database\local_transaction_safety_test.dart --reporter expanded
 flutter test test\application_manager\stage009_constraints_test.dart --reporter expanded
 flutter test test\application_manager\extension_store_test.dart --reporter expanded
-flutter test test\application_builder\extension_studio_test.dart --plain-name 'Standalone generated forms preview and assign automatic numbers' --reporter expanded
+flutter test test\application_builder\extension_studio_test.dart --plain-name 'Generated forms preview numbers without standalone identity enforcement' --reporter expanded
 flutter test test\application_builder\extension_studio_test.dart --plain-name 'Host-backed generated forms show provisional document names' --reporter expanded
 flutter test test\application_builder\extension_studio_test.dart --plain-name 'DocType Builder saves declarative numbering settings' --reporter expanded
 flutter analyze --no-pub

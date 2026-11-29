@@ -802,6 +802,10 @@ class DocumentNamingSeries {
         !_prefixPattern.hasMatch(prefix) ||
         padding > 12 ||
         (dateFormat != null && !_dateFormatPattern.hasMatch(dateFormat)) ||
+        (resetPolicy == 'yearly' && !(dateFormat?.contains('yyyy') ?? false)) ||
+        (resetPolicy == 'monthly' &&
+            (!(dateFormat?.contains('yyyy') ?? false) ||
+                !(dateFormat?.contains('MM') ?? false))) ||
         !const {'never', 'yearly', 'monthly'}.contains(resetPolicy) ||
         !const {'preserve', 'reuse_latest'}.contains(gapPolicy) ||
         !const {'doctype', 'organization', 'company', 'branch'}

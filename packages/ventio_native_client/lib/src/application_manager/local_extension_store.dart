@@ -1971,6 +1971,38 @@ class LocalExtensionStore {
     );
     _validateDefinition(nextDefinition);
 
+    if (nextDefinition.namingSeries != null) {
+      await _validateNumberingHistory(
+        transaction,
+        series: nextDefinition.namingSeries!,
+        moduleId: moduleId,
+        docTypeName: definition.name,
+      );
+      await _validateExistingNumberingRecords(transaction, nextDefinition);
+      if (previousBaseJson != null) {
+        final previousSeries = DocTypeDefinition.fromJson(
+          previousBaseJson,
+        ).namingSeries;
+        if (previousSeries != null &&
+            canonicalJson(previousSeries.toJson()) !=
+                canonicalJson(nextDefinition.namingSeries!.toJson())) {
+          final records = await transaction.query(
+            _recordsTable,
+            columns: const ['record_id'],
+            where: 'module_id = ? AND doctype_name = ?',
+            whereArgs: [moduleId, definition.name],
+            limit: 1,
+          );
+          if (records.isNotEmpty) {
+            throw const ExtensionStoreException(
+              'NUMBERING_CONFIGURATION_CONFLICT',
+              'A numbering series cannot be changed after records have been created.',
+            );
+          }
+        }
+      }
+    }
+
     if (oldRows.isNotEmpty) {
       final previousBase = DocTypeDefinition.fromJson(previousBaseJson!);
       if (baseChanged) {
@@ -2527,10 +2559,19 @@ class LocalExtensionStore {
         );
       }
       for (final row in definitions) {
-        await _validateExistingUniqueConstraints(
-          transaction,
-          DocTypeDefinition.fromJson(_decodeMap(row['metadata_json'])),
+        final definition = DocTypeDefinition.fromJson(
+          _decodeMap(row['metadata_json']),
         );
+        await _validateExistingUniqueConstraints(transaction, definition);
+        if (definition.namingSeries != null) {
+          await _validateNumberingHistory(
+            transaction,
+            series: definition.namingSeries!,
+            moduleId: definition.moduleId,
+            docTypeName: definition.name,
+          );
+          await _validateExistingNumberingRecords(transaction, definition);
+        }
       }
       await transaction.update(
         _extensionsTable,
@@ -2619,7 +2660,6 @@ class LocalExtensionStore {
     required RecordScope scope,
     required Map<String, dynamic> values,
     required String recordId,
-    bool assignAutomaticNumber = false,
     Iterable<String>? readableFields,
     Iterable<String>? writableFields,
     Iterable<String>? creatableFields,
@@ -2651,7 +2691,7 @@ class LocalExtensionStore {
       }
       final namingSeries = definition.namingSeries;
       if (namingSeries != null) {
-        storedValues[namingSeries.field] = assignAutomaticNumber
+        storedValues[namingSeries.field] = enforceLocalIdentity
             ? await _allocateNumber(
                 transaction,
                 series: namingSeries,
@@ -2689,7 +2729,7 @@ class LocalExtensionStore {
         storedValues.removeWhere(
           (field, _) =>
               !readMask.contains(field) &&
-              !(assignAutomaticNumber && field == namingSeries?.field),
+              !(enforceLocalIdentity && field == namingSeries?.field),
         );
       }
       final now = _now();

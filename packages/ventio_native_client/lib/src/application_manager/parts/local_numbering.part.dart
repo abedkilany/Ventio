@@ -31,6 +31,77 @@ String _numberingFingerprint(DocumentNamingSeries series) => canonicalJson({
 });
 
 extension LocalNumbering on LocalExtensionStore {
+  Future<void> _validateNumberingHistory(
+    DatabaseExecutor executor, {
+    required DocumentNamingSeries series,
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    final workspaceRows = await executor.query(
+      _localWorkspaceTable,
+      columns: const ['workspace_id'],
+      where: 'singleton = 1',
+      limit: 1,
+    );
+    final workspaceId = workspaceRows.isEmpty
+        ? 'uninitialized-workspace'
+        : workspaceRows.single['workspace_id']! as String;
+    final rows = await executor.query(
+      _localNumberingTable,
+      columns: const ['config_fingerprint'],
+      where: 'workspace_id = ? AND module_id = ? AND doctype_name = ?',
+      whereArgs: [workspaceId, moduleId, docTypeName],
+    );
+    if (rows.any(
+      (row) => row['config_fingerprint'] != _numberingFingerprint(series),
+    )) {
+      throw const ExtensionStoreException(
+        'NUMBERING_CONFIGURATION_CONFLICT',
+        'The numbering configuration changed after values were allocated.',
+      );
+    }
+  }
+
+  Future<void> _validateExistingNumberingRecords(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+  ) async {
+    final series = definition.namingSeries;
+    if (series == null) return;
+    final rows = await executor.query(
+      _recordsTable,
+      columns: const [
+        'record_id',
+        'organization_id',
+        'company_id',
+        'branch_id',
+        'data_json',
+      ],
+      where: 'module_id = ? AND doctype_name = ? AND is_deleted = 0',
+      whereArgs: [definition.moduleId, definition.name],
+    );
+    final seen = <String>{};
+    for (final row in rows) {
+      final raw = jsonDecode(row['data_json']! as String);
+      if (raw is! Map || raw[series.field] is! String) continue;
+      final value = raw[series.field] as String;
+      if (value.startsWith('LOCAL-')) continue;
+      final key = switch (series.scope) {
+        'organization' => '${row['organization_id']}:$value',
+        'company' => '${row['organization_id']}:${row['company_id']}:$value',
+        'branch' =>
+          '${row['organization_id']}:${row['company_id']}:${row['branch_id']}:$value',
+        _ => value,
+      };
+      if (!seen.add(key)) {
+        throw const ExtensionStoreException(
+          'NUMBERING_EXISTING_COLLISION',
+          'Existing records contain duplicate assigned numbers in the configured sequence scope.',
+        );
+      }
+    }
+  }
+
   Future<void> _reclaimLatestDeletedNumber(
     Transaction transaction, {
     required DocumentNamingSeries series,
@@ -87,14 +158,18 @@ extension LocalNumbering on LocalExtensionStore {
     final scopeRows = await transaction.query(
       _recordsTable,
       columns: const ['record_id', 'data_json'],
-      where: '''module_id = ? AND doctype_name = ? AND organization_id = ?
-        AND company_id = ? AND branch_id = ? AND is_deleted = 0''',
+      where:
+          '''module_id = ? AND doctype_name = ? AND is_deleted = 0
+        ${series.scope == 'organization' ? 'AND organization_id = ?' : ''}
+        ${series.scope == 'company' ? 'AND organization_id = ? AND company_id = ?' : ''}
+        ${series.scope == 'branch' ? 'AND organization_id = ? AND company_id = ? AND branch_id = ?' : ''}''',
       whereArgs: [
         moduleId,
         docTypeName,
-        scope.organizationId,
-        scope.companyId,
-        scope.branchId,
+        if (series.scope != 'doctype') scope.organizationId,
+        if (series.scope == 'company' || series.scope == 'branch')
+          scope.companyId,
+        if (series.scope == 'branch') scope.branchId,
       ],
     );
     for (final row in scopeRows) {
@@ -193,9 +268,8 @@ extension LocalNumbering on LocalExtensionStore {
     final configuredRows = await transaction.query(
       _localNumberingTable,
       columns: const ['config_fingerprint'],
-      where: '''workspace_id = ? AND module_id = ? AND doctype_name = ?
-        AND series_id = ?''',
-      whereArgs: [workspaceId, moduleId, docTypeName, series.seriesId],
+      where: 'workspace_id = ? AND module_id = ? AND doctype_name = ?',
+      whereArgs: [workspaceId, moduleId, docTypeName],
     );
     if (configuredRows.any((row) => row['config_fingerprint'] != fingerprint)) {
       throw const ExtensionStoreException(
@@ -219,8 +293,50 @@ extension LocalNumbering on LocalExtensionStore {
       whereArgs: args,
       limit: 1,
     );
-    final number = rows.isEmpty ? 1 : rows.single['next_value']! as int;
+    var number = rows.isEmpty ? 1 : rows.single['next_value']! as int;
     final maximum = pow(10, series.padding).toInt() - 1;
+    await _validateNumberingHistory(
+      transaction,
+      series: series,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+    );
+    // Legacy records and allocations from earlier periods can predate this counter.
+    // Never issue an identical display value within the declared scope.
+    final existing = await transaction.query(
+      _recordsTable,
+      columns: const [
+        'organization_id',
+        'company_id',
+        'branch_id',
+        'data_json',
+      ],
+      where: 'module_id = ? AND doctype_name = ? AND is_deleted = 0',
+      whereArgs: [moduleId, docTypeName],
+    );
+    bool isUsed(int candidate) {
+      final display = series.formatNumber(candidate, date: at);
+      return existing.any((row) {
+        final sameScope = switch (series.scope) {
+          'organization' => row['organization_id'] == scope.organizationId,
+          'company' =>
+            row['organization_id'] == scope.organizationId &&
+                row['company_id'] == scope.companyId,
+          'branch' =>
+            row['organization_id'] == scope.organizationId &&
+                row['company_id'] == scope.companyId &&
+                row['branch_id'] == scope.branchId,
+          _ => true,
+        };
+        if (!sameScope) return false;
+        final values = jsonDecode(row['data_json']! as String);
+        return values is Map && values[series.field] == display;
+      });
+    }
+
+    while (number <= maximum && isUsed(number)) {
+      number++;
+    }
     if (number > maximum) {
       throw const ExtensionStoreException(
         'NUMBERING_SEQUENCE_EXHAUSTED',
@@ -272,21 +388,12 @@ extension LocalNumbering on LocalExtensionStore {
     final workspaceId = workspaceRows.isEmpty
         ? 'uninitialized-workspace'
         : workspaceRows.single['workspace_id']! as String;
-    final configuredRows = await executor.query(
-      _localNumberingTable,
-      columns: const ['config_fingerprint'],
-      where: '''workspace_id = ? AND module_id = ? AND doctype_name = ?
-        AND series_id = ?''',
-      whereArgs: [workspaceId, moduleId, docTypeName, series.seriesId],
+    await _validateNumberingHistory(
+      executor,
+      series: series,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
     );
-    if (configuredRows.any(
-      (row) => row['config_fingerprint'] != _numberingFingerprint(series),
-    )) {
-      throw const ExtensionStoreException(
-        'NUMBERING_CONFIGURATION_CONFLICT',
-        'The numbering configuration changed after values were allocated.',
-      );
-    }
     final rows = await executor.query(
       _localNumberingTable,
       columns: const ['next_value', 'config_fingerprint'],

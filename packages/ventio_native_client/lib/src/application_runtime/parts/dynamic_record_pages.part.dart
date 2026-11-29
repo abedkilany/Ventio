@@ -387,7 +387,6 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           scope: widget.scope,
           values: values,
           recordId: recordId,
-          assignAutomaticNumber: widget.hostProfile == null,
           readableFields: _effectiveReadableFields,
           writableFields: _effectiveWritableFields,
           creatableFields: _effectiveCreatableFields,

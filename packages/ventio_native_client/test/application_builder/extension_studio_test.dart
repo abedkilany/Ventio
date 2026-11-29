@@ -1022,7 +1022,7 @@ void main() {
   });
 
   testWidgets(
-    'Standalone generated forms preview and assign automatic numbers',
+    'Generated forms preview numbers without standalone identity enforcement',
     (tester) async {
       const moduleId = 'com.example.standalone_numbered';
       const permission = 'extension.com_example_standalone_numbered.asset';
@@ -1118,7 +1118,7 @@ void main() {
         docTypeName: 'Asset',
         scope: scope,
       )).single;
-      expect(record.values['documentNumber'], 'AST-000001');
+      expect(record.values['documentNumber'], startsWith('LOCAL-'));
       expect(tester.takeException(), isNull);
     },
   );
