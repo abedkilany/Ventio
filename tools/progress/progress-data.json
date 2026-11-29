@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-29T02:22:31+02:00",
-  "active_stage": "015",
-  "active_task": "S015 Windows integration verified and pushed; no new stage opened",
-  "next_action": "Handoff S015 results and limitations to the owner and ChatGPT management; await the next explicit assignment.",
+  "updated_at": "2026-11-29T02:37:52+02:00",
+  "active_stage": "009",
+  "active_task": "Merged S009: 81/81 tests passed; final Core formatter correction pending",
+  "next_action": "Correct formatting in metadata.dart and extension_bundle.dart, verify formatting-only diff and Core analyzer/affected tests, then close S009.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -680,8 +680,8 @@
       "classification": "Essential",
       "group": 1,
       "order": 9,
-      "status": "AUDITING",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Windows isolated 59/59; merged Windows 81/81, native analyzer clean, diff check clean. Merge pushed. Two Core files fail formatting; final closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -693,45 +693,45 @@
         {
           "id": "S009-AC01",
           "name": "Declarative field and composite uniqueness validates and normalizes supported keys deterministically",
-          "status": "PENDING",
-          "evidence": null
+          "status": "PASS",
+          "evidence": "Linux acceptance and corrective review plus owner Windows verification: docs/evidence/stage009/2026-11-29/windows-integration-results.md; docs/evidence/stage009/2026-11-29/TARGETED_REVIEW_CORRECTIONS.md"
         },
         {
           "id": "S009-AC02",
           "name": "Documented null and collation semantics are enforced consistently by local persistence",
-          "status": "PENDING",
-          "evidence": null
+          "status": "PASS",
+          "evidence": "Linux acceptance and corrective review plus owner Windows verification: docs/evidence/stage009/2026-11-29/windows-integration-results.md; docs/evidence/stage009/2026-11-29/TARGETED_REVIEW_CORRECTIONS.md"
         },
         {
           "id": "S009-AC03",
           "name": "Concurrent duplicate creates and conflicting updates cannot both commit",
-          "status": "PENDING",
-          "evidence": null
+          "status": "PASS",
+          "evidence": "Linux acceptance and corrective review plus owner Windows verification: docs/evidence/stage009/2026-11-29/windows-integration-results.md; docs/evidence/stage009/2026-11-29/TARGETED_REVIEW_CORRECTIONS.md"
         },
         {
           "id": "S009-AC04",
           "name": "Reference integrity and delete/update behavior preserve declared targets without cross-scope leakage",
-          "status": "PENDING",
-          "evidence": null
+          "status": "PASS",
+          "evidence": "Linux acceptance and corrective review plus owner Windows verification: docs/evidence/stage009/2026-11-29/windows-integration-results.md; docs/evidence/stage009/2026-11-29/TARGETED_REVIEW_CORRECTIONS.md"
         },
         {
           "id": "S009-AC05",
           "name": "Existing collisions block schema activation atomically and errors do not expose sensitive data",
-          "status": "PENDING",
-          "evidence": null
+          "status": "PASS",
+          "evidence": "Linux acceptance and corrective review plus owner Windows verification: docs/evidence/stage009/2026-11-29/windows-integration-results.md; docs/evidence/stage009/2026-11-29/TARGETED_REVIEW_CORRECTIONS.md"
         },
         {
           "id": "S009-AC06",
           "name": "Stage-specific persistence/reopen/rollback, regression, analyzer, formatter and Git checks pass with recorded counts",
-          "status": "PENDING",
-          "evidence": null
+          "status": "FAILED",
+          "evidence": "docs/evidence/stage009/2026-11-29/windows-integration-results.md: 81/81, native analyzer and diff passed; format failed in two Core files."
         }
       ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Complete implementation inventory and baseline; finalize S009 acceptance details in docs/verification/STAGE009_CONSTRAINTS_ACCEPTANCE.md before code changes.",
-      "result_ref": "",
-      "updated_at": "2026-11-29T01:00:38+02:00"
+      "next_action": "Correct formatting in metadata.dart and extension_bundle.dart, verify formatting-only diff and Core analyzer/affected tests, then close S009.",
+      "result_ref": "docs/evidence/stage009/2026-11-29/windows-integration-results.md",
+      "updated_at": "2026-11-29T02:37:52+02:00"
     },
     {
       "id": "010",
@@ -3204,13 +3204,46 @@
     }
   ],
   "tests": {
-    "passed": 22,
+    "passed": 81,
     "failed": 0,
     "skipped": 0,
-    "total": 22,
-    "run_id": "S015 focused Windows attachments suite"
+    "total": 81,
+    "run_id": "S009 + S015 Windows integration"
   },
   "runs": [
+    {
+      "stage": "009",
+      "command": "dart format --output=none --set-exit-if-changed (5 Dart files)",
+      "status": "FAILED",
+      "exit": 1,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "detail": "Two Core files require formatting; no write.",
+      "time": "2026-11-29T02:37:52+02:00"
+    },
+    {
+      "stage": "009",
+      "command": "flutter analyze --no-pub",
+      "status": "PASS",
+      "exit": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": null,
+      "detail": "Native client analyzer: no issues.",
+      "time": "2026-11-29T02:37:52+02:00"
+    },
+    {
+      "stage": "009",
+      "command": "flutter test --no-pub [S009, extension store, attachments]",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 81,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "docs/evidence/stage009/2026-11-29/windows-integration-results.md",
+      "time": "2026-11-29T02:37:52+02:00"
+    },
     {
       "stage": "015",
       "command": "git push origin codex/stage000-control-center; git fetch origin; git rev-parse HEAD; git rev-parse origin/codex/stage000-control-center; git rev-parse origin/main",
@@ -4676,6 +4709,13 @@
   ],
   "issues": [
     {
+      "stage": "009",
+      "title": "Two Core files fail merged Windows formatter gate",
+      "status": "OPEN",
+      "detail": "Correct formatting before AUTO-VERIFIED; functional tests passed.",
+      "evidence": "docs/evidence/stage009/2026-11-29/windows-integration-results.md"
+    },
+    {
       "title": "Child-grid Boolean test target is outside the hit-test viewport",
       "status": "RESOLVED",
       "stage": "005",
@@ -4922,6 +4962,12 @@
     }
   ],
   "events": [
+    {
+      "at": "2026-11-29T02:37:52+02:00",
+      "stage": "009",
+      "kind": "verification-result",
+      "summary": "Windows isolated 59/59; merged Windows 81/81, native analyzer clean, diff check clean. Merge pushed. Two Core files fail formatting; final closure pending."
+    },
     {
       "at": "2026-11-28T22:00:45+02:00",
       "stage": "005",
@@ -6071,6 +6117,17 @@
     }
   ],
   "checkpoints": [
+    {
+      "stage": "009",
+      "title": "S009 merge pushed; formatter gate pending",
+      "status": "PUSHED",
+      "branch": "codex/stage000-control-center",
+      "base_commit": "887f96fce06706b8554ac26b4e56525ad6fa27d9",
+      "local_commit": "b0c6bccb4c4335e1aabfe894d0b06ddeb96f1bb5",
+      "remote_commit": "b0c6bccb4c4335e1aabfe894d0b06ddeb96f1bb5",
+      "updated_at": "2026-11-29T02:37:52+02:00",
+      "evidence": "docs/evidence/stage009/2026-11-29/windows-integration-results.md"
+    },
     {
       "stage": "015",
       "title": "Stage 015 automatically verified Windows attachments checkpoint",
@@ -7323,80 +7380,41 @@
   "workers": {
     "local_lead": {
       "name": "Local Lead",
-      "status": "ACTIVE",
+      "status": "RESERVE",
       "status_tone": "info",
       "stage": "015",
       "assignment": "Stage 015 — complete local attachment application wiring and integration verification; S009 audit remains preserved for later resumption.",
-      "current_task": "Fetched origin. Local integration branch HEAD f9d7da6 matches origin/codex/stage000-control-center; origin/main remains 10479eb7. Preparing the reviewed S015 commit without touching main.",
+      "current_task": "S015/S018 delivered; no further autonomous assignment.",
       "branch": "codex/stage000-control-center",
-      "commit": "f9d7da6f5613cc26434816ca99aae02deee58b35",
-      "last_activity": "2026-11-29T02:17:15+02:00",
-      "criteria_source": "Stage 008 checks shown in the active-stage panel."
+      "commit": "887f96fce06706b8554ac26b4e56525ad6fa27d9",
+      "last_activity": "2026-11-29T02:37:52+02:00",
+      "criteria_source": "Stage 008 checks shown in the active-stage panel.",
+      "status_label": "احتياط — لا مهمة نشطة"
     },
     "cloud_worker": {
-      "name": "Cloud Worker",
-      "status": "INTEGRATED_AUTO_VERIFIED",
-      "status_tone": "success",
-      "stage": "018",
-      "assignment": "Stage 018 — System settings; approved prompt is prepared and persisted in docs/coordination/STAGE018_CLOUD_ASSIGNMENT.md.",
-      "current_task": "Stage 018 corrective delivery c1505d5 integrated and AUTO-VERIFIED at lead checkpoint 7bf6aea. Windows secure storage and route integration passed.",
-      "branch": "codex/cloud-s018-system-settings",
-      "commit": "c1505d5d82e2036a9ebf92b9a6510edaa379c9ff",
-      "last_activity": "2026-11-29T01:22:42+02:00",
-      "dependencies": "S002 and S003 are AUTO-VERIFIED at base 9c72b69a749fc5ed9260b18c918bb9a6a512af1b.",
-      "acceptance_criteria": [
-        {
-          "id": "S018-AC01",
-          "status": "PENDING",
-          "detail": "Typed scoped defaults and durable on-disk set/read/reopen."
-        },
-        {
-          "id": "S018-AC02",
-          "status": "PENDING",
-          "detail": "Invalid values and unsupported/missing schema version fail without mutation."
-        },
-        {
-          "id": "S018-AC03",
-          "status": "PENDING",
-          "detail": "Explicit atomic reset restores defaults without silently deleting secrets."
-        },
-        {
-          "id": "S018-AC04",
-          "status": "PENDING",
-          "detail": "Post-commit history hook includes keys/scope and excludes values/secrets."
-        },
-        {
-          "id": "S018-AC05",
-          "status": "PENDING",
-          "detail": "Separate secret storage and secret redaction."
-        },
-        {
-          "id": "S018-AC06",
-          "status": "PENDING",
-          "detail": "Service-boundary authorization denies administrative access."
-        },
-        {
-          "id": "S018-AC07",
-          "status": "PENDING",
-          "detail": "Standalone offline settings UI and failure states."
-        }
-      ],
-      "status_label": "S018 مدمجة ومتحققة آليًا",
-      "observed_head": "c1505d5d82e2036a9ebf92b9a6510edaa379c9ff",
-      "commit_observed_at": "2026-11-29T01:10:26+02:00"
+      "name": "Cloud 1",
+      "status": "INTEGRATED",
+      "status_label": "S009 مدمجة — التنسيق معلق",
+      "status_tone": "warn",
+      "stage": "009",
+      "assignment": "S009 constraints and uniqueness",
+      "current_task": "Cloud delivery integrated; awaiting final local format gate.",
+      "branch": "codex/cloud1-s009-constraints",
+      "commit": "3ae66d56e67c35368b1e5c808dacdbea89b76ce5",
+      "last_activity": "2026-11-29T02:37:52+02:00"
     },
     "chatgpt_worker": {
-      "name": "ChatGPT Worker",
-      "status": "DELIVERED_LEAD_INTEGRATION_ACTIVE",
-      "status_tone": "warn",
-      "status_label": "وصل التسليم؛ مراجعة التكامل معلقة",
-      "stage": "015",
-      "assignment": "Stage 015 — Files and attachments. Acceptance IDs S015-AC01–AC07 are defined in docs/coordination/STAGE015_CHATGPT_ASSIGNMENT.md.",
-      "current_task": "S015 implementation delivered at authoritative commit 1790de1499f5988a1f253c921b8dcba30631700c; Local Lead integration and verification remain pending.",
-      "branch": "codex/chatgpt-s015-local-attachments",
-      "commit": "1790de1499f5988a1f253c921b8dcba30631700c",
+      "name": "ChatGPT — Project Lead",
+      "status": "ACTIVE",
+      "status_tone": "info",
+      "status_label": "إدارة المشروع والتكامل",
+      "stage": "009",
+      "assignment": "Review and close S009; coordinate two Cloud workers.",
+      "current_task": "Correct formatting in metadata.dart and extension_bundle.dart, verify formatting-only diff and Core analyzer/affected tests, then close S009.",
+      "branch": "codex/stage000-control-center",
+      "commit": "b0c6bccb4c4335e1aabfe894d0b06ddeb96f1bb5",
       "planned_base": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-      "last_activity": "2026-11-29T01:13:55+02:00",
+      "last_activity": "2026-11-29T02:37:52+02:00",
       "dependencies": "S003 and S004 are AUTO-VERIFIED at the exact base commit.",
       "acceptance_criteria": [
         {
@@ -7437,40 +7455,49 @@
       ],
       "observed_head": "1790de1499f5988a1f253c921b8dcba30631700c",
       "commit_observed_at": "2026-11-29T01:10:26+02:00"
+    },
+    "cloud2": {
+      "name": "Cloud 2",
+      "status": "READY_NOT_LAUNCHED",
+      "status_tone": "info",
+      "stage": "014",
+      "assignment": "S014 automatic numbering — planned, not launched",
+      "current_task": "Wait for S009 closure and exact base.",
+      "last_activity": "2026-11-29T02:37:52+02:00"
     }
   },
   "pending_integrations": [
     {
-      "stage": "015",
-      "status": "VERIFICATION_PASSED_CHECKPOINT_PENDING",
+      "stage": "009",
+      "status": "MERGED_FORMAT_CORRECTION_PENDING",
       "branch": "codex/stage000-control-center",
-      "commit": "1790de1499f5988a1f253c921b8dcba30631700c",
-      "detail": "All S015 acceptance checks and final tests pass; the official acceptance page now records results and limitations. Machine-readable summary and Git checkpoint remain."
+      "commit": "b0c6bccb4c4335e1aabfe894d0b06ddeb96f1bb5",
+      "detail": "Windows isolated 59/59; merged Windows 81/81, native analyzer clean, diff check clean. Merge pushed. Two Core files fail formatting; final closure pending."
     }
   ],
   "parallel_metrics": {
     "stage_started_at": "2026-11-29T01:00:38+02:00",
-    "completed_local_stages": 9,
+    "completed_local_stages": 10,
     "total_local_stages": 99,
     "cloud_stage_started_at": null,
     "cloud_stage_completed_at": "2026-11-29T01:22:42+02:00",
     "chatgpt_stage_reserved_at": "2026-11-29T00:36:00+02:00"
   },
   "last_test_counts": {
-    "passed": 22,
+    "passed": 81,
     "failed": 0,
     "skipped": 0,
-    "total": 22,
-    "command": "flutter test --no-pub test/platform/attachments --reporter expanded --timeout 180s",
+    "total": 81,
     "exit_code": 0,
-    "evidence": "docs/evidence/stage015/2026-11-29/lead-windows-attachment-tests-final-3.log"
+    "command": "flutter test --no-pub [S009, extension store, attachments]",
+    "evidence": "docs/evidence/stage009/2026-11-29/windows-integration-results.md"
   },
   "last_command": {
-    "command": "git push origin codex/stage000-control-center; git fetch origin; git rev-parse HEAD; git rev-parse origin/codex/stage000-control-center; git rev-parse origin/main",
-    "working_directory": ".",
+    "command": "git push origin HEAD:refs/heads/codex/stage000-control-center",
     "exit_code": 0,
-    "result": "Push and fetch succeeded. Local HEAD and origin/codex/stage000-control-center matched at 99f47462998cba99a4b1bb973b821cad2eb6a338; origin/main remained 10479eb7b017b91b0952b43dc7a95bd1031457ee.",
-    "evidence": "docs/evidence/stage015/2026-11-29/git-remote-checkpoint.log"
+    "working_directory": "Ventio-Integration-S009",
+    "result": "Normal push succeeded; merge head confirmed. Format gate remains failed.",
+    "evidence": "docs/evidence/stage009/2026-11-29/windows-integration-results.md"
   },
   "git_checkpoint": {
     "stage": "015",
