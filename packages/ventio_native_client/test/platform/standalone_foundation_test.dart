@@ -249,6 +249,13 @@ void main() {
     );
     await tester.runAsync(() => store!.getLocalWorkspaceInfo());
     await tester.pump();
+    for (
+      var frame = 0;
+      frame < 40 && find.text('Create your local workspace').evaluate().isEmpty;
+      frame++
+    ) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
     expect(find.text('Create your local workspace'), findsOneWidget);
     expect(find.text('Configure Host connection'), findsNothing);
     expect(find.byType(TextFormField), findsNWidgets(5));
@@ -334,6 +341,20 @@ void main() {
         options: OpenDatabaseOptions(
           version: 15,
           onOpen: (database) async {
+            await database.execute('DROP TABLE local_extension_customizations');
+            await database.execute(
+              'DROP TABLE local_extension_update_recovery_points',
+            );
+            await database.execute('DROP TABLE local_extension_versions');
+            await database.execute('DROP TABLE local_schema_migration_history');
+            await database.execute('DROP TABLE local_numbering_counters');
+            await database.execute('DROP TABLE local_relationship_links');
+            await database.execute(
+              'ALTER TABLE local_extension_doctypes DROP COLUMN custom_fields_json',
+            );
+            await database.execute(
+              'ALTER TABLE local_extensions DROP COLUMN installation_state',
+            );
             await database.execute('DROP TABLE local_users');
             await database.execute('DROP TABLE local_workspace');
             await database.execute('PRAGMA user_version = 14');
@@ -454,7 +475,7 @@ void main() {
       final fixtureDb = await databaseFactoryFfi.openDatabase(
         extensionsPath(),
         options: OpenDatabaseOptions(
-          version: 15,
+          singleInstance: false,
           onOpen: (database) async {
             await database.execute('''
             CREATE TRIGGER force_doctype_update_failure
@@ -496,7 +517,7 @@ void main() {
       final triggerDb = await databaseFactoryFfi.openDatabase(
         extensionsPath(),
         options: OpenDatabaseOptions(
-          version: 15,
+          singleInstance: false,
           onOpen: (database) async {
             await database.execute('DROP TRIGGER force_doctype_update_failure');
           },

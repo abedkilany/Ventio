@@ -546,11 +546,31 @@ void main() {
       await db.execute(
         'ALTER TABLE local_extensions DROP COLUMN installed_bundle_json',
       );
+      await db.execute('DROP TABLE local_extension_customizations');
+      await db.execute('DROP TABLE local_extension_update_recovery_points');
+      await db.execute('DROP TABLE local_extension_versions');
+      await db.execute('DROP TABLE local_schema_migration_history');
+      await db.execute('DROP TABLE local_numbering_counters');
+      await db.execute('DROP TABLE local_relationship_links');
+      await db.execute(
+        'ALTER TABLE local_extension_doctypes DROP COLUMN custom_fields_json',
+      );
+      await db.execute(
+        'ALTER TABLE local_extensions DROP COLUMN installation_state',
+      );
       await db.execute('DROP TABLE local_users');
       await db.execute('DROP TABLE local_workspace');
       await db.execute('DROP TABLE local_host_setup_draft');
       await db.execute('PRAGMA user_version=12');
-      final before = await db.query('local_extension_doctypes');
+      final before = await db.query(
+        'local_extension_doctypes',
+        columns: const [
+          'module_id',
+          'doctype_name',
+          'schema_version',
+          'metadata_json',
+        ],
+      );
       await db.close();
       local = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,

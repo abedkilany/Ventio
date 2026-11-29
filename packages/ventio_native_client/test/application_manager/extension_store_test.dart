@@ -2674,6 +2674,41 @@ void main() {
           version: 4,
           onCreate: (database, version) async {
             await database.execute('''
+            CREATE TABLE local_extensions (
+              module_id TEXT PRIMARY KEY NOT NULL,
+              display_name TEXT NOT NULL,
+              description TEXT NOT NULL,
+              version TEXT NOT NULL,
+              state TEXT NOT NULL,
+              created_at_utc TEXT NOT NULL,
+              updated_at_utc TEXT NOT NULL
+            )
+          ''');
+            await database.execute('''
+            CREATE TABLE local_extension_doctypes (
+              module_id TEXT NOT NULL,
+              doctype_name TEXT NOT NULL,
+              schema_version INTEGER NOT NULL,
+              metadata_json TEXT NOT NULL,
+              PRIMARY KEY (module_id, doctype_name)
+            )
+          ''');
+            await database.insert('local_extensions', {
+              'module_id': _moduleId,
+              'display_name': 'Historical extension',
+              'description': '',
+              'version': '1.0.0',
+              'state': 'ACTIVE',
+              'created_at_utc': '2026-10-24T00:00:00.000Z',
+              'updated_at_utc': '2026-10-24T00:00:00.000Z',
+            });
+            await database.insert('local_extension_doctypes', {
+              'module_id': _moduleId,
+              'doctype_name': 'Asset',
+              'schema_version': 1,
+              'metadata_json': canonicalJson(_docType()),
+            });
+            await database.execute('''
             CREATE TABLE local_extension_records (
               record_id TEXT PRIMARY KEY NOT NULL,
               module_id TEXT NOT NULL,
@@ -2718,10 +2753,7 @@ void main() {
         path: legacyPath,
       );
       await migrated.close();
-      final current = await databaseFactoryFfi.openDatabase(
-        legacyPath,
-        options: OpenDatabaseOptions(version: 9),
-      );
+      final current = await databaseFactoryFfi.openDatabase(legacyPath);
       try {
         final columns = await current.rawQuery(
           'PRAGMA table_info(local_extension_records)',
@@ -3391,7 +3423,7 @@ void main() {
       await store.close();
       final beforeDatabase = await databaseFactoryFfi.openDatabase(
         path,
-        options: OpenDatabaseOptions(version: 16),
+        options: OpenDatabaseOptions(singleInstance: false),
       );
       final baseBefore = (await beforeDatabase.query(
         'local_extension_doctypes',
@@ -3438,7 +3470,7 @@ void main() {
       await store.close();
       final afterDatabase = await databaseFactoryFfi.openDatabase(
         path,
-        options: OpenDatabaseOptions(version: 16),
+        options: OpenDatabaseOptions(singleInstance: false),
       );
       try {
         final row = (await afterDatabase.query(
@@ -3765,6 +3797,21 @@ void main() {
           version: 15,
           onCreate: (database, version) async {
             await database.execute('''
+            CREATE TABLE local_extensions (
+              module_id TEXT PRIMARY KEY NOT NULL,
+              display_name TEXT NOT NULL,
+              description TEXT NOT NULL,
+              version TEXT NOT NULL,
+              dependencies_json TEXT NOT NULL DEFAULT '{}',
+              reports_json TEXT NOT NULL DEFAULT '[]',
+              print_formats_json TEXT NOT NULL DEFAULT '[]',
+              installed_bundle_json TEXT,
+              state TEXT NOT NULL,
+              created_at_utc TEXT NOT NULL,
+              updated_at_utc TEXT NOT NULL
+            )
+          ''');
+            await database.execute('''
             CREATE TABLE local_extension_doctypes (
               module_id TEXT NOT NULL,
               doctype_name TEXT NOT NULL,
@@ -3795,7 +3842,7 @@ void main() {
       }
       final current = await databaseFactoryFfi.openDatabase(
         path,
-        options: OpenDatabaseOptions(version: 16),
+        options: OpenDatabaseOptions(singleInstance: false),
       );
       try {
         final columns = await current.rawQuery(
@@ -3927,6 +3974,351 @@ void main() {
       expect(hostCopy.conflictValues, isNull);
     },
   );
+
+  test(
+    'Schema preview reports record impact and blockers before applying',
+    () async {
+      await createActiveExtension(docType: _docType());
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        values: {'name': 'Press one'},
+        recordId: 'asset-preview-1',
+      );
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        values: {'name': 'Press two'},
+        recordId: 'asset-preview-2',
+      );
+
+      final next =
+          _docType(
+              schemaVersion: 2,
+              fields: [
+                _textField(name: 'title'),
+                _textField(name: 'category'),
+              ],
+            )
+            ..['migrations'] = [
+              {
+                'fromVersion': 1,
+                'toVersion': 2,
+                'steps': [
+                  {'op': 'renameField', 'from': 'name', 'to': 'title'},
+                  {'op': 'setDefault', 'field': 'category', 'value': 'General'},
+                ],
+              },
+            ];
+      final preview = await store.previewDocTypeUpgrade(next);
+      expect(preview.currentVersion, 1);
+      expect(preview.nextVersion, 2);
+      expect(preview.recordCount, 2);
+      expect(preview.changedRecordCount, 2);
+      expect(preview.addedFields, ['category']);
+      expect(preview.renamedFields, ['name → title']);
+      expect(preview.blockingReasons, isEmpty);
+
+      final destructive = _docType(
+        schemaVersion: 2,
+        fields: [_textField(name: 'category')],
+      );
+      final blocked = await store.previewDocTypeUpgrade(destructive);
+      expect(blocked.removedFields, ['name']);
+      expect(blocked.canApply, isFalse);
+      expect(blocked.blockingReasons, isNotEmpty);
+      expect((await store.getDocType(_moduleId, 'Asset'))!['schemaVersion'], 1);
+    },
+  );
+
+  test(
+    'Interrupted schema migration rolls back all records and metadata',
+    () async {
+      await createActiveExtension(docType: _docType());
+      for (final id in ['asset-interrupt-a', 'asset-interrupt-b']) {
+        await store.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+          values: {'name': id},
+          recordId: id,
+        );
+      }
+      final next =
+          _docType(schemaVersion: 2, fields: [_textField(name: 'title')])
+            ..['migrations'] = [
+              {
+                'fromVersion': 1,
+                'toVersion': 2,
+                'steps': [
+                  {'op': 'renameField', 'from': 'name', 'to': 'title'},
+                ],
+              },
+            ];
+      final raw = await databaseFactoryFfi.openDatabase(
+        '${directory.path}${Platform.pathSeparator}extensions.sqlite3',
+        options: OpenDatabaseOptions(version: 21, singleInstance: false),
+      );
+      await raw.execute('CREATE TABLE migration_test_counter (count INTEGER)');
+      await raw.execute('INSERT INTO migration_test_counter VALUES (0)');
+      await raw.execute('''
+      CREATE TRIGGER fail_second_migrated_record
+      AFTER UPDATE OF data_json ON local_extension_records
+      WHEN OLD.module_id = '$_moduleId' AND OLD.doctype_name = 'Asset'
+      BEGIN
+        UPDATE migration_test_counter SET count = count + 1;
+        SELECT CASE WHEN (SELECT count FROM migration_test_counter) > 1
+          THEN RAISE(ABORT, 'injected schema migration interruption') END;
+      END
+    ''');
+      await expectLater(store.saveDocType(next), throwsA(anything));
+      await raw.execute('DROP TRIGGER fail_second_migrated_record');
+      await raw.execute('DROP TABLE migration_test_counter');
+      await raw.close();
+
+      expect((await store.getDocType(_moduleId, 'Asset'))!['schemaVersion'], 1);
+      for (final id in ['asset-interrupt-a', 'asset-interrupt-b']) {
+        final record = (await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+          recordId: id,
+        ))!;
+        expect(record.values, {'name': id});
+        expect(record.schemaVersion, 1);
+      }
+      expect(
+        await store.listSchemaMigrationHistory(_moduleId, 'Asset'),
+        isEmpty,
+        reason: 'A failed migration cannot leave a history receipt behind.',
+      );
+      await store.saveDocType(next);
+      expect(
+        (await store.listSchemaMigrationHistory(
+          _moduleId,
+          'Asset',
+        )).single.recordCount,
+        2,
+        reason: 'The deterministic migration can be safely retried.',
+      );
+    },
+  );
+
+  test(
+    'Reference target change is previewed and rejected without data loss',
+    () async {
+      await store.createExtension(
+        moduleId: _moduleId,
+        displayName: 'Asset Register',
+        description: '',
+      );
+      await store.saveDocType(_docType(name: 'Category'));
+      await store.saveDocType(_docType(name: 'Product'));
+      Map<String, dynamic> assetDefinition(String referenceTo, int version) =>
+          _docType(
+            schemaVersion: version,
+            fields: [
+              _textField(),
+              {
+                'name': 'category',
+                'type': 'reference',
+                'referenceTo': referenceTo,
+                'required': false,
+                'label': 'Category',
+                'labelKey': 'asset_register.asset.category',
+              },
+            ],
+          );
+
+      await store.saveDocType(assetDefinition('Category', 1));
+      await store.activate(_moduleId);
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Category',
+        scope: _scope,
+        values: {'name': 'Equipment'},
+        recordId: 'category-1',
+      );
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        values: {'name': 'Press', 'category': 'category-1'},
+        recordId: 'asset-reference-migration',
+      );
+      final changedReference = assetDefinition('Product', 2);
+      final preview = await store.previewDocTypeUpgrade(changedReference);
+      expect(
+        preview.typeChanges,
+        contains('category: reference(Category) → reference(Product)'),
+      );
+      expect(preview.canApply, isFalse);
+      await expectLater(
+        store.saveDocType(changedReference),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'DESTRUCTIVE_SCHEMA_CHANGE',
+          ),
+        ),
+      );
+      final unchanged = (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: 'asset-reference-migration',
+      ))!;
+      expect(unchanged.values, {'name': 'Press', 'category': 'category-1'});
+      expect(unchanged.schemaVersion, 1);
+    },
+  );
+
+  test('Migration history is checksummed, durable, and not replayed', () async {
+    await createActiveExtension(docType: _docType());
+    for (final id in ['asset-history-a', 'asset-history-b']) {
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        values: {'name': id},
+        recordId: id,
+      );
+    }
+    final versionTwo =
+        _docType(
+            schemaVersion: 2,
+            fields: [
+              _textField(name: 'title'),
+              _textField(name: 'category'),
+            ],
+          )
+          ..['migrations'] = [
+            {
+              'fromVersion': 1,
+              'toVersion': 2,
+              'steps': [
+                {'op': 'renameField', 'from': 'name', 'to': 'title'},
+                {'op': 'setDefault', 'field': 'category', 'value': 'General'},
+              ],
+            },
+          ];
+    await store.saveDocType(versionTwo);
+    final firstHistory = await store.listSchemaMigrationHistory(
+      _moduleId,
+      'Asset',
+    );
+    expect(firstHistory, hasLength(1));
+    expect(firstHistory.single.fromVersion, 1);
+    expect(firstHistory.single.toVersion, 2);
+    expect(firstHistory.single.recordCount, 2);
+    expect(firstHistory.single.checksum, matches(RegExp(r'^[a-f0-9]{64}$')));
+
+    await store.saveDocType(versionTwo);
+    expect(
+      await store.listSchemaMigrationHistory(_moduleId, 'Asset'),
+      hasLength(1),
+      reason:
+          'Saving the installed schema cannot replay or duplicate a migration.',
+    );
+    await store.close();
+    await openStore();
+    final reopenedHistory = await store.listSchemaMigrationHistory(
+      _moduleId,
+      'Asset',
+    );
+    expect(reopenedHistory, hasLength(1));
+    expect(reopenedHistory.single.checksum, firstHistory.single.checksum);
+
+    final skipped =
+        _docType(
+            schemaVersion: 4,
+            fields: [
+              _textField(name: 'title'),
+              _textField(name: 'category'),
+            ],
+          )
+          ..['migrations'] = [
+            ...(versionTwo['migrations'] as List),
+            {
+              'fromVersion': 2,
+              'toVersion': 3,
+              'steps': [
+                {'op': 'setDefault', 'field': 'category', 'value': 'General'},
+              ],
+            },
+          ];
+    await expectLater(
+      store.saveDocType(skipped),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'INVALID_MIGRATION_CHAIN',
+        ),
+      ),
+    );
+    expect((await store.getDocType(_moduleId, 'Asset'))!['schemaVersion'], 2);
+
+    final raw = await databaseFactoryFfi.openDatabase(
+      '${directory.path}${Platform.pathSeparator}extensions.sqlite3',
+      options: OpenDatabaseOptions(version: 21, singleInstance: false),
+    );
+    await raw.update(
+      'local_schema_migration_history',
+      {'checksum': List.filled(64, '0').join()},
+      where: 'module_id = ? AND doctype_name = ?',
+      whereArgs: [_moduleId, 'Asset'],
+    );
+    await raw.close();
+
+    final versionThree =
+        _docType(
+            schemaVersion: 3,
+            fields: [
+              _textField(name: 'title'),
+              _textField(name: 'category'),
+            ],
+          )
+          ..['migrations'] = [
+            ...(versionTwo['migrations'] as List),
+            {
+              'fromVersion': 2,
+              'toVersion': 3,
+              'steps': [
+                {'op': 'setDefault', 'field': 'category', 'value': 'General'},
+              ],
+            },
+          ];
+    final tamperedPreview = await store.previewDocTypeUpgrade(versionThree);
+    expect(tamperedPreview.canApply, isFalse);
+    expect(
+      tamperedPreview.blockingReasons.join(' '),
+      contains('MIGRATION_CHECKSUM_MISMATCH'),
+    );
+    await expectLater(
+      store.saveDocType(versionThree),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'MIGRATION_CHECKSUM_MISMATCH',
+        ),
+      ),
+    );
+    expect((await store.getDocType(_moduleId, 'Asset'))!['schemaVersion'], 2);
+    expect(
+      (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: 'asset-history-a',
+      ))!.values,
+      {'title': 'asset-history-a', 'category': 'General'},
+    );
+  });
 
   test('Data migrations wait for unresolved Host commands', () async {
     await createActiveExtension(docType: _docType());

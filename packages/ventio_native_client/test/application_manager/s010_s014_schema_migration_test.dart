@@ -15,7 +15,7 @@ const _scope = RecordScope(
   companyId: 'migration-company',
   branchId: 'migration-branch',
 );
-final _attachmentBytes = utf8.encode('preserve-this-attachment-across-v19');
+final _attachmentBytes = utf8.encode('preserve-this-attachment-across-v21');
 
 Map<String, Object?> _assetDefinition({
   bool withNaming = true,
@@ -81,7 +81,7 @@ Map<String, Object?> _assetDefinition({
   'labelKey': 'extension.schema_integration.asset.label',
 };
 
-enum _HistoricalLayout { v16, s010v17, s014v17, s010v18 }
+enum _HistoricalLayout { v16, s010v17, s014v17, s010v18, v20 }
 
 void main() {
   setUpAll(sqfliteFfiInit);
@@ -111,7 +111,7 @@ void main() {
     await store!.createExtension(
       moduleId: _moduleId,
       displayName: 'Schema integration',
-      description: 'Disposable schema 19 integration fixture.',
+      description: 'Disposable schema 21 migration fixture.',
     );
     await store!.saveDocType(_assetDefinition());
     await store!.activate(_moduleId);
@@ -216,6 +216,38 @@ void main() {
     await closeOpenHandles();
     final database = await openRawDatabase();
     try {
+      final targetVersion = switch (layout) {
+        _HistoricalLayout.v16 => 16,
+        _HistoricalLayout.s010v17 || _HistoricalLayout.s014v17 => 17,
+        _HistoricalLayout.s010v18 => 18,
+        _HistoricalLayout.v20 => 20,
+      };
+      if (targetVersion < 25) {
+        await database.execute(
+          'DROP TABLE IF EXISTS local_extension_customizations',
+        );
+      }
+      if (targetVersion < 23) {
+        await database.execute(
+          'DROP TABLE IF EXISTS local_extension_update_recovery_points',
+        );
+      }
+      if (targetVersion < 22) {
+        await database.execute('DROP TABLE IF EXISTS local_extension_versions');
+      }
+      if (targetVersion < 21) {
+        await database.execute(
+          'DROP TABLE IF EXISTS local_schema_migration_history',
+        );
+      }
+      if (targetVersion < 19) {
+        await database.execute('DROP TABLE IF EXISTS local_numbering_counters');
+      }
+      if (targetVersion < 24) {
+        await database.execute(
+          'ALTER TABLE local_extensions DROP COLUMN installation_state',
+        );
+      }
       switch (layout) {
         case _HistoricalLayout.v16:
           await setHistoricalMetadata(
@@ -225,7 +257,9 @@ void main() {
             legacyProvisionalValues: true,
           );
           await database.execute('DROP TABLE local_relationship_links');
-          await database.execute('DROP TABLE local_numbering_counters');
+          await database.execute(
+            'DROP TABLE IF EXISTS local_numbering_counters',
+          );
           await database.execute('PRAGMA user_version = 16');
           break;
         case _HistoricalLayout.s010v17:
@@ -284,7 +318,9 @@ void main() {
             ON local_relationship_links(module_id, relationship_id,
               target_record_id)
           ''');
-          await database.execute('DROP TABLE local_numbering_counters');
+          await database.execute(
+            'DROP TABLE IF EXISTS local_numbering_counters',
+          );
           await database.execute('PRAGMA user_version = 17');
           break;
         case _HistoricalLayout.s014v17:
@@ -303,8 +339,16 @@ void main() {
             withRelationships: true,
             legacyProvisionalValues: true,
           );
-          await database.execute('DROP TABLE local_numbering_counters');
+          await database.execute(
+            'DROP TABLE IF EXISTS local_numbering_counters',
+          );
           await database.execute('PRAGMA user_version = 18');
+          break;
+        case _HistoricalLayout.v20:
+          await database.execute(
+            'DROP TABLE IF EXISTS local_schema_migration_history',
+          );
+          await database.execute('PRAGMA user_version = 20');
           break;
       }
     } finally {
@@ -312,21 +356,26 @@ void main() {
     }
   }
 
-  Future<void> expectSchema19() async {
+  Future<void> expectSchema25() async {
     final database = await openRawDatabase();
     try {
       expect(
         (await database.rawQuery('PRAGMA user_version')).single['user_version'],
-        19,
+        25,
       );
       final tables = await database.rawQuery('''
         SELECT name FROM sqlite_master WHERE type = 'table'
-          AND name IN ('local_relationship_links', 'local_numbering_counters')
+          AND name IN (
+            'local_relationship_links', 'local_numbering_counters',
+            'local_schema_migration_history', 'local_extension_versions'
+          )
         ORDER BY name
       ''');
       expect(tables.map((row) => row['name']).toList(), [
+        'local_extension_versions',
         'local_numbering_counters',
         'local_relationship_links',
+        'local_schema_migration_history',
       ]);
       final columns = await database.rawQuery(
         'PRAGMA table_info(local_relationship_links)',
@@ -378,7 +427,7 @@ void main() {
   Future<void> verifyMigratedData(_HistoricalLayout layout) async {
     store = await openStore();
     await signIn();
-    await expectSchema19();
+    await expectSchema25();
 
     final records = await store!.listRecords(
       moduleId: _moduleId,
@@ -395,7 +444,8 @@ void main() {
     final target = records.singleWhere(
       (record) => record.recordId == 'seed-target',
     );
-    final numberingExisted = layout == _HistoricalLayout.s014v17;
+    final numberingExisted =
+        layout == _HistoricalLayout.s014v17 || layout == _HistoricalLayout.v20;
     if (numberingExisted) {
       expect(source.values['documentNumber'], 'AST-0001');
       expect(target.values['documentNumber'], 'AST-0002');
@@ -406,7 +456,8 @@ void main() {
 
     final hadRelationships =
         layout == _HistoricalLayout.s010v17 ||
-        layout == _HistoricalLayout.s010v18;
+        layout == _HistoricalLayout.s010v18 ||
+        layout == _HistoricalLayout.v20;
     if (hadRelationships) {
       final links = await store!.getRelationshipTargets(
         moduleId: _moduleId,
@@ -495,9 +546,7 @@ void main() {
   }
 
   setUp(() async {
-    final isolatedTestRoot = Directory(r'V:\TestData');
-    await isolatedTestRoot.create(recursive: true);
-    temporary = await isolatedTestRoot.createTemp('s010-s014-schema19-');
+    temporary = await Directory.systemTemp.createTemp('s010-s014-schema19-');
     databasePath = '${temporary.path}/extensions.sqlite3';
     savedAttachment = null;
     store = null;
@@ -509,9 +558,9 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
-  test('fresh local store creates the combined v19 schema', () async {
+  test('fresh local store creates the combined v25 schema', () async {
     store = await openStore();
-    await expectSchema19();
+    await expectSchema25();
   });
 
   for (final testCase in <(_HistoricalLayout, String)>[
@@ -519,8 +568,9 @@ void main() {
     (_HistoricalLayout.s010v17, 'independent S010 v17'),
     (_HistoricalLayout.s014v17, 'independent S014 v17'),
     (_HistoricalLayout.s010v18, 'S010-only v18'),
+    (_HistoricalLayout.v20, 'v20'),
   ]) {
-    test('upgrades ${testCase.$2} to v19 without losing local data', () async {
+    test('upgrades ${testCase.$2} to v25 without losing local data', () async {
       await seed();
       await configureHistoricalLayout(testCase.$1);
       await verifyMigratedData(testCase.$1);

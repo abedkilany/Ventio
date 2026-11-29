@@ -98,7 +98,9 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           .map((field) => field.name)
           .toSet();
 
-  bool _isEditable(FieldDefinition field) => widget.record == null
+  bool _isEditable(FieldDefinition field) => widget.previewOnly
+      ? !field.readOnly
+      : widget.record == null
       ? !field.readOnly && _effectiveCreatableFields.contains(field.name)
       : !field.readOnly && _effectiveWritableFields.contains(field.name);
 
@@ -176,6 +178,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         _childRows[field.name] = [
           for (final row in sourceRows)
             {
+              if (row[childRowIdentityKey] is String)
+                childRowIdentityKey: row[childRowIdentityKey],
               for (final childField in child.fields)
                 if (row.containsKey(childField.name))
                   childField.name: row[childField.name],
@@ -183,7 +187,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         ];
         _childRowKeys[field.name] = List<Object>.generate(
           sourceRows.length,
-          (_) => Object(),
+          (index) =>
+              sourceRows[index][childRowIdentityKey] as String? ?? Object(),
         );
       } else if (field.type == 'table') {
         _controllers[field.name] = TextEditingController(
@@ -257,14 +262,31 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     setState(() => _loadingReferences = true);
     try {
       for (final reference in references) {
-        _references[reference.key] = widget.referenceLoader != null
-            ? await widget.referenceLoader!(reference.docType)
-            : await _applications.listRecords(
+        if (widget.previewOnly) {
+          final loader = widget.referenceLoader;
+          _references[reference.key] = loader == null
+              ? const <LocalExtensionRecord>[]
+              : await loader(reference.docType);
+        } else if (widget.referenceLoader != null) {
+          _references[reference.key] = await widget.referenceLoader!(
+            reference.docType,
+          );
+        } else if (widget.definition.hierarchy?.parentField == reference.key) {
+          _references[reference.key] = await _applications
+              .listHierarchyParentCandidates(
                 moduleId: widget.moduleId,
-                docTypeName: reference.docType,
+                docTypeName: widget.definition.name,
                 scope: widget.scope,
-                limit: 500,
+                currentRecordId: widget.record?.recordId ?? _newRecordId,
               );
+        } else {
+          _references[reference.key] = await _applications.listRecords(
+            moduleId: widget.moduleId,
+            docTypeName: reference.docType,
+            scope: widget.scope,
+            limit: 500,
+          );
+        }
       }
     } catch (_) {
       // A reference list can be empty in a preview; saving still validates it.
@@ -719,7 +741,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
                 params: {'count': rows.length},
               ),
             ),
-            if (editable && !widget.previewOnly)
+            if (editable)
               IconButton(
                 tooltip: context.ventioText('native.ui.add_child_row'),
                 onPressed: rows.length >= 500
@@ -751,7 +773,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
                       ),
                     ),
                   ),
-                if (editable && !widget.previewOnly)
+                if (editable)
                   DataColumn(
                     label: Text(context.ventioText('native.ui.row_actions')),
                   ),
@@ -772,11 +794,11 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
                               tableField,
                               childField,
                               rowIndex,
-                              editable: editable && !widget.previewOnly,
+                              editable: editable,
                             ),
                           ),
                         ),
-                      if (editable && !widget.previewOnly)
+                      if (editable)
                         DataCell(
                           Row(
                             mainAxisSize: MainAxisSize.min,
@@ -1026,7 +1048,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
                 field.required ? 'native.ui.required' : 'native.ui.optional',
               ),
               value: state.value,
-              onChanged: widget.previewOnly || !editable
+              onChanged: !editable
                   ? null
                   : (value) {
                       state.didChange(value);
@@ -1065,7 +1087,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
               child: Text(_enumLabel(context, field, value)),
             ),
         ],
-        onChanged: widget.previewOnly || !editable
+        onChanged: !editable
             ? null
             : (value) => setState(() => _selections[field.name] = value),
         validator: (value) {
@@ -1102,7 +1124,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
               value: null,
               child: VentioText('native.ui.not_set'),
             ),
-          if (widget.referenceLoader != null &&
+          if ((widget.referenceLoader != null ||
+                  widget.definition.hierarchy?.parentField == field.name) &&
               _selections[field.name] != null &&
               !records.any(
                 (record) => record.recordId == _selections[field.name],
@@ -1117,7 +1140,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
               child: Text(_recordTitle(record)),
             ),
         ],
-        onChanged: widget.previewOnly || !editable
+        onChanged: !editable
             ? null
             : (value) => setState(() => _selections[field.name] = value),
         validator: (value) {
@@ -1165,7 +1188,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     }
     return TextFormField(
       controller: _controllers[field.name],
-      readOnly: widget.previewOnly || !editable,
+      readOnly: !editable,
       keyboardType: field.type == 'long_text' || field.type == 'table'
           ? TextInputType.multiline
           : switch (field.type) {

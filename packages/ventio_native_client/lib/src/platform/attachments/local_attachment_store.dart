@@ -125,6 +125,27 @@ Future<void> _createRecordCleanupTable(DatabaseExecutor database) =>
 /// Test fault injection; production composition leaves this unset.
 typedef AttachmentWriteProbe = void Function(AttachmentWritePoint point);
 
+final Map<String, Future<void>> _attachmentWriteQueues = {};
+
+Future<T> _withAttachmentWriteQueue<T>(
+  String key,
+  Future<T> Function() action,
+) async {
+  final previous = _attachmentWriteQueues[key] ?? Future<void>.value();
+  final release = Completer<void>();
+  final queued = release.future;
+  _attachmentWriteQueues[key] = queued;
+  try {
+    await previous;
+    return await action();
+  } finally {
+    release.complete();
+    if (identical(_attachmentWriteQueues[key], queued)) {
+      _attachmentWriteQueues.remove(key);
+    }
+  }
+}
+
 const _scopeWhere =
     'workspace_id = ? AND application_id = ? AND doctype_id = ? '
     'AND record_id = ? AND owner_id = ?';
@@ -407,6 +428,11 @@ class LocalAttachmentStore {
 
   Future<void> close() => _database.close();
 
+  /// Holds the same per-root lock used by mutations for a consistent backup.
+  Future<T> withBackupSnapshotLock<T>(
+    Future<T> Function(Directory root) action,
+  ) => _withAttachmentWriteQueue(_root.path, () => action(_root));
+
   Future<void> _checkDirectories() async {
     for (final directory in [_root, _files]) {
       if (await FileSystemEntity.type(directory.path, followLinks: false) !=
@@ -466,75 +492,80 @@ class LocalAttachmentStore {
       throw const AttachmentException(AttachmentError.invalidContent);
     }
 
-    return _storage(() async {
-      try {
-        return await _database.transaction((txn) async {
-          await _checkDirectories();
-          // Refuse new writes if previous orphan cleanup cannot complete.
-          await _reconcileLocked(txn);
-          final rows = await txn.rawQuery(
-            'SELECT COALESCE(SUM(byte_count), 0) AS used FROM attachments',
-          );
-          final used = rows.single['used'] as int;
-          if (used > maxTotalBytes - snapshot.length) {
-            throw const AttachmentException(AttachmentError.quotaExceeded);
-          }
-
-          final id = _newId();
-          final staged = _managedFile(id, 'part');
-          final published = _managedFile(id, 'blob');
-          if (await FileSystemEntity.type(staged.path, followLinks: false) !=
-                  FileSystemEntityType.notFound ||
-              await FileSystemEntity.type(published.path, followLinks: false) !=
-                  FileSystemEntityType.notFound ||
-              (await txn.query(
-                'attachments',
-                where: 'id = ?',
-                whereArgs: [id],
-              )).isNotEmpty) {
-            throw const AttachmentException(AttachmentError.storageFailure);
-          }
-
-          await staged.create(exclusive: true);
-          await staged.writeAsBytes(snapshot, flush: true);
-          _writeProbe?.call(AttachmentWritePoint.staged);
-          await staged.rename(published.path);
-          _writeProbe?.call(AttachmentWritePoint.published);
-
-          final digest = sha256.convert(snapshot).toString();
-          await txn.insert('attachments', {
-            'id': id,
-            'workspace_id': scope.workspaceId,
-            'application_id': scope.applicationId,
-            'doctype_id': scope.docTypeId,
-            'record_id': scope.recordId,
-            'owner_id': scope.ownerId,
-            'filename': filename,
-            'content_type': contentType,
-            'byte_count': snapshot.length,
-            'sha256_hex': digest,
-          });
-          _writeProbe?.call(AttachmentWritePoint.metadataInserted);
-          return AttachmentMetadata(
-            id: id,
-            scope: scope,
-            filename: filename,
-            contentType: contentType,
-            byteCount: snapshot.length,
-            sha256Hex: digest,
-          );
-        }, exclusive: true);
-      } on Object {
-        // A failed commit may have an ambiguous outcome. Consult committed
-        // metadata under a new transaction; never blindly delete final bytes.
+    return _storage(
+      () => _withAttachmentWriteQueue(_root.path, () async {
         try {
-          await reconcile();
+          return await _database.transaction((txn) async {
+            await _checkDirectories();
+            // Refuse new writes if previous orphan cleanup cannot complete.
+            await _reconcileLocked(txn);
+            final rows = await txn.rawQuery(
+              'SELECT COALESCE(SUM(byte_count), 0) AS used FROM attachments',
+            );
+            final used = rows.single['used'] as int;
+            if (used > maxTotalBytes - snapshot.length) {
+              throw const AttachmentException(AttachmentError.quotaExceeded);
+            }
+
+            final id = _newId();
+            final staged = _managedFile(id, 'part');
+            final published = _managedFile(id, 'blob');
+            if (await FileSystemEntity.type(staged.path, followLinks: false) !=
+                    FileSystemEntityType.notFound ||
+                await FileSystemEntity.type(
+                      published.path,
+                      followLinks: false,
+                    ) !=
+                    FileSystemEntityType.notFound ||
+                (await txn.query(
+                  'attachments',
+                  where: 'id = ?',
+                  whereArgs: [id],
+                )).isNotEmpty) {
+              throw const AttachmentException(AttachmentError.storageFailure);
+            }
+
+            await staged.create(exclusive: true);
+            await staged.writeAsBytes(snapshot, flush: true);
+            _writeProbe?.call(AttachmentWritePoint.staged);
+            await staged.rename(published.path);
+            _writeProbe?.call(AttachmentWritePoint.published);
+
+            final digest = sha256.convert(snapshot).toString();
+            await txn.insert('attachments', {
+              'id': id,
+              'workspace_id': scope.workspaceId,
+              'application_id': scope.applicationId,
+              'doctype_id': scope.docTypeId,
+              'record_id': scope.recordId,
+              'owner_id': scope.ownerId,
+              'filename': filename,
+              'content_type': contentType,
+              'byte_count': snapshot.length,
+              'sha256_hex': digest,
+            });
+            _writeProbe?.call(AttachmentWritePoint.metadataInserted);
+            return AttachmentMetadata(
+              id: id,
+              scope: scope,
+              filename: filename,
+              contentType: contentType,
+              byteCount: snapshot.length,
+              sha256Hex: digest,
+            );
+          }, exclusive: true);
         } on Object {
-          // Recovery can be retried at the next open. Preserve the failure.
+          // A failed commit may have an ambiguous outcome. Consult committed
+          // metadata under a new transaction; never blindly delete final bytes.
+          try {
+            await _database.transaction(_reconcileLocked, exclusive: true);
+          } on Object {
+            // Recovery can be retried at the next open. Preserve the failure.
+          }
+          rethrow;
         }
-        rethrow;
-      }
-    });
+      }),
+    );
   }
 
   Future<AttachmentMetadata> _find(
@@ -566,6 +597,29 @@ class LocalAttachmentStore {
         orderBy: 'id',
       );
       return rows.map(AttachmentMetadata._fromRow).toList(growable: false);
+    });
+  }
+
+  Future<int> countForApplication({
+    required String workspaceId,
+    required String applicationId,
+    required String ownerId,
+  }) async {
+    final probe = AttachmentScope(
+      workspaceId: workspaceId,
+      applicationId: applicationId,
+      docTypeId: 'removal-preview',
+      recordId: 'removal-preview',
+      ownerId: ownerId,
+    );
+    await _checkPolicy(AttachmentAction.cleanup, probe);
+    return _storage(() async {
+      final rows = await _database.rawQuery(
+        'SELECT COUNT(*) AS count FROM attachments '
+        'WHERE workspace_id = ? AND application_id = ? AND owner_id = ?',
+        [workspaceId, applicationId, ownerId],
+      );
+      return rows.single['count']! as int;
     });
   }
 
@@ -614,35 +668,39 @@ class LocalAttachmentStore {
 
   Future<void> remove(AttachmentScope scope, String id) async {
     await _checkPolicy(AttachmentAction.remove, scope);
-    await _storage(() async {
-      await _database.transaction((txn) async {
-        await _find(txn, scope, id);
-        await txn.delete(
-          'attachments',
-          where: '$_scopeWhere AND id = ?',
-          whereArgs: [...scope._values, id],
-        );
-      }, exclusive: true);
-      await _cleanupAfterRemoval();
-    });
+    await _storage(
+      () => _withAttachmentWriteQueue(_root.path, () async {
+        await _database.transaction((txn) async {
+          await _find(txn, scope, id);
+          await txn.delete(
+            'attachments',
+            where: '$_scopeWhere AND id = ?',
+            whereArgs: [...scope._values, id],
+          );
+        }, exclusive: true);
+        await _cleanupAfterRemoval();
+      }),
+    );
   }
 
   /// Record deletion integration must call this for each authorized owner scope.
   /// Idempotent metadata deletion allows safe retry after interrupted cleanup.
   Future<int> removeForRecord(AttachmentScope scope) async {
     await _checkPolicy(AttachmentAction.deleteRecord, scope);
-    return _storage(() async {
-      final count = await _database.transaction(
-        (txn) => txn.delete(
-          'attachments',
-          where: _scopeWhere,
-          whereArgs: scope._values,
-        ),
-        exclusive: true,
-      );
-      await _cleanupAfterRemoval();
-      return count;
-    });
+    return _storage(
+      () => _withAttachmentWriteQueue(_root.path, () async {
+        final count = await _database.transaction(
+          (txn) => txn.delete(
+            'attachments',
+            where: _scopeWhere,
+            whereArgs: scope._values,
+          ),
+          exclusive: true,
+        );
+        await _cleanupAfterRemoval();
+        return count;
+      }),
+    );
   }
 
   /// Persists intent before the business record is soft-deleted. The separate
@@ -651,32 +709,38 @@ class LocalAttachmentStore {
   Future<void> prepareRecordDeletion(AttachmentScope scope) async {
     await _checkPolicy(AttachmentAction.deleteRecord, scope);
     await _storage(
-      () => _database
-          .insert(
-            'attachment_record_cleanup',
-            {
-              'workspace_id': scope.workspaceId,
-              'application_id': scope.applicationId,
-              'doctype_id': scope.docTypeId,
-              'record_id': scope.recordId,
-              'owner_id': scope.ownerId,
-            },
-            conflictAlgorithm: ConflictAlgorithm.ignore,
-          )
-          .then((_) {}),
+      () => _withAttachmentWriteQueue(
+        _root.path,
+        () => _database
+            .insert(
+              'attachment_record_cleanup',
+              {
+                'workspace_id': scope.workspaceId,
+                'application_id': scope.applicationId,
+                'doctype_id': scope.docTypeId,
+                'record_id': scope.recordId,
+                'owner_id': scope.ownerId,
+              },
+              conflictAlgorithm: ConflictAlgorithm.ignore,
+            )
+            .then((_) {}),
+      ),
     );
   }
 
   Future<void> cancelRecordDeletion(AttachmentScope scope) async {
     await _checkPolicy(AttachmentAction.deleteRecord, scope);
     await _storage(
-      () => _database
-          .delete(
-            'attachment_record_cleanup',
-            where: _scopeWhere,
-            whereArgs: scope._values,
-          )
-          .then((_) {}),
+      () => _withAttachmentWriteQueue(
+        _root.path,
+        () => _database
+            .delete(
+              'attachment_record_cleanup',
+              where: _scopeWhere,
+              whereArgs: scope._values,
+            )
+            .then((_) {}),
+      ),
     );
   }
 
@@ -720,7 +784,7 @@ class LocalAttachmentStore {
 
   Future<void> _cleanupAfterRemoval() async {
     try {
-      await reconcile();
+      await _database.transaction(_reconcileLocked, exclusive: true);
     } on Object {
       // Metadata removal is already committed. Bytes cannot be read via the
       // repository; the caller may retry maintenance without restoring metadata.
@@ -730,8 +794,12 @@ class LocalAttachmentStore {
 
   /// Trusted maintenance API. Deletes only unreferenced managed files, never
   /// valid attachment data, unknown files or directories. No metadata removed.
-  Future<int> reconcile() =>
-      _storage(() => _database.transaction(_reconcileLocked, exclusive: true));
+  Future<int> reconcile() => _storage(
+    () => _withAttachmentWriteQueue(
+      _root.path,
+      () => _database.transaction(_reconcileLocked, exclusive: true),
+    ),
+  );
 
   Future<int> _reconcileLocked(Transaction txn) async {
     await _checkDirectories();

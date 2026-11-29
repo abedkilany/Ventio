@@ -16,6 +16,26 @@ const _scope = RecordScope(
   branchId: 'branch',
 );
 
+Future<void> _rewindToRelationshipVersion(
+  Database database, {
+  required int version,
+}) async {
+  await database.execute('DROP TABLE IF EXISTS local_extension_customizations');
+  await database.execute(
+    'DROP TABLE IF EXISTS local_extension_update_recovery_points',
+  );
+  await database.execute('DROP TABLE IF EXISTS local_extension_versions');
+  await database.execute('DROP TABLE IF EXISTS local_schema_migration_history');
+  await database.execute('DROP TABLE IF EXISTS local_numbering_counters');
+  await database.execute(
+    'ALTER TABLE local_extensions DROP COLUMN installation_state',
+  );
+  if (version < 17) {
+    await database.execute('DROP TABLE IF EXISTS local_relationship_links');
+  }
+  await database.execute('PRAGMA user_version = $version');
+}
+
 Map<String, Object?> _field(String name) => {
   'name': name,
   'type': 'text',
@@ -439,8 +459,7 @@ void main() {
       options: OpenDatabaseOptions(
         singleInstance: false,
         onOpen: (database) async {
-          await database.execute('DROP TABLE local_relationship_links');
-          await database.execute('PRAGMA user_version = 16');
+          await _rewindToRelationshipVersion(database, version: 16);
         },
       ),
     );
@@ -468,7 +487,7 @@ void main() {
       );
       expect(
         (await upgraded.rawQuery('PRAGMA user_version')).single['user_version'],
-        19,
+        25,
       );
     } finally {
       await upgraded.close();
@@ -526,7 +545,7 @@ void main() {
             CREATE INDEX local_relationship_links_target
             ON local_relationship_links(module_id, relationship_id, target_record_id)
           ''');
-          await database.execute('PRAGMA user_version = 17');
+          await _rewindToRelationshipVersion(database, version: 17);
         },
       ),
     );

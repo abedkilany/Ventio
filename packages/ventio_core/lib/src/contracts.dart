@@ -18,6 +18,12 @@ bool isValidModuleId(String value) =>
     value.length <= 128 &&
     RegExp(r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$').hasMatch(value);
 
+/// Namespaces owned by the platform and unavailable to user-created modules.
+bool isReservedModuleId(String value) =>
+    const {'ventio', 'platform', 'system', 'core'}.any(
+      (namespace) => value == namespace || value.startsWith('$namespace.'),
+    );
+
 Map<String, dynamic> requireMap(Object? value, String path) {
   if (value is! Map)
     throw ContractError('INVALID_CONTRACT', '$path must be an object');
@@ -152,10 +158,14 @@ class ModuleManifest {
   final String version;
   final String minPlatformApi;
   final String displayName;
+  final String description;
   final String displayNameKey;
   final String englishCatalog;
   final List<String> dependencies;
   final List<String> docTypes;
+
+  /// Declarative navigation roots. Each entry names an owned DocType.
+  final List<String> entryPoints;
   final List<CommandDefinition> commands;
   final List<String> requiredCapabilities;
   final bool offlineEnabled;
@@ -166,10 +176,12 @@ class ModuleManifest {
       required this.version,
       required this.minPlatformApi,
       required this.displayName,
+      this.description = '',
       required this.displayNameKey,
       required this.englishCatalog,
       required this.dependencies,
       required this.docTypes,
+      this.entryPoints = const [],
       required this.commands,
       required this.requiredCapabilities,
       required this.offlineEnabled,
@@ -217,20 +229,43 @@ class ModuleManifest {
       }
     }
     final moduleId = requireString(json, 'moduleId');
-    if (!isValidModuleId(moduleId)) {
+    if (!isValidModuleId(moduleId) || isReservedModuleId(moduleId)) {
       throw const ContractError(
         'INVALID_MODULE_ID',
-        'Module ID must be a lowercase namespaced identifier.',
+        'Module ID must be a non-reserved lowercase namespaced identifier.',
       );
     }
     final dependencies = strings(
       json['dependencies'] == null ? [] : requireList(json, 'dependencies'),
       'dependencies',
     );
-    if (dependencies.any((dependency) => !isValidModuleId(dependency))) {
+    if (dependencies.any(
+      (dependency) =>
+          !isValidModuleId(dependency) || isReservedModuleId(dependency),
+    )) {
       throw const ContractError(
         'INVALID_MODULE_ID',
         'Every dependency must be a lowercase namespaced module ID.',
+      );
+    }
+    final docTypes = strings(requireList(json, 'docTypes'), 'docTypes');
+    final entryPoints = json['entryPoints'] == null
+        ? docTypes
+        : strings(requireList(json, 'entryPoints'), 'entryPoints');
+    if (entryPoints.isEmpty ||
+        entryPoints.length > 64 ||
+        entryPoints.toSet().length != entryPoints.length ||
+        entryPoints.any((entryPoint) => !docTypes.contains(entryPoint))) {
+      throw const ContractError(
+        'INVALID_ENTRY_POINT',
+        'Entry points must uniquely reference DocTypes owned by this module.',
+      );
+    }
+    final description = json['description'];
+    if (description != null && description is! String) {
+      throw const ContractError(
+        'INVALID_EXTENSION_DESCRIPTION',
+        'The extension description must be text.',
       );
     }
     return ModuleManifest(
@@ -238,10 +273,12 @@ class ModuleManifest {
       version: version,
       minPlatformApi: minApi,
       displayName: requireString(json, 'displayName'),
+      description: description as String? ?? '',
       displayNameKey: requireString(json, 'displayNameKey'),
       englishCatalog: requireString(json, 'englishCatalog'),
       dependencies: dependencies,
-      docTypes: strings(requireList(json, 'docTypes'), 'docTypes'),
+      docTypes: List.unmodifiable(docTypes),
+      entryPoints: List.unmodifiable(entryPoints),
       commands: List.unmodifiable(commands),
       requiredCapabilities: required,
       offlineEnabled: requireBool(offline, 'enabled'),

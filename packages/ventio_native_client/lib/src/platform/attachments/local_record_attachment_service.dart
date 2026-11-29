@@ -115,6 +115,15 @@ class LocalRecordAttachmentService {
     return _attachments.list(attachmentScope);
   }
 
+  Future<int> countForApplication(String applicationId) async {
+    final session = _records.requireAuthenticatedLocalOwner();
+    return _attachments.countForApplication(
+      workspaceId: session.workspaceId,
+      applicationId: applicationId,
+      ownerId: session.userId,
+    );
+  }
+
   Future<AttachmentMetadata> upload({
     required LocalExtensionRecord record,
     required RecordScope scope,
@@ -241,4 +250,8 @@ class LocalRecordAttachmentService {
   }
 
   Future<void> close() => _attachments.close();
+
+  Future<T> withBackupSnapshotLock<T>(
+    Future<T> Function(Directory root) action,
+  ) => _attachments.withBackupSnapshotLock(action);
 }

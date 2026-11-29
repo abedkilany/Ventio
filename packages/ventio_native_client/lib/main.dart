@@ -1,5 +1,9 @@
-import 'src/application_manager/host_extension_packages.dart';
 import 'dart:async';
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+
+import 'src/application_manager/host_extension_packages.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +21,7 @@ import 'src/platform/onboarding/first_run_setup_page.dart';
 import 'src/platform/onboarding/local_workspace_gate_page.dart';
 import 'src/platform/workspaces/local_workspace_service.dart';
 import 'src/platform/applications/local_application_service.dart';
+import 'src/platform/backup/local_workspace_restore_service.dart';
 import 'src/host/host_credentials.dart';
 import 'src/administration/account_sign_in.dart';
 import 'src/host/host_setup_windows.dart';
@@ -24,6 +29,8 @@ import 'src/host/host_setup.dart';
 import 'src/host/host_setup_page.dart';
 import 'src/database/local_command_queue.dart';
 import 'host_credentials_flutter.dart';
+
+RandomAccessFile? _workspaceProcessLock;
 
 Future<void> main(List<String> args) async {
   VentioPerformanceProbe.event('app.main.entered');
@@ -37,6 +44,42 @@ Future<void> main(List<String> args) async {
     // unavailable; diagnostic persistence is best-effort.
   }
   _installFlutterUiFailureHandling(source: localDiagnostics);
+  final supportDirectory = await ventioApplicationSupportDirectory();
+  await supportDirectory.create(recursive: true);
+  final lockFile = File(
+    p.join(supportDirectory.path, '.ventio-workspace.lock'),
+  );
+  final lockType = await FileSystemEntity.type(
+    lockFile.path,
+    followLinks: false,
+  );
+  if (lockType != FileSystemEntityType.notFound &&
+      lockType != FileSystemEntityType.file) {
+    throw StateError('The Ventio workspace lock path is unsafe.');
+  }
+  _workspaceProcessLock = await lockFile.open(mode: FileMode.append);
+  try {
+    await _workspaceProcessLock!.lock(FileLock.exclusive);
+  } on Object {
+    await _workspaceProcessLock!.close();
+    _workspaceProcessLock = null;
+    rethrow;
+  }
+  final restoreService = LocalWorkspaceRestoreService(
+    factory: databaseFactoryForCurrentPlatform(),
+  );
+  await restoreService.recoverInterrupted(supportDirectory: supportDirectory);
+  final restorePath = _restoreBackupArgument(args);
+  if (restorePath != null && args.contains('--host-setup')) {
+    throw ArgumentError('Local restore cannot start the Host setup workflow.');
+  }
+  if (restorePath != null) {
+    await restoreService.restore(
+      backup: Directory(restorePath),
+      supportDirectory: supportDirectory,
+      workspaceLockAlreadyHeld: true,
+    );
+  }
   final standaloneMode = !args.contains('--host-setup');
   final queueFuture = VentioPerformanceProbe.measure(
     'startup.command_queue.open',
@@ -61,6 +104,26 @@ Future<void> main(List<String> args) async {
       standaloneMode: standaloneMode,
     ),
   );
+}
+
+String? _restoreBackupArgument(List<String> args) {
+  for (var index = 0; index < args.length; index++) {
+    final argument = args[index];
+    if (argument.startsWith('--restore-local-backup=')) {
+      final path = argument.substring('--restore-local-backup='.length).trim();
+      if (path.isEmpty) {
+        throw ArgumentError('A backup folder path is required.');
+      }
+      return path;
+    }
+    if (argument == '--restore-local-backup') {
+      if (index + 1 >= args.length || args[index + 1].trim().isEmpty) {
+        throw ArgumentError('A backup folder path is required.');
+      }
+      return args[index + 1];
+    }
+  }
+  return null;
 }
 
 void _installFlutterUiFailureHandling({DiagnosticEventSource? source}) {

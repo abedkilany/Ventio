@@ -365,7 +365,7 @@ void main() {
         'description': 'A portable item definition.',
         'descriptionKey': '$permissionPrefix.description',
       });
-      final package = jsonEncode((await store.exportBundle(moduleId)).toJson());
+      final package = jsonEncode(await store.exportLocalPackage(moduleId));
       await store.remove(moduleId);
 
       await tester.pumpWidget(
@@ -389,7 +389,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Review extension package'), findsOneWidget);
-      expect(find.textContaining(moduleId), findsOneWidget);
+      expect(find.text('$moduleId · 0.1.0'), findsOneWidget);
       expect(find.textContaining('Item'), findsWidgets);
       await tester.tap(find.text('Install on this device'));
       await tester.pumpAndSettle();
@@ -398,9 +398,8 @@ void main() {
       expect(installed?.state, ExtensionState.draft);
       expect(find.text('Package Source'), findsWidgets);
       expect(find.text('LOCAL ONLY'), findsWidgets);
-      final sourceBundle = Map<String, dynamic>.from(
-        jsonDecode(package) as Map,
-      );
+      final sourceBundle = Map<String, dynamic>.from(jsonDecode(package) as Map)
+        ..remove('packageSha256');
       final installedBundle = await store.exportBundle(moduleId);
       expect(
         canonicalJson(installedBundle.toJson()),
@@ -412,7 +411,7 @@ void main() {
       await tester.tap(find.byTooltip('Export declarative package'));
       await tester.pumpAndSettle();
       expect(find.text('Declarative extension package'), findsOneWidget);
-      expect(find.textContaining(moduleId), findsOneWidget);
+      expect(find.text('$moduleId · 0.1.0'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -420,6 +419,10 @@ void main() {
   testWidgets('Removal is blocked by unresolved extension commands', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(1000, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     const moduleId = 'com.example.pending_removal';
     await store.createExtension(
       moduleId: moduleId,
@@ -457,14 +460,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Remove'),
-      300,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.tap(find.text('Remove').last);
+    await tester.drag(find.byType(ListView).last, const Offset(0, -1400));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Remove').last);
+    await tester.ensureVisible(find.text('Uninstall').last);
+    await tester.tap(find.text('Uninstall').last);
     await tester.pumpAndSettle();
 
     expect(await store.getExtension(moduleId), isNotNull);
@@ -2017,6 +2016,9 @@ void main() {
       );
       await tester.ensureVisible(save);
       await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(find.text('Schema change preview'), findsOneWidget);
+      await tester.tap(find.text('Apply changes'));
       await tester.pumpAndSettle();
 
       final effective = (await store.getDocType(moduleId, 'Asset'))!;
@@ -3994,8 +3996,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     await _openWorkspaceSection(tester, 'studio', parent: 'applications');
-    await tester.tap(find.text('Host Records').first);
+    await tester.tap(find.text('Host Records').last);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Open records'));
     await tester.tap(find.text('Open records'));
     await tester.pumpAndSettle();
 
@@ -4133,10 +4136,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     await _openWorkspaceSection(tester, 'studio', parent: 'applications');
-    await tester.tap(find.text('Offline Records').first);
+    await tester.tap(find.text('Offline Records').last);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Open records'));
     await tester.tap(find.text('Open records'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('New record'));
     await tester.tap(find.text('New record'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, 'Pending asset');

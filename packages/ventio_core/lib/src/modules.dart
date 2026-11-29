@@ -33,7 +33,11 @@ class ModuleRegistry {
   void validateInstall(
       ModuleManifest module, List<DocTypeDefinition> docTypes) {
     if (!isValidModuleId(module.moduleId) ||
-        module.dependencies.any((dependency) => !isValidModuleId(dependency))) {
+        isReservedModuleId(module.moduleId) ||
+        module.dependencies.any(
+          (dependency) =>
+              !isValidModuleId(dependency) || isReservedModuleId(dependency),
+        )) {
       throw const ContractError(
         'INVALID_MODULE_ID',
         'Module and dependency IDs must be lowercase namespaced identifiers.',

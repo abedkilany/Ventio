@@ -1,15 +1,73 @@
+import 'dart:io';
+
+import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
+import '../../application_manager/local_customization_package.dart';
+import '../../application_manager/local_application_templates.dart';
+import '../../application_manager/local_application_cloning.dart';
+
 import '../../application_manager/local_extension_store.dart';
+import '../../database/app_database.dart';
 import '../../diagnostics/local_diagnostics.dart';
+import '../attachments/local_record_attachment_service.dart';
+import '../backup/local_workspace_backup_service.dart';
+import '../backup/local_workspace_restore_service.dart';
+
+class LocalApplicationRemovalPreview {
+  const LocalApplicationRemovalPreview({
+    required this.impact,
+    required this.attachmentCount,
+  });
+
+  final LocalExtensionRemovalImpact impact;
+  final int attachmentCount;
+
+  bool get canPurgeRecords =>
+      impact.state != ExtensionState.active &&
+      !impact.hasDependents &&
+      attachmentCount == 0;
+}
+
+class LocalApplicationPurgeResult {
+  const LocalApplicationPurgeResult({
+    required this.purgedRecordCount,
+    required this.verifiedArchive,
+  });
+
+  final int purgedRecordCount;
+  final LocalWorkspaceBackupResult verifiedArchive;
+}
 
 /// Application-facing boundary for local extension and record use cases.
 /// Persistence and transaction rules remain in [LocalExtensionStore].
 class LocalApplicationService {
-  const LocalApplicationService(this._repository, {this.diagnosticEventSource});
+  const LocalApplicationService(
+    this._repository, {
+    this.diagnosticEventSource,
+    this.databaseFactory,
+    this.attachmentRoot,
+    this.supportDirectory,
+  });
 
   final LocalExtensionStore _repository;
   final DiagnosticEventSource? diagnosticEventSource;
+  final DatabaseFactory? databaseFactory;
+  final Directory? attachmentRoot;
+  final Directory? supportDirectory;
+
+  Future<LocalRecordAttachmentService> _openAttachmentService() {
+    final factory = databaseFactory;
+    final root = attachmentRoot;
+    if (factory != null && root != null) {
+      return LocalRecordAttachmentService.open(
+        records: _repository,
+        factory: factory,
+        root: root,
+      );
+    }
+    return LocalRecordAttachmentService.openDefault(records: _repository);
+  }
 
   Future<T> _observe<T>(
     LocalDiagnosticOperation operation,
@@ -72,6 +130,37 @@ class LocalApplicationService {
     ),
   );
 
+  Future<LocalExtensionRelease> releaseExtensionVersion(String moduleId) =>
+      _observe(
+        LocalDiagnosticOperation.applicationWrite,
+        () => _repository.releaseExtensionVersion(moduleId),
+      );
+
+  Future<List<LocalExtensionRelease>> listExtensionVersions(String moduleId) =>
+      _observe(
+        LocalDiagnosticOperation.applicationRead,
+        () => _repository.listExtensionVersions(moduleId),
+      );
+
+  Future<LocalExtensionRelease?> getExtensionVersion(
+    String moduleId,
+    String version,
+  ) => _observe(
+    LocalDiagnosticOperation.applicationRead,
+    () => _repository.getExtensionVersion(moduleId, version),
+  );
+
+  Future<LocalDependencyPreview> previewDependencyActivation(
+    String moduleId, {
+    Map<String, String>? dependencies,
+  }) => _observe(
+    LocalDiagnosticOperation.applicationRead,
+    () => _repository.previewDependencyActivation(
+      moduleId,
+      dependencies: dependencies,
+    ),
+  );
+
   Future<List<Map<String, dynamic>>> listDocTypes(String moduleId) => _observe(
     LocalDiagnosticOperation.applicationRead,
     () => _repository.listDocTypes(moduleId),
@@ -88,6 +177,13 @@ class LocalApplicationService {
   Future<void> saveDocType(Map<String, dynamic> metadata) => _observe(
     LocalDiagnosticOperation.applicationWrite,
     () => _repository.saveDocType(metadata),
+  );
+
+  Future<LocalSchemaChangePreview> previewDocTypeUpgrade(
+    Map<String, dynamic> metadata,
+  ) => _observe(
+    LocalDiagnosticOperation.applicationRead,
+    () => _repository.previewDocTypeUpgrade(metadata),
   );
 
   Future<void> saveReportDefinition({
@@ -117,15 +213,199 @@ class LocalApplicationService {
     () => _repository.exportBundle(moduleId),
   );
 
+  Future<Map<String, dynamic>> exportLocalPackage(String moduleId) => _observe(
+    LocalDiagnosticOperation.packageRead,
+    () => _repository.exportLocalPackage(moduleId),
+  );
+
+  ExtensionBundle parseLocalPackage(
+    Map<String, dynamic> source, {
+    bool allowLegacyWithoutChecksum = false,
+  }) => _repository.parseLocalPackage(
+    source,
+    allowLegacyWithoutChecksum: allowLegacyWithoutChecksum,
+  );
+
   Future<ExtensionBundle> readInstalledBundle(String moduleId) => _observe(
     LocalDiagnosticOperation.packageRead,
     () => _repository.readInstalledBundle(moduleId),
+  );
+
+  Future<ExtensionBundle> previewCustomizationImport(
+    Map<String, dynamic> source,
+  ) => _observe(LocalDiagnosticOperation.packageRead, () async {
+    final package = LocalCustomizationPackage.fromJson(source);
+    final base = await _repository.readInstalledBundle(
+      package.overlay.moduleId,
+    );
+    return package.previewApply(base);
+  });
+
+  Future<LocalCustomizationEntry> importCustomization(
+    Map<String, dynamic> source,
+  ) => _observe(
+    LocalDiagnosticOperation.packageWrite,
+    () => _repository.importCustomization(source),
+  );
+
+  Future<List<LocalCustomizationEntry>> listCustomizations(String moduleId) =>
+      _observe(
+        LocalDiagnosticOperation.packageRead,
+        () => _repository.listCustomizations(moduleId),
+      );
+
+  Future<void> setCustomizationEnabled({
+    required String moduleId,
+    required String customizationId,
+    required bool enabled,
+  }) => _observe(
+    LocalDiagnosticOperation.packageWrite,
+    () => _repository.setCustomizationEnabled(
+      moduleId: moduleId,
+      customizationId: customizationId,
+      enabled: enabled,
+    ),
   );
 
   Future<void> installBundle(ExtensionBundle bundle) => _observe(
     LocalDiagnosticOperation.packageWrite,
     () => _repository.installBundle(bundle),
   );
+
+  Future<void> instantiateTemplate({
+    required String templateId,
+    required String moduleId,
+    required String displayName,
+  }) {
+    final bundle = LocalApplicationTemplateCatalog.byId(
+      templateId,
+    ).instantiate(moduleId: moduleId, displayName: displayName);
+    return _observe(
+      LocalDiagnosticOperation.packageWrite,
+      () => _repository.installBundle(bundle),
+    );
+  }
+
+  Future<LocalApplicationCloneResult> previewApplicationClone({
+    required String sourceModuleId,
+    required String moduleId,
+    required String displayName,
+  }) => _observe(LocalDiagnosticOperation.packageRead, () async {
+    final source = await _repository.exportBundle(sourceModuleId);
+    final overlays = await _repository.listCustomizations(sourceModuleId);
+    return LocalApplicationCloner.clone(
+      source: source,
+      moduleId: moduleId,
+      displayName: displayName,
+      unsupportedMappings: overlays.isEmpty
+          ? const []
+          : const [
+              'Customization overlays are stored separately and must be exported/reimported through the S032 overlay flow.',
+            ],
+    );
+  });
+
+  Future<LocalApplicationCloneResult> cloneApplication({
+    required String sourceModuleId,
+    required String moduleId,
+    required String displayName,
+  }) async {
+    final result = await previewApplicationClone(
+      sourceModuleId: sourceModuleId,
+      moduleId: moduleId,
+      displayName: displayName,
+    );
+    await _observe(
+      LocalDiagnosticOperation.packageWrite,
+      () => _repository.installBundle(result.bundle),
+    );
+    return result;
+  }
+
+  Future<void> installLocalPackage(
+    Map<String, dynamic> source, {
+    bool allowLegacyWithoutChecksum = false,
+  }) => _observe(
+    LocalDiagnosticOperation.packageWrite,
+    () => _repository.installLocalPackage(
+      source,
+      allowLegacyWithoutChecksum: allowLegacyWithoutChecksum,
+    ),
+  );
+
+  Future<LocalPackageUpdatePreview> previewLocalPackageUpdate(
+    Map<String, dynamic> source, {
+    bool allowLegacyWithoutChecksum = false,
+  }) => _observe(
+    LocalDiagnosticOperation.packageRead,
+    () => _repository.previewLocalPackageUpdate(
+      source,
+      allowLegacyWithoutChecksum: allowLegacyWithoutChecksum,
+    ),
+  );
+
+  Future<LocalExtensionUpdateRecoveryPoint?> getLatestUpdateRecoveryPoint(
+    String moduleId,
+  ) => _observe(
+    LocalDiagnosticOperation.packageRead,
+    () => _repository.getLatestUpdateRecoveryPoint(moduleId),
+  );
+
+  Future<LocalExtensionRollbackPreview> previewLocalExtensionRollback(
+    String moduleId, {
+    String? recoveryId,
+  }) => _observe(
+    LocalDiagnosticOperation.packageRead,
+    () => _repository.previewLocalExtensionRollback(
+      moduleId,
+      recoveryId: recoveryId,
+    ),
+  );
+
+  Future<void> rollbackLocalExtensionUpdate(
+    String moduleId, {
+    required String recoveryId,
+  }) => _observe(
+    LocalDiagnosticOperation.packageWrite,
+    () => _repository.rollbackLocalExtensionUpdate(
+      moduleId,
+      recoveryId: recoveryId,
+    ),
+  );
+
+  Future<LocalWorkspaceBackupResult> createLocalBackup({
+    required Directory destinationParent,
+    DatabaseFactory? databaseFactory,
+  }) => _observe(LocalDiagnosticOperation.applicationWrite, () async {
+    final attachments = await _openAttachmentService();
+    try {
+      return await LocalWorkspaceBackupService(
+        factory: databaseFactory ?? databaseFactoryForCurrentPlatform(),
+      ).create(
+        records: _repository,
+        attachments: attachments,
+        destinationParent: destinationParent,
+      );
+    } finally {
+      await attachments.close();
+    }
+  });
+
+  Future<void> rebaseCustomizations(String moduleId) => _observe(
+    LocalDiagnosticOperation.packageWrite,
+    () => _repository.rebaseCustomizations(moduleId),
+  );
+
+  Future<void> preflightLocalRestore({
+    required Directory backup,
+    DatabaseFactory? databaseFactory,
+  }) => _observe(LocalDiagnosticOperation.applicationRead, () async {
+    _repository.requireAuthenticatedLocalOwner();
+    final supportDirectory = await ventioApplicationSupportDirectory();
+    await LocalWorkspaceRestoreService(
+      factory: databaseFactory ?? databaseFactoryForCurrentPlatform(),
+    ).preflight(backup: backup, supportDirectory: supportDirectory);
+  });
 
   Future<void> activate(String moduleId) => _observe(
     LocalDiagnosticOperation.packageWrite,
@@ -141,6 +421,84 @@ class LocalApplicationService {
     LocalDiagnosticOperation.packageWrite,
     () => _repository.remove(moduleId),
   );
+
+  Future<void> uninstall(String moduleId) => _observe(
+    LocalDiagnosticOperation.packageWrite,
+    () => _repository.uninstall(moduleId),
+  );
+
+  Future<LocalApplicationRemovalPreview> previewExtensionRemoval(
+    String moduleId,
+  ) => _observe(LocalDiagnosticOperation.applicationRead, () async {
+    final impact = await _repository.previewExtensionRemoval(moduleId);
+    final attachments = await _openAttachmentService();
+    try {
+      return LocalApplicationRemovalPreview(
+        impact: impact,
+        attachmentCount: await attachments.countForApplication(moduleId),
+      );
+    } finally {
+      await attachments.close();
+    }
+  });
+
+  /// Creates and verifies a complete workspace archive before the explicit
+  /// business-record purge. Attachments must be separately removed through
+  /// their record-scoped workflow; otherwise they remain retained and purge is
+  /// refused.
+  Future<LocalApplicationPurgeResult> purgeExtensionRecords({
+    required String moduleId,
+    required Directory archiveParent,
+    required bool confirmed,
+  }) => _observe(LocalDiagnosticOperation.applicationWrite, () async {
+    final preview = await previewExtensionRemoval(moduleId);
+    if (!preview.canPurgeRecords) {
+      throw ExtensionStoreException(
+        preview.impact.hasDependents
+            ? 'DEPENDENT_APPLICATIONS'
+            : preview.attachmentCount != 0
+            ? 'ATTACHMENTS_RETAINED'
+            : preview.impact.state == ExtensionState.active
+            ? 'DISABLE_BEFORE_PURGE'
+            : 'PURGE_BLOCKED',
+        'Resolve dependencies, disable the application, and preserve its attachments before purging records.',
+      );
+    }
+    if (!confirmed) {
+      throw const ExtensionStoreException(
+        'PURGE_CONFIRMATION_REQUIRED',
+        'Explicit confirmation is required to purge local application records.',
+      );
+    }
+    final attachments = await _openAttachmentService();
+    late final LocalWorkspaceBackupResult archive;
+    try {
+      archive =
+          await LocalWorkspaceBackupService(
+            factory: databaseFactory ?? databaseFactoryForCurrentPlatform(),
+          ).create(
+            records: _repository,
+            attachments: attachments,
+            destinationParent: archiveParent,
+          );
+    } finally {
+      await attachments.close();
+    }
+    final supportDirectory =
+        this.supportDirectory ?? await ventioApplicationSupportDirectory();
+    await LocalWorkspaceRestoreService(
+      factory: databaseFactory ?? databaseFactoryForCurrentPlatform(),
+    ).preflight(backup: archive.directory, supportDirectory: supportDirectory);
+    final purged = await _repository.purgeExtensionRecords(
+      moduleId,
+      confirmed: confirmed,
+      expectedRecordCount: preview.impact.recordCount,
+    );
+    return LocalApplicationPurgeResult(
+      purgedRecordCount: purged,
+      verifiedArchive: archive,
+    );
+  });
 
   Future<LocalExtensionRecord?> getRecord({
     required String moduleId,
@@ -181,6 +539,38 @@ class LocalApplicationService {
       ascending: ascending,
       limit: limit,
       readableFields: readableFields,
+    ),
+  );
+
+  Future<List<LocalExtensionRecord>> getHierarchyDescendants({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    Set<String>? readableFields,
+  }) => _observe(
+    LocalDiagnosticOperation.applicationRead,
+    () => _repository.getHierarchyDescendants(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      recordId: recordId,
+      scope: scope,
+      readableFields: readableFields,
+    ),
+  );
+
+  Future<List<LocalExtensionRecord>> listHierarchyParentCandidates({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String? currentRecordId,
+  }) => _observe(
+    LocalDiagnosticOperation.applicationRead,
+    () => _repository.listHierarchyParentCandidates(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+      currentRecordId: currentRecordId,
     ),
   );
 

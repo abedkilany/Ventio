@@ -39,6 +39,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   bool _governedLifecycleEnabled = false;
   String _pageIcon = 'list';
   bool _pageTitleCustomized = false;
+  String? _hierarchyParentField;
+  int _hierarchyMaxDepth = 16;
   final _formKey = GlobalKey<FormState>();
   final List<Map<String, dynamic>> _fields = [];
   final List<Map<String, dynamic>> _crossFieldRules = [];
@@ -72,6 +74,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       _pageIcon = ui is Map && _generatedPageIcons.containsKey(ui['pageIcon'])
           ? ui['pageIcon'] as String
           : 'list';
+      final rawHierarchy = metadata['hierarchy'];
+      if (rawHierarchy is Map) {
+        _hierarchyParentField = rawHierarchy['parentField'] as String?;
+        _hierarchyMaxDepth = rawHierarchy['maxDepth'] as int? ?? 16;
+      }
       final rawNaming = metadata['naming'];
       if (rawNaming is Map) {
         _namingEnabled = true;
@@ -199,10 +206,12 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       return;
     }
     final docTypes = await _applications.listDocTypes(widget.moduleId);
-    final targets = docTypes
-        .map((item) => item['name']! as String)
-        .where((name) => name != widget.existing?['name'])
-        .toList();
+    final targets = <String>{
+      ...docTypes
+          .map((item) => item['name']! as String)
+          .where((name) => name != widget.existing?['name']),
+      docTypeName,
+    }.toList();
     if (!mounted) return;
     final field = await showDialog<Map<String, dynamic>>(
       context: context,
@@ -339,6 +348,97 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       ),
     ),
   );
+
+  Future<void> _configureHierarchy() async {
+    final selfName = _nameController.text.trim();
+    final candidates = _fields
+        .where(
+          (field) =>
+              field['type'] == 'reference' &&
+              field['referenceTo'] == selfName &&
+              field['required'] != true &&
+              field['childDocType'] == null,
+        )
+        .map((field) => field['name']! as String)
+        .toList(growable: false);
+    String? parentField = _hierarchyParentField;
+    var depthText = _hierarchyMaxDepth.toString();
+    final result = await showDialog<({String? parentField, int maxDepth})>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Hierarchy'),
+          content: SizedBox(
+            width: 420,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Choose one optional self-reference as the parent field. The maximum depth is limited to 32.',
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<String?>(
+                  initialValue: candidates.contains(parentField)
+                      ? parentField
+                      : null,
+                  decoration: const InputDecoration(labelText: 'Parent field'),
+                  items: [
+                    const DropdownMenuItem<String?>(
+                      value: null,
+                      child: Text('No hierarchy'),
+                    ),
+                    for (final candidate in candidates)
+                      DropdownMenuItem<String?>(
+                        value: candidate,
+                        child: Text(candidate),
+                      ),
+                  ],
+                  onChanged: (value) =>
+                      setDialogState(() => parentField = value),
+                ),
+                if (parentField != null) ...[
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    initialValue: depthText,
+                    keyboardType: TextInputType.number,
+                    onChanged: (value) => depthText = value,
+                    decoration: const InputDecoration(
+                      labelText: 'Maximum hierarchy depth',
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final depth = int.tryParse(depthText.trim());
+                if (parentField != null &&
+                    (depth == null || depth < 1 || depth > 32)) {
+                  return;
+                }
+                Navigator.pop(context, (
+                  parentField: parentField,
+                  maxDepth: parentField == null ? 16 : depth!,
+                ));
+              },
+              child: const Text('Apply'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      _hierarchyParentField = result.parentField;
+      _hierarchyMaxDepth = result.maxDepth;
+    });
+  }
 
   void _moveCustomField(String name, int delta) {
     final customFields = _fields
@@ -553,6 +653,68 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     );
   }
 
+  Future<bool> _reviewSchemaChange(LocalSchemaChangePreview preview) async {
+    if (preview.blockingReasons.isEmpty &&
+        (!preview.hasChanges || preview.recordCount == 0)) {
+      return true;
+    }
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Schema change preview'),
+        content: SizedBox(
+          width: 520,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Schema ${preview.currentVersion} → ${preview.nextVersion}. '
+                  '${preview.recordCount} existing record(s); '
+                  '${preview.changedRecordCount} record(s) will change.',
+                ),
+                for (final section in [
+                  ('Added fields', preview.addedFields),
+                  ('Renamed fields', preview.renamedFields),
+                  ('Removed fields', preview.removedFields),
+                  ('Type changes', preview.typeChanges),
+                  ('Constraint changes', preview.constraintChanges),
+                ])
+                  if (section.$2.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      section.$1,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    for (final item in section.$2) Text('• $item'),
+                  ],
+                if (preview.blockingReasons.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  const Text('Changes blocked:'),
+                  for (final reason in preview.blockingReasons)
+                    Text('• $reason'),
+                ],
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(preview.canApply ? 'Cancel' : 'Close'),
+          ),
+          if (preview.canApply)
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Apply changes'),
+            ),
+        ],
+      ),
+    );
+    return result == true;
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (_fields.isEmpty) {
@@ -693,6 +855,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         'relationships': _relationships
             .map((relationship) => Map<String, dynamic>.from(relationship))
             .toList(growable: false),
+      if (_hierarchyParentField != null)
+        'hierarchy': {
+          'parentField': _hierarchyParentField,
+          'maxDepth': _hierarchyMaxDepth,
+        },
       'customFields': fields
           .where((field) => _customFieldIds.contains(field['name']))
           .map((field) => Map<String, dynamic>.from(field))
@@ -746,6 +913,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     setState(() => _saving = true);
     try {
       DocTypeDefinition.fromJson(metadata);
+      final preview = await _applications.previewDocTypeUpgrade(metadata);
+      if (!await _reviewSchemaChange(preview)) return;
       await _applications.saveDocType(metadata);
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
@@ -772,6 +941,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             tooltip: 'Manage relationships',
             onPressed: _manageRelationships,
             icon: const Icon(Icons.hub_outlined),
+          ),
+          IconButton(
+            tooltip: 'Configure hierarchy',
+            onPressed: _configureHierarchy,
+            icon: const Icon(Icons.account_tree_outlined),
           ),
         ],
       ),
@@ -920,7 +1094,12 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                                   children: [
                                     Icon(entry.value),
                                     const SizedBox(width: 10),
-                                    Text(entry.key),
+                                    Expanded(
+                                      child: Text(
+                                        entry.key,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -2997,6 +3176,8 @@ class DynamicDocTypePage extends StatefulWidget {
     this.credentialVault,
     this.hostPackageClientFactory,
     this.previewOnly = false,
+    this.previewValues,
+    this.previewReferenceLoader,
     super.key,
   });
 
@@ -3011,6 +3192,9 @@ class DynamicDocTypePage extends StatefulWidget {
   final HostCredentialVault? credentialVault;
   final HostExtensionPackageClientFactory? hostPackageClientFactory;
   final bool previewOnly;
+  final Map<String, dynamic>? previewValues;
+  final Future<List<LocalExtensionRecord>> Function(String docType)?
+  previewReferenceLoader;
 
   @override
   State<DynamicDocTypePage> createState() => _DynamicDocTypePageState();
@@ -3065,6 +3249,19 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         : defaultSortFields.first.name;
     if (!widget.previewOnly && _definition.operations.contains('read')) {
       _loadRecords();
+    } else if (widget.previewOnly) {
+      _records = [
+        LocalExtensionRecord(
+          recordId: 'preview-sample',
+          moduleId: widget.moduleId,
+          docTypeName: _definition.name,
+          scope: widget.scope,
+          schemaVersion: _definition.schemaVersion,
+          revision: 0,
+          values: Map<String, dynamic>.of(widget.previewValues ?? const {}),
+          updatedAtUtc: DateTime.utc(2000),
+        ),
+      ];
     }
   }
 
@@ -3426,6 +3623,8 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
             writableFields: _hostWritableFields,
             creatableFields: _hostCreatableFields,
             previewOnly: true,
+            initialValues: record?.values ?? widget.previewValues,
+            referenceLoader: widget.previewReferenceLoader,
           ),
         ),
       );
@@ -3730,23 +3929,38 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
                 const SizedBox(height: 14),
               ],
               if (widget.previewOnly)
-                _StateCard(
-                  icon: Icons.view_list_outlined,
-                  title: context.ventioText('native.ui.generated_list_view'),
-                  body: context.ventioText(
-                    'native.ui.generated_list_preview_summary',
-                    params: {
-                      'count': _definition.listColumns.length,
-                      'columns': _definition.listColumns.length == 1
-                          ? 'column'
-                          : 'columns',
-                    },
-                  ),
-                  action: OutlinedButton.icon(
-                    onPressed: () => _openForm(),
-                    icon: const Icon(Icons.open_in_new),
-                    label: const VentioText('native.ui.open_generated_form'),
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _StateCard(
+                      icon: Icons.view_list_outlined,
+                      title: context.ventioText(
+                        'native.ui.generated_list_view',
+                      ),
+                      body: context.ventioText(
+                        'native.ui.generated_list_preview_summary',
+                        params: {
+                          'count': _definition.listColumns.length,
+                          'columns': _definition.listColumns.length == 1
+                              ? 'column'
+                              : 'columns',
+                        },
+                      ),
+                      action: OutlinedButton.icon(
+                        onPressed: () => _openForm(),
+                        icon: const Icon(Icons.open_in_new),
+                        label: const VentioText(
+                          'native.ui.open_generated_form',
+                        ),
+                      ),
+                    ),
+                    for (final record in _visibleRecords)
+                      _RecordCard(
+                        record: record,
+                        columns: _listColumns,
+                        onTap: () => _openForm(record),
+                      ),
+                  ],
                 )
               else if (!canRead)
                 _StateCard(

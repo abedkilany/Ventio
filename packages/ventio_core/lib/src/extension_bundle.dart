@@ -76,6 +76,7 @@ class ExtensionBundle {
           'englishCatalog',
           'dependencies',
           'docTypes',
+          'entryPoints',
           'commands',
           'requiredCapabilities',
           'offline',
@@ -83,6 +84,7 @@ class ExtensionBundle {
         'manifest');
     final manifest = ModuleManifest.fromJson(rawManifest);
     if (!_moduleId.hasMatch(manifest.moduleId) ||
+        isReservedModuleId(manifest.moduleId) ||
         manifest.moduleId.length > 128 ||
         manifest.displayName.length > 120 ||
         manifest.dependencies.length > 32) {
@@ -285,6 +287,13 @@ class ExtensionBundle {
       return _freezeMap(json);
     }).toList(growable: false);
     final docTypeNames = docTypeJson.map((type) => type['name']).toSet();
+    if (manifest.entryPoints
+        .any((entryPoint) => !docTypeNames.contains(entryPoint))) {
+      throw const ContractError(
+        'INVALID_ENTRY_POINT',
+        'Every entry point must reference a DocType included in the package.',
+      );
+    }
     for (final docType in docTypeJson) {
       final rawRelationships = docType['relationships'];
       if (rawRelationships == null) continue;

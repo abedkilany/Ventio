@@ -16,7 +16,9 @@ Map<String, String> _normalizeDependencies(
   }
   final normalized = <String, String>{};
   for (final entry in dependencies.entries) {
-    if (!_moduleId.hasMatch(entry.key) || entry.key.length > 128) {
+    if (!_moduleId.hasMatch(entry.key) ||
+        entry.key.length > 128 ||
+        isReservedModuleId(entry.key)) {
       throw ExtensionStoreException(
         'INVALID_DEPENDENCY_ID',
         'Invalid dependency module ID: ${entry.key}',
@@ -41,7 +43,13 @@ Map<String, String> _decodeDependencies(String source) {
       decoded.values.any((value) => value is! String)) {
     throw const FormatException('Stored extension dependencies are invalid.');
   }
-  return decoded.cast<String, String>();
+  final dependencies = decoded.cast<String, String>();
+  if (dependencies.keys.any(
+    (id) => !_moduleId.hasMatch(id) || isReservedModuleId(id),
+  )) {
+    throw const FormatException('Stored extension dependencies are invalid.');
+  }
+  return dependencies;
 }
 
 bool _versionSatisfies(String version, String minimumCompatibleVersion) {

@@ -3,9 +3,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
+
+import 'local_customization_package.dart';
 
 part 'parts/extension_store_models.part.dart';
 part 'parts/extension_store_validation.part.dart';
@@ -23,6 +26,11 @@ const _hostFieldPermissionsTable = 'local_host_field_permissions';
 const _localWorkspaceTable = 'local_workspace';
 const _localUsersTable = 'local_users';
 const _localNumberingTable = 'local_numbering_counters';
+const _schemaMigrationHistoryTable = 'local_schema_migration_history';
+const _extensionVersionsTable = 'local_extension_versions';
+const _updateRecoveryTable = 'local_extension_update_recovery_points';
+const _customizationsTable = 'local_extension_customizations';
+const _maxHierarchyNodes = 10000;
 
 class LocalWorkspaceInfo {
   const LocalWorkspaceInfo({
@@ -40,6 +48,204 @@ class LocalWorkspaceInfo {
   final String ownerUsername;
   final String ownerDisplayName;
   final DateTime createdAtUtc;
+}
+
+/// Read-only preview of a DocType schema change and its local data impact.
+class LocalSchemaChangePreview {
+  const LocalSchemaChangePreview({
+    required this.currentVersion,
+    required this.nextVersion,
+    required this.recordCount,
+    required this.changedRecordCount,
+    required this.addedFields,
+    required this.renamedFields,
+    required this.removedFields,
+    required this.typeChanges,
+    required this.constraintChanges,
+    required this.blockingReasons,
+  });
+
+  final int? currentVersion;
+  final int nextVersion;
+  final int recordCount;
+  final int changedRecordCount;
+  final List<String> addedFields;
+  final List<String> renamedFields;
+  final List<String> removedFields;
+  final List<String> typeChanges;
+  final List<String> constraintChanges;
+  final List<String> blockingReasons;
+
+  bool get hasChanges =>
+      addedFields.isNotEmpty ||
+      renamedFields.isNotEmpty ||
+      removedFields.isNotEmpty ||
+      typeChanges.isNotEmpty ||
+      constraintChanges.isNotEmpty ||
+      changedRecordCount > 0;
+
+  bool get canApply => blockingReasons.isEmpty;
+}
+
+class LocalPackageUpdatePreview {
+  const LocalPackageUpdatePreview({
+    required this.moduleId,
+    required this.installedVersion,
+    required this.packageVersion,
+    required this.dependencies,
+    required this.schemaChanges,
+    required this.blockingReasons,
+  });
+
+  final String moduleId;
+  final String? installedVersion;
+  final String packageVersion;
+  final LocalDependencyPreview dependencies;
+  final Map<String, LocalSchemaChangePreview> schemaChanges;
+  final List<String> blockingReasons;
+
+  bool get canInstall => blockingReasons.isEmpty && dependencies.canActivate;
+  bool get isUpdate => installedVersion != null;
+}
+
+class LocalExtensionUpdateRecoveryPoint {
+  const LocalExtensionUpdateRecoveryPoint({
+    required this.recoveryId,
+    required this.moduleId,
+    required this.fromVersion,
+    required this.toVersion,
+    required this.contentSha256,
+    required this.snapshot,
+    required this.createdAtUtc,
+  });
+
+  final String recoveryId;
+  final String moduleId;
+  final String fromVersion;
+  final String toVersion;
+  final String contentSha256;
+  final Map<String, dynamic> snapshot;
+  final DateTime createdAtUtc;
+}
+
+/// Read-only decision for rolling back one committed local application update.
+class LocalExtensionRollbackPreview {
+  const LocalExtensionRollbackPreview({
+    required this.recoveryPoint,
+    required this.canRollback,
+    required this.hasWritesSinceUpdate,
+    required this.blockingReasons,
+  });
+
+  final LocalExtensionUpdateRecoveryPoint recoveryPoint;
+  final bool canRollback;
+  final bool hasWritesSinceUpdate;
+  final List<String> blockingReasons;
+}
+
+/// Impact summary shared by disable, uninstall and explicit purge flows.
+class LocalExtensionRemovalImpact {
+  const LocalExtensionRemovalImpact({
+    required this.moduleId,
+    required this.version,
+    required this.state,
+    required this.recordCount,
+    required this.schemaHistoryCount,
+    required this.recoveryPointCount,
+    required this.releasedVersionCount,
+    required this.dependentModuleIds,
+  });
+
+  final String moduleId;
+  final String version;
+  final ExtensionState state;
+  final int recordCount;
+  final int schemaHistoryCount;
+  final int recoveryPointCount;
+  final int releasedVersionCount;
+  final List<String> dependentModuleIds;
+
+  bool get hasDependents => dependentModuleIds.isNotEmpty;
+}
+
+class LocalSchemaMigrationHistoryEntry {
+  const LocalSchemaMigrationHistoryEntry({
+    required this.moduleId,
+    required this.docTypeName,
+    required this.fromVersion,
+    required this.toVersion,
+    required this.checksum,
+    required this.recordCount,
+    required this.appliedAtUtc,
+  });
+
+  final String moduleId;
+  final String docTypeName;
+  final int fromVersion;
+  final int toVersion;
+  final String checksum;
+  final int recordCount;
+  final DateTime appliedAtUtc;
+
+  factory LocalSchemaMigrationHistoryEntry.fromRow(Map<String, Object?> row) =>
+      LocalSchemaMigrationHistoryEntry(
+        moduleId: row['module_id']! as String,
+        docTypeName: row['doctype_name']! as String,
+        fromVersion: row['from_version']! as int,
+        toVersion: row['to_version']! as int,
+        checksum: row['checksum']! as String,
+        recordCount: row['record_count']! as int,
+        appliedAtUtc: DateTime.parse(row['applied_at_utc']! as String),
+      );
+}
+
+/// Immutable, locally released declarative extension snapshot.
+class LocalExtensionRelease {
+  const LocalExtensionRelease({
+    required this.moduleId,
+    required this.version,
+    required this.contentSha256,
+    required this.snapshotJson,
+    required this.releasedAtUtc,
+  });
+
+  final String moduleId;
+  final String version;
+  final String contentSha256;
+  final Map<String, dynamic> snapshotJson;
+  final DateTime releasedAtUtc;
+
+  String get releaseId => '$moduleId@$version';
+}
+
+/// One actionable problem found while resolving a local dependency graph.
+class LocalDependencyIssue {
+  const LocalDependencyIssue({
+    required this.code,
+    required this.moduleId,
+    required this.message,
+    required this.path,
+  });
+
+  final String code;
+  final String moduleId;
+  final String message;
+  final List<String> path;
+}
+
+/// Read-only resolution of dependencies needed to activate one extension.
+class LocalDependencyPreview {
+  const LocalDependencyPreview({
+    required this.rootModuleId,
+    required this.activationOrder,
+    required this.issues,
+  });
+
+  final String rootModuleId;
+  final List<String> activationOrder;
+  final List<LocalDependencyIssue> issues;
+
+  bool get canActivate => issues.isEmpty;
 }
 
 /// In-memory owner session. The private store token prevents a session from
@@ -70,6 +276,41 @@ String _newLocalIdentityId() {
       .join();
   return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
       '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
+}
+
+LocalExtensionRelease _localExtensionReleaseFromRow(Map<String, Object?> row) {
+  try {
+    final moduleId = row['module_id']! as String;
+    final version = row['version']! as String;
+    semverParts(version);
+    final source = jsonDecode(row['snapshot_json']! as String);
+    if (source is! Map) {
+      throw const FormatException('Release snapshot must be an object.');
+    }
+    final snapshot = Map<String, dynamic>.from(source);
+    final digest = sha256
+        .convert(utf8.encode(canonicalJson(snapshot)))
+        .toString();
+    if (digest != row['content_sha256']! as String) {
+      throw const FormatException('Release snapshot digest is invalid.');
+    }
+    final bundle = ExtensionBundle.fromJson(snapshot);
+    if (bundle.moduleId != moduleId || bundle.version != version) {
+      throw const FormatException('Release identity does not match snapshot.');
+    }
+    return LocalExtensionRelease(
+      moduleId: moduleId,
+      version: version,
+      contentSha256: digest,
+      snapshotJson: immutableJson(snapshot) as Map<String, dynamic>,
+      releasedAtUtc: DateTime.parse(row['released_at_utc']! as String),
+    );
+  } on Object {
+    throw const ExtensionStoreException(
+      'RELEASE_INTEGRITY_FAILURE',
+      'A stored extension release failed its integrity checks.',
+    );
+  }
 }
 
 final Map<String, Future<void>> _localDatabaseWriteQueues = {};
@@ -132,7 +373,7 @@ class LocalExtensionStore {
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 19,
+        version: 25,
         singleInstance: singleInstance,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
@@ -144,6 +385,7 @@ class LocalExtensionStore {
           await _createHostSetupDraftTable(database);
           await _createLocalIdentityTables(database);
           await _createLocalNumberingTable(database);
+          await _createSchemaMigrationHistoryTable(database);
           await database.execute('''
             CREATE TABLE $_extensionsTable (
               module_id TEXT PRIMARY KEY NOT NULL,
@@ -154,11 +396,16 @@ class LocalExtensionStore {
               reports_json TEXT NOT NULL DEFAULT '[]',
               print_formats_json TEXT NOT NULL DEFAULT '[]',
               installed_bundle_json TEXT,
+              installation_state TEXT NOT NULL DEFAULT 'INSTALLED'
+                CHECK (installation_state IN ('INSTALLED', 'UNINSTALLED')),
               state TEXT NOT NULL CHECK (state IN ('DRAFT', 'ACTIVE_LOCAL', 'DISABLED_LOCAL')),
               created_at_utc TEXT NOT NULL,
               updated_at_utc TEXT NOT NULL
             )
           ''');
+          await _createExtensionVersionsTable(database);
+          await _createUpdateRecoveryTable(database);
+          await _createCustomizationsTable(database);
           await database.execute('''
             CREATE TABLE $_docTypesTable (
               module_id TEXT NOT NULL,
@@ -482,6 +729,26 @@ class LocalExtensionStore {
           if (oldVersion < 19) {
             await _createLocalNumberingTable(database);
           }
+          if (oldVersion < 20) {
+            await _migrateLocalChildRowIdentities(database);
+          }
+          if (oldVersion < 21) {
+            await _createSchemaMigrationHistoryTable(database);
+          }
+          if (oldVersion < 22) {
+            await _createExtensionVersionsTable(database);
+          }
+          if (oldVersion < 23) {
+            await _createUpdateRecoveryTable(database);
+          }
+          if (oldVersion < 24) {
+            await database.execute('''
+              ALTER TABLE $_extensionsTable ADD COLUMN installation_state TEXT
+                NOT NULL DEFAULT 'INSTALLED'
+                CHECK (installation_state IN ('INSTALLED', 'UNINSTALLED'))
+            ''');
+          }
+          if (oldVersion < 25) await _createCustomizationsTable(database);
         },
       ),
     );
@@ -492,6 +759,23 @@ class LocalExtensionStore {
       enforceLocalIdentity,
       _localDatabaseWriteQueueKey(path, database),
     );
+  }
+
+  static Future<void> _createCustomizationsTable(
+    DatabaseExecutor executor,
+  ) async {
+    await executor.execute('''
+      CREATE TABLE IF NOT EXISTS $_customizationsTable (
+        module_id TEXT NOT NULL,
+        customization_id TEXT NOT NULL,
+        package_json TEXT NOT NULL,
+        enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1)),
+        created_at_utc TEXT NOT NULL,
+        PRIMARY KEY (module_id, customization_id),
+        FOREIGN KEY (module_id) REFERENCES $_extensionsTable(module_id)
+          ON DELETE CASCADE
+      )
+    ''');
   }
 
   static Future<void> _createLocalIdentityTables(Database database) async {
@@ -537,6 +821,242 @@ class LocalExtensionStore {
             scope_key, period_key)
         )
       ''');
+
+  static Future<void> _createSchemaMigrationHistoryTable(
+    DatabaseExecutor database,
+  ) => database.execute('''
+    CREATE TABLE IF NOT EXISTS $_schemaMigrationHistoryTable (
+      module_id TEXT NOT NULL,
+      doctype_name TEXT NOT NULL,
+      from_version INTEGER NOT NULL CHECK (from_version > 0),
+      to_version INTEGER NOT NULL CHECK (to_version = from_version + 1),
+      checksum TEXT NOT NULL CHECK (length(checksum) = 64),
+      record_count INTEGER NOT NULL CHECK (record_count >= 0),
+      applied_at_utc TEXT NOT NULL,
+      PRIMARY KEY (module_id, doctype_name, from_version, to_version),
+      FOREIGN KEY (module_id, doctype_name)
+        REFERENCES $_docTypesTable(module_id, doctype_name)
+        ON DELETE RESTRICT
+    )
+  ''');
+
+  static Future<void> _createExtensionVersionsTable(
+    DatabaseExecutor database,
+  ) async {
+    await database.execute('''
+      CREATE TABLE IF NOT EXISTS $_extensionVersionsTable (
+        module_id TEXT NOT NULL,
+        version TEXT NOT NULL,
+        content_sha256 TEXT NOT NULL CHECK (length(content_sha256) = 64),
+        snapshot_json TEXT NOT NULL,
+        released_at_utc TEXT NOT NULL,
+        PRIMARY KEY (module_id, version),
+        FOREIGN KEY (module_id) REFERENCES $_extensionsTable(module_id)
+          ON DELETE CASCADE
+      )
+    ''');
+    await database.execute('''
+      CREATE TRIGGER IF NOT EXISTS local_extension_versions_immutable
+      BEFORE UPDATE ON $_extensionVersionsTable
+      BEGIN
+        SELECT RAISE(ABORT, 'Released extension versions are immutable.');
+      END
+    ''');
+  }
+
+  static Future<void> _createUpdateRecoveryTable(DatabaseExecutor database) =>
+      database.execute('''
+    CREATE TABLE IF NOT EXISTS $_updateRecoveryTable (
+      recovery_id TEXT PRIMARY KEY NOT NULL,
+      module_id TEXT NOT NULL,
+      from_version TEXT NOT NULL,
+      to_version TEXT NOT NULL,
+      snapshot_json TEXT NOT NULL,
+      content_sha256 TEXT NOT NULL CHECK (length(content_sha256) = 64),
+      created_at_utc TEXT NOT NULL,
+      FOREIGN KEY (module_id) REFERENCES $_extensionsTable(module_id)
+        ON DELETE CASCADE
+    )
+  ''');
+
+  static Future<void> _migrateLocalChildRowIdentities(
+    DatabaseExecutor database,
+  ) async {
+    final workspace = await database.rawQuery(
+      "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
+      [_localWorkspaceTable],
+    );
+    if (workspace.isEmpty ||
+        (await database.query(_localWorkspaceTable, limit: 1)).isEmpty) {
+      return;
+    }
+    final records = await database.query(
+      _recordsTable,
+      where: "authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL",
+    );
+    for (final record in records) {
+      final metadata = await database.query(
+        _docTypesTable,
+        columns: ['metadata_json'],
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: [record['module_id'], record['doctype_name']],
+        limit: 1,
+      );
+      if (metadata.isEmpty) continue;
+      final definition = DocTypeDefinition.fromJson(
+        jsonDecode(metadata.single['metadata_json']! as String)
+            as Map<String, dynamic>,
+      );
+      final values =
+          jsonDecode(record['data_json']! as String) as Map<String, dynamic>;
+      var changed = false;
+      for (final field in definition.fields) {
+        if (field.childDocType == null || values[field.name] is! List) {
+          continue;
+        }
+        final rows = (values[field.name] as List)
+            .map((raw) => Map<String, dynamic>.from(raw as Map))
+            .toList(growable: false);
+        final seen = <String>{};
+        for (final row in rows) {
+          final identity = row[childRowIdentityKey];
+          if (identity is! String ||
+              identity.isEmpty ||
+              identity.length > 64 ||
+              !seen.add(identity)) {
+            row[childRowIdentityKey] = _newLocalIdentityId();
+            seen.add(row[childRowIdentityKey]! as String);
+            changed = true;
+          }
+        }
+        values[field.name] = rows;
+      }
+      if (changed) {
+        await database.update(
+          _recordsTable,
+          {'data_json': canonicalJson(values)},
+          where: 'record_id = ?',
+          whereArgs: [record['record_id']],
+        );
+      }
+    }
+  }
+
+  Map<String, dynamic> _assignChildRowIdentities(
+    DocTypeDefinition definition,
+    Map<String, dynamic> values, {
+    Map<String, dynamic>? existingValues,
+  }) {
+    final result = Map<String, dynamic>.of(values);
+    for (final field in definition.fields) {
+      if (field.childDocType == null || result[field.name] is! List) continue;
+      final rows = (result[field.name] as List)
+          .map((raw) => Map<String, dynamic>.from(raw as Map))
+          .toList(growable: false);
+      final priorRows = existingValues?[field.name] is List
+          ? (existingValues![field.name] as List)
+                .map((raw) => raw is Map ? raw[childRowIdentityKey] : null)
+                .toList(growable: false)
+          : const <Object?>[];
+      final existingRows = priorRows.whereType<String>().toSet();
+      final explicitIdentities = rows
+          .map((row) => row[childRowIdentityKey])
+          .whereType<String>()
+          .toSet();
+      final contentMatches = <int, int>{};
+      final matchedPriorIndexes = <int>{};
+      String contentKey(Map<String, dynamic> row) => canonicalJson({
+        for (final childField in field.childDocType!.fields)
+          if (childField.calculation == null &&
+              row.containsKey(childField.name))
+            childField.name: row[childField.name],
+      });
+
+      if (existingValues != null) {
+        for (var index = 0; index < rows.length; index++) {
+          if (rows[index][childRowIdentityKey] != null) continue;
+          final incomingKey = contentKey(rows[index]);
+          final candidates = <int>[];
+          for (
+            var priorIndex = 0;
+            priorIndex < priorRows.length;
+            priorIndex++
+          ) {
+            final rawPrior = (existingValues[field.name] as List)[priorIndex];
+            if (rawPrior is! Map) continue;
+            final prior = Map<String, dynamic>.from(rawPrior);
+            if (contentKey(prior) == incomingKey) candidates.add(priorIndex);
+          }
+          if (candidates.length > 1 ||
+              (candidates.length == 1 &&
+                  (matchedPriorIndexes.contains(candidates.single) ||
+                      explicitIdentities.contains(
+                        priorRows[candidates.single],
+                      )))) {
+            throw const ExtensionStoreException(
+              'AMBIGUOUS_CHILD_ROW_IDENTITY',
+              'Supply child row identities when an update cannot identify retained rows safely.',
+            );
+          }
+          if (candidates.length == 1) {
+            contentMatches[index] = candidates.single;
+            matchedPriorIndexes.add(candidates.single);
+          }
+        }
+      }
+      final seen = <String>{};
+      for (var index = 0; index < rows.length; index++) {
+        final row = rows[index];
+        final supplied = row[childRowIdentityKey];
+        if (existingValues == null) {
+          if (supplied != null) {
+            throw const ExtensionStoreException(
+              'INVALID_CHILD_ROW_IDENTITY',
+              'Child row identities are assigned by the local store.',
+            );
+          }
+          row[childRowIdentityKey] = _newLocalIdentityId();
+        } else if (supplied == null) {
+          // Match unchanged rows by their declared data fields so a reorder
+          // does not transfer identity by position. A positional fallback is
+          // safe only when no other row was matched into that slot.
+          final matchedIndex = contentMatches[index];
+          final positionalIndex =
+              rows.length == priorRows.length &&
+                  index < priorRows.length &&
+                  !matchedPriorIndexes.contains(index)
+              ? index
+              : null;
+          final priorIndex = matchedIndex ?? positionalIndex;
+          final prior = priorIndex == null ? null : priorRows[priorIndex];
+          if (prior is String &&
+              !explicitIdentities.contains(prior) &&
+              seen.add(prior)) {
+            row[childRowIdentityKey] = prior;
+          } else {
+            row[childRowIdentityKey] = _newLocalIdentityId();
+          }
+        } else if (supplied is! String ||
+            !existingRows.contains(supplied) ||
+            !seen.add(supplied)) {
+          throw const ExtensionStoreException(
+            'INVALID_CHILD_ROW_IDENTITY',
+            'A child row identity is invalid for this parent and table.',
+          );
+        }
+        if (row[childRowIdentityKey] case final String identity) {
+          if (!seen.add(identity) && existingValues == null) {
+            throw const ExtensionStoreException(
+              'INVALID_CHILD_ROW_IDENTITY',
+              'Child row identities must be unique.',
+            );
+          }
+        }
+      }
+      result[field.name] = rows;
+    }
+    return result;
+  }
 
   /// Returns the one local workspace and its owner, if initial setup finished.
   /// The password verifier is intentionally never exposed by this projection.
@@ -637,6 +1157,77 @@ class LocalExtensionStore {
       workspaceId: workspaceId,
       userId: ownerId,
       displayName: normalizedDisplayName,
+    );
+  }
+
+  Future<bool> requiresLocalOwnerReauthentication() async {
+    _ensureOpen();
+    final workspace = await _database.query(_localWorkspaceTable, limit: 1);
+    if (workspace.isEmpty) return false;
+    final owners = await _database.query(
+      _localUsersTable,
+      where: "role = 'OWNER' AND state = 'ACTIVE'",
+      limit: 1,
+    );
+    return owners.isEmpty;
+  }
+
+  /// Recreates only the local owner credential row after a backup restore.
+  /// Existing workspace identity and data remain intact; this cannot replace
+  /// credentials for a workspace that still has an active owner.
+  Future<LocalWorkspaceSession> reconfigureRestoredLocalOwner({
+    required String ownerDisplayName,
+    required String username,
+    required String password,
+  }) async {
+    _ensureOpen();
+    final displayName = ownerDisplayName.trim();
+    final normalizedUsername = username.trim();
+    if (displayName.isEmpty || displayName.length > 120) {
+      throw ArgumentError('Owner name must contain 1 to 120 characters.');
+    }
+    if (!AccountPassword.validUsername(normalizedUsername)) {
+      throw ArgumentError(
+        'Username must contain 3 to 64 supported letters, numbers or symbols.',
+      );
+    }
+    if (!AccountPassword.validPassword(password)) {
+      throw ArgumentError(
+        'Password must contain at least 15 characters and no more than 1,024 UTF-8 bytes.',
+      );
+    }
+    final workspaces = await _database.query(
+      _localWorkspaceTable,
+      where: 'singleton = 1',
+      limit: 1,
+    );
+    if (workspaces.isEmpty ||
+        (await _database.query(_localUsersTable, limit: 1)).isNotEmpty) {
+      throw StateError('The restored workspace is not awaiting owner setup.');
+    }
+    final workspace = workspaces.single;
+    final workspaceId = workspace['workspace_id']! as String;
+    final userId = workspace['owner_user_id']! as String;
+    final verifier = await AccountPassword.hash(password);
+    final now = _now();
+    await _runLocalWriteTransaction((transaction) async {
+      await transaction.insert(_localUsersTable, {
+        'user_id': userId,
+        'workspace_id': workspaceId,
+        'username': normalizedUsername,
+        'username_key': normalizedUsername.toLowerCase(),
+        'display_name': displayName,
+        'password_verifier': verifier,
+        'role': 'OWNER',
+        'state': 'ACTIVE',
+        'created_at_utc': now,
+        'updated_at_utc': now,
+      }, conflictAlgorithm: ConflictAlgorithm.abort);
+    });
+    return _establishLocalSession(
+      workspaceId: workspaceId,
+      userId: userId,
+      displayName: displayName,
     );
   }
 
@@ -764,10 +1355,10 @@ class LocalExtensionStore {
     final id = moduleId.trim();
     final name = displayName.trim();
     final summary = description.trim();
-    if (!_moduleId.hasMatch(id) || id.length > 128) {
+    if (!_moduleId.hasMatch(id) || id.length > 128 || isReservedModuleId(id)) {
       throw const ExtensionStoreException(
         'INVALID_MODULE_ID',
-        'Use a lowercase namespaced ID such as com.example.asset_register.',
+        'Use a non-reserved lowercase namespaced ID such as com.example.asset_register.',
       );
     }
     if (name.isEmpty || name.length > 120) {
@@ -822,9 +1413,35 @@ class LocalExtensionStore {
     _requireLocalPermission('platform.extensions.read');
     final rows = await _database.query(
       _extensionsTable,
+      where: "installation_state = 'INSTALLED'",
       orderBy: 'display_name COLLATE NOCASE, module_id',
     );
     return List.unmodifiable(rows.map(LocalExtension.fromRow));
+  }
+
+  Future<List<LocalExtension>> listUninstalledExtensions() async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
+    final rows = await _database.query(
+      _extensionsTable,
+      where: "installation_state = 'UNINSTALLED'",
+      orderBy: 'display_name COLLATE NOCASE, module_id',
+    );
+    return List.unmodifiable(rows.map(LocalExtension.fromRow));
+  }
+
+  /// Serializes a workspace backup against every local application write.
+  /// The callback must be short-lived, read-only with respect to the live
+  /// database, and must not call another LocalExtensionStore write method.
+  Future<T> withBackupSnapshotLock<T>(
+    Future<T> Function(File databaseFile) action,
+  ) {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
+    return _withLocalDatabaseWriteQueue(
+      _writeQueueKey,
+      () => action(File(_database.path)),
+    );
   }
 
   Future<LocalExtension?> getExtension(String moduleId) async {
@@ -1134,6 +1751,261 @@ class LocalExtensionStore {
     return stored ?? await exportBundle(moduleId);
   }
 
+  Future<List<LocalCustomizationEntry>> listCustomizations(
+    String moduleId,
+  ) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
+    final rows = await _database.query(
+      _customizationsTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      orderBy: 'customization_id ASC',
+    );
+    return List.unmodifiable(rows.map(_customizationEntryFromRow));
+  }
+
+  /// Validates and atomically imports a customization overlay. The original
+  /// installed bundle remains byte-for-byte unchanged.
+  Future<LocalCustomizationEntry> importCustomization(
+    Map<String, dynamic> source,
+  ) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    final package = LocalCustomizationPackage.fromJson(source);
+    final moduleId = package.overlay.moduleId;
+    final base = await readInstalledBundle(moduleId);
+    package.previewApply(base);
+    final id = package.json['packageSha256']! as String;
+    return _runLocalWriteTransaction((transaction) async {
+      final storedBase = await _storedBaseBundle(transaction, moduleId);
+      final baseDigest = sha256
+          .convert(utf8.encode(canonicalJson(storedBase.toJson())))
+          .toString();
+      if (baseDigest != package.overlay.baseSha256) {
+        throw const ExtensionStoreException(
+          'CUSTOMIZATION_BASE_INCOMPATIBLE',
+          'The installed base changed while the customization was being imported.',
+        );
+      }
+      final rows = await transaction.query(
+        _customizationsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+        orderBy: 'customization_id ASC',
+      );
+      if (rows.any((row) => row['customization_id'] == id)) {
+        throw const ExtensionStoreException(
+          'CUSTOMIZATION_ALREADY_IMPORTED',
+          'This customization is already present.',
+        );
+      }
+      await _composeCustomizationRows(storedBase, [
+        ...rows,
+        {'package_json': canonicalJson(package.toJson()), 'enabled': 1},
+      ]);
+      final now = _now();
+      await transaction.insert(_customizationsTable, {
+        'module_id': moduleId,
+        'customization_id': id,
+        'package_json': canonicalJson(package.toJson()),
+        'enabled': 1,
+        'created_at_utc': now,
+      });
+      return LocalCustomizationEntry(
+        moduleId: moduleId,
+        customizationId: id,
+        package: package,
+        enabled: true,
+        createdAtUtc: DateTime.parse(now).toUtc(),
+      );
+    });
+  }
+
+  Future<void> setCustomizationEnabled({
+    required String moduleId,
+    required String customizationId,
+    required bool enabled,
+  }) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    await _runLocalWriteTransaction((transaction) async {
+      final base = await _storedBaseBundle(transaction, moduleId);
+      final rows = await transaction.query(
+        _customizationsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+        orderBy: 'customization_id ASC',
+      );
+      if (!rows.any((row) => row['customization_id'] == customizationId)) {
+        throw const ExtensionStoreException(
+          'CUSTOMIZATION_NOT_FOUND',
+          'The customization is not installed.',
+        );
+      }
+      final prospective = rows
+          .map(
+            (row) => {
+              ...row,
+              if (row['customization_id'] == customizationId)
+                'enabled': enabled ? 1 : 0,
+            },
+          )
+          .toList();
+      await _composeCustomizationRows(base, prospective);
+      await transaction.update(
+        _customizationsTable,
+        {'enabled': enabled ? 1 : 0},
+        where: 'module_id = ? AND customization_id = ?',
+        whereArgs: [moduleId, customizationId],
+      );
+    });
+  }
+
+  /// Rebases every retained overlay together against the currently installed
+  /// package. A failed mapping or competing override leaves all prior rows.
+  Future<void> rebaseCustomizations(String moduleId) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    await _runLocalWriteTransaction((transaction) async {
+      final base = await _storedBaseBundle(transaction, moduleId);
+      final rows = await transaction.query(
+        _customizationsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+        orderBy: 'customization_id ASC',
+      );
+      if (rows.isEmpty) return;
+      final now = _now();
+      final rebasedRows = <Map<String, Object?>>[];
+      for (final row in rows) {
+        final package = LocalCustomizationPackage.fromJson(
+          _decodeMap(row['package_json']),
+        );
+        final updated = package.overlay.moduleVersion == base.version
+            ? package
+            : package.rebaseOnto(base, createdAtUtc: DateTime.parse(now));
+        rebasedRows.add({
+          'module_id': moduleId,
+          'customization_id': updated.json['packageSha256']! as String,
+          'package_json': canonicalJson(updated.toJson()),
+          'enabled': row['enabled'],
+          'created_at_utc': row['enabled'] == 1 ? now : row['created_at_utc'],
+        });
+      }
+      await _composeCustomizationRows(base, rebasedRows);
+      await transaction.delete(
+        _customizationsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+      for (final row in rebasedRows) {
+        await transaction.insert(_customizationsTable, row);
+      }
+    });
+  }
+
+  LocalCustomizationEntry _customizationEntryFromRow(Map<String, Object?> row) {
+    final package = LocalCustomizationPackage.fromJson(
+      _decodeMap(row['package_json']),
+    );
+    return LocalCustomizationEntry(
+      moduleId: row['module_id']! as String,
+      customizationId: row['customization_id']! as String,
+      package: package,
+      enabled: row['enabled'] == 1,
+      createdAtUtc: DateTime.parse(row['created_at_utc']! as String).toUtc(),
+    );
+  }
+
+  Future<ExtensionBundle> _storedBaseBundle(
+    DatabaseExecutor executor,
+    String moduleId,
+  ) async {
+    final rows = await executor.query(
+      _extensionsTable,
+      columns: const ['installed_bundle_json'],
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      limit: 1,
+    );
+    if (rows.isEmpty || rows.single['installed_bundle_json'] == null) {
+      throw const ExtensionStoreException(
+        'CUSTOMIZATION_BASE_UNAVAILABLE',
+        'Install the base declarative package before importing customizations.',
+      );
+    }
+    return ExtensionBundle.fromJson(
+      _decodeMap(rows.single['installed_bundle_json']),
+    );
+  }
+
+  Future<ExtensionBundle> _composeCustomizationRows(
+    ExtensionBundle base,
+    List<Map<String, Object?>> rows,
+  ) async {
+    final digest = sha256
+        .convert(utf8.encode(canonicalJson(base.toJson())))
+        .toString();
+    var effective = base;
+    for (final row in rows.where((row) => row['enabled'] == 1)) {
+      final package = LocalCustomizationPackage.fromJson(
+        _decodeMap(row['package_json']),
+      );
+      if (package.overlay.moduleId != base.moduleId ||
+          package.overlay.moduleVersion != base.version ||
+          package.overlay.baseSha256 != digest) {
+        throw const ExtensionStoreException(
+          'CUSTOMIZATION_REBASE_REQUIRED',
+          'This customization is pinned to a different base package. Rebase it before enabling.',
+        );
+      }
+      try {
+        final baseDoc = base.docTypeJson
+            .where((item) => item['name'] == package.overlay.docType)
+            .single;
+        final currentDoc = effective.docTypeJson
+            .where((item) => item['name'] == package.overlay.docType)
+            .single;
+        final overlayJson = package.overlay.json;
+        final baseProperties = baseDoc['properties'] is Map
+            ? baseDoc['properties'] as Map
+            : const <Object?, Object?>{};
+        final currentProperties = currentDoc['properties'] is Map
+            ? currentDoc['properties'] as Map
+            : const <Object?, Object?>{};
+        for (final entry in (overlayJson['properties'] as Map).entries) {
+          if (currentProperties[entry.key] != baseProperties[entry.key] &&
+              currentProperties[entry.key] != entry.value) {
+            throw const ContractError(
+              'CUSTOMIZATION_PRESENTATION_CONFLICT',
+              'Two overlays set different values for the same DocType label.',
+            );
+          }
+        }
+        final baseUi = baseDoc['ui'] as Map;
+        final currentUi = currentDoc['ui'] as Map;
+        for (final entry in (overlayJson['ui'] as Map).entries) {
+          if (currentUi[entry.key] != baseUi[entry.key] &&
+              canonicalJson(currentUi[entry.key]) !=
+                  canonicalJson(entry.value)) {
+            throw const ContractError(
+              'CUSTOMIZATION_PRESENTATION_CONFLICT',
+              'Two overlays configure the same layout or page property differently.',
+            );
+          }
+        }
+        effective = package.overlay.merge(effective);
+      } on ContractError catch (error) {
+        throw ExtensionStoreException(
+          'CUSTOMIZATION_CONFLICT',
+          'Customization ${row['customization_id']} conflicts: ${error.details}',
+        );
+      }
+    }
+    return effective;
+  }
+
   /// Produces a bounded declarative package from the persisted local draft.
   /// The result is metadata only; exporting it does not grant Host approval.
   Future<ExtensionBundle> exportBundle(String moduleId) async {
@@ -1146,7 +2018,26 @@ class LocalExtensionStore {
         'Create the extension before exporting it.',
       );
     }
-    final docTypes = await listDocTypes(moduleId);
+    final baseRows = await _database.query(
+      _docTypesTable,
+      columns: const ['doctype_name', 'metadata_json', _customFieldsJsonColumn],
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      orderBy: 'doctype_name COLLATE NOCASE',
+    );
+    final docTypes = baseRows
+        .map((row) {
+          final name = row['doctype_name']! as String;
+          return _effectiveDocTypeMetadata(
+            _decodeMap(row['metadata_json']),
+            _customFieldsFromStorage(
+              row[_customFieldsJsonColumn],
+              moduleId: moduleId,
+              docTypeName: name,
+            ),
+          );
+        })
+        .toList(growable: false);
     if (docTypes.isEmpty) {
       throw const ExtensionStoreException(
         'EMPTY_EXTENSION',
@@ -1413,6 +2304,9 @@ class LocalExtensionStore {
         'docTypes': exportDocTypes
             .map((type) => type['name'] as String)
             .toList(),
+        'entryPoints': exportDocTypes
+            .map((type) => type['name'] as String)
+            .toList(),
         'commands': <Object>[],
         'requiredCapabilities': <String>[],
         'offline': {'enabled': false, 'allowedCommands': <String>[]},
@@ -1425,9 +2319,832 @@ class LocalExtensionStore {
     });
   }
 
+  /// Creates a portable local JSON package with a canonical SHA-256 integrity
+  /// checksum. The checksum detects accidental or uncoordinated content edits;
+  /// it does not authenticate the package author or replace Host approval.
+  Future<Map<String, dynamic>> exportLocalPackage(String moduleId) async {
+    final payload = (await exportBundle(moduleId)).toJson();
+    final digest = sha256
+        .convert(utf8.encode(canonicalJson(payload)))
+        .toString();
+    return Map.unmodifiable({...payload, 'packageSha256': digest});
+  }
+
+  /// Validates an imported local package before preview or persistence.
+  /// Current packages require a checksum. The explicit compatibility option
+  /// accepts only a legacy manifest-v0 package without one; the UI must obtain
+  /// informed confirmation before passing this option.
+  ExtensionBundle parseLocalPackage(
+    Map<String, dynamic> source, {
+    bool allowLegacyWithoutChecksum = false,
+  }) {
+    final payload = Map<String, dynamic>.from(source)..remove('packageSha256');
+    if (source.containsKey('packageSha256')) {
+      final supplied = source['packageSha256'];
+      final actual = sha256
+          .convert(utf8.encode(canonicalJson(payload)))
+          .toString();
+      if (supplied is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(supplied) ||
+          supplied != actual) {
+        throw const ExtensionStoreException(
+          'PACKAGE_DIGEST_MISMATCH',
+          'The package checksum does not match its content.',
+        );
+      }
+    } else {
+      final manifest = payload['manifest'];
+      if (!allowLegacyWithoutChecksum ||
+          manifest is! Map ||
+          manifest['manifestVersion'] != 0) {
+        throw const ExtensionStoreException(
+          'PACKAGE_CHECKSUM_REQUIRED',
+          'This package has no checksum. Use the explicit legacy compatibility flow only for a trusted source.',
+        );
+      }
+    }
+    return ExtensionBundle.fromJson(payload);
+  }
+
+  /// Read-only package preflight for an install or update. This check repeats
+  /// at install time inside the authoritative transaction.
+  Future<LocalPackageUpdatePreview> previewLocalPackageUpdate(
+    Map<String, dynamic> source, {
+    bool allowLegacyWithoutChecksum = false,
+  }) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    final bundle = parseLocalPackage(
+      source,
+      allowLegacyWithoutChecksum: allowLegacyWithoutChecksum,
+    );
+    final extension = await getExtension(bundle.moduleId);
+    final dependencies = await previewDependencyActivation(
+      bundle.moduleId,
+      dependencies: bundle.dependencyVersions,
+    );
+    final blockers = <String>[];
+    final schemaChanges = <String, LocalSchemaChangePreview>{};
+    if (extension != null) {
+      final versionOrder = compareSemver(bundle.version, extension.version);
+      if (versionOrder < 0) {
+        blockers.add(
+          'VERSION_DOWNGRADE: Installed version cannot move backwards.',
+        );
+      }
+      if (versionOrder == 0) {
+        try {
+          final installed = await readInstalledBundle(bundle.moduleId);
+          if (canonicalJson(installed.toJson()) !=
+              canonicalJson(bundle.toJson())) {
+            blockers.add(
+              'VERSION_CONFLICT: Same-version package content differs.',
+            );
+          }
+        } on Object catch (error) {
+          blockers.add('PACKAGE_INTEGRITY: $error');
+        }
+      }
+      if (versionOrder > 0) {
+        final customizations = await _database.query(
+          _customizationsTable,
+          where: 'module_id = ? AND enabled = 1',
+          whereArgs: [bundle.moduleId],
+          limit: 1,
+        );
+        if (customizations.isNotEmpty) {
+          blockers.add(
+            'CUSTOMIZATION_REBASE_REQUIRED: Disable or explicitly rebase application overlays before updating the base release.',
+          );
+        }
+        if (extension.state == ExtensionState.active) {
+          blockers.add(
+            'DISABLE_BEFORE_UPDATE: Disable the application before updating.',
+          );
+        }
+        final currentTypes = await listDocTypes(bundle.moduleId);
+        final currentNames = currentTypes.map((type) => type['name']).toSet();
+        final incomingNames = bundle.docTypeJson
+            .map((type) => type['name'])
+            .toSet();
+        if (!incomingNames.containsAll(currentNames)) {
+          blockers.add(
+            'DESTRUCTIVE_PACKAGE_UPDATE: A package cannot remove an installed DocType or its saved data.',
+          );
+        }
+        try {
+          await _database.transaction(
+            (transaction) => _validateDependentsForVersion(
+              transaction,
+              bundle.moduleId,
+              bundle.version,
+            ),
+          );
+        } on Object catch (error) {
+          blockers.add(error.toString());
+        }
+        for (final metadata in bundle.docTypeJson) {
+          try {
+            final preview = await previewDocTypeUpgrade(metadata);
+            schemaChanges[metadata['name'] as String] = preview;
+            blockers.addAll(preview.blockingReasons);
+            if (preview.currentVersion case final currentVersion?
+                when preview.nextVersion > currentVersion) {
+              final definition = DocTypeDefinition.fromJson(metadata);
+              _migrationPath(
+                definition,
+                fromVersion: currentVersion,
+                toVersion: preview.nextVersion,
+              );
+              await _validateMigrationHistory(
+                _database,
+                definition: definition,
+                installedVersion: currentVersion,
+                targetVersion: preview.nextVersion,
+              );
+            }
+          } on Object catch (error) {
+            blockers.add(error.toString());
+          }
+        }
+        final inactiveDependencies = dependencies.activationOrder
+            .where((id) => id != bundle.moduleId)
+            .toList(growable: false);
+        if (inactiveDependencies.isNotEmpty) {
+          blockers.add(
+            'DEPENDENCY_NOT_ACTIVE: Activate dependencies first: ${inactiveDependencies.join(', ')}.',
+          );
+        }
+      }
+    }
+    blockers.addAll(
+      dependencies.issues.map((issue) => '${issue.code}: ${issue.message}'),
+    );
+    return LocalPackageUpdatePreview(
+      moduleId: bundle.moduleId,
+      installedVersion: extension?.version,
+      packageVersion: bundle.version,
+      dependencies: dependencies,
+      schemaChanges: Map.unmodifiable(schemaChanges),
+      blockingReasons: List.unmodifiable(blockers),
+    );
+  }
+
+  /// Revalidates package integrity at the persistence boundary, then installs
+  /// atomically as a draft. Activation remains an explicit separate action.
+  Future<void> installLocalPackage(
+    Map<String, dynamic> source, {
+    bool allowLegacyWithoutChecksum = false,
+  }) async {
+    final bundle = parseLocalPackage(
+      source,
+      allowLegacyWithoutChecksum: allowLegacyWithoutChecksum,
+    );
+    await installBundle(bundle);
+  }
+
+  /// Captures the current draft as an immutable local semantic-version release.
+  /// Releasing only records declarative metadata; it never activates the app.
+  Future<LocalExtensionRelease> releaseExtensionVersion(String moduleId) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    return _withLocalDatabaseWriteQueue(_writeQueueKey, () async {
+      final extension = await getExtension(moduleId);
+      if (extension == null) {
+        throw const ExtensionStoreException(
+          'UNKNOWN_MODULE',
+          'Create the extension before releasing a version.',
+        );
+      }
+      if (extension.state != ExtensionState.draft) {
+        throw const ExtensionStoreException(
+          'RELEASE_REQUIRES_DRAFT',
+          'Disable the extension before capturing an editable draft release.',
+        );
+      }
+      final bundle = await exportBundle(moduleId);
+      final snapshot = bundle.toJson();
+      final snapshotJson = canonicalJson(snapshot);
+      final digest = sha256.convert(utf8.encode(snapshotJson)).toString();
+      final now = _now();
+      return _database.transaction((transaction) async {
+        final sameVersionRows = await transaction.query(
+          _extensionVersionsTable,
+          where: 'module_id = ? AND version = ?',
+          whereArgs: [moduleId, bundle.version],
+          limit: 1,
+        );
+        if (sameVersionRows.isNotEmpty) {
+          final previous = _localExtensionReleaseFromRow(
+            sameVersionRows.single,
+          );
+          if (previous.contentSha256 == digest) return previous;
+          throw const ExtensionStoreException(
+            'RELEASE_VERSION_IMMUTABLE',
+            'This semantic version already identifies different content.',
+          );
+        }
+        final historyRows = await transaction.query(
+          _extensionVersionsTable,
+          columns: ['version'],
+          where: 'module_id = ?',
+          whereArgs: [moduleId],
+        );
+        for (final row in historyRows) {
+          if (compareSemver(bundle.version, row['version']! as String) <= 0) {
+            throw const ExtensionStoreException(
+              'VERSION_DOWNGRADE',
+              'A new local release must have a higher semantic version.',
+            );
+          }
+        }
+        await transaction.insert(_extensionVersionsTable, {
+          'module_id': moduleId,
+          'version': bundle.version,
+          'content_sha256': digest,
+          'snapshot_json': snapshotJson,
+          'released_at_utc': now,
+        });
+        return LocalExtensionRelease(
+          moduleId: moduleId,
+          version: bundle.version,
+          contentSha256: digest,
+          snapshotJson: immutableJson(snapshot) as Map<String, dynamic>,
+          releasedAtUtc: DateTime.parse(now),
+        );
+      });
+    });
+  }
+
+  /// Returns validated local releases in semantic version order.
+  Future<List<LocalExtensionRelease>> listExtensionVersions(
+    String moduleId,
+  ) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
+    final rows = await _database.query(
+      _extensionVersionsTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+    );
+    final releases = rows.map(_localExtensionReleaseFromRow).toList()
+      ..sort((left, right) => compareSemver(left.version, right.version));
+    return List.unmodifiable(releases);
+  }
+
+  /// Looks up one release by its stable module ID and semantic version.
+  Future<LocalExtensionRelease?> getExtensionVersion(
+    String moduleId,
+    String version,
+  ) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
+    semverParts(version);
+    final rows = await _database.query(
+      _extensionVersionsTable,
+      where: 'module_id = ? AND version = ?',
+      whereArgs: [moduleId, version],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : _localExtensionReleaseFromRow(rows.single);
+  }
+
+  Future<LocalExtensionUpdateRecoveryPoint?> getLatestUpdateRecoveryPoint(
+    String moduleId,
+  ) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
+    final rows = await _database.query(
+      _updateRecoveryTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      orderBy: 'created_at_utc DESC, recovery_id DESC',
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    try {
+      final row = rows.single;
+      final decoded = jsonDecode(row['snapshot_json']! as String);
+      if (decoded is! Map) {
+        throw const FormatException('snapshot is not an object');
+      }
+      final snapshot = Map<String, dynamic>.from(decoded);
+      final digest = sha256
+          .convert(utf8.encode(canonicalJson(snapshot)))
+          .toString();
+      if (digest != row['content_sha256']! as String ||
+          snapshot['moduleId'] != moduleId ||
+          snapshot['fromVersion'] != row['from_version'] ||
+          snapshot['toVersion'] != row['to_version']) {
+        throw const FormatException('snapshot identity or checksum mismatch');
+      }
+      return LocalExtensionUpdateRecoveryPoint(
+        recoveryId: row['recovery_id']! as String,
+        moduleId: moduleId,
+        fromVersion: row['from_version']! as String,
+        toVersion: row['to_version']! as String,
+        contentSha256: digest,
+        snapshot: immutableJson(snapshot) as Map<String, dynamic>,
+        createdAtUtc: DateTime.parse(row['created_at_utc']! as String).toUtc(),
+      );
+    } on Object {
+      throw const ExtensionStoreException(
+        'UPDATE_RECOVERY_INTEGRITY_FAILED',
+        'The latest local update recovery point failed its integrity check.',
+      );
+    }
+  }
+
+  /// Checks whether the installed state still matches the exact post-update
+  /// baseline retained with the recovery point. Any subsequent writes make
+  /// destructive rollback unsafe until the current data is separately backed
+  /// up and reconciled.
+  Future<LocalExtensionRollbackPreview> previewLocalExtensionRollback(
+    String moduleId, {
+    String? recoveryId,
+  }) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    final point = recoveryId == null
+        ? await getLatestUpdateRecoveryPoint(moduleId)
+        : await _getUpdateRecoveryPoint(moduleId, recoveryId: recoveryId);
+    if (point == null) {
+      throw const ExtensionStoreException(
+        'UPDATE_RECOVERY_POINT_MISSING',
+        'No local recovery point exists for this application update.',
+      );
+    }
+    final current = await _currentUpdateState(_database, moduleId);
+    final expected = point.snapshot['updatedState'];
+    if (expected is! Map) {
+      return LocalExtensionRollbackPreview(
+        recoveryPoint: point,
+        canRollback: false,
+        hasWritesSinceUpdate: true,
+        blockingReasons: const ['UPDATE_RECOVERY_BASELINE_MISSING'],
+      );
+    }
+    final hasWrites =
+        canonicalJson(_rollbackComparableState(current)) !=
+        canonicalJson(
+          _rollbackComparableState(Map<String, dynamic>.from(expected)),
+        );
+    final blockers = <String>[];
+    if (current['extension'] == null ||
+        (current['extension'] as Map)['version'] != point.toVersion) {
+      blockers.add('INSTALLED_VERSION_CHANGED');
+    }
+    if (hasWrites) blockers.add('POST_UPDATE_CHANGES_REQUIRE_BACKUP');
+    return LocalExtensionRollbackPreview(
+      recoveryPoint: point,
+      canRollback: blockers.isEmpty,
+      hasWritesSinceUpdate: hasWrites,
+      blockingReasons: List.unmodifiable(blockers),
+    );
+  }
+
+  /// Restores the exact pre-update package, schemas and local records in one
+  /// transaction. The recovery point is revalidated and post-update writes
+  /// cause a fail-closed refusal; metadata replacement alone is never used.
+  Future<void> rollbackLocalExtensionUpdate(
+    String moduleId, {
+    required String recoveryId,
+  }) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    await _runLocalWriteTransaction((transaction) async {
+      final point = await _getUpdateRecoveryPoint(
+        moduleId,
+        recoveryId: recoveryId,
+        executor: transaction,
+      );
+      if (point == null) {
+        throw const ExtensionStoreException(
+          'UPDATE_RECOVERY_POINT_MISSING',
+          'No local recovery point exists for this application update.',
+        );
+      }
+      final snapshot = point.snapshot;
+      final expectedState = snapshot['updatedState'];
+      if (expectedState is! Map) {
+        throw const ExtensionStoreException(
+          'UPDATE_RECOVERY_BASELINE_MISSING',
+          'The recovery point has no verified post-update baseline.',
+        );
+      }
+      final current = await _currentUpdateState(transaction, moduleId);
+      if (canonicalJson(_rollbackComparableState(current)) !=
+          canonicalJson(
+            _rollbackComparableState(Map<String, dynamic>.from(expectedState)),
+          )) {
+        throw const ExtensionStoreException(
+          'POST_UPDATE_CHANGES_REQUIRE_BACKUP',
+          'Application data changed after this update. Create and verify a local backup before choosing a recovery path.',
+        );
+      }
+      if (current['extension'] == null ||
+          (current['extension'] as Map)['version'] != point.toVersion) {
+        throw const ExtensionStoreException(
+          'INSTALLED_VERSION_CHANGED',
+          'The installed application no longer matches this update recovery point.',
+        );
+      }
+      final priorExtension = snapshot['extension'];
+      final docTypes = snapshot['docTypes'];
+      final records = snapshot['records'];
+      final history = snapshot['migrationHistory'];
+      final counters = snapshot['numberingCounters'];
+      if (priorExtension is! Map ||
+          docTypes is! List ||
+          records is! List ||
+          history is! List ||
+          counters is! List) {
+        throw const ExtensionStoreException(
+          'UPDATE_RECOVERY_SNAPSHOT_INVALID',
+          'The update recovery point is incomplete.',
+        );
+      }
+      await _validateDependentsForVersion(
+        transaction,
+        moduleId,
+        point.fromVersion,
+      );
+      await _validateDependenciesActive(
+        transaction,
+        _decodeDependencies(priorExtension['dependencies_json']! as String),
+      );
+
+      await transaction.delete(
+        _recordsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+      await transaction.delete(
+        _schemaMigrationHistoryTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+      await transaction.delete(
+        _localNumberingTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+      await transaction.delete(
+        _docTypesTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+      await transaction.update(
+        _extensionsTable,
+        Map<String, Object?>.from(priorExtension),
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+      for (final row in docTypes) {
+        await transaction.insert(
+          _docTypesTable,
+          Map<String, Object?>.from(row as Map),
+        );
+      }
+      for (final row in records) {
+        await transaction.insert(
+          _recordsTable,
+          Map<String, Object?>.from(row as Map),
+        );
+      }
+      for (final row in history) {
+        await transaction.insert(
+          _schemaMigrationHistoryTable,
+          Map<String, Object?>.from(row as Map),
+        );
+      }
+      for (final row in counters) {
+        await transaction.insert(
+          _localNumberingTable,
+          Map<String, Object?>.from(row as Map),
+        );
+      }
+      await transaction.delete(
+        _updateRecoveryTable,
+        where: 'recovery_id = ?',
+        whereArgs: [recoveryId],
+      );
+    });
+  }
+
+  Future<LocalExtensionUpdateRecoveryPoint?> _getUpdateRecoveryPoint(
+    String moduleId, {
+    required String recoveryId,
+    DatabaseExecutor? executor,
+  }) async {
+    final rows = await (executor ?? _database).query(
+      _updateRecoveryTable,
+      where: 'module_id = ? AND recovery_id = ?',
+      whereArgs: [moduleId, recoveryId],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    final row = rows.single;
+    try {
+      final decoded = jsonDecode(row['snapshot_json']! as String);
+      if (decoded is! Map) throw const FormatException();
+      final snapshot = Map<String, dynamic>.from(decoded);
+      final digest = sha256
+          .convert(utf8.encode(canonicalJson(snapshot)))
+          .toString();
+      if (digest != row['content_sha256']! as String ||
+          snapshot['moduleId'] != moduleId ||
+          snapshot['fromVersion'] != row['from_version'] ||
+          snapshot['toVersion'] != row['to_version']) {
+        throw const FormatException();
+      }
+      return LocalExtensionUpdateRecoveryPoint(
+        recoveryId: recoveryId,
+        moduleId: moduleId,
+        fromVersion: row['from_version']! as String,
+        toVersion: row['to_version']! as String,
+        contentSha256: digest,
+        snapshot: immutableJson(snapshot) as Map<String, dynamic>,
+        createdAtUtc: DateTime.parse(row['created_at_utc']! as String).toUtc(),
+      );
+    } on Object {
+      throw const ExtensionStoreException(
+        'UPDATE_RECOVERY_INTEGRITY_FAILED',
+        'The local update recovery point failed its integrity check.',
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> _currentUpdateState(
+    DatabaseExecutor executor,
+    String moduleId,
+  ) async => {
+    'extension': (await executor.query(
+      _extensionsTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      limit: 1,
+    )).map(Map<String, Object?>.from).firstOrNull,
+    'docTypes': (await executor.query(
+      _docTypesTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+    )).map(Map<String, Object?>.from).toList(growable: false),
+    'records': (await executor.query(
+      _recordsTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+    )).map(Map<String, Object?>.from).toList(growable: false),
+    'migrationHistory': (await executor.query(
+      _schemaMigrationHistoryTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+    )).map(Map<String, Object?>.from).toList(growable: false),
+    'numberingCounters': (await executor.query(
+      _localNumberingTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+    )).map(Map<String, Object?>.from).toList(growable: false),
+  };
+
+  Map<String, dynamic> _rollbackComparableState(Map<String, dynamic> state) {
+    final extension = state['extension'];
+    if (extension is Map) {
+      state['extension'] = Map<String, dynamic>.from(extension)
+        ..remove('state')
+        ..remove('updated_at_utc');
+    }
+    return state;
+  }
+
+  /// Preflights a stored extension or a package's candidate dependency list.
+  /// This is a local-only read; it never fetches dependencies from a network.
+  Future<LocalDependencyPreview> previewDependencyActivation(
+    String moduleId, {
+    Map<String, String>? dependencies,
+  }) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
+    final rows = await _database.query(
+      _extensionsTable,
+      columns: const [
+        'module_id',
+        'version',
+        'state',
+        'installation_state',
+        'dependencies_json',
+      ],
+      orderBy: 'module_id ASC',
+    );
+    final installed = <String, Map<String, Object?>>{
+      for (final row in rows) row['module_id']! as String: row,
+    };
+    if (dependencies == null && !installed.containsKey(moduleId)) {
+      throw const ExtensionStoreException(
+        'UNKNOWN_MODULE',
+        'Create or import the application before previewing its dependencies.',
+      );
+    }
+
+    final issues = <LocalDependencyIssue>[];
+    void addIssue(
+      String code,
+      String dependencyId,
+      String message,
+      List<String> path,
+    ) {
+      if (issues.any(
+        (issue) =>
+            issue.code == code &&
+            issue.moduleId == dependencyId &&
+            issue.path.join('\u0000') == path.join('\u0000'),
+      )) {
+        return;
+      }
+      issues.add(
+        LocalDependencyIssue(
+          code: code,
+          moduleId: dependencyId,
+          message: message,
+          path: List.unmodifiable(path),
+        ),
+      );
+    }
+
+    Map<String, String> candidateDependencies = {};
+    if (dependencies != null) {
+      if (dependencies.length > 32) {
+        addIssue(
+          'TOO_MANY_DEPENDENCIES',
+          moduleId,
+          'An application may declare at most 32 dependencies.',
+          [moduleId],
+        );
+      }
+      final orderedDependencies = dependencies.entries.toList()
+        ..sort((left, right) => left.key.compareTo(right.key));
+      for (final entry in orderedDependencies) {
+        if (!isValidModuleId(entry.key) || isReservedModuleId(entry.key)) {
+          addIssue(
+            'INVALID_DEPENDENCY_ID',
+            entry.key,
+            'Dependency IDs must use a non-reserved lowercase namespace.',
+            [moduleId, entry.key],
+          );
+          continue;
+        }
+        if (entry.key == moduleId) {
+          addIssue(
+            'INVALID_DEPENDENCY',
+            entry.key,
+            'An application cannot depend on itself.',
+            [moduleId, entry.key],
+          );
+          continue;
+        }
+        try {
+          semverParts(entry.value);
+        } on ContractError {
+          addIssue(
+            'INVALID_DEPENDENCY_VERSION',
+            entry.key,
+            'Use a compatible minimum version in major.minor.patch form.',
+            [moduleId, entry.key],
+          );
+          continue;
+        }
+        candidateDependencies[entry.key] = entry.value;
+      }
+    } else {
+      try {
+        candidateDependencies = _decodeDependencies(
+          installed[moduleId]!['dependencies_json']! as String,
+        );
+      } on Object {
+        addIssue(
+          'INVALID_DEPENDENCY_METADATA',
+          moduleId,
+          'Stored dependency metadata is invalid and needs repair.',
+          [moduleId],
+        );
+      }
+    }
+
+    final graph = <String, Map<String, String>>{};
+    for (final row in rows) {
+      final id = row['module_id']! as String;
+      try {
+        graph[id] = _decodeDependencies(row['dependencies_json']! as String);
+      } on Object {
+        addIssue(
+          'INVALID_DEPENDENCY_METADATA',
+          id,
+          'Stored dependency metadata is invalid and needs repair.',
+          [moduleId, id],
+        );
+        graph[id] = const {};
+      }
+    }
+    graph[moduleId] = candidateDependencies;
+
+    final visiting = <String>[];
+    final visited = <String>{};
+    final activationOrder = <String>[];
+    void visit(String current) {
+      if (visiting.contains(current)) {
+        final cycleStart = visiting.indexOf(current);
+        final cycle = [...visiting.skip(cycleStart), current];
+        addIssue(
+          'DEPENDENCY_CYCLE',
+          current,
+          'Dependency cycle: ${cycle.join(' → ')}.',
+          cycle,
+        );
+        return;
+      }
+      if (!visited.add(current)) return;
+      visiting.add(current);
+      final dependencies = graph[current] ?? const <String, String>{};
+      final orderedDependencies = dependencies.entries.toList()
+        ..sort((left, right) => left.key.compareTo(right.key));
+      for (final entry in orderedDependencies) {
+        final dependency = installed[entry.key];
+        if (dependency == null) {
+          addIssue(
+            'MISSING_DEPENDENCY',
+            entry.key,
+            'Install ${entry.key} on this device before activating $moduleId.',
+            [...visiting, entry.key],
+          );
+          continue;
+        }
+        if (dependency['installation_state'] == 'UNINSTALLED') {
+          addIssue(
+            'DEPENDENCY_NOT_INSTALLED',
+            entry.key,
+            'Reinstall ${entry.key} on this device before activating $moduleId.',
+            [...visiting, entry.key],
+          );
+          continue;
+        }
+        var compatible = false;
+        try {
+          compatible = _versionSatisfies(
+            dependency['version']! as String,
+            entry.value,
+          );
+        } on Object {
+          addIssue(
+            'INVALID_DEPENDENCY_VERSION',
+            entry.key,
+            'The version requirement for ${entry.key} is invalid.',
+            [...visiting, entry.key],
+          );
+        }
+        if (!compatible) {
+          addIssue(
+            'INCOMPATIBLE_DEPENDENCY',
+            entry.key,
+            '${entry.key} ${dependency['version']} does not satisfy the compatible minimum ${entry.value}.',
+            [...visiting, entry.key],
+          );
+        }
+        visit(entry.key);
+      }
+      visiting.removeLast();
+      final currentRow = installed[current];
+      if (current != moduleId &&
+          currentRow?['state'] != ExtensionState.active.databaseValue) {
+        activationOrder.add(current);
+      }
+    }
+
+    if (!isValidModuleId(moduleId) || isReservedModuleId(moduleId)) {
+      addIssue(
+        'INVALID_MODULE_ID',
+        moduleId,
+        'Application IDs must use a non-reserved lowercase namespace.',
+        [moduleId],
+      );
+    }
+    visit(moduleId);
+    final root = installed[moduleId];
+    if (root == null || root['state'] != ExtensionState.active.databaseValue) {
+      activationOrder.add(moduleId);
+    }
+    return LocalDependencyPreview(
+      rootModuleId: moduleId,
+      activationOrder: issues.isEmpty
+          ? List.unmodifiable(activationOrder)
+          : const [],
+      issues: List.unmodifiable(issues),
+    );
+  }
+
   /// Installs or upgrades a metadata-only package atomically.
   /// Executable content is rejected by ExtensionBundle before this method can
-  /// be called. A new package remains a local draft until explicitly activated.
+  /// be called. A new package remains a local draft; an existing disabled
+  /// package is migrated and reactivated in the same transaction.
   Future<void> installBundle(ExtensionBundle bundle) async {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.manage');
@@ -1447,6 +3164,7 @@ class LocalExtensionStore {
     final incomingReports = canonicalJson(bundle.reportJson);
     final incomingPrintFormats = canonicalJson(bundle.printFormatJson);
     final now = _now();
+    String? updateRecoveryId;
 
     await _runLocalWriteTransaction((transaction) async {
       final modules = await transaction.query(
@@ -1489,6 +3207,20 @@ class LocalExtensionStore {
             'VERSION_DOWNGRADE',
             'Installed extension versions cannot move backwards.',
           );
+        }
+        if (versionOrder > 0) {
+          final customizations = await transaction.query(
+            _customizationsTable,
+            where: 'module_id = ? AND enabled = 1',
+            whereArgs: [moduleId],
+            limit: 1,
+          );
+          if (customizations.isNotEmpty) {
+            throw const ExtensionStoreException(
+              'CUSTOMIZATION_REBASE_REQUIRED',
+              'Disable or rebase active application customizations before updating the base package.',
+            );
+          }
         }
         for (final entry in existingByName.entries) {
           final next = incomingByName[entry.key]!;
@@ -1560,7 +3292,25 @@ class LocalExtensionStore {
             if (original == null) {
               await transaction.update(
                 _extensionsTable,
-                {'installed_bundle_json': canonicalJson(bundle.toJson())},
+                {
+                  'installed_bundle_json': canonicalJson(bundle.toJson()),
+                  if (modules.single['installation_state'] == 'UNINSTALLED')
+                    'installation_state': 'INSTALLED',
+                  if (modules.single['installation_state'] == 'UNINSTALLED')
+                    'state': ExtensionState.draft.databaseValue,
+                  'updated_at_utc': _now(),
+                },
+                where: 'module_id = ?',
+                whereArgs: [moduleId],
+              );
+            } else if (modules.single['installation_state'] == 'UNINSTALLED') {
+              await transaction.update(
+                _extensionsTable,
+                {
+                  'installation_state': 'INSTALLED',
+                  'state': ExtensionState.draft.databaseValue,
+                  'updated_at_utc': _now(),
+                },
                 where: 'module_id = ?',
                 whereArgs: [moduleId],
               );
@@ -1583,16 +3333,59 @@ class LocalExtensionStore {
           moduleId,
           bundle.version,
         );
+        await _validateDependenciesActive(transaction, dependencies);
+        final recoverySnapshot = <String, dynamic>{
+          'formatVersion': 1,
+          'moduleId': moduleId,
+          'fromVersion': current.version,
+          'toVersion': bundle.version,
+          'extension': Map<String, Object?>.from(modules.single),
+          'docTypes': (await transaction.query(
+            _docTypesTable,
+            where: 'module_id = ?',
+            whereArgs: [moduleId],
+          )).map(Map<String, Object?>.from).toList(growable: false),
+          'records': (await transaction.query(
+            _recordsTable,
+            where: 'module_id = ?',
+            whereArgs: [moduleId],
+          )).map(Map<String, Object?>.from).toList(growable: false),
+          'migrationHistory': (await transaction.query(
+            _schemaMigrationHistoryTable,
+            where: 'module_id = ?',
+            whereArgs: [moduleId],
+          )).map(Map<String, Object?>.from).toList(growable: false),
+          'numberingCounters': (await transaction.query(
+            _localNumberingTable,
+            where: 'module_id = ?',
+            whereArgs: [moduleId],
+          )).map(Map<String, Object?>.from).toList(growable: false),
+        };
+        final recoveryJson = canonicalJson(recoverySnapshot);
+        updateRecoveryId = _newLocalIdentityId();
+        await transaction.insert(_updateRecoveryTable, {
+          'recovery_id': updateRecoveryId,
+          'module_id': moduleId,
+          'from_version': current.version,
+          'to_version': bundle.version,
+          'snapshot_json': recoveryJson,
+          'content_sha256': sha256
+              .convert(utf8.encode(recoveryJson))
+              .toString(),
+          'created_at_utc': now,
+        });
         await transaction.update(
           _extensionsTable,
           {
             'display_name': displayName,
             'description': description,
             'version': bundle.version,
+            'state': ExtensionState.active.databaseValue,
             'dependencies_json': canonicalJson(dependencies),
             'reports_json': incomingReports,
             'print_formats_json': incomingPrintFormats,
             'installed_bundle_json': canonicalJson(bundle.toJson()),
+            'installation_state': 'INSTALLED',
             'updated_at_utc': now,
           },
           where: 'module_id = ?',
@@ -1667,13 +3460,33 @@ class LocalExtensionStore {
           final previousDefinition = DocTypeDefinition.fromJson(
             _effectiveDocTypeMetadata(previous, customFields),
           );
-          await _migrateLocalRecords(
+          final nextDefinition = DocTypeDefinition.fromJson(
+            _effectiveDocTypeMetadata(entry.value, customFields),
+          );
+          final migrationPath = _migrationPath(
+            nextDefinition,
+            fromVersion: previousDefinition.schemaVersion,
+            toVersion: nextDefinition.schemaVersion,
+          );
+          await _validateMigrationHistory(
+            transaction,
+            definition: nextDefinition,
+            installedVersion: previousDefinition.schemaVersion,
+            targetVersion: nextDefinition.schemaVersion,
+          );
+          final migratedCounts = await _migrateLocalRecords(
             transaction,
             previousDefinition: previousDefinition,
-            nextDefinition: DocTypeDefinition.fromJson(
-              _effectiveDocTypeMetadata(entry.value, customFields),
-            ),
+            nextDefinition: nextDefinition,
             now: now,
+          );
+          await _recordSchemaMigrations(
+            transaction,
+            moduleId: moduleId,
+            docTypeName: entry.key,
+            path: migrationPath,
+            migratedCounts: migratedCounts,
+            appliedAtUtc: now,
           );
           await transaction.update(
             _docTypesTable,
@@ -1685,6 +3498,36 @@ class LocalExtensionStore {
             whereArgs: [moduleId, entry.key],
           );
         }
+      }
+      if (updateRecoveryId != null) {
+        final rows = await transaction.query(
+          _updateRecoveryTable,
+          columns: const ['snapshot_json'],
+          where: 'recovery_id = ?',
+          whereArgs: [updateRecoveryId],
+          limit: 1,
+        );
+        if (rows.length != 1) {
+          throw const ExtensionStoreException(
+            'UPDATE_RECOVERY_POINT_MISSING',
+            'The update recovery point could not be finalized.',
+          );
+        }
+        final recoverySnapshot = Map<String, dynamic>.from(
+          _decodeMap(rows.single['snapshot_json']),
+        )..['updatedState'] = await _currentUpdateState(transaction, moduleId);
+        final recoveryJson = canonicalJson(recoverySnapshot);
+        await transaction.update(
+          _updateRecoveryTable,
+          {
+            'snapshot_json': recoveryJson,
+            'content_sha256': sha256
+                .convert(utf8.encode(recoveryJson))
+                .toString(),
+          },
+          where: 'recovery_id = ?',
+          whereArgs: [updateRecoveryId],
+        );
       }
     });
   }
@@ -1765,15 +3608,34 @@ class LocalExtensionStore {
       whereArgs: [moduleId],
       orderBy: 'doctype_name COLLATE NOCASE',
     );
+    final customizationRows = await _database.query(
+      _customizationsTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      orderBy: 'customization_id ASC',
+    );
+    final effectiveByName = <String, Map<String, dynamic>>{};
+    if (customizationRows.any((row) => row['enabled'] == 1)) {
+      final effective = await _composeCustomizationRows(
+        await readInstalledBundle(moduleId),
+        customizationRows,
+      );
+      effectiveByName.addEntries(
+        effective.docTypeJson.map(
+          (item) => MapEntry(item['name'] as String, item),
+        ),
+      );
+    }
     return List.unmodifiable(
       rows.map((row) {
+        final name = row['doctype_name']! as String;
         final customFields = _customFieldsFromStorage(
           row[_customFieldsJsonColumn],
           moduleId: moduleId,
-          docTypeName: row['doctype_name']! as String,
+          docTypeName: name,
         );
         return _effectiveDocTypeMetadata(
-          _decodeMap(row['metadata_json']),
+          effectiveByName[name] ?? _decodeMap(row['metadata_json']),
           customFields,
         );
       }),
@@ -1794,16 +3656,223 @@ class LocalExtensionStore {
       limit: 1,
     );
     if (rows.isEmpty) return null;
+    final customizationRows = await _database.query(
+      _customizationsTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      orderBy: 'customization_id ASC',
+    );
+    final overlaid = customizationRows.any((row) => row['enabled'] == 1)
+        ? (await _composeCustomizationRows(
+                await readInstalledBundle(moduleId),
+                customizationRows,
+              )).docTypeJson
+              .where((item) => item['name'] == docTypeName)
+              .firstOrNull
+        : null;
     final customFields = _customFieldsFromStorage(
       rows.single[_customFieldsJsonColumn],
       moduleId: moduleId,
       docTypeName: docTypeName,
     );
     return _effectiveDocTypeMetadata(
-      _decodeMap(rows.single['metadata_json']),
+      overlaid ?? _decodeMap(rows.single['metadata_json']),
       customFields,
     );
   }
+
+  Future<List<LocalSchemaMigrationHistoryEntry>> listSchemaMigrationHistory(
+    String moduleId,
+    String docTypeName,
+  ) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
+    final rows = await _database.query(
+      _schemaMigrationHistoryTable,
+      where: 'module_id = ? AND doctype_name = ?',
+      whereArgs: [moduleId, docTypeName],
+      orderBy: 'from_version ASC',
+    );
+    return List.unmodifiable(
+      rows.map(LocalSchemaMigrationHistoryEntry.fromRow),
+    );
+  }
+
+  Future<LocalSchemaChangePreview> previewDocTypeUpgrade(
+    Map<String, dynamic> metadata,
+  ) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    final input = jsonDecode(jsonEncode(metadata)) as Map<String, dynamic>;
+    final next = DocTypeDefinition.fromJson(input);
+    _validateDefinition(next);
+    final oldRows = await _database.query(
+      _docTypesTable,
+      columns: const ['metadata_json', _customFieldsJsonColumn],
+      where: 'module_id = ? AND doctype_name = ?',
+      whereArgs: [next.moduleId, next.name],
+      limit: 1,
+    );
+    if (oldRows.isEmpty) {
+      return LocalSchemaChangePreview(
+        currentVersion: null,
+        nextVersion: next.schemaVersion,
+        recordCount: 0,
+        changedRecordCount: 0,
+        addedFields: next.fields.map((field) => field.name).toList(),
+        renamedFields: const [],
+        removedFields: const [],
+        typeChanges: const [],
+        constraintChanges: const [],
+        blockingReasons: const [],
+      );
+    }
+
+    final previousBase = _decodeMap(oldRows.single['metadata_json']);
+    final previousCustomFields = _customFieldsFromStorage(
+      oldRows.single[_customFieldsJsonColumn],
+      moduleId: next.moduleId,
+      docTypeName: next.name,
+    );
+    final previous = DocTypeDefinition.fromJson(
+      _effectiveDocTypeMetadata(previousBase, previousCustomFields),
+    );
+    final renamed = <String, String>{
+      for (final migration in next.migrations)
+        if (migration.fromVersion >= previous.schemaVersion &&
+            migration.toVersion <= next.schemaVersion)
+          for (final step in migration.steps)
+            if (step.operation == 'renameField') step.from!: step.to!,
+    };
+    final previousByName = {
+      for (final field in previous.fields) field.name: field,
+    };
+    final nextByName = {for (final field in next.fields) field.name: field};
+    final added = next.fields
+        .map((field) => field.name)
+        .where(
+          (name) =>
+              !previousByName.containsKey(name) && !renamed.containsValue(name),
+        )
+        .toList(growable: false);
+    final removed = previous.fields
+        .map((field) => field.name)
+        .where(
+          (name) => !nextByName.containsKey(name) && !renamed.containsKey(name),
+        )
+        .toList(growable: false);
+    final renameChanges = renamed.entries
+        .map((entry) => '${entry.key} → ${entry.value}')
+        .toList(growable: false);
+    final typeChanges = <String>[];
+    final constraintChanges = <String>[];
+    for (final old in previous.fields) {
+      final targetName = renamed[old.name] ?? old.name;
+      final updated = nextByName[targetName];
+      if (updated == null) continue;
+      if (old.type != updated.type || old.referenceTo != updated.referenceTo) {
+        final priorType = old.referenceTo == null
+            ? old.type
+            : '${old.type}(${old.referenceTo})';
+        final nextType = updated.referenceTo == null
+            ? updated.type
+            : '${updated.type}(${updated.referenceTo})';
+        typeChanges.add('$targetName: $priorType → $nextType');
+      } else if (canonicalJson(_fieldSchemaShape(old)) !=
+          canonicalJson(_fieldSchemaShape(updated))) {
+        constraintChanges.add(
+          '$targetName: field constraints or defaults changed',
+        );
+      }
+    }
+
+    final blockers = <String>[];
+    final structuralChanges =
+        added.isNotEmpty ||
+        renamed.isNotEmpty ||
+        removed.isNotEmpty ||
+        typeChanges.isNotEmpty ||
+        constraintChanges.isNotEmpty;
+    if (structuralChanges && next.schemaVersion <= previous.schemaVersion) {
+      blockers.add(
+        'SCHEMA_VERSION_REQUIRED: a saved schema change must increase its version.',
+      );
+    }
+    try {
+      _validateNonDestructiveUpgrade(previous, next);
+      _migrationPath(
+        next,
+        fromVersion: previous.schemaVersion,
+        toVersion: next.schemaVersion,
+      );
+      await _validateMigrationHistory(
+        _database,
+        definition: next,
+        installedVersion: previous.schemaVersion,
+        targetVersion: next.schemaVersion,
+      );
+    } on ExtensionStoreException catch (error) {
+      blockers.add('${error.code}: ${error.message}');
+    }
+    final recordRows = await _database.query(
+      _recordsTable,
+      columns: const ['data_json', 'schema_version'],
+      where: 'module_id = ? AND doctype_name = ?',
+      whereArgs: [next.moduleId, next.name],
+    );
+    var changedRecords = 0;
+    var invalidRecords = 0;
+    for (final record in recordRows) {
+      try {
+        final values = applyDocTypeMigrations(
+          _decodeMap(record['data_json']),
+          next.migrations,
+          fromVersion: record['schema_version']! as int,
+          toVersion: next.schemaVersion,
+        );
+        _validatePayload(next, values);
+        if (canonicalJson(values) != record['data_json']) changedRecords++;
+      } on Object catch (error) {
+        invalidRecords++;
+        if (blockers.length < 3) blockers.add(error.toString());
+      }
+    }
+    if (invalidRecords > 0) {
+      blockers.insert(
+        0,
+        '$invalidRecords existing record(s) would fail validation.',
+      );
+    }
+    return LocalSchemaChangePreview(
+      currentVersion: previous.schemaVersion,
+      nextVersion: next.schemaVersion,
+      recordCount: recordRows.length,
+      changedRecordCount: changedRecords,
+      addedFields: added,
+      renamedFields: renameChanges,
+      removedFields: removed,
+      typeChanges: typeChanges,
+      constraintChanges: constraintChanges,
+      blockingReasons: List.unmodifiable(blockers),
+    );
+  }
+
+  Map<String, Object?> _fieldSchemaShape(FieldDefinition field) => {
+    'type': field.type,
+    'required': field.required,
+    'minLength': field.minLength,
+    'maxLength': field.maxLength,
+    'minValue': field.minValue,
+    'maxValue': field.maxValue,
+    'precision': field.precision,
+    'pattern': field.pattern,
+    'default': field.defaultValue,
+    'defaultContext': field.defaultContext,
+    'readOnly': field.readOnly,
+    'referenceTo': field.referenceTo,
+    'childName': field.childDocType?.name,
+    'calculation': field.calculation?.type,
+  };
 
   Future<void> saveDocType(Map<String, dynamic> metadata) async {
     _ensureOpen();
@@ -1889,6 +3958,19 @@ class LocalExtensionStore {
     required String now,
   }) async {
     final moduleId = definition.moduleId;
+    final activeOverlays = await transaction.query(
+      _customizationsTable,
+      where: 'module_id = ? AND enabled = 1',
+      whereArgs: [moduleId],
+      limit: 1,
+    );
+    if (activeOverlays.isNotEmpty) {
+      throw const ExtensionStoreException(
+        'CUSTOMIZATION_REBASE_REQUIRED',
+        'Disable active customization overlays before changing base metadata.',
+      );
+    }
+    await _validateStoredHierarchyGraph(transaction, definition);
     final extensions = await transaction.query(
       _extensionsTable,
       where: 'module_id = ?',
@@ -2082,12 +4164,32 @@ class LocalExtensionStore {
         );
         final previousForUpgrade = DocTypeDefinition.fromJson(retainedPrevious);
         _validateNonDestructiveUpgrade(previousForUpgrade, nextDefinition);
-        await _migrateLocalRecords(
+        final migrationPath = _migrationPath(
+          nextDefinition,
+          fromVersion: previousForUpgrade.schemaVersion,
+          toVersion: nextDefinition.schemaVersion,
+        );
+        await _validateMigrationHistory(
+          transaction,
+          definition: nextDefinition,
+          installedVersion: previousForUpgrade.schemaVersion,
+          targetVersion: nextDefinition.schemaVersion,
+        );
+        final migratedCounts = await _migrateLocalRecords(
           transaction,
           previousDefinition: previousForUpgrade,
           nextDefinition: nextDefinition,
           now: now,
         );
+        await _recordSchemaMigrations(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: definition.name,
+          path: migrationPath,
+          migratedCounts: migratedCounts,
+          appliedAtUtc: now,
+        );
+        await _validateStoredHierarchyGraph(transaction, nextDefinition);
         await _validateExistingUniqueConstraints(transaction, nextDefinition);
         final module = LocalExtension.fromRow(extensions.single);
         await transaction.update(
@@ -2607,6 +4709,12 @@ class LocalExtensionStore {
       );
       if (module.isEmpty) throw StateError('Unknown extension: $moduleId');
       final extension = LocalExtension.fromRow(module.single);
+      if (!extension.isInstalled) {
+        throw const ExtensionStoreException(
+          'APPLICATION_UNINSTALLED',
+          'Import the local package to reinstall this application before activation.',
+        );
+      }
       await _validateDependenciesActive(transaction, extension.dependencies);
       final definitions = await transaction.query(
         _docTypesTable,
@@ -2625,6 +4733,7 @@ class LocalExtensionStore {
           _decodeMap(row['metadata_json']),
         );
         await _validateExistingUniqueConstraints(transaction, definition);
+        await _validateStoredHierarchyGraph(transaction, definition);
         if (definition.namingSeries != null) {
           await _validateNumberingHistory(
             transaction,
@@ -2671,6 +4780,34 @@ class LocalExtensionStore {
     });
   }
 
+  /// Uninstalls runtime/navigation access while retaining application metadata,
+  /// schemas and records for a compatible package reinstall.
+  Future<void> uninstall(String moduleId) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    await _runLocalWriteTransaction((transaction) async {
+      final modules = await transaction.query(
+        _extensionsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+        limit: 1,
+      );
+      if (modules.isEmpty) throw StateError('Unknown extension: $moduleId');
+      if (modules.single['installation_state'] == 'UNINSTALLED') return;
+      await _ensureNoDependents(transaction, moduleId);
+      await transaction.update(
+        _extensionsTable,
+        {
+          'state': ExtensionState.disabled.databaseValue,
+          'installation_state': 'UNINSTALLED',
+          'updated_at_utc': _now(),
+        },
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+    });
+  }
+
   Future<void> remove(String moduleId) async {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.manage');
@@ -2689,6 +4826,100 @@ class LocalExtensionStore {
         whereArgs: [moduleId],
       );
       if (deleted == 0) throw StateError('Unknown extension: $moduleId');
+    });
+  }
+
+  Future<LocalExtensionRemovalImpact> previewExtensionRemoval(
+    String moduleId,
+  ) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    return _database.transaction((transaction) async {
+      final rows = await transaction.query(
+        _extensionsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+        limit: 1,
+      );
+      if (rows.isEmpty) throw StateError('Unknown extension: $moduleId');
+      final extension = LocalExtension.fromRow(rows.single);
+      final all = await transaction.query(
+        _extensionsTable,
+        columns: const ['module_id', 'dependencies_json'],
+      );
+      final dependents =
+          all
+              .where(
+                (row) => _decodeDependencies(
+                  row['dependencies_json']! as String,
+                ).containsKey(moduleId),
+              )
+              .map((row) => row['module_id']! as String)
+              .toList()
+            ..sort();
+      Future<int> count(String table) async =>
+          (await transaction.rawQuery(
+                'SELECT COUNT(*) FROM $table WHERE module_id = ?',
+                [moduleId],
+              )).single.values.single
+              as int;
+      return LocalExtensionRemovalImpact(
+        moduleId: moduleId,
+        version: extension.version,
+        state: extension.state,
+        recordCount: await _countRecords(transaction, moduleId),
+        schemaHistoryCount: await count(_schemaMigrationHistoryTable),
+        recoveryPointCount: await count(_updateRecoveryTable),
+        releasedVersionCount: await count(_extensionVersionsTable),
+        dependentModuleIds: List.unmodifiable(dependents),
+      );
+    });
+  }
+
+  /// Destructively purges business records only after an explicit confirmation.
+  /// The caller must first create and verify a complete workspace archive.
+  Future<int> purgeExtensionRecords(
+    String moduleId, {
+    required bool confirmed,
+    required int expectedRecordCount,
+  }) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    if (!confirmed) {
+      throw const ExtensionStoreException(
+        'PURGE_CONFIRMATION_REQUIRED',
+        'Explicit confirmation is required to purge local application records.',
+      );
+    }
+    return _runLocalWriteTransaction((transaction) async {
+      final rows = await transaction.query(
+        _extensionsTable,
+        columns: const ['state'],
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+        limit: 1,
+      );
+      if (rows.isEmpty) throw StateError('Unknown extension: $moduleId');
+      if (rows.single['state'] == ExtensionState.active.databaseValue) {
+        throw const ExtensionStoreException(
+          'DISABLE_BEFORE_PURGE',
+          'Disable the application before purging its local records.',
+        );
+      }
+      await _ensureNoDependents(transaction, moduleId);
+      final count = await _countRecords(transaction, moduleId);
+      if (count != expectedRecordCount) {
+        throw const ExtensionStoreException(
+          'REMOVAL_IMPACT_CHANGED',
+          'Application data changed after the removal impact was reviewed.',
+        );
+      }
+      await transaction.delete(
+        _recordsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+      return count;
     });
   }
 
@@ -2738,7 +4969,10 @@ class LocalExtensionStore {
       final definition = DocTypeDefinition.fromJson(metadata);
       _requireOperation(definition, 'create');
       final creationTime = _clock();
-      final storedValues = definition.applyDefaults(values, now: creationTime);
+      var storedValues = definition.applyDefaults(values, now: creationTime);
+      if (enforceLocalIdentity) {
+        storedValues = _assignChildRowIdentities(definition, storedValues);
+      }
       if (definition.fields.any(
         (field) =>
             field.readOnly &&
@@ -2766,6 +5000,13 @@ class LocalExtensionStore {
       }
       _validatePayload(definition, storedValues);
       await _validateReferences(transaction, definition, storedValues, scope);
+      await _validateHierarchyCandidate(
+        transaction,
+        definition,
+        recordId: recordId,
+        scope: scope,
+        values: storedValues,
+      );
       await _validateUniqueConstraints(
         transaction,
         definition,
@@ -2904,6 +5145,13 @@ class LocalExtensionStore {
           'The record is at revision ${current.revision}; reload before saving.',
         );
       }
+      if (enforceLocalIdentity) {
+        values = _assignChildRowIdentities(
+          definition,
+          values,
+          existingValues: current.values,
+        );
+      }
       if (definition.fields.any(
         (field) =>
             field.readOnly &&
@@ -2943,6 +5191,13 @@ class LocalExtensionStore {
       // Cross-field rules must see the full persisted record before a read
       // mask removes values the caller is not allowed to inspect.
       _validatePayload(definition, completeCandidate, partial: true);
+      await _validateHierarchyCandidate(
+        transaction,
+        definition,
+        recordId: recordId,
+        scope: scope,
+        values: completeCandidate,
+      );
       if (effectiveReadMask case final readMask?) {
         mergedValues.removeWhere((field, _) => !readMask.contains(field));
       }
@@ -4160,8 +6415,25 @@ class LocalExtensionStore {
       moduleId: moduleId,
       docTypeName: docTypeName,
     );
+    final customizationRows = await transaction.query(
+      _customizationsTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      orderBy: 'customization_id ASC',
+    );
+    final activeCustomizations = customizationRows.any(
+      (row) => row['enabled'] == 1,
+    );
+    final overlaidMetadata = activeCustomizations
+        ? (await _composeCustomizationRows(
+                await _storedBaseBundle(transaction, moduleId),
+                customizationRows,
+              )).docTypeJson
+              .where((item) => item['name'] == docTypeName)
+              .firstOrNull
+        : null;
     return _effectiveDocTypeMetadata(
-      _decodeMap(rows.single['metadata_json']),
+      overlaidMetadata ?? _decodeMap(rows.single['metadata_json']),
       customFields,
     );
   }
@@ -4205,6 +6477,330 @@ class LocalExtensionStore {
         );
       }
     }
+  }
+
+  Future<Map<String, String?>> _loadHierarchyParents(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+    RecordScope scope,
+  ) async {
+    final conditions = <String>[
+      '''module_id = ? AND doctype_name = ? AND organization_id = ?
+        AND company_id = ? AND branch_id = ? AND is_deleted = 0''',
+    ];
+    if (enforceLocalIdentity) {
+      conditions.add(
+        "authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL",
+      );
+    }
+    final rows = await executor.query(
+      _recordsTable,
+      columns: const ['record_id', 'data_json'],
+      where: conditions.join(' AND '),
+      whereArgs: [
+        definition.moduleId,
+        definition.name,
+        scope.organizationId,
+        scope.companyId,
+        scope.branchId,
+      ],
+      limit: _maxHierarchyNodes + 1,
+    );
+    if (rows.length > _maxHierarchyNodes) {
+      throw const ExtensionStoreException(
+        'HIERARCHY_NODE_LIMIT',
+        'This hierarchy exceeds the supported traversal limit.',
+      );
+    }
+    final hierarchy = definition.hierarchy!;
+    final parents = <String, String?>{};
+    for (final row in rows) {
+      final recordId = row['record_id']! as String;
+      final values = _decodeMap(row['data_json']);
+      final parent = values[hierarchy.parentField];
+      if (parent != null && parent is! String) {
+        throw const ExtensionStoreException(
+          'INVALID_HIERARCHY',
+          'A stored hierarchy parent value is invalid.',
+        );
+      }
+      parents[recordId] = parent as String?;
+    }
+    return parents;
+  }
+
+  void _validateHierarchyGraph(
+    Map<String, String?> parents,
+    HierarchyDefinition hierarchy,
+  ) {
+    for (final recordId in parents.keys) {
+      final visited = <String>{};
+      var current = recordId;
+      var depth = 0;
+      while (true) {
+        if (!visited.add(current)) {
+          throw const ExtensionStoreException(
+            'HIERARCHY_CYCLE',
+            'The proposed hierarchy contains a cycle.',
+          );
+        }
+        depth++;
+        if (depth > hierarchy.maxDepth) {
+          throw const ExtensionStoreException(
+            'HIERARCHY_DEPTH_EXCEEDED',
+            'The proposed hierarchy exceeds its declared maximum depth.',
+          );
+        }
+        final parent = parents[current];
+        if (parent == null) break;
+        if (!parents.containsKey(parent)) {
+          throw const ExtensionStoreException(
+            'INVALID_HIERARCHY_PARENT',
+            'A hierarchy parent is missing or outside this scope.',
+          );
+        }
+        current = parent;
+      }
+    }
+  }
+
+  Future<void> _validateHierarchyCandidate(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition, {
+    required String recordId,
+    required RecordScope scope,
+    required Map<String, dynamic> values,
+  }) async {
+    final hierarchy = definition.hierarchy;
+    if (hierarchy == null) return;
+    final parents = await _loadHierarchyParents(executor, definition, scope);
+    if (!parents.containsKey(recordId)) parents[recordId] = null;
+    final parent = values[hierarchy.parentField];
+    if (parent != null && parent is! String) {
+      throw const ExtensionStoreException(
+        'INVALID_HIERARCHY_PARENT',
+        'Choose a valid parent record or leave the record at the root.',
+      );
+    }
+    parents[recordId] = parent as String?;
+    _validateHierarchyGraph(parents, hierarchy);
+  }
+
+  Future<void> _validateStoredHierarchyGraph(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+  ) async {
+    final hierarchy = definition.hierarchy;
+    if (hierarchy == null) return;
+    final scopes = await executor.rawQuery(
+      '''SELECT DISTINCT organization_id, company_id, branch_id
+        FROM $_recordsTable WHERE module_id = ? AND doctype_name = ?
+        AND is_deleted = 0 LIMIT ?''',
+      [definition.moduleId, definition.name, _maxHierarchyNodes + 1],
+    );
+    if (scopes.length > _maxHierarchyNodes) {
+      throw const ExtensionStoreException(
+        'HIERARCHY_SCOPE_LIMIT',
+        'This DocType has too many scopes for hierarchy validation.',
+      );
+    }
+    for (final row in scopes) {
+      final scope = RecordScope(
+        organizationId: row['organization_id']! as String,
+        companyId: row['company_id']! as String,
+        branchId: row['branch_id']! as String,
+      );
+      final parents = await _loadHierarchyParents(executor, definition, scope);
+      _validateHierarchyGraph(parents, hierarchy);
+    }
+  }
+
+  /// Returns stable, scope-local descendants in breadth-first order.
+  Future<List<LocalExtensionRecord>> getHierarchyDescendants({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    Set<String>? readableFields,
+  }) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.records.read');
+    scope.validate();
+    final definition = DocTypeDefinition.fromJson(
+      await _loadActiveDocType(_database, moduleId, docTypeName),
+    );
+    _requireOperation(definition, 'read');
+    final hierarchy = definition.hierarchy;
+    if (hierarchy == null) {
+      throw const ExtensionStoreException(
+        'HIERARCHY_NOT_CONFIGURED',
+        'This DocType has no declared hierarchy.',
+      );
+    }
+    final parents = await _loadHierarchyParents(_database, definition, scope);
+    _validateHierarchyGraph(parents, hierarchy);
+    if (!parents.containsKey(recordId)) {
+      throw const ExtensionStoreException(
+        'RECORD_NOT_FOUND',
+        'The hierarchy root is not available in this scope.',
+      );
+    }
+    final children = <String, List<String>>{};
+    for (final entry in parents.entries) {
+      final parent = entry.value;
+      if (parent != null) (children[parent] ??= []).add(entry.key);
+    }
+    for (final items in children.values) {
+      items.sort();
+    }
+    final descendants = <String>[];
+    final queue = <String>[recordId];
+    for (var index = 0; index < queue.length; index++) {
+      final current = queue[index];
+      for (final child in children[current] ?? const <String>[]) {
+        descendants.add(child);
+        queue.add(child);
+      }
+      if (queue.length > _maxHierarchyNodes) {
+        throw const ExtensionStoreException(
+          'HIERARCHY_NODE_LIMIT',
+          'This hierarchy exceeds the supported traversal limit.',
+        );
+      }
+    }
+    if (descendants.isEmpty) return const [];
+    final recordConditions = <String>[
+      'module_id = ? AND doctype_name = ? AND organization_id = ? '
+          'AND company_id = ? AND branch_id = ? AND is_deleted = 0',
+    ];
+    if (enforceLocalIdentity) {
+      recordConditions.add(
+        "authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL",
+      );
+    }
+    final rows = await _database.query(
+      _recordsTable,
+      where: recordConditions.join(' AND '),
+      whereArgs: [
+        moduleId,
+        docTypeName,
+        scope.organizationId,
+        scope.companyId,
+        scope.branchId,
+      ],
+      limit: _maxHierarchyNodes + 1,
+    );
+    if (rows.length > _maxHierarchyNodes) {
+      throw const ExtensionStoreException(
+        'HIERARCHY_NODE_LIMIT',
+        'This hierarchy exceeds the supported traversal limit.',
+      );
+    }
+    final scopedRows = {
+      for (final row in rows) row['record_id'] as String: row,
+    };
+    final byId = {
+      for (final id in descendants)
+        if (scopedRows[id] != null) id: scopedRows[id]!,
+    };
+    final visibleFields =
+        readableFields ??
+        definition.fields
+            .where((field) => field.readPermission == null)
+            .map((field) => field.name)
+            .toSet();
+    return List.unmodifiable([
+      for (final id in descendants)
+        if (byId[id] case final row?)
+          _projectHierarchyRecord(
+            LocalExtensionRecord.fromRow(row),
+            visibleFields,
+          ),
+    ]);
+  }
+
+  /// Returns only parent choices whose resulting tree remains valid.
+  Future<List<LocalExtensionRecord>> listHierarchyParentCandidates({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String? currentRecordId,
+  }) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.records.read');
+    scope.validate();
+    final definition = DocTypeDefinition.fromJson(
+      await _loadActiveDocType(_database, moduleId, docTypeName),
+    );
+    _requireOperation(definition, 'read');
+    final hierarchy = definition.hierarchy;
+    if (hierarchy == null) {
+      throw const ExtensionStoreException(
+        'HIERARCHY_NOT_CONFIGURED',
+        'This DocType has no declared hierarchy.',
+      );
+    }
+    final parents = await _loadHierarchyParents(_database, definition, scope);
+    _validateHierarchyGraph(parents, hierarchy);
+    var candidateId = currentRecordId ?? _newLocalIdentityId();
+    while (currentRecordId == null && parents.containsKey(candidateId)) {
+      candidateId = _newLocalIdentityId();
+    }
+    final records = await listRecords(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+      limit: 1000,
+    );
+    final result = <LocalExtensionRecord>[];
+    for (final record in records) {
+      if (record.recordId == currentRecordId) continue;
+      final proposed = Map<String, String?>.of(parents)
+        ..[candidateId] = record.recordId;
+      try {
+        _validateHierarchyGraph(proposed, hierarchy);
+        result.add(record);
+      } on ExtensionStoreException catch (error) {
+        if (!{
+          'HIERARCHY_CYCLE',
+          'HIERARCHY_DEPTH_EXCEEDED',
+          'INVALID_HIERARCHY_PARENT',
+        }.contains(error.code)) {
+          rethrow;
+        }
+      }
+    }
+    return List.unmodifiable(result);
+  }
+
+  LocalExtensionRecord _projectHierarchyRecord(
+    LocalExtensionRecord record,
+    Set<String> readableFields,
+  ) {
+    final values = Map<String, dynamic>.of(record.values)
+      ..removeWhere((field, _) => !readableFields.contains(field));
+    return LocalExtensionRecord(
+      recordId: record.recordId,
+      moduleId: record.moduleId,
+      docTypeName: record.docTypeName,
+      scope: record.scope,
+      schemaVersion: record.schemaVersion,
+      revision: record.revision,
+      values: Map.unmodifiable(values),
+      updatedAtUtc: record.updatedAtUtc,
+      hostRevision: record.hostRevision,
+      pendingCommandId: record.pendingCommandId,
+      authorityState: record.authorityState,
+      conflictRevision: record.conflictRevision,
+      conflictValues: record.conflictValues == null
+          ? null
+          : Map.unmodifiable(
+              Map<String, dynamic>.of(record.conflictValues!)
+                ..removeWhere((field, _) => !readableFields.contains(field)),
+            ),
+      readableFields: readableFields,
+      writableFields: record.writableFields,
+    );
   }
 
   void _validateDefinition(DocTypeDefinition definition) {
@@ -4280,7 +6876,117 @@ class LocalExtensionStore {
     }
   }
 
-  Future<void> _migrateLocalRecords(
+  List<DocTypeMigration> _migrationPath(
+    DocTypeDefinition definition, {
+    required int fromVersion,
+    required int toVersion,
+  }) {
+    final path =
+        definition.migrations
+            .where(
+              (migration) =>
+                  migration.fromVersion >= fromVersion &&
+                  migration.toVersion <= toVersion,
+            )
+            .toList()
+          ..sort(
+            (left, right) => left.fromVersion.compareTo(right.fromVersion),
+          );
+    var cursor = fromVersion;
+    for (final migration in path) {
+      if (migration.fromVersion != cursor) {
+        throw const ExtensionStoreException(
+          'INVALID_MIGRATION_CHAIN',
+          'Migration path has a gap.',
+        );
+      }
+      cursor = migration.toVersion;
+    }
+    if (cursor != toVersion) {
+      if (path.isEmpty && toVersion == fromVersion + 1) {
+        return [
+          DocTypeMigration(
+            fromVersion: fromVersion,
+            toVersion: toVersion,
+            steps: const [],
+          ),
+        ];
+      }
+      throw const ExtensionStoreException(
+        'INVALID_MIGRATION_CHAIN',
+        'Migration path does not reach the target schema version.',
+      );
+    }
+    return path;
+  }
+
+  String _migrationChecksum(DocTypeMigration migration) =>
+      sha256.convert(utf8.encode(canonicalJson(migration.toJson()))).toString();
+
+  Future<void> _validateMigrationHistory(
+    DatabaseExecutor executor, {
+    required DocTypeDefinition definition,
+    required int installedVersion,
+    required int targetVersion,
+  }) async {
+    final rows = await executor.query(
+      _schemaMigrationHistoryTable,
+      where: 'module_id = ? AND doctype_name = ?',
+      whereArgs: [definition.moduleId, definition.name],
+      orderBy: 'from_version ASC',
+    );
+    for (final row in rows) {
+      final from = row['from_version']! as int;
+      final to = row['to_version']! as int;
+      DocTypeMigration? declaration;
+      for (final migration in definition.migrations) {
+        if (migration.fromVersion == from && migration.toVersion == to) {
+          declaration = migration;
+          break;
+        }
+      }
+      declaration ??= DocTypeMigration(
+        fromVersion: from,
+        toVersion: to,
+        steps: const [],
+      );
+      if (_migrationChecksum(declaration) != row['checksum']) {
+        throw ExtensionStoreException(
+          'MIGRATION_CHECKSUM_MISMATCH',
+          'The declared migration $from → $to does not match the applied migration history.',
+        );
+      }
+      if (from >= installedVersion && to <= targetVersion) {
+        throw ExtensionStoreException(
+          'MIGRATION_ALREADY_APPLIED',
+          'Migration $from → $to already exists in history and cannot be applied again.',
+        );
+      }
+    }
+  }
+
+  Future<void> _recordSchemaMigrations(
+    DatabaseExecutor executor, {
+    required String moduleId,
+    required String docTypeName,
+    required List<DocTypeMigration> path,
+    required Map<int, int> migratedCounts,
+    required String appliedAtUtc,
+  }) async {
+    for (final migration in path) {
+      await executor.insert(_schemaMigrationHistoryTable, {
+        'module_id': moduleId,
+        'doctype_name': docTypeName,
+        'from_version': migration.fromVersion,
+        'to_version': migration.toVersion,
+        'checksum': _migrationChecksum(migration),
+        'record_count': migratedCounts[migration.fromVersion] ?? 0,
+        'applied_at_utc': appliedAtUtc,
+      });
+    }
+  }
+
+  Future<Map<int, int>> _migrateLocalRecords(
     DatabaseExecutor executor, {
     required DocTypeDefinition previousDefinition,
     required DocTypeDefinition nextDefinition,
@@ -4298,6 +7004,12 @@ class LocalExtensionStore {
       ],
       where: 'module_id = ? AND doctype_name = ?',
       whereArgs: [previousDefinition.moduleId, previousDefinition.name],
+    );
+    final migratedCounts = <int, int>{};
+    final migrationPath = _migrationPath(
+      nextDefinition,
+      fromVersion: previousDefinition.schemaVersion,
+      toVersion: nextDefinition.schemaVersion,
     );
     final hasTransformations = nextDefinition.migrations.any(
       (migration) => migration.steps.isNotEmpty,
@@ -4320,6 +7032,15 @@ class LocalExtensionStore {
 
     for (final row in rows) {
       final fromVersion = row['schema_version']! as int;
+      for (final migration in migrationPath) {
+        if (fromVersion <= migration.fromVersion) {
+          migratedCounts.update(
+            migration.fromVersion,
+            (count) => count + 1,
+            ifAbsent: () => 1,
+          );
+        }
+      }
       Map<String, dynamic> values;
       try {
         values = applyDocTypeMigrations(
@@ -4351,6 +7072,7 @@ class LocalExtensionStore {
         whereArgs: [row['record_id']],
       );
     }
+    return migratedCounts;
   }
 
   Future<void> _validateDependencyTargets(
@@ -4427,12 +7149,13 @@ class LocalExtensionStore {
     for (final entry in dependencies.entries) {
       final rows = await executor.query(
         _extensionsTable,
-        columns: const ['version', 'state'],
+        columns: const ['version', 'state', 'installation_state'],
         where: 'module_id = ?',
         whereArgs: [entry.key],
         limit: 1,
       );
       if (rows.isEmpty ||
+          rows.single['installation_state'] == 'UNINSTALLED' ||
           rows.single['state'] != ExtensionState.active.databaseValue) {
         throw ExtensionStoreException(
           'DEPENDENCY_NOT_ACTIVE',

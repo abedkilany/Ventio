@@ -6,6 +6,9 @@ import 'safe_text_pattern.dart';
 final RegExp _docTypeIdentifier = RegExp(r'^[A-Z][A-Za-z0-9_]*$');
 final RegExp _docFieldIdentifier = RegExp(r'^[a-z][A-Za-z0-9_]*$');
 const maxRowsPerTableField = 500;
+
+/// Reserved local metadata key for a stable owned child-row identity.
+const childRowIdentityKey = '__ventio_child_row_id';
 const currentDateDefaultContext = 'currentDate';
 
 String _formatDefaultDate(DateTime value) => [
@@ -418,8 +421,18 @@ class FieldDefinition {
             return 'INVALID_TABLE';
           }
           final child = childDocType;
+          if (child == null && row.containsKey(childRowIdentityKey)) {
+            return 'INVALID_TABLE';
+          }
           if (child != null) {
             final childValues = Map<String, dynamic>.from(row);
+            final rowIdentity = childValues.remove(childRowIdentityKey);
+            if (rowIdentity != null &&
+                (rowIdentity is! String ||
+                    rowIdentity.isEmpty ||
+                    rowIdentity.length > 64)) {
+              return 'INVALID_TABLE';
+            }
             if (childValues.keys
                 .toSet()
                 .difference(child.fieldNames)
@@ -888,6 +901,37 @@ class UniqueConstraintDefinition {
   }
 }
 
+class HierarchyDefinition {
+  const HierarchyDefinition({
+    required this.parentField,
+    required this.maxDepth,
+  });
+
+  final String parentField;
+  final int maxDepth;
+
+  factory HierarchyDefinition.fromJson(Map<String, dynamic> json) {
+    const keys = {'parentField', 'maxDepth'};
+    final parentField = requireString(json, 'parentField');
+    final maxDepth = requireInt(json, 'maxDepth', min: 1);
+    if (json.keys.toSet().difference(keys).isNotEmpty ||
+        keys.difference(json.keys.toSet()).isNotEmpty ||
+        !_docFieldIdentifier.hasMatch(parentField) ||
+        maxDepth > 32) {
+      throw const ContractError(
+        'INVALID_HIERARCHY',
+        'Hierarchy requires one declared parent reference and a maximum depth from 1 to 32.',
+      );
+    }
+    return HierarchyDefinition(parentField: parentField, maxDepth: maxDepth);
+  }
+
+  Map<String, dynamic> toJson() => {
+        'parentField': parentField,
+        'maxDepth': maxDepth,
+      };
+}
+
 class DocTypeDefinition {
   final String name;
   final String moduleId;
@@ -910,6 +954,7 @@ class DocTypeDefinition {
   final List<BusinessOperationDefinition> businessOperations;
   final List<CrossFieldValidationRule> crossFieldValidations;
   final List<UniqueConstraintDefinition> uniqueConstraints;
+  final HierarchyDefinition? hierarchy;
 
   const DocTypeDefinition({
     required this.name,
@@ -933,6 +978,7 @@ class DocTypeDefinition {
     this.businessOperations = const [],
     this.crossFieldValidations = const [],
     this.uniqueConstraints = const [],
+    this.hierarchy,
   })  : pageTitle = pageTitle ?? label,
         pageTitleKey = pageTitleKey ?? labelKey;
 
@@ -955,6 +1001,26 @@ class DocTypeDefinition {
     final fields = rawFields
         .map((field) => FieldDefinition.fromJson(requireMap(field, 'fields[]')))
         .toList();
+    final hierarchy = json['hierarchy'] == null
+        ? null
+        : HierarchyDefinition.fromJson(
+            requireMap(json['hierarchy'], 'hierarchy'),
+          );
+    if (hierarchy != null) {
+      final parentField = fields
+          .where((field) => field.name == hierarchy.parentField)
+          .toList(growable: false);
+      if (parentField.length != 1 ||
+          parentField.single.type != 'reference' ||
+          parentField.single.referenceTo != name ||
+          parentField.single.required ||
+          parentField.single.childDocType != null) {
+        throw const ContractError(
+          'INVALID_HIERARCHY',
+          'The hierarchy parent field must be one optional self-reference in the same DocType.',
+        );
+      }
+    }
     final rawCrossFieldRules = json['crossFieldValidations'];
     if (json.containsKey('crossFieldValidations') &&
         rawCrossFieldRules is! List) {
@@ -1277,6 +1343,7 @@ class DocTypeDefinition {
       businessOperations: List.unmodifiable(businessOperations),
       crossFieldValidations: List.unmodifiable(crossFieldValidations),
       uniqueConstraints: List.unmodifiable(uniqueConstraints),
+      hierarchy: hierarchy,
     );
   }
 

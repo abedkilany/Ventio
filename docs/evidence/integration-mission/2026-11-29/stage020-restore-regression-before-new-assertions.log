@@ -1,0 +1,9 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: round-trips packages, records, attachments, pending markers and owner setup
+00:09 +1: preflight rejects tampering, incompatible schema, unsafe and inaccessible paths
+00:13 +2: interrupted replacement recovers original databases and attachments
+00:19 +3: restored workspace gate requires setting owner credentials
+00:27 +4: (tearDownAll)
+00:27 +4: All tests passed!
+EXIT_CODE=0

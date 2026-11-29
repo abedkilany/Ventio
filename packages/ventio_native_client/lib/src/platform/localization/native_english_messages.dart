@@ -496,6 +496,11 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.description': 'Description',
   'native.ui.details_page_fields': 'Details page fields',
   'native.ui.device_lifecycle': 'Device lifecycle',
+  'native.ui.dependency_preview': 'Dependency preview',
+  'native.ui.dependency_preview_blocked':
+      'Resolve the listed dependency issues before activation.',
+  'native.ui.dependency_preview_ready':
+      'Ready for local activation in this order:',
   'native.ui.device_local_extension_copy': 'Device-local extension copy',
   'native.ui.device_model': 'Device model',
   'native.ui.discard_local_edits_and_use_host_version':
@@ -749,6 +754,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.each_doctype_creates_a_records_page_these_settings_control_its_navigatio':
       'Each DocType creates a records page. These settings control its navigation label, icon and order; access still follows the DocType permissions.',
   'native.ui.edit_extension_details': 'Edit extension details',
+  'native.ui.editable_draft_version': 'Editable draft · version {version}',
   'native.ui.edit_field': 'Edit field',
   'native.ui.edit_record': 'Edit record',
   'native.ui.edit_schema': 'Edit schema',
@@ -757,6 +763,14 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.existing_field_id': 'Existing field ID',
   'native.ui.existing_user_id': 'Existing user ID',
   'native.ui.export_declarative_package': 'Export declarative package',
+  'native.ui.installed_local_version':
+      'Active local version · {version}. Changes are not a release.',
+  'native.ui.local_version_released': 'Released local version {version}.',
+  'native.ui.no_released_versions': 'No released versions yet.',
+  'native.ui.release_local_version_confirmation':
+      'Ventio stores an immutable declarative snapshot on this device. This does not activate or install the application.',
+  'native.ui.release_local_version_title': 'Release version {version}?',
+  'native.ui.release_version': 'Release draft version',
   'native.ui.extensions_could_not_be_loaded': 'Extensions could not be loaded',
   'native.ui.fetch_the_latest_host_version_before_reviewing_this_conflict':
       'Fetch the latest Host version before reviewing this conflict.',
@@ -768,6 +782,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.generated_list_view': 'Generated list view',
   'native.ui.generated_list_preview_summary':
       'The list shows {count} configured {columns} and will support search and local filters when activated.',
+  'native.ui.preview_application': 'Preview application',
   'native.ui.host_authorization_required': 'Host authorization required',
   'native.ui.host_authoritative_records': 'Host-authoritative records',
   'native.ui.host_denied_list_query_body':
@@ -1019,6 +1034,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.ventio_framework': 'Ventio Framework',
   'native.ui.verify_host': 'Verify Host',
   'native.ui.version': 'Version',
+  'native.ui.version_history': 'Version history',
   'native.ui.value_at_least': 'Enter a value of at least {minimum}.',
   'native.ui.value_at_most': 'Enter a value no greater than {maximum}.',
   'native.ui.use_lowercase_namespaced_permission_key':
@@ -1271,6 +1287,10 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.extension_name': 'Name: {name}',
   'native.ui.document_types': 'Document types: {types}',
   'native.ui.minimum_platform_api': 'Minimum platform API: {version}',
+  'native.ui.platform_compatibility_requirement':
+      'Required platform API: {required}. Detected platform API: {detected}.',
+  'native.ui.platform_compatibility_blocked':
+      'This package requires a newer platform version and cannot be installed here.',
   'native.ui.extension_self_review_blocked':
       'You submitted this candidate. A different authorized administrator must review it.',
   'native.ui.disable_on_device': 'Disable on device',
