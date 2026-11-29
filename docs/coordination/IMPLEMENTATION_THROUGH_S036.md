@@ -38,7 +38,7 @@
 | S032 Customization Import/Export | IMPLEMENTED_WINDOWS_PENDING | S032-AC01–AC06 | `docs/verification/STAGE032_CUSTOMIZATION_IMPORT_EXPORT_ACCEPTANCE.md`; `docs/evidence/stage032/2026-11-29/` | Windows issue [#20](https://github.com/abedkilany/Ventio/issues/20) | `b8c40ce40032cd0ac1d855cfadde0d0cbaf6d4af` |
 | S033 Application Extension and Inheritance | IMPLEMENTED_WINDOWS_PENDING | S033-AC01–AC06 | `docs/verification/STAGE033_APPLICATION_EXTENSION_INHERITANCE_ACCEPTANCE.md`; `docs/evidence/stage033/2026-11-29/` | Windows issue [#21](https://github.com/abedkilany/Ventio/issues/21) | `afa3dcbe1b29f0624b91596ee8faa2f4df9dd2ce` |
 | S035 Application Templates | IMPLEMENTED_WINDOWS_PENDING | S035-AC01–AC05 | `docs/verification/STAGE035_APPLICATION_TEMPLATES_ACCEPTANCE.md`; `docs/evidence/stage035/2026-11-29/` | Windows issue [#22](https://github.com/abedkilany/Ventio/issues/22) | `411a79a315c78665c033eed076d692aaf5862325` |
-| S036 Application Cloning | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
+| S036 Application Cloning | IMPLEMENTED_WINDOWS_PENDING | S036-AC01–AC05 | `docs/verification/STAGE036_APPLICATION_CLONING_ACCEPTANCE.md`; `docs/evidence/stage036/2026-11-29/` | Windows issue [#23](https://github.com/abedkilany/Ventio/issues/23) | `2708acad1c5486aa0407392512192f3a0c295372` |
 
 ## Stage execution records
 
@@ -272,3 +272,13 @@ The authorized base is `4c27b9be664f1c7d585896af2c3a0413e04ad1db`. Its central `
 - **Windows:** `WINDOWS_VERIFICATION_PENDING`; targeted issue [#22](https://github.com/abedkilany/Ventio/issues/22).
 - **Limitations/later obligations:** one maintained starter is currently available; adding further definitions uses the same validated catalog API. S036 clones user packages independently of template instantiation.
 - **Stage checkpoint:** `411a79a315c78665c033eed076d692aaf5862325` (`feat(stage035): add reusable application templates`), pushed.
+
+### S036 — Application Cloning
+
+- **Status:** `IMPLEMENTED_WINDOWS_PENDING`; S036-AC01–AC05 passed focused Linux acceptance.
+- **Implementation:** clone preview and creation APIs validate a distinct target identity, remap application/DocType/field namespaces and localization/permission identifiers, preserve stable in-package relationship targets and external dependency constraints, and revalidate the full package before transactional persistence as a DRAFT. Business records are excluded. Clone preview explicitly reports separately stored S032/S033 overlays for transfer through their managed flow.
+- **Changed paths:** `packages/ventio_native_client/lib/src/application_manager/local_application_cloning.dart`, `packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart`, `packages/ventio_native_client/lib/src/application_builder/parts/extension_details.part.dart`, `packages/ventio_native_client/lib/ventio_native_client.dart`, and `packages/ventio_native_client/test/application_manager/stage036_application_cloning_test.dart`.
+- **Focused results:** from `packages/ventio_native_client`: `/workspace/.tools/flutter/bin/flutter test test/application_manager/stage036_application_cloning_test.dart --reporter expanded` — exit 0, 3 passed, 0 failed, 0 skipped; `/workspace/.tools/flutter/bin/flutter analyze --no-pub` — exit 0, no issues; `/workspace/.tools/dart/bin/dart format --output=none --set-exit-if-changed lib/src/application_manager/local_application_cloning.dart lib/src/platform/applications/local_application_service.dart lib/src/application_builder/parts/extension_details.part.dart lib/ventio_native_client.dart test/application_manager/stage036_application_cloning_test.dart` — exit 0, 5 formatted, 0 changed; `git diff --check` — exit 0, clean. Evidence: `docs/evidence/stage036/2026-11-29/focused-results.txt`.
+- **Windows:** `WINDOWS_VERIFICATION_PENDING`; issue [#23](https://github.com/abedkilany/Ventio/issues/23) records prerequisites, exact commands, expected assertions and source/test paths for Windows clone-flow, SQLite reopen and acceptance verification.
+- **Limitations/later obligations:** customization overlays are not silently copied into the cloned base and must be moved through S032/S033; business data is intentionally excluded. Windows checks remain pending. No comprehensive regression or Windows execution was started in this mission.
+- **Stage checkpoint:** `2708acad1c5486aa0407392512192f3a0c295372` (`feat(stage036): add safe application cloning`), pushed.
