@@ -151,6 +151,7 @@ class ExtensionBundle {
             'businessOperations',
             'crossFieldValidations',
             'uniqueConstraints',
+            'relationships',
             'ui',
             'migrations',
           },
@@ -283,6 +284,49 @@ class ExtensionBundle {
       }
       return _freezeMap(json);
     }).toList(growable: false);
+    final docTypeNames = docTypeJson.map((type) => type['name']).toSet();
+    for (final docType in docTypeJson) {
+      final rawRelationships = docType['relationships'];
+      if (rawRelationships == null) continue;
+      if (rawRelationships is! List || rawRelationships.length > 100) {
+        throw const ContractError(
+          'INVALID_RELATIONSHIP',
+          'A DocType may declare at most 100 relationships.',
+        );
+      }
+      final ids = <String>{};
+      for (final rawRelationship in rawRelationships) {
+        final relationship = requireMap(
+          rawRelationship,
+          'relationships[]',
+        );
+        _checkKeys(
+          relationship,
+          const {'id', 'name', 'targetDocType', 'cardinality', 'onDelete'},
+          'relationship',
+        );
+        final id = requireString(relationship, 'id');
+        final name = requireString(relationship, 'name');
+        final target = requireString(relationship, 'targetDocType');
+        final cardinality = requireString(relationship, 'cardinality');
+        final onDelete = requireString(relationship, 'onDelete');
+        if (!RegExp(r'^[A-Za-z][A-Za-z0-9_]{0,63}$').hasMatch(id) ||
+            !ids.add(id) ||
+            name.trim().isEmpty ||
+            name.length > 100 ||
+            !RegExp(r'^[A-Z][A-Za-z0-9_]{0,79}$').hasMatch(target) ||
+            !docTypeNames.contains(target) ||
+            !const {'oneToOne', 'oneToMany', 'manyToMany'}.contains(
+              cardinality,
+            ) ||
+            !const {'restrict', 'cascade'}.contains(onDelete)) {
+          throw const ContractError(
+            'INVALID_RELATIONSHIP',
+            'A relationship declaration has an invalid identity, target, cardinality, or delete policy.',
+          );
+        }
+      }
+    }
     final docTypes =
         docTypeJson.map(DocTypeDefinition.fromJson).toList(growable: false);
     final rawReports = source['reports'] ?? const <Object>[];

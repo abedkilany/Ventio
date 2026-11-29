@@ -7,6 +7,7 @@ import 'package:ventio_core/ventio_core.dart';
 part 'parts/extension_store_models.part.dart';
 part 'parts/extension_store_validation.part.dart';
 part 'parts/extension_store_constraints.part.dart';
+part 'parts/extension_store_relationships.part.dart';
 
 const _extensionsTable = 'local_extensions';
 const _docTypesTable = 'local_extension_doctypes';
@@ -96,7 +97,7 @@ class LocalExtensionStore {
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 16,
+        version: 18,
         singleInstance: singleInstance,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
@@ -172,6 +173,7 @@ class LocalExtensionStore {
             ON $_recordsTable(module_id, doctype_name, organization_id, company_id,
               branch_id, updated_at_utc DESC)
           ''');
+          await _createRelationshipLinksTable(database);
           await database.execute('''
             CREATE TABLE $_hostProfileTable (
               singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
@@ -434,6 +436,12 @@ class LocalExtensionStore {
                 ADD COLUMN $_customFieldsJsonColumn TEXT NOT NULL DEFAULT '[]'
               ''');
             }
+          }
+          if (oldVersion < 17) {
+            await _createRelationshipLinksTable(database);
+          }
+          if (oldVersion < 18) {
+            await _migrateRelationshipLinkIdentity(database);
           }
         },
       ),
@@ -1557,6 +1565,7 @@ class LocalExtensionStore {
       for (final entry in incomingByName.entries) {
         final definition = DocTypeDefinition.fromJson(entry.value);
         _validateDefinition(definition);
+        _validateRelationshipDeclarations(entry.value, knownNames);
         if (definition.allFields.any(
           (field) =>
               field.type == 'reference' &&
@@ -1568,6 +1577,15 @@ class LocalExtensionStore {
           );
         }
         final previous = existingByName[entry.key];
+        if (previous != null) {
+          await _validateRelationshipChanges(
+            transaction,
+            moduleId: moduleId,
+            sourceDocType: entry.key,
+            previousMetadata: previous,
+            nextMetadata: entry.value,
+          );
+        }
         if (previous == null) {
           await transaction.insert(_docTypesTable, {
             'module_id': moduleId,
@@ -1843,6 +1861,7 @@ class LocalExtensionStore {
     final knownNames =
         knownRows.map((row) => row['doctype_name']! as String).toSet()
           ..add(definition.name);
+    _validateRelationshipDeclarations(input, knownNames);
     for (final field in definition.allFields.where(
       (item) => item.type == 'reference',
     )) {
@@ -1857,6 +1876,15 @@ class LocalExtensionStore {
     final previousBaseJson = oldRows.isEmpty
         ? null
         : _decodeMap(oldRows.single['metadata_json']);
+    if (previousBaseJson != null) {
+      await _validateRelationshipChanges(
+        transaction,
+        moduleId: moduleId,
+        sourceDocType: definition.name,
+        previousMetadata: previousBaseJson,
+        nextMetadata: input,
+      );
+    }
     final previousCustomFields = oldRows.isEmpty
         ? const <Map<String, dynamic>>[]
         : _customFieldsFromStorage(
@@ -3167,6 +3195,13 @@ class LocalExtensionStore {
         await _loadActiveDocType(transaction, moduleId, docTypeName),
       );
       _requireOperation(definition, 'delete');
+      await _applyRelationshipDeletePolicies(
+        transaction,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        recordId: recordId,
+        scope: scope,
+      );
       await _ensureNoReferencingRecords(
         transaction,
         moduleId: moduleId,
