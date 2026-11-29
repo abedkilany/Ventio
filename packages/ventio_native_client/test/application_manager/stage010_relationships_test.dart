@@ -174,6 +174,262 @@ void main() {
     );
   });
 
+  test(
+    'S010-RC01: package export and import preserve relationship metadata',
+    () async {
+      await setup([
+        _type('Tag'),
+        _type('Group', relationships: [_relation('tags', 'Tag')]),
+      ]);
+      final exported = await store.exportBundle(_module);
+      final roundTripped = ExtensionBundle.fromJson(exported.toJson());
+      expect(
+        roundTripped.docTypeJson.singleWhere(
+          (type) => type['name'] == 'Group',
+        )['relationships'],
+        [_relation('tags', 'Tag')],
+      );
+      final invalidPackage =
+          jsonDecode(jsonEncode(exported.toJson())) as Map<String, dynamic>;
+      final group = (invalidPackage['docTypes'] as List)
+          .cast<Map<String, dynamic>>()
+          .singleWhere((type) => type['name'] == 'Group');
+      group['relationships'] = [_relation('badTarget', 'Missing')];
+      expect(
+        () => ExtensionBundle.fromJson(invalidPackage),
+        throwsA(
+          isA<ContractError>().having(
+            (error) => error.code,
+            'invalid package relationship code',
+            'INVALID_RELATIONSHIP',
+          ),
+        ),
+      );
+
+      final mirrorPath = '${temp.path}/import.sqlite3';
+      final mirror = await LocalExtensionStore.open(
+        factory: databaseFactoryFfi,
+        path: mirrorPath,
+      );
+      try {
+        await mirror.installBundle(roundTripped);
+        expect((await mirror.getDocType(_module, 'Group'))!['relationships'], [
+          _relation('tags', 'Tag'),
+        ]);
+        expect(
+          (await mirror.exportBundle(_module)).toJson()['docTypes'],
+          roundTripped.toJson()['docTypes'],
+        );
+      } finally {
+        await mirror.close();
+      }
+    },
+  );
+
+  test('S010-RC02: relationship IDs are scoped by source DocType', () async {
+    await setup([
+      _type('Target'),
+      _type(
+        'Left',
+        relationships: [_relation('shared', 'Target', onDelete: 'restrict')],
+      ),
+      _type(
+        'Right',
+        relationships: [_relation('shared', 'Target', onDelete: 'cascade')],
+      ),
+    ]);
+    await makeRecord('Left', 'left');
+    await makeRecord('Right', 'right');
+    await makeRecord('Target', 'target-both');
+    await makeRecord('Target', 'target');
+    await store.addRelationshipLink(
+      moduleId: _module,
+      sourceDocType: 'Right',
+      relationshipId: 'shared',
+      sourceRecordId: 'right',
+      targetRecordId: 'target-both',
+      scope: _scope,
+    );
+    await store.addRelationshipLink(
+      moduleId: _module,
+      sourceDocType: 'Left',
+      relationshipId: 'shared',
+      sourceRecordId: 'left',
+      targetRecordId: 'target-both',
+      scope: _scope,
+    );
+    expect(
+      await store.getRelationshipTargets(
+        moduleId: _module,
+        sourceDocType: 'Left',
+        relationshipId: 'shared',
+        sourceRecordId: 'left',
+        scope: _scope,
+      ),
+      hasLength(1),
+    );
+    expect(
+      await store.getRelationshipTargets(
+        moduleId: _module,
+        sourceDocType: 'Right',
+        relationshipId: 'shared',
+        sourceRecordId: 'right',
+        scope: _scope,
+      ),
+      hasLength(1),
+    );
+    await store.removeRelationshipLink(
+      moduleId: _module,
+      sourceDocType: 'Left',
+      relationshipId: 'shared',
+      sourceRecordId: 'left',
+      targetRecordId: 'target-both',
+      scope: _scope,
+    );
+    await store.removeRelationshipLink(
+      moduleId: _module,
+      sourceDocType: 'Right',
+      relationshipId: 'shared',
+      sourceRecordId: 'right',
+      targetRecordId: 'target-both',
+      scope: _scope,
+    );
+    await store.addRelationshipLink(
+      moduleId: _module,
+      sourceDocType: 'Right',
+      relationshipId: 'shared',
+      sourceRecordId: 'right',
+      targetRecordId: 'target',
+      scope: _scope,
+    );
+    await store.deleteLocalRecord(
+      moduleId: _module,
+      docTypeName: 'Target',
+      recordId: 'target',
+      scope: _scope,
+    );
+    expect(
+      (await store.getRelationshipTargets(
+        moduleId: _module,
+        sourceDocType: 'Left',
+        relationshipId: 'shared',
+        sourceRecordId: 'left',
+        scope: _scope,
+      )),
+      isEmpty,
+    );
+    expect(
+      await store.getRelationshipTargets(
+        moduleId: _module,
+        sourceDocType: 'Right',
+        relationshipId: 'shared',
+        sourceRecordId: 'right',
+        scope: _scope,
+      ),
+      isEmpty,
+    );
+  });
+
+  test(
+    'S010-RC04: schema changes ignore links owned by another source DocType',
+    () async {
+      await setup([
+        _type('Target'),
+        _type('Left', relationships: [_relation('shared', 'Target')]),
+        _type('Right', relationships: [_relation('shared', 'Target')]),
+      ]);
+      await makeRecord('Left', 'left');
+      await makeRecord('Right', 'right');
+      await makeRecord('Target', 'target');
+      await store.addRelationshipLink(
+        moduleId: _module,
+        sourceDocType: 'Right',
+        relationshipId: 'shared',
+        sourceRecordId: 'right',
+        targetRecordId: 'target',
+        scope: _scope,
+      );
+
+      await store.saveDocType(_type('Left')..['schemaVersion'] = 2);
+      expect(
+        await store.getRelationshipTargets(
+          moduleId: _module,
+          sourceDocType: 'Right',
+          relationshipId: 'shared',
+          sourceRecordId: 'right',
+          scope: _scope,
+        ),
+        hasLength(1),
+      );
+    },
+  );
+
+  test('S010-RC03: unlink authorizes both live local endpoints', () async {
+    await setup([
+      _type('Target'),
+      _type('Source', relationships: [_relation('targets', 'Target')]),
+    ]);
+    await makeRecord('Source', 'source');
+    await makeRecord('Target', 'target');
+    await store.addRelationshipLink(
+      moduleId: _module,
+      sourceDocType: 'Source',
+      relationshipId: 'targets',
+      sourceRecordId: 'source',
+      targetRecordId: 'target',
+      scope: _scope,
+    );
+    final database = await databaseFactoryFfi.openDatabase(
+      path,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    try {
+      for (final id in ['source', 'target']) {
+        await database.update(
+          'local_extension_records',
+          {'authority_state': 'HOST_ACCEPTED'},
+          where: 'record_id = ?',
+          whereArgs: [id],
+        );
+        await expectLater(
+          store.removeRelationshipLink(
+            moduleId: _module,
+            sourceDocType: 'Source',
+            relationshipId: 'targets',
+            sourceRecordId: 'source',
+            targetRecordId: 'target',
+            scope: _scope,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'unauthorized endpoint code',
+              'INVALID_RELATIONSHIP_TARGET',
+            ),
+          ),
+        );
+        await database.update(
+          'local_extension_records',
+          {'authority_state': 'LOCAL_ONLY'},
+          where: 'record_id = ?',
+          whereArgs: [id],
+        );
+      }
+    } finally {
+      await database.close();
+    }
+    expect(
+      await store.getRelationshipTargets(
+        moduleId: _module,
+        sourceDocType: 'Source',
+        relationshipId: 'targets',
+        sourceRecordId: 'source',
+        scope: _scope,
+      ),
+      hasLength(1),
+    );
+  });
+
   test('version sixteen database upgrade creates relationship storage', () async {
     await setup([_type('Item')]);
     await makeRecord('Item', 'item-before-upgrade');
@@ -212,11 +468,80 @@ void main() {
       );
       expect(
         (await upgraded.rawQuery('PRAGMA user_version')).single['user_version'],
-        17,
+        18,
       );
     } finally {
       await upgraded.close();
     }
+  });
+
+  test('version seventeen links migrate with source DocType identity', () async {
+    await setup([
+      _type('Target'),
+      _type('Source', relationships: [_relation('targets', 'Target')]),
+    ]);
+    await makeRecord('Source', 'migration-source');
+    await makeRecord('Target', 'migration-target');
+    await store.addRelationshipLink(
+      moduleId: _module,
+      sourceDocType: 'Source',
+      relationshipId: 'targets',
+      sourceRecordId: 'migration-source',
+      targetRecordId: 'migration-target',
+      scope: _scope,
+    );
+    await store.close();
+    final oldDatabase = await databaseFactoryFfi.openDatabase(
+      path,
+      options: OpenDatabaseOptions(
+        singleInstance: false,
+        onOpen: (database) async {
+          await database.execute('DROP INDEX local_relationship_links_target');
+          await database.execute(
+            'ALTER TABLE local_relationship_links RENAME TO relationship_links_v18_test',
+          );
+          await database.execute('''
+            CREATE TABLE local_relationship_links (
+              module_id TEXT NOT NULL,
+              relationship_id TEXT NOT NULL,
+              source_record_id TEXT NOT NULL,
+              target_record_id TEXT NOT NULL,
+              organization_id TEXT NOT NULL,
+              company_id TEXT NOT NULL,
+              branch_id TEXT NOT NULL,
+              created_at_utc TEXT NOT NULL,
+              PRIMARY KEY (module_id, relationship_id, source_record_id, target_record_id),
+              FOREIGN KEY (source_record_id) REFERENCES local_extension_records(record_id) ON DELETE RESTRICT,
+              FOREIGN KEY (target_record_id) REFERENCES local_extension_records(record_id) ON DELETE RESTRICT
+            )
+          ''');
+          await database.execute('''
+            INSERT INTO local_relationship_links
+            SELECT module_id, relationship_id, source_record_id, target_record_id,
+              organization_id, company_id, branch_id, created_at_utc
+            FROM relationship_links_v18_test
+          ''');
+          await database.execute('DROP TABLE relationship_links_v18_test');
+          await database.execute('''
+            CREATE INDEX local_relationship_links_target
+            ON local_relationship_links(module_id, relationship_id, target_record_id)
+          ''');
+          await database.execute('PRAGMA user_version = 17');
+        },
+      ),
+    );
+    await oldDatabase.close();
+    store = await open();
+    expect(
+      (await store.getRelationshipTargets(
+        moduleId: _module,
+        sourceDocType: 'Source',
+        relationshipId: 'targets',
+        sourceRecordId: 'migration-source',
+        scope: _scope,
+      )).single.recordId,
+      'migration-target',
+    );
   });
 
   test(
@@ -366,6 +691,16 @@ void main() {
         recordId: 'o1',
         scope: _scope,
       );
+      expect(
+        await store.getRecord(
+          moduleId: _module,
+          docTypeName: 'Target',
+          recordId: 't1',
+          scope: _scope,
+        ),
+        isNotNull,
+        reason: 'cascade removes links, not related business records',
+      );
       await store.deleteLocalRecord(
         moduleId: _module,
         docTypeName: 'Target',
@@ -454,7 +789,7 @@ void main() {
         );
         final relationDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
           path,
-          options: OpenDatabaseOptions(version: 17, singleInstance: false),
+          options: OpenDatabaseOptions(version: 18, singleInstance: false),
         );
         try {
           expect(
@@ -485,7 +820,7 @@ void main() {
         final relationDatabaseAfterDelete = await databaseFactoryFfiNoIsolate
             .openDatabase(
               path,
-              options: OpenDatabaseOptions(version: 17, singleInstance: false),
+              options: OpenDatabaseOptions(version: 18, singleInstance: false),
             );
         try {
           expect(

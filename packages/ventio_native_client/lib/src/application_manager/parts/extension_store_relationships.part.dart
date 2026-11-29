@@ -55,13 +55,14 @@ Future<void> _createRelationshipLinksTable(DatabaseExecutor database) async {
     CREATE TABLE IF NOT EXISTS $_relationshipLinksTable (
       module_id TEXT NOT NULL,
       relationship_id TEXT NOT NULL,
+      source_doctype TEXT NOT NULL,
       source_record_id TEXT NOT NULL,
       target_record_id TEXT NOT NULL,
       organization_id TEXT NOT NULL,
       company_id TEXT NOT NULL,
       branch_id TEXT NOT NULL,
       created_at_utc TEXT NOT NULL,
-      PRIMARY KEY (module_id, relationship_id, source_record_id, target_record_id),
+      PRIMARY KEY (module_id, source_doctype, relationship_id, source_record_id, target_record_id),
       FOREIGN KEY (source_record_id) REFERENCES local_extension_records(record_id)
         ON DELETE RESTRICT,
       FOREIGN KEY (target_record_id) REFERENCES local_extension_records(record_id)
@@ -70,14 +71,42 @@ Future<void> _createRelationshipLinksTable(DatabaseExecutor database) async {
   ''');
   await database.execute('''
     CREATE INDEX IF NOT EXISTS local_relationship_links_target
-    ON $_relationshipLinksTable(module_id, relationship_id, target_record_id)
+    ON $_relationshipLinksTable(module_id, source_doctype, relationship_id, target_record_id)
   ''');
+}
+
+Future<void> _migrateRelationshipLinkIdentity(Database database) async {
+  final columns = await database.rawQuery(
+    'PRAGMA table_info($_relationshipLinksTable)',
+  );
+  if (columns.any((column) => column['name'] == 'source_doctype')) return;
+
+  await database.execute(
+    'DROP INDEX IF EXISTS local_relationship_links_target',
+  );
+  await database.execute(
+    'ALTER TABLE $_relationshipLinksTable RENAME TO local_relationship_links_v17',
+  );
+  await _createRelationshipLinksTable(database);
+  await database.execute('''
+    INSERT INTO $_relationshipLinksTable (
+      module_id, relationship_id, source_doctype, source_record_id,
+      target_record_id, organization_id, company_id, branch_id, created_at_utc
+    )
+    SELECT links.module_id, links.relationship_id, source.doctype_name,
+      links.source_record_id, links.target_record_id, links.organization_id,
+      links.company_id, links.branch_id, links.created_at_utc
+    FROM local_relationship_links_v17 AS links
+    JOIN $_recordsTable AS source ON source.record_id = links.source_record_id
+  ''');
+  await database.execute('DROP TABLE local_relationship_links_v17');
 }
 
 extension LocalExtensionRelationships on LocalExtensionStore {
   Future<void> _validateRelationshipChanges(
     DatabaseExecutor executor, {
     required String moduleId,
+    required String sourceDocType,
     required Map<String, dynamic> previousMetadata,
     required Map<String, dynamic> nextMetadata,
   }) async {
@@ -96,8 +125,8 @@ extension LocalExtensionRelationships on LocalExtensionStore {
       final links = await executor.query(
         _relationshipLinksTable,
         columns: const ['source_record_id'],
-        where: 'module_id = ? AND relationship_id = ?',
-        whereArgs: [moduleId, relationship.id],
+        where: 'module_id = ? AND source_doctype = ? AND relationship_id = ?',
+        whereArgs: [moduleId, sourceDocType, relationship.id],
         limit: 1,
       );
       if (links.isNotEmpty) {
@@ -247,11 +276,12 @@ extension LocalExtensionRelationships on LocalExtensionStore {
       }
       final current = await transaction.query(
         _relationshipLinksTable,
-        where: '''module_id = ? AND relationship_id = ?
+        where: '''module_id = ? AND source_doctype = ? AND relationship_id = ?
           AND organization_id = ? AND company_id = ? AND branch_id = ?
           AND (source_record_id = ? OR target_record_id = ?)''',
         whereArgs: [
           moduleId,
+          sourceDocType,
           relationshipId,
           scope.organizationId,
           scope.companyId,
@@ -289,6 +319,7 @@ extension LocalExtensionRelationships on LocalExtensionStore {
       }
       await transaction.insert(_relationshipLinksTable, {
         'module_id': moduleId,
+        'source_doctype': sourceDocType,
         'relationship_id': relationshipId,
         'source_record_id': sourceRecordId,
         'target_record_id': targetRecordId,
@@ -332,10 +363,12 @@ extension LocalExtensionRelationships on LocalExtensionStore {
     final rows = await _database.query(
       _relationshipLinksTable,
       columns: const ['target_record_id'],
-      where: '''module_id = ? AND relationship_id = ? AND source_record_id = ?
+      where:
+          '''module_id = ? AND source_doctype = ? AND relationship_id = ? AND source_record_id = ?
         AND organization_id = ? AND company_id = ? AND branch_id = ?''',
       whereArgs: [
         moduleId,
+        sourceDocType,
         relationshipId,
         sourceRecordId,
         scope.organizationId,
@@ -375,19 +408,41 @@ extension LocalExtensionRelationships on LocalExtensionStore {
     _requireLocalPermission('platform.records.update');
     scope.validate();
     await _runLocalWriteTransaction((transaction) async {
-      await _loadRelationship(
+      final relationship = await _loadRelationship(
         transaction,
         moduleId: moduleId,
         sourceDocType: sourceDocType,
         relationshipId: relationshipId,
       );
+      final source = await _relationshipEndpoint(
+        transaction,
+        moduleId: moduleId,
+        docType: sourceDocType,
+        recordId: sourceRecordId,
+        scope: scope,
+      );
+      final target = await _relationshipEndpoint(
+        transaction,
+        moduleId: moduleId,
+        docType: relationship.targetDocType,
+        recordId: targetRecordId,
+        scope: scope,
+      );
+      if (source == null || target == null) {
+        throw const ExtensionStoreException(
+          'INVALID_RELATIONSHIP_TARGET',
+          'Both relationship records must be live, authorized records in the same local scope.',
+        );
+      }
       await transaction.delete(
         _relationshipLinksTable,
-        where: '''module_id = ? AND relationship_id = ? AND source_record_id = ?
+        where:
+            '''module_id = ? AND source_doctype = ? AND relationship_id = ? AND source_record_id = ?
           AND target_record_id = ? AND organization_id = ? AND company_id = ?
           AND branch_id = ?''',
         whereArgs: [
           moduleId,
+          sourceDocType,
           relationshipId,
           sourceRecordId,
           targetRecordId,
@@ -433,6 +488,8 @@ extension LocalExtensionRelationships on LocalExtensionStore {
     required String recordId,
     required RecordScope scope,
   }) async {
+    // `cascade` removes edges only. Business records require their own explicit
+    // deletion so attachment cleanup and other record lifecycle services run.
     final docTypes = await transaction.query(
       _docTypesTable,
       columns: const ['doctype_name', 'metadata_json'],
@@ -450,7 +507,7 @@ extension LocalExtensionRelationships on LocalExtensionStore {
         final rows = await transaction.query(
           _relationshipLinksTable,
           where:
-              '''module_id = ? AND relationship_id = ?
+              '''module_id = ? AND source_doctype = ? AND relationship_id = ?
             AND organization_id = ? AND company_id = ? AND branch_id = ?
             AND ${sourceEnd && targetEnd
                   ? '(source_record_id = ? OR target_record_id = ?)'
@@ -459,6 +516,7 @@ extension LocalExtensionRelationships on LocalExtensionStore {
                   : 'target_record_id = ?'}''',
           whereArgs: [
             moduleId,
+            sourceType,
             relationship.id,
             scope.organizationId,
             scope.companyId,
@@ -476,7 +534,7 @@ extension LocalExtensionRelationships on LocalExtensionStore {
         await transaction.delete(
           _relationshipLinksTable,
           where:
-              '''module_id = ? AND relationship_id = ?
+              '''module_id = ? AND source_doctype = ? AND relationship_id = ?
             AND organization_id = ? AND company_id = ? AND branch_id = ?
             AND ${sourceEnd && targetEnd
                   ? '(source_record_id = ? OR target_record_id = ?)'
@@ -485,6 +543,7 @@ extension LocalExtensionRelationships on LocalExtensionStore {
                   : 'target_record_id = ?'}''',
           whereArgs: [
             moduleId,
+            sourceType,
             relationship.id,
             scope.organizationId,
             scope.companyId,

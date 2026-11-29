@@ -11,7 +11,7 @@
     {
       "id": "S010-AC01",
       "result": "PASS",
-      "evidence": "relationships-acceptance-final.log; relationship-authoring-widget.log; relationship-schema-upgrade-widget.log"
+      "evidence": "relationships-acceptance-final.log; independent-review-relationships-after-fix.log; relationship-authoring-widget.log; relationship-schema-upgrade-widget.log"
     },
     {
       "id": "S010-AC02",
@@ -26,17 +26,37 @@
     {
       "id": "S010-AC04",
       "result": "PASS",
-      "evidence": "relationships-acceptance-final.log; s015-attachments-regression-final.log"
+      "evidence": "relationships-acceptance-final.log; independent-review-relationships-after-fix.log; independent-review-s015-regression.log"
     },
     {
       "id": "S010-AC05",
       "result": "PASS",
-      "evidence": "relationships-acceptance-final.log"
+      "evidence": "independent-review-relationships-after-fix.log; independent-review-s015-regression.log"
     },
     {
       "id": "S010-AC06",
       "result": "PASS_FOCUSED",
       "evidence": "s009-store-regression-final.log; s015-attachments-regression-final.log; flutter-analyze-final.log; dart-format-final.log"
+    },
+    {
+      "id": "S010-RC01",
+      "result": "PASS",
+      "evidence": "independent-review-regressions-before-fix.log; independent-review-relationships-after-fix.log"
+    },
+    {
+      "id": "S010-RC02",
+      "result": "PASS",
+      "evidence": "independent-review-regressions-before-fix.log; independent-review-relationships-after-fix.log"
+    },
+    {
+      "id": "S010-RC03",
+      "result": "PASS",
+      "evidence": "independent-review-regressions-before-fix.log; independent-review-relationships-after-fix.log"
+    },
+    {
+      "id": "S010-RC04",
+      "result": "PASS",
+      "evidence": "independent-review-regressions-before-fix.log; independent-review-relationships-after-fix.log"
     }
   ],
   "runs": [
@@ -135,11 +155,100 @@
       "failed": 0,
       "skipped": 0,
       "evidence": "git-diff-check.log"
+    },
+    {
+      "command": "flutter test --no-pub test/application_manager/stage010_relationships_test.dart --reporter expanded (before correction)",
+      "exitCode": 1,
+      "passed": 12,
+      "failed": 4,
+      "skipped": 0,
+      "evidence": "independent-review-regressions-before-fix.log"
+    },
+    {
+      "command": "flutter test --no-pub test/application_manager/stage010_relationships_test.dart --reporter expanded (after correction)",
+      "exitCode": 0,
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "independent-review-relationships-after-fix.log"
+    },
+    {
+      "command": "flutter test --no-pub test/application_manager/stage009_constraints_test.dart test/application_manager/extension_store_test.dart --reporter expanded",
+      "exitCode": 0,
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "independent-review-s009-regression.log"
+    },
+    {
+      "command": "flutter test --no-pub test/platform/attachments --reporter expanded --timeout 180s",
+      "exitCode": 0,
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "independent-review-s015-regression.log"
+    },
+    {
+      "command": "dart test/all_tests.dart (from packages/ventio_core)",
+      "exitCode": 0,
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "independent-review-core-contract-regression.log"
+    },
+    {
+      "command": "dart analyze (from packages/ventio_core)",
+      "exitCode": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "independent-review-core-analyze.log"
+    },
+    {
+      "command": "flutter analyze --no-pub (from packages/ventio_native_client)",
+      "exitCode": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "independent-review-native-analyze.log"
+    },
+    {
+      "command": "dart format --output=none --set-exit-if-changed <6 changed Dart files>",
+      "exitCode": 0,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "independent-review-dart-format.log"
+    },
+    {
+      "command": "flutter pub get (from packages/ventio_native_client)",
+      "exitCode": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "independent-review-native-pub-get.log"
+    },
+    {
+      "command": "dart pub get --offline (from packages/ventio_core)",
+      "exitCode": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "independent-review-core-pub-get.log"
+    },
+    {
+      "command": "git diff --check (after correction changes)",
+      "exitCode": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "independent-review-git-diff-check.log"
     }
   ],
   "limitations": [
     "No Windows execution or Windows build is claimed; required Windows commands are in docs/verification/STAGE010_RELATIONSHIPS_ACCEPTANCE.md.",
     "The broad Extension Studio test has one pre-existing Linux pumpAndSettle failure reproduced on the assigned base; the focused reference widget test and the new relationship authoring widget test passed."
   ],
-  "centralProgressUpdated": false
+  "centralProgressUpdated": false,
+  "independentReviewCorrectionBaseCommit": "98321262d0c8ff42988ee2c19281891d97c3a909"
 }

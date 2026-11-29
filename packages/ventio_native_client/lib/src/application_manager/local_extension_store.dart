@@ -97,7 +97,7 @@ class LocalExtensionStore {
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 17,
+        version: 18,
         singleInstance: singleInstance,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
@@ -439,6 +439,9 @@ class LocalExtensionStore {
           }
           if (oldVersion < 17) {
             await _createRelationshipLinksTable(database);
+          }
+          if (oldVersion < 18) {
+            await _migrateRelationshipLinkIdentity(database);
           }
         },
       ),
@@ -1578,6 +1581,7 @@ class LocalExtensionStore {
           await _validateRelationshipChanges(
             transaction,
             moduleId: moduleId,
+            sourceDocType: entry.key,
             previousMetadata: previous,
             nextMetadata: entry.value,
           );
@@ -1876,6 +1880,7 @@ class LocalExtensionStore {
       await _validateRelationshipChanges(
         transaction,
         moduleId: moduleId,
+        sourceDocType: definition.name,
         previousMetadata: previousBaseJson,
         nextMetadata: input,
       );
