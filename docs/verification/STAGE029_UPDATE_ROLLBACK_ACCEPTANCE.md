@@ -42,7 +42,7 @@ Distinct focused tests: 9 passed, 0 failed, 0 skipped (5 S029, 4 direct S028). A
 
 ## Windows verification and later obligations
 
-- `S029-WINDOWS_VERIFICATION_PENDING`: Windows x64 execution of `flutter test test/application_manager/stage029_update_rollback_test.dart --reporter expanded` is tracked in a stage-specific issue after checkpoint commit; this command includes the SQLite and extension-details confirmation acceptance.
+- `S029-WINDOWS_VERIFICATION_PENDING`: Windows x64 execution of `flutter test test/application_manager/stage029_update_rollback_test.dart --reporter expanded` is tracked at [issue #17](https://github.com/abedkilany/Ventio/issues/17); this command includes the SQLite and extension-details confirmation acceptance.
 - S030/S031 must share this rollback/data-retention behavior without purging update recovery history prematurely. S019/S020 backup must preserve recovery data and baseline integrity. Windows process, SQLite and UI behavior remain pending.
 
-**Checkpoint:** recorded after commit.
+**Checkpoint:** `8991197b9eae8f8f7c999313cf936ae359e696b3` (`feat(stage029): add safe local update rollback`), pushed to `codex/cloud-implementation-through-s036`.
