@@ -1,12 +1,17 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
+import 'package:path/path.dart' as p;
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 part 'parts/extension_store_models.part.dart';
 part 'parts/extension_store_validation.part.dart';
 part 'parts/extension_store_constraints.part.dart';
+part 'parts/extension_store_relationships.part.dart';
+part 'parts/local_numbering.part.dart';
 
 const _extensionsTable = 'local_extensions';
 const _docTypesTable = 'local_extension_doctypes';
@@ -17,6 +22,7 @@ const _hostRecordDenialsTable = 'local_host_record_read_denials';
 const _hostFieldPermissionsTable = 'local_host_field_permissions';
 const _localWorkspaceTable = 'local_workspace';
 const _localUsersTable = 'local_users';
+const _localNumberingTable = 'local_numbering_counters';
 
 class LocalWorkspaceInfo {
   const LocalWorkspaceInfo({
@@ -66,6 +72,34 @@ String _newLocalIdentityId() {
       '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
 }
 
+final Map<String, Future<void>> _localDatabaseWriteQueues = {};
+
+String _localDatabaseWriteQueueKey(String path, Database database) {
+  if (path == ':memory:') return '$path:${identityHashCode(database)}';
+  final absolutePath = p.normalize(p.absolute(path));
+  return Platform.isWindows ? absolutePath.toLowerCase() : absolutePath;
+}
+
+Future<T> _withLocalDatabaseWriteQueue<T>(
+  String databaseKey,
+  Future<T> Function() action,
+) async {
+  final previous =
+      _localDatabaseWriteQueues[databaseKey] ?? Future<void>.value();
+  final release = Completer<void>();
+  final queued = release.future;
+  _localDatabaseWriteQueues[databaseKey] = queued;
+  try {
+    await previous;
+    return await action();
+  } finally {
+    release.complete();
+    if (identical(_localDatabaseWriteQueues[databaseKey], queued)) {
+      _localDatabaseWriteQueues.remove(databaseKey);
+    }
+  }
+}
+
 /// Durable device-local extension drafts, schemas and provisional records.
 /// This store deliberately has no Host transport or approval authority.
 class LocalExtensionStore {
@@ -74,9 +108,11 @@ class LocalExtensionStore {
     this._clock,
     this.platformApiVersion,
     this.enforceLocalIdentity,
+    this._writeQueueKey,
   );
 
   final Database _database;
+  final String _writeQueueKey;
   final DateTime Function() _clock;
   final String platformApiVersion;
   final bool enforceLocalIdentity;
@@ -96,7 +132,7 @@ class LocalExtensionStore {
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 16,
+        version: 19,
         singleInstance: singleInstance,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
@@ -107,6 +143,7 @@ class LocalExtensionStore {
         onCreate: (database, version) async {
           await _createHostSetupDraftTable(database);
           await _createLocalIdentityTables(database);
+          await _createLocalNumberingTable(database);
           await database.execute('''
             CREATE TABLE $_extensionsTable (
               module_id TEXT PRIMARY KEY NOT NULL,
@@ -172,6 +209,7 @@ class LocalExtensionStore {
             ON $_recordsTable(module_id, doctype_name, organization_id, company_id,
               branch_id, updated_at_utc DESC)
           ''');
+          await _createRelationshipLinksTable(database);
           await database.execute('''
             CREATE TABLE $_hostProfileTable (
               singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
@@ -435,6 +473,15 @@ class LocalExtensionStore {
               ''');
             }
           }
+          if (oldVersion < 17) {
+            await _createRelationshipLinksTable(database);
+          }
+          if (oldVersion < 18) {
+            await _migrateRelationshipLinkIdentity(database);
+          }
+          if (oldVersion < 19) {
+            await _createLocalNumberingTable(database);
+          }
         },
       ),
     );
@@ -443,6 +490,7 @@ class LocalExtensionStore {
       clock ?? DateTime.now,
       platformApiVersion,
       enforceLocalIdentity,
+      _localDatabaseWriteQueueKey(path, database),
     );
   }
 
@@ -473,6 +521,22 @@ class LocalExtensionStore {
       )
     ''');
   }
+
+  static Future<void> _createLocalNumberingTable(DatabaseExecutor database) =>
+      database.execute('''
+        CREATE TABLE IF NOT EXISTS $_localNumberingTable (
+          workspace_id TEXT NOT NULL,
+          module_id TEXT NOT NULL,
+          doctype_name TEXT NOT NULL,
+          series_id TEXT NOT NULL,
+          scope_key TEXT NOT NULL,
+          period_key TEXT NOT NULL,
+          next_value INTEGER NOT NULL CHECK (next_value > 0),
+          config_fingerprint TEXT NOT NULL,
+          PRIMARY KEY (workspace_id, module_id, doctype_name, series_id,
+            scope_key, period_key)
+        )
+      ''');
 
   /// Returns the one local workspace and its owner, if initial setup finished.
   /// The password verifier is intentionally never exposed by this projection.
@@ -1557,6 +1621,7 @@ class LocalExtensionStore {
       for (final entry in incomingByName.entries) {
         final definition = DocTypeDefinition.fromJson(entry.value);
         _validateDefinition(definition);
+        _validateRelationshipDeclarations(entry.value, knownNames);
         if (definition.allFields.any(
           (field) =>
               field.type == 'reference' &&
@@ -1568,6 +1633,15 @@ class LocalExtensionStore {
           );
         }
         final previous = existingByName[entry.key];
+        if (previous != null) {
+          await _validateRelationshipChanges(
+            transaction,
+            moduleId: moduleId,
+            sourceDocType: entry.key,
+            previousMetadata: previous,
+            nextMetadata: entry.value,
+          );
+        }
         if (previous == null) {
           await transaction.insert(_docTypesTable, {
             'module_id': moduleId,
@@ -1843,6 +1917,7 @@ class LocalExtensionStore {
     final knownNames =
         knownRows.map((row) => row['doctype_name']! as String).toSet()
           ..add(definition.name);
+    _validateRelationshipDeclarations(input, knownNames);
     for (final field in definition.allFields.where(
       (item) => item.type == 'reference',
     )) {
@@ -1857,6 +1932,15 @@ class LocalExtensionStore {
     final previousBaseJson = oldRows.isEmpty
         ? null
         : _decodeMap(oldRows.single['metadata_json']);
+    if (previousBaseJson != null) {
+      await _validateRelationshipChanges(
+        transaction,
+        moduleId: moduleId,
+        sourceDocType: definition.name,
+        previousMetadata: previousBaseJson,
+        nextMetadata: input,
+      );
+    }
     final previousCustomFields = oldRows.isEmpty
         ? const <Map<String, dynamic>>[]
         : _customFieldsFromStorage(
@@ -1948,6 +2032,38 @@ class LocalExtensionStore {
       _effectiveDocTypeMetadata(nextBaseJson, customFields),
     );
     _validateDefinition(nextDefinition);
+
+    if (nextDefinition.namingSeries != null) {
+      await _validateNumberingHistory(
+        transaction,
+        series: nextDefinition.namingSeries!,
+        moduleId: moduleId,
+        docTypeName: definition.name,
+      );
+      await _validateExistingNumberingRecords(transaction, nextDefinition);
+      if (previousBaseJson != null) {
+        final previousSeries = DocTypeDefinition.fromJson(
+          previousBaseJson,
+        ).namingSeries;
+        if (previousSeries != null &&
+            canonicalJson(previousSeries.toJson()) !=
+                canonicalJson(nextDefinition.namingSeries!.toJson())) {
+          final records = await transaction.query(
+            _recordsTable,
+            columns: const ['record_id'],
+            where: 'module_id = ? AND doctype_name = ?',
+            whereArgs: [moduleId, definition.name],
+            limit: 1,
+          );
+          if (records.isNotEmpty) {
+            throw const ExtensionStoreException(
+              'NUMBERING_CONFIGURATION_CONFLICT',
+              'A numbering series cannot be changed after records have been created.',
+            );
+          }
+        }
+      }
+    }
 
     if (oldRows.isNotEmpty) {
       final previousBase = DocTypeDefinition.fromJson(previousBaseJson!);
@@ -2505,10 +2621,19 @@ class LocalExtensionStore {
         );
       }
       for (final row in definitions) {
-        await _validateExistingUniqueConstraints(
-          transaction,
-          DocTypeDefinition.fromJson(_decodeMap(row['metadata_json'])),
+        final definition = DocTypeDefinition.fromJson(
+          _decodeMap(row['metadata_json']),
         );
+        await _validateExistingUniqueConstraints(transaction, definition);
+        if (definition.namingSeries != null) {
+          await _validateNumberingHistory(
+            transaction,
+            series: definition.namingSeries!,
+            moduleId: definition.moduleId,
+            docTypeName: definition.name,
+          );
+          await _validateExistingNumberingRecords(transaction, definition);
+        }
       }
       await transaction.update(
         _extensionsTable,
@@ -2628,9 +2753,16 @@ class LocalExtensionStore {
       }
       final namingSeries = definition.namingSeries;
       if (namingSeries != null) {
-        storedValues[namingSeries.field] = namingSeries.provisionalName(
-          recordId,
-        );
+        storedValues[namingSeries.field] = enforceLocalIdentity
+            ? await _allocateNumber(
+                transaction,
+                series: namingSeries,
+                moduleId: moduleId,
+                docTypeName: docTypeName,
+                scope: scope,
+                at: creationTime,
+              )
+            : namingSeries.provisionalName(recordId);
       }
       _validatePayload(definition, storedValues);
       await _validateReferences(transaction, definition, storedValues, scope);
@@ -2656,7 +2788,11 @@ class LocalExtensionStore {
         throw const FormatException('Host field permission mask is invalid.');
       }
       if (readMask != null) {
-        storedValues.removeWhere((field, _) => !readMask.contains(field));
+        storedValues.removeWhere(
+          (field, _) =>
+              !readMask.contains(field) &&
+              !(enforceLocalIdentity && field == namingSeries?.field),
+        );
       }
       final now = _now();
       await transaction.insert(_recordsTable, {
@@ -2947,7 +3083,7 @@ class LocalExtensionStore {
         commandId.length > 80) {
       throw ArgumentError('Amendment revision and command ID are required.');
     }
-    return _database.transaction((transaction) async {
+    return _runLocalWriteTransaction((transaction) async {
       final definition = DocTypeDefinition.fromJson(
         await _loadActiveDocType(transaction, moduleId, docTypeName),
       );
@@ -3167,6 +3303,13 @@ class LocalExtensionStore {
         await _loadActiveDocType(transaction, moduleId, docTypeName),
       );
       _requireOperation(definition, 'delete');
+      await _applyRelationshipDeletePolicies(
+        transaction,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        recordId: recordId,
+        scope: scope,
+      );
       await _ensureNoReferencingRecords(
         transaction,
         moduleId: moduleId,
@@ -3174,6 +3317,36 @@ class LocalExtensionStore {
         recordId: recordId,
         scope: scope,
       );
+      final namingSeries = definition.namingSeries;
+      if (namingSeries?.gapPolicy == 'reuse_latest') {
+        final rows = await transaction.query(
+          _recordsTable,
+          columns: const ['data_json', 'created_at_utc'],
+          where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+            AND organization_id = ? AND company_id = ? AND branch_id = ?
+            AND is_deleted = 0''',
+          whereArgs: [
+            recordId,
+            moduleId,
+            docTypeName,
+            scope.organizationId,
+            scope.companyId,
+            scope.branchId,
+          ],
+          limit: 1,
+        );
+        if (rows.isNotEmpty) {
+          await _reclaimLatestDeletedNumber(
+            transaction,
+            series: namingSeries!,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            scope: scope,
+            deletedRow: rows.single,
+            recordId: recordId,
+          );
+        }
+      }
       final changed = await transaction.update(
         _recordsTable,
         {'is_deleted': 1, 'updated_at_utc': _now()},
@@ -3321,7 +3494,7 @@ class LocalExtensionStore {
     final readable = Set<String>.of(readableFields);
     final writable = Set<String>.of(writableFields);
     final creatable = Set<String>.of(creatableFields);
-    await _database.transaction((transaction) async {
+    await _runLocalWriteTransaction((transaction) async {
       final definition = DocTypeDefinition.fromJson(
         await _loadActiveDocType(transaction, moduleId, docTypeName),
       );
@@ -3420,7 +3593,7 @@ class LocalExtensionStore {
     if (recordId.trim().isEmpty || revision < 1) {
       throw const FormatException('Invalid Host record identity.');
     }
-    await _database.transaction((transaction) async {
+    await _runLocalWriteTransaction((transaction) async {
       final definition = DocTypeDefinition.fromJson(
         await _loadActiveDocType(transaction, moduleId, docTypeName),
       );
@@ -3563,7 +3736,7 @@ class LocalExtensionStore {
     _ensureOpen();
     _requireHostOperationsEnabled();
     scope.validate();
-    return _database.transaction((transaction) async {
+    return _runLocalWriteTransaction((transaction) async {
       final rows = await transaction.query(
         _recordsTable,
         where: '''record_id = ? AND organization_id = ? AND company_id = ?
@@ -4346,25 +4519,27 @@ class LocalExtensionStore {
     Future<T> Function(Transaction transaction) action,
   ) async {
     _ensureOpen();
-    // BEGIN IMMEDIATE reserves the SQLite writer before code reads mutable
-    // state, preventing deferred lock upgrades and stale read/modify/write.
-    // Separate store handles (for example two isolates) may still race to
-    // reserve that writer. Retry only SQLite BUSY/LOCKED failures; once the
-    // competing transaction commits, rerunning the full transaction reads
-    // fresh state and lets the declared constraint return its stable error.
-    for (var attempt = 0; ; attempt++) {
-      try {
-        return await _database.transaction(action, exclusive: false);
-      } on DatabaseException catch (error) {
-        final resultCode = error.getResultCode();
-        final primaryResultCode = resultCode == null ? null : resultCode & 0xff;
-        if ((primaryResultCode != 5 && primaryResultCode != 6) ||
-            attempt >= 5) {
-          rethrow;
+    // Serialize handles in this process before reserving SQLite's writer.
+    // BEGIN IMMEDIATE still protects against other processes. Retry only
+    // SQLite BUSY/LOCKED failures; rerunning the full transaction then reads
+    // fresh state and lets declared constraints return their stable errors.
+    return _withLocalDatabaseWriteQueue(_writeQueueKey, () async {
+      for (var attempt = 0; ; attempt++) {
+        try {
+          return await _database.transaction(action, exclusive: false);
+        } on DatabaseException catch (error) {
+          final resultCode = error.getResultCode();
+          final primaryResultCode = resultCode == null
+              ? null
+              : resultCode & 0xff;
+          if ((primaryResultCode != 5 && primaryResultCode != 6) ||
+              attempt >= 8) {
+            rethrow;
+          }
+          await Future<void>.delayed(Duration(milliseconds: 20 << attempt));
         }
-        await Future<void>.delayed(Duration(milliseconds: 10 << attempt));
       }
-    }
+    });
   }
 
   void _ensureOpen() {

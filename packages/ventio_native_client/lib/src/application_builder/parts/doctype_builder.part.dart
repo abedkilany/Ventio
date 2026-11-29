@@ -30,7 +30,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   final _seriesIdController = TextEditingController();
   final _seriesPrefixController = TextEditingController();
   final _seriesPaddingController = TextEditingController(text: '6');
+  final _seriesDateFormatController = TextEditingController();
   String? _seriesField;
+  String _seriesResetPolicy = 'never';
+  String _seriesGapPolicy = 'preserve';
+  String _seriesScope = 'doctype';
   bool _namingEnabled = false;
   bool _governedLifecycleEnabled = false;
   String _pageIcon = 'list';
@@ -38,6 +42,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   final _formKey = GlobalKey<FormState>();
   final List<Map<String, dynamic>> _fields = [];
   final List<Map<String, dynamic>> _crossFieldRules = [];
+  final List<Map<String, dynamic>> _relationships = [];
   final Set<String> _customFieldIds = {};
   final List<String> _listColumns = [];
   final List<String> _formFields = [];
@@ -75,6 +80,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         _seriesPaddingController.text = (rawNaming['padding'] as int? ?? 6)
             .toString();
         _seriesField = rawNaming['field'] as String?;
+        _seriesDateFormatController.text =
+            rawNaming['dateFormat'] as String? ?? '';
+        _seriesResetPolicy = rawNaming['resetPolicy'] as String? ?? 'never';
+        _seriesGapPolicy = rawNaming['gapPolicy'] as String? ?? 'preserve';
+        _seriesScope = rawNaming['scope'] as String? ?? 'doctype';
       }
       final rawBusinessOperations = metadata['businessOperations'];
       _governedLifecycleEnabled =
@@ -116,6 +126,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         _crossFieldRules.addAll(
           rawCrossFieldRules.map(
             (rule) => Map<String, dynamic>.from(rule as Map),
+          ),
+        );
+      }
+      final rawRelationships = metadata['relationships'];
+      if (rawRelationships is List) {
+        _relationships.addAll(
+          rawRelationships.whereType<Map>().map(
+            (item) => Map<String, dynamic>.from(item),
           ),
         );
       }
@@ -223,6 +241,104 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       }
     });
   }
+
+  Future<void> _editRelationship({int? index}) async {
+    final types = await _applications.listDocTypes(widget.moduleId);
+    if (!mounted) return;
+    final targets = <String>{
+      for (final type in types)
+        if (type['name'] is String) type['name']! as String,
+      if (_nameController.text.trim().isNotEmpty) _nameController.text.trim(),
+    }.toList()..sort();
+    final result = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (context) => _RelationshipEditorDialog(
+        targetDocTypes: targets,
+        existing: index == null ? null : _relationships[index],
+      ),
+    );
+    if (result == null) return;
+    if (_relationships.asMap().entries.any(
+      (entry) => entry.key != index && entry.value['id'] == result['id'],
+    )) {
+      _message('Relationship IDs must be unique in this DocType.');
+      return;
+    }
+    setState(() {
+      if (index == null) {
+        _relationships.add(result);
+      } else {
+        _relationships[index] = result;
+      }
+    });
+  }
+
+  Future<void> _manageRelationships() => showDialog<void>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setDialogState) => AlertDialog(
+        title: const Text('Relationships'),
+        content: SizedBox(
+          width: 480,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Connect records in this extension with bounded cardinality and a local delete policy.',
+                ),
+                for (var index = 0; index < _relationships.length; index++)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(_relationships[index]['name']! as String),
+                    subtitle: Text(
+                      '${_relationships[index]['cardinality']} · ${_relationships[index]['targetDocType']} · ${_relationships[index]['onDelete']}',
+                    ),
+                    trailing: Wrap(
+                      children: [
+                        IconButton(
+                          tooltip: 'Edit relationship',
+                          onPressed: () async {
+                            await _editRelationship(index: index);
+                            setDialogState(() {});
+                          },
+                          icon: const Icon(Icons.edit_outlined),
+                        ),
+                        IconButton(
+                          tooltip: 'Remove relationship',
+                          onPressed: () {
+                            setState(() => _relationships.removeAt(index));
+                            setDialogState(() {});
+                          },
+                          icon: const Icon(Icons.delete_outline),
+                        ),
+                      ],
+                    ),
+                  ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      await _editRelationship();
+                      setDialogState(() {});
+                    },
+                    icon: const Icon(Icons.add_link),
+                    label: const Text('Add relationship'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Done'),
+          ),
+        ],
+      ),
+    ),
+  );
 
   void _moveCustomField(String name, int delta) {
     final customFields = _fields
@@ -573,6 +689,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         'crossFieldValidations': _crossFieldRules
             .map((rule) => Map<String, dynamic>.from(rule))
             .toList(growable: false),
+      if (_relationships.isNotEmpty)
+        'relationships': _relationships
+            .map((relationship) => Map<String, dynamic>.from(relationship))
+            .toList(growable: false),
       'customFields': fields
           .where((field) => _customFieldIds.contains(field['name']))
           .map((field) => Map<String, dynamic>.from(field))
@@ -606,6 +726,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         'field': field,
         'prefix': _seriesPrefixController.text.trim(),
         'padding': int.tryParse(_seriesPaddingController.text.trim()),
+        if (_seriesDateFormatController.text.trim().isNotEmpty)
+          'dateFormat': _seriesDateFormatController.text.trim(),
+        if (_seriesResetPolicy != 'never') 'resetPolicy': _seriesResetPolicy,
+        if (_seriesGapPolicy != 'preserve') 'gapPolicy': _seriesGapPolicy,
+        if (_seriesScope != 'doctype') 'scope': _seriesScope,
       };
     }
     if (previousVersion != null) {
@@ -640,7 +765,16 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   Widget build(BuildContext context) {
     final editing = widget.existing != null;
     return Scaffold(
-      appBar: AppBar(title: Text(editing ? 'Edit DocType' : 'New DocType')),
+      appBar: AppBar(
+        title: Text(editing ? 'Edit DocType' : 'New DocType'),
+        actions: [
+          IconButton(
+            tooltip: 'Manage relationships',
+            onPressed: _manageRelationships,
+            icon: const Icon(Icons.hub_outlined),
+          ),
+        ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 920),
@@ -1079,6 +1213,99 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                                     );
                             },
                           ),
+                          const SizedBox(height: 8),
+                          TextFormField(
+                            controller: _seriesDateFormatController,
+                            decoration: const InputDecoration(
+                              labelText: 'Optional date format',
+                              helperText: 'Use yyyy, yy-MM, or yyyy-MM-dd.',
+                            ),
+                            validator: (value) {
+                              if (!_namingEnabled ||
+                                  (value?.trim().isEmpty ?? true)) {
+                                return null;
+                              }
+                              return RegExp(
+                                    r'^(yyyy|yy)(?:[-/.]MM)?(?:[-/.]dd)?$',
+                                  ).hasMatch(value!.trim())
+                                  ? null
+                                  : 'Use yyyy, yy-MM, or yyyy-MM-dd.';
+                            },
+                          ),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            initialValue: _seriesResetPolicy,
+                            decoration: const InputDecoration(
+                              labelText: 'Sequence reset period',
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'never',
+                                child: Text('Never'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'yearly',
+                                child: Text('Yearly'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'monthly',
+                                child: Text('Monthly'),
+                              ),
+                            ],
+                            onChanged: (value) => setState(
+                              () => _seriesResetPolicy = value ?? 'never',
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            initialValue: _seriesScope,
+                            decoration: const InputDecoration(
+                              labelText: 'Numbering scope',
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'doctype',
+                                child: Text('DocType'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'organization',
+                                child: Text('Organization'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'company',
+                                child: Text('Company'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'branch',
+                                child: Text('Branch'),
+                              ),
+                            ],
+                            onChanged: (value) => setState(
+                              () => _seriesScope = value ?? 'doctype',
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            initialValue: _seriesGapPolicy,
+                            decoration: const InputDecoration(
+                              labelText: 'Deleted number policy',
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'preserve',
+                                child: Text('Preserve deleted numbers'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'reuse_latest',
+                                child: Text(
+                                  'Reuse the latest deleted number when safe',
+                                ),
+                              ),
+                            ],
+                            onChanged: (value) => setState(
+                              () => _seriesGapPolicy = value ?? 'preserve',
+                            ),
+                          ),
                         ],
                       ],
                     ),
@@ -1225,7 +1452,6 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
                 Align(
                   alignment: Alignment.centerRight,
                   child: FilledButton.icon(
@@ -3596,4 +3822,151 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         .where(_canReadField)
         .toList(growable: false);
   }
+}
+
+class _RelationshipEditorDialog extends StatefulWidget {
+  const _RelationshipEditorDialog({
+    required this.targetDocTypes,
+    this.existing,
+  });
+
+  final List<String> targetDocTypes;
+  final Map<String, dynamic>? existing;
+
+  @override
+  State<_RelationshipEditorDialog> createState() =>
+      _RelationshipEditorDialogState();
+}
+
+class _RelationshipEditorDialogState extends State<_RelationshipEditorDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _id;
+  late final TextEditingController _name;
+  late String? _target;
+  late String _cardinality;
+  late String _onDelete;
+
+  @override
+  void initState() {
+    super.initState();
+    _id = TextEditingController(text: widget.existing?['id'] as String? ?? '');
+    _name = TextEditingController(
+      text: widget.existing?['name'] as String? ?? '',
+    );
+    final existingTarget = widget.existing?['targetDocType'] as String?;
+    _target =
+        existingTarget != null && widget.targetDocTypes.contains(existingTarget)
+        ? existingTarget
+        : null;
+    _cardinality = widget.existing?['cardinality'] as String? ?? 'manyToMany';
+    _onDelete = widget.existing?['onDelete'] as String? ?? 'restrict';
+  }
+
+  @override
+  void dispose() {
+    _id.dispose();
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate() || _target == null) return;
+    Navigator.pop(context, <String, dynamic>{
+      'id': _id.text.trim(),
+      'name': _name.text.trim(),
+      'targetDocType': _target,
+      'cardinality': _cardinality,
+      'onDelete': _onDelete,
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(
+      widget.existing == null ? 'Add relationship' : 'Edit relationship',
+    ),
+    content: Form(
+      key: _formKey,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              controller: _id,
+              enabled: widget.existing == null,
+              decoration: const InputDecoration(labelText: 'Relationship ID'),
+              validator: (value) =>
+                  value == null ||
+                      !RegExp(r'^[A-Za-z][A-Za-z0-9_]{0,63}$').hasMatch(value)
+                  ? 'Use letters, numbers, and underscores.'
+                  : null,
+            ),
+            TextFormField(
+              controller: _name,
+              decoration: const InputDecoration(labelText: 'Display name'),
+              validator: (value) =>
+                  value == null ||
+                      value.trim().isEmpty ||
+                      value.trim().length > 100
+                  ? 'Enter a name up to 100 characters.'
+                  : null,
+            ),
+            DropdownButtonFormField<String>(
+              initialValue: _target,
+              decoration: const InputDecoration(labelText: 'Target DocType'),
+              items: [
+                for (final target in widget.targetDocTypes)
+                  DropdownMenuItem(value: target, child: Text(target)),
+              ],
+              onChanged: widget.existing == null
+                  ? (value) => setState(() => _target = value)
+                  : null,
+              validator: (value) => value == null ? 'Choose a target.' : null,
+            ),
+            DropdownButtonFormField<String>(
+              initialValue: _cardinality,
+              decoration: const InputDecoration(labelText: 'Cardinality'),
+              items: const [
+                DropdownMenuItem(value: 'oneToOne', child: Text('One to one')),
+                DropdownMenuItem(
+                  value: 'oneToMany',
+                  child: Text('One to many'),
+                ),
+                DropdownMenuItem(
+                  value: 'manyToMany',
+                  child: Text('Many to many'),
+                ),
+              ],
+              onChanged: widget.existing == null
+                  ? (value) {
+                      if (value != null) setState(() => _cardinality = value);
+                    }
+                  : null,
+            ),
+            DropdownButtonFormField<String>(
+              initialValue: _onDelete,
+              decoration: const InputDecoration(labelText: 'On delete'),
+              items: const [
+                DropdownMenuItem(value: 'restrict', child: Text('Restrict')),
+                DropdownMenuItem(
+                  value: 'cascade',
+                  child: Text('Cascade links'),
+                ),
+              ],
+              onChanged: (value) {
+                if (value != null) setState(() => _onDelete = value);
+              },
+            ),
+          ],
+        ),
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(onPressed: _submit, child: const Text('Save relationship')),
+    ],
+  );
 }

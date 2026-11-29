@@ -1,0 +1,23 @@
+COMMAND: flutter test --no-pub test/application_manager/stage010_relationships_test.dart --reporter expanded --timeout 240s
+00:00 +0: loading V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage010_relationships_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: many-to-many CRUD persists stable target IDs across reopen
+00:00 +1: S010-RC01: package export and import preserve relationship metadata
+00:00 +2: S010-RC02: relationship IDs are scoped by source DocType
+00:00 +3: S010-RC04: schema changes ignore links owned by another source DocType
+00:00 +4: S010-RC03: unlink authorizes both live local endpoints
+00:00 +5: version sixteen database upgrade creates relationship storage
+00:01 +6: version seventeen links migrate with source DocType identity
+00:01 +7: one-to-one and one-to-many enforce bounded endpoint cardinality
+00:01 +8: restrict and configured cascade are atomic on endpoint deletion
+00:01 +9: relationship rollback preserves attachments and successful cascade cleans both
+00:04 +10: wrong-type, missing, deleted and cross-scope targets are rejected
+00:04 +11: cross-scope reads cannot reveal relationship targets
+00:04 +12: concurrent one-to-one writers cannot both commit
+00:04 +13: native relationship selector displays and links local targets
+00:06 +14: DocType Builder authors and persists a named relationship
+00:07 +15: saved links prevent relationship removal or structural changes
+00:07 +16: malformed declarations and cross-extension targets fail closed
+00:07 +17: (tearDownAll)
+00:07 +17: All tests passed!
+EXIT_CODE=0

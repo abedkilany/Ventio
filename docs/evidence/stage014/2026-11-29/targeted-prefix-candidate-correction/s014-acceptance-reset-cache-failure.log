@@ -1,0 +1,36 @@
+COMMAND: flutter test --no-pub test/application_manager/stage014_numbering_test.dart --reporter expanded --timeout 240s
+00:00 +0: loading V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: S014-AC01 prefix padding and optional date formatting
+00:02 +1: S014-AC02 scopes isolate branch application DocType and workspace
+00:11 +2: S014-AC03 concurrent allocations are unique
+00:16 +3: S014-AC04 counters persist after reopening SQLite
+00:22 +4: S014-AC05 failed record transaction rolls counter back
+00:25 +5: S014-AC06 monthly period changes and safe explicit reset
+00:27 +6: S014-AC07 invalid and changed duplicate configuration is rejected
+00:30 +7: S014-AC08 sequence exhaustion does not wrap
+00:33 +8: S014-AC09 assigned numbers are immutable on update
+00:35 +9: S014-AC10 preview does not consume the production sequence
+00:38 +10: preview and allocation agree when the next candidate is occupied
+00:41 +10 -1: preview and allocation agree when the next candidate is occupied [E]
+  DatabaseException(error database_closed)
+  package:sqflite_common/src/database_mixin.dart 521:7                                         SqfliteDatabaseMixin.checkNotClosed
+  package:sqflite_common/src/database_mixin.dart 150:8                                         SqfliteDatabaseExecutorMixin._rawQuery
+  package:sqflite_common/src/database_mixin.dart 143:12                                        SqfliteDatabaseExecutorMixin.rawQuery
+  package:sqflite_common/src/database_mixin.dart 131:12                                        SqfliteDatabaseExecutorMixin.query
+  package:ventio_native_client/src/application_manager/local_extension_store.dart 4139:39      LocalExtensionStore._loadActiveDocType
+  package:ventio_native_client/src/application_manager/parts/local_numbering.part.dart 456:28  LocalNumbering.previewDocumentNumber
+  test\application_manager\stage014_numbering_test.dart 500:40                                 main.<fn>
+
+00:41 +10 -1: S014-AC13 reset periods require distinguishing date components
+00:44 +11 -1: S014-AC14 series ID cannot bypass allocation history
+00:47 +12 -1: S014-AC15 reuse_latest checks the entire organization scope
+00:49 +13 -1: S014-AC16 schema upgrades reject legacy collisions atomically
+00:52 +14 -1: S014-AC17 legacy provisional names do not consume display numbers
+00:55 +15 -1: S014-AC12 reuse_latest only reclaims the latest deleted value
+00:58 +16 -1: (tearDownAll)
+00:58 +16 -1: Some tests failed.
+
+Failing tests:
+  V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage014_numbering_test.dart: preview and allocation agree when the next candidate is occupied
+EXIT_CODE=1

@@ -159,11 +159,10 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           ? widget.record!.values[field.name]
           : creationDefaults[field.name];
       final displayValue =
-          value == null &&
-              !widget.previewOnly &&
-              widget.record == null &&
-              widget.definition.namingSeries?.field == field.name
-          ? widget.definition.namingSeries!.provisionalName(_newRecordId!)
+          value == null && widget.definition.namingSeries?.field == field.name
+          ? widget.hostProfile == null
+                ? null
+                : widget.definition.namingSeries!.provisionalName(_newRecordId!)
           : value;
       if (field.type == 'boolean') {
         _booleans[field.name] = displayValue as bool?;
@@ -200,7 +199,32 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       jsonDecode(canonicalJson(_values(changedOnly: false))),
       'initial controls',
     );
+    _loadNumberPreview();
     _loadReferences();
+  }
+
+  Future<void> _loadNumberPreview() async {
+    final series = widget.definition.namingSeries;
+    if (widget.previewOnly ||
+        widget.record != null ||
+        widget.hostProfile != null ||
+        series == null) {
+      return;
+    }
+    try {
+      final preview = await _applications.previewDocumentNumber(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+        scope: widget.scope,
+      );
+      if (!mounted || preview == null) return;
+      _controllers[series.field]?.text = preview;
+      _initialControlValues[series.field] = preview;
+      setState(() {});
+    } on Object {
+      // The display remains empty if metadata is not active yet; allocation
+      // still happens only in the record-create transaction.
+    }
   }
 
   @override
@@ -1423,6 +1447,11 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
 
   late LocalExtensionRecord _record;
   List<PrintFormatDefinition> _printFormats = const [];
+  List<LocalRelationshipDefinition> _relationships = const [];
+  final Map<String, List<LocalExtensionRecord>> _relationshipTargets = {};
+  final Map<String, List<LocalExtensionRecord>> _relationshipChoices = {};
+  bool _relationshipsLoading = false;
+  String? _relationshipError;
   bool _refreshingConflict = false;
   String? _conflictRefreshError;
   bool _printingRecord = false;
@@ -1491,9 +1520,180 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
       _recordAttachments = attachments;
       _attachmentError = attachmentError;
     });
+    await _loadRelationships();
     if (latest.authorityState == 'CONFLICT' && latest.conflictValues == null) {
       await _refreshConflictSnapshot();
     }
+  }
+
+  Future<void> _loadRelationships() async {
+    if (_record.authorityState != 'LOCAL_ONLY' || _record.isDeleted) return;
+    setState(() => _relationshipsLoading = true);
+    try {
+      final definitions = await widget.store.listLocalRelationships(
+        moduleId: widget.moduleId,
+        sourceDocType: widget.definition.name,
+      );
+      final targets = <String, List<LocalExtensionRecord>>{};
+      final choices = <String, List<LocalExtensionRecord>>{};
+      for (final relationship in definitions) {
+        targets[relationship.id] = await widget.store.getRelationshipTargets(
+          moduleId: widget.moduleId,
+          sourceDocType: widget.definition.name,
+          relationshipId: relationship.id,
+          sourceRecordId: _record.recordId,
+          scope: widget.scope,
+        );
+        choices[relationship.id] = await _applications.listRecords(
+          moduleId: widget.moduleId,
+          docTypeName: relationship.targetDocType,
+          scope: widget.scope,
+          limit: 500,
+        );
+      }
+      if (!mounted) return;
+      setState(() {
+        _relationships = definitions;
+        _relationshipError = null;
+        _relationshipTargets
+          ..clear()
+          ..addAll(targets);
+        _relationshipChoices
+          ..clear()
+          ..addAll(choices);
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _relationships = const [];
+          _relationshipError = 'Related records could not be loaded.';
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _relationshipsLoading = false);
+    }
+  }
+
+  Future<void> _addRelationshipTarget(
+    LocalRelationshipDefinition relationship,
+  ) async {
+    final linkedIds = (_relationshipTargets[relationship.id] ?? const [])
+        .map((record) => record.recordId)
+        .toSet();
+    final available = (_relationshipChoices[relationship.id] ?? const [])
+        .where((record) => !linkedIds.contains(record.recordId))
+        .toList(growable: false);
+    final selected = await showDialog<LocalExtensionRecord>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text('Select ${relationship.targetDocType}'),
+        children: [
+          for (final target in available)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, target),
+              child: Text(_relationshipRecordTitle(target)),
+            ),
+          if (available.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('No available local records.'),
+            ),
+        ],
+      ),
+    );
+    if (selected == null) return;
+    try {
+      await widget.store.addRelationshipLink(
+        moduleId: widget.moduleId,
+        sourceDocType: widget.definition.name,
+        relationshipId: relationship.id,
+        sourceRecordId: _record.recordId,
+        targetRecordId: selected.recordId,
+        scope: widget.scope,
+      );
+      await _loadRelationships();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('The relationship could not be saved.')),
+        );
+      }
+    }
+  }
+
+  Future<void> _removeRelationshipTarget(
+    LocalRelationshipDefinition relationship,
+    LocalExtensionRecord target,
+  ) async {
+    try {
+      await widget.store.removeRelationshipLink(
+        moduleId: widget.moduleId,
+        sourceDocType: widget.definition.name,
+        relationshipId: relationship.id,
+        sourceRecordId: _record.recordId,
+        targetRecordId: target.recordId,
+        scope: widget.scope,
+      );
+      await _loadRelationships();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('The relationship could not be removed.'),
+          ),
+        );
+      }
+    }
+  }
+
+  String _relationshipRecordTitle(LocalExtensionRecord record) {
+    for (final key in const ['name', 'title', 'label']) {
+      final value = record.values[key];
+      if (value is String && value.trim().isNotEmpty) return value;
+    }
+    return record.recordId;
+  }
+
+  Widget _relationshipCard(LocalRelationshipDefinition relationship) {
+    final targets = _relationshipTargets[relationship.id] ?? const [];
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              relationship.name,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            Text('${relationship.cardinality} · ${relationship.targetDocType}'),
+            for (final target in targets)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(_relationshipRecordTitle(target)),
+                subtitle: Text(target.recordId),
+                trailing: IconButton(
+                  tooltip: 'Remove relationship',
+                  onPressed: _record.pendingCommandId == null
+                      ? () => _removeRelationshipTarget(relationship, target)
+                      : null,
+                  icon: const Icon(Icons.link_off),
+                ),
+              ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: OutlinedButton.icon(
+                onPressed: _record.pendingCommandId == null
+                    ? () => _addRelationshipTarget(relationship)
+                    : null,
+                icon: const Icon(Icons.add_link),
+                label: const Text('Add related record'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _printRecord() async {
@@ -2202,6 +2402,10 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
                   ),
                 ),
               ),
+              if (_relationshipsLoading) const LinearProgressIndicator(),
+              if (_relationshipError case final error?) Text(error),
+              for (final relationship in _relationships)
+                _relationshipCard(relationship),
               if (_recordAttachments case final attachments?)
                 LocalRecordAttachmentsPanel(
                   service: attachments,
