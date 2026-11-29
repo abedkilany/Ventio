@@ -63,7 +63,7 @@ dart format --output=none --set-exit-if-changed packages/ventio_core/lib/src/met
 git diff --check
 ```
 
-A Windows verification issue will include the S011 ID, source/test paths, this exact command set and implementation commit. Do not interpret this pending check as an implementation failure.
+Windows verification issue: [abedkilany/Ventio#2](https://github.com/abedkilany/Ventio/issues/2). It includes the S011 ID, source/test paths, this exact command set, expected assertions and implementation commit `ad6ffc6`. Do not interpret this pending check as an implementation failure.
 
 ## Limitations and later obligations
 

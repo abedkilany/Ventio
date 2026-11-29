@@ -17,7 +17,7 @@
 
 | Stage | Status | Assertions | Evidence / commands | Windows / limitations | Checkpoint |
 |---|---|---|---|---|---|
-| S011 Child Tables | IN_PROGRESS | S011-AC01–AC06 | Re-audited against authorized base; implementation underway | None determined yet | — |
+| S011 Child Tables | IMPLEMENTED_WINDOWS_PENDING | S011-AC01–AC06 | `docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage011/2026-11-29/` | Windows issue [#2](https://github.com/abedkilany/Ventio/issues/2) | `ad6ffc6` |
 | S012 Hierarchical Data | NOT_STARTED | S012-AC01–AC06 | Preparation exists; audit when stage begins | None determined yet | — |
 | S013 Calculations | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S016 Schema Changes | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -42,7 +42,17 @@
 
 ## Stage execution records
 
-Detailed per-stage records will be appended here as each stage is inspected and implemented. Record exact acceptance IDs, paths, commands, exit codes and counts, preserved evidence paths, pending Windows commands/issues, limitations and checkpoint SHA. Do not infer success from source inspection or previous-stage evidence.
+Detailed per-stage records follow. Do not infer success from source inspection or previous-stage evidence.
+
+### S011 — Child Tables
+
+- **Status:** `IMPLEMENTED_WINDOWS_PENDING`.
+- **Assertions:** S011-AC01–AC06 are Linux focused verified; see the stage acceptance report for individual outcomes.
+- **Implementation:** Internal stable row IDs, ownership checks, SQLite v20 legacy backfill, stable grid keys and focused tests. Changed paths: `packages/ventio_core/lib/src/metadata.dart`, `packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart`, `packages/ventio_native_client/lib/src/application_runtime/parts/dynamic_record_pages.part.dart`, `packages/ventio_native_client/test/application_manager/stage011_child_tables_test.dart`, and the schema migration test.
+- **Commands/results:** Stage acceptance 6/6; child-grid widget 1/1; child reference/reopen store regression 1/1; v16/v17/v18→v20 upgrade checks 5/5; Core contracts 86/86; both analyzers clean; formatter 5 files/0 changes; `git diff --check` clean. Exact commands and evidence paths are in `docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md` and `docs/evidence/stage011/2026-11-29/`.
+- **Windows:** Pending at issue [#2](https://github.com/abedkilany/Ventio/issues/2), with exact command set, source paths and expected assertions.
+- **Limitations/later obligations:** Child IDs live as reserved internal metadata in embedded parent values. Revalidate through S013, S016/S017, S020, S028/S029 and S042. S010/S014 remain centrally AUTO-VERIFIED and were not reopened.
+- **Stage checkpoint:** `ad6ffc6` (`feat(stage011): add stable child row identities`).
 
 ### Prerequisite baseline
 
