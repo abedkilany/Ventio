@@ -145,6 +145,8 @@ Map<String, dynamic> _syntheticPreviewValues(Map<String, dynamic> metadata) {
   return result;
 }
 
+enum _RemovalDisposition { keepData, purgeData }
+
 class ExtensionDetailsPage extends StatefulWidget {
   const ExtensionDetailsPage({
     required this.store,
@@ -605,42 +607,125 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
   }
 
   Future<void> _remove() async {
-    final approved = await showDialog<bool>(
+    final hasUnresolvedCommands =
+        await widget.queue?.hasUnresolvedCommandsForModule(widget.moduleId) ??
+        false;
+    if (!mounted) return;
+    if (hasUnresolvedCommands) {
+      _message(context.ventioText('native.ui.remove_blocked_pending_commands'));
+      return;
+    }
+    late final LocalApplicationRemovalPreview impact;
+    try {
+      impact = await _applications.previewExtensionRemoval(widget.moduleId);
+    } on Object catch (error) {
+      if (mounted) _message(error.toString());
+      return;
+    }
+    if (!mounted) return;
+    final disposition = await showDialog<_RemovalDisposition>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const VentioText('native.ui.remove_this_local_extension'),
-        content: const VentioText(
-          'native.ui.removal_requires_no_data_or_pending_commands',
+        title: const Text('Uninstall local application?'),
+        content: Text(
+          '${impact.impact.moduleId} · v${impact.impact.version}\n'
+          'Records: ${impact.impact.recordCount}; attachments: ${impact.attachmentCount}; '
+          'schema history: ${impact.impact.schemaHistoryCount}; update recovery points: ${impact.impact.recoveryPointCount}.\n\n'
+          'Uninstall removes this application from the local catalog and disables runtime access. Data and application definitions are retained by default. '
+          '${impact.impact.hasDependents ? 'Dependent applications must be removed first: ${impact.impact.dependentModuleIds.join(', ')}.' : ''}'
+          '${impact.attachmentCount > 0 ? ' Attachments remain protected and must be handled separately.' : ''}',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const VentioText('native.ui.cancel'),
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
           ),
+          if (impact.impact.recordCount > 0 && impact.canPurgeRecords)
+            OutlinedButton(
+              onPressed: impact.impact.hasDependents
+                  ? null
+                  : () => Navigator.pop(context, _RemovalDisposition.purgeData),
+              child: const Text('Archive and purge records…'),
+            ),
           FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const VentioText('native.ui.remove'),
+            onPressed: impact.impact.hasDependents
+                ? null
+                : () => Navigator.pop(context, _RemovalDisposition.keepData),
+            child: const Text('Uninstall and keep data'),
           ),
         ],
       ),
     );
-    if (approved != true) return;
+    if (disposition == null) return;
+    String? purgePath;
+    if (disposition == _RemovalDisposition.purgeData) {
+      purgePath = await _confirmRemovalPurge();
+      if (purgePath == null) return;
+    }
     try {
-      final hasUnresolvedCommands =
-          await widget.queue?.hasUnresolvedCommandsForModule(widget.moduleId) ??
-          false;
-      if (!mounted) return;
-      if (hasUnresolvedCommands) {
-        _message(
-          context.ventioText('native.ui.remove_blocked_pending_commands'),
+      setState(() => _busy = true);
+      if (purgePath != null) {
+        final result = await _applications.purgeExtensionRecords(
+          moduleId: widget.moduleId,
+          archiveParent: Directory(purgePath),
+          confirmed: true,
         );
-        return;
+        if (mounted) {
+          _message(
+            'Verified archive created: ${result.verifiedArchive.directory.path}',
+          );
+        }
       }
-      await _applications.remove(widget.moduleId);
+      await _applications.uninstall(widget.moduleId);
       if (mounted) Navigator.pop(context);
     } catch (error) {
       _message(error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<String?> _confirmRemovalPurge() async {
+    final controller = TextEditingController();
+    final destination = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Archive and purge application records?'),
+        content: SizedBox(
+          width: 480,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'This irreversible action first creates and verifies a complete workspace backup, then deletes this application’s business records. Keep the records to uninstall without data loss.',
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                decoration: const InputDecoration(
+                  labelText: 'Existing archive destination folder',
+                  hintText: r'C:\Users\you\Documents',
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Keep data'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: const Text('Create verified backup and purge'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    final path = destination?.trim();
+    return path == null || path.isEmpty ? null : path;
   }
 
   Future<void> _run(Future<void> Function() action) async {
@@ -1176,7 +1261,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                 OutlinedButton.icon(
                   onPressed: _busy ? null : _remove,
                   icon: const Icon(Icons.delete_outline),
-                  label: const VentioText('native.ui.remove'),
+                  label: const Text('Uninstall'),
                 ),
                 FilledButton.icon(
                   onPressed: _busy ? null : _changeState,

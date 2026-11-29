@@ -26,6 +26,7 @@ class LocalExtension {
     required this.reportDefinitions,
     required this.printFormatDefinitions,
     required this.state,
+    required this.isInstalled,
     required this.updatedAtUtc,
   });
 
@@ -37,6 +38,7 @@ class LocalExtension {
   final List<Map<String, dynamic>> reportDefinitions;
   final List<Map<String, dynamic>> printFormatDefinitions;
   final ExtensionState state;
+  final bool isInstalled;
   final DateTime updatedAtUtc;
 
   /// Local metadata is never evidence of Host approval or shared installation.
@@ -89,6 +91,7 @@ class LocalExtension {
         ),
       ),
       state: ExtensionState.fromDatabase(row['state']),
+      isInstalled: row['installation_state'] != 'UNINSTALLED',
       updatedAtUtc: DateTime.parse(row['updated_at_utc']! as String).toUtc(),
     );
   }

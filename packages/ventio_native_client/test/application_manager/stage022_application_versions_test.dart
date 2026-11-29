@@ -234,47 +234,44 @@ void main() {
     },
   );
 
-  test(
-    'schema v21 upgrades by adding empty version history without data loss',
-    () async {
-      await store.close();
-      databasePath =
-          '${directory.path}${Platform.pathSeparator}historical-v21.sqlite3';
-      final historical = await databaseFactoryFfi.openDatabase(
-        databasePath,
-        options: OpenDatabaseOptions(
-          version: 21,
-          onCreate: (database, _) async {
-            await database.execute('''
+  test('schema v21 upgrades to current schema without data loss', () async {
+    await store.close();
+    databasePath =
+        '${directory.path}${Platform.pathSeparator}historical-v21.sqlite3';
+    final historical = await databaseFactoryFfi.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(
+        version: 21,
+        onCreate: (database, _) async {
+          await database.execute('''
             CREATE TABLE local_extensions (
               module_id TEXT PRIMARY KEY NOT NULL
             )
           ''');
-            await database.insert('local_extensions', {
-              'module_id': 'com.example.historical',
-            });
-          },
-        ),
-      );
-      await historical.close();
+          await database.insert('local_extensions', {
+            'module_id': 'com.example.historical',
+          });
+        },
+      ),
+    );
+    await historical.close();
 
-      await openStore();
-      expect(
-        await store.listExtensionVersions('com.example.historical'),
-        isEmpty,
-      );
-      await store.close();
-      final migrated = await databaseFactoryFfi.openDatabase(
-        databasePath,
-        options: OpenDatabaseOptions(version: 22),
-      );
-      final rows = await migrated.query('local_extensions');
-      expect(rows.single['module_id'], 'com.example.historical');
-      expect(await migrated.rawQuery('PRAGMA user_version'), [
-        {'user_version': 22},
-      ]);
-      await migrated.close();
-      await openStore();
-    },
-  );
+    await openStore();
+    expect(
+      await store.listExtensionVersions('com.example.historical'),
+      isEmpty,
+    );
+    await store.close();
+    final migrated = await databaseFactoryFfi.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(version: 24),
+    );
+    final rows = await migrated.query('local_extensions');
+    expect(rows.single['module_id'], 'com.example.historical');
+    expect(await migrated.rawQuery('PRAGMA user_version'), [
+      {'user_version': 24},
+    ]);
+    await migrated.close();
+    await openStore();
+  });
 }

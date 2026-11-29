@@ -370,7 +370,7 @@ class LocalExtensionStore {
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 23,
+        version: 24,
         singleInstance: singleInstance,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
@@ -393,6 +393,8 @@ class LocalExtensionStore {
               reports_json TEXT NOT NULL DEFAULT '[]',
               print_formats_json TEXT NOT NULL DEFAULT '[]',
               installed_bundle_json TEXT,
+              installation_state TEXT NOT NULL DEFAULT 'INSTALLED'
+                CHECK (installation_state IN ('INSTALLED', 'UNINSTALLED')),
               state TEXT NOT NULL CHECK (state IN ('DRAFT', 'ACTIVE_LOCAL', 'DISABLED_LOCAL')),
               created_at_utc TEXT NOT NULL,
               updated_at_utc TEXT NOT NULL
@@ -734,6 +736,13 @@ class LocalExtensionStore {
           }
           if (oldVersion < 23) {
             await _createUpdateRecoveryTable(database);
+          }
+          if (oldVersion < 24) {
+            await database.execute('''
+              ALTER TABLE $_extensionsTable ADD COLUMN installation_state TEXT
+                NOT NULL DEFAULT 'INSTALLED'
+                CHECK (installation_state IN ('INSTALLED', 'UNINSTALLED'))
+            ''');
           }
         },
       ),
@@ -1338,6 +1347,18 @@ class LocalExtensionStore {
     _requireLocalPermission('platform.extensions.read');
     final rows = await _database.query(
       _extensionsTable,
+      where: "installation_state = 'INSTALLED'",
+      orderBy: 'display_name COLLATE NOCASE, module_id',
+    );
+    return List.unmodifiable(rows.map(LocalExtension.fromRow));
+  }
+
+  Future<List<LocalExtension>> listUninstalledExtensions() async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
+    final rows = await _database.query(
+      _extensionsTable,
+      where: "installation_state = 'UNINSTALLED'",
       orderBy: 'display_name COLLATE NOCASE, module_id',
     );
     return List.unmodifiable(rows.map(LocalExtension.fromRow));
@@ -2538,7 +2559,13 @@ class LocalExtensionStore {
     _requireLocalPermission('platform.extensions.read');
     final rows = await _database.query(
       _extensionsTable,
-      columns: const ['module_id', 'version', 'state', 'dependencies_json'],
+      columns: const [
+        'module_id',
+        'version',
+        'state',
+        'installation_state',
+        'dependencies_json',
+      ],
       orderBy: 'module_id ASC',
     );
     final installed = <String, Map<String, Object?>>{
@@ -2679,6 +2706,15 @@ class LocalExtensionStore {
             'MISSING_DEPENDENCY',
             entry.key,
             'Install ${entry.key} on this device before activating $moduleId.',
+            [...visiting, entry.key],
+          );
+          continue;
+        }
+        if (dependency['installation_state'] == 'UNINSTALLED') {
+          addIssue(
+            'DEPENDENCY_NOT_INSTALLED',
+            entry.key,
+            'Reinstall ${entry.key} on this device before activating $moduleId.',
             [...visiting, entry.key],
           );
           continue;
@@ -2874,7 +2910,25 @@ class LocalExtensionStore {
             if (original == null) {
               await transaction.update(
                 _extensionsTable,
-                {'installed_bundle_json': canonicalJson(bundle.toJson())},
+                {
+                  'installed_bundle_json': canonicalJson(bundle.toJson()),
+                  if (modules.single['installation_state'] == 'UNINSTALLED')
+                    'installation_state': 'INSTALLED',
+                  if (modules.single['installation_state'] == 'UNINSTALLED')
+                    'state': ExtensionState.draft.databaseValue,
+                  'updated_at_utc': _now(),
+                },
+                where: 'module_id = ?',
+                whereArgs: [moduleId],
+              );
+            } else if (modules.single['installation_state'] == 'UNINSTALLED') {
+              await transaction.update(
+                _extensionsTable,
+                {
+                  'installation_state': 'INSTALLED',
+                  'state': ExtensionState.draft.databaseValue,
+                  'updated_at_utc': _now(),
+                },
                 where: 'module_id = ?',
                 whereArgs: [moduleId],
               );
@@ -2949,6 +3003,7 @@ class LocalExtensionStore {
             'reports_json': incomingReports,
             'print_formats_json': incomingPrintFormats,
             'installed_bundle_json': canonicalJson(bundle.toJson()),
+            'installation_state': 'INSTALLED',
             'updated_at_utc': now,
           },
           where: 'module_id = ?',
@@ -4196,6 +4251,12 @@ class LocalExtensionStore {
       );
       if (module.isEmpty) throw StateError('Unknown extension: $moduleId');
       final extension = LocalExtension.fromRow(module.single);
+      if (!extension.isInstalled) {
+        throw const ExtensionStoreException(
+          'APPLICATION_UNINSTALLED',
+          'Import the local package to reinstall this application before activation.',
+        );
+      }
       await _validateDependenciesActive(transaction, extension.dependencies);
       final definitions = await transaction.query(
         _docTypesTable,
@@ -4253,6 +4314,34 @@ class LocalExtensionStore {
         _extensionsTable,
         {
           'state': ExtensionState.disabled.databaseValue,
+          'updated_at_utc': _now(),
+        },
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+    });
+  }
+
+  /// Uninstalls runtime/navigation access while retaining application metadata,
+  /// schemas and records for a compatible package reinstall.
+  Future<void> uninstall(String moduleId) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    await _runLocalWriteTransaction((transaction) async {
+      final modules = await transaction.query(
+        _extensionsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+        limit: 1,
+      );
+      if (modules.isEmpty) throw StateError('Unknown extension: $moduleId');
+      if (modules.single['installation_state'] == 'UNINSTALLED') return;
+      await _ensureNoDependents(transaction, moduleId);
+      await transaction.update(
+        _extensionsTable,
+        {
+          'state': ExtensionState.disabled.databaseValue,
+          'installation_state': 'UNINSTALLED',
           'updated_at_utc': _now(),
         },
         where: 'module_id = ?',
@@ -6585,12 +6674,13 @@ class LocalExtensionStore {
     for (final entry in dependencies.entries) {
       final rows = await executor.query(
         _extensionsTable,
-        columns: const ['version', 'state'],
+        columns: const ['version', 'state', 'installation_state'],
         where: 'module_id = ?',
         whereArgs: [entry.key],
         limit: 1,
       );
       if (rows.isEmpty ||
+          rows.single['installation_state'] == 'UNINSTALLED' ||
           rows.single['state'] != ExtensionState.active.databaseValue) {
         throw ExtensionStoreException(
           'DEPENDENCY_NOT_ACTIVE',

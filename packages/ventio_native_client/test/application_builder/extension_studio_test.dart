@@ -420,6 +420,10 @@ void main() {
   testWidgets('Removal is blocked by unresolved extension commands', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(1000, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     const moduleId = 'com.example.pending_removal';
     await store.createExtension(
       moduleId: moduleId,
@@ -457,14 +461,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Remove'),
-      300,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.tap(find.text('Remove').last);
+    await tester.drag(find.byType(ListView).last, const Offset(0, -1400));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Remove').last);
+    await tester.ensureVisible(find.text('Uninstall').last);
+    await tester.tap(find.text('Uninstall').last);
     await tester.pumpAndSettle();
 
     expect(await store.getExtension(moduleId), isNotNull);

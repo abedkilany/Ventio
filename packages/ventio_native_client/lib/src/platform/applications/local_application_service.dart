@@ -312,6 +312,11 @@ class LocalApplicationService {
     () => _repository.remove(moduleId),
   );
 
+  Future<void> uninstall(String moduleId) => _observe(
+    LocalDiagnosticOperation.packageWrite,
+    () => _repository.uninstall(moduleId),
+  );
+
   Future<LocalApplicationRemovalPreview> previewExtensionRemoval(
     String moduleId,
   ) => _observe(LocalDiagnosticOperation.applicationRead, () async {

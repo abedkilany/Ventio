@@ -67,7 +67,7 @@ class LocalWorkspaceRestoreService {
     await LocalWorkspaceBackupService(factory: factory).verify(backup);
     final manifest = await _readManifest(backup);
     final schema = manifest['sqliteSchemaVersion'];
-    if (schema is! int || schema < 22 || schema > 23) {
+    if (schema is! int || schema < 22 || schema > 24) {
       throw const LocalWorkspaceRestoreException(
         'INCOMPATIBLE_WORKSPACE_SCHEMA',
         'This backup uses an unsupported local workspace schema version.',
