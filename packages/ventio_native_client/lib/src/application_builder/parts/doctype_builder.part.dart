@@ -653,6 +653,68 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     );
   }
 
+  Future<bool> _reviewSchemaChange(LocalSchemaChangePreview preview) async {
+    if (preview.blockingReasons.isEmpty &&
+        (!preview.hasChanges || preview.recordCount == 0)) {
+      return true;
+    }
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Schema change preview'),
+        content: SizedBox(
+          width: 520,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Schema ${preview.currentVersion} → ${preview.nextVersion}. '
+                  '${preview.recordCount} existing record(s); '
+                  '${preview.changedRecordCount} record(s) will change.',
+                ),
+                for (final section in [
+                  ('Added fields', preview.addedFields),
+                  ('Renamed fields', preview.renamedFields),
+                  ('Removed fields', preview.removedFields),
+                  ('Type changes', preview.typeChanges),
+                  ('Constraint changes', preview.constraintChanges),
+                ])
+                  if (section.$2.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      section.$1,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    for (final item in section.$2) Text('• $item'),
+                  ],
+                if (preview.blockingReasons.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  const Text('Changes blocked:'),
+                  for (final reason in preview.blockingReasons)
+                    Text('• $reason'),
+                ],
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(preview.canApply ? 'Cancel' : 'Close'),
+          ),
+          if (preview.canApply)
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Apply changes'),
+            ),
+        ],
+      ),
+    );
+    return result == true;
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (_fields.isEmpty) {
@@ -851,6 +913,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     setState(() => _saving = true);
     try {
       DocTypeDefinition.fromJson(metadata);
+      final preview = await _applications.previewDocTypeUpgrade(metadata);
+      if (!await _reviewSchemaChange(preview)) return;
       await _applications.saveDocType(metadata);
       if (mounted) Navigator.pop(context, true);
     } catch (error) {

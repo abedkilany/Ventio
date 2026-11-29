@@ -3928,6 +3928,193 @@ void main() {
     },
   );
 
+  test(
+    'Schema preview reports record impact and blockers before applying',
+    () async {
+      await createActiveExtension(docType: _docType());
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        values: {'name': 'Press one'},
+        recordId: 'asset-preview-1',
+      );
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        values: {'name': 'Press two'},
+        recordId: 'asset-preview-2',
+      );
+
+      final next =
+          _docType(
+              schemaVersion: 2,
+              fields: [
+                _textField(name: 'title'),
+                _textField(name: 'category'),
+              ],
+            )
+            ..['migrations'] = [
+              {
+                'fromVersion': 1,
+                'toVersion': 2,
+                'steps': [
+                  {'op': 'renameField', 'from': 'name', 'to': 'title'},
+                  {'op': 'setDefault', 'field': 'category', 'value': 'General'},
+                ],
+              },
+            ];
+      final preview = await store.previewDocTypeUpgrade(next);
+      expect(preview.currentVersion, 1);
+      expect(preview.nextVersion, 2);
+      expect(preview.recordCount, 2);
+      expect(preview.changedRecordCount, 2);
+      expect(preview.addedFields, ['category']);
+      expect(preview.renamedFields, ['name → title']);
+      expect(preview.blockingReasons, isEmpty);
+
+      final destructive = _docType(
+        schemaVersion: 2,
+        fields: [_textField(name: 'category')],
+      );
+      final blocked = await store.previewDocTypeUpgrade(destructive);
+      expect(blocked.removedFields, ['name']);
+      expect(blocked.canApply, isFalse);
+      expect(blocked.blockingReasons, isNotEmpty);
+      expect((await store.getDocType(_moduleId, 'Asset'))!['schemaVersion'], 1);
+    },
+  );
+
+  test(
+    'Interrupted schema migration rolls back all records and metadata',
+    () async {
+      await createActiveExtension(docType: _docType());
+      for (final id in ['asset-interrupt-a', 'asset-interrupt-b']) {
+        await store.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+          values: {'name': id},
+          recordId: id,
+        );
+      }
+      final next =
+          _docType(schemaVersion: 2, fields: [_textField(name: 'title')])
+            ..['migrations'] = [
+              {
+                'fromVersion': 1,
+                'toVersion': 2,
+                'steps': [
+                  {'op': 'renameField', 'from': 'name', 'to': 'title'},
+                ],
+              },
+            ];
+      final raw = await databaseFactoryFfi.openDatabase(
+        '${directory.path}${Platform.pathSeparator}extensions.sqlite3',
+        options: OpenDatabaseOptions(version: 20, singleInstance: false),
+      );
+      await raw.execute('CREATE TABLE migration_test_counter (count INTEGER)');
+      await raw.execute('INSERT INTO migration_test_counter VALUES (0)');
+      await raw.execute('''
+      CREATE TRIGGER fail_second_migrated_record
+      AFTER UPDATE OF data_json ON local_extension_records
+      WHEN OLD.module_id = '$_moduleId' AND OLD.doctype_name = 'Asset'
+      BEGIN
+        UPDATE migration_test_counter SET count = count + 1;
+        SELECT CASE WHEN (SELECT count FROM migration_test_counter) > 1
+          THEN RAISE(ABORT, 'injected schema migration interruption') END;
+      END
+    ''');
+      await expectLater(store.saveDocType(next), throwsA(anything));
+      await raw.execute('DROP TRIGGER fail_second_migrated_record');
+      await raw.execute('DROP TABLE migration_test_counter');
+      await raw.close();
+
+      expect((await store.getDocType(_moduleId, 'Asset'))!['schemaVersion'], 1);
+      for (final id in ['asset-interrupt-a', 'asset-interrupt-b']) {
+        final record = (await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+          recordId: id,
+        ))!;
+        expect(record.values, {'name': id});
+        expect(record.schemaVersion, 1);
+      }
+    },
+  );
+
+  test(
+    'Reference target change is previewed and rejected without data loss',
+    () async {
+      await store.createExtension(
+        moduleId: _moduleId,
+        displayName: 'Asset Register',
+        description: '',
+      );
+      await store.saveDocType(_docType(name: 'Category'));
+      await store.saveDocType(_docType(name: 'Product'));
+      Map<String, dynamic> assetDefinition(String referenceTo, int version) =>
+          _docType(
+            schemaVersion: version,
+            fields: [
+              _textField(),
+              {
+                'name': 'category',
+                'type': 'reference',
+                'referenceTo': referenceTo,
+                'required': false,
+                'label': 'Category',
+                'labelKey': 'asset_register.asset.category',
+              },
+            ],
+          );
+
+      await store.saveDocType(assetDefinition('Category', 1));
+      await store.activate(_moduleId);
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Category',
+        scope: _scope,
+        values: {'name': 'Equipment'},
+        recordId: 'category-1',
+      );
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        values: {'name': 'Press', 'category': 'category-1'},
+        recordId: 'asset-reference-migration',
+      );
+      final changedReference = assetDefinition('Product', 2);
+      final preview = await store.previewDocTypeUpgrade(changedReference);
+      expect(
+        preview.typeChanges,
+        contains('category: reference(Category) → reference(Product)'),
+      );
+      expect(preview.canApply, isFalse);
+      await expectLater(
+        store.saveDocType(changedReference),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'DESTRUCTIVE_SCHEMA_CHANGE',
+          ),
+        ),
+      );
+      final unchanged = (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: 'asset-reference-migration',
+      ))!;
+      expect(unchanged.values, {'name': 'Press', 'category': 'category-1'});
+      expect(unchanged.schemaVersion, 1);
+    },
+  );
+
   test('Data migrations wait for unresolved Host commands', () async {
     await createActiveExtension(docType: _docType());
     final record = await store.createRecord(

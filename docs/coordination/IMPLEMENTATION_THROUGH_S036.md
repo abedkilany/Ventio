@@ -20,7 +20,7 @@
 | S011 Child Tables | IMPLEMENTED_WINDOWS_PENDING | S011-AC01–AC06 | `docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage011/2026-11-29/` | Windows issue [#2](https://github.com/abedkilany/Ventio/issues/2) | `ad6ffc6` |
 | S012 Hierarchical Data | IMPLEMENTED_WINDOWS_PENDING | S012-AC01–AC06 | `docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md`; `docs/evidence/stage012/2026-11-29/` | Windows issue [#3](https://github.com/abedkilany/Ventio/issues/3) | `36aae4032ba29a6b62483f5b2fbc28c94567eb78` |
 | S013 Calculations | IMPLEMENTED_WINDOWS_PENDING | S013-AC01–AC04 | `docs/verification/STAGE013_CALCULATIONS_ACCEPTANCE.md`; `docs/evidence/stage013/2026-11-29/` | Windows issue [#4](https://github.com/abedkilany/Ventio/issues/4) | `5b8fe168542a28ef2c8d4ad5a57712eaba21f815` |
-| S016 Schema Changes | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
+| S016 Schema Changes | IMPLEMENTED_WINDOWS_PENDING | S016-AC01–AC05 | `docs/verification/STAGE016_SCHEMA_CHANGES_ACCEPTANCE.md`; `docs/evidence/stage016/2026-11-29/` | Windows issue to create after checkpoint | pending |
 | S017 Data Migrations | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S021 Application Creation | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S022 Application Versions | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -73,6 +73,16 @@ Detailed per-stage records follow. Do not infer success from source inspection o
 - **Windows:** pending focused commands at [issue #4](https://github.com/abedkilany/Ventio/issues/4), including final checkpoint SHA, source/test paths, command list and expected outcomes.
 - **Limitations/later obligations:** formula vocabulary remains `multiply` and `sum` per ADR-012; cross-field conditions are validation rules, with no branch-valued formulas, arbitrary expression language, division or implicit rounding. S016/S017 and S020/S028/S029 must preserve/recompute calculations and child IDs.
 - **Stage checkpoint:** `5b8fe168542a28ef2c8d4ad5a57712eaba21f815` (`fix(stage013): preserve child identities during recalculation`).
+
+### S016 — Schema Changes
+
+- **Status:** `IMPLEMENTED_WINDOWS_PENDING`.
+- **Assertions:** S016-AC01–AC05 focused verified on Linux; schema preview and transaction outcomes are detailed in the acceptance report.
+- **Implementation:** read-only local schema-diff/data-impact preview and Builder confirmation; reuse of existing explicit rename/default migration support; blockers for unsupported reference/type/removal/narrowing; injected SQLite update failure proves atomic rollback of records and DocType metadata.
+- **Commands/results:** seven focused schema/migration tests passed (1/1 each); Builder migration test 1/1; native analyzer clean; formatter and diff checks clean. Full command list and one corrected working-directory analyzer invocation are recorded in `docs/verification/STAGE016_SCHEMA_CHANGES_ACCEPTANCE.md`.
+- **Windows:** issue reference to be recorded after checkpoint SHA is available.
+- **Limitations/later obligations:** conversion/removal/retargeting/narrowing remain blocked unless a supported explicit migration operation exists; migration history/checksums/replay prevention are S017; backup/update/rollback preservation is S020/S028/S029.
+- **Stage checkpoint:** pending.
 
 ### Prerequisite baseline
 

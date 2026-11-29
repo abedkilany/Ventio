@@ -90,6 +90,13 @@ class LocalApplicationService {
     () => _repository.saveDocType(metadata),
   );
 
+  Future<LocalSchemaChangePreview> previewDocTypeUpgrade(
+    Map<String, dynamic> metadata,
+  ) => _observe(
+    LocalDiagnosticOperation.applicationRead,
+    () => _repository.previewDocTypeUpgrade(metadata),
+  );
+
   Future<void> saveReportDefinition({
     required String moduleId,
     required Map<String, dynamic> metadata,

@@ -43,6 +43,43 @@ class LocalWorkspaceInfo {
   final DateTime createdAtUtc;
 }
 
+/// Read-only preview of a DocType schema change and its local data impact.
+class LocalSchemaChangePreview {
+  const LocalSchemaChangePreview({
+    required this.currentVersion,
+    required this.nextVersion,
+    required this.recordCount,
+    required this.changedRecordCount,
+    required this.addedFields,
+    required this.renamedFields,
+    required this.removedFields,
+    required this.typeChanges,
+    required this.constraintChanges,
+    required this.blockingReasons,
+  });
+
+  final int? currentVersion;
+  final int nextVersion;
+  final int recordCount;
+  final int changedRecordCount;
+  final List<String> addedFields;
+  final List<String> renamedFields;
+  final List<String> removedFields;
+  final List<String> typeChanges;
+  final List<String> constraintChanges;
+  final List<String> blockingReasons;
+
+  bool get hasChanges =>
+      addedFields.isNotEmpty ||
+      renamedFields.isNotEmpty ||
+      removedFields.isNotEmpty ||
+      typeChanges.isNotEmpty ||
+      constraintChanges.isNotEmpty ||
+      changedRecordCount > 0;
+
+  bool get canApply => blockingReasons.isEmpty;
+}
+
 /// In-memory owner session. The private store token prevents a session from
 /// one open database handle authorizing another handle.
 class LocalWorkspaceSession {
@@ -1943,6 +1980,171 @@ class LocalExtensionStore {
       customFields,
     );
   }
+
+  Future<LocalSchemaChangePreview> previewDocTypeUpgrade(
+    Map<String, dynamic> metadata,
+  ) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    final input = jsonDecode(jsonEncode(metadata)) as Map<String, dynamic>;
+    final next = DocTypeDefinition.fromJson(input);
+    _validateDefinition(next);
+    final oldRows = await _database.query(
+      _docTypesTable,
+      columns: const ['metadata_json', _customFieldsJsonColumn],
+      where: 'module_id = ? AND doctype_name = ?',
+      whereArgs: [next.moduleId, next.name],
+      limit: 1,
+    );
+    if (oldRows.isEmpty) {
+      return LocalSchemaChangePreview(
+        currentVersion: null,
+        nextVersion: next.schemaVersion,
+        recordCount: 0,
+        changedRecordCount: 0,
+        addedFields: next.fields.map((field) => field.name).toList(),
+        renamedFields: const [],
+        removedFields: const [],
+        typeChanges: const [],
+        constraintChanges: const [],
+        blockingReasons: const [],
+      );
+    }
+
+    final previousBase = _decodeMap(oldRows.single['metadata_json']);
+    final previousCustomFields = _customFieldsFromStorage(
+      oldRows.single[_customFieldsJsonColumn],
+      moduleId: next.moduleId,
+      docTypeName: next.name,
+    );
+    final previous = DocTypeDefinition.fromJson(
+      _effectiveDocTypeMetadata(previousBase, previousCustomFields),
+    );
+    final renamed = <String, String>{
+      for (final migration in next.migrations)
+        if (migration.fromVersion >= previous.schemaVersion &&
+            migration.toVersion <= next.schemaVersion)
+          for (final step in migration.steps)
+            if (step.operation == 'renameField') step.from!: step.to!,
+    };
+    final previousByName = {
+      for (final field in previous.fields) field.name: field,
+    };
+    final nextByName = {for (final field in next.fields) field.name: field};
+    final added = next.fields
+        .map((field) => field.name)
+        .where(
+          (name) =>
+              !previousByName.containsKey(name) && !renamed.containsValue(name),
+        )
+        .toList(growable: false);
+    final removed = previous.fields
+        .map((field) => field.name)
+        .where(
+          (name) => !nextByName.containsKey(name) && !renamed.containsKey(name),
+        )
+        .toList(growable: false);
+    final renameChanges = renamed.entries
+        .map((entry) => '${entry.key} → ${entry.value}')
+        .toList(growable: false);
+    final typeChanges = <String>[];
+    final constraintChanges = <String>[];
+    for (final old in previous.fields) {
+      final targetName = renamed[old.name] ?? old.name;
+      final updated = nextByName[targetName];
+      if (updated == null) continue;
+      if (old.type != updated.type || old.referenceTo != updated.referenceTo) {
+        final priorType = old.referenceTo == null
+            ? old.type
+            : '${old.type}(${old.referenceTo})';
+        final nextType = updated.referenceTo == null
+            ? updated.type
+            : '${updated.type}(${updated.referenceTo})';
+        typeChanges.add('$targetName: $priorType → $nextType');
+      } else if (canonicalJson(_fieldSchemaShape(old)) !=
+          canonicalJson(_fieldSchemaShape(updated))) {
+        constraintChanges.add(
+          '$targetName: field constraints or defaults changed',
+        );
+      }
+    }
+
+    final blockers = <String>[];
+    final structuralChanges =
+        added.isNotEmpty ||
+        renamed.isNotEmpty ||
+        removed.isNotEmpty ||
+        typeChanges.isNotEmpty ||
+        constraintChanges.isNotEmpty;
+    if (structuralChanges && next.schemaVersion <= previous.schemaVersion) {
+      blockers.add(
+        'SCHEMA_VERSION_REQUIRED: a saved schema change must increase its version.',
+      );
+    }
+    try {
+      _validateNonDestructiveUpgrade(previous, next);
+    } on ExtensionStoreException catch (error) {
+      blockers.add('${error.code}: ${error.message}');
+    }
+    final recordRows = await _database.query(
+      _recordsTable,
+      columns: const ['data_json', 'schema_version'],
+      where: 'module_id = ? AND doctype_name = ?',
+      whereArgs: [next.moduleId, next.name],
+    );
+    var changedRecords = 0;
+    var invalidRecords = 0;
+    for (final record in recordRows) {
+      try {
+        final values = applyDocTypeMigrations(
+          _decodeMap(record['data_json']),
+          next.migrations,
+          fromVersion: record['schema_version']! as int,
+          toVersion: next.schemaVersion,
+        );
+        _validatePayload(next, values);
+        if (canonicalJson(values) != record['data_json']) changedRecords++;
+      } on Object catch (error) {
+        invalidRecords++;
+        if (blockers.length < 3) blockers.add(error.toString());
+      }
+    }
+    if (invalidRecords > 0) {
+      blockers.insert(
+        0,
+        '$invalidRecords existing record(s) would fail validation.',
+      );
+    }
+    return LocalSchemaChangePreview(
+      currentVersion: previous.schemaVersion,
+      nextVersion: next.schemaVersion,
+      recordCount: recordRows.length,
+      changedRecordCount: changedRecords,
+      addedFields: added,
+      renamedFields: renameChanges,
+      removedFields: removed,
+      typeChanges: typeChanges,
+      constraintChanges: constraintChanges,
+      blockingReasons: List.unmodifiable(blockers),
+    );
+  }
+
+  Map<String, Object?> _fieldSchemaShape(FieldDefinition field) => {
+    'type': field.type,
+    'required': field.required,
+    'minLength': field.minLength,
+    'maxLength': field.maxLength,
+    'minValue': field.minValue,
+    'maxValue': field.maxValue,
+    'precision': field.precision,
+    'pattern': field.pattern,
+    'default': field.defaultValue,
+    'defaultContext': field.defaultContext,
+    'readOnly': field.readOnly,
+    'referenceTo': field.referenceTo,
+    'childName': field.childDocType?.name,
+    'calculation': field.calculation?.type,
+  };
 
   Future<void> saveDocType(Map<String, dynamic> metadata) async {
     _ensureOpen();
