@@ -241,4 +241,8 @@ class LocalRecordAttachmentService {
   }
 
   Future<void> close() => _attachments.close();
+
+  Future<T> withBackupSnapshotLock<T>(
+    Future<T> Function(Directory root) action,
+  ) => _attachments.withBackupSnapshotLock(action);
 }

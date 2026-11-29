@@ -60,6 +60,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
   Timer? _workspaceTimer;
   int _identityRequest = 0;
   bool _identityChecking = false;
+  bool _backupBusy = false;
   String _connectionState = 'Checking connection';
   List<QueueEntry>? _workspaceQueueEntries;
   bool _queueReading = false;
@@ -1463,6 +1464,12 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         icon: Icons.tune,
         onPressed: _openSystemSettings,
       ),
+      if (widget.standaloneMode)
+        VentioWorkspaceAction(
+          label: _backupBusy ? 'Creating local backup…' : 'Create local backup',
+          icon: Icons.backup_outlined,
+          onPressed: _backupBusy ? null : _createLocalBackup,
+        ),
       if (_attachmentCleanupWarning != null)
         _StateCard(
           icon: Icons.warning_amber_outlined,
@@ -1516,6 +1523,64 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
       ),
     ],
   );
+
+  Future<void> _createLocalBackup() async {
+    final controller = TextEditingController();
+    final destination = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Create local backup'),
+        content: SizedBox(
+          width: 520,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Choose an existing local folder outside Ventio application data. The backup includes local applications, records, attachments and a verification manifest. Owner credentials are excluded.',
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                autofocus: true,
+                decoration: const InputDecoration(
+                  labelText: 'Destination folder path',
+                  hintText: r'C:\Users\you\Documents',
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: const Text('Create and verify'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (destination == null || destination.trim().isEmpty || !mounted) return;
+    setState(() => _backupBusy = true);
+    try {
+      final result = await _applications.createLocalBackup(
+        destinationParent: Directory(destination.trim()),
+      );
+      if (mounted) {
+        _message(
+          'Backup created and verified: ${result.directory.path} (${result.packageCount} packages, ${result.fileCount} files).',
+        );
+      }
+    } on Object catch (error) {
+      if (mounted) _message(error.toString());
+    } finally {
+      if (mounted) setState(() => _backupBusy = false);
+    }
+  }
 
   Widget _workspaceStudio(BuildContext context) => _workspaceContent(
     context,

@@ -1,7 +1,13 @@
+import 'dart:io';
+
+import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../../application_manager/local_extension_store.dart';
 import '../../diagnostics/local_diagnostics.dart';
+import '../../database/app_database.dart';
+import '../attachments/local_record_attachment_service.dart';
+import '../backup/local_workspace_backup_service.dart';
 
 /// Application-facing boundary for local extension and record use cases.
 /// Persistence and transaction rules remain in [LocalExtensionStore].
@@ -177,6 +183,26 @@ class LocalApplicationService {
     LocalDiagnosticOperation.packageWrite,
     () => _repository.installLocalPackage(source),
   );
+
+  Future<LocalWorkspaceBackupResult> createLocalBackup({
+    required Directory destinationParent,
+    DatabaseFactory? databaseFactory,
+  }) => _observe(LocalDiagnosticOperation.applicationWrite, () async {
+    final attachments = await LocalRecordAttachmentService.openDefault(
+      records: _repository,
+    );
+    try {
+      return await LocalWorkspaceBackupService(
+        factory: databaseFactory ?? databaseFactoryForCurrentPlatform(),
+      ).create(
+        records: _repository,
+        attachments: attachments,
+        destinationParent: destinationParent,
+      );
+    } finally {
+      await attachments.close();
+    }
+  });
 
   Future<void> activate(String moduleId) => _observe(
     LocalDiagnosticOperation.packageWrite,

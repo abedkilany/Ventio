@@ -27,7 +27,7 @@
 | S023 Extension Dependencies | IMPLEMENTED_WINDOWS_PENDING | S023-AC01–AC06 Linux focused verified | `docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage023/2026-11-29/` | [#9](https://github.com/abedkilany/Ventio/issues/9) | `d4e7b5c` |
 | S024 Version Compatibility | IMPLEMENTED_WINDOWS_PENDING | S024-AC01–AC05 Linux focused verified | `docs/verification/STAGE024_VERSION_COMPATIBILITY_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage024/2026-11-29/` | [#10](https://github.com/abedkilany/Ventio/issues/10) | `186960321405130425f0e662a916626a3282d7b8` |
 | S025 Application Installation | IMPLEMENTED_WINDOWS_PENDING | S025-AC01–AC06 Linux focused verified | `docs/verification/STAGE025_APPLICATION_INSTALLATION_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage025/2026-11-29/` | [#11](https://github.com/abedkilany/Ventio/issues/11) | `0fdef8607db8330c51d20ed7d65315ea3bc8057b` |
-| S019 Backup | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
+| S019 Backup | IMPLEMENTED_WINDOWS_PENDING | S019-AC01–AC06 Linux focused verified | `docs/verification/STAGE019_LOCAL_BACKUP_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage019/2026-11-29/` | Targeted Windows issue pending checkpoint | Pending |
 | S020 Restore | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S026 Application Preview | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S027 Sandbox | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -150,6 +150,17 @@ Detailed per-stage records follow. Do not infer success from source inspection o
 - **Limitations/later obligations:** checksum detects payload changes but is not an author signature. S026 must preserve read-only preview; S027 isolates previews; S028/S029 preserve checksum/version identity through updates and rollback; S019/S020/S030/S031 preserve package history and data.
 - **Windows:** pending targeted test/analyzer/formatter execution in [#11](https://github.com/abedkilany/Ventio/issues/11).
 - **Stage checkpoint:** `0fdef8607db8330c51d20ed7d65315ea3bc8057b` (`feat(stage025): verify and install local packages`), pushed to `codex/cloud-implementation-through-s036`.
+
+### S019 — Backup
+
+- **Status:** `IMPLEMENTED_WINDOWS_PENDING`.
+- **Assertions:** S019-AC01–AC06 passed on Linux. Test evidence and criterion details are in `docs/verification/STAGE019_LOCAL_BACKUP_ACCEPTANCE.md`.
+- **Implementation:** added a standalone local backup service and workspace-home action. It takes `VACUUM INTO` snapshots of both SQLite databases, copies referenced verified attachment blobs, validates installed package snapshots, creates a versioned SHA-256 manifest/checksum, and only renames staged output into its final folder after verification. Application and attachment write queues provide a maintenance lock while the app is open. Owner password verifiers are removed from the backup copy and marked for reconfiguration on restore.
+- **Changed paths:** `packages/ventio_native_client/lib/src/platform/backup/local_workspace_backup_service.dart`, `packages/ventio_native_client/lib/src/platform/attachments/local_attachment_store.dart`, `packages/ventio_native_client/lib/src/platform/attachments/local_record_attachment_service.dart`, `packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart`, `packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart`, `packages/ventio_native_client/lib/src/application_builder/extension_studio_page.dart`, `packages/ventio_native_client/lib/src/application_builder/parts/studio_shell.part.dart`, and `packages/ventio_native_client/test/platform/backup/local_workspace_backup_service_test.dart`.
+- **Commands/results:** backup/snapshot/failure tests 2/2; directly affected attachment-store regressions 16/16; attachment-service regressions 6/6; analyzer clean; eight Dart files format clean; `git diff --check` clean. Distinct S019 tests: 2 passed, 0 failed, 0 skipped.
+- **Limitations/later obligations:** digest values detect changes but do not authenticate origin. Durable Host queue and OS credential-store secrets are excluded; local owner verifiers are removed and S020 must require reconfiguration. S020 must preserve attachments and avoid Host-operation replay.
+- **Windows:** pending targeted test/analyzer/formatter verification at an issue with checkpoint details.
+- **Stage checkpoint:** pending commit.
 
 ### Prerequisite baseline
 

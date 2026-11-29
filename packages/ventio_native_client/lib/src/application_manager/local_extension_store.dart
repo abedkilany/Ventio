@@ -1171,6 +1171,20 @@ class LocalExtensionStore {
     return List.unmodifiable(rows.map(LocalExtension.fromRow));
   }
 
+  /// Serializes a workspace backup against every local application write.
+  /// The callback must be short-lived, read-only with respect to the live
+  /// database, and must not call another LocalExtensionStore write method.
+  Future<T> withBackupSnapshotLock<T>(
+    Future<T> Function(File databaseFile) action,
+  ) {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.read');
+    return _withLocalDatabaseWriteQueue(
+      _writeQueueKey,
+      () => action(File(_database.path)),
+    );
+  }
+
   Future<LocalExtension?> getExtension(String moduleId) async {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.read');
