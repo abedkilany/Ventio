@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
+import '../../application_manager/local_customization_package.dart';
+
 import '../../application_manager/local_extension_store.dart';
 import '../../database/app_database.dart';
 import '../../diagnostics/local_diagnostics.dart';
@@ -221,6 +223,16 @@ class LocalApplicationService {
     LocalDiagnosticOperation.packageRead,
     () => _repository.readInstalledBundle(moduleId),
   );
+
+  Future<ExtensionBundle> previewCustomizationImport(
+    Map<String, dynamic> source,
+  ) => _observe(LocalDiagnosticOperation.packageRead, () async {
+    final package = LocalCustomizationPackage.fromJson(source);
+    final base = await _repository.readInstalledBundle(
+      package.overlay.moduleId,
+    );
+    return package.previewApply(base);
+  });
 
   Future<void> installBundle(ExtensionBundle bundle) => _observe(
     LocalDiagnosticOperation.packageWrite,
