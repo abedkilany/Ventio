@@ -10,13 +10,60 @@ import '../attachments/local_record_attachment_service.dart';
 import '../backup/local_workspace_backup_service.dart';
 import '../backup/local_workspace_restore_service.dart';
 
+class LocalApplicationRemovalPreview {
+  const LocalApplicationRemovalPreview({
+    required this.impact,
+    required this.attachmentCount,
+  });
+
+  final LocalExtensionRemovalImpact impact;
+  final int attachmentCount;
+
+  bool get canPurgeRecords =>
+      impact.state != ExtensionState.active &&
+      !impact.hasDependents &&
+      attachmentCount == 0;
+}
+
+class LocalApplicationPurgeResult {
+  const LocalApplicationPurgeResult({
+    required this.purgedRecordCount,
+    required this.verifiedArchive,
+  });
+
+  final int purgedRecordCount;
+  final LocalWorkspaceBackupResult verifiedArchive;
+}
+
 /// Application-facing boundary for local extension and record use cases.
 /// Persistence and transaction rules remain in [LocalExtensionStore].
 class LocalApplicationService {
-  const LocalApplicationService(this._repository, {this.diagnosticEventSource});
+  const LocalApplicationService(
+    this._repository, {
+    this.diagnosticEventSource,
+    this.databaseFactory,
+    this.attachmentRoot,
+    this.supportDirectory,
+  });
 
   final LocalExtensionStore _repository;
   final DiagnosticEventSource? diagnosticEventSource;
+  final DatabaseFactory? databaseFactory;
+  final Directory? attachmentRoot;
+  final Directory? supportDirectory;
+
+  Future<LocalRecordAttachmentService> _openAttachmentService() {
+    final factory = databaseFactory;
+    final root = attachmentRoot;
+    if (factory != null && root != null) {
+      return LocalRecordAttachmentService.open(
+        records: _repository,
+        factory: factory,
+        root: root,
+      );
+    }
+    return LocalRecordAttachmentService.openDefault(records: _repository);
+  }
 
   Future<T> _observe<T>(
     LocalDiagnosticOperation operation,
@@ -225,9 +272,7 @@ class LocalApplicationService {
     required Directory destinationParent,
     DatabaseFactory? databaseFactory,
   }) => _observe(LocalDiagnosticOperation.applicationWrite, () async {
-    final attachments = await LocalRecordAttachmentService.openDefault(
-      records: _repository,
-    );
+    final attachments = await _openAttachmentService();
     try {
       return await LocalWorkspaceBackupService(
         factory: databaseFactory ?? databaseFactoryForCurrentPlatform(),
@@ -266,6 +311,79 @@ class LocalApplicationService {
     LocalDiagnosticOperation.packageWrite,
     () => _repository.remove(moduleId),
   );
+
+  Future<LocalApplicationRemovalPreview> previewExtensionRemoval(
+    String moduleId,
+  ) => _observe(LocalDiagnosticOperation.applicationRead, () async {
+    final impact = await _repository.previewExtensionRemoval(moduleId);
+    final attachments = await _openAttachmentService();
+    try {
+      return LocalApplicationRemovalPreview(
+        impact: impact,
+        attachmentCount: await attachments.countForApplication(moduleId),
+      );
+    } finally {
+      await attachments.close();
+    }
+  });
+
+  /// Creates and verifies a complete workspace archive before the explicit
+  /// business-record purge. Attachments must be separately removed through
+  /// their record-scoped workflow; otherwise they remain retained and purge is
+  /// refused.
+  Future<LocalApplicationPurgeResult> purgeExtensionRecords({
+    required String moduleId,
+    required Directory archiveParent,
+    required bool confirmed,
+  }) => _observe(LocalDiagnosticOperation.applicationWrite, () async {
+    final preview = await previewExtensionRemoval(moduleId);
+    if (!preview.canPurgeRecords) {
+      throw ExtensionStoreException(
+        preview.impact.hasDependents
+            ? 'DEPENDENT_APPLICATIONS'
+            : preview.attachmentCount != 0
+            ? 'ATTACHMENTS_RETAINED'
+            : preview.impact.state == ExtensionState.active
+            ? 'DISABLE_BEFORE_PURGE'
+            : 'PURGE_BLOCKED',
+        'Resolve dependencies, disable the application, and preserve its attachments before purging records.',
+      );
+    }
+    if (!confirmed) {
+      throw const ExtensionStoreException(
+        'PURGE_CONFIRMATION_REQUIRED',
+        'Explicit confirmation is required to purge local application records.',
+      );
+    }
+    final attachments = await _openAttachmentService();
+    late final LocalWorkspaceBackupResult archive;
+    try {
+      archive =
+          await LocalWorkspaceBackupService(
+            factory: databaseFactory ?? databaseFactoryForCurrentPlatform(),
+          ).create(
+            records: _repository,
+            attachments: attachments,
+            destinationParent: archiveParent,
+          );
+    } finally {
+      await attachments.close();
+    }
+    final supportDirectory =
+        this.supportDirectory ?? await ventioApplicationSupportDirectory();
+    await LocalWorkspaceRestoreService(
+      factory: databaseFactory ?? databaseFactoryForCurrentPlatform(),
+    ).preflight(backup: archive.directory, supportDirectory: supportDirectory);
+    final purged = await _repository.purgeExtensionRecords(
+      moduleId,
+      confirmed: confirmed,
+      expectedRecordCount: preview.impact.recordCount,
+    );
+    return LocalApplicationPurgeResult(
+      purgedRecordCount: purged,
+      verifiedArchive: archive,
+    );
+  });
 
   Future<LocalExtensionRecord?> getRecord({
     required String moduleId,

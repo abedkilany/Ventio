@@ -600,6 +600,29 @@ class LocalAttachmentStore {
     });
   }
 
+  Future<int> countForApplication({
+    required String workspaceId,
+    required String applicationId,
+    required String ownerId,
+  }) async {
+    final probe = AttachmentScope(
+      workspaceId: workspaceId,
+      applicationId: applicationId,
+      docTypeId: 'removal-preview',
+      recordId: 'removal-preview',
+      ownerId: ownerId,
+    );
+    await _checkPolicy(AttachmentAction.cleanup, probe);
+    return _storage(() async {
+      final rows = await _database.rawQuery(
+        'SELECT COUNT(*) AS count FROM attachments '
+        'WHERE workspace_id = ? AND application_id = ? AND owner_id = ?',
+        [workspaceId, applicationId, ownerId],
+      );
+      return rows.single['count']! as int;
+    });
+  }
+
   Future<AttachmentContent> read(AttachmentScope scope, String id) async {
     await _checkPolicy(AttachmentAction.read, scope);
     return _storage(
@@ -689,13 +712,17 @@ class LocalAttachmentStore {
       () => _withAttachmentWriteQueue(
         _root.path,
         () => _database
-            .insert('attachment_record_cleanup', {
-              'workspace_id': scope.workspaceId,
-              'application_id': scope.applicationId,
-              'doctype_id': scope.docTypeId,
-              'record_id': scope.recordId,
-              'owner_id': scope.ownerId,
-            }, conflictAlgorithm: ConflictAlgorithm.ignore)
+            .insert(
+              'attachment_record_cleanup',
+              {
+                'workspace_id': scope.workspaceId,
+                'application_id': scope.applicationId,
+                'doctype_id': scope.docTypeId,
+                'record_id': scope.recordId,
+                'owner_id': scope.ownerId,
+              },
+              conflictAlgorithm: ConflictAlgorithm.ignore,
+            )
             .then((_) {}),
       ),
     );

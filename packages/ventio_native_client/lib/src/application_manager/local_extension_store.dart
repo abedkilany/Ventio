@@ -140,6 +140,31 @@ class LocalExtensionRollbackPreview {
   final List<String> blockingReasons;
 }
 
+/// Impact summary shared by disable, uninstall and explicit purge flows.
+class LocalExtensionRemovalImpact {
+  const LocalExtensionRemovalImpact({
+    required this.moduleId,
+    required this.version,
+    required this.state,
+    required this.recordCount,
+    required this.schemaHistoryCount,
+    required this.recoveryPointCount,
+    required this.releasedVersionCount,
+    required this.dependentModuleIds,
+  });
+
+  final String moduleId;
+  final String version;
+  final ExtensionState state;
+  final int recordCount;
+  final int schemaHistoryCount;
+  final int recoveryPointCount;
+  final int releasedVersionCount;
+  final List<String> dependentModuleIds;
+
+  bool get hasDependents => dependentModuleIds.isNotEmpty;
+}
+
 class LocalSchemaMigrationHistoryEntry {
   const LocalSchemaMigrationHistoryEntry({
     required this.moduleId,
@@ -4254,6 +4279,100 @@ class LocalExtensionStore {
         whereArgs: [moduleId],
       );
       if (deleted == 0) throw StateError('Unknown extension: $moduleId');
+    });
+  }
+
+  Future<LocalExtensionRemovalImpact> previewExtensionRemoval(
+    String moduleId,
+  ) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    return _database.transaction((transaction) async {
+      final rows = await transaction.query(
+        _extensionsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+        limit: 1,
+      );
+      if (rows.isEmpty) throw StateError('Unknown extension: $moduleId');
+      final extension = LocalExtension.fromRow(rows.single);
+      final all = await transaction.query(
+        _extensionsTable,
+        columns: const ['module_id', 'dependencies_json'],
+      );
+      final dependents =
+          all
+              .where(
+                (row) => _decodeDependencies(
+                  row['dependencies_json']! as String,
+                ).containsKey(moduleId),
+              )
+              .map((row) => row['module_id']! as String)
+              .toList()
+            ..sort();
+      Future<int> count(String table) async =>
+          (await transaction.rawQuery(
+                'SELECT COUNT(*) FROM $table WHERE module_id = ?',
+                [moduleId],
+              )).single.values.single
+              as int;
+      return LocalExtensionRemovalImpact(
+        moduleId: moduleId,
+        version: extension.version,
+        state: extension.state,
+        recordCount: await _countRecords(transaction, moduleId),
+        schemaHistoryCount: await count(_schemaMigrationHistoryTable),
+        recoveryPointCount: await count(_updateRecoveryTable),
+        releasedVersionCount: await count(_extensionVersionsTable),
+        dependentModuleIds: List.unmodifiable(dependents),
+      );
+    });
+  }
+
+  /// Destructively purges business records only after an explicit confirmation.
+  /// The caller must first create and verify a complete workspace archive.
+  Future<int> purgeExtensionRecords(
+    String moduleId, {
+    required bool confirmed,
+    required int expectedRecordCount,
+  }) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    if (!confirmed) {
+      throw const ExtensionStoreException(
+        'PURGE_CONFIRMATION_REQUIRED',
+        'Explicit confirmation is required to purge local application records.',
+      );
+    }
+    return _runLocalWriteTransaction((transaction) async {
+      final rows = await transaction.query(
+        _extensionsTable,
+        columns: const ['state'],
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+        limit: 1,
+      );
+      if (rows.isEmpty) throw StateError('Unknown extension: $moduleId');
+      if (rows.single['state'] == ExtensionState.active.databaseValue) {
+        throw const ExtensionStoreException(
+          'DISABLE_BEFORE_PURGE',
+          'Disable the application before purging its local records.',
+        );
+      }
+      await _ensureNoDependents(transaction, moduleId);
+      final count = await _countRecords(transaction, moduleId);
+      if (count != expectedRecordCount) {
+        throw const ExtensionStoreException(
+          'REMOVAL_IMPACT_CHANGED',
+          'Application data changed after the removal impact was reviewed.',
+        );
+      }
+      await transaction.delete(
+        _recordsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+      return count;
     });
   }
 

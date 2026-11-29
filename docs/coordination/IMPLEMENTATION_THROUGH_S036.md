@@ -33,7 +33,7 @@
 | S027 Sandbox | IMPLEMENTED_WINDOWS_PENDING | S027-AC01–AC07 Linux focused verified | `docs/verification/STAGE027_SANDBOX_ACCEPTANCE.md`; `docs/evidence/stage027/2026-11-29/` | Windows issue [#15](https://github.com/abedkilany/Ventio/issues/15) | `766762c86c5b7d4c6ffabcdfb50207b6bb0222ad` |
 | S028 Application Updates | IMPLEMENTED_WINDOWS_PENDING | S028-AC01–AC05 Linux focused verified | `docs/verification/STAGE028_APPLICATION_UPDATES_ACCEPTANCE.md`; `docs/evidence/stage028/2026-11-29/` | Windows issue [#16](https://github.com/abedkilany/Ventio/issues/16) | `7eba78e1d1804b9832e71b9ec2649d4c975258ff` (S029 adds post-update rollback baseline) |
 | S029 Update Rollback | IMPLEMENTED_WINDOWS_PENDING | S029-AC01–AC05 Linux focused verified | `docs/verification/STAGE029_UPDATE_ROLLBACK_ACCEPTANCE.md`; `docs/evidence/stage029/2026-11-29/` | Windows issue [#17](https://github.com/abedkilany/Ventio/issues/17) | `8991197b9eae8f8f7c999313cf936ae359e696b3` |
-| S030 Data Protection on Removal | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
+| S030 Data Protection on Removal | IMPLEMENTED_WINDOWS_PENDING | S030-AC01–AC05 Linux focused verified | `docs/verification/STAGE030_REMOVAL_DATA_PROTECTION_ACCEPTANCE.md`; `docs/evidence/stage030/2026-11-29/` | Windows issue to be recorded with checkpoint SHA | Pending commit |
 | S031 Application Removal | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S032 Customization Import/Export | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S033 Application Extension and Inheritance | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -219,3 +219,13 @@ The authorized base is `4c27b9be664f1c7d585896af2c3a0413e04ad1db`. Its central `
 - **Windows:** `WINDOWS_VERIFICATION_PENDING`; targeted Windows test request [#17](https://github.com/abedkilany/Ventio/issues/17) records command, prerequisites, SHA, paths and assertions. S028 issue #16 was updated with the baseline follow-up commit and S028 regression result.
 - **Limitations/later obligations:** writes after update block rollback rather than being reversed; take a verified S019 workspace backup and use the explicit recovery/restore workflow before reconciling such a state. S030/S031 must protect these records/recovery points, and S019/S020 backup/restore must preserve them.
 - **Stage checkpoint:** `8991197b9eae8f8f7c999313cf936ae359e696b3` (`feat(stage029): add safe local update rollback`), pushed.
+
+### S030 — Data Protection on Removal
+
+- **Status:** `IMPLEMENTED_WINDOWS_PENDING`; S030-AC01–AC05 focused local evidence passed.
+- **Implementation:** one impact preview reports local records, schema history, update recovery points, releases and dependent applications; the application boundary adds authenticated attachment count. Disable/retention remains the default. Explicit purge requires disabled app, no dependencies, attachments handled separately, explicit confirmation and a complete verified workspace archive. Purge rechecks the reviewed record count and deletes business records in one SQLite transaction, retaining schemas/package/version/recovery history.
+- **Changed paths:** store, application service, attachment service/store and new S030 test; exact paths listed in acceptance report.
+- **Focused results:** S030 removal protection 3/3; direct S020 archive/restore regression 4/4; analyzer clean; five-file formatter clean; diff check clean. Distinct total 7 passed, 0 failed, 0 skipped. Evidence under `docs/evidence/stage030/2026-11-29/`.
+- **Windows:** `WINDOWS_VERIFICATION_PENDING`; issue and checkpoint SHA pending.
+- **Limitations/later obligations:** S031 must provide the lifecycle UI and call this policy, preserve business data on uninstall, and handle pending commands/dependency graph; it must not duplicate purge logic. Attachments cannot be purged as part of this operation and must be managed through their record-scoped flow; full workspace backup includes them.
+- **Stage checkpoint:** pending commit.
