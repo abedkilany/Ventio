@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-29T18:19:39.156+02:00",
-  "active_stage": "023",
-  "active_task": "Seven of 22 cloud stages delivered; S023 next in sequence",
-  "next_action": "Continue sequential implementation. Consolidate Windows issues #2–#8 at final closure; no intermediate broad reruns.",
+  "updated_at": "2026-11-29T18:28:42.207+02:00",
+  "active_stage": "024",
+  "active_task": "Eight cloud deliveries; independent review of first seven identified targeted corrections",
+  "next_action": "Resolve identified source findings on the single cloud branch without broad reruns; prioritize package hierarchy and migration history before S025.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -880,13 +880,14 @@
         "Embedded internal IDs; revalidate through S013, S016/S017, S020, S028/S029 and S042."
       ],
       "obligations": [
-        "Windows issue #2; lead acceptance review at mission end."
+        "Windows issue #2; lead acceptance review at mission end.",
+        "Independent review: Child identity ambiguity in positional fallback."
       ],
-      "next_action": "Consolidate pending Windows verification and review at S036 mission closure.",
+      "next_action": "Resolve review findings on same sequential branch before final closure; package migration/hierarchy corrections before dependent installation/update.",
       "result_ref": "docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T17:53:35.801+02:00",
+      "updated_at": "2026-11-29T18:28:42.207+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "IMPLEMENTED_WINDOWS_PENDING",
+      "assignment_status": "IMPLEMENTED_REVIEW_FINDINGS_PENDING",
       "assignment_ref": "docs/coordination/STAGE011_CHILD_TABLES_PREPARATION.md"
     },
     {
@@ -947,13 +948,14 @@
         "Permission-filtered traversal S042; tree UI S066; preserve hierarchy integrity in migrations, restore and updates."
       ],
       "obligations": [
-        "Windows issue #3; lead acceptance review at mission end."
+        "Windows issue #3; lead acceptance review at mission end.",
+        "Independent review: Hierarchy declaration omitted from package whitelist."
       ],
-      "next_action": "Consolidate pending Windows verification and review at S036 mission closure.",
+      "next_action": "Resolve review findings on same sequential branch before final closure; package migration/hierarchy corrections before dependent installation/update.",
       "result_ref": "docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T17:53:35.801+02:00",
+      "updated_at": "2026-11-29T18:28:42.207+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "IMPLEMENTED_WINDOWS_PENDING",
+      "assignment_status": "IMPLEMENTED_REVIEW_FINDINGS_PENDING",
       "assignment_ref": "docs/coordination/STAGE012_HIERARCHY_PREPARATION.md"
     },
     {
@@ -1004,13 +1006,14 @@
         "ADR-012 multiply/sum only; no division or arbitrary expressions; preserve child IDs in later migrations and updates. Scope remains subject to lead review."
       ],
       "obligations": [
-        "Windows issue #4; lead acceptance review at mission end."
+        "Windows issue #4; lead acceptance review at mission end.",
+        "Independent review: Calculation contract narrower than roadmap."
       ],
-      "next_action": "Consolidate pending Windows verification and review at S036 mission closure.",
+      "next_action": "Resolve review findings on same sequential branch before final closure; package migration/hierarchy corrections before dependent installation/update.",
       "result_ref": "docs/verification/STAGE013_CALCULATIONS_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T17:53:35.801+02:00",
+      "updated_at": "2026-11-29T18:28:42.207+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "IMPLEMENTED_WINDOWS_PENDING"
+      "assignment_status": "IMPLEMENTED_REVIEW_FINDINGS_PENDING"
     },
     {
       "id": "014",
@@ -1271,13 +1274,14 @@
         "Conversion/removal/retargeting/narrowing blocked absent supported explicit migration; later backup/update obligations."
       ],
       "obligations": [
-        "Windows issue #5; lead acceptance review at mission end."
+        "Windows issue #5; lead acceptance review at mission end.",
+        "Independent review: Preview and save validation coverage differs."
       ],
-      "next_action": "Consolidate pending Windows verification and review at S036 mission closure.",
+      "next_action": "Resolve review findings on same sequential branch before final closure; package migration/hierarchy corrections before dependent installation/update.",
       "result_ref": "docs/verification/STAGE016_SCHEMA_CHANGES_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T17:53:35.801+02:00",
+      "updated_at": "2026-11-29T18:28:42.207+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "IMPLEMENTED_WINDOWS_PENDING"
+      "assignment_status": "IMPLEMENTED_REVIEW_FINDINGS_PENDING"
     },
     {
       "id": "017",
@@ -1325,13 +1329,14 @@
         "Rename/scalar defaults only; historical migrations lack retroactive checksums; restrictive FK handled in backup/restore/removal."
       ],
       "obligations": [
-        "Windows issue #6; lead acceptance review at mission end."
+        "Windows issue #6; lead acceptance review at mission end.",
+        "Independent review: Package migration path bypasses history."
       ],
-      "next_action": "Consolidate pending Windows verification and review at S036 mission closure.",
+      "next_action": "Resolve review findings on same sequential branch before final closure; package migration/hierarchy corrections before dependent installation/update.",
       "result_ref": "docs/verification/STAGE017_DATA_MIGRATIONS_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T17:53:35.801+02:00",
+      "updated_at": "2026-11-29T18:28:42.207+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "IMPLEMENTED_WINDOWS_PENDING"
+      "assignment_status": "IMPLEMENTED_REVIEW_FINDINGS_PENDING"
     },
     {
       "id": "018",
@@ -1599,8 +1604,8 @@
       "classification": "Essential",
       "group": 2,
       "order": 21,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Cloud ledger 9034cb921e47939534fb467bb5629aef1d3b3d05: seven focused tests passed; Windows issue #9; lead audit not yet performed.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -1608,14 +1613,51 @@
         "022"
       ],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S023-AC01",
+          "name": "Worker acceptance criterion 1",
+          "status": "IMPLEMENTED",
+          "evidence": "docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md"
+        },
+        {
+          "id": "S023-AC02",
+          "name": "Worker acceptance criterion 2",
+          "status": "IMPLEMENTED",
+          "evidence": "docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md"
+        },
+        {
+          "id": "S023-AC03",
+          "name": "Worker acceptance criterion 3",
+          "status": "IMPLEMENTED",
+          "evidence": "docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md"
+        },
+        {
+          "id": "S023-AC04",
+          "name": "Worker acceptance criterion 4",
+          "status": "IMPLEMENTED",
+          "evidence": "docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md"
+        },
+        {
+          "id": "S023-AC05",
+          "name": "Worker acceptance criterion 5",
+          "status": "IMPLEMENTED",
+          "evidence": "docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md"
+        },
+        {
+          "id": "S023-AC06",
+          "name": "Worker acceptance criterion 6",
+          "status": "IMPLEMENTED",
+          "evidence": "docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md"
+        }
+      ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Next in authorized order; execution not independently observed yet.",
-      "result_ref": "",
-      "updated_at": null,
+      "next_action": "Final review and Windows verification at mission closure.",
+      "result_ref": "docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md",
+      "updated_at": "2026-11-29T18:28:42.207+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "NEXT_IN_SEQUENCE"
+      "assignment_status": "IMPLEMENTED_WINDOWS_PENDING"
     },
     {
       "id": "024",
@@ -5260,6 +5302,41 @@
   ],
   "issues": [
     {
+      "stage": "017",
+      "title": "Package migration path bypasses history",
+      "status": "OPEN",
+      "detail": "installBundle calls _migrateLocalRecords without _validateMigrationHistory or _recordSchemaMigrations, unlike saveDocType. Reuse one transactional migration path with checksum/history/replay and hierarchy/uniqueness validation before lifecycle installation/update.",
+      "evidence": "Source review b39fc6cca3e213592671d7e061440520ebc60558; local_extension_store.dart:2040–2120, 2655–2750. Core/store findings remain visible at 9034cb921e47939534fb467bb5629aef1d3b3d05. Not runtime-tested by lead."
+    },
+    {
+      "stage": "016",
+      "title": "Preview and save validation coverage differs",
+      "status": "OPEN",
+      "detail": "Preview validates transformations and payload but does not exercise all transactional graph, uniqueness and history checks. Verify preview accurately reports blockers that save would reject, including custom-field overlays.",
+      "evidence": "Source review b39fc6cca3e213592671d7e061440520ebc60558; local_extension_store.dart:2248–2395, 2655–2750. Core/store findings remain visible at 9034cb921e47939534fb467bb5629aef1d3b3d05. Not runtime-tested by lead."
+    },
+    {
+      "stage": "013",
+      "title": "Calculation contract narrower than roadmap",
+      "status": "OPEN",
+      "detail": "Only multiply and sum supported; ADR-012 rejection semantics do not implement current roadmap arithmetic, conditional computed expressions, explicit rounding and division-by-zero coverage. Implement bounded typed semantics or obtain explicit owner scope decision.",
+      "evidence": "Source review b39fc6cca3e213592671d7e061440520ebc60558; metadata.dart:565–620; STAGE013_CALCULATIONS_ACCEPTANCE.md. Core/store findings remain visible at 9034cb921e47939534fb467bb5629aef1d3b3d05. Not runtime-tested by lead."
+    },
+    {
+      "stage": "012",
+      "title": "Hierarchy declaration omitted from package whitelist",
+      "status": "OPEN",
+      "detail": "DocType hierarchy is parsed locally but ExtensionBundle strict DocType key whitelist lacks hierarchy; export/release/import of hierarchical DocTypes may reject valid metadata. Add actual package round-trip and release tests.",
+      "evidence": "Source review b39fc6cca3e213592671d7e061440520ebc60558; extension_bundle.dart:130–158. Core/store findings remain visible at 9034cb921e47939534fb467bb5629aef1d3b3d05. Not runtime-tested by lead."
+    },
+    {
+      "stage": "011",
+      "title": "Child identity ambiguity in positional fallback",
+      "status": "OPEN",
+      "detail": "Same-cardinality ID-less update preserves prior identities by index without proving row order; reorder/replacement can silently transfer IDs. Require explicit identity for retained rows or an unambiguous contract; test ID-less reorder/replacement and recalculation.",
+      "evidence": "Source review b39fc6cca3e213592671d7e061440520ebc60558; local_extension_store.dart:783–855. Core/store findings remain visible at 9034cb921e47939534fb467bb5629aef1d3b3d05. Not runtime-tested by lead."
+    },
+    {
       "stage": "010",
       "title": "Integration migration must handle both independent schemas",
       "status": "RESOLVED",
@@ -5548,6 +5625,12 @@
     }
   ],
   "events": [
+    {
+      "at": "2026-11-29T18:28:42.207+02:00",
+      "stage": "023",
+      "kind": "independent-review",
+      "summary": "First seven cloud stages reviewed against roadmap and source. S011/S012/S013/S016/S017 findings remain open. S023 delivered per ledger; eight stages pending final closure. No runtime tests rerun by lead."
+    },
     {
       "at": "2026-11-29T18:19:39.156+02:00",
       "stage": "022",
@@ -8092,14 +8175,14 @@
     "cloud_worker": {
       "name": "Cloud 1",
       "status": "ACTIVE",
-      "status_label": "7/22 منفذة — S023 التالية",
+      "status_label": "8/22 منفذة — ملاحظات مراجعة",
       "status_tone": "info",
-      "stage": "023",
+      "stage": "024",
       "assignment": "Single sequential 22-stage implementation mission through S036 (excluding S034)",
-      "current_task": "Seven of 22 cloud stages delivered; S023 next in sequence",
+      "current_task": "S023 delivered; S024 next in sequence, not directly observed.",
       "branch": "codex/cloud-implementation-through-s036",
-      "commit": "b39fc6cca3e213592671d7e061440520ebc60558",
-      "last_activity": "2026-11-29T18:19:39.156+02:00"
+      "commit": "9034cb921e47939534fb467bb5629aef1d3b3d05",
+      "last_activity": "2026-11-29T18:28:42.207+02:00"
     },
     "chatgpt_worker": {
       "name": "ChatGPT — Project Lead",
@@ -8108,11 +8191,11 @@
       "status_label": "مراجعة التسليم والدمج",
       "stage": "010",
       "assignment": "S011 and S012 source audit and preparation",
-      "current_task": "Continue sequential implementation. Consolidate Windows issues #2–#8 at final closure; no intermediate broad reruns.",
+      "current_task": "Resolve identified source findings on the single cloud branch without broad reruns; prioritize package hierarchy and migration history before S025.",
       "branch": "codex/stage000-control-center",
       "commit": "1300992914bf546412c24ee6510d21c888eb3582",
       "planned_base": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-      "last_activity": "2026-11-29T18:19:39.156+02:00",
+      "last_activity": "2026-11-29T18:28:42.207+02:00",
       "dependencies": "S011: S003/S005/S010; S012: S010.",
       "acceptance_criteria": [],
       "observed_head": "1790de1499f5988a1f253c921b8dcba30631700c",
@@ -8180,6 +8263,13 @@
       "branch": "codex/cloud-implementation-through-s036",
       "commit": "311337952850d22f2601904923db943f8e9802ae",
       "detail": "7 focused tests passed; Windows issue #8; final review pending."
+    },
+    {
+      "stage": "023",
+      "status": "IMPLEMENTED_WINDOWS_PENDING",
+      "branch": "codex/cloud-implementation-through-s036",
+      "commit": "9034cb921e47939534fb467bb5629aef1d3b3d05",
+      "detail": "7 reported focused passes; Windows issue #9; not independently audited."
     }
   ],
   "parallel_metrics": {
