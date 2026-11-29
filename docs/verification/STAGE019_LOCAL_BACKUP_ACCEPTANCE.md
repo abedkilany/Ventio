@@ -46,7 +46,7 @@ All files and SQLite databases were disposable. The disk failure was injected at
 - `flutter analyze --no-pub`
 - `dart format --output=none --set-exit-if-changed lib/src/platform/attachments/local_attachment_store.dart lib/src/platform/attachments/local_record_attachment_service.dart lib/src/application_manager/local_extension_store.dart lib/src/platform/backup/local_workspace_backup_service.dart lib/src/platform/applications/local_application_service.dart lib/src/application_builder/extension_studio_page.dart lib/src/application_builder/parts/studio_shell.part.dart test/platform/backup/local_workspace_backup_service_test.dart`
 
-Expected: 24 tests pass, 0 fail, 0 skip across the three test files (2 S019 tests plus 22 directly affected regressions); analyzer and formatter pass. The Windows issue will identify the checkpoint, source paths and exact commands.
+Expected: 24 tests pass, 0 fail, 0 skip across the three test files (2 S019 tests plus 22 directly affected regressions); analyzer and formatter pass. Windows execution is tracked at [issue #12](https://github.com/abedkilany/Ventio/issues/12), which identifies checkpoint `9bdc23e361e5e6869b0c19bdd8048df4b34e8bb3`, source/test paths and exact commands.
 
 ## Later obligations
 
