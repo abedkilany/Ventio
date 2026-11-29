@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-29T16:40:00.055+02:00",
-  "active_stage": "012",
-  "active_task": "Single cloud implementation mission through S036; S011 delivered, S012 started (worker report)",
-  "next_action": "Continue sequential 22-stage mission without interruption. Review consolidated Windows requests and run comprehensive closure after S036.",
+  "updated_at": "2026-11-29T17:53:35.801+02:00",
+  "active_stage": "022",
+  "active_task": "Six of 22 cloud stages delivered; S022 next in sequence",
+  "next_action": "Continue single sequential mission. Consolidate Windows issues #2–#7 at final closure; no intermediate broad reruns.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -829,7 +829,7 @@
       "group": 1,
       "order": 11,
       "status": "TESTING",
-      "evidence": "Cloud ledger confirms S011 implementation checkpoint ad6ffc6 and Linux focused results: 6/6 acceptance, 2/2 targeted widget/store, 5/5 migration, 86/86 Core. Windows verification issue #2 open; final review pending.",
+      "evidence": "Cloud ledger dcd0125105de5fbdd8c8ba69b652c660c9e10a77: 6/6 stage, 2/2 widget/store, 5/5 migration, 86/86 Core; checkpoint ad6ffc6; Windows issue #2; final review pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -843,46 +843,48 @@
           "id": "S011-AC01",
           "name": "Owned typed child rows have stable persisted identity, ordered rows and bounded non-nested schema.",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud ledger fc463d66e6d389fca9e0afd38faf55b11e59bab1; focused Linux evidence reported; Windows issue #2 and final review pending."
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md; Windows #2; lead review pending."
         },
         {
           "id": "S011-AC02",
           "name": "Builder and native form support add, edit, reorder, remove and validate child fields without losing row identity.",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud ledger fc463d66e6d389fca9e0afd38faf55b11e59bab1; focused Linux evidence reported; Windows issue #2 and final review pending."
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md; Windows #2; lead review pending."
         },
         {
           "id": "S011-AC03",
           "name": "Parent and child edits commit atomically; invalid row or stale revision leaves all prior state intact.",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud ledger fc463d66e6d389fca9e0afd38faf55b11e59bab1; focused Linux evidence reported; Windows issue #2 and final review pending."
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md; Windows #2; lead review pending."
         },
         {
           "id": "S011-AC04",
           "name": "Owned rows cannot be independently accessed or transferred across parent, field, application or scope; parent deletion follows explicit ownership policy.",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud ledger fc463d66e6d389fca9e0afd38faf55b11e59bab1; focused Linux evidence reported; Windows issue #2 and final review pending."
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md; Windows #2; lead review pending."
         },
         {
           "id": "S011-AC05",
           "name": "Legacy data, empty and maximum-size lists, reopen and migration preserve values, IDs and order without duplication.",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud ledger fc463d66e6d389fca9e0afd38faf55b11e59bab1; focused Linux evidence reported; Windows issue #2 and final review pending."
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md; Windows #2; lead review pending."
         },
         {
           "id": "S011-AC06",
           "name": "S009/S010 reference and uniqueness, S015 attachment cleanup, existing calculations and affected regressions pass; evidence and Windows verification recorded.",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud ledger fc463d66e6d389fca9e0afd38faf55b11e59bab1; focused Linux evidence reported; Windows issue #2 and final review pending."
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md; Windows #2; lead review pending."
         }
       ],
-      "limitations": [],
-      "obligations": [
-        "Revalidate child IDs through S013, S016/S017, S020, S028/S029 and S042; Windows issue #2."
+      "limitations": [
+        "Embedded internal IDs; revalidate through S013, S016/S017, S020, S028/S029 and S042."
       ],
-      "next_action": "Defer Windows verification and lead closure until end of S036 mission.",
+      "obligations": [
+        "Windows issue #2; lead acceptance review at mission end."
+      ],
+      "next_action": "Consolidate pending Windows verification and review at S036 mission closure.",
       "result_ref": "docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T16:40:00.055+02:00",
+      "updated_at": "2026-11-29T17:53:35.801+02:00",
       "assigned_worker": "Cloud 1",
       "assignment_status": "IMPLEMENTED_WINDOWS_PENDING",
       "assignment_ref": "docs/coordination/STAGE011_CHILD_TABLES_PREPARATION.md"
@@ -895,8 +897,8 @@
       "classification": "Essential",
       "group": 1,
       "order": 12,
-      "status": "AUDITING",
-      "evidence": "Source audit and implementation/acceptance preparation completed by ChatGPT; no implementation or new test execution.",
+      "status": "TESTING",
+      "evidence": "Cloud ledger dcd0125105de5fbdd8c8ba69b652c660c9e10a77: 7/7 stage SQLite/widget, 87/87 Core; checkpoint 36aae4032ba29a6b62483f5b2fbc28c94567eb78; Windows issue #3; final review pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -907,47 +909,51 @@
         {
           "id": "S012-AC01",
           "name": "Declarative self-reference configuration validates same-DocType parent field and bounded depth.",
-          "status": "PENDING",
-          "evidence": null
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md; Windows #3; lead review pending."
         },
         {
           "id": "S012-AC02",
           "name": "Scoped parent selection and descendant traversal return valid live targets with stable IDs.",
-          "status": "PENDING",
-          "evidence": null
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md; Windows #3; lead review pending."
         },
         {
           "id": "S012-AC03",
           "name": "Create and move reject self-parent, cycles, missing or cross-scope parents and depth overflow, including descendants.",
-          "status": "PENDING",
-          "evidence": null
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md; Windows #3; lead review pending."
         },
         {
           "id": "S012-AC04",
           "name": "Hierarchy mutation and documented deletion policy are atomic and preserve valid trees under concurrent operations.",
-          "status": "PENDING",
-          "evidence": null
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md; Windows #3; lead review pending."
         },
         {
           "id": "S012-AC05",
           "name": "Reopen and activation over existing data preserve valid trees and reject invalid legacy graphs without partial changes.",
-          "status": "PENDING",
-          "evidence": null
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md; Windows #3; lead review pending."
         },
         {
           "id": "S012-AC06",
           "name": "Relationship/uniqueness/attachment regressions, focused tests, analyzer, formatter and Git checks pass; later S042 access filtering and S066 tree UI tracked.",
-          "status": "PENDING",
-          "evidence": null
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md; Windows #3; lead review pending."
         }
       ],
-      "limitations": [],
-      "obligations": [],
-      "next_action": "Worker reports starting S012; await stage delivery.",
-      "result_ref": "docs/coordination/STAGE012_HIERARCHY_PREPARATION.md",
-      "updated_at": "2026-11-29T16:40:00.055+02:00",
+      "limitations": [
+        "Permission-filtered traversal S042; tree UI S066; preserve hierarchy integrity in migrations, restore and updates."
+      ],
+      "obligations": [
+        "Windows issue #3; lead acceptance review at mission end."
+      ],
+      "next_action": "Consolidate pending Windows verification and review at S036 mission closure.",
+      "result_ref": "docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md",
+      "updated_at": "2026-11-29T17:53:35.801+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "IN_PROGRESS_REPORTED",
+      "assignment_status": "IMPLEMENTED_WINDOWS_PENDING",
       "assignment_ref": "docs/coordination/STAGE012_HIERARCHY_PREPARATION.md"
     },
     {
@@ -958,8 +964,8 @@
       "classification": "Essential",
       "group": 1,
       "order": 13,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Cloud ledger dcd0125105de5fbdd8c8ba69b652c660c9e10a77: 2/2 new calculation, 6/6 S011, 1/1 child calculation/reference/reopen, 1/1 Builder; checkpoint 5b8fe168542a28ef2c8d4ad5a57712eaba21f815; Windows issue #4; final review pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -968,14 +974,43 @@
         "011"
       ],
       "changes": [],
-      "checks": [],
-      "limitations": [],
-      "obligations": [],
-      "next_action": "Start only after S011 focused gate and pushed checkpoint in same package.",
-      "result_ref": "",
-      "updated_at": "2026-11-29T15:39:15.562+02:00",
+      "checks": [
+        {
+          "id": "S013-AC01",
+          "name": "Declarative calculations and authoring",
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE013_CALCULATIONS_ACCEPTANCE.md; Windows #4; lead review pending."
+        },
+        {
+          "id": "S013-AC02",
+          "name": "Exact recomputation and bounded calculation",
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE013_CALCULATIONS_ACCEPTANCE.md; Windows #4; lead review pending."
+        },
+        {
+          "id": "S013-AC03",
+          "name": "Persistence and invalid input handling",
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE013_CALCULATIONS_ACCEPTANCE.md; Windows #4; lead review pending."
+        },
+        {
+          "id": "S013-AC04",
+          "name": "Focused calculation and child identity regressions",
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE013_CALCULATIONS_ACCEPTANCE.md; Windows #4; lead review pending."
+        }
+      ],
+      "limitations": [
+        "ADR-012 multiply/sum only; no division or arbitrary expressions; preserve child IDs in later migrations and updates. Scope remains subject to lead review."
+      ],
+      "obligations": [
+        "Windows issue #4; lead acceptance review at mission end."
+      ],
+      "next_action": "Consolidate pending Windows verification and review at S036 mission closure.",
+      "result_ref": "docs/verification/STAGE013_CALCULATIONS_ACCEPTANCE.md",
+      "updated_at": "2026-11-29T17:53:35.801+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "IMPLEMENTED_WINDOWS_PENDING"
     },
     {
       "id": "014",
@@ -1186,20 +1221,63 @@
       "classification": "Essential",
       "group": 1,
       "order": 16,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Cloud ledger dcd0125105de5fbdd8c8ba69b652c660c9e10a77: 7 focused tests and 1 Builder passed; checkpoint 9ed6620e3315aa8133ef3c298851681bfeb68258; Windows issue #5; final review pending.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "006",
+        "009",
+        "010",
+        "011",
+        "013",
+        "014",
+        "015"
+      ],
       "changes": [],
-      "checks": [],
-      "limitations": [],
-      "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null,
+      "checks": [
+        {
+          "id": "S016-AC01",
+          "name": "Schema diff and data impact preview",
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE016_SCHEMA_CHANGES_ACCEPTANCE.md; Windows #5; lead review pending."
+        },
+        {
+          "id": "S016-AC02",
+          "name": "Explicit compatible migration operations",
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE016_SCHEMA_CHANGES_ACCEPTANCE.md; Windows #5; lead review pending."
+        },
+        {
+          "id": "S016-AC03",
+          "name": "Destructive or unsupported change guards",
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE016_SCHEMA_CHANGES_ACCEPTANCE.md; Windows #5; lead review pending."
+        },
+        {
+          "id": "S016-AC04",
+          "name": "Atomic record and metadata rollback",
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE016_SCHEMA_CHANGES_ACCEPTANCE.md; Windows #5; lead review pending."
+        },
+        {
+          "id": "S016-AC05",
+          "name": "Builder and affected regression evidence",
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE016_SCHEMA_CHANGES_ACCEPTANCE.md; Windows #5; lead review pending."
+        }
+      ],
+      "limitations": [
+        "Conversion/removal/retargeting/narrowing blocked absent supported explicit migration; later backup/update obligations."
+      ],
+      "obligations": [
+        "Windows issue #5; lead acceptance review at mission end."
+      ],
+      "next_action": "Consolidate pending Windows verification and review at S036 mission closure.",
+      "result_ref": "docs/verification/STAGE016_SCHEMA_CHANGES_ACCEPTANCE.md",
+      "updated_at": "2026-11-29T17:53:35.801+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "IMPLEMENTED_WINDOWS_PENDING"
     },
     {
       "id": "017",
@@ -1209,20 +1287,51 @@
       "classification": "Essential",
       "group": 1,
       "order": 17,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Cloud ledger dcd0125105de5fbdd8c8ba69b652c660c9e10a77: 5 individual focused tests, 5/5 schema compatibility, 1/1 v20→v21 and 1/1 v19 regression; checkpoint 2ecad3379b050df55242ca4b496be0ecd4b88259; Windows issue #6; final review pending.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "016"
+      ],
       "changes": [],
-      "checks": [],
-      "limitations": [],
-      "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null,
+      "checks": [
+        {
+          "id": "S017-AC01",
+          "name": "Deterministic migration history and checksums",
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE017_DATA_MIGRATIONS_ACCEPTANCE.md; Windows #6; lead review pending."
+        },
+        {
+          "id": "S017-AC02",
+          "name": "Transactional migration and history",
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE017_DATA_MIGRATIONS_ACCEPTANCE.md; Windows #6; lead review pending."
+        },
+        {
+          "id": "S017-AC03",
+          "name": "Rollback, retry and replay prevention",
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE017_DATA_MIGRATIONS_ACCEPTANCE.md; Windows #6; lead review pending."
+        },
+        {
+          "id": "S017-AC04",
+          "name": "Historical data/schema compatibility",
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE017_DATA_MIGRATIONS_ACCEPTANCE.md; Windows #6; lead review pending."
+        }
+      ],
+      "limitations": [
+        "Rename/scalar defaults only; historical migrations lack retroactive checksums; restrictive FK handled in backup/restore/removal."
+      ],
+      "obligations": [
+        "Windows issue #6; lead acceptance review at mission end."
+      ],
+      "next_action": "Consolidate pending Windows verification and review at S036 mission closure.",
+      "result_ref": "docs/verification/STAGE017_DATA_MIGRATIONS_ACCEPTANCE.md",
+      "updated_at": "2026-11-29T17:53:35.801+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "IMPLEMENTED_WINDOWS_PENDING"
     },
     {
       "id": "018",
@@ -1343,20 +1452,72 @@
       "classification": "Essential",
       "group": 2,
       "order": 19,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Cloud ledger dcd0125105de5fbdd8c8ba69b652c660c9e10a77: 3/3 SQLite plus 1/1 export, 1/1 Builder, 1/1 offline cold-start; checkpoint d00c140737f018f569aae6585a6f87a08f2da01e; Windows issue #7; final review pending.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "004",
+        "006",
+        "017",
+        "018"
+      ],
       "changes": [],
-      "checks": [],
-      "limitations": [],
-      "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null,
+      "checks": [
+        {
+          "id": "S021-AC01",
+          "name": "Application manifest and owned entry points",
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md; Windows #7; lead review pending."
+        },
+        {
+          "id": "S021-AC02",
+          "name": "Reserved ID and dependency validation",
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md; Windows #7; lead review pending."
+        },
+        {
+          "id": "S021-AC03",
+          "name": "Declarative draft creation",
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md; Windows #7; lead review pending."
+        },
+        {
+          "id": "S021-AC04",
+          "name": "Package export",
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md; Windows #7; lead review pending."
+        },
+        {
+          "id": "S021-AC05",
+          "name": "Builder authoring",
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md; Windows #7; lead review pending."
+        },
+        {
+          "id": "S021-AC06",
+          "name": "Offline standalone cold-start",
+          "status": "IMPLEMENTED",
+          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md; Windows #7; lead review pending."
+        },
+        {
+          "id": "S021-AC07",
+          "name": "Windows platform verification",
+          "status": "PENDING",
+          "evidence": "Windows issue #7"
+        }
+      ],
+      "limitations": [
+        "Entry points not executable hooks; digest/ownership preservation in later lifecycle stages."
+      ],
+      "obligations": [
+        "Windows issue #7; lead acceptance review at mission end."
+      ],
+      "next_action": "Consolidate pending Windows verification and review at S036 mission closure.",
+      "result_ref": "docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md",
+      "updated_at": "2026-11-29T17:53:35.801+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "IMPLEMENTED_WINDOWS_PENDING"
     },
     {
       "id": "022",
@@ -1375,11 +1536,11 @@
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "",
+      "next_action": "Next in authorized order; execution not independently observed yet.",
       "result_ref": "",
       "updated_at": null,
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "NEXT_IN_SEQUENCE"
     },
     {
       "id": "023",
@@ -5336,6 +5497,12 @@
   ],
   "events": [
     {
+      "at": "2026-11-29T17:53:35.801+02:00",
+      "stage": "021",
+      "kind": "sequential-delivery",
+      "summary": "Cloud ledger at dcd0125105de5fbdd8c8ba69b652c660c9e10a77 reports six implemented stages, all Windows pending; S022 next. Central verified remains 13/99."
+    },
+    {
       "at": "2026-11-29T16:40:00.055+02:00",
       "stage": "011",
       "kind": "sequential-delivery",
@@ -7867,14 +8034,14 @@
     "cloud_worker": {
       "name": "Cloud 1",
       "status": "ACTIVE",
-      "status_label": "S011 منفذة — S012 قيد العمل",
+      "status_label": "6/22 منفذة — S022 التالية",
       "status_tone": "info",
-      "stage": "012",
+      "stage": "022",
       "assignment": "Single sequential 22-stage implementation mission through S036 (excluding S034)",
-      "current_task": "S011 Linux focused gate passed; Windows issue #2 open; S012 started per worker report.",
+      "current_task": "Six of 22 cloud stages delivered; S022 next in sequence",
       "branch": "codex/cloud-implementation-through-s036",
-      "commit": "fc463d66e6d389fca9e0afd38faf55b11e59bab1",
-      "last_activity": "2026-11-29T16:40:00.055+02:00"
+      "commit": "dcd0125105de5fbdd8c8ba69b652c660c9e10a77",
+      "last_activity": "2026-11-29T17:53:35.801+02:00"
     },
     "chatgpt_worker": {
       "name": "ChatGPT — Project Lead",
@@ -7883,11 +8050,11 @@
       "status_label": "مراجعة التسليم والدمج",
       "stage": "010",
       "assignment": "S011 and S012 source audit and preparation",
-      "current_task": "Continue sequential 22-stage mission without interruption. Review consolidated Windows requests and run comprehensive closure after S036.",
+      "current_task": "Continue single sequential mission. Consolidate Windows issues #2–#7 at final closure; no intermediate broad reruns.",
       "branch": "codex/stage000-control-center",
       "commit": "1300992914bf546412c24ee6510d21c888eb3582",
       "planned_base": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-      "last_activity": "2026-11-29T16:40:00.055+02:00",
+      "last_activity": "2026-11-29T17:53:35.801+02:00",
       "dependencies": "S011: S003/S005/S010; S012: S010.",
       "acceptance_criteria": [],
       "observed_head": "1790de1499f5988a1f253c921b8dcba30631700c",
@@ -7911,8 +8078,43 @@
       "stage": "011",
       "status": "IMPLEMENTED_WINDOWS_PENDING",
       "branch": "codex/cloud-implementation-through-s036",
-      "commit": "fc463d66e6d389fca9e0afd38faf55b11e59bab1",
-      "detail": "Windows issue #2; Linux focused tests passed per committed ledger; central closure deferred until mission end."
+      "commit": "ad6ffc6",
+      "detail": "6/6 stage, 2/2 widget/store, 5/5 migration, 86/86 Core; Windows issue #2; no central closure."
+    },
+    {
+      "stage": "012",
+      "status": "IMPLEMENTED_WINDOWS_PENDING",
+      "branch": "codex/cloud-implementation-through-s036",
+      "commit": "36aae4032ba29a6b62483f5b2fbc28c94567eb78",
+      "detail": "7/7 stage SQLite/widget, 87/87 Core; Windows issue #3; no central closure."
+    },
+    {
+      "stage": "013",
+      "status": "IMPLEMENTED_WINDOWS_PENDING",
+      "branch": "codex/cloud-implementation-through-s036",
+      "commit": "5b8fe168542a28ef2c8d4ad5a57712eaba21f815",
+      "detail": "2/2 new calculation, 6/6 S011, 1/1 child calculation/reference/reopen, 1/1 Builder; Windows issue #4; no central closure."
+    },
+    {
+      "stage": "016",
+      "status": "IMPLEMENTED_WINDOWS_PENDING",
+      "branch": "codex/cloud-implementation-through-s036",
+      "commit": "9ed6620e3315aa8133ef3c298851681bfeb68258",
+      "detail": "7 focused tests and 1 Builder passed; Windows issue #5; no central closure."
+    },
+    {
+      "stage": "017",
+      "status": "IMPLEMENTED_WINDOWS_PENDING",
+      "branch": "codex/cloud-implementation-through-s036",
+      "commit": "2ecad3379b050df55242ca4b496be0ecd4b88259",
+      "detail": "5 individual focused tests, 5/5 schema compatibility, 1/1 v20→v21 and 1/1 v19 regression; Windows issue #6; no central closure."
+    },
+    {
+      "stage": "021",
+      "status": "IMPLEMENTED_WINDOWS_PENDING",
+      "branch": "codex/cloud-implementation-through-s036",
+      "commit": "d00c140737f018f569aae6585a6f87a08f2da01e",
+      "detail": "3/3 SQLite plus 1/1 export, 1/1 Builder, 1/1 offline cold-start; Windows issue #7; no central closure."
     }
   ],
   "parallel_metrics": {
@@ -7924,13 +8126,13 @@
     "chatgpt_stage_reserved_at": "2026-11-29T00:36:00+02:00"
   },
   "last_test_counts": {
-    "passed": 99,
+    "passed": 6,
     "failed": 0,
-    "skipped": null,
-    "total": 99,
+    "skipped": 0,
+    "total": 6,
     "exit_code": 0,
-    "command": "S011 reported focused Linux suites: 6+1+1+5+86; Windows not run",
-    "evidence": "docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md"
+    "command": "S021 focused Linux acceptance (distinct tests)",
+    "evidence": "docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md"
   },
   "last_command": {
     "command": "dart format --output=none --set-exit-if-changed lib/src/metadata.dart lib/src/extension_bundle.dart",
