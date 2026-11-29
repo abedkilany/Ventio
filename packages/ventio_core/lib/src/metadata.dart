@@ -41,33 +41,33 @@ class FieldDefinition {
   final ChildDocTypeDefinition? childDocType;
   final FieldCalculationDefinition? calculation;
 
-  const FieldDefinition(
-      {required this.name,
-      required this.type,
-      required this.required,
-      required this.label,
-      required this.labelKey,
-      this.readPermission,
-      this.writePermission,
-      this.minLength,
-      required this.maxLength,
-      this.minValue,
-      this.maxValue,
-      this.precision,
-      this.pattern,
-      SafeTextPattern? compiledPattern,
-      this.defaultValue,
-      this.defaultContext,
-      this.readOnly = false,
-      this.description,
-      this.descriptionKey,
-      required this.enumValues,
-      this.enumLabels = const {},
-      this.enumLabelKeys = const {},
-      required this.referenceTo,
-      this.childDocType,
-      this.calculation})
-      : _compiledPattern = compiledPattern;
+  const FieldDefinition({
+    required this.name,
+    required this.type,
+    required this.required,
+    required this.label,
+    required this.labelKey,
+    this.readPermission,
+    this.writePermission,
+    this.minLength,
+    required this.maxLength,
+    this.minValue,
+    this.maxValue,
+    this.precision,
+    this.pattern,
+    SafeTextPattern? compiledPattern,
+    this.defaultValue,
+    this.defaultContext,
+    this.readOnly = false,
+    this.description,
+    this.descriptionKey,
+    required this.enumValues,
+    this.enumLabels = const {},
+    this.enumLabelKeys = const {},
+    required this.referenceTo,
+    this.childDocType,
+    this.calculation,
+  }) : _compiledPattern = compiledPattern;
 
   bool get hasDefault => defaultContext != null || defaultValue != null;
 
@@ -110,7 +110,7 @@ class FieldDefinition {
       'date',
       'datetime',
       'reference',
-      'enum'
+      'enum',
     ].contains(type)) {
       throw ContractError('INVALID_FIELD', 'Unsupported field type: $type');
     }
@@ -257,7 +257,9 @@ class FieldDefinition {
       if (labels.keys.toSet().difference(options.toSet()).isNotEmpty ||
           options.toSet().difference(labels.keys.toSet()).isNotEmpty) {
         throw const ContractError(
-            'INVALID_FIELD', 'Enum labels must match options');
+          'INVALID_FIELD',
+          'Enum labels must match options',
+        );
       }
       for (final label in labels.values) {
         final item = requireMap(label, 'enumLabels[]');
@@ -279,12 +281,16 @@ class FieldDefinition {
     }
     if (type == 'reference' && (referenceTo == null || referenceTo.isEmpty)) {
       throw const ContractError(
-          'INVALID_FIELD', 'Reference requires referenceTo');
+        'INVALID_FIELD',
+        'Reference requires referenceTo',
+      );
     }
     final labelKey = requireString(json, 'labelKey');
     if (!_messageKey.hasMatch(labelKey)) {
       throw const ContractError(
-          'INVALID_FIELD', 'Field labelKey must be a namespaced message key');
+        'INVALID_FIELD',
+        'Field labelKey must be a namespaced message key',
+      );
     }
     final readPermission = optionalString(json, 'readPermission');
     final writePermission = optionalString(json, 'writePermission');
@@ -331,31 +337,32 @@ class FieldDefinition {
       }
     }
     final field = FieldDefinition(
-        name: name,
-        type: type,
-        required: requireBool(json, 'required'),
-        label: requireString(json, 'label'),
-        labelKey: labelKey,
-        readPermission: readPermission,
-        writePermission: writePermission,
-        minLength: minLength as int?,
-        maxLength: maxLength as int?,
-        minValue: minValue as num?,
-        maxValue: maxValue as num?,
-        precision: precision as int?,
-        pattern: pattern,
-        compiledPattern: compiledPattern,
-        defaultValue: defaultValue,
-        defaultContext: defaultContext,
-        readOnly: readOnly,
-        description: description as String?,
-        descriptionKey: descriptionKey as String?,
-        enumValues: List.unmodifiable(options),
-        enumLabels: Map.unmodifiable(enumLabels),
-        enumLabelKeys: Map.unmodifiable(enumLabelKeys),
-        referenceTo: referenceTo,
-        childDocType: childDocType,
-        calculation: calculation);
+      name: name,
+      type: type,
+      required: requireBool(json, 'required'),
+      label: requireString(json, 'label'),
+      labelKey: labelKey,
+      readPermission: readPermission,
+      writePermission: writePermission,
+      minLength: minLength as int?,
+      maxLength: maxLength as int?,
+      minValue: minValue as num?,
+      maxValue: maxValue as num?,
+      precision: precision as int?,
+      pattern: pattern,
+      compiledPattern: compiledPattern,
+      defaultValue: defaultValue,
+      defaultContext: defaultContext,
+      readOnly: readOnly,
+      description: description as String?,
+      descriptionKey: descriptionKey as String?,
+      enumValues: List.unmodifiable(options),
+      enumLabels: Map.unmodifiable(enumLabels),
+      enumLabelKeys: Map.unmodifiable(enumLabelKeys),
+      referenceTo: referenceTo,
+      childDocType: childDocType,
+      calculation: calculation,
+    );
     if (defaultValue != null && field.validate(defaultValue) != null) {
       throw const ContractError(
         'INVALID_FIELD',
@@ -691,9 +698,9 @@ class CrossFieldValidationRule {
 
   static bool _equivalent(Object left, Object right, String type) {
     if (type == 'date' || type == 'datetime') {
-      return DateTime.parse(left as String).isAtSameMomentAs(
-        DateTime.parse(right as String),
-      );
+      return DateTime.parse(
+        left as String,
+      ).isAtSameMomentAs(DateTime.parse(right as String));
     }
     return left == right;
   }
@@ -701,9 +708,9 @@ class CrossFieldValidationRule {
   static int _compare(Object left, Object right, String type) {
     if (left is num && right is num) return left.compareTo(right);
     if (type == 'date' || type == 'datetime') {
-      return DateTime.parse(left as String).compareTo(
-        DateTime.parse(right as String),
-      );
+      return DateTime.parse(
+        left as String,
+      ).compareTo(DateTime.parse(right as String));
     }
     throw const ContractError(
       'INVALID_VALIDATION_RULE',
@@ -837,29 +844,29 @@ class DocTypeDefinition {
   final List<CrossFieldValidationRule> crossFieldValidations;
   final List<UniqueConstraintDefinition> uniqueConstraints;
 
-  const DocTypeDefinition(
-      {required this.name,
-      required this.moduleId,
-      required this.schemaVersion,
-      required this.kind,
-      required this.label,
-      required this.labelKey,
-      required this.operations,
-      required this.permissions,
-      required this.fields,
-      required this.listColumns,
-      required this.formFields,
-      required this.detailFields,
-      String? pageTitle,
-      String? pageTitleKey,
-      this.pageIcon = 'list',
-      this.pageOrder = 0,
-      this.migrations = const [],
-      this.namingSeries,
-      this.businessOperations = const [],
-      this.crossFieldValidations = const [],
-      this.uniqueConstraints = const []})
-      : pageTitle = pageTitle ?? label,
+  const DocTypeDefinition({
+    required this.name,
+    required this.moduleId,
+    required this.schemaVersion,
+    required this.kind,
+    required this.label,
+    required this.labelKey,
+    required this.operations,
+    required this.permissions,
+    required this.fields,
+    required this.listColumns,
+    required this.formFields,
+    required this.detailFields,
+    String? pageTitle,
+    String? pageTitleKey,
+    this.pageIcon = 'list',
+    this.pageOrder = 0,
+    this.migrations = const [],
+    this.namingSeries,
+    this.businessOperations = const [],
+    this.crossFieldValidations = const [],
+    this.uniqueConstraints = const [],
+  })  : pageTitle = pageTitle ?? label,
         pageTitleKey = pageTitleKey ?? labelKey;
 
   factory DocTypeDefinition.fromJson(Map<String, dynamic> json) {
@@ -892,9 +899,11 @@ class DocTypeDefinition {
     final crossFieldValidations = rawCrossFieldRules == null
         ? const <CrossFieldValidationRule>[]
         : (rawCrossFieldRules as List)
-            .map((raw) => CrossFieldValidationRule.fromJson(
-                  requireMap(raw, 'crossFieldValidations[]'),
-                ))
+            .map(
+              (raw) => CrossFieldValidationRule.fromJson(
+                requireMap(raw, 'crossFieldValidations[]'),
+              ),
+            )
             .toList(growable: false);
     final rawUnique = json['uniqueConstraints'];
     if (json.containsKey('uniqueConstraints') && rawUnique is! List) {
@@ -906,9 +915,11 @@ class DocTypeDefinition {
     final uniqueConstraints = rawUnique == null
         ? const <UniqueConstraintDefinition>[]
         : (rawUnique as List)
-            .map((raw) => UniqueConstraintDefinition.fromJson(
-                  requireMap(raw, 'uniqueConstraints[]'),
-                ))
+            .map(
+              (raw) => UniqueConstraintDefinition.fromJson(
+                requireMap(raw, 'uniqueConstraints[]'),
+              ),
+            )
             .toList(growable: false);
     if (uniqueConstraints.length > 32 ||
         uniqueConstraints.map((constraint) => constraint.id).toSet().length !=
@@ -919,10 +930,14 @@ class DocTypeDefinition {
       );
     }
     for (final constraint in uniqueConstraints) {
-      if (constraint.fields.any((name) => !fields.any((field) =>
-          field.name == name &&
-          field.childDocType == null &&
-          field.type != 'table'))) {
+      if (constraint.fields.any(
+        (name) => !fields.any(
+          (field) =>
+              field.name == name &&
+              field.childDocType == null &&
+              field.type != 'table',
+        ),
+      )) {
         throw const ContractError(
           'INVALID_UNIQUE_CONSTRAINT',
           'Unique constraints must reference known top-level scalar fields.',
@@ -931,8 +946,9 @@ class DocTypeDefinition {
     }
     if (crossFieldValidations.length > 32 ||
         crossFieldValidations
-                .map((rule) =>
-                    '${rule.field}:${rule.operator}:${rule.otherField}')
+                .map(
+                  (rule) => '${rule.field}:${rule.operator}:${rule.otherField}',
+                )
                 .toSet()
                 .length !=
             crossFieldValidations.length) {
@@ -970,15 +986,15 @@ class DocTypeDefinition {
     }
     final namingSeries = json['naming'] == null
         ? null
-        : DocumentNamingSeries.fromJson(
-            requireMap(json['naming'], 'naming'),
-          );
+        : DocumentNamingSeries.fromJson(requireMap(json['naming'], 'naming'));
     final businessOperations = json['businessOperations'] == null
         ? const <BusinessOperationDefinition>[]
         : requireList(json, 'businessOperations')
-            .map((operation) => BusinessOperationDefinition.fromJson(
-                  requireMap(operation, 'businessOperations[]'),
-                ))
+            .map(
+              (operation) => BusinessOperationDefinition.fromJson(
+                requireMap(operation, 'businessOperations[]'),
+              ),
+            )
             .toList(growable: false);
     if (businessOperations.length > 32 ||
         businessOperations.map((item) => item.id).toSet().length !=
@@ -988,9 +1004,13 @@ class DocTypeDefinition {
         'Business operation IDs must be unique and at most 32 may be declared.',
       );
     }
-    if (businessOperations.any((operation) => operation.effects.any((effect) =>
-        effect.type == 'document.allocate_number' &&
-        (namingSeries == null || effect.field != namingSeries.field)))) {
+    if (businessOperations.any(
+      (operation) => operation.effects.any(
+        (effect) =>
+            effect.type == 'document.allocate_number' &&
+            (namingSeries == null || effect.field != namingSeries.field),
+      ),
+    )) {
       throw const ContractError(
         'INVALID_OPERATION',
         'Number allocation effects must target the declared naming series field.',
@@ -1000,16 +1020,21 @@ class DocTypeDefinition {
     final migrations = rawMigrations == null
         ? const <DocTypeMigration>[]
         : requireList(json, 'migrations')
-            .map((migration) => DocTypeMigration.fromJson(
-                  requireMap(migration, 'migrations[]'),
-                ))
+            .map(
+              (migration) => DocTypeMigration.fromJson(
+                requireMap(migration, 'migrations[]'),
+              ),
+            )
             .toList(growable: false);
     if (migrations.length > 128 ||
         migrations.map((migration) => migration.fromVersion).toSet().length !=
             migrations.length ||
-        migrations.asMap().entries.any((entry) =>
-            entry.key > 0 &&
-            migrations[entry.key - 1].fromVersion >= entry.value.fromVersion)) {
+        migrations.asMap().entries.any(
+              (entry) =>
+                  entry.key > 0 &&
+                  migrations[entry.key - 1].fromVersion >=
+                      entry.value.fromVersion,
+            )) {
       throw const ContractError(
         'INVALID_MIGRATION',
         'Migrations must be unique, ordered, and bounded.',
@@ -1018,11 +1043,14 @@ class DocTypeDefinition {
     if (fields.isEmpty ||
         fields.map((field) => field.name).toSet().length != fields.length) {
       throw const ContractError(
-          'INVALID_DOCTYPE', 'Fields must be unique and nonempty');
+        'INVALID_DOCTYPE',
+        'Fields must be unique and nonempty',
+      );
     }
     if (namingSeries != null) {
-      final targetFields =
-          fields.where((field) => field.name == namingSeries.field);
+      final targetFields = fields.where(
+        (field) => field.name == namingSeries.field,
+      );
       final target = targetFields.isEmpty ? null : targetFields.first;
       if (kind != 'operational' ||
           target == null ||
@@ -1043,8 +1071,9 @@ class DocTypeDefinition {
         : strings(requireList(json, 'operations'), 'operations');
     const supportedOperations = {'read', 'create', 'update', 'delete'};
     if (operations.toSet().length != operations.length ||
-        operations
-            .any((operation) => !supportedOperations.contains(operation))) {
+        operations.any(
+          (operation) => !supportedOperations.contains(operation),
+        )) {
       throw const ContractError(
         'INVALID_DOCTYPE',
         'operations must contain unique supported record operations',
@@ -1127,7 +1156,9 @@ class DocTypeDefinition {
     }
     if (!supportedPageIcons.contains(pageIcon)) {
       throw const ContractError(
-          'INVALID_DOCTYPE', 'Unknown generated page icon');
+        'INVALID_DOCTYPE',
+        'Unknown generated page icon',
+      );
     }
     for (final (key, names) in [
       ('listColumns', listColumns),
@@ -1152,27 +1183,28 @@ class DocTypeDefinition {
       );
     }
     return DocTypeDefinition(
-        name: name,
-        moduleId: moduleId,
-        schemaVersion: requireInt(json, 'schemaVersion', min: 1),
-        kind: kind,
-        label: requireString(json, 'label'),
-        labelKey: labelKey,
-        operations: List.unmodifiable(operations),
-        permissions: Map.unmodifiable(permissions),
-        fields: List.unmodifiable(fields),
-        listColumns: List.unmodifiable(listColumns),
-        formFields: List.unmodifiable(formFields),
-        detailFields: List.unmodifiable(detailFields),
-        pageTitle: pageTitle,
-        pageTitleKey: pageTitleKey,
-        pageIcon: pageIcon,
-        pageOrder: pageOrder,
-        migrations: List.unmodifiable(migrations),
-        namingSeries: namingSeries,
-        businessOperations: List.unmodifiable(businessOperations),
-        crossFieldValidations: List.unmodifiable(crossFieldValidations),
-        uniqueConstraints: List.unmodifiable(uniqueConstraints));
+      name: name,
+      moduleId: moduleId,
+      schemaVersion: requireInt(json, 'schemaVersion', min: 1),
+      kind: kind,
+      label: requireString(json, 'label'),
+      labelKey: labelKey,
+      operations: List.unmodifiable(operations),
+      permissions: Map.unmodifiable(permissions),
+      fields: List.unmodifiable(fields),
+      listColumns: List.unmodifiable(listColumns),
+      formFields: List.unmodifiable(formFields),
+      detailFields: List.unmodifiable(detailFields),
+      pageTitle: pageTitle,
+      pageTitleKey: pageTitleKey,
+      pageIcon: pageIcon,
+      pageOrder: pageOrder,
+      migrations: List.unmodifiable(migrations),
+      namingSeries: namingSeries,
+      businessOperations: List.unmodifiable(businessOperations),
+      crossFieldValidations: List.unmodifiable(crossFieldValidations),
+      uniqueConstraints: List.unmodifiable(uniqueConstraints),
+    );
   }
 
   List<String> validatePayload(
@@ -1239,8 +1271,12 @@ class DocTypeDefinition {
       if (child != null && rows is List) {
         values[field.name] = rows.map((rawRow) {
           if (rawRow is! Map) return rawRow;
-          final row = _applyChildDefaults(rawRow, child,
-              now: now, applyDefaults: applyDefaults);
+          final row = _applyChildDefaults(
+            rawRow,
+            child,
+            now: now,
+            applyDefaults: applyDefaults,
+          );
           for (final childField in child.fields) {
             final calculation = childField.calculation;
             if (calculation == null) continue;
@@ -1317,8 +1353,9 @@ class DocTypeDefinition {
             ? fields.singleWhere((field) => field.name == calculation.leftField)
             : null;
         final rightField = childPrecision == null
-            ? fields
-                .singleWhere((field) => field.name == calculation.rightField)
+            ? fields.singleWhere(
+                (field) => field.name == calculation.rightField,
+              )
             : null;
         final leftScale = childPrecision == null
             ? (leftField!.type == 'integer' ? 0 : leftField.precision!)
@@ -1344,8 +1381,9 @@ class DocTypeDefinition {
       final child = fields
           .singleWhere((field) => field.name == calculation.rowsField)
           .childDocType!;
-      final sourceField = child.fields
-          .singleWhere((field) => field.name == calculation.valueField);
+      final sourceField = child.fields.singleWhere(
+        (field) => field.name == calculation.valueField,
+      );
       final sourceScale =
           sourceField.type == 'integer' ? 0 : sourceField.precision!;
       var total = BigInt.zero;
@@ -1376,8 +1414,11 @@ class DocTypeDefinition {
   }
 
   Map<String, dynamic> _applyChildDefaults(
-      Map rawRow, ChildDocTypeDefinition child,
-      {DateTime? now, bool applyDefaults = true}) {
+    Map rawRow,
+    ChildDocTypeDefinition child, {
+    DateTime? now,
+    bool applyDefaults = true,
+  }) {
     final row = Map<String, dynamic>.from(rawRow);
     for (final field in child.fields) {
       if (applyDefaults && !row.containsKey(field.name) && field.hasDefault) {
@@ -1456,18 +1497,21 @@ void _validateParentCalculations(List<FieldDefinition> fields) {
         'Parent calculations must sum typed child rows into a read-only decimal field.',
       );
     }
-    final table = fields.where((field) =>
-        field.name == calculation.rowsField &&
-        field.type == 'table' &&
-        field.childDocType != null);
+    final table = fields.where(
+      (field) =>
+          field.name == calculation.rowsField &&
+          field.type == 'table' &&
+          field.childDocType != null,
+    );
     if (table.length != 1) {
       throw const ContractError(
         'INVALID_CALCULATION',
         'A parent sum must reference one typed table field.',
       );
     }
-    final source = table.single.childDocType!.fields
-        .where((field) => field.name == calculation.valueField);
+    final source = table.single.childDocType!.fields.where(
+      (field) => field.name == calculation.valueField,
+    );
     if (source.length != 1 ||
         !{'integer', 'decimal'}.contains(source.single.type) ||
         (source.single.type == 'decimal' &&
@@ -1495,9 +1539,11 @@ class DocTypeMigration {
   final List<DocTypeMigrationStep> steps;
 
   factory DocTypeMigration.fromJson(Map<String, dynamic> json) {
-    if (json.keys.toSet().difference(
-      const {'fromVersion', 'toVersion', 'steps'},
-    ).isNotEmpty) {
+    if (json.keys.toSet().difference(const {
+      'fromVersion',
+      'toVersion',
+      'steps',
+    }).isNotEmpty) {
       throw const ContractError('INVALID_MIGRATION', 'Unknown migration key.');
     }
     final fromVersion = requireInt(json, 'fromVersion', min: 1);
@@ -1518,8 +1564,11 @@ class DocTypeMigration {
     return DocTypeMigration(
       fromVersion: fromVersion,
       toVersion: toVersion,
-      steps: List.unmodifiable(rawSteps.map(
-          (raw) => DocTypeMigrationStep.fromJson(requireMap(raw, 'steps[]')))),
+      steps: List.unmodifiable(
+        rawSteps.map(
+          (raw) => DocTypeMigrationStep.fromJson(requireMap(raw, 'steps[]')),
+        ),
+      ),
     );
   }
 
@@ -1536,9 +1585,10 @@ class DocTypeMigrationStep {
         field = null,
         value = null;
 
-  const DocTypeMigrationStep.setDefault(
-      {required this.field, required this.value})
-      : operation = 'setDefault',
+  const DocTypeMigrationStep.setDefault({
+    required this.field,
+    required this.value,
+  })  : operation = 'setDefault',
         from = null,
         to = null;
 
@@ -1564,9 +1614,11 @@ class DocTypeMigrationStep {
       return DocTypeMigrationStep.rename(from: from, to: to);
     }
     if (operation == 'setDefault') {
-      if (json.keys
-          .toSet()
-          .difference(const {'op', 'field', 'value'}).isNotEmpty) {
+      if (json.keys.toSet().difference(const {
+        'op',
+        'field',
+        'value',
+      }).isNotEmpty) {
         throw const ContractError('INVALID_MIGRATION', 'Unknown default key.');
       }
       final field = requireString(json, 'field');
@@ -1585,7 +1637,9 @@ class DocTypeMigrationStep {
       return DocTypeMigrationStep.setDefault(field: field, value: value);
     }
     throw const ContractError(
-        'INVALID_MIGRATION', 'Unsupported migration operation.');
+      'INVALID_MIGRATION',
+      'Unsupported migration operation.',
+    );
   }
 
   Map<String, dynamic> toJson() => switch (operation) {
@@ -1628,7 +1682,7 @@ void validateDocTypeUpgrade(
 
   final names = previous.fields.map((field) => field.name).toSet();
   final renamed = <String, String>{
-    for (final field in previous.fields) field.name: field.name
+    for (final field in previous.fields) field.name: field.name,
   };
   final defaults = <String, Object>{};
   for (final migration in path) {
@@ -1712,7 +1766,9 @@ void validateDocTypeUpgrade(
   // Prevent accidental schema-field replacement after a rename.
   if (nextByName.keys.toSet().difference(names).any(oldByName.containsKey)) {
     throw const ContractError(
-        'INVALID_MIGRATION', 'Invalid field rename path.');
+      'INVALID_MIGRATION',
+      'Invalid field rename path.',
+    );
   }
 }
 
@@ -1730,16 +1786,20 @@ Map<String, dynamic> applyDocTypeMigrations(
   }
   final current = Map<String, dynamic>.from(values);
   final path = migrations
-      .where((migration) =>
-          migration.fromVersion >= fromVersion &&
-          migration.toVersion <= toVersion)
+      .where(
+        (migration) =>
+            migration.fromVersion >= fromVersion &&
+            migration.toVersion <= toVersion,
+      )
       .toList()
     ..sort((left, right) => left.fromVersion.compareTo(right.fromVersion));
   var cursor = fromVersion;
   for (final migration in path) {
     if (migration.fromVersion != cursor) {
       throw const ContractError(
-          'INVALID_MIGRATION_CHAIN', 'Migration path has a gap.');
+        'INVALID_MIGRATION_CHAIN',
+        'Migration path has a gap.',
+      );
     }
     for (final step in migration.steps) {
       if (step.operation == 'renameField') {
@@ -1761,7 +1821,9 @@ Map<String, dynamic> applyDocTypeMigrations(
   }
   if (path.isNotEmpty && cursor != toVersion) {
     throw const ContractError(
-        'INVALID_MIGRATION_CHAIN', 'Migration path is incomplete.');
+      'INVALID_MIGRATION_CHAIN',
+      'Migration path is incomplete.',
+    );
   }
   return current;
 }
