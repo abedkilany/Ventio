@@ -849,6 +849,12 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
     }
     if (!mounted) return;
     try {
+      final platformCompatible =
+          compareSemver(
+            currentPlatformApiVersion,
+            bundle.manifest.minPlatformApi,
+          ) >=
+          0;
       final dependencyPreview = await _applications.previewDependencyActivation(
         bundle.moduleId,
         dependencies: bundle.dependencyVersions,
@@ -872,6 +878,28 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                 ),
                 const SizedBox(height: 4),
                 SelectableText('${bundle.moduleId} · ${bundle.version}'),
+                const SizedBox(height: 12),
+                Text(
+                  context.ventioText(
+                    'native.ui.platform_compatibility_requirement',
+                    params: {
+                      'required': bundle.manifest.minPlatformApi,
+                      'detected': currentPlatformApiVersion,
+                    },
+                  ),
+                ),
+                if (!platformCompatible)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      context.ventioText(
+                        'native.ui.platform_compatibility_blocked',
+                      ),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 12),
                 Text(
                   context.ventioText(
@@ -921,7 +949,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
               child: const VentioText('native.ui.cancel'),
             ),
             FilledButton(
-              onPressed: dependencyPreview.canActivate
+              onPressed: dependencyPreview.canActivate && platformCompatible
                   ? () => Navigator.pop(context, true)
                   : null,
               child: const VentioText('native.ui.install_on_this_device'),

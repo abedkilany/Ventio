@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/extension_studio_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/database/local_command_queue.dart';
@@ -19,6 +20,44 @@ class _NoNetworkOverrides extends HttpOverrides {
 }
 
 const _candidateModule = 'com.example.stage023_candidate_package';
+
+Future<String> _candidatePackageJson(LocalExtensionStore store) async {
+  await store.createExtension(
+    moduleId: _candidateModule,
+    displayName: 'Candidate Package',
+    description: '',
+  );
+  await store.saveDocType({
+    'name': 'Item',
+    'moduleId': _candidateModule,
+    'schemaVersion': 1,
+    'kind': 'operational',
+    'label': 'Item',
+    'labelKey': 'extension.com_example_stage023_candidate_package.item.label',
+    'operations': ['read', 'create', 'update'],
+    'permissions': {
+      'read': 'extension.com_example_stage023_candidate_package.item.read',
+      'create': 'extension.com_example_stage023_candidate_package.item.create',
+      'update': 'extension.com_example_stage023_candidate_package.item.update',
+    },
+    'fields': [
+      {
+        'name': 'label',
+        'type': 'text',
+        'required': true,
+        'maxLength': 100,
+        'label': 'Label',
+        'labelKey':
+            'extension.com_example_stage023_candidate_package.item.field.label',
+      },
+    ],
+    'ui': {
+      'listColumns': ['label'],
+      'formFields': ['label'],
+    },
+  });
+  return jsonEncode((await store.exportBundle(_candidateModule)).toJson());
+}
 
 Future<void> _openStudio(WidgetTester tester) async {
   final header = find.byKey(const ValueKey('workspace-sidebar-header'));
@@ -76,49 +115,8 @@ void main() {
   testWidgets(
     'package review shows actionable missing dependency without network',
     (tester) async {
-      await store.createExtension(
-        moduleId: _candidateModule,
-        displayName: 'Candidate Package',
-        description: '',
-      );
-      await store.saveDocType({
-        'name': 'Item',
-        'moduleId': _candidateModule,
-        'schemaVersion': 1,
-        'kind': 'operational',
-        'label': 'Item',
-        'labelKey':
-            'extension.com_example_stage023_candidate_package.item.label',
-        'operations': ['read', 'create', 'update'],
-        'permissions': {
-          'read': 'extension.com_example_stage023_candidate_package.item.read',
-          'create':
-              'extension.com_example_stage023_candidate_package.item.create',
-          'update':
-              'extension.com_example_stage023_candidate_package.item.update',
-        },
-        'fields': [
-          {
-            'name': 'label',
-            'type': 'text',
-            'required': true,
-            'maxLength': 100,
-            'label': 'Label',
-            'labelKey':
-                'extension.com_example_stage023_candidate_package.item.field.label',
-          },
-        ],
-        'ui': {
-          'listColumns': ['label'],
-          'formFields': ['label'],
-        },
-      });
       final packageJson =
-          jsonDecode(
-                jsonEncode(
-                  (await store.exportBundle(_candidateModule)).toJson(),
-                ),
-              )
+          jsonDecode(await _candidatePackageJson(store))
               as Map<String, dynamic>;
       final manifest = packageJson['manifest'] as Map<String, dynamic>;
       manifest['dependencies'] = ['com.example.stage023_missing'];
@@ -171,6 +169,63 @@ void main() {
         ExtensionState.draft,
       );
       expect(offline.clientCreations, 0);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'package review shows platform requirement and blocks incompatible install',
+    (tester) async {
+      final packageJson =
+          jsonDecode(await _candidatePackageJson(store))
+              as Map<String, dynamic>;
+      await store.remove(_candidateModule);
+      (packageJson['manifest'] as Map<String, dynamic>)['minPlatformApi'] =
+          '0.4.0';
+      tester.view.physicalSize = const Size(1100, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ExtensionStudioPage(
+            store: store,
+            queue: queue,
+            standaloneMode: true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _openStudio(tester);
+      await tester.tap(find.text('Install extension package'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextField).first,
+        jsonEncode(packageJson),
+      );
+      await tester.tap(find.text('Validate package'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Required platform API: 0.4.0. Detected platform API: $currentPlatformApiVersion.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'This package requires a newer platform version and cannot be installed here.',
+        ),
+        findsOneWidget,
+      );
+      final install = tester.widget<FilledButton>(
+        find.ancestor(
+          of: find.text('Install on this device'),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      expect(install.onPressed, isNull);
+      expect(await store.getExtension(_candidateModule), isNull);
       expect(tester.takeException(), isNull);
     },
   );

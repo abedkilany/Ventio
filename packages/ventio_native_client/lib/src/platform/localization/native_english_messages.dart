@@ -1286,6 +1286,10 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.extension_name': 'Name: {name}',
   'native.ui.document_types': 'Document types: {types}',
   'native.ui.minimum_platform_api': 'Minimum platform API: {version}',
+  'native.ui.platform_compatibility_requirement':
+      'Required platform API: {required}. Detected platform API: {detected}.',
+  'native.ui.platform_compatibility_blocked':
+      'This package requires a newer platform version and cannot be installed here.',
   'native.ui.extension_self_review_blocked':
       'You submitted this candidate. A different authorized administrator must review it.',
   'native.ui.disable_on_device': 'Disable on device',

@@ -25,7 +25,7 @@
 | S021 Application Creation | IMPLEMENTED_WINDOWS_PENDING | S021-AC01–AC06 focused verified; AC07 pending | `docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage021/2026-11-29/` | Windows issue [#7](https://github.com/abedkilany/Ventio/issues/7) | `d00c140737f018f569aae6585a6f87a08f2da01e` |
 | S022 Application Versions | IMPLEMENTED_WINDOWS_PENDING | S022-AC01–AC07 Linux focused verified | `docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage022/2026-11-29/` | Windows issue [#8](https://github.com/abedkilany/Ventio/issues/8) | `311337952850d22f2601904923db943f8e9802ae` |
 | S023 Extension Dependencies | IMPLEMENTED_WINDOWS_PENDING | S023-AC01–AC06 Linux focused verified | `docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage023/2026-11-29/` | [#9](https://github.com/abedkilany/Ventio/issues/9) | `d4e7b5c` |
-| S024 Version Compatibility | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
+| S024 Version Compatibility | IMPLEMENTED_WINDOWS_PENDING | S024-AC01–AC05 Linux focused verified | `docs/verification/STAGE024_VERSION_COMPATIBILITY_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage024/2026-11-29/` | Targeted Windows issue pending checkpoint | Pending |
 | S025 Application Installation | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S019 Backup | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S020 Restore | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -128,6 +128,17 @@ Detailed per-stage records follow. Do not infer success from source inspection o
 - **Windows:** pending the targeted UI/SQLite regression set in an issue to be created with the committed checkpoint SHA.
 - **Stage checkpoint:** `d4e7b5c` (`feat(stage023): preview local extension dependencies`), pushed to `codex/cloud-implementation-through-s036`.
 - **Windows request:** [#9](https://github.com/abedkilany/Ventio/issues/9); S023 remains `IMPLEMENTED_WINDOWS_PENDING` until the exact Windows commands in the acceptance record pass.
+
+### S024 — Version Compatibility
+
+- **Status:** `IMPLEMENTED_WINDOWS_PENDING`.
+- **Assertions:** S024-AC01–AC05 passed on Linux; targeted Windows execution is pending. Outcomes are detailed in `docs/verification/STAGE024_VERSION_COMPATIBILITY_ACCEPTANCE.md`.
+- **Implementation:** retained the existing strict `minPlatformApi` store guard, manifest format-0 validation, unknown-field and unsupported-capability rejection, and added a package review preflight that displays the required and detected API versions and disables install when incompatible. A failed update was verified to preserve installed metadata.
+- **Changed paths:** `packages/ventio_native_client/lib/src/application_builder/parts/studio_shell.part.dart`, `packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart`, `packages/ventio_native_client/test/application_manager/stage024_version_compatibility_test.dart`, and `packages/ventio_native_client/test/application_builder/stage023_dependency_package_preview_test.dart`.
+- **Commands/results:** version compatibility SQLite tests 3/3; package review tests 2/2 (one S024 assertion and one direct S023 regression); native analyzer clean; four-file format check clean; `git diff --check` clean. S024 distinct focused tests: 4 passed, 0 failed, 0 skipped; the S023 regression is excluded from that count.
+- **Limitations/later obligations:** package format compatibility is the existing exact `manifestVersion: 0` contract; DocType data schema compatibility remains governed by the existing schema migration engine. S025 and S026 must reuse compatibility preflight; S028/S029 must preserve it across update/rollback; backups/removal must preserve local package history.
+- **Windows:** pending a targeted test/analyzer/formatter issue with the committed checkpoint SHA.
+- **Stage checkpoint:** pending commit.
 
 ### Prerequisite baseline
 
