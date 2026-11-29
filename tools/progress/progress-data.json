@@ -4,10 +4,10 @@
   "branch": "codex/stage000-control-center",
   "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
   "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-29T09:37:39.473+02:00",
+  "updated_at": "2026-11-29T10:04:55.202+02:00",
   "active_stage": "010",
-  "active_task": "Independent source review found S010 package/identity issues and S014 numbering collision risks",
-  "next_action": "Owner launches corrective tasks on original worker branches; review corrected evidence before coordinated migration integration.",
+  "active_task": "Corrected S010/S014 delivered; integrated Windows verification pending",
+  "next_action": "Local integration worker to merge both exact deliveries in isolated branch and resolve migration/preview gates; no main merge.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -742,7 +742,7 @@
       "group": 1,
       "order": 10,
       "status": "AUDITING",
-      "evidence": "Worker reports 12/12 S010 tests, 82/82 focused regressions, clean analyzer/formatter; broad Builder 43 pass, 1 failure reproduced on unchanged base. Windows and review pending.",
+      "evidence": "Corrected delivery reviewed: 17/17 relationships, 59/59 store/S009, 22/22 attachments, 86/86 Core; clean analyzers and formatter. Package contract, source DocType identity and endpoint removal corrected. Shared schema migration still pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -756,45 +756,69 @@
           "id": "S010-AC01",
           "name": "Bounded named declarations and migration/reopen",
           "status": "IMPLEMENTED",
-          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE010_RELATIONSHIPS_ACCEPTANCE.md"
+          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
         },
         {
           "id": "S010-AC02",
           "name": "Cardinality, duplicate prevention and endpoint validation",
           "status": "IMPLEMENTED",
-          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE010_RELATIONSHIPS_ACCEPTANCE.md"
+          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
         },
         {
           "id": "S010-AC03",
           "name": "Native relationship selector and display",
           "status": "IMPLEMENTED",
-          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE010_RELATIONSHIPS_ACCEPTANCE.md"
+          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
         },
         {
           "id": "S010-AC04",
           "name": "Transactional restrict/cascade and attachment integrity",
           "status": "IMPLEMENTED",
-          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE010_RELATIONSHIPS_ACCEPTANCE.md"
+          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
         },
         {
           "id": "S010-AC05",
           "name": "Persistence, concurrent operations and rollback",
           "status": "IMPLEMENTED",
-          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE010_RELATIONSHIPS_ACCEPTANCE.md"
+          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
         },
         {
           "id": "S010-AC06",
           "name": "Focused regressions, analyzer, formatter and Git checks",
           "status": "IMPLEMENTED",
-          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE010_RELATIONSHIPS_ACCEPTANCE.md"
+          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
+        },
+        {
+          "id": "S010-RC01",
+          "name": "Relationship package export/import round trip",
+          "status": "IMPLEMENTED",
+          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
+        },
+        {
+          "id": "S010-RC02",
+          "name": "Independent same-ID declarations by source DocType",
+          "status": "IMPLEMENTED",
+          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
+        },
+        {
+          "id": "S010-RC03",
+          "name": "Both endpoints validated on link removal",
+          "status": "IMPLEMENTED",
+          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
+        },
+        {
+          "id": "S010-RC04",
+          "name": "Scoped schema changes and v17 relationship identity migration",
+          "status": "IMPLEMENTED",
+          "evidence": "Corrected worker report at 45562ec53aed143eb1a394f8662d1fd43c0d1e6a; integrated verification pending."
         }
       ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Source review: ExtensionBundle strict DocType whitelist omits relationships (exportBundle preserves it); link/declaration queries omit source DocType identity even though IDs are validated per declaration list; removeRelationshipLink does not validate endpoints. Correct and test before integration.",
+      "next_action": "Coordinated Windows integration, migration and focused acceptance review.",
       "result_ref": "docs/verification/STAGE010_RELATIONSHIPS_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T09:37:39.473+02:00",
-      "assignment_status": "CORRECTION_REQUIRED"
+      "updated_at": "2026-11-29T10:04:55.202+02:00",
+      "assignment_status": "CORRECTED_DELIVERY_INTEGRATION_PENDING"
     },
     {
       "id": "011",
@@ -954,7 +978,7 @@
       "group": 1,
       "order": 14,
       "status": "AUDITING",
-      "evidence": "Worker reports 164 passing checks, no failures or skips in reported final suites; 12 acceptance assertions, clean analyzers/formatter. Windows and review pending.",
+      "evidence": "Corrected delivery reviewed: 16/16 numbering tests, 169 total passing checks reported, clean analyzers and formatter. Reset date validation, historical configuration guard and scope-aware reclamation added. Integration must verify preview versus actual allocation with existing occupied numbers and authenticated native UI.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -967,81 +991,111 @@
           "id": "S014-AC01",
           "name": "Prefix, padding and date formatting",
           "status": "IMPLEMENTED",
-          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
         },
         {
           "id": "S014-AC02",
           "name": "Scoped sequence keys",
           "status": "IMPLEMENTED",
-          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
         },
         {
           "id": "S014-AC03",
           "name": "Concurrent allocation",
           "status": "IMPLEMENTED",
-          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
         },
         {
           "id": "S014-AC04",
           "name": "On-disk reopen",
           "status": "IMPLEMENTED",
-          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
         },
         {
           "id": "S014-AC05",
           "name": "Atomic rollback",
           "status": "IMPLEMENTED",
-          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
         },
         {
           "id": "S014-AC06",
           "name": "Period changes and safe reset",
           "status": "IMPLEMENTED",
-          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
         },
         {
           "id": "S014-AC07",
           "name": "Configuration validation",
           "status": "IMPLEMENTED",
-          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
         },
         {
           "id": "S014-AC08",
           "name": "Exhaustion",
           "status": "IMPLEMENTED",
-          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
         },
         {
           "id": "S014-AC09",
           "name": "Immutable assigned number",
           "status": "IMPLEMENTED",
-          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
         },
         {
           "id": "S014-AC10",
           "name": "Preview isolation",
           "status": "IMPLEMENTED",
-          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
         },
         {
           "id": "S014-AC11",
           "name": "S003/S009 regressions",
           "status": "IMPLEMENTED",
-          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
         },
         {
           "id": "S014-AC12",
           "name": "Deletion gap policy",
           "status": "IMPLEMENTED",
-          "evidence": "Worker-reported PASS on Linux; independent review and Windows verification pending: docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md"
+          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+        },
+        {
+          "id": "S014-AC13",
+          "name": "Period-distinguishing date formats",
+          "status": "IMPLEMENTED",
+          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+        },
+        {
+          "id": "S014-AC14",
+          "name": "Series ID cannot bypass history",
+          "status": "IMPLEMENTED",
+          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+        },
+        {
+          "id": "S014-AC15",
+          "name": "Scope-wide reclamation",
+          "status": "IMPLEMENTED",
+          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+        },
+        {
+          "id": "S014-AC16",
+          "name": "Atomic rejection of existing collisions",
+          "status": "IMPLEMENTED",
+          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
+        },
+        {
+          "id": "S014-AC17",
+          "name": "Legacy provisional numbers preserved",
+          "status": "IMPLEMENTED",
+          "evidence": "Corrected worker report at 302b382d2bf56568e7a1cb84b061aee886ec977d; integrated verification pending."
         }
       ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Source review: resetPolicy independent of dateFormat permits duplicate display numbers across periods; configuration fingerprint query partitions by series_id, so new series ID can bypass existing-counter guard. Verify legacy/migration and scope-aware uniqueness. Correct and test before integration.",
+      "next_action": "Coordinated Windows integration, migration and focused acceptance review.",
       "result_ref": "docs/verification/STAGE014_AUTOMATIC_NUMBERING_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T09:37:39.473+02:00",
-      "assignment_status": "CORRECTION_REQUIRED"
+      "updated_at": "2026-11-29T10:04:55.202+02:00",
+      "assignment_status": "CORRECTED_DELIVERY_INTEGRATION_PENDING"
     },
     {
       "id": "015",
@@ -4947,6 +5001,20 @@
   ],
   "issues": [
     {
+      "stage": "010",
+      "title": "Integration migration must handle both independent schemas",
+      "status": "OPEN",
+      "detail": "S010 v18 migration assumes relationship table exists; a numbering-only v17 database does not have it. S010-only v18 lacks numbering table. Use a new integrated schema revision with idempotent table creation/migration; test fresh, v16, both v17 variants and S010 v18 without losing records, links, counters or attachments.",
+      "evidence": "45562ec: _migrateRelationshipLinkIdentity; 302b382: numbering table migration."
+    },
+    {
+      "stage": "014",
+      "title": "Integration verification: preview versus occupied legacy number",
+      "status": "OPEN",
+      "detail": "_allocateNumber skips existing occupied display numbers, but _peekNumber returns the raw counter. Require shared non-mutating candidate selection; verify actual authenticated native form preview/create, reserved LOCAL- prefix semantics and history on every metadata install/update path.",
+      "evidence": "302b382: local_numbering.part.dart:293–343,374–419; corrected acceptance report."
+    },
+    {
       "stage": "014",
       "title": "Independent review findings — correction required",
       "status": "OPEN",
@@ -5221,6 +5289,18 @@
     }
   ],
   "events": [
+    {
+      "at": "2026-11-29T10:04:55.202+02:00",
+      "stage": "014",
+      "kind": "corrected-delivery",
+      "summary": "Corrected delivery reviewed: 16/16 numbering tests, 169 total passing checks reported, clean analyzers and formatter. Reset date validation, historical configuration guard and scope-aware reclamation added. Integration must verify preview versus actual allocation with existing occupied numbers and authenticated native UI."
+    },
+    {
+      "at": "2026-11-29T10:04:55.202+02:00",
+      "stage": "010",
+      "kind": "corrected-delivery",
+      "summary": "Corrected delivery reviewed: 17/17 relationships, 59/59 store/S009, 22/22 attachments, 86/86 Core; clean analyzers and formatter. Package contract, source DocType identity and endpoint removal corrected. Shared schema migration still pending."
+    },
     {
       "at": "2026-11-29T09:37:39.473+02:00",
       "stage": "014",
@@ -7686,28 +7766,28 @@
   "workers": {
     "local_lead": {
       "name": "Local Lead",
-      "status": "RESERVE",
+      "status": "READY_NOT_LAUNCHED",
       "status_tone": "info",
-      "stage": "015",
-      "assignment": "Stage 015 — complete local attachment application wiring and integration verification; S009 audit remains preserved for later resumption.",
-      "current_task": "S015/S018 delivered; no further autonomous assignment.",
+      "stage": "010",
+      "assignment": "Integrate corrected S010 and S014; focused Windows verification",
+      "current_task": "Local integration worker to merge both exact deliveries in isolated branch and resolve migration/preview gates; no main merge.",
       "branch": "codex/stage000-control-center",
       "commit": "887f96fce06706b8554ac26b4e56525ad6fa27d9",
-      "last_activity": "2026-11-29T02:37:52+02:00",
+      "last_activity": "2026-11-29T10:04:55.202+02:00",
       "criteria_source": "Stage 008 checks shown in the active-stage panel.",
-      "status_label": "احتياط — لا مهمة نشطة"
+      "status_label": "جاهز للدمج — لم يُطلق"
     },
     "cloud_worker": {
       "name": "Cloud 1",
-      "status": "CORRECTION_REQUIRED",
-      "status_label": "تصحيحات مطلوبة — لم تُرسل بعد",
+      "status": "PENDING_INTEGRATION",
+      "status_label": "التصحيح وصل — بانتظار الدمج",
       "status_tone": "warn",
       "stage": "010",
       "assignment": "S010 relationships — planned, not launched",
-      "current_task": "Source review: ExtensionBundle strict DocType whitelist omits relationships (exportBundle preserves it); link/declaration queries omit source DocType identity even though IDs are validated per declaration list; removeRelationshipLink does not validate endpoints. Correct and test before integration.",
+      "current_task": "Corrected delivery reviewed: 17/17 relationships, 59/59 store/S009, 22/22 attachments, 86/86 Core; clean analyzers and formatter. Package contract, source DocType identity and endpoint removal corrected. Shared schema migration still pending.",
       "branch": "codex/cloud1-s010-relationships",
-      "commit": "98321262d0c8ff42988ee2c19281891d97c3a909",
-      "last_activity": "2026-11-29T09:37:39.473+02:00"
+      "commit": "45562ec53aed143eb1a394f8662d1fd43c0d1e6a",
+      "last_activity": "2026-11-29T10:04:55.202+02:00"
     },
     "chatgpt_worker": {
       "name": "ChatGPT — Project Lead",
@@ -7716,11 +7796,11 @@
       "status_label": "مراجعة التسليم والدمج",
       "stage": "010",
       "assignment": "S011 and S012 source audit and preparation",
-      "current_task": "Owner launches corrective tasks on original worker branches; review corrected evidence before coordinated migration integration.",
+      "current_task": "Review integration delivery and authorize stage closure only after passing evidence.",
       "branch": "codex/stage000-control-center",
       "commit": "1300992914bf546412c24ee6510d21c888eb3582",
       "planned_base": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-      "last_activity": "2026-11-29T09:37:39.473+02:00",
+      "last_activity": "2026-11-29T10:04:55.202+02:00",
       "dependencies": "S011: S003/S005/S010; S012: S010.",
       "acceptance_criteria": [],
       "observed_head": "1790de1499f5988a1f253c921b8dcba30631700c",
@@ -7728,31 +7808,31 @@
     },
     "cloud2": {
       "name": "Cloud 2",
-      "status": "CORRECTION_REQUIRED",
+      "status": "PENDING_INTEGRATION",
       "status_tone": "warn",
       "stage": "014",
       "assignment": "S014 automatic numbering — planned, not launched",
-      "current_task": "Source review: resetPolicy independent of dateFormat permits duplicate display numbers across periods; configuration fingerprint query partitions by series_id, so new series ID can bypass existing-counter guard. Verify legacy/migration and scope-aware uniqueness. Correct and test before integration.",
-      "last_activity": "2026-11-29T09:37:39.473+02:00",
+      "current_task": "Corrected delivery reviewed: 16/16 numbering tests, 169 total passing checks reported, clean analyzers and formatter. Reset date validation, historical configuration guard and scope-aware reclamation added. Integration must verify preview versus actual allocation with existing occupied numbers and authenticated native UI.",
+      "last_activity": "2026-11-29T10:04:55.202+02:00",
       "branch": "codex/cloud2-s014-numbering",
-      "status_label": "تصحيحات مطلوبة — لم تُرسل بعد",
-      "commit": "60c9e630c2d8320132d48712513aafbaa9be9aae"
+      "status_label": "التصحيح وصل — بانتظار الدمج",
+      "commit": "302b382d2bf56568e7a1cb84b061aee886ec977d"
     }
   },
   "pending_integrations": [
     {
       "stage": "010",
-      "status": "CORRECTION_REQUIRED",
+      "status": "CORRECTED_DELIVERY_INTEGRATION_PENDING",
       "branch": "codex/cloud1-s010-relationships",
-      "commit": "98321262d0c8ff42988ee2c19281891d97c3a909",
-      "detail": "Source review: ExtensionBundle strict DocType whitelist omits relationships (exportBundle preserves it); link/declaration queries omit source DocType identity even though IDs are validated per declaration list; removeRelationshipLink does not validate endpoints. Correct and test before integration."
+      "commit": "45562ec53aed143eb1a394f8662d1fd43c0d1e6a",
+      "detail": "Corrected delivery reviewed: 17/17 relationships, 59/59 store/S009, 22/22 attachments, 86/86 Core; clean analyzers and formatter. Package contract, source DocType identity and endpoint removal corrected. Shared schema migration still pending."
     },
     {
       "stage": "014",
-      "status": "CORRECTION_REQUIRED",
+      "status": "CORRECTED_DELIVERY_INTEGRATION_PENDING",
       "branch": "codex/cloud2-s014-numbering",
-      "commit": "60c9e630c2d8320132d48712513aafbaa9be9aae",
-      "detail": "Source review: resetPolicy independent of dateFormat permits duplicate display numbers across periods; configuration fingerprint query partitions by series_id, so new series ID can bypass existing-counter guard. Verify legacy/migration and scope-aware uniqueness. Correct and test before integration."
+      "commit": "302b382d2bf56568e7a1cb84b061aee886ec977d",
+      "detail": "Corrected delivery reviewed: 16/16 numbering tests, 169 total passing checks reported, clean analyzers and formatter. Reset date validation, historical configuration guard and scope-aware reclamation added. Integration must verify preview versus actual allocation with existing occupied numbers and authenticated native UI."
     }
   ],
   "parallel_metrics": {
