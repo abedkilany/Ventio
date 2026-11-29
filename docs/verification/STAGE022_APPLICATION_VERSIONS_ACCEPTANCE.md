@@ -2,6 +2,7 @@
 
 **Status:** `IMPLEMENTED_WINDOWS_PENDING`  
 **Roadmap contract:** S022, reference 81, Essential / Local; prerequisite S021.  
+**Stage checkpoint:** `311337952850d22f2601904923db943f8e9802ae`.  
 **Focused evidence:** `docs/evidence/stage022/2026-11-29/`.
 
 ## Stable assertions
@@ -41,7 +42,9 @@ The first schema fixture attempt reused the fresh v22 database from test setup, 
 - `flutter test test/application_builder/stage022_version_history_test.dart --reporter expanded`
 - `flutter test test/application_manager/s010_s014_schema_migration_test.dart --plain-name "fresh local store creates the combined v22 schema" --reporter expanded`
 
-Expected: 5 + 1 + 1 tests pass with no skips, including SQLite v21→v22 upgrade, release write protection/digest integrity and Extension Studio confirmation. Windows issue, checkpoint SHA, source/test paths and prerequisites will be linked here after committing.
+Expected: 5 + 1 + 1 tests pass with no skips, including SQLite v21→v22 upgrade, release write protection/digest integrity and Extension Studio confirmation.
+
+Windows request: [issue #8](https://github.com/abedkilany/Ventio/issues/8). The issue includes the checkpoint SHA, exact commands, prerequisites, source/test paths and expected assertions.
 
 ## Later obligations
 
