@@ -5,6 +5,7 @@ class ExtensionStudioPage extends StatefulWidget {
     required this.store,
     required this.queue,
     this.standaloneMode = false,
+    this.sandboxMode = false,
     this.applicationService,
     this.credentialVault,
     this.onSignOut,
@@ -25,6 +26,7 @@ class ExtensionStudioPage extends StatefulWidget {
   final LocalExtensionStore store;
   final LocalCommandQueue queue;
   final bool standaloneMode;
+  final bool sandboxMode;
   final LocalApplicationService? applicationService;
   final HostCredentialVault? credentialVault;
   final VoidCallback? onSignOut;
@@ -142,6 +144,24 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
             SystemSettingsPage(factory: databaseFactoryForCurrentPlatform()),
       ),
     );
+  }
+
+  Future<void> _openSandbox() async {
+    if (!widget.standaloneMode || widget.sandboxMode) return;
+    final support = await ventioApplicationSupportDirectory();
+    if (!mounted) return;
+    await _pageNavigator.push<void>(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'disposable-sandbox'),
+        builder: (_) => LocalSandboxPage(
+          service: LocalSandboxService(
+            factory: databaseFactoryForCurrentPlatform(),
+            root: Directory(p.join(support.path, 'sandboxes')),
+          ),
+        ),
+      ),
+    );
+    if (mounted) await _load();
   }
 
   @override
@@ -1459,12 +1479,20 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         ? 'Create and use business applications stored on this computer.'
         : 'Open your applications, continue local work, or check synchronization.',
     children: [
-      VentioWorkspaceAction(
-        label: 'System settings',
-        icon: Icons.tune,
-        onPressed: _openSystemSettings,
-      ),
-      if (widget.standaloneMode) ...[
+      if (!widget.sandboxMode)
+        VentioWorkspaceAction(
+          label: 'System settings',
+          icon: Icons.tune,
+          onPressed: _openSystemSettings,
+        ),
+      if (widget.standaloneMode && !widget.sandboxMode)
+        VentioWorkspaceAction(
+          label: 'Open disposable sandbox',
+          icon: Icons.science_outlined,
+          description: 'Test local extensions in an empty isolated workspace.',
+          onPressed: _openSandbox,
+        ),
+      if (widget.standaloneMode && !widget.sandboxMode) ...[
         VentioWorkspaceAction(
           label: _backupBusy ? 'Creating local backup…' : 'Create local backup',
           icon: Icons.backup_outlined,
@@ -1852,20 +1880,22 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         ),
       ],
       _workspaceHeading(context, 'Support'),
-      VentioWorkspaceAction(
-        label: _localDiagnosticsLabel(context),
-        icon: Icons.health_and_safety_outlined,
-        onPressed: _openLocalDiagnostics,
-      ),
-      _workspaceAction(
-        context,
-        'offline_queue_proof',
-        Icons.cloud_off_outlined,
-        () async {
-          await _openMaintenanceProof();
-          await _refreshWorkspaceQueue();
-        },
-      ),
+      if (!widget.sandboxMode)
+        VentioWorkspaceAction(
+          label: _localDiagnosticsLabel(context),
+          icon: Icons.health_and_safety_outlined,
+          onPressed: _openLocalDiagnostics,
+        ),
+      if (!widget.sandboxMode)
+        _workspaceAction(
+          context,
+          'offline_queue_proof',
+          Icons.cloud_off_outlined,
+          () async {
+            await _openMaintenanceProof();
+            await _refreshWorkspaceQueue();
+          },
+        ),
     ],
   );
 
@@ -1984,12 +2014,13 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
             builder: _workspaceAdministration,
             onOpen: _openHostOverview,
           ),
-        VentioWorkspaceSection(
-          id: 'settings',
-          label: 'Settings',
-          icon: Icons.settings_outlined,
-          builder: _workspaceSettings,
-        ),
+        if (!widget.sandboxMode)
+          VentioWorkspaceSection(
+            id: 'settings',
+            label: 'Settings',
+            icon: Icons.settings_outlined,
+            builder: _workspaceSettings,
+          ),
         if (widget.onAccountSettings != null ||
             widget.accountSettingsBuilder != null)
           VentioWorkspaceSection(
@@ -2000,22 +2031,24 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
             builder: _workspaceSettings,
             onOpen: _openAccountSettings,
           ),
-        VentioWorkspaceSection(
-          id: 'connection',
-          label: 'Host settings',
-          icon: Icons.settings_outlined,
-          parentId: 'settings',
-          builder: _workspaceSettings,
-          onOpen: _openHostSettings,
-        ),
-        VentioWorkspaceSection(
-          id: 'diagnostics',
-          label: 'Diagnostics',
-          icon: Icons.health_and_safety_outlined,
-          parentId: 'settings',
-          builder: _workspaceSettings,
-          onOpen: _openLocalDiagnostics,
-        ),
+        if (!widget.sandboxMode) ...[
+          VentioWorkspaceSection(
+            id: 'connection',
+            label: 'Host settings',
+            icon: Icons.settings_outlined,
+            parentId: 'settings',
+            builder: _workspaceSettings,
+            onOpen: _openHostSettings,
+          ),
+          VentioWorkspaceSection(
+            id: 'diagnostics',
+            label: 'Diagnostics',
+            icon: Icons.health_and_safety_outlined,
+            parentId: 'settings',
+            builder: _workspaceSettings,
+            onOpen: _openLocalDiagnostics,
+          ),
+        ],
       ],
     );
   }
