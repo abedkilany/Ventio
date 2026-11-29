@@ -125,6 +125,21 @@ class LocalExtensionUpdateRecoveryPoint {
   final DateTime createdAtUtc;
 }
 
+/// Read-only decision for rolling back one committed local application update.
+class LocalExtensionRollbackPreview {
+  const LocalExtensionRollbackPreview({
+    required this.recoveryPoint,
+    required this.canRollback,
+    required this.hasWritesSinceUpdate,
+    required this.blockingReasons,
+  });
+
+  final LocalExtensionUpdateRecoveryPoint recoveryPoint;
+  final bool canRollback;
+  final bool hasWritesSinceUpdate;
+  final List<String> blockingReasons;
+}
+
 class LocalSchemaMigrationHistoryEntry {
   const LocalSchemaMigrationHistoryEntry({
     required this.moduleId,
@@ -2226,6 +2241,268 @@ class LocalExtensionStore {
     }
   }
 
+  /// Checks whether the installed state still matches the exact post-update
+  /// baseline retained with the recovery point. Any subsequent writes make
+  /// destructive rollback unsafe until the current data is separately backed
+  /// up and reconciled.
+  Future<LocalExtensionRollbackPreview> previewLocalExtensionRollback(
+    String moduleId, {
+    String? recoveryId,
+  }) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    final point = recoveryId == null
+        ? await getLatestUpdateRecoveryPoint(moduleId)
+        : await _getUpdateRecoveryPoint(moduleId, recoveryId: recoveryId);
+    if (point == null) {
+      throw const ExtensionStoreException(
+        'UPDATE_RECOVERY_POINT_MISSING',
+        'No local recovery point exists for this application update.',
+      );
+    }
+    final current = await _currentUpdateState(_database, moduleId);
+    final expected = point.snapshot['updatedState'];
+    if (expected is! Map) {
+      return LocalExtensionRollbackPreview(
+        recoveryPoint: point,
+        canRollback: false,
+        hasWritesSinceUpdate: true,
+        blockingReasons: const ['UPDATE_RECOVERY_BASELINE_MISSING'],
+      );
+    }
+    final hasWrites =
+        canonicalJson(_rollbackComparableState(current)) !=
+        canonicalJson(
+          _rollbackComparableState(Map<String, dynamic>.from(expected)),
+        );
+    final blockers = <String>[];
+    if (current['extension'] == null ||
+        (current['extension'] as Map)['version'] != point.toVersion) {
+      blockers.add('INSTALLED_VERSION_CHANGED');
+    }
+    if (hasWrites) blockers.add('POST_UPDATE_CHANGES_REQUIRE_BACKUP');
+    return LocalExtensionRollbackPreview(
+      recoveryPoint: point,
+      canRollback: blockers.isEmpty,
+      hasWritesSinceUpdate: hasWrites,
+      blockingReasons: List.unmodifiable(blockers),
+    );
+  }
+
+  /// Restores the exact pre-update package, schemas and local records in one
+  /// transaction. The recovery point is revalidated and post-update writes
+  /// cause a fail-closed refusal; metadata replacement alone is never used.
+  Future<void> rollbackLocalExtensionUpdate(
+    String moduleId, {
+    required String recoveryId,
+  }) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    await _runLocalWriteTransaction((transaction) async {
+      final point = await _getUpdateRecoveryPoint(
+        moduleId,
+        recoveryId: recoveryId,
+        executor: transaction,
+      );
+      if (point == null) {
+        throw const ExtensionStoreException(
+          'UPDATE_RECOVERY_POINT_MISSING',
+          'No local recovery point exists for this application update.',
+        );
+      }
+      final snapshot = point.snapshot;
+      final expectedState = snapshot['updatedState'];
+      if (expectedState is! Map) {
+        throw const ExtensionStoreException(
+          'UPDATE_RECOVERY_BASELINE_MISSING',
+          'The recovery point has no verified post-update baseline.',
+        );
+      }
+      final current = await _currentUpdateState(transaction, moduleId);
+      if (canonicalJson(_rollbackComparableState(current)) !=
+          canonicalJson(
+            _rollbackComparableState(Map<String, dynamic>.from(expectedState)),
+          )) {
+        throw const ExtensionStoreException(
+          'POST_UPDATE_CHANGES_REQUIRE_BACKUP',
+          'Application data changed after this update. Create and verify a local backup before choosing a recovery path.',
+        );
+      }
+      if (current['extension'] == null ||
+          (current['extension'] as Map)['version'] != point.toVersion) {
+        throw const ExtensionStoreException(
+          'INSTALLED_VERSION_CHANGED',
+          'The installed application no longer matches this update recovery point.',
+        );
+      }
+      final priorExtension = snapshot['extension'];
+      final docTypes = snapshot['docTypes'];
+      final records = snapshot['records'];
+      final history = snapshot['migrationHistory'];
+      final counters = snapshot['numberingCounters'];
+      if (priorExtension is! Map ||
+          docTypes is! List ||
+          records is! List ||
+          history is! List ||
+          counters is! List) {
+        throw const ExtensionStoreException(
+          'UPDATE_RECOVERY_SNAPSHOT_INVALID',
+          'The update recovery point is incomplete.',
+        );
+      }
+      await _validateDependentsForVersion(
+        transaction,
+        moduleId,
+        point.fromVersion,
+      );
+      await _validateDependenciesActive(
+        transaction,
+        _decodeDependencies(priorExtension['dependencies_json']! as String),
+      );
+
+      await transaction.delete(
+        _recordsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+      await transaction.delete(
+        _schemaMigrationHistoryTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+      await transaction.delete(
+        _localNumberingTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+      await transaction.delete(
+        _docTypesTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+      await transaction.update(
+        _extensionsTable,
+        Map<String, Object?>.from(priorExtension),
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+      for (final row in docTypes) {
+        await transaction.insert(
+          _docTypesTable,
+          Map<String, Object?>.from(row as Map),
+        );
+      }
+      for (final row in records) {
+        await transaction.insert(
+          _recordsTable,
+          Map<String, Object?>.from(row as Map),
+        );
+      }
+      for (final row in history) {
+        await transaction.insert(
+          _schemaMigrationHistoryTable,
+          Map<String, Object?>.from(row as Map),
+        );
+      }
+      for (final row in counters) {
+        await transaction.insert(
+          _localNumberingTable,
+          Map<String, Object?>.from(row as Map),
+        );
+      }
+      await transaction.delete(
+        _updateRecoveryTable,
+        where: 'recovery_id = ?',
+        whereArgs: [recoveryId],
+      );
+    });
+  }
+
+  Future<LocalExtensionUpdateRecoveryPoint?> _getUpdateRecoveryPoint(
+    String moduleId, {
+    required String recoveryId,
+    DatabaseExecutor? executor,
+  }) async {
+    final rows = await (executor ?? _database).query(
+      _updateRecoveryTable,
+      where: 'module_id = ? AND recovery_id = ?',
+      whereArgs: [moduleId, recoveryId],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    final row = rows.single;
+    try {
+      final decoded = jsonDecode(row['snapshot_json']! as String);
+      if (decoded is! Map) throw const FormatException();
+      final snapshot = Map<String, dynamic>.from(decoded);
+      final digest = sha256
+          .convert(utf8.encode(canonicalJson(snapshot)))
+          .toString();
+      if (digest != row['content_sha256']! as String ||
+          snapshot['moduleId'] != moduleId ||
+          snapshot['fromVersion'] != row['from_version'] ||
+          snapshot['toVersion'] != row['to_version']) {
+        throw const FormatException();
+      }
+      return LocalExtensionUpdateRecoveryPoint(
+        recoveryId: recoveryId,
+        moduleId: moduleId,
+        fromVersion: row['from_version']! as String,
+        toVersion: row['to_version']! as String,
+        contentSha256: digest,
+        snapshot: immutableJson(snapshot) as Map<String, dynamic>,
+        createdAtUtc: DateTime.parse(row['created_at_utc']! as String).toUtc(),
+      );
+    } on Object {
+      throw const ExtensionStoreException(
+        'UPDATE_RECOVERY_INTEGRITY_FAILED',
+        'The local update recovery point failed its integrity check.',
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> _currentUpdateState(
+    DatabaseExecutor executor,
+    String moduleId,
+  ) async => {
+    'extension': (await executor.query(
+      _extensionsTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      limit: 1,
+    )).map(Map<String, Object?>.from).firstOrNull,
+    'docTypes': (await executor.query(
+      _docTypesTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+    )).map(Map<String, Object?>.from).toList(growable: false),
+    'records': (await executor.query(
+      _recordsTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+    )).map(Map<String, Object?>.from).toList(growable: false),
+    'migrationHistory': (await executor.query(
+      _schemaMigrationHistoryTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+    )).map(Map<String, Object?>.from).toList(growable: false),
+    'numberingCounters': (await executor.query(
+      _localNumberingTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+    )).map(Map<String, Object?>.from).toList(growable: false),
+  };
+
+  Map<String, dynamic> _rollbackComparableState(Map<String, dynamic> state) {
+    final extension = state['extension'];
+    if (extension is Map) {
+      state['extension'] = Map<String, dynamic>.from(extension)
+        ..remove('state')
+        ..remove('updated_at_utc');
+    }
+    return state;
+  }
+
   /// Preflights a stored extension or a package's candidate dependency list.
   /// This is a local-only read; it never fetches dependencies from a network.
   Future<LocalDependencyPreview> previewDependencyActivation(
@@ -2458,6 +2735,7 @@ class LocalExtensionStore {
     final incomingReports = canonicalJson(bundle.reportJson);
     final incomingPrintFormats = canonicalJson(bundle.printFormatJson);
     final now = _now();
+    String? updateRecoveryId;
 
     await _runLocalWriteTransaction((transaction) async {
       final modules = await transaction.query(
@@ -2623,8 +2901,9 @@ class LocalExtensionStore {
           )).map(Map<String, Object?>.from).toList(growable: false),
         };
         final recoveryJson = canonicalJson(recoverySnapshot);
+        updateRecoveryId = _newLocalIdentityId();
         await transaction.insert(_updateRecoveryTable, {
-          'recovery_id': _newLocalIdentityId(),
+          'recovery_id': updateRecoveryId,
           'module_id': moduleId,
           'from_version': current.version,
           'to_version': bundle.version,
@@ -2737,6 +3016,36 @@ class LocalExtensionStore {
             whereArgs: [moduleId, entry.key],
           );
         }
+      }
+      if (updateRecoveryId != null) {
+        final rows = await transaction.query(
+          _updateRecoveryTable,
+          columns: const ['snapshot_json'],
+          where: 'recovery_id = ?',
+          whereArgs: [updateRecoveryId],
+          limit: 1,
+        );
+        if (rows.length != 1) {
+          throw const ExtensionStoreException(
+            'UPDATE_RECOVERY_POINT_MISSING',
+            'The update recovery point could not be finalized.',
+          );
+        }
+        final recoverySnapshot = Map<String, dynamic>.from(
+          _decodeMap(rows.single['snapshot_json']),
+        )..['updatedState'] = await _currentUpdateState(transaction, moduleId);
+        final recoveryJson = canonicalJson(recoverySnapshot);
+        await transaction.update(
+          _updateRecoveryTable,
+          {
+            'snapshot_json': recoveryJson,
+            'content_sha256': sha256
+                .convert(utf8.encode(recoveryJson))
+                .toString(),
+          },
+          where: 'recovery_id = ?',
+          whereArgs: [updateRecoveryId],
+        );
       }
     });
   }

@@ -199,6 +199,28 @@ class LocalApplicationService {
     () => _repository.getLatestUpdateRecoveryPoint(moduleId),
   );
 
+  Future<LocalExtensionRollbackPreview> previewLocalExtensionRollback(
+    String moduleId, {
+    String? recoveryId,
+  }) => _observe(
+    LocalDiagnosticOperation.packageRead,
+    () => _repository.previewLocalExtensionRollback(
+      moduleId,
+      recoveryId: recoveryId,
+    ),
+  );
+
+  Future<void> rollbackLocalExtensionUpdate(
+    String moduleId, {
+    required String recoveryId,
+  }) => _observe(
+    LocalDiagnosticOperation.packageWrite,
+    () => _repository.rollbackLocalExtensionUpdate(
+      moduleId,
+      recoveryId: recoveryId,
+    ),
+  );
+
   Future<LocalWorkspaceBackupResult> createLocalBackup({
     required Directory destinationParent,
     DatabaseFactory? databaseFactory,

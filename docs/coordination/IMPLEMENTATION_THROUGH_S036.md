@@ -31,8 +31,8 @@
 | S020 Restore | IMPLEMENTED_WINDOWS_PENDING | S020-AC01–AC07 Linux focused verified | `docs/verification/STAGE020_LOCAL_RESTORE_ACCEPTANCE.md`; focused evidence in `docs/evidence/stage020/2026-11-29/` | [#13](https://github.com/abedkilany/Ventio/issues/13) | `0f6ba2c4b6eee92d983d149aa35f852ccbb648b4` |
 | S026 Application Preview | IMPLEMENTED_WINDOWS_PENDING | S026-AC01–AC05 Linux focused verified | `docs/verification/STAGE026_APPLICATION_PREVIEW_ACCEPTANCE.md`; `docs/evidence/stage026/2026-11-29/` | Windows issue [#14](https://github.com/abedkilany/Ventio/issues/14) | `2dca6d342d960457fae3349faa9456c6e2a1e80a` |
 | S027 Sandbox | IMPLEMENTED_WINDOWS_PENDING | S027-AC01–AC07 Linux focused verified | `docs/verification/STAGE027_SANDBOX_ACCEPTANCE.md`; `docs/evidence/stage027/2026-11-29/` | Windows issue [#15](https://github.com/abedkilany/Ventio/issues/15) | `766762c86c5b7d4c6ffabcdfb50207b6bb0222ad` |
-| S028 Application Updates | IMPLEMENTED_WINDOWS_PENDING | S028-AC01–AC05 Linux focused verified | `docs/verification/STAGE028_APPLICATION_UPDATES_ACCEPTANCE.md`; `docs/evidence/stage028/2026-11-29/` | Windows issue [#16](https://github.com/abedkilany/Ventio/issues/16) | `7eba78e1d1804b9832e71b9ec2649d4c975258ff` |
-| S029 Update Rollback | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
+| S028 Application Updates | IMPLEMENTED_WINDOWS_PENDING | S028-AC01–AC05 Linux focused verified | `docs/verification/STAGE028_APPLICATION_UPDATES_ACCEPTANCE.md`; `docs/evidence/stage028/2026-11-29/` | Windows issue [#16](https://github.com/abedkilany/Ventio/issues/16) | `7eba78e1d1804b9832e71b9ec2649d4c975258ff` (S029 adds post-update rollback baseline) |
+| S029 Update Rollback | IMPLEMENTED_WINDOWS_PENDING | S029-AC01–AC05 Linux focused verified | `docs/verification/STAGE029_UPDATE_ROLLBACK_ACCEPTANCE.md`; `docs/evidence/stage029/2026-11-29/` | Windows issue to be recorded with checkpoint SHA | Pending commit |
 | S030 Data Protection on Removal | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S031 Application Removal | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
 | S032 Customization Import/Export | NOT_STARTED | Roadmap acceptance criteria | Not started | None recorded | — |
@@ -209,3 +209,13 @@ The authorized base is `4c27b9be664f1c7d585896af2c3a0413e04ad1db`. Its central `
 - **Windows:** `WINDOWS_VERIFICATION_PENDING`; targeted Windows test request [#16](https://github.com/abedkilany/Ventio/issues/16) records exact command, prerequisites, checkpoint SHA, source/test paths and expected assertions.
 - **Limitations/later obligations:** S029 must validate/use snapshots for safe rollback; S019/S020 backup persistence for new recovery data and S030/S031 removal data protection remain due.
 - **Stage checkpoint:** `7eba78e1d1804b9832e71b9ec2649d4c975258ff` (`feat(stage028): implement safe local application updates`), pushed.
+
+### S029 — Update Rollback
+
+- **Status:** `IMPLEMENTED_WINDOWS_PENDING`; S029-AC01–AC05 passed focused SQLite verification on Linux.
+- **Implementation:** S028 checkpoints now include a verified post-update state baseline. Rollback validates checkpoint integrity, expected version and dependency compatibility; restores package metadata, DocTypes, records, migration history and numbering counters atomically; blocks when any post-update business or schema state changed. Details UI shows the point and loss window, confirms safe rollback, and directs unsafe cases to a verified backup/recovery path.
+- **Changed paths:** extension store, application service, extension details UI and `stage029_update_rollback_test.dart`.
+- **Focused results:** S029 SQLite rollback 4/4 plus extension-details widget 1/1; direct S028 update regression 4/4; analyzer clean; four-file formatter clean; diff check clean. Distinct total 9 passed, 0 failed, 0 skipped. Logs under `docs/evidence/stage029/2026-11-29/`.
+- **Windows:** `WINDOWS_VERIFICATION_PENDING`; issue and commit SHA pending. S028 issue #16 remains open and the shared rollback baseline follow-up should be noted there.
+- **Limitations/later obligations:** writes after update block rollback rather than being reversed; take a verified S019 workspace backup and use the explicit recovery/restore workflow before reconciling such a state. S030/S031 must protect these records/recovery points, and S019/S020 backup/restore must preserve them.
+- **Stage checkpoint:** pending commit.

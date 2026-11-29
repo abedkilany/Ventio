@@ -185,6 +185,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
   List<Map<String, dynamic>> _docTypes = const [];
   List<LocalExtensionRelease> _versions = const [];
   LocalDependencyPreview? _dependencyPreview;
+  LocalExtensionRollbackPreview? _rollbackPreview;
   bool _loading = true;
   bool _busy = false;
   String? _error;
@@ -206,11 +207,21 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
       final dependencyPreview = extension == null
           ? null
           : await _applications.previewDependencyActivation(widget.moduleId);
+      final recoveryPoint = extension == null
+          ? null
+          : await _applications.getLatestUpdateRecoveryPoint(widget.moduleId);
+      final rollbackPreview = recoveryPoint == null
+          ? null
+          : await _applications.previewLocalExtensionRollback(
+              widget.moduleId,
+              recoveryId: recoveryPoint.recoveryId,
+            );
       if (!mounted) return;
       setState(() {
         _extension = extension;
         _versions = values[2] as List<LocalExtensionRelease>;
         _dependencyPreview = dependencyPreview;
+        _rollbackPreview = rollbackPreview;
         _docTypes =
             List<Map<String, dynamic>>.of(
               values[1] as List<Map<String, dynamic>>,
@@ -560,6 +571,39 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     });
   }
 
+  Future<void> _rollbackUpdate() async {
+    final preview = _rollbackPreview;
+    if (preview == null || !preview.canRollback || _busy) return;
+    final point = preview.recoveryPoint;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Roll back application update?'),
+        content: Text(
+          'Restore ${point.moduleId} from ${point.toVersion} to ${point.fromVersion}, including its saved records and schema. The retained loss window is from ${point.createdAtUtc.toLocal()} until now. This is available only because no application data changed after the update.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Restore prior version and data'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await _run(() async {
+      await _applications.rollbackLocalExtensionUpdate(
+        widget.moduleId,
+        recoveryId: point.recoveryId,
+      );
+      if (mounted) _message('The previous application version was restored.');
+    });
+  }
+
   Future<void> _remove() async {
     final approved = await showDialog<bool>(
       context: context,
@@ -692,6 +736,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                     const SizedBox(height: 24),
                     _versionHistoryCard(extension),
                     const SizedBox(height: 24),
+                    if (_rollbackPreview case final rollbackPreview?) ...[
+                      _rollbackCard(rollbackPreview),
+                      const SizedBox(height: 24),
+                    ],
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: FilledButton.icon(
@@ -916,6 +964,49 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
       ),
     );
   }
+
+  Widget _rollbackCard(LocalExtensionRollbackPreview preview) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Update rollback',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Recovery point ${preview.recoveryPoint.fromVersion} → ${preview.recoveryPoint.toVersion}, created ${preview.recoveryPoint.createdAtUtc.toLocal()}.',
+          ),
+          const SizedBox(height: 8),
+          if (preview.canRollback)
+            const Text(
+              'No records, schema history or numbering state changed after the update. Review the loss window before restoring the prior version.',
+            )
+          else
+            const Text(
+              'Rollback is blocked because the post-update state changed or has no verified baseline. Current data is preserved. Create and verify a local workspace backup, then reconcile or restore through the Backup and Restore workflow before attempting recovery.',
+            ),
+          if (preview.blockingReasons.isNotEmpty)
+            for (final reason in preview.blockingReasons)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(reason),
+              ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FilledButton.icon(
+              onPressed: preview.canRollback && !_busy ? _rollbackUpdate : null,
+              icon: const Icon(Icons.history),
+              label: const Text('Restore prior version'),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   Widget _versionHistoryCard(LocalExtension extension) {
     final draft = extension.state == ExtensionState.draft;
