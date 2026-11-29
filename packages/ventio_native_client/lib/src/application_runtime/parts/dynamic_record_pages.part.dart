@@ -176,6 +176,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         _childRows[field.name] = [
           for (final row in sourceRows)
             {
+              if (row[childRowIdentityKey] is String)
+                childRowIdentityKey: row[childRowIdentityKey],
               for (final childField in child.fields)
                 if (row.containsKey(childField.name))
                   childField.name: row[childField.name],
@@ -183,7 +185,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         ];
         _childRowKeys[field.name] = List<Object>.generate(
           sourceRows.length,
-          (_) => Object(),
+          (index) =>
+              sourceRows[index][childRowIdentityKey] as String? ?? Object(),
         );
       } else if (field.type == 'table') {
         _controllers[field.name] = TextEditingController(

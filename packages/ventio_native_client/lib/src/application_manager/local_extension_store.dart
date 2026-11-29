@@ -132,7 +132,7 @@ class LocalExtensionStore {
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 19,
+        version: 20,
         singleInstance: singleInstance,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
@@ -482,6 +482,9 @@ class LocalExtensionStore {
           if (oldVersion < 19) {
             await _createLocalNumberingTable(database);
           }
+          if (oldVersion < 20) {
+            await _migrateLocalChildRowIdentities(database);
+          }
         },
       ),
     );
@@ -537,6 +540,122 @@ class LocalExtensionStore {
             scope_key, period_key)
         )
       ''');
+
+  static Future<void> _migrateLocalChildRowIdentities(
+    DatabaseExecutor database,
+  ) async {
+    final workspace = await database.rawQuery(
+      "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
+      [_localWorkspaceTable],
+    );
+    if (workspace.isEmpty ||
+        (await database.query(_localWorkspaceTable, limit: 1)).isEmpty) {
+      return;
+    }
+    final records = await database.query(
+      _recordsTable,
+      where: "authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL",
+    );
+    for (final record in records) {
+      final metadata = await database.query(
+        _docTypesTable,
+        columns: ['metadata_json'],
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: [record['module_id'], record['doctype_name']],
+        limit: 1,
+      );
+      if (metadata.isEmpty) continue;
+      final definition = DocTypeDefinition.fromJson(
+        jsonDecode(metadata.single['metadata_json']! as String)
+            as Map<String, dynamic>,
+      );
+      final values =
+          jsonDecode(record['data_json']! as String) as Map<String, dynamic>;
+      var changed = false;
+      for (final field in definition.fields) {
+        if (field.childDocType == null || values[field.name] is! List) {
+          continue;
+        }
+        final rows = (values[field.name] as List)
+            .map((raw) => Map<String, dynamic>.from(raw as Map))
+            .toList(growable: false);
+        final seen = <String>{};
+        for (final row in rows) {
+          final identity = row[childRowIdentityKey];
+          if (identity is! String ||
+              identity.isEmpty ||
+              identity.length > 64 ||
+              !seen.add(identity)) {
+            row[childRowIdentityKey] = _newLocalIdentityId();
+            seen.add(row[childRowIdentityKey]! as String);
+            changed = true;
+          }
+        }
+        values[field.name] = rows;
+      }
+      if (changed) {
+        await database.update(
+          _recordsTable,
+          {'data_json': canonicalJson(values)},
+          where: 'record_id = ?',
+          whereArgs: [record['record_id']],
+        );
+      }
+    }
+  }
+
+  Map<String, dynamic> _assignChildRowIdentities(
+    DocTypeDefinition definition,
+    Map<String, dynamic> values, {
+    Map<String, dynamic>? existingValues,
+  }) {
+    final result = Map<String, dynamic>.of(values);
+    for (final field in definition.fields) {
+      if (field.childDocType == null || result[field.name] is! List) continue;
+      final rows = (result[field.name] as List)
+          .map((raw) => Map<String, dynamic>.from(raw as Map))
+          .toList(growable: false);
+      final existingRows = existingValues?[field.name] is List
+          ? (existingValues![field.name] as List)
+                .whereType<Map>()
+                .map((row) => row[childRowIdentityKey])
+                .whereType<String>()
+                .toSet()
+          : <String>{};
+      final seen = <String>{};
+      for (final row in rows) {
+        final supplied = row[childRowIdentityKey];
+        if (existingValues == null) {
+          if (supplied != null) {
+            throw const ExtensionStoreException(
+              'INVALID_CHILD_ROW_IDENTITY',
+              'Child row identities are assigned by the local store.',
+            );
+          }
+          row[childRowIdentityKey] = _newLocalIdentityId();
+        } else if (supplied == null) {
+          row[childRowIdentityKey] = _newLocalIdentityId();
+        } else if (supplied is! String ||
+            !existingRows.contains(supplied) ||
+            !seen.add(supplied)) {
+          throw const ExtensionStoreException(
+            'INVALID_CHILD_ROW_IDENTITY',
+            'A child row identity is invalid for this parent and table.',
+          );
+        }
+        if (row[childRowIdentityKey] case final String identity) {
+          if (!seen.add(identity) && existingValues == null) {
+            throw const ExtensionStoreException(
+              'INVALID_CHILD_ROW_IDENTITY',
+              'Child row identities must be unique.',
+            );
+          }
+        }
+      }
+      result[field.name] = rows;
+    }
+    return result;
+  }
 
   /// Returns the one local workspace and its owner, if initial setup finished.
   /// The password verifier is intentionally never exposed by this projection.
@@ -2738,7 +2857,10 @@ class LocalExtensionStore {
       final definition = DocTypeDefinition.fromJson(metadata);
       _requireOperation(definition, 'create');
       final creationTime = _clock();
-      final storedValues = definition.applyDefaults(values, now: creationTime);
+      var storedValues = definition.applyDefaults(values, now: creationTime);
+      if (enforceLocalIdentity) {
+        storedValues = _assignChildRowIdentities(definition, storedValues);
+      }
       if (definition.fields.any(
         (field) =>
             field.readOnly &&
@@ -2902,6 +3024,13 @@ class LocalExtensionStore {
         throw ExtensionStoreException(
           'REVISION_CONFLICT',
           'The record is at revision ${current.revision}; reload before saving.',
+        );
+      }
+      if (enforceLocalIdentity) {
+        values = _assignChildRowIdentities(
+          definition,
+          values,
+          existingValues: current.values,
         );
       }
       if (definition.fields.any(

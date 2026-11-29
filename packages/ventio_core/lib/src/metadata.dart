@@ -6,6 +6,9 @@ import 'safe_text_pattern.dart';
 final RegExp _docTypeIdentifier = RegExp(r'^[A-Z][A-Za-z0-9_]*$');
 final RegExp _docFieldIdentifier = RegExp(r'^[a-z][A-Za-z0-9_]*$');
 const maxRowsPerTableField = 500;
+
+/// Reserved local metadata key for a stable owned child-row identity.
+const childRowIdentityKey = '__ventio_child_row_id';
 const currentDateDefaultContext = 'currentDate';
 
 String _formatDefaultDate(DateTime value) => [
@@ -418,8 +421,18 @@ class FieldDefinition {
             return 'INVALID_TABLE';
           }
           final child = childDocType;
+          if (child == null && row.containsKey(childRowIdentityKey)) {
+            return 'INVALID_TABLE';
+          }
           if (child != null) {
             final childValues = Map<String, dynamic>.from(row);
+            final rowIdentity = childValues.remove(childRowIdentityKey);
+            if (rowIdentity != null &&
+                (rowIdentity is! String ||
+                    rowIdentity.isEmpty ||
+                    rowIdentity.length > 64)) {
+              return 'INVALID_TABLE';
+            }
             if (childValues.keys
                 .toSet()
                 .difference(child.fieldNames)

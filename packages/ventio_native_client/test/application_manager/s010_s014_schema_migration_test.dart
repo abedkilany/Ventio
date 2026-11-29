@@ -15,7 +15,7 @@ const _scope = RecordScope(
   companyId: 'migration-company',
   branchId: 'migration-branch',
 );
-final _attachmentBytes = utf8.encode('preserve-this-attachment-across-v19');
+final _attachmentBytes = utf8.encode('preserve-this-attachment-across-v20');
 
 Map<String, Object?> _assetDefinition({
   bool withNaming = true,
@@ -111,7 +111,7 @@ void main() {
     await store!.createExtension(
       moduleId: _moduleId,
       displayName: 'Schema integration',
-      description: 'Disposable schema 19 integration fixture.',
+      description: 'Disposable schema 20 integration fixture.',
     );
     await store!.saveDocType(_assetDefinition());
     await store!.activate(_moduleId);
@@ -312,12 +312,12 @@ void main() {
     }
   }
 
-  Future<void> expectSchema19() async {
+  Future<void> expectSchema20() async {
     final database = await openRawDatabase();
     try {
       expect(
         (await database.rawQuery('PRAGMA user_version')).single['user_version'],
-        19,
+        20,
       );
       final tables = await database.rawQuery('''
         SELECT name FROM sqlite_master WHERE type = 'table'
@@ -378,7 +378,7 @@ void main() {
   Future<void> verifyMigratedData(_HistoricalLayout layout) async {
     store = await openStore();
     await signIn();
-    await expectSchema19();
+    await expectSchema20();
 
     final records = await store!.listRecords(
       moduleId: _moduleId,
@@ -509,9 +509,9 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
-  test('fresh local store creates the combined v19 schema', () async {
+  test('fresh local store creates the combined v20 schema', () async {
     store = await openStore();
-    await expectSchema19();
+    await expectSchema20();
   });
 
   for (final testCase in <(_HistoricalLayout, String)>[
@@ -520,7 +520,7 @@ void main() {
     (_HistoricalLayout.s014v17, 'independent S014 v17'),
     (_HistoricalLayout.s010v18, 'S010-only v18'),
   ]) {
-    test('upgrades ${testCase.$2} to v19 without losing local data', () async {
+    test('upgrades ${testCase.$2} to v20 without losing local data', () async {
       await seed();
       await configureHistoricalLayout(testCase.$1);
       await verifyMigratedData(testCase.$1);
