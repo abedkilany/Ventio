@@ -13,6 +13,10 @@ on:
         default: ''
   workflow_dispatch:
     inputs:
+      final_release:
+        description: Explicit final release verification after owner-approved 99-capability completion
+        type: boolean
+        default: false
       wave2_resume:
         description: Only the isolated Wave 2 B acceptance build and prepared suites
         type: boolean
@@ -122,14 +126,19 @@ jobs:
         working-directory: packages/ventio_native_client
         run: flutter build windows --debug
       - name: Build Windows release app
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.final_release == true }}
         working-directory: packages/ventio_native_client
         run: flutter build windows --release
       - name: Build Android debug APK
         working-directory: packages/ventio_native_client
         run: flutter build apk --debug
       - name: Build Android release APK
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.final_release == true }}
         working-directory: packages/ventio_native_client
         run: flutter build apk --release
+      - name: Record deferred Release verification
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.final_release != true }}
+        run: echo Release verification DEFERRED under the owner-approved 2026-11-30 policy - not run, not passed.
   native-client-windows-android:
     needs: [select-changes, native-client-windows-android-suite]
     if: ${{ always() && !inputs.wave2_resume }}
