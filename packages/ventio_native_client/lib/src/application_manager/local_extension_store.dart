@@ -14,6 +14,9 @@ import '../identity/local_identity_repository.dart';
 import '../applications/local_extension.dart';
 import '../applications/application_catalog_repository.dart';
 import '../applications/application_lifecycle_repository.dart';
+import '../applications/application_lifecycle_models.dart';
+export '../applications/application_lifecycle_models.dart'
+    show LocalExtensionUpdateRecoveryPoint, LocalExtensionRollbackPreview;
 import '../applications/local_package_metadata_repository.dart';
 import '../schema/schema_models.dart';
 import '../schema/local_schema_repository.dart';
@@ -74,41 +77,6 @@ class LocalPackageUpdatePreview {
 
   bool get canInstall => blockingReasons.isEmpty && dependencies.canActivate;
   bool get isUpdate => installedVersion != null;
-}
-
-class LocalExtensionUpdateRecoveryPoint {
-  const LocalExtensionUpdateRecoveryPoint({
-    required this.recoveryId,
-    required this.moduleId,
-    required this.fromVersion,
-    required this.toVersion,
-    required this.contentSha256,
-    required this.snapshot,
-    required this.createdAtUtc,
-  });
-
-  final String recoveryId;
-  final String moduleId;
-  final String fromVersion;
-  final String toVersion;
-  final String contentSha256;
-  final Map<String, dynamic> snapshot;
-  final DateTime createdAtUtc;
-}
-
-/// Read-only decision for rolling back one committed local application update.
-class LocalExtensionRollbackPreview {
-  const LocalExtensionRollbackPreview({
-    required this.recoveryPoint,
-    required this.canRollback,
-    required this.hasWritesSinceUpdate,
-    required this.blockingReasons,
-  });
-
-  final LocalExtensionUpdateRecoveryPoint recoveryPoint;
-  final bool canRollback;
-  final bool hasWritesSinceUpdate;
-  final List<String> blockingReasons;
 }
 
 /// Impact summary shared by disable, uninstall and explicit purge flows.
@@ -281,6 +249,10 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       identity: _identity,
       catalog: _catalog,
       records: _recordData,
+      identityIds: _identity,
+      relationships: _relationships,
+      schema: _schema,
+      platformApiVersion: platformApiVersion,
       numbering: _numbering,
       clock: clock,
     );
@@ -2226,97 +2198,18 @@ class LocalExtensionStore implements LocalIdentityStorePort {
 
   Future<LocalExtensionUpdateRecoveryPoint?> getLatestUpdateRecoveryPoint(
     String moduleId,
-  ) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
-    final rows = await _database.query(
-      _updateRecoveryTable,
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-      orderBy: 'created_at_utc DESC, recovery_id DESC',
-      limit: 1,
-    );
-    if (rows.isEmpty) return null;
-    try {
-      final row = rows.single;
-      final decoded = jsonDecode(row['snapshot_json']! as String);
-      if (decoded is! Map) {
-        throw const FormatException('snapshot is not an object');
-      }
-      final snapshot = Map<String, dynamic>.from(decoded);
-      final digest = sha256
-          .convert(utf8.encode(canonicalJson(snapshot)))
-          .toString();
-      if (digest != row['content_sha256']! as String ||
-          snapshot['moduleId'] != moduleId ||
-          snapshot['fromVersion'] != row['from_version'] ||
-          snapshot['toVersion'] != row['to_version']) {
-        throw const FormatException('snapshot identity or checksum mismatch');
-      }
-      return LocalExtensionUpdateRecoveryPoint(
-        recoveryId: row['recovery_id']! as String,
-        moduleId: moduleId,
-        fromVersion: row['from_version']! as String,
-        toVersion: row['to_version']! as String,
-        contentSha256: digest,
-        snapshot: immutableJson(snapshot) as Map<String, dynamic>,
-        createdAtUtc: DateTime.parse(row['created_at_utc']! as String).toUtc(),
-      );
-    } on Object {
-      throw const ExtensionStoreException(
-        'UPDATE_RECOVERY_INTEGRITY_FAILED',
-        'The latest local update recovery point failed its integrity check.',
-      );
-    }
-  }
+  ) => _lifecycle.getLatestUpdateRecoveryPoint(moduleId);
 
   /// Checks whether the installed state still matches the exact post-update
   /// baseline retained with the recovery point. Any subsequent writes make
   /// destructive rollback unsafe until the current data is separately backed
   /// up and reconciled.
   Future<LocalExtensionRollbackPreview> previewLocalExtensionRollback(
-    String moduleId, {
-    String? recoveryId,
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
-    final point = recoveryId == null
-        ? await getLatestUpdateRecoveryPoint(moduleId)
-        : await _getUpdateRecoveryPoint(moduleId, recoveryId: recoveryId);
-    if (point == null) {
-      throw const ExtensionStoreException(
-        'UPDATE_RECOVERY_POINT_MISSING',
-        'No local recovery point exists for this application update.',
-      );
-    }
-    final current = await _currentUpdateState(_database, moduleId);
-    final expected = point.snapshot['updatedState'];
-    if (expected is! Map) {
-      return LocalExtensionRollbackPreview(
-        recoveryPoint: point,
-        canRollback: false,
-        hasWritesSinceUpdate: true,
-        blockingReasons: const ['UPDATE_RECOVERY_BASELINE_MISSING'],
-      );
-    }
-    final hasWrites =
-        canonicalJson(_rollbackComparableState(current)) !=
-        canonicalJson(
-          _rollbackComparableState(Map<String, dynamic>.from(expected)),
-        );
-    final blockers = <String>[];
-    if (current['extension'] == null ||
-        (current['extension'] as Map)['version'] != point.toVersion) {
-      blockers.add('INSTALLED_VERSION_CHANGED');
-    }
-    if (hasWrites) blockers.add('POST_UPDATE_CHANGES_REQUIRE_BACKUP');
-    return LocalExtensionRollbackPreview(
-      recoveryPoint: point,
-      canRollback: blockers.isEmpty,
-      hasWritesSinceUpdate: hasWrites,
-      blockingReasons: List.unmodifiable(blockers),
-    );
-  }
+    String moduleId, {String? recoveryId},
+  ) => _lifecycle.previewLocalExtensionRollback(
+    moduleId, recoveryId: recoveryId,
+  );
+
 
   /// Restores the exact pre-update package, schemas and local records in one
   /// transaction. The recovery point is revalidated and post-update writes

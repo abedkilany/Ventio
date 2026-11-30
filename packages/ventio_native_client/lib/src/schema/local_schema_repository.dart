@@ -8,6 +8,7 @@ import '../application_manager/local_customization_package.dart';
 import '../applications/local_extension.dart';
 import '../local_data/local_store_contracts.dart';
 import '../identity/local_identity_repository.dart';
+import '../records/local_record_models.dart';
 import 'schema_models.dart';
 
 
