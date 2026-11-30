@@ -11,9 +11,8 @@ import '../identity/local_identity_repository.dart';
 import 'schema_models.dart';
 
 
-/// Owns declarative schema validation and migration-history persistence.
-/// Record payload migration remains in the record-data owner and shares the
-/// same caller-supplied executor/transaction.
+/// Owns effective schema reads, declarative schema policy and migration history.
+/// Schema use-case transactions are composed by LocalSchemaOperationsRepository.
 class LocalSchemaRepository implements LocalSchemaReadPort {
   const LocalSchemaRepository({
     required LocalStoreTransactionBoundary transactions,
@@ -479,4 +478,203 @@ class LocalSchemaRepository implements LocalSchemaReadPort {
     }
   }
 
+
+
+  void validateRemoveCustomFieldsFromLayout(
+    Map<String, dynamic> metadata,
+    Set<String> customNames,
+  ) {
+    final uiRaw = metadata['ui'];
+    if (uiRaw is! Map) return;
+    final ui = Map<String, dynamic>.from(uiRaw);
+    final baseNames = (metadata['fields'] as List)
+        .cast<Map>()
+        .map((field) => field['name'] as String)
+        .toList(growable: false);
+    for (final key in const ['listColumns', 'formFields', 'detailFields']) {
+      final value = ui[key];
+      if (value is! List) continue;
+      final retained = value
+          .whereType<String>()
+          .where((name) => !customNames.contains(name))
+          .toList(growable: false);
+      ui[key] = retained.isNotEmpty
+          ? retained
+          : key == 'listColumns'
+          ? baseNames.take(4).toList(growable: false)
+          : baseNames;
+    }
+    metadata['ui'] = ui;
+  }
+
+  bool validateSameBaseExceptGeneratedVersion(
+    Map<String, dynamic> previous,
+    Map<String, dynamic> next,
+  ) {
+    Map<String, dynamic> body(Map<String, dynamic> source) {
+      final result = Map<String, dynamic>.from(source)
+        ..remove('schemaVersion')
+        ..remove('migrations')
+        ..remove('customFields');
+      final fields = (source['fields'] as List)
+          .cast<Map>()
+          .map((field) => Map<String, dynamic>.from(field))
+          .toList(growable: false);
+      final names = fields.map((field) => field['name'] as String).toList();
+      final rawUi = source['ui'];
+      final ui = rawUi is Map
+          ? Map<String, dynamic>.from(rawUi)
+          : <String, dynamic>{};
+      ui.putIfAbsent('listColumns', () => names.take(4).toList());
+      ui.putIfAbsent('formFields', () => names);
+      ui.putIfAbsent('detailFields', () => names);
+      ui.putIfAbsent('pageTitle', () => source['label']);
+      ui.putIfAbsent('pageTitleKey', () => source['labelKey']);
+      ui.putIfAbsent('pageIcon', () => 'list');
+      ui.putIfAbsent('pageOrder', () => 0);
+      result['ui'] = ui;
+      result.putIfAbsent('description', () => '');
+      if (result['description'] == '') result.remove('descriptionKey');
+      return result;
+    }
+
+    final oldBody = body(previous);
+    final nextBody = body(next);
+    if (canonicalJson(oldBody) != canonicalJson(nextBody)) return false;
+    final oldMigrations = previous['migrations'] as List? ?? const [];
+    final nextMigrations = next['migrations'] as List? ?? const [];
+    if (canonicalJson(oldMigrations) == canonicalJson(nextMigrations)) {
+      return true;
+    }
+    if (nextMigrations.length != oldMigrations.length + 1 ||
+        canonicalJson(nextMigrations.take(oldMigrations.length).toList()) !=
+            canonicalJson(oldMigrations)) {
+      return false;
+    }
+    final generated = nextMigrations.last;
+    return generated is Map &&
+        generated['fromVersion'] == previous['schemaVersion'] &&
+        generated['toVersion'] == next['schemaVersion'] &&
+        generated['steps'] is List &&
+        (generated['steps'] as List).isEmpty;
+  }
+
+  void validateCustomFieldOverlay(
+    DocTypeDefinition base,
+    List<Map<String, dynamic>> customFields,
+  ) {
+    if (customFields.isEmpty) return;
+    if (customFields.length > 20 ||
+        base.fields.length + customFields.length > 100) {
+      throw const ExtensionStoreException(
+        'TOO_MANY_CUSTOM_FIELDS',
+        'A DocType may contain at most 20 custom fields and 100 fields total.',
+      );
+    }
+    final baseNames = base.fields.map((field) => field.name).toSet();
+    final names = <String>{};
+    final labelKeys = base.fields.map((field) => field.labelKey).toSet();
+    final namespace = '${localPermissionPrefix(base.moduleId)}.custom.';
+    for (final metadata in customFields) {
+      late final FieldDefinition field;
+      try {
+        field = FieldDefinition.fromJson(metadata);
+      } on ContractError catch (error) {
+        throw ExtensionStoreException('INVALID_CUSTOM_FIELD', error.details);
+      }
+      if (!RegExp(r'^custom_[a-z][A-Za-z0-9_]{0,72}$').hasMatch(field.name) ||
+          !names.add(field.name) ||
+          baseNames.contains(field.name)) {
+        throw const ExtensionStoreException(
+          'CUSTOM_FIELD_ID_COLLISION',
+          'Custom field IDs must be unique and cannot replace base field IDs.',
+        );
+      }
+      if (!const {
+            'text',
+            'long_text',
+            'integer',
+            'decimal',
+            'boolean',
+            'date',
+            'datetime',
+          }.contains(field.type) ||
+          field.required ||
+          metadata.containsKey('default') ||
+          field.readOnly ||
+          field.calculation != null ||
+          field.childDocType != null ||
+          field.referenceTo != null ||
+          field.readPermission != null ||
+          field.writePermission != null ||
+          !field.labelKey.startsWith(namespace) ||
+          !labelKeys.add(field.labelKey)) {
+        throw const ExtensionStoreException(
+          'INVALID_CUSTOM_FIELD',
+          'Custom fields must be optional scalar metadata owned by the extension and inherit DocType permissions.',
+        );
+      }
+    }
+  }
+
+  Future<void> validateCustomFieldTransition(
+    Transaction transaction, {
+    required String moduleId,
+    required String docTypeName,
+    required List<Map<String, dynamic>> previousFields,
+    required List<Map<String, dynamic>> nextFields,
+  }) async {
+    final previousByName = {
+      for (final field in previousFields) field['name'] as String: field,
+    };
+    final nextByName = {
+      for (final field in nextFields) field['name'] as String: field,
+    };
+    const presentationKeys = {
+      'label',
+      'labelKey',
+      'description',
+      'descriptionKey',
+    };
+    Map<String, dynamic> structural(Map<String, dynamic> field) => {
+      for (final entry in field.entries)
+        if (!presentationKeys.contains(entry.key)) entry.key: entry.value,
+    };
+    for (final entry in previousByName.entries) {
+      final updated = nextByName[entry.key];
+      if (updated != null &&
+          canonicalJson(structural(entry.value)) !=
+              canonicalJson(structural(updated))) {
+        throw const ExtensionStoreException(
+          'CUSTOM_FIELD_MIGRATION_REQUIRED',
+          'Changing a saved custom field structure requires the schema migration capability.',
+        );
+      }
+    }
+    final removed = previousByName.keys
+        .where((name) => !nextByName.containsKey(name))
+        .toSet();
+    if (removed.isEmpty) return;
+    final records = await transaction.query(
+      localRecordsTableName,
+      columns: const ['data_json', 'conflict_data_json'],
+      where: 'module_id = ? AND doctype_name = ?',
+      whereArgs: [moduleId, docTypeName],
+    );
+    for (final row in records) {
+      final values = decodeStoredMap(row['data_json']);
+      final conflictJson = row['conflict_data_json'];
+      final conflictValues = conflictJson is String
+          ? decodeStoredMap(conflictJson)
+          : const <String, dynamic>{};
+      if (removed.any(
+        (name) => values.containsKey(name) || conflictValues.containsKey(name),
+      )) {
+        throw const ExtensionStoreException(
+          'CUSTOM_FIELD_DATA_IN_USE',
+          'A custom field containing saved record data cannot be removed before a migration is available.',
+        );
+      }
+    }
+  }
 }

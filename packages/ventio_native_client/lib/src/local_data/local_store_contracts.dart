@@ -52,6 +52,10 @@ abstract interface class LocalSchemaReadPort {
   });
 }
 
+abstract interface class LocalSchemaOperationsPort {
+  Future<void> saveDocType(Map<String, dynamic> metadata);
+}
+
 /// Executor-scoped raw and typed record-data operations used by lifecycle
 /// transactions. No method opens, commits or retains a transaction.
 abstract interface class LocalRecordDataPort {
