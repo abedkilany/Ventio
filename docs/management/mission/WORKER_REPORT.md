@@ -1,17 +1,17 @@
 # Worker report — R003-CENTRAL
 
-C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5 checkpoints and D-004 corrective work are preserved. Current status: PAUSED — D-005 partial handoff. Schema/record ports, get/list record reads, numbering, and relationship ownership are delivered; mandatory create/update/hierarchy and lifecycle activate/install/update/rollback/saveDocType use-case ownership remains incomplete. No R003 completion or runtime acceptance is claimed.
+C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5 checkpoints and D-004 corrective work are preserved. Current status: ACTIVE — continuing D-005 from exact work checkpoint 1de513d95a6cf8bc91d7cd3e4ac95a06261e6e77. Schema/record ports, record use cases, numbering, relationships and activation are delivered; install/update/rollback/saveDocType lifecycle/schema ownership remains incomplete. No R003 completion or runtime acceptance is claimed.
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-11-30T23:47:23+02:00
-- Status: PAUSED — D-005 partial handoff; C3/C4 exit conditions incomplete
+- Last worker update: 2026-11-30T23:54:42+02:00
+- Status: ACTIVE — D-005 resumed; C3/C4 exit conditions incomplete
 - Current unit: D-005.7 record operations and activation owners delivered; install/update/rollback/saveDocType remain incomplete
 - Next action: continue typed transaction-preserving extraction of lifecycle install/update/rollback/saveDocType; no architectural blocker identified, implementation remains incomplete; verification remains NOT_RUN
 - Work baseline: 117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e
 - Work branch: codex/refactoring-r003
-- Local SHA: 1de513d95a6cf8bc91d7cd3e4ac95a06261e6e77 (latest C3/C4 source-map checkpoint)
-- Remote work SHA: 1de513d95a6cf8bc91d7cd3e4ac95a06261e6e77 (latest C3/C4 source-map checkpoint pushed)
+- Local SHA: 1de513d95a6cf8bc91d7cd3e4ac95a06261e6e77 (exact D-005 resume checkpoint)
+- Remote work SHA: 1de513d95a6cf8bc91d7cd3e4ac95a06261e6e77 (exact D-005 resume checkpoint; confirmed equal)
 - Latest report head observed by worker before this update: 6d58874 (D-005 partial handoff report)
 - Verification: NOT_RUN
 
@@ -105,3 +105,5 @@ C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e6
 | 2026-11-30T23:45:10+02:00 | R003-D005-B02 | PARTIALLY RESOLVED / IN PROGRESS | `createRecord`, `updateRecord`, `getRecord`, `listRecords`, hierarchy read/validation, numbering and relationships now have independent owners. Host-coupled pending/amendment/deletion/receipt projections remain on facade as permitted. Review remaining method ownership against C4 source map; all assertions NOT_RUN. |
 
 | 2026-11-30T23:47:23+02:00 | C3/C4 handoff maps reconciled | Pushed source-map correction `1de513d95a6cf8bc91d7cd3e4ac95a06261e6e77`, distinguishing the earlier `50c80a0` handoff status from the later `0f08964` record-use-case and activation owners. Latest directives remain D-005 and L15–L18. Current work branch is `1de513d...`; report branch update is independent. Verification NOT_RUN. R003 remains incomplete pending lifecycle ownership of install/package install, update/recovery/rollback, and saveDocType.
+
+| 2026-11-30T23:54:42+02:00 | D-005 resumed at user-provided checkpoint | Fetched latest `reports/r003-central`; D-005 and R003-L15–L18 remain unchanged. Verified local and remote work refs both equal `1de513d95a6cf8bc91d7cd3e4ac95a06261e6e77`; no divergent work found. D-005 was already acknowledged; this update records resumed ACTIVE status without duplicating that acknowledgement. Next: inspect and extract remaining lifecycle/schema owners in sequence. Verification remains NOT_RUN; no verification commands run. Git identity remains Ali baba <alibabasupermarket13@gmail.com>.
