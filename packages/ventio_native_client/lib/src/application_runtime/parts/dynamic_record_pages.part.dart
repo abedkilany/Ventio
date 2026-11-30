@@ -1464,9 +1464,24 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
   LocalApplicationService get _applications =>
       widget.applicationService ?? LocalApplicationService(widget.store);
 
-  Future<LocalRecordAttachmentService> _openRecordAttachments() =>
-      widget.attachmentServiceFactory?.call(widget.store) ??
-      LocalRecordAttachmentService.openDefault(records: widget.store);
+  Future<LocalRecordAttachmentService>? _attachmentOpening;
+
+  Future<LocalRecordAttachmentService> _openRecordAttachments() async {
+    final existing = _recordAttachments;
+    if (existing != null) return existing;
+
+    final opening = _attachmentOpening ??=
+        widget.attachmentServiceFactory?.call(widget.store) ??
+        LocalRecordAttachmentService.openDefault(records: widget.store);
+
+    try {
+      return await opening;
+    } finally {
+      if (identical(_attachmentOpening, opening)) {
+        _attachmentOpening = null;
+      }
+    }
+  }
 
   late LocalExtensionRecord _record;
   List<PrintFormatDefinition> _printFormats = const [];

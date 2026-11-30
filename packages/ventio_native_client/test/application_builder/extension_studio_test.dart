@@ -1,3 +1,4 @@
+import 'package:ventio_native_client/src/platform/attachments/local_record_attachment_service.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -5980,6 +5981,14 @@ void main() {
             store: store,
             moduleId: 'com.example.standalone_ui',
             metadata: restoredMetadata,
+            attachmentServiceFactory: (records) =>
+                LocalRecordAttachmentService.open(
+                  records: records,
+                  factory: databaseFactoryFfiNoIsolate,
+                  root: Directory(
+                    '${directory.path}${Platform.pathSeparator}attachments',
+                  ),
+                ),
             scope: scope,
           ),
         ),
@@ -6031,6 +6040,24 @@ void main() {
       expect(updated?.values, {'name': 'Updated desk lamp'});
       expect(updated?.revision, 2);
 
+      for (var attempt = 0; attempt < 100; attempt++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+
+        if (find.byType(DynamicDocTypePage).evaluate().isNotEmpty &&
+            find.byType(DynamicRecordDetailsPage).evaluate().isEmpty &&
+            find.byType(DynamicRecordFormPage).evaluate().isEmpty &&
+            find.text('Updated desk lamp').evaluate().length == 1) {
+          break;
+        }
+      }
+
+      expect(find.byType(DynamicDocTypePage), findsOneWidget);
+      expect(find.byType(DynamicRecordDetailsPage), findsNothing);
+      expect(find.byType(DynamicRecordFormPage), findsNothing);
+      expect(find.text('Updated desk lamp'), findsOneWidget);
       await tester.ensureVisible(find.text('Updated desk lamp'));
       await tester.tap(find.text('Updated desk lamp').hitTestable());
       await tester.pumpAndSettle();
@@ -6045,6 +6072,22 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.pump(const Duration(seconds: 1));
+      for (var attempt = 0; attempt < 200; attempt++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+
+        if (find.byType(DynamicRecordDetailsPage).evaluate().isEmpty &&
+            find.byType(DynamicDocTypePage).evaluate().isNotEmpty &&
+            find.text('Updated desk lamp').evaluate().isEmpty) {
+          break;
+        }
+      }
+
+      expect(find.byType(DynamicRecordDetailsPage), findsNothing);
+      expect(find.byType(DynamicDocTypePage), findsOneWidget);
+
       final recordsAfterDelete = await tester.runAsync(
         () => store.listRecords(
           moduleId: 'com.example.standalone_ui',

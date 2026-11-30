@@ -3198,8 +3198,10 @@ class DynamicDocTypePage extends StatefulWidget {
     this.previewOnly = false,
     this.previewValues,
     this.previewReferenceLoader,
+    this.attachmentServiceFactory,
     super.key,
   });
+  final LocalRecordAttachmentServiceFactory? attachmentServiceFactory;
 
   final LocalExtensionStore store;
   final LocalCommandQueue? queue;
@@ -3690,6 +3692,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
           readableFields: _hostReadableFields,
           writableFields: _hostWritableFields,
           creatableFields: _hostCreatableFields,
+          attachmentServiceFactory: widget.attachmentServiceFactory,
           record: record,
         ),
       ),

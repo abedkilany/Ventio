@@ -363,8 +363,8 @@ class LocalAttachmentStore {
         version: 2,
         singleInstance: false,
         onConfigure: (db) async {
-          await db.execute('PRAGMA synchronous = FULL');
           await db.execute('PRAGMA busy_timeout = 5000');
+          await db.execute('PRAGMA synchronous = FULL');
         },
         onCreate: (db, version) async {
           await db.execute('''
