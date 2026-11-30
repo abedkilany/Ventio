@@ -8,8 +8,8 @@
 - **Failed checks:** None yet.
 - **Pending:** Await corrected integration candidate; execute Native Client Windows tests, Windows SQLite and Builder integrations, Windows file-lock and offline coverage, Release build, and payload inspection once on that candidate.
 - **Blockers:** Final verification awaits the application worker's corrected integration commit. Workflow trigger, runner, and result retrieval are available.
-- **Tested commit SHA:** No application candidate tested. Latest workflow preflight passed on `cd3b0d39b59bebbd3a43a8c96513b1f31aa51cb9`; inspected baseline: `6bcf15b59961acc90bbd3efff8f67f6a51999e55`.
-- **GitHub Actions run links:** [Preflight 46329099795](https://github.com/abedkilany/Ventio/actions/runs/46329099795) — latest success; [46328737005](https://github.com/abedkilany/Ventio/actions/runs/46328737005) — success with no configuration warnings; [46328507721](https://github.com/abedkilany/Ventio/actions/runs/46328507721) — success. Earlier run [46328215315](https://github.com/abedkilany/Ventio/actions/runs/46328215315) succeeded and exposed the subsequently fixed unsupported cache input.
+- **Tested commit SHA:** No application candidate tested. Latest workflow preflight passed on `a688436351166fa4af014dc502747170338eba81`; inspected baseline: `6bcf15b59961acc90bbd3efff8f67f6a51999e55`.
+- **GitHub Actions run links:** [Preflight 46329524743](https://github.com/abedkilany/Ventio/actions/runs/46329524743) — latest success against the current workflow; [46329464249](https://github.com/abedkilany/Ventio/actions/runs/46329464249) — success; [46329099795](https://github.com/abedkilany/Ventio/actions/runs/46329099795) — success. Earlier run [46328215315](https://github.com/abedkilany/Ventio/actions/runs/46328215315) succeeded and exposed the subsequently fixed unsupported cache input.
 
 ## Execution constraints
 
