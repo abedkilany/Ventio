@@ -3,6 +3,8 @@ name: Windows Cloud Verification through S036
 on:
   push:
     branches: [codex/windows-cloud-verification-s036]
+    paths-ignore:
+      - docs/coordination/WINDOWS_CLOUD_VERIFICATION_S036.md
   workflow_dispatch:
     inputs:
       operation:
