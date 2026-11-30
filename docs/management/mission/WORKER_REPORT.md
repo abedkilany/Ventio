@@ -2,28 +2,33 @@
 
 - Mission: R004-RECOVERY
 - Assigned worker: Cloud 2
-- Status: ACTIVE — C0 source mapping
+- Status: DELIVERED — implementation and test preparation complete; lead review pending
 - Work baseline: 089eb1b20b3d0f134e8c72b40a887436672eb170
 - Work branch: codex/refactoring-r004-recovery
 - Report branch: reports/r004-recovery
-- Worker update / local SHA: unknown
+- Worker update / local SHA: 2026-12-01T00:41:41+02:00 / `b101d82d2bdb02885ce591c32cc2f340ada41ff2`
 - Verification: NOT_RUN
 
 ## Units
-- C0 source-map and contract tracing: complete from read-only source and test inspection; mapped below.
-- C1 typed attachment record/snapshot boundary and adapter plus deletion recovery collaborator: in progress.
+- C0 authorization/snapshot/journal/restore source map and assertion inventory: complete; details below.
+- C1 typed attachment record/snapshot boundary and frozen-facade adapter: complete at `da28cf0`.
+- C2 attachment deletion and workspace restore journal recovery collaborators: complete at `da28cf0` and `b101d82`.
+- C3 preservation/negative test preparation and exact future selectors: complete; no verification executed.
 
 ## Directive acknowledgements
 - D-001 — observed at report SHA `9a1b616ccad3fa1d04aea3e2b17246e04665cd37`; 2026-12-01T00:31:17+02:00; ACKNOWLEDGED. Assigned baseline verified; proceeding within exact mission scope.
 
 ## Issues and resolutions
-Pending worker update.
+- No mission blocker identified. Windows executable restore/process-lock acceptance is outside this worker checkpoint and remains an R006/S020 obligation.
 
 ## Activity history
 - 2026-12-01T00:31:17+02:00 — Started mission, fetched assigned refs, verified work branch baseline, and began C0 source mapping. No implementation changes yet. Verification NOT_RUN.
 
 ## Delivery
-Pending worker delivery.
+- Status: delivered for lead review; not integrated, not runtime-verified, and not accepted.
+- Work branch: `codex/refactoring-r004-recovery`; baseline `089eb1b20b3d0f134e8c72b40a887436672eb170`; delivered commit `b101d82d2bdb02885ce591c32cc2f340ada41ff2` (includes checkpoint `da28cf0`).
+- Changed paths: `packages/ventio_native_client/lib/src/platform/attachments/local_attachment_record_access.dart`; `local_attachment_exceptions.dart`; `local_record_deletion_recovery.dart`; `local_record_attachment_service.dart`; `packages/ventio_native_client/lib/src/platform/backup/local_workspace_backup_service.dart`; `local_workspace_restore_contracts.dart`; `local_workspace_restore_recovery.dart`; `local_workspace_restore_service.dart`; `packages/ventio_native_client/test/platform/attachments/local_record_attachment_service_test.dart`.
+- Verification status: NOT_RUN. Future focused selector is recorded above and remains pending owner-authorized acceptance. No merges or main/dashboard changes made.
 
 ## Startup update — 2026-12-01T00:31:17+02:00
 - Directive observed: D-001, report branch SHA `9a1b616ccad3fa1d04aea3e2b17246e04665cd37`.
@@ -65,3 +70,9 @@ Pending worker delivery.
 
 ## Activity history
 - 2026-12-01T00:41:01+02:00 — C2 workspace journal recovery checkpoint pushed at `b101d82d2bdb02885ce591c32cc2f340ada41ff2`; re-read D-001 at report SHA `af8bb005aabea72584288c4e74377d6ae1383ceb`; C3 coverage mapping and exact future selector recorded. Verification NOT_RUN.
+
+
+## Final delivery — 2026-12-01T00:41:41+02:00
+- Remote D-001 re-read and unchanged at report SHA `9bd845bc5608a9e8d314ed443bdb5d5635f6b7e2`; acknowledgement remains ACKNOWLEDGED.
+- Implementation branch delivered at `b101d82d2bdb02885ce591c32cc2f340ada41ff2`; report-only delivery update is being published independently. Implementation code is pushed; it is not merged/integrated or verified.
+- C0–C3 assignment items are complete within allowed paths. Verification NOT_RUN, as required. No blocker; S020/Windows runtime acceptance and broader R006 acceptance remain outstanding.
