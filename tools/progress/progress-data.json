@@ -3,11 +3,11 @@
   "project": "Ventio",
   "branch": "main",
   "baseline_commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-  "snapshot_label": "Main S036 integration merged — acceptance reconciliation",
-  "updated_at": "2026-11-30T17:01:09+02:00",
+  "snapshot_label": "Architecture mission ground — deferred and batched verification policy",
+  "updated_at": "2026-11-30T18:31:48+02:00",
   "active_stage": "013",
-  "active_task": "تم الدمج الرسمي للمراحل المنفذة حتى S036؛ مراجعة فجوات القبول S013 وS020.",
-  "next_action": "استكمال S013 وفق خارطة الطريق، وفحص استعادة S020 ببيانات تجريبية، ثم إغلاق المراحل التابعة وفق الأدلة والانتقال إلى S037.",
+  "active_task": "تثبيت السياسة المعمارية وآلية الاختبارات المجمّعة؛ التحضير لمهمة R001–R002 دون تعديل الكود أو تشغيل الاختبارات. S013 هو مرجع الفجوة المفتوحة وليس مهمة تنفيذ جارية.",
+  "next_action": "تكليف عامل Cloud Architect واحد بدراسة المصدر ووضع المخطط التفصيلي وخريطة نقل الملفات والعقود والملكية، ثم مراجعة المخطط قبل بدء إعادة الهيكلة. تبقى التزامات S013 وS020 وبقية معايير القبول مفتوحة.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -5850,6 +5850,12 @@
   ],
   "events": [
     {
+      "time": "2026-11-30T18:31:48+02:00",
+      "stage": "013",
+      "title": "اعتماد سياسة التطوير والتحقق المجمّع وتجهيز مرجعية إعادة الهيكلة",
+      "detail": "التطوير وكتابة الاختبارات مستمران دون تشغيلها أثناء التنفيذ؛ التحقق دفعة واحدة بعد المهمة الرئيسية بإذن المالك، وإصلاح الأسباب وإعادة الاختبارات المتأثرة فقط ثم التحقق النهائي. التشغيل التلقائي معطل. لم يُطلق عامل ولم تُشغّل اختبارات ولم تتغير حالة أي قدرة."
+    },
+    {
       "time": "2026-11-30T17:01:09+02:00",
       "stage": "036",
       "title": "دمج PR #25 على Main بعد نجاح التحقق",
@@ -8392,6 +8398,12 @@
       "stage": "036",
       "title": "دمج PR #25 على Main بعد نجاح التحقق",
       "detail": "10/10 إجراءات CI ناجحة قبل الدمج؛ 524 اختبارًا ناجحًا، صفر فشل، واختباران خارج النطاق. تطابق شجرة Git المختبرة والمدمجة. اعتمدت S011 وS012؛ بقيت فجوات S013 وS020 ومراجعة التبعيات."
+    },
+    {
+      "time": "2026-11-30T18:31:48+02:00",
+      "stage": "013",
+      "title": "إعداد مرجعية R001–R002",
+      "detail": "تم إعداد ARCHITECTURE_CHARTER.md وREFACTORING_PLAN.md وتوحيد AGENTS.md وخارطة الطريق وسياسة التحقق. الأرقام الحالية تخص الأدلة السابقة ولا تمنح إعادة الهيكلة أي تقدم إضافي."
     }
   ],
   "workers": {
@@ -8400,53 +8412,53 @@
       "status": "AVAILABLE",
       "status_tone": "info",
       "stage": "020",
-      "assignment": "Windows verification and comprehensive closure after S036",
-      "current_task": "S020 disposable Windows executable restore smoke remains outstanding.",
+      "assignment": "Await owner-authorized acceptance batch; preserve S020 restore obligation.",
+      "current_task": "No new verification or builds during architectural planning.",
       "branch": "main",
       "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "last_activity": "2026-11-30T17:01:09+02:00",
+      "last_activity": "2026-11-30T18:31:48+02:00",
       "criteria_source": "Stage 008 checks shown in the active-stage panel.",
-      "status_label": "التحقق الأساسي ناجح"
+      "status_label": "التحقق مؤجل إلى دفعة مصرح بها"
     },
     "cloud_worker": {
       "name": "Cloud 1",
-      "status": "INTEGRATED",
-      "status_label": "تم دمج التسليم حتى S036",
-      "status_tone": "good",
-      "stage": "036",
-      "assignment": "Single sequential 22-stage implementation mission through S036 (excluding S034)",
-      "current_task": "Integrated; direct Windows verification passed. Central criterion review pending.",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "last_activity": "2026-11-30T17:01:09+02:00"
+      "status": "READY_NOT_LAUNCHED",
+      "status_label": "التخطيط جاهز — لم يُطلق العامل",
+      "status_tone": "info",
+      "stage": null,
+      "assignment": "Proposed R001–R002 architecture audit and blueprint; documentation only.",
+      "current_task": "Await separate lead assignment from the approved current main baseline.",
+      "branch": null,
+      "commit": null,
+      "last_activity": "2026-11-30T18:31:48+02:00"
     },
     "chatgpt_worker": {
       "name": "ChatGPT — Project Lead",
       "status": "ACTIVE",
       "status_tone": "info",
-      "status_label": "مراجعة القبول بعد الدمج",
+      "status_label": "تأسيس المرجعية المعمارية",
       "stage": "013",
-      "assignment": "S011 and S012 source audit and preparation",
-      "current_task": "Resolve S013 roadmap gap and S020 restore smoke; close dependent stages by evidence.",
+      "assignment": "Architecture mission ground and authoritative deferred/batched verification policy.",
+      "current_task": "Prepare documentation-only planning mission; preserve all outstanding acceptance obligations.",
       "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "commit": "867c6c02ad9417c54d44501bd46f23138961fa05",
       "planned_base": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-      "last_activity": "2026-11-30T17:01:09+02:00",
-      "dependencies": "S011: S003/S005/S010; S012: S010.",
+      "last_activity": "2026-11-30T18:31:48+02:00",
+      "dependencies": "Architecture blueprint approval before R003; no new stage implementation during planning.",
       "acceptance_criteria": [],
-      "observed_head": "1790de1499f5988a1f253c921b8dcba30631700c",
-      "commit_observed_at": "2026-11-29T01:10:26+02:00"
+      "observed_head": "867c6c02ad9417c54d44501bd46f23138961fa05",
+      "commit_observed_at": "2026-11-30T18:31:48+02:00"
     },
     "cloud2": {
       "name": "Cloud 2",
       "status": "PAUSED",
       "status_tone": "info",
       "stage": null,
-      "assignment": "No active assignment during sequential mission",
-      "current_task": "Paused; avoid parallel implementation conflicts.",
+      "assignment": "No parallel refactoring until approved blueprint and stable shared contracts.",
+      "current_task": "Not launched; wait for R003 and ownership map.",
       "last_activity": "2026-11-29T16:40:00.055+02:00",
       "branch": null,
-      "status_label": "متوقف — مطوّر سحابي واحد",
+      "status_label": "مؤجل حتى تثبيت حدود الوحدات",
       "commit": null
     }
   },
@@ -8621,8 +8633,8 @@
     "local_branch": null,
     "local_commit": null,
     "remote_checkpoint_commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-    "status": "MERGED_REMOTE_VERIFIED",
-    "remote_main_commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+    "status": "POLICY_BASELINE_OBSERVED",
+    "remote_main_commit": "867c6c02ad9417c54d44501bd46f23138961fa05",
     "pushed_at": "2026-11-30T17:01:09+02:00"
   }
 }

@@ -2,13 +2,21 @@
 
 Ventio is a native English-first platform for creating and running declarative business applications without writing code. The current authorized objective is a mature, standalone Windows application with one local SQLite workspace. SQLite is authoritative for local business data; Host, Client networking, PostgreSQL, pairing and synchronization are dormant future architecture and are not required by the normal app path.
 
-**Current status:** Stage 000 — Standalone Platform Foundation — is **VERIFIED for automated engineering acceptance** as of 2026-11-28. Flutter 3.44.1/Dart 3.12.1, locked dependency resolution, formatting, static analysis, all 45 tests in the two targeted standalone/Extension Studio files, and a Windows Release build passed. Final human acceptance tests have not been run and are reserved for the project owner. The owner's autonomous mission authorizes all 99 local roadmap stages in their corrected order; Stage 001 begins after the Control Center integration and Stage 000 checkpoint.
+**Current status:** Main contains the integrated implementation through S036 (S034 follows S045 in the approved order). Acceptance remains incomplete: 15 of 99 local capabilities are centrally AUTO-VERIFIED; outstanding obligations include S013 calculation scope, S020 executable restore and other integrated criteria. The current mission is architecture planning before structural refactoring and continued implementation. The historical Stage 000 baseline and prior test results remain evidence for their actual revisions. See the [Development Control Center](Progress.html) for current progress.
 
 - [Official 122-capability roadmap](VENTIO_ROADMAP.md)
-- [Standalone architecture](docs/STANDALONE_ARCHITECTURE.md)
+- [Standalone architecture baseline](docs/STANDALONE_ARCHITECTURE.md)
+- [Architecture charter and code organization standard](docs/architecture/ARCHITECTURE_CHARTER.md)
+- [Architectural refactoring mission](docs/architecture/REFACTORING_PLAN.md)
+- [Deferred and batched verification policy](docs/verification/LOCAL_STAGE_VERIFICATION_POLICY.md)
+- [Repository worker instructions](AGENTS.md)
 - [Development Control Center](Progress.html) · source data and generator: `tools/progress/`
 - [Historical Host-authoritative architecture](ARCHITECTURE_V1_2.md)
 - [Historical implementation status and prior evidence](docs/IMPLEMENTATION_STATUS.md)
+
+## Current development and verification policy
+
+Write and maintain automated tests with each implementation change. Do not run them during implementation; GitHub Actions remain manual-only. At a major completed task, the lead obtains owner authorization for one acceptance batch, resolves root causes with targeted retests, and runs one final consolidated batch if corrections were required. No automatic CI, redundant post-merge run on the identical tested tree, or intermediate Release. Historical commands below are reproducibility references, not standing authorization. See the [controlling verification policy](docs/verification/LOCAL_STAGE_VERIFICATION_POLICY.md).
 
 ## Stage 000 foundation
 
@@ -89,7 +97,7 @@ All code, documentation, fixtures and base UI text are English. Optional transla
 
 ## Standalone Windows development (Stage 000)
 
-The application is in `packages/ventio_native_client`. The native CI workflow pins Flutter 3.44.1; the SDK bundled on the development machine must match that version and its Dart SDK. If a checkout was moved and its CMake cache still points to the former location, `flutter clean` clears generated build state before rebuilding. A reproducible local verification sequence is:
+The application is in `packages/ventio_native_client`. The native CI workflow pins Flutter 3.44.1; the SDK bundled on the development machine must match that version and its Dart SDK. If a checkout was moved and its CMake cache still points to the former location, `flutter clean` clears generated build state before rebuilding. The historical Stage 000 verification sequence was as follows (not a current execution instruction; Release is final-only under the active policy):
 
 ```powershell
 cd packages/ventio_native_client
@@ -101,7 +109,7 @@ flutter test --no-pub test/platform/standalone_foundation_test.dart test/applica
 flutter build windows --release
 ```
 
-Current results on Windows 11 26H2: dependency resolution succeeded with `--enforce-lockfile`; 31 newer package versions were reported as incompatible with the existing constraints and were not upgraded. Formatting passed for 112 Dart files, analysis reported no issues, and the two targeted test files passed 45/45. Their disposable SQLite fixtures cover local identity, authorization, rollback, schema-v14 migration, Host-pending data preservation, cold startup without Host/network, and the complete local builder/record round trip. One migration test intentionally injects a duplicate-table failure and verifies recovery; its SQLite error log is expected. Two existing PDF tests emitted Helvetica Unicode warnings without failing.
+Historical Stage 000 results on Windows 11 26H2: dependency resolution succeeded with `--enforce-lockfile`; 31 newer package versions were reported as incompatible with the existing constraints and were not upgraded. Formatting passed for 112 Dart files, analysis reported no issues, and the two targeted test files passed 45/45. Their disposable SQLite fixtures cover local identity, authorization, rollback, schema-v14 migration, Host-pending data preservation, cold startup without Host/network, and the complete local builder/record round trip. One migration test intentionally injects a duplicate-table failure and verifies recovery; its SQLite error log is expected. Two existing PDF tests emitted Helvetica Unicode warnings without failing.
 
 The first Release build detected a stale `build/windows/x64/CMakeCache.txt` referencing a previous checkout at `C:\Ventio`. `flutter clean` removed only generated Flutter build state; a second `flutter build windows --release` succeeded and produced `build/windows/x64/runner/Release/ventio_native_client.exe`. `flutter doctor -v` confirmed Visual Studio Build Tools 2026 18.4 and Windows SDK 10.0.26100.0. Android license notices remain outside this standalone Windows gate. The repository's `global.json` asks for .NET SDK 10.0.404 while the machine has 8.0.421; no Stage 000 local dependency on .NET, PostgreSQL, Docker or Host was found, so that mismatch remains a deferred Host/Client environment limitation. No human acceptance test or full package-wide test suite was run. The standalone Windows installer and uninstaller remain future packaging work, not Stage 000 prerequisites.
 

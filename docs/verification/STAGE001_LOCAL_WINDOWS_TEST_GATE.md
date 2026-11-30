@@ -4,7 +4,7 @@
 **Roadmap stage:** S001 · reference 92 · local · prerequisite S000.
 **Scope:** Native Windows app and reusable local Core contracts. Host services, PostgreSQL services, Android, installers, and human acceptance are outside this gate.
 
-**Current use:** This remains the comprehensive local regression and Release packaging gate. The owner-directed `docs/verification/LOCAL_STAGE_VERIFICATION_POLICY.md` makes focused stage acceptance tests, affected regressions, formatter and analyzer the routine checks. Run this comprehensive command after the 99 local capabilities are complete, or earlier for a documented major architectural change with broad impact.
+**Current use:** The [deferred and batched verification policy](LOCAL_STAGE_VERIFICATION_POLICY.md) governs execution. Use this runner only in an owner-authorized acceptance batch. The current runner defaults to no Release and supports focused operations; explicit `-IncludeRelease` is final-only after completion of all 99 local capabilities. The acceptance trace and old completed run below remain historical evidence, not instructions to execute every stage.
 
 ## Acceptance trace
 
@@ -38,17 +38,17 @@ The native unit suite may contain explicit environment-gated Host/PostgreSQL cas
 - Before gate implementation, Core `all_tests.dart` passed 81/81, Core `wave2_contracts_test.dart` passed 31/31, and a Flutter JSON reporter probe passed 5/5 visible tests. Evidence is under `docs/evidence/stage001/2026-11-28/`.
 - The last completed native client regression suite passed 325 tests, failed 0, and skipped 2, exit 0. The skipped cases remain separate from passes and require the real Windows Host integration runner or an explicitly enabled disposable loopback PostgreSQL database; both are outside this local gate. See `docs/evidence/stage000/2026-11-28/flutter-native-full-tests-rerun.log`.
 
-## Run the comprehensive gate
+## Runner reference (owner-authorized verification phase only)
 
-From the repository root in PowerShell 7, run:
+From the repository root in PowerShell 7, the non-Release comprehensive operation is:
 
 ```powershell
 pwsh -NoLogo -NoProfile -File .\tools\verification\Invoke-LocalWindowsVerification.ps1
 ```
 
-The runner records one `summary.json` plus a log per command under `docs/evidence/stage001/<local-date>/run-<UTC-run-id>/`. It stops at the first failed mandatory step and marks later work `NOT-RUN`. `passed`, `failed`, and `skipped` remain separate; only explicit passing test events contribute to `passed`. The two known Host/PostgreSQL environment-gated cases are allowlisted as skipped with their exact file and reason; an unknown skip fails the gate. A skipped test is never considered successful.
+The runner records one `summary.json` plus a log per command under `docs/evidence/stage001/<local-date>/run-<UTC-run-id>/`. The historical runner stopped at the first failed mandatory step. The current policy requires independent suites to continue and dependent work to remain explicitly NOT_RUN when prerequisites fail. Read the current runner's supported operation and result semantics. `passed`, `failed`, and `skipped` remain separate; only explicit passing test events contribute to `passed`. The two known Host/PostgreSQL environment-gated cases are allowlisted as skipped with their exact file and reason; an unknown skip fails the gate. A skipped test is never considered successful.
 
-After the gate implementation and evidence have been committed, verify failure propagation in a disposable detached worktree:
+The historical failure-propagation probe is reproducible with the command below; rerun only if its behavior is affected and specifically included in an authorized gate:
 
 ```powershell
 pwsh -NoLogo -NoProfile -File .\tools\verification\Invoke-LocalWindowsVerification.ps1 -VerifyFailurePropagation

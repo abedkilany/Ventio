@@ -16,6 +16,7 @@ The generator validates all 123 rows (Stage 000 plus original capability stages 
 
 - Read `VENTIO_ROADMAP.md` before opening a stage. Record its full acceptance contract and stable assertion IDs before implementation.
 - Update `progress-data.json` when the active task, implementation, test result, blocker, recovery, next action or checkpoint changes. Regenerate the root dashboard at each such milestone.
+- During planning/implementation, record test source, planned commands and NOT_RUN (verification deferred), not fictitious exits or counts. A delivered implementation may use TESTING with an explicit pending label; this does not mean a test is running. Follow `docs/verification/LOCAL_STAGE_VERIFICATION_POLICY.md` for authorized major batches; the dashboard regeneration is documentation rendering only.
 - Record actual commands, exit codes, pass/fail/skip counts, evidence paths, current and resolved blockers, timestamp with UTC offset, and local/remote Git identities. Leave unknown timestamps, counts and IDs null; never infer them.
 - Keep Stage 000 separate from the 99-local and 23-deferred capability totals. Only evidence-backed `AUTO-VERIFIED` stages count toward local progress. The owner alone records `HUMAN-ACCEPTED`.
 - The dashboard does not run tests or observe development. Automatic refresh only reloads the saved HTML file; it is not evidence of work.

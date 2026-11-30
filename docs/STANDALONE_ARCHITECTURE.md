@@ -4,6 +4,8 @@
 
 **Product boundary:** Ventio is being prepared as an English-first, standalone Windows application for one computer and one local SQLite workspace. The SQLite workspace is authoritative for local application definitions and business records. Host, Client networking, PostgreSQL, pairing, synchronization, Marketplace and AI remain outside this implementation scope.
 
+**Current architecture direction:** The [architecture charter](architecture/ARCHITECTURE_CHARTER.md) and [refactoring mission](architecture/REFACTORING_PLAN.md) govern the proposed behavior-preserving structural evolution. The runtime description below records the foundation baseline; it is not the final module blueprint. Verification timing is controlled by the [deferred and batched policy](verification/LOCAL_STAGE_VERIFICATION_POLICY.md).
+
 ## Runtime composition
 
 The normal application launch selects standalone mode. The explicit `--host-setup` argument retains the previous Host-oriented entry path for future authorized work. The standalone path must not depend on Host availability or open the durable Host command queue.
@@ -51,6 +53,6 @@ Flutter application interface
 
 Stage 000 engineering verification is automated and uses temporary SQLite stores and isolated application-support directories. It must execute workspace and owner creation, declarative extension and DocType creation through the existing builder, local record persistence after restart, operations while networking is unavailable, service-boundary authorization, rollback, schema-14 compatibility, Host-queue preservation and a Windows application build. Exact commands, exit codes, assertions, failures and skips are recorded as current evidence.
 
-The current run passed the five standalone foundation tests and all 40 tests in `test/application_builder/extension_studio_test.dart` (45/45 combined). It passed `flutter analyze --no-pub`, the Dart format check for all `lib` and `test` files (112 files), locked dependency resolution, and `flutter build windows --release`. The first build exposed a stale CMake cache from the former checkout path; after the supported `flutter clean` command, the Release build completed. See the repository `README.md` for the exact commands and the current Stage 000 report for assertions, expected injected-failure output, tool versions and remaining out-of-scope environment limitations.
+The historical Stage 000 run passed the five standalone foundation tests and all 40 tests in `test/application_builder/extension_studio_test.dart` (45/45 combined). It passed `flutter analyze --no-pub`, the Dart format check for all `lib` and `test` files (112 files), locked dependency resolution, and `flutter build windows --release`. The first build exposed a stale CMake cache from the former checkout path; after the supported `flutter clean` command, the Release build completed. See the repository `README.md` for the exact commands and the current Stage 000 report for assertions, expected injected-failure output, tool versions and remaining out-of-scope environment limitations.
 
 Static analysis, file presence, historical reports, mocks, source inspection and documentation do not prove runtime behavior. Final human acceptance tests are reserved exclusively for the project owner and are not part of Codex's Stage 000 automated gate.

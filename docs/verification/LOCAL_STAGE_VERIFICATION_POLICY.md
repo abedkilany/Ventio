@@ -1,75 +1,45 @@
-# Local Stage Verification Policy
+# Deferred and Batched Verification Policy
 
-**Authority:** Project owner direction received 2026-11-28, revised 2026-11-29 to authorize work packages and periodic comprehensive milestones. This policy supersedes routine full-regression and Windows Release requirements in earlier stage instructions. It does not reduce any stage's acceptance criteria, security obligations or evidence requirements.
+**Authority:** Project owner directive, 2026-11-30. **Status:** ACTIVE. This is the single controlling policy for verification execution, replacing all earlier per-stage, per-commit, automatic CI, milestone-count and intermediate Release execution schedules. It does not waive roadmap implementation, acceptance, security, data integrity, or evidence requirements.
 
-## Routine verification for each stage
+## 1. Separate implementation from verification
 
-For every local roadmap stage:
+- Testing is mandatory engineering work; continuous test execution is not. In every development or refactoring work package, write and maintain meaningful automated tests alongside the code. Map each roadmap acceptance criterion to existing or newly written tests, fixtures, expected outcomes and exact future commands. Preserve existing assertions and add missing coverage, including negative, persistence, authorization, recovery and compatibility cases as applicable.
+- During the implementation phase, do not execute tests, test runners, analyzers, verification format checks, Debug/Release builds, or Actions workflows. Ordinary source reading, dependency inspection, edits, Git diffs and commits are allowed. Format edited source consistently without invoking a verification gate. Never treat source inspection or a successful commit as runtime proof.
+- After each coherent stage or refactoring unit, document implementation, test paths, planned commands, limitations and outstanding obligations, commit/push an identifiable checkpoint to the assigned branch, and proceed to the next assigned unit without waiting for a test result or owner approval. Record newly written or modified tests as NOT_RUN. Do not invent exit codes, counts or success.
+- Distinguish implementation prerequisites from acceptance prerequisites: an implemented, documented dependency may support further assigned implementation while its verification remains pending. A genuinely missing contract, unsafe behavior, incompatible design or explicit roadmap runtime-enablement condition is still a blocker; do not bypass it. Do not mark a stage AUTO-VERIFIED until its mandatory criteria and applicable acceptance prerequisites are supported by evidence.
+- The lead defines bounded work packages and substantive integration boundaries based on dependencies, shared contracts, ownership and risk, not an arbitrary number of stages. Preserve checkpoints and integrate before incompatible work accumulates. A delivery or integration checkpoint is not a verification trigger.
 
-1. Execute all stage-specific automated acceptance tests.
-2. Execute relevant regression tests for components and flows changed by the stage.
-3. Run applicable Dart/Flutter formatting checks and static analysis.
-4. Exercise real persistence, authorization, transaction, failure recovery and offline paths when required by that stage. Use disposable synthetic data and reopen on-disk SQLite databases for durability claims.
-5. If an executable is needed, reuse an existing build only when it contains the tested source revision and is sufficient for the asserted behavior. Otherwise prefer a Windows Debug build. Use Release mode only when the acceptance criterion specifically requires Release behavior.
-6. Record exact commands, exit codes, pass/fail/skip counts, evidence paths and any unverified criteria. A skipped test is never a pass. Preserve failures and resolve them without weakening assertions.
+## 2. Authorize one meaningful acceptance gate
 
-Do **not** routinely run the complete platform regression suite or rebuild Windows Release after every stage. The Stage 001 `Invoke-LocalWindowsVerification.ps1` command remains the reproducible comprehensive gate; it is not the default per-stage command.
+- The lead defines the acceptance batch at the end of a major implementation mission/work package, e.g. the complete architectural refactor, an integrated functional subsystem, or the final standalone product. Gate scope, exact candidate revision/tree, test inventory, coverage mapping, commands, target environment, isolation and known exclusions must be documented in advance. A gate covers the entire affected task and shared contracts, not automatically every unrelated repository suite.
+- The project owner explicitly authorizes starting the verification phase. One authorization covers the initial batch, necessary cause-focused repair/retest cycles and one final consolidated rerun for the same batch; do not ask the owner to approve individual tests or operate tools. A material expansion of scope or a separate major gate requires new authorization.
+- No verification may run merely because a stage, push, pull request, merge, schedule, milestone count or documentation change occurred. Prior numerical milestones 20/40/60/80 are progress checkpoints, not mandatory execution triggers. The final 99-capability local release-candidate gate remains mandatory before release, with explicit owner authorization.
+- Select the correct Windows environment for Windows-specific runtime, actual on-disk SQLite, filesystem/locking and executable assertions. Use isolated synthetic fixtures only. Existing Host/PostgreSQL components and guarded tests are retained; execute relevant shared-contract compatibility coverage when affected and authorized, not the unrelated deferred distributed platform.
 
-## Work-package integration
+## 3. Execute, repair, retest, consolidate
 
-- Assign dependency-consistent packages, normally 3–5 stages when eligible; smaller packages are allowed. One stage at a time per worker; a passing focused gate and pushed checkpoint permits the next assigned stage on that branch. External prerequisites must have approved integrated evidence.
-- Each worker keeps stage-specific evidence on its own branch. The project lead owns central progress, reviews and acceptance. Worker results do not by themselves count toward AUTO-VERIFIED.
-- Integrate packages promptly, earlier if a shared migration, security contract or cross-worker dependency requires it. The office Windows integration worker runs combined focused acceptance and affected regressions, migration/reopen/rollback and other mandatory Windows-specific checks. Do not repeat unaffected tests simply because another stage has completed. Do not defer merges until twenty stages accumulate.
-- No reduction of mandatory tests: any failing or unexecuted required assertion stays open. Preserve existing tests and evidence. The current S010/S014 integration retains all previously specified targeted gates.
+1. Run the approved comprehensive acceptance batch for the task once against the documented candidate. Collect independent suite results even if one fails; a failed prerequisite may block only dependent work. Deduplicate commands and assertions that cover the same inputs.
+2. Capture exact failed test identities, messages, logs, source revision and dependency/fixture failures. Group failures by root cause rather than repairing the same defect repeatedly. Infrastructure failures are not application test failures.
+3. Fix one root cause with the smallest coherent correction. Preserve test intent, security constraints and data integrity. Do not delete or weaken tests, suppress errors, hide failures, substitute mocks for required runtime evidence, or change expected values solely to obtain a pass.
+4. Rerun the individual failing test first, or the smallest set of tests sharing that root cause. Include directly affected previously passing assertions when the correction changes their behavior. Only broaden the retest if a specific dependency or shared-state risk justifies it. Use the smallest reproducible command; do not rerun all successful unaffected tests after each fix.
+5. Repeat until all failures in scope are resolved or a precise unresolved blocker is recorded. Continue independent checks; retain failing and successful evidence.
+6. After the corrections stabilize, run the entire approved task acceptance batch once on the final candidate to establish integrated compatibility. If the initial batch passed without intervening relevant changes, it already serves as the final gate; do not repeat it for ceremony. If the final batch exposes another defect, return to the targeted correction cycle, then consolidate again when needed. Do not declare success with outstanding required failures.
+7. Accept only the exact tested source/tree and environment, with current evidence for every mandatory criterion. If the merge has the same tested tree, no duplicate post-merge run is required; if meaningful inputs differ, scope additional verification to affected obligations and obtain authorization where required. Do not bypass branch protection or fabricate required checks.
 
-## Comprehensive verification
+## 4. Execution tools and build rules
 
-Run the comprehensive platform regression suite, cross-capability integration checks, isolated offline startup and Windows Release gate at major milestones of 20, 40, 60, 80 and final 99 integrated local capabilities (S000 and deferred capabilities excluded). Use the existing comprehensive Windows script and add applicable cross-capability obligations. Run additional comprehensive gates earlier only when a documented major architectural, security or data-integrity change genuinely affects broad integration or compatibility. Record why the broad run is needed and its exact scope in `Progress.html` before starting it. Avoid rebuilding if an existing artifact demonstrably satisfies the specific check.
+- GitHub Actions remain manual-only at the entry point: `workflow_dispatch`, with `workflow_call` for reusable helpers reachable through an authorized manual entry. No automatic push, pull_request, pull_request_target, merge queue, schedule, workflow_run or other automatic testing triggers. Do not cancel already-running jobs merely because a policy changes, and do not rerun them without authorization.
+- Retain selection by test name, file, directory or suite. Use `windows-cloud-verification.yml` for its supported focused operations or the local PowerShell runner, not a full regression to diagnose one failed assertion.
+- During an authorized gate, batch applicable formatter/static analysis once with the acceptance work; retest the affected checks after relevant corrections. Use Windows Debug only if an actual executable check requires it and existing suitable artifacts cannot prove it.
+- Defer Windows Release, Release payload verification, installation/uninstallation acceptance and distribution until all 99 local capabilities are implemented, the necessary final gate is authorized and packaging scope is approved. Do not run Release as an intermediate architecture or functional gate.
+- `tools/verification/Invoke-LocalWindowsVerification.ps1` supports targeted operations and full-regression; `-IncludeRelease` is explicit final-only. Verify the selected operation and scope before executing. Preserve the pinned Flutter 3.44.1 / Dart 3.12.1 toolchain, tracked Native lockfile, LF policy and existing isolation controls. Do not change dependencies just for restructuring.
 
-At mission close, verify all applicable regression obligations, the standalone Windows Release build, deferred-scope boundaries, clean evidence and repository checkpoints. Comprehensive automated verification remains engineering evidence; it is not human acceptance or production-readiness approval.
+## 5. Records, responsibilities and acceptance
 
-## Stage records and dashboard
-
-Keep the acceptance trace unchanged even when an existing implementation passes without code changes. Never count source inspection, compilation alone, mocks, page refreshes, allowed skips or manual owner actions as automated runtime passes. The project lead updates `tools/progress/progress-data.json` and regenerates the root `Progress.html` before meaningful long-running verification, after results or failures, and at stage closure; isolated workers report evidence without modifying central progress files. Dashboard browser-interaction items explicitly marked non-blocking remain outstanding without blocking unrelated platform work.
-
-## Owner-approved testing policy (2026-11-30)
-
-This policy supersedes all conflicting earlier verification
-and Release build instructions.
-
-- After each development task, run new acceptance tests and
-  existing tests directly affected by the changes.
-- Do not routinely repeat successful, unaffected tests.
-- When a test fails, diagnose the cause, implement the necessary
-  correction, and rerun the individual failing test first.
-- Independent test suites must continue despite failures in
-  other suites. Prerequisite failures may block dependent tests.
-- Never weaken assertions, hide failures, or count unexecuted
-  tests as passing.
-- GitHub Actions must support targeted test execution by
-  individual test name, file, directory, or test suite.
-- Display test progress, results, and failure details live.
-  Preserve complete logs and machine-readable evidence.
-- Run comprehensive integrated regression tests at milestones
-  20, 40, 60, 80 and 99 verified local capabilities, and earlier
-  only when significant cross-cutting risks justify them.
-- Use Windows Debug builds only when runtime verification
-  requires them.
-- Windows Release builds and Release payload verification
-  are deferred until implementation of the complete approved
-  99-capability local application is finished.
-- Do not automatically build Release during development,
-  routine integration, or intermediate milestones.
-- Record deferred Release verification as outstanding,
-  never as passed.
-- Preserve all mandatory acceptance, security, and data
-  integrity requirements.
-
-## Owner directive — manual-only verification (2026-11-30)
-
-This latest directive overrides all earlier verification execution schedules.
-
-- Do not start automated or manual tests, regression suites, verification builds, or milestone gates without an explicit new instruction from the project owner.
-- Allow already-running GitHub Actions jobs to finish; do not cancel or rerun them.
-- GitHub verification workflows must not trigger on pushes, pull requests, merges, schedules, or completion of other workflows. Retain explicit `workflow_dispatch` entry points and reusable `workflow_call` helpers for owner-authorized manual execution only.
-- Do not treat unexecuted verification as passing. Preserve existing tests, evidence, acceptance criteria, and unresolved obligations. Do not change branch protection or bypass required reviews or checks.
+- Worker delivers implementation and test source, traceability, future commands, limitations and stage commits; the project lead owns batch scope, root-cause coordination, integration, central dashboard, engineering acceptance and reporting. The owner sets goals and authorizes major verification phases; final human acceptance is owner-only.
+- Log exact commands, source revisions, exits, pass/fail/skip/not-run states, logs, timestamps, isolation and unresolved obligations. A skipped, mocked-only, unexecuted, unrelated or historical test is not a current runtime pass. Preserve prior evidence and distinguish the revision it covers.
+- Use existing dashboard statuses: IMPLEMENTING while work is in progress; TESTING for implementation delivered with verification pending, clearly label the actual task as deferred/NOT_RUN (not running); BLOCKED for genuine unresolved implementation/verification blockers; AUTO-VERIFIED only with complete mandatory evidence. No new stage ID or artificial progress credit for refactoring. Keep the 99 local / 23 deferred totals and Stage 000 separate.
+- Previously approved stages remain historical evidence for their verified revisions; structural changes may require revalidation of affected criteria. Reopen an affected stage if its evidence is invalidated, retaining the original record. Do not erase known S013 implementation gaps, S020 executable restore obligation or other pending integrated acceptance items.
+- Keep central `Progress.html` and its JSON source current at meaningful delivery, integration, blocker, gate and closure events. Regenerating the documentation is not executing application tests.
+- Historical reports, old work-package assignments, stage command lists, and past CI schedules remain evidence/inventories, not standing permission to execute. Where an earlier document conflicts on timing, frequency, progression, or Release, this policy and root `AGENTS.md` govern. No acceptance criterion is removed.
