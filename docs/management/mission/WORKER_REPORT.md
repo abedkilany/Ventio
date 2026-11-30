@@ -1,21 +1,23 @@
 # Worker report — R003-CENTRAL
 
-C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5 checkpoints and D-004 corrective work are preserved. Current status: ACTIVE — continuing D-005 lifecycle/schema ownership. Schema/record ports, record use cases, numbering, relationships, activation, and saveDocType schema operation owner are present locally; install/update/rollback lifecycle ownership remains incomplete. No R003 completion or runtime acceptance is claimed.
+C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5 checkpoints and D-004 corrective work are preserved. Current status: D-005 implementation delivered to Lead for source review. Lifecycle/schema ownership and dependencies are implemented on the assigned branch; runtime acceptance is not claimed and verification remains NOT_RUN.
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-12-01T00:03:51+02:00
-- Status: ACTIVE — D-005 resumed; C3/C4 exit conditions incomplete
-- Current unit: D-005 lifecycle recovery/install owner extraction
-- Next action: complete install/update/rollback ownership and reconcile the lifecycle source map; verification remains NOT_RUN
+- Last worker update: 2026-12-01T00:13:47+02:00
+- Status: DELIVERED — D-005 source implementation; pending Lead review; verification NOT_RUN
+- Current unit: D-005 final lifecycle/schema dependency completion
+- Next action: Lead source review; verification remains NOT_RUN and R004 remains unauthorized
 - Work baseline: 117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e
 - Work branch: codex/refactoring-r003
-- Local SHA: e886935697487fee3663ea8be339318cca326673 (contains the preserved descendant implementation checkpoint)
-- Remote work SHA: 092e13b5f4836a8390e282327e9e1752496ed30a (latest fetched work ref; it is an ancestor of local e886935, with no divergent commits)
-- Latest report head observed by worker before this update: d81c6df (D-005 lifecycle handoff report)
+- Local SHA: d9501f54d29ae691685a406e3f96ee9847de9c1c (D-005 lifecycle/schema delivery)
+- Remote work SHA: d9501f54d29ae691685a406e3f96ee9847de9c1c (direct remote lookup confirmed equal to local)
+- Latest report head observed by worker before this update: ad586b275e6310d6492a90db488b2eef45806b89 (direct remote lookup; the tracking ref was stale)
 - Verification: NOT_RUN
 
 ## Units
+
+The first C1–C5 table below records the initial D-003 pass and is historical; corrective/D-005 status is captured in the second table.
 | Unit | Status | Evidence |
 | --- | --- | --- |
 | C0 | DELIVERED | `docs/architecture/r003/C0_CONTRACT_FREEZE.md` at `5530be71e67536d5b6865b991519a3240f3c8f15`; docs only; NOT_RUN |
@@ -27,7 +29,7 @@ C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5
 
 | C1 | CORRECTIVE DELIVERED | Canonical transaction boundary at `f9f9a98`; same connection, exact queue/retry/close semantics; no verification. |
 | C2 | CORRECTIVE DELIVERED | Canonical identity/catalog modules and facade forwarding at `2f52d05`; tests NOT_RUN. |
-| C3 | ACTIVE — D-005 | `LocalSchemaReadPort` owns effective metadata/customization lookup at `c7d9fe8`; `LocalRecordDataPort` now owns migration writes at `39d9d32`. Lifecycle install/update/rollback orchestration remains. See `C3_LIFECYCLE_SOURCE_MAP.md`; NOT_RUN. |
+| C3 | DELIVERED — SOURCE ONLY | `LocalSchemaRepository`, `LocalSchemaOperationsRepository`, and `LocalApplicationLifecycleRepository` own effective schema, saveDocType, activation, package install/update, and rollback/recovery. Exact transaction/source mappings in `C3_LIFECYCLE_SOURCE_MAP.md`; verification NOT_RUN. |
 | C4 | ACTIVE — D-005 | `LocalRecordDataPort` and concrete owner deliver executor-scoped reads, row decoding, child identities and migration primitives at `39d9d32`; `countRecords` defect corrected. Rich CRUD/hierarchy, numbering and relationship collaborators remain next; see `C4_RECORDS_SOURCE_MAP.md`; NOT_RUN. |
 | C5 | DELIVERED — SOURCE ONLY | Canonical store factory and `src/app/app_composition.dart` startup composition delivered at `0a4635f`; UI widget lifecycle/routes remain in main as directed by L18; restore argument test source at `b2f3681`, NOT_RUN. |
 
@@ -48,8 +50,8 @@ C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5
 | 2026-11-30T21:52:45+02:00 | R003-C0-I02 | OPEN / PRESERVED | S017 source/evidence discrepancy remains: current source contains migration-history checks/recording in install/update/schema-save, but integration review preserves concern about complete lifecycle parity. Map in C3/C4; do not claim acceptance. Evidence: C0 §8, integration review, assigned-baseline source. |
 | 2026-11-30T21:52:45+02:00 | R003-C0-I03 | OPEN / PRESERVED | Local record deletion evidence remains unresolved. Preserve assertions and behavior; no unrelated functional repair. Evidence: C0 §8 and integration acceptance review. |
 | 2026-11-30T21:52:45+02:00 | R003-C0-I04 | OPEN / ACCEPTANCE GAP | S020 executable startup restore and live-process lock smoke remain outstanding and are outside R003 execution. Evidence: C0 §8 and issue #13. |
-| 2026-11-30T22:56:06+02:00 | R003-D004-B01 | IN PROGRESS | `LocalSchemaReadPort` effective schema owner delivered at `c7d9fe8`; `LocalRecordDataPort` and migration write primitive delivered at `39d9d32`. `activate`, `installBundle`, `installLocalPackage`, `rollbackLocalExtensionUpdate`, and `saveDocType` remain facade transaction orchestrators until numbering/relationship collaborators are composed through the same executor. Assertions: `stage025_application_installation_test.dart`, `stage028_application_updates_test.dart`, `stage029_update_rollback_test.dart`, `s010_s014_schema_migration_test.dart`, `local_transaction_safety_test.dart`; NOT_RUN. Source: `C3_LIFECYCLE_SOURCE_MAP.md`. |
-| 2026-11-30T22:56:06+02:00 | R003-D004-B02 | IN PROGRESS | Effective schema and record-data ports are now implemented/consumed. `createRecord`, `updateRecord`, `getRecord`, `listRecords`, hierarchy, numbering allocation/reset/preview, and relationship operations remain incomplete. Current data port owns record projections, row decoding, child identity assignment and migration updates; next dependency-first work is numbering/relationship owners and then public CRUD composition. Assertions: `extension_store_test.dart`, `stage010_relationships_test.dart`, `stage011_child_tables_test.dart`, `stage014_numbering_test.dart`, `local_transaction_safety_test.dart`, attachment tests; NOT_RUN. Source: `C4_RECORDS_SOURCE_MAP.md`. |
+| 2026-11-30T22:56:06+02:00 | R003-D004-B01 | HISTORICAL — RESOLVED at D-005 delivery below | `LocalSchemaReadPort` effective schema owner delivered at `c7d9fe8`; `LocalRecordDataPort` and migration write primitive delivered at `39d9d32`. `activate`, `installBundle`, `installLocalPackage`, `rollbackLocalExtensionUpdate`, and `saveDocType` remain facade transaction orchestrators until numbering/relationship collaborators are composed through the same executor. Assertions: `stage025_application_installation_test.dart`, `stage028_application_updates_test.dart`, `stage029_update_rollback_test.dart`, `s010_s014_schema_migration_test.dart`, `local_transaction_safety_test.dart`; NOT_RUN. Source: `C3_LIFECYCLE_SOURCE_MAP.md`. |
+| 2026-11-30T22:56:06+02:00 | R003-D004-B02 | HISTORICAL — RESOLVED at D-005 delivery below | Effective schema and record-data ports are now implemented/consumed. `createRecord`, `updateRecord`, `getRecord`, `listRecords`, hierarchy, numbering allocation/reset/preview, and relationship operations remain incomplete. Current data port owns record projections, row decoding, child identity assignment and migration updates; next dependency-first work is numbering/relationship owners and then public CRUD composition. Assertions: `extension_store_test.dart`, `stage010_relationships_test.dart`, `stage011_child_tables_test.dart`, `stage014_numbering_test.dart`, `local_transaction_safety_test.dart`, attachment tests; NOT_RUN. Source: `C4_RECORDS_SOURCE_MAP.md`. |
 
 ## Activity history (append)
 | Time | Event | Result / next action |
@@ -109,3 +111,5 @@ C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e6
 | 2026-11-30T23:54:42+02:00 | D-005 resumed at user-provided checkpoint | Fetched latest `reports/r003-central`; D-005 and R003-L15–L18 remain unchanged. Verified local and remote work refs both equal `1de513d95a6cf8bc91d7cd3e4ac95a06261e6e77`; no divergent work found. D-005 was already acknowledged; this update records resumed ACTIVE status without duplicating that acknowledgement. Next: inspect and extract remaining lifecycle/schema owners in sequence. Verification remains NOT_RUN; no verification commands run. Git identity remains Ali baba <alibabasupermarket13@gmail.com>.
 
 | 2026-12-01T00:03:51+02:00 | Lifecycle extraction resumed; generated edit discarded safely | Refetched D-005 and L15–L18 from report head `d81c6df`; D-005 acknowledgement remains in the table above. The fetched work ref is `092e13b5f4836a8390e282327e9e1752496ed30a`, an ancestor of local `e886935697487fee3663ea8be339318cca326673`; no divergent work commits were found. The current valid pushed history includes the `saveDocType` schema operation owner at `e886935` locally. A post-checkpoint automated text rewrite damaged uncommitted facade/lifecycle files; source inspection caught it before delivery, and only those uncommitted edits were restored to `e886935`; no valid pushed work was altered. Continuing with smaller source-reviewed lifecycle changes. Verification remains NOT_RUN; no test, analyzer, formatter, build, or workflow was run.
+
+| 2026-12-01T00:13:47+02:00 | D-005 lifecycle/schema dependency delivery | Pushed `d9501f54d29ae691685a406e3f96ee9847de9c1c`; direct remote lookup confirms `codex/refactoring-r003` equals the local SHA. `LocalApplicationLifecycleRepository` now owns bundle install/update, rollback, recovery lookup/preview, and prior activation/state transitions; the facade preserves public forwarding signatures and package parsing. `LocalSchemaOperationsRepository` owns `saveDocType`; recovery DTOs have one canonical leaf definition and facade re-exports. C3/C4 source maps record the method ownership, read/write sets, executor/auth order, C5 disposition, preserved D-003 flows, and mapped assertions. B01/B02 are resolved at source-delivery level: their required owners and consumers are implemented. No tests, analyzers, format checks, builds, verification scripts, or workflows ran; verification remains NOT_RUN. S017 discrepancy, local deletion evidence, S020 Windows executable/lock checks, and all other acceptance gaps remain open. R004 remains unauthorized.
