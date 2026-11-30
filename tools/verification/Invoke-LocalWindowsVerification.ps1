@@ -2,6 +2,11 @@
 param(
     [switch]$VerifyFailurePropagation,
     [switch]$WindowsCloudOnly,
+    [switch]$IncludeRelease,
+    [ValidateSet('full-regression','unit-widget','sqlite-integration','builder-integration','core','analyze','format-check','test-file','test-directory','single-test')]
+    [string]$Operation = 'full-regression',
+    [string]$TestPath,
+    [string]$TestName,
     [Alias('EvidenceRoot')]
     [string]$RequestedEvidenceRoot
 )
@@ -145,6 +150,10 @@ function Initialize-Evidence {
             'Core unit and declarative contract harnesses in Windows cloud mode',
             'formatting and static analysis already verified for unchanged source inputs in Windows cloud mode'
         )
+        operation = $Operation
+        testPath = $TestPath
+        testName = $TestName
+        releaseRequested = [bool]$IncludeRelease
         commands = @()
         plan = @()
         totals = [pscustomobject][ordered]@{
@@ -1050,6 +1059,100 @@ try {
                 ) + $steps[1..($steps.Count - 1)]
             }
 
+            if ($Operation -ne 'full-regression') {
+                $ids = switch ($Operation) {
+                    'unit-widget' { 'native-tests' }
+                    'sqlite-integration' { 'windows-sqlite-integration' }
+                    'builder-integration' { 'windows-builder-integration' }
+                    'core' { 'core-dependency-resolution'; 'core-contracts'; 'core-wave2-contracts' }
+                    'analyze' { 'native-analyze' }
+                    'format-check' { 'native-format'; 'core-dependency-resolution'; 'core-format' }
+                    default { 'native-tests' }
+                }
+                $steps = @($steps | Where-Object { $_.Id -eq 'dependency-resolution' -or $_.Id -in $ids })
+                if ($Operation -in @('test-file','test-directory','single-test')) {
+                    if ([string]::IsNullOrWhiteSpace($TestPath) -or $TestPath -notmatch '^(test|integration_test)/[A-Za-z0-9_./-]+ $stepIndex -lt $steps.Count; $stepIndex++) {
+                $step = $steps[$stepIndex]
+                $null = Invoke-LoggedCommand -Id $step.Id -Name $step.Name -Executable $step.Exe -Arguments $step.Args -WorkingDirectory $step.Cwd -Parser $step.Parser -IsTestSuite $step.Test -MinimumTests $step.Min
+                if ($script:GateFailed -and $step.Id -eq 'dependency-resolution') {
+                    for ($remainingIndex = $stepIndex + 1; $remainingIndex -lt $steps.Count; $remainingIndex++) {
+                        Set-PlanStatus -Id $steps[$remainingIndex].Id -Status 'NOT-RUN'
+                    }
+                    Set-PlanStatus -Id 'windows-release-payload' -Status 'NOT-RUN'
+                    break
+                }
+            }
+
+            if (-not $script:GateFailed -and $IncludeRelease -and $Operation -eq 'full-regression') {
+                $null = Invoke-ReleasePayloadCheck
+            }
+        }
+        finally {
+            Restore-TestIsolation
+        }
+    }
+}
+catch {
+    $script:GateFailed = $true
+    $script:Summary.error = $_.Exception.Message
+    foreach ($item in @($script:Plan)) {
+        if ($item.status -eq 'RUNNING') {
+            Set-PlanStatus -Id $item.id -Status 'FAILED'
+        }
+        elseif ($item.status -eq 'PENDING') {
+            Set-PlanStatus -Id $item.id -Status 'NOT-RUN'
+        }
+    }
+    if ($script:Summary.status -eq 'RUNNING') {
+        $script:Summary.status = 'FAILED'
+        $script:Summary.exitCode = 1
+        $script:Summary.finishedAt = Get-IsoNow
+        Write-Summary
+    }
+    Write-Error -Message "Local Windows verification failed: $($_.Exception.Message)" -ErrorAction Continue
+}
+finally {
+    if ($null -ne $script:Isolation) {
+        try { Restore-TestIsolation }
+        catch { $script:Summary.error = ($script:Summary.error + ' Temp cleanup error: ' + $_.Exception.Message); $script:GateFailed = $true }
+    }
+    Update-FinalTotals
+}
+
+Write-Output "Verification summary: $script:SummaryPath"
+Write-Output "Verification status: $($script:Summary.status); exit=$($script:Summary.exitCode); pass=$($script:Summary.totals.passed) fail=$($script:Summary.totals.failed) skip=$($script:Summary.totals.skipped)"
+Write-Host ($script:Summary.failedTests | ConvertTo-Json -Depth 10)
+exit [int]$script:Summary.exitCode
+ -or $TestPath -match '(^|/)\.\.(/|$)') {
+                        throw 'Provide a relative path under test/ or integration_test/.'
+                    }
+                    $target = Join-Path $script:NativeRoot $TestPath
+                    $kind = if ($Operation -eq 'test-directory') { 'Container' } else { 'Leaf' }
+                    if (-not (Test-Path -LiteralPath $target -PathType $kind)) { throw 'Test target does not exist.' }
+                    $argsForTest = @('test','--no-pub','--reporter=json')
+                    if ($TestPath.StartsWith('integration_test/')) { $argsForTest += @('-d','windows') }
+                    if ($Operation -eq 'single-test') {
+                        if ([string]::IsNullOrWhiteSpace($TestName)) { throw 'Single test requires a test name.' }
+                        $argsForTest += @('--plain-name',$TestName)
+                    }
+                    $argsForTest += $TestPath
+                    $targetStep = $steps | Where-Object Id -eq 'native-tests'
+                    $targetStep.Args = $argsForTest
+                    $targetStep.Min = 1
+                    $targetStep.Name = "Targeted test: $TestPath $TestName"
+                }
+            }
+            if (-not $IncludeRelease) {
+                $steps = @($steps | Where-Object Id -ne 'windows-release-build')
+            }
+            foreach ($item in $script:Plan) {
+                if ($item.status -eq 'PENDING' -and $item.id -notin $steps.Id -and $item.id -ne 'windows-release-payload') {
+                    Set-PlanStatus -Id $item.id -Status 'NOT-RUN'
+                }
+            }
+            if (-not $IncludeRelease -or $Operation -ne 'full-regression') {
+                Set-PlanStatus -Id 'windows-release-payload' -Status 'NOT-RUN'
+            }
             for ($stepIndex = 0; $stepIndex -lt $steps.Count; $stepIndex++) {
                 $step = $steps[$stepIndex]
                 $null = Invoke-LoggedCommand -Id $step.Id -Name $step.Name -Executable $step.Exe -Arguments $step.Args -WorkingDirectory $step.Cwd -Parser $step.Parser -IsTestSuite $step.Test -MinimumTests $step.Min
