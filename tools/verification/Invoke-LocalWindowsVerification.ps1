@@ -11,6 +11,13 @@ param(
     [string]$RequestedEvidenceRoot
 )
 
+if ($IncludeRelease -and ($Operation -ne 'full-regression' -or $VerifyFailurePropagation)) {
+    throw 'Release is permitted only with an explicit full-regression request at final application completion.'
+}
+if ($WindowsCloudOnly -and $Operation -in @('core','analyze','format-check')) {
+    throw 'This operation requires the standard Windows gate, without WindowsCloudOnly.'
+}
+
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
@@ -175,6 +182,17 @@ function Initialize-Evidence {
         error = $null
     }
 
+    if (-not $WindowsCloudOnly) {
+        $script:Summary.excludedScope = @($script:Summary.excludedScope | Where-Object { $_ -notlike '*Windows cloud mode*' })
+    }
+    if (-not $IncludeRelease) {
+        $script:Summary.scope = @($script:Summary.scope | Where-Object { $_ -notlike '*Release*' })
+        $script:Summary.excludedScope += 'Windows Release build and payload verification deferred'
+    }
+    if ($Operation -ne 'full-regression') {
+        $script:Summary.scope = @("Selected verification operation: $Operation")
+        $script:Summary.excludedScope += 'All verification operations not selected in this targeted run'
+    }
     New-Plan
     Write-Summary
 }
@@ -372,7 +390,7 @@ function Invoke-LoggedCommand {
     Write-Summary
     "Command: $commandText`r`nWorking directory: $WorkingDirectory`r`nStarted: $($step.startedAt)`r`n" |
         Set-Content -LiteralPath $logPath -Encoding utf8
-    Write-Output "[RUNNING] $Name"
+    Write-Host "[RUNNING] $Name"
 
     $nativeExit = 1
     Push-Location -LiteralPath $WorkingDirectory
@@ -396,7 +414,7 @@ function Invoke-LoggedCommand {
                             $testNames[[string]$event.test.id] = $event.test.name
                         }
                         'testDone' {
-                            if (-not $event.hidden) {
+                            if (-not $event.hidden -or $event.skipped -or $event.result -ne 'success') {
                                 $result = if ($event.skipped) {
                                     'SKIP'
                                 } elseif ($event.result -eq 'success') {
@@ -502,7 +520,8 @@ function Invoke-LoggedCommand {
     }
 
     Write-Summary
-    Write-Output "[$($step.status)] $Name — exit $nativeExit; pass=$($step.passed) fail=$($step.failed) skip=$($step.skipped)"
+    Write-Host "[$($step.status)] $Name — exit $nativeExit; pass=$($step.passed) fail=$($step.failed) skip=$($step.skipped)"
+    if ($step.error) { Write-Host "[ERROR] $($step.error)" }
     return $step
 }
 
@@ -1073,6 +1092,12 @@ try {
                 if ($Operation -in @('test-file','test-directory','single-test')) {
                     if ([string]::IsNullOrWhiteSpace($TestPath) -or $TestPath -notmatch '^(test|integration_test)/[A-Za-z0-9_./-]+ $stepIndex -lt $steps.Count; $stepIndex++) {
                 $step = $steps[$stepIndex]
+                $coreDependencyFailed = @($script:Results | Where-Object { $_.id -eq 'core-dependency-resolution' -and $_.status -eq 'FAILED' }).Count -gt 0
+                if (($coreDependencyFailed -and $step.Id -in @('core-format','core-contracts','core-wave2-contracts')) -or ($step.Id -eq 'windows-release-build' -and $script:GateFailed)) {
+                    Set-PlanStatus -Id $step.Id -Status 'NOT-RUN'
+                    Write-Host "[NOT-RUN] $($step.Name): prerequisite failed"
+                    continue
+                }
                 $null = Invoke-LoggedCommand -Id $step.Id -Name $step.Name -Executable $step.Exe -Arguments $step.Args -WorkingDirectory $step.Cwd -Parser $step.Parser -IsTestSuite $step.Test -MinimumTests $step.Min
                 if ($script:GateFailed -and $step.Id -eq 'dependency-resolution') {
                     for ($remainingIndex = $stepIndex + 1; $remainingIndex -lt $steps.Count; $remainingIndex++) {
@@ -1085,6 +1110,9 @@ try {
 
             if (-not $script:GateFailed -and $IncludeRelease -and $Operation -eq 'full-regression') {
                 $null = Invoke-ReleasePayloadCheck
+            }
+            elseif ($IncludeRelease) {
+                Set-PlanStatus -Id 'windows-release-payload' -Status 'NOT-RUN'
             }
         }
         finally {
