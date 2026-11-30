@@ -34,3 +34,15 @@ Lead source-review limitations: not every method or test was independently reaud
 | R003-L14 | Worker report states 22:24 +02:00, later than lead observation clock 22:17:42 +02:00. Preserve report, use actual observed Git identity, request timestamp/clock reconciliation without backdating. | Temporal metadata inconsistency; does not negate observed source or Git changes. | Open |
 
 Lead review was source-only, not exhaustive; no test, analyzer, build or workflow executed. No acceptance credit or integration authorized.
+
+
+## D-004 handoff review — 2026-11-30T23:00:02+02:00
+
+| ID | Decision | Rationale | Status |
+| --- | --- | --- | --- |
+| R003-L15 | Preserve remote checkpoint 092e13b5f4836a8390e282327e9e1752496ed30a; C3/C4 incomplete, R004 remains blocked. | Worker B01/B02 and actual source maps identify unimplemented neutral ports. | Binding |
+| R003-L16 | Execute one focused dependency-first completion slice under D-005: implement schema-read and record-data ports and their concrete owners first, then numbering/relationships and dependent CRUD/lifecycle orchestrators. C3/C4 are coupled; this internal ordering refines the sequence without changing scope. | Break the identified dependency bottleneck instead of repeating broad extraction assignments. | Binding |
+| R003-L17 | Correct source defect in LocalRecordRepository.countRecords: it calls nonexistent _countUsingExecutor with LocalStoreTransactionBoundary rather than DatabaseExecutor. Preserve existing authorization and direct-read semantics using the actual executor callback and countUsingExecutor. Source review only, not compiler-confirmed. | Direct inspection at 092e13b; existing static countUsingExecutor accepts DatabaseExecutor. | Open |
+| R003-L18 | Preserve C5 nonvisual startup composition and current widget/navigation ownership; no forced UI relocation. Reconcile remaining composition dependencies after C3/C4, documenting why app_lifecycle.dart is or is not needed. | A-002 requires cohesive ownership, not empty modules or arbitrary splits; startup now has an explicit composition owner. | Conditional source-design disposition |
+
+No runtime verification, acceptance credit, merge, or new product scope authorized. Existing worker reports remain untouched. Lead review is targeted rather than exhaustive.
