@@ -1,3 +1,5 @@
+import 'package:ventio_core/ventio_core.dart';
+
 import '../application_manager/host_extension_packages.dart';
 import '../application_manager/local_extension_store.dart';
 import '../diagnostics/local_diagnostics.dart';
