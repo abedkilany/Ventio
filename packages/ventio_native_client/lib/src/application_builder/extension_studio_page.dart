@@ -67,6 +67,13 @@ export '../application_runtime/dynamic_record_details_page.dart'
 export '../application_runtime/dynamic_record_conflict_page.dart'
     show DynamicRecordConflictPage;
 
+part 'parts/studio_shell.part.dart';
+part 'parts/host_dialogs.part.dart';
+part 'parts/extension_details.part.dart';
+part 'parts/doctype_builder.part.dart';
+part 'parts/reports_and_widgets.part.dart';
+part 'parts/local_sandbox.part.dart';
+
 Future<void> _queueDynamicRecordCommand({
   required LocalCommandQueue? queue,
   required LocalExtensionStore store,
@@ -84,13 +91,6 @@ Future<void> _queueDynamicRecordCommand({
   definition: definition,
   values: values,
 );
-
-part 'parts/studio_shell.part.dart';
-part 'parts/host_dialogs.part.dart';
-part 'parts/extension_details.part.dart';
-part 'parts/doctype_builder.part.dart';
-part 'parts/reports_and_widgets.part.dart';
-part 'parts/local_sandbox.part.dart';
 
 const Map<String, IconData> _generatedPageIcons = {
   'list': Icons.view_list_outlined,
