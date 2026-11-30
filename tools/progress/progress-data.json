@@ -3,11 +3,11 @@
   "project": "Ventio",
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
-  "snapshot_label": "R001–R002 blueprint approved; R003-C0 ready, worker not launched",
-  "updated_at": "2026-11-30T19:34:45+02:00",
+  "snapshot_label": "R003-C0 design approved; D-003 RESUME published; awaiting worker acknowledgement",
+  "updated_at": "2026-11-30T21:48:11+02:00",
   "active_stage": "013",
-  "active_task": "R003-C0 — تدقيق تفصيلي للعقود والمعاملات قبل نقل الكود؛ المهمة جاهزة ولم يُطلق العامل بعد.",
-  "next_action": "إطلاق عامل Cloud 1 على الفرع المحدد؛ يرفع C0 والتقرير ثم ينتظر توجيه RESUME بعد مراجعة القائد. لا تشغيل اختبارات.",
+  "active_task": "R003-C0 معتمد تخطيطياً؛ صدر D-003 لاستئناف C1–C5. العامل متوقف بحسب آخر تقرير ولم يستلم التوجيه بعد.",
+  "next_action": "استئناف جلسة العامل من 5530be7 وقراءة D-003؛ متابعة C1–C5 بالتسلسل دون تشغيل الاختبارات.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -5850,6 +5850,12 @@
   ],
   "events": [
     {
+      "time": "2026-11-30T21:48:11+02:00",
+      "stage": "013",
+      "title": "اعتماد C0 وإصدار D-003 — استئناف إعادة الهيكلة",
+      "detail": "تسليم C0 5530be7 وثيقة فقط؛ قرار استئناف C1–C5 على فرع التقارير 5a211e7. آخر حالة للعامل PAUSED ولم يقر بالتوجيه بعد. لا اختبارات ولا تغيير في اعتماد القدرات؛ جدول مشكلات العامل يحتاج استكمالاً."
+    },
+    {
       "time": "2026-11-30T19:34:45+02:00",
       "stage": "013",
       "title": "اعتماد R001–R002 وتجهيز R003-C0 (دون تقدم إضافي للقدرات)",
@@ -8416,6 +8422,12 @@
       "stage": "013",
       "title": "اعتماد R001–R002 وتجهيز R003-C0 (دون تقدم إضافي للقدرات)",
       "detail": "تم دمج المخطط المصحح بمرجع 117453c؛ فرع التنفيذ codex/refactoring-r003، فرع التقارير reports/r003-central بمرجع 9535915. D-002 يعلق C1–C5 لحين مراجعة C0. العامل لم يُطلق؛ لم تُشغّل اختبارات ولم تتغير حالات القدرات."
+    },
+    {
+      "time": "2026-11-30T21:48:11+02:00",
+      "stage": "013",
+      "title": "اعتماد C0 وإصدار D-003 — استئناف إعادة الهيكلة",
+      "detail": "تسليم C0 5530be7 وثيقة فقط؛ قرار استئناف C1–C5 على فرع التقارير 5a211e7. آخر حالة للعامل PAUSED ولم يقر بالتوجيه بعد. لا اختبارات ولا تغيير في اعتماد القدرات؛ جدول مشكلات العامل يحتاج استكمالاً."
     }
   ],
   "workers": {
@@ -8434,23 +8446,23 @@
     },
     "cloud_worker": {
       "name": "Cloud 1",
-      "status": "READY_NOT_LAUNCHED",
-      "status_label": "R003-C0 جاهز — لم يُطلق",
+      "status": "PAUSED",
+      "status_label": "C0 مسلّم — RESUME صادر بانتظار الاستلام",
       "status_tone": "info",
       "stage": null,
-      "assignment": "R003-C0 documentation only; C1–C5 held by D-002.",
-      "current_task": "Await launch; no worker activity or acknowledgement yet.",
+      "assignment": "R003 C1–C5 released by D-003; no verification",
+      "current_task": "C0 delivered; last worker report PAUSED. Resume not yet acknowledged.",
       "branch": "codex/refactoring-r003",
-      "commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
-      "last_activity": null,
+      "commit": "5530be71e67536d5b6865b991519a3240f3c8f15",
+      "last_activity": "2026-11-30T21:44:58+02:00",
       "mission_id": "R003-CENTRAL",
       "report_branch": "reports/r003-central",
-      "report_commit": "953591506fcae06630a36ffe8984618e04731d3f",
-      "report_observed_at": "2026-11-30T19:34:45+02:00",
-      "report_worker_updated_at": null,
-      "directive_id": "D-002",
-      "directive_ack": "UNKNOWN — awaiting worker",
-      "report_status": "NOT_STARTED (lead initialized)",
+      "report_commit": "5a211e76e9c3eeee2b5809a6aed179ba3d654e82",
+      "report_observed_at": "2026-11-30T21:48:11+02:00",
+      "report_worker_updated_at": "2026-11-30T21:44:58+02:00",
+      "directive_id": "D-003",
+      "directive_ack": "PENDING — D-001/D-002 acknowledged",
+      "report_status": "PAUSED (last worker report; D-003 issued)",
       "report_open_issues": null,
       "report_resolved_issues": null,
       "report_urls": {
@@ -8464,18 +8476,18 @@
       "name": "ChatGPT — Project Lead",
       "status": "ACTIVE",
       "status_tone": "info",
-      "status_label": "اعتماد المخطط وتجهيز المهمة",
+      "status_label": "اعتماد C0 وإصدار RESUME",
       "stage": null,
-      "assignment": "R001–R002 accepted for planning; R003-C0 review gate",
-      "current_task": "Prepared report and work branches; next review C0 before RESUME.",
+      "assignment": "C0 source/design review complete; D-003 issued",
+      "current_task": "Await worker acknowledgement and review structural checkpoints",
       "branch": "main",
-      "commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
+      "commit": "d3f075add5a6ca0f6a8955b7c6a50c97041b1b90",
       "planned_base": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
-      "last_activity": "2026-11-30T19:34:45+02:00",
-      "dependencies": "C0 approval before C1–C5; R004 waits for R003 and shared seam freeze.",
+      "last_activity": "2026-11-30T21:48:11+02:00",
+      "dependencies": "C1–C5 authorized with D-003 conditions; R004 waits for R003 delivery and review.",
       "acceptance_criteria": [],
-      "observed_head": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
-      "commit_observed_at": "2026-11-30T19:34:45+02:00"
+      "observed_head": "d3f075add5a6ca0f6a8955b7c6a50c97041b1b90",
+      "commit_observed_at": "2026-11-30T21:48:11+02:00"
     },
     "cloud2": {
       "name": "Cloud 2",
@@ -8661,8 +8673,8 @@
     "local_branch": null,
     "local_commit": null,
     "remote_checkpoint_commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-    "status": "ARCHITECTURE_BASELINE_OBSERVED",
-    "remote_main_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
+    "status": "R003_C0_REVIEWED",
+    "remote_main_commit": "d3f075add5a6ca0f6a8955b7c6a50c97041b1b90",
     "pushed_at": "2026-11-30T17:01:09+02:00"
   }
 }
