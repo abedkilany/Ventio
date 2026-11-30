@@ -4,7 +4,7 @@ C0 delivered and approved; D-003 acknowledged. C1 implementation resumed from th
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-11-30T22:01:11+02:00
+- Last worker update: 2026-11-30T22:03:33+02:00
 - Status: ACTIVE
 - Current unit: C2 identity/session and independent catalog seam mapping
 - Next action: map identity/session and independent catalog/draft/package operations before extraction; keep install/update/migration/rollback for C3
@@ -20,7 +20,7 @@ C0 delivered and approved; D-003 acknowledged. C1 implementation resumed from th
 | --- | --- | --- |
 | C0 | DELIVERED | `docs/architecture/r003/C0_CONTRACT_FREEZE.md` at `5530be71e67536d5b6865b991519a3240f3c8f15`; docs only; NOT_RUN |
 | C1 | DELIVERED | `local_data/local_store_transaction.dart`, store facade forwarding, and a focused test-source addition at `46f7241765ea011bc46eb0e64856817353c74528`; NOT_RUN |
-| C2 | ACTIVE | D-003; source mapping before independent identity/catalog extraction |
+| C2 | ACTIVE | D-003; source mapping underway before independent identity/catalog extraction |
 | C3–C5 | AUTHORIZED / PENDING | D-003; proceed sequentially after source prerequisites, no routine approval |
 
 ## Directive acknowledgements (append)
@@ -28,7 +28,7 @@ C0 delivered and approved; D-003 acknowledged. C1 implementation resumed from th
 | --- | --- | --- | --- | --- |
 | D-001 | 953591506fcae06630a36ffe8984618e04731d3f | 2026-11-30T21:32:00+02:00 | ACKNOWLEDGED | Verified assigned work baseline and branches; following WRMP, separate report checkout, and NOT_RUN verification policy. |
 | D-002 | 953591506fcae06630a36ffe8984618e04731d3f | 2026-11-30T21:32:00+02:00 | ACKNOWLEDGED | C0 documentation only; no C1–C5 source/test changes before explicit RESUME. |
-| D-003 | 5a211e76e9c3eeee2b5809a6aed179ba3d654e82 | 2026-11-30T21:52:45+02:00 | ACKNOWLEDGED / APPLIED | Resume C1–C5 sequentially from C0 SHA 5530be71e67536d5b6865b991519a3240f3c8f15. Preserve direct-operation exceptions, approved 06/07 stage order, source-mapped read/write sets, ownership and NOT_RUN verification. |
+| D-003 | 942091aeb98c1ba5a89e1ffb9181ac5cdf80ffb6 | 2026-11-30T22:03:33+02:00 | ACKNOWLEDGED / APPLIED | Fetched latest report directives and decision log; acknowledge RESUME. C1 delivered at 46f7241765ea011bc46eb0e64856817353c74528. Proceed C2–C5 sequentially, preserving binding semantics, source-mapped read/write sets, ownership and NOT_RUN verification. |
 
 ## Issues and resolutions (append)
 | Time | Issue ID | Status | Description, effect, remedy, evidence |
@@ -51,3 +51,5 @@ C0 delivered and approved; D-003 acknowledged. C1 implementation resumed from th
 
 ## Delivery
 C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e67536d5b6865b991519a3240f3c8f15` (initial C0 commit `6d7ad264a2c87737a8d8b62a09aeb2550776717c`); artifact `docs/architecture/r003/C0_CONTRACT_FREEZE.md` (documentation only). Contains contract freeze, exact declarations/DTOs, operation transaction map, neutral port proposal and DAG, caller/ownership/migration map, rollback plan, preservation tests/commands and S020 fixture/smoke assertions. No test/source changes; all proposed verification NOT_RUN. C0 was documentation-only with all proposed verification NOT_RUN. C0 is approved. The four conditions cited there are now classified in the issue table above; I01 was resolved as a binding design by D-003. D-003 acknowledged at `5a211e76e9c3eeee2b5809a6aed179ba3d654e82`; C1–C5 are now authorized sequentially from C0 SHA. C1 delivered at `46f7241765ea011bc46eb0e64856817353c74528`; C2 mapping is active, verification NOT_RUN; R004 remains unauthorized.
+
+| 2026-11-30T22:03:33+02:00 | C1 delivered; D-003 reaffirmed; C2 started | Pushed coordinator extraction and targeted test source at `46f7241765ea011bc46eb0e64856817353c74528`; no verification executed. Fetched directives/decisions at `942091aeb98c1ba5a89e1ffb9181ac5cdf80ffb6`, acknowledged D-003 and R003-L09 correction. Begin method-level C2 mapping. |
