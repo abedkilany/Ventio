@@ -4,14 +4,14 @@ C0 delivered and approved; D-003 acknowledged. C1–C5 work checkpoints were pus
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-11-30T22:22:38+02:00
+- Last worker update: 2026-11-30T22:35:21+02:00
 - Status: ACTIVE — D-004 corrective completion
-- Current unit: canonical C1 transaction module and typed persistence contract
+- Current unit: C3 schema/lifecycle independent repositories
 - Next action: repair moved instance method ownership, then complete A-002 libraries C1–C5 in sequence
 - Work baseline: 117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e
 - Work branch: codex/refactoring-r003
-- Local SHA: c1f1968e4934a1c4cd6f433ceded2378c4f06975 (source member ownership repair pushed)
-- Remote work SHA: c1f1968e4934a1c4cd6f433ceded2378c4f06975 (D-004 repair checkpoint; exact resume SHA preserved as parent)
+- Local SHA: 2f52d055645fd8acfe91cafaa031f25c51665137 (C2 independent identity/catalog repositories pushed)
+- Remote work SHA: 2f52d055645fd8acfe91cafaa031f25c51665137 (D-004 member repair, canonical C1, and C2 identity/catalog repositories pushed)
 - Latest report head observed by worker before this update: 1ad988abdb205efdaaea10c7fccd52994ff43f29
 - Verification: NOT_RUN
 
@@ -20,12 +20,14 @@ C0 delivered and approved; D-003 acknowledged. C1–C5 work checkpoints were pus
 | --- | --- | --- |
 | C0 | DELIVERED | `docs/architecture/r003/C0_CONTRACT_FREEZE.md` at `5530be71e67536d5b6865b991519a3240f3c8f15`; docs only; NOT_RUN |
 | C1 | DELIVERED | `local_data/local_store_transaction.dart`, store facade forwarding, and a focused test-source addition at `46f7241765ea011bc46eb0e64856817353c74528`; NOT_RUN |
-| C2 | PARTIAL / CORRECTIVE ACTIVE | `C2_IDENTITY_SOURCE_MAP.md` and same-library identity/catalog part at `bebdb66`; focused test source added, NOT_RUN. Independent identity/catalog repository and service target modules not created.
-| C3 | PARTIAL / CORRECTIVE ACTIVE | `C3_LIFECYCLE_SOURCE_MAP.md` and same-library schema/lifecycle part at `6a42864`; assertion source added, NOT_RUN. DDL callbacks remain on facade; independent schema/lifecycle repositories not created.
-| C4 | PARTIAL / CORRECTIVE ACTIVE | `C4_RECORDS_SOURCE_MAP.md`, record/package parts, numbering/relationship relocation at `a16f829`; assertion source added, NOT_RUN. Independent record/relationship/numbering repositories not created; Host-coupled flows retained.
-| C5 | PARTIAL / CORRECTIVE PENDING | `C5_FACTORY_SOURCE_MAP.md` and store factory seam at `ef7fe1c`; test source added, NOT_RUN. `main.dart` startup/app composition remains cohesive per documented source boundary. |
+| C2 | DELIVERED | `C2_IDENTITY_SOURCE_MAP.md` and same-library identity/catalog part at `bebdb66`; focused test source added, NOT_RUN. Independent identity/catalog repository and service target modules not created.
+| C3 | CORRECTIVE ACTIVE | `C3_LIFECYCLE_SOURCE_MAP.md` and same-library schema/lifecycle part at `6a42864`; assertion source added, NOT_RUN. DDL callbacks remain on facade; independent schema/lifecycle repositories not created.
+| C4 | PENDING | `C4_RECORDS_SOURCE_MAP.md`, record/package parts, numbering/relationship relocation at `a16f829`; assertion source added, NOT_RUN. Independent record/relationship/numbering repositories not created; Host-coupled flows retained.
+| C5 | PENDING | `C5_FACTORY_SOURCE_MAP.md` and store factory seam at `ef7fe1c`; test source added, NOT_RUN. `main.dart` startup/app composition remains cohesive per documented source boundary. |
 
-| C1–C5 | CORRECTIVE ACTIVE | D-004; exact resume checkpoint verified; repair instance ownership first, then canonical A-002 modules. |
+| C1 | CORRECTIVE DELIVERED | Canonical transaction boundary at `f9f9a98`; same connection, exact queue/retry/close semantics; no verification. |
+| C2 | CORRECTIVE DELIVERED | Canonical identity/catalog modules and facade forwarding at `2f52d05`; tests NOT_RUN. |
+| C3–C5 | CORRECTIVE ACTIVE | Continue sequentially; no routine approvals; tests NOT_RUN. |
 
 ## Directive acknowledgements (append)
 | ID | Observed SHA | Time | Disposition | Effect |
@@ -70,3 +72,5 @@ C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e6
 | 2026-11-30T22:21:29+02:00 | D-004 acknowledged; corrective work resumed | Verified work HEAD and remote SHA are both `ef7fe1cd4b7af864c1b0d74aa00d9063297d7a10`. Latest report head `1ad988abdb205efdaaea10c7fccd52994ff43f29` includes D-004 and L10–L14. The earlier report timestamp `22:24:00+02:00` is inconsistent with the lead observation time `22:17:42+02:00`; its actual publication timestamp cannot be established from available evidence. This correction uses the current observed `22:21:29+02:00` and does not backdate prior events. Git identity: Ali baba <alibabasupermarket13@gmail.com>. Next repair member ownership. |
 
 | 2026-11-30T22:22:38+02:00 | D-004 source ownership repair checkpoint | Moved identity, lifecycle, record and package methods are now valid `LocalExtensionStore` extension members in their existing parts; method bodies and library-private access are retained. Pushed `c1f1968e4934a1c4cd6f433ceded2378c4f06975`. This repairs instance invocation/member resolution source-level issue; canonical independent repository boundaries remain next. No verification executed. |
+
+| 2026-11-30T22:35:21+02:00 | C2 independent repositories delivered | Pushed `2f52d055645fd8acfe91cafaa031f25c51665137`: canonical identity/session repository, catalog repository, service, one definition for identity/catalog DTOs and `ExtensionStoreException`, typed transaction boundary use, and compatibility facade forwards. C1 canonical coordinator is at `f9f9a9888ef24facf7d75cbaf81bf5e7c474f626`. Existing session/service/catalog/migration tests preserved and NOT_RUN. Next C3 schema/lifecycle repos. |
