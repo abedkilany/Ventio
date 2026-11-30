@@ -1,18 +1,18 @@
 # Worker report — R003-CENTRAL
 
-C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5 checkpoints and D-004 corrective work are preserved. Current status: ACTIVE — continuing D-005 from exact work checkpoint 1de513d95a6cf8bc91d7cd3e4ac95a06261e6e77. Schema/record ports, record use cases, numbering, relationships and activation are delivered; install/update/rollback/saveDocType lifecycle/schema ownership remains incomplete. No R003 completion or runtime acceptance is claimed.
+C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5 checkpoints and D-004 corrective work are preserved. Current status: ACTIVE — continuing D-005 lifecycle/schema ownership. Schema/record ports, record use cases, numbering, relationships, activation, and saveDocType schema operation owner are present locally; install/update/rollback lifecycle ownership remains incomplete. No R003 completion or runtime acceptance is claimed.
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-11-30T23:54:42+02:00
+- Last worker update: 2026-12-01T00:03:51+02:00
 - Status: ACTIVE — D-005 resumed; C3/C4 exit conditions incomplete
-- Current unit: D-005.7 record operations and activation owners delivered; install/update/rollback/saveDocType remain incomplete
-- Next action: continue typed transaction-preserving extraction of lifecycle install/update/rollback/saveDocType; no architectural blocker identified, implementation remains incomplete; verification remains NOT_RUN
+- Current unit: D-005 lifecycle recovery/install owner extraction
+- Next action: complete install/update/rollback ownership and reconcile the lifecycle source map; verification remains NOT_RUN
 - Work baseline: 117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e
 - Work branch: codex/refactoring-r003
-- Local SHA: 1de513d95a6cf8bc91d7cd3e4ac95a06261e6e77 (exact D-005 resume checkpoint)
-- Remote work SHA: 1de513d95a6cf8bc91d7cd3e4ac95a06261e6e77 (exact D-005 resume checkpoint; confirmed equal)
-- Latest report head observed by worker before this update: 6d58874 (D-005 partial handoff report)
+- Local SHA: e886935697487fee3663ea8be339318cca326673 (contains the preserved descendant implementation checkpoint)
+- Remote work SHA: 092e13b5f4836a8390e282327e9e1752496ed30a (latest fetched work ref; it is an ancestor of local e886935, with no divergent commits)
+- Latest report head observed by worker before this update: d81c6df (D-005 lifecycle handoff report)
 - Verification: NOT_RUN
 
 ## Units
@@ -107,3 +107,5 @@ C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e6
 | 2026-11-30T23:47:23+02:00 | C3/C4 handoff maps reconciled | Pushed source-map correction `1de513d95a6cf8bc91d7cd3e4ac95a06261e6e77`, distinguishing the earlier `50c80a0` handoff status from the later `0f08964` record-use-case and activation owners. Latest directives remain D-005 and L15–L18. Current work branch is `1de513d...`; report branch update is independent. Verification NOT_RUN. R003 remains incomplete pending lifecycle ownership of install/package install, update/recovery/rollback, and saveDocType.
 
 | 2026-11-30T23:54:42+02:00 | D-005 resumed at user-provided checkpoint | Fetched latest `reports/r003-central`; D-005 and R003-L15–L18 remain unchanged. Verified local and remote work refs both equal `1de513d95a6cf8bc91d7cd3e4ac95a06261e6e77`; no divergent work found. D-005 was already acknowledged; this update records resumed ACTIVE status without duplicating that acknowledgement. Next: inspect and extract remaining lifecycle/schema owners in sequence. Verification remains NOT_RUN; no verification commands run. Git identity remains Ali baba <alibabasupermarket13@gmail.com>.
+
+| 2026-12-01T00:03:51+02:00 | Lifecycle extraction resumed; generated edit discarded safely | Refetched D-005 and L15–L18 from report head `d81c6df`; D-005 acknowledgement remains in the table above. The fetched work ref is `092e13b5f4836a8390e282327e9e1752496ed30a`, an ancestor of local `e886935697487fee3663ea8be339318cca326673`; no divergent work commits were found. The current valid pushed history includes the `saveDocType` schema operation owner at `e886935` locally. A post-checkpoint automated text rewrite damaged uncommitted facade/lifecycle files; source inspection caught it before delivery, and only those uncommitted edits were restored to `e886935`; no valid pushed work was altered. Continuing with smaller source-reviewed lifecycle changes. Verification remains NOT_RUN; no test, analyzer, formatter, build, or workflow was run.
