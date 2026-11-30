@@ -3,11 +3,11 @@
   "project": "Ventio",
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
-  "snapshot_label": "R005 integrated and source reconciliation documented; R006 candidate frozen, awaiting explicit owner authorization (NOT_RUN)",
-  "updated_at": "2026-12-01T01:49:00+02:00",
+  "snapshot_label": "R006 authorized; awaiting execution worker / manual dispatch; NOT_RUN",
+  "updated_at": "2026-12-01T01:54:29+02:00",
   "active_stage": "013",
-  "active_task": "R005: دمج المكونات وتصحيح عيوب توافق المصدر وتحديث خريطة الملفات. R006: تثبيت المرشح 82980c3؛ خطة التحقق جاهزة بانتظار إذن المالك.",
-  "next_action": "موافقة المالك الصريحة على دفعة R006؛ تنفيذ Windows B1–B3 مرة واحدة، وإثبات S020 التنفيذي B4 في بيئة مناسبة؛ معالجة مركزة ثم دفعة نهائية عند الحاجة.",
+  "active_task": "R006: المالك وافق صراحةً على دفعة B1–B4؛ المرشح 82980c3 ثابت، فرع الإصلاح مستقل، لم يبدأ التنفيذ بعد.",
+  "next_action": "إطلاق عامل R006 وفق D-001؛ نشر معرفات التشغيل؛ إثبات S020 التنفيذي عند توفر Windows؛ إصلاحات واختبارات متأثرة فقط.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -8440,6 +8440,12 @@
       "stage": "013",
       "title": "دمج R005 وتثبيت مرشح R006",
       "detail": "PR #27 دمج Recovery مع Runtime وBuilder؛ تصحيحات المصدر لواجهات التوافق، خريطة التنفيذ وخطة R006. المرشح 82980c3 في فرع مستقل. التحقق NOT_RUN، لا اعتماد تشغيلي أو تغيير عداد القدرات. اختبار S020 التنفيذي يحتاج بيئة Windows مناسبة. لا دمج للكود في main."
+    },
+    {
+      "time": "2026-12-01T01:54:29+02:00",
+      "stage": "013",
+      "title": "موافقة المالك على R006",
+      "detail": "إذن صريح لدفعة B1–B4، إعداد تقرير R006 وD-001 وفرع إصلاح منفصل. أداة GitHub المتاحة لا تطلق تشغيل Actions جديد؛ التنفيذ بانتظار العامل/الإطلاق اليدوي. جميع الاختبارات NOT_RUN، لا تغيير في اعتماد القدرات."
     }
   ],
   "workers": {
@@ -8449,12 +8455,12 @@
       "status_tone": "info",
       "stage": "020",
       "assignment": "S020 executable restore/lock B4 in authorized batch",
-      "current_task": "No verification authorized; suitable Windows execution environment not yet confirmed.",
+      "current_task": "B4 authorized; environment and execution not yet confirmed.",
       "branch": "main",
       "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
       "last_activity": "2026-11-30T18:31:48+02:00",
       "criteria_source": "Stage 008 checks shown in the active-stage panel.",
-      "status_label": "بانتظار إذن R006 وبيئة Windows"
+      "status_label": "R006 مصرح — بيئة Windows غير مؤكدة"
     },
     "cloud_worker": {
       "name": "Cloud 1",
@@ -8488,15 +8494,15 @@
       "name": "ChatGPT — Project Lead",
       "status": "ACTIVE",
       "status_tone": "info",
-      "status_label": "R006 جاهز — ينتظر إذن المالك",
+      "status_label": "R006 مصرح — ينتظر بدء التنفيذ",
       "stage": null,
       "assignment": "Integrated refactor and prepared acceptance batch",
-      "current_task": "Candidate frozen; B1–B4 planned, no verification executed; B4 Windows process environment not yet established.",
+      "current_task": "Owner authorized; execution worker mission prepared; current connector lacks new workflow dispatch. B1–B4 NOT_RUN.",
       "branch": "lead/refactoring-r006-candidate",
       "commit": "82980c3ad62757fd4a16adc04d9993970c5a3d5b",
       "planned_base": "089eb1b20b3d0f134e8c72b40a887436672eb170",
-      "last_activity": "2026-12-01T01:49:00+02:00",
-      "dependencies": "Explicit owner authorization; suitable Windows executable environment for B4/S020.",
+      "last_activity": "2026-12-01T01:54:29+02:00",
+      "dependencies": "Worker/authorized manual dispatch; suitable Windows executable environment for B4/S020.",
       "acceptance_criteria": [],
       "observed_head": "82980c3ad62757fd4a16adc04d9993970c5a3d5b",
       "commit_observed_at": "2026-12-01T01:49:00+02:00"
@@ -8555,6 +8561,34 @@
         "directives": "https://github.com/abedkilany/Ventio/blob/reports/r004-builder/docs/management/mission/LEAD_DIRECTIVES.md",
         "report": "https://github.com/abedkilany/Ventio/blob/reports/r004-builder/docs/management/mission/WORKER_REPORT.md",
         "decisions": "https://github.com/abedkilany/Ventio/blob/reports/r004-builder/docs/management/mission/DECISION_LOG.md"
+      }
+    },
+    "r006_worker": {
+      "name": "R006 verification worker",
+      "status": "READY_NOT_LAUNCHED",
+      "status_tone": "info",
+      "status_label": "مصرح — بانتظار الإطلاق",
+      "stage": null,
+      "assignment": "R006 acceptance B1–B4 and focused repair/retest",
+      "current_task": "Await worker start and D-001 acknowledgement; no run IDs.",
+      "branch": "lead/refactoring-r006-candidate",
+      "commit": "82980c3ad62757fd4a16adc04d9993970c5a3d5b",
+      "last_activity": null,
+      "mission_id": "R006-ACCEPTANCE",
+      "report_branch": "reports/r006-acceptance",
+      "report_commit": "c2e9b2645b152e2ec217be2cf0ba099689507d50",
+      "report_observed_at": "2026-12-01T01:54:29+02:00",
+      "report_worker_updated_at": null,
+      "directive_id": "D-001",
+      "directive_ack": "PENDING",
+      "report_status": "AUTHORIZED — NOT_RUN",
+      "report_open_issues": null,
+      "report_resolved_issues": null,
+      "report_urls": {
+        "mission": "https://github.com/abedkilany/Ventio/blob/reports/r006-acceptance/docs/management/mission/MISSION.md",
+        "directives": "https://github.com/abedkilany/Ventio/blob/reports/r006-acceptance/docs/management/mission/LEAD_DIRECTIVES.md",
+        "report": "https://github.com/abedkilany/Ventio/blob/reports/r006-acceptance/docs/management/mission/WORKER_REPORT.md",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/reports/r006-acceptance/docs/management/mission/DECISION_LOG.md"
       }
     }
   },
@@ -8729,8 +8763,8 @@
     "local_branch": null,
     "local_commit": null,
     "remote_checkpoint_commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-    "status": "R005_INTEGRATED_R006_AWAITING_AUTHORIZATION",
-    "remote_main_commit": "2418679036bfe2abf48c41166a55e8328f65abf0",
+    "status": "R006_AUTHORIZED_AWAITING_DISPATCH",
+    "remote_main_commit": "795a1dd2888c320fc5b07ed7b3a8f23ba6a4718b",
     "pushed_at": "2026-11-30T17:01:09+02:00"
   }
 }
