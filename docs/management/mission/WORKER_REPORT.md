@@ -4,15 +4,15 @@ C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-11-30T23:17:29+02:00
+- Last worker update: 2026-11-30T23:27:13+02:00
 - Status: ACTIVE — D-005 dependency-first completion
-- Current unit: D-005.4 numbering and relationship collaborators
-- Next action: move allocation/reclaim and link/declaration/delete-policy operations behind executor-scoped collaborators; then complete rich CRUD and lifecycle transaction owners; verification remains NOT_RUN
+- Current unit: D-005.5 relationship ownership and shared CRUD/lifecycle composition
+- Next action: move relationship declarations/link/delete-policy ownership; then complete schema-aware CRUD/hierarchy and lifecycle transaction owners; verification remains NOT_RUN
 - Work baseline: 117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e
 - Work branch: codex/refactoring-r003
-- Local SHA: 39d9d32918e8a53eefda798bf2ed78acded088b6 (executor-scoped record-data port checkpoint)
-- Remote work SHA: 39d9d32918e8a53eefda798bf2ed78acded088b6 (record migration/child identity/data adapter owners pushed)
-- Latest report head observed by worker before this update: d81c6df (schema read port report pushed)
+- Local SHA: 7ca362e9d18044c5b5227708bd5b373f136d4c19 (numbering repository checkpoint)
+- Remote work SHA: 7ca362e9d18044c5b5227708bd5b373f136d4c19 (numbering repository pushed)
+- Latest report head observed by worker before this update: 94f4fdc (record-data report checkpoint)
 - Verification: NOT_RUN
 
 ## Units
@@ -89,3 +89,5 @@ C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e6
 | 2026-11-30T23:03:49+02:00 | D-005 received and acknowledged; dependency-first work resumed | Fetched report branch at `61c09b4`, read D-005 and R003-L15–L18, fetched work ref and verified exact resume SHA `092e13b5f4836a8390e282327e9e1752496ed30a`. Directive supersedes prior pause and refines the ordering for shared C3/C4 dependencies. Next fix `countRecords`, then implement/wire `LocalSchemaReadPort`, followed by `LocalRecordDataPort` and dependent collaborators. No verification commands run. |
 | 2026-11-30T23:10:11+02:00 | D-005.1 count correction and D-005.2 schema-read owner delivered | Corrected `countRecords` to pass the actual `DatabaseExecutor` from `withDatabaseExecutor` to `countUsingExecutor`. Added `LocalSchemaReadPort`; `LocalSchemaRepository` now owns active-state/effective DocType lookup, custom-field overlay behavior and enabled package customization composition; facade/record/numbering/relationship consumers use the single composed schema owner. Existing overlay/custom-field test assertions preserved and multi-overlay record-create assertion added. Work checkpoint `c7d9fe848dbcf015a3a1ee2c4bf6e71858a657da` pushed. All tests NOT_RUN; no verification command run. Next D-005.3 record-data owner. |
 | 2026-11-30T23:17:29+02:00 | D-005.3 record-data owner delivered | `LocalRecordDataPort` now has a concrete repository owner for direct record projections, row decoding, child-row identity matching/generation and schema-migration query/update writes. The same caller executor flows through migration; schema validation/path are typed `LocalSchemaReadPort` dependencies; identity generation uses a dedicated typed identity-generator port. Facade compatibility methods forward, and migration lifecycle callers remain in their original transaction. Added UUIDv4 preservation assertion to `stage011_child_tables_test.dart`; existing child reorder/reopen and migration assertions retained. Checkpoint `39d9d32918e8a53eefda798bf2ed78acded088b6` pushed. Tests NOT_RUN; no verification executed. Next: numbering and relationship collaborators. |
+
+| 2026-11-30T23:27:13+02:00 | D-005.4 numbering owner delivered | `LocalNumberingRepository` is now the concrete `LocalNumberingPort` owner. Allocation and reclaim receive the existing transaction; public reset keeps its permission gate and retrying write boundary; preview keeps its direct executor read and does not advance counters. Facade reset/preview and transaction-bound consumers route through the port. Work checkpoint `7ca362e9d18044c5b5227708bd5b373f136d4c19` pushed. Existing `stage014_numbering_test.dart` assertions retained, NOT_RUN. Relationship owner and dependent CRUD/lifecycle composition remain incomplete. No verification was executed.
