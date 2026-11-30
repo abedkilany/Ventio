@@ -1,18 +1,18 @@
 # Worker report — R003-CENTRAL
 
-C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5 checkpoints and D-004 corrective work are preserved. Current status: D-005 implementation delivered to Lead for source review. Lifecycle/schema ownership and dependencies are implemented on the assigned branch; runtime acceptance is not claimed and verification remains NOT_RUN.
+C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5 checkpoints and D-004 corrective work are preserved. Current status: ACTIVE — executing D-006 targeted source-reference correction only. D-005 work is preserved; no new extraction or runtime acceptance is claimed.
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-12-01T00:13:47+02:00
-- Status: DELIVERED — D-005 source implementation; pending Lead review; verification NOT_RUN
-- Current unit: D-005 final lifecycle/schema dependency completion
-- Next action: Lead source review; verification remains NOT_RUN and R004 remains unauthorized
+- Last worker update: 2026-12-01T00:21:28+02:00
+- Status: ACTIVE — D-006 targeted source corrections; verification NOT_RUN
+- Current unit: D-006 source-reference correction
+- Next action: add only the identified imports/table constant, inspect closely related unresolved references, then commit/push and report exact checkpoint
 - Work baseline: 117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e
 - Work branch: codex/refactoring-r003
-- Local SHA: d9501f54d29ae691685a406e3f96ee9847de9c1c (D-005 lifecycle/schema delivery)
+- Local SHA: d9501f54d29ae691685a406e3f96ee9847de9c1c (exact D-006 resume checkpoint)
 - Remote work SHA: d9501f54d29ae691685a406e3f96ee9847de9c1c (direct remote lookup confirmed equal to local)
-- Latest report head observed by worker before this update: ad586b275e6310d6492a90db488b2eef45806b89 (direct remote lookup; the tracking ref was stale)
+- Latest report head observed by worker before this update: b3711219a940927da39faa443f50ad4c7a2736fb (D-006 and R003-L19–L21)
 - Verification: NOT_RUN
 
 ## Units
@@ -41,6 +41,7 @@ The first C1–C5 table below records the initial D-003 pass and is historical; 
 | D-003 | 942091aeb98c1ba5a89e1ffb9181ac5cdf80ffb6 | 2026-11-30T22:03:33+02:00 | ACKNOWLEDGED / APPLIED | Fetched latest report directives and decision log; acknowledged RESUME and proceeded C1–C5. |
 | D-004 | 37b6406c8c6b9474f04928d9a84e43ac39063bd8 | 2026-11-30T22:47:02+02:00 | ACKNOWLEDGED / APPLIED | Refetched latest remote LEAD_DIRECTIVES.md and DECISION_LOG.md (remote head `37b6406...`); D-004 and R003-L10–L14 remain binding. Continuing from preserved checkpoint `ef7fe1cd4b7af864c1b0d74aa00d9063297d7a10` and subsequent pushed work, with no reset/rebase. Source-member ownership repair and C1–C3 independent owners are already pushed. C4 record ownership is active; C5 composition remains. Verification NOT_RUN. Timestamp correction for the earlier inconsistent report remains factual and non-backdated. Git identity observed: Ali baba <alibabasupermarket13@gmail.com>. |
 | D-005 | 61c09b4 | 2026-11-30T23:03:49+02:00 | ACKNOWLEDGED / APPLIED | Fetched latest remote report branch directives and decision log; verified remote and local assigned work refs both equal exact resume checkpoint `092e13b5f4836a8390e282327e9e1752496ed30a`; no divergence. Acknowledge D-005 and L15–L18. Preserve all history. Fix L17 `countRecords` executor call first; implement concrete effective schema-read and record-data owners before numbering/relationship and dependent CRUD/lifecycle; retain C5 nonvisual composition and widget ownership. Tests and verification remain NOT_RUN. Git identity observed: Ali baba <alibabasupermarket13@gmail.com>. |
+| D-006 | b3711219a940927da39faa443f50ad4c7a2736fb | 2026-12-01T00:21:28+02:00 | ACKNOWLEDGED / APPLIED | Fetched latest report directives/decision log and assigned work branch. Verified exact resume checkpoint `d9501f54d29ae691685a406e3f96ee9847de9c1c` equals the direct remote work ref. Acknowledge D-006 and L19–L21. Scope is limited to the three named missing imports, canonical recovery-table identifier/alias, and source inspection for immediately related reference/forwarding defects. Preserve SQL, gate and transaction semantics; no tests, analyzer, formatting, build or workflow. Verification NOT_RUN. Git identity: Ali baba <alibabasupermarket13@gmail.com>. |
 
 ## Issues and resolutions (append)
 | Time | Issue ID | Status | Description, effect, remedy, evidence |
@@ -115,3 +116,5 @@ C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e6
 | 2026-12-01T00:13:47+02:00 | D-005 lifecycle/schema dependency delivery | Pushed `d9501f54d29ae691685a406e3f96ee9847de9c1c`; direct remote lookup confirms `codex/refactoring-r003` equals the local SHA. `LocalApplicationLifecycleRepository` now owns bundle install/update, rollback, recovery lookup/preview, and prior activation/state transitions; the facade preserves public forwarding signatures and package parsing. `LocalSchemaOperationsRepository` owns `saveDocType`; recovery DTOs have one canonical leaf definition and facade re-exports. C3/C4 source maps record the method ownership, read/write sets, executor/auth order, C5 disposition, preserved D-003 flows, and mapped assertions. B01/B02 are resolved at source-delivery level: their required owners and consumers are implemented. No tests, analyzers, format checks, builds, verification scripts, or workflows ran; verification remains NOT_RUN. S017 discrepancy, local deletion evidence, S020 Windows executable/lock checks, and all other acceptance gaps remain open. R004 remains unauthorized.
 
 | 2026-12-01T00:14:20+02:00 | Status-table reconciliation | Corrected the current C4 summary to match D-005 delivery `d9501f5`; the older first-pass C4 status remains explicitly historical. This is source delivery only; no runtime acceptance or verification credit is implied.
+
+| 2026-12-01T00:21:28+02:00 | D-006 acknowledged; targeted correction started | Fetched `reports/r003-central` at `b3711219a940927da39faa443f50ad4c7a2736fb`; read D-006 and R003-L19–L21. Fetched assigned work branch and confirmed direct remote SHA equals `d9501f54d29ae691685a406e3f96ee9847de9c1c`. Proceeding with only the specified import/table reference corrections and source review for demonstrable related unresolved identifiers. No verification run.
