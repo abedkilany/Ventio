@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/application_manager/local_data/local_extension_store_factory.dart';
 import 'package:ventio_native_client/main.dart' as app;
 import 'package:ventio_native_client/src/database/app_database.dart';
 import 'package:ventio_native_client/src/database/local_command_queue.dart';
@@ -113,6 +114,24 @@ void main() {
     await target.saveDocType(_docType());
     await target.activate(_moduleId);
   }
+
+  test('store factory preserves the selected backend and identity gate', () async {
+    store = await LocalExtensionStoreFactory.open(
+      factory: databaseFactoryForCurrentPlatform(),
+      path: extensionsPath(),
+      enforceLocalIdentity: true,
+    );
+    await expectLater(
+      store!.listExtensions(),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_AUTH_REQUIRED',
+        ),
+      ),
+    );
+  });
 
   test(
     'standalone in-memory queue permits a second local SQLite file',
