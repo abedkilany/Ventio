@@ -36,7 +36,6 @@ jobs:
           flutter-version: '3.44.1'
           channel: stable
           cache: true
-          pub-cache: true
       - name: Confirm hosted Windows toolchain
         run: |
           $PSVersionTable.PSVersion.ToString()
