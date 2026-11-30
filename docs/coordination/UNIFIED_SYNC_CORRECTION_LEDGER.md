@@ -96,3 +96,17 @@ Status meanings: **Pending review** = not yet validated against integrated runti
 - The earlier local record deletion fix is included in the integration branch (commits 97f2010b and c65bdb7); distinguish source correction from verification. S027 Windows exclusive-lock semantics and the issue-specific acceptance matrix remain outstanding unless passing evidence is identified. The 22 open stage-verification issues #2–#23 are not closed by this checkpoint.
 - Main and integration carry identical manual Windows workflow definitions. The legacy Native Flutter Client pull-request workflow still includes Windows and Android Release builds, conflicting with the owner-approved 2026-11-30 build policy. Resolve the workflow policy before opening the application integration PR; preserve required check contexts and acceptance coverage.
 - Next focused check: S027 Windows sandbox file, `test/platform/workspaces/stage027_sandbox_test.dart`, via manual `test-file` operation on the integration branch. Review additional outstanding evidence by criterion, without rerunning unaffected successful tests. Release verification remains deferred until the 99-capability local application is complete. No stage closure or application merge is claimed.
+
+## Final failure reconciliation and S027 Windows evidence — 2026-11-30
+
+The original [run 46338436466 evidence archive](https://github.com/abedkilany/Ventio/actions/runs/46338436466/artifacts/15341263412) was downloaded and its machine-readable `evidence/summary.json` inspected. The tested SHA is `7af2d6427f9dbd91d29ace0c8e53eab7916a07ad`.
+
+| Suite | Passed | Failed | Skipped | Result |
+|---|---:|---:|---:|---|
+| Native unit/widget suite | 522 | 0 | 2 | PASS_WITH_ALLOWED_SKIPS |
+| Windows SQLite integration | 1 | 0 | 0 | PASS |
+| Windows Builder integration | 0 | 1 | 0 | FAILED |
+
+The sole failed test was **Native Builder creates, configures, activates, runs and persists extensions**. Its exact name matches the passing test in [run 46386573204](https://github.com/abedkilany/Ventio/actions/runs/46386573204) on `8df0314c1a62b90d4e7ee53af298b5c1282cec3b` (1 passed, 0 failed, 0 skipped). GitHub commit comparison confirms the intervening changes contain no application implementation changes: Builder integration test corrections, verification workflow/script, and documentation only. The historical failure is reconciled; do not rerun the 522 passing tests merely to produce a new aggregate count. The two explicitly allowed skips require a real Windows Host process and an enabled disposable PostgreSQL loopback test database respectively, outside the current standalone gate. Neither is counted as passing.
+
+S027 [run 46387731203](https://github.com/abedkilany/Ventio/actions/runs/46387731203) passed on `d96c052aa17c02c515d0153da4ca153f866b74d2`: 6 passed, 0 failed, 0 skipped, including Windows exclusive locking and sandbox Studio UI isolation. [Artifact](https://github.com/abedkilany/Ventio/actions/runs/46387731203/artifacts/15360983576). See `docs/verification/STAGE027_SANDBOX_ACCEPTANCE.md` for the updated stage evidence. The S027 run is additional targeted evidence and may overlap the earlier Native suite; counts are not additive. Historical failures are reconciled by identified evidence, not a claim of a single all-green comprehensive run. Remaining acceptance criteria and merge checks must still be reviewed; Release is deferred under the 2026-11-30 owner policy.
