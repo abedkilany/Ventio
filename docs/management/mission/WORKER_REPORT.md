@@ -4,14 +4,14 @@ C0 delivered and approved; D-003 acknowledged. C1–C5 work checkpoints were pus
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-11-30T22:40:30+02:00
+- Last worker update: 2026-11-30T22:44:02+02:00
 - Status: ACTIVE — D-004 corrective completion
 - Current unit: C3 schema/lifecycle independent repositories
 - Next action: repair moved instance method ownership, then complete A-002 libraries C1–C5 in sequence
 - Work baseline: 117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e
 - Work branch: codex/refactoring-r003
-- Local SHA: cfc3ef4b1e51a4742f5ec7f2825bc2c89603ff76 (C3 schema repository checkpoint)
-- Remote work SHA: cfc3ef4b1e51a4742f5ec7f2825bc2c89603ff76 (C3 schema types and validation/history owner pushed)
+- Local SHA: e003338e6c122ff597d293dae16250c0882a94e8 (C3 schema and lifecycle repository checkpoint)
+- Remote work SHA: e003338e6c122ff597d293dae16250c0882a94e8 (C3 schema and lifecycle state owners pushed)
 - Latest report head observed by worker before this update: 1ad988abdb205efdaaea10c7fccd52994ff43f29
 - Verification: NOT_RUN
 
@@ -76,3 +76,5 @@ C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e6
 | 2026-11-30T22:35:21+02:00 | C2 independent repositories delivered | Pushed `2f52d055645fd8acfe91cafaa031f25c51665137`: canonical identity/session repository, catalog repository, service, one definition for identity/catalog DTOs and `ExtensionStoreException`, typed transaction boundary use, and compatibility facade forwards. C1 canonical coordinator is at `f9f9a9888ef24facf7d75cbaf81bf5e7c474f626`. Existing session/service/catalog/migration tests preserved and NOT_RUN. Next C3 schema/lifecycle repos. |
 
 | 2026-11-30T22:40:30+02:00 | C3 schema ownership checkpoint | Pushed `cfc3ef4b1e51a4742f5ec7f2825bc2c89603ff76`: canonical schema DTOs and validation/migration-history repository, with facade forwarding and existing schema/lifecycle transaction executor boundaries preserved. C3 lifecycle install/update/rollback ownership and record-data collaboration remain in progress; no verification executed. |
+
+| 2026-11-30T22:44:02+02:00 | C3 repository checkpoint advanced | Pushed `e003338e6c122ff597d293dae16250c0882a94e8`: schema migration-history read/validation DTO owner and independent application lifecycle repository for disable/uninstall, with facade forwarding. SQL column sets, auth-before-transaction and retry boundaries remain mapped in `C3_LIFECYCLE_SOURCE_MAP.md`. Activation and install/update/rollback remain coupled to record/schema/relationship/numbering validation and are being extracted through typed ports. Tests preserved, NOT_RUN. Latest D-004/L10–L14 still binding; report directives fetched at `3467040`. |
