@@ -53,7 +53,7 @@ const _localUsersTable = localUsersTableName;
 const _localNumberingTable = localNumberingCountersTableName;
 const _schemaMigrationHistoryTable = localSchemaMigrationHistoryTableName;
 const _extensionVersionsTable = 'local_extension_versions';
-const _updateRecoveryTable = 'local_extension_update_recovery_points';
+const _updateRecoveryTable = localExtensionUpdateRecoveryTableName;
 const _customizationsTable = localCustomizationsTableName;
 const _maxHierarchyNodes = 10000;
 

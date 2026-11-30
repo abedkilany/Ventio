@@ -6,6 +6,7 @@ import 'package:ventio_core/ventio_core.dart';
 import '../identity/local_identity_repository.dart';
 import '../applications/local_extension.dart';
 import '../local_data/local_store_contracts.dart';
+import '../records/local_record_models.dart';
 import '../schema/local_schema_repository.dart';
 import '../schema/schema_models.dart';
 

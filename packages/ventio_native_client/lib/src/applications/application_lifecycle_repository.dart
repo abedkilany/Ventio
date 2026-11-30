@@ -10,9 +10,13 @@ import '../local_data/local_store_transaction.dart';
 import 'application_catalog_repository.dart';
 import 'local_extension.dart';
 import '../records/local_record_models.dart';
+import '../schema/local_schema_repository.dart';
 import 'application_lifecycle_models.dart';
 import '../schema/schema_models.dart';
 import '../records/local_numbering_repository.dart';
+
+const localExtensionUpdateRecoveryTableName =
+    'local_extension_update_recovery_points';
 
 
 /// Owns local application activation, install/update recovery, and
