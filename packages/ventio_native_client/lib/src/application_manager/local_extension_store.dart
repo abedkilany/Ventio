@@ -20,6 +20,9 @@ import '../schema/local_schema_repository.dart';
 import '../records/local_record_models.dart';
 import '../records/local_record_repository.dart';
 import '../records/local_numbering_repository.dart';
+import '../records/local_relationship_repository.dart';
+import '../records/local_relationship_models.dart';
+export '../records/local_relationship_models.dart' show LocalRelationshipDefinition;
 export '../local_data/local_store_contracts.dart' show ExtensionStoreException;
 export '../identity/local_identity_repository.dart' show LocalWorkspaceInfo, LocalWorkspaceSession;
 export '../applications/local_extension.dart' show ExtensionState, LocalExtension;
@@ -267,6 +270,13 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       schema: _schemaReads,
       enforceLocalIdentity: enforceLocalIdentity,
     );
+    _relationships = LocalRelationshipRepository(
+      transactions: _transactions,
+      identity: _identity,
+      schema: _schemaReads,
+      records: _recordData,
+      clock: clock,
+    );
   }
 
   final Database _database;
@@ -282,6 +292,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   late final LocalSchemaReadPort _schemaReads;
   late final LocalNumberingPort _numbering;
   late final LocalRecordDataPort _recordData;
+  late final LocalRelationshipPort _relationships;
   final LocalPackageMetadataRepository _packageMetadata =
       const LocalPackageMetadataRepository();
 
@@ -424,6 +435,50 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     docTypeName: docTypeName,
     scope: scope,
     at: at,
+  );
+
+  Future<List<LocalRelationshipDefinition>> listLocalRelationships({
+    required String moduleId,
+    required String sourceDocType,
+  }) => _relationships.listLocalRelationships(
+    moduleId: moduleId, sourceDocType: sourceDocType,
+  );
+
+  Future<void> addRelationshipLink({
+    required String moduleId,
+    required String sourceDocType,
+    required String relationshipId,
+    required String sourceRecordId,
+    required String targetRecordId,
+    required RecordScope scope,
+  }) => _relationships.addRelationshipLink(
+    moduleId: moduleId, sourceDocType: sourceDocType,
+    relationshipId: relationshipId, sourceRecordId: sourceRecordId,
+    targetRecordId: targetRecordId, scope: scope,
+  );
+
+  Future<List<LocalExtensionRecord>> getRelationshipTargets({
+    required String moduleId,
+    required String sourceDocType,
+    required String relationshipId,
+    required String sourceRecordId,
+    required RecordScope scope,
+  }) => _relationships.getRelationshipTargets(
+    moduleId: moduleId, sourceDocType: sourceDocType,
+    relationshipId: relationshipId, sourceRecordId: sourceRecordId, scope: scope,
+  );
+
+  Future<void> removeRelationshipLink({
+    required String moduleId,
+    required String sourceDocType,
+    required String relationshipId,
+    required String sourceRecordId,
+    required String targetRecordId,
+    required RecordScope scope,
+  }) => _relationships.removeRelationshipLink(
+    moduleId: moduleId, sourceDocType: sourceDocType,
+    relationshipId: relationshipId, sourceRecordId: sourceRecordId,
+    targetRecordId: targetRecordId, scope: scope,
   );
 
   Future<Map<String, dynamic>> exportLocalPackage(String moduleId) async =>
@@ -3242,7 +3297,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
         await _schemaReads.loadActiveDocType(transaction, moduleId, docTypeName),
       );
       _requireOperation(definition, 'delete');
-      await _applyRelationshipDeletePolicies(
+      await _relationships.applyRelationshipDeletePolicies(
         transaction,
         moduleId: moduleId,
         docTypeName: docTypeName,

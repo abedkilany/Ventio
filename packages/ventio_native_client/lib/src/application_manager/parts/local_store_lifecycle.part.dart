@@ -509,7 +509,7 @@ extension _LocalStoreLifecycleOperations on LocalExtensionStore {
       for (final entry in incomingByName.entries) {
         final definition = DocTypeDefinition.fromJson(entry.value);
         _validateDefinition(definition);
-        _validateRelationshipDeclarations(entry.value, knownNames);
+        _relationships.validateRelationshipDeclarations(entry.value, knownNames);
         if (definition.allFields.any(
           (field) =>
               field.type == 'reference' &&
@@ -522,7 +522,7 @@ extension _LocalStoreLifecycleOperations on LocalExtensionStore {
         }
         final previous = existingByName[entry.key];
         if (previous != null) {
-          await _validateRelationshipChanges(
+          await _relationships.validateRelationshipChanges(
             transaction,
             moduleId: moduleId,
             sourceDocType: entry.key,
@@ -1013,7 +1013,7 @@ extension _LocalStoreLifecycleOperations on LocalExtensionStore {
     final knownNames =
         knownRows.map((row) => row['doctype_name']! as String).toSet()
           ..add(definition.name);
-    _validateRelationshipDeclarations(input, knownNames);
+    _relationships.validateRelationshipDeclarations(input, knownNames);
     for (final field in definition.allFields.where(
       (item) => item.type == 'reference',
     )) {
@@ -1029,7 +1029,7 @@ extension _LocalStoreLifecycleOperations on LocalExtensionStore {
         ? null
         : _decodeMap(oldRows.single['metadata_json']);
     if (previousBaseJson != null) {
-      await _validateRelationshipChanges(
+      await _relationships.validateRelationshipChanges(
         transaction,
         moduleId: moduleId,
         sourceDocType: definition.name,
