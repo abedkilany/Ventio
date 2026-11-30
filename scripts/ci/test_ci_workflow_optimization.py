@@ -92,6 +92,21 @@ class WorkflowOptimizationTests(unittest.TestCase):
         self.assertEqual(text.count("persist-credentials:"), 1)
         self.assertIn("persist-credentials: false", text)
 
+    def test_intermediate_native_and_installer_release_builds_are_deferred(self):
+        native = (WORKFLOWS / "native-flutter-client.yml").read_text(encoding="utf-8")
+        packaging = (WORKFLOWS / "wave2-b-windows-acceptance-package.yml").read_text(encoding="utf-8")
+        for workflow in (native, packaging):
+            self.assertRegex(workflow, r"(?m)^      final_release:\n        description: [^\n]+\n        type: boolean\n        default: false$")
+        explicit_gate = "${{ github.event_name == 'workflow_dispatch' && inputs.final_release == true }}"
+        for step in ("Build Windows release app", "Build Android release APK"):
+            self.assertIn(f"      - name: {step}\n        if: {explicit_gate}\n", native)
+        self.assertIn("Release verification DEFERRED", native)
+        self.assertIn("needs.select-changes.outputs.run_windows_acceptance_package == 'true' && github.event_name == 'workflow_dispatch' && inputs.final_release == true", packaging)
+        self.assertIn(f"RELEASE_REQUESTED: {explicit_gate}", packaging)
+        self.assertIn("Release packaging verification DEFERRED", packaging)
+        self.assertIn("Explicit final release verification did not select the packaging suite.", packaging)
+        self.assertIn('if [[ "$SHOULD_RUN" == "true" && "$SUITE_RESULT" != "success" ]]; then', packaging)
+
     def test_windows_acceptance_caches_flutter_pub_and_hash_pinned_postgres_archive(self):
         text = (REPO_ROOT / ".github/workflows/wave2-b-windows-acceptance-package.yml").read_text()
         self.assertIn("pub-cache: true", text)
