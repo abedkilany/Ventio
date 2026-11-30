@@ -293,9 +293,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const VentioText(
-                  'native.ui.local_connect_records_in_this',
-                ),
+                const VentioText('native.ui.local_connect_records_in_this'),
                 for (var index = 0; index < _relationships.length; index++)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -306,7 +304,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                     trailing: Wrap(
                       children: [
                         IconButton(
-                          tooltip: context.ventioText('native.ui.local_edit_relationship'),
+                          tooltip: context.ventioText(
+                            'native.ui.local_edit_relationship',
+                          ),
                           onPressed: () async {
                             await _editRelationship(index: index);
                             setDialogState(() {});
@@ -314,7 +314,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                           icon: const Icon(Icons.edit_outlined),
                         ),
                         IconButton(
-                          tooltip: context.ventioText('native.ui.local_remove_relationship'),
+                          tooltip: context.ventioText(
+                            'native.ui.local_remove_relationship',
+                          ),
                           onPressed: () {
                             setState(() => _relationships.removeAt(index));
                             setDialogState(() {});
@@ -373,15 +375,17 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const VentioText(
-                  'native.ui.local_choose_one_optional_self',
-                ),
+                const VentioText('native.ui.local_choose_one_optional_self'),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String?>(
                   initialValue: candidates.contains(parentField)
                       ? parentField
                       : null,
-                  decoration: InputDecoration(labelText: context.ventioText('native.ui.local_parent_field')),
+                  decoration: InputDecoration(
+                    labelText: context.ventioText(
+                      'native.ui.local_parent_field',
+                    ),
+                  ),
                   items: [
                     const DropdownMenuItem<String?>(
                       value: null,
@@ -403,7 +407,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                     keyboardType: TextInputType.number,
                     onChanged: (value) => depthText = value,
                     decoration: InputDecoration(
-                      labelText: context.ventioText('native.ui.local_maximum_hierarchy_depth'),
+                      labelText: context.ventioText(
+                        'native.ui.local_maximum_hierarchy_depth',
+                      ),
                     ),
                   ),
                 ],
@@ -946,12 +952,16 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             ? null
             : [
                 IconButton(
-                  tooltip: context.ventioText('native.ui.local_manage_relationships'),
+                  tooltip: context.ventioText(
+                    'native.ui.local_manage_relationships',
+                  ),
                   onPressed: _manageRelationships,
                   icon: const Icon(Icons.hub_outlined),
                 ),
                 IconButton(
-                  tooltip: context.ventioText('native.ui.local_configure_hierarchy'),
+                  tooltip: context.ventioText(
+                    'native.ui.local_configure_hierarchy',
+                  ),
                   onPressed: _configureHierarchy,
                   icon: const Icon(Icons.account_tree_outlined),
                 ),
@@ -972,12 +982,16 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                       OutlinedButton.icon(
                         onPressed: _manageRelationships,
                         icon: const Icon(Icons.hub_outlined),
-                        label: const VentioText('native.ui.local_manage_relationships'),
+                        label: const VentioText(
+                          'native.ui.local_manage_relationships',
+                        ),
                       ),
                       OutlinedButton.icon(
                         onPressed: _configureHierarchy,
                         icon: const Icon(Icons.account_tree_outlined),
-                        label: const VentioText('native.ui.local_configure_hierarchy'),
+                        label: const VentioText(
+                          'native.ui.local_configure_hierarchy',
+                        ),
                       ),
                     ],
                   ),
@@ -1420,8 +1434,12 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                           TextFormField(
                             controller: _seriesDateFormatController,
                             decoration: InputDecoration(
-                              labelText: context.ventioText('native.ui.local_optional_date_format'),
-                              helperText: context.ventioText('native.ui.local_use_yyyy_yy_mm'),
+                              labelText: context.ventioText(
+                                'native.ui.local_optional_date_format',
+                              ),
+                              helperText: context.ventioText(
+                                'native.ui.local_use_yyyy_yy_mm',
+                              ),
                             ),
                             validator: (value) {
                               if (!_namingEnabled ||
@@ -1439,7 +1457,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                           DropdownButtonFormField<String>(
                             initialValue: _seriesResetPolicy,
                             decoration: InputDecoration(
-                              labelText: context.ventioText('native.ui.local_sequence_reset_period'),
+                              labelText: context.ventioText(
+                                'native.ui.local_sequence_reset_period',
+                              ),
                             ),
                             items: const [
                               DropdownMenuItem(
@@ -1463,7 +1483,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                           DropdownButtonFormField<String>(
                             initialValue: _seriesScope,
                             decoration: InputDecoration(
-                              labelText: context.ventioText('native.ui.local_numbering_scope'),
+                              labelText: context.ventioText(
+                                'native.ui.local_numbering_scope',
+                              ),
                             ),
                             items: const [
                               DropdownMenuItem(
@@ -1472,7 +1494,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                               ),
                               DropdownMenuItem(
                                 value: 'organization',
-                                child: VentioText('native.ui.host_wizard_organization'),
+                                child: VentioText(
+                                  'native.ui.host_wizard_organization',
+                                ),
                               ),
                               DropdownMenuItem(
                                 value: 'company',
@@ -1491,12 +1515,16 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                           DropdownButtonFormField<String>(
                             initialValue: _seriesGapPolicy,
                             decoration: InputDecoration(
-                              labelText: context.ventioText('native.ui.local_deleted_number_policy'),
+                              labelText: context.ventioText(
+                                'native.ui.local_deleted_number_policy',
+                              ),
                             ),
                             items: const [
                               DropdownMenuItem(
                                 value: 'preserve',
-                                child: VentioText('native.ui.local_preserve_deleted_numbers'),
+                                child: VentioText(
+                                  'native.ui.local_preserve_deleted_numbers',
+                                ),
                               ),
                               DropdownMenuItem(
                                 value: 'reuse_latest',
@@ -4135,7 +4163,11 @@ class _RelationshipEditorDialogState extends State<_RelationshipEditorDialog> {
             TextFormField(
               controller: _id,
               enabled: widget.existing == null,
-              decoration: InputDecoration(labelText: context.ventioText('native.ui.local_relationship_id')),
+              decoration: InputDecoration(
+                labelText: context.ventioText(
+                  'native.ui.local_relationship_id',
+                ),
+              ),
               validator: (value) =>
                   value == null ||
                       !RegExp(r'^[A-Za-z][A-Za-z0-9_]{0,63}$').hasMatch(value)
@@ -4144,7 +4176,9 @@ class _RelationshipEditorDialogState extends State<_RelationshipEditorDialog> {
             ),
             TextFormField(
               controller: _name,
-              decoration: InputDecoration(labelText: context.ventioText('native.ui.display_name')),
+              decoration: InputDecoration(
+                labelText: context.ventioText('native.ui.display_name'),
+              ),
               validator: (value) =>
                   value == null ||
                       value.trim().isEmpty ||
@@ -4154,7 +4188,9 @@ class _RelationshipEditorDialogState extends State<_RelationshipEditorDialog> {
             ),
             DropdownButtonFormField<String>(
               initialValue: _target,
-              decoration: InputDecoration(labelText: context.ventioText('native.ui.local_target_doctype')),
+              decoration: InputDecoration(
+                labelText: context.ventioText('native.ui.local_target_doctype'),
+              ),
               items: [
                 for (final target in widget.targetDocTypes)
                   DropdownMenuItem(value: target, child: Text(target)),
@@ -4166,9 +4202,14 @@ class _RelationshipEditorDialogState extends State<_RelationshipEditorDialog> {
             ),
             DropdownButtonFormField<String>(
               initialValue: _cardinality,
-              decoration: InputDecoration(labelText: context.ventioText('native.ui.local_cardinality')),
+              decoration: InputDecoration(
+                labelText: context.ventioText('native.ui.local_cardinality'),
+              ),
               items: const [
-                DropdownMenuItem(value: 'oneToOne', child: VentioText('native.ui.local_one_to_one')),
+                DropdownMenuItem(
+                  value: 'oneToOne',
+                  child: VentioText('native.ui.local_one_to_one'),
+                ),
                 DropdownMenuItem(
                   value: 'oneToMany',
                   child: VentioText('native.ui.local_one_to_many'),
@@ -4186,9 +4227,14 @@ class _RelationshipEditorDialogState extends State<_RelationshipEditorDialog> {
             ),
             DropdownButtonFormField<String>(
               initialValue: _onDelete,
-              decoration: InputDecoration(labelText: context.ventioText('native.ui.local_on_delete')),
+              decoration: InputDecoration(
+                labelText: context.ventioText('native.ui.local_on_delete'),
+              ),
               items: const [
-                DropdownMenuItem(value: 'restrict', child: VentioText('native.ui.local_restrict')),
+                DropdownMenuItem(
+                  value: 'restrict',
+                  child: VentioText('native.ui.local_restrict'),
+                ),
                 DropdownMenuItem(
                   value: 'cascade',
                   child: VentioText('native.ui.local_cascade_links'),
@@ -4207,7 +4253,10 @@ class _RelationshipEditorDialogState extends State<_RelationshipEditorDialog> {
         onPressed: () => Navigator.pop(context),
         child: const VentioText('native.ui.cancel'),
       ),
-      FilledButton(onPressed: _submit, child: const VentioText('native.ui.local_save_relationship')),
+      FilledButton(
+        onPressed: _submit,
+        child: const VentioText('native.ui.local_save_relationship'),
+      ),
     ],
   );
 }

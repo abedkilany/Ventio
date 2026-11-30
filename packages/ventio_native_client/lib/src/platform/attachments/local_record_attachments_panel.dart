@@ -154,9 +154,7 @@ class _LocalRecordAttachmentsPanelState
         ),
         _ => VentioText(
           'native.ui.local_content_integrity_verified_byt',
-          params: {
-            'value1': content.metadata.byteCount,
-          },
+          params: {'value1': content.metadata.byteCount},
         ),
       };
       await showDialog<void>(
@@ -201,14 +199,14 @@ class _LocalRecordAttachmentsPanelState
         destination: Directory(path),
       );
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: VentioText(
-          'native.ui.local_exported_to',
-          params: {
-            'value1': file.path,
-          },
-        )));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: VentioText(
+              'native.ui.local_exported_to',
+              params: {'value1': file.path},
+            ),
+          ),
+        );
       }
     } on Object catch (error) {
       if (mounted) setState(() => _error = _safeError(error));
@@ -225,9 +223,7 @@ class _LocalRecordAttachmentsPanelState
         title: const VentioText('native.ui.local_remove_attachment'),
         content: VentioText(
           'native.ui.local_remove_from_this_record',
-          params: {
-            'value1': attachment.filename,
-          },
+          params: {'value1': attachment.filename},
         ),
         actions: [
           TextButton(
@@ -274,7 +270,10 @@ class _LocalRecordAttachmentsPanelState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          VentioText('native.ui.local_attachments', style: Theme.of(context).textTheme.titleMedium),
+          VentioText(
+            'native.ui.local_attachments',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 12),
           TextField(
             key: const ValueKey('attachment-source-path'),
@@ -350,7 +349,9 @@ class _LocalRecordAttachmentsPanelState
               controller: _destinationPath,
               enabled: !_busy,
               decoration: InputDecoration(
-                labelText: context.ventioText('native.ui.local_existing_folder_path_for'),
+                labelText: context.ventioText(
+                  'native.ui.local_existing_folder_path_for',
+                ),
               ),
             ),
           ],

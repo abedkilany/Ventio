@@ -51,9 +51,7 @@ class LocalApplicationPreviewPage extends StatelessWidget {
           ),
           title: VentioText(
             'native.ui.local_platform_api',
-            params: {
-              'value1': requiredApi,
-            },
+            params: {'value1': requiredApi},
           ),
           subtitle: Text(
             compatible
@@ -78,7 +76,9 @@ class LocalApplicationPreviewPage extends StatelessWidget {
           const ListTile(
             leading: Icon(Icons.check_circle_outline),
             title: VentioText('native.ui.local_migration_preview'),
-            subtitle: VentioText('native.ui.local_no_schema_migration_warnings'),
+            subtitle: VentioText(
+              'native.ui.local_no_schema_migration_warnings',
+            ),
           )
         else
           for (final warning in migrationWarnings)
@@ -101,9 +101,7 @@ class LocalApplicationPreviewPage extends StatelessWidget {
               ),
               subtitle: VentioText(
                 'native.ui.local_generated_list_and_form',
-                params: {
-                  'value1': metadata['name'],
-                },
+                params: {'value1': metadata['name']},
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push<void>(
@@ -424,7 +422,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
       final values = await showDialog<Map<String, String>>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const VentioText('native.ui.local_clone_application_definition'),
+          title: const VentioText(
+            'native.ui.local_clone_application_definition',
+          ),
           content: SizedBox(
             width: 560,
             child: Column(
@@ -432,12 +432,16 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
               children: [
                 TextField(
                   controller: displayName,
-                  decoration: InputDecoration(labelText: context.ventioText('native.ui.local_new_name')),
+                  decoration: InputDecoration(
+                    labelText: context.ventioText('native.ui.local_new_name'),
+                  ),
                 ),
                 TextField(
                   controller: targetId,
                   decoration: InputDecoration(
-                    labelText: context.ventioText('native.ui.local_new_application_id'),
+                    labelText: context.ventioText(
+                      'native.ui.local_new_application_id',
+                    ),
                   ),
                 ),
               ],
@@ -474,7 +478,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
             params: {
               'value1': preview.bundle.docTypeJson.length,
               'value2': preview.bundle.dependencyVersions.length,
-              'value3': preview.unsupportedMappings.isEmpty ? 'All declarative package metadata is supported.' : preview.unsupportedMappings.join('\n'),
+              'value3': preview.unsupportedMappings.isEmpty
+                  ? 'All declarative package metadata is supported.'
+                  : preview.unsupportedMappings.join('\n'),
             },
           ),
           actions: [
@@ -556,7 +562,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
       final sourceText = await showDialog<String>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const VentioText('native.ui.local_import_customization_overlay'),
+          title: const VentioText(
+            'native.ui.local_import_customization_overlay',
+          ),
           content: SizedBox(
             width: 680,
             child: TextField(
@@ -564,7 +572,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
               minLines: 8,
               maxLines: 14,
               decoration: InputDecoration(
-                labelText: context.ventioText('native.ui.local_canonical_customization_packag'),
+                labelText: context.ventioText(
+                  'native.ui.local_canonical_customization_packag',
+                ),
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -595,7 +605,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const VentioText('native.ui.local_review_customization_conflicts'),
+          title: const VentioText(
+            'native.ui.local_review_customization_conflicts',
+          ),
           content: VentioText(
             'native.ui.local_the_overlay_is_compatible',
             params: {
@@ -660,10 +672,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const VentioText('native.ui.local_rebase_customization_overlays'),
-        content: const VentioText(
-          'native.ui.local_each_overlay_will_be',
+        title: const VentioText(
+          'native.ui.local_rebase_customization_overlays',
         ),
+        content: const VentioText('native.ui.local_each_overlay_will_be'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -843,7 +855,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const VentioText('native.ui.local_restore_prior_version_and'),
+            child: const VentioText(
+              'native.ui.local_restore_prior_version_and',
+            ),
           ),
         ],
       ),
@@ -888,8 +902,12 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
             'value4': impact.attachmentCount,
             'value5': impact.impact.schemaHistoryCount,
             'value6': impact.impact.recoveryPointCount,
-            'value7': impact.impact.hasDependents ? 'Dependent applications must be removed first: ${impact.impact.dependentModuleIds.join(', ')}.' : '',
-            'value8': impact.attachmentCount > 0 ? ' Attachments remain protected and must be handled separately.' : '',
+            'value7': impact.impact.hasDependents
+                ? 'Dependent applications must be removed first: ${impact.impact.dependentModuleIds.join(', ')}.'
+                : '',
+            'value8': impact.attachmentCount > 0
+                ? ' Attachments remain protected and must be handled separately.'
+                : '',
           },
         ),
         actions: [
@@ -902,7 +920,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
               onPressed: impact.impact.hasDependents
                   ? null
                   : () => Navigator.pop(context, _RemovalDisposition.purgeData),
-              child: const VentioText('native.ui.local_archive_and_purge_records'),
+              child: const VentioText(
+                'native.ui.local_archive_and_purge_records',
+              ),
             ),
           FilledButton(
             onPressed: impact.impact.hasDependents
@@ -947,7 +967,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     final destination = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const VentioText('native.ui.local_archive_and_purge_application'),
+        title: const VentioText(
+          'native.ui.local_archive_and_purge_application',
+        ),
         content: SizedBox(
           width: 480,
           child: Column(
@@ -961,7 +983,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
               TextField(
                 controller: controller,
                 decoration: InputDecoration(
-                  labelText: context.ventioText('native.ui.local_existing_archive_destination_f'),
+                  labelText: context.ventioText(
+                    'native.ui.local_existing_archive_destination_f',
+                  ),
                   hintText: r'C:\Users\you\Documents',
                 ),
               ),
@@ -975,7 +999,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, controller.text),
-            child: const VentioText('native.ui.local_create_verified_backup_and'),
+            child: const VentioText(
+              'native.ui.local_create_verified_backup_and',
+            ),
           ),
         ],
       ),
@@ -1097,7 +1123,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                           OutlinedButton.icon(
                             onPressed: _busy ? null : _cloneApplication,
                             icon: const Icon(Icons.library_add_outlined),
-                            label: const VentioText('native.ui.local_clone_application'),
+                            label: const VentioText(
+                              'native.ui.local_clone_application',
+                            ),
                           ),
                         ],
                       ),
@@ -1346,13 +1374,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
           ),
           const SizedBox(height: 8),
           if (preview.canRollback)
-            const VentioText(
-              'native.ui.local_no_records_schema_history',
-            )
+            const VentioText('native.ui.local_no_records_schema_history')
           else
-            const VentioText(
-              'native.ui.local_rollback_is_blocked_because',
-            ),
+            const VentioText('native.ui.local_rollback_is_blocked_because'),
           if (preview.blockingReasons.isNotEmpty)
             for (final reason in preview.blockingReasons)
               Padding(
@@ -1424,9 +1448,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                   subtitle: SelectableText(
                     context.ventioText(
                       'native.ui.local_sha_256',
-                      params: {
-                        'value1': release.contentSha256,
-                      },
+                      params: {'value1': release.contentSha256},
                     ),
                   ),
                   trailing: const _StatusPill(label: 'RELEASED · LOCAL'),
@@ -1541,16 +1563,16 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                     OutlinedButton.icon(
                       onPressed: _busy ? null : _rebaseCustomizations,
                       icon: const Icon(Icons.sync_alt),
-                      label: const VentioText('native.ui.local_rebase_overlays'),
+                      label: const VentioText(
+                        'native.ui.local_rebase_overlays',
+                      ),
                     ),
                 ],
               ),
             ],
           ),
           const SizedBox(height: 8),
-          const VentioText(
-            'native.ui.local_overlays_add_permitted_fields',
-          ),
+          const VentioText('native.ui.local_overlays_add_permitted_fields'),
           if (_customizations.isEmpty)
             const ListTile(
               leading: Icon(Icons.layers_outlined),
@@ -1569,12 +1591,15 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                 subtitle: VentioText(
                   'native.ui.local_custom_fields',
                   params: {
-                    'value1': (entry.package.overlay.json['fields'] as List).length,
+                    'value1':
+                        (entry.package.overlay.json['fields'] as List).length,
                     'value2': entry.enabled ? 'Enabled' : 'Disabled',
                   },
                 ),
                 secondary: IconButton(
-                  tooltip: context.ventioText('native.ui.local_export_customization_package'),
+                  tooltip: context.ventioText(
+                    'native.ui.local_export_customization_package',
+                  ),
                   onPressed: () => _copyCustomization(entry),
                   icon: const Icon(Icons.copy_outlined),
                 ),

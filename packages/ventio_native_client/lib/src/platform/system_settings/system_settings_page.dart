@@ -134,11 +134,22 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
               DropdownButtonFormField<String>(
                 key: const ValueKey('settings-theme'),
                 initialValue: _theme,
-                decoration: InputDecoration(labelText: context.ventioText('native.ui.local_theme')),
+                decoration: InputDecoration(
+                  labelText: context.ventioText('native.ui.local_theme'),
+                ),
                 items: const [
-                  DropdownMenuItem(value: 'system', child: VentioText('native.ui.local_system')),
-                  DropdownMenuItem(value: 'light', child: VentioText('native.ui.local_light')),
-                  DropdownMenuItem(value: 'dark', child: VentioText('native.ui.local_dark')),
+                  DropdownMenuItem(
+                    value: 'system',
+                    child: VentioText('native.ui.local_system'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'light',
+                    child: VentioText('native.ui.local_light'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'dark',
+                    child: VentioText('native.ui.local_dark'),
+                  ),
                 ],
                 onChanged: _setTheme,
               ),
@@ -146,7 +157,9 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
               OutlinedButton(
                 key: const ValueKey('settings-reset'),
                 onPressed: _reset,
-                child: const VentioText('native.ui.local_reset_device_settings_2'),
+                child: const VentioText(
+                  'native.ui.local_reset_device_settings_2',
+                ),
               ),
             ],
           ),

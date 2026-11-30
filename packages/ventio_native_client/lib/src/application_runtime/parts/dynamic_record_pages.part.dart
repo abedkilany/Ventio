@@ -1640,9 +1640,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
       builder: (context) => SimpleDialog(
         title: VentioText(
           'native.ui.local_select',
-          params: {
-            'value1': relationship.targetDocType,
-          },
+          params: {'value1': relationship.targetDocType},
         ),
         children: [
           for (final target in available)
@@ -1672,7 +1670,9 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: VentioText('native.ui.local_the_relationship_could_not')),
+          const SnackBar(
+            content: VentioText('native.ui.local_the_relationship_could_not'),
+          ),
         );
       }
     }
@@ -1730,7 +1730,9 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
                 title: Text(_relationshipRecordTitle(target)),
                 subtitle: Text(target.recordId),
                 trailing: IconButton(
-                  tooltip: context.ventioText('native.ui.local_remove_relationship'),
+                  tooltip: context.ventioText(
+                    'native.ui.local_remove_relationship',
+                  ),
                   onPressed: _record.pendingCommandId == null
                       ? () => _removeRelationshipTarget(relationship, target)
                       : null,
@@ -2081,9 +2083,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: VentioText(
-              'native.ui.local_the_record_was_deleted',
-            ),
+            content: VentioText('native.ui.local_the_record_was_deleted'),
           ),
         );
         Navigator.pop(context, true);

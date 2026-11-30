@@ -144,7 +144,9 @@ class _LocalSandboxPageState extends State<LocalSandboxPage> {
             icon: const Icon(Icons.restart_alt),
           ),
           IconButton(
-            tooltip: context.ventioText('native.ui.local_delete_sandbox_and_close'),
+            tooltip: context.ventioText(
+              'native.ui.local_delete_sandbox_and_close',
+            ),
             onPressed: _busy || session == null ? null : _deleteAndClose,
             icon: const Icon(Icons.delete_outline),
           ),

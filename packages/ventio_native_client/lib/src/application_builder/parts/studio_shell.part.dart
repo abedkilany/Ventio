@@ -845,7 +845,9 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         context: context,
         builder: (context) => StatefulBuilder(
           builder: (context, setDialogState) => AlertDialog(
-            title: const VentioText('native.ui.local_create_from_application_templa'),
+            title: const VentioText(
+              'native.ui.local_create_from_application_templa',
+            ),
             content: SizedBox(
               width: 560,
               child: Column(
@@ -853,7 +855,9 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                 children: [
                   DropdownButtonFormField<String>(
                     initialValue: selectedTemplate,
-                    decoration: InputDecoration(labelText: context.ventioText('native.ui.local_template')),
+                    decoration: InputDecoration(
+                      labelText: context.ventioText('native.ui.local_template'),
+                    ),
                     items: [
                       for (final template in templates)
                         DropdownMenuItem(
@@ -867,14 +871,20 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                   TextField(
                     controller: displayName,
                     decoration: InputDecoration(
-                      labelText: context.ventioText('native.ui.local_application_name'),
+                      labelText: context.ventioText(
+                        'native.ui.local_application_name',
+                      ),
                     ),
                   ),
                   TextField(
                     controller: moduleId,
                     decoration: InputDecoration(
-                      labelText: context.ventioText('native.ui.local_new_application_id'),
-                      helperText: context.ventioText('native.ui.local_must_be_unique_and'),
+                      labelText: context.ventioText(
+                        'native.ui.local_new_application_id',
+                      ),
+                      helperText: context.ventioText(
+                        'native.ui.local_must_be_unique_and',
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -897,7 +907,9 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                   'moduleId': moduleId.text.trim(),
                   'displayName': displayName.text.trim(),
                 }),
-                child: const VentioText('native.ui.local_create_editable_draft'),
+                child: const VentioText(
+                  'native.ui.local_create_editable_draft',
+                ),
               ),
             ],
           ),
@@ -943,9 +955,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
           context: context,
           builder: (context) => AlertDialog(
             title: const VentioText('native.ui.local_legacy_package_has_no'),
-            content: const VentioText(
-              'native.ui.local_this_older_package_has',
-            ),
+            content: const VentioText('native.ui.local_this_older_package_has'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
@@ -953,7 +963,9 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const VentioText('native.ui.local_review_legacy_package'),
+                child: const VentioText(
+                  'native.ui.local_review_legacy_package',
+                ),
               ),
             ],
           ),
@@ -1018,9 +1030,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                     padding: const EdgeInsets.only(top: 4),
                     child: VentioText(
                       'native.ui.local_installed_version',
-                      params: {
-                        'value1': installedVersion,
-                      },
+                      params: {'value1': installedVersion},
                     ),
                   ),
                 const SizedBox(height: 12),
@@ -1091,7 +1101,17 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                           'value3': entry.value.nextVersion,
                           'value4': entry.value.recordCount,
                           'value5': entry.value.changedRecordCount,
-                          'value6': [...entry.value.addedFields.map((field) => 'add $field'), ...entry.value.renamedFields, ...entry.value.removedFields.map((field) => 'remove $field'), ...entry.value.typeChanges, ...entry.value.constraintChanges].join(', '),
+                          'value6': [
+                            ...entry.value.addedFields.map(
+                              (field) => 'add $field',
+                            ),
+                            ...entry.value.renamedFields,
+                            ...entry.value.removedFields.map(
+                              (field) => 'remove $field',
+                            ),
+                            ...entry.value.typeChanges,
+                            ...entry.value.constraintChanges,
+                          ].join(', '),
                         },
                       ),
                     ),
@@ -1726,15 +1746,15 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const VentioText(
-                'native.ui.local_choose_an_existing_local',
-              ),
+              const VentioText('native.ui.local_choose_an_existing_local'),
               const SizedBox(height: 12),
               TextField(
                 controller: controller,
                 autofocus: true,
                 decoration: InputDecoration(
-                  labelText: context.ventioText('native.ui.local_destination_folder_path'),
+                  labelText: context.ventioText(
+                    'native.ui.local_destination_folder_path',
+                  ),
                   hintText: r'C:\Users\you\Documents',
                 ),
               ),
@@ -1792,7 +1812,9 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                 controller: controller,
                 autofocus: true,
                 decoration: InputDecoration(
-                  labelText: context.ventioText('native.ui.local_backup_folder_path'),
+                  labelText: context.ventioText(
+                    'native.ui.local_backup_folder_path',
+                  ),
                   hintText: r'C:\Users\you\Documents\VentioBackup_…',
                 ),
               ),
@@ -1828,9 +1850,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
           content: SelectableText(
             context.ventioText(
               'native.ui.local_close_all_ventio_windows',
-              params: {
-                'value1': command,
-              },
+              params: {'value1': command},
             ),
           ),
           actions: [

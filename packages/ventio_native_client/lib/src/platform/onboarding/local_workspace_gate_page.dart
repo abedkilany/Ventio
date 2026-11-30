@@ -180,7 +180,9 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                                 TextFormField(
                                   controller: _workspaceName,
                                   decoration: InputDecoration(
-                                    labelText: context.ventioText('native.ui.local_workspace_name'),
+                                    labelText: context.ventioText(
+                                      'native.ui.local_workspace_name',
+                                    ),
                                   ),
                                   textInputAction: TextInputAction.next,
                                   validator: _requiredName,
@@ -189,7 +191,9 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                                 TextFormField(
                                   controller: _ownerName,
                                   decoration: InputDecoration(
-                                    labelText: context.ventioText('native.ui.local_owner_name'),
+                                    labelText: context.ventioText(
+                                      'native.ui.local_owner_name',
+                                    ),
                                   ),
                                   textInputAction: TextInputAction.next,
                                   validator: _requiredName,
@@ -200,7 +204,9 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                                 TextFormField(
                                   controller: _ownerName,
                                   decoration: InputDecoration(
-                                    labelText: context.ventioText('native.ui.local_owner_name'),
+                                    labelText: context.ventioText(
+                                      'native.ui.local_owner_name',
+                                    ),
                                   ),
                                   textInputAction: TextInputAction.next,
                                   validator: _requiredName,
@@ -210,7 +216,9 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                               TextFormField(
                                 controller: _username,
                                 decoration: InputDecoration(
-                                  labelText: context.ventioText('native.ui.account_username'),
+                                  labelText: context.ventioText(
+                                    'native.ui.account_username',
+                                  ),
                                 ),
                                 textInputAction: TextInputAction.next,
                                 autofillHints: const [AutofillHints.username],
@@ -223,7 +231,9 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                               TextFormField(
                                 controller: _password,
                                 decoration: InputDecoration(
-                                  labelText: context.ventioText('native.ui.account_password'),
+                                  labelText: context.ventioText(
+                                    'native.ui.account_password',
+                                  ),
                                 ),
                                 obscureText: true,
                                 textInputAction:
@@ -245,7 +255,9 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                                 TextFormField(
                                   controller: _confirmPassword,
                                   decoration: InputDecoration(
-                                    labelText: context.ventioText('native.ui.account_confirm_password'),
+                                    labelText: context.ventioText(
+                                      'native.ui.account_confirm_password',
+                                    ),
                                   ),
                                   obscureText: true,
                                   textInputAction: TextInputAction.done,
@@ -282,7 +294,9 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                                 const SizedBox(height: 8),
                                 TextButton(
                                   onPressed: _openLocalDiagnostics,
-                                  child: const VentioText('native.ui.local_local_diagnostics'),
+                                  child: const VentioText(
+                                    'native.ui.local_local_diagnostics',
+                                  ),
                                 ),
                               ],
                               const SizedBox(height: 12),
