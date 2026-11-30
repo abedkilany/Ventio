@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+
+import '../localization/app_localization.dart';
 import 'package:path/path.dart' as p;
 
 import '../../application_manager/local_extension_store.dart';
@@ -148,11 +150,11 @@ class _LocalRecordAttachmentsPanelState
           content.bytes,
           fit: BoxFit.contain,
           errorBuilder: (_, _, _) =>
-              const Text('Image preview is unavailable.'),
+              const VentioText('native.ui.local_image_preview_is_unavailable'),
         ),
-        _ => Text(
-          'Content integrity verified (${content.metadata.byteCount} bytes). '
-          'Export the file to a selected folder to open it in another app.',
+        _ => VentioText(
+          'native.ui.local_content_integrity_verified_byt',
+          params: {'value1': content.metadata.byteCount},
         ),
       };
       await showDialog<void>(
@@ -166,7 +168,7 @@ class _LocalRecordAttachmentsPanelState
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
+              child: const VentioText('native.ui.close'),
             ),
           ],
         ),
@@ -197,9 +199,14 @@ class _LocalRecordAttachmentsPanelState
         destination: Directory(path),
       );
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Exported to ${file.path}.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: VentioText(
+              'native.ui.local_exported_to',
+              params: {'value1': file.path},
+            ),
+          ),
+        );
       }
     } on Object catch (error) {
       if (mounted) setState(() => _error = _safeError(error));
@@ -213,16 +220,19 @@ class _LocalRecordAttachmentsPanelState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove attachment?'),
-        content: Text('Remove ${attachment.filename} from this record?'),
+        title: const VentioText('native.ui.local_remove_attachment'),
+        content: VentioText(
+          'native.ui.local_remove_from_this_record',
+          params: {'value1': attachment.filename},
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const VentioText('native.ui.cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Remove'),
+            child: const VentioText('native.ui.remove'),
           ),
         ],
       ),
@@ -260,14 +270,17 @@ class _LocalRecordAttachmentsPanelState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Attachments', style: Theme.of(context).textTheme.titleMedium),
+          VentioText(
+            'native.ui.local_attachments',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 12),
           TextField(
             key: const ValueKey('attachment-source-path'),
             controller: _sourcePath,
             enabled: !_busy,
-            decoration: const InputDecoration(
-              labelText: 'Path to a local PDF, PNG, JPEG or text file',
+            decoration: InputDecoration(
+              labelText: context.ventioText('native.ui.local_path_to_a_local'),
             ),
           ),
           const SizedBox(height: 8),
@@ -277,7 +290,7 @@ class _LocalRecordAttachmentsPanelState
               key: const ValueKey('attachment-upload'),
               onPressed: _busy ? null : _upload,
               icon: const Icon(Icons.attach_file),
-              label: const Text('Attach file'),
+              label: const VentioText('native.ui.local_attach_file'),
             ),
           ),
           if (_loading) const LinearProgressIndicator(),
@@ -291,34 +304,38 @@ class _LocalRecordAttachmentsPanelState
           if (!_loading && _attachments.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text('No attachments.'),
+              child: VentioText('native.ui.local_no_attachments'),
             ),
           for (final attachment in _attachments)
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.insert_drive_file_outlined),
               title: Text(attachment.filename),
-              subtitle: Text(
-                '${attachment.contentType} · ${attachment.byteCount} bytes',
+              subtitle: VentioText(
+                'native.ui.local_bytes',
+                params: {
+                  'value1': attachment.contentType,
+                  'value2': attachment.byteCount,
+                },
               ),
               trailing: Wrap(
                 spacing: 4,
                 children: [
                   IconButton(
                     key: ValueKey('attachment-read-${attachment.id}'),
-                    tooltip: 'Read',
+                    tooltip: context.ventioText('native.ui.local_read'),
                     onPressed: _busy ? null : () => _read(attachment),
                     icon: const Icon(Icons.visibility_outlined),
                   ),
                   IconButton(
                     key: ValueKey('attachment-export-${attachment.id}'),
-                    tooltip: 'Export',
+                    tooltip: context.ventioText('native.ui.local_export'),
                     onPressed: _busy ? null : () => _export(attachment),
                     icon: const Icon(Icons.save_alt_outlined),
                   ),
                   IconButton(
                     key: ValueKey('attachment-remove-${attachment.id}'),
-                    tooltip: 'Remove',
+                    tooltip: context.ventioText('native.ui.remove'),
                     onPressed: _busy ? null : () => _remove(attachment),
                     icon: const Icon(Icons.delete_outline),
                   ),
@@ -331,8 +348,10 @@ class _LocalRecordAttachmentsPanelState
               key: const ValueKey('attachment-export-directory'),
               controller: _destinationPath,
               enabled: !_busy,
-              decoration: const InputDecoration(
-                labelText: 'Existing folder path for explicit export',
+              decoration: InputDecoration(
+                labelText: context.ventioText(
+                  'native.ui.local_existing_folder_path_for',
+                ),
               ),
             ),
           ],

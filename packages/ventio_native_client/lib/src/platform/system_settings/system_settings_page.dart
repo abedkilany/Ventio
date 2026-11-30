@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../localization/app_localization.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 import 'system_settings_store.dart';
 
@@ -82,18 +84,18 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Reset device settings?'),
-        content: const Text(
-          'Device preferences will return to their defaults. Stored credentials will be kept.',
+        title: const VentioText('native.ui.local_reset_device_settings'),
+        content: const VentioText(
+          'native.ui.local_device_preferences_will_return',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const VentioText('native.ui.cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Reset settings'),
+            child: const VentioText('native.ui.local_reset_settings'),
           ),
         ],
       ),
@@ -118,7 +120,7 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('System settings')),
+    appBar: AppBar(title: const VentioText('native.ui.local_system_settings')),
     body: _busy
         ? const Center(child: CircularProgressIndicator())
         : _error != null
@@ -128,15 +130,26 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
         : ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              const Text('Device preferences'),
+              const VentioText('native.ui.local_device_preferences'),
               DropdownButtonFormField<String>(
                 key: const ValueKey('settings-theme'),
                 initialValue: _theme,
-                decoration: const InputDecoration(labelText: 'Theme'),
+                decoration: InputDecoration(
+                  labelText: context.ventioText('native.ui.local_theme'),
+                ),
                 items: const [
-                  DropdownMenuItem(value: 'system', child: Text('System')),
-                  DropdownMenuItem(value: 'light', child: Text('Light')),
-                  DropdownMenuItem(value: 'dark', child: Text('Dark')),
+                  DropdownMenuItem(
+                    value: 'system',
+                    child: VentioText('native.ui.local_system'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'light',
+                    child: VentioText('native.ui.local_light'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'dark',
+                    child: VentioText('native.ui.local_dark'),
+                  ),
                 ],
                 onChanged: _setTheme,
               ),
@@ -144,7 +157,9 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
               OutlinedButton(
                 key: const ValueKey('settings-reset'),
                 onPressed: _reset,
-                child: const Text('Reset device settings'),
+                child: const VentioText(
+                  'native.ui.local_reset_device_settings_2',
+                ),
               ),
             ],
           ),

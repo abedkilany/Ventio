@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../localization/app_localization.dart';
+
 import '../../administration/diagnostics_center_page.dart';
 import '../../application_manager/local_extension_store.dart';
 import '../../diagnostics/local_diagnostics.dart';
@@ -177,8 +179,10 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                               if (_isSetup) ...[
                                 TextFormField(
                                   controller: _workspaceName,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Workspace name',
+                                  decoration: InputDecoration(
+                                    labelText: context.ventioText(
+                                      'native.ui.local_workspace_name',
+                                    ),
                                   ),
                                   textInputAction: TextInputAction.next,
                                   validator: _requiredName,
@@ -186,8 +190,10 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                                 const SizedBox(height: 12),
                                 TextFormField(
                                   controller: _ownerName,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Owner name',
+                                  decoration: InputDecoration(
+                                    labelText: context.ventioText(
+                                      'native.ui.local_owner_name',
+                                    ),
                                   ),
                                   textInputAction: TextInputAction.next,
                                   validator: _requiredName,
@@ -197,8 +203,10 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                               if (_isReauthentication) ...[
                                 TextFormField(
                                   controller: _ownerName,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Owner name',
+                                  decoration: InputDecoration(
+                                    labelText: context.ventioText(
+                                      'native.ui.local_owner_name',
+                                    ),
                                   ),
                                   textInputAction: TextInputAction.next,
                                   validator: _requiredName,
@@ -207,8 +215,10 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                               ],
                               TextFormField(
                                 controller: _username,
-                                decoration: const InputDecoration(
-                                  labelText: 'Username',
+                                decoration: InputDecoration(
+                                  labelText: context.ventioText(
+                                    'native.ui.account_username',
+                                  ),
                                 ),
                                 textInputAction: TextInputAction.next,
                                 autofillHints: const [AutofillHints.username],
@@ -220,8 +230,10 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                               const SizedBox(height: 12),
                               TextFormField(
                                 controller: _password,
-                                decoration: const InputDecoration(
-                                  labelText: 'Password',
+                                decoration: InputDecoration(
+                                  labelText: context.ventioText(
+                                    'native.ui.account_password',
+                                  ),
                                 ),
                                 obscureText: true,
                                 textInputAction:
@@ -242,8 +254,10 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                                 const SizedBox(height: 12),
                                 TextFormField(
                                   controller: _confirmPassword,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Confirm password',
+                                  decoration: InputDecoration(
+                                    labelText: context.ventioText(
+                                      'native.ui.account_confirm_password',
+                                    ),
                                   ),
                                   obscureText: true,
                                   textInputAction: TextInputAction.done,
@@ -280,12 +294,14 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                                 const SizedBox(height: 8),
                                 TextButton(
                                   onPressed: _openLocalDiagnostics,
-                                  child: const Text('Local diagnostics'),
+                                  child: const VentioText(
+                                    'native.ui.local_local_diagnostics',
+                                  ),
                                 ),
                               ],
                               const SizedBox(height: 12),
-                              const Text(
-                                'The workspace database is protected by your Windows account. Anyone with direct access to your files can still inspect or change local data.',
+                              const VentioText(
+                                'native.ui.local_the_workspace_database_is',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(fontSize: 12),
                               ),
