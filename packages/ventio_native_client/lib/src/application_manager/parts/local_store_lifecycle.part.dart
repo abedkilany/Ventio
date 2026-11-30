@@ -712,23 +712,6 @@ extension _LocalStoreLifecycleOperations on LocalExtensionStore {
     );
   }
 
-  Future<List<LocalSchemaMigrationHistoryEntry>> listSchemaMigrationHistory(
-    String moduleId,
-    String docTypeName,
-  ) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
-    final rows = await _database.query(
-      _schemaMigrationHistoryTable,
-      where: 'module_id = ? AND doctype_name = ?',
-      whereArgs: [moduleId, docTypeName],
-      orderBy: 'from_version ASC',
-    );
-    return List.unmodifiable(
-      rows.map(LocalSchemaMigrationHistoryEntry.fromRow),
-    );
-  }
-
   Future<LocalSchemaChangePreview> previewDocTypeUpgrade(
     Map<String, dynamic> metadata,
   ) async {

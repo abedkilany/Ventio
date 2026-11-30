@@ -13,6 +13,7 @@ import '../local_data/local_store_contracts.dart';
 import '../identity/local_identity_repository.dart';
 import '../applications/local_extension.dart';
 import '../applications/application_catalog_repository.dart';
+import '../applications/application_lifecycle_repository.dart';
 import '../schema/schema_models.dart';
 import '../schema/local_schema_repository.dart';
 export '../local_data/local_store_contracts.dart' show ExtensionStoreException;
@@ -30,7 +31,7 @@ part 'parts/extension_store_constraints.part.dart';
 part 'local_data/extension_store_relationships.part.dart';
 part 'local_data/local_numbering.part.dart';
 
-const _extensionsTable = 'local_extensions';
+const _extensionsTable = localExtensionsTableName;
 const _docTypesTable = 'local_extension_doctypes';
 const _customFieldsJsonColumn = 'custom_fields_json';
 const _recordsTable = 'local_extension_records';
@@ -239,6 +240,16 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       identity: _identity,
       clock: clock,
     );
+    _schema = LocalSchemaRepository(
+      transactions: _transactions,
+      identity: _identity,
+    );
+    _lifecycle = LocalApplicationLifecycleRepository(
+      transactions: _transactions,
+      identity: _identity,
+      catalog: _catalog,
+      clock: clock,
+    );
   }
 
   final Database _database;
@@ -249,7 +260,8 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   final bool enforceLocalIdentity;
   late final LocalIdentityRepository _identity;
   late final LocalApplicationCatalogRepository _catalog;
-  final LocalSchemaRepository _schema = const LocalSchemaRepository();
+  late final LocalApplicationLifecycleRepository _lifecycle;
+  late final LocalSchemaRepository _schema;
 
   Future<LocalWorkspaceInfo?> getLocalWorkspaceInfo() =>
       _identity.getLocalWorkspaceInfo();
@@ -333,6 +345,15 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     version: version,
     dependencies: dependencies,
   );
+
+  Future<List<LocalSchemaMigrationHistoryEntry>> listSchemaMigrationHistory(
+    String moduleId,
+    String docTypeName,
+  ) => _schema.listSchemaMigrationHistory(moduleId, docTypeName);
+
+  Future<void> disable(String moduleId) => _lifecycle.disable(moduleId);
+
+  Future<void> uninstall(String moduleId) => _lifecycle.uninstall(moduleId);
 
   static Future<LocalExtensionStore> open({
     required DatabaseFactory factory,
@@ -2964,58 +2985,6 @@ class LocalExtensionStore implements LocalIdentityStorePort {
         _extensionsTable,
         {
           'state': ExtensionState.active.databaseValue,
-          'updated_at_utc': _now(),
-        },
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-    });
-  }
-
-  Future<void> disable(String moduleId) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
-    await _runLocalWriteTransaction((transaction) async {
-      final modules = await transaction.query(
-        _extensionsTable,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-        limit: 1,
-      );
-      if (modules.isEmpty) throw StateError('Unknown extension: $moduleId');
-      await _ensureNoActiveDependents(transaction, moduleId);
-      await transaction.update(
-        _extensionsTable,
-        {
-          'state': ExtensionState.disabled.databaseValue,
-          'updated_at_utc': _now(),
-        },
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-    });
-  }
-
-  /// Uninstalls runtime/navigation access while retaining application metadata,
-  /// schemas and records for a compatible package reinstall.
-  Future<void> uninstall(String moduleId) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
-    await _runLocalWriteTransaction((transaction) async {
-      final modules = await transaction.query(
-        _extensionsTable,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-        limit: 1,
-      );
-      if (modules.isEmpty) throw StateError('Unknown extension: $moduleId');
-      if (modules.single['installation_state'] == 'UNINSTALLED') return;
-      await _ensureNoDependents(transaction, moduleId);
-      await transaction.update(
-        _extensionsTable,
-        {
-          'state': ExtensionState.disabled.databaseValue,
-          'installation_state': 'UNINSTALLED',
           'updated_at_utc': _now(),
         },
         where: 'module_id = ?',

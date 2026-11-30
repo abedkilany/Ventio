@@ -8,7 +8,6 @@ import '../local_data/local_store_contracts.dart';
 import '../local_data/local_store_contracts.dart';
 import 'local_extension.dart';
 
-const _extensionsTable = 'local_extensions';
 
 Map<String, String> normalizeLocalDependencies(
   String moduleId,
@@ -129,7 +128,7 @@ class LocalApplicationCatalogRepository {
           dependencies: normalizedDependencies,
         );
         await validateDependencyTargets(transaction, normalizedDependencies);
-        await transaction.insert(_extensionsTable, {
+        await transaction.insert(localExtensionsTableName, {
           'module_id': id,
           'display_name': name,
           'description': summary,
@@ -158,7 +157,7 @@ class LocalApplicationCatalogRepository {
     _identity.requireLocalPermission('platform.extensions.read');
     final rows = await _transactions.withDatabaseExecutor(
       (database) => database.query(
-        _extensionsTable,
+        localExtensionsTableName,
         where: "installation_state = 'INSTALLED'",
         orderBy: 'display_name COLLATE NOCASE, module_id',
       ),
@@ -171,7 +170,7 @@ class LocalApplicationCatalogRepository {
     _identity.requireLocalPermission('platform.extensions.read');
     final rows = await _transactions.withDatabaseExecutor(
       (database) => database.query(
-        _extensionsTable,
+        localExtensionsTableName,
         where: "installation_state = 'UNINSTALLED'",
         orderBy: 'display_name COLLATE NOCASE, module_id',
       ),
@@ -184,7 +183,7 @@ class LocalApplicationCatalogRepository {
     _identity.requireLocalPermission('platform.extensions.read');
     final rows = await _transactions.withDatabaseExecutor(
       (database) => database.query(
-        _extensionsTable,
+        localExtensionsTableName,
         where: 'module_id = ?',
         whereArgs: [moduleId],
         limit: 1,
@@ -213,7 +212,7 @@ class LocalApplicationCatalogRepository {
     }
     await _transactions.runRetryingWrite((transaction) async {
       final rows = await transaction.query(
-        _extensionsTable,
+        localExtensionsTableName,
         where: 'module_id = ?',
         whereArgs: [moduleId],
         limit: 1,
@@ -245,7 +244,7 @@ class LocalApplicationCatalogRepository {
       await validateDependencyTargets(transaction, nextDependencies);
       await validateDependentsForVersion(transaction, moduleId, version);
       await transaction.update(
-        _extensionsTable,
+        localExtensionsTableName,
         {
           'display_name': name,
           'description': summary,
@@ -265,7 +264,7 @@ class LocalApplicationCatalogRepository {
   ) async {
     for (final entry in dependencies.entries) {
       final rows = await executor.query(
-        _extensionsTable,
+        localExtensionsTableName,
         columns: const ['version'],
         where: 'module_id = ?',
         whereArgs: [entry.key],
@@ -293,7 +292,7 @@ class LocalApplicationCatalogRepository {
     required Map<String, String> dependencies,
   }) async {
     final rows = await executor.query(
-      _extensionsTable,
+      localExtensionsTableName,
       columns: const ['module_id', 'dependencies_json'],
     );
     final graph = <String, Set<String>>{
@@ -332,7 +331,7 @@ class LocalApplicationCatalogRepository {
   ) async {
     for (final entry in dependencies.entries) {
       final rows = await executor.query(
-        _extensionsTable,
+        localExtensionsTableName,
         columns: const ['version', 'state', 'installation_state'],
         where: 'module_id = ?',
         whereArgs: [entry.key],
@@ -361,7 +360,7 @@ class LocalApplicationCatalogRepository {
     String version,
   ) async {
     final rows = await executor.query(
-      _extensionsTable,
+      localExtensionsTableName,
       columns: const ['module_id', 'dependencies_json'],
     );
     for (final row in rows) {
@@ -384,7 +383,7 @@ class LocalApplicationCatalogRepository {
     String moduleId,
   ) async {
     final rows = await executor.query(
-      _extensionsTable,
+      localExtensionsTableName,
       columns: const ['module_id', 'state', 'dependencies_json'],
     );
     for (final row in rows) {
@@ -404,7 +403,7 @@ class LocalApplicationCatalogRepository {
     String moduleId,
   ) async {
     final rows = await executor.query(
-      _extensionsTable,
+      localExtensionsTableName,
       columns: const ['module_id', 'dependencies_json'],
     );
     for (final row in rows) {

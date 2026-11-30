@@ -5,6 +5,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../local_data/local_store_contracts.dart';
+import '../identity/local_identity_repository.dart';
 import 'schema_models.dart';
 
 
@@ -12,7 +13,31 @@ import 'schema_models.dart';
 /// Record payload migration remains in the record-data owner and shares the
 /// same caller-supplied executor/transaction.
 class LocalSchemaRepository {
-  const LocalSchemaRepository();
+  const LocalSchemaRepository({
+    required LocalStoreTransactionBoundary transactions,
+    required LocalIdentityStorePort identity,
+  }) : _transactions = transactions,
+       _identity = identity;
+
+  final LocalStoreTransactionBoundary _transactions;
+  final LocalIdentityStorePort _identity;
+
+  Future<List<LocalSchemaMigrationHistoryEntry>> listSchemaMigrationHistory(
+    String moduleId,
+    String docTypeName,
+  ) async {
+    _transactions.ensureOpen();
+    _identity.requireLocalPermission('platform.extensions.read');
+    final rows = await _transactions.withDatabaseExecutor(
+      (database) => database.query(
+        localSchemaMigrationHistoryTableName,
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: [moduleId, docTypeName],
+        orderBy: 'from_version ASC',
+      ),
+    );
+    return List.unmodifiable(rows.map(LocalSchemaMigrationHistoryEntry.fromRow));
+  }
 
   void validateDefinition(DocTypeDefinition definition) {
     if (!isValidLocalDocTypeName(definition.name) ||

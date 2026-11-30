@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:ventio_core/ventio_core.dart';
 
+const localExtensionsTableName = 'local_extensions';
+
 bool isValidLocalModuleId(String value) =>
     RegExp(r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$').hasMatch(value);
 
