@@ -11,7 +11,7 @@
 
 ## Units
 
-- B0 source map complete. `dynamic_record_pages.part.dart` was a part of `application_builder/extension_studio_page.dart`; it directly used four shared presentation symbols from `reports_and_widgets.part.dart` (`_LocalOnlyNotice`, `_enumLabel`, `_displayValue`, `_recordTitle`). Runtime-to-runtime page navigation was form -> details/conflict and conflict -> form. No Builder private symbols beyond these shared helpers were required by the runtime classes. Public callers include Builder parts, `workspace_page.dart` and the existing Builder/runtime tests. The current Builder test file remains read-only.
+- B0 source map complete. `dynamic_record_pages.part.dart` was a part of `application_builder/extension_studio_page.dart`; it directly used four shared presentation symbols from `reports_and_widgets.part.dart` (`_LocalOnlyNotice`, `_enumLabel`, `_displayValue`, `_recordTitle`). Runtime-to-runtime page navigation was form -> details/conflict and conflict -> form. No Builder private symbols beyond these shared helpers were required by the runtime classes. Public callers include Builder parts, `workspace_page.dart` and the existing Builder/runtime tests. The current Builder test file remains read-only. Correction: the source call-site scan also found `_queueDynamicRecordCommand` in `parts/studio_shell.part.dart`; that helper was not page-owned and required a neutral runtime support entry with an old private-name adapter in the root Studio library.
 - B1 delivered at work commit `95a70af`: part declaration removed; runtime page classes now reside in independent form/details/conflict libraries; Studio re-exports the three public classes; shared helper logic is centralized in `runtime_presentation_support.dart`, with minimal Builder wrappers preserving old private call sites. Class-body source comparison against baseline matched exactly after the authorized shared-helper redirects. Added a direct-runtime-import/Studio-export identity assertion at `test/architecture/runtime_library_compatibility_test.dart`.
 - B2 current: reviewing standalone imports, preserved page flows and existing test-to-behavior mapping; no verification tools executed.
 - Remaining: resolve any source audit issues, add/adjust only runtime-owned preservation tests as needed, final checkpoint/report.
@@ -22,12 +22,13 @@
 
 ## Issues and resolutions
 
-- None currently. Preserve the existing local delete failure uncertainty pending acceptance evidence; no behavior change attempted. Verification remains NOT_RUN.
+- R004-RUNTIME-I01 — B2 source audit found `studio_shell.part.dart` also called the private `_queueDynamicRecordCommand`; initial B0 mapping missed this cross-part call. Resolved within the assignment allowlist by moving the single implementation to `dynamic_record_command_support.dart`, using it from the form, and adding a parent-library adapter in `extension_studio_page.dart`. The Builder part remains untouched. Preserve the existing local delete failure uncertainty pending acceptance evidence; no behavior change attempted. Verification remains NOT_RUN.
 
 ## Activity history
 
 - 2026-12-01T00:31:04+02:00 — Started mission; isolated report checkout created; D-001 acknowledged and published. Work branch verified at exact baseline.
-- 2026-12-01T00:37:07+02:00 — Completed B0 source map and pushed B1 extraction checkpoint `95a70af`. No test, analyzer, formatter, build, verification script or Actions execution. Current work is B2 audit/refinement; next: review symbol imports and test assertion mapping, then checkpoint.
+- 2026-12-01T00:37:07+02:00 — Completed initial B0 source map and pushed B1 extraction checkpoint `95a70af`. No test, analyzer, formatter, build, verification script or Actions execution.
+- 2026-12-01T00:39:05+02:00 — B2 found missing shared Builder caller `_queueDynamicRecordCommand` in `studio_shell.part.dart`; corrected the B0 map and implemented the single-command-helper extraction plus allowlisted Studio adapter. Builder part remains read-only. Next: inspect helper equivalence and complete assertion mapping.
 
 ## Delivery
 
