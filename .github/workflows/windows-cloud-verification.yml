@@ -22,6 +22,8 @@ jobs:
   windows:
     runs-on: windows-latest
     timeout-minutes: 120
+    env:
+      RUN_WINDOWS_ACCEPTANCE: ${{ (github.event_name == 'workflow_dispatch' && inputs.operation == 'verify') || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Run Windows verification:')) }}
     defaults:
       run:
         shell: pwsh
@@ -43,10 +45,10 @@ jobs:
           dart --version
           if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw "Expected Windows x64 runner; got $env:PROCESSOR_ARCHITECTURE" }
       - name: Prepare Native Client Windows runner
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.operation == 'verify' }}
+        if: env.RUN_WINDOWS_ACCEPTANCE == 'true'
         run: ./scripts/prepare_native_client_platforms.ps1
       - name: Set isolated evidence directory
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.operation == 'verify' }}
+        if: env.RUN_WINDOWS_ACCEPTANCE == 'true'
         run: |
           $evidence = Join-Path $env:RUNNER_TEMP "ventio-windows-evidence-$env:GITHUB_RUN_ID"
           "VENTIO_WINDOWS_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
@@ -58,15 +60,15 @@ jobs:
             "runnerImage=$env:ImageOS $env:ImageVersion"
           ) | Set-Content -LiteralPath (Join-Path $evidence 'run-metadata.txt')
       - name: Resolve pinned Flutter dependencies
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.operation == 'verify' }}
+        if: env.RUN_WINDOWS_ACCEPTANCE == 'true'
         working-directory: packages/ventio_native_client
         run: flutter pub get --enforce-lockfile
       - name: Run focused Windows cloud acceptance
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.operation == 'verify' }}
+        if: env.RUN_WINDOWS_ACCEPTANCE == 'true'
         run: |
           ./tools/verification/Invoke-LocalWindowsVerification.ps1 -WindowsCloudOnly -EvidenceRoot $env:VENTIO_WINDOWS_EVIDENCE
       - name: Collect verification evidence and Release payload
-        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.operation == 'verify' }}
+        if: ${{ always() && env.RUN_WINDOWS_ACCEPTANCE == 'true' }}
         run: |
           $bundle = Join-Path $env:RUNNER_TEMP "ventio-windows-artifacts-$env:GITHUB_RUN_ID"
           New-Item -ItemType Directory -Path $bundle -Force | Out-Null
@@ -77,7 +79,7 @@ jobs:
           if (Test-Path $release) { Copy-Item $release (Join-Path $bundle 'Ventio-Windows-Release') -Recurse -Force }
           "VENTIO_WINDOWS_ARTIFACT_BUNDLE=$bundle" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Upload evidence and Windows Release
-        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.operation == 'verify' }}
+        if: ${{ always() && env.RUN_WINDOWS_ACCEPTANCE == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: ventio-windows-verification-${{ github.run_id }}

@@ -15,4 +15,6 @@
 
 Verification runs only on `windows-latest`. The cloud mode reuses `tools/verification/Invoke-LocalWindowsVerification.ps1`, including its disposable test-data isolation, failure handling, Windows SQLite and Builder integration tests, standalone Release build, and payload inspection. Native Client's Windows test suite includes the stage-level file-lock and offline acceptance tests. The Core harnesses, Native Client analyzer, and formatters are omitted in this mode because their relevant unchanged results are already recorded in the existing verification evidence. Generated evidence and Release files are uploaded as a run artifact and are not committed to the repository.
 
+To run the expensive suite after the corrected integration source is present on this isolated branch, push a checkpoint commit whose message starts `Run Windows verification:`. This launches the full acceptance path against that exact branch SHA. A manual `workflow_dispatch` with `operation: verify` also runs the suite; its checkout is the selected branch SHA.
+
 This report records infrastructure and execution evidence only. It does not claim engineering acceptance of S001–S036.
