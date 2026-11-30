@@ -13,6 +13,14 @@ Prepared after C4 at `a16f829`; source inspection only.
 
 Create an internal `LocalExtensionStoreFactory.open` boundary taking the already selected `DatabaseFactory`, path and identity flag, and delegating exactly once to `LocalExtensionStore.open`. Keep the public-in-practice `openDefaultExtensionStore` helper and its path/factory selection in `app_database.dart`, delegating through this new factory. This does not move schema callbacks, alter connection options, or expose a database/executor.
 
-## Retained obligation
+## Original inspection boundary
 
-Do not split `main`/`VentioClientApp` in this checkpoint: they share private lock, restore, performance, credential and widget composition details. The startup function remains in `main.dart` with its existing ordering, path and ownership. No application behavior change is authorized.
+The initial inspection kept startup composition in `main.dart` because lock, restore, performance, credential and widget composition were co-located. D-004 authorized a narrower source-proven separation of non-visual startup lifecycle into a typed runtime composition. `VentioClientApp` and UI state/navigation remain in `main.dart` because they are visual composition, not startup persistence ownership.
+
+## D-004 corrective source checkpoint — startup composition
+
+`src/app/app_composition.dart` now owns the non-visual startup lifecycle through ready-to-mount runtime creation. `LocalApplicationComposition.compose(args, diagnosticEventSource:)` performs the original sequence in order: support-directory ensure; lock-path type check; exclusive process lock open/lock; restore recovery; restore-argument parse and Host-mode rejection; optional restore while the lock is already held; standalone/Host mode selection; concurrent performance-measured command-queue and extension-store opens; ready event; and typed `LocalApplicationRuntime` construction. The lock is held in a static `RandomAccessFile` for process lifetime and still closes only on lock acquisition failure. No callback bag or raw DB access was added.
+
+`main.dart` retains Flutter binding setup, best-effort diagnostics creation, UI failure handler installation, and widget/UI composition. It calls the composition and passes the returned typed queue/store/vault/diagnostic/mode fields into the same `VentioClientApp`. This direction is one-way (`main.dart` → `src/app/app_composition.dart`); composition does not import main or the widget. Existing standalone foundation/startup assertions are preserved and remain `NOT_RUN`. `app_lifecycle.dart` remains a potential owner only for a cohesive lifecycle component demonstrated by source; this checkpoint does not split UI state/navigation.
+
+The factory boundary remains `src/local_data/sqlite_factory.dart`, with app-database helpers preserving platform selection, file paths and identity flags. No schema, open option, backend, route, restore or Host/standalone behavior changes are intended. C5 source delivery is still subject to the prohibited verification gate; all assertions remain `NOT_RUN`.
