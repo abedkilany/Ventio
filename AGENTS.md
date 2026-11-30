@@ -82,3 +82,12 @@ and Release build instructions.
   never as passed.
 - Preserve all mandatory acceptance, security, and data
   integrity requirements.
+
+## Owner directive — manual-only verification (2026-11-30)
+
+This latest directive overrides all earlier verification execution schedules.
+
+- Do not start automated or manual tests, regression suites, verification builds, or milestone gates without an explicit new instruction from the project owner.
+- Allow already-running GitHub Actions jobs to finish; do not cancel or rerun them.
+- GitHub verification workflows must not trigger on pushes, pull requests, merges, schedules, or completion of other workflows. Retain explicit `workflow_dispatch` entry points and reusable `workflow_call` helpers for owner-authorized manual execution only.
+- Do not treat unexecuted verification as passing. Preserve existing tests, evidence, acceptance criteria, and unresolved obligations. Do not change branch protection or bypass required reviews or checks.

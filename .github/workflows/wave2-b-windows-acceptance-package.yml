@@ -1,10 +1,7 @@
 name: Wave 2 B Windows Acceptance Package
 
+# Verification may only be initiated by an explicit manual dispatch.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_call:
     inputs:
       ci_run_scope:

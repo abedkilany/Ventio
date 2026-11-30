@@ -1,9 +1,6 @@
 name: Host Security Investigation
+# Verification may only be initiated by an explicit manual dispatch.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
   workflow_call:
     inputs:

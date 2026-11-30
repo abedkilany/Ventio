@@ -53,8 +53,7 @@ class WorkflowOptimizationTests(unittest.TestCase):
     def test_heavy_suites_are_conditioned_on_selector_outputs(self):
         for filename, contexts in REQUIRED_CONTEXTS.items():
             text = (WORKFLOWS / filename).read_text(encoding="utf-8")
-            self.assertRegex(text, r"(?m)^  push:\n    branches: \[main\]$")
-            self.assertRegex(text, r"(?m)^  pull_request:\n    branches: \[main\]$")
+            self.assertNotRegex(text, r"(?m)^  (push|pull_request|pull_request_target|schedule|workflow_run|repository_dispatch):")
             self.assertIn("  workflow_dispatch:\n", text)
             self.assertIn("  workflow_call:\n", text)
             self.assertRegex(text, rf"(?m)^name: {re.escape(WORKFLOW_NAMES[filename])}$")
