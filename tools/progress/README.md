@@ -24,6 +24,10 @@ The generator validates all 123 rows (Stage 000 plus original capability stages 
 
 The source package's imported snapshot was superseded by the Stage 000 closeout in `Report.md`. Historical evidence remains in `docs/history/Progress-2026-11-28.html` and `Report.md`.
 
+## Worker monitoring (WRMP)
+
+The lead reads each active mission's separate report branch using the [worker reporting protocol](../../docs/management/WORKER_REPORTING_PROTOCOL.md). Keep the mission/report branch URL, latest observed report commit/time, current unit, directive acknowledgement, open/resolved issues and next action in the worker record and activity history. Distinguish worker-reported delivery from centrally verified acceptance. Unknown or stale reports are not inferred progress. The central dashboard remains offline; remote collection is a lead operation, not automatic page refresh. Workers do not edit central files.
+
 ## Language boundary
 
 Product source, contracts, catalogs, and engineering reports remain subject to the English-language checks. The owner-facing Arabic RTL dashboard is intentionally distinct: only its exact source file, `tools/progress/progress-data.json`, is exempt from the script-language scans. JSON parsing and dashboard structure validation remain mandatory. No other report, fixture, or product path is exempt.

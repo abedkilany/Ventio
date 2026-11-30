@@ -9,6 +9,7 @@ Ventio is a native English-first platform for creating and running declarative b
 - [Architecture charter and code organization standard](docs/architecture/ARCHITECTURE_CHARTER.md)
 - [Architectural refactoring mission](docs/architecture/REFACTORING_PLAN.md)
 - [Deferred and batched verification policy](docs/verification/LOCAL_STAGE_VERIFICATION_POLICY.md)
+- [Worker reporting and monitoring protocol](docs/management/WORKER_REPORTING_PROTOCOL.md) · [mission templates](docs/management/README.md)
 - [Repository worker instructions](AGENTS.md)
 - [Development Control Center](Progress.html) · source data and generator: `tools/progress/`
 - [Historical Host-authoritative architecture](ARCHITECTURE_V1_2.md)

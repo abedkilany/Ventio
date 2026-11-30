@@ -23,6 +23,11 @@
 - Lead integrates at substantive dependency/ownership boundaries, earlier for shared migrations or public contracts; integration may remain unverified pending the authorized batch. Preserve test semantics and historical logs. Record NOT_RUN honestly. Only lead closes central stages after applicable integrated evidence. Owner alone gives final human acceptance.
 - Keep toolchain pins and LF Dart policy. Never commit generated build state, temporary databases, personal data, secrets or credentials. Preserve test isolation.
 
+## Mandatory worker reporting and directives
+
+- Follow `docs/management/WORKER_REPORTING_PROTOCOL.md` for every newly assigned mission from R003 onward. The lead initializes a separate report branch with mission, directives, worker report and decision log before launch. The worker reads the latest remote directions before each unit and at safe periodic boundaries, acknowledges directive IDs and publishes meaningful progress, issues, resolutions and heartbeats without waiting for routine approval.
+- Report commits are independent of work delivery; use an isolated report checkout or authorized file API and fast-forward updates to the assigned report branch only. Preserve single-writer file ownership, never push implementation via the report branch, and never trigger verification through reporting. Report remote access limitations honestly. Lead alone updates the central dashboard; activity is not acceptance.
+
 ## Verification execution
 
 - During implementation or planning, no tests, test runners, verification analyzers/format checks, verification builds or GitHub Actions dispatch. Do not restore automatic CI or trigger tests through push/PR/merge/schedule. Do not rerun successful unaffected work.
@@ -32,7 +37,7 @@
 
 ## Mandatory Development Control Center
 
-- Root `Progress.html` is the official owner-facing Arabic RTL, offline dashboard. Its source is `tools/progress/progress-data.json`. Lead updates central progress at meaningful task, blocker, delivery, integration, verification and closure events; workers maintain their own stage evidence only. Regenerate with `python .\tools\progress\build_dashboard.py` (documentation rendering, not application verification).
+- Root `Progress.html` is the official owner-facing Arabic RTL, offline dashboard. Its source is `tools/progress/progress-data.json`. Lead updates central progress at meaningful task, blocker, delivery, integration, verification and closure events; workers maintain their own stage evidence and assigned report branches only. Regenerate with `python .\tools\progress\build_dashboard.py` (documentation rendering, not application verification).
 - Record active task, acceptance trace, actual stage status, completed and pending work, exact commands/exits/counts, evidence, known limitations, current/resolved blockers, next action and Git identities. Use real ISO 8601 timestamps with offsets; use null for unknown facts. No fabricated results or inferred progress.
 - Keep S000 separate from 99 local and 23 deferred counts. Only verified stages with mandatory passing evidence count as accepted progress. Implementation delivered/test pending is not verified; preserve previous evidence and reopen invalidated checks. Do not add artificial roadmap stages for refactoring.
 - Store stage evidence under `docs/evidence/stageNNN/<date>/`; architectural planning/refactor records under `docs/architecture/` and mission evidence under `docs/evidence/`. Keep historical evidence unchanged; never include production data or disposable worktree contents.
