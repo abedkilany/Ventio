@@ -2,7 +2,8 @@
 param(
     [switch]$VerifyFailurePropagation,
     [switch]$WindowsCloudOnly,
-    [string]$EvidenceRoot
+    [Alias('EvidenceRoot')]
+    [string]$RequestedEvidenceRoot
 )
 
 Set-StrictMode -Version Latest
@@ -949,7 +950,7 @@ function Update-FinalTotals {
     Write-Summary
 }
 
-Initialize-Evidence -RequestedRoot $EvidenceRoot
+Initialize-Evidence -RequestedRoot $RequestedEvidenceRoot
 
 try {
     if ($VerifyFailurePropagation) {
@@ -1063,4 +1064,4 @@ finally {
 
 Write-Output "Verification summary: $script:SummaryPath"
 Write-Output "Verification status: $($script:Summary.status); exit=$($script:Summary.exitCode); pass=$($script:Summary.totals.passed) fail=$($script:Summary.totals.failed) skip=$($script:Summary.totals.skipped)"
-exit [int]$script:Summary.exitCode
+Write-Host ($script:Summary.failedTests | ConvertTo-Json -Depth 10); exit [int]$script:Summary.exitCode
