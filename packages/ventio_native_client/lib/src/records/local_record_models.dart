@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+const localRecordsTableName = 'local_extension_records';
+
 class RecordScope {
   const RecordScope({
     required this.organizationId,

@@ -457,7 +457,7 @@ extension _LocalStoreLifecycleOperations on LocalExtensionStore {
           )).map(Map<String, Object?>.from).toList(growable: false),
         };
         final recoveryJson = canonicalJson(recoverySnapshot);
-        updateRecoveryId = _newLocalIdentityId();
+        updateRecoveryId = _identity.newLocalIdentityId();
         await transaction.insert(_updateRecoveryTable, {
           'recovery_id': updateRecoveryId,
           'module_id': moduleId,

@@ -334,6 +334,7 @@ class LocalSchemaRepository implements LocalSchemaReadPort {
     }
   }
 
+  @override
   void validatePayload(
     DocTypeDefinition definition,
     Map<String, dynamic> values, {
@@ -357,6 +358,7 @@ class LocalSchemaRepository implements LocalSchemaReadPort {
     }
   }
 
+  @override
   List<DocTypeMigration> migrationPath(
     DocTypeDefinition definition, {
     required int fromVersion,

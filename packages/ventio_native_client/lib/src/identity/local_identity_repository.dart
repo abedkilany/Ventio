@@ -67,9 +67,14 @@ abstract interface class LocalIdentityStorePort {
   void requireLocalPermission(String permission);
 }
 
+abstract interface class LocalIdentityGenerationPort {
+  String newLocalIdentityId();
+}
+
 /// Owns local workspace identity SQL and the per-store in-memory session.
 /// It shares the application's transaction coordinator and never opens a DB.
-class LocalIdentityRepository implements LocalIdentityStorePort {
+class LocalIdentityRepository
+    implements LocalIdentityStorePort, LocalIdentityGenerationPort {
   LocalIdentityRepository({
     required LocalStoreTransactionBoundary transactions,
     required bool enforceIdentity,
@@ -83,6 +88,8 @@ class LocalIdentityRepository implements LocalIdentityStorePort {
   final bool _enforceIdentity;
   final Object _sessionToken = Object();
   LocalWorkspaceSession? _localSession;
+
+  String newLocalIdentityId() => _newLocalIdentityId();
 
   @override
   Future<LocalWorkspaceInfo?> getLocalWorkspaceInfo() async {

@@ -40,6 +40,18 @@ No query, SQL, column, ordering, executor, authorization, transaction, serializa
 
 These three methods are thinly forwarded by `LocalExtensionStore`; their old part declarations were removed. Rich schema-aware CRUD, hierarchy, Host projection, pending, amendment, deletion and conflict operations still use the original facade library and transaction paths. `getRecord`/`listRecords`, `createRecord`/`updateRecord`, numbering and relationships have not yet reached independent owners, so C4 remains incomplete. The preserved assertions remain the existing extension-store, attachment, transaction-safety, relationship and numbering tests; all are `NOT_RUN`.
 
+### D-005.3 record-data port implementation
+
+`LocalRecordDataPort` now lives in `src/local_data/local_store_contracts.dart`; the concrete `LocalRecordRepository` implements it and is wired once by `LocalExtensionStore` as `_recordData`. It depends on `LocalStoreTransactionBoundary`, `LocalIdentityStorePort` (for canonical ID generation), and `LocalSchemaReadPort` (for migration policy), with no concrete facade/schema import and no retained executor.
+
+Composition graph: `LocalExtensionStore` creates `LocalSchemaRepository`, assigns that instance to `LocalSchemaReadPort _schemaReads`, then creates `LocalRecordRepository(transactions: _transactions, identity: _identity, schema: _schemaReads)` and stores only the `LocalRecordDataPort` interface. Existing facade/part methods retain their signatures and forward `countRecords`, `listUnqueuedRecords`, attachment presence, row decoding, child identity assignment and record migration to this port. Lifecycle migration callers pass their current transaction through the facade adapter.
+
+Current port signatures include attachment-active/read-unqueue/count projections, `decodeRecordRow(Map<String,Object?>)`, `assignChildRowIdentities(DocTypeDefinition, values, {existingValues})`, and `migrateLocalRecords(DatabaseExecutor, {previousDefinition,nextDefinition,now})`. The former facade implementations of child identity assignment and migration are now thin forwards. Migration's exact query selects `record_id,data_json,schema_version,revision,pending_command_id,authority_state` by module and DocType; the same caller executor performs updates to data/schema version/revision/authority/conflict/update time. It preserves `MIGRATION_PENDING_COMMANDS`, migration transformation/checksum/validation errors, host-accepted-to-conflict transition, and per-record revision increment only on transformed JSON. Lifecycle still calls it within its existing caller transaction; no independent commit.
+
+`decodeRecordRow` delegates to the single canonical DTO `LocalExtensionRecord.fromRow` in `local_record_models.dart`; existing facade and record-part row projections now use the port. `assignChildRowIdentities` owns the prior content-match/reorder/ambiguity checks and uses the identity port's same UUIDv4 generation helper; no values or row identities are changed by an added transaction. `stage011_child_tables_test.dart` now also asserts generated child identity UUIDv4 shape, while existing reorder/reopen/rollback assertions remain; the schema-migration and stage011 tests are `NOT_RUN`.
+
+The old `_countUsingExecutor` defect is fixed: public `countRecords` keeps `ensureOpen` and `platform.records.read` before calling `withDatabaseExecutor`, then invokes `countUsingExecutor` with that callback's `DatabaseExecutor`. Removal-impact counts still pass their original transaction executor through the existing static helper.
+
 ## D-004 remaining C4 ownership dependencies
 
 | Required owner/operations | Exact current coupling | Safe transaction/authorization rule | Mapped assertions |

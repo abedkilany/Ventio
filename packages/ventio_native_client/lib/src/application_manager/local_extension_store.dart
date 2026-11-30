@@ -37,7 +37,7 @@ part 'local_data/local_numbering.part.dart';
 const _extensionsTable = localExtensionsTableName;
 const _docTypesTable = localDocTypesTableName;
 const _customFieldsJsonColumn = localCustomFieldsJsonColumn;
-const _recordsTable = 'local_extension_records';
+const _recordsTable = localRecordsTableName;
 const _hostProfileTable = 'local_host_profile';
 const _hostRecordDenialsTable = 'local_host_record_read_denials';
 const _hostFieldPermissionsTable = 'local_host_field_permissions';
@@ -254,9 +254,11 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       catalog: _catalog,
       clock: clock,
     );
-    _records = LocalRecordRepository(
+    _recordData = LocalRecordRepository(
       transactions: _transactions,
       identity: _identity,
+      identityIds: _identity,
+      schema: _schemaReads,
     );
   }
 
@@ -271,7 +273,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   late final LocalApplicationLifecycleRepository _lifecycle;
   late final LocalSchemaRepository _schema;
   late final LocalSchemaReadPort _schemaReads;
-  late final LocalRecordRepository _records;
+  late final LocalRecordDataPort _recordData;
   final LocalPackageMetadataRepository _packageMetadata =
       const LocalPackageMetadataRepository();
 
@@ -371,7 +373,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     required String moduleId,
     required String docTypeName,
     required String recordId,
-  }) => _records.hasActiveLocalRecordForAttachments(
+  }) => _recordData.hasActiveLocalRecordForAttachments(
     moduleId: moduleId,
     docTypeName: docTypeName,
     recordId: recordId,
@@ -380,9 +382,9 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   Future<List<LocalExtensionRecord>> listUnqueuedRecords({
     required RecordScope scope,
     int limit = 1000,
-  }) => _records.listUnqueuedRecords(scope: scope, limit: limit);
+  }) => _recordData.listUnqueuedRecords(scope: scope, limit: limit);
 
-  Future<int> countRecords(String moduleId) => _records.countRecords(moduleId);
+  Future<int> countRecords(String moduleId) => _recordData.countRecords(moduleId);
 
   Future<Map<String, dynamic>> exportLocalPackage(String moduleId) async =>
       _packageMetadata.seal(await exportBundle(moduleId));
@@ -959,7 +961,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
               identity.isEmpty ||
               identity.length > 64 ||
               !seen.add(identity)) {
-            row[childRowIdentityKey] = _newLocalIdentityId();
+            row[childRowIdentityKey] = _identity.newLocalIdentityId();
             seen.add(row[childRowIdentityKey]! as String);
             changed = true;
           }
@@ -981,117 +983,11 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     DocTypeDefinition definition,
     Map<String, dynamic> values, {
     Map<String, dynamic>? existingValues,
-  }) {
-    final result = Map<String, dynamic>.of(values);
-    for (final field in definition.fields) {
-      if (field.childDocType == null || result[field.name] is! List) continue;
-      final rows = (result[field.name] as List)
-          .map((raw) => Map<String, dynamic>.from(raw as Map))
-          .toList(growable: false);
-      final priorRows = existingValues?[field.name] is List
-          ? (existingValues![field.name] as List)
-                .map((raw) => raw is Map ? raw[childRowIdentityKey] : null)
-                .toList(growable: false)
-          : const <Object?>[];
-      final existingRows = priorRows.whereType<String>().toSet();
-      final explicitIdentities = rows
-          .map((row) => row[childRowIdentityKey])
-          .whereType<String>()
-          .toSet();
-      final contentMatches = <int, int>{};
-      final matchedPriorIndexes = <int>{};
-      String contentKey(Map<String, dynamic> row) => canonicalJson({
-        for (final childField in field.childDocType!.fields)
-          if (childField.calculation == null &&
-              row.containsKey(childField.name))
-            childField.name: row[childField.name],
-      });
-
-      if (existingValues != null) {
-        for (var index = 0; index < rows.length; index++) {
-          if (rows[index][childRowIdentityKey] != null) continue;
-          final incomingKey = contentKey(rows[index]);
-          final candidates = <int>[];
-          for (
-            var priorIndex = 0;
-            priorIndex < priorRows.length;
-            priorIndex++
-          ) {
-            final rawPrior = (existingValues[field.name] as List)[priorIndex];
-            if (rawPrior is! Map) continue;
-            final prior = Map<String, dynamic>.from(rawPrior);
-            if (contentKey(prior) == incomingKey) candidates.add(priorIndex);
-          }
-          if (candidates.length > 1 ||
-              (candidates.length == 1 &&
-                  (matchedPriorIndexes.contains(candidates.single) ||
-                      explicitIdentities.contains(
-                        priorRows[candidates.single],
-                      )))) {
-            throw const ExtensionStoreException(
-              'AMBIGUOUS_CHILD_ROW_IDENTITY',
-              'Supply child row identities when an update cannot identify retained rows safely.',
-            );
-          }
-          if (candidates.length == 1) {
-            contentMatches[index] = candidates.single;
-            matchedPriorIndexes.add(candidates.single);
-          }
-        }
-      }
-      final seen = <String>{};
-      for (var index = 0; index < rows.length; index++) {
-        final row = rows[index];
-        final supplied = row[childRowIdentityKey];
-        if (existingValues == null) {
-          if (supplied != null) {
-            throw const ExtensionStoreException(
-              'INVALID_CHILD_ROW_IDENTITY',
-              'Child row identities are assigned by the local store.',
-            );
-          }
-          row[childRowIdentityKey] = _newLocalIdentityId();
-        } else if (supplied == null) {
-          // Match unchanged rows by their declared data fields so a reorder
-          // does not transfer identity by position. A positional fallback is
-          // safe only when no other row was matched into that slot.
-          final matchedIndex = contentMatches[index];
-          final positionalIndex =
-              rows.length == priorRows.length &&
-                  index < priorRows.length &&
-                  !matchedPriorIndexes.contains(index)
-              ? index
-              : null;
-          final priorIndex = matchedIndex ?? positionalIndex;
-          final prior = priorIndex == null ? null : priorRows[priorIndex];
-          if (prior is String &&
-              !explicitIdentities.contains(prior) &&
-              seen.add(prior)) {
-            row[childRowIdentityKey] = prior;
-          } else {
-            row[childRowIdentityKey] = _newLocalIdentityId();
-          }
-        } else if (supplied is! String ||
-            !existingRows.contains(supplied) ||
-            !seen.add(supplied)) {
-          throw const ExtensionStoreException(
-            'INVALID_CHILD_ROW_IDENTITY',
-            'A child row identity is invalid for this parent and table.',
-          );
-        }
-        if (row[childRowIdentityKey] case final String identity) {
-          if (!seen.add(identity) && existingValues == null) {
-            throw const ExtensionStoreException(
-              'INVALID_CHILD_ROW_IDENTITY',
-              'Child row identities must be unique.',
-            );
-          }
-        }
-      }
-      result[field.name] = rows;
-    }
-    return result;
-  }
+  }) => _recordData.assignChildRowIdentities(
+    definition,
+    values,
+    existingValues: existingValues,
+  );
 
   /// Serializes a workspace backup against every local application write.
   /// The callback must be short-lived, read-only with respect to the live
@@ -3123,7 +3019,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
           'The cancelled source is not available in this scope.',
         );
       }
-      final source = LocalExtensionRecord.fromRow(sourceRows.single);
+      final source = _recordData.decodeRecordRow(sourceRows.single);
       if (source.hostRevision != expectedSourceRevision ||
           source.documentStatus != 2) {
         throw const ExtensionStoreException(
@@ -3147,7 +3043,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
         limit: 1,
       );
       if (existingCopy.isNotEmpty) {
-        final copy = LocalExtensionRecord.fromRow(existingCopy.single);
+        final copy = _recordData.decodeRecordRow(existingCopy.single);
         final linkMatches = copy.values[linkField] == sourceRecordId;
         final commandMatches = copy.pendingCommandId == commandId;
         final terminalState = {
@@ -3406,7 +3302,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       limit: 1,
     );
     if (rows.isEmpty) return;
-    final current = LocalExtensionRecord.fromRow(rows.single);
+    final current = _recordData.decodeRecordRow(rows.single);
     if (receipt.status == 'ACCEPTED') {
       final hostRevision = receipt.hostRevision;
       if (hostRevision == null || hostRevision < 1) {
@@ -3546,7 +3442,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
         }, conflictAlgorithm: ConflictAlgorithm.replace);
       }
       for (final row in rows) {
-        final record = LocalExtensionRecord.fromRow(row);
+        final record = _recordData.decodeRecordRow(row);
         final visibleValues = Map<String, dynamic>.of(record.values)
           ..removeWhere((field, _) => !readable.contains(field));
         Map<String, dynamic>? visibleConflict;
@@ -3653,7 +3549,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
         limit: 1,
       );
       if (rows.isNotEmpty) {
-        final current = LocalExtensionRecord.fromRow(rows.single);
+        final current = _recordData.decodeRecordRow(rows.single);
         if (current.authorityState == 'CONFLICT') {
           if (revision >= (current.conflictRevision ?? 0) &&
               revision >= (current.hostRevision ?? 0)) {
@@ -3755,7 +3651,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       if (rows.isEmpty) {
         throw StateError('Record is not available in this scope.');
       }
-      final current = LocalExtensionRecord.fromRow(rows.single);
+      final current = _recordData.decodeRecordRow(rows.single);
       final values = current.conflictValues;
       final hostRevision = current.conflictRevision;
       if (current.authorityState != 'CONFLICT' ||
@@ -3971,89 +3867,12 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     required DocTypeDefinition previousDefinition,
     required DocTypeDefinition nextDefinition,
     required String now,
-  }) async {
-    final rows = await executor.query(
-      _recordsTable,
-      columns: const [
-        'record_id',
-        'data_json',
-        'schema_version',
-        'revision',
-        'pending_command_id',
-        'authority_state',
-      ],
-      where: 'module_id = ? AND doctype_name = ?',
-      whereArgs: [previousDefinition.moduleId, previousDefinition.name],
-    );
-    final migratedCounts = <int, int>{};
-    final migrationPath = _migrationPath(
-      nextDefinition,
-      fromVersion: previousDefinition.schemaVersion,
-      toVersion: nextDefinition.schemaVersion,
-    );
-    final hasTransformations = nextDefinition.migrations.any(
-      (migration) => migration.steps.isNotEmpty,
-    );
-    if (hasTransformations &&
-        rows.any(
-          (row) =>
-              row['pending_command_id'] != null ||
-              const {
-                'PENDING',
-                'CONFLICT',
-                'REJECTED',
-              }.contains(row['authority_state']),
-        )) {
-      throw const ExtensionStoreException(
-        'MIGRATION_PENDING_COMMANDS',
-        'Resolve pending, conflicted, or rejected Host commands before applying a data migration.',
-      );
-    }
-
-    for (final row in rows) {
-      final fromVersion = row['schema_version']! as int;
-      for (final migration in migrationPath) {
-        if (fromVersion <= migration.fromVersion) {
-          migratedCounts.update(
-            migration.fromVersion,
-            (count) => count + 1,
-            ifAbsent: () => 1,
-          );
-        }
-      }
-      Map<String, dynamic> values;
-      try {
-        values = applyDocTypeMigrations(
-          _decodeMap(row['data_json']),
-          nextDefinition.migrations,
-          fromVersion: fromVersion,
-          toVersion: nextDefinition.schemaVersion,
-        );
-      } on ContractError catch (error) {
-        throw ExtensionStoreException(error.code, error.details);
-      }
-      _validatePayload(nextDefinition, values);
-      final transformed = canonicalJson(values) != row['data_json'];
-      await executor.update(
-        _recordsTable,
-        {
-          'data_json': canonicalJson(values),
-          'schema_version': nextDefinition.schemaVersion,
-          if (transformed) 'revision': (row['revision']! as int) + 1,
-          if (transformed && row['authority_state'] == 'HOST_ACCEPTED')
-            'authority_state': 'CONFLICT',
-          if (transformed && row['authority_state'] == 'HOST_ACCEPTED')
-            'conflict_revision': null,
-          if (transformed && row['authority_state'] == 'HOST_ACCEPTED')
-            'conflict_data_json': null,
-          'updated_at_utc': now,
-        },
-        where: 'record_id = ?',
-        whereArgs: [row['record_id']],
-      );
-    }
-    return migratedCounts;
-  }
+  }) => _recordData.migrateLocalRecords(
+    executor,
+    previousDefinition: previousDefinition,
+    nextDefinition: nextDefinition,
+    now: now,
+  );
 
   Future<void> _validateDependencyTargets(
     DatabaseExecutor executor,

@@ -194,7 +194,7 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
       if (rows.isEmpty) {
         throw StateError('Record is not available in this scope.');
       }
-      final current = LocalExtensionRecord.fromRow(rows.single);
+      final current = _recordData.decodeRecordRow(rows.single);
       if (current.pendingCommandId != null) {
         throw const ExtensionStoreException(
           'RECORD_COMMAND_PENDING',
@@ -385,7 +385,7 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
       limit: 1,
     );
     if (rows.isEmpty) return null;
-    return LocalExtensionRecord.fromRow(rows.single);
+    return _recordData.decodeRecordRow(rows.single);
   }
 
   /// Used by the attachment cleanup journal after a record has been
@@ -513,7 +513,7 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
         LIMIT ?''', parameters);
     final records = rows
         .map((row) {
-          final record = LocalExtensionRecord.fromRow(row);
+          final record = _recordData.decodeRecordRow(row);
           final recordReadableFields = readableFields ?? accessibleFields;
           final visibleValues = Map<String, dynamic>.of(record.values)
             ..removeWhere((field, _) => !recordReadableFields.contains(field));
@@ -562,7 +562,7 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
       orderBy: 'updated_at_utc ASC, record_id ASC',
       limit: limit,
     );
-    return List.unmodifiable(rows.map(LocalExtensionRecord.fromRow));
+    return List.unmodifiable(rows.map(_recordData.decodeRecordRow));
   }
 
   void _requireOperation(DocTypeDefinition definition, String operation) {
@@ -840,7 +840,7 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
       for (final id in descendants)
         if (byId[id] case final row?)
           _projectHierarchyRecord(
-            LocalExtensionRecord.fromRow(row),
+            _recordData.decodeRecordRow(row),
             visibleFields,
           ),
     ]);
@@ -869,9 +869,9 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
     }
     final parents = await _loadHierarchyParents(_database, definition, scope);
     _validateHierarchyGraph(parents, hierarchy);
-    var candidateId = currentRecordId ?? _newLocalIdentityId();
+    var candidateId = currentRecordId ?? _identity.newLocalIdentityId();
     while (currentRecordId == null && parents.containsKey(candidateId)) {
-      candidateId = _newLocalIdentityId();
+      candidateId = _identity.newLocalIdentityId();
     }
     final records = await listRecords(
       moduleId: moduleId,
