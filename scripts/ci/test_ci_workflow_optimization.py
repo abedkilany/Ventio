@@ -63,9 +63,16 @@ class WorkflowOptimizationTests(unittest.TestCase):
             )
             for context in contexts:
                 suite = context + "-suite"
+                if filename == "wave2-b-windows-acceptance-package.yml":
+                    condition = re.escape(
+                        "${{ needs.select-changes.outputs.run_windows_acceptance_package == 'true' "
+                        "&& github.event_name == 'workflow_dispatch' && inputs.final_release == true }}"
+                    )
+                else:
+                    condition = r"needs\.select-changes\.outputs\.run_[a-z_]+ == 'true'"
                 self.assertRegex(
                     text,
-                    rf"(?m)^  {re.escape(suite)}:\n    needs: select-changes\n(?:    # .*\n)?    if: needs\.select-changes\.outputs\.run_[a-z_]+ == 'true'$",
+                    rf"(?m)^  {re.escape(suite)}:\n    needs: select-changes\n(?:    # .*\n)?    if: {condition}$",
                 )
             self.assertIn("uses: ./.github/workflows/ci-change-selector.yml", text)
             self.assertNotRegex(text, r"(?m)^    paths:\s*$")
