@@ -116,12 +116,35 @@ jobs:
         run: |
           dart format --output=none --set-exit-if-changed lib test integration_test
           flutter analyze
-      - name: Test Extension Builder, local data engine and command queue
-        working-directory: packages/ventio_native_client
-        run: flutter test --reporter expanded
-      - name: Run native Windows Extension Builder acceptance
-        working-directory: packages/ventio_native_client
-        run: flutter test integration_test/application_builder/extension_builder_app_test.dart -d windows --no-pub --reporter expanded
+      - name: Run isolated Windows Native Client, SQLite and Builder acceptance
+        id: native-verification
+        shell: pwsh
+        run: |
+          # Match the successful Windows Cloud Verification isolation contract.
+          # Use a fresh runner-owned parent instead of the inherited TEMP alias.
+          $testParent = Join-Path $env:RUNNER_TEMP "ventio-native-temp-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          if (Test-Path -LiteralPath $testParent) { throw 'Unexpected pre-existing native test temp parent.' }
+          New-Item -ItemType Directory -Path $testParent | Out-Null
+          Write-Host "Inherited TEMP=$env:TEMP; TMP=$env:TMP; RUNNER_TEMP=$env:RUNNER_TEMP"
+          Get-Item -LiteralPath $testParent | Select-Object FullName, Attributes, LinkType, Target | Format-List
+          $env:TEMP = $testParent
+          $env:TMP = $testParent
+          $evidence = Join-Path $env:RUNNER_TEMP "ventio-native-evidence-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          @(
+            "testedCommit=$(git rev-parse HEAD)",
+            "runnerImage=$env:ImageOS $env:ImageVersion",
+            "testTempParent=$testParent"
+          ) | Set-Content -LiteralPath (Join-Path $evidence 'run-metadata.txt') -Encoding utf8
+          ./tools/verification/Invoke-LocalWindowsVerification.ps1 -WindowsCloudOnly -Operation full-regression -EvidenceRoot $evidence
+      - name: Upload isolated Windows verification evidence
+        if: ${{ always() && (steps.native-verification.outcome == 'success' || steps.native-verification.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ventio-native-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ventio-native-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 30
       - name: Build Windows desktop app
         working-directory: packages/ventio_native_client
         run: flutter build windows --debug
