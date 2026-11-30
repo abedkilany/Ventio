@@ -1,0 +1,87 @@
+name: Windows Cloud Verification through S036
+
+on:
+  push:
+    branches: [codex/windows-cloud-verification-s036]
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Run infrastructure preflight or Windows acceptance
+        type: choice
+        options: [preflight, verify]
+        default: preflight
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-cloud-verification-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Set up Flutter 3.44.1 and Dart 3.12.1
+        uses: subosito/flutter-action@v2.15.0
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+          pub-cache: true
+      - name: Confirm hosted Windows toolchain
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          flutter --version --machine
+          dart --version
+          if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw "Expected Windows x64 runner; got $env:PROCESSOR_ARCHITECTURE" }
+      - name: Prepare Native Client Windows runner
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.operation == 'verify' }}
+        run: ./scripts/prepare_native_client_platforms.ps1
+      - name: Set isolated evidence directory
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.operation == 'verify' }}
+        run: |
+          $evidence = Join-Path $env:RUNNER_TEMP "ventio-windows-evidence-$env:GITHUB_RUN_ID"
+          "VENTIO_WINDOWS_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          New-Item -ItemType Directory -Path $evidence -Force | Out-Null
+          @(
+            "workflowRun=$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID",
+            "testedCommit=$(git rev-parse HEAD)",
+            "workflowRef=$env:GITHUB_REF",
+            "runnerImage=$env:ImageOS $env:ImageVersion"
+          ) | Set-Content -LiteralPath (Join-Path $evidence 'run-metadata.txt')
+      - name: Resolve pinned Flutter dependencies
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.operation == 'verify' }}
+        working-directory: packages/ventio_native_client
+        run: flutter pub get --enforce-lockfile
+      - name: Run focused Windows cloud acceptance
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.operation == 'verify' }}
+        run: |
+          ./tools/verification/Invoke-LocalWindowsVerification.ps1 -WindowsCloudOnly -EvidenceRoot $env:VENTIO_WINDOWS_EVIDENCE
+      - name: Collect verification evidence and Release payload
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.operation == 'verify' }}
+        run: |
+          $bundle = Join-Path $env:RUNNER_TEMP "ventio-windows-artifacts-$env:GITHUB_RUN_ID"
+          New-Item -ItemType Directory -Path $bundle -Force | Out-Null
+          if ($env:VENTIO_WINDOWS_EVIDENCE -and (Test-Path $env:VENTIO_WINDOWS_EVIDENCE)) {
+            Copy-Item $env:VENTIO_WINDOWS_EVIDENCE (Join-Path $bundle 'evidence') -Recurse -Force
+          }
+          $release = 'packages/ventio_native_client/build/windows/x64/runner/Release'
+          if (Test-Path $release) { Copy-Item $release (Join-Path $bundle 'Ventio-Windows-Release') -Recurse -Force }
+          "VENTIO_WINDOWS_ARTIFACT_BUNDLE=$bundle" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Upload evidence and Windows Release
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.operation == 'verify' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ventio-windows-verification-${{ github.run_id }}
+          path: ${{ runner.temp }}/ventio-windows-artifacts-${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 30
