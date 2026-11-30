@@ -46,3 +46,14 @@ Lead review was source-only, not exhaustive; no test, analyzer, build or workflo
 | R003-L18 | Preserve C5 nonvisual startup composition and current widget/navigation ownership; no forced UI relocation. Reconcile remaining composition dependencies after C3/C4, documenting why app_lifecycle.dart is or is not needed. | A-002 requires cohesive ownership, not empty modules or arbitrary splits; startup now has an explicit composition owner. | Conditional source-design disposition |
 
 No runtime verification, acceptance credit, merge, or new product scope authorized. Existing worker reports remain untouched. Lead review is targeted rather than exhaustive.
+
+
+## D-005 final source handoff review — 2026-12-01T00:16:47+02:00
+
+| ID | Decision | Rationale | Status |
+| --- | --- | --- | --- |
+| R003-L19 | Acknowledge delivery of the remaining C3/C4 independent owners at d9501f54d29ae691685a406e3f96ee9847de9c1c; do not yet freeze R003 or release R004. | Remote head and source review confirm lifecycle and schema operations extraction; source references still need correction. | Delivered, review pending |
+| R003-L20 | Correct missing LocalSchemaRepository import and undefined localExtensionUpdateRecoveryTableName in application_lifecycle_repository.dart; missing localRecordsTableName import in local_schema_operations_repository.dart. Reuse canonical existing table literals and model imports, with no schema change. | Direct source inspection: new repositories do not import these defining libraries; recovery table literal currently exists privately in the facade. | Open source correction |
+| R003-L21 | Restrict remaining work to targeted source-reference/compatibility corrections and final ownership reconciliation; do not redo extraction. No verification, R004, merge or roadmap acceptance. | Maintain deferred verification policy and avoid repetitive refactoring. | Binding |
+
+Source-only targeted review, not exhaustive; no compiler, analyzer, test or build was run. Existing acceptance obligations remain open.
