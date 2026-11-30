@@ -257,24 +257,30 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       schema: _schemaReads,
       clock: clock,
     );
-    _lifecycle = LocalApplicationLifecycleRepository(
-      transactions: _transactions,
-      identity: _identity,
-      catalog: _catalog,
-      clock: clock,
-    );
-    _recordData = LocalRecordRepository(
+    final recordRepository = LocalRecordRepository(
       transactions: _transactions,
       identity: _identity,
       identityIds: _identity,
       schema: _schemaReads,
       enforceLocalIdentity: enforceLocalIdentity,
+      numbering: _numbering,
+      clock: clock,
     );
+    _recordData = recordRepository;
+    _recordOperations = recordRepository;
     _relationships = LocalRelationshipRepository(
       transactions: _transactions,
       identity: _identity,
       schema: _schemaReads,
       records: _recordData,
+      clock: clock,
+    );
+    _lifecycle = LocalApplicationLifecycleRepository(
+      transactions: _transactions,
+      identity: _identity,
+      catalog: _catalog,
+      records: _recordData,
+      numbering: _numbering,
       clock: clock,
     );
   }
@@ -292,6 +298,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   late final LocalSchemaReadPort _schemaReads;
   late final LocalNumberingPort _numbering;
   late final LocalRecordDataPort _recordData;
+  late final LocalRecordOperationsPort _recordOperations;
   late final LocalRelationshipPort _relationships;
   final LocalPackageMetadataRepository _packageMetadata =
       const LocalPackageMetadataRepository();
@@ -405,6 +412,76 @@ class LocalExtensionStore implements LocalIdentityStorePort {
 
   Future<int> countRecords(String moduleId) => _recordData.countRecords(moduleId);
 
+  Future<LocalExtensionRecord> createRecord({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    required Map<String, dynamic> values,
+    required String recordId,
+    Iterable<String>? readableFields,
+    Iterable<String>? writableFields,
+    Iterable<String>? creatableFields,
+  }) => _recordOperations.createRecord(
+    moduleId: moduleId, docTypeName: docTypeName, scope: scope,
+    values: values, recordId: recordId, readableFields: readableFields,
+    writableFields: writableFields, creatableFields: creatableFields,
+  );
+
+  Future<LocalExtensionRecord> updateRecord({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    required int expectedRevision,
+    required Map<String, dynamic> values,
+    Iterable<String>? readableFields,
+    Iterable<String>? writableFields,
+    Iterable<String>? creatableFields,
+  }) => _recordOperations.updateRecord(
+    moduleId: moduleId, docTypeName: docTypeName, recordId: recordId,
+    scope: scope, expectedRevision: expectedRevision, values: values,
+    readableFields: readableFields, writableFields: writableFields,
+    creatableFields: creatableFields,
+  );
+
+  Future<List<LocalExtensionRecord>> getHierarchyDescendants({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    Set<String>? readableFields,
+  }) => _recordOperations.getHierarchyDescendants(
+    moduleId: moduleId, docTypeName: docTypeName, recordId: recordId,
+    scope: scope, readableFields: readableFields,
+  );
+
+  Future<List<LocalExtensionRecord>> listHierarchyParentCandidates({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String? currentRecordId,
+  }) => _recordOperations.listHierarchyParentCandidates(
+    moduleId: moduleId, docTypeName: docTypeName, scope: scope,
+    currentRecordId: currentRecordId,
+  );
+
+  Future<void> _validateExistingUniqueConstraints(
+    Transaction transaction,
+    DocTypeDefinition definition,
+  ) => _recordData.validateExistingUniqueConstraints(transaction, definition);
+
+  Future<void> _validateReferences(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+    Map<String, dynamic> values,
+    RecordScope scope,
+  ) => _recordData.validateReferences(executor, definition, values, scope);
+
+  Future<void> _validateStoredHierarchyGraph(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+  ) => _recordData.validateStoredHierarchyGraph(executor, definition);
+
   Future<List<LocalExtensionRecord>> listRecords({
     required String moduleId,
     required String docTypeName,
@@ -416,7 +493,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     bool ascending = true,
     int limit = 200,
     Set<String>? readableFields,
-  }) => _recordData.listRecords(
+  }) => _recordOperations.listRecords(
     moduleId: moduleId, docTypeName: docTypeName, scope: scope,
     search: search, filterField: filterField, filterContains: filterContains,
     sortField: sortField, ascending: ascending, limit: limit,
@@ -2828,64 +2905,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     });
   }
 
-  Future<void> activate(String moduleId) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
-    await _runLocalWriteTransaction((transaction) async {
-      final module = await transaction.query(
-        _extensionsTable,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-        limit: 1,
-      );
-      if (module.isEmpty) throw StateError('Unknown extension: $moduleId');
-      final extension = LocalExtension.fromRow(module.single);
-      if (!extension.isInstalled) {
-        throw const ExtensionStoreException(
-          'APPLICATION_UNINSTALLED',
-          'Import the local package to reinstall this application before activation.',
-        );
-      }
-      await _validateDependenciesActive(transaction, extension.dependencies);
-      final definitions = await transaction.query(
-        _docTypesTable,
-        columns: const ['metadata_json'],
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-      if (definitions.isEmpty) {
-        throw const ExtensionStoreException(
-          'EMPTY_EXTENSION',
-          'Add at least one DocType before activating this extension.',
-        );
-      }
-      for (final row in definitions) {
-        final definition = DocTypeDefinition.fromJson(
-          _decodeMap(row['metadata_json']),
-        );
-        await _validateExistingUniqueConstraints(transaction, definition);
-        await _validateStoredHierarchyGraph(transaction, definition);
-        if (definition.namingSeries != null) {
-          await _numbering.validateNumberingHistory(
-            transaction,
-            series: definition.namingSeries!,
-            moduleId: definition.moduleId,
-            docTypeName: definition.name,
-          );
-          await _numbering.validateExistingNumberingRecords(transaction, definition);
-        }
-      }
-      await transaction.update(
-        _extensionsTable,
-        {
-          'state': ExtensionState.active.databaseValue,
-          'updated_at_utc': _now(),
-        },
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-    });
-  }
+  Future<void> activate(String moduleId) => _lifecycle.activate(moduleId);
 
   Future<void> remove(String moduleId) async {
     _ensureOpen();

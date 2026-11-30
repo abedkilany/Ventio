@@ -73,20 +73,24 @@ abstract interface class LocalRecordDataPort {
     int limit = 1000,
   });
 
-  Future<int> countRecords(String moduleId);
+  Future<void> validateExistingUniqueConstraints(
+    Transaction transaction,
+    DocTypeDefinition definition,
+  );
 
-  Future<List<LocalExtensionRecord>> listRecords({
-    required String moduleId,
-    required String docTypeName,
-    required RecordScope scope,
-    String search = '',
-    String? filterField,
-    String filterContains = '',
-    String? sortField,
-    bool ascending = true,
-    int limit = 200,
-    Set<String>? readableFields,
-  });
+  Future<void> validateReferences(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+    Map<String, dynamic> values,
+    RecordScope scope,
+  );
+
+  Future<void> validateStoredHierarchyGraph(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+  );
+
+  Future<int> countRecords(String moduleId);
 
   LocalExtensionRecord decodeRecordRow(Map<String, Object?> row);
 
@@ -102,6 +106,63 @@ abstract interface class LocalRecordDataPort {
     required DocTypeDefinition nextDefinition,
     required String now,
   });
+}
+
+
+/// Public record use cases with their original authorization and transaction
+/// semantics. Low-level executor-scoped data remains on LocalRecordDataPort.
+abstract interface class LocalRecordOperationsPort {
+  Future<LocalExtensionRecord> createRecord({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    required Map<String, dynamic> values,
+    required String recordId,
+    Iterable<String>? readableFields,
+    Iterable<String>? writableFields,
+    Iterable<String>? creatableFields,
+  });
+
+  Future<LocalExtensionRecord> updateRecord({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    required int expectedRevision,
+    required Map<String, dynamic> values,
+    Iterable<String>? readableFields,
+    Iterable<String>? writableFields,
+    Iterable<String>? creatableFields,
+  });
+
+  Future<List<LocalExtensionRecord>> getHierarchyDescendants({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    Set<String>? readableFields,
+  });
+
+  Future<List<LocalExtensionRecord>> listHierarchyParentCandidates({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String? currentRecordId,
+  });
+
+  Future<List<LocalExtensionRecord>> listRecords({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String search = '',
+    String? filterField,
+    String filterContains = '',
+    String? sortField,
+    bool ascending = true,
+    int limit = 200,
+    Set<String>? readableFields,
+  });
+
 }
 
 /// Numbering operations that may run either inside a caller-owned transaction

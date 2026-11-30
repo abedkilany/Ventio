@@ -33,82 +33,9 @@ Map<String, dynamic> _decodeConstraintRecord(Object? raw) {
 }
 
 extension _LocalExtensionConstraintEnforcement on LocalExtensionStore {
-  Future<void> _validateUniqueConstraints(
-    Transaction transaction,
-    DocTypeDefinition definition,
-    Map<String, dynamic> values,
-    RecordScope scope, {
-    String? excludingRecordId,
-  }) async {
-    if (definition.uniqueConstraints.isEmpty) return;
-    final rows = await transaction.query(
-      _recordsTable,
-      columns: const ['record_id', 'data_json'],
-      where: '''module_id=? AND doctype_name=? AND organization_id=?
-        AND company_id=? AND branch_id=? AND is_deleted=0''',
-      whereArgs: [
-        definition.moduleId,
-        definition.name,
-        scope.organizationId,
-        scope.companyId,
-        scope.branchId,
-      ],
-    );
-    for (final constraint in definition.uniqueConstraints) {
-      final candidate = _uniqueConstraintKey(constraint, values);
-      if (candidate == null) continue;
-      for (final row in rows) {
-        if (row['record_id'] == excludingRecordId) continue;
-        final existing = _decodeConstraintRecord(row['data_json']);
-        if (_uniqueConstraintKey(constraint, existing) == candidate) {
-          throw const ExtensionStoreException(
-            'UNIQUE_CONSTRAINT_VIOLATION',
-            'A record with the same value already exists for a declared unique constraint.',
-          );
-        }
-      }
-    }
-  }
 
-  Future<void> _validateExistingUniqueConstraints(
-    Transaction transaction,
-    DocTypeDefinition definition,
-  ) async {
-    if (definition.uniqueConstraints.isEmpty) return;
-    final rows = await transaction.query(
-      _recordsTable,
-      columns: const [
-        'record_id',
-        'organization_id',
-        'company_id',
-        'branch_id',
-        'data_json',
-      ],
-      where: 'module_id=? AND doctype_name=? AND is_deleted=0',
-      whereArgs: [definition.moduleId, definition.name],
-    );
-    final seen = <String>{};
-    for (final row in rows) {
-      final values = _decodeConstraintRecord(row['data_json']);
-      for (final constraint in definition.uniqueConstraints) {
-        final key = _uniqueConstraintKey(constraint, values);
-        if (key == null) continue;
-        final identity = canonicalJson([
-          row['organization_id'],
-          row['company_id'],
-          row['branch_id'],
-          constraint.id,
-          key,
-        ]);
-        if (!seen.add(identity)) {
-          throw const ExtensionStoreException(
-            'UNIQUE_CONSTRAINT_COLLISION',
-            'Existing records conflict with the requested schema constraints.',
-          );
-        }
-      }
-    }
-  }
+
+
 
   Future<void> _ensureNoReferencingRecords(
     Transaction transaction, {
