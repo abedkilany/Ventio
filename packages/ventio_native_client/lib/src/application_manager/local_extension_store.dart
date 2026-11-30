@@ -16,10 +16,13 @@ import '../applications/application_catalog_repository.dart';
 import '../applications/application_lifecycle_repository.dart';
 import '../schema/schema_models.dart';
 import '../schema/local_schema_repository.dart';
+import '../records/local_record_models.dart';
+import '../records/local_record_repository.dart';
 export '../local_data/local_store_contracts.dart' show ExtensionStoreException;
 export '../identity/local_identity_repository.dart' show LocalWorkspaceInfo, LocalWorkspaceSession;
 export '../applications/local_extension.dart' show ExtensionState, LocalExtension;
 export '../schema/schema_models.dart' show LocalSchemaChangePreview, LocalSchemaMigrationHistoryEntry;
+export '../records/local_record_models.dart' show RecordScope, LocalExtensionRecord, LocalRecordFieldPermissions;
 import '../platform/backup/local_workspace_backup_service.dart';
 
 part 'parts/extension_store_models.part.dart';
@@ -250,6 +253,10 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       catalog: _catalog,
       clock: clock,
     );
+    _records = LocalRecordRepository(
+      transactions: _transactions,
+      identity: _identity,
+    );
   }
 
   final Database _database;
@@ -262,6 +269,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   late final LocalApplicationCatalogRepository _catalog;
   late final LocalApplicationLifecycleRepository _lifecycle;
   late final LocalSchemaRepository _schema;
+  late final LocalRecordRepository _records;
 
   Future<LocalWorkspaceInfo?> getLocalWorkspaceInfo() =>
       _identity.getLocalWorkspaceInfo();
@@ -354,6 +362,23 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   Future<void> disable(String moduleId) => _lifecycle.disable(moduleId);
 
   Future<void> uninstall(String moduleId) => _lifecycle.uninstall(moduleId);
+
+  Future<bool> hasActiveLocalRecordForAttachments({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+  }) => _records.hasActiveLocalRecordForAttachments(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    recordId: recordId,
+  );
+
+  Future<List<LocalExtensionRecord>> listUnqueuedRecords({
+    required RecordScope scope,
+    int limit = 1000,
+  }) => _records.listUnqueuedRecords(scope: scope, limit: limit);
+
+  Future<int> countRecords(String moduleId) => _records.countRecords(moduleId);
 
   static Future<LocalExtensionStore> open({
     required DatabaseFactory factory,

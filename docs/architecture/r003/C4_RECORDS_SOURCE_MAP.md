@@ -25,3 +25,17 @@ Prepared at C3 delivery `6a42864`; source inspection only. `local_extension_stor
 `markRecordPending` is a direct record update with its own Host gate and external ordering. `createAmendmentDraft` cancels/copies Host-originated state in one transaction. `deleteLocalRecord` couples relationship delete policies, Host/pending checks, and attachment state. Host receipt, field projection, Host record, conflict resolution and pending paths remain on the facade as required by D-003. Do not consolidate their direct/wrapped semantics during C4.
 
 No query, SQL, column, ordering, executor, authorization, transaction, serialization, or error behavior changes are authorized. Test source changes must only add preservation assertions; all tests remain NOT_RUN.
+
+## D-004 corrective source checkpoint — independent read owner
+
+`src/records/local_record_models.dart` is now the single canonical definition for `RecordScope`, `LocalExtensionRecord`, and `LocalRecordFieldPermissions`; `local_extension_store.dart` re-exports those exact types for old imports. `fromRow` retains the previous field set and decoding checks: `record_id`, `module_id`, `doctype_name`, exact organization/company/branch scope, schema/revision, data JSON, update timestamp, Host/pending/authority/deletion/conflict metadata and three permission masks. The JSON fields remain decoded with the same format errors and masks remain immutable.
+
+`src/records/local_record_repository.dart` is an independent library with typed `LocalStoreTransactionBoundary` and `LocalIdentityStorePort` dependencies, no facade import, and no held executor/connection. It owns:
+
+| Method | SQL fields and predicates | Gate / boundary | Existing callers |
+| --- | --- | --- | --- |
+| `hasActiveLocalRecordForAttachments` | selects only `record_id`; filters exact record/module/doctype, `host_revision IS NULL`, `pending_command_id IS NULL`, `authority_state = 'LOCAL_ONLY'`, `is_deleted = 0`, limit 1 | ensure open + `platform.records.read`, direct executor query | attachment cleanup journal |
+| `listUnqueuedRecords` | full row mapping; exact organization/company/branch; local-only, no pending command, not deleted; stable `updated_at_utc ASC, record_id ASC`; caller limit 1..1000 | ensure open + same read gate + scope validation, direct executor query | sync/projection clients |
+| `countRecords` / `countUsingExecutor` | `COUNT(*)` by `module_id`; latter accepts the caller's existing executor and is used inside removal impact transactions | ensure open + same read gate for public method; helper preserves caller executor | store removal-impact calculation and public facade |
+
+These three methods are thinly forwarded by `LocalExtensionStore`; their old part declarations were removed. Rich schema-aware CRUD, hierarchy, Host projection, pending, amendment, deletion and conflict operations still use the original facade library and transaction paths. `getRecord`/`listRecords`, `createRecord`/`updateRecord`, numbering and relationships have not yet reached independent owners, so C4 remains incomplete. The preserved assertions remain the existing extension-store, attachment, transaction-safety, relationship and numbering tests; all are `NOT_RUN`.

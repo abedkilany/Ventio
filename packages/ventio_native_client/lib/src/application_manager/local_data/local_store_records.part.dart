@@ -391,11 +391,7 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
   /// Used by the attachment cleanup journal after a record has been
   /// soft-deleted. Record IDs are globally unique in this database; the exact
   /// module and DocType must also match before any attachment scope is pruned.
-  Future<bool> hasActiveLocalRecordForAttachments({
-    required String moduleId,
-    required String docTypeName,
-    required String recordId,
-  }) async {
+) async {
     _ensureOpen();
     _requireLocalPermission('platform.records.read');
     final rows = await _database.query(
@@ -550,10 +546,7 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
     return List.unmodifiable(records);
   }
 
-  Future<List<LocalExtensionRecord>> listUnqueuedRecords({
-    required RecordScope scope,
-    int limit = 1000,
-  }) async {
+) async {
     _ensureOpen();
     _requireLocalPermission('platform.records.read');
     scope.validate();
@@ -571,14 +564,6 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
     );
     return List.unmodifiable(rows.map(LocalExtensionRecord.fromRow));
   }
-
-  Future<int> countRecords(String moduleId) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.records.read');
-    return _countRecords(_database, moduleId);
-  }
-
-
 
   Future<Map<String, dynamic>> _loadActiveDocType(
     DatabaseExecutor transaction,

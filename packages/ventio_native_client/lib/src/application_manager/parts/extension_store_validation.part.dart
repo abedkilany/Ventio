@@ -21,10 +21,5 @@ Map<String, dynamic> _decodeMap(Object? value) {
   return Map<String, dynamic>.from(decoded);
 }
 
-Future<int> _countRecords(DatabaseExecutor executor, String moduleId) async {
-  final rows = await executor.rawQuery(
-    'SELECT COUNT(*) AS count FROM $_recordsTable WHERE module_id = ?',
-    [moduleId],
-  );
-  return rows.single['count']! as int;
-}
+Future<int> _countRecords(DatabaseExecutor executor, String moduleId) =>
+    LocalRecordRepository.countUsingExecutor(executor, moduleId);
