@@ -904,13 +904,19 @@ class _DocTypeCard extends StatelessWidget {
 class _FieldCard extends StatelessWidget {
   const _FieldCard({
     required this.field,
+    this.isCustom = false,
     required this.onEdit,
     required this.onDelete,
+    this.onMoveUp,
+    this.onMoveDown,
   });
 
   final Map<String, dynamic> field;
+  final bool isCustom;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback? onMoveUp;
+  final VoidCallback? onMoveDown;
 
   @override
   Widget build(BuildContext context) {
@@ -931,7 +937,10 @@ class _FieldCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         leading: const Icon(Icons.drag_indicator),
-        title: Text('${field['label']} · ${field['name']}'),
+        title: Text(
+          '${field['label']} · ${field['name']}'
+          '${isCustom ? ' · Custom' : ''}',
+        ),
         subtitle: Text(
           context.ventioText(
             'native.ui.field_card_summary',
@@ -947,6 +956,18 @@ class _FieldCard extends StatelessWidget {
         ),
         trailing: Wrap(
           children: [
+            if (isCustom) ...[
+              IconButton(
+                onPressed: onMoveUp,
+                tooltip: context.ventioText('native.ui.move_custom_field_up'),
+                icon: const Icon(Icons.keyboard_arrow_up),
+              ),
+              IconButton(
+                onPressed: onMoveDown,
+                tooltip: context.ventioText('native.ui.move_custom_field_down'),
+                icon: const Icon(Icons.keyboard_arrow_down),
+              ),
+            ],
             IconButton(
               onPressed: onEdit,
               tooltip: context.ventioText('native.ui.edit_field'),

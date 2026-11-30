@@ -6,6 +6,7 @@ library;
 export 'src/contracts.dart';
 export 'src/exact_decimal.dart';
 export 'src/metadata.dart';
+export 'src/safe_text_pattern.dart';
 export 'src/business_operations.dart';
 export 'src/extension_bundle.dart';
 export 'src/extension_commands.dart';

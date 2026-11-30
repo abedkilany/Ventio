@@ -1,0 +1,329 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:ventio_core/ventio_core.dart';
+import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+
+const _module = 'com.example.calculation';
+const _scope = RecordScope(
+  organizationId: 'calculation-org',
+  companyId: 'calculation-company',
+  branchId: 'calculation-branch',
+);
+const _password = 'Calculations-owner-password-2026!';
+
+Map<String, dynamic> _calculatedDocType() => {
+  'name': 'Order',
+  'moduleId': _module,
+  'schemaVersion': 1,
+  'kind': 'operational',
+  'operations': ['read', 'create', 'update', 'delete'],
+  'fields': [
+    {
+      'name': 'title',
+      'type': 'text',
+      'required': true,
+      'maxLength': 80,
+      'label': 'Title',
+      'labelKey': 'extension.com_example_calculation.order.title',
+    },
+    {
+      'name': 'lines',
+      'type': 'table',
+      'required': true,
+      'label': 'Lines',
+      'labelKey': 'extension.com_example_calculation.order.lines',
+      'childDocType': {
+        'name': 'OrderLine',
+        'label': 'Order line',
+        'labelKey': 'extension.com_example_calculation.order.line',
+        'fields': [
+          {
+            'name': 'quantity',
+            'type': 'integer',
+            'required': true,
+            'minValue': 1,
+            'label': 'Quantity',
+            'labelKey': 'extension.com_example_calculation.order.quantity',
+          },
+          {
+            'name': 'unitPrice',
+            'type': 'decimal',
+            'required': true,
+            'precision': 2,
+            'label': 'Unit price',
+            'labelKey': 'extension.com_example_calculation.order.unit_price',
+          },
+          {
+            'name': 'lineTotal',
+            'type': 'decimal',
+            'required': true,
+            'precision': 2,
+            'calculation': {
+              'type': 'multiply',
+              'leftField': 'quantity',
+              'rightField': 'unitPrice',
+            },
+            'label': 'Line total',
+            'labelKey': 'extension.com_example_calculation.order.line_total',
+          },
+        ],
+      },
+    },
+    {
+      'name': 'total',
+      'type': 'decimal',
+      'required': true,
+      'precision': 2,
+      'readOnly': true,
+      'calculation': {
+        'type': 'sum',
+        'rowsField': 'lines',
+        'valueField': 'lineTotal',
+      },
+      'label': 'Total',
+      'labelKey': 'extension.com_example_calculation.order.total',
+    },
+  ],
+  'permissions': {
+    'read': 'extension.com_example_calculation.order.read',
+    'create': 'extension.com_example_calculation.order.create',
+    'update': 'extension.com_example_calculation.order.update',
+    'delete': 'extension.com_example_calculation.order.delete',
+  },
+  'ui': {
+    'listColumns': ['title', 'total'],
+    'formFields': ['title', 'lines', 'total'],
+    'detailFields': ['title', 'lines', 'total'],
+  },
+  'label': 'Order',
+  'labelKey': 'extension.com_example_calculation.order.label',
+};
+
+void main() {
+  setUpAll(sqfliteFfiInit);
+  late Directory temp;
+  late String databasePath;
+  late LocalExtensionStore store;
+
+  Future<LocalExtensionStore> openStore() => LocalExtensionStore.open(
+    factory: databaseFactoryFfi,
+    path: databasePath,
+    singleInstance: false,
+    enforceLocalIdentity: true,
+  );
+
+  setUp(() async {
+    temp = await Directory.systemTemp.createTemp('s013-calculation-');
+    databasePath = '${temp.path}/workspace.sqlite3';
+    store = await openStore();
+    await store.createLocalWorkspace(
+      workspaceName: 'Calculation workspace',
+      ownerDisplayName: 'Test owner',
+      username: 'calculation-owner',
+      password: _password,
+    );
+    await store.createExtension(
+      moduleId: _module,
+      displayName: 'Calculation fixture',
+      description: '',
+    );
+    await store.saveDocType(_calculatedDocType());
+    await store.activate(_module);
+  });
+
+  tearDown(() async {
+    await store.close();
+    await temp.delete(recursive: true);
+  });
+
+  test(
+    'exact calculations recompute with inputs and preserve row identity',
+    () async {
+      final created = await store.createRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        scope: _scope,
+        recordId: 'order-1',
+        values: {
+          'title': 'Fractional order',
+          'lines': [
+            {'quantity': 1, 'unitPrice': 0.2},
+            {'quantity': 2, 'unitPrice': 0.15},
+          ],
+        },
+      );
+      expect(created.values['total'], 0.5);
+      final createdLines = (created.values['lines'] as List).cast<Map>();
+      final rowIds = createdLines
+          .map((row) => row[childRowIdentityKey])
+          .toList(growable: false);
+      expect(rowIds.every((id) => id is String && id.isNotEmpty), isTrue);
+
+      final updated = await store.updateRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: created.recordId,
+        scope: _scope,
+        expectedRevision: created.revision,
+        values: {
+          'lines': [
+            {'quantity': 3, 'unitPrice': 0.2},
+            {'quantity': 2, 'unitPrice': 0.15},
+          ],
+        },
+      );
+      expect(updated.values['total'], 0.9);
+      final updatedLines = (updated.values['lines'] as List).cast<Map>();
+      expect(updatedLines.map((row) => row['lineTotal']), [0.6, 0.3]);
+      expect(
+        updatedLines.map((row) => row[childRowIdentityKey]),
+        rowIds,
+        reason: 'Recalculation must preserve S011 child row identity.',
+      );
+
+      await store.close();
+      store = await openStore();
+      await store.authenticateLocalOwner(
+        username: 'calculation-owner',
+        password: _password,
+      );
+      final reopened = await store.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: updated.recordId,
+        scope: _scope,
+      );
+      expect(reopened!.values, updated.values);
+    },
+  );
+
+  test(
+    'inexact precision and unsupported formula are rejected atomically',
+    () async {
+      final definition = DocTypeDefinition.fromJson(_calculatedDocType());
+      expect(
+        () => definition.calculateValues({
+          'title': 'Needs rounding',
+          'lines': [
+            {'quantity': 1, 'unitPrice': 0.155},
+          ],
+        }),
+        throwsA(isA<ContractError>()),
+      );
+
+      final invalid = _calculatedDocType();
+      final lineField = (invalid['fields'] as List)
+          .cast<Map<String, dynamic>>()
+          .firstWhere((field) => field['name'] == 'lines');
+      final child = lineField['childDocType'] as Map<String, dynamic>;
+      final lineTotal = (child['fields'] as List)
+          .cast<Map<String, dynamic>>()
+          .firstWhere((field) => field['name'] == 'lineTotal');
+      lineTotal['calculation'] = {
+        'type': 'multiply',
+        'leftField': 'lineTotal',
+        'rightField': 'unitPrice',
+      };
+      await expectLater(
+        store.saveDocType(invalid),
+        throwsA(isA<ContractError>()),
+      );
+      expect((await store.getExtension(_module))!.state, ExtensionState.active);
+      expect(await store.getDocType(_module, 'Order'), _calculatedDocType());
+    },
+  );
+
+  test(
+    'reordered child rows without identities retain identity by row content',
+    () async {
+      final created = await store.createRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        scope: _scope,
+        recordId: 'order-reordered',
+        values: {
+          'title': 'Reordered order',
+          'lines': [
+            {'quantity': 1, 'unitPrice': 0.2},
+            {'quantity': 2, 'unitPrice': 0.15},
+          ],
+        },
+      );
+      final rows = (created.values['lines'] as List).cast<Map>();
+      final originalIds = rows
+          .map((row) => row[childRowIdentityKey])
+          .toList(growable: false);
+
+      final updated = await store.updateRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: created.recordId,
+        scope: _scope,
+        expectedRevision: created.revision,
+        values: {
+          'lines': [
+            {'quantity': 2, 'unitPrice': 0.15},
+            {'quantity': 1, 'unitPrice': 0.2},
+          ],
+        },
+      );
+      final reordered = (updated.values['lines'] as List).cast<Map>();
+      expect(
+        reordered.map((row) => row[childRowIdentityKey]),
+        originalIds.reversed,
+      );
+      expect(updated.values['total'], 0.5);
+    },
+  );
+
+  test('ambiguous identity-free child update fails without mutation', () async {
+    final created = await store.createRecord(
+      moduleId: _module,
+      docTypeName: 'Order',
+      scope: _scope,
+      recordId: 'order-ambiguous',
+      values: {
+        'title': 'Ambiguous order',
+        'lines': [
+          {'quantity': 1, 'unitPrice': 0.2},
+          {'quantity': 1, 'unitPrice': 0.2},
+        ],
+      },
+    );
+    final before = created.values;
+
+    await expectLater(
+      store.updateRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: created.recordId,
+        scope: _scope,
+        expectedRevision: created.revision,
+        values: {
+          'lines': [
+            {'quantity': 1, 'unitPrice': 0.2},
+            {'quantity': 1, 'unitPrice': 0.2},
+          ],
+        },
+      ),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'AMBIGUOUS_CHILD_ROW_IDENTITY',
+        ),
+      ),
+    );
+    expect(
+      (await store.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: created.recordId,
+        scope: _scope,
+      ))!.values,
+      before,
+    );
+  });
+}

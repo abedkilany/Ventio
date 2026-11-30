@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
 import 'package:printing/printing.dart';
 import 'package:ventio_core/ventio_core.dart';
 
@@ -13,6 +15,8 @@ import '../synchronization/command_id.dart';
 import '../administration/diagnostics_center_page.dart';
 import '../administration/device_management_page.dart';
 import '../application_manager/local_extension_store.dart';
+import '../application_manager/local_application_templates.dart';
+import '../platform/applications/local_application_service.dart';
 import '../host/host_credentials.dart';
 import '../host/host_diagnostics.dart';
 import '../host/host_device_management.dart';
@@ -38,6 +42,11 @@ import '../testing/transport_fixture.dart';
 import '../administration/users_permissions_page.dart';
 import '../host/host_setup_windows.dart';
 import '../platform/navigation/unified_workspace_shell.dart';
+import '../database/app_database.dart';
+import '../platform/system_settings/system_settings_page.dart';
+import '../platform/attachments/local_record_attachment_service.dart';
+import '../platform/attachments/local_record_attachments_panel.dart';
+import '../platform/workspaces/local_sandbox_service.dart';
 
 part 'parts/studio_shell.part.dart';
 part 'parts/host_dialogs.part.dart';
@@ -45,6 +54,7 @@ part 'parts/extension_details.part.dart';
 part 'parts/doctype_builder.part.dart';
 part '../application_runtime/parts/dynamic_record_pages.part.dart';
 part 'parts/reports_and_widgets.part.dart';
+part 'parts/local_sandbox.part.dart';
 
 const Map<String, IconData> _generatedPageIcons = {
   'list': Icons.view_list_outlined,

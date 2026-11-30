@@ -1,10 +1,21 @@
 import 'contracts.dart';
 import 'business_operations.dart';
 import 'exact_decimal.dart';
+import 'safe_text_pattern.dart';
 
 final RegExp _docTypeIdentifier = RegExp(r'^[A-Z][A-Za-z0-9_]*$');
 final RegExp _docFieldIdentifier = RegExp(r'^[a-z][A-Za-z0-9_]*$');
 const maxRowsPerTableField = 500;
+
+/// Reserved local metadata key for a stable owned child-row identity.
+const childRowIdentityKey = '__ventio_child_row_id';
+const currentDateDefaultContext = 'currentDate';
+
+String _formatDefaultDate(DateTime value) => [
+      value.year.toString().padLeft(4, '0'),
+      value.month.toString().padLeft(2, '0'),
+      value.day.toString().padLeft(2, '0'),
+    ].join('-');
 
 class FieldDefinition {
   final String name;
@@ -19,7 +30,10 @@ class FieldDefinition {
   final num? minValue;
   final num? maxValue;
   final int? precision;
+  final String? pattern;
+  final SafeTextPattern? _compiledPattern;
   final Object? defaultValue;
+  final String? defaultContext;
   final bool readOnly;
   final String? description;
   final String? descriptionKey;
@@ -30,29 +44,49 @@ class FieldDefinition {
   final ChildDocTypeDefinition? childDocType;
   final FieldCalculationDefinition? calculation;
 
-  const FieldDefinition(
-      {required this.name,
-      required this.type,
-      required this.required,
-      required this.label,
-      required this.labelKey,
-      this.readPermission,
-      this.writePermission,
-      this.minLength,
-      required this.maxLength,
-      this.minValue,
-      this.maxValue,
-      this.precision,
-      this.defaultValue,
-      this.readOnly = false,
-      this.description,
-      this.descriptionKey,
-      required this.enumValues,
-      this.enumLabels = const {},
-      this.enumLabelKeys = const {},
-      required this.referenceTo,
-      this.childDocType,
-      this.calculation});
+  const FieldDefinition({
+    required this.name,
+    required this.type,
+    required this.required,
+    required this.label,
+    required this.labelKey,
+    this.readPermission,
+    this.writePermission,
+    this.minLength,
+    required this.maxLength,
+    this.minValue,
+    this.maxValue,
+    this.precision,
+    this.pattern,
+    SafeTextPattern? compiledPattern,
+    this.defaultValue,
+    this.defaultContext,
+    this.readOnly = false,
+    this.description,
+    this.descriptionKey,
+    required this.enumValues,
+    this.enumLabels = const {},
+    this.enumLabelKeys = const {},
+    required this.referenceTo,
+    this.childDocType,
+    this.calculation,
+  }) : _compiledPattern = compiledPattern;
+
+  bool get hasDefault => defaultContext != null || defaultValue != null;
+
+  Object? resolveDefault({DateTime? now}) {
+    if (defaultContext == null) return defaultValue;
+    if (defaultContext == currentDateDefaultContext && type == 'date') {
+      if (now == null) {
+        throw const ContractError(
+          'DEFAULT_CONTEXT_REQUIRES_CLOCK',
+          'A deterministic clock is required to resolve this field default.',
+        );
+      }
+      return _formatDefaultDate(now);
+    }
+    throw const ContractError('INVALID_FIELD', 'Invalid field default');
+  }
 
   factory FieldDefinition.fromJson(
     Map<String, dynamic> json, {
@@ -79,7 +113,7 @@ class FieldDefinition {
       'date',
       'datetime',
       'reference',
-      'enum'
+      'enum',
     ].contains(type)) {
       throw ContractError('INVALID_FIELD', 'Unsupported field type: $type');
     }
@@ -144,15 +178,49 @@ class FieldDefinition {
         'Precision must be between zero and nine and only applies to decimal fields',
       );
     }
-    final rawDefault = json['default'];
-    if (json.containsKey('default') &&
-        (rawDefault == null ||
-            rawDefault is Map ||
-            rawDefault is List ||
-            (rawDefault is num && !rawDefault.isFinite))) {
-      throw const ContractError('INVALID_FIELD', 'Invalid field default');
+    final rawPattern = json['pattern'];
+    String? pattern;
+    SafeTextPattern? compiledPattern;
+    if (json.containsKey('pattern')) {
+      if (rawPattern is! String || (type != 'text' && type != 'long_text')) {
+        throw const ContractError(
+          'INVALID_FIELD',
+          'Pattern validation requires a text field and a supported pattern.',
+        );
+      }
+      try {
+        compiledPattern = SafeTextPattern.parse(rawPattern);
+      } on FormatException {
+        throw const ContractError(
+          'INVALID_FIELD',
+          'Pattern validation syntax is malformed, unsupported, or oversized.',
+        );
+      }
+      pattern = rawPattern;
     }
-    if (rawDefault != null && (type == 'table' || type == 'reference')) {
+    final rawDefault = json['default'];
+    Object? defaultValue;
+    String? defaultContext;
+    if (json.containsKey('default')) {
+      if (rawDefault is Map) {
+        if (rawDefault.length != 1 ||
+            !rawDefault.containsKey('context') ||
+            rawDefault['context'] != currentDateDefaultContext ||
+            type != 'date') {
+          throw const ContractError('INVALID_FIELD', 'Invalid field default');
+        }
+        defaultContext = currentDateDefaultContext;
+      } else {
+        if (rawDefault == null ||
+            rawDefault is List ||
+            (rawDefault is num && !rawDefault.isFinite)) {
+          throw const ContractError('INVALID_FIELD', 'Invalid field default');
+        }
+        defaultValue = rawDefault;
+      }
+    }
+    if ((defaultValue != null || defaultContext != null) &&
+        (type == 'table' || type == 'reference')) {
       throw const ContractError(
         'INVALID_FIELD',
         'Defaults are not supported for table or reference fields',
@@ -192,7 +260,9 @@ class FieldDefinition {
       if (labels.keys.toSet().difference(options.toSet()).isNotEmpty ||
           options.toSet().difference(labels.keys.toSet()).isNotEmpty) {
         throw const ContractError(
-            'INVALID_FIELD', 'Enum labels must match options');
+          'INVALID_FIELD',
+          'Enum labels must match options',
+        );
       }
       for (final label in labels.values) {
         final item = requireMap(label, 'enumLabels[]');
@@ -214,12 +284,16 @@ class FieldDefinition {
     }
     if (type == 'reference' && (referenceTo == null || referenceTo.isEmpty)) {
       throw const ContractError(
-          'INVALID_FIELD', 'Reference requires referenceTo');
+        'INVALID_FIELD',
+        'Reference requires referenceTo',
+      );
     }
     final labelKey = requireString(json, 'labelKey');
     if (!_messageKey.hasMatch(labelKey)) {
       throw const ContractError(
-          'INVALID_FIELD', 'Field labelKey must be a namespaced message key');
+        'INVALID_FIELD',
+        'Field labelKey must be a namespaced message key',
+      );
     }
     final readPermission = optionalString(json, 'readPermission');
     final writePermission = optionalString(json, 'writePermission');
@@ -266,29 +340,33 @@ class FieldDefinition {
       }
     }
     final field = FieldDefinition(
-        name: name,
-        type: type,
-        required: requireBool(json, 'required'),
-        label: requireString(json, 'label'),
-        labelKey: labelKey,
-        readPermission: readPermission,
-        writePermission: writePermission,
-        minLength: minLength as int?,
-        maxLength: maxLength as int?,
-        minValue: minValue as num?,
-        maxValue: maxValue as num?,
-        precision: precision as int?,
-        defaultValue: rawDefault,
-        readOnly: readOnly,
-        description: description as String?,
-        descriptionKey: descriptionKey as String?,
-        enumValues: List.unmodifiable(options),
-        enumLabels: Map.unmodifiable(enumLabels),
-        enumLabelKeys: Map.unmodifiable(enumLabelKeys),
-        referenceTo: referenceTo,
-        childDocType: childDocType,
-        calculation: calculation);
-    if (rawDefault != null && field.validate(rawDefault) != null) {
+      name: name,
+      type: type,
+      required: requireBool(json, 'required'),
+      label: requireString(json, 'label'),
+      labelKey: labelKey,
+      readPermission: readPermission,
+      writePermission: writePermission,
+      minLength: minLength as int?,
+      maxLength: maxLength as int?,
+      minValue: minValue as num?,
+      maxValue: maxValue as num?,
+      precision: precision as int?,
+      pattern: pattern,
+      compiledPattern: compiledPattern,
+      defaultValue: defaultValue,
+      defaultContext: defaultContext,
+      readOnly: readOnly,
+      description: description as String?,
+      descriptionKey: descriptionKey as String?,
+      enumValues: List.unmodifiable(options),
+      enumLabels: Map.unmodifiable(enumLabels),
+      enumLabelKeys: Map.unmodifiable(enumLabelKeys),
+      referenceTo: referenceTo,
+      childDocType: childDocType,
+      calculation: calculation,
+    );
+    if (defaultValue != null && field.validate(defaultValue) != null) {
       throw const ContractError(
         'INVALID_FIELD',
         'The field default does not satisfy its declared type and constraints',
@@ -313,6 +391,12 @@ class FieldDefinition {
         }
         if (maxLength != null && value.runes.length > maxLength!)
           return 'TOO_LONG';
+        if (_compiledPattern != null && value.isNotEmpty) {
+          if (value.runes.length > SafeTextPattern.maxInputScalars) {
+            return 'PATTERN_INPUT_TOO_LONG';
+          }
+          if (!_compiledPattern.matches(value)) return 'PATTERN_MISMATCH';
+        }
         return null;
       case 'table':
         if (value is! List ||
@@ -337,8 +421,18 @@ class FieldDefinition {
             return 'INVALID_TABLE';
           }
           final child = childDocType;
+          if (child == null && row.containsKey(childRowIdentityKey)) {
+            return 'INVALID_TABLE';
+          }
           if (child != null) {
             final childValues = Map<String, dynamic>.from(row);
+            final rowIdentity = childValues.remove(childRowIdentityKey);
+            if (rowIdentity != null &&
+                (rowIdentity is! String ||
+                    rowIdentity.isEmpty ||
+                    rowIdentity.length > 64)) {
+              return 'INVALID_TABLE';
+            }
             if (childValues.keys
                 .toSet()
                 .difference(child.fieldNames)
@@ -541,17 +635,122 @@ class DocTypeReferenceValue {
 
 final RegExp _messageKey = RegExp(r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$');
 
-/// Bounded declarative configuration for a Host-assigned official number.
-/// Number allocation is a governed Host effect, never extension code.
+class CrossFieldValidationRule {
+  const CrossFieldValidationRule({
+    required this.field,
+    required this.operator,
+    required this.otherField,
+  });
+
+  final String field;
+  final String operator;
+  final String otherField;
+
+  factory CrossFieldValidationRule.fromJson(Map<String, dynamic> json) {
+    const keys = {'field', 'operator', 'otherField'};
+    final field = requireString(json, 'field');
+    final operator = requireString(json, 'operator');
+    final otherField = requireString(json, 'otherField');
+    const operators = {
+      'equals',
+      'notEquals',
+      'greaterThan',
+      'greaterThanOrEqual',
+      'lessThan',
+      'lessThanOrEqual',
+    };
+    if (json.keys.toSet().difference(keys).isNotEmpty ||
+        keys.difference(json.keys.toSet()).isNotEmpty ||
+        !_docFieldIdentifier.hasMatch(field) ||
+        !_docFieldIdentifier.hasMatch(otherField) ||
+        field == otherField ||
+        !operators.contains(operator)) {
+      throw const ContractError(
+        'INVALID_VALIDATION_RULE',
+        'Cross-field comparison uses an unsupported bounded shape.',
+      );
+    }
+    return CrossFieldValidationRule(
+      field: field,
+      operator: operator,
+      otherField: otherField,
+    );
+  }
+
+  String get issueCode => 'CROSS_FIELD_FAILURE:$operator:$otherField';
+
+  bool fails(
+    Map<String, dynamic> values,
+    FieldDefinition target,
+    FieldDefinition other,
+  ) {
+    if (!values.containsKey(field) || !values.containsKey(otherField)) {
+      return false;
+    }
+    final left = values[field];
+    final right = values[otherField];
+    if (left == null || right == null) return false;
+    if (target.validate(left) != null || other.validate(right) != null) {
+      return false;
+    }
+    if (operator == 'equals') {
+      return !_equivalent(left, right, target.type);
+    }
+    if (operator == 'notEquals') {
+      return _equivalent(left, right, target.type);
+    }
+    final comparison = _compare(left, right, target.type);
+    return switch (operator) {
+      'greaterThan' => comparison <= 0,
+      'greaterThanOrEqual' => comparison < 0,
+      'lessThan' => comparison >= 0,
+      'lessThanOrEqual' => comparison > 0,
+      _ => true,
+    };
+  }
+
+  static bool _equivalent(Object left, Object right, String type) {
+    if (type == 'date' || type == 'datetime') {
+      return DateTime.parse(
+        left as String,
+      ).isAtSameMomentAs(DateTime.parse(right as String));
+    }
+    return left == right;
+  }
+
+  static int _compare(Object left, Object right, String type) {
+    if (left is num && right is num) return left.compareTo(right);
+    if (type == 'date' || type == 'datetime') {
+      return DateTime.parse(
+        left as String,
+      ).compareTo(DateTime.parse(right as String));
+    }
+    throw const ContractError(
+      'INVALID_VALIDATION_RULE',
+      'Cross-field values cannot be ordered with this operator.',
+    );
+  }
+}
+
+/// Bounded declarative configuration for a DocType's display number.
+/// Standalone SQLite allocates locally; Host-backed drafts retain provisional
+/// names and may continue through their separately governed Host effects.
 class DocumentNamingSeries {
   static final RegExp _idPattern = RegExp(r'^[a-z][a-z0-9_-]{0,63}$');
   static final RegExp _prefixPattern = RegExp(r'^[A-Z0-9._/-]{0,24}$');
+  static final RegExp _dateFormatPattern = RegExp(
+    r'^(yyyy|yy)(?:[-/.]MM)?(?:[-/.]dd)?$',
+  );
 
   const DocumentNamingSeries({
     required this.seriesId,
     required this.field,
     required this.prefix,
     required this.padding,
+    this.dateFormat,
+    this.resetPolicy = 'never',
+    this.gapPolicy = 'preserve',
+    this.scope = 'doctype',
   });
 
   final String seriesId;
@@ -559,26 +758,77 @@ class DocumentNamingSeries {
   final String prefix;
   final int padding;
 
+  /// Optional date suffix format: `yyyy`, `yy-MM`, or `yyyy-MM-dd`.
+  final String? dateFormat;
+
+  /// Counter period boundary. Date formatting is independent of resetting.
+  final String resetPolicy;
+
+  /// `preserve` keeps deleted values as gaps; `reuse_latest` reuses a safely
+  /// deleted last value. Failed allocations always roll back transactionally.
+  final String gapPolicy;
+
+  /// Optional record-scope partition below workspace/application/DocType.
+  final String scope;
+
   String provisionalName(String recordId) => 'LOCAL-$recordId';
 
-  String formatNumber(int number) {
+  String formatNumber(int number, {DateTime? date}) {
     if (number < 1)
       throw RangeError.value(number, 'number', 'Must be positive');
-    return '$prefix${number.toString().padLeft(padding, '0')}';
+    final timestamp = (date ?? DateTime.now()).toUtc();
+    final datePart = dateFormat == null
+        ? ''
+        : dateFormat!
+            .replaceAll('yyyy', timestamp.year.toString().padLeft(4, '0'))
+            .replaceAll('yy', (timestamp.year % 100).toString().padLeft(2, '0'))
+            .replaceAll('MM', timestamp.month.toString().padLeft(2, '0'))
+            .replaceAll('dd', timestamp.day.toString().padLeft(2, '0'));
+    return '$prefix${datePart.isEmpty ? '' : '$datePart-'}'
+        '${number.toString().padLeft(padding, '0')}';
   }
 
   factory DocumentNamingSeries.fromJson(Map<String, dynamic> json) {
-    const keys = {'seriesId', 'field', 'prefix', 'padding'};
+    const requiredKeys = {'seriesId', 'field', 'prefix', 'padding'};
+    const keys = {
+      'seriesId',
+      'field',
+      'prefix',
+      'padding',
+      'dateFormat',
+      'resetPolicy',
+      'gapPolicy',
+      'scope',
+    };
     final seriesId = requireString(json, 'seriesId');
     final field = requireString(json, 'field');
     final prefix = requireString(json, 'prefix');
+    if (prefix.startsWith('LOCAL-')) {
+      throw const ContractError(
+        'INVALID_NAMING_SERIES',
+        'The LOCAL- prefix is reserved for provisional document names.',
+      );
+    }
     final padding = requireInt(json, 'padding', min: 1);
+    final dateFormat = optionalString(json, 'dateFormat');
+    final resetPolicy = optionalString(json, 'resetPolicy') ?? 'never';
+    final gapPolicy = optionalString(json, 'gapPolicy') ?? 'preserve';
+    final scope = optionalString(json, 'scope') ?? 'doctype';
     if (json.keys.toSet().difference(keys).isNotEmpty ||
-        keys.difference(json.keys.toSet()).isNotEmpty ||
+        requiredKeys.difference(json.keys.toSet()).isNotEmpty ||
         !_idPattern.hasMatch(seriesId) ||
         !_docFieldIdentifier.hasMatch(field) ||
         !_prefixPattern.hasMatch(prefix) ||
-        padding > 12) {
+        padding > 12 ||
+        (dateFormat != null && !_dateFormatPattern.hasMatch(dateFormat)) ||
+        (resetPolicy == 'yearly' && !(dateFormat?.contains('yyyy') ?? false)) ||
+        (resetPolicy == 'monthly' &&
+            (!(dateFormat?.contains('yyyy') ?? false) ||
+                !(dateFormat?.contains('MM') ?? false))) ||
+        !const {'never', 'yearly', 'monthly'}.contains(resetPolicy) ||
+        !const {'preserve', 'reuse_latest'}.contains(gapPolicy) ||
+        !const {'doctype', 'organization', 'company', 'branch'}
+            .contains(scope)) {
       throw const ContractError(
         'INVALID_NAMING_SERIES',
         'Naming series must use a stable ID, known field name, literal safe prefix, and padding from one to twelve.',
@@ -589,6 +839,10 @@ class DocumentNamingSeries {
       field: field,
       prefix: prefix,
       padding: padding,
+      dateFormat: dateFormat,
+      resetPolicy: resetPolicy,
+      gapPolicy: gapPolicy,
+      scope: scope,
     );
   }
 
@@ -597,6 +851,84 @@ class DocumentNamingSeries {
         'field': field,
         'prefix': prefix,
         'padding': padding,
+        if (dateFormat != null) 'dateFormat': dateFormat,
+        if (resetPolicy != 'never') 'resetPolicy': resetPolicy,
+        if (gapPolicy != 'preserve') 'gapPolicy': gapPolicy,
+        if (scope != 'doctype') 'scope': scope,
+      };
+}
+
+class UniqueConstraintDefinition {
+  const UniqueConstraintDefinition({
+    required this.id,
+    required this.fields,
+    required this.collation,
+    required this.nullsDistinct,
+  });
+
+  final String id;
+  final List<String> fields;
+
+  /// `binary` or `unicode_ci` (trim + Unicode lowercase).
+  final String collation;
+  final bool nullsDistinct;
+
+  factory UniqueConstraintDefinition.fromJson(Map<String, dynamic> json) {
+    const keys = {'id', 'fields', 'collation', 'nullsDistinct'};
+    final id = requireString(json, 'id');
+    final fields = strings(requireList(json, 'fields'), 'fields');
+    final collation = requireString(json, 'collation');
+    final distinct = json['nullsDistinct'];
+    if (json.keys.toSet().difference(keys).isNotEmpty ||
+        keys.difference(json.keys.toSet()).isNotEmpty ||
+        !RegExp(r'^[a-z][a-z0-9_-]{0,63}$').hasMatch(id) ||
+        fields.isEmpty ||
+        fields.length > 16 ||
+        fields.toSet().length != fields.length ||
+        !{'binary', 'unicode_ci'}.contains(collation) ||
+        distinct != true) {
+      throw const ContractError(
+        'INVALID_UNIQUE_CONSTRAINT',
+        'Unique constraints require a valid ID, one to sixteen distinct fields, supported collation, and NULLS DISTINCT behavior.',
+      );
+    }
+    return UniqueConstraintDefinition(
+      id: id,
+      fields: List.unmodifiable(fields),
+      collation: collation,
+      nullsDistinct: true,
+    );
+  }
+}
+
+class HierarchyDefinition {
+  const HierarchyDefinition({
+    required this.parentField,
+    required this.maxDepth,
+  });
+
+  final String parentField;
+  final int maxDepth;
+
+  factory HierarchyDefinition.fromJson(Map<String, dynamic> json) {
+    const keys = {'parentField', 'maxDepth'};
+    final parentField = requireString(json, 'parentField');
+    final maxDepth = requireInt(json, 'maxDepth', min: 1);
+    if (json.keys.toSet().difference(keys).isNotEmpty ||
+        keys.difference(json.keys.toSet()).isNotEmpty ||
+        !_docFieldIdentifier.hasMatch(parentField) ||
+        maxDepth > 32) {
+      throw const ContractError(
+        'INVALID_HIERARCHY',
+        'Hierarchy requires one declared parent reference and a maximum depth from 1 to 32.',
+      );
+    }
+    return HierarchyDefinition(parentField: parentField, maxDepth: maxDepth);
+  }
+
+  Map<String, dynamic> toJson() => {
+        'parentField': parentField,
+        'maxDepth': maxDepth,
       };
 }
 
@@ -620,28 +952,34 @@ class DocTypeDefinition {
   final List<DocTypeMigration> migrations;
   final DocumentNamingSeries? namingSeries;
   final List<BusinessOperationDefinition> businessOperations;
+  final List<CrossFieldValidationRule> crossFieldValidations;
+  final List<UniqueConstraintDefinition> uniqueConstraints;
+  final HierarchyDefinition? hierarchy;
 
-  const DocTypeDefinition(
-      {required this.name,
-      required this.moduleId,
-      required this.schemaVersion,
-      required this.kind,
-      required this.label,
-      required this.labelKey,
-      required this.operations,
-      required this.permissions,
-      required this.fields,
-      required this.listColumns,
-      required this.formFields,
-      required this.detailFields,
-      String? pageTitle,
-      String? pageTitleKey,
-      this.pageIcon = 'list',
-      this.pageOrder = 0,
-      this.migrations = const [],
-      this.namingSeries,
-      this.businessOperations = const []})
-      : pageTitle = pageTitle ?? label,
+  const DocTypeDefinition({
+    required this.name,
+    required this.moduleId,
+    required this.schemaVersion,
+    required this.kind,
+    required this.label,
+    required this.labelKey,
+    required this.operations,
+    required this.permissions,
+    required this.fields,
+    required this.listColumns,
+    required this.formFields,
+    required this.detailFields,
+    String? pageTitle,
+    String? pageTitleKey,
+    this.pageIcon = 'list',
+    this.pageOrder = 0,
+    this.migrations = const [],
+    this.namingSeries,
+    this.businessOperations = const [],
+    this.crossFieldValidations = const [],
+    this.uniqueConstraints = const [],
+    this.hierarchy,
+  })  : pageTitle = pageTitle ?? label,
         pageTitleKey = pageTitleKey ?? labelKey;
 
   factory DocTypeDefinition.fromJson(Map<String, dynamic> json) {
@@ -663,21 +1001,133 @@ class DocTypeDefinition {
     final fields = rawFields
         .map((field) => FieldDefinition.fromJson(requireMap(field, 'fields[]')))
         .toList();
+    final hierarchy = json['hierarchy'] == null
+        ? null
+        : HierarchyDefinition.fromJson(
+            requireMap(json['hierarchy'], 'hierarchy'),
+          );
+    if (hierarchy != null) {
+      final parentField = fields
+          .where((field) => field.name == hierarchy.parentField)
+          .toList(growable: false);
+      if (parentField.length != 1 ||
+          parentField.single.type != 'reference' ||
+          parentField.single.referenceTo != name ||
+          parentField.single.required ||
+          parentField.single.childDocType != null) {
+        throw const ContractError(
+          'INVALID_HIERARCHY',
+          'The hierarchy parent field must be one optional self-reference in the same DocType.',
+        );
+      }
+    }
+    final rawCrossFieldRules = json['crossFieldValidations'];
+    if (json.containsKey('crossFieldValidations') &&
+        rawCrossFieldRules is! List) {
+      throw const ContractError(
+        'INVALID_VALIDATION_RULE',
+        'crossFieldValidations must be a bounded list.',
+      );
+    }
+    final crossFieldValidations = rawCrossFieldRules == null
+        ? const <CrossFieldValidationRule>[]
+        : (rawCrossFieldRules as List)
+            .map(
+              (raw) => CrossFieldValidationRule.fromJson(
+                requireMap(raw, 'crossFieldValidations[]'),
+              ),
+            )
+            .toList(growable: false);
+    final rawUnique = json['uniqueConstraints'];
+    if (json.containsKey('uniqueConstraints') && rawUnique is! List) {
+      throw const ContractError(
+        'INVALID_UNIQUE_CONSTRAINT',
+        'uniqueConstraints must be a bounded list.',
+      );
+    }
+    final uniqueConstraints = rawUnique == null
+        ? const <UniqueConstraintDefinition>[]
+        : (rawUnique as List)
+            .map(
+              (raw) => UniqueConstraintDefinition.fromJson(
+                requireMap(raw, 'uniqueConstraints[]'),
+              ),
+            )
+            .toList(growable: false);
+    if (uniqueConstraints.length > 32 ||
+        uniqueConstraints.map((constraint) => constraint.id).toSet().length !=
+            uniqueConstraints.length) {
+      throw const ContractError(
+        'INVALID_UNIQUE_CONSTRAINT',
+        'Unique constraint IDs must be unique and at most 32 may be declared.',
+      );
+    }
+    for (final constraint in uniqueConstraints) {
+      if (constraint.fields.any(
+        (name) => !fields.any(
+          (field) =>
+              field.name == name &&
+              field.childDocType == null &&
+              field.type != 'table',
+        ),
+      )) {
+        throw const ContractError(
+          'INVALID_UNIQUE_CONSTRAINT',
+          'Unique constraints must reference known top-level scalar fields.',
+        );
+      }
+    }
+    if (crossFieldValidations.length > 32 ||
+        crossFieldValidations
+                .map(
+                  (rule) => '${rule.field}:${rule.operator}:${rule.otherField}',
+                )
+                .toSet()
+                .length !=
+            crossFieldValidations.length) {
+      throw const ContractError(
+        'INVALID_VALIDATION_RULE',
+        'Cross-field validation rules must be unique and limited to 32.',
+      );
+    }
+    final fieldsByName = {for (final field in fields) field.name: field};
+    for (final rule in crossFieldValidations) {
+      final target = fieldsByName[rule.field];
+      final other = fieldsByName[rule.otherField];
+      if (target == null || other == null || target.type != other.type) {
+        throw const ContractError(
+          'INVALID_VALIDATION_RULE',
+          'Cross-field rules require two known fields of the same type.',
+        );
+      }
+      final equalityOperator =
+          rule.operator == 'equals' || rule.operator == 'notEquals';
+      final comparableType = target.type == 'integer' ||
+          target.type == 'decimal' ||
+          target.type == 'date' ||
+          target.type == 'datetime';
+      if (target.type == 'table' || (!equalityOperator && !comparableType)) {
+        throw const ContractError(
+          'INVALID_VALIDATION_RULE',
+          'Cross-field operator is unsupported for the declared field type.',
+        );
+      }
+    }
     final kind = requireString(json, 'kind');
     if (!['operational', 'sensitive'].contains(kind)) {
       throw const ContractError('INVALID_DOCTYPE', 'Unknown DocType kind');
     }
     final namingSeries = json['naming'] == null
         ? null
-        : DocumentNamingSeries.fromJson(
-            requireMap(json['naming'], 'naming'),
-          );
+        : DocumentNamingSeries.fromJson(requireMap(json['naming'], 'naming'));
     final businessOperations = json['businessOperations'] == null
         ? const <BusinessOperationDefinition>[]
         : requireList(json, 'businessOperations')
-            .map((operation) => BusinessOperationDefinition.fromJson(
-                  requireMap(operation, 'businessOperations[]'),
-                ))
+            .map(
+              (operation) => BusinessOperationDefinition.fromJson(
+                requireMap(operation, 'businessOperations[]'),
+              ),
+            )
             .toList(growable: false);
     if (businessOperations.length > 32 ||
         businessOperations.map((item) => item.id).toSet().length !=
@@ -687,9 +1137,13 @@ class DocTypeDefinition {
         'Business operation IDs must be unique and at most 32 may be declared.',
       );
     }
-    if (businessOperations.any((operation) => operation.effects.any((effect) =>
-        effect.type == 'document.allocate_number' &&
-        (namingSeries == null || effect.field != namingSeries.field)))) {
+    if (businessOperations.any(
+      (operation) => operation.effects.any(
+        (effect) =>
+            effect.type == 'document.allocate_number' &&
+            (namingSeries == null || effect.field != namingSeries.field),
+      ),
+    )) {
       throw const ContractError(
         'INVALID_OPERATION',
         'Number allocation effects must target the declared naming series field.',
@@ -699,16 +1153,21 @@ class DocTypeDefinition {
     final migrations = rawMigrations == null
         ? const <DocTypeMigration>[]
         : requireList(json, 'migrations')
-            .map((migration) => DocTypeMigration.fromJson(
-                  requireMap(migration, 'migrations[]'),
-                ))
+            .map(
+              (migration) => DocTypeMigration.fromJson(
+                requireMap(migration, 'migrations[]'),
+              ),
+            )
             .toList(growable: false);
     if (migrations.length > 128 ||
         migrations.map((migration) => migration.fromVersion).toSet().length !=
             migrations.length ||
-        migrations.asMap().entries.any((entry) =>
-            entry.key > 0 &&
-            migrations[entry.key - 1].fromVersion >= entry.value.fromVersion)) {
+        migrations.asMap().entries.any(
+              (entry) =>
+                  entry.key > 0 &&
+                  migrations[entry.key - 1].fromVersion >=
+                      entry.value.fromVersion,
+            )) {
       throw const ContractError(
         'INVALID_MIGRATION',
         'Migrations must be unique, ordered, and bounded.',
@@ -717,22 +1176,31 @@ class DocTypeDefinition {
     if (fields.isEmpty ||
         fields.map((field) => field.name).toSet().length != fields.length) {
       throw const ContractError(
-          'INVALID_DOCTYPE', 'Fields must be unique and nonempty');
+        'INVALID_DOCTYPE',
+        'Fields must be unique and nonempty',
+      );
     }
     if (namingSeries != null) {
-      final targetFields =
-          fields.where((field) => field.name == namingSeries.field);
+      final formattedLength = namingSeries.prefix.length +
+          (namingSeries.dateFormat?.length ?? 0) +
+          (namingSeries.dateFormat == null ? 0 : 1) +
+          namingSeries.padding;
+      final requiredNameLength = formattedLength > 42 ? formattedLength : 42;
+      final targetFields = fields.where(
+        (field) => field.name == namingSeries.field,
+      );
       final target = targetFields.isEmpty ? null : targetFields.first;
       if (kind != 'operational' ||
           target == null ||
           target.type != 'text' ||
           target.required ||
           !target.readOnly ||
-          target.defaultValue != null ||
-          (target.maxLength != null && target.maxLength! < 42)) {
+          target.hasDefault ||
+          (target.maxLength != null &&
+              target.maxLength! < requiredNameLength)) {
         throw const ContractError(
           'INVALID_NAMING_SERIES',
-          'A naming series requires an operational DocType and an optional, read-only text field without a default and with room for a provisional local name.',
+          'A naming series requires an operational DocType and an optional, read-only text field with enough room for the formatted number.',
         );
       }
     }
@@ -742,8 +1210,9 @@ class DocTypeDefinition {
         : strings(requireList(json, 'operations'), 'operations');
     const supportedOperations = {'read', 'create', 'update', 'delete'};
     if (operations.toSet().length != operations.length ||
-        operations
-            .any((operation) => !supportedOperations.contains(operation))) {
+        operations.any(
+          (operation) => !supportedOperations.contains(operation),
+        )) {
       throw const ContractError(
         'INVALID_DOCTYPE',
         'operations must contain unique supported record operations',
@@ -826,7 +1295,9 @@ class DocTypeDefinition {
     }
     if (!supportedPageIcons.contains(pageIcon)) {
       throw const ContractError(
-          'INVALID_DOCTYPE', 'Unknown generated page icon');
+        'INVALID_DOCTYPE',
+        'Unknown generated page icon',
+      );
     }
     for (final (key, names) in [
       ('listColumns', listColumns),
@@ -851,25 +1322,29 @@ class DocTypeDefinition {
       );
     }
     return DocTypeDefinition(
-        name: name,
-        moduleId: moduleId,
-        schemaVersion: requireInt(json, 'schemaVersion', min: 1),
-        kind: kind,
-        label: requireString(json, 'label'),
-        labelKey: labelKey,
-        operations: List.unmodifiable(operations),
-        permissions: Map.unmodifiable(permissions),
-        fields: List.unmodifiable(fields),
-        listColumns: List.unmodifiable(listColumns),
-        formFields: List.unmodifiable(formFields),
-        detailFields: List.unmodifiable(detailFields),
-        pageTitle: pageTitle,
-        pageTitleKey: pageTitleKey,
-        pageIcon: pageIcon,
-        pageOrder: pageOrder,
-        migrations: List.unmodifiable(migrations),
-        namingSeries: namingSeries,
-        businessOperations: List.unmodifiable(businessOperations));
+      name: name,
+      moduleId: moduleId,
+      schemaVersion: requireInt(json, 'schemaVersion', min: 1),
+      kind: kind,
+      label: requireString(json, 'label'),
+      labelKey: labelKey,
+      operations: List.unmodifiable(operations),
+      permissions: Map.unmodifiable(permissions),
+      fields: List.unmodifiable(fields),
+      listColumns: List.unmodifiable(listColumns),
+      formFields: List.unmodifiable(formFields),
+      detailFields: List.unmodifiable(detailFields),
+      pageTitle: pageTitle,
+      pageTitleKey: pageTitleKey,
+      pageIcon: pageIcon,
+      pageOrder: pageOrder,
+      migrations: List.unmodifiable(migrations),
+      namingSeries: namingSeries,
+      businessOperations: List.unmodifiable(businessOperations),
+      crossFieldValidations: List.unmodifiable(crossFieldValidations),
+      uniqueConstraints: List.unmodifiable(uniqueConstraints),
+      hierarchy: hierarchy,
+    );
   }
 
   List<String> validatePayload(
@@ -889,6 +1364,15 @@ class DocTypeDefinition {
       final issue = field.validate(value);
       if (issue != null) issues.add('${field.name}:$issue');
     }
+    for (final rule in crossFieldValidations) {
+      final target = defined[rule.field];
+      final other = defined[rule.otherField];
+      if (target != null &&
+          other != null &&
+          rule.fails(payload, target, other)) {
+        issues.add('${rule.field}:${rule.issueCode}');
+      }
+    }
     return issues;
   }
 
@@ -899,8 +1383,11 @@ class DocTypeDefinition {
     }
   }
 
-  Map<String, dynamic> applyDefaults(Map<String, dynamic> payload) {
-    return calculateValues(payload);
+  Map<String, dynamic> applyDefaults(
+    Map<String, dynamic> payload, {
+    DateTime? now,
+  }) {
+    return calculateValues(payload, applyDefaults: true, now: now);
   }
 
   /// Applies defaults and recomputes derived fields. When requested, a
@@ -909,18 +1396,27 @@ class DocTypeDefinition {
   Map<String, dynamic> calculateValues(
     Map<String, dynamic> payload, {
     Set<String> verifyCalculatedFields = const {},
+    bool applyDefaults = true,
+    DateTime? now,
   }) {
     final values = Map<String, dynamic>.of(payload);
     for (final field in fields) {
-      if (!values.containsKey(field.name) && field.defaultValue != null) {
-        values[field.name] = field.defaultValue;
+      if (applyDefaults &&
+          !values.containsKey(field.name) &&
+          field.hasDefault) {
+        values[field.name] = field.resolveDefault(now: now);
       }
       final child = field.childDocType;
       final rows = values[field.name];
       if (child != null && rows is List) {
         values[field.name] = rows.map((rawRow) {
           if (rawRow is! Map) return rawRow;
-          final row = _applyChildDefaults(rawRow, child);
+          final row = _applyChildDefaults(
+            rawRow,
+            child,
+            now: now,
+            applyDefaults: applyDefaults,
+          );
           for (final childField in child.fields) {
             final calculation = childField.calculation;
             if (calculation == null) continue;
@@ -997,8 +1493,9 @@ class DocTypeDefinition {
             ? fields.singleWhere((field) => field.name == calculation.leftField)
             : null;
         final rightField = childPrecision == null
-            ? fields
-                .singleWhere((field) => field.name == calculation.rightField)
+            ? fields.singleWhere(
+                (field) => field.name == calculation.rightField,
+              )
             : null;
         final leftScale = childPrecision == null
             ? (leftField!.type == 'integer' ? 0 : leftField.precision!)
@@ -1024,8 +1521,9 @@ class DocTypeDefinition {
       final child = fields
           .singleWhere((field) => field.name == calculation.rowsField)
           .childDocType!;
-      final sourceField = child.fields
-          .singleWhere((field) => field.name == calculation.valueField);
+      final sourceField = child.fields.singleWhere(
+        (field) => field.name == calculation.valueField,
+      );
       final sourceScale =
           sourceField.type == 'integer' ? 0 : sourceField.precision!;
       var total = BigInt.zero;
@@ -1057,12 +1555,14 @@ class DocTypeDefinition {
 
   Map<String, dynamic> _applyChildDefaults(
     Map rawRow,
-    ChildDocTypeDefinition child,
-  ) {
+    ChildDocTypeDefinition child, {
+    DateTime? now,
+    bool applyDefaults = true,
+  }) {
     final row = Map<String, dynamic>.from(rawRow);
     for (final field in child.fields) {
-      if (!row.containsKey(field.name) && field.defaultValue != null) {
-        row[field.name] = field.defaultValue;
+      if (applyDefaults && !row.containsKey(field.name) && field.hasDefault) {
+        row[field.name] = field.resolveDefault(now: now);
       }
     }
     return row;
@@ -1137,18 +1637,21 @@ void _validateParentCalculations(List<FieldDefinition> fields) {
         'Parent calculations must sum typed child rows into a read-only decimal field.',
       );
     }
-    final table = fields.where((field) =>
-        field.name == calculation.rowsField &&
-        field.type == 'table' &&
-        field.childDocType != null);
+    final table = fields.where(
+      (field) =>
+          field.name == calculation.rowsField &&
+          field.type == 'table' &&
+          field.childDocType != null,
+    );
     if (table.length != 1) {
       throw const ContractError(
         'INVALID_CALCULATION',
         'A parent sum must reference one typed table field.',
       );
     }
-    final source = table.single.childDocType!.fields
-        .where((field) => field.name == calculation.valueField);
+    final source = table.single.childDocType!.fields.where(
+      (field) => field.name == calculation.valueField,
+    );
     if (source.length != 1 ||
         !{'integer', 'decimal'}.contains(source.single.type) ||
         (source.single.type == 'decimal' &&
@@ -1176,9 +1679,11 @@ class DocTypeMigration {
   final List<DocTypeMigrationStep> steps;
 
   factory DocTypeMigration.fromJson(Map<String, dynamic> json) {
-    if (json.keys.toSet().difference(
-      const {'fromVersion', 'toVersion', 'steps'},
-    ).isNotEmpty) {
+    if (json.keys.toSet().difference(const {
+      'fromVersion',
+      'toVersion',
+      'steps',
+    }).isNotEmpty) {
       throw const ContractError('INVALID_MIGRATION', 'Unknown migration key.');
     }
     final fromVersion = requireInt(json, 'fromVersion', min: 1);
@@ -1199,8 +1704,11 @@ class DocTypeMigration {
     return DocTypeMigration(
       fromVersion: fromVersion,
       toVersion: toVersion,
-      steps: List.unmodifiable(rawSteps.map(
-          (raw) => DocTypeMigrationStep.fromJson(requireMap(raw, 'steps[]')))),
+      steps: List.unmodifiable(
+        rawSteps.map(
+          (raw) => DocTypeMigrationStep.fromJson(requireMap(raw, 'steps[]')),
+        ),
+      ),
     );
   }
 
@@ -1217,9 +1725,10 @@ class DocTypeMigrationStep {
         field = null,
         value = null;
 
-  const DocTypeMigrationStep.setDefault(
-      {required this.field, required this.value})
-      : operation = 'setDefault',
+  const DocTypeMigrationStep.setDefault({
+    required this.field,
+    required this.value,
+  })  : operation = 'setDefault',
         from = null,
         to = null;
 
@@ -1245,9 +1754,11 @@ class DocTypeMigrationStep {
       return DocTypeMigrationStep.rename(from: from, to: to);
     }
     if (operation == 'setDefault') {
-      if (json.keys
-          .toSet()
-          .difference(const {'op', 'field', 'value'}).isNotEmpty) {
+      if (json.keys.toSet().difference(const {
+        'op',
+        'field',
+        'value',
+      }).isNotEmpty) {
         throw const ContractError('INVALID_MIGRATION', 'Unknown default key.');
       }
       final field = requireString(json, 'field');
@@ -1266,7 +1777,9 @@ class DocTypeMigrationStep {
       return DocTypeMigrationStep.setDefault(field: field, value: value);
     }
     throw const ContractError(
-        'INVALID_MIGRATION', 'Unsupported migration operation.');
+      'INVALID_MIGRATION',
+      'Unsupported migration operation.',
+    );
   }
 
   Map<String, dynamic> toJson() => switch (operation) {
@@ -1309,7 +1822,7 @@ void validateDocTypeUpgrade(
 
   final names = previous.fields.map((field) => field.name).toSet();
   final renamed = <String, String>{
-    for (final field in previous.fields) field.name: field.name
+    for (final field in previous.fields) field.name: field.name,
   };
   final defaults = <String, Object>{};
   for (final migration in path) {
@@ -1393,7 +1906,9 @@ void validateDocTypeUpgrade(
   // Prevent accidental schema-field replacement after a rename.
   if (nextByName.keys.toSet().difference(names).any(oldByName.containsKey)) {
     throw const ContractError(
-        'INVALID_MIGRATION', 'Invalid field rename path.');
+      'INVALID_MIGRATION',
+      'Invalid field rename path.',
+    );
   }
 }
 
@@ -1411,16 +1926,20 @@ Map<String, dynamic> applyDocTypeMigrations(
   }
   final current = Map<String, dynamic>.from(values);
   final path = migrations
-      .where((migration) =>
-          migration.fromVersion >= fromVersion &&
-          migration.toVersion <= toVersion)
+      .where(
+        (migration) =>
+            migration.fromVersion >= fromVersion &&
+            migration.toVersion <= toVersion,
+      )
       .toList()
     ..sort((left, right) => left.fromVersion.compareTo(right.fromVersion));
   var cursor = fromVersion;
   for (final migration in path) {
     if (migration.fromVersion != cursor) {
       throw const ContractError(
-          'INVALID_MIGRATION_CHAIN', 'Migration path has a gap.');
+        'INVALID_MIGRATION_CHAIN',
+        'Migration path has a gap.',
+      );
     }
     for (final step in migration.steps) {
       if (step.operation == 'renameField') {
@@ -1442,7 +1961,9 @@ Map<String, dynamic> applyDocTypeMigrations(
   }
   if (path.isNotEmpty && cursor != toVersion) {
     throw const ContractError(
-        'INVALID_MIGRATION_CHAIN', 'Migration path is incomplete.');
+      'INVALID_MIGRATION_CHAIN',
+      'Migration path is incomplete.',
+    );
   }
   return current;
 }

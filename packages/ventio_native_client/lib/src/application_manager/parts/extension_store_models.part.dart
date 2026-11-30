@@ -26,6 +26,7 @@ class LocalExtension {
     required this.reportDefinitions,
     required this.printFormatDefinitions,
     required this.state,
+    required this.isInstalled,
     required this.updatedAtUtc,
   });
 
@@ -37,6 +38,7 @@ class LocalExtension {
   final List<Map<String, dynamic>> reportDefinitions;
   final List<Map<String, dynamic>> printFormatDefinitions;
   final ExtensionState state;
+  final bool isInstalled;
   final DateTime updatedAtUtc;
 
   /// Local metadata is never evidence of Host approval or shared installation.
@@ -53,7 +55,7 @@ class LocalExtension {
     for (final entry in rawDependencies.entries) {
       final id = entry.key as String;
       final version = entry.value as String;
-      if (!_moduleId.hasMatch(id)) {
+      if (!_moduleId.hasMatch(id) || isReservedModuleId(id)) {
         throw const FormatException(
           'Stored extension dependency ID is invalid.',
         );
@@ -89,9 +91,26 @@ class LocalExtension {
         ),
       ),
       state: ExtensionState.fromDatabase(row['state']),
+      isInstalled: row['installation_state'] != 'UNINSTALLED',
       updatedAtUtc: DateTime.parse(row['updated_at_utc']! as String).toUtc(),
     );
   }
+}
+
+class LocalCustomizationEntry {
+  const LocalCustomizationEntry({
+    required this.moduleId,
+    required this.customizationId,
+    required this.package,
+    required this.enabled,
+    required this.createdAtUtc,
+  });
+
+  final String moduleId;
+  final String customizationId;
+  final LocalCustomizationPackage package;
+  final bool enabled;
+  final DateTime createdAtUtc;
 }
 
 class RecordScope {

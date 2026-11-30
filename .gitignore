@@ -12,6 +12,35 @@ packages/ventio_core/pubspec.lock
 __pycache__/
 *.pyc
 
+# Keep the Stage 000 command transcripts as reviewable verification evidence.
+!docs/evidence/stage000/2026-11-28/*.log
+
+# Keep local-roadmap verification transcripts as reviewable evidence.
+!docs/evidence/stage001/**/*.log
+!docs/evidence/stage005/**/*.log
+!docs/evidence/stage006/**/*.log
+!docs/evidence/stage007/**/*.log
+!docs/evidence/stage008/**/*.log
+!docs/evidence/stage010/**/*.log
+
+# Local workspace databases and credentials; tests use disposable temporary paths.
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.sqlite-journal
+*.sqlite3-journal
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+.secrets/
+secrets/
+*.p12
+*.pfx
+
 # Local packaging outputs and installer-validation residue.
 /dist/windows/
 /deliverables/
@@ -27,3 +56,5 @@ __pycache__/
 /installer/windows/setup-broker/obj/
 /installer/windows/setup-broker.tests/bin/
 /installer/windows/setup-broker.tests/obj/
+!docs/evidence/stage015/**/*.log
+!docs/evidence/stage018/**/*.log

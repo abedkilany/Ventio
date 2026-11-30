@@ -541,12 +541,36 @@ void main() {
       await local.activate(w2Module);
       await local.close();
       var db = await databaseFactoryFfi.openDatabase(file);
-      // The complete v12 layout is the current schema minus this one new column.
+      // Recreate the actual v12 layout by removing columns and tables added
+      // later. Keep the existing v12 extension and workspace metadata intact.
       await db.execute(
         'ALTER TABLE local_extensions DROP COLUMN installed_bundle_json',
       );
+      await db.execute('DROP TABLE local_extension_customizations');
+      await db.execute('DROP TABLE local_extension_update_recovery_points');
+      await db.execute('DROP TABLE local_extension_versions');
+      await db.execute('DROP TABLE local_schema_migration_history');
+      await db.execute('DROP TABLE local_numbering_counters');
+      await db.execute('DROP TABLE local_relationship_links');
+      await db.execute(
+        'ALTER TABLE local_extension_doctypes DROP COLUMN custom_fields_json',
+      );
+      await db.execute(
+        'ALTER TABLE local_extensions DROP COLUMN installation_state',
+      );
+      await db.execute('DROP TABLE local_users');
+      await db.execute('DROP TABLE local_workspace');
+      await db.execute('DROP TABLE local_host_setup_draft');
       await db.execute('PRAGMA user_version=12');
-      final before = await db.query('local_extension_doctypes');
+      final before = await db.query(
+        'local_extension_doctypes',
+        columns: const [
+          'module_id',
+          'doctype_name',
+          'schema_version',
+          'metadata_json',
+        ],
+      );
       await db.close();
       local = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
@@ -565,7 +589,25 @@ void main() {
       );
       await local.close();
       db = await databaseFactoryFfi.openDatabase(file);
-      expect(await db.query('local_extension_doctypes'), before);
+      expect(
+        await db.query(
+          'local_extension_doctypes',
+          columns: const [
+            'module_id',
+            'doctype_name',
+            'schema_version',
+            'metadata_json',
+          ],
+        ),
+        before,
+      );
+      expect(
+        (await db.query(
+          'local_extension_doctypes',
+          columns: const ['custom_fields_json'],
+        )).single['custom_fields_json'],
+        '[]',
+      );
       await db.update(
         'local_extensions',
         {'display_name': 'Unapproved projected label'},

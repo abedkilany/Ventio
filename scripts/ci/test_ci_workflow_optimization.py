@@ -1,3 +1,4 @@
+import importlib.util
 import re
 import unittest
 from pathlib import Path
@@ -63,9 +64,16 @@ class WorkflowOptimizationTests(unittest.TestCase):
             )
             for context in contexts:
                 suite = context + "-suite"
+                if filename == "wave2-b-windows-acceptance-package.yml":
+                    condition = re.escape(
+                        "${{ needs.select-changes.outputs.run_windows_acceptance_package == 'true' "
+                        "&& github.event_name == 'workflow_dispatch' && inputs.final_release == true }}"
+                    )
+                else:
+                    condition = r"needs\.select-changes\.outputs\.run_[a-z_]+ == 'true'"
                 self.assertRegex(
                     text,
-                    rf"(?m)^  {re.escape(suite)}:\n    needs: select-changes\n(?:    # .*\n)?    if: needs\.select-changes\.outputs\.run_[a-z_]+ == 'true'$",
+                    rf"(?m)^  {re.escape(suite)}:\n    needs: select-changes\n(?:    # .*\n)?    if: {condition}$",
                 )
             self.assertIn("uses: ./.github/workflows/ci-change-selector.yml", text)
             self.assertNotRegex(text, r"(?m)^    paths:\s*$")
@@ -91,6 +99,44 @@ class WorkflowOptimizationTests(unittest.TestCase):
         text = (WORKFLOWS / "ci-change-selector.yml").read_text(encoding="utf-8")
         self.assertEqual(text.count("persist-credentials:"), 1)
         self.assertIn("persist-credentials: false", text)
+
+    def test_owner_dashboard_language_scope_is_exact(self):
+        helper = REPO_ROOT / "scripts/owner_dashboard_language_scope.py"
+        spec = importlib.util.spec_from_file_location("owner_dashboard_language_scope", helper)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        exempt = module.is_owner_dashboard_data
+        self.assertTrue(exempt(REPO_ROOT / "tools/progress/progress-data.json", REPO_ROOT))
+        for relative in (
+            "Report.md",
+            "docs/evidence/integration-mission/2026-11-30/progress-report-ar.md",
+            "tools/progress/another.json",
+            "packages/ventio_native_client/lib/main.dart",
+            "fixtures/progress-data.json",
+            "spec/v1.2/localization/en.runtime.json",
+        ):
+            with self.subTest(path=relative):
+                self.assertFalse(exempt(REPO_ROOT / relative, REPO_ROOT))
+        for filename in ("verify_package.py", "validate_contracts.py"):
+            validator = (REPO_ROOT / "scripts" / filename).read_text(encoding="utf-8")
+            self.assertIn("if is_owner_dashboard_data(path, ROOT):", validator)
+        # The static package validator must still parse all JSON, including this file.
+        self.assertIn("for path in ROOT.rglob('*.json'):", (REPO_ROOT / "scripts/verify_package.py").read_text(encoding="utf-8"))
+
+    def test_intermediate_native_and_installer_release_builds_are_deferred(self):
+        native = (WORKFLOWS / "native-flutter-client.yml").read_text(encoding="utf-8")
+        packaging = (WORKFLOWS / "wave2-b-windows-acceptance-package.yml").read_text(encoding="utf-8")
+        for workflow in (native, packaging):
+            self.assertRegex(workflow, r"(?m)^      final_release:\n        description: [^\n]+\n        type: boolean\n        default: false$")
+        explicit_gate = "${{ github.event_name == 'workflow_dispatch' && inputs.final_release == true }}"
+        for step in ("Build Windows release app", "Build Android release APK"):
+            self.assertIn(f"      - name: {step}\n        if: {explicit_gate}\n", native)
+        self.assertIn("Release verification DEFERRED", native)
+        self.assertIn("needs.select-changes.outputs.run_windows_acceptance_package == 'true' && github.event_name == 'workflow_dispatch' && inputs.final_release == true", packaging)
+        self.assertIn(f"RELEASE_REQUESTED: {explicit_gate}", packaging)
+        self.assertIn("Release packaging verification DEFERRED", packaging)
+        self.assertIn("Explicit final release verification did not select the packaging suite.", packaging)
+        self.assertIn('if [[ "$SHOULD_RUN" == "true" && "$SUITE_RESULT" != "success" ]]; then', packaging)
 
     def test_windows_acceptance_caches_flutter_pub_and_hash_pinned_postgres_archive(self):
         text = (REPO_ROOT / ".github/workflows/wave2-b-windows-acceptance-package.yml").read_text()

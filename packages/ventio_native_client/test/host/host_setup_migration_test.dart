@@ -36,7 +36,23 @@ void main() {
     final legacy = await databaseFactoryFfi.openDatabase(path);
 
     try {
+      // These tables were introduced after v13; remove them so this fixture
+      // has the schema a real v13 installation would contain.
+      await legacy.execute('DROP TABLE local_users');
+      await legacy.execute('DROP TABLE local_workspace');
       await legacy.execute('DROP TABLE local_host_setup_draft');
+      await legacy.execute('DROP TABLE local_extension_customizations');
+      await legacy.execute('DROP TABLE local_extension_update_recovery_points');
+      await legacy.execute('DROP TABLE local_extension_versions');
+      await legacy.execute('DROP TABLE local_schema_migration_history');
+      await legacy.execute('DROP TABLE local_numbering_counters');
+      await legacy.execute('DROP TABLE local_relationship_links');
+      await legacy.execute(
+        'ALTER TABLE local_extension_doctypes DROP COLUMN custom_fields_json',
+      );
+      await legacy.execute(
+        'ALTER TABLE local_extensions DROP COLUMN installation_state',
+      );
       await legacy.execute('PRAGMA user_version = 13');
 
       expect(await legacy.getVersion(), 13);
@@ -80,7 +96,7 @@ void main() {
     final upgraded = await databaseFactoryFfi.openDatabase(path);
 
     try {
-      expect(await upgraded.getVersion(), 14);
+      expect(await upgraded.getVersion(), 25);
     } finally {
       await upgraded.close();
     }

@@ -4,6 +4,9 @@ class ExtensionStudioPage extends StatefulWidget {
   const ExtensionStudioPage({
     required this.store,
     required this.queue,
+    this.standaloneMode = false,
+    this.sandboxMode = false,
+    this.applicationService,
     this.credentialVault,
     this.onSignOut,
     this.onAccountSettings,
@@ -11,6 +14,7 @@ class ExtensionStudioPage extends StatefulWidget {
     this.workspacePollInterval,
     this.hostPackageClientFactory,
     this.diagnosticEventSource,
+    this.recoverPendingAttachmentDeletions,
     this.scope = const RecordScope(
       organizationId: 'local-organization',
       companyId: 'local-company',
@@ -21,6 +25,9 @@ class ExtensionStudioPage extends StatefulWidget {
 
   final LocalExtensionStore store;
   final LocalCommandQueue queue;
+  final bool standaloneMode;
+  final bool sandboxMode;
+  final LocalApplicationService? applicationService;
   final HostCredentialVault? credentialVault;
   final VoidCallback? onSignOut;
   final VoidCallback? onAccountSettings;
@@ -28,6 +35,8 @@ class ExtensionStudioPage extends StatefulWidget {
   final Duration? workspacePollInterval;
   final HostExtensionPackageClientFactory? hostPackageClientFactory;
   final DiagnosticEventSource? diagnosticEventSource;
+  final Future<int> Function(LocalExtensionStore store)?
+  recoverPendingAttachmentDeletions;
   final RecordScope scope;
 
   @override
@@ -35,16 +44,25 @@ class ExtensionStudioPage extends StatefulWidget {
 }
 
 class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
+  LocalApplicationService get _applications =>
+      widget.applicationService ??
+      LocalApplicationService(
+        widget.store,
+        diagnosticEventSource: widget.diagnosticEventSource,
+      );
+
   bool _loading = true;
   List<LocalExtension> _extensions = const [];
   HostConnectionProfile? _hostProfile;
   HostSessionIdentity? _hostIdentity;
   String? _loadError;
   String? _queueRecoveryWarning;
+  String? _attachmentCleanupWarning;
   final _workspaceNavigator = GlobalKey<NavigatorState>();
   Timer? _workspaceTimer;
   int _identityRequest = 0;
   bool _identityChecking = false;
+  bool _backupBusy = false;
   String _connectionState = 'Checking connection';
   List<QueueEntry>? _workspaceQueueEntries;
   bool _queueReading = false;
@@ -55,7 +73,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
       _workspaceNavigator.currentState ?? Navigator.of(context);
 
   Future<void> _refreshWorkspaceQueue() async {
-    if (_queueReading || !mounted) return;
+    if (widget.standaloneMode || _queueReading || !mounted) return;
     _queueReading = true;
     try {
       final entries = await widget.queue.list(limit: 1000);
@@ -119,12 +137,39 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
     }
   }
 
+  Future<void> _openSystemSettings() async {
+    await _pageNavigator.push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            SystemSettingsPage(factory: databaseFactoryForCurrentPlatform()),
+      ),
+    );
+  }
+
+  Future<void> _openSandbox() async {
+    if (!widget.standaloneMode || widget.sandboxMode) return;
+    final support = await ventioApplicationSupportDirectory();
+    if (!mounted) return;
+    await _pageNavigator.push<void>(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'disposable-sandbox'),
+        builder: (_) => LocalSandboxPage(
+          service: LocalSandboxService(
+            factory: databaseFactoryForCurrentPlatform(),
+            root: Directory(p.join(support.path, 'sandboxes')),
+          ),
+        ),
+      ),
+    );
+    if (mounted) await _load();
+  }
+
   @override
   void initState() {
     super.initState();
     _load();
     final interval = widget.workspacePollInterval;
-    if (interval != null) {
+    if (interval != null && !widget.standaloneMode) {
       _workspaceTimer = Timer.periodic(interval, (_) {
         if (!mounted) return;
         if (!_identityChecking) unawaited(_refreshHostIdentity());
@@ -143,6 +188,31 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
   Future<void> _load() async {
     _hostSetupCapability = null;
     try {
+      if (widget.standaloneMode) {
+        String? attachmentCleanupWarning;
+        if (widget.store.authenticatedLocalSession != null) {
+          try {
+            await _recoverAttachmentDeletions();
+          } on Object {
+            attachmentCleanupWarning =
+                'Some deleted-record attachments still need cleanup. Retry below.';
+          }
+        }
+        final extensions = await _applications.listExtensions();
+        if (!mounted) return;
+        setState(() {
+          _extensions = extensions;
+          _hostProfile = null;
+          _hostIdentity = null;
+          _accountLabel = null;
+          _connectionState = 'Local workspace';
+          _loading = false;
+          _loadError = null;
+          _queueRecoveryWarning = null;
+          _attachmentCleanupWarning = attachmentCleanupWarning;
+        });
+        return;
+      }
       final values = await Future.wait<Object?>([
         widget.store.listExtensions(),
         widget.store.getHostProfile(),
@@ -177,6 +247,33 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         _loading = false;
         _loadError = error.toString();
       });
+    }
+  }
+
+  Future<int> _recoverAttachmentDeletions() async {
+    final injected = widget.recoverPendingAttachmentDeletions;
+    if (injected != null) return injected(widget.store);
+    final attachments = await LocalRecordAttachmentService.openDefault(
+      records: widget.store,
+    );
+    try {
+      return await attachments.recoverPendingRecordDeletions();
+    } finally {
+      await attachments.close();
+    }
+  }
+
+  Future<void> _retryAttachmentCleanup() async {
+    try {
+      await _recoverAttachmentDeletions();
+      if (mounted) setState(() => _attachmentCleanupWarning = null);
+    } on Object {
+      if (mounted) {
+        setState(
+          () => _attachmentCleanupWarning =
+              'Some deleted-record attachments still need cleanup. Retry below.',
+        );
+      }
     }
   }
 
@@ -723,7 +820,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
     );
     if (values == null) return;
     try {
-      await widget.store.createExtension(
+      await _applications.createExtension(
         moduleId: values.moduleId,
         displayName: values.displayName,
         description: values.description,
@@ -738,13 +835,112 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
     }
   }
 
+  Future<void> _createFromTemplate() async {
+    final templates = LocalApplicationTemplateCatalog.templates;
+    final moduleId = TextEditingController(text: 'com.example.inventory');
+    final displayName = TextEditingController(text: 'Inventory');
+    var selectedTemplate = templates.first.templateId;
+    try {
+      final values = await showDialog<Map<String, String>>(
+        context: context,
+        builder: (context) => StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: const VentioText(
+              'native.ui.local_create_from_application_templa',
+            ),
+            content: SizedBox(
+              width: 560,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<String>(
+                    initialValue: selectedTemplate,
+                    decoration: InputDecoration(
+                      labelText: context.ventioText('native.ui.local_template'),
+                    ),
+                    items: [
+                      for (final template in templates)
+                        DropdownMenuItem(
+                          value: template.templateId,
+                          child: Text(template.name),
+                        ),
+                    ],
+                    onChanged: (value) =>
+                        setDialogState(() => selectedTemplate = value!),
+                  ),
+                  TextField(
+                    controller: displayName,
+                    decoration: InputDecoration(
+                      labelText: context.ventioText(
+                        'native.ui.local_application_name',
+                      ),
+                    ),
+                  ),
+                  TextField(
+                    controller: moduleId,
+                    decoration: InputDecoration(
+                      labelText: context.ventioText(
+                        'native.ui.local_new_application_id',
+                      ),
+                      helperText: context.ventioText(
+                        'native.ui.local_must_be_unique_and',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    LocalApplicationTemplateCatalog.byId(
+                      selectedTemplate,
+                    ).description,
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const VentioText('native.ui.cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, {
+                  'templateId': selectedTemplate,
+                  'moduleId': moduleId.text.trim(),
+                  'displayName': displayName.text.trim(),
+                }),
+                child: const VentioText(
+                  'native.ui.local_create_editable_draft',
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (values == null) return;
+      await _applications.instantiateTemplate(
+        templateId: values['templateId']!,
+        moduleId: values['moduleId']!,
+        displayName: values['displayName']!,
+      );
+      await _load();
+      if (mounted) await _openExtension(values['moduleId']!);
+    } catch (error) {
+      if (mounted) _message('Template was not created: $error');
+    } finally {
+      moduleId.dispose();
+      displayName.dispose();
+    }
+  }
+
   Future<void> _installBundle() async {
     final source = await showDialog<String>(
       context: context,
       builder: (context) => const _ExtensionBundleImportDialog(),
     );
-    if (source == null || source.isEmpty) return;
+    if (!mounted || source == null || source.isEmpty) return;
 
+    late final Map<String, dynamic> localPackage;
+    late final ExtensionBundle bundle;
+    var allowLegacyWithoutChecksum = false;
     try {
       if (source.length > ExtensionBundle.maxEncodedBytes) {
         throw const FormatException('Package JSON exceeds 1 MiB.');
@@ -753,9 +949,63 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
       if (decoded is! Map) {
         throw const FormatException('Package JSON must be an object.');
       }
-      final bundle = ExtensionBundle.fromJson(
-        Map<String, dynamic>.from(decoded),
+      localPackage = Map<String, dynamic>.from(decoded);
+      if (!localPackage.containsKey('packageSha256')) {
+        final allowLegacy = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const VentioText('native.ui.local_legacy_package_has_no'),
+            content: const VentioText('native.ui.local_this_older_package_has'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const VentioText('native.ui.cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const VentioText(
+                  'native.ui.local_review_legacy_package',
+                ),
+              ),
+            ],
+          ),
+        );
+        if (allowLegacy != true || !mounted) return;
+        allowLegacyWithoutChecksum = true;
+      }
+      bundle = _applications.parseLocalPackage(
+        localPackage,
+        allowLegacyWithoutChecksum: allowLegacyWithoutChecksum,
       );
+    } catch (failure, stackTrace) {
+      await recordLocalDiagnosticFailure(
+        source:
+            widget.diagnosticEventSource ??
+            widget.applicationService?.diagnosticEventSource,
+        operation: LocalDiagnosticOperation.packageWrite,
+        failure: failure,
+        stackTrace: stackTrace,
+      );
+      if (mounted) {
+        _message(
+          context.ventioText('native.ui.local_package_validation_failed'),
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
+    try {
+      final platformCompatible =
+          compareSemver(
+            currentPlatformApiVersion,
+            bundle.manifest.minPlatformApi,
+          ) >=
+          0;
+      final updatePreview = await _applications.previewLocalPackageUpdate(
+        localPackage,
+        allowLegacyWithoutChecksum: allowLegacyWithoutChecksum,
+      );
+      final dependencyPreview = updatePreview.dependencies;
       if (!mounted) return;
       final install = await showDialog<bool>(
         context: context,
@@ -775,6 +1025,46 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                 ),
                 const SizedBox(height: 4),
                 SelectableText('${bundle.moduleId} · ${bundle.version}'),
+                if (updatePreview.installedVersion case final installedVersion?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: VentioText(
+                      'native.ui.local_installed_version',
+                      params: {'value1': installedVersion},
+                    ),
+                  ),
+                const SizedBox(height: 12),
+                Text(
+                  context.ventioText(
+                    'native.ui.platform_compatibility_requirement',
+                    params: {
+                      'required': bundle.manifest.minPlatformApi,
+                      'detected': currentPlatformApiVersion,
+                    },
+                  ),
+                ),
+                if (!platformCompatible)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      context.ventioText(
+                        'native.ui.platform_compatibility_blocked',
+                      ),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
+                for (final reason in updatePreview.blockingReasons)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      reason,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 12),
                 Text(
                   context.ventioText(
@@ -786,6 +1076,46 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                     },
                   ),
                 ),
+                const SizedBox(height: 12),
+                Text(
+                  context.ventioText('native.ui.dependency_preview'),
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 4),
+                if (dependencyPreview.canActivate)
+                  SelectableText(dependencyPreview.activationOrder.join(' → '))
+                else
+                  for (final issue in dependencyPreview.issues)
+                    Text('${issue.code}: ${issue.message}'),
+                if (updatePreview.schemaChanges.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  const VentioText('native.ui.local_migration_impact'),
+                  for (final entry in updatePreview.schemaChanges.entries)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: VentioText(
+                        'native.ui.local_records_changed',
+                        params: {
+                          'value1': entry.key,
+                          'value2': entry.value.currentVersion ?? 'new',
+                          'value3': entry.value.nextVersion,
+                          'value4': entry.value.recordCount,
+                          'value5': entry.value.changedRecordCount,
+                          'value6': [
+                            ...entry.value.addedFields.map(
+                              (field) => 'add $field',
+                            ),
+                            ...entry.value.renamedFields,
+                            ...entry.value.removedFields.map(
+                              (field) => 'remove $field',
+                            ),
+                            ...entry.value.typeChanges,
+                            ...entry.value.constraintChanges,
+                          ].join(', '),
+                        },
+                      ),
+                    ),
+                ],
                 const SizedBox(height: 12),
                 _LocalOnlyNotice(
                   title: context.ventioText(
@@ -813,20 +1143,27 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
               child: const VentioText('native.ui.cancel'),
             ),
             FilledButton(
-              onPressed: () => Navigator.pop(context, true),
+              onPressed: updatePreview.canInstall && platformCompatible
+                  ? () => Navigator.pop(context, true)
+                  : null,
               child: const VentioText('native.ui.install_on_this_device'),
             ),
           ],
         ),
       );
       if (install != true) return;
-      await widget.store.installBundle(bundle);
+      await _applications.installLocalPackage(
+        localPackage,
+        allowLegacyWithoutChecksum: allowLegacyWithoutChecksum,
+      );
       await _load();
       if (!mounted) return;
       _message('Package installed locally as a draft.');
       await _openExtension(bundle.moduleId);
-    } catch (error) {
-      _message(error.toString());
+    } catch (_) {
+      if (mounted) {
+        _message(context.ventioText('native.ui.local_package_install_failed'));
+      }
     }
   }
 
@@ -1073,7 +1410,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         ),
       );
       if (install != true) return;
-      await widget.store.installBundle(bundle);
+      await _applications.installBundle(bundle);
       await _load();
       if (!mounted) return;
       _message('Host-approved extension installed as a local draft.');
@@ -1088,6 +1425,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
       MaterialPageRoute<void>(
         builder: (context) => ExtensionDetailsPage(
           store: widget.store,
+          applicationService: _applications,
           queue: widget.queue,
           moduleId: moduleId,
           scope: widget.scope,
@@ -1311,10 +1649,49 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
     context,
     id: 'home',
     title: 'Your workspace',
-    description:
-        'Open your applications, continue local work, or check synchronization.',
+    description: widget.standaloneMode
+        ? 'Create and use business applications stored on this computer.'
+        : 'Open your applications, continue local work, or check synchronization.',
     children: [
-      if (_queueRecoveryWarning != null)
+      if (!widget.sandboxMode)
+        VentioWorkspaceAction(
+          label: 'System settings',
+          icon: Icons.tune,
+          onPressed: _openSystemSettings,
+        ),
+      if (widget.standaloneMode && !widget.sandboxMode)
+        VentioWorkspaceAction(
+          label: 'Open disposable sandbox',
+          icon: Icons.science_outlined,
+          description: 'Test local extensions in an empty isolated workspace.',
+          onPressed: _openSandbox,
+        ),
+      if (widget.standaloneMode && !widget.sandboxMode) ...[
+        VentioWorkspaceAction(
+          label: _backupBusy ? 'Creating local backup…' : 'Create local backup',
+          icon: Icons.backup_outlined,
+          onPressed: _backupBusy ? null : _createLocalBackup,
+        ),
+        VentioWorkspaceAction(
+          label: _backupBusy ? 'Checking backup…' : 'Restore local backup',
+          icon: Icons.restore_outlined,
+          description:
+              'Requires closing Ventio and running a verified startup restore.',
+          onPressed: _backupBusy ? null : _prepareLocalRestore,
+        ),
+      ],
+      if (_attachmentCleanupWarning != null)
+        _StateCard(
+          icon: Icons.warning_amber_outlined,
+          title: 'Attachment cleanup needs attention',
+          body: _attachmentCleanupWarning!,
+          action: TextButton.icon(
+            onPressed: _retryAttachmentCleanup,
+            icon: const Icon(Icons.refresh),
+            label: const VentioText('native.ui.local_retry_cleanup'),
+          ),
+        ),
+      if (!widget.standaloneMode && _queueRecoveryWarning != null)
         _StateCard(
           icon: Icons.warning_amber_outlined,
           title: context.ventioText(
@@ -1333,8 +1710,10 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
           VentioWorkspaceAction(
             label: 'Applications',
             icon: Icons.apps_outlined,
-            description: 'Open authorized modules and records.',
-            onPressed: _workspaceAvailable
+            description: widget.standaloneMode
+                ? 'Create applications and manage local records.'
+                : 'Open authorized modules and records.',
+            onPressed: (_workspaceAvailable || widget.standaloneMode)
                 ? () => VentioWorkspaceShell.selectSection(
                     context,
                     'applications',
@@ -1349,11 +1728,145 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
               onPressed: () =>
                   VentioWorkspaceShell.selectSection(context, 'workspaces'),
             ),
-          _workspaceQueue(context),
+          if (!widget.standaloneMode) _workspaceQueue(context),
         ],
       ),
     ],
   );
+
+  Future<void> _createLocalBackup() async {
+    final controller = TextEditingController();
+    final destination = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const VentioText('native.ui.local_create_local_backup'),
+        content: SizedBox(
+          width: 520,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const VentioText('native.ui.local_choose_an_existing_local'),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                autofocus: true,
+                decoration: InputDecoration(
+                  labelText: context.ventioText(
+                    'native.ui.local_destination_folder_path',
+                  ),
+                  hintText: r'C:\Users\you\Documents',
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const VentioText('native.ui.cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: const VentioText('native.ui.local_create_and_verify'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (destination == null || destination.trim().isEmpty || !mounted) return;
+    setState(() => _backupBusy = true);
+    try {
+      final result = await _applications.createLocalBackup(
+        destinationParent: Directory(destination.trim()),
+      );
+      if (mounted) {
+        _message(
+          'Backup created and verified: ${result.directory.path} (${result.packageCount} packages, ${result.fileCount} files).',
+        );
+      }
+    } on Object catch (error) {
+      if (mounted) _message(error.toString());
+    } finally {
+      if (mounted) setState(() => _backupBusy = false);
+    }
+  }
+
+  Future<void> _prepareLocalRestore() async {
+    final controller = TextEditingController();
+    final backupPath = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const VentioText('native.ui.local_restore_local_backup'),
+        content: SizedBox(
+          width: 520,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const VentioText(
+                'native.ui.local_restoration_runs_before_worksp',
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                autofocus: true,
+                decoration: InputDecoration(
+                  labelText: context.ventioText(
+                    'native.ui.local_backup_folder_path',
+                  ),
+                  hintText: r'C:\Users\you\Documents\VentioBackup_…',
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const VentioText('native.ui.cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: const VentioText('native.ui.local_verify_backup'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (backupPath == null || backupPath.trim().isEmpty || !mounted) return;
+    setState(() => _backupBusy = true);
+    try {
+      await _applications.preflightLocalRestore(
+        backup: Directory(backupPath.trim()),
+      );
+      if (!mounted) return;
+      final command =
+          'ventio_native_client.exe --restore-local-backup "${backupPath.trim()}"';
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const VentioText('native.ui.local_backup_verified'),
+          content: SelectableText(
+            context.ventioText(
+              'native.ui.local_close_all_ventio_windows',
+              params: {'value1': command},
+            ),
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const VentioText('native.ui.done'),
+            ),
+          ],
+        ),
+      );
+    } on Object catch (error) {
+      if (mounted) _message(error.toString());
+    } finally {
+      if (mounted) setState(() => _backupBusy = false);
+    }
+  }
 
   Widget _workspaceStudio(BuildContext context) => _workspaceContent(
     context,
@@ -1370,6 +1883,11 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
             onPressed: _createExtension,
             icon: const Icon(Icons.add),
             label: const VentioText('native.ui.new_extension'),
+          ),
+          OutlinedButton.icon(
+            onPressed: _createFromTemplate,
+            icon: const Icon(Icons.dashboard_customize_outlined),
+            label: const VentioText('native.ui.local_start_from_template'),
           ),
           OutlinedButton.icon(
             onPressed: _installBundle,
@@ -1390,6 +1908,18 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
   );
 
   Widget _workspaceArea(BuildContext context, {required bool applications}) {
+    if (widget.standaloneMode) {
+      return applications
+          ? _workspaceStudio(context)
+          : _workspaceContent(
+              context,
+              id: 'workspaces',
+              title: 'Workspaces',
+              description:
+                  'Additional local workspace views are planned for later stages.',
+              children: const [],
+            );
+    }
     final profile = _hostProfile;
     final vault = widget.credentialVault;
     if (!_workspaceAvailable || profile == null || vault == null) {
@@ -1534,20 +2064,22 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         ),
       ],
       _workspaceHeading(context, 'Support'),
-      VentioWorkspaceAction(
-        label: _localDiagnosticsLabel(context),
-        icon: Icons.health_and_safety_outlined,
-        onPressed: _openLocalDiagnostics,
-      ),
-      _workspaceAction(
-        context,
-        'offline_queue_proof',
-        Icons.cloud_off_outlined,
-        () async {
-          await _openMaintenanceProof();
-          await _refreshWorkspaceQueue();
-        },
-      ),
+      if (!widget.sandboxMode)
+        VentioWorkspaceAction(
+          label: _localDiagnosticsLabel(context),
+          icon: Icons.health_and_safety_outlined,
+          onPressed: _openLocalDiagnostics,
+        ),
+      if (!widget.sandboxMode)
+        _workspaceAction(
+          context,
+          'offline_queue_proof',
+          Icons.cloud_off_outlined,
+          () async {
+            await _openMaintenanceProof();
+            await _refreshWorkspaceQueue();
+          },
+        ),
     ],
   );
 
@@ -1562,7 +2094,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
             _canReviewExtensions ||
             _canReadHostStatus);
     final connectionLabel = _hostProfile == null
-        ? 'Local device'
+        ? (widget.standaloneMode ? 'Local workspace' : 'Local device')
         : _connectionState;
     return VentioWorkspaceShell(
       navigatorKey: _workspaceNavigator,
@@ -1599,20 +2131,22 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
           parentId: 'applications',
           builder: _workspaceStudio,
         ),
-        VentioWorkspaceSection(
-          id: 'workspaces',
-          label: 'Workspaces',
-          icon: Icons.space_dashboard_outlined,
-          builder: (context) => _workspaceArea(context, applications: false),
-        ),
-        VentioWorkspaceSection(
-          id: 'synchronization',
-          label: 'Synchronization',
-          icon: Icons.sync_alt_outlined,
-          parentId: 'workspaces',
-          builder: _workspaceSynchronization,
-        ),
-        if (canAdminister)
+        if (!widget.standaloneMode)
+          VentioWorkspaceSection(
+            id: 'workspaces',
+            label: 'Workspaces',
+            icon: Icons.space_dashboard_outlined,
+            builder: (context) => _workspaceArea(context, applications: false),
+          ),
+        if (!widget.standaloneMode)
+          VentioWorkspaceSection(
+            id: 'synchronization',
+            label: 'Synchronization',
+            icon: Icons.sync_alt_outlined,
+            parentId: 'workspaces',
+            builder: _workspaceSynchronization,
+          ),
+        if (!widget.standaloneMode && canAdminister)
           VentioWorkspaceSection(
             id: 'administration',
             label: 'Administration',
@@ -1664,12 +2198,13 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
             builder: _workspaceAdministration,
             onOpen: _openHostOverview,
           ),
-        VentioWorkspaceSection(
-          id: 'settings',
-          label: 'Settings',
-          icon: Icons.settings_outlined,
-          builder: _workspaceSettings,
-        ),
+        if (!widget.sandboxMode)
+          VentioWorkspaceSection(
+            id: 'settings',
+            label: 'Settings',
+            icon: Icons.settings_outlined,
+            builder: _workspaceSettings,
+          ),
         if (widget.onAccountSettings != null ||
             widget.accountSettingsBuilder != null)
           VentioWorkspaceSection(
@@ -1680,22 +2215,24 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
             builder: _workspaceSettings,
             onOpen: _openAccountSettings,
           ),
-        VentioWorkspaceSection(
-          id: 'connection',
-          label: 'Host settings',
-          icon: Icons.settings_outlined,
-          parentId: 'settings',
-          builder: _workspaceSettings,
-          onOpen: _openHostSettings,
-        ),
-        VentioWorkspaceSection(
-          id: 'diagnostics',
-          label: 'Diagnostics',
-          icon: Icons.health_and_safety_outlined,
-          parentId: 'settings',
-          builder: _workspaceSettings,
-          onOpen: _openLocalDiagnostics,
-        ),
+        if (!widget.sandboxMode) ...[
+          VentioWorkspaceSection(
+            id: 'connection',
+            label: 'Host settings',
+            icon: Icons.settings_outlined,
+            parentId: 'settings',
+            builder: _workspaceSettings,
+            onOpen: _openHostSettings,
+          ),
+          VentioWorkspaceSection(
+            id: 'diagnostics',
+            label: 'Diagnostics',
+            icon: Icons.health_and_safety_outlined,
+            parentId: 'settings',
+            builder: _workspaceSettings,
+            onOpen: _openLocalDiagnostics,
+          ),
+        ],
       ],
     );
   }

@@ -6,6 +6,7 @@ import pathlib
 import re
 import sys
 import jsonschema
+from owner_dashboard_language_scope import is_owner_dashboard_data
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PKG = ROOT / 'packages' / 'ventio_core'
@@ -31,6 +32,8 @@ for path in required:
 
 files = [p for p in ROOT.rglob('*') if p.is_file() and p.suffix in ('.md','.dart','.json','.yaml','.py')]
 for path in files:
+  if is_owner_dashboard_data(path, ROOT):
+    continue  # Owner dashboard Arabic RTL data; JSON validation below still applies.
   content = path.read_text(encoding='utf-8-sig')
   for ch in content:
     # Excludes non-English script letters; English typography is not forbidden.

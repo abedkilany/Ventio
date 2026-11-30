@@ -1,0 +1,221 @@
+00:00 +0: loading /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: Builder exports, reviews and installs a declarative package locally
+00:02 +1: Removal is blocked by unresolved extension commands
+00:02 +2: Extension Studio builds and exports a bounded report
+00:02 +3: Extension Studio builds and exports a declarative print format
+00:03 +4: Generated form round-trips long text and table rows
+00:03 +5: Typed child grid edits rows and queues the parent atomically
+00:04 +6: Generated form shows and queues provisional document names
+00:04 +7: Generated form applies defaults and enforces field precision
+00:05 +8: Generated forms display creation defaults and preserve historical omissions
+00:05 +9: Generated typed form preserves optional boolean states and explicit null defaults
+00:06 +10: Builder requires and saves decimal precision for new fields
+
+Warning: A call to tap() with finder "Found 1 widget with text "Save DocType": [
+  Text("Save DocType", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery, _ScrollableScope]),
+]" derived an Offset (Offset(767.4, 1108.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+Indeed, Offset(767.4, 1108.0) is outside the bounds of the root of the render tree, Size(900.0, 1100.0).
+The finder corresponds to this RenderBox: RenderParagraph#b86f4 relayoutBoundary=up19
+The hit test result at that offset is: HitTestResult(HitTestEntry<HitTestTarget>#10de1(_ReusableRenderView#af1fd), HitTestEntry<HitTestTarget>#d1420(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:1776:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following _TypeError was thrown running a test:
+Null check operator used on a null value
+
+When the exception was thrown, this was the stack:
+#0      main.<anonymous closure> (file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:1779:26)
+<asynchronous suspension>
+#1      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#2      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  Builder requires and saves decimal precision for new fields
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:07 +10 -1: Builder requires and saves decimal precision for new fields [E]
+  Test failed. See exception logs above.
+  The test description was: Builder requires and saves decimal precision for new fields
+
+00:07 +10 -1: Builder adds and reorders optional custom fields used by generated records
+
+Warning: A call to tap() with finder "Found 1 widget with text "Save DocType": [
+  Text("Save DocType", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery, _ScrollableScope]),
+]" derived an Offset (Offset(827.4, 1316.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+Indeed, Offset(827.4, 1316.0) is outside the bounds of the root of the render tree, Size(1000.0, 1300.0).
+The finder corresponds to this RenderBox: RenderParagraph#f07e1 relayoutBoundary=up19
+The hit test result at that offset is: HitTestResult(HitTestEntry<HitTestTarget>#f5aaf(_ReusableRenderView#af1fd), HitTestEntry<HitTestTarget>#d1a7d(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:1917:20)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following _TypeError was thrown running a test:
+type 'Null' is not a subtype of type 'List<dynamic>' in type cast
+
+When the exception was thrown, this was the stack:
+#0      main.<anonymous closure> (file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:1922:36)
+<asynchronous suspension>
+#1      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#2      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  Builder adds and reorders optional custom fields used by generated records
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:09 +10 -2: Builder adds and reorders optional custom fields used by generated records [E]
+  Test failed. See exception logs above.
+  The test description was: Builder adds and reorders optional custom fields used by generated records
+
+00:09 +10 -2: Builder verifies Host and saves an exact granted scope
+00:09 +11 -2: Users administration entry depends on the Host user permission, not device mode
+00:10 +12 -2: Host overview and role admin entries require exact scoped permissions
+00:10 +13 -2: Host device entry follows scoped user permissions, independent of device role
+00:11 +14 -2: local diagnostics and Host settings are available before authentication
+00:11 +15 -2: Host Settings binds a legacy profile to the authenticated admin device
+00:12 +16 -2: Host Settings rejects a mismatched saved device identity
+00:12 +17 -2: Client enrollment entry is available without deriving permissions from device role
+00:12 +18 -2: durable synchronization queue is available in the integrated app
+00:12 +19 -2: Changed Host profile identity stops sync before queue attempts
+00:12 +20 -2: Builder browses scoped approved packages and installs a draft
+00:13 +21 -2: Builder creates, previews, activates and runs a generated DocType
+00:16 +22 -2: Field editor configures Host-granted field permissions
+00:17 +23 -2: DocType Builder authors a validated migration step
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+The finder "Found 0 widgets with text "Add default": []" (used in a call to "getTopLeft()") could
+not find any matching widgets.
+
+When the exception was thrown, this was the stack:
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2095:7)
+#1      WidgetController.getTopLeft (package:flutter_test/src/controller.dart:1963:12)
+#2      WidgetController.getRect (package:flutter_test/src/controller.dart:2347:23)
+#3      main.<anonymous closure>.reveal (file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:3244:31)
+<asynchronous suspension>
+#4      main.<anonymous closure> (file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:3256:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  DocType Builder authors a validated migration step
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:17 +23 -3: DocType Builder authors a validated migration step [E]
+  Test failed. See exception logs above.
+  The test description was: DocType Builder authors a validated migration step
+
+00:17 +23 -3: DocType Builder saves declarative numbering settings
+00:18 +24 -3: Governed operation commands persist and recover from the local queue
+00:18 +25 -3: DocType Builder authors a typed child DocType
+00:20 +26 -3: Conflict review seeds a merge from the selected Host values
+00:20 +27 -3: Dynamic records read from Host and stay branch scoped
+00:20 +28 -3: Offline record saves enqueue a durable Host command
+00:21 +29 -3: Host read denial hides cached records until an authorized refresh succeeds
+00:21 +30 -3: Host field masks hide details and persist per identity
+00:21 +31 -3: Startup recovers a saved record missing its queued command
+00:21 +32 -3: Builder saves an explicitly selected extension dependency
+00:22 +33 -3: Builder saves configured list columns and form order
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test:
+Bad state: No element
+
+When the exception was thrown, this was the stack:
+#0      Iterable.single (dart:core/iterable.dart:694:25)
+#1      WidgetController.element (package:flutter_test/src/controller.dart:888:30)
+#2      WidgetController.ensureVisible (package:flutter_test/src/controller.dart:2389:32)
+#3      main.<anonymous closure> (file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:4693:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  Builder saves configured list columns and form order
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:25 +33 -4: Builder saves configured list columns and form order [E]
+  Test failed. See exception logs above.
+  The test description was: Builder saves configured list columns and form order
+
+00:25 +33 -4: Generated details follow the configured detail fields
+00:25 +34 -4: Printing refreshes an accepted record from its exact Host scope
+Helvetica-Bold has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+00:25 +35 -4: Amend queues a local draft copy for a cancelled document
+00:25 +36 -4: The full builder setup flow fits a phone-sized viewport
+00:26 +37 -4: Generated record list and form fit a phone-sized viewport
+00:26 +38 -4: Generated forms follow configured order and preserve hidden values
+00:26 +39 -4: Standalone Extension Builder creates and runs local data with networking disabled
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+pumpAndSettle timed out
+
+When the exception was thrown, this was the stack:
+#0      WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:717:11)
+<asynchronous suspension>
+#1      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+<asynchronous suspension>
+#2      _openWorkspaceSection (file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:279:3)
+<asynchronous suspension>
+#3      main.<anonymous closure> (file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:5619:7)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  Standalone Extension Builder creates and runs local data with networking disabled
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:35 +39 -5: Standalone Extension Builder creates and runs local data with networking disabled [E]
+  Test failed. See exception logs above.
+  The test description was: Standalone Extension Builder creates and runs local data with networking disabled
+
+00:35 +39 -5: (tearDownAll)
+00:35 +39 -5: Some tests failed.
+
+Failing tests:
+  /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder adds and reorders optional custom fields used by generated records
+  /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder requires and saves decimal precision for new fields
+  /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder saves configured list columns and form order
+  /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: DocType Builder authors a validated migration step
+  /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Standalone Extension Builder creates and runs local data with networking disabled

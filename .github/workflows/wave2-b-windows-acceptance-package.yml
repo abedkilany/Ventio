@@ -12,6 +12,11 @@ on:
         type: string
         default: ''
   workflow_dispatch:
+    inputs:
+      final_release:
+        description: Explicit final release packaging verification after owner approval
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ inputs.ci_run_scope || github.event.pull_request.number || github.ref }}
@@ -41,7 +46,7 @@ jobs:
       ci_run_scope: ${{ inputs.ci_run_scope || '' }}
   windows-acceptance-package-suite:
     needs: select-changes
-    if: needs.select-changes.outputs.run_windows_acceptance_package == 'true'
+    if: ${{ needs.select-changes.outputs.run_windows_acceptance_package == 'true' && github.event_name == 'workflow_dispatch' && inputs.final_release == true }}
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
@@ -170,9 +175,22 @@ jobs:
           SELECTOR_RESULT: ${{ needs.select-changes.result }}
           SHOULD_RUN: ${{ needs.select-changes.outputs.run_windows_acceptance_package }}
           SUITE_RESULT: ${{ needs.windows-acceptance-package-suite.result }}
+          RELEASE_REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.final_release == true }}
         run: |
           if [[ "$SELECTOR_RESULT" != "success" ]]; then
             echo "CI change selection or documentation validation failed." >&2
+            exit 1
+          fi
+          if [[ "$RELEASE_REQUESTED" != "true" ]]; then
+            if [[ "$SUITE_RESULT" != "skipped" ]]; then
+              echo "Release packaging ran unexpectedly (result: $SUITE_RESULT)." >&2
+              exit 1
+            fi
+            echo "Release packaging verification DEFERRED under the owner-approved 2026-11-30 policy; not run, not passed."
+            exit 0
+          fi
+          if [[ "$SHOULD_RUN" != "true" ]]; then
+            echo "Explicit final release verification did not select the packaging suite." >&2
             exit 1
           fi
           if [[ "$SHOULD_RUN" == "true" && "$SUITE_RESULT" != "success" ]]; then

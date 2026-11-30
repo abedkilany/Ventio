@@ -1,0 +1,28 @@
+# Ventio Development Control Center
+
+The official dashboard is the repository root `Progress.html`. Its source of truth is `progress-data.json`; `dashboard.template.html` and `build_dashboard.py` render the file. The page preserves the Arabic RTL interface and runs from disk without a server, Internet access, a CDN or external assets.
+
+## Regenerate
+
+From the repository root, run after meaningful progress changes, before lengthy work, and after its results:
+
+```powershell
+python .\tools\progress\build_dashboard.py
+```
+
+The generator validates all 123 rows (Stage 000 plus original capability stages 001–122), the 122 immutable reference IDs, exactly 99 local and 23 deferred capabilities, and the approved local execution order. It atomically writes root `Progress.html`. A custom `--output` path may be supplied for isolated preview verification.
+
+## Evidence rules
+
+- Read `VENTIO_ROADMAP.md` before opening a stage. Record its full acceptance contract and stable assertion IDs before implementation.
+- Update `progress-data.json` when the active task, implementation, test result, blocker, recovery, next action or checkpoint changes. Regenerate the root dashboard at each such milestone.
+- Record actual commands, exit codes, pass/fail/skip counts, evidence paths, current and resolved blockers, timestamp with UTC offset, and local/remote Git identities. Leave unknown timestamps, counts and IDs null; never infer them.
+- Keep Stage 000 separate from the 99-local and 23-deferred capability totals. Only evidence-backed `AUTO-VERIFIED` stages count toward local progress. The owner alone records `HUMAN-ACCEPTED`.
+- The dashboard does not run tests or observe development. Automatic refresh only reloads the saved HTML file; it is not evidence of work.
+- Preserve the exact IDs, classifications, scopes and corrected order in `VENTIO_ROADMAP.md`. Do not mark skipped tests passed or lower acceptance criteria to make the validator succeed.
+
+The source package's imported snapshot was superseded by the Stage 000 closeout in `Report.md`. Historical evidence remains in `docs/history/Progress-2026-11-28.html` and `Report.md`.
+
+## Language boundary
+
+Product source, contracts, catalogs, and engineering reports remain subject to the English-language checks. The owner-facing Arabic RTL dashboard is intentionally distinct: only its exact source file, `tools/progress/progress-data.json`, is exempt from the script-language scans. JSON parsing and dashboard structure validation remain mandatory. No other report, fixture, or product path is exempt.

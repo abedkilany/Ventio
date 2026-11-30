@@ -1,9 +1,165 @@
 part of '../extension_studio_page.dart';
 
+class LocalApplicationPreviewPage extends StatelessWidget {
+  const LocalApplicationPreviewPage({
+    required this.store,
+    required this.applicationService,
+    required this.queue,
+    required this.moduleId,
+    required this.moduleName,
+    required this.moduleVersion,
+    required this.requiredApi,
+    required this.compatible,
+    required this.dependencyPreview,
+    required this.migrationWarnings,
+    required this.docTypes,
+    required this.scope,
+    super.key,
+  });
+
+  final LocalExtensionStore store;
+  final LocalApplicationService applicationService;
+  final LocalCommandQueue? queue;
+  final String moduleId;
+  final String moduleName;
+  final String moduleVersion;
+  final String requiredApi;
+  final bool compatible;
+  final LocalDependencyPreview dependencyPreview;
+  final List<String> migrationWarnings;
+  final List<Map<String, dynamic>> docTypes;
+  final RecordScope scope;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const VentioText('native.ui.preview_application')),
+    body: ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        Text(moduleName, style: Theme.of(context).textTheme.headlineMedium),
+        SelectableText('$moduleId · $moduleVersion'),
+        const SizedBox(height: 16),
+        _LocalOnlyNotice(
+          title: context.ventioText('native.ui.metadata_preview'),
+          body: context.ventioText('native.ui.form_preview_cannot_save'),
+          icon: Icons.visibility_outlined,
+        ),
+        const SizedBox(height: 16),
+        ListTile(
+          leading: Icon(
+            compatible ? Icons.check_circle_outline : Icons.error_outline,
+          ),
+          title: VentioText(
+            'native.ui.local_platform_api',
+            params: {'value1': requiredApi},
+          ),
+          subtitle: Text(
+            compatible
+                ? 'Compatible with $currentPlatformApiVersion'
+                : 'Requires $requiredApi; detected $currentPlatformApiVersion',
+          ),
+        ),
+        ListTile(
+          leading: Icon(
+            dependencyPreview.canActivate ? Icons.link : Icons.link_off,
+          ),
+          title: const VentioText('native.ui.dependency_preview'),
+          subtitle: Text(
+            dependencyPreview.canActivate
+                ? dependencyPreview.activationOrder.join(' → ')
+                : dependencyPreview.issues
+                      .map((issue) => '${issue.code}: ${issue.message}')
+                      .join('\n'),
+          ),
+        ),
+        if (migrationWarnings.isEmpty)
+          const ListTile(
+            leading: Icon(Icons.check_circle_outline),
+            title: VentioText('native.ui.local_migration_preview'),
+            subtitle: VentioText(
+              'native.ui.local_no_schema_migration_warnings',
+            ),
+          )
+        else
+          for (final warning in migrationWarnings)
+            ListTile(
+              leading: const Icon(Icons.warning_amber_outlined),
+              title: const VentioText('native.ui.local_migration_warning'),
+              subtitle: Text(warning),
+            ),
+        const Divider(),
+        for (final metadata in docTypes)
+          Card(
+            child: ListTile(
+              leading: Icon(
+                _generatedPageIcon(
+                  (metadata['ui'] as Map?)?['pageIcon'] as String?,
+                ),
+              ),
+              title: Text(
+                metadata['label'] as String? ?? metadata['name'] as String,
+              ),
+              subtitle: VentioText(
+                'native.ui.local_generated_list_and_form',
+                params: {'value1': metadata['name']},
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (context) => DynamicDocTypePage(
+                    store: store,
+                    applicationService: applicationService,
+                    queue: queue,
+                    moduleId: moduleId,
+                    metadata: metadata,
+                    scope: scope,
+                    previewOnly: true,
+                    previewValues: _syntheticPreviewValues(metadata),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+Map<String, dynamic> _syntheticPreviewValues(Map<String, dynamic> metadata) {
+  final result = <String, dynamic>{};
+  final fields = metadata['fields'];
+  if (fields is! List) return result;
+  for (final raw in fields.whereType<Map>()) {
+    final name = raw['name'];
+    if (name is! String) continue;
+    final defaultValue = raw['defaultValue'];
+    if (raw.containsKey('defaultValue')) {
+      result[name] = defaultValue;
+      continue;
+    }
+    result[name] = switch (raw['type']) {
+      'text' ||
+      'long_text' ||
+      'email' ||
+      'url' => 'Sample ${raw['label'] ?? name}',
+      'integer' => 3,
+      'decimal' => 12.5,
+      'boolean' => true,
+      'enum' => (raw['enumValues'] as List?)?.firstOrNull,
+      'table' => const <Object>[],
+      _ => null,
+    };
+  }
+  return result;
+}
+
+enum _RemovalDisposition { keepData, purgeData }
+
 class ExtensionDetailsPage extends StatefulWidget {
   const ExtensionDetailsPage({
     required this.store,
     this.queue,
+    this.applicationService,
     required this.moduleId,
     required this.scope,
     this.hostProfile,
@@ -17,6 +173,7 @@ class ExtensionDetailsPage extends StatefulWidget {
 
   final LocalExtensionStore store;
   final LocalCommandQueue? queue;
+  final LocalApplicationService? applicationService;
   final String moduleId;
   final RecordScope scope;
   final HostConnectionProfile? hostProfile;
@@ -31,8 +188,15 @@ class ExtensionDetailsPage extends StatefulWidget {
 }
 
 class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
+  LocalApplicationService get _applications =>
+      widget.applicationService ?? LocalApplicationService(widget.store);
+
   LocalExtension? _extension;
   List<Map<String, dynamic>> _docTypes = const [];
+  List<LocalExtensionRelease> _versions = const [];
+  List<LocalCustomizationEntry> _customizations = const [];
+  LocalDependencyPreview? _dependencyPreview;
+  LocalExtensionRollbackPreview? _rollbackPreview;
   bool _loading = true;
   bool _busy = false;
   String? _error;
@@ -46,12 +210,31 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
   Future<void> _load() async {
     try {
       final values = await Future.wait<Object?>([
-        widget.store.getExtension(widget.moduleId),
-        widget.store.listDocTypes(widget.moduleId),
+        _applications.getExtension(widget.moduleId),
+        _applications.listDocTypes(widget.moduleId),
+        _applications.listExtensionVersions(widget.moduleId),
+        _applications.listCustomizations(widget.moduleId),
       ]);
+      final extension = values[0] as LocalExtension?;
+      final dependencyPreview = extension == null
+          ? null
+          : await _applications.previewDependencyActivation(widget.moduleId);
+      final recoveryPoint = extension == null
+          ? null
+          : await _applications.getLatestUpdateRecoveryPoint(widget.moduleId);
+      final rollbackPreview = recoveryPoint == null
+          ? null
+          : await _applications.previewLocalExtensionRollback(
+              widget.moduleId,
+              recoveryId: recoveryPoint.recoveryId,
+            );
       if (!mounted) return;
       setState(() {
-        _extension = values[0] as LocalExtension?;
+        _extension = extension;
+        _versions = values[2] as List<LocalExtensionRelease>;
+        _customizations = values[3] as List<LocalCustomizationEntry>;
+        _dependencyPreview = dependencyPreview;
+        _rollbackPreview = rollbackPreview;
         _docTypes =
             List<Map<String, dynamic>>.of(
               values[1] as List<Map<String, dynamic>>,
@@ -85,7 +268,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
   Future<void> _editExtension() async {
     final extension = _extension;
     if (extension == null) return;
-    final availableExtensions = await widget.store.listExtensions();
+    final availableExtensions = await _applications.listExtensions();
     if (!mounted) return;
     final values = await showDialog<_ExtensionFormValues>(
       context: context,
@@ -96,7 +279,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     );
     if (values == null) return;
     await _run(() async {
-      await widget.store.updateExtensionDetails(
+      await _applications.updateExtensionDetails(
         moduleId: extension.moduleId,
         displayName: values.displayName,
         description: values.description,
@@ -111,6 +294,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
       MaterialPageRoute<bool>(
         builder: (context) => DocTypeBuilderPage(
           store: widget.store,
+          applicationService: _applications,
           moduleId: widget.moduleId,
           existing: existing,
         ),
@@ -128,7 +312,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     );
     if (metadata == null) return;
     await _run(() async {
-      await widget.store.saveReportDefinition(
+      await _applications.saveReportDefinition(
         moduleId: widget.moduleId,
         metadata: metadata,
       );
@@ -146,7 +330,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     );
     if (metadata == null) return;
     await _run(() async {
-      await widget.store.savePrintFormatDefinition(
+      await _applications.savePrintFormatDefinition(
         moduleId: widget.moduleId,
         metadata: metadata,
       );
@@ -161,6 +345,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
       MaterialPageRoute<void>(
         builder: (context) => DynamicDocTypePage(
           store: widget.store,
+          applicationService: _applications,
           queue: widget.queue,
           moduleId: widget.moduleId,
           metadata: metadata,
@@ -175,12 +360,165 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     );
   }
 
+  Future<void> _previewApplication() async {
+    final extension = _extension;
+    if (extension == null || _docTypes.isEmpty) return;
+    try {
+      final package = await _applications.exportLocalPackage(widget.moduleId);
+      final bundle = _applications.parseLocalPackage(package);
+      final compatible =
+          compareSemver(
+            currentPlatformApiVersion,
+            bundle.manifest.minPlatformApi,
+          ) >=
+          0;
+      final dependency = await _applications.previewDependencyActivation(
+        widget.moduleId,
+        dependencies: bundle.dependencyVersions,
+      );
+      final migrationWarnings = <String>[];
+      for (final metadata in _docTypes) {
+        final preview = await _applications.previewDocTypeUpgrade(metadata);
+        if (preview.blockingReasons.isNotEmpty ||
+            preview.addedFields.isNotEmpty ||
+            preview.removedFields.isNotEmpty ||
+            preview.typeChanges.isNotEmpty ||
+            preview.constraintChanges.isNotEmpty) {
+          migrationWarnings.add(
+            '${metadata['name']}: ${[...preview.blockingReasons, if (preview.addedFields.isNotEmpty) 'Added fields: ${preview.addedFields.join(', ')}', if (preview.removedFields.isNotEmpty) 'Removed fields: ${preview.removedFields.join(', ')}', ...preview.typeChanges, ...preview.constraintChanges].join('; ')}',
+          );
+        }
+      }
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (context) => LocalApplicationPreviewPage(
+            store: widget.store,
+            applicationService: _applications,
+            queue: widget.queue,
+            moduleId: widget.moduleId,
+            moduleName: bundle.manifest.displayName,
+            moduleVersion: bundle.version,
+            requiredApi: bundle.manifest.minPlatformApi,
+            compatible: compatible,
+            dependencyPreview: dependency,
+            migrationWarnings: migrationWarnings,
+            docTypes: bundle.docTypeJson,
+            scope: widget.scope,
+          ),
+        ),
+      );
+    } catch (error) {
+      if (mounted) _message('Preview could not be prepared: $error');
+    }
+  }
+
+  Future<void> _cloneApplication() async {
+    final targetId = TextEditingController(text: 'com.example.app_copy');
+    final displayName = TextEditingController(
+      text: '${_extension?.displayName ?? 'Application'} copy',
+    );
+    try {
+      final values = await showDialog<Map<String, String>>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const VentioText(
+            'native.ui.local_clone_application_definition',
+          ),
+          content: SizedBox(
+            width: 560,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: displayName,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText('native.ui.local_new_name'),
+                  ),
+                ),
+                TextField(
+                  controller: targetId,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText(
+                      'native.ui.local_new_application_id',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const VentioText('native.ui.cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, {
+                'displayName': displayName.text.trim(),
+                'moduleId': targetId.text.trim(),
+              }),
+              child: const VentioText('native.ui.local_review_clone'),
+            ),
+          ],
+        ),
+      );
+      if (values == null || !mounted) return;
+      final preview = await _applications.previewApplicationClone(
+        sourceModuleId: widget.moduleId,
+        moduleId: values['moduleId']!,
+        displayName: values['displayName']!,
+      );
+      if (!mounted) return;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const VentioText('native.ui.local_review_application_clone'),
+          content: VentioText(
+            'native.ui.local_the_new_draft_contains',
+            params: {
+              'value1': preview.bundle.docTypeJson.length,
+              'value2': preview.bundle.dependencyVersions.length,
+              'value3': preview.unsupportedMappings.isEmpty
+                  ? 'All declarative package metadata is supported.'
+                  : preview.unsupportedMappings.join('\n'),
+            },
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const VentioText('native.ui.cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const VentioText('native.ui.local_create_clone'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+      setState(() => _busy = true);
+      await _applications.cloneApplication(
+        sourceModuleId: widget.moduleId,
+        moduleId: values['moduleId']!,
+        displayName: values['displayName']!,
+      );
+      if (mounted) {
+        _message('Independent application draft created.');
+        Navigator.of(context).pop();
+      }
+    } catch (error) {
+      if (mounted) _message('Application clone was rejected: $error');
+    } finally {
+      targetId.dispose();
+      displayName.dispose();
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _exportBundle() async {
     try {
-      final bundle = await widget.store.exportBundle(widget.moduleId);
-      final source = const JsonEncoder.withIndent(
-        '  ',
-      ).convert(bundle.toJson());
+      final package = await _applications.exportLocalPackage(widget.moduleId);
+      final source = const JsonEncoder.withIndent('  ').convert(package);
       if (!mounted) return;
       await showDialog<void>(
         context: context,
@@ -211,8 +549,155 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
           ],
         ),
       );
+    } catch (_) {
+      if (mounted) {
+        _message(context.ventioText('native.ui.local_package_export_failed'));
+      }
+    }
+  }
+
+  Future<void> _importCustomization() async {
+    final controller = TextEditingController();
+    try {
+      final sourceText = await showDialog<String>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const VentioText(
+            'native.ui.local_import_customization_overlay',
+          ),
+          content: SizedBox(
+            width: 680,
+            child: TextField(
+              controller: controller,
+              minLines: 8,
+              maxLines: 14,
+              decoration: InputDecoration(
+                labelText: context.ventioText(
+                  'native.ui.local_canonical_customization_packag',
+                ),
+                border: const OutlineInputBorder(),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const VentioText('native.ui.cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, controller.text),
+              child: const VentioText('native.ui.local_review_overlay'),
+            ),
+          ],
+        ),
+      );
+      if (sourceText == null || !mounted) return;
+      final decoded = jsonDecode(sourceText);
+      if (decoded is! Map) throw const FormatException('Expected JSON object.');
+      final source = Map<String, dynamic>.from(decoded);
+      if (source['moduleId'] != widget.moduleId) {
+        throw const FormatException(
+          'Import a customization package for this application.',
+        );
+      }
+      final merged = await _applications.previewCustomizationImport(source);
+      if (!mounted) return;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const VentioText(
+            'native.ui.local_review_customization_conflicts',
+          ),
+          content: VentioText(
+            'native.ui.local_the_overlay_is_compatible',
+            params: {
+              'value1': merged.moduleId,
+              'value2': merged.version,
+              'value3': merged.docTypeJson.length,
+            },
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const VentioText('native.ui.cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const VentioText('native.ui.local_import_overlay'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+      setState(() => _busy = true);
+      await _applications.importCustomization(source);
+      await _load();
+      if (mounted) _message('Customization overlay imported.');
     } catch (error) {
-      _message(error.toString());
+      if (mounted) _message('Customization import was rejected: $error');
+    } finally {
+      controller.dispose();
+      if (mounted && _busy) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _copyCustomization(LocalCustomizationEntry entry) async {
+    await Clipboard.setData(
+      ClipboardData(
+        text: const JsonEncoder.withIndent(
+          '  ',
+        ).convert(entry.package.toJson()),
+      ),
+    );
+    if (mounted) _message('Customization package copied to the clipboard.');
+  }
+
+  Future<void> _setCustomizationEnabled(
+    LocalCustomizationEntry entry,
+    bool enabled,
+  ) async {
+    try {
+      await _applications.setCustomizationEnabled(
+        moduleId: entry.moduleId,
+        customizationId: entry.customizationId,
+        enabled: enabled,
+      );
+      await _load();
+    } catch (error) {
+      if (mounted) _message('Customization was not changed: $error');
+    }
+  }
+
+  Future<void> _rebaseCustomizations() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const VentioText(
+          'native.ui.local_rebase_customization_overlays',
+        ),
+        content: const VentioText('native.ui.local_each_overlay_will_be'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const VentioText('native.ui.cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const VentioText('native.ui.local_rebase_overlays'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      setState(() => _busy = true);
+      await _applications.rebaseCustomizations(widget.moduleId);
+      await _load();
+      if (mounted) _message('Customization overlays rebased.');
+    } catch (error) {
+      if (mounted) _message('Customization rebase was rejected: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -225,9 +710,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     }
     late final ExtensionBundle bundle;
     try {
-      bundle = await widget.store.exportBundle(widget.moduleId);
-    } catch (error) {
-      _message(error.toString());
+      bundle = await _applications.exportBundle(widget.moduleId);
+    } catch (_) {
+      if (!mounted) return;
+      _message(context.ventioText('native.ui.local_package_export_failed'));
       return;
     }
     if (!mounted) return;
@@ -292,20 +778,31 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     if (extension == null) return;
     await _run(() async {
       if (extension.state == ExtensionState.active) {
-        await widget.store.disable(widget.moduleId);
+        await _applications.disable(widget.moduleId);
       } else {
-        await widget.store.activate(widget.moduleId);
+        await _applications.activate(widget.moduleId);
       }
     });
   }
 
-  Future<void> _remove() async {
-    final approved = await showDialog<bool>(
+  Future<void> _releaseVersion() async {
+    final extension = _extension;
+    if (extension == null ||
+        extension.state != ExtensionState.draft ||
+        _docTypes.isEmpty) {
+      return;
+    }
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const VentioText('native.ui.remove_this_local_extension'),
+        title: Text(
+          context.ventioText(
+            'native.ui.release_local_version_title',
+            params: {'version': extension.version},
+          ),
+        ),
         content: const VentioText(
-          'native.ui.removal_requires_no_data_or_pending_commands',
+          'native.ui.release_local_version_confirmation',
         ),
         actions: [
           TextButton(
@@ -314,28 +811,204 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const VentioText('native.ui.remove'),
+            child: const VentioText('native.ui.release_version'),
           ),
         ],
       ),
     );
-    if (approved != true) return;
-    try {
-      final hasUnresolvedCommands =
-          await widget.queue?.hasUnresolvedCommandsForModule(widget.moduleId) ??
-          false;
+    if (confirmed != true) return;
+    await _run(() async {
+      final release = await _applications.releaseExtensionVersion(
+        extension.moduleId,
+      );
       if (!mounted) return;
-      if (hasUnresolvedCommands) {
-        _message(
-          context.ventioText('native.ui.remove_blocked_pending_commands'),
+      _message(
+        context.ventioText(
+          'native.ui.local_version_released',
+          params: {'version': release.version},
+        ),
+      );
+    });
+  }
+
+  Future<void> _rollbackUpdate() async {
+    final preview = _rollbackPreview;
+    if (preview == null || !preview.canRollback || _busy) return;
+    final point = preview.recoveryPoint;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const VentioText('native.ui.local_roll_back_application_update'),
+        content: VentioText(
+          'native.ui.local_restore_from_to_including',
+          params: {
+            'value1': point.moduleId,
+            'value2': point.toVersion,
+            'value3': point.fromVersion,
+            'value4': point.createdAtUtc.toLocal(),
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const VentioText('native.ui.cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const VentioText(
+              'native.ui.local_restore_prior_version_and',
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await _run(() async {
+      await _applications.rollbackLocalExtensionUpdate(
+        widget.moduleId,
+        recoveryId: point.recoveryId,
+      );
+      if (mounted) _message('The previous application version was restored.');
+    });
+  }
+
+  Future<void> _remove() async {
+    final hasUnresolvedCommands =
+        await widget.queue?.hasUnresolvedCommandsForModule(widget.moduleId) ??
+        false;
+    if (!mounted) return;
+    if (hasUnresolvedCommands) {
+      _message(context.ventioText('native.ui.remove_blocked_pending_commands'));
+      return;
+    }
+    late final LocalApplicationRemovalPreview impact;
+    try {
+      impact = await _applications.previewExtensionRemoval(widget.moduleId);
+    } on Object catch (error) {
+      if (mounted) _message(error.toString());
+      return;
+    }
+    if (!mounted) return;
+    final disposition = await showDialog<_RemovalDisposition>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const VentioText('native.ui.local_uninstall_local_application'),
+        content: VentioText(
+          'native.ui.local_v_nrecords_attachments_schema',
+          params: {
+            'value1': impact.impact.moduleId,
+            'value2': impact.impact.version,
+            'value3': impact.impact.recordCount,
+            'value4': impact.attachmentCount,
+            'value5': impact.impact.schemaHistoryCount,
+            'value6': impact.impact.recoveryPointCount,
+            'value7': impact.impact.hasDependents
+                ? 'Dependent applications must be removed first: ${impact.impact.dependentModuleIds.join(', ')}.'
+                : '',
+            'value8': impact.attachmentCount > 0
+                ? ' Attachments remain protected and must be handled separately.'
+                : '',
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const VentioText('native.ui.cancel'),
+          ),
+          if (impact.impact.recordCount > 0 && impact.canPurgeRecords)
+            OutlinedButton(
+              onPressed: impact.impact.hasDependents
+                  ? null
+                  : () => Navigator.pop(context, _RemovalDisposition.purgeData),
+              child: const VentioText(
+                'native.ui.local_archive_and_purge_records',
+              ),
+            ),
+          FilledButton(
+            onPressed: impact.impact.hasDependents
+                ? null
+                : () => Navigator.pop(context, _RemovalDisposition.keepData),
+            child: const VentioText('native.ui.local_uninstall_and_keep_data'),
+          ),
+        ],
+      ),
+    );
+    if (disposition == null) return;
+    String? purgePath;
+    if (disposition == _RemovalDisposition.purgeData) {
+      purgePath = await _confirmRemovalPurge();
+      if (purgePath == null) return;
+    }
+    try {
+      setState(() => _busy = true);
+      if (purgePath != null) {
+        final result = await _applications.purgeExtensionRecords(
+          moduleId: widget.moduleId,
+          archiveParent: Directory(purgePath),
+          confirmed: true,
         );
-        return;
+        if (mounted) {
+          _message(
+            'Verified archive created: ${result.verifiedArchive.directory.path}',
+          );
+        }
       }
-      await widget.store.remove(widget.moduleId);
+      await _applications.uninstall(widget.moduleId);
       if (mounted) Navigator.pop(context);
     } catch (error) {
       _message(error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<String?> _confirmRemovalPurge() async {
+    final controller = TextEditingController();
+    final destination = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const VentioText(
+          'native.ui.local_archive_and_purge_application',
+        ),
+        content: SizedBox(
+          width: 480,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const VentioText(
+                'native.ui.local_this_irreversible_action_first',
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                decoration: InputDecoration(
+                  labelText: context.ventioText(
+                    'native.ui.local_existing_archive_destination_f',
+                  ),
+                  hintText: r'C:\Users\you\Documents',
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const VentioText('native.ui.local_keep_data'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: const VentioText(
+              'native.ui.local_create_verified_backup_and',
+            ),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    final path = destination?.trim();
+    return path == null || path.isEmpty ? null : path;
   }
 
   Future<void> _run(Future<void> Function() action) async {
@@ -429,13 +1102,50 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                     const SizedBox(height: 20),
                     _extensionHeader(extension),
                     const SizedBox(height: 24),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: VentioText(
-                            'native.ui.doctypes',
-                            style: Theme.of(context).textTheme.titleLarge,
+                    _versionHistoryCard(extension),
+                    const SizedBox(height: 24),
+                    if (_rollbackPreview case final rollbackPreview?) ...[
+                      _rollbackCard(rollbackPreview),
+                      const SizedBox(height: 24),
+                    ],
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Wrap(
+                        spacing: 10,
+                        children: [
+                          FilledButton.icon(
+                            onPressed: _busy ? null : _previewApplication,
+                            icon: const Icon(Icons.preview_outlined),
+                            label: const VentioText(
+                              'native.ui.preview_application',
+                            ),
                           ),
+                          OutlinedButton.icon(
+                            onPressed: _busy ? null : _cloneApplication,
+                            icon: const Icon(Icons.library_add_outlined),
+                            label: const VentioText(
+                              'native.ui.local_clone_application',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    if (_dependencyPreview case final dependencyPreview?) ...[
+                      _dependencyPreviewCard(dependencyPreview),
+                      const SizedBox(height: 24),
+                    ],
+                    _customizationsCard(),
+                    const SizedBox(height: 24),
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        VentioText(
+                          'native.ui.doctypes',
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
                         FilledButton.icon(
                           onPressed: _busy ? null : () => _addDocType(),
@@ -464,13 +1174,15 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                               _openPreview(metadata, previewOnly: false),
                         ),
                     const SizedBox(height: 24),
-                    Row(
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
-                        Expanded(
-                          child: VentioText(
-                            'native.ui.reports',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
+                        VentioText(
+                          'native.ui.reports',
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
                         FilledButton.icon(
                           onPressed: _busy || _docTypes.isEmpty
@@ -507,13 +1219,15 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                           ),
                         ),
                     const SizedBox(height: 24),
-                    Row(
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
-                        Expanded(
-                          child: VentioText(
-                            'native.ui.print_formats',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
+                        VentioText(
+                          'native.ui.print_formats',
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
                         FilledButton.icon(
                           onPressed: _busy || _docTypes.isEmpty
@@ -639,6 +1353,145 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     );
   }
 
+  Widget _rollbackCard(LocalExtensionRollbackPreview preview) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          VentioText(
+            'native.ui.local_update_rollback',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 8),
+          VentioText(
+            'native.ui.local_recovery_point_created',
+            params: {
+              'value1': preview.recoveryPoint.fromVersion,
+              'value2': preview.recoveryPoint.toVersion,
+              'value3': preview.recoveryPoint.createdAtUtc.toLocal(),
+            },
+          ),
+          const SizedBox(height: 8),
+          if (preview.canRollback)
+            const VentioText('native.ui.local_no_records_schema_history')
+          else
+            const VentioText('native.ui.local_rollback_is_blocked_because'),
+          if (preview.blockingReasons.isNotEmpty)
+            for (final reason in preview.blockingReasons)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(reason),
+              ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FilledButton.icon(
+              onPressed: preview.canRollback && !_busy ? _rollbackUpdate : null,
+              icon: const Icon(Icons.history),
+              label: const VentioText('native.ui.local_restore_prior_version'),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _versionHistoryCard(LocalExtension extension) {
+    final draft = extension.state == ExtensionState.draft;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                VentioText(
+                  'native.ui.version_history',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                FilledButton.icon(
+                  onPressed: _busy || !draft || _docTypes.isEmpty
+                      ? null
+                      : _releaseVersion,
+                  icon: const Icon(Icons.lock_outline),
+                  label: const VentioText('native.ui.release_version'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              draft
+                  ? context.ventioText(
+                      'native.ui.editable_draft_version',
+                      params: {'version': extension.version},
+                    )
+                  : context.ventioText(
+                      'native.ui.installed_local_version',
+                      params: {'version': extension.version},
+                    ),
+            ),
+            const SizedBox(height: 12),
+            if (_versions.isEmpty)
+              const VentioText('native.ui.no_released_versions')
+            else
+              for (final release in _versions)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.verified_outlined),
+                  title: Text(release.releaseId),
+                  subtitle: SelectableText(
+                    context.ventioText(
+                      'native.ui.local_sha_256',
+                      params: {'value1': release.contentSha256},
+                    ),
+                  ),
+                  trailing: const _StatusPill(label: 'RELEASED · LOCAL'),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _dependencyPreviewCard(LocalDependencyPreview preview) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            VentioText(
+              'native.ui.dependency_preview',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            if (preview.canActivate) ...[
+              const VentioText('native.ui.dependency_preview_ready'),
+              const SizedBox(height: 8),
+              SelectableText(preview.activationOrder.join(' → ')),
+            ] else ...[
+              const VentioText('native.ui.dependency_preview_blocked'),
+              const SizedBox(height: 8),
+              for (final issue in preview.issues)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.error_outline),
+                  title: Text(issue.code),
+                  subtitle: Text(issue.message),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _permissionsCard(List<Map<String, dynamic>> definitions) {
     final permissions = <String>{};
     for (final metadata in definitions) {
@@ -682,6 +1535,80 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     );
   }
 
+  Widget _customizationsCard() => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              const VentioText(
+                'native.ui.local_customization_overlays',
+                style: TextStyle(fontSize: 20),
+              ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : _importCustomization,
+                    icon: const Icon(Icons.file_download_outlined),
+                    label: const VentioText('native.ui.local_import_overlay'),
+                  ),
+                  if (_customizations.isNotEmpty)
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : _rebaseCustomizations,
+                      icon: const Icon(Icons.sync_alt),
+                      label: const VentioText(
+                        'native.ui.local_rebase_overlays',
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const VentioText('native.ui.local_overlays_add_permitted_fields'),
+          if (_customizations.isEmpty)
+            const ListTile(
+              leading: Icon(Icons.layers_outlined),
+              title: VentioText('native.ui.local_no_customization_overlays'),
+            )
+          else
+            for (final entry in _customizations)
+              SwitchListTile(
+                value: entry.enabled,
+                onChanged: _busy
+                    ? null
+                    : (enabled) => _setCustomizationEnabled(entry, enabled),
+                title: Text(
+                  '${entry.package.overlay.docType} · ${entry.customizationId.substring(0, 12)}',
+                ),
+                subtitle: VentioText(
+                  'native.ui.local_custom_fields',
+                  params: {
+                    'value1':
+                        (entry.package.overlay.json['fields'] as List).length,
+                    'value2': entry.enabled ? 'Enabled' : 'Disabled',
+                  },
+                ),
+                secondary: IconButton(
+                  tooltip: context.ventioText(
+                    'native.ui.local_export_customization_package',
+                  ),
+                  onPressed: () => _copyCustomization(entry),
+                  icon: const Icon(Icons.copy_outlined),
+                ),
+              ),
+        ],
+      ),
+    ),
+  );
+
   Widget _lifecycleCard(LocalExtension extension) {
     final active = extension.state == ExtensionState.active;
     return Card(
@@ -717,7 +1644,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                 OutlinedButton.icon(
                   onPressed: _busy ? null : _remove,
                   icon: const Icon(Icons.delete_outline),
-                  label: const VentioText('native.ui.remove'),
+                  label: const VentioText('native.ui.local_uninstall'),
                 ),
                 FilledButton.icon(
                   onPressed: _busy ? null : _changeState,

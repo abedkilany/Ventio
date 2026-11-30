@@ -14,6 +14,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
+from owner_dashboard_language_scope import is_owner_dashboard_data
 
 ROOT = Path(__file__).resolve().parents[1]
 PAIRS = {
@@ -247,6 +248,8 @@ def check_package_language():
         path = ROOT / relative_path
         if not path.is_file() or path.suffix not in {'.md', '.json', '.py'}:
             continue
+        if is_owner_dashboard_data(path, ROOT):
+            continue  # The approved Arabic RTL owner dashboard is not product content.
         source = path.read_text(encoding='utf-8')
         for character in source:
             if ord(character) > 127 and unicodedata.category(character).startswith('L'):

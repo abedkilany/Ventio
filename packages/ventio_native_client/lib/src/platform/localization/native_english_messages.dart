@@ -391,6 +391,9 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.add_default': 'Add default',
   'native.ui.add_doctype': 'Add DocType',
   'native.ui.add_field': 'Add field',
+  'native.ui.add_custom_field': 'Add custom field',
+  'native.ui.move_custom_field_up': 'Move custom field up',
+  'native.ui.move_custom_field_down': 'Move custom field down',
   'native.ui.add_field_rename': 'Add field rename',
   'native.ui.add_fields_to_configure_this_layout':
       'Add fields to configure this layout.',
@@ -493,6 +496,11 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.description': 'Description',
   'native.ui.details_page_fields': 'Details page fields',
   'native.ui.device_lifecycle': 'Device lifecycle',
+  'native.ui.dependency_preview': 'Dependency preview',
+  'native.ui.dependency_preview_blocked':
+      'Resolve the listed dependency issues before activation.',
+  'native.ui.dependency_preview_ready':
+      'Ready for local activation in this order:',
   'native.ui.device_local_extension_copy': 'Device-local extension copy',
   'native.ui.device_model': 'Device model',
   'native.ui.discard_local_edits_and_use_host_version':
@@ -641,8 +649,13 @@ const ventioNativeEnglishMessages = <String, String>{
       'Keep the description under 500 characters.',
   'native.ui.read_only': 'Read only',
   'native.ui.field_default': 'Default value',
+  'native.ui.use_current_date': 'Use current date',
+  'native.ui.current_date_default_created_once':
+      'Set once when a new record or row is created.',
   'native.ui.precision': 'Decimal places',
   'native.ui.precision_error': 'Enter a number from 0 to 9.',
+  'native.ui.precision_required': 'Enter decimal places from 0 to 9.',
+  'native.ui.select_boolean_value': 'Select true, false, or not set.',
   'native.ui.calculation': 'Calculated value',
   'native.ui.no_calculation': 'No calculation',
   'native.ui.multiply_fields': 'Multiply two row fields',
@@ -741,6 +754,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.each_doctype_creates_a_records_page_these_settings_control_its_navigatio':
       'Each DocType creates a records page. These settings control its navigation label, icon and order; access still follows the DocType permissions.',
   'native.ui.edit_extension_details': 'Edit extension details',
+  'native.ui.editable_draft_version': 'Editable draft · version {version}',
   'native.ui.edit_field': 'Edit field',
   'native.ui.edit_record': 'Edit record',
   'native.ui.edit_schema': 'Edit schema',
@@ -749,6 +763,14 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.existing_field_id': 'Existing field ID',
   'native.ui.existing_user_id': 'Existing user ID',
   'native.ui.export_declarative_package': 'Export declarative package',
+  'native.ui.installed_local_version':
+      'Active local version · {version}. Changes are not a release.',
+  'native.ui.local_version_released': 'Released local version {version}.',
+  'native.ui.no_released_versions': 'No released versions yet.',
+  'native.ui.release_local_version_confirmation':
+      'Ventio stores an immutable declarative snapshot on this device. This does not activate or install the application.',
+  'native.ui.release_local_version_title': 'Release version {version}?',
+  'native.ui.release_version': 'Release draft version',
   'native.ui.extensions_could_not_be_loaded': 'Extensions could not be loaded',
   'native.ui.fetch_the_latest_host_version_before_reviewing_this_conflict':
       'Fetch the latest Host version before reviewing this conflict.',
@@ -760,6 +782,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.generated_list_view': 'Generated list view',
   'native.ui.generated_list_preview_summary':
       'The list shows {count} configured {columns} and will support search and local filters when activated.',
+  'native.ui.preview_application': 'Preview application',
   'native.ui.host_authorization_required': 'Host authorization required',
   'native.ui.host_authoritative_records': 'Host-authoritative records',
   'native.ui.host_denied_list_query_body':
@@ -802,6 +825,12 @@ const ventioNativeEnglishMessages = <String, String>{
       'Local activation controls this device only. Submit this declarative package for Host review before sharing its definition with other devices. Record commands stay provisional until Host receipts confirm acceptance.',
   'native.ui.local_command_queue': 'Local command queue',
   'native.ui.local_installation_only': 'Local installation only',
+  'native.ui.local_package_validation_failed':
+      'The declarative package could not be validated. Open Local diagnostics and review the correlation reference.',
+  'native.ui.local_package_install_failed':
+      'The declarative package could not be installed locally. Open Local diagnostics and review the correlation reference.',
+  'native.ui.local_package_export_failed':
+      'The declarative package could not be exported locally. Open Local diagnostics and review the correlation reference.',
   'native.ui.local_only': 'LOCAL ONLY',
   'native.ui.local_only_demonstration': 'Local-only demonstration',
   'native.ui.local_records_host_scope_unavailable':
@@ -1005,6 +1034,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.ventio_framework': 'Ventio Framework',
   'native.ui.verify_host': 'Verify Host',
   'native.ui.version': 'Version',
+  'native.ui.version_history': 'Version history',
   'native.ui.value_at_least': 'Enter a value of at least {minimum}.',
   'native.ui.value_at_most': 'Enter a value no greater than {maximum}.',
   'native.ui.use_lowercase_namespaced_permission_key':
@@ -1031,7 +1061,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.business_operation_queue_failed':
       'The operation could not be saved to the durable Host queue.',
   'native.ui.document_numbers_are_provisional_offline_and_assigned_by_the_host_on_submit':
-      'Names shown offline are provisional. The Host assigns the official number when the document is submitted.',
+      'Numbers are assigned automatically in SQLite and remain unchanged after the record is created.',
   'native.ui.numbering_series_id': 'Numbering series ID',
   'native.ui.stable_series_id_lowercase_letters_numbers_hyphens_or_underscores':
       'Use a stable ID with lowercase letters, numbers, hyphens or underscores.',
@@ -1039,7 +1069,7 @@ const ventioNativeEnglishMessages = <String, String>{
       'Enter a valid numbering series ID.',
   'native.ui.official_number_field': 'Official number field',
   'native.ui.choose_an_optional_read_only_text_field_with_room_for_a_provisional_name':
-      'Choose an optional, read-only text field with room for a provisional name.',
+      'Choose an optional, read-only text field to store the immutable display number.',
   'native.ui.choose_a_valid_number_field':
       'Choose a valid read-only text field for the number.',
   'native.ui.number_prefix': 'Number prefix',
@@ -1257,6 +1287,10 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.extension_name': 'Name: {name}',
   'native.ui.document_types': 'Document types: {types}',
   'native.ui.minimum_platform_api': 'Minimum platform API: {version}',
+  'native.ui.platform_compatibility_requirement':
+      'Required platform API: {required}. Detected platform API: {detected}.',
+  'native.ui.platform_compatibility_blocked':
+      'This package requires a newer platform version and cannot be installed here.',
   'native.ui.extension_self_review_blocked':
       'You submitted this candidate. A different authorized administrator must review it.',
   'native.ui.disable_on_device': 'Disable on device',
@@ -1541,4 +1575,230 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.no_applications_available': 'No applications available',
   'native.ui.sync_embedded_explanation':
       'Review local operations and Host confirmations.',
+  'native.ui.text_pattern': 'Text pattern (optional)',
+  'native.ui.safe_pattern_syntax_help':
+      'Full match: literals, ., character classes and ?, * or +. Groups and alternation are not supported.',
+  'native.ui.invalid_safe_text_pattern':
+      'Use a supported pattern up to 128 characters.',
+  'native.ui.pattern_mismatch':
+      'Enter a value that matches the required pattern.',
+  'native.ui.pattern_input_too_long':
+      'Use no more than 4,096 characters for this patterned value.',
+  'native.ui.cross_field_validation': 'Cross-field validation',
+  'native.ui.add_cross_field_rule': 'Add a cross-field rule',
+  'native.ui.cross_field_rules_compare_known_fields_without_scripts':
+      'Compare compatible fields with a bounded rule. No scripts are evaluated.',
+  'native.ui.no_cross_field_rules': 'No cross-field rules are configured.',
+  'native.ui.remove_cross_field_rule': 'Remove cross-field rule',
+  'native.ui.cross_field_rule_duplicate':
+      'That cross-field rule is already present.',
+  'native.ui.edit_cross_field_rule': 'Cross-field rule',
+  'native.ui.cross_field_rule_needs_compatible_fields':
+      'Add two compatible scalar fields before defining a comparison.',
+  'native.ui.validation_field': 'Field to validate',
+  'native.ui.validation_rule': 'Comparison',
+  'native.ui.compared_field': 'Compare with field',
+  'native.ui.cross_field_equals': 'This value must equal {otherField}.',
+  'native.ui.cross_field_not_equal':
+      'This value must differ from {otherField}.',
+  'native.ui.cross_field_greater_than':
+      'This value must be greater than {otherField}.',
+  'native.ui.cross_field_greater_than_or_equal':
+      'This value must be at least {otherField}.',
+  'native.ui.cross_field_less_than':
+      'This value must be less than {otherField}.',
+  'native.ui.cross_field_less_than_or_equal':
+      'This value must be no greater than {otherField}.',
+  'native.ui.local_relationships': 'Relationships',
+  'native.ui.local_connect_records_in_this':
+      'Connect records in this extension with bounded cardinality and a local delete policy.',
+  'native.ui.local_edit_relationship': 'Edit relationship',
+  'native.ui.local_remove_relationship': 'Remove relationship',
+  'native.ui.local_add_relationship': 'Add relationship',
+  'native.ui.local_hierarchy': 'Hierarchy',
+  'native.ui.local_choose_one_optional_self':
+      'Choose one optional self-reference as the parent field. The maximum depth is limited to 32.',
+  'native.ui.local_parent_field': 'Parent field',
+  'native.ui.local_no_hierarchy': 'No hierarchy',
+  'native.ui.local_maximum_hierarchy_depth': 'Maximum hierarchy depth',
+  'native.ui.local_apply': 'Apply',
+  'native.ui.local_schema_change_preview': 'Schema change preview',
+  'native.ui.local_schema_existing_record_s':
+      'Schema {value1} → {value2}. {value3} existing record(s); {value4} record(s) will change.',
+  'native.ui.local_changes_blocked': 'Changes blocked:',
+  'native.ui.local_apply_changes': 'Apply changes',
+  'native.ui.local_manage_relationships': 'Manage relationships',
+  'native.ui.local_configure_hierarchy': 'Configure hierarchy',
+  'native.ui.local_optional_date_format': 'Optional date format',
+  'native.ui.local_use_yyyy_yy_mm': 'Use yyyy, yy-MM, or yyyy-MM-dd.',
+  'native.ui.local_sequence_reset_period': 'Sequence reset period',
+  'native.ui.local_never': 'Never',
+  'native.ui.local_yearly': 'Yearly',
+  'native.ui.local_monthly': 'Monthly',
+  'native.ui.local_numbering_scope': 'Numbering scope',
+  'native.ui.local_doctype': 'DocType',
+  'native.ui.local_deleted_number_policy': 'Deleted number policy',
+  'native.ui.local_preserve_deleted_numbers': 'Preserve deleted numbers',
+  'native.ui.local_reuse_the_latest_deleted':
+      'Reuse the latest deleted number when safe',
+  'native.ui.local_relationship_id': 'Relationship ID',
+  'native.ui.local_target_doctype': 'Target DocType',
+  'native.ui.local_cardinality': 'Cardinality',
+  'native.ui.local_one_to_one': 'One to one',
+  'native.ui.local_one_to_many': 'One to many',
+  'native.ui.local_many_to_many': 'Many to many',
+  'native.ui.local_on_delete': 'On delete',
+  'native.ui.local_restrict': 'Restrict',
+  'native.ui.local_cascade_links': 'Cascade links',
+  'native.ui.local_save_relationship': 'Save relationship',
+  'native.ui.local_platform_api': 'Platform API: {value1}',
+  'native.ui.local_migration_preview': 'Migration preview',
+  'native.ui.local_no_schema_migration_warnings':
+      'No schema migration warnings.',
+  'native.ui.local_migration_warning': 'Migration warning',
+  'native.ui.local_generated_list_and_form':
+      '{value1} · generated list and form',
+  'native.ui.local_clone_application_definition':
+      'Clone application definition',
+  'native.ui.local_new_name': 'New name',
+  'native.ui.local_new_application_id': 'New application ID',
+  'native.ui.local_review_clone': 'Review clone',
+  'native.ui.local_review_application_clone': 'Review application clone',
+  'native.ui.local_the_new_draft_contains':
+      'The new draft contains {value1} DocTypes and {value2} external dependencies. Business records are not copied. {value3}',
+  'native.ui.local_create_clone': 'Create clone',
+  'native.ui.local_import_customization_overlay':
+      'Import customization overlay',
+  'native.ui.local_canonical_customization_packag':
+      'Canonical customization package JSON',
+  'native.ui.local_review_overlay': 'Review overlay',
+  'native.ui.local_review_customization_conflicts':
+      'Review customization conflicts',
+  'native.ui.local_the_overlay_is_compatible':
+      'The overlay is compatible with {value1} v{value2}. The base package remains unchanged. Effective DocTypes: {value3}. A field or label conflict prevents import; no overwrite will occur.',
+  'native.ui.local_import_overlay': 'Import overlay',
+  'native.ui.local_rebase_customization_overlays':
+      'Rebase customization overlays?',
+  'native.ui.local_each_overlay_will_be':
+      'Each overlay will be mapped to the currently installed base package. Conflicts or unsupported field mappings abort the entire rebase and preserve every current overlay.',
+  'native.ui.local_rebase_overlays': 'Rebase overlays',
+  'native.ui.local_roll_back_application_update':
+      'Roll back application update?',
+  'native.ui.local_restore_from_to_including':
+      'Restore {value1} from {value2} to {value3}, including its saved records and schema. The retained loss window is from {value4} until now. This is available only because no application data changed after the update.',
+  'native.ui.local_restore_prior_version_and': 'Restore prior version and data',
+  'native.ui.local_uninstall_local_application': 'Uninstall local application?',
+  'native.ui.local_v_nrecords_attachments_schema':
+      '{value1} · v{value2}\nRecords: {value3}; attachments: {value4}; schema history: {value5}; update recovery points: {value6}.\n\nUninstall removes this application from the local catalog and disables runtime access. Data and application definitions are retained by default. {value7}{value8}',
+  'native.ui.local_archive_and_purge_records': 'Archive and purge records…',
+  'native.ui.local_uninstall_and_keep_data': 'Uninstall and keep data',
+  'native.ui.local_archive_and_purge_application':
+      'Archive and purge application records?',
+  'native.ui.local_this_irreversible_action_first':
+      'This irreversible action first creates and verifies a complete workspace backup, then deletes this application’s business records. Keep the records to uninstall without data loss.',
+  'native.ui.local_existing_archive_destination_f':
+      'Existing archive destination folder',
+  'native.ui.local_keep_data': 'Keep data',
+  'native.ui.local_create_verified_backup_and':
+      'Create verified backup and purge',
+  'native.ui.local_clone_application': 'Clone application',
+  'native.ui.local_update_rollback': 'Update rollback',
+  'native.ui.local_recovery_point_created':
+      'Recovery point {value1} → {value2}, created {value3}.',
+  'native.ui.local_no_records_schema_history':
+      'No records, schema history or numbering state changed after the update. Review the loss window before restoring the prior version.',
+  'native.ui.local_rollback_is_blocked_because':
+      'Rollback is blocked because the post-update state changed or has no verified baseline. Current data is preserved. Create and verify a local workspace backup, then reconcile or restore through the Backup and Restore workflow before attempting recovery.',
+  'native.ui.local_restore_prior_version': 'Restore prior version',
+  'native.ui.local_sha_256': 'SHA-256 · {value1}',
+  'native.ui.local_customization_overlays': 'Customization overlays',
+  'native.ui.local_overlays_add_permitted_fields':
+      'Overlays add permitted fields and presentation metadata without rewriting the installed base package.',
+  'native.ui.local_no_customization_overlays': 'No customization overlays',
+  'native.ui.local_custom_fields': '{value1} custom fields · {value2}',
+  'native.ui.local_export_customization_package':
+      'Export customization package',
+  'native.ui.local_uninstall': 'Uninstall',
+  'native.ui.local_reset_sandbox': 'Reset sandbox?',
+  'native.ui.local_this_permanently_deletes_the':
+      'This permanently deletes the sandbox application data, records, queue and files, then creates a new empty sandbox.',
+  'native.ui.local_reset_sandbox_2': 'Reset sandbox',
+  'native.ui.local_delete_sandbox': 'Delete sandbox?',
+  'native.ui.local_all_sandbox_data_application':
+      'All sandbox data, application packages, records, queue entries and files will be permanently deleted.',
+  'native.ui.local_delete_sandbox_2': 'Delete sandbox',
+  'native.ui.local_disposable_sandbox': 'Disposable sandbox',
+  'native.ui.local_delete_sandbox_and_close': 'Delete sandbox and close',
+  'native.ui.local_create_from_application_templa':
+      'Create from application template',
+  'native.ui.local_template': 'Template',
+  'native.ui.local_application_name': 'Application name',
+  'native.ui.local_must_be_unique_and': 'Must be unique and reverse DNS style.',
+  'native.ui.local_create_editable_draft': 'Create editable draft',
+  'native.ui.local_legacy_package_has_no': 'Legacy package has no checksum',
+  'native.ui.local_this_older_package_has':
+      'This older package has no content checksum. Continue only if you trust its source. A SHA-256 checksum can detect content changes, but it does not authenticate who created a package.',
+  'native.ui.local_review_legacy_package': 'Review legacy package',
+  'native.ui.local_installed_version': 'Installed version: {value1}',
+  'native.ui.local_migration_impact': 'Migration impact',
+  'native.ui.local_records_changed':
+      '{value1}: {value2} → {value3}; {value4} records, {value5} changed; {value6}',
+  'native.ui.local_retry_cleanup': 'Retry cleanup',
+  'native.ui.local_create_local_backup': 'Create local backup',
+  'native.ui.local_choose_an_existing_local':
+      'Choose an existing local folder outside Ventio application data. The backup includes local applications, records, attachments and a verification manifest. Owner credentials are excluded.',
+  'native.ui.local_destination_folder_path': 'Destination folder path',
+  'native.ui.local_create_and_verify': 'Create and verify',
+  'native.ui.local_restore_local_backup': 'Restore local backup',
+  'native.ui.local_restoration_runs_before_worksp':
+      'Restoration runs before workspace databases open. Choose the verified backup folder; close every Ventio window before using the startup command.',
+  'native.ui.local_backup_folder_path': 'Backup folder path',
+  'native.ui.local_verify_backup': 'Verify backup',
+  'native.ui.local_backup_verified': 'Backup verified',
+  'native.ui.local_close_all_ventio_windows':
+      'Close all Ventio windows, then run this command from the folder containing ventio_native_client.exe:\n\n{value1}\n\nThe app verifies the backup again and restores both local databases before opening them. Your local owner credentials must be set again after restore.',
+  'native.ui.local_start_from_template': 'Start from template',
+  'native.ui.local_select': 'Select {value1}',
+  'native.ui.local_no_available_local_records': 'No available local records.',
+  'native.ui.local_the_relationship_could_not':
+      'The relationship could not be saved.',
+  'native.ui.local_the_relationship_could_not_2':
+      'The relationship could not be removed.',
+  'native.ui.local_add_related_record': 'Add related record',
+  'native.ui.local_the_record_was_deleted':
+      'The record was deleted. Attachment cleanup will retry when the local workspace opens.',
+  'native.ui.local_image_preview_is_unavailable':
+      'Image preview is unavailable.',
+  'native.ui.local_content_integrity_verified_byt':
+      'Content integrity verified ({value1} bytes). Export the file to a selected folder to open it in another app.',
+  'native.ui.local_exported_to': 'Exported to {value1}.',
+  'native.ui.local_remove_attachment': 'Remove attachment?',
+  'native.ui.local_remove_from_this_record':
+      'Remove {value1} from this record?',
+  'native.ui.local_attachments': 'Attachments',
+  'native.ui.local_path_to_a_local':
+      'Path to a local PDF, PNG, JPEG or text file',
+  'native.ui.local_attach_file': 'Attach file',
+  'native.ui.local_no_attachments': 'No attachments.',
+  'native.ui.local_bytes': '{value1} · {value2} bytes',
+  'native.ui.local_read': 'Read',
+  'native.ui.local_export': 'Export',
+  'native.ui.local_existing_folder_path_for':
+      'Existing folder path for explicit export',
+  'native.ui.local_workspace_name': 'Workspace name',
+  'native.ui.local_owner_name': 'Owner name',
+  'native.ui.local_local_diagnostics': 'Local diagnostics',
+  'native.ui.local_the_workspace_database_is':
+      'The workspace database is protected by your Windows account. Anyone with direct access to your files can still inspect or change local data.',
+  'native.ui.local_reset_device_settings': 'Reset device settings?',
+  'native.ui.local_device_preferences_will_return':
+      'Device preferences will return to their defaults. Stored credentials will be kept.',
+  'native.ui.local_reset_settings': 'Reset settings',
+  'native.ui.local_system_settings': 'System settings',
+  'native.ui.local_device_preferences': 'Device preferences',
+  'native.ui.local_theme': 'Theme',
+  'native.ui.local_system': 'System',
+  'native.ui.local_light': 'Light',
+  'native.ui.local_dark': 'Dark',
+  'native.ui.local_reset_device_settings_2': 'Reset device settings',
 };

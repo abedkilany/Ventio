@@ -4,6 +4,7 @@ class DynamicRecordFormPage extends StatefulWidget {
   const DynamicRecordFormPage({
     required this.store,
     this.queue,
+    this.applicationService,
     required this.moduleId,
     required this.definition,
     required this.scope,
@@ -26,6 +27,7 @@ class DynamicRecordFormPage extends StatefulWidget {
 
   final LocalExtensionStore store;
   final LocalCommandQueue? queue;
+  final LocalApplicationService? applicationService;
   final String moduleId;
   final DocTypeDefinition definition;
   final RecordScope scope;
@@ -54,6 +56,9 @@ class DynamicRecordFormPage extends StatefulWidget {
 }
 
 class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
+  LocalApplicationService get _applications =>
+      widget.applicationService ?? LocalApplicationService(widget.store);
+
   final _formKey = GlobalKey<FormState>();
   String? _newRecordId;
   final Map<String, TextEditingController> _controllers = {};
@@ -61,7 +66,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
   // requires explicit intent for every field, including booleans and tables.
   final Set<String> _replaceProtected = {};
   Map<String, dynamic> _initialControlValues = {};
-  final Map<String, bool> _booleans = {};
+  final Map<String, bool?> _booleans = {};
   final Map<String, String?> _selections = {};
   final Map<String, List<LocalExtensionRecord>> _references = {};
   final Map<String, List<Map<String, dynamic>>> _childRows = {};
@@ -93,7 +98,9 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           .map((field) => field.name)
           .toSet();
 
-  bool _isEditable(FieldDefinition field) => widget.record == null
+  bool _isEditable(FieldDefinition field) => widget.previewOnly
+      ? !field.readOnly
+      : widget.record == null
       ? !field.readOnly && _effectiveCreatableFields.contains(field.name)
       : !field.readOnly && _effectiveWritableFields.contains(field.name);
 
@@ -105,9 +112,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     if (editing) return _formFields.any(_isEditable);
     final requiredFields = widget.definition.fields.where(
       (field) =>
-          field.required &&
-          field.defaultValue == null &&
-          field.calculation == null,
+          field.required && !field.hasDefault && field.calculation == null,
     );
     return requiredFields.every(
       (field) => _effectiveCreatableFields.contains(field.name),
@@ -140,6 +145,9 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     if (widget.record == null && widget.definition.namingSeries != null) {
       _newRecordId ??= createCommandId();
     }
+    final creationDefaults = widget.record == null
+        ? widget.store.defaultValuesForNewRecord(widget.definition)
+        : const <String, dynamic>{};
     for (final field in _formFields) {
       final initialValues = widget.initialValues;
       final canRead =
@@ -148,16 +156,18 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           ? null
           : initialValues != null && initialValues.containsKey(field.name)
           ? initialValues[field.name]
-          : widget.record?.values[field.name] ?? field.defaultValue;
+          : widget.record != null &&
+                widget.record!.values.containsKey(field.name)
+          ? widget.record!.values[field.name]
+          : creationDefaults[field.name];
       final displayValue =
-          value == null &&
-              !widget.previewOnly &&
-              widget.record == null &&
-              widget.definition.namingSeries?.field == field.name
-          ? widget.definition.namingSeries!.provisionalName(_newRecordId!)
+          value == null && widget.definition.namingSeries?.field == field.name
+          ? widget.hostProfile == null
+                ? null
+                : widget.definition.namingSeries!.provisionalName(_newRecordId!)
           : value;
       if (field.type == 'boolean') {
-        _booleans[field.name] = displayValue as bool? ?? false;
+        _booleans[field.name] = displayValue as bool?;
       } else if (field.type == 'enum' || field.type == 'reference') {
         _selections[field.name] = displayValue as String?;
       } else if (field.type == 'table' && field.childDocType != null) {
@@ -168,6 +178,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         _childRows[field.name] = [
           for (final row in sourceRows)
             {
+              if (row[childRowIdentityKey] is String)
+                childRowIdentityKey: row[childRowIdentityKey],
               for (final childField in child.fields)
                 if (row.containsKey(childField.name))
                   childField.name: row[childField.name],
@@ -175,7 +187,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         ];
         _childRowKeys[field.name] = List<Object>.generate(
           sourceRows.length,
-          (_) => Object(),
+          (index) =>
+              sourceRows[index][childRowIdentityKey] as String? ?? Object(),
         );
       } else if (field.type == 'table') {
         _controllers[field.name] = TextEditingController(
@@ -191,7 +204,32 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       jsonDecode(canonicalJson(_values(changedOnly: false))),
       'initial controls',
     );
+    _loadNumberPreview();
     _loadReferences();
+  }
+
+  Future<void> _loadNumberPreview() async {
+    final series = widget.definition.namingSeries;
+    if (widget.previewOnly ||
+        widget.record != null ||
+        widget.hostProfile != null ||
+        series == null) {
+      return;
+    }
+    try {
+      final preview = await _applications.previewDocumentNumber(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+        scope: widget.scope,
+      );
+      if (!mounted || preview == null) return;
+      _controllers[series.field]?.text = preview;
+      _initialControlValues[series.field] = preview;
+      setState(() {});
+    } on Object {
+      // The display remains empty if metadata is not active yet; allocation
+      // still happens only in the record-create transaction.
+    }
   }
 
   @override
@@ -224,14 +262,31 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     setState(() => _loadingReferences = true);
     try {
       for (final reference in references) {
-        _references[reference.key] = widget.referenceLoader != null
-            ? await widget.referenceLoader!(reference.docType)
-            : await widget.store.listRecords(
+        if (widget.previewOnly) {
+          final loader = widget.referenceLoader;
+          _references[reference.key] = loader == null
+              ? const <LocalExtensionRecord>[]
+              : await loader(reference.docType);
+        } else if (widget.referenceLoader != null) {
+          _references[reference.key] = await widget.referenceLoader!(
+            reference.docType,
+          );
+        } else if (widget.definition.hierarchy?.parentField == reference.key) {
+          _references[reference.key] = await _applications
+              .listHierarchyParentCandidates(
                 moduleId: widget.moduleId,
-                docTypeName: reference.docType,
+                docTypeName: widget.definition.name,
                 scope: widget.scope,
-                limit: 500,
+                currentRecordId: widget.record?.recordId ?? _newRecordId,
               );
+        } else {
+          _references[reference.key] = await _applications.listRecords(
+            moduleId: widget.moduleId,
+            docTypeName: reference.docType,
+            scope: widget.scope,
+            limit: 500,
+          );
+        }
       }
     } catch (_) {
       // A reference list can be empty in a preview; saving still validates it.
@@ -257,7 +312,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         continue;
       }
       if (field.type == 'boolean') {
-        values[field.name] = _booleans[field.name] ?? false;
+        values[field.name] = _booleans[field.name];
       } else if (field.type == 'enum' || field.type == 'reference') {
         values[field.name] = _selections[field.name];
       } else {
@@ -279,15 +334,25 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         }
       }
     }
-    if (changedOnly &&
-        widget.record != null &&
-        widget.submitGovernedDraft != null) {
-      values.removeWhere(
-        (name, value) =>
-            _effectiveReadableFields.contains(name) &&
-            !widget.initialChangedFields.contains(name) &&
-            canonicalJson(value) == canonicalJson(_initialControlValues[name]),
-      );
+    if (changedOnly && widget.record != null) {
+      if (widget.submitGovernedDraft != null) {
+        values.removeWhere(
+          (name, value) =>
+              _effectiveReadableFields.contains(name) &&
+              !widget.initialChangedFields.contains(name) &&
+              canonicalJson(value) ==
+                  canonicalJson(_initialControlValues[name]),
+        );
+      } else {
+        // An absent optional field on a historical record must remain absent
+        // when the user edits an unrelated field.
+        values.removeWhere(
+          (name, value) =>
+              !widget.record!.values.containsKey(name) &&
+              canonicalJson(value) ==
+                  canonicalJson(_initialControlValues[name]),
+        );
+      }
     }
     return values;
   }
@@ -306,7 +371,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     try {
       values = widget.submitGovernedDraft != null
           ? _values()
-          : widget.definition.calculateValues(_values());
+          : widget.definition.calculateValues(_values(), applyDefaults: false);
     } on ContractError {
       _message('native.ui.correct_form_errors_before_saving');
       return;
@@ -338,7 +403,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       late final LocalExtensionRecord saved;
       if (widget.record == null) {
         final recordId = _newRecordId ?? createCommandId();
-        saved = await widget.store.createRecord(
+        saved = await _applications.createRecord(
           moduleId: widget.moduleId,
           docTypeName: widget.definition.name,
           scope: widget.scope,
@@ -349,7 +414,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           creatableFields: _effectiveCreatableFields,
         );
       } else {
-        saved = await widget.store.updateRecord(
+        saved = await _applications.updateRecord(
           moduleId: widget.moduleId,
           docTypeName: widget.definition.name,
           recordId: widget.record!.recordId,
@@ -536,10 +601,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     final rows = _childRows[tableField.name] ??= [];
     if (rows.length >= 500) return;
     setState(() {
-      rows.add({
-        for (final field in child.fields)
-          if (field.defaultValue != null) field.name: field.defaultValue,
-      });
+      rows.add(widget.store.defaultValuesForNewChildRow(child));
       (_childRowKeys[tableField.name] ??= []).add(Object());
       _refreshCalculatedValues();
     });
@@ -587,7 +649,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       try {
         final calculated = widget.definition.calculateValues({
           tableField.name: _childRows[tableField.name] ?? const [],
-        });
+        }, applyDefaults: false);
         _childRows[tableField.name] = (calculated[tableField.name] as List)
             .map((row) => Map<String, dynamic>.from(row as Map))
             .toList();
@@ -601,7 +663,10 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     }
     if (widget.submitGovernedDraft != null) return;
     try {
-      final calculated = widget.definition.calculateValues(_values());
+      final calculated = widget.definition.calculateValues(
+        _values(),
+        applyDefaults: false,
+      );
       for (final field in widget.definition.fields.where(
         (item) => item.calculation != null,
       )) {
@@ -676,7 +741,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
                 params: {'count': rows.length},
               ),
             ),
-            if (editable && !widget.previewOnly)
+            if (editable)
               IconButton(
                 tooltip: context.ventioText('native.ui.add_child_row'),
                 onPressed: rows.length >= 500
@@ -708,7 +773,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
                       ),
                     ),
                   ),
-                if (editable && !widget.previewOnly)
+                if (editable)
                   DataColumn(
                     label: Text(context.ventioText('native.ui.row_actions')),
                   ),
@@ -729,11 +794,11 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
                               tableField,
                               childField,
                               rowIndex,
-                              editable: editable && !widget.previewOnly,
+                              editable: editable,
                             ),
                           ),
                         ),
-                      if (editable && !widget.previewOnly)
+                      if (editable)
                         DataCell(
                           Row(
                             mainAxisSize: MainAxisSize.min,
@@ -803,7 +868,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     }
     if (field.type == 'boolean') {
       return Checkbox(
-        value: value as bool? ?? false,
+        tristate: true,
+        value: value as bool?,
         onChanged: editable
             ? (next) => setState(
                 () => _setChildValue(tableField, rowIndex, field, next),
@@ -891,21 +957,114 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     );
   }
 
+  Map<String, dynamic> _visibleValidationValues() {
+    final values = <String, dynamic>{};
+    for (final field in _formFields) {
+      if (widget.record != null &&
+          !_effectiveReadableFields.contains(field.name)) {
+        continue;
+      }
+      if (field.type == 'boolean') {
+        values[field.name] = _booleans[field.name];
+      } else if (field.type == 'enum' || field.type == 'reference') {
+        values[field.name] = _selections[field.name];
+      } else if (field.type == 'table') {
+        continue;
+      } else {
+        final raw = _controllers[field.name]?.text.trim() ?? '';
+        if (raw.isEmpty) {
+          values[field.name] = null;
+        } else if (field.type == 'integer') {
+          values[field.name] = int.tryParse(raw);
+        } else if (field.type == 'decimal') {
+          values[field.name] = num.tryParse(raw);
+        } else {
+          values[field.name] = raw;
+        }
+      }
+    }
+    return values;
+  }
+
+  String? _crossFieldValidationMessage(FieldDefinition field) {
+    final values = _visibleValidationValues();
+    for (final rule in widget.definition.crossFieldValidations.where(
+      (rule) => rule.field == field.name,
+    )) {
+      final other = widget.definition.fields
+          .where((candidate) => candidate.name == rule.otherField)
+          .firstOrNull;
+      if (other == null ||
+          !values.containsKey(rule.otherField) ||
+          !rule.fails(values, field, other)) {
+        continue;
+      }
+      final messageKey = switch (rule.operator) {
+        'equals' => 'native.ui.cross_field_equals',
+        'notEquals' => 'native.ui.cross_field_not_equal',
+        'greaterThan' => 'native.ui.cross_field_greater_than',
+        'greaterThanOrEqual' => 'native.ui.cross_field_greater_than_or_equal',
+        'lessThan' => 'native.ui.cross_field_less_than',
+        'lessThanOrEqual' => 'native.ui.cross_field_less_than_or_equal',
+        _ => null,
+      };
+      if (messageKey == null) continue;
+      return context.ventioText(
+        messageKey,
+        params: {
+          'otherField': context.extensionMetadataText(
+            other.labelKey,
+            other.label,
+          ),
+        },
+      );
+    }
+    return null;
+  }
+
   Widget _fieldInput(FieldDefinition field, {required bool editable}) {
     if (field.type == 'table' && field.childDocType != null) {
       return _childRowsGrid(field, editable: editable);
     }
     if (field.type == 'boolean') {
-      return SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(context.extensionMetadataText(field.labelKey, field.label)),
-        subtitle: VentioText(
-          field.required ? 'native.ui.required' : 'native.ui.optional',
+      return FormField<bool?>(
+        initialValue: _booleans[field.name],
+        validator: (value) {
+          if (field.required && value == null) {
+            return context.ventioText('native.ui.select_boolean_value');
+          }
+          return _crossFieldValidationMessage(field);
+        },
+        builder: (state) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              tristate: true,
+              title: Text(
+                context.extensionMetadataText(field.labelKey, field.label),
+              ),
+              subtitle: VentioText(
+                field.required ? 'native.ui.required' : 'native.ui.optional',
+              ),
+              value: state.value,
+              onChanged: !editable
+                  ? null
+                  : (value) {
+                      state.didChange(value);
+                      setState(() => _booleans[field.name] = value);
+                    },
+            ),
+            if (state.errorText != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 16, bottom: 8),
+                child: Text(
+                  state.errorText!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+          ],
         ),
-        value: _booleans[field.name] ?? false,
-        onChanged: widget.previewOnly || !editable
-            ? null
-            : (value) => setState(() => _booleans[field.name] = value),
       );
     }
     if (field.type == 'enum') {
@@ -928,19 +1087,22 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
               child: Text(_enumLabel(context, field, value)),
             ),
         ],
-        onChanged: widget.previewOnly || !editable
+        onChanged: !editable
             ? null
             : (value) => setState(() => _selections[field.name] = value),
-        validator: (value) => field.required && value == null
-            ? context.ventioText(
-                'native.ui.select_field',
-                params: {
-                  'label': context
-                      .extensionMetadataText(field.labelKey, field.label)
-                      .toLowerCase(),
-                },
-              )
-            : null,
+        validator: (value) {
+          if (field.required && value == null) {
+            return context.ventioText(
+              'native.ui.select_field',
+              params: {
+                'label': context
+                    .extensionMetadataText(field.labelKey, field.label)
+                    .toLowerCase(),
+              },
+            );
+          }
+          return _crossFieldValidationMessage(field);
+        },
       );
     }
     if (field.type == 'reference') {
@@ -962,7 +1124,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
               value: null,
               child: VentioText('native.ui.not_set'),
             ),
-          if (widget.referenceLoader != null &&
+          if ((widget.referenceLoader != null ||
+                  widget.definition.hierarchy?.parentField == field.name) &&
               _selections[field.name] != null &&
               !records.any(
                 (record) => record.recordId == _selections[field.name],
@@ -977,15 +1140,18 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
               child: Text(_recordTitle(record)),
             ),
         ],
-        onChanged: widget.previewOnly || !editable
+        onChanged: !editable
             ? null
             : (value) => setState(() => _selections[field.name] = value),
-        validator: (value) => field.required && value == null
-            ? context.ventioText(
-                'native.ui.select_related_record',
-                params: {'doctype': field.referenceTo!},
-              )
-            : null,
+        validator: (value) {
+          if (field.required && value == null) {
+            return context.ventioText(
+              'native.ui.select_related_record',
+              params: {'doctype': field.referenceTo!},
+            );
+          }
+          return _crossFieldValidationMessage(field);
+        },
       );
     }
     final numericBounds = <String>[
@@ -1022,7 +1188,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     }
     return TextFormField(
       controller: _controllers[field.name],
-      readOnly: widget.previewOnly || !editable,
+      readOnly: !editable,
       keyboardType: field.type == 'long_text' || field.type == 'table'
           ? TextInputType.multiline
           : switch (field.type) {
@@ -1084,7 +1250,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
             },
           );
         }
-        if (raw.isEmpty) return null;
+        if (raw.isEmpty) return _crossFieldValidationMessage(field);
         if (field.type == 'text') {
           final issue = field.validate(raw);
           if (issue == 'TOO_SHORT') {
@@ -1098,6 +1264,12 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
               'native.ui.too_long',
               params: {'maxLength': field.maxLength!},
             );
+          }
+          if (issue == 'PATTERN_MISMATCH') {
+            return context.ventioText('native.ui.pattern_mismatch');
+          }
+          if (issue == 'PATTERN_INPUT_TOO_LONG') {
+            return context.ventioText('native.ui.pattern_input_too_long');
           }
         }
         if (field.type == 'long_text') {
@@ -1113,6 +1285,12 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
               'native.ui.too_long',
               params: {'maxLength': field.maxLength!},
             );
+          }
+          if (issue == 'PATTERN_MISMATCH') {
+            return context.ventioText('native.ui.pattern_mismatch');
+          }
+          if (issue == 'PATTERN_INPUT_TOO_LONG') {
+            return context.ventioText('native.ui.pattern_input_too_long');
           }
         }
         if (field.type == 'table') {
@@ -1130,7 +1308,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           if (parsed == null) {
             return context.ventioText('native.ui.enter_whole_number');
           }
-          return _numericValidationMessage(field, parsed);
+          final message = _numericValidationMessage(field, parsed);
+          return message ?? _crossFieldValidationMessage(field);
         }
         if (field.type == 'decimal') {
           final parsed = num.tryParse(raw);
@@ -1147,7 +1326,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
               params: {'precision': field.precision!},
             );
           }
-          return _numericValidationMessage(field, parsed);
+          final message = _numericValidationMessage(field, parsed);
+          return message ?? _crossFieldValidationMessage(field);
         }
         if (field.type == 'date' && field.validate(raw) != null) {
           return context.ventioText('native.ui.enter_valid_date');
@@ -1155,7 +1335,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         if (field.type == 'datetime' && field.validate(raw) != null) {
           return context.ventioText('native.ui.enter_valid_datetime');
         }
-        return null;
+        return _crossFieldValidationMessage(field);
       },
     );
   }
@@ -1241,6 +1421,7 @@ class DynamicRecordDetailsPage extends StatefulWidget {
   const DynamicRecordDetailsPage({
     required this.store,
     this.queue,
+    this.applicationService,
     required this.moduleId,
     required this.definition,
     required this.scope,
@@ -1252,12 +1433,14 @@ class DynamicRecordDetailsPage extends StatefulWidget {
     this.writableFields,
     this.creatableFields,
     this.printPdf,
+    this.attachmentServiceFactory,
     required this.record,
     super.key,
   });
 
   final LocalExtensionStore store;
   final LocalCommandQueue? queue;
+  final LocalApplicationService? applicationService;
   final String moduleId;
   final DocTypeDefinition definition;
   final RecordScope scope;
@@ -1269,6 +1452,7 @@ class DynamicRecordDetailsPage extends StatefulWidget {
   final Set<String>? writableFields;
   final Set<String>? creatableFields;
   final Future<void> Function(String name, List<int> bytes)? printPdf;
+  final LocalRecordAttachmentServiceFactory? attachmentServiceFactory;
   final LocalExtensionRecord record;
 
   @override
@@ -1277,11 +1461,45 @@ class DynamicRecordDetailsPage extends StatefulWidget {
 }
 
 class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
+  LocalApplicationService get _applications =>
+      widget.applicationService ?? LocalApplicationService(widget.store);
+
+  Future<LocalRecordAttachmentService>? _attachmentOpening;
+
+  Future<LocalRecordAttachmentService> _openRecordAttachments() async {
+    final existing = _recordAttachments;
+    if (existing != null) return existing;
+
+    final opening = _attachmentOpening ??=
+        widget.attachmentServiceFactory?.call(widget.store) ??
+        LocalRecordAttachmentService.openDefault(records: widget.store);
+
+    try {
+      final attachments = await opening;
+      if (!mounted) {
+        throw StateError('Record details page is no longer active.');
+      }
+      _recordAttachments = attachments;
+      return attachments;
+    } finally {
+      if (identical(_attachmentOpening, opening)) {
+        _attachmentOpening = null;
+      }
+    }
+  }
+
   late LocalExtensionRecord _record;
   List<PrintFormatDefinition> _printFormats = const [];
+  List<LocalRelationshipDefinition> _relationships = const [];
+  final Map<String, List<LocalExtensionRecord>> _relationshipTargets = {};
+  final Map<String, List<LocalExtensionRecord>> _relationshipChoices = {};
+  bool _relationshipsLoading = false;
+  String? _relationshipError;
   bool _refreshingConflict = false;
   String? _conflictRefreshError;
   bool _printingRecord = false;
+  LocalRecordAttachmentService? _recordAttachments;
+  String? _attachmentError;
 
   @override
   void initState() {
@@ -1290,16 +1508,33 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
     _loadRecord();
   }
 
+  @override
+  void dispose() {
+    final attachments = _recordAttachments;
+    final opening = _attachmentOpening;
+    if (attachments != null) {
+      unawaited(attachments.close());
+    } else if (opening != null) {
+      unawaited(
+        opening.then<void>(
+          (service) => service.close(),
+          onError: (Object error, StackTrace stackTrace) {},
+        ),
+      );
+    }
+    super.dispose();
+  }
+
   Future<void> _loadRecord() async {
-    final latest = await widget.store.getRecord(
+    final latest = await _applications.getRecord(
       moduleId: widget.moduleId,
       docTypeName: widget.definition.name,
       recordId: _record.recordId,
       scope: widget.scope,
     );
     if (!mounted || latest == null) return;
-    final extension = await widget.store.getExtension(widget.moduleId);
-    final typeDefinitions = (await widget.store.listDocTypes(
+    final extension = await _applications.getExtension(widget.moduleId);
+    final typeDefinitions = (await _applications.listDocTypes(
       widget.moduleId,
     )).map(DocTypeDefinition.fromJson).toList(growable: false);
     final formats =
@@ -1314,13 +1549,210 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
             .where((format) => format.docType == widget.definition.name)
             .toList(growable: false) ??
         const <PrintFormatDefinition>[];
+    LocalRecordAttachmentService? attachments = _recordAttachments;
+    String? attachmentError = _attachmentError;
+    if (attachments == null &&
+        latest.hostRevision == null &&
+        latest.pendingCommandId == null &&
+        latest.authorityState == 'LOCAL_ONLY' &&
+        widget.store.authenticatedLocalSession != null) {
+      try {
+        attachments = await _openRecordAttachments();
+        attachmentError = null;
+      } on Object {
+        attachmentError = 'Local attachments could not be opened.';
+      }
+    }
+    if (!mounted) {
+      return;
+    }
     setState(() {
       _record = latest;
       _printFormats = formats;
+      _recordAttachments = attachments;
+      _attachmentError = attachmentError;
     });
+    await _loadRelationships();
     if (latest.authorityState == 'CONFLICT' && latest.conflictValues == null) {
       await _refreshConflictSnapshot();
     }
+  }
+
+  Future<void> _loadRelationships() async {
+    if (_record.authorityState != 'LOCAL_ONLY' || _record.isDeleted) return;
+    setState(() => _relationshipsLoading = true);
+    try {
+      final definitions = await widget.store.listLocalRelationships(
+        moduleId: widget.moduleId,
+        sourceDocType: widget.definition.name,
+      );
+      final targets = <String, List<LocalExtensionRecord>>{};
+      final choices = <String, List<LocalExtensionRecord>>{};
+      for (final relationship in definitions) {
+        targets[relationship.id] = await widget.store.getRelationshipTargets(
+          moduleId: widget.moduleId,
+          sourceDocType: widget.definition.name,
+          relationshipId: relationship.id,
+          sourceRecordId: _record.recordId,
+          scope: widget.scope,
+        );
+        choices[relationship.id] = await _applications.listRecords(
+          moduleId: widget.moduleId,
+          docTypeName: relationship.targetDocType,
+          scope: widget.scope,
+          limit: 500,
+        );
+      }
+      if (!mounted) return;
+      setState(() {
+        _relationships = definitions;
+        _relationshipError = null;
+        _relationshipTargets
+          ..clear()
+          ..addAll(targets);
+        _relationshipChoices
+          ..clear()
+          ..addAll(choices);
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _relationships = const [];
+          _relationshipError = 'Related records could not be loaded.';
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _relationshipsLoading = false);
+    }
+  }
+
+  Future<void> _addRelationshipTarget(
+    LocalRelationshipDefinition relationship,
+  ) async {
+    final linkedIds = (_relationshipTargets[relationship.id] ?? const [])
+        .map((record) => record.recordId)
+        .toSet();
+    final available = (_relationshipChoices[relationship.id] ?? const [])
+        .where((record) => !linkedIds.contains(record.recordId))
+        .toList(growable: false);
+    final selected = await showDialog<LocalExtensionRecord>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: VentioText(
+          'native.ui.local_select',
+          params: {'value1': relationship.targetDocType},
+        ),
+        children: [
+          for (final target in available)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, target),
+              child: Text(_relationshipRecordTitle(target)),
+            ),
+          if (available.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: VentioText('native.ui.local_no_available_local_records'),
+            ),
+        ],
+      ),
+    );
+    if (selected == null) return;
+    try {
+      await widget.store.addRelationshipLink(
+        moduleId: widget.moduleId,
+        sourceDocType: widget.definition.name,
+        relationshipId: relationship.id,
+        sourceRecordId: _record.recordId,
+        targetRecordId: selected.recordId,
+        scope: widget.scope,
+      );
+      await _loadRelationships();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: VentioText('native.ui.local_the_relationship_could_not'),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _removeRelationshipTarget(
+    LocalRelationshipDefinition relationship,
+    LocalExtensionRecord target,
+  ) async {
+    try {
+      await widget.store.removeRelationshipLink(
+        moduleId: widget.moduleId,
+        sourceDocType: widget.definition.name,
+        relationshipId: relationship.id,
+        sourceRecordId: _record.recordId,
+        targetRecordId: target.recordId,
+        scope: widget.scope,
+      );
+      await _loadRelationships();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: VentioText('native.ui.local_the_relationship_could_not_2'),
+          ),
+        );
+      }
+    }
+  }
+
+  String _relationshipRecordTitle(LocalExtensionRecord record) {
+    for (final key in const ['name', 'title', 'label']) {
+      final value = record.values[key];
+      if (value is String && value.trim().isNotEmpty) return value;
+    }
+    return record.recordId;
+  }
+
+  Widget _relationshipCard(LocalRelationshipDefinition relationship) {
+    final targets = _relationshipTargets[relationship.id] ?? const [];
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              relationship.name,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            Text('${relationship.cardinality} · ${relationship.targetDocType}'),
+            for (final target in targets)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(_relationshipRecordTitle(target)),
+                subtitle: Text(target.recordId),
+                trailing: IconButton(
+                  tooltip: context.ventioText(
+                    'native.ui.local_remove_relationship',
+                  ),
+                  onPressed: _record.pendingCommandId == null
+                      ? () => _removeRelationshipTarget(relationship, target)
+                      : null,
+                  icon: const Icon(Icons.link_off),
+                ),
+              ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: OutlinedButton.icon(
+                onPressed: _record.pendingCommandId == null
+                    ? () => _addRelationshipTarget(relationship)
+                    : null,
+                icon: const Icon(Icons.add_link),
+                label: const VentioText('native.ui.local_add_related_record'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _printRecord() async {
@@ -1361,7 +1793,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
     if (selected == null || !mounted) return;
     setState(() => _printingRecord = true);
     try {
-      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+      final bundle = await _applications.readInstalledBundle(widget.moduleId);
       if (bundle.version != moduleVersion) {
         throw const HostPackageTransportException(
           'LOCAL_PACKAGE_VERSION_DIFFERS_FROM_HOST_APPROVED_RELEASE',
@@ -1461,7 +1893,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
             endpoint: Uri.parse(profile.endpoint),
             credentials: vault,
           );
-      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+      final bundle = await _applications.readInstalledBundle(widget.moduleId);
       final digest = sha256
           .convert(utf8.encode(canonicalJson(bundle.toJson())))
           .toString();
@@ -1527,7 +1959,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         writableFields: page.writableFields,
         creatableFields: page.creatableFields,
       );
-      final latest = await widget.store.getRecord(
+      final latest = await _applications.getRecord(
         moduleId: widget.moduleId,
         docTypeName: widget.definition.name,
         recordId: _record.recordId,
@@ -1546,6 +1978,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
       MaterialPageRoute<bool>(
         builder: (context) => DynamicRecordFormPage(
           store: widget.store,
+          applicationService: _applications,
           queue: widget.queue,
           moduleId: widget.moduleId,
           definition: widget.definition,
@@ -1589,12 +2022,23 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
     if (confirmed != true || !mounted) return;
     try {
       if (_record.hostRevision == null) {
-        await widget.store.deleteLocalRecord(
-          moduleId: widget.moduleId,
-          docTypeName: widget.definition.name,
-          recordId: _record.recordId,
-          scope: widget.scope,
-        );
+        final session = widget.store.authenticatedLocalSession;
+        if (session != null) {
+          final attachments =
+              _recordAttachments ?? await _openRecordAttachments();
+          if (!mounted) return;
+          await attachments.deleteLocalRecord(
+            record: _record,
+            scope: widget.scope,
+          );
+        } else {
+          await _applications.deleteLocalRecord(
+            moduleId: widget.moduleId,
+            docTypeName: widget.definition.name,
+            recordId: _record.recordId,
+            scope: widget.scope,
+          );
+        }
       } else {
         final profile = widget.hostProfile;
         final queue = widget.queue;
@@ -1635,6 +2079,15 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         );
       }
       if (mounted) Navigator.pop(context, true);
+    } on AttachmentCleanupPendingException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: VentioText('native.ui.local_the_record_was_deleted'),
+          ),
+        );
+        Navigator.pop(context, true);
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -2006,6 +2459,23 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
                   ),
                 ),
               ),
+              if (_relationshipsLoading) const LinearProgressIndicator(),
+              if (_relationshipError case final error?) Text(error),
+              for (final relationship in _relationships)
+                _relationshipCard(relationship),
+              if (_recordAttachments case final attachments?)
+                LocalRecordAttachmentsPanel(
+                  service: attachments,
+                  record: record,
+                  scope: widget.scope,
+                )
+              else if (_attachmentError != null)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text(_attachmentError!),
+                  ),
+                ),
             ],
           ),
         ),

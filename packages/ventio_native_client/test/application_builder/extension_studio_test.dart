@@ -1,7 +1,9 @@
+import 'package:ventio_native_client/src/platform/attachments/local_record_attachment_service.dart';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -13,6 +15,7 @@ import 'package:ventio_native_client/src/host/host_device_management.dart';
 import 'package:ventio_native_client/src/application_manager/host_extension_packages.dart';
 import 'package:ventio_native_client/src/host/host_settings_page.dart';
 import 'package:ventio_native_client/src/database/local_command_queue.dart';
+import 'package:ventio_native_client/src/database/app_database.dart';
 import 'package:ventio_native_client/src/diagnostics/local_diagnostics.dart';
 import 'package:ventio_native_client/src/database/queued_record_reconciliation.dart';
 import 'package:ventio_native_client/src/testing/transport_fixture.dart';
@@ -32,6 +35,16 @@ class _MemoryCredentialBackend implements HostCredentialBackend {
   @override
   Future<void> delete(String key) async {
     values.remove(key);
+  }
+}
+
+class _NoNetworkHttpOverrides extends HttpOverrides {
+  var clientCreations = 0;
+
+  @override
+  HttpClient createHttpClient(SecurityContext? context) {
+    clientCreations++;
+    throw StateError('Network access is disabled for this test.');
   }
 }
 
@@ -250,6 +263,7 @@ Future<void> _openWorkspaceSection(
   WidgetTester tester,
   String section, {
   String? parent,
+  bool boundedTransition = false,
 }) async {
   await _openWorkspaceNavigation(tester);
   if (parent != null) {
@@ -264,7 +278,12 @@ Future<void> _openWorkspaceSection(
   final item = find.byKey(ValueKey('workspace-nav-$section'));
   await _revealWorkspaceNavigationItem(tester, item);
   await tester.tap(item);
-  await tester.pumpAndSettle();
+  if (boundedTransition) {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+  } else {
+    await tester.pumpAndSettle();
+  }
 }
 
 Future<void> _expectNoAdministration(WidgetTester tester) async {
@@ -353,7 +372,7 @@ void main() {
         'description': 'A portable item definition.',
         'descriptionKey': '$permissionPrefix.description',
       });
-      final package = jsonEncode((await store.exportBundle(moduleId)).toJson());
+      final package = jsonEncode(await store.exportLocalPackage(moduleId));
       await store.remove(moduleId);
 
       await tester.pumpWidget(
@@ -377,7 +396,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Review extension package'), findsOneWidget);
-      expect(find.textContaining(moduleId), findsOneWidget);
+      expect(find.text('$moduleId · 0.1.0'), findsOneWidget);
       expect(find.textContaining('Item'), findsWidgets);
       await tester.tap(find.text('Install on this device'));
       await tester.pumpAndSettle();
@@ -386,9 +405,8 @@ void main() {
       expect(installed?.state, ExtensionState.draft);
       expect(find.text('Package Source'), findsWidgets);
       expect(find.text('LOCAL ONLY'), findsWidgets);
-      final sourceBundle = Map<String, dynamic>.from(
-        jsonDecode(package) as Map,
-      );
+      final sourceBundle = Map<String, dynamic>.from(jsonDecode(package) as Map)
+        ..remove('packageSha256');
       final installedBundle = await store.exportBundle(moduleId);
       expect(
         canonicalJson(installedBundle.toJson()),
@@ -400,7 +418,16 @@ void main() {
       await tester.tap(find.byTooltip('Export declarative package'));
       await tester.pumpAndSettle();
       expect(find.text('Declarative extension package'), findsOneWidget);
-      expect(find.textContaining(moduleId), findsOneWidget);
+      final exported = tester
+          .widget<SelectableText>(
+            find.descendant(
+              of: find.byType(AlertDialog).last,
+              matching: find.byType(SelectableText),
+            ),
+          )
+          .data;
+      expect(exported, contains('"moduleId": "$moduleId"'));
+      expect(exported, contains('"version": "0.1.0"'));
       expect(tester.takeException(), isNull);
     },
   );
@@ -408,6 +435,10 @@ void main() {
   testWidgets('Removal is blocked by unresolved extension commands', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(1000, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     const moduleId = 'com.example.pending_removal';
     await store.createExtension(
       moduleId: moduleId,
@@ -445,14 +476,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Remove'),
-      300,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.tap(find.text('Remove').last);
+    await tester.drag(find.byType(ListView).last, const Offset(0, -1400));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Remove').last);
+    await tester.ensureVisible(find.text('Uninstall').last);
+    await tester.tap(find.text('Uninstall').last);
     await tester.pumpAndSettle();
 
     expect(await store.getExtension(moduleId), isNotNull);
@@ -826,6 +853,13 @@ void main() {
                 'labelKey': '$key.child.orderline.unit_price.label',
               },
               {
+                'name': 'billable',
+                'type': 'boolean',
+                'required': false,
+                'label': 'Billable',
+                'labelKey': '$key.child.orderline.billable',
+              },
+              {
                 'name': 'lineTotal',
                 'type': 'decimal',
                 'required': true,
@@ -904,6 +938,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(addRow);
     await tester.pumpAndSettle();
+    final billable = find.byType(Checkbox).first;
+    expect(tester.widget<Checkbox>(billable).value, isNull);
+    await tester.ensureVisible(billable);
+    await tester.pumpAndSettle();
+    expect(billable.hitTestable(), findsOneWidget);
+    await tester.tap(billable);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Checkbox>(find.byType(Checkbox).first).value, isFalse);
     await tester.tap(addRow);
     await tester.pumpAndSettle();
 
@@ -972,7 +1014,13 @@ void main() {
     final record = records.single;
     const expectedLines = [
       {'itemCode': 'B-2', 'quantity': 3.0, 'unitPrice': 0.2, 'lineTotal': 0.6},
-      {'itemCode': 'A-1', 'quantity': 2.5, 'unitPrice': 0.2, 'lineTotal': 0.5},
+      {
+        'itemCode': 'A-1',
+        'quantity': 2.5,
+        'unitPrice': 0.2,
+        'billable': false,
+        'lineTotal': 0.5,
+      },
     ];
     expect(canonicalJson(record.values['lines']), canonicalJson(expectedLines));
     expect(record.values['total'], 1.1);
@@ -988,7 +1036,109 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Generated form shows and queues provisional document names', (
+  testWidgets(
+    'Generated forms preview numbers without standalone identity enforcement',
+    (tester) async {
+      const moduleId = 'com.example.standalone_numbered';
+      const permission = 'extension.com_example_standalone_numbered.asset';
+      const scope = RecordScope(
+        organizationId: 'tenant-1',
+        companyId: 'company-1',
+        branchId: 'branch-1',
+      );
+      final metadata = <String, dynamic>{
+        'name': 'Asset',
+        'moduleId': moduleId,
+        'schemaVersion': 1,
+        'kind': 'operational',
+        'fields': [
+          {
+            'name': 'name',
+            'type': 'text',
+            'required': true,
+            'maxLength': 80,
+            'label': 'Name',
+            'labelKey': '$permission.name',
+          },
+          {
+            'name': 'documentNumber',
+            'type': 'text',
+            'required': false,
+            'readOnly': true,
+            'maxLength': 64,
+            'label': 'Document Number',
+            'labelKey': '$permission.document_number',
+          },
+        ],
+        'operations': ['read', 'create', 'update'],
+        'permissions': {
+          'read': '$permission.read',
+          'create': '$permission.create',
+          'update': '$permission.update',
+        },
+        'ui': {
+          'listColumns': ['documentNumber', 'name'],
+          'formFields': ['name', 'documentNumber'],
+          'detailFields': ['documentNumber', 'name'],
+        },
+        'naming': {
+          'seriesId': 'asset-series',
+          'field': 'documentNumber',
+          'prefix': 'AST-',
+          'padding': 6,
+        },
+        'label': 'Asset',
+        'labelKey': '$permission.label',
+      };
+      await store.createExtension(
+        moduleId: moduleId,
+        displayName: 'Standalone Numbered Assets',
+        description: '',
+      );
+      await store.saveDocType(metadata);
+      await store.activate(moduleId);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DynamicRecordFormPage(
+            store: store,
+            moduleId: moduleId,
+            definition: DocTypeDefinition.fromJson(metadata),
+            scope: scope,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final numberField = tester.widget<TextField>(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is TextField &&
+              widget.decoration?.labelText == 'Document Number',
+        ),
+      );
+      expect(numberField.controller!.text, 'AST-000001');
+      await tester.enterText(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is TextField && widget.decoration?.labelText == 'Name',
+        ),
+        'Standalone Pump',
+      );
+      final save = find.text('Save on device');
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      final record = (await store.listRecords(
+        moduleId: moduleId,
+        docTypeName: 'Asset',
+        scope: scope,
+      )).single;
+      expect(record.values['documentNumber'], startsWith('LOCAL-'));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('Host-backed generated forms show provisional document names', (
     tester,
   ) async {
     const moduleId = 'com.example.named_assets';
@@ -1210,6 +1360,741 @@ void main() {
     )).single;
     expect(record.values, {'amount': 1.2, 'status': 'Pending'});
   });
+
+  testWidgets(
+    'Generated forms display creation defaults and preserve historical omissions',
+    (tester) async {
+      const moduleId = 'com.example.context_defaults';
+      const scope = RecordScope(
+        organizationId: 'tenant-context',
+        companyId: 'company-context',
+        branchId: 'branch-context',
+      );
+      await tester.runAsync(() async {
+        await store.close();
+        store = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: '${directory.path}${Platform.pathSeparator}extensions.sqlite3',
+          clock: () => DateTime(2034, 7, 8, 12),
+        );
+      });
+      final original = <String, dynamic>{
+        'name': 'Asset',
+        'moduleId': moduleId,
+        'schemaVersion': 1,
+        'kind': 'operational',
+        'fields': [
+          {
+            'name': 'name',
+            'type': 'text',
+            'required': true,
+            'maxLength': 80,
+            'label': 'Name',
+            'labelKey': 'extension.com_example_context_defaults.asset.name',
+          },
+        ],
+        'operations': ['read', 'create', 'update'],
+        'permissions': {
+          'read': 'extension.com_example_context_defaults.asset.read',
+          'create': 'extension.com_example_context_defaults.asset.create',
+          'update': 'extension.com_example_context_defaults.asset.update',
+        },
+        'ui': {
+          'listColumns': ['name'],
+          'formFields': ['name'],
+          'detailFields': ['name'],
+        },
+        'label': 'Asset',
+        'labelKey': 'extension.com_example_context_defaults.asset.label',
+      };
+      await store.createExtension(
+        moduleId: moduleId,
+        displayName: 'Context Defaults',
+        description: '',
+      );
+      await store.saveDocType(original);
+      await store.activate(moduleId);
+      final historical = await store.createRecord(
+        moduleId: moduleId,
+        docTypeName: 'Asset',
+        scope: scope,
+        recordId: 'context-historical-record',
+        values: const {'name': 'Original'},
+      );
+      final upgraded = <String, dynamic>{
+        ...original,
+        'schemaVersion': 2,
+        'fields': [
+          ...(original['fields'] as List).cast<Map<String, dynamic>>(),
+          {
+            'name': 'effectiveOn',
+            'type': 'date',
+            'required': false,
+            'default': {'context': currentDateDefaultContext},
+            'label': 'Effective on',
+            'labelKey':
+                'extension.com_example_context_defaults.asset.effective_on',
+          },
+        ],
+        'ui': {
+          'listColumns': ['name', 'effectiveOn'],
+          'formFields': ['name', 'effectiveOn'],
+          'detailFields': ['name', 'effectiveOn'],
+        },
+      };
+      await store.saveDocType(upgraded);
+      final definition = DocTypeDefinition.fromJson(upgraded);
+      final persistedHistorical = (await store.getRecord(
+        moduleId: moduleId,
+        docTypeName: 'Asset',
+        recordId: historical.recordId,
+        scope: scope,
+      ))!;
+      expect(persistedHistorical.values.containsKey('effectiveOn'), isFalse);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          key: UniqueKey(),
+          home: DynamicRecordFormPage(
+            store: store,
+            queue: queue,
+            moduleId: moduleId,
+            definition: definition,
+            scope: scope,
+            record: persistedHistorical,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Finder labeledField(String label) => find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField && widget.decoration?.labelText == label,
+      );
+      expect(
+        tester.widget<TextField>(labeledField('Effective on')).controller!.text,
+        isEmpty,
+      );
+      await tester.enterText(labeledField('Name'), 'Edited historical');
+      await tester.ensureVisible(find.text('Save changes'));
+      await tester.tap(find.text('Save changes'));
+      await tester.pumpAndSettle();
+      final edited = (await store.getRecord(
+        moduleId: moduleId,
+        docTypeName: 'Asset',
+        recordId: historical.recordId,
+        scope: scope,
+      ))!;
+      expect(edited.values, {'name': 'Edited historical'});
+
+      await tester.pumpWidget(
+        MaterialApp(
+          key: UniqueKey(),
+          home: DynamicRecordFormPage(
+            store: store,
+            queue: queue,
+            moduleId: moduleId,
+            definition: definition,
+            scope: scope,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(labeledField('Effective on')).controller!.text,
+        '2034-07-08',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Generated typed form preserves optional boolean states and explicit null defaults',
+    (tester) async {
+      tester.view.physicalSize = const Size(1000, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      const moduleId = 'com.example.typed_fields';
+      const permission = 'extension.com_example_typed_fields';
+      const scope = RecordScope(
+        organizationId: 'tenant-1',
+        companyId: 'company-1',
+        branchId: 'branch-1',
+      );
+
+      Map<String, dynamic> typedField(
+        String name,
+        String type, {
+        bool required = false,
+        Map<String, dynamic> extra = const {},
+      }) => {
+        'name': name,
+        'type': type,
+        'required': required,
+        'label': '${name[0].toUpperCase()}${name.substring(1)}',
+        'labelKey': '$permission.asset.${name.toLowerCase()}',
+        ...extra,
+      };
+
+      Map<String, dynamic> docType(
+        String name,
+        List<Map<String, dynamic>> fields,
+      ) {
+        final names = fields.map((field) => field['name'] as String).toList();
+        final key = '$permission.${name.toLowerCase()}';
+        return {
+          'name': name,
+          'moduleId': moduleId,
+          'schemaVersion': 1,
+          'kind': 'operational',
+          'fields': fields,
+          'operations': ['read', 'create', 'update'],
+          'permissions': {
+            'read': '$key.read',
+            'create': '$key.create',
+            'update': '$key.update',
+          },
+          'ui': {
+            'listColumns': [names.first],
+            'formFields': names,
+            'detailFields': names,
+          },
+          'label': name,
+          'labelKey': '$key.label',
+        };
+      }
+
+      final directoryDefinition = docType('Directory', [
+        typedField('name', 'text', required: true, extra: {'maxLength': 80}),
+      ]);
+      final asset = docType('TypedAsset', [
+        typedField('name', 'text', required: true, extra: {'maxLength': 80}),
+        typedField('notes', 'long_text', extra: {'maxLength': 2000}),
+        typedField('quantity', 'integer', required: true),
+        typedField(
+          'amount',
+          'decimal',
+          required: true,
+          extra: {'precision': 2},
+        ),
+        typedField('enabled', 'boolean'),
+        typedField('approved', 'boolean', required: true),
+        typedField('dueDate', 'date', required: true),
+        typedField('occurredAt', 'datetime', required: true),
+        typedField(
+          'status',
+          'enum',
+          required: true,
+          extra: {
+            'enumValues': ['active', 'retired'],
+            'enumLabels': {
+              'active': {
+                'label': 'Active',
+                'labelKey': '$permission.asset.status.active',
+              },
+              'retired': {
+                'label': 'Retired',
+                'labelKey': '$permission.asset.status.retired',
+              },
+            },
+          },
+        ),
+        typedField(
+          'directory',
+          'reference',
+          required: true,
+          extra: {'referenceTo': 'Directory'},
+        ),
+        typedField(
+          'remarks',
+          'text',
+          extra: {'maxLength': 120, 'default': 'Default remarks'},
+        ),
+      ]);
+      await store.createExtension(
+        moduleId: moduleId,
+        displayName: 'Typed Fields',
+        description: '',
+      );
+      await store.saveDocType(directoryDefinition);
+      await store.saveDocType(asset);
+      await store.activate(moduleId);
+      final directoryRecord = await store.createRecord(
+        moduleId: moduleId,
+        docTypeName: 'Directory',
+        scope: scope,
+        recordId: 'directory-main',
+        values: const {'name': 'Main office'},
+      );
+
+      Future<void> pumpForm({LocalExtensionRecord? record}) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            key: UniqueKey(),
+            home: DynamicRecordFormPage(
+              store: store,
+              queue: queue,
+              moduleId: moduleId,
+              definition: DocTypeDefinition.fromJson(asset),
+              scope: scope,
+              record: record,
+              referenceLoader: (docTypeName) =>
+                  SynchronousFuture<List<LocalExtensionRecord>>(
+                    docTypeName == 'Directory'
+                        ? [directoryRecord]
+                        : const <LocalExtensionRecord>[],
+                  ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.byType(LinearProgressIndicator), findsNothing);
+      }
+
+      Finder input(String label) => find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField && widget.decoration?.labelText == label,
+      );
+
+      await pumpForm();
+      await tester.enterText(input('Name'), 'Pump');
+      await tester.enterText(input('Notes'), 'Installed\nWest wing');
+      await tester.enterText(input('Quantity'), '0');
+      await tester.enterText(input('Amount'), '12.34');
+      await tester.enterText(input('DueDate'), '2024-02-29');
+      await tester.enterText(input('OccurredAt'), '2026-11-28T12:15:00-04:00');
+      await tester.enterText(input('Remarks'), '');
+
+      final statusDropdown = find.byWidgetPredicate(
+        (widget) =>
+            widget is DropdownButtonFormField<String?> &&
+            widget.decoration.labelText == 'Status',
+      );
+      await tester.tap(statusDropdown);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Active').last);
+      await tester.pumpAndSettle();
+      final directoryDropdown = find.byWidgetPredicate(
+        (widget) =>
+            widget is DropdownButtonFormField<String?> &&
+            widget.decoration.labelText == 'Directory',
+      );
+      await tester.tap(directoryDropdown);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Main office').last);
+      await tester.pumpAndSettle();
+
+      final approved = find.widgetWithText(CheckboxListTile, 'Approved');
+      await tester.ensureVisible(approved);
+      await tester.tap(find.text('Save on device'));
+      await tester.pumpAndSettle();
+      expect(find.text('Select true, false, or not set.'), findsOneWidget);
+      await tester.tap(approved);
+      await tester.pumpAndSettle();
+      final save = find.text('Save on device');
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+
+      var record = (await store.listRecords(
+        moduleId: moduleId,
+        docTypeName: 'TypedAsset',
+        scope: scope,
+      )).single;
+      expect(record.values, {
+        'name': 'Pump',
+        'notes': 'Installed\nWest wing',
+        'quantity': 0,
+        'amount': 12.34,
+        'enabled': null,
+        'approved': false,
+        'dueDate': '2024-02-29',
+        'occurredAt': '2026-11-28T12:15:00-04:00',
+        'status': 'active',
+        'directory': 'directory-main',
+        'remarks': null,
+      });
+
+      await tester.pumpWidget(
+        MaterialApp(
+          key: UniqueKey(),
+          home: DynamicRecordDetailsPage(
+            store: store,
+            moduleId: moduleId,
+            definition: DocTypeDefinition.fromJson(asset),
+            scope: scope,
+            record: record,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Installed\nWest wing'), findsOneWidget);
+      expect(find.text('0'), findsWidgets);
+      expect(find.text('12.34'), findsWidgets);
+      expect(find.text('false'), findsWidgets);
+      expect(find.text('2024-02-29'), findsOneWidget);
+      expect(find.text('2026-11-28T12:15:00-04:00'), findsOneWidget);
+      expect(find.text('Active'), findsWidgets);
+      expect(find.text('directory-main'), findsOneWidget);
+      expect(find.text('—'), findsNWidgets(2));
+
+      final extensionsPath =
+          '${directory.path}${Platform.pathSeparator}extensions.sqlite3';
+      record = (await tester.runAsync<LocalExtensionRecord?>(() async {
+        await store.close();
+        store = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: extensionsPath,
+        );
+        return await store.getRecord(
+          moduleId: moduleId,
+          docTypeName: 'TypedAsset',
+          recordId: record.recordId,
+          scope: scope,
+        );
+      }))!;
+      expect(record.values['enabled'], isNull);
+      await pumpForm(record: record);
+      expect(
+        tester
+            .widget<CheckboxListTile>(
+              find.widgetWithText(CheckboxListTile, 'Enabled'),
+            )
+            .value,
+        isNull,
+      );
+      expect(tester.widget<TextField>(input('Remarks')).controller!.text, '');
+
+      final enabled = find.widgetWithText(CheckboxListTile, 'Enabled');
+      await tester.tap(enabled); // null -> false
+      await tester.pumpAndSettle();
+      expect(tester.widget<CheckboxListTile>(enabled).value, isFalse);
+      final saveChanges = find.text('Save changes');
+      await tester.ensureVisible(saveChanges);
+      await tester.tap(saveChanges);
+      await tester.pumpAndSettle();
+      record = (await store.getRecord(
+        moduleId: moduleId,
+        docTypeName: 'TypedAsset',
+        recordId: record.recordId,
+        scope: scope,
+      ))!;
+      expect(record.values['enabled'], isFalse);
+
+      await pumpForm(record: record);
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Enabled'));
+      await tester.pumpAndSettle(); // false -> true
+      expect(
+        tester
+            .widget<CheckboxListTile>(
+              find.widgetWithText(CheckboxListTile, 'Enabled'),
+            )
+            .value,
+        isTrue,
+      );
+      await tester.ensureVisible(find.text('Save changes'));
+      await tester.tap(find.text('Save changes'));
+      await tester.pumpAndSettle();
+      record = (await store.getRecord(
+        moduleId: moduleId,
+        docTypeName: 'TypedAsset',
+        recordId: record.recordId,
+        scope: scope,
+      ))!;
+      expect(record.values['enabled'], isTrue);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('Builder requires and saves decimal precision for new fields', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const moduleId = 'com.example.decimal_scale_builder';
+    await store.createExtension(
+      moduleId: moduleId,
+      displayName: 'Decimal Scale Builder',
+      description: '',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DocTypeBuilderPage(store: store, moduleId: moduleId),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final builderInputs = find.byType(TextFormField);
+    await tester.enterText(builderInputs.at(0), 'Invoice');
+    await tester.enterText(builderInputs.at(1), 'Invoice');
+    await tester.enterText(builderInputs.at(2), 'Scale validation fixture.');
+    await tester.tap(find.text('Add field'));
+    await tester.pumpAndSettle();
+
+    final dialog = find.byType(AlertDialog).last;
+    Finder dialogInput(String label) => find.descendant(
+      of: dialog,
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField && widget.decoration?.labelText == label,
+      ),
+    );
+    await tester.enterText(dialogInput('Field ID'), 'amount');
+    await tester.enterText(dialogInput('Label'), 'Amount');
+    final type = find.byWidgetPredicate(
+      (widget) =>
+          widget is DropdownButtonFormField<String> &&
+          widget.decoration.labelText == 'Data type',
+    );
+    await tester.tap(type);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Decimal').last);
+    await tester.pumpAndSettle();
+    final precision = dialogInput('Decimal places');
+    expect(tester.widget<TextField>(precision).controller!.text, '2');
+    await tester.enterText(precision, '');
+    await tester.ensureVisible(find.text('Save field'));
+    await tester.tap(find.text('Save field'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter decimal places from 0 to 9.'), findsOneWidget);
+
+    await tester.enterText(precision, '4');
+    await tester.ensureVisible(find.text('Save field'));
+    await tester.tap(find.text('Save field'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Add field'));
+    await tester.tap(find.text('Add field'));
+    await tester.pumpAndSettle();
+    await tester.enterText(dialogInput('Field ID'), 'effectiveOn');
+    await tester.enterText(dialogInput('Label'), 'Effective on');
+    await tester.tap(type);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Date').last);
+    await tester.pumpAndSettle();
+    final currentDateDefault = find.widgetWithText(
+      CheckboxListTile,
+      'Use current date',
+    );
+    await tester.ensureVisible(currentDateDefault);
+    await tester.tap(currentDateDefault);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Save field'));
+    await tester.tap(find.text('Save field'));
+    await tester.pumpAndSettle();
+    final saveDocType = find.text('Save DocType');
+    await tester.scrollUntilVisible(
+      saveDocType,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(saveDocType);
+    await tester.tap(saveDocType);
+    await tester.pumpAndSettle();
+    final saved = await store.getDocType(moduleId, 'Invoice');
+    final fields = (saved!['fields'] as List).cast<Map>();
+    expect(
+      fields.singleWhere((field) => field['name'] == 'amount')['precision'],
+      4,
+    );
+    expect(
+      fields.singleWhere((field) => field['name'] == 'effectiveOn')['default'],
+      {'context': currentDateDefaultContext},
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'Builder adds and reorders optional custom fields used by generated records',
+    (tester) async {
+      tester.view.physicalSize = const Size(1000, 1300);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      const moduleId = 'com.example.custom_field_builder';
+      const permission = 'extension.com_example_custom_field_builder.asset';
+      const scope = RecordScope(
+        organizationId: 'tenant-custom',
+        companyId: 'company-custom',
+        branchId: 'branch-custom',
+      );
+      final base = <String, dynamic>{
+        'name': 'Asset',
+        'moduleId': moduleId,
+        'schemaVersion': 1,
+        'kind': 'operational',
+        'fields': [
+          {
+            'name': 'name',
+            'type': 'text',
+            'required': true,
+            'maxLength': 80,
+            'label': 'Name',
+            'labelKey': '$permission.name',
+          },
+        ],
+        'operations': ['read', 'create', 'update'],
+        'permissions': {
+          'read': '$permission.read',
+          'create': '$permission.create',
+          'update': '$permission.update',
+        },
+        'ui': {
+          'listColumns': ['name'],
+          'formFields': ['name'],
+          'detailFields': ['name'],
+        },
+        'label': 'Asset',
+        'labelKey': '$permission.label',
+        'description': '',
+        'descriptionKey': '$permission.description',
+      };
+      await store.createExtension(
+        moduleId: moduleId,
+        displayName: 'Custom Field Builder',
+        description: '',
+      );
+      await store.saveDocType(base);
+      await store.activate(moduleId);
+      final original = await store.createRecord(
+        moduleId: moduleId,
+        docTypeName: 'Asset',
+        scope: scope,
+        values: {'name': 'Pump'},
+        recordId: 'custom-builder-record',
+      );
+      final existing = (await store.getDocType(moduleId, 'Asset'))!;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: FilledButton(
+                  key: const ValueKey('open-custom-field-builder'),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<bool>(
+                      builder: (_) => DocTypeBuilderPage(
+                        store: store,
+                        moduleId: moduleId,
+                        existing: existing,
+                      ),
+                    ),
+                  ),
+                  child: const Text('Open builder'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('open-custom-field-builder')));
+      await tester.pumpAndSettle();
+
+      Future<void> addCustomField(String id, String label) async {
+        final add = find.text('Add custom field');
+        await tester.scrollUntilVisible(
+          add,
+          260,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(add);
+        await tester.tap(add);
+        await tester.pumpAndSettle();
+        final dialog = find.byType(AlertDialog).last;
+        Finder input(String label) => find.descendant(
+          of: dialog,
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is TextField && widget.decoration?.labelText == label,
+          ),
+        );
+        await tester.enterText(input('Field ID'), id);
+        await tester.enterText(input('Label'), label);
+        await tester.ensureVisible(find.text('Save field'));
+        await tester.tap(find.text('Save field'));
+        await tester.pumpAndSettle();
+      }
+
+      await addCustomField('custom_serial_number', 'Serial Number');
+      await addCustomField('custom_asset_tag', 'Asset Tag');
+      final moveUp = find.byTooltip('Move custom field up');
+      expect(moveUp, findsNWidgets(2));
+      await tester.tap(moveUp.last);
+      await tester.pumpAndSettle();
+      final save = find.text('Save DocType');
+      await tester.scrollUntilVisible(
+        save,
+        260,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(find.text('Schema change preview'), findsOneWidget);
+      await tester.tap(find.text('Apply changes'));
+      await tester.pumpAndSettle();
+
+      final effective = (await store.getDocType(moduleId, 'Asset'))!;
+      expect(
+        (effective['customFields'] as List).cast<Map>().map(
+          (field) => field['name'],
+        ),
+        ['custom_asset_tag', 'custom_serial_number'],
+      );
+      expect(
+        (await store.getRecord(
+          moduleId: moduleId,
+          docTypeName: 'Asset',
+          recordId: original.recordId,
+          scope: scope,
+        ))!.values,
+        {'name': 'Pump'},
+      );
+      final reopenedRecord = (await store.getRecord(
+        moduleId: moduleId,
+        docTypeName: 'Asset',
+        recordId: original.recordId,
+        scope: scope,
+      ))!;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DynamicRecordFormPage(
+            store: store,
+            queue: queue,
+            moduleId: moduleId,
+            definition: DocTypeDefinition.fromJson(effective),
+            scope: scope,
+            record: reopenedRecord,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final generatedInputs = find.byType(TextFormField);
+      expect(generatedInputs, findsNWidgets(3));
+      await tester.enterText(generatedInputs.at(1), 'TAG-204');
+      final saveChanges = find.text('Save changes');
+      await tester.scrollUntilVisible(
+        saveChanges,
+        240,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(saveChanges);
+      await tester.tap(saveChanges);
+      await tester.pumpAndSettle();
+      final saved = (await store.getRecord(
+        moduleId: moduleId,
+        docTypeName: 'Asset',
+        recordId: original.recordId,
+        scope: scope,
+      ))!;
+      expect(saved.values['name'], 'Pump');
+      expect(saved.values['custom_asset_tag'], 'TAG-204');
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('Builder verifies Host and saves an exact granted scope', (
     tester,
@@ -2006,6 +2891,13 @@ void main() {
       );
       await tester.enterText(nameDialogFields.at(0), 'name');
       await tester.enterText(nameDialogFields.at(1), 'Name');
+      final namePatternField = find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField &&
+            widget.decoration?.labelText == 'Text pattern (optional)',
+      );
+      await tester.ensureVisible(namePatternField);
+      await tester.enterText(namePatternField, r'[A-Za-z0-9 ]+');
       final minimumLengthField = find.byWidgetPredicate(
         (widget) =>
             widget is TextField &&
@@ -2017,6 +2909,19 @@ void main() {
       await tester.tap(find.text('Save field'));
       await tester.pumpAndSettle();
       expect(find.text('Save field'), findsNothing);
+
+      await tester.tap(find.byTooltip('Edit field'));
+      await tester.pumpAndSettle();
+      final editedNamePatternField = find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField &&
+            widget.decoration?.labelText == 'Text pattern (optional)',
+      );
+      await tester.ensureVisible(editedNamePatternField);
+      await tester.enterText(editedNamePatternField, r'[A-Z][A-Za-z0-9 ]*');
+      await tester.ensureVisible(find.text('Save field'));
+      await tester.tap(find.text('Save field'));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.text('Add field'));
       await tester.pumpAndSettle();
@@ -2052,6 +2957,102 @@ void main() {
       await tester.ensureVisible(find.text('Save field'));
       await tester.tap(find.text('Save field'));
       await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Add field'));
+      await tester.pumpAndSettle();
+      final minimumDialog = find.byType(AlertDialog);
+      final minimumDialogFields = find.descendant(
+        of: minimumDialog,
+        matching: find.byType(TextFormField),
+      );
+      await tester.enterText(minimumDialogFields.at(0), 'minimum');
+      await tester.enterText(minimumDialogFields.at(1), 'Minimum');
+      await tester.tap(find.byType(DropdownButtonFormField<String>).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Whole number').last);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Save field'));
+      await tester.tap(find.text('Save field'));
+      await tester.pumpAndSettle();
+
+      final addCrossFieldRule = find.byTooltip('Add a cross-field rule');
+      await tester.ensureVisible(addCrossFieldRule);
+      await tester.tap(addCrossFieldRule);
+      await tester.pumpAndSettle();
+      var ruleDropdowns = find.byType(DropdownButtonFormField<String>);
+      await tester.tap(ruleDropdowns.at(0));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('quantity').last);
+      await tester.pumpAndSettle();
+      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
+      await tester.tap(ruleDropdowns.at(1));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('greaterThanOrEqual').last);
+      await tester.pumpAndSettle();
+      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
+      await tester.tap(ruleDropdowns.at(2));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('minimum').last);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Save'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final createdRule = find.textContaining('greaterThanOrEqual');
+      await tester.ensureVisible(createdRule);
+      await tester.tap(createdRule);
+      await tester.pumpAndSettle();
+      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
+      await tester.tap(ruleDropdowns.at(1));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('greaterThan').last);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Save'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('greaterThan  minimum'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Remove cross-field rule'));
+      await tester.pumpAndSettle();
+      expect(find.text('No cross-field rules are configured.'), findsOneWidget);
+
+      final builderScrollable = find
+          .descendant(
+            of: find.byType(DocTypeBuilderPage),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.drag(builderScrollable, const Offset(0, 180));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(addCrossFieldRule);
+      await tester.tap(addCrossFieldRule);
+      await tester.pumpAndSettle();
+      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
+      await tester.tap(ruleDropdowns.at(0));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('quantity').last);
+      await tester.pumpAndSettle();
+      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
+      await tester.tap(ruleDropdowns.at(1));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('greaterThanOrEqual').last);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Save'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
       final saveDocTypeButton = find.text('Save DocType');
       await tester.scrollUntilVisible(
         saveDocTypeButton,
@@ -2066,11 +3067,25 @@ void main() {
       final savedDefinition = (await store.listDocTypes(
         'com.example.asset_register',
       )).single;
-      final savedQuantity = (savedDefinition['fields'] as List).last as Map;
+      final savedFields = (savedDefinition['fields'] as List)
+          .cast<Map<String, dynamic>>();
+      final savedQuantity = savedFields.singleWhere(
+        (field) => field['name'] == 'quantity',
+      );
       expect(savedQuantity['minValue'], 1);
       expect(savedQuantity['maxValue'], 10);
-      final savedName = (savedDefinition['fields'] as List).first as Map;
+      final savedName = savedFields.singleWhere(
+        (field) => field['name'] == 'name',
+      );
       expect(savedName['minLength'], 3);
+      expect(savedName['pattern'], r'[A-Z][A-Za-z0-9 ]*');
+      expect(savedDefinition['crossFieldValidations'], [
+        {
+          'field': 'quantity',
+          'operator': 'greaterThanOrEqual',
+          'otherField': 'minimum',
+        },
+      ]);
 
       expect(find.text('Asset · operational DocType'), findsOneWidget);
       await tester.tap(find.text('Preview'));
@@ -2123,9 +3138,18 @@ void main() {
       final recordFields = find.byType(TextFormField);
       await tester.enterText(recordFields.at(0), 'AB');
       await tester.enterText(recordFields.at(1), '3');
+      await tester.enterText(recordFields.at(2), '2');
       await tester.tap(find.text('Save on device'));
       await tester.pumpAndSettle();
       expect(find.text('Enter at least 3 characters.'), findsOneWidget);
+      await tester.tap(recordFields.at(0));
+      await tester.enterText(recordFields.at(0), 'laptop 42');
+      await tester.tap(find.text('Save on device'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Enter a value that matches the required pattern.'),
+        findsOneWidget,
+      );
       await tester.tap(recordFields.at(0));
       await tester.enterText(recordFields.at(0), 'Laptop 42');
       await tester.enterText(recordFields.at(1), '0');
@@ -2134,6 +3158,13 @@ void main() {
       expect(find.text('Enter a value of at least 1.'), findsOneWidget);
       await tester.tap(recordFields.at(1));
       await tester.enterText(recordFields.at(1), '3');
+      await tester.tap(recordFields.at(2));
+      await tester.enterText(recordFields.at(2), '5');
+      await tester.tap(find.text('Save on device'));
+      await tester.pumpAndSettle();
+      expect(find.text('This value must be at least Minimum.'), findsOneWidget);
+      await tester.tap(recordFields.at(2));
+      await tester.enterText(recordFields.at(2), '2');
       await tester.tap(find.text('Save on device'));
       await tester.pumpAndSettle();
 
@@ -2150,6 +3181,7 @@ void main() {
       expect(records, hasLength(1));
       expect(records.single.values['name'], 'Laptop 42');
       expect(records.single.values['quantity'], 3);
+      expect(records.single.values['minimum'], 2);
       expect(records.single.syncState, 'LOCAL_ONLY');
     },
   );
@@ -2180,6 +3212,8 @@ void main() {
 
     await tester.tap(find.text('Add DocType'));
     await tester.pumpAndSettle();
+    final docTypeLayoutError = tester.takeException();
+    expect(docTypeLayoutError, isNull, reason: 'after opening DocType editor');
     fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Profile');
     await tester.enterText(fields.at(1), 'Profile');
@@ -2939,6 +3973,7 @@ void main() {
         'localization/en.published_host_records.json';
     final bundle = ExtensionBundle.fromJson(published);
     await store.installBundle(bundle);
+    await store.activate(moduleId);
     expect(
       canonicalJson((await store.exportBundle(moduleId)).toJson()),
       isNot(canonicalJson(bundle.toJson())),
@@ -2980,9 +4015,20 @@ void main() {
     );
     await tester.pumpAndSettle();
     await _openWorkspaceSection(tester, 'studio', parent: 'applications');
-    await tester.tap(find.text('Host Records').first);
+    await tester.tap(find.text('Host Records').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Open records'));
+    final detailsScroll = find
+        .descendant(
+          of: find.byType(ExtensionDetailsPage),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Open records'),
+      220,
+      scrollable: detailsScroll,
+    );
+    await tester.tap(find.text('Open records').hitTestable());
     await tester.pumpAndSettle();
 
     expect(find.text('Host-authoritative records'), findsOneWidget);
@@ -3092,6 +4138,8 @@ void main() {
     );
     await store.saveHostProfile(profile);
     final bundle = await store.exportBundle(moduleId);
+    await store.installBundle(bundle);
+    await store.activate(moduleId);
     final digest = sha256
         .convert(utf8.encode(canonicalJson(bundle.toJson())))
         .toString();
@@ -3117,12 +4165,29 @@ void main() {
         ),
       ),
     );
+    expect((await store.getExtension(moduleId))?.state, ExtensionState.active);
     await tester.pumpAndSettle();
     await _openWorkspaceSection(tester, 'studio', parent: 'applications');
-    await tester.tap(find.text('Offline Records').first);
+    await tester.tap(find.text('Offline Records').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Open records'));
+    expect(find.byType(ExtensionDetailsPage), findsOneWidget);
+    expect((await store.getExtension(moduleId))?.state, ExtensionState.active);
+    final detailsScroll = find
+        .descendant(
+          of: find.byType(ExtensionDetailsPage),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Open records'),
+      220,
+      scrollable: detailsScroll,
+    );
+    await tester.ensureVisible(find.text('Open records'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Open records').hitTestable());
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('New record'));
     await tester.tap(find.text('New record'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, 'Pending asset');
@@ -3402,6 +4467,7 @@ void main() {
       values: const {'name': 'Public asset', 'secret': 'SECRET SENTINEL'},
       recordId: 'field-mask-ui-1',
     );
+    await store.activate(moduleId);
     final bundle = await store.exportBundle(moduleId);
     final digest = sha256
         .convert(utf8.encode(canonicalJson(bundle.toJson())))
@@ -3558,6 +4624,7 @@ void main() {
       values: const {'name': 'Recovered after restart'},
       recordId: 'interrupted-record',
     );
+    await store.activate(moduleId);
     final bundle = await store.exportBundle(moduleId);
     final digest = sha256
         .convert(utf8.encode(canonicalJson(bundle.toJson())))
@@ -3717,6 +4784,11 @@ void main() {
     await tester.tap(find.text('Save field'));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('List page columns'),
+      180,
+      scrollable: builderScroll,
+    );
     final nameColumn = find.widgetWithText(CheckboxListTile, 'Name').first;
     await tester.ensureVisible(nameColumn);
     await tester.tap(nameColumn);
@@ -4418,12 +5490,25 @@ void main() {
       160,
       scrollable: find.byType(Scrollable).first,
     );
+    expect(
+      tester.takeException(),
+      isNull,
+      reason: 'before opening DocType editor',
+    );
     await tester.tap(find.text('Add DocType'));
     await tester.pumpAndSettle();
+    final docTypeLayoutError = tester.takeException();
+    expect(docTypeLayoutError, isNull, reason: 'after opening DocType editor');
     fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'PhoneNote');
     await tester.enterText(fields.at(1), 'Phone Note');
     await tester.enterText(fields.at(2), 'A note created from a compact view.');
+    await tester.pumpAndSettle();
+    expect(
+      tester.takeException(),
+      isNull,
+      reason: 'after entering DocType metadata',
+    );
     final builderList = find
         .descendant(
           of: find.byType(DocTypeBuilderPage),
@@ -4440,9 +5525,10 @@ void main() {
     );
     await tester.ensureVisible(find.text('Add field'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Add field'));
+    final layoutFailure = tester.takeException();
+    expect(layoutFailure, isNull);
+    await tester.tap(find.text('Add field').hitTestable());
     await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
 
     final phoneFieldDialog = find.descendant(
       of: find.byType(AlertDialog),
@@ -4656,6 +5742,403 @@ void main() {
       expect(updated.values['name'], 'After');
       expect(updated.values['internalNote'], 'Retain this');
       expect(updated.values['flagged'], true);
+    },
+  );
+
+  testWidgets(
+    'Standalone Extension Builder creates and runs local data with networking disabled',
+    (tester) async {
+      final extensionDatabasePath =
+          '${directory.path}${Platform.pathSeparator}extensions.sqlite3';
+      await tester.runAsync(() async {
+        await queue.close();
+        queue = await openStandaloneCommandQueue();
+        await store.close();
+        store = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: extensionDatabasePath,
+          enforceLocalIdentity: true,
+        );
+        await store.createLocalWorkspace(
+          workspaceName: 'Standalone test workspace',
+          ownerDisplayName: 'Local owner',
+          username: 'owner',
+          password: 'maple-river-window-stone-2026',
+        );
+      });
+      final noNetwork = _NoNetworkHttpOverrides();
+      final previousOverrides = HttpOverrides.current;
+      HttpOverrides.global = noNetwork;
+      addTearDown(() => HttpOverrides.global = previousOverrides);
+      tester.view.physicalSize = const Size(1100, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ExtensionStudioPage(
+            store: store,
+            queue: queue,
+            standaloneMode: true,
+            recoverPendingAttachmentDeletions: (_) async => 0,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _openWorkspaceSection(
+        tester,
+        'studio',
+        parent: 'applications',
+        boundedTransition: true,
+      );
+      await tester.tap(find.text('Create your first extension'));
+      await tester.pumpAndSettle();
+      var fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'com.example.standalone_ui');
+      await tester.enterText(fields.at(1), 'Standalone UI');
+      await tester.enterText(fields.at(2), 'Created in local-only mode.');
+      await tester.tap(find.text('Create draft'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Add DocType'));
+      await tester.pumpAndSettle();
+      fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'Asset');
+      await tester.enterText(fields.at(1), 'Asset');
+      await tester.enterText(fields.at(2), 'A local asset record.');
+      await tester.tap(find.text('Add field'));
+      await tester.pumpAndSettle();
+      final fieldDialog = find.byType(AlertDialog);
+      final fieldInputs = find.descendant(
+        of: fieldDialog,
+        matching: find.byType(TextFormField),
+      );
+      await tester.enterText(fieldInputs.at(0), 'name');
+      await tester.enterText(fieldInputs.at(1), 'Name');
+      await tester.tap(find.text('Save field'));
+      await tester.pumpAndSettle();
+      final builderScroll = find
+          .descendant(
+            of: find.byType(DocTypeBuilderPage),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      final deleteOperation = find.widgetWithText(CheckboxListTile, 'delete');
+      await tester.scrollUntilVisible(
+        deleteOperation,
+        240,
+        scrollable: builderScroll,
+      );
+      await tester.ensureVisible(deleteOperation);
+      await tester.pumpAndSettle();
+      expect(tester.widget<CheckboxListTile>(deleteOperation).value, isFalse);
+      await tester.tap(deleteOperation);
+      await tester.pumpAndSettle();
+      expect(tester.widget<CheckboxListTile>(deleteOperation).value, isTrue);
+      final saveDocType = find.text('Save DocType');
+      await tester.scrollUntilVisible(
+        saveDocType,
+        240,
+        scrollable: builderScroll,
+      );
+      await tester.ensureVisible(saveDocType);
+      await tester.pumpAndSettle();
+      await tester.tap(saveDocType);
+      await tester.pumpAndSettle();
+
+      final detailsScroll = find
+          .descendant(
+            of: find.byType(ExtensionDetailsPage),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(
+        find.text('Activate on device'),
+        250,
+        scrollable: detailsScroll,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Activate on device').hitTestable());
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Open records'),
+        250,
+        scrollable: detailsScroll,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open records').hitTestable());
+      await tester.pump();
+      const scope = RecordScope(
+        organizationId: 'local-organization',
+        companyId: 'local-company',
+        branchId: 'local-branch',
+      );
+      await tester.runAsync(() async {
+        await queue.list(limit: 1000);
+        await store.listRecords(
+          moduleId: 'com.example.standalone_ui',
+          docTypeName: 'Asset',
+          scope: scope,
+        );
+      });
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(DynamicDocTypePage), findsOneWidget);
+      await tester.ensureVisible(find.text('New record'));
+      await tester.tap(find.text('New record').hitTestable());
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, 'Desk lamp');
+      final saveRecord = find.text('Save on device');
+      await tester.scrollUntilVisible(
+        saveRecord,
+        240,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(saveRecord);
+      await tester.pumpAndSettle();
+      final saveButton = tester.widget<FilledButton>(
+        find.ancestor(of: saveRecord, matching: find.byType(FilledButton)),
+      );
+      expect(saveButton.onPressed, isNotNull);
+      final formRoute = ModalRoute.of(
+        tester.element(find.byType(DynamicRecordFormPage)),
+      );
+      // Exercise the wired UI callback in real async time so FFI SQLite I/O
+      // can complete; testWidgets' fake clock otherwise leaves this operation
+      // pending even though the service-level persistence tests pass.
+      await tester.runAsync(() async {
+        final result = Function.apply(saveButton.onPressed!, const []);
+        if (result is Future) await result;
+      });
+      await tester.pump(const Duration(milliseconds: 500));
+      final persistedDuringSave = await tester.runAsync(
+        () => store.listRecords(
+          moduleId: 'com.example.standalone_ui',
+          docTypeName: 'Asset',
+          scope: scope,
+        ),
+      );
+      expect(formRoute?.isCurrent, isFalse);
+      final records = persistedDuringSave;
+      final saved = records!.single;
+      expect(saved.values['name'], 'Desk lamp');
+      expect(saved.authorityState, 'LOCAL_ONLY');
+      expect(saved.pendingCommandId, isNull);
+      expect(noNetwork.clientCreations, 0);
+
+      final metadataBeforeRestart = await tester.runAsync(
+        () => store.getDocType('com.example.standalone_ui', 'Asset'),
+      );
+      final restartCheck = await tester.runAsync(() async {
+        await store.close();
+        store = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: extensionDatabasePath,
+          enforceLocalIdentity: true,
+        );
+        final authenticated = await store.authenticateLocalOwner(
+          username: 'owner',
+          password: 'maple-river-window-stone-2026',
+        );
+        final metadata = await store.getDocType(
+          'com.example.standalone_ui',
+          'Asset',
+        );
+        final restored = await store.getRecord(
+          moduleId: 'com.example.standalone_ui',
+          docTypeName: 'Asset',
+          recordId: saved.recordId,
+          scope: scope,
+        );
+        return <String, Object?>{
+          'authenticated': authenticated != null,
+          'metadata': metadata,
+          'values': restored?.values,
+          'recordId': restored?.recordId,
+          'revision': restored?.revision,
+        };
+      });
+      expect(restartCheck?['authenticated'], isTrue);
+      expect(restartCheck?['metadata'], metadataBeforeRestart);
+      final restoredMetadata = Map<String, dynamic>.from(
+        restartCheck?['metadata']! as Map,
+      );
+      expect(restoredMetadata['name'], 'Asset');
+      expect(restoredMetadata['moduleId'], 'com.example.standalone_ui');
+      expect(restoredMetadata['schemaVersion'], 1);
+      expect(restoredMetadata['label'], 'Asset');
+      expect(restoredMetadata['operations'], [
+        'read',
+        'create',
+        'update',
+        'delete',
+      ]);
+      expect(restartCheck?['values'], {'name': 'Desk lamp'});
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DynamicDocTypePage(
+            store: store,
+            moduleId: 'com.example.standalone_ui',
+            metadata: restoredMetadata,
+            attachmentServiceFactory: (records) =>
+                LocalRecordAttachmentService.open(
+                  records: records,
+                  factory: databaseFactoryFfiNoIsolate,
+                  root: Directory(
+                    '${directory.path}${Platform.pathSeparator}attachments',
+                  ),
+                ),
+            scope: scope,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.runAsync(() async {
+        await store.listRecords(
+          moduleId: 'com.example.standalone_ui',
+          docTypeName: 'Asset',
+          scope: scope,
+        );
+      });
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(DynamicDocTypePage), findsOneWidget);
+      expect(find.text('Desk lamp').first, findsOneWidget);
+      await tester.tap(find.text('Desk lamp').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
+      expect(find.text('Desk lamp'), findsWidgets);
+
+      await tester.tap(find.text('Edit record'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextFormField).first,
+        'Updated desk lamp',
+      );
+      final saveChanges = find.text('Save changes');
+      await tester.scrollUntilVisible(
+        saveChanges,
+        240,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(saveChanges);
+      await tester.pumpAndSettle();
+      await tester.tap(saveChanges.hitTestable());
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pumpAndSettle();
+      final updated = await tester.runAsync(
+        () => store.getRecord(
+          moduleId: 'com.example.standalone_ui',
+          docTypeName: 'Asset',
+          recordId: restartCheck?['recordId']! as String,
+          scope: scope,
+        ),
+      );
+      expect(updated?.values, {'name': 'Updated desk lamp'});
+      expect(updated?.revision, 2);
+
+      for (var attempt = 0; attempt < 100; attempt++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+
+        if (find.byType(DynamicDocTypePage).evaluate().isNotEmpty &&
+            find.byType(DynamicRecordDetailsPage).evaluate().isEmpty &&
+            find.byType(DynamicRecordFormPage).evaluate().isEmpty &&
+            find.text('Updated desk lamp').evaluate().length == 1) {
+          break;
+        }
+      }
+
+      expect(find.byType(DynamicDocTypePage), findsOneWidget);
+      expect(find.byType(DynamicRecordDetailsPage), findsNothing);
+      expect(find.byType(DynamicRecordFormPage), findsNothing);
+      expect(find.text('Updated desk lamp'), findsOneWidget);
+      await tester.ensureVisible(find.text('Updated desk lamp'));
+      await tester.tap(find.text('Updated desk lamp').hitTestable());
+      await tester.pumpAndSettle();
+      expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
+      expect(find.text('Updated desk lamp'), findsOneWidget);
+      expect(find.byTooltip('Delete record'), findsOneWidget);
+      await tester.tap(find.byTooltip('Delete record'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Delete record').hitTestable(),
+      );
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
+      for (var attempt = 0; attempt < 200; attempt++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+
+        if (find.byType(DynamicRecordDetailsPage).evaluate().isEmpty &&
+            find.byType(DynamicDocTypePage).evaluate().isNotEmpty &&
+            find.text('Updated desk lamp').evaluate().isEmpty) {
+          break;
+        }
+      }
+
+      expect(find.byType(DynamicRecordDetailsPage), findsNothing);
+      expect(find.byType(DynamicDocTypePage), findsOneWidget);
+
+      final recordsAfterDelete = await tester.runAsync(
+        () => store.listRecords(
+          moduleId: 'com.example.standalone_ui',
+          docTypeName: 'Asset',
+          scope: scope,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(recordsAfterDelete, isEmpty);
+      expect(find.text('Updated desk lamp'), findsNothing);
+
+      final secondRestart = await tester.runAsync(() async {
+        await store.close();
+        store = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: extensionDatabasePath,
+          enforceLocalIdentity: true,
+        );
+        final authenticated = await store.authenticateLocalOwner(
+          username: 'owner',
+          password: 'maple-river-window-stone-2026',
+        );
+        final metadata = await store.getDocType(
+          'com.example.standalone_ui',
+          'Asset',
+        );
+        final deleted = await store.getRecord(
+          moduleId: 'com.example.standalone_ui',
+          docTypeName: 'Asset',
+          recordId: restartCheck?['recordId']! as String,
+          scope: scope,
+        );
+        final records = await store.listRecords(
+          moduleId: 'com.example.standalone_ui',
+          docTypeName: 'Asset',
+          scope: scope,
+        );
+        return <String, Object?>{
+          'authenticated': authenticated != null,
+          'metadata': metadata,
+          'deleted': deleted == null,
+          'recordCount': records.length,
+        };
+      });
+      expect(secondRestart?['authenticated'], isTrue);
+      expect(secondRestart?['metadata'], restoredMetadata);
+      expect(secondRestart?['deleted'], isTrue);
+      expect(secondRestart?['recordCount'], 0);
+      expect(await tester.runAsync(() => queue.list(limit: 1000)), isEmpty);
+      expect(noNetwork.clientCreations, 0);
+      expect(tester.takeException(), isNull);
     },
   );
 }

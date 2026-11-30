@@ -1,0 +1,11 @@
+# Keep Flutter formatter output stable across Windows Git checkout settings.
+.gitattributes text eol=lf
+.gitignore text eol=lf
+*.dart text eol=lf
+*.md text eol=lf
+# Captured console output preserves terminal padding verbatim for auditability.
+docs/evidence/stage005/**/*.log whitespace=-blank-at-eol
+docs/evidence/stage006/**/*.log whitespace=-blank-at-eol
+docs/evidence/stage007/**/*.log text eol=lf whitespace=-blank-at-eol
+docs/evidence/stage015/**/*.log text eol=lf whitespace=-blank-at-eol
+docs/evidence/stage018/**/*.log text eol=lf whitespace=-blank-at-eol

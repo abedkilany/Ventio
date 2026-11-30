@@ -1,11 +1,11 @@
 # Ventio — Roadmap 122
 
 **Universal No-Code Business Application Platform**  
-**Document:** `VENTIO_ROADMAP.md` · **Version:** 1.0 (proposed for owner adoption) · **Planning baseline:** 2026-11-28  
-**Repository:** `abedkilany/Ventio` · **Branch:** `main` · **Owner's project root:** `C:\Users\User\Desktop\Ventio`  
-**Execution agent:** Codex · **Human product acceptance:** Project owner only
+**Document:** `VENTIO_ROADMAP.md` · **Version:** 1.2 (owner-approved work-package and verification policy) · **Planning baseline:** 2026-11-28
+**Repository:** `abedkilany/Ventio` · **Branch:** `main` · **Local integration workspace:** `V:\Projects\Ventio` (office Windows computer; historical home checkout retained)  
+**Execution agents:** ChatGPT project lead; two Codex Cloud workers; office Codex Local integration worker · **Human product acceptance:** Project owner only
 
-> **Authority and scope:** This is a development specification, not permission to execute all 122 stages at once. Once the owner adopts this file, execute only the stages explicitly assigned. Never edit this roadmap to lower requirements or redefine completion without owner approval. No repository, production database, external service, or existing Host installation is authorized to change merely because it is mentioned here.
+> **Authority and scope:** The project owner's autonomous development mission issued 2026-11-28 authorizes execution of all 99 local capability stages in the corrected order in section 5, after the Stage 000 checkpoint. It does not authorize any of the 23 deferred capabilities. No separate owner approval is required between authorized local stages. Never edit this roadmap to lower requirements or redefine completion without owner approval. No production database, external service, or existing Host installation is authorized to change merely because it is mentioned here.
 
 ## 1. Product vision
 
@@ -53,22 +53,27 @@ A local-stage score measures standalone readiness. Host-only functionality does 
 
 ## 4. Stage execution protocol
 
-1. **Open one assigned stage:** identify stage number and immutable reference ID; confirm local/future status, prerequisites and authorized scope. Record baseline, exact source state, current score, reusable code, missing requirements and a focused implementation/test plan in `Progress.html`. If prerequisites fail or are deferred, mark BLOCKED, not complete. Only implement a future stage after explicit authorization and its architecture prerequisites.
+**Work-package execution (owner-approved 2026-11-29):** Assign dependency-consistent packages, normally 3–5 stages when eligible, with independent worker branches. One stage is implemented and gated at a time within each package; push each passing stage checkpoint. A passing worker gate permits progression only to an assigned dependent stage on that branch; it does not count as central AUTO-VERIFIED. External prerequisites require approved integrated evidence. Integrate at package boundaries or earlier for shared migrations, contracts or cross-worker dependencies; run targeted integration checks. The project lead maintains central progress and closes stages after review and required integrated evidence. Run comprehensive Windows milestones at 20, 40, 60, 80 and final 99 integrated local capabilities, excluding S000 and deferred stages. No mandatory acceptance, security, persistence or final human acceptance requirement is removed. See `docs/verification/LOCAL_STAGE_VERIFICATION_POLICY.md`.
+
+1. **Open one assigned stage:** identify stage number and immutable reference ID; confirm local/future status, prerequisites and authorized scope. Record baseline, exact source state, current score, reusable code, missing requirements and a focused implementation/test plan in stage evidence; the project lead records these in `Progress.html`. If prerequisites fail or are deferred, mark BLOCKED, not complete. Only implement a future stage after explicit authorization and its architecture prerequisites.
 2. **Define the contract:** map every stage-specific requirement below to an observable assertion. Specify data invariants, authorization, compatibility, failure behavior and limits. Choose reasonable deterministic fixture sizes and performance bounds; document choices before testing. If an essential behavior is ambiguous and affects product scope, mark the decision for the owner; do not silently weaken it.
+   - Before implementation, give every acceptance criterion a stable assertion ID and a trace row: requirement → UI/service/repository behavior (as applicable) → persisted state → automated test → command/evidence. No criterion may be justified only by a source symbol or mock.
+   - Unless a stage requires a larger fixture, cover at least one empty input, three valid cases, three invalid cases and every declared boundary. Persistence criteria must close and reopen a disposable on-disk SQLite database. For list/search/report/query stages, include at least 1,000 deterministic records and record the measured bound used for that stage. Any claim using “large”, “responsive”, “bounded”, “fast” or similar terms must state a numeric limit and a repeatable measurement before implementation starts.
 3. **Implement only gaps:** make minimal complete changes. Cover actual runtime and persistence, not just visual controls. Retain old valid tests and add focused unit/service, persistence and Flutter widget/integration tests as applicable. If an existing capability already satisfies requirements, verify it with current evidence instead of rewriting it. Use a fresh SQLite file and reopen when persistence is part of acceptance.
-4. **Automated gate:** run applicable formatter/static analysis, focused stage tests and affected regression tests. At group boundaries run the complete authorized local suite and Windows native build/smoke where applicable. Run a real local SQLite integration path for data changes. Never mark skipped, mocked-only, unexecuted or failing mandatory tests as successful. For requirements depending on later stages, keep the specific cross-stage regression obligation open until that stage exists; do not claim the integrated behavior is already proven. Report unexpected failures and resolve them before moving on, or mark the stage blocked. Do not weaken assertions or delete tests to obtain a green result.
-5. **Close or block:** document what was actually done, all test commands/exit codes and evidence, remaining limitations and resulting readiness. Use `AUTO-VERIFIED` only when all requirements applicable at that point pass, and any later dependency obligations are explicitly logged. Use `BLOCKED` for missing required evidence, failed gates or unresolved scope. Human verification is never requested mid-development; `HUMAN-ACCEPTED` is reserved for the owner at the end. Proceed to another stage only as authorized and after prerequisites are satisfied.
+4. **Automated gate:** run applicable formatter/static analysis, focused stage acceptance tests and affected-component regression tests. Execute real local SQLite integration paths for data changes, using disposable databases. Do not routinely run the full platform regression suite or rebuild Windows Release after every stage. Use an existing suitable executable when possible; if executable behavior needs verification and no suitable artifact exists, prefer a Windows Debug build unless the acceptance requirement specifically concerns Release. Preserve every acceptance, security and evidence requirement; never mark skipped, mocked-only, unexecuted or failing mandatory tests as successful. For requirements depending on later stages, keep the specific cross-stage regression obligation open until that stage exists; do not claim the integrated behavior is already proven. Report unexpected failures and resolve them before moving on, or mark the stage blocked. Do not weaken assertions or delete tests to obtain a green result.
+5. **Close or block:** document what was actually done, all test commands/exit codes and evidence, remaining limitations and resulting readiness. Use `AUTO-VERIFIED` only when all requirements applicable at that point pass, and any later dependency obligations are explicitly logged. Use `BLOCKED` for missing required evidence, failed gates or unresolved scope. Human verification is never requested mid-development; `HUMAN-ACCEPTED` is reserved for the owner at the end. Proceed to another stage within the assigned package only after its prerequisites and focused gates are satisfied; the lead controls new package assignments and central closure.
 
 ### Universal automated acceptance gate (applies to every local stage)
 
 - Implement and test the normal path, invalid input/failure paths, and a regression against existing compatible behavior. Include authorization/security tests whenever data or privileges are involved; after stages 41–45, rerun earlier security-dependent assertions. Include restart/durable-state and rollback/recovery tests wherever persistent state changes. Test empty inputs and realistic boundary cases; never rely on manual clicks.
-- No unplanned outbound network, no mandatory Host session or service. Verify an isolated native standalone startup with no Host configuration and an offline test environment at group boundaries. Existing Host tests may remain separately guarded; never remove them simply to obtain a passing local gate.
+- No unplanned outbound network, no mandatory Host session or service. Verify offline standalone behavior when required by the stage's changed paths; comprehensive offline startup is part of the final release-candidate gate. Existing Host tests may remain separately guarded; never remove them simply to obtain a passing local gate.
 - All installed extensions must be validated declarative metadata only; validate import, activation and execution, not only the authoring UI. Invalid or unsupported definitions fail closed. No hardcoded behaviors specific to acceptance applications. Security checks occur in service/runtime boundaries; hidden buttons are not authorization. A local OS administrator with direct access to files remains outside the app's ordinary role-based trust boundary; document this limitation, never claim absolute tamper resistance.
 - Keep data integrity, stable IDs, explicit ownership, deterministic serialization and versioned schemas. Never silently discard records, protected values, attachments or pending work. Reuse existing test frameworks and identify any missing dependencies; no destructive tests on live data.
+- Codex performs all engineering verification automatically. No owner, customer or other person performs clicks, data entry or manual acceptance during implementation. Reserve final human usability acceptance exclusively for the owner after the automated release-candidate gate in section 7.
 
 ### Required progress record
 
-Use the existing `Progress.html` as the owner-facing progress view (Arabic if already established; keep code and base app English). Preserve earlier evidence; add structured stage rows rather than overwrite history. Use statuses `NOT-STARTED`, `AUDITING`, `IMPLEMENTING`, `TESTING`, `AUTO-VERIFIED`, `BLOCKED`, `DEFERRED`, and `HUMAN-ACCEPTED`. Maintain, per stage:
+Use the root `Progress.html` as the official owner-facing Development Control Center. Its source of truth is `tools/progress/progress-data.json`; its Arabic RTL interface, template and offline generator live in `tools/progress/`. Keep code, base app content and technical specifications in English. Preserve earlier evidence; add structured stage rows rather than overwrite history. Use statuses `NOT-STARTED`, `AUDITING`, `IMPLEMENTING`, `TESTING`, `AUTO-VERIFIED`, `BLOCKED`, `DEFERRED`, and `HUMAN-ACCEPTED`. Maintain, per stage:
 
 ```text
 stage_id / reference_id / name / execution_scope / strategic_class
@@ -78,7 +83,9 @@ commands / exits / pass_fail_skip_counts / evidence_paths
 known_limitations / later_regression_obligations / next_action / timestamp
 ```
 
-Report local progress as auto-verified local stages / 99 and separately report outstanding cross-stage obligations, optional owner-approved exclusions, human acceptance, and deferred future stages / 23. Do not present a simple average of readiness scores as product completion. Do not claim that documentation or inventory scripts executed runtime tests. Do not fabricate commit hashes, test counts or percentages.
+Track Stage 000 as a separate mandatory gate with no capability reference and never include it in the 99-local or 23-deferred capability counts. Report local progress as auto-verified local stages / 99 and separately report Stage 000, outstanding cross-stage obligations, optional owner-approved exclusions, human acceptance and deferred future stages / 23. Do not present a simple average of readiness scores as product completion. Do not claim that documentation or inventory scripts executed runtime tests. Do not fabricate commit hashes, test counts or percentages.
+
+Dashboard maintenance is mandatory throughout the mission. Update `progress-data.json` and regenerate the root `Progress.html` whenever a meaningful task changes state, before lengthy operations, after receiving their results, and on failure, recovery or stage closure. Record the active task, current-stage acceptance checklist and actual status, completed and remaining stages, exact verification commands and exits, pass/fail/skip counts, evidence paths, current and resolved blockers, timestamp, next action and Git checkpoint identities. Use actual ISO 8601 timestamps with the local offset; use `null` when an event time is unknown. A page reload is not evidence of engineering activity. Progress percentages must be calculated from accepted evidence only. The generator validates immutable IDs, references, scopes, corrected order and verified-stage evidence; it does not run or authenticate tests.
 
 ## 5. Scope and execution order
 
@@ -86,7 +93,7 @@ The 122 entries retain the original reference IDs (1–126, excluding 50, 51, 10
 
 | Group | Stages | Current scope |
 |---|---|---|
-| Data engine and foundation | 1–20 | Local |
+| Data engine and foundation | 1–20 | Local; execute 019–020 after 025 |
 | Application lifecycle | 21–36 | Local |
 | Local security | 37–47 | Local |
 | Native visual interfaces | 48–69 | Local |
@@ -95,28 +102,62 @@ The 122 entries retain the original reference IDs (1–126, excluding 50, 51, 10
 | Collaboration and support | 95–102 | Local 95–98 and 101; deferred 99, 100, 102 |
 | Future expansion | 103–122 | Deferred |
 
-**Local milestone execution order:** stages 1–98, then 101. Total: **99 local stages**, including local optional stages; all are planned unless the owner explicitly decides otherwise. Skip 99, 100 and 102–122 as DEFERRED, not as completed. Outgoing/incoming email require external infrastructure and translation was already a future capability; deferring these three stages is an explicit planning choice to respect the standalone, English-first scope. Local in-app notifications, comments, sharing and scheduling do not require external services. Local locking and record-revision conflict protection remain mandatory, despite deferring distributed sync.
+**Mandatory preparation:** complete Stage 000 before any of the 122 capability stages. Stage 000 is not a capability, changes no reference IDs, and is not included in the 99-local or 23-deferred counts. Stage 001 depends on Stage 000; no local or future capability may be opened while Stage 000 is BLOCKED.
+
+**Local milestone execution order:** S001–S018 → S021–S025 → S019–S020 → S026–S033 → S035–S045 → S034 → S046–S098 → S101. This executes all **99 local capability stages**, including all local optional stages, without renumbering them. S019/S020 follow S025 so backup/restore acceptance can include installed declarative packages. S034 follows S045 because its exact cross-application authorization depends on the completed local role and permission model. Skip S099, S100 and S102–S122 as DEFERRED, not completed. Outgoing/incoming email require external infrastructure and translation was already a future capability; deferring these three stages is an explicit planning choice to respect the standalone, English-first scope. Local in-app notifications, comments, sharing and scheduling do not require external services. Local transaction, record-revision and single-device locking protections remain mandatory, despite deferring distributed sync.
 
 The future stages keep the same IDs, even where a prerequisite has a higher stage number. After owner acceptance and a separate architecture decision, a dependency-consistent **provisional** future sequence is: 102 → 103 → 105 → 106 → 107 → 108 → 99 → 100 → 104 → 109 → 110 → 111 → 112 → 113 → 114 → 115 → 116 → 117 → 118 → 119 → 120 → 121 → 122. Do not treat this sequence as permission to start future work. Reassess prerequisites at that time; distributed Host/Client architecture requires its own approved design, not blind reuse of the old implementation.
 
-Stage prerequisites below refer to **stage numbers**, not original reference IDs. Later regression obligations are not forward prerequisites for initial foundation work. Example: verify basic local persistence early, then reverify it with permissions after local security lands. No early implementation should create an insecure production-ready mode.
+Stage prerequisites below refer to **stage numbers**, not original reference IDs. S019–S020 are intentionally executed after S025; the stage IDs and reference IDs remain unchanged. Later regression obligations are not forward prerequisites for initial foundation work. Stage 000 supplies one authenticated local owner and service-boundary authorization; stages S037–S045 add local users, roles and finer-grained policies. Before those later stages, only the owner workflow is in scope and must not be represented as multi-user authorization. No early implementation may create an insecure production-ready mode.
 
 ## 6. Stage specifications
 
-Each stage defines its scope, dependencies, implementation contract, acceptance and minimum automated tests. Tests listed are minimum obligations, not a maximum. Universal gates in section 4 also apply. The future entries define provisional target behavior to preserve the vision; their detailed architecture and integration gates must be refined after the owner approves future expansion.
+Stage 000 is the mandatory local foundation gate below. Each of the 122 capability stages retains its ID, original reference, scope and strategic class, and defines its own dependencies, implementation contract, acceptance and minimum automated tests. Tests listed are minimum obligations, not a maximum. Universal gates in section 4 also apply. The future entries define provisional target behavior to preserve the vision; their detailed architecture and integration gates must be refined after the owner approves future expansion.
+
+### Stage 000 — Standalone Platform Foundation
+
+**Reference ID:** None (preparatory gate; not one of the 122 capabilities) · **Strategic class:** Mandatory foundation · **Scope:** LOCAL FOUNDATION
+**Prerequisites:** None. This stage is the prerequisite for S001 and every subsequent stage.
+
+**Purpose:** Establish a usable single-device Windows application whose SQLite workspace is authoritative for local business data. Preserve existing Host, Client, PostgreSQL, synchronization, security contracts and migration history as dormant legacy/future components. Stage 000 does not implement or extend distributed behavior.
+
+**Implementation requirements:**
+
+- Start the normal app in standalone mode without Host configuration, PostgreSQL, network access, pairing, synchronization or OS background services. Keep any legacy Host entry point explicit and outside the normal standalone path.
+- Create one local workspace with stable generated identity and one local owner. Store only a versioned password verifier, require at least 15 characters, keep authenticated sessions in memory, and require a new sign-in after process restart. Explain that local OS administrators and anyone with direct access to the SQLite file remain outside the application security boundary.
+- Add application-service/repository boundaries for workspace setup, owner authentication, extension metadata and local records. Enforce authorization at service/persistence boundaries, not by hiding UI controls. The initial owner may receive the local owner grant; do not claim later role/user capabilities before S037–S045.
+- Use the existing declarative Extension Builder, lifecycle and dynamic record runtime against SQLite. Successful local record operations commit locally and never wait for Host approval. Preserve the existing SQLite business store; use an additive, transactional schema upgrade from LocalExtensionStore v14. Keep historical Host profiles and pending Host commands intact and inert; never replay them or relabel pending/Host-accepted records as finalized standalone-local records. Do not open or reconcile the durable Host command queue in standalone startup.
+- Use bounded SQLite transactions for each multi-row workspace, extension, DocType and record operation; define failure behavior and make partial writes roll back. Keep the database file under the existing app support directory and honor the isolated `VENTIO_APP_SUPPORT_DIRECTORY` override for verification.
+- Update active documentation and the progress dashboard. Preserve prior progress evidence in a clearly labelled historical snapshot. Do not change installer behavior; record a separate standalone installer gate for a later authorized release stage.
+
+**Acceptance criteria (all mandatory):**
+
+1. On a clean, disposable Windows app-data directory, the built app starts and creates a workspace, owner and stable IDs; it reaches the local builder without reading a Host profile, opening the durable Host queue or making a network request.
+2. A wrong owner password is rejected; a correct password opens the workspace; restart returns to sign-in and the same workspace/owner IDs remain. The password itself never appears in SQLite, logs, UI diagnostics or exported progress evidence.
+3. Before authentication, direct calls to local extension and record service boundaries fail with `LOCAL_AUTH_REQUIRED`; an authenticated owner can perform the same operations. An unauthorized operation fails at the service boundary even when invoked without its UI control.
+4. Using the existing builder UI, create one declarative extension and one operational DocType, activate it locally, create and retrieve a valid record, restart, sign in again and retrieve the same record/revision from SQLite. No executable extension code is accepted.
+5. Run the same local create/read/update path under a network-disabled test harness. The harness observes zero outbound requests, zero pairing/synchronization calls, and no required Host/PostgreSQL process or Windows service.
+6. Inject a failure after an earlier write in at least one multi-write SQLite operation. Assert that all related rows and revisions remain byte/logically equivalent to pre-operation state after close/reopen.
+7. Upgrade a disposable LocalExtensionStore v14 fixture containing extension metadata, records, Host profile and pending-command markers. Assert IDs, metadata, record values, Host profile and pending states remain unchanged; new local identity tables exist; failed upgrade rolls back schema version and original state. Verify separately that the durable command queue fixture remains byte-identical and untouched by standalone startup.
+8. Build the native Windows application successfully with a reproducible, documented SDK/toolchain. Report the exact tool versions, commands, exits, test counts and skipped tests. A Dart test pass, static analysis, source inspection, mock-only test or old build artifact is not a Windows build result.
+9. Verify by diff and focused preservation checks that Host, Host API, PostgreSQL, synchronization, security-contract and SQL migration implementations are unchanged. Existing protected tests remain unexecuted and do not count as passed.
+
+**Minimum automated verification:** Isolated Flutter/widget and SQLite integration tests for the criteria above; a fixture-driven v14 migration and injected rollback test; a no-network runtime guard; Host-queue preservation comparison; `flutter analyze`; focused tests; then `flutter build windows --release`. All file paths point to disposable test data. Record exact commands, exit codes and pass/fail/skip counts. No human-intervention tests run in Stage 000; owner-only acceptance remains separate in section 7.
+
+**Exit rule:** Mark Stage 000 VERIFIED only when every criterion above has current, reproducible evidence, including a successful Windows Release build. Mark FAILED for a testable requirement that fails; mark BLOCKED only for a precise external/toolchain blocker after all independent work is complete. S001 may start only after Stage 000 is VERIFIED and its checkpoint has been created and pushed through the repository's permitted workflow. The project owner's 2026-11-28 autonomous development mission supplies authorization for S001 and the remaining local stages; do not pause for per-stage approval.
 
 ### Group A — Data engine and foundation
 
 #### Stage 001 — Automated tests
 
 **Reference ID:** 92 · **Strategic class:** Essential · **Scope:** LOCAL  
-**Prerequisites:** None (bootstrap stage)
+**Prerequisites:** S000
 
 **Implementation requirements:** Establish a reproducible local Windows test gate covering Core, SQLite, Flutter and packaging. Inventory existing tests and fixtures; pin supported toolchain; use temporary data and deterministic clocks; retain existing assertions.
 
 **Acceptance criteria:** One documented command executes local unit, integration and relevant widget tests; failures return nonzero; results distinguish passed, failed and skipped; protected Host tests remain out of scope, never counted as passes.
 
-**Minimum automated tests:** Run a seeded failing test to prove nonzero exit, then restore it; execute smoke and representative local persistence tests; verify fixture isolation and machine-readable evidence.
+**Minimum automated tests:** In a disposable checkout/copy, run a seeded failing test to prove nonzero exit, then discard that copy; execute smoke and representative local persistence tests; verify fixture isolation and machine-readable evidence. Never modify a developer's active source file merely to seed failure.
 
 #### Stage 002 — Diagnostics and error logs
 
@@ -275,7 +316,7 @@ Each stage defines its scope, dependencies, implementation contract, acceptance 
 #### Stage 016 — Schema changes
 
 **Reference ID:** 14 · **Strategic class:** Essential · **Scope:** LOCAL  
-**Prerequisites:** S006, S009, S010, S011, S013, S015
+**Prerequisites:** S006, S009, S010, S011, S013, S014, S015
 
 **Implementation requirements:** Provide schema-diff planning and explicit add/rename/remove/type-change rules; distinguish safe and destructive edits; refuse unsupported transformations with reasons; require migration plan for destructive changes.
 
@@ -308,13 +349,13 @@ Each stage defines its scope, dependencies, implementation contract, acceptance 
 #### Stage 019 — Backup
 
 **Reference ID:** 86 · **Strategic class:** Essential · **Scope:** LOCAL  
-**Prerequisites:** S003, S015, S017, S018
+**Prerequisites:** S003, S015, S017, S018, S025
 
-**Implementation requirements:** Create consistent local backup including database, metadata, installed package state, attachments and required configuration, with versioned manifest/checksums and safe destination selection; exclude secrets unless separately and securely handled.
+**Implementation requirements:** Create consistent local backup including database, metadata, installed package state, attachments and required configuration, with versioned manifest/checksums and safe destination selection; exclude secrets unless separately and securely handled. S019 follows S025 so package-state coverage is a real installed-package fixture, not a placeholder or assumed future behavior.
 
 **Acceptance criteria:** Backup can be made while app is active using a consistent snapshot or documented maintenance lock; manifest verifiable; partial backups never reported successful.
 
-**Minimum automated tests:** Backup a populated workspace while writes occur; validate contents/hashes; simulate disk full, cancellation, inaccessible destination and tampering; verify no source modification.
+**Minimum automated tests:** Backup a populated workspace with at least two installed declarative packages and records while writes occur; validate package manifests, contents and hashes; simulate disk full, cancellation, inaccessible destination and tampering; verify no source modification.
 
 #### Stage 020 — Restore
 
@@ -323,9 +364,9 @@ Each stage defines its scope, dependencies, implementation contract, acceptance 
 
 **Implementation requirements:** Implement offline restore preflight, compatibility/integrity checks, exclusive access, staged replacement and recovery from interrupted restore; preserve original state until replacement verified; handle credential reconfiguration explicitly.
 
-**Acceptance criteria:** Restore into disposable workspace yields equivalent records, schemas, attachments and package versions; invalid backup cannot overwrite live data; failures recover original workspace.
+**Acceptance criteria:** Restore into a disposable workspace yields equivalent records, schemas, attachments and package versions; invalid backup cannot overwrite live data; failures recover the original workspace. Restore must not execute or transmit any preserved Host-pending operation.
 
-**Minimum automated tests:** Round-trip backup/restore, corrupt manifest, incompatible version, unsafe path, insufficient space and interruption; reopen and compare records/hash and permissions after stage 45.
+**Minimum automated tests:** Round-trip backup/restore with installed packages, corrupt manifest, incompatible version, unsafe path, insufficient space and interruption; reopen and compare records/hash and permissions after stage 45; prove Host-pending markers are retained unchanged and not replayed.
 
 ### Group B — Application and extension lifecycle
 
@@ -409,7 +450,7 @@ Each stage defines its scope, dependencies, implementation contract, acceptance 
 #### Stage 028 — Application updates
 
 **Reference ID:** 80 · **Strategic class:** Essential · **Scope:** LOCAL  
-**Prerequisites:** S017, S022, S023, S024, S025, S027
+**Prerequisites:** S017, S019, S020, S022, S023, S024, S025, S027
 
 **Implementation requirements:** Stage new version, preflight dependencies and migration impact, retain recovery point, apply atomic activation/migration; keep installed data and preferences; never silently downgrade.
 
@@ -433,7 +474,7 @@ Each stage defines its scope, dependencies, implementation contract, acceptance 
 **Reference ID:** 118 · **Strategic class:** Essential · **Scope:** LOCAL  
 **Prerequisites:** S015, S023, S025, S029
 
-**Implementation requirements:** Default to disable/retain data; calculate impact on records, attachments and dependent apps; separate explicit export/archive/purge actions and require irreversible confirmation with authorization later.
+**Implementation requirements:** Define the shared data-retention/purge policy for extension removal: default to disable/retain data; calculate impact on records, attachments and dependent apps; separate explicit export/archive/purge actions and require irreversible confirmation with authorization later. S031 is the application lifecycle UI/orchestrator that invokes this policy; it must not reimplement a second deletion policy.
 
 **Acceptance criteria:** Removing/disable action cannot silently delete business data; impact preview accurate; purge is clearly separate and blocked when dependencies exist.
 
@@ -455,7 +496,7 @@ Each stage defines its scope, dependencies, implementation contract, acceptance 
 **Reference ID:** 83 · **Strategic class:** Essential · **Scope:** LOCAL  
 **Prerequisites:** S006, S022, S024, S025
 
-**Implementation requirements:** Package overlays and metadata changes in versioned declarative format with IDs, provenance, compatibility and conflict handling; validate before applying; separate business data export.
+**Implementation requirements:** Define the shared canonical declarative metadata serializer and package-overlay format used by import/export, templates and cloning. Include IDs, provenance, compatibility and conflict handling; validate before applying; separate business data export. Templates (S035) instantiate a maintained starter definition; cloning (S036) copies a user's existing definition into a new namespace. Neither duplicates package serialization or overlay-application logic.
 
 **Acceptance criteria:** Round-trip compatible customization without mutating base extension; conflicts shown rather than silently overwritten; package reproducible.
 
@@ -464,7 +505,7 @@ Each stage defines its scope, dependencies, implementation contract, acceptance 
 #### Stage 033 — Application extension and inheritance
 
 **Reference ID:** 117 · **Strategic class:** Essential · **Scope:** LOCAL  
-**Prerequisites:** S023, S032
+**Prerequisites:** S023, S028, S032
 
 **Implementation requirements:** Support declarative overlays/extension points to add fields, layouts and permitted rules without modifying upstream packages; define precedence, ownership and conflict resolution across upgrades.
 
@@ -475,20 +516,20 @@ Each stage defines its scope, dependencies, implementation contract, acceptance 
 #### Stage 034 — Cross-application integration
 
 **Reference ID:** 84 · **Strategic class:** Essential · **Scope:** LOCAL  
-**Prerequisites:** S010, S023, S033
+**Prerequisites:** S010, S023, S033, S045
 
 **Implementation requirements:** Enable declared cross-app references and shared operations via stable contracts and explicit dependencies; enforce ownership and local transaction boundaries; avoid direct arbitrary access to another app's storage.
 
 **Acceptance criteria:** Two installed apps exchange permitted data/references without core code changes; undeclared or incompatible integration rejected; changes atomic where required.
 
-**Minimum automated tests:** Install two fixture apps; cross-app lookup and transaction; missing dependency, forbidden action, upgrade incompatibility and rollback; retest permissions at stage 45.
+**Minimum automated tests:** Install two fixture apps; cross-app lookup and transaction; missing dependency, forbidden action, upgrade incompatibility and rollback; test authorized and revoked identities under the completed S045 security model.
 
 #### Stage 035 — Application templates
 
 **Reference ID:** 121 · **Strategic class:** Optional · **Scope:** LOCAL  
 **Prerequisites:** S021, S025, S032
 
-**Implementation requirements:** Define reusable declarative starter packages with placeholder labels/IDs and safe defaults; instantiate as independent drafts; templates contain no private records or secrets by default.
+**Implementation requirements:** Define reusable declarative starter definitions with placeholder labels/IDs and safe defaults; instantiate as independent drafts through S032's canonical serializer; templates contain no private records or secrets by default. Template discovery/selection is distinct from customization overlays.
 
 **Acceptance criteria:** Select template to produce editable draft, validate and install it; source template remains unchanged and instances have distinct identities.
 
@@ -499,7 +540,7 @@ Each stage defines its scope, dependencies, implementation contract, acceptance 
 **Reference ID:** 122 · **Strategic class:** Optional · **Scope:** LOCAL  
 **Prerequisites:** S021, S022, S023, S032, S035
 
-**Implementation requirements:** Clone existing app definition into a new namespace, remap internal IDs/references, retain external dependencies explicitly and exclude business data by default; report unsupported mappings.
+**Implementation requirements:** Clone an existing app definition into a new namespace using S032's canonical serializer, remap internal IDs/references, retain external dependencies explicitly and exclude business data by default; report unsupported mappings. Cloning creates an independent copy; it is not an inheritance/overlay relationship (S033).
 
 **Acceptance criteria:** Cloned app is independently editable/installable without ID collision; references resolve; original package and records unchanged.
 
@@ -512,11 +553,11 @@ Each stage defines its scope, dependencies, implementation contract, acceptance 
 **Reference ID:** 64 · **Strategic class:** Essential · **Scope:** LOCAL  
 **Prerequisites:** S018, S021
 
-**Implementation requirements:** Define local account identities, lifecycle and first-owner bootstrap; use immutable IDs, normalized unique usernames, enable/disable; do not expose insecure account switching while stages 39–45 incomplete.
+**Implementation requirements:** Extend the single-owner bootstrap from S000 to additional local accounts and lifecycle. Keep immutable IDs, normalized unique usernames and enable/disable. S000 owns first-workspace/first-owner creation; S037 must not create a second bootstrap path. Do not expose non-owner account switching before S039–S045 are complete.
 
-**Acceptance criteria:** Create/disable local identities with persisted state; first-owner creation is guarded and cannot be repeated silently; last usable owner cannot be removed.
+**Acceptance criteria:** Create/disable additional local identities with persisted state; the S000 owner remains uniquely identifiable; second workspace bootstrap is impossible; the last usable owner cannot be removed.
 
-**Minimum automated tests:** Bootstrap empty DB, reject duplicate usernames and second bootstrap; disable account, reject last-owner removal; restart; rerun auth tests after stage 40.
+**Minimum automated tests:** Preserve and reopen the S000 owner; create duplicate usernames and a second bootstrap attempt and verify rejection; disable an additional account, reject last-owner removal; restart; rerun authentication tests after S040.
 
 #### Stage 038 — Roles
 
@@ -534,9 +575,9 @@ Each stage defines its scope, dependencies, implementation contract, acceptance 
 **Reference ID:** 70 · **Strategic class:** Essential · **Scope:** LOCAL  
 **Prerequisites:** S037, S038
 
-**Implementation requirements:** Implement local sign-in, lock/logout, session identity and expiration/revocation; no Host transport; use secure verifier contract completed in stage 40. Keep login unavailable to general use until stage 40 passes.
+**Implementation requirements:** Extend the S000 password-verified owner sign-in with local sign-in, lock/logout, session identity, idle/absolute expiry and revocation; no Host transport. Use the vetted verifier contract completed/hardened in S040. S000 owner login is required for standalone operation and remains enabled; non-owner accounts stay unavailable until S037–S045 pass.
 
-**Acceptance criteria:** Sessions derive identity from verified credentials, not caller-supplied IDs; disabled account and expired session cannot act; logout clears session state.
+**Acceptance criteria:** All sessions derive identity from verified credentials, not caller-supplied IDs; disabled accounts and expired/revoked sessions cannot act; logout clears session state; S000 owner login remains functional.
 
 **Minimum automated tests:** Wrong credentials, disabled user, expiry, logout, restart/session policy, concurrent session changes and attempted identity spoofing; final integrated test after stage 40.
 
@@ -853,7 +894,7 @@ Each stage defines its scope, dependencies, implementation contract, acceptance 
 #### Stage 068 — Data import
 
 **Reference ID:** 11 · **Strategic class:** Essential · **Scope:** LOCAL  
-**Prerequisites:** S003, S008, S009, S010, S041, S042, S043, S067
+**Prerequisites:** S003, S008, S009, S010, S041, S042, S043
 
 **Implementation requirements:** Implement local CSV import with explicit mapping, encoding/delimiter handling, typed parse, preview and row-specific errors; support clear create/update matching and atomic or explicitly chosen batch policy; no external service.
 
@@ -864,7 +905,7 @@ Each stage defines its scope, dependencies, implementation contract, acceptance 
 #### Stage 069 — Data export
 
 **Reference ID:** 12 · **Strategic class:** Essential · **Scope:** LOCAL  
-**Prerequisites:** S042, S043, S052, S053, S068
+**Prerequisites:** S042, S043, S052, S053
 
 **Implementation requirements:** Export authorized records and selected fields to local CSV with filter/sort fidelity, correct quoting/encoding and spreadsheet formula-injection mitigation; bounded streaming and safe file handling.
 
@@ -1035,7 +1076,7 @@ Each stage defines its scope, dependencies, implementation contract, acceptance 
 **Reference ID:** 52 · **Strategic class:** Essential · **Scope:** LOCAL  
 **Prerequisites:** S044, S053, S056, S083
 
-**Implementation requirements:** Create native visual report authoring with permitted data source, columns, filters, grouping, aggregates and sort; preview, save, run, version and package definitions; no arbitrary SQL.
+**Implementation requirements:** Create native visual report authoring with permitted data source, columns, filters, grouping, aggregates and sort; preview, save, run, version and package definitions; no arbitrary SQL. This is the one shared declarative report definition model.
 
 **Acceptance criteria:** Builder creates a detail and summary report without code; outputs reconcile to fixture truth and respect permissions; report definition round-trips.
 
@@ -1046,7 +1087,7 @@ Each stage defines its scope, dependencies, implementation contract, acceptance 
 **Reference ID:** 57 · **Strategic class:** Essential · **Scope:** LOCAL  
 **Prerequisites:** S058, S084
 
-**Implementation requirements:** Allow reusable parametrized reports with calculated columns, labels, typed inputs and supported cross-app data relationships; version definitions and validate dependencies; distinguish custom declarative reports from executable queries.
+**Implementation requirements:** Extend S084's shared report definition model with reusable parameters, calculated columns, labels, typed inputs and supported cross-app data relationships; version definitions and validate dependencies. S085 adds declarative composition only and must not introduce a second report engine or executable queries.
 
 **Acceptance criteria:** User creates two different custom reports from metadata and runs them with validated parameters; no changes to core; denied fields cannot enter formula or output.
 
@@ -1101,7 +1142,7 @@ Each stage defines its scope, dependencies, implementation contract, acceptance 
 **Reference ID:** 59 · **Strategic class:** Essential · **Scope:** LOCAL  
 **Prerequisites:** S043, S051, S058, S084
 
-**Implementation requirements:** Create versioned declarative print layouts using approved text, field bindings, headers/footers, child tables and page settings; preview against permitted data; no arbitrary template scripts or HTML execution.
+**Implementation requirements:** Create the shared versioned declarative print-layout model using approved text, field bindings, headers/footers, child tables and page settings; preview against permitted data; no arbitrary template scripts or HTML execution.
 
 **Acceptance criteria:** Builder designs printable document without code, preview reflects authorized values and layout; invalid bindings fail before publication.
 
@@ -1112,7 +1153,7 @@ Each stage defines its scope, dependencies, implementation contract, acceptance 
 **Reference ID:** 61 · **Strategic class:** Essential · **Scope:** LOCAL  
 **Prerequisites:** S025, S035, S090
 
-**Implementation requirements:** Provide reusable print templates with placeholders, versioning, defaults per DocType and explicit compatibility; instantiate/edit copies without altering originals.
+**Implementation requirements:** Provide reusable packaged instances of S090 print layouts with placeholders, versioning, defaults per DocType and explicit compatibility; instantiate/edit copies without altering originals. This stage is the template catalog/lifecycle and does not duplicate the visual layout editor or renderer.
 
 **Acceptance criteria:** User selects and customizes reusable template; default selection persists, incompatible template rejected and original remains intact.
 
@@ -1467,7 +1508,7 @@ Each stage defines its scope, dependencies, implementation contract, acceptance 
 
 ### Automated release-candidate gate — Codex
 
-After stages 1–98 and 101 have been verified or explicitly excluded by the owner, resolve every cross-stage regression obligation; run the complete local regression suite, including the native Windows build and isolated offline startup. Verify that no mandatory local path requires Host, PostgreSQL, internet access, remote approval, pairing or synchronization. Run backup/restore, upgrade/rollback, package removal/retention, local accounts/roles, report permission and transaction recovery end-to-end across multiple fixture extensions. No real customer/production data and no manual owner action. Record the exact build, source revision, repeatable commands and known limitations. Produce a standalone Windows release candidate only if packaging is authorized and its focused installation/uninstallation checks are green on isolated test data. Never treat installer success alone as platform acceptance; never use the real owner's workspace as a destructive test fixture.
+Routine verification after each stage is limited to its acceptance tests, affected-component regressions, static analysis and formatting, as described in `docs/verification/LOCAL_STAGE_VERIFICATION_POLICY.md`. After all 99 authorized local stages (IDs 1–98 and 101) have been verified, resolve every cross-stage regression obligation and run the comprehensive local regression suite, including the native Windows Release build and isolated offline startup. Run the same comprehensive Windows gate at the major 20, 40, 60 and 80 integrated local capability milestones; additional earlier runs require a documented architectural, security or data-integrity reason with broad integration impact. Verify that no mandatory local path requires Host, PostgreSQL, internet access, remote approval, pairing or synchronization. Run backup/restore, upgrade/rollback, package removal/retention, local accounts/roles, report permission and transaction recovery end-to-end across multiple fixture extensions. No real customer/production data and no manual owner action. Record the exact build, source revision, repeatable commands and known limitations. Produce a standalone Windows release candidate only if packaging is authorized and its focused installation/uninstallation checks are green on isolated test data. Never treat installer success alone as platform acceptance; never use the real owner's workspace as a destructive test fixture.
 
 Codex may use declarative synthetic test fixtures to prove individual and integrated behaviors during development. Do not prebuild the owner's commercial applications or hardcode their behavior. The owner has explicitly reserved human interaction and final usability testing for the last phase.
 
@@ -1488,7 +1529,14 @@ The owner chooses the actual extensions and data; the examples do not establish 
 
 The owner decides whether the standalone platform is mature enough. Only then may distributed Host/Client, multi-workspace deployment, external integrations, marketplace and AI enter a separately approved planning/execution scope. Earlier Host code is evidence and a potential source of reusable components, not an instruction to deploy it as-is. Reassess identity, security, synchronization, versioning and migration architecture against the mature local runtime first.
 
-## 8. Reference integrity and change control
+## 8. Roadmap revision history and reference integrity
+
+| Version | Date | Authorization | Changes |
+|---|---|---|---|
+| 1.1 | 2026-11-28 | Project owner authorized Stage 000 preparation and roadmap corrections; this does not authorize S001–S122 | Added mandatory Stage 000 without a capability/reference ID; corrected S001 dependency and local ordering; moved S019–S020 after S025 and S034 after its S045 authorization dependency; added missing S014, S028 and S045 dependencies; separated S067/S068 and S068/S069; clarified shared package, removal, report and print models; aligned S037/S039 with the S000 owner; added assertion traceability, measurable fixture rules and owner-only human acceptance. No capability or reference was removed, renumbered, reclassified or deferred differently. |
+| 1.0 | 2026-11-28 | Original 122-capability proposal | Initial 122-stage capability and reference baseline. |
+
+All stage IDs and reference IDs remain immutable. This revision adds no new capability-stage reference; S000 is only a preparatory prerequisite.
 
 The following four original reference IDs are excluded from the 122-stage roadmap: 50 (traditional Client Scripts), 51 (traditional Server Scripts), 104 (general-purpose website builder), 106 (general-purpose web forms). Future authorized portals do not automatically authorize a general website/form builder. The roadmap is a capability baseline, not a claim that any competitor's feature list is complete. Do not infer missing features from numbering gaps.
 

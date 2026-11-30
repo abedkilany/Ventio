@@ -41,7 +41,12 @@ DatabaseFactory databaseFactoryForCurrentPlatform() {
   };
 }
 
-DatabaseFactory _ffiDatabaseFactory() {
+DatabaseFactory? _initializedFfiDatabaseFactory;
+
+DatabaseFactory _ffiDatabaseFactory() =>
+    _initializedFfiDatabaseFactory ??= _initializeFfiDatabaseFactory();
+
+DatabaseFactory _initializeFfiDatabaseFactory() {
   sqfliteFfiInit();
   return databaseFactoryFfi;
 }
@@ -71,10 +76,22 @@ Future<LocalCommandQueue> openDefaultCommandQueue() async {
   );
 }
 
-Future<LocalExtensionStore> openDefaultExtensionStore() async {
+Future<LocalExtensionStore> openDefaultExtensionStore({
+  bool enforceLocalIdentity = false,
+}) async {
   final directory = await ventioApplicationSupportDirectory();
   return LocalExtensionStore.open(
     factory: databaseFactoryForCurrentPlatform(),
     path: p.join(directory.path, 'ventio_extensions.sqlite3'),
+    enforceLocalIdentity: enforceLocalIdentity,
   );
 }
+
+/// Opens an in-memory queue for the standalone UI. The durable Host command
+/// queue is intentionally left unopened so pending distributed work remains
+/// preserved and is never replayed or projected into local records.
+Future<LocalCommandQueue> openStandaloneCommandQueue() async =>
+    LocalCommandQueue.open(
+      factory: databaseFactoryForCurrentPlatform(),
+      path: ':memory:',
+    );

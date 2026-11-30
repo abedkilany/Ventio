@@ -3,12 +3,14 @@ part of '../extension_studio_page.dart';
 class DocTypeBuilderPage extends StatefulWidget {
   const DocTypeBuilderPage({
     required this.store,
+    this.applicationService,
     required this.moduleId,
     this.existing,
     super.key,
   });
 
   final LocalExtensionStore store;
+  final LocalApplicationService? applicationService;
   final String moduleId;
   final Map<String, dynamic>? existing;
 
@@ -17,6 +19,9 @@ class DocTypeBuilderPage extends StatefulWidget {
 }
 
 class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
+  LocalApplicationService get _applications =>
+      widget.applicationService ?? LocalApplicationService(widget.store);
+
   final _nameController = TextEditingController();
   final _labelController = TextEditingController();
   final _descriptionController = TextEditingController();
@@ -25,13 +30,22 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   final _seriesIdController = TextEditingController();
   final _seriesPrefixController = TextEditingController();
   final _seriesPaddingController = TextEditingController(text: '6');
+  final _seriesDateFormatController = TextEditingController();
   String? _seriesField;
+  String _seriesResetPolicy = 'never';
+  String _seriesGapPolicy = 'preserve';
+  String _seriesScope = 'doctype';
   bool _namingEnabled = false;
   bool _governedLifecycleEnabled = false;
   String _pageIcon = 'list';
   bool _pageTitleCustomized = false;
+  String? _hierarchyParentField;
+  int _hierarchyMaxDepth = 16;
   final _formKey = GlobalKey<FormState>();
   final List<Map<String, dynamic>> _fields = [];
+  final List<Map<String, dynamic>> _crossFieldRules = [];
+  final List<Map<String, dynamic>> _relationships = [];
+  final Set<String> _customFieldIds = {};
   final List<String> _listColumns = [];
   final List<String> _formFields = [];
   final List<String> _detailFields = [];
@@ -60,6 +74,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       _pageIcon = ui is Map && _generatedPageIcons.containsKey(ui['pageIcon'])
           ? ui['pageIcon'] as String
           : 'list';
+      final rawHierarchy = metadata['hierarchy'];
+      if (rawHierarchy is Map) {
+        _hierarchyParentField = rawHierarchy['parentField'] as String?;
+        _hierarchyMaxDepth = rawHierarchy['maxDepth'] as int? ?? 16;
+      }
       final rawNaming = metadata['naming'];
       if (rawNaming is Map) {
         _namingEnabled = true;
@@ -68,6 +87,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         _seriesPaddingController.text = (rawNaming['padding'] as int? ?? 6)
             .toString();
         _seriesField = rawNaming['field'] as String?;
+        _seriesDateFormatController.text =
+            rawNaming['dateFormat'] as String? ?? '';
+        _seriesResetPolicy = rawNaming['resetPolicy'] as String? ?? 'never';
+        _seriesGapPolicy = rawNaming['gapPolicy'] as String? ?? 'preserve';
+        _seriesScope = rawNaming['scope'] as String? ?? 'doctype';
       }
       final rawBusinessOperations = metadata['businessOperations'];
       _governedLifecycleEnabled =
@@ -95,7 +119,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       _operations.addAll(
         rawOperations is List
             ? rawOperations.whereType<String>().where(
-                const {'read', 'create', 'update'}.contains,
+                const {'read', 'create', 'update', 'delete'}.contains,
               )
             : const ['read', 'create', 'update'],
       );
@@ -104,6 +128,31 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
           (field) => Map<String, dynamic>.from(field as Map),
         ),
       );
+      final rawCrossFieldRules = metadata['crossFieldValidations'];
+      if (rawCrossFieldRules is List) {
+        _crossFieldRules.addAll(
+          rawCrossFieldRules.map(
+            (rule) => Map<String, dynamic>.from(rule as Map),
+          ),
+        );
+      }
+      final rawRelationships = metadata['relationships'];
+      if (rawRelationships is List) {
+        _relationships.addAll(
+          rawRelationships.whereType<Map>().map(
+            (item) => Map<String, dynamic>.from(item),
+          ),
+        );
+      }
+      final rawCustomFields = metadata['customFields'];
+      if (rawCustomFields is List) {
+        _customFieldIds.addAll(
+          rawCustomFields
+              .whereType<Map>()
+              .map((field) => field['name'])
+              .whereType<String>(),
+        );
+      }
       final names = _fields.map((field) => field['name']! as String).toList();
       final rawListColumns = ui is Map ? ui['listColumns'] : null;
       final rawFormFields = ui is Map ? ui['formFields'] : null;
@@ -146,18 +195,23 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     super.dispose();
   }
 
-  Future<void> _addField([Map<String, dynamic>? existing]) async {
+  Future<void> _addField({
+    Map<String, dynamic>? existing,
+    bool customField = false,
+  }) async {
     final docTypeName = _nameController.text.trim();
     final docTypeNameError = _docTypeIdentifierError(docTypeName);
     if (docTypeNameError != null) {
       _message('Enter a valid DocType ID before adding fields.');
       return;
     }
-    final docTypes = await widget.store.listDocTypes(widget.moduleId);
-    final targets = docTypes
-        .map((item) => item['name']! as String)
-        .where((name) => name != widget.existing?['name'])
-        .toList();
+    final docTypes = await _applications.listDocTypes(widget.moduleId);
+    final targets = <String>{
+      ...docTypes
+          .map((item) => item['name']! as String)
+          .where((name) => name != widget.existing?['name']),
+      docTypeName,
+    }.toList();
     if (!mounted) return;
     final field = await showDialog<Map<String, dynamic>>(
       context: context,
@@ -168,6 +222,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         availableFields: _fields
             .map((field) => Map<String, dynamic>.from(field))
             .toList(),
+        customField:
+            customField ||
+            (existing != null &&
+                _customFieldIds.contains(existing['name'] as String?)),
         existing: existing,
       ),
     );
@@ -176,13 +234,232 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       if (existing == null) {
         _fields.add(field);
         final name = field['name']! as String;
+        if (customField) _customFieldIds.add(name);
         _formFields.add(name);
         _detailFields.add(name);
         if (_listColumns.length < 4) _listColumns.add(name);
       } else {
         final index = _fields.indexOf(existing);
-        if (index >= 0) _fields[index] = field;
+        if (index >= 0) {
+          final previousName = existing['name']! as String;
+          _fields[index] = field;
+          if (_customFieldIds.remove(previousName)) {
+            _customFieldIds.add(field['name']! as String);
+          }
+        }
       }
+    });
+  }
+
+  Future<void> _editRelationship({int? index}) async {
+    final types = await _applications.listDocTypes(widget.moduleId);
+    if (!mounted) return;
+    final targets = <String>{
+      for (final type in types)
+        if (type['name'] is String) type['name']! as String,
+      if (_nameController.text.trim().isNotEmpty) _nameController.text.trim(),
+    }.toList()..sort();
+    final result = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (context) => _RelationshipEditorDialog(
+        targetDocTypes: targets,
+        existing: index == null ? null : _relationships[index],
+      ),
+    );
+    if (result == null) return;
+    if (_relationships.asMap().entries.any(
+      (entry) => entry.key != index && entry.value['id'] == result['id'],
+    )) {
+      _message('Relationship IDs must be unique in this DocType.');
+      return;
+    }
+    setState(() {
+      if (index == null) {
+        _relationships.add(result);
+      } else {
+        _relationships[index] = result;
+      }
+    });
+  }
+
+  Future<void> _manageRelationships() => showDialog<void>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setDialogState) => AlertDialog(
+        title: const VentioText('native.ui.local_relationships'),
+        content: SizedBox(
+          width: 480,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const VentioText('native.ui.local_connect_records_in_this'),
+                for (var index = 0; index < _relationships.length; index++)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(_relationships[index]['name']! as String),
+                    subtitle: Text(
+                      '${_relationships[index]['cardinality']} · ${_relationships[index]['targetDocType']} · ${_relationships[index]['onDelete']}',
+                    ),
+                    trailing: Wrap(
+                      children: [
+                        IconButton(
+                          tooltip: context.ventioText(
+                            'native.ui.local_edit_relationship',
+                          ),
+                          onPressed: () async {
+                            await _editRelationship(index: index);
+                            setDialogState(() {});
+                          },
+                          icon: const Icon(Icons.edit_outlined),
+                        ),
+                        IconButton(
+                          tooltip: context.ventioText(
+                            'native.ui.local_remove_relationship',
+                          ),
+                          onPressed: () {
+                            setState(() => _relationships.removeAt(index));
+                            setDialogState(() {});
+                          },
+                          icon: const Icon(Icons.delete_outline),
+                        ),
+                      ],
+                    ),
+                  ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      await _editRelationship();
+                      setDialogState(() {});
+                    },
+                    icon: const Icon(Icons.add_link),
+                    label: const VentioText('native.ui.local_add_relationship'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const VentioText('native.ui.done'),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Future<void> _configureHierarchy() async {
+    final selfName = _nameController.text.trim();
+    final candidates = _fields
+        .where(
+          (field) =>
+              field['type'] == 'reference' &&
+              field['referenceTo'] == selfName &&
+              field['required'] != true &&
+              field['childDocType'] == null,
+        )
+        .map((field) => field['name']! as String)
+        .toList(growable: false);
+    String? parentField = _hierarchyParentField;
+    var depthText = _hierarchyMaxDepth.toString();
+    final result = await showDialog<({String? parentField, int maxDepth})>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const VentioText('native.ui.local_hierarchy'),
+          content: SizedBox(
+            width: 420,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const VentioText('native.ui.local_choose_one_optional_self'),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<String?>(
+                  initialValue: candidates.contains(parentField)
+                      ? parentField
+                      : null,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText(
+                      'native.ui.local_parent_field',
+                    ),
+                  ),
+                  items: [
+                    const DropdownMenuItem<String?>(
+                      value: null,
+                      child: VentioText('native.ui.local_no_hierarchy'),
+                    ),
+                    for (final candidate in candidates)
+                      DropdownMenuItem<String?>(
+                        value: candidate,
+                        child: Text(candidate),
+                      ),
+                  ],
+                  onChanged: (value) =>
+                      setDialogState(() => parentField = value),
+                ),
+                if (parentField != null) ...[
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    initialValue: depthText,
+                    keyboardType: TextInputType.number,
+                    onChanged: (value) => depthText = value,
+                    decoration: InputDecoration(
+                      labelText: context.ventioText(
+                        'native.ui.local_maximum_hierarchy_depth',
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const VentioText('native.ui.cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final depth = int.tryParse(depthText.trim());
+                if (parentField != null &&
+                    (depth == null || depth < 1 || depth > 32)) {
+                  return;
+                }
+                Navigator.pop(context, (
+                  parentField: parentField,
+                  maxDepth: parentField == null ? 16 : depth!,
+                ));
+              },
+              child: const VentioText('native.ui.local_apply'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      _hierarchyParentField = result.parentField;
+      _hierarchyMaxDepth = result.maxDepth;
+    });
+  }
+
+  void _moveCustomField(String name, int delta) {
+    final customFields = _fields
+        .where((field) => _customFieldIds.contains(field['name']))
+        .toList(growable: false);
+    final current = customFields.indexWhere((field) => field['name'] == name);
+    final destination = current + delta;
+    if (current < 0 || destination < 0 || destination >= customFields.length) {
+      return;
+    }
+    setState(() {
+      final firstIndex = _fields.indexOf(customFields[current]);
+      final secondIndex = _fields.indexOf(customFields[destination]);
+      final field = _fields.removeAt(firstIndex);
+      _fields.insert(secondIndex, field);
     });
   }
 
@@ -213,11 +490,48 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       setState(() {
         _fields.remove(field);
         final name = field['name']! as String;
+        _customFieldIds.remove(name);
         _listColumns.remove(name);
         _formFields.remove(name);
         _detailFields.remove(name);
+        _crossFieldRules.removeWhere(
+          (rule) => rule['field'] == name || rule['otherField'] == name,
+        );
       });
     }
+  }
+
+  Future<void> _editCrossFieldRule([Map<String, dynamic>? existing]) async {
+    if (_fields.length < 2) return;
+    final result = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (context) => _CrossFieldValidationEditorDialog(
+        fields: _fields
+            .map((field) => Map<String, dynamic>.from(field))
+            .toList(growable: false),
+        existing: existing,
+      ),
+    );
+    if (result == null || !mounted) return;
+    final duplicate = _crossFieldRules.any(
+      (rule) =>
+          !identical(rule, existing) &&
+          rule['field'] == result['field'] &&
+          rule['operator'] == result['operator'] &&
+          rule['otherField'] == result['otherField'],
+    );
+    if (duplicate) {
+      _message(context.ventioText('native.ui.cross_field_rule_duplicate'));
+      return;
+    }
+    setState(() {
+      if (existing == null) {
+        _crossFieldRules.add(result);
+      } else {
+        final index = _crossFieldRules.indexOf(existing);
+        if (index >= 0) _crossFieldRules[index] = result;
+      }
+    });
   }
 
   Future<void> _addMigrationStep({required bool rename}) async {
@@ -343,6 +657,74 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         ),
       ),
     );
+  }
+
+  Future<bool> _reviewSchemaChange(LocalSchemaChangePreview preview) async {
+    if (preview.blockingReasons.isEmpty &&
+        (!preview.hasChanges || preview.recordCount == 0)) {
+      return true;
+    }
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const VentioText('native.ui.local_schema_change_preview'),
+        content: SizedBox(
+          width: MediaQuery.sizeOf(context).width * .9 < 520
+              ? MediaQuery.sizeOf(context).width * .9
+              : 520,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                VentioText(
+                  'native.ui.local_schema_existing_record_s',
+                  params: {
+                    'value1': preview.currentVersion,
+                    'value2': preview.nextVersion,
+                    'value3': preview.recordCount,
+                    'value4': preview.changedRecordCount,
+                  },
+                ),
+                for (final section in [
+                  ('Added fields', preview.addedFields),
+                  ('Renamed fields', preview.renamedFields),
+                  ('Removed fields', preview.removedFields),
+                  ('Type changes', preview.typeChanges),
+                  ('Constraint changes', preview.constraintChanges),
+                ])
+                  if (section.$2.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      section.$1,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    for (final item in section.$2) Text('• $item'),
+                  ],
+                if (preview.blockingReasons.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  const VentioText('native.ui.local_changes_blocked'),
+                  for (final reason in preview.blockingReasons)
+                    Text('• $reason'),
+                ],
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(preview.canApply ? 'Cancel' : 'Close'),
+          ),
+          if (preview.canApply)
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const VentioText('native.ui.local_apply_changes'),
+            ),
+        ],
+      ),
+    );
+    return result == true;
   }
 
   Future<void> _save() async {
@@ -477,6 +859,23 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       'schemaVersion': (previousVersion ?? 0) + 1,
       'kind': 'operational',
       'fields': fields,
+      if (_crossFieldRules.isNotEmpty)
+        'crossFieldValidations': _crossFieldRules
+            .map((rule) => Map<String, dynamic>.from(rule))
+            .toList(growable: false),
+      if (_relationships.isNotEmpty)
+        'relationships': _relationships
+            .map((relationship) => Map<String, dynamic>.from(relationship))
+            .toList(growable: false),
+      if (_hierarchyParentField != null)
+        'hierarchy': {
+          'parentField': _hierarchyParentField,
+          'maxDepth': _hierarchyMaxDepth,
+        },
+      'customFields': fields
+          .where((field) => _customFieldIds.contains(field['name']))
+          .map((field) => Map<String, dynamic>.from(field))
+          .toList(growable: false),
       'operations': List<String>.of(_operations),
       'permissions': permissions,
       if (businessOperations.isNotEmpty)
@@ -506,6 +905,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         'field': field,
         'prefix': _seriesPrefixController.text.trim(),
         'padding': int.tryParse(_seriesPaddingController.text.trim()),
+        if (_seriesDateFormatController.text.trim().isNotEmpty)
+          'dateFormat': _seriesDateFormatController.text.trim(),
+        if (_seriesResetPolicy != 'never') 'resetPolicy': _seriesResetPolicy,
+        if (_seriesGapPolicy != 'preserve') 'gapPolicy': _seriesGapPolicy,
+        if (_seriesScope != 'doctype') 'scope': _seriesScope,
       };
     }
     if (previousVersion != null) {
@@ -521,7 +925,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     setState(() => _saving = true);
     try {
       DocTypeDefinition.fromJson(metadata);
-      await widget.store.saveDocType(metadata);
+      final preview = await _applications.previewDocTypeUpgrade(metadata);
+      if (!await _reviewSchemaChange(preview)) return;
+      await _applications.saveDocType(metadata);
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
       _message(error.toString());
@@ -540,7 +946,27 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   Widget build(BuildContext context) {
     final editing = widget.existing != null;
     return Scaffold(
-      appBar: AppBar(title: Text(editing ? 'Edit DocType' : 'New DocType')),
+      appBar: AppBar(
+        title: Text(editing ? 'Edit DocType' : 'New DocType'),
+        actions: MediaQuery.sizeOf(context).width < 600
+            ? null
+            : [
+                IconButton(
+                  tooltip: context.ventioText(
+                    'native.ui.local_manage_relationships',
+                  ),
+                  onPressed: _manageRelationships,
+                  icon: const Icon(Icons.hub_outlined),
+                ),
+                IconButton(
+                  tooltip: context.ventioText(
+                    'native.ui.local_configure_hierarchy',
+                  ),
+                  onPressed: _configureHierarchy,
+                  icon: const Icon(Icons.account_tree_outlined),
+                ),
+              ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 920),
@@ -549,6 +975,26 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             child: ListView(
               padding: const EdgeInsets.all(24),
               children: [
+                if (MediaQuery.sizeOf(context).width < 600)
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: _manageRelationships,
+                        icon: const Icon(Icons.hub_outlined),
+                        label: const VentioText(
+                          'native.ui.local_manage_relationships',
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: _configureHierarchy,
+                        icon: const Icon(Icons.account_tree_outlined),
+                        label: const VentioText(
+                          'native.ui.local_configure_hierarchy',
+                        ),
+                      ),
+                    ],
+                  ),
                 _LocalOnlyNotice(
                   title: context.ventioText('native.ui.schema_designer'),
                   body: context.ventioText(
@@ -686,7 +1132,12 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                                   children: [
                                     Icon(entry.value),
                                     const SizedBox(width: 10),
-                                    Text(entry.key),
+                                    Expanded(
+                                      child: Text(
+                                        entry.key,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -726,21 +1177,37 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                Row(
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 16,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Expanded(
-                      child: Text(
-                        context.ventioText(
-                          'native.ui.fields_count',
-                          params: {'count': _fields.length},
-                        ),
-                        style: Theme.of(context).textTheme.titleLarge,
+                    Text(
+                      context.ventioText(
+                        'native.ui.fields_count',
+                        params: {'count': _fields.length},
                       ),
+                      style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    FilledButton.tonalIcon(
-                      onPressed: () => _addField(),
-                      icon: const Icon(Icons.add),
-                      label: const VentioText('native.ui.add_field'),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        FilledButton.tonalIcon(
+                          onPressed: () => _addField(),
+                          icon: const Icon(Icons.add),
+                          label: const VentioText('native.ui.add_field'),
+                        ),
+                        if (widget.existing != null)
+                          OutlinedButton.icon(
+                            onPressed: () => _addField(customField: true),
+                            icon: const Icon(Icons.add_circle_outline),
+                            label: const VentioText(
+                              'native.ui.add_custom_field',
+                            ),
+                          ),
+                      ],
                     ),
                   ],
                 ),
@@ -754,12 +1221,85 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                     ),
                   )
                 else
-                  for (final field in _fields)
+                  for (var index = 0; index < _fields.length; index++)
                     _FieldCard(
-                      field: field,
-                      onEdit: () => _addField(field),
-                      onDelete: () => _removeField(field),
+                      field: _fields[index],
+                      isCustom: _customFieldIds.contains(
+                        _fields[index]['name'],
+                      ),
+                      onEdit: () => _addField(existing: _fields[index]),
+                      onDelete: () => _removeField(_fields[index]),
+                      onMoveUp: _customFieldIds.contains(_fields[index]['name'])
+                          ? () => _moveCustomField(
+                              _fields[index]['name']! as String,
+                              -1,
+                            )
+                          : null,
+                      onMoveDown:
+                          _customFieldIds.contains(_fields[index]['name'])
+                          ? () => _moveCustomField(
+                              _fields[index]['name']! as String,
+                              1,
+                            )
+                          : null,
                     ),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: VentioText(
+                                'native.ui.cross_field_validation',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: context.ventioText(
+                                'native.ui.add_cross_field_rule',
+                              ),
+                              onPressed: _fields.length < 2
+                                  ? null
+                                  : () => _editCrossFieldRule(),
+                              icon: const Icon(Icons.add),
+                            ),
+                          ],
+                        ),
+                        const VentioText(
+                          'native.ui.cross_field_rules_compare_known_fields_without_scripts',
+                        ),
+                        if (_crossFieldRules.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(
+                              context.ventioText(
+                                'native.ui.no_cross_field_rules',
+                              ),
+                            ),
+                          ),
+                        for (final rule in _crossFieldRules)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              '${rule['field']}  ${rule['operator']}  ${rule['otherField']}',
+                            ),
+                            onTap: () => _editCrossFieldRule(rule),
+                            trailing: IconButton(
+                              tooltip: context.ventioText(
+                                'native.ui.remove_cross_field_rule',
+                              ),
+                              onPressed: () =>
+                                  setState(() => _crossFieldRules.remove(rule)),
+                              icon: const Icon(Icons.delete_outline),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 12),
                 Card(
                   child: Padding(
@@ -890,6 +1430,113 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                                     );
                             },
                           ),
+                          const SizedBox(height: 8),
+                          TextFormField(
+                            controller: _seriesDateFormatController,
+                            decoration: InputDecoration(
+                              labelText: context.ventioText(
+                                'native.ui.local_optional_date_format',
+                              ),
+                              helperText: context.ventioText(
+                                'native.ui.local_use_yyyy_yy_mm',
+                              ),
+                            ),
+                            validator: (value) {
+                              if (!_namingEnabled ||
+                                  (value?.trim().isEmpty ?? true)) {
+                                return null;
+                              }
+                              return RegExp(
+                                    r'^(yyyy|yy)(?:[-/.]MM)?(?:[-/.]dd)?$',
+                                  ).hasMatch(value!.trim())
+                                  ? null
+                                  : 'Use yyyy, yy-MM, or yyyy-MM-dd.';
+                            },
+                          ),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            initialValue: _seriesResetPolicy,
+                            decoration: InputDecoration(
+                              labelText: context.ventioText(
+                                'native.ui.local_sequence_reset_period',
+                              ),
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'never',
+                                child: VentioText('native.ui.local_never'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'yearly',
+                                child: VentioText('native.ui.local_yearly'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'monthly',
+                                child: VentioText('native.ui.local_monthly'),
+                              ),
+                            ],
+                            onChanged: (value) => setState(
+                              () => _seriesResetPolicy = value ?? 'never',
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            initialValue: _seriesScope,
+                            decoration: InputDecoration(
+                              labelText: context.ventioText(
+                                'native.ui.local_numbering_scope',
+                              ),
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'doctype',
+                                child: VentioText('native.ui.local_doctype'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'organization',
+                                child: VentioText(
+                                  'native.ui.host_wizard_organization',
+                                ),
+                              ),
+                              DropdownMenuItem(
+                                value: 'company',
+                                child: VentioText('native.ui.company'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'branch',
+                                child: VentioText('native.ui.branch'),
+                              ),
+                            ],
+                            onChanged: (value) => setState(
+                              () => _seriesScope = value ?? 'doctype',
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            initialValue: _seriesGapPolicy,
+                            decoration: InputDecoration(
+                              labelText: context.ventioText(
+                                'native.ui.local_deleted_number_policy',
+                              ),
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'preserve',
+                                child: VentioText(
+                                  'native.ui.local_preserve_deleted_numbers',
+                                ),
+                              ),
+                              DropdownMenuItem(
+                                value: 'reuse_latest',
+                                child: VentioText(
+                                  'native.ui.local_reuse_the_latest_deleted',
+                                ),
+                              ),
+                            ],
+                            onChanged: (value) => setState(
+                              () => _seriesGapPolicy = value ?? 'preserve',
+                            ),
+                          ),
                         ],
                       ],
                     ),
@@ -1013,6 +1660,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                           'read',
                           'create',
                           'update',
+                          'delete',
                         ])
                           CheckboxListTile(
                             contentPadding: EdgeInsets.zero,
@@ -1035,7 +1683,6 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
                 Align(
                   alignment: Alignment.centerRight,
                   child: FilledButton.icon(
@@ -1211,6 +1858,7 @@ class _FieldEditorDialog extends StatefulWidget {
     required this.moduleId,
     required this.docTypeName,
     required this.relationTargets,
+    this.customField = false,
     this.availableFields = const [],
     this.childField = false,
     this.existing,
@@ -1219,6 +1867,7 @@ class _FieldEditorDialog extends StatefulWidget {
   final String moduleId;
   final String docTypeName;
   final List<String> relationTargets;
+  final bool customField;
   final List<Map<String, dynamic>> availableFields;
   final bool childField;
   final Map<String, dynamic>? existing;
@@ -1233,6 +1882,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
   late final TextEditingController _label;
   late final TextEditingController _minLength;
   late final TextEditingController _maxLength;
+  late final TextEditingController _pattern;
   late final TextEditingController _minValue;
   late final TextEditingController _maxValue;
   late final TextEditingController _precision;
@@ -1246,6 +1896,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
   Map<String, dynamic>? _childDocType;
   bool _required = false;
   bool _readOnly = false;
+  bool _useCurrentDate = false;
   String? _calculationType;
   String? _calculationLeft;
   String? _calculationRight;
@@ -1266,6 +1917,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
           field?['maxLength']?.toString() ??
           (field?['type'] == 'long_text' ? '2000' : '160'),
     );
+    _pattern = TextEditingController(text: field?['pattern'] as String? ?? '');
     _minValue = TextEditingController(
       text: field?['minValue']?.toString() ?? '',
     );
@@ -1275,8 +1927,12 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
     _precision = TextEditingController(
       text: field?['precision']?.toString() ?? '',
     );
+    final existingDefault = field?['default'];
+    _useCurrentDate =
+        existingDefault is Map &&
+        existingDefault['context'] == currentDateDefaultContext;
     _defaultValue = TextEditingController(
-      text: field?['default']?.toString() ?? '',
+      text: existingDefault is Map ? '' : existingDefault?.toString() ?? '',
     );
     _description = TextEditingController(
       text: field?['description'] as String? ?? '',
@@ -1313,6 +1969,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
     _label.dispose();
     _minLength.dispose();
     _maxLength.dispose();
+    _pattern.dispose();
     _minValue.dispose();
     _maxValue.dispose();
     _precision.dispose();
@@ -1328,20 +1985,31 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
     if (!_formKey.currentState!.validate()) return;
     final fieldName = _name.text.trim();
     final label = _label.text.trim();
-    final fieldNamespace =
-        '${_messageNamespace(widget.moduleId)}.'
-        '${widget.docTypeName.toLowerCase()}.field.${fieldName.toLowerCase()}';
+    final fieldNamespace = widget.customField
+        ? '${_messageNamespace(widget.moduleId)}.custom.'
+              '${widget.docTypeName.toLowerCase()}.field.${fieldName.toLowerCase()}'
+        : '${_messageNamespace(widget.moduleId)}.'
+              '${widget.docTypeName.toLowerCase()}.field.${fieldName.toLowerCase()}';
     final metadata = <String, dynamic>{
       'name': fieldName,
       'type': _type,
-      'required': _required,
+      'required': widget.customField ? false : _required,
       'label': label,
       'labelKey': '$fieldNamespace.label',
     };
+    final readPermission = _readPermission.text.trim();
+    final writePermission = _writePermission.text.trim();
+    if (!widget.customField && readPermission.isNotEmpty) {
+      metadata['readPermission'] = readPermission;
+    }
+    if (!widget.customField && writePermission.isNotEmpty) {
+      metadata['writePermission'] = writePermission;
+    }
     if (_type == 'text' || _type == 'long_text') {
       metadata['maxLength'] = int.parse(_maxLength.text);
       final minimumLength = int.tryParse(_minLength.text.trim());
       if (minimumLength != null) metadata['minLength'] = minimumLength;
+      if (_pattern.text.trim().isNotEmpty) metadata['pattern'] = _pattern.text;
     }
     if (_type == 'integer' || _type == 'decimal') {
       final minimum = _parseBound(_minValue.text);
@@ -1370,7 +2038,9 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
       if (!widget.childField) metadata['readOnly'] = true;
     }
     final rawDefault = _calculationType == null ? _defaultValue.text : '';
-    if (rawDefault.isNotEmpty) {
+    if (_useCurrentDate && _type == 'date' && !widget.customField) {
+      metadata['default'] = {'context': currentDateDefaultContext};
+    } else if (rawDefault.isNotEmpty) {
       metadata['default'] = switch (_type) {
         'integer' => int.parse(rawDefault.trim()),
         'decimal' => num.parse(rawDefault.trim()),
@@ -1378,8 +2048,9 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
         _ => rawDefault,
       };
     }
-    metadata['readOnly'] =
-        _readOnly || (_calculationType == 'sum' && !widget.childField);
+    metadata['readOnly'] = widget.customField
+        ? false
+        : _readOnly || (_calculationType == 'sum' && !widget.childField);
     final description = _description.text.trim();
     if (description.isNotEmpty) {
       metadata['description'] = description;
@@ -1388,12 +2059,6 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
     if (_type == 'reference') metadata['referenceTo'] = _referenceTo;
     if (_type == 'table' && _childDocType != null) {
       metadata['childDocType'] = _childDocType;
-    }
-    final readPermission = _readPermission.text.trim();
-    final writePermission = _writePermission.text.trim();
-    if (readPermission.isNotEmpty) metadata['readPermission'] = readPermission;
-    if (writePermission.isNotEmpty) {
-      metadata['writePermission'] = writePermission;
     }
     if (_type == 'enum') {
       final values = _enumValues.text
@@ -1474,7 +2139,14 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
 
   String? _precisionError(String? value) {
     final raw = value?.trim() ?? '';
-    if (raw.isEmpty) return null;
+    if (raw.isEmpty) {
+      final isLegacyUnscaledDecimal =
+          widget.existing?['type'] == 'decimal' &&
+          widget.existing?['precision'] == null;
+      return _type != 'decimal' || isLegacyUnscaledDecimal
+          ? null
+          : context.ventioText('native.ui.precision_required');
+    }
     final parsed = int.tryParse(raw);
     return parsed != null && parsed >= 0 && parsed <= 9
         ? null
@@ -1482,6 +2154,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
   }
 
   String? _defaultError(String? value) {
+    if (_useCurrentDate && _type == 'date' && !widget.customField) return null;
     final raw = value ?? '';
     if (raw.isEmpty) return null;
     dynamic parsed;
@@ -1758,7 +2431,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
     return AlertDialog(
       title: Text(widget.existing == null ? 'Add field' : 'Edit field'),
       content: SizedBox(
-        width: 520,
+        width: MediaQuery.sizeOf(context).width < 600 ? null : 520,
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
@@ -1767,15 +2440,24 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
               children: [
                 TextFormField(
                   controller: _name,
+                  readOnly: widget.customField && widget.existing != null,
                   decoration: InputDecoration(
                     labelText: context.ventioText('native.ui.field_id'),
-                    hintText: 'serialNumber',
+                    hintText: widget.customField
+                        ? 'custom_serial_number'
+                        : 'serialNumber',
                   ),
-                  validator: (value) => _identifierError(
-                    value,
-                    RegExp(r'^[a-z][A-Za-z0-9_]*$'),
-                    'Use lower camel case, such as serialNumber.',
-                  ),
+                  validator: (value) => widget.customField
+                      ? _identifierError(
+                          value,
+                          RegExp(r'^custom_[a-z][A-Za-z0-9_]{0,72}$'),
+                          'Use a stable custom ID such as custom_serial_number.',
+                        )
+                      : _identifierError(
+                          value,
+                          RegExp(r'^[a-z][A-Za-z0-9_]*$'),
+                          'Use lower camel case, such as serialNumber.',
+                        ),
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
@@ -1799,7 +2481,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                       ? context.ventioText('native.ui.description_too_long')
                       : null,
                 ),
-                if (!widget.childField)
+                if (!widget.childField && !widget.customField)
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
                     title: VentioText('native.ui.read_only'),
@@ -1823,7 +2505,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                       value: 'long_text',
                       child: VentioText('native.ui.long_text'),
                     ),
-                    if (!widget.childField)
+                    if (!widget.childField && !widget.customField)
                       const DropdownMenuItem(
                         value: 'table',
                         child: VentioText('native.ui.child_table'),
@@ -1848,25 +2530,35 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                       value: 'datetime',
                       child: VentioText('native.ui.date_and_time'),
                     ),
-                    DropdownMenuItem(
-                      value: 'enum',
-                      child: VentioText('native.ui.choice_list'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'reference',
-                      child: VentioText('native.ui.relationship'),
-                    ),
+                    if (!widget.customField)
+                      DropdownMenuItem(
+                        value: 'enum',
+                        child: VentioText('native.ui.choice_list'),
+                      ),
+                    if (!widget.customField)
+                      DropdownMenuItem(
+                        value: 'reference',
+                        child: VentioText('native.ui.relationship'),
+                      ),
                   ],
-                  onChanged: (value) => setState(() {
-                    if (value == 'long_text' &&
-                        _maxLength.text.trim() == '160') {
-                      _maxLength.text = '2000';
-                    } else if (value == 'text' &&
-                        _maxLength.text.trim() == '2000') {
-                      _maxLength.text = '160';
-                    }
-                    _type = value ?? 'text';
-                  }),
+                  onChanged: widget.customField && widget.existing != null
+                      ? null
+                      : (value) => setState(() {
+                          if (value == 'long_text' &&
+                              _maxLength.text.trim() == '160') {
+                            _maxLength.text = '2000';
+                          } else if (value == 'text' &&
+                              _maxLength.text.trim() == '2000') {
+                            _maxLength.text = '160';
+                          }
+                          if (value == 'decimal' &&
+                              _type != 'decimal' &&
+                              _precision.text.trim().isEmpty) {
+                            _precision.text = '2';
+                          }
+                          if (value != 'date') _useCurrentDate = false;
+                          _type = value ?? 'text';
+                        }),
                 ),
                 if (widget.childField)
                   Padding(
@@ -1915,6 +2607,30 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                     ),
                     validator: (value) => _lengthError(value, minimum: false),
                   ),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _pattern,
+                    maxLength: SafeTextPattern.maxPatternScalars,
+                    decoration: InputDecoration(
+                      labelText: context.ventioText('native.ui.text_pattern'),
+                      hintText: '[A-Z]+',
+                      helperText: context.ventioText(
+                        'native.ui.safe_pattern_syntax_help',
+                      ),
+                    ),
+                    validator: (value) {
+                      final raw = value ?? '';
+                      if (raw.trim().isEmpty) return null;
+                      try {
+                        SafeTextPattern.parse(raw);
+                        return null;
+                      } on FormatException {
+                        return context.ventioText(
+                          'native.ui.invalid_safe_text_pattern',
+                        );
+                      }
+                    },
+                  ),
                 ],
                 if (_type == 'integer' || _type == 'decimal') ...[
                   const SizedBox(height: 8),
@@ -1948,7 +2664,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
                         labelText: context.ventioText('native.ui.precision'),
-                        hintText: context.ventioText('native.ui.optional'),
+                        hintText: '0–9',
                       ),
                       validator: _precisionError,
                     ),
@@ -1956,7 +2672,22 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                       _calculationEditor(context),
                   ],
                 ],
-                if (!['table', 'reference'].contains(_type)) ...[
+                if (!widget.customField && _type == 'date')
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: VentioText('native.ui.use_current_date'),
+                    subtitle: VentioText(
+                      'native.ui.current_date_default_created_once',
+                    ),
+                    value: _useCurrentDate,
+                    onChanged: (value) => setState(() {
+                      _useCurrentDate = value ?? false;
+                      if (_useCurrentDate) _defaultValue.clear();
+                    }),
+                  ),
+                if (!widget.customField &&
+                    !['table', 'reference'].contains(_type) &&
+                    !_useCurrentDate) ...[
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _defaultValue,
@@ -1967,7 +2698,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                     validator: _defaultError,
                   ),
                 ],
-                if (_type == 'enum') ...[
+                if (_type == 'enum' && !widget.customField) ...[
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _enumValues,
@@ -2005,7 +2736,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                     },
                   ),
                 ],
-                if (_type == 'reference') ...[
+                if (_type == 'reference' && !widget.customField) ...[
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     initialValue: _referenceTo,
@@ -2026,14 +2757,15 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                   ),
                 ],
                 const SizedBox(height: 8),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const VentioText('native.ui.required_field'),
-                  value: _required,
-                  onChanged: (value) => setState(() => _required = value),
-                ),
+                if (!widget.customField)
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const VentioText('native.ui.required_field'),
+                    value: _required,
+                    onChanged: (value) => setState(() => _required = value),
+                  ),
                 const SizedBox(height: 8),
-                if (!widget.childField)
+                if (!widget.childField && !widget.customField)
                   TextFormField(
                     controller: _readPermission,
                     decoration: InputDecoration(
@@ -2047,7 +2779,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                     validator: _permissionError,
                   ),
                 const SizedBox(height: 8),
-                if (!widget.childField)
+                if (!widget.childField && !widget.customField)
                   TextFormField(
                     controller: _writePermission,
                     decoration: InputDecoration(
@@ -2217,7 +2949,7 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
   Widget build(BuildContext context) => AlertDialog(
     title: const VentioText('native.ui.child_doctype'),
     content: SizedBox(
-      width: 560,
+      width: MediaQuery.sizeOf(context).width < 600 ? null : 560,
       child: Form(
         key: _formKey,
         child: ListView(
@@ -2305,10 +3037,189 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
   );
 }
 
+class _CrossFieldValidationEditorDialog extends StatefulWidget {
+  const _CrossFieldValidationEditorDialog({
+    required this.fields,
+    this.existing,
+  });
+
+  final List<Map<String, dynamic>> fields;
+  final Map<String, dynamic>? existing;
+
+  @override
+  State<_CrossFieldValidationEditorDialog> createState() =>
+      _CrossFieldValidationEditorDialogState();
+}
+
+class _CrossFieldValidationEditorDialogState
+    extends State<_CrossFieldValidationEditorDialog> {
+  late String? _field;
+  late String? _otherField;
+  late String _operator;
+
+  List<Map<String, dynamic>> get _scalarFields => widget.fields
+      .where((field) => field['type'] != 'table')
+      .toList(growable: false);
+
+  String? get _fieldType =>
+      _scalarFields
+              .where((field) => field['name'] == _field)
+              .firstOrNull?['type']
+          as String?;
+
+  List<String> get _otherFieldNames => _scalarFields
+      .where((field) => field['type'] == _fieldType && field['name'] != _field)
+      .map((field) => field['name']! as String)
+      .toList(growable: false);
+
+  List<String> get _operators {
+    const equality = ['equals', 'notEquals'];
+    final type = _fieldType;
+    if (type == 'integer' ||
+        type == 'decimal' ||
+        type == 'date' ||
+        type == 'datetime') {
+      return [
+        ...equality,
+        'greaterThan',
+        'greaterThanOrEqual',
+        'lessThan',
+        'lessThanOrEqual',
+      ];
+    }
+    return equality;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final available = _scalarFields;
+    final previousField = widget.existing?['field'] as String?;
+    final fieldsWithCompatiblePeers = available
+        .where(
+          (field) => available.any(
+            (candidate) =>
+                candidate['type'] == field['type'] &&
+                candidate['name'] != field['name'],
+          ),
+        )
+        .toList(growable: false);
+    _field =
+        fieldsWithCompatiblePeers.any((field) => field['name'] == previousField)
+        ? previousField
+        : fieldsWithCompatiblePeers.firstOrNull?['name'] as String?;
+    final otherFields = _otherFieldNames;
+    final previousOther = widget.existing?['otherField'] as String?;
+    _otherField = otherFields.contains(previousOther)
+        ? previousOther
+        : otherFields.firstOrNull;
+    final previousOperator = widget.existing?['operator'] as String?;
+    _operator = _operators.contains(previousOperator)
+        ? previousOperator!
+        : _operators.first;
+  }
+
+  void _changeField(String? value) {
+    if (value == null) return;
+    setState(() {
+      _field = value;
+      if (!_otherFieldNames.contains(_otherField)) {
+        _otherField = _otherFieldNames.firstOrNull;
+      }
+      if (!_operators.contains(_operator)) _operator = _operators.first;
+    });
+  }
+
+  void _submit() {
+    final otherFields = _otherFieldNames;
+    if (_field == null ||
+        _otherField == null ||
+        !otherFields.contains(_otherField)) {
+      return;
+    }
+    Navigator.pop(context, {
+      'field': _field,
+      'operator': _operator,
+      'otherField': _otherField,
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const VentioText('native.ui.edit_cross_field_rule'),
+    content: SizedBox(
+      width: 460,
+      child: _scalarFields.length < 2 || _otherFieldNames.isEmpty
+          ? const VentioText(
+              'native.ui.cross_field_rule_needs_compatible_fields',
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<String>(
+                  initialValue: _field,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText('native.ui.validation_field'),
+                  ),
+                  items: [
+                    for (final field in _scalarFields)
+                      DropdownMenuItem(
+                        value: field['name'] as String,
+                        child: Text(field['name'] as String),
+                      ),
+                  ],
+                  onChanged: _changeField,
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: _operator,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText('native.ui.validation_rule'),
+                  ),
+                  items: [
+                    for (final operator in _operators)
+                      DropdownMenuItem(value: operator, child: Text(operator)),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) setState(() => _operator = value);
+                  },
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: _otherField,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: context.ventioText('native.ui.compared_field'),
+                  ),
+                  items: [
+                    for (final name in _otherFieldNames)
+                      DropdownMenuItem(value: name, child: Text(name)),
+                  ],
+                  onChanged: (value) => setState(() => _otherField = value),
+                ),
+              ],
+            ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const VentioText('native.ui.cancel'),
+      ),
+      FilledButton(
+        onPressed: _otherFieldNames.isEmpty ? null : _submit,
+        child: const VentioText('native.ui.save'),
+      ),
+    ],
+  );
+}
+
 class DynamicDocTypePage extends StatefulWidget {
   const DynamicDocTypePage({
     required this.store,
     this.queue,
+    this.applicationService,
     required this.moduleId,
     required this.metadata,
     required this.scope,
@@ -2317,11 +3228,16 @@ class DynamicDocTypePage extends StatefulWidget {
     this.credentialVault,
     this.hostPackageClientFactory,
     this.previewOnly = false,
+    this.previewValues,
+    this.previewReferenceLoader,
+    this.attachmentServiceFactory,
     super.key,
   });
+  final LocalRecordAttachmentServiceFactory? attachmentServiceFactory;
 
   final LocalExtensionStore store;
   final LocalCommandQueue? queue;
+  final LocalApplicationService? applicationService;
   final String moduleId;
   final Map<String, dynamic> metadata;
   final RecordScope scope;
@@ -2330,12 +3246,18 @@ class DynamicDocTypePage extends StatefulWidget {
   final HostCredentialVault? credentialVault;
   final HostExtensionPackageClientFactory? hostPackageClientFactory;
   final bool previewOnly;
+  final Map<String, dynamic>? previewValues;
+  final Future<List<LocalExtensionRecord>> Function(String docType)?
+  previewReferenceLoader;
 
   @override
   State<DynamicDocTypePage> createState() => _DynamicDocTypePageState();
 }
 
 class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
+  LocalApplicationService get _applications =>
+      widget.applicationService ?? LocalApplicationService(widget.store);
+
   final _searchController = TextEditingController();
   final _filterController = TextEditingController();
   List<LocalExtensionRecord> _records = const [];
@@ -2381,6 +3303,19 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         : defaultSortFields.first.name;
     if (!widget.previewOnly && _definition.operations.contains('read')) {
       _loadRecords();
+    } else if (widget.previewOnly) {
+      _records = [
+        LocalExtensionRecord(
+          recordId: 'preview-sample',
+          moduleId: widget.moduleId,
+          docTypeName: _definition.name,
+          scope: widget.scope,
+          schemaVersion: _definition.schemaVersion,
+          revision: 0,
+          values: Map<String, dynamic>.of(widget.previewValues ?? const {}),
+          updatedAtUtc: DateTime.utc(2000),
+        ),
+      ];
     }
   }
 
@@ -2432,7 +3367,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         _hostWarning = error.toString();
         await _rememberHostRecordReadDenial(error, generation: generation);
       }
-      final records = await widget.store.listRecords(
+      final records = await _applications.listRecords(
         moduleId: widget.moduleId,
         docTypeName: _definition.name,
         scope: _recordScope,
@@ -2471,7 +3406,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         offset: _hostCursor == null ? _hostOffset : 0,
         generation: generation,
       );
-      final records = await widget.store.listRecords(
+      final records = await _applications.listRecords(
         moduleId: widget.moduleId,
         docTypeName: _definition.name,
         scope: _recordScope,
@@ -2556,7 +3491,9 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
           endpoint: Uri.parse(profile.endpoint),
           credentials: vault,
         );
-    final localBundle = await widget.store.readInstalledBundle(widget.moduleId);
+    final localBundle = await _applications.readInstalledBundle(
+      widget.moduleId,
+    );
     final localDigest = sha256
         .convert(utf8.encode(canonicalJson(localBundle.toJson())))
         .toString();
@@ -2732,6 +3669,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         MaterialPageRoute<void>(
           builder: (context) => DynamicRecordFormPage(
             store: widget.store,
+            applicationService: _applications,
             moduleId: widget.moduleId,
             definition: _definition,
             scope: _recordScope,
@@ -2739,6 +3677,8 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
             writableFields: _hostWritableFields,
             creatableFields: _hostCreatableFields,
             previewOnly: true,
+            initialValues: record?.values ?? widget.previewValues,
+            referenceLoader: widget.previewReferenceLoader,
           ),
         ),
       );
@@ -2748,6 +3688,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
       MaterialPageRoute<bool>(
         builder: (context) => DynamicRecordFormPage(
           store: widget.store,
+          applicationService: _applications,
           queue: widget.queue,
           moduleId: widget.moduleId,
           definition: _definition,
@@ -2771,6 +3712,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
       MaterialPageRoute<bool>(
         builder: (context) => DynamicRecordDetailsPage(
           store: widget.store,
+          applicationService: _applications,
           queue: widget.queue,
           moduleId: widget.moduleId,
           definition: _definition,
@@ -2782,6 +3724,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
           readableFields: _hostReadableFields,
           writableFields: _hostWritableFields,
           creatableFields: _hostCreatableFields,
+          attachmentServiceFactory: widget.attachmentServiceFactory,
           record: record,
         ),
       ),
@@ -3041,23 +3984,38 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
                 const SizedBox(height: 14),
               ],
               if (widget.previewOnly)
-                _StateCard(
-                  icon: Icons.view_list_outlined,
-                  title: context.ventioText('native.ui.generated_list_view'),
-                  body: context.ventioText(
-                    'native.ui.generated_list_preview_summary',
-                    params: {
-                      'count': _definition.listColumns.length,
-                      'columns': _definition.listColumns.length == 1
-                          ? 'column'
-                          : 'columns',
-                    },
-                  ),
-                  action: OutlinedButton.icon(
-                    onPressed: () => _openForm(),
-                    icon: const Icon(Icons.open_in_new),
-                    label: const VentioText('native.ui.open_generated_form'),
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _StateCard(
+                      icon: Icons.view_list_outlined,
+                      title: context.ventioText(
+                        'native.ui.generated_list_view',
+                      ),
+                      body: context.ventioText(
+                        'native.ui.generated_list_preview_summary',
+                        params: {
+                          'count': _definition.listColumns.length,
+                          'columns': _definition.listColumns.length == 1
+                              ? 'column'
+                              : 'columns',
+                        },
+                      ),
+                      action: OutlinedButton.icon(
+                        onPressed: () => _openForm(),
+                        icon: const Icon(Icons.open_in_new),
+                        label: const VentioText(
+                          'native.ui.open_generated_form',
+                        ),
+                      ),
+                    ),
+                    for (final record in _visibleRecords)
+                      _RecordCard(
+                        record: record,
+                        columns: _listColumns,
+                        onTap: () => _openForm(record),
+                      ),
+                  ],
                 )
               else if (!canRead)
                 _StateCard(
@@ -3133,4 +4091,172 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         .where(_canReadField)
         .toList(growable: false);
   }
+}
+
+class _RelationshipEditorDialog extends StatefulWidget {
+  const _RelationshipEditorDialog({
+    required this.targetDocTypes,
+    this.existing,
+  });
+
+  final List<String> targetDocTypes;
+  final Map<String, dynamic>? existing;
+
+  @override
+  State<_RelationshipEditorDialog> createState() =>
+      _RelationshipEditorDialogState();
+}
+
+class _RelationshipEditorDialogState extends State<_RelationshipEditorDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _id;
+  late final TextEditingController _name;
+  late String? _target;
+  late String _cardinality;
+  late String _onDelete;
+
+  @override
+  void initState() {
+    super.initState();
+    _id = TextEditingController(text: widget.existing?['id'] as String? ?? '');
+    _name = TextEditingController(
+      text: widget.existing?['name'] as String? ?? '',
+    );
+    final existingTarget = widget.existing?['targetDocType'] as String?;
+    _target =
+        existingTarget != null && widget.targetDocTypes.contains(existingTarget)
+        ? existingTarget
+        : null;
+    _cardinality = widget.existing?['cardinality'] as String? ?? 'manyToMany';
+    _onDelete = widget.existing?['onDelete'] as String? ?? 'restrict';
+  }
+
+  @override
+  void dispose() {
+    _id.dispose();
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate() || _target == null) return;
+    Navigator.pop(context, <String, dynamic>{
+      'id': _id.text.trim(),
+      'name': _name.text.trim(),
+      'targetDocType': _target,
+      'cardinality': _cardinality,
+      'onDelete': _onDelete,
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(
+      widget.existing == null ? 'Add relationship' : 'Edit relationship',
+    ),
+    content: Form(
+      key: _formKey,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              controller: _id,
+              enabled: widget.existing == null,
+              decoration: InputDecoration(
+                labelText: context.ventioText(
+                  'native.ui.local_relationship_id',
+                ),
+              ),
+              validator: (value) =>
+                  value == null ||
+                      !RegExp(r'^[A-Za-z][A-Za-z0-9_]{0,63}$').hasMatch(value)
+                  ? 'Use letters, numbers, and underscores.'
+                  : null,
+            ),
+            TextFormField(
+              controller: _name,
+              decoration: InputDecoration(
+                labelText: context.ventioText('native.ui.display_name'),
+              ),
+              validator: (value) =>
+                  value == null ||
+                      value.trim().isEmpty ||
+                      value.trim().length > 100
+                  ? 'Enter a name up to 100 characters.'
+                  : null,
+            ),
+            DropdownButtonFormField<String>(
+              initialValue: _target,
+              decoration: InputDecoration(
+                labelText: context.ventioText('native.ui.local_target_doctype'),
+              ),
+              items: [
+                for (final target in widget.targetDocTypes)
+                  DropdownMenuItem(value: target, child: Text(target)),
+              ],
+              onChanged: widget.existing == null
+                  ? (value) => setState(() => _target = value)
+                  : null,
+              validator: (value) => value == null ? 'Choose a target.' : null,
+            ),
+            DropdownButtonFormField<String>(
+              initialValue: _cardinality,
+              decoration: InputDecoration(
+                labelText: context.ventioText('native.ui.local_cardinality'),
+              ),
+              items: const [
+                DropdownMenuItem(
+                  value: 'oneToOne',
+                  child: VentioText('native.ui.local_one_to_one'),
+                ),
+                DropdownMenuItem(
+                  value: 'oneToMany',
+                  child: VentioText('native.ui.local_one_to_many'),
+                ),
+                DropdownMenuItem(
+                  value: 'manyToMany',
+                  child: VentioText('native.ui.local_many_to_many'),
+                ),
+              ],
+              onChanged: widget.existing == null
+                  ? (value) {
+                      if (value != null) setState(() => _cardinality = value);
+                    }
+                  : null,
+            ),
+            DropdownButtonFormField<String>(
+              initialValue: _onDelete,
+              decoration: InputDecoration(
+                labelText: context.ventioText('native.ui.local_on_delete'),
+              ),
+              items: const [
+                DropdownMenuItem(
+                  value: 'restrict',
+                  child: VentioText('native.ui.local_restrict'),
+                ),
+                DropdownMenuItem(
+                  value: 'cascade',
+                  child: VentioText('native.ui.local_cascade_links'),
+                ),
+              ],
+              onChanged: (value) {
+                if (value != null) setState(() => _onDelete = value);
+              },
+            ),
+          ],
+        ),
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const VentioText('native.ui.cancel'),
+      ),
+      FilledButton(
+        onPressed: _submit,
+        child: const VentioText('native.ui.local_save_relationship'),
+      ),
+    ],
+  );
 }

@@ -1,5 +1,9 @@
-import 'src/application_manager/host_extension_packages.dart';
 import 'dart:async';
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+
+import 'src/application_manager/host_extension_packages.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +18,10 @@ import 'src/application_manager/local_extension_store.dart';
 import 'src/application_builder/extension_studio_page.dart';
 import 'src/synchronization/client_pairing_page.dart';
 import 'src/platform/onboarding/first_run_setup_page.dart';
+import 'src/platform/onboarding/local_workspace_gate_page.dart';
+import 'src/platform/workspaces/local_workspace_service.dart';
+import 'src/platform/applications/local_application_service.dart';
+import 'src/platform/backup/local_workspace_restore_service.dart';
 import 'src/host/host_credentials.dart';
 import 'src/administration/account_sign_in.dart';
 import 'src/host/host_setup_windows.dart';
@@ -22,18 +30,64 @@ import 'src/host/host_setup_page.dart';
 import 'src/database/local_command_queue.dart';
 import 'host_credentials_flutter.dart';
 
+RandomAccessFile? _workspaceProcessLock;
+
 Future<void> main(List<String> args) async {
   VentioPerformanceProbe.event('app.main.entered');
   WidgetsFlutterBinding.ensureInitialized();
   VentioPerformanceProbe.event('app.binding.ready');
-  _installFlutterUiFailureHandling();
+  LocalDiagnosticsStore? localDiagnostics;
+  try {
+    localDiagnostics = await openDefaultLocalDiagnosticsStore();
+  } catch (_) {
+    // The native application continues to open if its diagnostics database is
+    // unavailable; diagnostic persistence is best-effort.
+  }
+  _installFlutterUiFailureHandling(source: localDiagnostics);
+  final supportDirectory = await ventioApplicationSupportDirectory();
+  await supportDirectory.create(recursive: true);
+  final lockFile = File(
+    p.join(supportDirectory.path, '.ventio-workspace.lock'),
+  );
+  final lockType = await FileSystemEntity.type(
+    lockFile.path,
+    followLinks: false,
+  );
+  if (lockType != FileSystemEntityType.notFound &&
+      lockType != FileSystemEntityType.file) {
+    throw StateError('The Ventio workspace lock path is unsafe.');
+  }
+  _workspaceProcessLock = await lockFile.open(mode: FileMode.append);
+  try {
+    await _workspaceProcessLock!.lock(FileLock.exclusive);
+  } on Object {
+    await _workspaceProcessLock!.close();
+    _workspaceProcessLock = null;
+    rethrow;
+  }
+  final restoreService = LocalWorkspaceRestoreService(
+    factory: databaseFactoryForCurrentPlatform(),
+  );
+  await restoreService.recoverInterrupted(supportDirectory: supportDirectory);
+  final restorePath = _restoreBackupArgument(args);
+  if (restorePath != null && args.contains('--host-setup')) {
+    throw ArgumentError('Local restore cannot start the Host setup workflow.');
+  }
+  if (restorePath != null) {
+    await restoreService.restore(
+      backup: Directory(restorePath),
+      supportDirectory: supportDirectory,
+      workspaceLockAlreadyHeld: true,
+    );
+  }
+  final standaloneMode = !args.contains('--host-setup');
   final queueFuture = VentioPerformanceProbe.measure(
     'startup.command_queue.open',
-    openDefaultCommandQueue,
+    standaloneMode ? openStandaloneCommandQueue : openDefaultCommandQueue,
   );
   final extensionStoreFuture = VentioPerformanceProbe.measure(
     'startup.extension_store.open',
-    openDefaultExtensionStore,
+    () => openDefaultExtensionStore(enforceLocalIdentity: standaloneMode),
   );
   final queue = await queueFuture;
   final extensionStore = await extensionStoreFuture;
@@ -42,27 +96,58 @@ Future<void> main(List<String> args) async {
     VentioClientApp(
       queue: queue,
       extensionStore: extensionStore,
-      credentialVault: HostCredentialVault(PlatformHostCredentialBackend()),
-      forceHostSetup: args.contains('--host-setup'),
+      credentialVault: standaloneMode
+          ? null
+          : HostCredentialVault(PlatformHostCredentialBackend()),
+      diagnosticEventSource: localDiagnostics,
+      forceHostSetup: !standaloneMode,
+      standaloneMode: standaloneMode,
     ),
   );
 }
 
-void _installFlutterUiFailureHandling() {
+String? _restoreBackupArgument(List<String> args) {
+  for (var index = 0; index < args.length; index++) {
+    final argument = args[index];
+    if (argument.startsWith('--restore-local-backup=')) {
+      final path = argument.substring('--restore-local-backup='.length).trim();
+      if (path.isEmpty) {
+        throw ArgumentError('A backup folder path is required.');
+      }
+      return path;
+    }
+    if (argument == '--restore-local-backup') {
+      if (index + 1 >= args.length || args[index + 1].trim().isEmpty) {
+        throw ArgumentError('A backup folder path is required.');
+      }
+      return args[index + 1];
+    }
+  }
+  return null;
+}
+
+void _installFlutterUiFailureHandling({DiagnosticEventSource? source}) {
   final previousHandler = FlutterError.onError;
   FlutterError.onError = (details) {
     if (kDebugMode) {
       previousHandler?.call(details);
     }
-    unawaited(_recordFlutterUiFailure(details.exception, details.stack));
+    unawaited(
+      _recordFlutterUiFailure(details.exception, details.stack, source: source),
+    );
   };
   ErrorWidget.builder = (_) => const _UiRenderFailureFallback();
 }
 
-Future<void> _recordFlutterUiFailure(Object error, StackTrace? stack) async {
+Future<void> _recordFlutterUiFailure(
+  Object error,
+  StackTrace? stack, {
+  DiagnosticEventSource? source,
+}) async {
   LocalDiagnosticsStore? store;
   try {
-    store = await openDefaultLocalDiagnosticsStore();
+    if (source == null) store = await openDefaultLocalDiagnosticsStore();
+    final eventSource = source ?? store!;
     final type = error.runtimeType.toString().replaceAll(
       RegExp(r'[^A-Za-z0-9_.]'),
       '',
@@ -74,7 +159,7 @@ Future<void> _recordFlutterUiFailure(Object error, StackTrace? stack) async {
     final frameSummary = sourceFrames.isEmpty
         ? ''
         : ' App frames: ${sourceFrames.join(', ')}.';
-    await store.record(
+    await eventSource.record(
       LocalDiagnosticInput(
         code: 'UI_RENDER_FAILED',
         component: 'client.ui',
@@ -169,6 +254,7 @@ class VentioClientApp extends StatefulWidget {
     this.diagnosticEventSource,
     this.localizations,
     this.forceHostSetup = false,
+    this.standaloneMode = false,
     super.key,
   });
 
@@ -178,6 +264,7 @@ class VentioClientApp extends StatefulWidget {
   final DiagnosticEventSource? diagnosticEventSource;
   final VentioLocalizationController? localizations;
   final bool forceHostSetup;
+  final bool standaloneMode;
 
   @override
   State<VentioClientApp> createState() => _VentioClientAppState();
@@ -190,20 +277,34 @@ class _VentioClientAppState extends State<VentioClientApp> {
   late final VentioLocalizationController _localizations =
       widget.localizations ?? VentioLocalizationController();
   late bool _showHostSetup = widget.forceHostSetup;
+  LocalWorkspaceSession? _localSession;
   bool _showFirstRun = false;
   bool _startupReady = false;
 
   @override
   void initState() {
     super.initState();
-    accountSessionInvalidated.addListener(_signOut);
-    _enrollmentChanges = widget.credentialVault?.authorizationInvalidations
-        .listen((_) => _signOut());
-    _loadStartupState();
-    _revocationTimer = Timer.periodic(
-      const Duration(seconds: 30),
-      (_) => unawaited(_retryPendingRevocations()),
-    );
+    if (widget.standaloneMode) {
+      _startupReady = true;
+    } else {
+      accountSessionInvalidated.addListener(_signOut);
+      _enrollmentChanges = widget.credentialVault?.authorizationInvalidations
+          .listen((_) => _signOut());
+      _loadStartupState();
+      _revocationTimer = Timer.periodic(
+        const Duration(seconds: 30),
+        (_) => unawaited(_retryPendingRevocations()),
+      );
+    }
+  }
+
+  void _signedInLocally(LocalWorkspaceSession session) {
+    setState(() => _localSession = session);
+  }
+
+  void _signOutLocally() {
+    LocalWorkspaceService(widget.extensionStore).signOut();
+    setState(() => _localSession = null);
   }
 
   Future<void> _loadStartupState() async {
@@ -447,7 +548,9 @@ class _VentioClientAppState extends State<VentioClientApp> {
     _leaseTimer?.cancel();
     _revocationTimer?.cancel();
     _enrollmentChanges?.cancel();
-    accountSessionInvalidated.removeListener(_signOut);
+    if (!widget.standaloneMode) {
+      accountSessionInvalidated.removeListener(_signOut);
+    }
     super.dispose();
   }
 
@@ -494,7 +597,32 @@ class _VentioClientAppState extends State<VentioClientApp> {
             child: child!,
           ),
         ),
-        home: _signingOut
+        home: widget.standaloneMode
+            ? !_startupReady
+                  ? const Scaffold(
+                      body: Center(child: CircularProgressIndicator()),
+                    )
+                  : _localSession == null
+                  ? LocalWorkspaceGatePage(
+                      service: LocalWorkspaceService(
+                        widget.extensionStore,
+                        diagnosticEventSource: widget.diagnosticEventSource,
+                      ),
+                      diagnosticEventSource: widget.diagnosticEventSource,
+                      onAuthenticated: _signedInLocally,
+                    )
+                  : ExtensionStudioPage(
+                      store: widget.extensionStore,
+                      queue: widget.queue,
+                      standaloneMode: true,
+                      applicationService: LocalApplicationService(
+                        widget.extensionStore,
+                        diagnosticEventSource: widget.diagnosticEventSource,
+                      ),
+                      onSignOut: _signOutLocally,
+                      diagnosticEventSource: widget.diagnosticEventSource,
+                    )
+            : _signingOut
             ? const Scaffold(body: Center(child: CircularProgressIndicator()))
             : _sessionCleanupFailed
             ? Scaffold(
