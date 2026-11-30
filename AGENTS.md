@@ -49,3 +49,36 @@
 - The gate resolves the tracked Native Client lockfile offline and prepares Core formatter package metadata with `dart pub get --offline`. Core contract runners still consume the package configuration generated from the Native lockfile. It records individual command logs and machine-readable pass/fail/skip counts, and keeps Host/PostgreSQL, Android synchronization, installer execution, and human acceptance outside its scope. Unknown skips are failures.
 - The Stage 001 disposable failure-propagation probe is already verified; rerun it only if the shared gate implementation changes or failure propagation itself needs revalidation. It uses a disposable detached worktree and must leave the active checkout untouched.
 - Store reproducible evidence under `docs/evidence/stageNNN/<date>/` for its stage. Commit relevant test transcripts and result summaries as evidence; never commit generated builds, temporary databases, credentials, or secret material. Preserve failed-run transcripts when they explain a corrected issue; never include temporary database contents or disposable worktrees.
+
+## Owner-approved testing policy (2026-11-30)
+
+This policy supersedes all conflicting earlier verification
+and Release build instructions.
+
+- After each development task, run new acceptance tests and
+  existing tests directly affected by the changes.
+- Do not routinely repeat successful, unaffected tests.
+- When a test fails, diagnose the cause, implement the necessary
+  correction, and rerun the individual failing test first.
+- Independent test suites must continue despite failures in
+  other suites. Prerequisite failures may block dependent tests.
+- Never weaken assertions, hide failures, or count unexecuted
+  tests as passing.
+- GitHub Actions must support targeted test execution by
+  individual test name, file, directory, or test suite.
+- Display test progress, results, and failure details live.
+  Preserve complete logs and machine-readable evidence.
+- Run comprehensive integrated regression tests at milestones
+  20, 40, 60, 80 and 99 verified local capabilities, and earlier
+  only when significant cross-cutting risks justify them.
+- Use Windows Debug builds only when runtime verification
+  requires them.
+- Windows Release builds and Release payload verification
+  are deferred until implementation of the complete approved
+  99-capability local application is finished.
+- Do not automatically build Release during development,
+  routine integration, or intermediate milestones.
+- Record deferred Release verification as outstanding,
+  never as passed.
+- Preserve all mandatory acceptance, security, and data
+  integrity requirements.

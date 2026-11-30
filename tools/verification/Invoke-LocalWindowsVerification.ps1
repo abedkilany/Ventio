@@ -368,9 +368,45 @@ function Invoke-LoggedCommand {
     $nativeExit = 1
     Push-Location -LiteralPath $WorkingDirectory
     try {
+        $testNames = @{}
         & $Executable @Arguments 2>&1 |
             Tee-Object -FilePath $logPath -Append |
-            Out-Null
+            ForEach-Object {
+                $line = [string]$_
+                $event = $null
+
+                if ($Parser -eq 'FlutterJson') {
+                    try {
+                        $event = ConvertFrom-Json -InputObject $line -AsHashtable -ErrorAction Stop
+                    } catch {}
+                }
+
+                if ($event -is [System.Collections.IDictionary]) {
+                    switch ($event.type) {
+                        'testStart' {
+                            $testNames[[string]$event.test.id] = $event.test.name
+                        }
+                        'testDone' {
+                            if (-not $event.hidden) {
+                                $result = if ($event.skipped) {
+                                    'SKIP'
+                                } elseif ($event.result -eq 'success') {
+                                    'PASS'
+                                } else {
+                                    'FAIL'
+                                }
+                                Write-Host "[$result] $($testNames[[string]$event.testID])"
+                            }
+                        }
+                        'error' {
+                            Write-Host "[ERROR] $($event.error)"
+                            Write-Host $event.stackTrace
+                        }
+                    }
+                } else {
+                    Write-Host $line
+                }
+            }
         if ($null -ne $LASTEXITCODE) {
             $nativeExit = [int]$LASTEXITCODE
         }

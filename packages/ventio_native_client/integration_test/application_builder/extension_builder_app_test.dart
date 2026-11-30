@@ -209,7 +209,7 @@ void main() {
         isNotNull,
       );
 
-      await _waitForWidget(tester, find.text('Add DocType'));
+      await _waitForWidget(tester, find.byType(ExtensionDetailsPage));
       await _scrollTo(tester, find.text('Add DocType'));
       await tester.tap(find.text('Add DocType'));
       await tester.pumpAndSettle();
@@ -400,7 +400,7 @@ void main() {
         isNotNull,
       );
 
-      await _waitForWidget(tester, find.text('Add DocType'));
+      await _waitForWidget(tester, find.byType(ExtensionDetailsPage));
       await _scrollTo(tester, find.text('Add DocType'));
       await tester.tap(find.text('Add DocType'));
       await tester.pumpAndSettle();
@@ -505,6 +505,7 @@ void main() {
       await tester.tap(find.text('Windows Acceptance'));
       await tester.pumpAndSettle();
       await _waitForWidget(tester, find.text('ACTIVE_LOCAL'));
+      await _scrollTo(tester, find.text('Asset · operational DocType'));
       expect(find.text('Asset · operational DocType'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
@@ -512,6 +513,7 @@ void main() {
       await tester.tap(find.text('Location Catalog'));
       await tester.pumpAndSettle();
       await _waitForWidget(tester, find.text('ACTIVE_LOCAL'));
+      await _scrollTo(tester, find.text('Site · operational DocType'));
       expect(find.text('Site · operational DocType'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
