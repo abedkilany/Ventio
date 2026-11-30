@@ -126,4 +126,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # Windows redirected output may use CP1252; keep diagnostics lossless.
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
     sys.exit(main())

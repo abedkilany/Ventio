@@ -845,7 +845,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         context: context,
         builder: (context) => StatefulBuilder(
           builder: (context, setDialogState) => AlertDialog(
-            title: const Text('Create from application template'),
+            title: const VentioText('native.ui.local_create_from_application_templa'),
             content: SizedBox(
               width: 560,
               child: Column(
@@ -853,7 +853,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                 children: [
                   DropdownButtonFormField<String>(
                     initialValue: selectedTemplate,
-                    decoration: const InputDecoration(labelText: 'Template'),
+                    decoration: InputDecoration(labelText: context.ventioText('native.ui.local_template')),
                     items: [
                       for (final template in templates)
                         DropdownMenuItem(
@@ -866,15 +866,15 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                   ),
                   TextField(
                     controller: displayName,
-                    decoration: const InputDecoration(
-                      labelText: 'Application name',
+                    decoration: InputDecoration(
+                      labelText: context.ventioText('native.ui.local_application_name'),
                     ),
                   ),
                   TextField(
                     controller: moduleId,
-                    decoration: const InputDecoration(
-                      labelText: 'New application ID',
-                      helperText: 'Must be unique and reverse DNS style.',
+                    decoration: InputDecoration(
+                      labelText: context.ventioText('native.ui.local_new_application_id'),
+                      helperText: context.ventioText('native.ui.local_must_be_unique_and'),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -889,7 +889,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
+                child: const VentioText('native.ui.cancel'),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, {
@@ -897,7 +897,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                   'moduleId': moduleId.text.trim(),
                   'displayName': displayName.text.trim(),
                 }),
-                child: const Text('Create editable draft'),
+                child: const VentioText('native.ui.local_create_editable_draft'),
               ),
             ],
           ),
@@ -942,18 +942,18 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         final allowLegacy = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Legacy package has no checksum'),
-            content: const Text(
-              'This older package has no content checksum. Continue only if you trust its source. A SHA-256 checksum can detect content changes, but it does not authenticate who created a package.',
+            title: const VentioText('native.ui.local_legacy_package_has_no'),
+            content: const VentioText(
+              'native.ui.local_this_older_package_has',
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
+                child: const VentioText('native.ui.cancel'),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Review legacy package'),
+                child: const VentioText('native.ui.local_review_legacy_package'),
               ),
             ],
           ),
@@ -1016,7 +1016,12 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                 if (updatePreview.installedVersion case final installedVersion?)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text('Installed version: $installedVersion'),
+                    child: VentioText(
+                      'native.ui.local_installed_version',
+                      params: {
+                        'value1': installedVersion,
+                      },
+                    ),
                   ),
                 const SizedBox(height: 12),
                 Text(
@@ -1074,12 +1079,20 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                     Text('${issue.code}: ${issue.message}'),
                 if (updatePreview.schemaChanges.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  const Text('Migration impact'),
+                  const VentioText('native.ui.local_migration_impact'),
                   for (final entry in updatePreview.schemaChanges.entries)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
-                      child: Text(
-                        '${entry.key}: ${entry.value.currentVersion ?? 'new'} → ${entry.value.nextVersion}; ${entry.value.recordCount} records, ${entry.value.changedRecordCount} changed; ${[...entry.value.addedFields.map((field) => 'add $field'), ...entry.value.renamedFields, ...entry.value.removedFields.map((field) => 'remove $field'), ...entry.value.typeChanges, ...entry.value.constraintChanges].join(', ')}',
+                      child: VentioText(
+                        'native.ui.local_records_changed',
+                        params: {
+                          'value1': entry.key,
+                          'value2': entry.value.currentVersion ?? 'new',
+                          'value3': entry.value.nextVersion,
+                          'value4': entry.value.recordCount,
+                          'value5': entry.value.changedRecordCount,
+                          'value6': [...entry.value.addedFields.map((field) => 'add $field'), ...entry.value.renamedFields, ...entry.value.removedFields.map((field) => 'remove $field'), ...entry.value.typeChanges, ...entry.value.constraintChanges].join(', '),
+                        },
                       ),
                     ),
                 ],
@@ -1655,7 +1668,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
           action: TextButton.icon(
             onPressed: _retryAttachmentCleanup,
             icon: const Icon(Icons.refresh),
-            label: const Text('Retry cleanup'),
+            label: const VentioText('native.ui.local_retry_cleanup'),
           ),
         ),
       if (!widget.standaloneMode && _queueRecoveryWarning != null)
@@ -1706,22 +1719,22 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
     final destination = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Create local backup'),
+        title: const VentioText('native.ui.local_create_local_backup'),
         content: SizedBox(
           width: 520,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Choose an existing local folder outside Ventio application data. The backup includes local applications, records, attachments and a verification manifest. Owner credentials are excluded.',
+              const VentioText(
+                'native.ui.local_choose_an_existing_local',
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: controller,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  labelText: 'Destination folder path',
+                decoration: InputDecoration(
+                  labelText: context.ventioText('native.ui.local_destination_folder_path'),
                   hintText: r'C:\Users\you\Documents',
                 ),
               ),
@@ -1731,11 +1744,11 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
+            child: const VentioText('native.ui.cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, controller.text),
-            child: const Text('Create and verify'),
+            child: const VentioText('native.ui.local_create_and_verify'),
           ),
         ],
       ),
@@ -1764,22 +1777,22 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
     final backupPath = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Restore local backup'),
+        title: const VentioText('native.ui.local_restore_local_backup'),
         content: SizedBox(
           width: 520,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Restoration runs before workspace databases open. Choose the verified backup folder; close every Ventio window before using the startup command.',
+              const VentioText(
+                'native.ui.local_restoration_runs_before_worksp',
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: controller,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  labelText: 'Backup folder path',
+                decoration: InputDecoration(
+                  labelText: context.ventioText('native.ui.local_backup_folder_path'),
                   hintText: r'C:\Users\you\Documents\VentioBackup_…',
                 ),
               ),
@@ -1789,11 +1802,11 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
+            child: const VentioText('native.ui.cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, controller.text),
-            child: const Text('Verify backup'),
+            child: const VentioText('native.ui.local_verify_backup'),
           ),
         ],
       ),
@@ -1811,14 +1824,19 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Backup verified'),
+          title: const VentioText('native.ui.local_backup_verified'),
           content: SelectableText(
-            'Close all Ventio windows, then run this command from the folder containing ventio_native_client.exe:\n\n$command\n\nThe app verifies the backup again and restores both local databases before opening them. Your local owner credentials must be set again after restore.',
+            context.ventioText(
+              'native.ui.local_close_all_ventio_windows',
+              params: {
+                'value1': command,
+              },
+            ),
           ),
           actions: [
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Done'),
+              child: const VentioText('native.ui.done'),
             ),
           ],
         ),
@@ -1849,7 +1867,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
           OutlinedButton.icon(
             onPressed: _createFromTemplate,
             icon: const Icon(Icons.dashboard_customize_outlined),
-            label: const Text('Start from template'),
+            label: const VentioText('native.ui.local_start_from_template'),
           ),
           OutlinedButton.icon(
             onPressed: _installBundle,

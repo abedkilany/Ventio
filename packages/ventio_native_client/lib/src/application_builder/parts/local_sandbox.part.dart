@@ -48,18 +48,18 @@ class _LocalSandboxPageState extends State<LocalSandboxPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Reset sandbox?'),
-        content: const Text(
-          'This permanently deletes the sandbox application data, records, queue and files, then creates a new empty sandbox.',
+        title: const VentioText('native.ui.local_reset_sandbox'),
+        content: const VentioText(
+          'native.ui.local_this_permanently_deletes_the',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const VentioText('native.ui.cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Reset sandbox'),
+            child: const VentioText('native.ui.local_reset_sandbox_2'),
           ),
         ],
       ),
@@ -91,18 +91,18 @@ class _LocalSandboxPageState extends State<LocalSandboxPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete sandbox?'),
-        content: const Text(
-          'All sandbox data, application packages, records, queue entries and files will be permanently deleted.',
+        title: const VentioText('native.ui.local_delete_sandbox'),
+        content: const VentioText(
+          'native.ui.local_all_sandbox_data_application',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const VentioText('native.ui.cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete sandbox'),
+            child: const VentioText('native.ui.local_delete_sandbox_2'),
           ),
         ],
       ),
@@ -136,15 +136,15 @@ class _LocalSandboxPageState extends State<LocalSandboxPage> {
     final session = _session;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Disposable sandbox'),
+        title: const VentioText('native.ui.local_disposable_sandbox'),
         actions: [
           IconButton(
-            tooltip: 'Reset sandbox',
+            tooltip: context.ventioText('native.ui.local_reset_sandbox_2'),
             onPressed: _busy || session == null ? null : _reset,
             icon: const Icon(Icons.restart_alt),
           ),
           IconButton(
-            tooltip: 'Delete sandbox and close',
+            tooltip: context.ventioText('native.ui.local_delete_sandbox_and_close'),
             onPressed: _busy || session == null ? null : _deleteAndClose,
             icon: const Icon(Icons.delete_outline),
           ),
