@@ -1,0 +1,101 @@
+name: Windows Cloud Verification through S036
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Select verification scope
+        type: choice
+        options: [preflight, single-test, test-file, test-directory, unit-widget, sqlite-integration, builder-integration, core, analyze, format-check, full-regression]
+        default: preflight
+      test_path:
+        description: Relative Native Client test path
+        type: string
+        required: false
+      test_name:
+        description: Plain test name for single-test
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-cloud-verification-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      RUN_WINDOWS_ACCEPTANCE: ${{ inputs.operation != 'preflight' }}
+      VENTIO_OPERATION: ${{ inputs.operation }}
+      VENTIO_TEST_PATH: ${{ inputs.test_path }}
+      VENTIO_TEST_NAME: ${{ inputs.test_name }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Set up Flutter 3.44.1 and Dart 3.12.1
+        uses: subosito/flutter-action@v2.15.0
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+      - name: Confirm hosted Windows toolchain
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          flutter --version --machine
+          dart --version
+          if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw "Expected Windows x64 runner; got $env:PROCESSOR_ARCHITECTURE" }
+      - name: Prepare Native Client Windows runner
+        if: env.RUN_WINDOWS_ACCEPTANCE == 'true'
+        run: ./scripts/prepare_native_client_platforms.ps1
+      - name: Set isolated evidence directory
+        if: env.RUN_WINDOWS_ACCEPTANCE == 'true'
+        run: |
+          $evidence = Join-Path $env:RUNNER_TEMP "ventio-windows-evidence-$env:GITHUB_RUN_ID"
+          "VENTIO_WINDOWS_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          New-Item -ItemType Directory -Path $evidence -Force | Out-Null
+          @(
+            "workflowRun=$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID",
+            "testedCommit=$(git rev-parse HEAD)",
+            "workflowRef=$env:GITHUB_REF",
+            "runnerImage=$env:ImageOS $env:ImageVersion"
+          ) | Set-Content -LiteralPath (Join-Path $evidence 'run-metadata.txt')
+      - name: Resolve pinned Flutter dependencies
+        if: env.RUN_WINDOWS_ACCEPTANCE == 'true'
+        working-directory: packages/ventio_native_client
+        run: flutter pub get --enforce-lockfile
+      - name: Run focused Windows cloud acceptance
+        if: env.RUN_WINDOWS_ACCEPTANCE == 'true'
+        run: |
+          $options = @{
+            Operation = $env:VENTIO_OPERATION
+            EvidenceRoot = $env:VENTIO_WINDOWS_EVIDENCE
+          }
+          if ($env:VENTIO_TEST_PATH) { $options.TestPath = $env:VENTIO_TEST_PATH }
+          if ($env:VENTIO_TEST_NAME) { $options.TestName = $env:VENTIO_TEST_NAME }
+          ./tools/verification/Invoke-LocalWindowsVerification.ps1 @options
+      - name: Collect verification evidence
+        if: ${{ always() && env.RUN_WINDOWS_ACCEPTANCE == 'true' }}
+        run: |
+          $bundle = Join-Path $env:RUNNER_TEMP "ventio-windows-artifacts-$env:GITHUB_RUN_ID"
+          New-Item -ItemType Directory -Path $bundle -Force | Out-Null
+          if ($env:VENTIO_WINDOWS_EVIDENCE -and (Test-Path $env:VENTIO_WINDOWS_EVIDENCE)) {
+            Copy-Item $env:VENTIO_WINDOWS_EVIDENCE (Join-Path $bundle 'evidence') -Recurse -Force
+          }
+          "VENTIO_WINDOWS_ARTIFACT_BUNDLE=$bundle" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Upload evidence
+        if: ${{ always() && env.RUN_WINDOWS_ACCEPTANCE == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ventio-windows-verification-${{ github.run_id }}
+          path: ${{ runner.temp }}/ventio-windows-artifacts-${{ github.run_id }}
+          if-no-files-found: error
+          retention-days: 30
