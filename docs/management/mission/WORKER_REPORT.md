@@ -1,18 +1,18 @@
 # Worker report — R003-CENTRAL
 
-C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5 checkpoints and D-004 corrective work are preserved. Current status: C1–C2 and portions of C3–C5 have independent owners; D-005 now authorizes dependency-first completion of the unresolved schema-read and record-data ports and their consumers. No R003 architectural completion or runtime acceptance is claimed.
+C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5 checkpoints and D-004 corrective work are preserved. Current status: PAUSED — D-005 partial handoff. Schema/record ports, get/list record reads, numbering, and relationship ownership are delivered; mandatory create/update/hierarchy and lifecycle activate/install/update/rollback/saveDocType use-case ownership remains incomplete. No R003 completion or runtime acceptance is claimed.
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-11-30T23:33:41+02:00
-- Status: ACTIVE — D-005 dependency-first completion
-- Current unit: D-005.5 relationship owner delivered; rich CRUD/lifecycle ownership incomplete
-- Next action: extract schema-aware create/update/list/hierarchy and lifecycle activate/install/update/rollback/saveDocType owners, or report exact incomplete boundary at handoff; verification remains NOT_RUN
+- Last worker update: 2026-11-30T23:36:41+02:00
+- Status: PAUSED — D-005 partial handoff; C3/C4 exit conditions incomplete
+- Current unit: D-005.6 record listing owner delivered; remaining C3/C4 use-case owners incomplete
+- Next action: continue typed transaction-preserving extraction of create/update/hierarchy and lifecycle install/update/rollback use cases; no architectural blocker identified, implementation remains incomplete; verification remains NOT_RUN
 - Work baseline: 117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e
 - Work branch: codex/refactoring-r003
-- Local SHA: 0d8f7cb3fc7eb053aab14ea079f4f65fefb5ec5f (relationship repository checkpoint)
-- Remote work SHA: 0d8f7cb3fc7eb053aab14ea079f4f65fefb5ec5f (relationship repository pushed)
-- Latest report head observed by worker before this update: f2d701d (numbering report checkpoint)
+- Local SHA: 50c80a02a1aa751c98949808258f1388672d03b9 (C4 handoff map checkpoint)
+- Remote work SHA: 50c80a02a1aa751c98949808258f1388672d03b9 (C4 handoff map pushed)
+- Latest report head observed by worker before this update: 5af4b95 (relationship report checkpoint)
 - Verification: NOT_RUN
 
 ## Units
@@ -93,3 +93,8 @@ C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e6
 | 2026-11-30T23:27:13+02:00 | D-005.4 numbering owner delivered | `LocalNumberingRepository` is now the concrete `LocalNumberingPort` owner. Allocation and reclaim receive the existing transaction; public reset keeps its permission gate and retrying write boundary; preview keeps its direct executor read and does not advance counters. Facade reset/preview and transaction-bound consumers route through the port. Work checkpoint `7ca362e9d18044c5b5227708bd5b373f136d4c19` pushed. Existing `stage014_numbering_test.dart` assertions retained, NOT_RUN. Relationship owner and dependent CRUD/lifecycle composition remain incomplete. No verification was executed.
 
 | 2026-11-30T23:33:41+02:00 | D-005.5 relationship owner delivered; remaining dependent ownership tracked | `LocalRelationshipRepository` now owns declaration parsing/validation, relationship list/link operations, target lookup, and restrict/cascade policy. Public facade methods forward to it; lifecycle validation and record deletion use the typed port. `LocalRelationshipDefinition` has one canonical model and the old import path re-exports it. DDL/identity migration callbacks remain in the existing open/upgrade library. Work checkpoint `0d8f7cb3fc7eb053aab14ea079f4f65fefb5ec5f` pushed. Existing relationship and migration assertions are preserved; NOT_RUN. Rich CRUD/hierarchy and lifecycle activate/install/update/rollback/saveDocType owners remain incomplete; C5 composition remains as delivered under L18. No verification was executed.
+
+| 2026-11-30T23:36:41+02:00 | D-005 partial handoff recorded | Pushed `c029bc84f0631871907c94cd38d609a92ad0c426` for independent schema-aware `listRecords` ownership and `50c80a02a1aa751c98949808258f1388672d03b9` to reconcile C4 dependency status and map L18 C5 disposition. Latest work ref observed equals `50c80a0...`; latest directives remain D-005/L15–L18, with no new directive. Implemented owners: schema effective lookup; record executor-scoped reads/decoding/child IDs/migration writes/get/list; numbering; relationships; C5 startup composition. Incomplete mandatory owners: record create/update/hierarchy and lifecycle activate/install/update/rollback/saveDocType; B01/B02 remain IN PROGRESS. No architectural blocker is claimed. All verification remains NOT_RUN; no test, analyzer, format, build, workflow, or Actions command was run during this D-005 continuation. No merge/main/R004 actions. Resume implementation from `50c80a02a1aa751c98949808258f1388672d03b9`; prior checkpoints, including `092e13b5f4836a8390e282327e9e1752496ed30a`, are preserved.
+
+| 2026-11-30T23:36:41+02:00 | R003-D005-B01 | IN PROGRESS | Schema-read and record-data prerequisite owners are implemented and consumed; lifecycle activate/install/update/rollback/saveDocType orchestration remains on the existing facade/parts and lacks the mandatory independent use-case owner. Map: `C3_LIFECYCLE_SOURCE_MAP.md`; assertions listed in the prior B01 entry remain NOT_RUN. No architectural blocker identified. |
+| 2026-11-30T23:36:41+02:00 | R003-D005-B02 | IN PROGRESS | `getRecord` and `listRecords`, numbering, and relationship owners are now delivered; `createRecord`, `updateRecord`, and hierarchy query/validation ownership remain incomplete. Map: `C4_RECORDS_SOURCE_MAP.md`; existing assertions remain NOT_RUN. No architectural blocker identified. |
