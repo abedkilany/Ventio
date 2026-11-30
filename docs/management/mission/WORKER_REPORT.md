@@ -44,3 +44,13 @@ Pending worker delivery.
 
 ## Activity history
 - 2026-12-01T00:35:47+02:00 — Completed C0 source mapping. Re-read remote D-001 at SHA `301f97ad59882a711d580210dc92fc8fa52933c2`; proceeding to C1. C0 was read-only. Verification NOT_RUN.
+
+## C1/C2 checkpoint — 2026-12-01T00:38:03+02:00
+- Re-read remote D-001 and DECISION_LOG.md at report SHA `4cbb3bbe2093ce63e19f2e2781781e7d7ca507fd`; no new directive. D-001 remains ACKNOWLEDGED.
+- Implementation checkpoint `da28cf0` pushed to `codex/refactoring-r004-recovery` from exact assigned baseline. Added typed `LocalAttachmentRecordAccess` and `LocalStoreAttachmentRecordAccess` adapter for owner/permission/current-record/delete/active-record/workspace-snapshot operations; backup still takes workspace snapshot lock before attachment snapshot lock. No LocalExtensionStore facade edits.
+- Isolated separately committed record/attachment delete intent and recovery transitions in `LocalRecordDeletionRecovery`; preserved `AttachmentCleanupPendingException` at its old service import path by forwarding export. Added a negative scope assertion to the existing service test. Existing assertions unchanged.
+- Changed paths: `lib/src/platform/attachments/local_attachment_record_access.dart`, `local_attachment_exceptions.dart`, `local_record_deletion_recovery.dart`, `local_record_attachment_service.dart`; `lib/src/platform/backup/local_workspace_backup_service.dart`; `test/platform/attachments/local_record_attachment_service_test.dart`.
+- Verification NOT_RUN. No tests, analyzers, verification format checks, builds, verification scripts or Actions executed. Next: isolate restore journal recovery internals and add/update preservation coverage as needed.
+
+## Activity history
+- 2026-12-01T00:38:03+02:00 — C1 typed adapter and attachment delete recovery checkpoint pushed at `da28cf0`; re-read D-001 at report SHA `4cbb3bbe2093ce63e19f2e2781781e7d7ca507fd`; proceeding to workspace restore recovery internals. Verification NOT_RUN.
