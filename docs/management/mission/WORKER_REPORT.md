@@ -4,15 +4,15 @@ C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-11-30T23:36:41+02:00
+- Last worker update: 2026-11-30T23:45:10+02:00
 - Status: PAUSED — D-005 partial handoff; C3/C4 exit conditions incomplete
-- Current unit: D-005.6 record listing owner delivered; remaining C3/C4 use-case owners incomplete
-- Next action: continue typed transaction-preserving extraction of create/update/hierarchy and lifecycle install/update/rollback use cases; no architectural blocker identified, implementation remains incomplete; verification remains NOT_RUN
+- Current unit: D-005.7 record operations and activation owners delivered; install/update/rollback/saveDocType remain incomplete
+- Next action: continue typed transaction-preserving extraction of lifecycle install/update/rollback/saveDocType; no architectural blocker identified, implementation remains incomplete; verification remains NOT_RUN
 - Work baseline: 117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e
 - Work branch: codex/refactoring-r003
-- Local SHA: 50c80a02a1aa751c98949808258f1388672d03b9 (C4 handoff map checkpoint)
-- Remote work SHA: 50c80a02a1aa751c98949808258f1388672d03b9 (C4 handoff map pushed)
-- Latest report head observed by worker before this update: 5af4b95 (relationship report checkpoint)
+- Local SHA: 0f08964e847a50f009e3e1837598d82b6f886a53 (record use cases and activation owner checkpoint)
+- Remote work SHA: 0f08964e847a50f009e3e1837598d82b6f886a53 (record use cases and activation owner pushed)
+- Latest report head observed by worker before this update: 6d58874 (D-005 partial handoff report)
 - Verification: NOT_RUN
 
 ## Units
@@ -98,3 +98,8 @@ C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e6
 
 | 2026-11-30T23:36:41+02:00 | R003-D005-B01 | IN PROGRESS | Schema-read and record-data prerequisite owners are implemented and consumed; lifecycle activate/install/update/rollback/saveDocType orchestration remains on the existing facade/parts and lacks the mandatory independent use-case owner. Map: `C3_LIFECYCLE_SOURCE_MAP.md`; assertions listed in the prior B01 entry remain NOT_RUN. No architectural blocker identified. |
 | 2026-11-30T23:36:41+02:00 | R003-D005-B02 | IN PROGRESS | `getRecord` and `listRecords`, numbering, and relationship owners are now delivered; `createRecord`, `updateRecord`, and hierarchy query/validation ownership remain incomplete. Map: `C4_RECORDS_SOURCE_MAP.md`; existing assertions remain NOT_RUN. No architectural blocker identified. |
+
+| 2026-11-30T23:45:10+02:00 | D-005.7 record use-case and activation owners delivered; mission remains incomplete | Pushed `0f08964e847a50f009e3e1837598d82b6f886a53`. `LocalRecordRepository` now owns create/update, list/get and hierarchy record use cases plus executor-scoped references/unique/hierarchy validation. Separate `LocalRecordOperationsPort` keeps transaction-opening use cases out of the narrow `LocalRecordDataPort`; one repository instance is wired once to both typed roles. `LocalApplicationLifecycleRepository` now owns activation and composes catalog, record and numbering validators through the existing transaction. Existing record/lifecycle assertions are retained and NOT_RUN. Still incomplete: independent lifecycle ownership of `installBundle`, `installLocalPackage`, `rollbackLocalExtensionUpdate`, and `saveDocType`; no architectural blocker is identified, but R003 C3/C4 exit conditions are not satisfied. No verification was run. Preserve resume/rollback checkpoints `092e13b...`, `c7d9fe8`, `39d9d32`, `7ca362e`, `0d8f7cb`, `c029bc8`, `2a02e62`, `50c80a0`, and `0f08964`; no reset/rebase/merge/main/R004 actions.
+
+| 2026-11-30T23:45:10+02:00 | R003-D005-B01 | IN PROGRESS | Activation now has an independent transaction owner with typed catalog/record/numbering dependencies. `installBundle`, `installLocalPackage`, `rollbackLocalExtensionUpdate`, and `saveDocType` remain in existing facade parts and still lack independent lifecycle/schema use-case ownership. Existing installation/update/rollback/migration assertions are preserved, NOT_RUN. |
+| 2026-11-30T23:45:10+02:00 | R003-D005-B02 | PARTIALLY RESOLVED / IN PROGRESS | `createRecord`, `updateRecord`, `getRecord`, `listRecords`, hierarchy read/validation, numbering and relationships now have independent owners. Host-coupled pending/amendment/deletion/receipt projections remain on facade as permitted. Review remaining method ownership against C4 source map; all assertions NOT_RUN. |
