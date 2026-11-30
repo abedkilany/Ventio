@@ -1,5 +1,6 @@
 part of '../local_extension_store.dart';
 
+extension _LocalStoreRecordOperations on LocalExtensionStore {
   Map<String, dynamic> defaultValuesForNewRecord(DocTypeDefinition definition) {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.read');
@@ -995,4 +996,4 @@ part of '../local_extension_store.dart';
       writableFields: record.writableFields,
     );
   }
-
+}

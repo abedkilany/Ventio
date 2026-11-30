@@ -1,5 +1,6 @@
 part of '../local_extension_store.dart';
 
+extension _LocalStoreLifecycleOperations on LocalExtensionStore {
   Future<void> installLocalPackage(
     Map<String, dynamic> source, {
     bool allowLegacyWithoutChecksum = false,
@@ -1280,4 +1281,4 @@ part of '../local_extension_store.dart';
       );
     }
   }
-
+}

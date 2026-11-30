@@ -1,5 +1,6 @@
 part of '../local_extension_store.dart';
 
+extension _LocalStoreIdentityOperations on LocalExtensionStore {
   /// Returns the one local workspace and its owner, if initial setup finished.
   /// The password verifier is intentionally never exposed by this projection.
   Future<LocalWorkspaceInfo?> getLocalWorkspaceInfo() async {
@@ -455,4 +456,4 @@ part of '../local_extension_store.dart';
       );
     });
   }
-
+}

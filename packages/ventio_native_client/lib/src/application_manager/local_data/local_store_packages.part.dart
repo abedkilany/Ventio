@@ -1,5 +1,6 @@
 part of '../local_extension_store.dart';
 
+extension _LocalStorePackageMetadataOperations on LocalExtensionStore {
   Future<Map<String, dynamic>> exportLocalPackage(String moduleId) async {
     final payload = (await exportBundle(moduleId)).toJson();
     final digest = sha256
@@ -43,4 +44,4 @@ part of '../local_extension_store.dart';
     }
     return ExtensionBundle.fromJson(payload);
   }
-
+}
