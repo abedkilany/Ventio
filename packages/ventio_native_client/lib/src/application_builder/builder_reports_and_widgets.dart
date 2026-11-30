@@ -630,7 +630,7 @@ class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
                       'native.ui.stable_namespaced_id_it_cannot_be_changed_later',
                     ),
                   ),
-                  validator: (value) => _identifierError(
+                  validator: (value) => builderIdentifierError(
                     value,
                     RegExp(r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$'),
                     'Use lowercase words separated by dots, such as com.example.assets.',
@@ -642,7 +642,7 @@ class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
                   decoration: InputDecoration(
                     labelText: context.ventioText('native.ui.display_name'),
                   ),
-                  validator: (value) => _requiredText(value, 'Enter a name.'),
+                  validator: (value) => builderRequiredText(value, 'Enter a name.'),
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
@@ -1137,15 +1137,15 @@ class BuilderStateCard extends StatelessWidget {
 String builderMessageNamespace(String moduleId) =>
     'extension.${moduleId.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}';
 
-String? _requiredText(String? value, String error) =>
+String? builderRequiredText(String? value, String error) =>
     (value == null || value.trim().isEmpty) ? error : null;
 
-String? _identifierError(String? value, RegExp pattern, String message) {
+String? builderIdentifierError(String? value, RegExp pattern, String message) {
   final raw = value?.trim() ?? '';
   return pattern.hasMatch(raw) ? null : message;
 }
 
-String? _docTypeIdentifierError(String? value) => _identifierError(
+String? builderDocTypeIdentifierError(String? value) => builderIdentifierError(
   value,
   RegExp(r'^[A-Z][A-Za-z0-9_]*$'),
   'Use an identifier such as Asset or AssetAssignment.',
@@ -1186,4 +1186,4 @@ String builderDependencyVersionRange(MapEntry<String, String> dependency) {
   return '>=${dependency.value}, <$upperBound';
 }
 
-final RegExp _enumValue = RegExp(r'^[a-z][a-z0-9_]*$');
+final RegExp builderEnumValue = RegExp(r'^[a-z][a-z0-9_]*$');
