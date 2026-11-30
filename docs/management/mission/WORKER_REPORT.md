@@ -4,14 +4,14 @@ C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-11-30T23:45:10+02:00
+- Last worker update: 2026-11-30T23:47:23+02:00
 - Status: PAUSED — D-005 partial handoff; C3/C4 exit conditions incomplete
 - Current unit: D-005.7 record operations and activation owners delivered; install/update/rollback/saveDocType remain incomplete
 - Next action: continue typed transaction-preserving extraction of lifecycle install/update/rollback/saveDocType; no architectural blocker identified, implementation remains incomplete; verification remains NOT_RUN
 - Work baseline: 117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e
 - Work branch: codex/refactoring-r003
-- Local SHA: 0f08964e847a50f009e3e1837598d82b6f886a53 (record use cases and activation owner checkpoint)
-- Remote work SHA: 0f08964e847a50f009e3e1837598d82b6f886a53 (record use cases and activation owner pushed)
+- Local SHA: 1de513d95a6cf8bc91d7cd3e4ac95a06261e6e77 (latest C3/C4 source-map checkpoint)
+- Remote work SHA: 1de513d95a6cf8bc91d7cd3e4ac95a06261e6e77 (latest C3/C4 source-map checkpoint pushed)
 - Latest report head observed by worker before this update: 6d58874 (D-005 partial handoff report)
 - Verification: NOT_RUN
 
@@ -103,3 +103,5 @@ C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e6
 
 | 2026-11-30T23:45:10+02:00 | R003-D005-B01 | IN PROGRESS | Activation now has an independent transaction owner with typed catalog/record/numbering dependencies. `installBundle`, `installLocalPackage`, `rollbackLocalExtensionUpdate`, and `saveDocType` remain in existing facade parts and still lack independent lifecycle/schema use-case ownership. Existing installation/update/rollback/migration assertions are preserved, NOT_RUN. |
 | 2026-11-30T23:45:10+02:00 | R003-D005-B02 | PARTIALLY RESOLVED / IN PROGRESS | `createRecord`, `updateRecord`, `getRecord`, `listRecords`, hierarchy read/validation, numbering and relationships now have independent owners. Host-coupled pending/amendment/deletion/receipt projections remain on facade as permitted. Review remaining method ownership against C4 source map; all assertions NOT_RUN. |
+
+| 2026-11-30T23:47:23+02:00 | C3/C4 handoff maps reconciled | Pushed source-map correction `1de513d95a6cf8bc91d7cd3e4ac95a06261e6e77`, distinguishing the earlier `50c80a0` handoff status from the later `0f08964` record-use-case and activation owners. Latest directives remain D-005 and L15–L18. Current work branch is `1de513d...`; report branch update is independent. Verification NOT_RUN. R003 remains incomplete pending lifecycle ownership of install/package install, update/recovery/rollback, and saveDocType.
