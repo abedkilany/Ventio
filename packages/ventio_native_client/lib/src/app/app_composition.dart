@@ -66,7 +66,7 @@ class LocalApplicationComposition {
       factory: databaseFactoryForCurrentPlatform(),
     );
     await restoreService.recoverInterrupted(supportDirectory: supportDirectory);
-    final restorePath = _restoreBackupArgument(args);
+    final restorePath = parseLocalRestoreArgument(args);
     if (restorePath != null && args.contains('--host-setup')) {
       throw ArgumentError('Local restore cannot start the Host setup workflow.');
     }
@@ -102,7 +102,7 @@ class LocalApplicationComposition {
   }
 }
 
-String? _restoreBackupArgument(List<String> args) {
+String? parseLocalRestoreArgument(List<String> args) {
   for (var index = 0; index < args.length; index++) {
     final argument = args[index];
     if (argument.startsWith('--restore-local-backup=')) {
