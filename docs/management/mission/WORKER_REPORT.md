@@ -4,15 +4,15 @@ C0 delivered and approved; D-003 acknowledged. C1–C5 work checkpoints were pus
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-11-30T22:44:02+02:00
+- Last worker update: 2026-11-30T22:51:25+02:00
 - Status: ACTIVE — D-004 corrective completion
-- Current unit: C3 schema/lifecycle independent repositories
-- Next action: repair moved instance method ownership, then complete A-002 libraries C1–C5 in sequence
+- Current unit: C4 independent record/numbering/relationship ownership and C5 startup composition
+- Next action: continue C4 extraction where transaction/auth boundaries are preservable; finish C3 install/update/rollback ownership; record exact unresolved boundaries if they cannot be safely extracted
 - Work baseline: 117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e
 - Work branch: codex/refactoring-r003
-- Local SHA: e003338e6c122ff597d293dae16250c0882a94e8 (C3 schema and lifecycle repository checkpoint)
-- Remote work SHA: e003338e6c122ff597d293dae16250c0882a94e8 (C3 schema and lifecycle state owners pushed)
-- Latest report head observed by worker before this update: 1ad988abdb205efdaaea10c7fccd52994ff43f29
+- Local SHA: 0a4635f9c9e997cc1c944b35a4efc48b1b2fb2d1 (C5 startup composition checkpoint)
+- Remote work SHA: 0a4635f9c9e997cc1c944b35a4efc48b1b2fb2d1 (startup lock/restore/concurrent-open composition pushed)
+- Latest report head observed by worker before this update: 70337c7 (D-004 acknowledgement pushed)
 - Verification: NOT_RUN
 
 ## Units
@@ -27,7 +27,9 @@ C0 delivered and approved; D-003 acknowledged. C1–C5 work checkpoints were pus
 
 | C1 | CORRECTIVE DELIVERED | Canonical transaction boundary at `f9f9a98`; same connection, exact queue/retry/close semantics; no verification. |
 | C2 | CORRECTIVE DELIVERED | Canonical identity/catalog modules and facade forwarding at `2f52d05`; tests NOT_RUN. |
-| C3–C5 | CORRECTIVE ACTIVE | Continue sequentially; no routine approvals; tests NOT_RUN. |
+| C3 | CORRECTIVE ACTIVE | Independent schema validation/history and disable/uninstall owners delivered; install/activation/update/rollback transaction remains in facade pending dependent owners; NOT_RUN. |
+| C4 | CORRECTIVE ACTIVE | Canonical record DTOs and three independent read operations delivered at `414b179`; rich CRUD, numbering and relationships remain in facade library parts pending typed repository ownership; NOT_RUN. |
+| C5 | CORRECTIVE ACTIVE | Canonical store factory and `src/app/app_composition.dart` startup lifecycle delivered at `0a4635f`; widget lifecycle remains in main; NOT_RUN. |
 
 ## Directive acknowledgements (append)
 | ID | Observed SHA | Time | Disposition | Effect |
@@ -79,3 +81,4 @@ C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e6
 
 | 2026-11-30T22:44:02+02:00 | C3 repository checkpoint advanced | Pushed `e003338e6c122ff597d293dae16250c0882a94e8`: schema migration-history read/validation DTO owner and independent application lifecycle repository for disable/uninstall, with facade forwarding. SQL column sets, auth-before-transaction and retry boundaries remain mapped in `C3_LIFECYCLE_SOURCE_MAP.md`. Activation and install/update/rollback remain coupled to record/schema/relationship/numbering validation and are being extracted through typed ports. Tests preserved, NOT_RUN. Latest D-004/L10–L14 still binding; report directives fetched at `3467040`. |
 | 2026-11-30T22:47:02+02:00 | D-004 directives refreshed; C4 underway | Fetched remote report head `37b6406c8c6b9474f04928d9a84e43ac39063bd8`; D-004 and L10–L14 unchanged. D-004 acknowledged above. Current work adds independent C4 record data ownership and typed schema/record transaction-scoped collaboration; verification NOT_RUN. Next: complete C4 ownership/source map and C5 composition, with sequential pushed checkpoints and separate report commits. |
+| 2026-11-30T22:51:25+02:00 | C4 record reads and C5 composition checkpoints | Pushed `414b179` with canonical record DTOs, three independent read methods, facade re-exports/forwards, and exact read SQL/gate map. Pushed `0a4635f` with typed runtime and composition owning support path, process lock, restore recovery/restore, mode, concurrent opens and ready event; `main.dart` retains diagnostics/UI binding and widget composition. Latest directives and decision log were refreshed at the checkpoint boundary; D-004/L10–L14 unchanged. No tests or verification executed. C4 rich CRUD, numbering/relationships and C3 lifecycle install/update/rollback still require independent ownership; continue within transaction-preservation constraints. |
