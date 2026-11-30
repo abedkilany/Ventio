@@ -4,15 +4,15 @@ C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-11-30T23:03:49+02:00
+- Last worker update: 2026-11-30T23:10:11+02:00
 - Status: ACTIVE — D-005 dependency-first completion
-- Current unit: D-005.1 executor-scoped effective schema read port
-- Next action: fix `LocalRecordRepository.countRecords` via the callback executor, then implement schema-read port owner and wire current consumers; verification remains NOT_RUN
+- Current unit: D-005.3 record-data port and its direct consumers
+- Next action: implement executor-scoped raw/typed record and migration/child transformation ownership, then wire numbering, relationships and lifecycle; verification remains NOT_RUN
 - Work baseline: 117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e
 - Work branch: codex/refactoring-r003
-- Local SHA: 092e13b5f4836a8390e282327e9e1752496ed30a (C3/C4 remaining boundaries mapped)
-- Remote work SHA: 092e13b5f4836a8390e282327e9e1752496ed30a (all corrective checkpoints through source-boundary map pushed)
-- Latest report head observed by worker before this update: 61c09b4 (D-005 and L15–L18)
+- Local SHA: c7d9fe848dbcf015a3a1ee2c4bf6e71858a657da (effective schema-read port checkpoint)
+- Remote work SHA: c7d9fe848dbcf015a3a1ee2c4bf6e71858a657da (schema read owner and consumers pushed)
+- Latest report head observed by worker before this update: 5e816e2 (D-005 acknowledgment pushed after report fast-forward)
 - Verification: NOT_RUN
 
 ## Units
@@ -27,8 +27,8 @@ C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5
 
 | C1 | CORRECTIVE DELIVERED | Canonical transaction boundary at `f9f9a98`; same connection, exact queue/retry/close semantics; no verification. |
 | C2 | CORRECTIVE DELIVERED | Canonical identity/catalog modules and facade forwarding at `2f52d05`; tests NOT_RUN. |
-| C3 | ACTIVE — D-005 | Schema validation/history and disable/uninstall owners delivered; lifecycle transaction consumer extraction depends on D-005 ports and is now in authorized sequence. See `C3_LIFECYCLE_SOURCE_MAP.md`; NOT_RUN. |
-| C4 | ACTIVE — D-005 | Canonical DTO/read owner and package metadata repo delivered. Rich CRUD, hierarchy, numbering and relationship consumers are next after ports; see `C4_RECORDS_SOURCE_MAP.md`; NOT_RUN. |
+| C3 | ACTIVE — D-005 | `LocalSchemaReadPort` now has a concrete effective metadata/customization owner and existing consumers routed through it at `c7d9fe8`; install/update/rollback orchestrators remain. See `C3_LIFECYCLE_SOURCE_MAP.md`; NOT_RUN. |
+| C4 | ACTIVE — D-005 | Canonical DTO/read owner and package metadata repo delivered. `countRecords` fixed; `LocalRecordDataPort`, migration/child transforms, rich CRUD, hierarchy, numbering and relationship consumers remain next; see `C4_RECORDS_SOURCE_MAP.md`; NOT_RUN. |
 | C5 | DELIVERED — SOURCE ONLY | Canonical store factory and `src/app/app_composition.dart` startup composition delivered at `0a4635f`; UI widget lifecycle/routes remain in main as directed by L18; restore argument test source at `b2f3681`, NOT_RUN. |
 
 ## Directive acknowledgements (append)
@@ -87,3 +87,4 @@ C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e6
 | 2026-11-30T22:51:25+02:00 | C4 record reads and C5 composition checkpoints | Pushed `414b179` with canonical record DTOs, three independent read methods, facade re-exports/forwards, and exact read SQL/gate map. Pushed `0a4635f` with typed runtime and composition owning support path, process lock, restore recovery/restore, mode, concurrent opens and ready event; `main.dart` retains diagnostics/UI binding and widget composition. Latest directives and decision log were refreshed at the checkpoint boundary; D-004/L10–L14 unchanged. No tests or verification executed. C4 rich CRUD, numbering/relationships and C3 lifecycle install/update/rollback still require independent ownership; continue within transaction-preservation constraints. |
 | 2026-11-30T22:56:06+02:00 | C4 package metadata and C3/C4 boundary handoff | Pushed `5cbf5e5` with independent package digest/seal/parse owner; old facade API retained, existing package integrity assertions preserved and NOT_RUN. Pushed `092e13b5f4836a8390e282327e9e1752496ed30a` with exact remaining C3/C4 method dependencies, SQL/data ownership, transaction/auth constraints and mapped assertions. No tests, analyzers, format checks, builds or workflows executed during D-004 corrective work. Mission remains incomplete: neutral transaction-scoped `LocalSchemaReadPort` and `LocalRecordDataPort` are not yet implemented/consumed; record CRUD, numbering, relationships, and lifecycle install/update/rollback remain in the facade. Status PAUSED for a precise Lead handoff; no R004 or merge. |
 | 2026-11-30T23:03:49+02:00 | D-005 received and acknowledged; dependency-first work resumed | Fetched report branch at `61c09b4`, read D-005 and R003-L15–L18, fetched work ref and verified exact resume SHA `092e13b5f4836a8390e282327e9e1752496ed30a`. Directive supersedes prior pause and refines the ordering for shared C3/C4 dependencies. Next fix `countRecords`, then implement/wire `LocalSchemaReadPort`, followed by `LocalRecordDataPort` and dependent collaborators. No verification commands run. |
+| 2026-11-30T23:10:11+02:00 | D-005.1 count correction and D-005.2 schema-read owner delivered | Corrected `countRecords` to pass the actual `DatabaseExecutor` from `withDatabaseExecutor` to `countUsingExecutor`. Added `LocalSchemaReadPort`; `LocalSchemaRepository` now owns active-state/effective DocType lookup, custom-field overlay behavior and enabled package customization composition; facade/record/numbering/relationship consumers use the single composed schema owner. Existing overlay/custom-field test assertions preserved and multi-overlay record-create assertion added. Work checkpoint `c7d9fe848dbcf015a3a1ee2c4bf6e71858a657da` pushed. All tests NOT_RUN; no verification command run. Next D-005.3 record-data owner. |
