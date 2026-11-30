@@ -1,6 +1,6 @@
 # Stage 027 — Sandbox
 
-**Status:** `IMPLEMENTED_WINDOWS_PENDING` — isolated SQLite/filesystem focused tests passed on Linux; Windows process-lock and standalone UI behavior remain pending. This is branch-level evidence, not central `AUTO-VERIFIED` status.
+**Status:** `WINDOWS_FOCUSED_TESTS_PASSED` — six Windows tests passed on the integration candidate, including the exclusive OS lock and Studio UI isolation assertions. Central closure and cross-capability acceptance review remain pending.
 
 ## Assertions
 
@@ -53,3 +53,13 @@ An initial draft of the SQLite/filesystem test compared SQLite `-shm` bytes and 
 - No comprehensive suite or Windows Release build was run.
 
 **Checkpoint:** `766762c86c5b7d4c6ffabcdfb50207b6bb0222ad` (`feat(stage027): add isolated local sandbox workspaces`), pushed to `codex/cloud-implementation-through-s036`.
+
+
+## Integrated Windows evidence — 2026-11-30
+
+- Tested commit: `d96c052aa17c02c515d0153da4ca153f866b74d2`.
+- [GitHub Actions run 46387731203](https://github.com/abedkilany/Ventio/actions/runs/46387731203), completed successfully at 2026-11-30T09:11:33Z.
+- Operation: `test-file`; path: `test/platform/workspaces/stage027_sandbox_test.dart`. Exit 0; 6 passed, 0 failed, 0 skipped.
+- All reported tests passed: separate sandbox identity/SQLite/queue/files and empty reset; invalid ownership marker blocks deletion; failed startup cleanup; crash leftover recovery preserving active sandboxes; Windows exclusive file lock protects an active sandbox; Studio hides shared workspace and Host controls.
+- [Evidence artifact](https://github.com/abedkilany/Ventio/actions/runs/46387731203/artifacts/15360983576).
+- This supersedes the earlier pending Windows lock and UI test statements above. The focused operation did not rerun the analyzer or formatter. Cross-capability update/rollback and later S042 permission checks remain subject to their acceptance obligations. No Release build or central stage closure is claimed.
