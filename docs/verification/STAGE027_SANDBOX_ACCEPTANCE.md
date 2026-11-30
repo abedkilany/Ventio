@@ -63,3 +63,8 @@ An initial draft of the SQLite/filesystem test compared SQLite `-shm` bytes and 
 - All reported tests passed: separate sandbox identity/SQLite/queue/files and empty reset; invalid ownership marker blocks deletion; failed startup cleanup; crash leftover recovery preserving active sandboxes; Windows exclusive file lock protects an active sandbox; Studio hides shared workspace and Host controls.
 - [Evidence artifact](https://github.com/abedkilany/Ventio/actions/runs/46387731203/artifacts/15360983576).
 - This supersedes the earlier pending Windows lock and UI test statements above. The focused operation did not rerun the analyzer or formatter. Cross-capability update/rollback and later S042 permission checks remain subject to their acceptance obligations. No Release build or central stage closure is claimed.
+
+
+## Integrated Windows evidence and central decision — 2026-11-30
+
+See [merged acceptance reconciliation](../evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md). The integrated Windows suite on the exact merged tree passed. Earlier Windows-pending text is historical. All six Sandbox cases, including Windows OS lock and UI isolation, passed in the final integrated run; Native formatter and analyzer also passed. Central acceptance remains dependent on S020 and cross-capability review.

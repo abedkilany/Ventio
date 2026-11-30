@@ -66,3 +66,8 @@ GitHub Windows verification issue: [#3](https://github.com/abedkilany/Ventio/iss
 - Parent selector/traversal use exact scope and local identity checks; permission-filtered row visibility is deferred to S042.
 - Full tree UI is S066. S013 must preserve record and S011 child row IDs during calculation; S016/S017, S020, S028/S029 must preserve and revalidate hierarchy through schema/data changes, backup/restore and updates/rollback.
 - No human acceptance or central stage closure is claimed.
+
+
+## Integrated Windows evidence and central decision — 2026-11-30
+
+See [merged acceptance reconciliation](../evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md). The integrated Windows suite on the exact merged tree passed. Earlier Windows-pending text is historical. Central S012 automated acceptance is approved: eight hierarchy cases including round-trip, scope, concurrency and persistence. Later S042/S066 obligations remain. Historical command-specific documentation is retained.

@@ -70,3 +70,8 @@ Windows verification issue: [abedkilany/Ventio#2](https://github.com/abedkilany/
 - IDs are reserved internal metadata in the embedded child row map, rather than a separate relational table; `FieldDefinition` explicitly excludes them from declarative field validation and the local store owns assignment/authorization.
 - The persisted ID is only trustworthy when the local store validates it against the exact parent and table during update. Other trust boundaries must not treat the JSON key alone as authorization.
 - S013 must retain child IDs when recomputing row calculations. S016/S017 must retain or deterministically remap IDs through schema/data migrations. S020/S028/S029 backup, restore, update and rollback must preserve child IDs with the owning parent. S042 must later verify child access filtering. These are cross-stage obligations, not claimed complete here.
+
+
+## Integrated Windows evidence and central decision — 2026-11-30
+
+See [merged acceptance reconciliation](../evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md). The integrated Windows suite on the exact merged tree passed. Earlier Windows-pending text is historical. Central S011 automated acceptance is approved: six child-table tests, named child grid and store cases, six schema migration cases, and corrected row-identity regression evidence. Historical command-specific documentation is retained.

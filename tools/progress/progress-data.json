@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "project": "Ventio",
-  "branch": "codex/stage000-control-center",
-  "baseline_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
-  "snapshot_label": "Imported Stage 000 verified results from Report.md final closeout appendix — 2026-11-28; individual command times were not retained.",
-  "updated_at": "2026-11-29T18:28:42.207+02:00",
-  "active_stage": "024",
-  "active_task": "Eight cloud deliveries; independent review of first seven identified targeted corrections",
-  "next_action": "Resolve identified source findings on the single cloud branch without broad reruns; prioritize package hierarchy and migration history before S025.",
+  "branch": "main",
+  "baseline_commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+  "snapshot_label": "Main S036 integration merged — acceptance reconciliation",
+  "updated_at": "2026-11-30T17:01:09+02:00",
+  "active_stage": "013",
+  "active_task": "تم الدمج الرسمي للمراحل المنفذة حتى S036؛ مراجعة فجوات القبول S013 وS020.",
+  "next_action": "استكمال S013 وفق خارطة الطريق، وفحص استعادة S020 ببيانات تجريبية، ثم إغلاق المراحل التابعة وفق الأدلة والانتقال إلى S037.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -828,8 +828,8 @@
       "classification": "Essential",
       "group": 1,
       "order": 11,
-      "status": "TESTING",
-      "evidence": "Cloud ledger dcd0125105de5fbdd8c8ba69b652c660c9e10a77: 6/6 stage, 2/2 widget/store, 5/5 migration, 86/86 Core; checkpoint ad6ffc6; Windows issue #2; final review pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 6 child-table + 1 typed child-grid + 1 child-store + 6 schema migration = 14 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central direct acceptance approved.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -842,52 +842,49 @@
         {
           "id": "S011-AC01",
           "name": "Owned typed child rows have stable persisted identity, ordered rows and bounded non-nested schema.",
-          "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md; Windows #2; lead review pending."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; existing stage report; correction ledger A1/A2 and integrated Windows passing regressions."
         },
         {
           "id": "S011-AC02",
           "name": "Builder and native form support add, edit, reorder, remove and validate child fields without losing row identity.",
-          "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md; Windows #2; lead review pending."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; existing stage report; correction ledger A1/A2 and integrated Windows passing regressions."
         },
         {
           "id": "S011-AC03",
           "name": "Parent and child edits commit atomically; invalid row or stale revision leaves all prior state intact.",
-          "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md; Windows #2; lead review pending."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; existing stage report; correction ledger A1/A2 and integrated Windows passing regressions."
         },
         {
           "id": "S011-AC04",
           "name": "Owned rows cannot be independently accessed or transferred across parent, field, application or scope; parent deletion follows explicit ownership policy.",
-          "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md; Windows #2; lead review pending."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; existing stage report; correction ledger A1/A2 and integrated Windows passing regressions."
         },
         {
           "id": "S011-AC05",
           "name": "Legacy data, empty and maximum-size lists, reopen and migration preserve values, IDs and order without duplication.",
-          "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md; Windows #2; lead review pending."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; existing stage report; correction ledger A1/A2 and integrated Windows passing regressions."
         },
         {
           "id": "S011-AC06",
           "name": "S009/S010 reference and uniqueness, S015 attachment cleanup, existing calculations and affected regressions pass; evidence and Windows verification recorded.",
-          "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md; Windows #2; lead review pending."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; existing stage report; correction ledger A1/A2 and integrated Windows passing regressions."
         }
       ],
       "limitations": [
         "Embedded internal IDs; revalidate through S013, S016/S017, S020, S028/S029 and S042."
       ],
-      "obligations": [
-        "Windows issue #2; lead acceptance review at mission end.",
-        "Independent review: Child identity ambiguity in positional fallback."
-      ],
-      "next_action": "Resolve review findings on same sequential branch before final closure; package migration/hierarchy corrections before dependent installation/update.",
-      "result_ref": "docs/verification/STAGE011_CHILD_TABLES_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T18:28:42.207+02:00",
+      "obligations": [],
+      "next_action": "Closed automated acceptance. Preserve later cross-capability regression obligations.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "IMPLEMENTED_REVIEW_FINDINGS_PENDING",
+      "assignment_status": "INTEGRATED_VERIFIED",
       "assignment_ref": "docs/coordination/STAGE011_CHILD_TABLES_PREPARATION.md"
     },
     {
@@ -898,8 +895,8 @@
       "classification": "Essential",
       "group": 1,
       "order": 12,
-      "status": "TESTING",
-      "evidence": "Cloud ledger dcd0125105de5fbdd8c8ba69b652c660c9e10a77: 7/7 stage SQLite/widget, 87/87 Core; checkpoint 36aae4032ba29a6b62483f5b2fbc28c94567eb78; Windows issue #3; final review pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 8 hierarchy cases, including package round-trip, concurrency and scope/depth, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central direct acceptance approved.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -910,52 +907,49 @@
         {
           "id": "S012-AC01",
           "name": "Declarative self-reference configuration validates same-DocType parent field and bounded depth.",
-          "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md; Windows #3; lead review pending."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; existing stage report; correction ledger A1/A2 and integrated Windows passing regressions."
         },
         {
           "id": "S012-AC02",
           "name": "Scoped parent selection and descendant traversal return valid live targets with stable IDs.",
-          "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md; Windows #3; lead review pending."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; existing stage report; correction ledger A1/A2 and integrated Windows passing regressions."
         },
         {
           "id": "S012-AC03",
           "name": "Create and move reject self-parent, cycles, missing or cross-scope parents and depth overflow, including descendants.",
-          "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md; Windows #3; lead review pending."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; existing stage report; correction ledger A1/A2 and integrated Windows passing regressions."
         },
         {
           "id": "S012-AC04",
           "name": "Hierarchy mutation and documented deletion policy are atomic and preserve valid trees under concurrent operations.",
-          "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md; Windows #3; lead review pending."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; existing stage report; correction ledger A1/A2 and integrated Windows passing regressions."
         },
         {
           "id": "S012-AC05",
           "name": "Reopen and activation over existing data preserve valid trees and reject invalid legacy graphs without partial changes.",
-          "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md; Windows #3; lead review pending."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; existing stage report; correction ledger A1/A2 and integrated Windows passing regressions."
         },
         {
           "id": "S012-AC06",
           "name": "Relationship/uniqueness/attachment regressions, focused tests, analyzer, formatter and Git checks pass; later S042 access filtering and S066 tree UI tracked.",
-          "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md; Windows #3; lead review pending."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; existing stage report; correction ledger A1/A2 and integrated Windows passing regressions."
         }
       ],
       "limitations": [
         "Permission-filtered traversal S042; tree UI S066; preserve hierarchy integrity in migrations, restore and updates."
       ],
-      "obligations": [
-        "Windows issue #3; lead acceptance review at mission end.",
-        "Independent review: Hierarchy declaration omitted from package whitelist."
-      ],
-      "next_action": "Resolve review findings on same sequential branch before final closure; package migration/hierarchy corrections before dependent installation/update.",
-      "result_ref": "docs/verification/STAGE012_HIERARCHY_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T18:28:42.207+02:00",
+      "obligations": [],
+      "next_action": "Closed automated acceptance. Preserve later cross-capability regression obligations.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "IMPLEMENTED_REVIEW_FINDINGS_PENDING",
+      "assignment_status": "INTEGRATED_VERIFIED",
       "assignment_ref": "docs/coordination/STAGE012_HIERARCHY_PREPARATION.md"
     },
     {
@@ -966,8 +960,8 @@
       "classification": "Essential",
       "group": 1,
       "order": 13,
-      "status": "TESTING",
-      "evidence": "Cloud ledger dcd0125105de5fbdd8c8ba69b652c660c9e10a77: 2/2 new calculation, 6/6 S011, 1/1 child calculation/reference/reopen, 1/1 Builder; checkpoint 5b8fe168542a28ef2c8d4ad5a57712eaba21f815; Windows issue #4; final review pending.",
+      "status": "BLOCKED",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 4 calculation + 6 child-table + 1 child-store + 1 Builder = 12 passing cases for the existing bounded contract, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -981,39 +975,39 @@
           "id": "S013-AC01",
           "name": "Declarative calculations and authoring",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE013_CALCULATIONS_ACCEPTANCE.md; Windows #4; lead review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S013-AC02",
           "name": "Exact recomputation and bounded calculation",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE013_CALCULATIONS_ACCEPTANCE.md; Windows #4; lead review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S013-AC03",
           "name": "Persistence and invalid input handling",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE013_CALCULATIONS_ACCEPTANCE.md; Windows #4; lead review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S013-AC04",
           "name": "Focused calculation and child identity regressions",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE013_CALCULATIONS_ACCEPTANCE.md; Windows #4; lead review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         }
       ],
       "limitations": [
         "ADR-012 multiply/sum only; no division or arbitrary expressions; preserve child IDs in later migrations and updates. Scope remains subject to lead review."
       ],
       "obligations": [
-        "Windows issue #4; lead acceptance review at mission end.",
-        "Independent review: Calculation contract narrower than roadmap."
+        "Independent review: Calculation contract narrower than roadmap.",
+        "Roadmap S013 is broader than the October Wave 1 ADR-012: current metadata accepts only multiply/sum, rejects inexact precision instead of defining rounding, and has no typed conditional calculation or division/divide-by-zero acceptance. Implement the approved roadmap scope and targeted tests; no scope reduction."
       ],
-      "next_action": "Resolve review findings on same sequential branch before final closure; package migration/hierarchy corrections before dependent installation/update.",
-      "result_ref": "docs/verification/STAGE013_CALCULATIONS_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T18:28:42.207+02:00",
+      "next_action": "Roadmap S013 is broader than the October Wave 1 ADR-012: current metadata accepts only multiply/sum, rejects inexact precision instead of defining rounding, and has no typed conditional calculation or division/divide-by-zero acceptance. Implement the approved roadmap scope and targeted tests; no scope reduction.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "IMPLEMENTED_REVIEW_FINDINGS_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "014",
@@ -1225,7 +1219,7 @@
       "group": 1,
       "order": 16,
       "status": "TESTING",
-      "evidence": "Cloud ledger dcd0125105de5fbdd8c8ba69b652c660c9e10a77: 7 focused tests and 1 Builder passed; checkpoint 9ed6620e3315aa8133ef3c298851681bfeb68258; Windows issue #5; final review pending.",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 7 named store/Builder cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -1243,45 +1237,45 @@
           "id": "S016-AC01",
           "name": "Schema diff and data impact preview",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE016_SCHEMA_CHANGES_ACCEPTANCE.md; Windows #5; lead review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S016-AC02",
           "name": "Explicit compatible migration operations",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE016_SCHEMA_CHANGES_ACCEPTANCE.md; Windows #5; lead review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S016-AC03",
           "name": "Destructive or unsupported change guards",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE016_SCHEMA_CHANGES_ACCEPTANCE.md; Windows #5; lead review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S016-AC04",
           "name": "Atomic record and metadata rollback",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE016_SCHEMA_CHANGES_ACCEPTANCE.md; Windows #5; lead review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S016-AC05",
           "name": "Builder and affected regression evidence",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE016_SCHEMA_CHANGES_ACCEPTANCE.md; Windows #5; lead review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         }
       ],
       "limitations": [
         "Conversion/removal/retargeting/narrowing blocked absent supported explicit migration; later backup/update obligations."
       ],
       "obligations": [
-        "Windows issue #5; lead acceptance review at mission end.",
-        "Independent review: Preview and save validation coverage differs."
+        "Independent review: Preview and save validation coverage differs.",
+        "Direct acceptance tests passed; closure depends on S013 and final review of preview/save validation parity."
       ],
-      "next_action": "Resolve review findings on same sequential branch before final closure; package migration/hierarchy corrections before dependent installation/update.",
-      "result_ref": "docs/verification/STAGE016_SCHEMA_CHANGES_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T18:28:42.207+02:00",
+      "next_action": "Direct acceptance tests passed; closure depends on S013 and final review of preview/save validation parity.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "IMPLEMENTED_REVIEW_FINDINGS_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "017",
@@ -1292,7 +1286,7 @@
       "group": 1,
       "order": 17,
       "status": "TESTING",
-      "evidence": "Cloud ledger dcd0125105de5fbdd8c8ba69b652c660c9e10a77: 5 individual focused tests, 5/5 schema compatibility, 1/1 v20→v21 and 1/1 v19 regression; checkpoint 2ecad3379b050df55242ca4b496be0ecd4b88259; Windows issue #6; final review pending.",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 5 named store + 6 migration + 1 v19 child identity = 12 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -1304,39 +1298,39 @@
           "id": "S017-AC01",
           "name": "Deterministic migration history and checksums",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE017_DATA_MIGRATIONS_ACCEPTANCE.md; Windows #6; lead review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S017-AC02",
           "name": "Transactional migration and history",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE017_DATA_MIGRATIONS_ACCEPTANCE.md; Windows #6; lead review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S017-AC03",
           "name": "Rollback, retry and replay prevention",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE017_DATA_MIGRATIONS_ACCEPTANCE.md; Windows #6; lead review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S017-AC04",
           "name": "Historical data/schema compatibility",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE017_DATA_MIGRATIONS_ACCEPTANCE.md; Windows #6; lead review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         }
       ],
       "limitations": [
         "Rename/scalar defaults only; historical migrations lack retroactive checksums; restrictive FK handled in backup/restore/removal."
       ],
       "obligations": [
-        "Windows issue #6; lead acceptance review at mission end.",
-        "Independent review: Package migration path bypasses history."
+        "Independent review: Package migration path bypasses history.",
+        "Direct acceptance tests passed, including migration history; closure depends on S016 and review of all package lifecycle migration paths."
       ],
-      "next_action": "Resolve review findings on same sequential branch before final closure; package migration/hierarchy corrections before dependent installation/update.",
-      "result_ref": "docs/verification/STAGE017_DATA_MIGRATIONS_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T18:28:42.207+02:00",
+      "next_action": "Direct acceptance tests passed, including migration history; closure depends on S016 and review of all package lifecycle migration paths.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "IMPLEMENTED_REVIEW_FINDINGS_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "018",
@@ -1411,20 +1405,35 @@
       "classification": "Essential",
       "group": 1,
       "order": 24,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 3 backup + 16 attachment store + 6 attachment service = 25 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S019-WIN",
+          "name": "Direct Windows stage and affected regression execution",
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 3 backup + 16 attachment store + 6 attachment service = 25 passing cases."
+        },
+        {
+          "id": "S019-REVIEW",
+          "name": "Central acceptance and prerequisite review",
+          "status": "PENDING",
+          "evidence": "Direct backup and attachment cases passed; closure requires upstream S017/S025 acceptance."
+        }
+      ],
       "limitations": [],
-      "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null,
+      "obligations": [
+        "Direct backup and attachment cases passed; closure requires upstream S017/S025 acceptance."
+      ],
+      "next_action": "Direct backup and attachment cases passed; closure requires upstream S017/S025 acceptance.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "020",
@@ -1434,20 +1443,35 @@
       "classification": "Essential",
       "group": 1,
       "order": 25,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "BLOCKED",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 7 restore cases, including manifest/recovery/credential gate, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S020-WIN",
+          "name": "Direct Windows stage and affected regression execution",
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 7 restore cases, including manifest/recovery/credential gate."
+        },
+        {
+          "id": "S020-REVIEW",
+          "name": "Central acceptance and prerequisite review",
+          "status": "PENDING",
+          "evidence": "Automated restore cases passed. Issue #13 still explicitly requires Windows executable startup restore, GetDiskFreeSpaceEx and a separate live-process lock conflict on disposable workspaces."
+        }
+      ],
       "limitations": [],
-      "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null,
+      "obligations": [
+        "Automated restore cases passed. Issue #13 still explicitly requires Windows executable startup restore, GetDiskFreeSpaceEx and a separate live-process lock conflict on disposable workspaces."
+      ],
+      "next_action": "Automated restore cases passed. Issue #13 still explicitly requires Windows executable startup restore, GetDiskFreeSpaceEx and a separate live-process lock conflict on disposable workspaces.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "021",
@@ -1458,7 +1482,7 @@
       "group": 2,
       "order": 19,
       "status": "TESTING",
-      "evidence": "Cloud ledger dcd0125105de5fbdd8c8ba69b652c660c9e10a77: 3/3 SQLite plus 1/1 export, 1/1 Builder, 1/1 offline cold-start; checkpoint d00c140737f018f569aae6585a6f87a08f2da01e; Windows issue #7; final review pending.",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 3 creation + 1 cold standalone startup = 4 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -1473,56 +1497,56 @@
           "id": "S021-AC01",
           "name": "Application manifest and owned entry points",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md; Windows #7; lead review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S021-AC02",
           "name": "Reserved ID and dependency validation",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md; Windows #7; lead review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S021-AC03",
           "name": "Declarative draft creation",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md; Windows #7; lead review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S021-AC04",
           "name": "Package export",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md; Windows #7; lead review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S021-AC05",
           "name": "Builder authoring",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md; Windows #7; lead review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S021-AC06",
           "name": "Offline standalone cold-start",
           "status": "IMPLEMENTED",
-          "evidence": "Cloud-reported focused evidence: docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md; Windows #7; lead review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S021-AC07",
           "name": "Windows platform verification",
-          "status": "PENDING",
-          "evidence": "Windows issue #7"
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         }
       ],
       "limitations": [
         "Entry points not executable hooks; digest/ownership preservation in later lifecycle stages."
       ],
       "obligations": [
-        "Windows issue #7; lead acceptance review at mission end."
+        "Direct application creation and no-network tests passed; prerequisite S017 closure remains."
       ],
-      "next_action": "Consolidate pending Windows verification and review at S036 mission closure.",
-      "result_ref": "docs/verification/STAGE021_APPLICATION_CREATION_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T17:53:35.801+02:00",
+      "next_action": "Direct application creation and no-network tests passed; prerequisite S017 closure remains.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "IMPLEMENTED_WINDOWS_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "022",
@@ -1533,7 +1557,7 @@
       "group": 2,
       "order": 20,
       "status": "TESTING",
-      "evidence": "Cloud ledger b39fc6cca3e213592671d7e061440520ebc60558: 5/5 release/history/integrity/migration, 1/1 release UI, 1/1 fresh schema; native analyzer/formatter/diff clean; Windows issue #8 open; final review pending.",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 5 version + 1 history UI + 1 fresh v25 schema = 7 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -1545,56 +1569,56 @@
           "id": "S022-AC01",
           "name": "S022 acceptance criterion 1 (see worker acceptance report)",
           "status": "IMPLEMENTED",
-          "evidence": "docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md; Linux focused evidence reported; Windows #8 and final review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S022-AC02",
           "name": "S022 acceptance criterion 2 (see worker acceptance report)",
           "status": "IMPLEMENTED",
-          "evidence": "docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md; Linux focused evidence reported; Windows #8 and final review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S022-AC03",
           "name": "S022 acceptance criterion 3 (see worker acceptance report)",
           "status": "IMPLEMENTED",
-          "evidence": "docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md; Linux focused evidence reported; Windows #8 and final review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S022-AC04",
           "name": "S022 acceptance criterion 4 (see worker acceptance report)",
           "status": "IMPLEMENTED",
-          "evidence": "docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md; Linux focused evidence reported; Windows #8 and final review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S022-AC05",
           "name": "S022 acceptance criterion 5 (see worker acceptance report)",
           "status": "IMPLEMENTED",
-          "evidence": "docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md; Linux focused evidence reported; Windows #8 and final review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S022-AC06",
           "name": "S022 acceptance criterion 6 (see worker acceptance report)",
           "status": "IMPLEMENTED",
-          "evidence": "docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md; Linux focused evidence reported; Windows #8 and final review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S022-AC07",
           "name": "S022 acceptance criterion 7 (see worker acceptance report)",
           "status": "IMPLEMENTED",
-          "evidence": "docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md; Linux focused evidence reported; Windows #8 and final review pending."
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         }
       ],
       "limitations": [
         "Strict major.minor.patch stable versions; version rows cascade on removal, requiring S030/S031 protection."
       ],
       "obligations": [
-        "Windows issue #8; preserve immutable version snapshots through S019/S020 and S028/S029."
+        "Direct version and history cases passed; fresh-schema assertion now targets integrated v25 rather than historical v22; prerequisite S021 closure remains."
       ],
-      "next_action": "Consolidate Windows verification and review at S036 mission closure.",
-      "result_ref": "docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T18:19:39.156+02:00",
+      "next_action": "Direct version and history cases passed; fresh-schema assertion now targets integrated v25 rather than historical v22; prerequisite S021 closure remains.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "IMPLEMENTED_WINDOWS_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "023",
@@ -1605,7 +1629,7 @@
       "group": 2,
       "order": 21,
       "status": "TESTING",
-      "evidence": "Cloud ledger 9034cb921e47939534fb467bb5629aef1d3b3d05: seven focused tests passed; Windows issue #9; lead audit not yet performed.",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 3 dependency + 2 preview + 2 named store + 1 version UI = 8 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -1618,46 +1642,48 @@
           "id": "S023-AC01",
           "name": "Worker acceptance criterion 1",
           "status": "IMPLEMENTED",
-          "evidence": "docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md"
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S023-AC02",
           "name": "Worker acceptance criterion 2",
           "status": "IMPLEMENTED",
-          "evidence": "docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md"
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S023-AC03",
           "name": "Worker acceptance criterion 3",
           "status": "IMPLEMENTED",
-          "evidence": "docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md"
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S023-AC04",
           "name": "Worker acceptance criterion 4",
           "status": "IMPLEMENTED",
-          "evidence": "docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md"
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S023-AC05",
           "name": "Worker acceptance criterion 5",
           "status": "IMPLEMENTED",
-          "evidence": "docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md"
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         },
         {
           "id": "S023-AC06",
           "name": "Worker acceptance criterion 6",
           "status": "IMPLEMENTED",
-          "evidence": "docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md"
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
         }
       ],
       "limitations": [],
-      "obligations": [],
-      "next_action": "Final review and Windows verification at mission closure.",
-      "result_ref": "docs/verification/STAGE023_EXTENSION_DEPENDENCIES_ACCEPTANCE.md",
-      "updated_at": "2026-11-29T18:28:42.207+02:00",
+      "obligations": [
+        "Direct dependency/preview tests passed; broader lifecycle and dependent removal review remains, plus prerequisite S022."
+      ],
+      "next_action": "Direct dependency/preview tests passed; broader lifecycle and dependent removal review remains, plus prerequisite S022.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "IMPLEMENTED_WINDOWS_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "024",
@@ -1667,20 +1693,35 @@
       "classification": "Essential",
       "group": 2,
       "order": 22,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 3 compatibility + 2 package preview = 5 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S024-WIN",
+          "name": "Direct Windows stage and affected regression execution",
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 3 compatibility + 2 package preview = 5 passing cases."
+        },
+        {
+          "id": "S024-REVIEW",
+          "name": "Central acceptance and prerequisite review",
+          "status": "PENDING",
+          "evidence": "Direct compatibility tests passed; prerequisite S023 closure remains."
+        }
+      ],
       "limitations": [],
-      "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null,
+      "obligations": [
+        "Direct compatibility tests passed; prerequisite S023 closure remains."
+      ],
+      "next_action": "Direct compatibility tests passed; prerequisite S023 closure remains.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "025",
@@ -1690,20 +1731,35 @@
       "classification": "Essential",
       "group": 2,
       "order": 23,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 5 install + 1 install UI + 2 dependency/compatibility preview = 8 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S025-WIN",
+          "name": "Direct Windows stage and affected regression execution",
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 5 install + 1 install UI + 2 dependency/compatibility preview = 8 passing cases."
+        },
+        {
+          "id": "S025-REVIEW",
+          "name": "Central acceptance and prerequisite review",
+          "status": "PENDING",
+          "evidence": "Direct install and package review tests passed; prerequisite S017/S023/S024 closure remains."
+        }
+      ],
       "limitations": [],
-      "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null,
+      "obligations": [
+        "Direct install and package review tests passed; prerequisite S017/S023/S024 closure remains."
+      ],
+      "next_action": "Direct install and package review tests passed; prerequisite S017/S023/S024 closure remains.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "026",
@@ -1713,20 +1769,35 @@
       "classification": "Essential",
       "group": 2,
       "order": 26,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 1 preview widget case, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S026-WIN",
+          "name": "Direct Windows stage and affected regression execution",
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 1 preview widget case."
+        },
+        {
+          "id": "S026-REVIEW",
+          "name": "Central acceptance and prerequisite review",
+          "status": "PENDING",
+          "evidence": "Direct preview widget case passed. Roadmap also asks for crash cleanup and full side-effect isolation evidence; review this trace before final closure."
+        }
+      ],
       "limitations": [],
-      "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null,
+      "obligations": [
+        "Direct preview widget case passed. Roadmap also asks for crash cleanup and full side-effect isolation evidence; review this trace before final closure."
+      ],
+      "next_action": "Direct preview widget case passed. Roadmap also asks for crash cleanup and full side-effect isolation evidence; review this trace before final closure.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "027",
@@ -1736,20 +1807,35 @@
       "classification": "Essential",
       "group": 2,
       "order": 27,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 6 sandbox cases including Windows exclusive file lock and UI isolation, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S027-WIN",
+          "name": "Direct Windows stage and affected regression execution",
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 6 sandbox cases including Windows exclusive file lock and UI isolation."
+        },
+        {
+          "id": "S027-REVIEW",
+          "name": "Central acceptance and prerequisite review",
+          "status": "PENDING",
+          "evidence": "All six Windows sandbox tests passed, including real lock. Prerequisite S020 restore closure and cross-capability install/update isolation review remain."
+        }
+      ],
       "limitations": [],
-      "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null,
+      "obligations": [
+        "All six Windows sandbox tests passed, including real lock. Prerequisite S020 restore closure and cross-capability install/update isolation review remain."
+      ],
+      "next_action": "All six Windows sandbox tests passed, including real lock. Prerequisite S020 restore closure and cross-capability install/update isolation review remain.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "028",
@@ -1759,20 +1845,35 @@
       "classification": "Essential",
       "group": 2,
       "order": 28,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 4 update cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S028-WIN",
+          "name": "Direct Windows stage and affected regression execution",
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 4 update cases."
+        },
+        {
+          "id": "S028-REVIEW",
+          "name": "Central acceptance and prerequisite review",
+          "status": "PENDING",
+          "evidence": "Direct update and recovery tests passed; prerequisite S017/S019/S020/S027 closure remains."
+        }
+      ],
       "limitations": [],
-      "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null,
+      "obligations": [
+        "Direct update and recovery tests passed; prerequisite S017/S019/S020/S027 closure remains."
+      ],
+      "next_action": "Direct update and recovery tests passed; prerequisite S017/S019/S020/S027 closure remains.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "029",
@@ -1782,20 +1883,35 @@
       "classification": "Essential",
       "group": 2,
       "order": 29,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 5 rollback cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S029-WIN",
+          "name": "Direct Windows stage and affected regression execution",
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 5 rollback cases."
+        },
+        {
+          "id": "S029-REVIEW",
+          "name": "Central acceptance and prerequisite review",
+          "status": "PENDING",
+          "evidence": "Direct rollback tests passed; prerequisite S020/S028 closure remains."
+        }
+      ],
       "limitations": [],
-      "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null,
+      "obligations": [
+        "Direct rollback tests passed; prerequisite S020/S028 closure remains."
+      ],
+      "next_action": "Direct rollback tests passed; prerequisite S020/S028 closure remains.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "030",
@@ -1805,20 +1921,35 @@
       "classification": "Essential",
       "group": 2,
       "order": 30,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 5 removal/purge + 7 restore = 12 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S030-WIN",
+          "name": "Direct Windows stage and affected regression execution",
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 5 removal/purge + 7 restore = 12 passing cases."
+        },
+        {
+          "id": "S030-REVIEW",
+          "name": "Central acceptance and prerequisite review",
+          "status": "PENDING",
+          "evidence": "Direct archive/purge and restore tests passed; prerequisite S029 closure remains."
+        }
+      ],
       "limitations": [],
-      "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null,
+      "obligations": [
+        "Direct archive/purge and restore tests passed; prerequisite S029 closure remains."
+      ],
+      "next_action": "Direct archive/purge and restore tests passed; prerequisite S029 closure remains.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "031",
@@ -1828,20 +1959,35 @@
       "classification": "Essential",
       "group": 2,
       "order": 31,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 2 removal + 1 named pending-command UI + 1 v21 upgrade + 7 restore = 11 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S031-WIN",
+          "name": "Direct Windows stage and affected regression execution",
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 2 removal + 1 named pending-command UI + 1 v21 upgrade + 7 restore = 11 passing cases."
+        },
+        {
+          "id": "S031-REVIEW",
+          "name": "Central acceptance and prerequisite review",
+          "status": "PENDING",
+          "evidence": "Direct removal/reinstall, migration, restore and pending-command checks passed; prerequisite S030 closure and service/persistence boundary review remain."
+        }
+      ],
       "limitations": [],
-      "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null,
+      "obligations": [
+        "Direct removal/reinstall, migration, restore and pending-command checks passed; prerequisite S030 closure and service/persistence boundary review remain."
+      ],
+      "next_action": "Direct removal/reinstall, migration, restore and pending-command checks passed; prerequisite S030 closure and service/persistence boundary review remain.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "032",
@@ -1851,20 +1997,35 @@
       "classification": "Essential",
       "group": 2,
       "order": 32,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 3 customization cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S032-WIN",
+          "name": "Direct Windows stage and affected regression execution",
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 3 customization cases."
+        },
+        {
+          "id": "S032-REVIEW",
+          "name": "Central acceptance and prerequisite review",
+          "status": "PENDING",
+          "evidence": "Direct overlay package tests passed; prerequisite S025 closure remains."
+        }
+      ],
       "limitations": [],
-      "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null,
+      "obligations": [
+        "Direct overlay package tests passed; prerequisite S025 closure remains."
+      ],
+      "next_action": "Direct overlay package tests passed; prerequisite S025 closure remains.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "033",
@@ -1874,20 +2035,35 @@
       "classification": "Essential",
       "group": 2,
       "order": 33,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 4 inheritance + 3 customization + 2 removal + 1 v21 upgrade + 7 restore + 1 pending-command UI = 18 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S033-WIN",
+          "name": "Direct Windows stage and affected regression execution",
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 4 inheritance + 3 customization + 2 removal + 1 v21 upgrade + 7 restore + 1 pending-command UI = 18 passing cases."
+        },
+        {
+          "id": "S033-REVIEW",
+          "name": "Central acceptance and prerequisite review",
+          "status": "PENDING",
+          "evidence": "Direct overlay, rebase, security and related regression tests passed; prerequisite S028/S032 closure and final overlay review remain."
+        }
+      ],
       "limitations": [],
-      "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null,
+      "obligations": [
+        "Direct overlay, rebase, security and related regression tests passed; prerequisite S028/S032 closure and final overlay review remain."
+      ],
+      "next_action": "Direct overlay, rebase, security and related regression tests passed; prerequisite S028/S032 closure and final overlay review remain.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "034",
@@ -1918,20 +2094,35 @@
       "classification": "Optional",
       "group": 2,
       "order": 34,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 4 template cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S035-WIN",
+          "name": "Direct Windows stage and affected regression execution",
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 4 template cases."
+        },
+        {
+          "id": "S035-REVIEW",
+          "name": "Central acceptance and prerequisite review",
+          "status": "PENDING",
+          "evidence": "Direct template tests passed; prerequisite S025/S032 and template-selector acceptance trace remain."
+        }
+      ],
       "limitations": [],
-      "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null,
+      "obligations": [
+        "Direct template tests passed; prerequisite S025/S032 and template-selector acceptance trace remain."
+      ],
+      "next_action": "Direct template tests passed; prerequisite S025/S032 and template-selector acceptance trace remain.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "036",
@@ -1941,20 +2132,35 @@
       "classification": "Optional",
       "group": 2,
       "order": 35,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 4 clone cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [],
-      "checks": [],
+      "checks": [
+        {
+          "id": "S036-WIN",
+          "name": "Direct Windows stage and affected regression execution",
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 4 clone cases."
+        },
+        {
+          "id": "S036-REVIEW",
+          "name": "Central acceptance and prerequisite review",
+          "status": "PENDING",
+          "evidence": "Direct clone tests passed; prerequisite S035/S032 and clone UI acceptance trace remain."
+        }
+      ],
       "limitations": [],
-      "obligations": [],
-      "next_action": "",
-      "result_ref": "",
-      "updated_at": null,
+      "obligations": [
+        "Direct clone tests passed; prerequisite S035/S032 and clone UI acceptance trace remain."
+      ],
+      "next_action": "Direct clone tests passed; prerequisite S035/S032 and clone UI acceptance trace remain.",
+      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
+      "updated_at": "2026-11-30T17:01:09+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "AUTHORIZED_SEQUENTIAL_PENDING"
+      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
     },
     {
       "id": "037",
@@ -3764,13 +3970,24 @@
     }
   ],
   "tests": {
-    "passed": 103,
+    "passed": 524,
     "failed": 0,
-    "skipped": 0,
-    "total": 103,
-    "run_id": "S014 targeted correction (latest; previous 215 not additive)"
+    "skipped": 2,
+    "total": 526,
+    "run_id": "GitHub Actions 46435753358 — exact merged tree, allowed out-of-scope skips"
   },
   "runs": [
+    {
+      "stage": "036",
+      "command": "Invoke-LocalWindowsVerification.ps1 -WindowsCloudOnly -Operation full-regression",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 524,
+      "failed": 0,
+      "skipped": 2,
+      "detail": "Native 522 + Windows SQLite 1 + Builder 1; two permitted Host/PostgreSQL skips. Artifact 15387801602; no Release.",
+      "time": "2026-11-30T17:01:09+02:00"
+    },
     {
       "stage": "009",
       "command": "dart format --output=none --set-exit-if-changed (2 Core files)",
@@ -5302,6 +5519,13 @@
   ],
   "issues": [
     {
+      "stage": "020",
+      "title": "Windows restore executable smoke remains outstanding",
+      "status": "OPEN",
+      "detail": "Automated restore cases passed. Issue #13 still explicitly requires Windows executable startup restore, GetDiskFreeSpaceEx and a separate live-process lock conflict on disposable workspaces.",
+      "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md"
+    },
+    {
       "stage": "017",
       "title": "Package migration path bypasses history",
       "status": "OPEN",
@@ -5319,22 +5543,22 @@
       "stage": "013",
       "title": "Calculation contract narrower than roadmap",
       "status": "OPEN",
-      "detail": "Only multiply and sum supported; ADR-012 rejection semantics do not implement current roadmap arithmetic, conditional computed expressions, explicit rounding and division-by-zero coverage. Implement bounded typed semantics or obtain explicit owner scope decision.",
-      "evidence": "Source review b39fc6cca3e213592671d7e061440520ebc60558; metadata.dart:565–620; STAGE013_CALCULATIONS_ACCEPTANCE.md. Core/store findings remain visible at 9034cb921e47939534fb467bb5629aef1d3b3d05. Not runtime-tested by lead."
+      "detail": "Only multiply and sum supported; ADR-012 rejection semantics do not implement current roadmap arithmetic, conditional computed expressions, explicit rounding and division-by-zero coverage. Implement bounded typed semantics or obtain explicit owner scope decision. Reconfirmed against merged metadata.dart and the current roadmap; passing multiply/sum tests do not cover division, conditionals or rounding.",
+      "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md"
     },
     {
       "stage": "012",
       "title": "Hierarchy declaration omitted from package whitelist",
-      "status": "OPEN",
-      "detail": "DocType hierarchy is parsed locally but ExtensionBundle strict DocType key whitelist lacks hierarchy; export/release/import of hierarchical DocTypes may reject valid metadata. Add actual package round-trip and release tests.",
-      "evidence": "Source review b39fc6cca3e213592671d7e061440520ebc60558; extension_bundle.dart:130–158. Core/store findings remain visible at 9034cb921e47939534fb467bb5629aef1d3b3d05. Not runtime-tested by lead."
+      "status": "RESOLVED",
+      "detail": "DocType hierarchy is parsed locally but ExtensionBundle strict DocType key whitelist lacks hierarchy; export/release/import of hierarchical DocTypes may reject valid metadata. Add actual package round-trip and release tests. Corrected by A2; current hierarchy package round-trip tests pass.",
+      "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md"
     },
     {
       "stage": "011",
       "title": "Child identity ambiguity in positional fallback",
-      "status": "OPEN",
-      "detail": "Same-cardinality ID-less update preserves prior identities by index without proving row order; reorder/replacement can silently transfer IDs. Require explicit identity for retained rows or an unambiguous contract; test ID-less reorder/replacement and recalculation.",
-      "evidence": "Source review b39fc6cca3e213592671d7e061440520ebc60558; local_extension_store.dart:783–855. Core/store findings remain visible at 9034cb921e47939534fb467bb5629aef1d3b3d05. Not runtime-tested by lead."
+      "status": "RESOLVED",
+      "detail": "Same-cardinality ID-less update preserves prior identities by index without proving row order; reorder/replacement can silently transfer IDs. Require explicit identity for retained rows or an unambiguous contract; test ID-less reorder/replacement and recalculation. Corrected by A1; current S011/S013 tests pass on Windows.",
+      "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md"
     },
     {
       "stage": "010",
@@ -5625,6 +5849,12 @@
     }
   ],
   "events": [
+    {
+      "time": "2026-11-30T17:01:09+02:00",
+      "stage": "036",
+      "title": "دمج PR #25 على Main بعد نجاح التحقق",
+      "detail": "10/10 إجراءات CI ناجحة قبل الدمج؛ 524 اختبارًا ناجحًا، صفر فشل، واختباران خارج النطاق. تطابق شجرة Git المختبرة والمدمجة. اعتمدت S011 وS012؛ بقيت فجوات S013 وS020 ومراجعة التبعيات."
+    },
     {
       "at": "2026-11-29T18:28:42.207+02:00",
       "stage": "023",
@@ -8156,6 +8386,12 @@
       "stage": "015",
       "title": "أُغلق دمج S015 بعد الدفع والتحقق من الهوية",
       "detail": "اجتاز الدفع العادي؛ تطابق HEAD المحلي والفرع البعيد عند 99f47462998cba99a4b1bb973b821cad2eb6a338، وبقي origin/main عند 10479eb7b017b91b0952b43dc7a95bd1031457ee. أصبحت S015 AUTO-VERIFIED بعد استكمال الأدلة والاختبارات. لم تبدأ مرحلة جديدة."
+    },
+    {
+      "time": "2026-11-30T17:01:09+02:00",
+      "stage": "036",
+      "title": "دمج PR #25 على Main بعد نجاح التحقق",
+      "detail": "10/10 إجراءات CI ناجحة قبل الدمج؛ 524 اختبارًا ناجحًا، صفر فشل، واختباران خارج النطاق. تطابق شجرة Git المختبرة والمدمجة. اعتمدت S011 وS012؛ بقيت فجوات S013 وS020 ومراجعة التبعيات."
     }
   ],
   "workers": {
@@ -8163,39 +8399,39 @@
       "name": "Local Lead",
       "status": "AVAILABLE",
       "status_tone": "info",
-      "stage": "014",
+      "stage": "020",
       "assignment": "Windows verification and comprehensive closure after S036",
-      "current_task": "Do not execute intermediate Windows requests; consolidate at mission end.",
-      "branch": "codex/integration-s010-s014-office",
-      "commit": "615ac0d8df090d28930d599aec01ef60ec719678",
-      "last_activity": "2026-11-29T16:40:00.055+02:00",
+      "current_task": "S020 disposable Windows executable restore smoke remains outstanding.",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "last_activity": "2026-11-30T17:01:09+02:00",
       "criteria_source": "Stage 008 checks shown in the active-stage panel.",
-      "status_label": "بانتظار مرحلة Windows النهائية"
+      "status_label": "التحقق الأساسي ناجح"
     },
     "cloud_worker": {
       "name": "Cloud 1",
-      "status": "ACTIVE",
-      "status_label": "8/22 منفذة — ملاحظات مراجعة",
-      "status_tone": "info",
-      "stage": "024",
+      "status": "INTEGRATED",
+      "status_label": "تم دمج التسليم حتى S036",
+      "status_tone": "good",
+      "stage": "036",
       "assignment": "Single sequential 22-stage implementation mission through S036 (excluding S034)",
-      "current_task": "S023 delivered; S024 next in sequence, not directly observed.",
-      "branch": "codex/cloud-implementation-through-s036",
-      "commit": "9034cb921e47939534fb467bb5629aef1d3b3d05",
-      "last_activity": "2026-11-29T18:28:42.207+02:00"
+      "current_task": "Integrated; direct Windows verification passed. Central criterion review pending.",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "last_activity": "2026-11-30T17:01:09+02:00"
     },
     "chatgpt_worker": {
       "name": "ChatGPT — Project Lead",
       "status": "ACTIVE",
       "status_tone": "info",
-      "status_label": "مراجعة التسليم والدمج",
-      "stage": "010",
+      "status_label": "مراجعة القبول بعد الدمج",
+      "stage": "013",
       "assignment": "S011 and S012 source audit and preparation",
-      "current_task": "Resolve identified source findings on the single cloud branch without broad reruns; prioritize package hierarchy and migration history before S025.",
-      "branch": "codex/stage000-control-center",
-      "commit": "1300992914bf546412c24ee6510d21c888eb3582",
+      "current_task": "Resolve S013 roadmap gap and S020 restore smoke; close dependent stages by evidence.",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
       "planned_base": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-      "last_activity": "2026-11-29T18:28:42.207+02:00",
+      "last_activity": "2026-11-30T17:01:09+02:00",
       "dependencies": "S011: S003/S005/S010; S012: S010.",
       "acceptance_criteria": [],
       "observed_head": "1790de1499f5988a1f253c921b8dcba30631700c",
@@ -8216,93 +8452,177 @@
   },
   "pending_integrations": [
     {
-      "stage": "011",
-      "status": "IMPLEMENTED_WINDOWS_PENDING",
-      "branch": "codex/cloud-implementation-through-s036",
-      "commit": "ad6ffc6",
-      "detail": "6/6 stage, 2/2 widget/store, 5/5 migration, 86/86 Core; Windows issue #2; no central closure."
-    },
-    {
-      "stage": "012",
-      "status": "IMPLEMENTED_WINDOWS_PENDING",
-      "branch": "codex/cloud-implementation-through-s036",
-      "commit": "36aae4032ba29a6b62483f5b2fbc28c94567eb78",
-      "detail": "7/7 stage SQLite/widget, 87/87 Core; Windows issue #3; no central closure."
-    },
-    {
       "stage": "013",
-      "status": "IMPLEMENTED_WINDOWS_PENDING",
-      "branch": "codex/cloud-implementation-through-s036",
-      "commit": "5b8fe168542a28ef2c8d4ad5a57712eaba21f815",
-      "detail": "2/2 new calculation, 6/6 S011, 1/1 child calculation/reference/reopen, 1/1 Builder; Windows issue #4; no central closure."
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "4 calculation + 6 child-table + 1 child-store + 1 Builder = 12 passing cases for the existing bounded contract. Roadmap S013 is broader than the October Wave 1 ADR-012: current metadata accepts only multiply/sum, rejects inexact precision instead of defining rounding, and has no typed conditional calculation or division/divide-by-zero acceptance. Implement the approved roadmap scope and targeted tests; no scope reduction."
     },
     {
       "stage": "016",
-      "status": "IMPLEMENTED_WINDOWS_PENDING",
-      "branch": "codex/cloud-implementation-through-s036",
-      "commit": "9ed6620e3315aa8133ef3c298851681bfeb68258",
-      "detail": "7 focused tests and 1 Builder passed; Windows issue #5; no central closure."
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "7 named store/Builder cases. Direct acceptance tests passed; closure depends on S013 and final review of preview/save validation parity."
     },
     {
       "stage": "017",
-      "status": "IMPLEMENTED_WINDOWS_PENDING",
-      "branch": "codex/cloud-implementation-through-s036",
-      "commit": "2ecad3379b050df55242ca4b496be0ecd4b88259",
-      "detail": "5 individual focused tests, 5/5 schema compatibility, 1/1 v20→v21 and 1/1 v19 regression; Windows issue #6; no central closure."
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "5 named store + 6 migration + 1 v19 child identity = 12 passing cases. Direct acceptance tests passed, including migration history; closure depends on S016 and review of all package lifecycle migration paths."
+    },
+    {
+      "stage": "019",
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "3 backup + 16 attachment store + 6 attachment service = 25 passing cases. Direct backup and attachment cases passed; closure requires upstream S017/S025 acceptance."
+    },
+    {
+      "stage": "020",
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "7 restore cases, including manifest/recovery/credential gate. Automated restore cases passed. Issue #13 still explicitly requires Windows executable startup restore, GetDiskFreeSpaceEx and a separate live-process lock conflict on disposable workspaces."
     },
     {
       "stage": "021",
-      "status": "IMPLEMENTED_WINDOWS_PENDING",
-      "branch": "codex/cloud-implementation-through-s036",
-      "commit": "d00c140737f018f569aae6585a6f87a08f2da01e",
-      "detail": "3/3 SQLite plus 1/1 export, 1/1 Builder, 1/1 offline cold-start; Windows issue #7; no central closure."
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "3 creation + 1 cold standalone startup = 4 passing cases. Direct application creation and no-network tests passed; prerequisite S017 closure remains."
     },
     {
       "stage": "022",
-      "status": "IMPLEMENTED_WINDOWS_PENDING",
-      "branch": "codex/cloud-implementation-through-s036",
-      "commit": "311337952850d22f2601904923db943f8e9802ae",
-      "detail": "7 focused tests passed; Windows issue #8; final review pending."
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "5 version + 1 history UI + 1 fresh v25 schema = 7 passing cases. Direct version and history cases passed; fresh-schema assertion now targets integrated v25 rather than historical v22; prerequisite S021 closure remains."
     },
     {
       "stage": "023",
-      "status": "IMPLEMENTED_WINDOWS_PENDING",
-      "branch": "codex/cloud-implementation-through-s036",
-      "commit": "9034cb921e47939534fb467bb5629aef1d3b3d05",
-      "detail": "7 reported focused passes; Windows issue #9; not independently audited."
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "3 dependency + 2 preview + 2 named store + 1 version UI = 8 passing cases. Direct dependency/preview tests passed; broader lifecycle and dependent removal review remains, plus prerequisite S022."
+    },
+    {
+      "stage": "024",
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "3 compatibility + 2 package preview = 5 passing cases. Direct compatibility tests passed; prerequisite S023 closure remains."
+    },
+    {
+      "stage": "025",
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "5 install + 1 install UI + 2 dependency/compatibility preview = 8 passing cases. Direct install and package review tests passed; prerequisite S017/S023/S024 closure remains."
+    },
+    {
+      "stage": "026",
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "1 preview widget case. Direct preview widget case passed. Roadmap also asks for crash cleanup and full side-effect isolation evidence; review this trace before final closure."
+    },
+    {
+      "stage": "027",
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "6 sandbox cases including Windows exclusive file lock and UI isolation. All six Windows sandbox tests passed, including real lock. Prerequisite S020 restore closure and cross-capability install/update isolation review remain."
+    },
+    {
+      "stage": "028",
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "4 update cases. Direct update and recovery tests passed; prerequisite S017/S019/S020/S027 closure remains."
+    },
+    {
+      "stage": "029",
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "5 rollback cases. Direct rollback tests passed; prerequisite S020/S028 closure remains."
+    },
+    {
+      "stage": "030",
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "5 removal/purge + 7 restore = 12 passing cases. Direct archive/purge and restore tests passed; prerequisite S029 closure remains."
+    },
+    {
+      "stage": "031",
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "2 removal + 1 named pending-command UI + 1 v21 upgrade + 7 restore = 11 passing cases. Direct removal/reinstall, migration, restore and pending-command checks passed; prerequisite S030 closure and service/persistence boundary review remain."
+    },
+    {
+      "stage": "032",
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "3 customization cases. Direct overlay package tests passed; prerequisite S025 closure remains."
+    },
+    {
+      "stage": "033",
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "4 inheritance + 3 customization + 2 removal + 1 v21 upgrade + 7 restore + 1 pending-command UI = 18 passing cases. Direct overlay, rebase, security and related regression tests passed; prerequisite S028/S032 closure and final overlay review remain."
+    },
+    {
+      "stage": "035",
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "4 template cases. Direct template tests passed; prerequisite S025/S032 and template-selector acceptance trace remain."
+    },
+    {
+      "stage": "036",
+      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "branch": "main",
+      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+      "detail": "4 clone cases. Direct clone tests passed; prerequisite S035/S032 and clone UI acceptance trace remain."
     }
   ],
   "parallel_metrics": {
     "stage_started_at": "2026-11-29T01:00:38+02:00",
-    "completed_local_stages": 13,
+    "completed_local_stages": 15,
     "total_local_stages": 99,
     "cloud_stage_started_at": null,
     "cloud_stage_completed_at": "2026-11-29T01:22:42+02:00",
     "chatgpt_stage_reserved_at": "2026-11-29T00:36:00+02:00"
   },
   "last_test_counts": {
-    "passed": 7,
+    "passed": 524,
     "failed": 0,
-    "skipped": 0,
-    "total": 7,
+    "skipped": 2,
+    "total": 526,
     "exit_code": 0,
-    "command": "S022 focused Linux acceptance (distinct tests)",
-    "evidence": "docs/verification/STAGE022_APPLICATION_VERSIONS_ACCEPTANCE.md"
+    "command": "Invoke-LocalWindowsVerification.ps1 -WindowsCloudOnly -Operation full-regression",
+    "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md"
   },
   "last_command": {
-    "command": "dart format --output=none --set-exit-if-changed lib/src/metadata.dart lib/src/extension_bundle.dart",
-    "working_directory": "packages/ventio_core",
+    "command": "GitHub PR #25 merge (expected head c8658a7)",
+    "working_directory": "GitHub main",
     "exit_code": 0,
-    "result": "2 files, 0 changed; owner transcript. Exact formatted blobs published.",
-    "evidence": "docs/evidence/stage009/2026-11-29/windows-final-closure.md"
+    "result": "Merged; tested and merged Git tree identical. Post-merge checks separate.",
+    "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md"
   },
   "git_checkpoint": {
-    "stage": "009",
-    "local_branch": "codex/stage000-control-center",
-    "local_commit": "1300992914bf546412c24ee6510d21c888eb3582",
-    "remote_checkpoint_commit": "1300992914bf546412c24ee6510d21c888eb3582",
-    "status": "PUSHED_AND_VERIFIED",
-    "remote_main_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
-    "pushed_at": "2026-11-29T02:45:37.245+02:00"
+    "stage": "036",
+    "local_branch": null,
+    "local_commit": null,
+    "remote_checkpoint_commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+    "status": "MERGED_REMOTE_VERIFIED",
+    "remote_main_commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
+    "pushed_at": "2026-11-30T17:01:09+02:00"
   }
 }
