@@ -4,15 +4,15 @@ C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-11-30T23:27:13+02:00
+- Last worker update: 2026-11-30T23:33:41+02:00
 - Status: ACTIVE — D-005 dependency-first completion
-- Current unit: D-005.5 relationship ownership and shared CRUD/lifecycle composition
-- Next action: move relationship declarations/link/delete-policy ownership; then complete schema-aware CRUD/hierarchy and lifecycle transaction owners; verification remains NOT_RUN
+- Current unit: D-005.5 relationship owner delivered; rich CRUD/lifecycle ownership incomplete
+- Next action: extract schema-aware create/update/list/hierarchy and lifecycle activate/install/update/rollback/saveDocType owners, or report exact incomplete boundary at handoff; verification remains NOT_RUN
 - Work baseline: 117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e
 - Work branch: codex/refactoring-r003
-- Local SHA: 7ca362e9d18044c5b5227708bd5b373f136d4c19 (numbering repository checkpoint)
-- Remote work SHA: 7ca362e9d18044c5b5227708bd5b373f136d4c19 (numbering repository pushed)
-- Latest report head observed by worker before this update: 94f4fdc (record-data report checkpoint)
+- Local SHA: 0d8f7cb3fc7eb053aab14ea079f4f65fefb5ec5f (relationship repository checkpoint)
+- Remote work SHA: 0d8f7cb3fc7eb053aab14ea079f4f65fefb5ec5f (relationship repository pushed)
+- Latest report head observed by worker before this update: f2d701d (numbering report checkpoint)
 - Verification: NOT_RUN
 
 ## Units
@@ -91,3 +91,5 @@ C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e6
 | 2026-11-30T23:17:29+02:00 | D-005.3 record-data owner delivered | `LocalRecordDataPort` now has a concrete repository owner for direct record projections, row decoding, child-row identity matching/generation and schema-migration query/update writes. The same caller executor flows through migration; schema validation/path are typed `LocalSchemaReadPort` dependencies; identity generation uses a dedicated typed identity-generator port. Facade compatibility methods forward, and migration lifecycle callers remain in their original transaction. Added UUIDv4 preservation assertion to `stage011_child_tables_test.dart`; existing child reorder/reopen and migration assertions retained. Checkpoint `39d9d32918e8a53eefda798bf2ed78acded088b6` pushed. Tests NOT_RUN; no verification executed. Next: numbering and relationship collaborators. |
 
 | 2026-11-30T23:27:13+02:00 | D-005.4 numbering owner delivered | `LocalNumberingRepository` is now the concrete `LocalNumberingPort` owner. Allocation and reclaim receive the existing transaction; public reset keeps its permission gate and retrying write boundary; preview keeps its direct executor read and does not advance counters. Facade reset/preview and transaction-bound consumers route through the port. Work checkpoint `7ca362e9d18044c5b5227708bd5b373f136d4c19` pushed. Existing `stage014_numbering_test.dart` assertions retained, NOT_RUN. Relationship owner and dependent CRUD/lifecycle composition remain incomplete. No verification was executed.
+
+| 2026-11-30T23:33:41+02:00 | D-005.5 relationship owner delivered; remaining dependent ownership tracked | `LocalRelationshipRepository` now owns declaration parsing/validation, relationship list/link operations, target lookup, and restrict/cascade policy. Public facade methods forward to it; lifecycle validation and record deletion use the typed port. `LocalRelationshipDefinition` has one canonical model and the old import path re-exports it. DDL/identity migration callbacks remain in the existing open/upgrade library. Work checkpoint `0d8f7cb3fc7eb053aab14ea079f4f65fefb5ec5f` pushed. Existing relationship and migration assertions are preserved; NOT_RUN. Rich CRUD/hierarchy and lifecycle activate/install/update/rollback/saveDocType owners remain incomplete; C5 composition remains as delivered under L18. No verification was executed.
