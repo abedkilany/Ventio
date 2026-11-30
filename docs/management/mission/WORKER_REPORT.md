@@ -10,7 +10,8 @@
 - Verification: NOT_RUN
 
 ## Units
-- C0 source-map and contract tracing: in progress.
+- C0 source-map and contract tracing: complete from read-only source and test inspection; mapped below.
+- C1 typed attachment record/snapshot boundary and adapter plus deletion recovery collaborator: in progress.
 
 ## Directive acknowledgements
 - D-001 — observed at report SHA `9a1b616ccad3fa1d04aea3e2b17246e04665cd37`; 2026-12-01T00:31:17+02:00; ACKNOWLEDGED. Assigned baseline verified; proceeding within exact mission scope.
@@ -29,4 +30,17 @@ Pending worker delivery.
 - Acknowledgement: ACKNOWLEDGED. Verified assigned work branch points to baseline `089eb1b20b3d0f134e8c72b40a887436672eb170`; proceeding on mission scope.
 - Current unit: C0 source map and contract tracing. Worktree: `/workspace/Ventio-r004-work`; report changes isolated in `/workspace/Ventio-r004-report`.
 - Verification: NOT_RUN. No tests, analyzers, format checks, builds, verification scripts, or Actions executed.
-- Status: implementation not yet changed or pushed; report acknowledgement pending publication.
+- Status at startup: implementation not yet changed or pushed; acknowledgement published at report commit `301f97ad59882a711d580210dc92fc8fa52933c2`.
+
+
+## C0 source map — completed 2026-12-01T00:35:47+02:00
+- D-001 rechecked from remote report SHA `301f97ad59882a711d580210dc92fc8fa52933c2`; ACKNOWLEDGED remains effective. D-001 requires the exact mission, baseline, checkpoints, and prohibits verification and merge.
+- Record authorization chain: `LocalRecordAttachmentService.open/openDefault` requires authenticated owner; `LocalStoreAttachmentRecordAccess.authorize` maps read/export to `platform.records.read`, upload/remove to `platform.records.update`, delete/cleanup to `platform.records.delete`, checks workspace+owner identity, then asks the frozen store permission gate. Each record action calls authenticated owner -> permission -> current `getRecord(moduleId, docTypeName, recordId, RecordScope)` and rejects absent, Host-revision, pending-command, non-`LOCAL_ONLY`, or identity-mismatched snapshots. Source: `lib/src/platform/attachments/local_record_attachment_service.dart`, frozen implementation in `lib/src/application_manager/local_extension_store.dart`.
+- Delete/recovery chain: attachment `prepareRecordDeletion` writes an idempotent intent to `attachment_record_cleanup` in the separate attachments DB before `deleteLocalRecord` performs its soft-delete transaction in the workspace DB. On record error the intent remains. On successful delete, remove scoped metadata/managed bytes then complete the journal. Startup recovery selects pending intents scoped to authenticated workspace+owner; `hasActiveLocalRecordForAttachments` decides cancel (active parent) vs remove bytes/metadata then complete (deleted parent). No atomicity across DBs is claimed.
+- Snapshot chain: backup `create(records, attachments, ...)` invokes workspace `withBackupSnapshotLock` first (store open check and `platform.extensions.read` permission before callback, shared workspace path queue, file callback, no new DB transaction), then attachment `withBackupSnapshotLock` (same-root attachment write queue). Inside callback it snapshots and validates both DBs and referenced attachment bytes, strips owner credentials, validates hashes/manifests/packages, then publishes staged backup by rename. Preserve lock nesting and all failure cleanup.
+- Restore chain: caller preflights backup; startup restore holds `.ventio-workspace.lock` before `recoverInterrupted`, then preflights again, stages and verifies both DBs/attachment bytes, journals prior paths and rollback digests, replaces files, verifies live data and writes commit marker; failures recover from journal, and lock is released in `finally`. Startup recovery occurs before opening DBs. `workspaceLockAlreadyHeld` prevents acquiring the process lock twice. Existing startup wiring is outside assignment and remains unchanged.
+- Preserved assertions/selectors (all NOT_RUN): attachment service live-owner/signout authorization; durable deletion; failed SQLite deletion retains intent and active attachment bytes; recovery cancels intent for active parent and deletes after parent deletion; startup retry UI; attachment store AC01–AC06, interrupted write AC04 at `staged/published/metadataInserted`, scoped cascade, path/name/content/quota/hash/destination protections; backup locked dual-snapshot, checksum/manifest/path/credential/package/attachment checks and cancellation; restore preflight, workspace lock, interruption rollback/committed cleanup, rollback digest/path safety, Windows space/lock behavior and owner reauthentication. Existing selector paths: `test/platform/attachments/local_attachment_store_test.dart`, `local_record_attachment_service_test.dart`, `test/platform/backup/local_workspace_backup_service_test.dart`, `local_workspace_restore_service_test.dart`, plus startup wiring in `lib/main.dart`.
+- C0 identified no required shared contract/facade change. C1 begins with internal typed adapters confined to allowed attachment/backup paths; tests remain preserved and unexecuted.
+
+## Activity history
+- 2026-12-01T00:35:47+02:00 — Completed C0 source mapping. Re-read remote D-001 at SHA `301f97ad59882a711d580210dc92fc8fa52933c2`; proceeding to C1. C0 was read-only. Verification NOT_RUN.
