@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/host_extension_packages.dart';
@@ -22,6 +23,10 @@ import 'builder_reports_and_widgets.dart'
         BuilderLocalOnlyNotice,
         BuilderRecordCard,
         BuilderStateCard,
+        builderDocTypeIdentifierError,
+        builderEnumValue,
+        builderIdentifierError,
+        builderRequiredText,
         builderIsHostRecordReadDenial,
         builderMessageNamespace;
 import 'builder_support.dart';
@@ -226,7 +231,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     bool customField = false,
   }) async {
     final docTypeName = _nameController.text.trim();
-    final docTypeNameError = _docTypeIdentifierError(docTypeName);
+    final docTypeNameError = builderDocTypeIdentifierError(docTypeName);
     if (docTypeNameError != null) {
       _message('Enter a valid DocType ID before adding fields.');
       return;
@@ -1040,7 +1045,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                     ),
                     border: OutlineInputBorder(),
                   ),
-                  validator: _docTypeIdentifierError,
+                  validator: builderDocTypeIdentifierError,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
@@ -1055,7 +1060,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                     }
                   },
                   validator: (value) =>
-                      _requiredText(value, 'Enter a display name.'),
+                      builderRequiredText(value, 'Enter a display name.'),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
@@ -2474,12 +2479,12 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                         : 'serialNumber',
                   ),
                   validator: (value) => widget.customField
-                      ? _identifierError(
+                      ? builderIdentifierError(
                           value,
                           RegExp(r'^custom_[a-z][A-Za-z0-9_]{0,72}$'),
                           'Use a stable custom ID such as custom_serial_number.',
                         )
-                      : _identifierError(
+                      : builderIdentifierError(
                           value,
                           RegExp(r'^[a-z][A-Za-z0-9_]*$'),
                           'Use lower camel case, such as serialNumber.',
@@ -2492,7 +2497,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                     labelText: context.ventioText('native.ui.label'),
                   ),
                   validator: (value) =>
-                      _requiredText(value, 'Enter a field label.'),
+                      builderRequiredText(value, 'Enter a field label.'),
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
@@ -2753,7 +2758,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                           'native.ui.choice_values_must_be_unique',
                         );
                       }
-                      if (values.any((item) => !_enumValue.hasMatch(item))) {
+                      if (values.any((item) => !builderEnumValue.hasMatch(item))) {
                         return context.ventioText(
                           'native.ui.use_lowercase_stable_choice_ids',
                         );
