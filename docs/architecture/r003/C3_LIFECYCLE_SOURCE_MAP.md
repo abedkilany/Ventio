@@ -60,3 +60,7 @@ Preservation source: existing `extension_store_test.dart` custom-field persisten
 ### D-005.7 activation owner
 
 `LocalApplicationLifecycleRepository` now owns `activate` and is composed with the shared transaction boundary, identity gate, catalog dependency repository, `LocalRecordDataPort`, and numbering port. It preserves the manage gate before one retrying transaction; module/installation checks; active dependency validation; DocType lookup and non-empty guard; unique and stored-hierarchy checks; numbering history/collision checks; and final active-state timestamp update in that same transaction. `LocalExtensionStore.activate` remains a stable facade forward. Installation/package install, update/recovery/rollback, and `saveDocType` transaction orchestration remain in the original facade parts and are not claimed as independently owned.
+
+### D-005.8 remaining lifecycle ownership
+
+At the `0f08964` checkpoint, activation moved to `LocalApplicationLifecycleRepository` and delegates its transaction-scoped dependency/record/numbering validation to typed owners. `installBundle`, `installLocalPackage`, `rollbackLocalExtensionUpdate`, update recovery, and `saveDocType` remain in `local_store_lifecycle.part.dart`. They currently share validation and schema/record helpers with existing transaction callbacks; independent lifecycle/schema ownership is still required for C3 completion. No migration or schema change is included, and the associated installation/update/rollback/migration test assertions remain `NOT_RUN`.
