@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
     [switch]$VerifyFailurePropagation,
+    [switch]$WindowsCloudOnly,
     [string]$EvidenceRoot
 )
 
@@ -111,7 +112,7 @@ function Initialize-Evidence {
         project = 'Ventio'
         stage = '001'
         runId = $runId
-        mode = if ($VerifyFailurePropagation) { 'failure-propagation-probe' } else { 'full-local-windows-gate' }
+        mode = if ($VerifyFailurePropagation) { 'failure-propagation-probe' } elseif ($WindowsCloudOnly) { 'windows-cloud-acceptance' } else { 'full-local-windows-gate' }
         status = 'RUNNING'
         startedAt = Get-IsoNow
         updatedAt = Get-IsoNow
@@ -119,17 +120,29 @@ function Initialize-Evidence {
         exitCode = $null
         evidenceRoot = Get-PathLabel $script:EvidenceRoot
         toolchain = $null
-        scope = @(
-            'ventio_core contract/unit harnesses',
-            'ventio_native_client SQLite, Flutter unit and widget tests',
-            'Windows local SQLite and declarative Builder integration tests',
-            'Windows Release build and read-only payload inspection'
-        )
+        scope = if ($WindowsCloudOnly) {
+            @(
+                'ventio_native_client SQLite, Flutter unit and widget tests',
+                'Windows local SQLite and declarative Builder integration tests',
+                'Windows-exclusive file locking and standalone offline execution through the Native Client suite',
+                'Windows Release build and read-only payload inspection'
+            )
+        }
+        else {
+            @(
+                'ventio_core contract/unit harnesses',
+                'ventio_native_client SQLite, Flutter unit and widget tests',
+                'Windows local SQLite and declarative Builder integration tests',
+                'Windows Release build and read-only payload inspection'
+            )
+        }
         excludedScope = @(
             'ventio_host, ventio_host_api and ventio_postgres package suites',
             'live Host or PostgreSQL service tests',
             'Android and synchronization integration tests',
-            'installer execution or changes to existing installations'
+            'installer execution or changes to existing installations',
+            'Core unit and declarative contract harnesses in Windows cloud mode',
+            'formatting and static analysis already verified for unchanged source inputs in Windows cloud mode'
         )
         commands = @()
         plan = @()
@@ -961,6 +974,11 @@ try {
         }
         $script:Results.Add($preflight)
         Set-PlanStatus -Id 'toolchain-preflight' -Status 'PASS'
+        if ($WindowsCloudOnly) {
+            foreach ($omittedId in @('native-format', 'native-analyze', 'core-dependency-resolution', 'core-format', 'core-contracts', 'core-wave2-contracts')) {
+                Set-PlanStatus -Id $omittedId -Status 'NOT-RUN'
+            }
+        }
         Write-Summary
 
         Start-TestIsolation
@@ -977,17 +995,23 @@ try {
 
             $steps = @(
                 @{ Id = 'dependency-resolution'; Name = 'Resolve the pinned dependency lockfile offline'; Exe = $flutter; Args = @('pub', 'get', '--enforce-lockfile', '--offline'); Cwd = $script:NativeRoot; Parser = 'None'; Test = $false; Min = 0 },
-                @{ Id = 'native-format'; Name = 'Format check for Native Client'; Exe = $dart; Args = @('format', '--output=none', '--set-exit-if-changed', 'lib', 'test', 'integration_test'); Cwd = $script:NativeRoot; Parser = 'None'; Test = $false; Min = 0 },
-                @{ Id = 'native-analyze'; Name = 'Flutter static analysis for Native Client'; Exe = $flutter; Args = @('analyze', '--no-pub'); Cwd = $script:NativeRoot; Parser = 'None'; Test = $false; Min = 0 },
-                @{ Id = 'core-dependency-resolution'; Name = 'Prepare the Core formatter package configuration offline'; Exe = $dart; Args = @('pub', 'get', '--offline'); Cwd = $script:CoreRoot; Parser = 'None'; Test = $false; Min = 0 },
-                @{ Id = 'core-format'; Name = 'Format check for Core'; Exe = $dart; Args = @('format', '--output=none', '--set-exit-if-changed', 'lib', 'bin', 'test'); Cwd = $script:CoreRoot; Parser = 'None'; Test = $false; Min = 0 },
-                @{ Id = 'core-contracts'; Name = 'Core unit harness'; Exe = $dart; Args = $coreArgs.ToArray(); Cwd = $script:CoreRoot; Parser = 'Core'; Test = $true; Min = 81 },
-                @{ Id = 'core-wave2-contracts'; Name = 'Core declarative contract harness'; Exe = $dart; Args = $wave2Args.ToArray(); Cwd = $script:CoreRoot; Parser = 'Wave2'; Test = $true; Min = 31 },
-                @{ Id = 'native-tests'; Name = 'Native Client unit and widget suite'; Exe = $flutter; Args = @('test', '--no-pub', '--reporter=json', 'test'); Cwd = $script:NativeRoot; Parser = 'FlutterJson'; Test = $true; Min = 327 },
+                @{ Id = 'native-tests'; Name = 'Native Client unit and widget suite, including Windows file-lock and offline acceptance'; Exe = $flutter; Args = @('test', '--no-pub', '--reporter=json', 'test'); Cwd = $script:NativeRoot; Parser = 'FlutterJson'; Test = $true; Min = 327 },
                 @{ Id = 'windows-sqlite-integration'; Name = 'Windows platform SQLite integration'; Exe = $flutter; Args = @('test', '--no-pub', '--reporter=json', '-d', 'windows', 'integration_test/database/app_database_platform_test.dart'); Cwd = $script:NativeRoot; Parser = 'FlutterJson'; Test = $true; Min = 1 },
                 @{ Id = 'windows-builder-integration'; Name = 'Windows declarative Builder integration'; Exe = $flutter; Args = @('test', '--no-pub', '--reporter=json', '-d', 'windows', 'integration_test/application_builder/extension_builder_app_test.dart'); Cwd = $script:NativeRoot; Parser = 'FlutterJson'; Test = $true; Min = 1 },
                 @{ Id = 'windows-release-build'; Name = 'Build standalone Windows Release package'; Exe = $flutter; Args = @('build', 'windows', '--release', '--no-pub'); Cwd = $script:NativeRoot; Parser = 'None'; Test = $false; Min = 0 }
             )
+
+            if (-not $WindowsCloudOnly) {
+                $steps = @(
+                    $steps[0],
+                    @{ Id = 'native-format'; Name = 'Format check for Native Client'; Exe = $dart; Args = @('format', '--output=none', '--set-exit-if-changed', 'lib', 'test', 'integration_test'); Cwd = $script:NativeRoot; Parser = 'None'; Test = $false; Min = 0 },
+                    @{ Id = 'native-analyze'; Name = 'Flutter static analysis for Native Client'; Exe = $flutter; Args = @('analyze', '--no-pub'); Cwd = $script:NativeRoot; Parser = 'None'; Test = $false; Min = 0 },
+                    @{ Id = 'core-dependency-resolution'; Name = 'Prepare the Core formatter package configuration offline'; Exe = $dart; Args = @('pub', 'get', '--offline'); Cwd = $script:CoreRoot; Parser = 'None'; Test = $false; Min = 0 },
+                    @{ Id = 'core-format'; Name = 'Format check for Core'; Exe = $dart; Args = @('format', '--output=none', '--set-exit-if-changed', 'lib', 'bin', 'test'); Cwd = $script:CoreRoot; Parser = 'None'; Test = $false; Min = 0 },
+                    @{ Id = 'core-contracts'; Name = 'Core unit harness'; Exe = $dart; Args = $coreArgs.ToArray(); Cwd = $script:CoreRoot; Parser = 'Core'; Test = $true; Min = 81 },
+                    @{ Id = 'core-wave2-contracts'; Name = 'Core declarative contract harness'; Exe = $dart; Args = $wave2Args.ToArray(); Cwd = $script:CoreRoot; Parser = 'Wave2'; Test = $true; Min = 31 }
+                ) + $steps[1..($steps.Count - 1)]
+            }
 
             for ($stepIndex = 0; $stepIndex -lt $steps.Count; $stepIndex++) {
                 $step = $steps[$stepIndex]
