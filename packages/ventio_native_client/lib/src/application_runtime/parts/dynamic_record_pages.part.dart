@@ -1475,7 +1475,12 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         LocalRecordAttachmentService.openDefault(records: widget.store);
 
     try {
-      return await opening;
+      final attachments = await opening;
+      if (!mounted) {
+        throw StateError('Record details page is no longer active.');
+      }
+      _recordAttachments = attachments;
+      return attachments;
     } finally {
       if (identical(_attachmentOpening, opening)) {
         _attachmentOpening = null;
@@ -1506,7 +1511,17 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
   @override
   void dispose() {
     final attachments = _recordAttachments;
-    if (attachments != null) unawaited(attachments.close());
+    final opening = _attachmentOpening;
+    if (attachments != null) {
+      unawaited(attachments.close());
+    } else if (opening != null) {
+      unawaited(
+        opening.then<void>(
+          (service) => service.close(),
+          onError: (Object error, StackTrace stackTrace) {},
+        ),
+      );
+    }
     super.dispose();
   }
 
@@ -1549,7 +1564,6 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
       }
     }
     if (!mounted) {
-      if (attachments != _recordAttachments) await attachments?.close();
       return;
     }
     setState(() {
@@ -2005,7 +2019,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         if (session != null) {
           final attachments =
               _recordAttachments ?? await _openRecordAttachments();
-          _recordAttachments = attachments;
+          if (!mounted) return;
           await attachments.deleteLocalRecord(
             record: _record,
             scope: widget.scope,
