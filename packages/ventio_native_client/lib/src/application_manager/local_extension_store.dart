@@ -16,6 +16,7 @@ part 'parts/extension_store_validation.part.dart';
 part 'parts/extension_store_constraints.part.dart';
 part 'parts/extension_store_relationships.part.dart';
 part 'parts/local_numbering.part.dart';
+part 'local_data/local_store_transaction.dart';
 
 const _extensionsTable = 'local_extensions';
 const _docTypesTable = 'local_extension_doctypes';
@@ -314,55 +315,26 @@ LocalExtensionRelease _localExtensionReleaseFromRow(Map<String, Object?> row) {
   }
 }
 
-final Map<String, Future<void>> _localDatabaseWriteQueues = {};
-
-String _localDatabaseWriteQueueKey(String path, Database database) {
-  if (path == ':memory:') return '$path:${identityHashCode(database)}';
-  final absolutePath = p.normalize(p.absolute(path));
-  return Platform.isWindows ? absolutePath.toLowerCase() : absolutePath;
-}
-
-Future<T> _withLocalDatabaseWriteQueue<T>(
-  String databaseKey,
-  Future<T> Function() action,
-) async {
-  final previous =
-      _localDatabaseWriteQueues[databaseKey] ?? Future<void>.value();
-  final release = Completer<void>();
-  final queued = release.future;
-  _localDatabaseWriteQueues[databaseKey] = queued;
-  try {
-    await previous;
-    return await action();
-  } finally {
-    release.complete();
-    if (identical(_localDatabaseWriteQueues[databaseKey], queued)) {
-      _localDatabaseWriteQueues.remove(databaseKey);
-    }
-  }
-}
-
 /// Durable device-local extension drafts, schemas and provisional records.
 /// This store deliberately has no Host transport or approval authority.
 class LocalExtensionStore {
   LocalExtensionStore._(
-    this._database,
+    this._transactions,
     this._factory,
     this._clock,
     this.platformApiVersion,
     this.enforceLocalIdentity,
-    this._writeQueueKey,
   );
 
-  final Database _database;
+  final _LocalTransactionCoordinator _transactions;
   final DatabaseFactory _factory;
-  final String _writeQueueKey;
+  Database get _database => _transactions._database;
+  String get _writeQueueKey => _transactions._writeQueueKey;
   final DateTime Function() _clock;
   final String platformApiVersion;
   final bool enforceLocalIdentity;
   final Object _sessionToken = Object();
   LocalWorkspaceSession? _localSession;
-  bool _closed = false;
 
   static Future<LocalExtensionStore> open({
     required DatabaseFactory factory,
@@ -756,12 +728,11 @@ class LocalExtensionStore {
       ),
     );
     return LocalExtensionStore._(
-      database,
+      _LocalTransactionCoordinator(database, path),
       factory,
       clock ?? DateTime.now,
       platformApiVersion,
       enforceLocalIdentity,
-      _localDatabaseWriteQueueKey(path, database),
     );
   }
 
@@ -6424,9 +6395,7 @@ class LocalExtensionStore {
   }
 
   Future<void> close() async {
-    if (_closed) return;
-    _closed = true;
-    await _database.close();
+    await _transactions.close();
   }
 
   Future<Map<String, dynamic>> _loadActiveDocType(
@@ -7285,30 +7254,10 @@ class LocalExtensionStore {
     Future<T> Function(Transaction transaction) action,
   ) async {
     _ensureOpen();
-    // Serialize handles in this process before reserving SQLite's writer.
-    // BEGIN IMMEDIATE still protects against other processes. Retry only
-    // SQLite BUSY/LOCKED failures; rerunning the full transaction then reads
-    // fresh state and lets declared constraints return their stable errors.
-    return _withLocalDatabaseWriteQueue(_writeQueueKey, () async {
-      for (var attempt = 0; ; attempt++) {
-        try {
-          return await _database.transaction(action, exclusive: false);
-        } on DatabaseException catch (error) {
-          final resultCode = error.getResultCode();
-          final primaryResultCode = resultCode == null
-              ? null
-              : resultCode & 0xff;
-          if ((primaryResultCode != 5 && primaryResultCode != 6) ||
-              attempt >= 8) {
-            rethrow;
-          }
-          await Future<void>.delayed(Duration(milliseconds: 20 << attempt));
-        }
-      }
-    });
+    return _transactions.runRetryingWrite(action);
   }
 
   void _ensureOpen() {
-    if (_closed) throw StateError('Extension store is closed.');
+    _transactions.ensureOpen();
   }
 }

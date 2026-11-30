@@ -477,4 +477,53 @@ void main() {
       expect(await integrityCheck(database), 'ok');
     },
   );
+
+  test(
+    'same-path store handles share the write queue and close idempotently',
+    () async {
+      final path = dbPath('same_process_writers');
+      final first = await LocalExtensionStore.open(
+        factory: databaseFactoryFfi,
+        path: path,
+        singleInstance: false,
+      );
+      stores.add(first);
+      final second = await LocalExtensionStore.open(
+        factory: databaseFactoryFfi,
+        path: path,
+        singleInstance: false,
+      );
+      stores.add(second);
+
+      await Future.wait([
+        first.createExtension(
+          moduleId: 'com.example.same_process_one',
+          displayName: 'Same process one',
+          description: 'First same-path writer.',
+        ),
+        second.createExtension(
+          moduleId: 'com.example.same_process_two',
+          displayName: 'Same process two',
+          description: 'Second same-path writer.',
+        ),
+      ]);
+
+      final ids = (await first.listExtensions())
+          .map((extension) => extension.moduleId);
+      expect(
+        ids,
+        containsAll([
+          'com.example.same_process_one',
+          'com.example.same_process_two',
+        ]),
+      );
+
+      await first.close();
+      await first.close();
+      await expectLater(
+        first.listExtensions(),
+        throwsA(isA<StateError>()),
+      );
+    },
+  );
 }
