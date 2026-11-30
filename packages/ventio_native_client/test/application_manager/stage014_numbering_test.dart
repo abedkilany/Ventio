@@ -457,6 +457,13 @@ void main() {
     expect(updated.values['documentNumber'], 'INV-2026-01-0001');
   });
 
+  test('failed record validation rolls back its number allocation', () async {
+    await expectLater(create('invalid-invoice', values: {}), throwsA(isA<Object>()));
+
+    final firstValid = await create('first-valid-invoice');
+    expect(firstValid.values['documentNumber'], 'INV-2026-01-0001');
+  });
+
   test('S014-AC10 preview does not consume the production sequence', () async {
     expect(
       await store.previewDocumentNumber(
