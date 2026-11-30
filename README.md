@@ -2,12 +2,12 @@
 
 Ventio is a native English-first platform for creating and running declarative business applications without writing code. The current authorized objective is a mature, standalone Windows application with one local SQLite workspace. SQLite is authoritative for local business data; Host, Client networking, PostgreSQL, pairing and synchronization are dormant future architecture and are not required by the normal app path.
 
-**Current status:** Main contains the integrated implementation through S036 (S034 follows S045 in the approved order). Acceptance remains incomplete: 15 of 99 local capabilities are centrally AUTO-VERIFIED; outstanding obligations include S013 calculation scope, S020 executable restore and other integrated criteria. The current mission is architecture planning before structural refactoring and continued implementation. The historical Stage 000 baseline and prior test results remain evidence for their actual revisions. See the [Development Control Center](Progress.html) for current progress.
+**Current status:** Main contains the integrated implementation through S036 (S034 follows S045 in the approved order). Acceptance remains incomplete: 15 of 99 local capabilities are centrally AUTO-VERIFIED; outstanding obligations include S013 calculation scope, S020 executable restore and other integrated criteria. R001–R002 planning is accepted; R003 is prepared with a mandatory C0 design-review gate before code extraction. No structural runtime verification has occurred. The historical Stage 000 baseline and prior test results remain evidence for their actual revisions. See the [Development Control Center](Progress.html) for current progress.
 
 - [Official 122-capability roadmap](VENTIO_ROADMAP.md)
 - [Standalone architecture baseline](docs/STANDALONE_ARCHITECTURE.md)
 - [Architecture charter and code organization standard](docs/architecture/ARCHITECTURE_CHARTER.md)
-- [Architectural refactoring mission](docs/architecture/REFACTORING_PLAN.md)
+- [Architectural refactoring mission](docs/architecture/REFACTORING_PLAN.md) · [approved blueprint and lead decisions](docs/architecture/07_LEAD_REVIEW_AND_APPROVAL.md)
 - [Deferred and batched verification policy](docs/verification/LOCAL_STAGE_VERIFICATION_POLICY.md)
 - [Worker reporting and monitoring protocol](docs/management/WORKER_REPORTING_PROTOCOL.md) · [mission templates](docs/management/README.md)
 - [Repository worker instructions](AGENTS.md)

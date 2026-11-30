@@ -1,6 +1,6 @@
 # Ventio Architecture Charter and Code Organization Standard
 
-**Status:** Owner-approved design direction, 2026-11-30. The detailed target blueprint is NOT YET APPROVED. This charter sets constraints for the upcoming architecture audit and all subsequent development; it does not assert that the current source already satisfies them.
+**Status:** Owner-approved design direction, 2026-11-30. The R001–R002 structural blueprint has been approved for the R003 sequence, subject to the C0 design gate and [binding lead decisions](07_LEAD_REVIEW_AND_APPROVAL.md); exact internal contracts are not yet frozen. This charter sets constraints for the upcoming architecture audit and all subsequent development; it does not assert that the current source already satisfies them.
 
 ## 1. Objective
 

@@ -1,6 +1,6 @@
 # Architectural Refactoring Mission
 
-**Authority:** Project owner, 2026-11-30. **Current phase:** R001–R002 preparation; planning worker not launched. **Baseline inspected by lead:** main `867c6c02ad9417c54d44501bd46f23138961fa05` (manual-only CI configuration). The worker must record the actual assigned current main SHA. R001–R006 are mission checkpoints, not additional roadmap capabilities or completion credits.
+**Authority:** Project owner, 2026-11-30. **Current phase:** R001–R002 delivered and reviewed; structural blueprint approved subject to the R003-C0 design gate. R003 is prepared, not launched. **Baseline inspected by lead:** main `867c6c02ad9417c54d44501bd46f23138961fa05` (manual-only CI configuration). The worker must record the actual assigned current main SHA. R001–R006 are mission checkpoints, not additional roadmap capabilities or completion credits.
 
 ## Goal and scope
 
@@ -43,4 +43,4 @@ Lead integrates at meaningful compatibility boundaries, reviews exact diffs/move
 
 Once the owner authorizes the batch, execute according to the [deferred and batched verification policy](../verification/LOCAL_STAGE_VERIFICATION_POLICY.md): initial whole-task batch; root-cause-focused correction and affected retest; final consolidated batch only when needed. No redundant post-merge run for an identical tested tree. No intermediate Release. Preserve actual logs and failures; do not claim success unless required evidence is present. Keep roadmap acceptance obligations open where not covered. After accepted structural integration, lead assigns the next development package respecting S013 outstanding scope, S037–S045 -> S034 -> S046–S098 -> S101 and actual dependency/acceptance constraints.
 
-**Current authorization:** only establish the policy/reference ground. The next separately assigned worker mission is R001–R002; execution of R003 onward requires the approved blueprint and assigned implementation scope. No worker has been launched, and no test has been run for this policy setup.
+**Current authorization:** R001–R002 planning is closed at document level. The approved blueprint is the numbered six-document set and [lead review decisions](07_LEAD_REVIEW_AND_APPROVAL.md). R003 requires the dedicated WRMP mission; C0 is documentation-only, C1–C5 require explicit lead RESUME after C0 review. R004 and verification remain unauthorized. No runtime acceptance is claimed.
