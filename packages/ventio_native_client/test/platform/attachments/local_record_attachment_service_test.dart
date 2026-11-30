@@ -172,6 +172,26 @@ void main() {
     );
   });
 
+  test('record access rejects a snapshot outside its current scope', () async {
+    final attachments = await openService();
+    const otherScope = RecordScope(
+      organizationId: 'other-organization',
+      companyId: 'local-company',
+      branchId: 'local-branch',
+    );
+
+    await expectLater(
+      attachments.list(record: record, scope: otherScope),
+      throwsA(
+        isA<AttachmentException>().having(
+          (error) => error.code,
+          'code',
+          AttachmentError.notFound,
+        ),
+      ),
+    );
+  });
+
   test(
     'record deletion removes attachments through a durable cleanup intent',
     () async {

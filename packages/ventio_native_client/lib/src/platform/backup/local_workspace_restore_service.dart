@@ -11,22 +11,10 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:win32/win32.dart';
 
 import 'local_workspace_backup_service.dart';
+import 'local_workspace_restore_contracts.dart';
+import 'local_workspace_restore_recovery.dart';
 
-typedef RestoreSpaceProbe =
-    FutureOr<bool> Function(Directory target, int requiredBytes);
-typedef RestoreStepProbe = FutureOr<void> Function(String step);
-
-/// Test seam representing abrupt process loss. The restore journal is retained
-/// so startup recovery can exercise the same path as a terminated process.
-class RestoreInterruptionSimulation implements Exception {}
-
-class LocalWorkspaceRestoreException implements Exception {
-  const LocalWorkspaceRestoreException(this.code, this.message);
-  final String code;
-  final String message;
-  @override
-  String toString() => '$code: $message';
-}
+export 'local_workspace_restore_contracts.dart';
 
 /// Applies a verified local backup before the workspace stores are opened.
 /// A durable journal plus retained rollback copies recover an interrupted
@@ -37,12 +25,14 @@ class LocalWorkspaceRestoreService {
     this.spaceProbe,
     this.stepProbe,
     Random? random,
-  }) : _random = random ?? Random.secure();
+  }) : _random = random ?? Random.secure(),
+       _recovery = LocalWorkspaceRestoreRecovery(stepProbe: stepProbe);
 
   final DatabaseFactory factory;
   final RestoreSpaceProbe? spaceProbe;
   final RestoreStepProbe? stepProbe;
   final Random _random;
+  final LocalWorkspaceRestoreRecovery _recovery;
 
   Future<Map<String, dynamic>> preflight({
     required Directory backup,
@@ -75,7 +65,7 @@ class LocalWorkspaceRestoreService {
         'This backup uses an unsupported local workspace schema version.',
       );
     }
-    await _ensureSafeLivePaths(supportDirectory);
+    await _recovery.ensureSafeLivePaths(supportDirectory);
     final backupBytes = await _backupBytes(backup, manifest);
     final priorBytes = await _protectedWorkspaceBytes(supportDirectory);
     final safetyMargin = backupBytes ~/ 10 + 1024 * 1024;
@@ -105,11 +95,11 @@ class LocalWorkspaceRestoreService {
       );
     }
     await _ensureNoLinks(target);
-    await _ensureSafeLivePaths(target);
+    await _recovery.ensureSafeLivePaths(target);
     RandomAccessFile? lock;
     if (!workspaceLockAlreadyHeld) {
       final lockFile = File(p.join(target.path, '.ventio-workspace.lock'));
-      await _ensureControlFile(lockFile);
+      await _recovery.ensureControlFile(lockFile);
       lock = await lockFile.open(mode: FileMode.append);
       try {
         await lock.lock(FileLock.exclusive);
@@ -130,15 +120,15 @@ class LocalWorkspaceRestoreService {
     final journal = File(p.join(target.path, '.ventio-restore-journal.json'));
     final marker = File(p.join(target.path, '.restore-committed-$token'));
     try {
-      await _ensureControlFile(journal);
-      await _ensureControlFile(File('${journal.path}.tmp'));
-      await _ensureControlFile(marker);
-      await recoverInterrupted(supportDirectory: target);
+      await _recovery.ensureControlFile(journal);
+      await _recovery.ensureControlFile(File('${journal.path}.tmp'));
+      await _recovery.ensureControlFile(marker);
+      await _recovery.recoverInterrupted(supportDirectory: target);
       final manifest = await preflight(
         backup: backup,
         supportDirectory: target,
       );
-      await _step('preflight-complete');
+      await _recovery.step('preflight-complete');
       final manifestFiles = manifest['files'];
       if (manifestFiles is! List) {
         throw const LocalWorkspaceRestoreException(
@@ -172,27 +162,27 @@ class LocalWorkspaceRestoreService {
       for (final item in targets) {
         existed[item.name] = await item.live.exists();
         if (existed[item.name]!) {
-          await _copyEntity(item.live, item.rollback);
-          rollbackDigests[item.name] = await _digestEntity(item.rollback);
+          await _recovery.copyEntity(item.live, item.rollback);
+          rollbackDigests[item.name] = await _recovery.digestEntity(item.rollback);
         }
       }
       await _writeJournal(journal, token, 'prepared', existed, rollbackDigests);
       for (final item in targets) {
         if (await item.live.exists()) await item.live.delete(recursive: true);
-        await _step('removed:${item.name}');
+        await _recovery.step('removed:${item.name}');
         if (await item.staged.exists()) {
           await item.staged.rename(item.live.path);
         }
-        await _step('replaced:${item.name}');
+        await _recovery.step('replaced:${item.name}');
       }
       await _verifyLive(target, manifestFiles);
-      await _writeCommitMarker(target, token);
-      await _cleanup(journal, stage, rollback, marker: marker);
+      await _recovery.writeCommitMarker(target, token);
+      await _recovery.cleanup(journal, stage, rollback, marker: marker);
     } on Object catch (error) {
       if (error is RestoreInterruptionSimulation) rethrow;
       try {
         if (await journal.exists()) {
-          await _recoverFromJournal(target, journal);
+          await _recovery.recoverJournal(target, journal);
         } else {
           if (await stage.exists()) await stage.delete(recursive: true);
           if (await rollback.exists()) await rollback.delete(recursive: true);
@@ -216,222 +206,16 @@ class LocalWorkspaceRestoreService {
   }
 
   /// Rolls back an unfinished restore or finishes cleanup after a committed
-  /// restore. Call this at startup before opening either local database.
-  Future<void> recoverInterrupted({required Directory supportDirectory}) async {
-    final target = Directory(p.normalize(supportDirectory.absolute.path));
-    final journal = File(p.join(target.path, '.ventio-restore-journal.json'));
-    await _ensureControlFile(journal);
-    await _ensureControlFile(File('${journal.path}.tmp'));
-    if (await journal.exists()) await _recoverFromJournal(target, journal);
-    for (final entity in target.listSync(followLinks: false)) {
-      final name = p.basename(entity.path);
-      final stageMatch = RegExp(
-        r'^\.restore-stage-[0-9a-f]{24}$',
-      ).hasMatch(name);
-      final rollbackMatch = RegExp(
-        r'^\.restore-rollback-[0-9a-f]{24}$',
-      ).hasMatch(name);
-      final markerMatch = RegExp(
-        r'^\.restore-committed-[0-9a-f]{24}$',
-      ).hasMatch(name);
-      if (!stageMatch && !rollbackMatch && !markerMatch) continue;
-      final expectedType = markerMatch
-          ? FileSystemEntityType.file
-          : FileSystemEntityType.directory;
-      if (await FileSystemEntity.type(entity.path, followLinks: false) !=
-          expectedType) {
-        throw const LocalWorkspaceRestoreException(
-          'UNSAFE_RESTORE_CONTROL_PATH',
-          'An interrupted restore control path has an unexpected type.',
-        );
-      }
-      if (markerMatch &&
-          await File(entity.path).readAsString() != 'committed\n') {
-        throw const LocalWorkspaceRestoreException(
-          'RESTORE_JOURNAL_CORRUPT',
-          'An orphaned restore marker is invalid.',
-        );
-      }
-      await entity.delete(recursive: true);
-    }
-  }
-
-  Future<void> _recoverFromJournal(Directory target, File journal) async {
-    final decoded = jsonDecode(await journal.readAsString());
-    if (decoded is! Map<String, dynamic> ||
-        decoded['formatVersion'] != 1 ||
-        decoded['token'] is! String ||
-        decoded['phase'] != 'prepared' ||
-        decoded['existed'] is! Map<String, dynamic>) {
-      throw const LocalWorkspaceRestoreException(
-        'RESTORE_JOURNAL_CORRUPT',
-        'The interrupted restore journal is invalid; live files were left untouched.',
-      );
-    }
-    final token = decoded['token']! as String;
-    if (!RegExp(r'^[0-9a-f]{24}$').hasMatch(token)) {
-      throw const LocalWorkspaceRestoreException(
-        'RESTORE_JOURNAL_CORRUPT',
-        'The interrupted restore journal contains an unsafe path.',
-      );
-    }
-    final marker = File(p.join(target.path, '.restore-committed-$token'));
-    await _ensureControlFile(marker);
-    final committed = await marker.exists();
-    if (committed && await marker.readAsString() != 'committed\n') {
-      throw const LocalWorkspaceRestoreException(
-        'RESTORE_JOURNAL_CORRUPT',
-        'The restore commit marker is invalid; live files were left untouched.',
-      );
-    }
-    final stage = Directory(p.join(target.path, '.restore-stage-$token'));
-    final rollback = Directory(p.join(target.path, '.restore-rollback-$token'));
-    const names = [
-      'ventio_extensions.sqlite3',
-      'ventio_extensions.sqlite3-wal',
-      'ventio_extensions.sqlite3-shm',
-      'ventio_extensions.sqlite3-journal',
-      'ventio_attachments',
-    ];
-    final existed = Map<String, dynamic>.from(decoded['existed']! as Map);
-    if (existed.keys.toSet().difference(names.toSet()).isNotEmpty ||
-        names.toSet().difference(existed.keys.toSet()).isNotEmpty ||
-        existed.values.any((value) => value is! bool)) {
-      throw const LocalWorkspaceRestoreException(
-        'RESTORE_JOURNAL_CORRUPT',
-        'The restore journal has incomplete prior-state metadata.',
-      );
-    }
-    final rawDigests = decoded['rollbackDigests'];
-    final rollbackDigests = rawDigests == null
-        ? null
-        : rawDigests is Map<String, dynamic>
-        ? Map<String, dynamic>.from(rawDigests)
-        : throw const LocalWorkspaceRestoreException(
-            'RESTORE_JOURNAL_CORRUPT',
-            'The restore journal has invalid rollback checksums.',
-          );
-    final stageType = await FileSystemEntity.type(
-      stage.path,
-      followLinks: false,
-    );
-    if (stageType != FileSystemEntityType.notFound &&
-        stageType != FileSystemEntityType.directory) {
-      throw const LocalWorkspaceRestoreException(
-        'UNSAFE_RESTORE_CONTROL_PATH',
-        'The interrupted restore stage is not a regular folder.',
-      );
-    }
-    final rollbackType = await FileSystemEntity.type(
-      rollback.path,
-      followLinks: false,
-    );
-    if (rollbackType != FileSystemEntityType.notFound &&
-        rollbackType != FileSystemEntityType.directory) {
-      throw const LocalWorkspaceRestoreException(
-        'UNSAFE_RESTORE_CONTROL_PATH',
-        'The interrupted restore rollback is not a regular folder.',
-      );
-    }
-    if (rollbackType == FileSystemEntityType.directory) {
-      await _digestEntity(rollback);
-    }
-
-    // Validate every rollback entity before deleting or replacing any live
-    // file. A missing/corrupt later entry must not leave an earlier entry
-    // partially rolled back.
-    if (!committed) {
-      final digestNames = <String>{};
-      for (final name in names) {
-        final isDirectory = name == 'ventio_attachments';
-        final savedPath = p.join(rollback.path, name);
-        final savedType = await FileSystemEntity.type(
-          savedPath,
-          followLinks: false,
-        );
-        if (existed[name] == true) {
-          final expectedType = isDirectory
-              ? FileSystemEntityType.directory
-              : FileSystemEntityType.file;
-          if (savedType != expectedType) {
-            throw const LocalWorkspaceRestoreException(
-              'ROLLBACK_DATA_MISSING',
-              'A prior workspace file needed for recovery is missing or unsafe.',
-            );
-          }
-          if (rollbackDigests != null) {
-            final digest = rollbackDigests[name];
-            if (digest is! String ||
-                !RegExp(r'^[0-9a-f]{64}$').hasMatch(digest) ||
-                await _digestEntity(
-                      isDirectory ? Directory(savedPath) : File(savedPath),
-                    ) !=
-                    digest) {
-              throw const LocalWorkspaceRestoreException(
-                'ROLLBACK_CHECKSUM_MISMATCH',
-                'A rollback copy failed integrity validation; live files were left untouched.',
-              );
-            }
-            digestNames.add(name);
-          }
-        } else if (savedType != FileSystemEntityType.notFound) {
-          throw const LocalWorkspaceRestoreException(
-            'RESTORE_JOURNAL_CORRUPT',
-            'The rollback folder contains a file absent from the recorded prior workspace.',
-          );
-        }
-      }
-      if (rollbackDigests != null &&
-          (rollbackDigests.keys.toSet().difference(digestNames).isNotEmpty ||
-              digestNames
-                  .difference(rollbackDigests.keys.toSet())
-                  .isNotEmpty)) {
-        throw const LocalWorkspaceRestoreException(
-          'RESTORE_JOURNAL_CORRUPT',
-          'The restore journal rollback checksums do not match its prior-state metadata.',
-        );
-      }
-      await _ensureSafeLivePaths(target);
-    }
-    if (!committed) {
-      for (final name in names) {
-        final live = name == 'ventio_attachments'
-            ? Directory(p.join(target.path, name))
-            : File(p.join(target.path, name));
-        final saved = name == 'ventio_attachments'
-            ? Directory(p.join(rollback.path, name))
-            : File(p.join(rollback.path, name));
-        if (await live.exists()) await live.delete(recursive: true);
-        if (existed[name] == true) {
-          await _copyEntity(saved, live);
-        }
-      }
-      if (rollbackDigests != null) {
-        for (final name in names) {
-          if (existed[name] != true) continue;
-          final livePath = p.join(target.path, name);
-          final digest = await _digestEntity(
-            name == 'ventio_attachments' ? Directory(livePath) : File(livePath),
-          );
-          if (digest != rollbackDigests[name]) {
-            throw const LocalWorkspaceRestoreException(
-              'ROLLBACK_CHECKSUM_MISMATCH',
-              'A restored prior workspace file failed integrity validation.',
-            );
-          }
-        }
-      }
-      await _writeCommitMarker(target, token);
-    }
-    await _cleanup(journal, stage, rollback, marker: marker);
-  }
+  /// restore. Startup must call this before opening either workspace database.
+  Future<void> recoverInterrupted({required Directory supportDirectory}) =>
+      _recovery.recoverInterrupted(supportDirectory: supportDirectory);
 
   Future<void> _copyBackupData(Directory backup, Directory stage) async {
     final data = Directory(p.join(backup.path, 'data'));
     await File(
       p.join(data.path, 'ventio_extensions.sqlite3'),
     ).copy(p.join(stage.path, 'ventio_extensions.sqlite3'));
-    await _copyEntity(
+    await _recovery.copyEntity(
       Directory(p.join(data.path, 'ventio_attachments')),
       Directory(p.join(stage.path, 'ventio_attachments')),
     );
@@ -677,7 +461,7 @@ class LocalWorkspaceRestoreService {
     Map<String, String> rollbackDigests,
   ) async {
     final temporary = File('${journal.path}.tmp');
-    await _ensureControlFile(temporary);
+    await _recovery.ensureControlFile(temporary);
     await temporary.writeAsString(
       jsonEncode({
         'formatVersion': 1,
@@ -690,136 +474,6 @@ class LocalWorkspaceRestoreService {
     );
     if (await journal.exists()) await journal.delete();
     await temporary.rename(journal.path);
-  }
-
-  Future<void> _writeCommitMarker(Directory target, String token) async {
-    final marker = File(p.join(target.path, '.restore-committed-$token'));
-    final temporary = File('${marker.path}.tmp');
-    await _ensureControlFile(marker);
-    await _ensureControlFile(temporary);
-    await temporary.writeAsString('committed\n', flush: true);
-    await temporary.rename(marker.path);
-  }
-
-  Future<String> _digestEntity(FileSystemEntity entity) async {
-    if (entity is File) {
-      return (await sha256.bind(entity.openRead()).first).toString();
-    }
-    if (entity is! Directory) {
-      throw const LocalWorkspaceRestoreException(
-        'UNSAFE_RESTORE_CONTROL_PATH',
-        'A restore recovery path is not a regular file or folder.',
-      );
-    }
-    final entries = <Map<String, String>>[];
-    await for (final child in entity.list(
-      recursive: true,
-      followLinks: false,
-    )) {
-      if (child is Directory) continue;
-      if (child is! File) {
-        throw const LocalWorkspaceRestoreException(
-          'UNSAFE_RESTORE_CONTROL_PATH',
-          'Rollback folders cannot contain symbolic links or special files.',
-        );
-      }
-      entries.add({
-        'path': p.relative(child.path, from: entity.path).replaceAll('\\', '/'),
-        'sha256': (await sha256.bind(child.openRead()).first).toString(),
-      });
-    }
-    entries.sort((a, b) => a['path']!.compareTo(b['path']!));
-    return sha256.convert(utf8.encode(jsonEncode(entries))).toString();
-  }
-
-  Future<void> _cleanup(
-    File journal,
-    Directory stage,
-    Directory rollback, {
-    File? marker,
-  }) async {
-    if (await stage.exists()) await stage.delete(recursive: true);
-    await _step('cleanup:stage');
-    if (await rollback.exists()) await rollback.delete(recursive: true);
-    await _step('cleanup:rollback');
-    if (await journal.exists()) await journal.delete();
-    await _step('cleanup:journal');
-    if (marker != null && await marker.exists()) await marker.delete();
-    await _step('cleanup:marker');
-  }
-
-  Future<void> _copyEntity(
-    FileSystemEntity source,
-    FileSystemEntity target,
-  ) async {
-    if (source is File && target is File) {
-      await target.parent.create(recursive: true);
-      await source.copy(target.path);
-      return;
-    }
-    if (source is! Directory || target is! Directory) {
-      throw const LocalWorkspaceRestoreException(
-        'RESTORE_PATH_TYPE',
-        'A workspace path has an unexpected type.',
-      );
-    }
-    await target.create(recursive: true);
-    await for (final entity in source.list(followLinks: false)) {
-      final name = p.basename(entity.path);
-      final childTarget = p.join(target.path, name);
-      if (entity is File) {
-        await entity.copy(childTarget);
-      } else if (entity is Directory) {
-        await _copyEntity(entity, Directory(childTarget));
-      } else {
-        throw const LocalWorkspaceRestoreException(
-          'UNSAFE_RESTORE_PATH',
-          'A workspace directory contains a symbolic link or special file.',
-        );
-      }
-    }
-  }
-
-  Future<void> _ensureControlFile(File file) async {
-    final type = await FileSystemEntity.type(file.path, followLinks: false);
-    if (type != FileSystemEntityType.notFound &&
-        type != FileSystemEntityType.file) {
-      throw const LocalWorkspaceRestoreException(
-        'UNSAFE_RESTORE_CONTROL_PATH',
-        'A restore control path is not a regular file.',
-      );
-    }
-  }
-
-  Future<void> _ensureSafeLivePaths(Directory target) async {
-    for (final name in [
-      'ventio_extensions.sqlite3',
-      'ventio_extensions.sqlite3-wal',
-      'ventio_extensions.sqlite3-shm',
-      'ventio_extensions.sqlite3-journal',
-    ]) {
-      final path = p.join(target.path, name);
-      final type = await FileSystemEntity.type(path, followLinks: false);
-      if (type != FileSystemEntityType.notFound &&
-          type != FileSystemEntityType.file) {
-        throw const LocalWorkspaceRestoreException(
-          'UNSAFE_TARGET',
-          'The local workspace database path is not a regular file.',
-        );
-      }
-    }
-    final attachmentPath = p.join(target.path, 'ventio_attachments');
-    final attachmentType = await FileSystemEntity.type(
-      attachmentPath,
-      followLinks: false,
-    );
-    if (attachmentType != FileSystemEntityType.notFound &&
-        attachmentType != FileSystemEntityType.directory) {
-      throw const LocalWorkspaceRestoreException(
-        'UNSAFE_TARGET',
-        'The local attachment path is not a regular folder.',
-      );
-    }
   }
 
   Future<void> _ensureNoLinks(Directory directory) async {
@@ -835,14 +489,6 @@ class LocalWorkspaceRestoreService {
       final parent = current.parent;
       if (parent.path == current.path) break;
       current = parent;
-    }
-  }
-
-  Future<void> _step(String step) async {
-    try {
-      await stepProbe?.call(step);
-    } on Object {
-      rethrow;
     }
   }
 }
