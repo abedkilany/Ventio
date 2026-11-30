@@ -1,7 +1,19 @@
-part of '../extension_studio_page.dart';
+import 'package:flutter/material.dart';
+import 'package:ventio_core/ventio_core.dart';
 
-class _ExtensionFormValues {
-  const _ExtensionFormValues({
+import '../application_manager/host_extension_packages.dart';
+import '../application_manager/local_extension_store.dart';
+import '../application_runtime/runtime_presentation_support.dart'
+    show
+        RuntimeLocalOnlyNotice,
+        runtimeDisplayValue,
+        runtimeEnumLabel,
+        runtimeRecordTitle;
+import '../platform/localization/app_localization.dart';
+import 'builder_support.dart';
+
+class BuilderExtensionFormValues {
+  const BuilderExtensionFormValues({
     required this.moduleId,
     required this.displayName,
     required this.description,
@@ -16,17 +28,17 @@ class _ExtensionFormValues {
   final Map<String, String> dependencies;
 }
 
-class _ReportBuilderDialog extends StatefulWidget {
-  const _ReportBuilderDialog({required this.moduleId, required this.docTypes});
+class BuilderReportBuilderDialog extends StatefulWidget {
+  const BuilderReportBuilderDialog({required this.moduleId, required this.docTypes});
 
   final String moduleId;
   final List<Map<String, dynamic>> docTypes;
 
   @override
-  State<_ReportBuilderDialog> createState() => _ReportBuilderDialogState();
+  State<BuilderReportBuilderDialog> createState() => _ReportBuilderDialogState();
 }
 
-class _ReportBuilderDialogState extends State<_ReportBuilderDialog> {
+class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
   final _formKey = GlobalKey<FormState>();
   final _id = TextEditingController();
   final _label = TextEditingController();
@@ -215,8 +227,8 @@ class _ReportBuilderDialogState extends State<_ReportBuilderDialog> {
   }
 }
 
-class _PrintFormatBuilderDialog extends StatefulWidget {
-  const _PrintFormatBuilderDialog({
+class BuilderPrintFormatBuilderDialog extends StatefulWidget {
+  const BuilderPrintFormatBuilderDialog({
     required this.moduleId,
     required this.docTypes,
   });
@@ -225,11 +237,11 @@ class _PrintFormatBuilderDialog extends StatefulWidget {
   final List<Map<String, dynamic>> docTypes;
 
   @override
-  State<_PrintFormatBuilderDialog> createState() =>
+  State<BuilderPrintFormatBuilderDialog> createState() =>
       _PrintFormatBuilderDialogState();
 }
 
-class _PrintFormatBuilderDialogState extends State<_PrintFormatBuilderDialog> {
+class _PrintFormatBuilderDialogState extends State<BuilderPrintFormatBuilderDialog> {
   final _formKey = GlobalKey<FormState>();
   final _id = TextEditingController();
   final _label = TextEditingController();
@@ -536,8 +548,8 @@ class _PrintFormatBuilderDialogState extends State<_PrintFormatBuilderDialog> {
   );
 }
 
-class _ExtensionFormDialog extends StatefulWidget {
-  const _ExtensionFormDialog({
+class BuilderExtensionFormDialog extends StatefulWidget {
+  const BuilderExtensionFormDialog({
     this.extension,
     this.availableExtensions = const [],
   });
@@ -546,10 +558,10 @@ class _ExtensionFormDialog extends StatefulWidget {
   final List<LocalExtension> availableExtensions;
 
   @override
-  State<_ExtensionFormDialog> createState() => _ExtensionFormDialogState();
+  State<BuilderExtensionFormDialog> createState() => _ExtensionFormDialogState();
 }
 
-class _ExtensionFormDialogState extends State<_ExtensionFormDialog> {
+class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _moduleId;
   late final TextEditingController _name;
@@ -583,7 +595,7 @@ class _ExtensionFormDialogState extends State<_ExtensionFormDialog> {
     if (!_formKey.currentState!.validate()) return;
     Navigator.pop(
       context,
-      _ExtensionFormValues(
+      BuilderExtensionFormValues(
         moduleId: _moduleId.text.trim(),
         displayName: _name.text.trim(),
         description: _description.text.trim(),
@@ -707,7 +719,7 @@ class _ExtensionFormDialogState extends State<_ExtensionFormDialog> {
                       value: _dependencies.containsKey(dependency.moduleId),
                       title: Text(dependency.displayName),
                       subtitle: Text(
-                        '${dependency.moduleId} · ${_dependencyVersionRange(MapEntry(dependency.moduleId, _dependencies[dependency.moduleId] ?? dependency.version))}',
+                        '${dependency.moduleId} · ${builderDependencyVersionRange(MapEntry(dependency.moduleId, _dependencies[dependency.moduleId] ?? dependency.version))}',
                       ),
                       onChanged:
                           widget.extension?.state == ExtensionState.active
@@ -743,8 +755,8 @@ class _ExtensionFormDialogState extends State<_ExtensionFormDialog> {
   }
 }
 
-class _ExtensionCard extends StatelessWidget {
-  const _ExtensionCard({required this.extension, required this.onTap});
+class BuilderExtensionCard extends StatelessWidget {
+  const BuilderExtensionCard({required this.extension, required this.onTap});
 
   final LocalExtension extension;
   final VoidCallback onTap;
@@ -777,7 +789,7 @@ class _ExtensionCard extends StatelessWidget {
           spacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            _StatusPill(label: extension.state.databaseValue),
+            BuilderStatusPill(label: extension.state.databaseValue),
             const Icon(Icons.chevron_right),
           ],
         ),
@@ -786,8 +798,8 @@ class _ExtensionCard extends StatelessWidget {
   }
 }
 
-class _DocTypeCard extends StatelessWidget {
-  const _DocTypeCard({
+class BuilderDocTypeCard extends StatelessWidget {
+  const BuilderDocTypeCard({
     required this.metadata,
     required this.active,
     required this.onEdit,
@@ -824,9 +836,9 @@ class _DocTypeCard extends StatelessWidget {
               runSpacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Icon(_generatedPageIcon(pageIcon)),
+                Icon(builderGeneratedPageIcon(pageIcon)),
                 Text(pageTitle, style: Theme.of(context).textTheme.titleMedium),
-                _StatusPill(label: 'SCHEMA ${metadata['schemaVersion']}'),
+                BuilderStatusPill(label: 'SCHEMA ${metadata['schemaVersion']}'),
                 Text(
                   context.ventioText(
                     'native.ui.fields_count',
@@ -901,8 +913,8 @@ class _DocTypeCard extends StatelessWidget {
   }
 }
 
-class _FieldCard extends StatelessWidget {
-  const _FieldCard({
+class BuilderFieldCard extends StatelessWidget {
+  const BuilderFieldCard({
     required this.field,
     this.isCustom = false,
     required this.onEdit,
@@ -985,8 +997,8 @@ class _FieldCard extends StatelessWidget {
   }
 }
 
-class _RecordCard extends StatelessWidget {
-  const _RecordCard({
+class BuilderRecordCard extends StatelessWidget {
+  const BuilderRecordCard({
     required this.record,
     required this.columns,
     required this.onTap,
@@ -1037,8 +1049,8 @@ class _RecordCard extends StatelessWidget {
   }
 }
 
-class _MetadataText extends StatelessWidget {
-  const _MetadataText({required this.label, required this.value});
+class BuilderMetadataText extends StatelessWidget {
+  const BuilderMetadataText({required this.label, required this.value});
   final String label;
   final String value;
   @override
@@ -1056,8 +1068,8 @@ class _MetadataText extends StatelessWidget {
   );
 }
 
-class _StatusPill extends StatelessWidget {
-  const _StatusPill({required this.label});
+class BuilderStatusPill extends StatelessWidget {
+  const BuilderStatusPill({required this.label});
   final String label;
 
   @override
@@ -1071,8 +1083,8 @@ class _StatusPill extends StatelessWidget {
   );
 }
 
-class _LocalOnlyNotice extends StatelessWidget {
-  const _LocalOnlyNotice({
+class BuilderLocalOnlyNotice extends StatelessWidget {
+  const BuilderLocalOnlyNotice({
     required this.title,
     required this.body,
     required this.icon,
@@ -1090,8 +1102,8 @@ class _LocalOnlyNotice extends StatelessWidget {
   );
 }
 
-class _StateCard extends StatelessWidget {
-  const _StateCard({
+class BuilderStateCard extends StatelessWidget {
+  const BuilderStateCard({
     required this.icon,
     required this.title,
     required this.body,
@@ -1122,7 +1134,7 @@ class _StateCard extends StatelessWidget {
   );
 }
 
-String _messageNamespace(String moduleId) =>
+String builderMessageNamespace(String moduleId) =>
     'extension.${moduleId.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}';
 
 String? _requiredText(String? value, String error) =>
@@ -1150,7 +1162,7 @@ String _displayValue(
 
 String _recordTitle(LocalExtensionRecord record) => runtimeRecordTitle(record);
 
-bool _isHostRecordReadDenial(Object error) {
+bool builderIsHostRecordReadDenial(Object error) {
   if (error is! HostPackageTransportException) return false;
   if (error.statusCode == 401 ||
       error.statusCode == 403 ||
@@ -1166,7 +1178,7 @@ bool _isHostRecordReadDenial(Object error) {
   }.contains(error.code);
 }
 
-String _dependencyVersionRange(MapEntry<String, String> dependency) {
+String builderDependencyVersionRange(MapEntry<String, String> dependency) {
   final version = semverParts(dependency.value);
   final upperBound = version[0] == 0
       ? '0.${version[1] + 1}.0'

@@ -1,4 +1,5 @@
-part of '../extension_studio_page.dart';
+part of '../builder_studio_shell.dart';
+
 
 class LocalSandboxPage extends StatefulWidget {
   const LocalSandboxPage({required this.service, super.key});
@@ -162,7 +163,7 @@ class _LocalSandboxPageState extends State<LocalSandboxPage> {
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: _LocalOnlyNotice(
+                  child: BuilderLocalOnlyNotice(
                     title: 'Empty test workspace',
                     body:
                         'No live records, attachments, Host queue or settings are copied. Import only the declarative application package you want to test.',
