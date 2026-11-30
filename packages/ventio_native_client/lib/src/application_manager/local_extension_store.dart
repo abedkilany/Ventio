@@ -13,9 +13,12 @@ import '../local_data/local_store_contracts.dart';
 import '../identity/local_identity_repository.dart';
 import '../applications/local_extension.dart';
 import '../applications/application_catalog_repository.dart';
+import '../schema/schema_models.dart';
+import '../schema/local_schema_repository.dart';
 export '../local_data/local_store_contracts.dart' show ExtensionStoreException;
 export '../identity/local_identity_repository.dart' show LocalWorkspaceInfo, LocalWorkspaceSession;
 export '../applications/local_extension.dart' show ExtensionState, LocalExtension;
+export '../schema/schema_models.dart' show LocalSchemaChangePreview, LocalSchemaMigrationHistoryEntry;
 import '../platform/backup/local_workspace_backup_service.dart';
 
 part 'parts/extension_store_models.part.dart';
@@ -37,49 +40,13 @@ const _hostFieldPermissionsTable = 'local_host_field_permissions';
 const _localWorkspaceTable = localWorkspaceTableName;
 const _localUsersTable = localUsersTableName;
 const _localNumberingTable = 'local_numbering_counters';
-const _schemaMigrationHistoryTable = 'local_schema_migration_history';
+const _schemaMigrationHistoryTable = localSchemaMigrationHistoryTableName;
 const _extensionVersionsTable = 'local_extension_versions';
 const _updateRecoveryTable = 'local_extension_update_recovery_points';
 const _customizationsTable = 'local_extension_customizations';
 const _maxHierarchyNodes = 10000;
 
 /// Read-only preview of a DocType schema change and its local data impact.
-class LocalSchemaChangePreview {
-  const LocalSchemaChangePreview({
-    required this.currentVersion,
-    required this.nextVersion,
-    required this.recordCount,
-    required this.changedRecordCount,
-    required this.addedFields,
-    required this.renamedFields,
-    required this.removedFields,
-    required this.typeChanges,
-    required this.constraintChanges,
-    required this.blockingReasons,
-  });
-
-  final int? currentVersion;
-  final int nextVersion;
-  final int recordCount;
-  final int changedRecordCount;
-  final List<String> addedFields;
-  final List<String> renamedFields;
-  final List<String> removedFields;
-  final List<String> typeChanges;
-  final List<String> constraintChanges;
-  final List<String> blockingReasons;
-
-  bool get hasChanges =>
-      addedFields.isNotEmpty ||
-      renamedFields.isNotEmpty ||
-      removedFields.isNotEmpty ||
-      typeChanges.isNotEmpty ||
-      constraintChanges.isNotEmpty ||
-      changedRecordCount > 0;
-
-  bool get canApply => blockingReasons.isEmpty;
-}
-
 class LocalPackageUpdatePreview {
   const LocalPackageUpdatePreview({
     required this.moduleId,
@@ -159,37 +126,6 @@ class LocalExtensionRemovalImpact {
   final List<String> dependentModuleIds;
 
   bool get hasDependents => dependentModuleIds.isNotEmpty;
-}
-
-class LocalSchemaMigrationHistoryEntry {
-  const LocalSchemaMigrationHistoryEntry({
-    required this.moduleId,
-    required this.docTypeName,
-    required this.fromVersion,
-    required this.toVersion,
-    required this.checksum,
-    required this.recordCount,
-    required this.appliedAtUtc,
-  });
-
-  final String moduleId;
-  final String docTypeName;
-  final int fromVersion;
-  final int toVersion;
-  final String checksum;
-  final int recordCount;
-  final DateTime appliedAtUtc;
-
-  factory LocalSchemaMigrationHistoryEntry.fromRow(Map<String, Object?> row) =>
-      LocalSchemaMigrationHistoryEntry(
-        moduleId: row['module_id']! as String,
-        docTypeName: row['doctype_name']! as String,
-        fromVersion: row['from_version']! as int,
-        toVersion: row['to_version']! as int,
-        checksum: row['checksum']! as String,
-        recordCount: row['record_count']! as int,
-        appliedAtUtc: DateTime.parse(row['applied_at_utc']! as String),
-      );
 }
 
 /// Immutable, locally released declarative extension snapshot.
@@ -313,6 +249,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   final bool enforceLocalIdentity;
   late final LocalIdentityRepository _identity;
   late final LocalApplicationCatalogRepository _catalog;
+  final LocalSchemaRepository _schema = const LocalSchemaRepository();
 
   Future<LocalWorkspaceInfo?> getLocalWorkspaceInfo() =>
       _identity.getLocalWorkspaceInfo();
@@ -2726,7 +2663,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     final baseNames = base.fields.map((field) => field.name).toSet();
     final names = <String>{};
     final labelKeys = base.fields.map((field) => field.labelKey).toSet();
-    final namespace = '${_permissionPrefix(base.moduleId)}.custom.';
+    final namespace = '${localPermissionPrefix(base.moduleId)}.custom.';
     for (final metadata in customFields) {
       late final FieldDefinition field;
       try {
@@ -4120,167 +4057,44 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     await _transactions.close();
   }
 
-  void _validateDefinition(DocTypeDefinition definition) {
-    if (!_docTypeName.hasMatch(definition.name) ||
-        definition.name.length > 80) {
-      throw const ExtensionStoreException(
-        'INVALID_DOCTYPE_NAME',
-        'Use a DocType name beginning with a letter and containing letters, numbers or underscores.',
-      );
-    }
-    if (definition.fields.length > 100) {
-      throw const ExtensionStoreException(
-        'TOO_MANY_FIELDS',
-        'A DocType may contain at most 100 fields.',
-      );
-    }
-    final permissionPrefix = _permissionPrefix(definition.moduleId);
-    if (definition.permissions.values.any(
-      (permission) => !permission.startsWith('$permissionPrefix.'),
-    )) {
-      throw const ExtensionStoreException(
-        'PERMISSION_NAMESPACE',
-        'An extension can declare only permission names in its own namespace. A Host administrator grants permissions separately.',
-      );
-    }
-    if (definition.fields.any(
-      (field) => [field.readPermission, field.writePermission]
-          .whereType<String>()
-          .any((permission) => !permission.startsWith('$permissionPrefix.')),
-    )) {
-      throw const ExtensionStoreException(
-        'PERMISSION_NAMESPACE',
-        'An extension can declare field permissions only in its own namespace. A Host administrator grants them separately.',
-      );
-    }
-    for (final field in definition.allFields) {
-      if (!_fieldName.hasMatch(field.name) || field.name.length > 80) {
-        throw ExtensionStoreException(
-          'INVALID_FIELD_NAME',
-          'Invalid field name: ${field.name}',
-        );
-      }
-      if (field.type == 'reference' &&
-          !_docTypeName.hasMatch(field.referenceTo ?? '')) {
-        throw ExtensionStoreException(
-          'INVALID_RELATION',
-          'Invalid referenced DocType for ${field.name}.',
-        );
-      }
-    }
-  }
+  void _validateDefinition(DocTypeDefinition definition) =>
+      _schema.validateDefinition(definition);
 
   void _validatePayload(
     DocTypeDefinition definition,
     Map<String, dynamic> values, {
     bool partial = false,
-  }) {
-    final normalized = definition.calculateValues(values, applyDefaults: false);
-    final issues = definition.validatePayload(normalized, partial: partial);
-    if (issues.isNotEmpty) {
-      throw ExtensionStoreException('INVALID_RECORD', issues.join(', '));
-    }
-  }
+  }) => _schema.validatePayload(definition, values, partial: partial);
 
   void _validateNonDestructiveUpgrade(
     DocTypeDefinition previous,
     DocTypeDefinition next,
-  ) {
-    try {
-      validateDocTypeUpgrade(previous, next);
-    } on ContractError catch (error) {
-      throw ExtensionStoreException(error.code, error.details);
-    }
-  }
+  ) => _schema.validateNonDestructiveUpgrade(previous, next);
 
   List<DocTypeMigration> _migrationPath(
     DocTypeDefinition definition, {
     required int fromVersion,
     required int toVersion,
-  }) {
-    final path =
-        definition.migrations
-            .where(
-              (migration) =>
-                  migration.fromVersion >= fromVersion &&
-                  migration.toVersion <= toVersion,
-            )
-            .toList()
-          ..sort(
-            (left, right) => left.fromVersion.compareTo(right.fromVersion),
-          );
-    var cursor = fromVersion;
-    for (final migration in path) {
-      if (migration.fromVersion != cursor) {
-        throw const ExtensionStoreException(
-          'INVALID_MIGRATION_CHAIN',
-          'Migration path has a gap.',
-        );
-      }
-      cursor = migration.toVersion;
-    }
-    if (cursor != toVersion) {
-      if (path.isEmpty && toVersion == fromVersion + 1) {
-        return [
-          DocTypeMigration(
-            fromVersion: fromVersion,
-            toVersion: toVersion,
-            steps: const [],
-          ),
-        ];
-      }
-      throw const ExtensionStoreException(
-        'INVALID_MIGRATION_CHAIN',
-        'Migration path does not reach the target schema version.',
-      );
-    }
-    return path;
-  }
+  }) => _schema.migrationPath(
+    definition,
+    fromVersion: fromVersion,
+    toVersion: toVersion,
+  );
 
   String _migrationChecksum(DocTypeMigration migration) =>
-      sha256.convert(utf8.encode(canonicalJson(migration.toJson()))).toString();
+      _schema.migrationChecksum(migration);
 
   Future<void> _validateMigrationHistory(
     DatabaseExecutor executor, {
     required DocTypeDefinition definition,
     required int installedVersion,
     required int targetVersion,
-  }) async {
-    final rows = await executor.query(
-      _schemaMigrationHistoryTable,
-      where: 'module_id = ? AND doctype_name = ?',
-      whereArgs: [definition.moduleId, definition.name],
-      orderBy: 'from_version ASC',
-    );
-    for (final row in rows) {
-      final from = row['from_version']! as int;
-      final to = row['to_version']! as int;
-      DocTypeMigration? declaration;
-      for (final migration in definition.migrations) {
-        if (migration.fromVersion == from && migration.toVersion == to) {
-          declaration = migration;
-          break;
-        }
-      }
-      declaration ??= DocTypeMigration(
-        fromVersion: from,
-        toVersion: to,
-        steps: const [],
-      );
-      if (_migrationChecksum(declaration) != row['checksum']) {
-        throw ExtensionStoreException(
-          'MIGRATION_CHECKSUM_MISMATCH',
-          'The declared migration $from → $to does not match the applied migration history.',
-        );
-      }
-      if (from >= installedVersion && to <= targetVersion) {
-        throw ExtensionStoreException(
-          'MIGRATION_ALREADY_APPLIED',
-          'Migration $from → $to already exists in history and cannot be applied again.',
-        );
-      }
-    }
-  }
+  }) => _schema.validateMigrationHistory(
+    executor,
+    definition: definition,
+    installedVersion: installedVersion,
+    targetVersion: targetVersion,
+  );
 
   Future<void> _recordSchemaMigrations(
     DatabaseExecutor executor, {
@@ -4289,19 +4103,14 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     required List<DocTypeMigration> path,
     required Map<int, int> migratedCounts,
     required String appliedAtUtc,
-  }) async {
-    for (final migration in path) {
-      await executor.insert(_schemaMigrationHistoryTable, {
-        'module_id': moduleId,
-        'doctype_name': docTypeName,
-        'from_version': migration.fromVersion,
-        'to_version': migration.toVersion,
-        'checksum': _migrationChecksum(migration),
-        'record_count': migratedCounts[migration.fromVersion] ?? 0,
-        'applied_at_utc': appliedAtUtc,
-      });
-    }
-  }
+  }) => _schema.recordSchemaMigrations(
+    executor,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    path: path,
+    migratedCounts: migratedCounts,
+    appliedAtUtc: appliedAtUtc,
+  );
 
   Future<Map<int, int>> _migrateLocalRecords(
     DatabaseExecutor executor, {

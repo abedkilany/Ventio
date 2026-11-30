@@ -1,13 +1,9 @@
 part of '../local_extension_store.dart';
 
-final RegExp _docTypeName = RegExp(r'^[A-Z][A-Za-z0-9_]*$');
-final RegExp _fieldName = RegExp(r'^[a-z][A-Za-z0-9_]*$');
 
 String permissionKey(String moduleId, String docTypeName, String operation) =>
-    '${_permissionPrefix(moduleId)}.${docTypeName.toLowerCase()}.$operation';
+    '${localPermissionPrefix(moduleId)}.${docTypeName.toLowerCase()}.$operation';
 
-String _permissionPrefix(String moduleId) =>
-    'extension.${moduleId.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}';
 
 String _nextPatch(String version) {
   final parts = semverParts(version);

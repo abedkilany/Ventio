@@ -79,7 +79,7 @@ extension _LocalStoreLifecycleOperations on LocalExtensionStore {
       );
       await _validateDependenciesActive(
         transaction,
-        _decodeDependencies(priorExtension['dependencies_json']! as String),
+        decodeLocalDependencies(priorExtension['dependencies_json']! as String),
       );
 
       await transaction.delete(
@@ -366,7 +366,7 @@ extension _LocalStoreLifecycleOperations on LocalExtensionStore {
               canonicalJson(current.reportDefinitions) == incomingReports &&
               canonicalJson(current.printFormatDefinitions) ==
                   incomingPrintFormats &&
-              _sameDependencies(current.dependencies, dependencies) &&
+              sameLocalDependencies(current.dependencies, dependencies) &&
               incomingByName.length == existingByName.length &&
               incomingByName.entries.every(
                 (entry) =>
