@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
-import 'package:ventio_native_client/src/application_manager/local_data/local_extension_store_factory.dart';
+import 'package:ventio_native_client/src/local_data/sqlite_factory.dart';
 import 'package:ventio_native_client/main.dart' as app;
 import 'package:ventio_native_client/src/database/app_database.dart';
 import 'package:ventio_native_client/src/database/local_command_queue.dart';

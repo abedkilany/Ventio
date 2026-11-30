@@ -6,7 +6,7 @@ import 'package:sqflite/sqflite.dart' as sqflite;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../application_manager/local_extension_store.dart';
-import '../application_manager/local_data/local_extension_store_factory.dart';
+import '../local_data/sqlite_factory.dart';
 import 'local_command_queue.dart';
 
 enum VentioPlatformTarget { windows, android, linux, macos, ios, unsupported }

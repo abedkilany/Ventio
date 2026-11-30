@@ -9,6 +9,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import 'local_customization_package.dart';
+import '../local_data/local_store_transaction.dart';
 import '../platform/backup/local_workspace_backup_service.dart';
 
 part 'parts/extension_store_models.part.dart';
@@ -20,7 +21,6 @@ part 'parts/extension_store_validation.part.dart';
 part 'parts/extension_store_constraints.part.dart';
 part 'local_data/extension_store_relationships.part.dart';
 part 'local_data/local_numbering.part.dart';
-part 'local_data/local_store_transaction.dart';
 
 const _extensionsTable = 'local_extensions';
 const _docTypesTable = 'local_extension_doctypes';
@@ -321,8 +321,14 @@ LocalExtensionRelease _localExtensionReleaseFromRow(Map<String, Object?> row) {
 
 /// Durable device-local extension drafts, schemas and provisional records.
 /// This store deliberately has no Host transport or approval authority.
+Future<T> _withLocalDatabaseWriteQueue<T>(
+  String databaseKey,
+  Future<T> Function() action,
+) => LocalStoreTransactionCoordinator.withWriteQueue(databaseKey, action);
+
 class LocalExtensionStore {
   LocalExtensionStore._(
+    this._database,
     this._transactions,
     this._factory,
     this._clock,
@@ -330,10 +336,12 @@ class LocalExtensionStore {
     this.enforceLocalIdentity,
   );
 
-  final _LocalTransactionCoordinator _transactions;
+  // The store uses the same connection for its existing facade operations;
+  // lifecycle ownership and close remain with the coordinator.
+  final Database _database;
+  final LocalStoreTransactionCoordinator _transactions;
   final DatabaseFactory _factory;
-  Database get _database => _transactions._database;
-  String get _writeQueueKey => _transactions._writeQueueKey;
+  String get _writeQueueKey => _transactions.writeQueueKey;
   final DateTime Function() _clock;
   final String platformApiVersion;
   final bool enforceLocalIdentity;
@@ -732,7 +740,8 @@ class LocalExtensionStore {
       ),
     );
     return LocalExtensionStore._(
-      _LocalTransactionCoordinator(database, path),
+      database,
+      LocalStoreTransactionCoordinator(database, path),
       factory,
       clock ?? DateTime.now,
       platformApiVersion,

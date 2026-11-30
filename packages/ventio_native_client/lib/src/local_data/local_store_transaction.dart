@@ -1,10 +1,13 @@
-part of '../local_extension_store.dart';
+import 'dart:async';
+import 'dart:io';
 
-/// Sole owner of the LocalExtensionStore connection and its existing write
-/// coordination mechanics. The containing library keeps the SQL connection
-/// private from application services and UI.
-class _LocalTransactionCoordinator {
-  _LocalTransactionCoordinator(Database database, String path)
+import 'package:path/path.dart' as p;
+import 'package:sqflite_common/sqlite_api.dart';
+
+import 'local_store_contracts.dart';
+
+class LocalStoreTransactionCoordinator implements LocalStoreTransactionBoundary {
+  LocalStoreTransactionCoordinator(Database database, String path)
     : _database = database,
       _writeQueueKey = _queueKey(path, database);
 
@@ -12,6 +15,14 @@ class _LocalTransactionCoordinator {
 
   final Database _database;
   final String _writeQueueKey;
+
+  String get writeQueueKey => _writeQueueKey;
+  String get databasePath => _database.path;
+
+  Future<T> withDatabaseExecutor<T>(
+    Future<T> Function(DatabaseExecutor executor) action,
+  ) => action(_database);
+
   bool _closed = false;
 
   static String _queueKey(String path, Database database) {
@@ -20,7 +31,7 @@ class _LocalTransactionCoordinator {
     return Platform.isWindows ? absolutePath.toLowerCase() : absolutePath;
   }
 
-  static Future<T> _withWriteQueue<T>(
+  static Future<T> withWriteQueue<T>(
     String databaseKey,
     Future<T> Function() action,
   ) async {
@@ -50,7 +61,7 @@ class _LocalTransactionCoordinator {
     // BEGIN IMMEDIATE still protects against other processes. Retry only
     // SQLite BUSY/LOCKED failures; rerunning the full transaction then reads
     // fresh state and lets declared constraints return their stable errors.
-    return _withWriteQueue(_writeQueueKey, () async {
+    return withWriteQueue(_writeQueueKey, () async {
       for (var attempt = 0; ; attempt++) {
         try {
           return await _database.transaction(action, exclusive: false);
@@ -76,11 +87,4 @@ class _LocalTransactionCoordinator {
   }
 }
 
-// Keep the existing facade-only queue entrypoint for release snapshots and
-// backup locks. These operations intentionally do not gain a transaction or
-// the retry policy used by ordinary local writes.
-Future<T> _withLocalDatabaseWriteQueue<T>(
-  String databaseKey,
-  Future<T> Function() action,
-) =>
-    _LocalTransactionCoordinator._withWriteQueue(databaseKey, action);
+

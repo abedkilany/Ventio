@@ -1,6 +1,6 @@
 import 'package:sqflite_common/sqlite_api.dart';
 
-import '../local_extension_store.dart';
+import '../application_manager/local_extension_store.dart';
 
 /// Opens the local application store using the already selected database
 /// backend and storage path. Platform path and backend selection stay with the
