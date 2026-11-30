@@ -75,6 +75,19 @@ abstract interface class LocalRecordDataPort {
 
   Future<int> countRecords(String moduleId);
 
+  Future<List<LocalExtensionRecord>> listRecords({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String search = '',
+    String? filterField,
+    String filterContains = '',
+    String? sortField,
+    bool ascending = true,
+    int limit = 200,
+    Set<String>? readableFields,
+  });
+
   LocalExtensionRecord decodeRecordRow(Map<String, Object?> row);
 
   Map<String, dynamic> assignChildRowIdentities(

@@ -339,4 +339,145 @@ class LocalRecordRepository implements LocalRecordDataPort {
     );
     return rows.single['count']! as int;
   }
+
+  @override
+  Future<List<LocalExtensionRecord>> listRecords({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String search = '',
+    String? filterField,
+    String filterContains = '',
+    String? sortField,
+    bool ascending = true,
+    int limit = 200,
+    Set<String>? readableFields,
+  }) async {
+    _transactions.ensureOpen();
+    _identity.requireLocalPermission('platform.records.read');
+    scope.validate();
+    if (limit < 1 || limit > 1000) {
+      throw ArgumentError.value(limit, 'limit', 'Must be between 1 and 1000');
+    }
+    if (search.length > 256 || filterContains.length > 256) {
+      throw ArgumentError('Record search input exceeds the supported bound.');
+    }
+    final definition = DocTypeDefinition.fromJson(
+      await _transactions.withDatabaseExecutor(
+        (executor) => _schema.loadActiveDocType(executor, moduleId, docTypeName),
+      ),
+    );
+    _schema.requireOperation(definition, 'read');
+    final fieldNames = definition.fields.map((field) => field.name).toSet();
+    final accessibleFields =
+        readableFields ??
+        definition.fields
+            .where((field) => field.readPermission == null)
+            .map((field) => field.name)
+            .toSet();
+    if ((filterField != null && !fieldNames.contains(filterField)) ||
+        (sortField != null && !fieldNames.contains(sortField))) {
+      throw ArgumentError(
+        'Filter and sort fields must belong to this DocType.',
+      );
+    }
+    if ((filterField != null && !accessibleFields.contains(filterField)) ||
+        (sortField != null && !accessibleFields.contains(sortField))) {
+      throw const ExtensionStoreException(
+        'PERMISSION_DENIED',
+        'The current Host field policy does not allow filtering or sorting by this field.',
+      );
+    }
+
+    final conditions = <String>[
+      'module_id = ? AND doctype_name = ? AND organization_id = ? '
+          'AND company_id = ? AND branch_id = ? AND is_deleted = 0',
+    ];
+    if (_enforceLocalIdentity) {
+      conditions.add(
+        "authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL",
+      );
+    }
+    final parameters = <Object?>[
+      moduleId,
+      docTypeName,
+      scope.organizationId,
+      scope.companyId,
+      scope.branchId,
+    ];
+    String jsonPath(String fieldName) => r'$."' + fieldName + r'"';
+    String likePattern(String value) =>
+        '%${value.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_')}%';
+
+    final query = search.trim().toLowerCase();
+    if (query.isNotEmpty) {
+      final searchableFields = definition.fields
+          .where((field) => accessibleFields.contains(field.name))
+          .toList(growable: false);
+      if (searchableFields.isEmpty) {
+        conditions.add('0');
+      } else {
+        conditions.add(
+          '(${searchableFields.map((_) => "lower(CAST(json_extract(data_json, ?) AS TEXT)) LIKE ? ESCAPE '\\'").join(' OR ')})',
+        );
+        for (final field in searchableFields) {
+          parameters
+            ..add(jsonPath(field.name))
+            ..add(likePattern(query));
+        }
+      }
+    }
+    final filterValue = filterContains.trim().toLowerCase();
+    if (filterField != null && filterValue.isNotEmpty) {
+      conditions.add(
+        "lower(CAST(json_extract(data_json, ?) AS TEXT)) LIKE ? ESCAPE '\\'",
+      );
+      parameters
+        ..add(jsonPath(filterField))
+        ..add(likePattern(filterValue));
+    }
+
+    final orderExpression = sortField == null
+        ? 'updated_at_utc'
+        : 'json_extract(data_json, ?)';
+    if (sortField != null) parameters.add(jsonPath(sortField));
+    parameters.add(limit);
+    final rows = await _transactions.withDatabaseExecutor((executor) => executor.rawQuery('''SELECT * FROM $localRecordsTableName
+        WHERE ${conditions.join(' AND ')}
+        ORDER BY $orderExpression ${ascending ? 'ASC' : 'DESC'}, record_id ASC
+        LIMIT ?''', parameters));
+    final records = rows
+        .map((row) {
+          final record = decodeRecordRow(row);
+          final recordReadableFields = readableFields ?? accessibleFields;
+          final visibleValues = Map<String, dynamic>.of(record.values)
+            ..removeWhere((field, _) => !recordReadableFields.contains(field));
+          return LocalExtensionRecord(
+            recordId: record.recordId,
+            moduleId: record.moduleId,
+            docTypeName: record.docTypeName,
+            scope: record.scope,
+            schemaVersion: record.schemaVersion,
+            revision: record.revision,
+            values: Map.unmodifiable(visibleValues),
+            updatedAtUtc: record.updatedAtUtc,
+            hostRevision: record.hostRevision,
+            pendingCommandId: record.pendingCommandId,
+            authorityState: record.authorityState,
+            conflictRevision: record.conflictRevision,
+            conflictValues: record.conflictValues == null
+                ? null
+                : Map.unmodifiable(
+                    Map<String, dynamic>.of(record.conflictValues!)
+                      ..removeWhere(
+                        (field, _) => !recordReadableFields.contains(field),
+                      ),
+                  ),
+            readableFields: recordReadableFields,
+            writableFields: record.writableFields,
+          );
+        })
+        .toList(growable: false);
+    return List.unmodifiable(records);
+  }
 }

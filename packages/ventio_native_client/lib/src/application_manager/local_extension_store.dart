@@ -405,6 +405,24 @@ class LocalExtensionStore implements LocalIdentityStorePort {
 
   Future<int> countRecords(String moduleId) => _recordData.countRecords(moduleId);
 
+  Future<List<LocalExtensionRecord>> listRecords({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String search = '',
+    String? filterField,
+    String filterContains = '',
+    String? sortField,
+    bool ascending = true,
+    int limit = 200,
+    Set<String>? readableFields,
+  }) => _recordData.listRecords(
+    moduleId: moduleId, docTypeName: docTypeName, scope: scope,
+    search: search, filterField: filterField, filterContains: filterContains,
+    sortField: sortField, ascending: ascending, limit: limit,
+    readableFields: readableFields,
+  );
+
   Future<LocalExtensionRecord?> getRecord({
     required String moduleId,
     required String docTypeName,
