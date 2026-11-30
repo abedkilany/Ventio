@@ -14,6 +14,7 @@ import '../identity/local_identity_repository.dart';
 import '../applications/local_extension.dart';
 import '../applications/application_catalog_repository.dart';
 import '../applications/application_lifecycle_repository.dart';
+import '../applications/local_package_metadata_repository.dart';
 import '../schema/schema_models.dart';
 import '../schema/local_schema_repository.dart';
 import '../records/local_record_models.dart';
@@ -28,7 +29,6 @@ import '../platform/backup/local_workspace_backup_service.dart';
 part 'parts/extension_store_models.part.dart';
 part 'parts/local_store_lifecycle.part.dart';
 part 'local_data/local_store_records.part.dart';
-part 'local_data/local_store_packages.part.dart';
 part 'parts/extension_store_validation.part.dart';
 part 'parts/extension_store_constraints.part.dart';
 part 'local_data/extension_store_relationships.part.dart';
@@ -270,6 +270,8 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   late final LocalApplicationLifecycleRepository _lifecycle;
   late final LocalSchemaRepository _schema;
   late final LocalRecordRepository _records;
+  final LocalPackageMetadataRepository _packageMetadata =
+      const LocalPackageMetadataRepository();
 
   Future<LocalWorkspaceInfo?> getLocalWorkspaceInfo() =>
       _identity.getLocalWorkspaceInfo();
@@ -379,6 +381,17 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   }) => _records.listUnqueuedRecords(scope: scope, limit: limit);
 
   Future<int> countRecords(String moduleId) => _records.countRecords(moduleId);
+
+  Future<Map<String, dynamic>> exportLocalPackage(String moduleId) async =>
+      _packageMetadata.seal(await exportBundle(moduleId));
+
+  ExtensionBundle parseLocalPackage(
+    Map<String, dynamic> source, {
+    bool allowLegacyWithoutChecksum = false,
+  }) => _packageMetadata.parse(
+    source,
+    allowLegacyWithoutChecksum: allowLegacyWithoutChecksum,
+  );
 
   static Future<LocalExtensionStore> open({
     required DatabaseFactory factory,
