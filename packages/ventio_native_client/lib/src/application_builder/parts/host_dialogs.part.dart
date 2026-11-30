@@ -1,30 +1,23 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+part of '../builder_studio_shell.dart';
 
-import '../application_manager/host_extension_packages.dart';
-import '../application_manager/local_extension_store.dart';
-import '../host/host_credentials.dart';
-import '../platform/localization/app_localization.dart';
-import 'builder_support.dart';
-
-class BuilderHostConnectionValues {
-  const BuilderHostConnectionValues(this.endpoint, this.token);
+class _HostConnectionValues {
+  const _HostConnectionValues(this.endpoint, this.token);
 
   final String endpoint;
   final String token;
 }
 
-class BuilderHostConnectionDialog extends StatefulWidget {
-  const BuilderHostConnectionDialog({this.profile});
+class _HostConnectionDialog extends StatefulWidget {
+  const _HostConnectionDialog({this.profile});
 
   final HostConnectionProfile? profile;
 
   @override
-  State<BuilderHostConnectionDialog> createState() =>
+  State<_HostConnectionDialog> createState() =>
       _HostConnectionDialogState();
 }
 
-class _HostConnectionDialogState extends State<BuilderHostConnectionDialog> {
+class _HostConnectionDialogState extends State<_HostConnectionDialog> {
   late final TextEditingController _endpoint = TextEditingController(
     text: widget.profile?.endpoint ?? '',
   );
@@ -42,7 +35,7 @@ class _HostConnectionDialogState extends State<BuilderHostConnectionDialog> {
       HostCredentialVault.normalizeEndpoint(Uri.parse(_endpoint.text.trim()));
       Navigator.pop(
         context,
-        BuilderHostConnectionValues(_endpoint.text.trim(), _token.text.trim()),
+        _HostConnectionValues(_endpoint.text.trim(), _token.text.trim()),
       );
     } catch (_) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -105,8 +98,8 @@ class _HostConnectionDialogState extends State<BuilderHostConnectionDialog> {
   );
 }
 
-class BuilderHostScopeDialog extends StatefulWidget {
-  const BuilderHostScopeDialog({
+class _HostScopeDialog extends StatefulWidget {
+  const _HostScopeDialog({
     required this.tenantId,
     required this.scopes,
     this.initialCompanyId,
@@ -119,10 +112,10 @@ class BuilderHostScopeDialog extends StatefulWidget {
   final String? initialBranchId;
 
   @override
-  State<BuilderHostScopeDialog> createState() => _HostScopeDialogState();
+  State<_HostScopeDialog> createState() => _HostScopeDialogState();
 }
 
-class _HostScopeDialogState extends State<BuilderHostScopeDialog> {
+class _HostScopeDialogState extends State<_HostScopeDialog> {
   HostScopeGrant? _selected;
 
   @override
@@ -192,7 +185,7 @@ class _HostScopeDialogState extends State<BuilderHostScopeDialog> {
   }
 }
 
-String builderApprovedPackagesError(BuildContext context, Object error) {
+String _approvedPackagesError(BuildContext context, Object error) {
   if (error is! HostPackageTransportException) {
     return context.ventioText('native.ui.host_package_request_failed');
   }
@@ -209,8 +202,8 @@ String builderApprovedPackagesError(BuildContext context, Object error) {
   return context.ventioText(key, params: {'code': error.code});
 }
 
-class BuilderHostApprovedPackageDialog extends StatefulWidget {
-  const BuilderHostApprovedPackageDialog({
+class _HostApprovedPackageDialog extends StatefulWidget {
+  const _HostApprovedPackageDialog({
     required this.client,
     required this.companyId,
     required this.branchId,
@@ -221,12 +214,12 @@ class BuilderHostApprovedPackageDialog extends StatefulWidget {
   final String branchId;
 
   @override
-  State<BuilderHostApprovedPackageDialog> createState() =>
+  State<_HostApprovedPackageDialog> createState() =>
       _HostApprovedPackageDialogState();
 }
 
 class _HostApprovedPackageDialogState
-    extends State<BuilderHostApprovedPackageDialog> {
+    extends State<_HostApprovedPackageDialog> {
   static const _pageSize = 30;
   final _packages = <HostApprovedPackageSummary>[];
   bool _loading = false;
@@ -271,7 +264,7 @@ class _HostApprovedPackageDialogState
       });
     } catch (error) {
       if (mounted) {
-        setState(() => _error = builderApprovedPackagesError(context, error));
+        setState(() => _error = _approvedPackagesError(context, error));
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -408,16 +401,16 @@ class _HostApprovedPackageDialogState
   }
 }
 
-class BuilderExtensionBundleImportDialog extends StatefulWidget {
-  const BuilderExtensionBundleImportDialog();
+class _ExtensionBundleImportDialog extends StatefulWidget {
+  const _ExtensionBundleImportDialog();
 
   @override
-  State<BuilderExtensionBundleImportDialog> createState() =>
+  State<_ExtensionBundleImportDialog> createState() =>
       _ExtensionBundleImportDialogState();
 }
 
 class _ExtensionBundleImportDialogState
-    extends State<BuilderExtensionBundleImportDialog> {
+    extends State<_ExtensionBundleImportDialog> {
   final _controller = TextEditingController();
 
   @override

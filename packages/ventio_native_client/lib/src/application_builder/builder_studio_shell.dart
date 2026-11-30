@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:ventio_core/ventio_core.dart';
 
@@ -45,13 +46,6 @@ import '../platform/workspaces/local_sandbox_service.dart';
 
 import 'builder_host_support.dart';
 import 'builder_support.dart';
-import 'builder_host_dialogs.dart'
-    show
-        BuilderExtensionBundleImportDialog,
-        BuilderHostApprovedPackageDialog,
-        BuilderHostConnectionDialog,
-        BuilderHostConnectionValues,
-        BuilderHostScopeDialog;
 import 'builder_reports_and_widgets.dart'
     show
         BuilderExtensionCard,
@@ -63,6 +57,7 @@ import 'doctype_builder_page.dart' show DocTypeBuilderPage, DynamicDocTypePage;
 import 'extension_details_page.dart'
     show ExtensionDetailsPage, LocalApplicationPreviewPage;
 
+part 'parts/host_dialogs.part.dart';
 part 'parts/local_sandbox.part.dart';
 
 
@@ -1000,7 +995,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
   Future<void> _installBundle() async {
     final source = await showDialog<String>(
       context: context,
-      builder: (context) => const BuilderExtensionBundleImportDialog(),
+      builder: (context) => const _ExtensionBundleImportDialog(),
     );
     if (!mounted || source == null || source.isEmpty) return;
 
@@ -1239,9 +1234,9 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
       _message('Secure Host credential storage is unavailable on this build.');
       return;
     }
-    final values = await showDialog<BuilderHostConnectionValues>(
+    final values = await showDialog<_HostConnectionValues>(
       context: context,
-      builder: (context) => BuilderHostConnectionDialog(profile: _hostProfile),
+      builder: (context) => _HostConnectionDialog(profile: _hostProfile),
     );
     if (values == null) return;
     try {
@@ -1275,7 +1270,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
       if (!mounted) return;
       final selected = await showDialog<HostScopeGrant>(
         context: context,
-        builder: (context) => BuilderHostScopeDialog(
+        builder: (context) => _HostScopeDialog(
           tenantId: identity.tenantId,
           scopes: identity.scopes,
           initialCompanyId: _hostProfile?.companyId,
@@ -1407,7 +1402,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
     );
     final requested = await showDialog<HostApprovedPackageSummary>(
       context: context,
-      builder: (context) => BuilderHostApprovedPackageDialog(
+      builder: (context) => _HostApprovedPackageDialog(
         client: client,
         companyId: profile.companyId,
         branchId: profile.branchId,
