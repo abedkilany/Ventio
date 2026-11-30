@@ -4,14 +4,14 @@ C0 delivered and approved; D-003 acknowledged. C1–C5 work checkpoints were pus
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-11-30T22:21:29+02:00
+- Last worker update: 2026-11-30T22:22:38+02:00
 - Status: ACTIVE — D-004 corrective completion
-- Current unit: repair source-level member ownership
+- Current unit: canonical C1 transaction module and typed persistence contract
 - Next action: repair moved instance method ownership, then complete A-002 libraries C1–C5 in sequence
 - Work baseline: 117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e
 - Work branch: codex/refactoring-r003
-- Local SHA: ef7fe1cd4b7af864c1b0d74aa00d9063297d7a10 (verified D-004 resume checkpoint)
-- Remote work SHA: ef7fe1cd4b7af864c1b0d74aa00d9063297d7a10 (exact requested resume SHA verified; no unexpected advance)
+- Local SHA: c1f1968e4934a1c4cd6f433ceded2378c4f06975 (source member ownership repair pushed)
+- Remote work SHA: c1f1968e4934a1c4cd6f433ceded2378c4f06975 (D-004 repair checkpoint; exact resume SHA preserved as parent)
 - Latest report head observed by worker before this update: 1ad988abdb205efdaaea10c7fccd52994ff43f29
 - Verification: NOT_RUN
 
@@ -68,3 +68,5 @@ C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e6
 | 2026-11-30T22:24:00+02:00 | C5 checkpoint and cumulative architecture correction | Pushed factory seam at `ef7fe1cd4b7af864c1b0d74aa00d9063297d7a10`. Cumulative review: C2–C4 code was moved into Dart parts but remains methods of `LocalExtensionStore`; approved target repositories (`identity/local_identity_repository.dart`, application catalog/lifecycle, schema, record, relationship and numbering repositories) were not created. C5 retains `main.dart` startup composition and creates only a store factory seam. Correct prior unit status claims to PARTIAL; no R003 acceptance claim. Verification NOT_RUN. `git diff --check` was accidentally invoked once during C2 review (exit 0), a prohibited format check; no tests/analyzers/builds/scripts/workflows were run. Handoff for lead review of completion plan. |
 
 | 2026-11-30T22:21:29+02:00 | D-004 acknowledged; corrective work resumed | Verified work HEAD and remote SHA are both `ef7fe1cd4b7af864c1b0d74aa00d9063297d7a10`. Latest report head `1ad988abdb205efdaaea10c7fccd52994ff43f29` includes D-004 and L10–L14. The earlier report timestamp `22:24:00+02:00` is inconsistent with the lead observation time `22:17:42+02:00`; its actual publication timestamp cannot be established from available evidence. This correction uses the current observed `22:21:29+02:00` and does not backdate prior events. Git identity: Ali baba <alibabasupermarket13@gmail.com>. Next repair member ownership. |
+
+| 2026-11-30T22:22:38+02:00 | D-004 source ownership repair checkpoint | Moved identity, lifecycle, record and package methods are now valid `LocalExtensionStore` extension members in their existing parts; method bodies and library-private access are retained. Pushed `c1f1968e4934a1c4cd6f433ceded2378c4f06975`. This repairs instance invocation/member resolution source-level issue; canonical independent repository boundaries remain next. No verification executed. |
