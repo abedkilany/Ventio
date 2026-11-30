@@ -38,7 +38,7 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
     _requireLocalPermission('platform.records.create');
     scope.validate();
     return _runLocalWriteTransaction((transaction) async {
-      final metadata = await _loadActiveDocType(
+      final metadata = await _schemaReads.loadActiveDocType(
         transaction,
         moduleId,
         docTypeName,
@@ -173,7 +173,7 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
     if (expectedRevision < 1) throw ArgumentError.value(expectedRevision);
     return _runLocalWriteTransaction((transaction) async {
       final definition = DocTypeDefinition.fromJson(
-        await _loadActiveDocType(transaction, moduleId, docTypeName),
+        await _schemaReads.loadActiveDocType(transaction, moduleId, docTypeName),
       );
       _requireOperation(definition, 'update');
       final rows = await transaction.query(
@@ -365,7 +365,7 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
     _requireLocalPermission('platform.records.read');
     scope.validate();
     final definition = DocTypeDefinition.fromJson(
-      await _loadActiveDocType(_database, moduleId, docTypeName),
+      await _schemaReads.loadActiveDocType(_database, moduleId, docTypeName),
     );
     _requireOperation(definition, 'read');
     final rows = await _database.query(
@@ -430,7 +430,7 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
       throw ArgumentError('Record search input exceeds the supported bound.');
     }
     final definition = DocTypeDefinition.fromJson(
-      await _loadActiveDocType(_database, moduleId, docTypeName),
+      await _schemaReads.loadActiveDocType(_database, moduleId, docTypeName),
     );
     _requireOperation(definition, 'read');
     final fieldNames = definition.fields.map((field) => field.name).toSet();
@@ -563,58 +563,6 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
       limit: limit,
     );
     return List.unmodifiable(rows.map(LocalExtensionRecord.fromRow));
-  }
-
-  Future<Map<String, dynamic>> _loadActiveDocType(
-    DatabaseExecutor transaction,
-    String moduleId,
-    String docTypeName,
-  ) async {
-    final modules = await transaction.query(
-      _extensionsTable,
-      columns: const ['state'],
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-      limit: 1,
-    );
-    if (modules.isEmpty) throw StateError('Unknown extension: $moduleId');
-    if (modules.single['state'] != ExtensionState.active.databaseValue) {
-      throw StateError('Only active local extensions can change records.');
-    }
-    final rows = await transaction.query(
-      _docTypesTable,
-      columns: const ['metadata_json', _customFieldsJsonColumn],
-      where: 'module_id = ? AND doctype_name = ?',
-      whereArgs: [moduleId, docTypeName],
-      limit: 1,
-    );
-    if (rows.isEmpty) throw StateError('Unknown DocType: $docTypeName');
-    final customFields = _customFieldsFromStorage(
-      rows.single[_customFieldsJsonColumn],
-      moduleId: moduleId,
-      docTypeName: docTypeName,
-    );
-    final customizationRows = await transaction.query(
-      _customizationsTable,
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-      orderBy: 'customization_id ASC',
-    );
-    final activeCustomizations = customizationRows.any(
-      (row) => row['enabled'] == 1,
-    );
-    final overlaidMetadata = activeCustomizations
-        ? (await _composeCustomizationRows(
-                await _storedBaseBundle(transaction, moduleId),
-                customizationRows,
-              )).docTypeJson
-              .where((item) => item['name'] == docTypeName)
-              .firstOrNull
-        : null;
-    return _effectiveDocTypeMetadata(
-      overlaidMetadata ?? _decodeMap(rows.single['metadata_json']),
-      customFields,
-    );
   }
 
   void _requireOperation(DocTypeDefinition definition, String operation) {
@@ -806,7 +754,7 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
     _requireLocalPermission('platform.records.read');
     scope.validate();
     final definition = DocTypeDefinition.fromJson(
-      await _loadActiveDocType(_database, moduleId, docTypeName),
+      await _schemaReads.loadActiveDocType(_database, moduleId, docTypeName),
     );
     _requireOperation(definition, 'read');
     final hierarchy = definition.hierarchy;
@@ -909,7 +857,7 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
     _requireLocalPermission('platform.records.read');
     scope.validate();
     final definition = DocTypeDefinition.fromJson(
-      await _loadActiveDocType(_database, moduleId, docTypeName),
+      await _schemaReads.loadActiveDocType(_database, moduleId, docTypeName),
     );
     _requireOperation(definition, 'read');
     final hierarchy = definition.hierarchy;

@@ -207,7 +207,7 @@ extension LocalExtensionRelationships on LocalExtensionStore {
     required String sourceDocType,
     required String relationshipId,
   }) async {
-    final metadata = await _loadActiveDocType(
+    final metadata = await _schemaReads.loadActiveDocType(
       executor,
       moduleId,
       sourceDocType,
@@ -243,7 +243,7 @@ extension LocalExtensionRelationships on LocalExtensionStore {
   }) async {
     _ensureOpen();
     _requireLocalPermission('platform.records.read');
-    final metadata = await _loadActiveDocType(
+    final metadata = await _schemaReads.loadActiveDocType(
       _database,
       moduleId,
       sourceDocType,

@@ -35,8 +35,8 @@ part 'local_data/extension_store_relationships.part.dart';
 part 'local_data/local_numbering.part.dart';
 
 const _extensionsTable = localExtensionsTableName;
-const _docTypesTable = 'local_extension_doctypes';
-const _customFieldsJsonColumn = 'custom_fields_json';
+const _docTypesTable = localDocTypesTableName;
+const _customFieldsJsonColumn = localCustomFieldsJsonColumn;
 const _recordsTable = 'local_extension_records';
 const _hostProfileTable = 'local_host_profile';
 const _hostRecordDenialsTable = 'local_host_record_read_denials';
@@ -47,7 +47,7 @@ const _localNumberingTable = 'local_numbering_counters';
 const _schemaMigrationHistoryTable = localSchemaMigrationHistoryTableName;
 const _extensionVersionsTable = 'local_extension_versions';
 const _updateRecoveryTable = 'local_extension_update_recovery_points';
-const _customizationsTable = 'local_extension_customizations';
+const _customizationsTable = localCustomizationsTableName;
 const _maxHierarchyNodes = 10000;
 
 /// Read-only preview of a DocType schema change and its local data impact.
@@ -247,6 +247,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       transactions: _transactions,
       identity: _identity,
     );
+    _schemaReads = _schema;
     _lifecycle = LocalApplicationLifecycleRepository(
       transactions: _transactions,
       identity: _identity,
@@ -269,6 +270,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   late final LocalApplicationCatalogRepository _catalog;
   late final LocalApplicationLifecycleRepository _lifecycle;
   late final LocalSchemaRepository _schema;
+  late final LocalSchemaReadPort _schemaReads;
   late final LocalRecordRepository _records;
   final LocalPackageMetadataRepository _packageMetadata =
       const LocalPackageMetadataRepository();
@@ -1570,90 +1572,12 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   Future<ExtensionBundle> _storedBaseBundle(
     DatabaseExecutor executor,
     String moduleId,
-  ) async {
-    final rows = await executor.query(
-      _extensionsTable,
-      columns: const ['installed_bundle_json'],
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-      limit: 1,
-    );
-    if (rows.isEmpty || rows.single['installed_bundle_json'] == null) {
-      throw const ExtensionStoreException(
-        'CUSTOMIZATION_BASE_UNAVAILABLE',
-        'Install the base declarative package before importing customizations.',
-      );
-    }
-    return ExtensionBundle.fromJson(
-      _decodeMap(rows.single['installed_bundle_json']),
-    );
-  }
+  ) => _schema.storedBaseBundle(executor, moduleId);
 
   Future<ExtensionBundle> _composeCustomizationRows(
     ExtensionBundle base,
     List<Map<String, Object?>> rows,
-  ) async {
-    final digest = sha256
-        .convert(utf8.encode(canonicalJson(base.toJson())))
-        .toString();
-    var effective = base;
-    for (final row in rows.where((row) => row['enabled'] == 1)) {
-      final package = LocalCustomizationPackage.fromJson(
-        _decodeMap(row['package_json']),
-      );
-      if (package.overlay.moduleId != base.moduleId ||
-          package.overlay.moduleVersion != base.version ||
-          package.overlay.baseSha256 != digest) {
-        throw const ExtensionStoreException(
-          'CUSTOMIZATION_REBASE_REQUIRED',
-          'This customization is pinned to a different base package. Rebase it before enabling.',
-        );
-      }
-      try {
-        final baseDoc = base.docTypeJson
-            .where((item) => item['name'] == package.overlay.docType)
-            .single;
-        final currentDoc = effective.docTypeJson
-            .where((item) => item['name'] == package.overlay.docType)
-            .single;
-        final overlayJson = package.overlay.json;
-        final baseProperties = baseDoc['properties'] is Map
-            ? baseDoc['properties'] as Map
-            : const <Object?, Object?>{};
-        final currentProperties = currentDoc['properties'] is Map
-            ? currentDoc['properties'] as Map
-            : const <Object?, Object?>{};
-        for (final entry in (overlayJson['properties'] as Map).entries) {
-          if (currentProperties[entry.key] != baseProperties[entry.key] &&
-              currentProperties[entry.key] != entry.value) {
-            throw const ContractError(
-              'CUSTOMIZATION_PRESENTATION_CONFLICT',
-              'Two overlays set different values for the same DocType label.',
-            );
-          }
-        }
-        final baseUi = baseDoc['ui'] as Map;
-        final currentUi = currentDoc['ui'] as Map;
-        for (final entry in (overlayJson['ui'] as Map).entries) {
-          if (currentUi[entry.key] != baseUi[entry.key] &&
-              canonicalJson(currentUi[entry.key]) !=
-                  canonicalJson(entry.value)) {
-            throw const ContractError(
-              'CUSTOMIZATION_PRESENTATION_CONFLICT',
-              'Two overlays configure the same layout or page property differently.',
-            );
-          }
-        }
-        effective = package.overlay.merge(effective);
-      } on ContractError catch (error) {
-        throw ExtensionStoreException(
-          'CUSTOMIZATION_CONFLICT',
-          'Customization ${row['customization_id']} conflicts: ${error.details}',
-        );
-      }
-    }
-    return effective;
-  }
+  ) => _schema.composeCustomizationRows(base, rows);
 
   /// Produces a bounded declarative package from the persisted local draft.
   /// The result is metadata only; exporting it does not grant Host approval.
@@ -2530,103 +2454,26 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     Object? value, {
     required String moduleId,
     required String docTypeName,
-  }) {
-    if (value == null || value == '[]') return const [];
-    if (value is! String) {
-      throw const ExtensionStoreException(
-        'INVALID_CUSTOM_FIELD_OVERLAY',
-        'Stored custom-field metadata is invalid.',
-      );
-    }
-    final decoded = jsonDecode(value);
-    if (decoded is List && decoded.isEmpty) return const [];
-    if (decoded is! Map ||
-        decoded['contractVersion'] != 1 ||
-        decoded['moduleId'] != moduleId ||
-        decoded['docType'] != docTypeName ||
-        decoded['fields'] is! List) {
-      throw const ExtensionStoreException(
-        'INVALID_CUSTOM_FIELD_OVERLAY',
-        'Stored custom-field ownership or contract version is invalid.',
-      );
-    }
-    final rawFields = decoded['fields'] as List;
-    if (rawFields.length > 20 || rawFields.any((field) => field is! Map)) {
-      throw const ExtensionStoreException(
-        'INVALID_CUSTOM_FIELD_OVERLAY',
-        'Stored custom fields exceed the limit or contain invalid metadata.',
-      );
-    }
-    return List.unmodifiable(
-      rawFields.map((field) => Map<String, dynamic>.from(field as Map)),
-    );
-  }
+  }) => _schema.customFieldsFromStorage(
+    value,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+  );
 
   String _encodeCustomFields({
     required String moduleId,
     required String docTypeName,
     required List<Map<String, dynamic>> fields,
-  }) => fields.isEmpty
-      ? '[]'
-      : canonicalJson({
-          'contractVersion': 1,
-          'moduleId': moduleId,
-          'docType': docTypeName,
-          'fields': fields,
-        });
+  }) => _schema.encodeCustomFields(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    fields: fields,
+  );
 
   Map<String, dynamic> _effectiveDocTypeMetadata(
     Map<String, dynamic> baseMetadata,
     List<Map<String, dynamic>> customFields,
-  ) {
-    final result = Map<String, dynamic>.from(baseMetadata);
-    result.remove('customFields');
-    if (customFields.isEmpty) return result;
-    final fields = (baseMetadata['fields'] as List)
-        .map((field) => Map<String, dynamic>.from(field as Map))
-        .toList();
-    final names = fields.map((field) => field['name'] as String).toSet();
-    for (final custom in customFields) {
-      final name = custom['name'];
-      if (name is! String || !names.add(name)) {
-        throw const ExtensionStoreException(
-          'CUSTOM_FIELD_ID_COLLISION',
-          'A custom field ID conflicts with a base or custom field.',
-        );
-      }
-      fields.add(Map<String, dynamic>.from(custom));
-    }
-    result['fields'] = fields;
-    result['customFields'] = customFields
-        .map((field) => Map<String, dynamic>.from(field))
-        .toList(growable: false);
-    final baseNames = fields
-        .take(fields.length - customFields.length)
-        .map((field) => field['name'] as String)
-        .toList(growable: false);
-    final ui = baseMetadata['ui'] is Map
-        ? Map<String, dynamic>.from(baseMetadata['ui'] as Map)
-        : <String, dynamic>{
-            'listColumns': baseNames.take(4).toList(),
-            'formFields': baseNames,
-            'detailFields': baseNames,
-          };
-    final customNames = customFields
-        .map((field) => field['name'] as String)
-        .toList(growable: false);
-    for (final key in const ['listColumns', 'formFields', 'detailFields']) {
-      final configured = ui[key] is List
-          ? (ui[key] as List).whereType<String>().toList()
-          : <String>[];
-      for (final name in customNames) {
-        if (!configured.contains(name)) configured.add(name);
-      }
-      ui[key] = configured;
-    }
-    result['ui'] = ui;
-    DocTypeDefinition.fromJson(result);
-    return result;
-  }
+  ) => _schema.effectiveDocTypeMetadata(baseMetadata, customFields);
 
   void _removeCustomFieldsFromLayout(
     Map<String, dynamic> metadata,
@@ -3241,7 +3088,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     }
     return _runLocalWriteTransaction((transaction) async {
       final definition = DocTypeDefinition.fromJson(
-        await _loadActiveDocType(transaction, moduleId, docTypeName),
+        await _schemaReads.loadActiveDocType(transaction, moduleId, docTypeName),
       );
       _requireOperation(definition, 'create');
       final link = definition.fields.where((field) => field.name == linkField);
@@ -3456,7 +3303,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     scope.validate();
     await _runLocalWriteTransaction((transaction) async {
       final definition = DocTypeDefinition.fromJson(
-        await _loadActiveDocType(transaction, moduleId, docTypeName),
+        await _schemaReads.loadActiveDocType(transaction, moduleId, docTypeName),
       );
       _requireOperation(definition, 'delete');
       await _applyRelationshipDeletePolicies(
@@ -3652,7 +3499,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     final creatable = Set<String>.of(creatableFields);
     await _runLocalWriteTransaction((transaction) async {
       final definition = DocTypeDefinition.fromJson(
-        await _loadActiveDocType(transaction, moduleId, docTypeName),
+        await _schemaReads.loadActiveDocType(transaction, moduleId, docTypeName),
       );
       final knownFields = definition.fields.map((field) => field.name).toSet();
       if (!knownFields.containsAll(readable) ||
@@ -3751,7 +3598,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     }
     await _runLocalWriteTransaction((transaction) async {
       final definition = DocTypeDefinition.fromJson(
-        await _loadActiveDocType(transaction, moduleId, docTypeName),
+        await _schemaReads.loadActiveDocType(transaction, moduleId, docTypeName),
       );
       _requireOperation(definition, 'read');
       _validatePayload(definition, values, partial: true);
@@ -3921,7 +3768,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
         );
       }
       final definition = DocTypeDefinition.fromJson(
-        await _loadActiveDocType(
+        await _schemaReads.loadActiveDocType(
           transaction,
           current.moduleId,
           current.docTypeName,
@@ -4045,7 +3892,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       throw const FormatException('Stored Host field policy is incomplete.');
     }
     final definition = DocTypeDefinition.fromJson(
-      await _loadActiveDocType(_database, moduleId, docTypeName),
+      await _schemaReads.loadActiveDocType(_database, moduleId, docTypeName),
     );
     final knownFields = definition.fields.map((field) => field.name).toSet();
     if (!knownFields.containsAll(readable) ||

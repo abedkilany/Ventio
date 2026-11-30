@@ -67,7 +67,9 @@ class LocalRecordRepository {
   Future<int> countRecords(String moduleId) async {
     _transactions.ensureOpen();
     _identity.requireLocalPermission('platform.records.read');
-    return _countUsingExecutor(_transactions, moduleId);
+    return _transactions.withDatabaseExecutor(
+      (executor) => countUsingExecutor(executor, moduleId),
+    );
   }
 
   static Future<int> countUsingExecutor(

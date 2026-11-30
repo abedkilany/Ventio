@@ -253,7 +253,7 @@ extension LocalNumbering on LocalExtensionStore {
     _ensureOpen();
     _requireLocalPermission('platform.records.update');
     await _runLocalWriteTransaction((transaction) async {
-      final metadata = await _loadActiveDocType(
+      final metadata = await _schemaReads.loadActiveDocType(
         transaction,
         moduleId,
         docTypeName,
@@ -453,7 +453,7 @@ extension LocalNumbering on LocalExtensionStore {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.read');
     scope.validate();
-    final metadata = await _loadActiveDocType(_database, moduleId, docTypeName);
+    final metadata = await _schemaReads.loadActiveDocType(_database, moduleId, docTypeName);
     final series = DocTypeDefinition.fromJson(metadata).namingSeries;
     if (series == null) return null;
     final now = (at ?? _clock()).toUtc();

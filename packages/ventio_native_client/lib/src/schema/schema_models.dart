@@ -1,7 +1,23 @@
+import 'dart:convert';
+
 import 'package:ventio_core/ventio_core.dart';
 
 const localSchemaMigrationHistoryTableName =
     'local_schema_migration_history';
+const localDocTypesTableName = 'local_extension_doctypes';
+const localCustomizationsTableName = 'local_extension_customizations';
+const localCustomFieldsJsonColumn = 'custom_fields_json';
+
+Map<String, dynamic> decodeStoredMap(Object? value) {
+  if (value is! String) {
+    throw const FormatException('Stored metadata is invalid.');
+  }
+  final decoded = jsonDecode(value);
+  if (decoded is! Map) {
+    throw const FormatException('Stored metadata is invalid.');
+  }
+  return Map<String, dynamic>.from(decoded);
+}
 
 bool isValidLocalDocTypeName(String value) =>
     RegExp(r'^[A-Z][A-Za-z0-9_]*$').hasMatch(value);

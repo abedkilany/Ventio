@@ -24,6 +24,16 @@ abstract interface class LocalStoreTransactionBoundary {
   Future<void> close();
 }
 
+/// Resolves the effective active DocType metadata using the caller's executor.
+/// Implementations must not retain the executor or open another transaction.
+abstract interface class LocalSchemaReadPort {
+  Future<Map<String, dynamic>> loadActiveDocType(
+    DatabaseExecutor executor,
+    String moduleId,
+    String docTypeName,
+  );
+}
+
 class ExtensionStoreException implements Exception {
   const ExtensionStoreException(this.code, this.message);
 

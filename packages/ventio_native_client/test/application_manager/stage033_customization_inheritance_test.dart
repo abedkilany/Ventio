@@ -126,6 +126,22 @@ void main() {
         canonicalJson((await store.exportBundle(_moduleId)).toJson()),
         canonicalJson(base.toJson()),
       );
+      final composedRecord = await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        values: const {
+          'name': 'Both overlays active',
+          'custom_color': 'blue',
+          'custom_location': 'Shelf',
+        },
+        recordId: 'asset-both-overlays-active',
+      );
+      expect(composedRecord.values, {
+        'name': 'Both overlays active',
+        'custom_color': 'blue',
+        'custom_location': 'Shelf',
+      });
       await store.setCustomizationEnabled(
         moduleId: _moduleId,
         customizationId: first.customizationId,

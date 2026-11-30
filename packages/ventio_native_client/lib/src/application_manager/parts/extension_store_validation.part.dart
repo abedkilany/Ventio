@@ -10,16 +10,7 @@ String _nextPatch(String version) {
   return '${parts[0]}.${parts[1]}.${parts[2] + 1}';
 }
 
-Map<String, dynamic> _decodeMap(Object? value) {
-  if (value is! String) {
-    throw const FormatException('Stored metadata is invalid.');
-  }
-  final decoded = jsonDecode(value);
-  if (decoded is! Map) {
-    throw const FormatException('Stored metadata is invalid.');
-  }
-  return Map<String, dynamic>.from(decoded);
-}
+Map<String, dynamic> _decodeMap(Object? value) => decodeStoredMap(value);
 
 Future<int> _countRecords(DatabaseExecutor executor, String moduleId) =>
     LocalRecordRepository.countUsingExecutor(executor, moduleId);
