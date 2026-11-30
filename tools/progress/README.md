@@ -22,3 +22,7 @@ The generator validates all 123 rows (Stage 000 plus original capability stages 
 - Preserve the exact IDs, classifications, scopes and corrected order in `VENTIO_ROADMAP.md`. Do not mark skipped tests passed or lower acceptance criteria to make the validator succeed.
 
 The source package's imported snapshot was superseded by the Stage 000 closeout in `Report.md`. Historical evidence remains in `docs/history/Progress-2026-11-28.html` and `Report.md`.
+
+## Language boundary
+
+Product source, contracts, catalogs, and engineering reports remain subject to the English-language checks. The owner-facing Arabic RTL dashboard is intentionally distinct: only its exact source file, `tools/progress/progress-data.json`, is exempt from the script-language scans. JSON parsing and dashboard structure validation remain mandatory. No other report, fixture, or product path is exempt.

@@ -1,3 +1,4 @@
+import importlib.util
 import re
 import unittest
 from pathlib import Path
@@ -98,6 +99,29 @@ class WorkflowOptimizationTests(unittest.TestCase):
         text = (WORKFLOWS / "ci-change-selector.yml").read_text(encoding="utf-8")
         self.assertEqual(text.count("persist-credentials:"), 1)
         self.assertIn("persist-credentials: false", text)
+
+    def test_owner_dashboard_language_scope_is_exact(self):
+        helper = REPO_ROOT / "scripts/owner_dashboard_language_scope.py"
+        spec = importlib.util.spec_from_file_location("owner_dashboard_language_scope", helper)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        exempt = module.is_owner_dashboard_data
+        self.assertTrue(exempt(REPO_ROOT / "tools/progress/progress-data.json", REPO_ROOT))
+        for relative in (
+            "Report.md",
+            "docs/evidence/integration-mission/2026-11-30/progress-report-ar.md",
+            "tools/progress/another.json",
+            "packages/ventio_native_client/lib/main.dart",
+            "fixtures/progress-data.json",
+            "spec/v1.2/localization/en.runtime.json",
+        ):
+            with self.subTest(path=relative):
+                self.assertFalse(exempt(REPO_ROOT / relative, REPO_ROOT))
+        for filename in ("verify_package.py", "validate_contracts.py"):
+            validator = (REPO_ROOT / "scripts" / filename).read_text(encoding="utf-8")
+            self.assertIn("if is_owner_dashboard_data(path, ROOT):", validator)
+        # The static package validator must still parse all JSON, including this file.
+        self.assertIn("for path in ROOT.rglob('*.json'):", (REPO_ROOT / "scripts/verify_package.py").read_text(encoding="utf-8"))
 
     def test_intermediate_native_and_installer_release_builds_are_deferred(self):
         native = (WORKFLOWS / "native-flutter-client.yml").read_text(encoding="utf-8")

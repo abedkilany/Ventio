@@ -1,187 +1,186 @@
-# تقرير Stage 000 — أساس التطبيق المستقل
+# Stage 000 Report - Standalone Application Foundation
 
-**الحكم النهائي الحالي: VERIFIED — تحقق هندسي آلي**
-**تاريخ تحديث الإقفال:** 2026-11-28
-**المستودع:** `abedkilany/Ventio`
-**الفرع وخط الأساس:** `main` عند `10479eb7b017b91b0952b43dc7a95bd1031457ee`
-**النطاق:** تنفيذ Stage 000 فقط؛ لم يبدأ Stage 001 أو أي قدرة أخرى.
+**Current final verdict: VERIFIED - automated engineering verification**
+**Closeout update date:** 2026-11-28
+**Repository:** abedkilany/Ventio
+**Branch and baseline:** main at 10479eb7b017b91b0952b43dc7a95bd1031457ee
+**Scope:** Stage 000 implementation only; Stage 001 and all other capabilities had not started.
 
-حُفظ التقرير التفصيلي في `C:\Users\User\Desktop\Ventio\Report.md`. حُفظ ملحق إقفال Stage 000 أيضاً في `C:\Users\User\Desktop\Report.md` مع الإبقاء على تدقيق القدرات الـ122 السابق.
+The detailed report was saved at C:\Users\User\Desktop\Ventio\Report.md. The Stage 000 closeout appendix was also saved at C:\Users\User\Desktop\Report.md, preserving the earlier audit of all 122 capabilities.
 
-## الملخص التنفيذي
+## Executive summary
 
-اكتملت بوابة Stage 000 آلياً: حُلّت الاعتماديات المقفلة، واجتاز التنسيق 112 ملف Dart، والتحليل بلا ملاحظات، ونجحت الاختبارات المستهدفة 45/45، واكتمل Windows Release بعد تنظيف CMake cache القديم. لم تُجر اختبارات بشرية؛ وهي محفوظة للمالك. راجع ملحق الإقفال في نهاية هذا الملف للاطلاع على الأوامر والنتائج الحالية.
+The Stage 000 gate was completed automatically: locked dependencies were resolved, formatting passed for 112 Dart files, analysis reported no issues, all 45 targeted tests passed, and the Windows Release build completed after clearing the old CMake cache. No human tests were performed; those are reserved for the owner. See the closeout appendix at the end for the current commands and results.
 
-كان هذا التقرير قد بدأ بوصفه سجلاً مؤقتاً حين كانت أدوات Flutter وGit محجوبة. بعد استعادة الوصول، أعيد التحقق من هذه الأدوات؛ لذلك تُقرأ الأقسام الموسومة أدناه كسجل للحالة المؤقتة قبل الإقفال، وتعلو عليها نتيجة التحقق الحالية في الملحق النهائي.
+This report originally served as a temporary record while access to Flutter and Git was blocked. After access was restored, those tools were reverified. The sections labeled below therefore preserve the temporary pre-closeout state, superseded by the current verification result in the final appendix.
 
-## السجل المؤقت قبل استعادة الوصول — محفوظ كسياق تاريخي
+## Temporary record before access restoration - preserved as historical context
 
-## حالة المستودع
+## Repository status
 
-- تم تأكيد جذر المشروع `C:\Users\User\Desktop\Ventio`، والفرع `main`، وخط الأساس المذكور أعلاه.
-- كانت شجرة العمل نظيفة عند بدء Stage 000. الحالة الحالية تحتوي تعديلات Stage 000 والوثائق والاختبارات فقط؛ لم يُنشأ commit ولم يحدث push.
-- يعرض `git status --short` الملفات المعدلة ضمن نطاق Stage 000. لكن أوامر المقارنة (`git diff --check` و`git diff`) فشلت برسالة `fatal: unable to read <object>` بسبب كائنات `.git` غير المقروءة. لذلك لم يكتمل فحص diff المطلوب لإثبات عدم المساس بعقود Host أو PostgreSQL أو المزامنة على مستوى المحتوى.
-- لم تُفتح قواعد بيانات التطبيق الفعلية أو تُعدل، ولم يُشغّل التطبيق المثبت أو أي خدمة. بيانات الاختبارات مصممة داخل مجلدات مؤقتة فقط؛ وبسبب تعطل Flutter لم تُنشأ قواعد اختبار فعلية في هذه الجولة.
+- The project root C:\Users\User\Desktop\Ventio, main branch, and baseline above were confirmed.
+- The worktree was clean when Stage 000 began. At this checkpoint it contained only Stage 000, documentation, and test changes; no commit or push had occurred.
+- git status --short showed files modified within the Stage 000 scope. Comparison commands (git diff --check and git diff) failed with fatal: unable to read <object> because of unreadable .git objects. The required content-level diff proving that Host, PostgreSQL, and synchronization contracts were untouched was therefore incomplete.
+- No actual application databases were opened or modified, and no installed application or service was started. Test data was designed to use temporary directories only; because Flutter was blocked, no actual test databases were created in this run.
 
-## تصحيحات خارطة الطريق
+## Roadmap corrections
 
-عُدّل `VENTIO_ROADMAP.md` إلى المراجعة 1.1، وأضاف سجل المراجعات ملخص التصحيحات. فحوص العدّ الحالية وجدت **122 مواصفة و122 مرجعاً، منها 99 محلية و23 مؤجلة**. لا تحمل Stage 000 مرجع قدرة، ولا تدخل في هذين العددين.
+VENTIO_ROADMAP.md was revised to version 1.1, and its revision history summarizes the corrections. The counts were **122 specifications and 122 references, including 99 local and 23 deferred**. Stage 000 has no capability reference and is not counted in either total.
 
-- أضيفت بوابة Stage 000 الإلزامية ومعايير خروج تمنع بدء أي قدرة قبل التحقق الآلي الحالي وبناء Windows الناجح وموافقة المالك الصريحة على المرحلة التالية.
-- حُددت بوابة موحدة للأدلة والاختبارات، وفُصل تحقق Codex الآلي عن القبول البشري المحفوظ للمالك.
-- أصبح الترتيب المحلي: `S001–S018 → S021–S025 → S019–S020 → S026–S033 → S035–S045 → S034 → S046–S098 → S101`. وضع `S034` بعد `S045` يعالج اعتمادها على نموذج التفويض المحلي؛ وأبقيت `S019–S020` بعد `S025` كي يشمل اختبار النسخ الاحتياطي والاستعادة الحزم المثبتة.
-- فحص اعتماديات المواصفات الـ122 على الترتيب المعدل لم يجد اعتماديات محلية أو مؤجلة تسبق ترتيبها، ولم يجد مواصفة تفتقر إلى حقل الاعتماديات. أُبقيت المراجع والتصنيفات، ولم تحذف قدرة أو يعاد ترقيمها.
-- سُجلت متطلبات المثبت المستقل كعمل تعبئة لاحق، وليست شرط قبول لـStage 000. بقيت متطلبات الحماية المحلية محدودة بما يمكن لتطبيق محلي تحقيقه.
+- Added the mandatory Stage 000 gate and exit criteria preventing any capability from starting before current automated verification, a successful Windows build, and explicit owner approval of the next stage.
+- Defined a unified evidence and test gate, separating Codex automated verification from human acceptance reserved for the owner.
+- Local order: S001-S018 -> S021-S025 -> S019-S020 -> S026-S033 -> S035-S045 -> S034 -> S046-S098 -> S101. Moving S034 after S045 resolves its dependency on the local authorization model; S019-S020 remain after S025 so backup and restore tests cover installed packages.
+- Checking the dependencies of all 122 specifications against the revised order found no local or deferred prerequisite placed after its dependent stage, and no specification lacked a dependency field. References and classifications were preserved; no capability was removed or renumbered.
+- Standalone installer requirements were recorded as later packaging work, not Stage 000 acceptance criteria. Local protection requirements remain bounded by what a local application can achieve.
 
-## التغييرات المعمارية ومكونات أُعيد استخدامها
+## Architectural changes and reused components
 
-| الملف | التغيير |
+| File | Change |
 |---|---|
-| `packages/ventio_native_client/lib/main.dart` | جعل التشغيل الطبيعي مستقلاً؛ أبقى مدخل Host صريحاً عبر `--host-setup`؛ منع قراءة ملف تعريف Host واستعادة جلسة Host أو تشغيل مؤقت المراجعة في وضع standalone. |
-| `packages/ventio_native_client/lib/src/database/app_database.dart` | أضاف فتح طابور ذاكرة لوضع standalone، مع عدم فتح ملف طابور Host الدائم؛ مرر فرض الهوية المحلية إلى مخزن الامتدادات. |
-| `packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart` | رفع مخطط مخزن SQLite من 14 إلى 15 بإضافة جداول مساحة العمل والمالك؛ أضاف جلسة مالك داخل الذاكرة، والتحقق بكلمة مرور Core، وحواجز الصلاحية لعمليات التطبيقات والسجلات، ومنع تطبيق نتائج Host في وضع standalone، وإخفاء سجلات Host المعلقة من عرض البيانات المحلية. |
-| `packages/ventio_native_client/lib/src/platform/workspaces/local_workspace_service.dart` | أضاف خدمة إعداد مساحة العمل وتسجيل دخول المالك والخروج. |
-| `packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart` | أضاف واجهة خدمة لعمليات الامتداد وDocType والسجلات، مع إبقاء التحقق والمعاملات داخل `LocalExtensionStore`. |
-| `packages/ventio_native_client/lib/src/platform/onboarding/local_workspace_gate_page.dart` | أضاف شاشة إنشاء مساحة العمل وتسجيل دخول المالك، مع توضيح حد الحماية عند الوصول المباشر إلى ملفات Windows/SQLite. |
-| `packages/ventio_native_client/lib/src/application_builder/extension_studio_page.dart` وملفات `parts` و`application_runtime/parts/dynamic_record_pages.part.dart` | وصل التدفقات المحلية لخدمة التطبيق، وأخفى مساحات Host والمزامنة والإدارة من وضع standalone مع الإبقاء على سلوك المسار القديم. |
-| `packages/ventio_native_client/test/platform/standalone_foundation_test.dart` | أضاف اختبارات للهوية، حفظ السجل بعد إعادة الفتح، إنشاء المالك من بوابة التطبيق، ترحيل v14، حفظ ملف التعريف والعملية المعلقة، عزل طابور Host، فشل الترحيل، والتراجع. |
-| `packages/ventio_native_client/test/application_builder/extension_studio_test.dart` | أضاف اختبار واجهة Builder في وضع standalone، مع حظر HTTP داخل الاختبار، وإنشاء امتداد وDocType وسجل وإعادة فتحه. |
-| `docs/STANDALONE_ARCHITECTURE.md` | أنشأ مواصفة معمارية standalone وحدود الهوية والتخزين والأمان والتحقق. |
-| `ARCHITECTURE_V1_2.md` | أضاف تنبيهاً يعرّف وثيقة Host-authoritative السابقة بوصفها تاريخية ومؤجلة. |
-| `README.md` | حدّث اتجاه المنتج وأوامر التطوير وحالة التحقق الحقيقية. |
-| `Progress.html` و`docs/history/Progress-2026-11-28.html` | حفظ لوحة التقدم السابقة، ثم استبدالها بلوحة تعرض Stage 000 والقدرات الـ122، مع 99 محلية و23 مؤجلة، وحالة Stage 000 الحالية `BLOCKED`. |
+| packages/ventio_native_client/lib/main.dart | Made normal startup standalone; retained explicit Host entry through --host-setup; prevented Host profile reading, Host session restoration, and review timer startup in standalone mode. |
+| packages/ventio_native_client/lib/src/database/app_database.dart | Added an in-memory queue for standalone mode without opening the persistent Host queue file; passed local identity enforcement to the extension store. |
+| packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart | Upgraded the SQLite store schema from 14 to 15 by adding workspace and owner tables; added in-memory owner session, Core password verification, authorization barriers for application and record operations, prevention of applying Host results in standalone mode, and exclusion of pending Host records from the local data view. |
+| packages/ventio_native_client/lib/src/platform/workspaces/local_workspace_service.dart | Added workspace setup and owner sign-in/sign-out service. |
+| packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart | Added a service interface for extension, DocType, and record operations while retaining validation and transactions inside LocalExtensionStore. |
+| packages/ventio_native_client/lib/src/platform/onboarding/local_workspace_gate_page.dart | Added workspace creation and owner sign-in screens, explaining the protection boundary when Windows/SQLite files are accessed directly. |
+| packages/ventio_native_client/lib/src/application_builder/extension_studio_page.dart, its parts, and application_runtime/parts/dynamic_record_pages.part.dart | Connected local flows to the application service and hid Host, synchronization, and administration areas in standalone mode while preserving legacy path behavior. |
+| packages/ventio_native_client/test/platform/standalone_foundation_test.dart | Added identity, record persistence after reopening, owner creation through the app gate, v14 migration, profile and pending operation preservation, Host queue isolation, migration failure, and rollback tests. |
+| packages/ventio_native_client/test/application_builder/extension_studio_test.dart | Added standalone Builder UI test with HTTP blocked, creating and reopening an extension, DocType, and record. |
+| docs/STANDALONE_ARCHITECTURE.md | Created the standalone architecture specification and identity, storage, security, and verification boundaries. |
+| ARCHITECTURE_V1_2.md | Added a notice identifying the former Host-authoritative document as historical and deferred. |
+| README.md | Updated product direction, development commands, and actual verification status. |
+| Progress.html and docs/history/Progress-2026-11-28.html | Preserved the earlier dashboard and replaced it with one showing Stage 000 and the 122 capabilities, 99 local and 23 deferred, with Stage 000 then BLOCKED. |
 
-أُعيد استخدام `ExtensionStudioPage` و`DocTypeBuilderPage` و`DynamicDocTypePage` وواجهات السجلات الموجودة، إضافة إلى `LocalExtensionStore` و`LocalCommandQueue` و`AccountPassword` ومشغل SQLite FFI. لا يدعي هذا التقرير أن هذه المكونات اجتازت الاختبارات الجديدة.
+Existing ExtensionStudioPage, DocTypeBuilderPage, DynamicDocTypePage, and record interfaces were reused, along with LocalExtensionStore, LocalCommandQueue, AccountPassword, and the SQLite FFI driver. This historical section does not claim that these components passed the new tests.
 
-## سجل التحقق الآلي
+## Automated verification record
 
-| الفحص أو الأمر | النتيجة الحالية | التفسير |
+| Check or command | Result at the time | Explanation |
 |---|---|---|
-| `git rev-parse --abbrev-ref HEAD` و`git rev-parse HEAD` | `main` و`10479eb7b017b91b0952b43dc7a95bd1031457ee` | خط الأساس والفرع مطابقان للمشروع. |
-| عدّ مواصفات ومراجع الخارطة | 122 / 122؛ محلي 99؛ مؤجل 23 | فحص بنيوي للنص الحالي فقط، وليس تنفيذ قدرات. |
-| فحص ترتيب الاعتماديات | 122 مرحلة مرتبة؛ بلا اعتماد سابق للترتيب | فحص آلي لمراجع `Prerequisites` مقابل تسلسل التنفيذ المعلن. |
-| `dart --version` | Dart 3.12.1 | نسخة SDK الفعلية. |
-| `C:\flutter\bin\cache\flutter.version.json` | Flutter 3.44.1 وDart 3.12.1 | بيانات SDK المثبتة؛ تتطابق مع تثبيت Flutter الذي يحدده CI، لكن `flutter --version` لم يكتمل. |
-| `dart format` على نسخ مؤقتة من 13 ملف Dart | نجاح؛ ثم `--output=none --set-exit-if-changed`: نجاح، 0 تغييرات | تحقق صياغي/تنسيقي بإعداد Dart الافتراضي. لم يقرأ إعداد `analysis_options.yaml` لأن `flutter_lints` في Pub Cache محجوب. |
-| `node --check` لسكريبت `Progress.html` | نجاح، exit 0 | فحص صياغة JavaScript للوحة فقط. |
-| `dart analyze lib test/platform/standalone_foundation_test.dart` | فشل أولي بسبب رفض الوصول إلى `%LOCALAPPDATA%\.dartServer` | لم ينتج تقرير تحليل للكود. |
-| إعادة `dart analyze` مع `%LOCALAPPDATA%` مؤقت للعملية | exit 3 و280 مشكلة تحليل | لم تُحل حزم مثل `crypto` و`sqflite_common` و`flutter_test` من Pub Cache؛ هذه أخطاء URI اعتماديات محجوبة وأخطاء تابعة لها، وليست حكماً بأن تغييرات المصدر فشلت أو نجحت. |
-| `flutter test test/platform/standalone_foundation_test.dart --reporter expanded` | أُوقف بعد نحو 76 ثانية بلا مخرجات؛ exit 1 بسبب الإيقاف | لم يصل إلى تشغيل أي اختبار؛ لا توجد نتائج pass/fail للاختبارات نفسها. |
-| إعادة `flutter test` مع مجلد حالة مؤقت | أُوقف بعد نحو 60 ثانية بلا مخرجات؛ exit 1 بسبب الإيقاف | لم يصل إلى منفذ الاختبارات. |
-| `flutter build windows --release` مع مجلد حالة مؤقت | أُوقف بعد نحو 65 ثانية بلا مخرجات؛ exit 1 بسبب الإيقاف | لم يثبت إنشاء أي artifact؛ البناء غير متحقق. |
-| `git diff --check` | تعذر: `fatal: unable to read 62e6344656000a75f0a1f99903f039ccb3dbdda2` | لا يمكن اعتبار فحص whitespace أو مقارنة الحماية ناجحاً مع كائنات Git غير المقروءة. |
+| git rev-parse --abbrev-ref HEAD and git rev-parse HEAD | main and 10479eb7b017b91b0952b43dc7a95bd1031457ee | Baseline and branch match the project. |
+| Roadmap specification and reference count | 122 / 122; 99 local; 23 deferred | Structural check of the text, not capability implementation. |
+| Dependency order check | 122 ordered stages; no prerequisite scheduled after its dependent stage | Automated check of Prerequisites against the declared order. |
+| dart --version | Dart 3.12.1 | Actual SDK version. |
+| C:\flutter\bin\cache\flutter.version.json | Flutter 3.44.1 and Dart 3.12.1 | Installed SDK metadata matches the Flutter installation specified by CI, but flutter --version had not completed. |
+| dart format on temporary copies of 13 Dart files | Passed; subsequent --output=none --set-exit-if-changed passed with 0 changes | Syntax/format check using Dart defaults. analysis_options.yaml could not be read because flutter_lints in Pub Cache was inaccessible. |
+| node --check on the Progress.html script | Passed, exit 0 | JavaScript syntax check for the dashboard only. |
+| dart analyze lib test/platform/standalone_foundation_test.dart | Initial failure: access denied to %LOCALAPPDATA%\.dartServer | No source analysis report produced. |
+| Repeated dart analyze using temporary process-local %LOCALAPPDATA% | Exit 3 and 280 analysis issues | Packages such as crypto, sqflite_common and flutter_test could not be resolved from Pub Cache; blocked dependency URI errors and their consequences, not a verdict on source changes. |
+| flutter test test/platform/standalone_foundation_test.dart --reporter expanded | Stopped after approximately 76 seconds without output; exit 1 because of interruption | No test execution or individual pass/fail results. |
+| Repeated flutter test with a temporary state directory | Stopped after approximately 60 seconds without output; exit 1 because of interruption | Did not reach the test runner. |
+| flutter build windows --release with a temporary state directory | Stopped after approximately 65 seconds without output; exit 1 because of interruption | No artifact creation demonstrated; build unverified. |
+| git diff --check | Unavailable: fatal: unable to read 62e6344656000a75f0a1f99903f039ccb3dbdda2 | Whitespace check and protection diff could not be considered passed with unreadable Git objects. |
 
-أضيفت **5 حالات اختبار آلية** إلى الملفات المذكورة، لكن **0 منها نُفذت** في هذه البيئة. لم تُشغّل اختبارات بشرية أو يدوية.
+**Five automated test cases** were added to the listed files, but **none ran** in this environment at that point. No human or manual testing was performed.
 
-## بيئة التطوير والعوائق
+## Development environment and blockers
 
-- نسخة Flutter المثبتة هي 3.44.1، وDart 3.12.1. ملف `packages/ventio_native_client/.dart_tool/package_config.json` موجود، لكن مساراته تشير إلى حزم Pub Cache لا تستطيع الأدوات قراءتها في هذه الجلسة. فشل الوصول إلى `flutter_lints/lib/flutter.yaml` وإلى مجلد حالة Dart يؤكد أن المشكلة صلاحيات/مسارات بيئة، لا غياب ملف المشروع.
-- توجد أدوات Windows فعلياً: Visual Studio Build Tools 18، وMSVC 14.50.35717 مع `cl.exe` و`link.exe`، وMSBuild وCMake، وWindows SDK 10.0.26100.0 ورأس ومكتبات SDK. لكن لم يعمل Flutter للوصول إلى مرحلة فحصها أو البناء بها، لذا توافقها التشغيلي مع إصدار Flutter غير مثبت هنا.
-- `dotnet --list-sdks` يعرض 8.0.421 بينما `global.json` يطلب 10.0.404 مع `rollForward: disable`. لم تُعامل هذه الفجوة مانعاً لبوابة standalone لأن تطبيق Flutter المستهدف لا يحتاج بناء Host/.NET؛ تبقى متطلباً لأعمال Host المؤجلة فقط ما لم تثبت تبعية محلية لاحقاً.
-- لا توجد أدلة حالية على أن PostgreSQL أو Docker مطلوبان لتشغيل التطبيق المستقل؛ لم يُشغلا ولم يُستخدما في Stage 000.
-- تعذر فحص Git object store قراءةً كاملاً. لذلك يبقى تأكيد عدم تغير ملفات Host/PostgreSQL/synchronization عبر diff موثوق أمراً غير منجز، حتى مع اقتصار `git status --short` على الملفات المسجلة أعلاه.
+- Installed Flutter was 3.44.1 and Dart was 3.12.1. packages/ventio_native_client/.dart_tool/package_config.json existed, but its paths pointed to Pub Cache packages unreadable in this session. Failure to access flutter_lints/lib/flutter.yaml and the Dart state directory confirmed an environment permissions/path problem, not a missing project file.
+- Windows tools were installed: Visual Studio Build Tools 18, MSVC 14.50.35717 with cl.exe and link.exe, MSBuild, CMake, Windows SDK 10.0.26100.0, and SDK headers/libraries. Flutter did not reach toolchain validation or compilation, so operational compatibility with that Flutter version was not yet proven.
+- dotnet --list-sdks reported 8.0.421 while global.json requested 10.0.404 with rollForward: disable. This mismatch was not treated as a standalone gate blocker because the targeted Flutter app does not need a Host/.NET build. It remains a deferred Host requirement unless a later local dependency is established.
+- There was no evidence that PostgreSQL or Docker was required to run the standalone app; neither was started or used in Stage 000.
+- Read access to the Git object store was incomplete. Reliable diff confirmation of unchanged Host/PostgreSQL/synchronization files therefore remained outstanding, even though git status --short was limited to the listed files.
 
-## المثبت وإلغاء التثبيت
+## Installer and uninstaller
 
-تقارير المثبت الحالية تخص المثبت الموحد القديم الذي يضم مكونات Host، وتذكر أن التثبيت/الإزالة الموحدة على جهاز نظيف بصلاحيات مرتفعة لم تُتحقق؛ كما تبقى دورة خدمات Host وPostgreSQL وخيارات الاحتفاظ بالبيانات بعد الإزالة غير مثبتة بالكامل. هذه ليست متطلبات Stage 000 ولا تعيق تشغيل Flutter المحلي. يجب تصميم والتحقق من مثبت Windows مستقل لاحقاً قبل التوزيع، وعدم اعتبار أدلة Client-per-user القديمة دليلاً على دورة المثبت الموحد أو المثبت المستقل.
+The existing installer reports concern the old unified installer including Host components. Unified installation/removal on a clean machine with elevated privileges had not been verified; Host and PostgreSQL service lifecycle and post-uninstall data retention options also remained incompletely verified. These are not Stage 000 requirements and do not prevent local Flutter operation. A standalone Windows installer must be designed and verified before distribution; old Client-per-user evidence must not be treated as evidence for the unified or standalone installer lifecycle.
 
-## المتبقي للوصول إلى VERIFIED
+## Remaining work to reach VERIFIED at that historical checkpoint
 
-1. توفير وصول مدعوم وقابل للتكرار إلى Flutter cache وPub Cache وحالة Dart أو نقلها إلى مسارات عمل مؤقتة مسموحة دون تغيير ACL أو تجاوز حماية النظام.
-2. إعادة `dart format` بإعداد المشروع الفعلي، ثم `flutter analyze`، وتشغيل الاختبار المركّز والاختبارات المعتمدة كاملة مع تسجيل الأعداد والنتائج الفعلية.
-3. تشغيل `flutter build windows --release` والتحقق من الناتج وأدوات SDK التي استخدمت فعلياً.
-4. إعادة فحص Git diff والملفات المحمية بعد معالجة صلاحيات `.git` أو توفير نسخة مرجعية قابلة للقراءة، للتحقق من حفظ عقود Host وClient وPostgreSQL وSQL history.
-5. معالجة أي فشل يكشفه التنفيذ وإعادة الاختبارات بعد الإصلاح. لا تبدأ Stage 001 قبل تحقق جميع هذه الشروط وموافقة المالك الصريحة.
+1. Provide supported, reproducible access to Flutter cache, Pub Cache, and Dart state, or relocate them to permitted temporary working paths without changing ACLs or bypassing system protection.
+2. Repeat dart format using actual project settings, then flutter analyze, the focused test and approved test suites, recording actual counts and results.
+3. Run flutter build windows --release and verify the output and SDK tools actually used.
+4. Repeat Git diff and protected-file checks after resolving .git access or obtaining a readable reference checkout, verifying preservation of Host, Client, PostgreSQL, and SQL history contracts.
+5. Correct failures revealed by execution and rerun affected tests. Do not start Stage 001 before all these conditions and explicit owner approval.
 
-## الحكم
+## Verdict at that historical checkpoint
 
-**Stage 000: BLOCKED.** أُنجزت تغييرات مستقلة قابلة للمراجعة وأُعدت بوابة اختبار مناسبة، لكن لم تتوفر أدلة تشغيل للاختبارات أو بناء Windows أو مقارنة Git المطلوبة. لا تُفسر الحالة على أنها FAILED في سلوك التطبيق لأن الاختبارات لم تبدأ، ولا على أنها VERIFIED لأن معايير القبول الإلزامية لم تُثبت.
+**Stage 000: BLOCKED.** Reviewable standalone changes and an appropriate test gate were prepared, but runtime test, Windows build, and required Git comparison evidence was unavailable. This was not a FAILED application-behavior verdict because tests had not started, nor VERIFIED because mandatory acceptance criteria were unproven.
 
 ---
 
-## ملحق الإقفال النهائي — نتائج بعد استعادة الوصول
+## Final closeout appendix - results after access restoration
 
-**الحالة الحالية: Stage 000 VERIFIED — تحقق هندسي آلي فقط.**
-هذا الملحق يحل محل حالة BLOCKED الواردة في السجل المؤقت أعلاه. لم يبدأ Stage 001. لم تُجر اختبارات بشرية أو قبول يدوي، ولم يحدث commit أو push.
+**Current status: Stage 000 VERIFIED - automated engineering verification only.**
+This appendix supersedes the BLOCKED status in the temporary record above. Stage 001 had not started. No human testing or manual acceptance, commit, or push had occurred at this checkpoint.
 
-### أدلة التشغيل الحالية
+### Current execution evidence
 
-| الأمر | النتيجة |
+| Command | Result |
 |---|---|
-| flutter --version | exit 0؛ Flutter 3.44.1 وDart 3.12.1. |
-| flutter pub get --enforce-lockfile | exit 0. أبلغ Pub عن 31 إصداراً أحدث غير متوافق مع القيود؛ لم تُرقَّ الحزم. |
-| dart format --output=none --set-exit-if-changed lib test | exit 0؛ 112 ملف Dart، صفر تغييرات. |
-| flutter analyze --no-pub | exit 0؛ No issues found. |
-| flutter test --no-pub test/platform/standalone_foundation_test.dart test/application_builder/extension_studio_test.dart --reporter expanded --timeout=180s | exit 0؛ 45/45 ناجحة: 5 اختبارات أساس standalone و40 اختبار Extension Studio. |
-| flutter build windows --release | المحاولة الأولى فشلت لأن build/windows/x64/CMakeCache.txt يشير إلى C:\Ventio. بعد flutter clean نجح الأمر نفسه خلال 105.4 ثانية. |
-| git diff --check | exit 0؛ دون أخطاء whitespace، مع تحذيرات CRLF فقط. |
+| flutter --version | Exit 0; Flutter 3.44.1 and Dart 3.12.1. |
+| flutter pub get --enforce-lockfile | Exit 0. Pub reported 31 newer versions incompatible with constraints; no packages upgraded. |
+| dart format --output=none --set-exit-if-changed lib test | Exit 0; 112 Dart files, zero changes. |
+| flutter analyze --no-pub | Exit 0; No issues found. |
+| flutter test --no-pub test/platform/standalone_foundation_test.dart test/application_builder/extension_studio_test.dart --reporter expanded --timeout=180s | Exit 0; 45/45 passed: 5 standalone foundation tests and 40 Extension Studio tests. |
+| flutter build windows --release | First attempt failed because build/windows/x64/CMakeCache.txt pointed to C:\Ventio. After flutter clean, the same command succeeded in 105.4 seconds. |
+| git diff --check | Exit 0; no whitespace errors, CRLF warnings only. |
 
-مجموعة الاختبارات غطت بدءاً بارداً وإنشاء مساحة ومالك عبر واجهة الإعداد، ورفض LocalApplicationService القراءة والإنشاء قبل المصادقة برمز LOCAL_AUTH_REQUIRED، وتسجيل الدخول الصحيح والخاطئ. كما أثبتت إنشاء Extension وDocType من Builder، وحفظ سجل SQLite واسترجاعه بعد إعادة الفتح، والعمل مع الشبكة محظورة، وعزل طابور Host وحفظ بيانات v14 وملف Host الشخصي والأوامر المعلقة دون تنفيذها. اختبارات الترحيل والتراجع استخدمت قواعد مؤقتة وحقناً مقصوداً للفشل. يطبع اختبار الترحيل خطأ SQLite متوقعاً عن جدول محقون، ثم يثبت التراجع والاستعادة؛ ولم يفشل الاختبار. ظهرت تحذيرات Unicode من Helvetica في اختبارات PDF الموجودة، وبقيت المجموعة ناجحة.
+The suite covered cold startup and creating a workspace and owner through setup, LocalApplicationService rejecting reads and creation before authentication with LOCAL_AUTH_REQUIRED, and correct/incorrect sign-in. It also demonstrated creating an Extension and DocType in Builder, storing a SQLite record and retrieving it after reopening, operating with networking blocked, isolating the Host queue, and preserving v14 data, Host profile, and pending commands without executing them. Migration and rollback tests used temporary databases and deliberate fault injection. The migration test printed an expected SQLite error about an injected table, then demonstrated rollback and recovery; the test did not fail. Helvetica Unicode warnings appeared in existing PDF tests, and the suite passed.
 
-أنشأ بناء Windows الملف:
+The Windows build produced:
 
     C:\Users\User\Desktop\Ventio\packages\ventio_native_client\build\windows\x64\runner\Release\ventio_native_client.exe
 
-الحجم 109056 بايت، ومجلد Release يتضمن flutter_windows.dll وsqlite3.dll وpdfium.dll وprinting_plugin.dll وأصول Flutter. أكد flutter doctor -v توفر Visual Studio Build Tools 2026 18.4.11605.240 وWindows SDK 10.0.26100.0. أبلغ Flutter Doctor عن تراخيص Android غير المقبولة؛ Android ليس ضمن بوابة Windows standalone.
+Size: 109056 bytes. The Release directory included flutter_windows.dll, sqlite3.dll, pdfium.dll, printing_plugin.dll, and Flutter assets. flutter doctor -v confirmed Visual Studio Build Tools 2026 18.4.11605.240 and Windows SDK 10.0.26100.0. Flutter Doctor reported unaccepted Android licenses; Android is outside the Windows standalone gate.
 
-### التحقق من المستودع والحدود المتبقية
+### Repository verification and remaining boundaries
 
-- origin هو https://github.com/abedkilany/Ventio.git، والفرع main والالتزام 10479eb7b017b91b0952b43dc7a95bd1031457ee مطابقان لخط الأساس.
-- تغييرات المصدر المسجلة تقع في عميل Flutter والوثائق والاختبارات المصرح بها؛ لا توجد تغييرات تنفيذية تحت Host أو Host API أو PostgreSQL أو SQL migrations. لم يُنشأ commit ولم يحدث push.
-- استخدمت الاختبارات مخازن مؤقتة. لم تُمس قواعد بيانات مثبتة أو بيانات إنتاج أو خدمات عاملة. لم يُشغّل ملف EXE كاختبار قبول بشري.
-- لم تُشغّل مجموعة الاختبارات الكاملة للمستودع؛ شُغلت فقط مجموعتا Stage 000 وExtension Studio المحددتان. لم تُشغّل اختبارات قبول بشرية.
-- global.json يطلب .NET SDK 10.0.404 بينما الجهاز يعرض 8.0.421. لم يظهر اعتماد Stage 000 على .NET أو PostgreSQL أو Docker أو Host، ولذلك يبقى الفرق قيداً لمهام Host المؤجلة لا مانعاً لبناء Windows المستقل.
-- مشكلات المثبت الموحد وإلغاء التثبيت ما زالت خارج Stage 000. يجب حسمها وتصميم مثبت مستقل واختباره قبل اعتماد التوزيع؛ وهي لا تمنع بوابة البناء الهندسي لهذه المرحلة.
+- origin is https://github.com/abedkilany/Ventio.git; main and commit 10479eb7b017b91b0952b43dc7a95bd1031457ee match the baseline.
+- Recorded source changes were in Flutter client, documentation, and authorized tests; no implementation changes under Host, Host API, PostgreSQL or SQL migrations. No commit or push had occurred.
+- Tests used temporary stores. No installed databases, production data or running services were touched. The EXE was not started for human acceptance.
+- The full repository suite was not run; only the specified Stage 000 and Extension Studio suites ran. No human acceptance tests were performed.
+- global.json requires .NET SDK 10.0.404 while the machine reports 8.0.421. Stage 000 had no demonstrated dependency on .NET, PostgreSQL, Docker or Host, so the mismatch remains a deferred Host constraint, not a standalone Windows build blocker.
+- Unified installer/uninstaller issues remain outside Stage 000. They must be resolved, and a standalone installer designed and tested, before distribution approval; they do not block this engineering build gate.
 
-**الحكم النهائي الحالي: Stage 000 VERIFIED.** توقف التنفيذ هنا وانتظر موافقة المالك الصريحة قبل Stage 001. القبول البشري النهائي محفوظ للمالك.
+**Current final verdict: Stage 000 VERIFIED.** At this checkpoint work stopped pending explicit owner approval before Stage 001. Final human acceptance is reserved for the owner.
 
 ---
 
-## إعادة التحقق وتجهيز checkpoint — 2026-11-28
+## Revalidation and checkpoint preparation - 2026-11-28
 
-استؤنف العمل بتفويض المالك للمهمة المستقلة التي تشمل المراحل المحلية الـ99؛ وهذا يحل محل طلب الانتظار القديم في هذا التقرير. لم يبدأ Stage 001 بعد. أُعيد تشغيل بوابة Stage 000 قبل checkpoint، وحُفظت مخرجات الأوامر في `docs/evidence/stage000/2026-11-28/`:
+Work resumed under owner authorization for the standalone mission covering all 99 local stages, superseding the earlier request to wait. Stage 001 had not yet started. The Stage 000 gate was rerun before the checkpoint; command output was retained in docs/evidence/stage000/2026-11-28/.
 
-| الأمر | النتيجة الحالية | ملف الدليل |
+| Command | Current result | Evidence file |
 |---|---|---|
-| `flutter --version` | exit 0؛ Flutter 3.44.1 stable، Dart 3.12.1، DevTools 2.57.0 | `flutter-version.log` |
-| `flutter pub get --enforce-lockfile` | exit 0؛ بقيت الحزم على lockfile، و31 إصداراً أحدث غير متوافق مع القيود الحالية | `flutter-pub-get.log` |
-| `dart format --output=none --set-exit-if-changed lib test` | exit 0؛ 112 ملفاً، صفر تغييرات | `dart-format.log` |
-| `flutter analyze --no-pub` | exit 0؛ لا مشكلات | `flutter-analyze.log` |
-| `flutter test --no-pub test/platform/standalone_foundation_test.dart test/application_builder/extension_studio_test.dart --reporter expanded --timeout=180s` | exit 0؛ 45 ناجحاً، 0 فاشل، 0 متجاوز | `flutter-targeted-tests.log` |
-| `flutter build windows --release` | exit 0؛ بناء Release اكتمل خلال 16.4 ثانية | `flutter-build-windows-release.log` |
+| flutter --version | Exit 0; Flutter 3.44.1 stable, Dart 3.12.1, DevTools 2.57.0 | flutter-version.log |
+| flutter pub get --enforce-lockfile | Exit 0; packages remained locked, 31 newer versions incompatible with current constraints | flutter-pub-get.log |
+| dart format --output=none --set-exit-if-changed lib test | Exit 0; 112 files, zero changes | dart-format.log |
+| flutter analyze --no-pub | Exit 0; no issues | flutter-analyze.log |
+| flutter test --no-pub test/platform/standalone_foundation_test.dart test/application_builder/extension_studio_test.dart --reporter expanded --timeout=180s | Exit 0; 45 passed, 0 failed, 0 skipped | flutter-targeted-tests.log |
+| flutter build windows --release | Exit 0; Release build completed in 16.4 seconds | flutter-build-windows-release.log |
 
-ظهر في سجل الاختبارات خطأ SQLite مقصود من اختبار حقن فشل الترحيل، ثم استمر الاختبار ونجحت المجموعة كاملة. كما ظهرت تحذيرات Helvetica Unicode في اختبارات PDF الموجودة؛ لم تُسقط أي اختبار. لم تُشغّل المجموعة الكاملة للمستودع أو اختبارات Host/PostgreSQL المؤجلة، ولم يُشغّل ملف EXE قبولاً بشرياً.
+The test log contained an intentional SQLite error from the migration-failure injection test, after which the test continued and the entire suite passed. Helvetica Unicode warnings also appeared in existing PDF tests; no test was dropped. Neither the full repository suite nor deferred Host/PostgreSQL tests ran, and the EXE was not run for human acceptance.
 
-تم توليد `Progress.html` من `tools/progress/progress-data.json` بنجاح مع 123 سجل مرحلة، وتحقق `build_dashboard.py` من 122 مرجعاً فريداً و99 محلية و23 مؤجلة والترتيب المعتمد. اجتاز JavaScript المضمن فحص `node --check` بعد استخراجه مؤقتاً إلى ملف `.js`؛ حُذف الملف المؤقت. فشل استدعاء أول استخدم امتداد `.html` مع `node --check` قبل فحص JavaScript، وسُجل ذلك ثم حُلّ بتصحيح طريقة الفحص. كما حُل خطأ مسار سجل `flutter pub get` قبل إعادة تشغيل الأمر بنجاح.
+Progress.html was generated successfully from tools/progress/progress-data.json with 123 stage records. build_dashboard.py verified 122 unique references, 99 local and 23 deferred, and the approved order. Embedded JavaScript passed node --check after temporary extraction into a .js file, which was then deleted. An initial invocation using the .html extension failed before JavaScript checking; this was recorded and resolved by correcting the check method. A flutter pub get log-path error was also resolved before the command was successfully repeated.
 
-### فحص اللوحة والحدود الحالية
+### Dashboard check and current limitations
 
-- فُتحت `Progress.html` مباشرة من القرص في Microsoft Edge دون خادم. ظهر اتجاه RTL والجدول الكامل، وعداد `0 / 99` للقدرات المحلية، و`23 / 122` للمؤجلة، ونتائج الاختبار `45 / 0 / 0`.
-- البحث عن `001` أعاد سجل `Automated tests` وحده. صُحح اتجاه الطابع الزمني في RTL، وأظهرت المعاينة بعد التعديل ISO 8601 باتجاه LTR.
-- لم تُتحقق بعد التصفية ونافذة التفاصيل وإعادة التحميل بعد 30 ثانية. رفضت سياسة المتصفح ربط صفحة `file://` من خلال Browser Use، وحددت بروتوكولي `http:` و`https:` ومنعت صراحة استخدام واجهة متصفح بديلة أو تنفيذ غير مباشر للغرض نفسه. لم يُشغّل خادم محلي للتحايل على هذا القيد. بقيت هذه البنود `BLOCKED` في لوحة التقدم؛ القبول البشري محجوز للمالك ولا يُطلب أثناء التطوير.
+- Progress.html was opened directly from disk in Microsoft Edge without a server. RTL layout, the complete table, the 0 / 99 local capability counter, the 23 / 122 deferred counter, and 45 / 0 / 0 test results appeared.
+- Searching for 001 returned only Automated tests. Timestamp direction in RTL was corrected; the preview showed the ISO 8601 timestamp in LTR after the change.
+- Filtering, the details dialog, and reload after 30 seconds remained unverified. Browser policy rejected attaching to the file:// page via Browser Use, limited access to http: and https:, and expressly prohibited using an alternative browser interface or indirect execution for the same purpose. No local server was started to bypass this limitation. These items remained BLOCKED on the dashboard; human acceptance is reserved for the owner and is not requested during development.
 
-### نطاق Git ونقطة Stage 000 الحالية
+### Git scope and current Stage 000 checkpoint
 
-أُنشئ الالتزام المحلي `1780fba3f4933c844af113b13ebbf0f18447d6c1` على الفرع `codex/stage000-control-center` من خط الأساس `10479eb7b017b91b0952b43dc7a95bd1031457ee`. قبل الالتزام، راجعت 35 مساراً مرحّلاً: لا تغييرات تحت `ventio_host` أو `ventio_host_api` أو `ventio_postgres` أو SQL migrations، ولا ملفات بناء أو قواعد بيانات أو أسرار ضمن التغيير. اجتاز `git diff --cached --check` التدقيق دون أخطاء. سجل الالتزام: `docs/evidence/stage000/2026-11-28/git-local-checkpoint.log`، وتدقيق النطاق: `git-scope-audit.log`.
+Local commit 1780fba3f4933c844af113b13ebbf0f18447d6c1 was created on codex/stage000-control-center from baseline 10479eb7b017b91b0952b43dc7a95bd1031457ee. Before committing, 35 staged paths were reviewed: no changes under ventio_host, ventio_host_api, ventio_postgres, or SQL migrations, and no build files, databases or secrets in the change. git diff --cached --check passed without errors. Commit record: docs/evidence/stage000/2026-11-28/git-local-checkpoint.log; scope audit: git-scope-audit.log.
 
-دُفع الفرع `codex/stage000-control-center` دون force. وقت التحقق كان رأسه المحلي والبعيد `29d782f7c51f6cecb643f62cc4509b0cb330552e`، والالتزام Stage 000 أعلاه موجوداً في تاريخ الفرع البعيد. ظل `origin/main` عند `10479eb7b017b91b0952b43dc7a95bd1031457ee`. سجل التحقق: `docs/evidence/stage000/2026-11-28/git-remote-checkpoint.log`. فُتح [PR #1 كمسودة](https://github.com/abedkilany/Ventio/pull/1)؛ لم يحدث دمج أو قبول بشري. لم تسمح GitHub integration بقراءة إعدادات حماية الفرع (HTTP 403)، لذا لا أدّعي فحص إعداداته ولا أتجاوز أي حماية.
+The codex/stage000-control-center branch was pushed without force. At verification its local and remote heads were 29d782f7c51f6cecb643f62cc4509b0cb330552e, and the Stage 000 commit above was present in remote history. origin/main remained 10479eb7b017b91b0952b43dc7a95bd1031457ee. Verification record: docs/evidence/stage000/2026-11-28/git-remote-checkpoint.log. [PR #1 was opened as a draft](https://github.com/abedkilany/Ventio/pull/1); no merge or human acceptance occurred. GitHub integration could not read branch protection settings (HTTP 403), so the settings were not claimed to have been inspected and no protection was bypassed.
 
-لا يبدأ Stage 001 حتى تُحسم اختبارات التصفية والتفاصيل وإعادة التحميل للوحة. سياسة المتصفح تمنع متابعة فحص صفحة `file://` عبر سطح أو وسيلة بديلة. تم التحقق فعلياً من عرض Edge والبحث والعدادات والطابع الزمني، وتبقى التصفية والتفاصيل والتحديث الدوري غير محسومة؛ العائق مسجل في لوحة التقدم.
+Stage 001 was not to start until dashboard filtering, details, and reload checks were resolved. Browser policy prevented checking the file:// page through alternative surfaces or means. Edge display, search, counters, and timestamp were verified; filtering, details, and periodic refresh remained unresolved and the blocker was recorded on the dashboard.
 
+### Full native suite revalidation - 2026-11-28
 
-### إعادة التحقق من مجموعة native كاملة — 2026-11-28
+After expanding Stage 000 verification to the full ventio_native_client package suite, the first run failed two v12/v13 migration tests. SQLite logs established that fixtures created a v15 schema then only lowered user_version, leaving the later local_workspace and local_users tables; this did not represent a genuine v12/v13 database. Fixtures were updated to remove later-version tables before lowering the version, and the v13 test was updated to verify upgrade to version 15.
 
-بعد توسيع التحقق من Stage 000 إلى مجموعة حزمة `ventio_native_client` كاملة، فشل التشغيل الأول في اختبارين لترحيل v12/v13. أثبت سجل SQLite أن fixtures كانت تنشئ مخطط v15 ثم تخفض `user_version` فقط، تاركةً جداول `local_workspace` و`local_users` اللاحقة؛ لا يمثل ذلك قاعدة v12/v13 حقيقية. حُدّثت fixtures لحذف جداول الإصدارات اللاحقة قبل خفض الإصدار، وحُدث اختبار v13 ليتحقق من الترقية إلى الإصدار 15.
+- Targeted database migration tests: 24 passed, 0 failed, 0 skipped; exit 0 (flutter-migration-regression-tests.log).
+- Full ventio_native_client suite, 39 test files: 325 passed, 0 failed, 2 skipped, 327 total; exit 0 (flutter-native-full-tests-rerun.log).
+- The two skips are not passes: the Host-backed test requires a real Windows Host process, and the Inventory/SQLite test requires a temporary PostgreSQL loopback database explicitly enabled via an environment variable. They were not executed because these are not standalone local verification and require integration services outside this scope.
+- The initial full run with two failures is preserved in flutter-native-full-tests.log, not hidden; the cause was the old fixtures described above.
 
-- الاختباران المستهدفان لترحيل قواعد البيانات: 24 ناجحاً، 0 فاشل، 0 متجاوز؛ exit 0 (`flutter-migration-regression-tests.log`).
-- كامل مجموعة `ventio_native_client`، 39 ملف اختبار: 325 ناجحاً، 0 فاشل، اختباران متجاوزان، 327 إجمالاً؛ exit 0 (`flutter-native-full-tests-rerun.log`).
-- التخطّيان ليسا ناجحين: اختبار Host-backed يتطلب عملية Windows Host حقيقية، واختبار Inventory/SQLite يتطلب قاعدة PostgreSQL loopback مؤقتة مع تفعيل صريح عبر متغير بيئة. أبقيا خارج التنفيذ لأن هذه المجموعة ليست تحققاً محلياً مستقلاً وتتطلب خدمات التكامل المستثناة من هذا النطاق.
-- التشغيل الكامل الأول ذو الفشلين محفوظ في `flutter-native-full-tests.log` ولا يُخفى؛ سببه fixtures القديمة المذكورة أعلاه.
+Formatting and analysis were being checked after the test changes. Stage 001 was not to begin while dashboard filtering, details, and auto-reload checks remained unresolved because of the file:// policy.
 
-يجري الآن فحص التنسيق والتحليل بعد تعديل الاختبارات. لا يبدأ Stage 001 ما دامت فحوص التصفية والتفاصيل وإعادة التحميل التلقائي للوحة غير محسومة بسبب سياسة `file://`.
-
-فحصا `dart format --output=none --set-exit-if-changed lib test` و`flutter analyze --no-pub` أُعيدا بعد تصحيح fixtures: 112 ملفاً بلا تغييرات، و`No issues found`؛ exit 0 لكليهما. التغيير البرمجي اللاحق لهذا التحقق اقتصر على fixtures اختبار الترحيل، ولم يتغير كود التطبيق.
+dart format --output=none --set-exit-if-changed lib test and flutter analyze --no-pub were repeated after the fixture correction: 112 files with no changes, and No issues found; both exit 0. The subsequent code change was limited to migration test fixtures; application code did not change.
 
 ### Revalidation checkpoint
 
-Commit `f8de7129dfb5a998d6cbcdde1b5b3d86e9482803` contains the migration fixture corrections and full-suite verification evidence. Local and remote checkpoint identities matched; `origin/main` remained at `10479eb7b017b91b0952b43dc7a95bd1031457ee`. PR #1 remains an open draft and its description now includes 325 passed, 0 failed, 2 explicitly skipped, and the skip reasons. Remote evidence: `docs/evidence/stage000/2026-11-28/git-revalidation-remote.log`. The working branch is not merged.
+Commit f8de7129dfb5a998d6cbcdde1b5b3d86e9482803 contains the migration fixture corrections and full-suite verification evidence. Local and remote checkpoint identities matched; origin/main remained at 10479eb7b017b91b0952b43dc7a95bd1031457ee. PR #1 remains an open draft and its description now includes 325 passed, 0 failed, 2 explicitly skipped, and the skip reasons. Remote evidence: docs/evidence/stage000/2026-11-28/git-revalidation-remote.log. The working branch is not merged.
