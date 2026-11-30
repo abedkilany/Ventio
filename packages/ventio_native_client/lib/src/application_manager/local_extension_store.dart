@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
@@ -10,10 +9,16 @@ import 'package:ventio_core/ventio_core.dart';
 
 import 'local_customization_package.dart';
 import '../local_data/local_store_transaction.dart';
+import '../local_data/local_store_contracts.dart';
+import '../identity/local_identity_repository.dart';
+import '../applications/local_extension.dart';
+import '../applications/application_catalog_repository.dart';
+export '../local_data/local_store_contracts.dart' show ExtensionStoreException;
+export '../identity/local_identity_repository.dart' show LocalWorkspaceInfo, LocalWorkspaceSession;
+export '../applications/local_extension.dart' show ExtensionState, LocalExtension;
 import '../platform/backup/local_workspace_backup_service.dart';
 
 part 'parts/extension_store_models.part.dart';
-part 'parts/local_store_identity.part.dart';
 part 'parts/local_store_lifecycle.part.dart';
 part 'local_data/local_store_records.part.dart';
 part 'local_data/local_store_packages.part.dart';
@@ -29,32 +34,14 @@ const _recordsTable = 'local_extension_records';
 const _hostProfileTable = 'local_host_profile';
 const _hostRecordDenialsTable = 'local_host_record_read_denials';
 const _hostFieldPermissionsTable = 'local_host_field_permissions';
-const _localWorkspaceTable = 'local_workspace';
-const _localUsersTable = 'local_users';
+const _localWorkspaceTable = localWorkspaceTableName;
+const _localUsersTable = localUsersTableName;
 const _localNumberingTable = 'local_numbering_counters';
 const _schemaMigrationHistoryTable = 'local_schema_migration_history';
 const _extensionVersionsTable = 'local_extension_versions';
 const _updateRecoveryTable = 'local_extension_update_recovery_points';
 const _customizationsTable = 'local_extension_customizations';
 const _maxHierarchyNodes = 10000;
-
-class LocalWorkspaceInfo {
-  const LocalWorkspaceInfo({
-    required this.workspaceId,
-    required this.workspaceName,
-    required this.ownerUserId,
-    required this.ownerUsername,
-    required this.ownerDisplayName,
-    required this.createdAtUtc,
-  });
-
-  final String workspaceId;
-  final String workspaceName;
-  final String ownerUserId;
-  final String ownerUsername;
-  final String ownerDisplayName;
-  final DateTime createdAtUtc;
-}
 
 /// Read-only preview of a DocType schema change and its local data impact.
 class LocalSchemaChangePreview {
@@ -254,36 +241,6 @@ class LocalDependencyPreview {
   bool get canActivate => issues.isEmpty;
 }
 
-/// In-memory owner session. The private store token prevents a session from
-/// one open database handle authorizing another handle.
-class LocalWorkspaceSession {
-  const LocalWorkspaceSession._({
-    required this.workspaceId,
-    required this.userId,
-    required this.displayName,
-    required this.permissions,
-    required this._token,
-  });
-
-  final String workspaceId;
-  final String userId;
-  final String displayName;
-  final Set<String> permissions;
-  final Object _token;
-}
-
-String _newLocalIdentityId() {
-  final random = Random.secure();
-  final bytes = List<int>.generate(16, (_) => random.nextInt(256));
-  bytes[6] = (bytes[6] & 0x0f) | 0x40;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  final hex = bytes
-      .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
-      .join();
-  return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
-      '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
-}
-
 LocalExtensionRelease _localExtensionReleaseFromRow(Map<String, Object?> row) {
   try {
     final moduleId = row['module_id']! as String;
@@ -326,27 +283,119 @@ Future<T> _withLocalDatabaseWriteQueue<T>(
   Future<T> Function() action,
 ) => LocalStoreTransactionCoordinator.withWriteQueue(databaseKey, action);
 
-class LocalExtensionStore {
+class LocalExtensionStore implements LocalIdentityStorePort {
   LocalExtensionStore._(
     this._database,
     this._transactions,
     this._factory,
-    this._clock,
+    DateTime Function() clock,
     this.platformApiVersion,
-    this.enforceLocalIdentity,
-  );
+    bool enforceLocalIdentity,
+  ) : _clock = clock,
+      enforceLocalIdentity = enforceLocalIdentity {
+    _identity = LocalIdentityRepository(
+      transactions: _transactions,
+      enforceIdentity: enforceLocalIdentity,
+      clock: clock,
+    );
+    _catalog = LocalApplicationCatalogRepository(
+      transactions: _transactions,
+      identity: _identity,
+      clock: clock,
+    );
+  }
 
-  // The store uses the same connection for its existing facade operations;
-  // lifecycle ownership and close remain with the coordinator.
   final Database _database;
   final LocalStoreTransactionCoordinator _transactions;
   final DatabaseFactory _factory;
-  String get _writeQueueKey => _transactions.writeQueueKey;
   final DateTime Function() _clock;
   final String platformApiVersion;
   final bool enforceLocalIdentity;
-  final Object _sessionToken = Object();
-  LocalWorkspaceSession? _localSession;
+  late final LocalIdentityRepository _identity;
+  late final LocalApplicationCatalogRepository _catalog;
+
+  Future<LocalWorkspaceInfo?> getLocalWorkspaceInfo() =>
+      _identity.getLocalWorkspaceInfo();
+
+  Future<LocalWorkspaceSession> createLocalWorkspace({
+    required String workspaceName,
+    required String ownerDisplayName,
+    required String username,
+    required String password,
+  }) => _identity.createLocalWorkspace(
+    workspaceName: workspaceName,
+    ownerDisplayName: ownerDisplayName,
+    username: username,
+    password: password,
+  );
+
+  Future<bool> requiresLocalOwnerReauthentication() =>
+      _identity.requiresLocalOwnerReauthentication();
+
+  Future<LocalWorkspaceSession> reconfigureRestoredLocalOwner({
+    required String ownerDisplayName,
+    required String username,
+    required String password,
+  }) => _identity.reconfigureRestoredLocalOwner(
+    ownerDisplayName: ownerDisplayName,
+    username: username,
+    password: password,
+  );
+
+  Future<LocalWorkspaceSession?> authenticateLocalOwner({
+    required String username,
+    required String password,
+  }) => _identity.authenticateLocalOwner(username: username, password: password);
+
+  void signOutLocalOwner() => _identity.signOutLocalOwner();
+
+  LocalWorkspaceSession? get authenticatedLocalSession =>
+      _identity.authenticatedLocalSession;
+
+  LocalWorkspaceSession requireAuthenticatedLocalOwner() =>
+      _identity.requireAuthenticatedLocalOwner();
+
+  void requireLocalPermission(String permission) =>
+      _identity.requireLocalPermission(permission);
+
+  void _requireLocalPermission(String permission) =>
+      _identity.checkLocalPermission(permission);
+
+  Future<void> createExtension({
+    required String moduleId,
+    required String displayName,
+    required String description,
+    String version = '0.1.0',
+    Map<String, String> dependencies = const {},
+  }) => _catalog.createExtension(
+    moduleId: moduleId,
+    displayName: displayName,
+    description: description,
+    version: version,
+    dependencies: dependencies,
+  );
+
+  Future<List<LocalExtension>> listExtensions() => _catalog.listExtensions();
+
+  Future<List<LocalExtension>> listUninstalledExtensions() =>
+      _catalog.listUninstalledExtensions();
+
+  Future<LocalExtension?> getExtension(String moduleId) =>
+      _catalog.getExtension(moduleId);
+
+  Future<void> updateExtensionDetails({
+    required String moduleId,
+    required String displayName,
+    required String description,
+    required String version,
+    Map<String, String>? dependencies,
+  }) => _catalog.updateExtensionDetails(
+    moduleId: moduleId,
+    displayName: displayName,
+    description: description,
+    version: version,
+    dependencies: dependencies,
+  );
 
   static Future<LocalExtensionStore> open({
     required DatabaseFactory factory,
@@ -1276,7 +1325,7 @@ class LocalExtensionStore {
           (value) =>
               value == null || value.trim().isEmpty || value.length > 256,
         ) ||
-        !_moduleId.hasMatch(moduleId)) {
+        !isValidLocalModuleId(moduleId)) {
       throw ArgumentError('A complete Host identity and module are required.');
     }
     return [
@@ -2353,7 +2402,7 @@ class LocalExtensionStore {
       }
     } else {
       try {
-        candidateDependencies = _decodeDependencies(
+        candidateDependencies = decodeLocalDependencies(
           installed[moduleId]!['dependencies_json']! as String,
         );
       } on Object {
@@ -2370,7 +2419,7 @@ class LocalExtensionStore {
     for (final row in rows) {
       final id = row['module_id']! as String;
       try {
-        graph[id] = _decodeDependencies(row['dependencies_json']! as String);
+        graph[id] = decodeLocalDependencies(row['dependencies_json']! as String);
       } on Object {
         addIssue(
           'INVALID_DEPENDENCY_METADATA',
@@ -2425,7 +2474,7 @@ class LocalExtensionStore {
         }
         var compatible = false;
         try {
-          compatible = _versionSatisfies(
+          compatible = localVersionSatisfies(
             dependency['version']! as String,
             entry.value,
           );
@@ -3080,7 +3129,7 @@ class LocalExtensionStore {
       final dependents =
           all
               .where(
-                (row) => _decodeDependencies(
+                (row) => decodeLocalDependencies(
                   row['dependencies_json']! as String,
                 ).containsKey(moduleId),
               )
@@ -4346,163 +4395,38 @@ class LocalExtensionStore {
   Future<void> _validateDependencyTargets(
     DatabaseExecutor executor,
     Map<String, String> dependencies,
-  ) async {
-    for (final entry in dependencies.entries) {
-      final rows = await executor.query(
-        _extensionsTable,
-        columns: const ['version'],
-        where: 'module_id = ?',
-        whereArgs: [entry.key],
-        limit: 1,
-      );
-      if (rows.isEmpty) {
-        throw ExtensionStoreException(
-          'MISSING_DEPENDENCY',
-          'Install local dependency ${entry.key} before declaring it.',
-        );
-      }
-      final currentVersion = rows.single['version']! as String;
-      if (!_versionSatisfies(currentVersion, entry.value)) {
-        throw ExtensionStoreException(
-          'INCOMPATIBLE_DEPENDENCY',
-          '${entry.key} $currentVersion does not satisfy the compatible range starting at ${entry.value}.',
-        );
-      }
-    }
-  }
+  ) => _catalog.validateDependencyTargets(executor, dependencies);
 
   Future<void> _validateDependencyGraph(
     DatabaseExecutor executor, {
     required String moduleId,
     required Map<String, String> dependencies,
-  }) async {
-    final rows = await executor.query(
-      _extensionsTable,
-      columns: const ['module_id', 'dependencies_json'],
-    );
-    final graph = <String, Set<String>>{
-      for (final row in rows)
-        row['module_id']! as String: _decodeDependencies(
-          row['dependencies_json']! as String,
-        ).keys.toSet(),
-    };
-    graph[moduleId] = dependencies.keys.toSet();
-    final visiting = <String>{};
-    final visited = <String>{};
-    bool visit(String current) {
-      if (visiting.contains(current)) return false;
-      if (!visited.add(current)) return true;
-      visiting.add(current);
-      for (final dependency in graph[current] ?? const <String>{}) {
-        if (graph.containsKey(dependency) && !visit(dependency)) return false;
-      }
-      visiting.remove(current);
-      return true;
-    }
-
-    for (final id in graph.keys) {
-      if (!visit(id)) {
-        throw const ExtensionStoreException(
-          'DEPENDENCY_CYCLE',
-          'Extension dependencies cannot contain a cycle.',
-        );
-      }
-    }
-  }
+  }) => _catalog.validateDependencyGraph(
+    executor,
+    moduleId: moduleId,
+    dependencies: dependencies,
+  );
 
   Future<void> _validateDependenciesActive(
     DatabaseExecutor executor,
     Map<String, String> dependencies,
-  ) async {
-    for (final entry in dependencies.entries) {
-      final rows = await executor.query(
-        _extensionsTable,
-        columns: const ['version', 'state', 'installation_state'],
-        where: 'module_id = ?',
-        whereArgs: [entry.key],
-        limit: 1,
-      );
-      if (rows.isEmpty ||
-          rows.single['installation_state'] == 'UNINSTALLED' ||
-          rows.single['state'] != ExtensionState.active.databaseValue) {
-        throw ExtensionStoreException(
-          'DEPENDENCY_NOT_ACTIVE',
-          '${entry.key} must be active on this device first.',
-        );
-      }
-      if (!_versionSatisfies(rows.single['version']! as String, entry.value)) {
-        throw ExtensionStoreException(
-          'INCOMPATIBLE_DEPENDENCY',
-          '${entry.key} no longer satisfies the required compatible version ${entry.value}.',
-        );
-      }
-    }
-  }
+  ) => _catalog.validateDependenciesActive(executor, dependencies);
 
   Future<void> _validateDependentsForVersion(
     DatabaseExecutor executor,
     String moduleId,
     String version,
-  ) async {
-    final rows = await executor.query(
-      _extensionsTable,
-      columns: const ['module_id', 'dependencies_json'],
-    );
-    for (final row in rows) {
-      final dependencies = _decodeDependencies(
-        row['dependencies_json']! as String,
-      );
-      final requiredVersion = dependencies[moduleId];
-      if (requiredVersion != null &&
-          !_versionSatisfies(version, requiredVersion)) {
-        throw ExtensionStoreException(
-          'BREAKING_DEPENDENCY_UPDATE',
-          '${row['module_id']} requires $moduleId compatible with $requiredVersion.',
-        );
-      }
-    }
-  }
+  ) => _catalog.validateDependentsForVersion(executor, moduleId, version);
 
   Future<void> _ensureNoActiveDependents(
     DatabaseExecutor executor,
     String moduleId,
-  ) async {
-    final rows = await executor.query(
-      _extensionsTable,
-      columns: const ['module_id', 'state', 'dependencies_json'],
-    );
-    for (final row in rows) {
-      if (row['state'] == ExtensionState.active.databaseValue &&
-          _decodeDependencies(
-            row['dependencies_json']! as String,
-          ).containsKey(moduleId)) {
-        throw ExtensionStoreException(
-          'ACTIVE_DEPENDENTS',
-          'Disable ${row['module_id']} before disabling $moduleId.',
-        );
-      }
-    }
-  }
+  ) => _catalog.ensureNoActiveDependents(executor, moduleId);
 
   Future<void> _ensureNoDependents(
     DatabaseExecutor executor,
     String moduleId,
-  ) async {
-    final rows = await executor.query(
-      _extensionsTable,
-      columns: const ['module_id', 'dependencies_json'],
-    );
-    for (final row in rows) {
-      if (_decodeDependencies(
-        row['dependencies_json']! as String,
-      ).containsKey(moduleId)) {
-        throw ExtensionStoreException(
-          'EXTENSION_IS_DEPENDENCY',
-          'Remove ${row['module_id']} dependency on $moduleId before removing it.',
-        );
-      }
-    }
-  }
+  ) => _catalog.ensureNoDependents(executor, moduleId);
 
   String _now() => _clock().toUtc().toIso8601String();
 

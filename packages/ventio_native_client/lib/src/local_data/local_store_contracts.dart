@@ -23,3 +23,13 @@ abstract interface class LocalStoreTransactionBoundary {
   String get writeQueueKey;
   Future<void> close();
 }
+
+class ExtensionStoreException implements Exception {
+  const ExtensionStoreException(this.code, this.message);
+
+  final String code;
+  final String message;
+
+  @override
+  String toString() => '$code: $message';
+}
