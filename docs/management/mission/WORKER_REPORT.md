@@ -4,14 +4,14 @@ C0 delivered and approved; D-003 acknowledged. C1–C5 work checkpoints were pus
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-11-30T22:35:21+02:00
+- Last worker update: 2026-11-30T22:40:30+02:00
 - Status: ACTIVE — D-004 corrective completion
 - Current unit: C3 schema/lifecycle independent repositories
 - Next action: repair moved instance method ownership, then complete A-002 libraries C1–C5 in sequence
 - Work baseline: 117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e
 - Work branch: codex/refactoring-r003
-- Local SHA: 2f52d055645fd8acfe91cafaa031f25c51665137 (C2 independent identity/catalog repositories pushed)
-- Remote work SHA: 2f52d055645fd8acfe91cafaa031f25c51665137 (D-004 member repair, canonical C1, and C2 identity/catalog repositories pushed)
+- Local SHA: cfc3ef4b1e51a4742f5ec7f2825bc2c89603ff76 (C3 schema repository checkpoint)
+- Remote work SHA: cfc3ef4b1e51a4742f5ec7f2825bc2c89603ff76 (C3 schema types and validation/history owner pushed)
 - Latest report head observed by worker before this update: 1ad988abdb205efdaaea10c7fccd52994ff43f29
 - Verification: NOT_RUN
 
@@ -74,3 +74,5 @@ C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e6
 | 2026-11-30T22:22:38+02:00 | D-004 source ownership repair checkpoint | Moved identity, lifecycle, record and package methods are now valid `LocalExtensionStore` extension members in their existing parts; method bodies and library-private access are retained. Pushed `c1f1968e4934a1c4cd6f433ceded2378c4f06975`. This repairs instance invocation/member resolution source-level issue; canonical independent repository boundaries remain next. No verification executed. |
 
 | 2026-11-30T22:35:21+02:00 | C2 independent repositories delivered | Pushed `2f52d055645fd8acfe91cafaa031f25c51665137`: canonical identity/session repository, catalog repository, service, one definition for identity/catalog DTOs and `ExtensionStoreException`, typed transaction boundary use, and compatibility facade forwards. C1 canonical coordinator is at `f9f9a9888ef24facf7d75cbaf81bf5e7c474f626`. Existing session/service/catalog/migration tests preserved and NOT_RUN. Next C3 schema/lifecycle repos. |
+
+| 2026-11-30T22:40:30+02:00 | C3 schema ownership checkpoint | Pushed `cfc3ef4b1e51a4742f5ec7f2825bc2c89603ff76`: canonical schema DTOs and validation/migration-history repository, with facade forwarding and existing schema/lifecycle transaction executor boundaries preserved. C3 lifecycle install/update/rollback ownership and record-data collaboration remain in progress; no verification executed. |
