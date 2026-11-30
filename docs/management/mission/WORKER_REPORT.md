@@ -1,18 +1,18 @@
 # Worker report — R003-CENTRAL
 
-C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5 checkpoints and D-004 corrective work are preserved. Current status: ACTIVE — executing D-006 targeted source-reference correction only. D-005 work is preserved; no new extraction or runtime acceptance is claimed.
+C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5 checkpoints and D-004 corrective work are preserved. Current status: D-006 delivered for Lead source review. Only the directed import/table-reference corrections were applied; no new extraction or runtime acceptance is claimed.
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-12-01T00:21:28+02:00
-- Status: ACTIVE — D-006 targeted source corrections; verification NOT_RUN
-- Current unit: D-006 source-reference correction
-- Next action: add only the identified imports/table constant, inspect closely related unresolved references, then commit/push and report exact checkpoint
+- Last worker update: 2026-12-01T00:23:09+02:00
+- Status: DELIVERED — D-006 targeted source correction; verification NOT_RUN
+- Current unit: D-006 source-reference correction delivered
+- Next action: Lead source review; verification remains NOT_RUN and R004 remains unauthorized
 - Work baseline: 117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e
 - Work branch: codex/refactoring-r003
-- Local SHA: d9501f54d29ae691685a406e3f96ee9847de9c1c (exact D-006 resume checkpoint)
-- Remote work SHA: d9501f54d29ae691685a406e3f96ee9847de9c1c (direct remote lookup confirmed equal to local)
-- Latest report head observed by worker before this update: b3711219a940927da39faa443f50ad4c7a2736fb (D-006 and R003-L19–L21)
+- Local SHA: 089eb1b20b3d0f134e8c72b40a887436672eb170 (D-006 correction checkpoint)
+- Remote work SHA: 089eb1b20b3d0f134e8c72b40a887436672eb170 (direct remote lookup confirmed equal to local)
+- Latest report head observed by worker before this update: 149b512584ee0b591b7e4ec4cc177d53ee9b1543 (D-006 acknowledgement)
 - Verification: NOT_RUN
 
 ## Units
@@ -118,3 +118,5 @@ C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e6
 | 2026-12-01T00:14:20+02:00 | Status-table reconciliation | Corrected the current C4 summary to match D-005 delivery `d9501f5`; the older first-pass C4 status remains explicitly historical. This is source delivery only; no runtime acceptance or verification credit is implied.
 
 | 2026-12-01T00:21:28+02:00 | D-006 acknowledged; targeted correction started | Fetched `reports/r003-central` at `b3711219a940927da39faa443f50ad4c7a2736fb`; read D-006 and R003-L19–L21. Fetched assigned work branch and confirmed direct remote SHA equals `d9501f54d29ae691685a406e3f96ee9847de9c1c`. Proceeding with only the specified import/table reference corrections and source review for demonstrable related unresolved identifiers. No verification run.
+
+| 2026-12-01T00:23:09+02:00 | D-006 targeted source corrections delivered | Pushed work checkpoint `089eb1b20b3d0f134e8c72b40a887436672eb170`; direct remote lookup confirms work branch equals local SHA. Changed only `packages/ventio_native_client/lib/src/applications/application_lifecycle_repository.dart` (added `LocalSchemaRepository` import and canonical `localExtensionUpdateRecoveryTableName` with literal `local_extension_update_recovery_points`), `packages/ventio_native_client/lib/src/schema/local_schema_operations_repository.dart` (added defining record-model import for `localRecordsTableName`), and `packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart` (facade `_updateRecoveryTable` aliases the canonical identifier). Source-inspected related import/export visibility, dependency member signatures and lifecycle facade forwards; no other demonstrable source defect found. No tests, analyzer, formatter, builds or workflows ran; verification NOT_RUN. R004 not started.
