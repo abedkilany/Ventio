@@ -4,13 +4,13 @@ C0 delivered and approved; D-003 acknowledged. C1 implementation resumed from th
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-11-30T22:13:00+02:00
+- Last worker update: 2026-11-30T22:19:00+02:00
 - Status: ACTIVE
 - Current unit: C2 identity/session and independent catalog seam mapping
 - Next action: map identity/session and independent catalog/draft/package operations before extraction; keep install/update/migration/rollback for C3
 - Work baseline: 117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e
 - Work branch: codex/refactoring-r003
-- Local SHA: 6a42864 (C3 schema/lifecycle extraction checkpoint)
+- Local SHA: a16f829 (C4 records/numbering/relationships extraction checkpoint)
 - Remote work SHA: 46f7241765ea011bc46eb0e64856817353c74528 (C1 implementation and test-source checkpoint pushed)
 - Latest report head observed by worker before this update: 942091aeb98c1ba5a89e1ffb9181ac5cdf80ffb6
 - Verification: NOT_RUN
@@ -22,8 +22,8 @@ C0 delivered and approved; D-003 acknowledged. C1 implementation resumed from th
 | C1 | DELIVERED | `local_data/local_store_transaction.dart`, store facade forwarding, and a focused test-source addition at `46f7241765ea011bc46eb0e64856817353c74528`; NOT_RUN |
 | C2 | DELIVERED | `C2_IDENTITY_SOURCE_MAP.md` and identity/catalog library part at `bebdb66`; focused session revocation test source added; NOT_RUN. Host setup direct writes and package/lifecycle coupled operations retained. |
 | C3 | DELIVERED | `C3_LIFECYCLE_SOURCE_MAP.md`, schema/lifecycle part, and rollback schema-version assertion at `6a42864`; NOT_RUN. Open/create/upgrade DDL callbacks remain cohesive on facade.
-| C4 | ACTIVE | D-003; source mapping underway
-| C5 | AUTHORIZED / PENDING | D-003; proceed sequentially after source prerequisites, no routine approval |
+| C4 | DELIVERED | `C4_RECORDS_SOURCE_MAP.md`, record/package parts, numbering/relationship relocation, and failed-allocation rollback test source at `a16f829`; NOT_RUN. Host-coupled flows retained.
+| C5 | ACTIVE | D-003; mapping factory/composition/startup boundaries before extraction |
 
 ## Directive acknowledgements (append)
 | ID | Observed SHA | Time | Disposition | Effect |
@@ -54,8 +54,10 @@ C0 delivered and approved; D-003 acknowledged. C1 implementation resumed from th
 ## Delivery
 C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e67536d5b6865b991519a3240f3c8f15` (initial C0 commit `6d7ad264a2c87737a8d8b62a09aeb2550776717c`); artifact `docs/architecture/r003/C0_CONTRACT_FREEZE.md` (documentation only). Contains contract freeze, exact declarations/DTOs, operation transaction map, neutral port proposal and DAG, caller/ownership/migration map, rollback plan, preservation tests/commands and S020 fixture/smoke assertions. No test/source changes; all proposed verification NOT_RUN. C0 was documentation-only with all proposed verification NOT_RUN. C0 is approved. The four conditions cited there are now classified in the issue table above; I01 was resolved as a binding design by D-003. D-003 acknowledged at `5a211e76e9c3eeee2b5809a6aed179ba3d654e82`; C1–C5 are now authorized sequentially from C0 SHA. C1 delivered at `46f7241765ea011bc46eb0e64856817353c74528`; C2 mapping is active, verification NOT_RUN; R004 remains unauthorized.
 
-| 2026-11-30T22:03:33+02:00 | C1 delivered; D-003 reaffirmed; C2 started | Pushed coordinator extraction and targeted test source at `46f7241765ea011bc46eb0e64856817353c74528`; no verification executed. Fetched directives/decisions at `942091aeb98c1ba5a89e1ffb9181ac5cdf80ffb6`, acknowledged D-003 and R003-L09 correction. C2 delivered at `bebdb66`; identity/catalog methods moved as a same-library part with exact copied bodies and focused session revocation test source. Host setup writes and package lifecycle dependencies remain retained. C3 delivered at `6a42864`; exact lifecycle/schema map and same-library extraction pushed, with schema-version rollback assertion source added. DDL callbacks remain in facade. Begin C4 mapping. |
+| 2026-11-30T22:03:33+02:00 | C1 delivered; D-003 reaffirmed; C2 started | Pushed coordinator extraction and targeted test source at `46f7241765ea011bc46eb0e64856817353c74528`; no verification executed. Fetched directives/decisions at `942091aeb98c1ba5a89e1ffb9181ac5cdf80ffb6`, acknowledged D-003 and R003-L09 correction. C2 delivered at `bebdb66`; identity/catalog methods moved as a same-library part with exact copied bodies and focused session revocation test source. Host setup writes and package lifecycle dependencies remain retained. C3 delivered at `6a42864`; exact lifecycle/schema map and same-library extraction pushed, with schema-version rollback assertion source added. DDL callbacks remain in facade. C4 delivered at `a16f829`; source map and local_data parts pushed, with failed record validation allocation rollback assertion source. Host-coupled operations remain on facade. Begin C5 mapping. |
 
 | 2026-11-30T22:09:00+02:00 | C2 delivered; C3 started | Work checkpoint `bebdb66` pushed with source map, identity/catalog part extraction, and session revocation test source. NOT_RUN. Host setup direct writes remain on facade; package methods tied to lifecycle remain for C3. One prohibited `git diff --check` was accidentally invoked during source review (exit 0); no tests/analyzers/builds/scripts/workflows were run. |
 
 | 2026-11-30T22:13:00+02:00 | C3 delivered; C4 started | Pushed `6a42864` with lifecycle source map, schema/install/update/rollback part, and an assertion that failed migration preserves schema version. No verification run. Latest directives fetched at report head `979a7d9`; no change to D-003. Begin C4 source map. |
+
+| 2026-11-30T22:19:00+02:00 | C4 delivered; C5 started | Pushed `a16f829` with method map, records/package parts, numbering and relationship part relocation, and a failed-allocation rollback assertion source. Verification NOT_RUN. Fetched report directives/decision log at `79106a3`; D-003 unchanged. Begin C5 mapping. |
