@@ -21,3 +21,16 @@ Lead-only append log. Proposed C0 decisions belong in worker report until review
 | R003-L09 | Require worker correction of empty issue table referenced as I01–I04; preserve original report | Reliable reporting without fabricated issue history | Pending worker acknowledgement |
 
 Lead source-review limitations: not every method or test was independently reaudited; exact field/column-level mappings and import details remain worker-owned source prerequisites. No test, analyzer, build, or workflow executed; no roadmap acceptance changes.
+
+
+## Partial handoff review — 2026-11-30T22:17:42+02:00
+
+| ID | Decision | Rationale | Status |
+| --- | --- | --- | --- |
+| R003-L10 | Preserve C0 and all pushed C1–C5 checkpoints; reject full R003 delivery at ef7fe1cd4b7af864c1b0d74aa00d9063297d7a10. Complete the original scope in place under D-004. | Remote compare and source reads confirm absent independent repositories and composition boundaries. | Binding |
+| R003-L11 | Prioritize source repair: the new identity/lifecycle/records/packages parts declare former instance methods at top level, with unqualified instance-member references and no class/extension wrapper. Do not treat a Dart part as a class fragment. | Direct source review at ef7fe1c; public instance API and member resolution are at risk; no compiler run. | Open, blocking structural delivery |
+| R003-L12 | Canonical independent libraries and explicit typed dependencies remain mandatory per A-002/A-004; no facade import cycles, broad callback bags, duplicated SQL, or second connection. Preserve only specifically justified inseparable legacy flows. C1 must be reconciled with the canonical coordinator boundary as needed. | File relocation is not ownership extraction. | Binding |
+| R003-L13 | Keep R004 blocked and all application verification NOT_RUN. Record the worker-reported prohibited git diff --check invocation separately; do not repeat it or count it as verification. R003-L09 correction is observed in worker report. | Preserve owner policy and accurate evidence. | Active |
+| R003-L14 | Worker report states 22:24 +02:00, later than lead observation clock 22:17:42 +02:00. Preserve report, use actual observed Git identity, request timestamp/clock reconciliation without backdating. | Temporal metadata inconsistency; does not negate observed source or Git changes. | Open |
+
+Lead review was source-only, not exhaustive; no test, analyzer, build or workflow executed. No acceptance credit or integration authorized.
