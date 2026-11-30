@@ -225,6 +225,30 @@ void main() {
     },
   );
 
+  test('owner session revocation stays bound to its store handle', () async {
+    store = await openStore();
+    final session = await store!.createLocalWorkspace(
+      workspaceName: 'Session workspace',
+      ownerDisplayName: 'Session owner',
+      username: 'owner',
+      password: _ownerPassword,
+    );
+    expect(store!.authenticatedLocalSession, same(session));
+
+    store!.signOutLocalOwner();
+    expect(store!.authenticatedLocalSession, isNull);
+    await expectLater(
+      store!.requireAuthenticatedLocalOwner(),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_AUTH_REQUIRED',
+        ),
+      ),
+    );
+  });
+
   testWidgets('cold app creates a local owner without Host or network', (
     tester,
   ) async {
