@@ -1,18 +1,18 @@
 # Worker report — R003-CENTRAL
 
-C0 delivered and approved; D-003 acknowledged. C1–C5 work checkpoints were pushed sequentially. Final cumulative source review identified that C2–C4 method parts remain members of the LocalExtensionStore library/class and do not create the independent repository boundaries required by the approved blueprint; C5 extracts only the store factory seam, while startup composition remains cohesive. This is partial work, not R003 architectural completion.
+C0 delivered and approved. D-003 through D-005 are acknowledged. Initial C1–C5 checkpoints and D-004 corrective work are preserved. Current status: C1–C2 and portions of C3–C5 have independent owners; D-005 now authorizes dependency-first completion of the unresolved schema-read and record-data ports and their consumers. No R003 architectural completion or runtime acceptance is claimed.
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-11-30T22:56:06+02:00
-- Status: PAUSED — corrective implementation incomplete; exact remaining C3/C4 boundaries documented for Lead handoff
-- Current unit: final C3/C4 source-boundary handoff after C5 composition and package metadata checkpoints
-- Next action: Lead review/continuation of the still-open typed transaction ports and lifecycle/record/numbering/relationship repositories; no runtime acceptance claimed
+- Last worker update: 2026-11-30T23:03:49+02:00
+- Status: ACTIVE — D-005 dependency-first completion
+- Current unit: D-005.1 executor-scoped effective schema read port
+- Next action: fix `LocalRecordRepository.countRecords` via the callback executor, then implement schema-read port owner and wire current consumers; verification remains NOT_RUN
 - Work baseline: 117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e
 - Work branch: codex/refactoring-r003
 - Local SHA: 092e13b5f4836a8390e282327e9e1752496ed30a (C3/C4 remaining boundaries mapped)
 - Remote work SHA: 092e13b5f4836a8390e282327e9e1752496ed30a (all corrective checkpoints through source-boundary map pushed)
-- Latest report head observed by worker before this update: d45f141 (C4/C5 progress update pushed)
+- Latest report head observed by worker before this update: 61c09b4 (D-005 and L15–L18)
 - Verification: NOT_RUN
 
 ## Units
@@ -27,9 +27,9 @@ C0 delivered and approved; D-003 acknowledged. C1–C5 work checkpoints were pus
 
 | C1 | CORRECTIVE DELIVERED | Canonical transaction boundary at `f9f9a98`; same connection, exact queue/retry/close semantics; no verification. |
 | C2 | CORRECTIVE DELIVERED | Canonical identity/catalog modules and facade forwarding at `2f52d05`; tests NOT_RUN. |
-| C3 | INCOMPLETE | Schema validation/history and disable/uninstall owners delivered; `activate`, `installBundle`, `installLocalPackage`, `rollbackLocalExtensionUpdate`, `saveDocType` migration transaction remain in facade. Exact dependency map in `C3_LIFECYCLE_SOURCE_MAP.md`; NOT_RUN. |
-| C4 | INCOMPLETE | Canonical DTOs/read owner and package metadata repo delivered; `createRecord`, `updateRecord`, `getRecord`, `listRecords`, hierarchy, numbering and relationship owners remain incomplete. Exact transaction dependencies in `C4_RECORDS_SOURCE_MAP.md`; NOT_RUN. |
-| C5 | PARTIALLY DELIVERED | Canonical store factory and `src/app/app_composition.dart` startup composition delivered at `0a4635f`; UI widget lifecycle/routes remain in main, without redesign; restore argument test source added at `b2f3681`, NOT_RUN. |
+| C3 | ACTIVE — D-005 | Schema validation/history and disable/uninstall owners delivered; lifecycle transaction consumer extraction depends on D-005 ports and is now in authorized sequence. See `C3_LIFECYCLE_SOURCE_MAP.md`; NOT_RUN. |
+| C4 | ACTIVE — D-005 | Canonical DTO/read owner and package metadata repo delivered. Rich CRUD, hierarchy, numbering and relationship consumers are next after ports; see `C4_RECORDS_SOURCE_MAP.md`; NOT_RUN. |
+| C5 | DELIVERED — SOURCE ONLY | Canonical store factory and `src/app/app_composition.dart` startup composition delivered at `0a4635f`; UI widget lifecycle/routes remain in main as directed by L18; restore argument test source at `b2f3681`, NOT_RUN. |
 
 ## Directive acknowledgements (append)
 | ID | Observed SHA | Time | Disposition | Effect |
@@ -38,6 +38,7 @@ C0 delivered and approved; D-003 acknowledged. C1–C5 work checkpoints were pus
 | D-002 | 953591506fcae06630a36ffe8984618e04731d3f | 2026-11-30T21:32:00+02:00 | ACKNOWLEDGED | C0 documentation only; no C1–C5 source/test changes before explicit RESUME. |
 | D-003 | 942091aeb98c1ba5a89e1ffb9181ac5cdf80ffb6 | 2026-11-30T22:03:33+02:00 | ACKNOWLEDGED / APPLIED | Fetched latest report directives and decision log; acknowledged RESUME and proceeded C1–C5. |
 | D-004 | 37b6406c8c6b9474f04928d9a84e43ac39063bd8 | 2026-11-30T22:47:02+02:00 | ACKNOWLEDGED / APPLIED | Refetched latest remote LEAD_DIRECTIVES.md and DECISION_LOG.md (remote head `37b6406...`); D-004 and R003-L10–L14 remain binding. Continuing from preserved checkpoint `ef7fe1cd4b7af864c1b0d74aa00d9063297d7a10` and subsequent pushed work, with no reset/rebase. Source-member ownership repair and C1–C3 independent owners are already pushed. C4 record ownership is active; C5 composition remains. Verification NOT_RUN. Timestamp correction for the earlier inconsistent report remains factual and non-backdated. Git identity observed: Ali baba <alibabasupermarket13@gmail.com>. |
+| D-005 | 61c09b4 | 2026-11-30T23:03:49+02:00 | ACKNOWLEDGED / APPLIED | Fetched latest remote report branch directives and decision log; verified remote and local assigned work refs both equal exact resume checkpoint `092e13b5f4836a8390e282327e9e1752496ed30a`; no divergence. Acknowledge D-005 and L15–L18. Preserve all history. Fix L17 `countRecords` executor call first; implement concrete effective schema-read and record-data owners before numbering/relationship and dependent CRUD/lifecycle; retain C5 nonvisual composition and widget ownership. Tests and verification remain NOT_RUN. Git identity observed: Ali baba <alibabasupermarket13@gmail.com>. |
 
 ## Issues and resolutions (append)
 | Time | Issue ID | Status | Description, effect, remedy, evidence |
@@ -85,3 +86,4 @@ C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e6
 | 2026-11-30T22:47:02+02:00 | D-004 directives refreshed; C4 underway | Fetched remote report head `37b6406c8c6b9474f04928d9a84e43ac39063bd8`; D-004 and L10–L14 unchanged. D-004 acknowledged above. Current work adds independent C4 record data ownership and typed schema/record transaction-scoped collaboration; verification NOT_RUN. Next: complete C4 ownership/source map and C5 composition, with sequential pushed checkpoints and separate report commits. |
 | 2026-11-30T22:51:25+02:00 | C4 record reads and C5 composition checkpoints | Pushed `414b179` with canonical record DTOs, three independent read methods, facade re-exports/forwards, and exact read SQL/gate map. Pushed `0a4635f` with typed runtime and composition owning support path, process lock, restore recovery/restore, mode, concurrent opens and ready event; `main.dart` retains diagnostics/UI binding and widget composition. Latest directives and decision log were refreshed at the checkpoint boundary; D-004/L10–L14 unchanged. No tests or verification executed. C4 rich CRUD, numbering/relationships and C3 lifecycle install/update/rollback still require independent ownership; continue within transaction-preservation constraints. |
 | 2026-11-30T22:56:06+02:00 | C4 package metadata and C3/C4 boundary handoff | Pushed `5cbf5e5` with independent package digest/seal/parse owner; old facade API retained, existing package integrity assertions preserved and NOT_RUN. Pushed `092e13b5f4836a8390e282327e9e1752496ed30a` with exact remaining C3/C4 method dependencies, SQL/data ownership, transaction/auth constraints and mapped assertions. No tests, analyzers, format checks, builds or workflows executed during D-004 corrective work. Mission remains incomplete: neutral transaction-scoped `LocalSchemaReadPort` and `LocalRecordDataPort` are not yet implemented/consumed; record CRUD, numbering, relationships, and lifecycle install/update/rollback remain in the facade. Status PAUSED for a precise Lead handoff; no R004 or merge. |
+| 2026-11-30T23:03:49+02:00 | D-005 received and acknowledged; dependency-first work resumed | Fetched report branch at `61c09b4`, read D-005 and R003-L15–L18, fetched work ref and verified exact resume SHA `092e13b5f4836a8390e282327e9e1752496ed30a`. Directive supersedes prior pause and refines the ordering for shared C3/C4 dependencies. Next fix `countRecords`, then implement/wire `LocalSchemaReadPort`, followed by `LocalRecordDataPort` and dependent collaborators. No verification commands run. |
