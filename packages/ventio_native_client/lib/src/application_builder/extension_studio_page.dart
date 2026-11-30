@@ -34,6 +34,16 @@ import '../database/local_command_queue.dart';
 import '../diagnostics/local_diagnostics.dart';
 import '../administration/maintenance_request_page.dart';
 import '../application_runtime/print_format_renderer.dart';
+import '../application_runtime/dynamic_record_form_page.dart';
+import '../application_runtime/dynamic_record_details_page.dart';
+import '../application_runtime/dynamic_record_conflict_page.dart';
+import '../application_runtime/runtime_presentation_support.dart'
+    show
+        RuntimeLocalOnlyNotice,
+        runtimeEnumLabel,
+        runtimeDisplayValue,
+        runtimeRecordTitle;
+
 import '../database/queued_record_reconciliation.dart';
 import '../administration/role_administration_page.dart';
 import '../synchronization/synchronization_page.dart';
@@ -48,11 +58,17 @@ import '../platform/attachments/local_record_attachment_service.dart';
 import '../platform/attachments/local_record_attachments_panel.dart';
 import '../platform/workspaces/local_sandbox_service.dart';
 
+export '../application_runtime/dynamic_record_form_page.dart'
+    show DynamicRecordFormPage;
+export '../application_runtime/dynamic_record_details_page.dart'
+    show DynamicRecordDetailsPage;
+export '../application_runtime/dynamic_record_conflict_page.dart'
+    show DynamicRecordConflictPage;
+
 part 'parts/studio_shell.part.dart';
 part 'parts/host_dialogs.part.dart';
 part 'parts/extension_details.part.dart';
 part 'parts/doctype_builder.part.dart';
-part '../application_runtime/parts/dynamic_record_pages.part.dart';
 part 'parts/reports_and_widgets.part.dart';
 part 'parts/local_sandbox.part.dart';
 

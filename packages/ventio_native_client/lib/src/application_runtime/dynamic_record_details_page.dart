@@ -1,0 +1,1086 @@
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:printing/printing.dart';
+import 'package:ventio_core/ventio_core.dart';
+
+import '../application_manager/host_extension_packages.dart';
+import '../application_manager/local_extension_store.dart';
+import '../database/local_command_queue.dart';
+import '../synchronization/command_id.dart';
+import '../host/host_credentials.dart';
+import '../platform/applications/local_application_service.dart';
+import '../platform/attachments/local_record_attachment_service.dart';
+import '../platform/attachments/local_record_attachments_panel.dart';
+import '../platform/localization/app_localization.dart';
+import 'dynamic_record_conflict_page.dart';
+import 'dynamic_record_form_page.dart';
+import 'print_format_renderer.dart';
+import 'runtime_presentation_support.dart';
+
+class DynamicRecordDetailsPage extends StatefulWidget {
+  const DynamicRecordDetailsPage({
+    required this.store,
+    this.queue,
+    this.applicationService,
+    required this.moduleId,
+    required this.definition,
+    required this.scope,
+    this.moduleVersion,
+    this.hostProfile,
+    this.credentialVault,
+    this.hostPackageClientFactory,
+    this.readableFields,
+    this.writableFields,
+    this.creatableFields,
+    this.printPdf,
+    this.attachmentServiceFactory,
+    required this.record,
+    super.key,
+  });
+
+  final LocalExtensionStore store;
+  final LocalCommandQueue? queue;
+  final LocalApplicationService? applicationService;
+  final String moduleId;
+  final DocTypeDefinition definition;
+  final RecordScope scope;
+  final String? moduleVersion;
+  final HostConnectionProfile? hostProfile;
+  final HostCredentialVault? credentialVault;
+  final HostExtensionPackageClientFactory? hostPackageClientFactory;
+  final Set<String>? readableFields;
+  final Set<String>? writableFields;
+  final Set<String>? creatableFields;
+  final Future<void> Function(String name, List<int> bytes)? printPdf;
+  final LocalRecordAttachmentServiceFactory? attachmentServiceFactory;
+  final LocalExtensionRecord record;
+
+  @override
+  State<DynamicRecordDetailsPage> createState() =>
+      _DynamicRecordDetailsPageState();
+}
+
+class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
+  LocalApplicationService get _applications =>
+      widget.applicationService ?? LocalApplicationService(widget.store);
+
+  Future<LocalRecordAttachmentService>? _attachmentOpening;
+
+  Future<LocalRecordAttachmentService> _openRecordAttachments() async {
+    final existing = _recordAttachments;
+    if (existing != null) return existing;
+
+    final opening = _attachmentOpening ??=
+        widget.attachmentServiceFactory?.call(widget.store) ??
+        LocalRecordAttachmentService.openDefault(records: widget.store);
+
+    try {
+      final attachments = await opening;
+      if (!mounted) {
+        throw StateError('Record details page is no longer active.');
+      }
+      _recordAttachments = attachments;
+      return attachments;
+    } finally {
+      if (identical(_attachmentOpening, opening)) {
+        _attachmentOpening = null;
+      }
+    }
+  }
+
+  late LocalExtensionRecord _record;
+  List<PrintFormatDefinition> _printFormats = const [];
+  List<LocalRelationshipDefinition> _relationships = const [];
+  final Map<String, List<LocalExtensionRecord>> _relationshipTargets = {};
+  final Map<String, List<LocalExtensionRecord>> _relationshipChoices = {};
+  bool _relationshipsLoading = false;
+  String? _relationshipError;
+  bool _refreshingConflict = false;
+  String? _conflictRefreshError;
+  bool _printingRecord = false;
+  LocalRecordAttachmentService? _recordAttachments;
+  String? _attachmentError;
+
+  @override
+  void initState() {
+    super.initState();
+    _record = widget.record;
+    _loadRecord();
+  }
+
+  @override
+  void dispose() {
+    final attachments = _recordAttachments;
+    final opening = _attachmentOpening;
+    if (attachments != null) {
+      unawaited(attachments.close());
+    } else if (opening != null) {
+      unawaited(
+        opening.then<void>(
+          (service) => service.close(),
+          onError: (Object error, StackTrace stackTrace) {},
+        ),
+      );
+    }
+    super.dispose();
+  }
+
+  Future<void> _loadRecord() async {
+    final latest = await _applications.getRecord(
+      moduleId: widget.moduleId,
+      docTypeName: widget.definition.name,
+      recordId: _record.recordId,
+      scope: widget.scope,
+    );
+    if (!mounted || latest == null) return;
+    final extension = await _applications.getExtension(widget.moduleId);
+    final typeDefinitions = (await _applications.listDocTypes(
+      widget.moduleId,
+    )).map(DocTypeDefinition.fromJson).toList(growable: false);
+    final formats =
+        extension?.printFormatDefinitions
+            .map(
+              (raw) => PrintFormatDefinition.fromJson(
+                raw,
+                moduleId: widget.moduleId,
+                docTypes: typeDefinitions,
+              ),
+            )
+            .where((format) => format.docType == widget.definition.name)
+            .toList(growable: false) ??
+        const <PrintFormatDefinition>[];
+    LocalRecordAttachmentService? attachments = _recordAttachments;
+    String? attachmentError = _attachmentError;
+    if (attachments == null &&
+        latest.hostRevision == null &&
+        latest.pendingCommandId == null &&
+        latest.authorityState == 'LOCAL_ONLY' &&
+        widget.store.authenticatedLocalSession != null) {
+      try {
+        attachments = await _openRecordAttachments();
+        attachmentError = null;
+      } on Object {
+        attachmentError = 'Local attachments could not be opened.';
+      }
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _record = latest;
+      _printFormats = formats;
+      _recordAttachments = attachments;
+      _attachmentError = attachmentError;
+    });
+    await _loadRelationships();
+    if (latest.authorityState == 'CONFLICT' && latest.conflictValues == null) {
+      await _refreshConflictSnapshot();
+    }
+  }
+
+  Future<void> _loadRelationships() async {
+    if (_record.authorityState != 'LOCAL_ONLY' || _record.isDeleted) return;
+    setState(() => _relationshipsLoading = true);
+    try {
+      final definitions = await widget.store.listLocalRelationships(
+        moduleId: widget.moduleId,
+        sourceDocType: widget.definition.name,
+      );
+      final targets = <String, List<LocalExtensionRecord>>{};
+      final choices = <String, List<LocalExtensionRecord>>{};
+      for (final relationship in definitions) {
+        targets[relationship.id] = await widget.store.getRelationshipTargets(
+          moduleId: widget.moduleId,
+          sourceDocType: widget.definition.name,
+          relationshipId: relationship.id,
+          sourceRecordId: _record.recordId,
+          scope: widget.scope,
+        );
+        choices[relationship.id] = await _applications.listRecords(
+          moduleId: widget.moduleId,
+          docTypeName: relationship.targetDocType,
+          scope: widget.scope,
+          limit: 500,
+        );
+      }
+      if (!mounted) return;
+      setState(() {
+        _relationships = definitions;
+        _relationshipError = null;
+        _relationshipTargets
+          ..clear()
+          ..addAll(targets);
+        _relationshipChoices
+          ..clear()
+          ..addAll(choices);
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _relationships = const [];
+          _relationshipError = 'Related records could not be loaded.';
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _relationshipsLoading = false);
+    }
+  }
+
+  Future<void> _addRelationshipTarget(
+    LocalRelationshipDefinition relationship,
+  ) async {
+    final linkedIds = (_relationshipTargets[relationship.id] ?? const [])
+        .map((record) => record.recordId)
+        .toSet();
+    final available = (_relationshipChoices[relationship.id] ?? const [])
+        .where((record) => !linkedIds.contains(record.recordId))
+        .toList(growable: false);
+    final selected = await showDialog<LocalExtensionRecord>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: VentioText(
+          'native.ui.local_select',
+          params: {'value1': relationship.targetDocType},
+        ),
+        children: [
+          for (final target in available)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, target),
+              child: Text(_relationshipRecordTitle(target)),
+            ),
+          if (available.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: VentioText('native.ui.local_no_available_local_records'),
+            ),
+        ],
+      ),
+    );
+    if (selected == null) return;
+    try {
+      await widget.store.addRelationshipLink(
+        moduleId: widget.moduleId,
+        sourceDocType: widget.definition.name,
+        relationshipId: relationship.id,
+        sourceRecordId: _record.recordId,
+        targetRecordId: selected.recordId,
+        scope: widget.scope,
+      );
+      await _loadRelationships();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: VentioText('native.ui.local_the_relationship_could_not'),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _removeRelationshipTarget(
+    LocalRelationshipDefinition relationship,
+    LocalExtensionRecord target,
+  ) async {
+    try {
+      await widget.store.removeRelationshipLink(
+        moduleId: widget.moduleId,
+        sourceDocType: widget.definition.name,
+        relationshipId: relationship.id,
+        sourceRecordId: _record.recordId,
+        targetRecordId: target.recordId,
+        scope: widget.scope,
+      );
+      await _loadRelationships();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: VentioText('native.ui.local_the_relationship_could_not_2'),
+          ),
+        );
+      }
+    }
+  }
+
+  String _relationshipRecordTitle(LocalExtensionRecord record) {
+    for (final key in const ['name', 'title', 'label']) {
+      final value = record.values[key];
+      if (value is String && value.trim().isNotEmpty) return value;
+    }
+    return record.recordId;
+  }
+
+  Widget _relationshipCard(LocalRelationshipDefinition relationship) {
+    final targets = _relationshipTargets[relationship.id] ?? const [];
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              relationship.name,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            Text('${relationship.cardinality} · ${relationship.targetDocType}'),
+            for (final target in targets)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(_relationshipRecordTitle(target)),
+                subtitle: Text(target.recordId),
+                trailing: IconButton(
+                  tooltip: context.ventioText(
+                    'native.ui.local_remove_relationship',
+                  ),
+                  onPressed: _record.pendingCommandId == null
+                      ? () => _removeRelationshipTarget(relationship, target)
+                      : null,
+                  icon: const Icon(Icons.link_off),
+                ),
+              ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: OutlinedButton.icon(
+                onPressed: _record.pendingCommandId == null
+                    ? () => _addRelationshipTarget(relationship)
+                    : null,
+                icon: const Icon(Icons.add_link),
+                label: const VentioText('native.ui.local_add_related_record'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _printRecord() async {
+    final profile = widget.hostProfile;
+    final vault = widget.credentialVault;
+    final moduleVersion = widget.moduleVersion;
+    if (_printingRecord ||
+        _printFormats.isEmpty ||
+        _record.authorityState != 'HOST_ACCEPTED' ||
+        _record.pendingCommandId != null ||
+        _record.hostRevision == null ||
+        _record.isDeleted ||
+        profile == null ||
+        vault == null ||
+        moduleVersion == null) {
+      return;
+    }
+    final selected = _printFormats.length == 1
+        ? _printFormats.single
+        : await showDialog<PrintFormatDefinition>(
+            context: context,
+            builder: (context) => SimpleDialog(
+              title: const VentioText('native.ui.choose_print_format'),
+              children: [
+                for (final format in _printFormats)
+                  SimpleDialogOption(
+                    onPressed: () => Navigator.pop(context, format),
+                    child: Text(
+                      context.extensionMetadataText(
+                        format.labelKey,
+                        format.label,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          );
+    if (selected == null || !mounted) return;
+    setState(() => _printingRecord = true);
+    try {
+      final bundle = await _applications.readInstalledBundle(widget.moduleId);
+      if (bundle.version != moduleVersion) {
+        throw const HostPackageTransportException(
+          'LOCAL_PACKAGE_VERSION_DIFFERS_FROM_HOST_APPROVED_RELEASE',
+        );
+      }
+      final digest = sha256
+          .convert(utf8.encode(canonicalJson(bundle.toJson())))
+          .toString();
+      final client =
+          widget.hostPackageClientFactory?.call(
+            endpoint: Uri.parse(profile.endpoint),
+            credentials: vault,
+          ) ??
+          HostExtensionPackageClient(
+            endpoint: Uri.parse(profile.endpoint),
+            credentials: vault,
+          );
+      final page = await client.queryRecords(
+        companyId: profile.companyId,
+        branchId: profile.branchId,
+        moduleId: widget.moduleId,
+        version: moduleVersion,
+        docType: widget.definition.name,
+        recordId: _record.recordId,
+        sortField: null,
+        limit: 1,
+      );
+      final requiredFields = selected.blocks
+          .where((block) => block.field != null)
+          .map((block) => block.field!)
+          .toSet();
+      final values = verifiedHostPrintValues(
+        page: page,
+        recordId: _record.recordId,
+        minimumRevision: _record.hostRevision!,
+        approvedPackageDigest: digest,
+        requiredFields: requiredFields,
+        fieldPermissionsDeclared: widget.definition.fields.any(
+          (field) =>
+              requiredFields.contains(field.name) &&
+              field.readPermission != null,
+        ),
+      );
+      final bytes = await buildPrintFormatPdf(
+        format: selected,
+        docType: widget.definition,
+        englishCatalog: bundle.englishCatalog,
+        record: values,
+        useSystemFonts: widget.printPdf == null,
+      );
+      final safeRecordId = _record.recordId.replaceAll(
+        RegExp(r'[^A-Za-z0-9_-]'),
+        '_',
+      );
+      final name = '${selected.id}-$safeRecordId.pdf';
+      if (widget.printPdf case final printPdf?) {
+        await printPdf(name, bytes);
+      } else {
+        await Printing.layoutPdf(
+          name: name,
+          onLayout: (_) async => Uint8List.fromList(bytes),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: VentioText('native.ui.print_failed')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _printingRecord = false);
+    }
+  }
+
+  Future<void> _refreshConflictSnapshot() async {
+    final profile = widget.hostProfile;
+    final vault = widget.credentialVault;
+    final version = widget.moduleVersion;
+    if (profile == null || vault == null || version == null) {
+      setState(() {
+        _conflictRefreshError =
+            'Connect to the authenticated Host to fetch its latest record.';
+      });
+      return;
+    }
+    setState(() {
+      _refreshingConflict = true;
+      _conflictRefreshError = null;
+    });
+    try {
+      final client =
+          widget.hostPackageClientFactory?.call(
+            endpoint: Uri.parse(profile.endpoint),
+            credentials: vault,
+          ) ??
+          HostExtensionPackageClient(
+            endpoint: Uri.parse(profile.endpoint),
+            credentials: vault,
+          );
+      final bundle = await _applications.readInstalledBundle(widget.moduleId);
+      final digest = sha256
+          .convert(utf8.encode(canonicalJson(bundle.toJson())))
+          .toString();
+      final page = await client.queryRecords(
+        companyId: profile.companyId,
+        branchId: profile.branchId,
+        moduleId: widget.moduleId,
+        version: version,
+        docType: widget.definition.name,
+        recordId: _record.recordId,
+        sortField: null,
+        limit: 1,
+      );
+      if (page.packageSha256 != digest) {
+        throw const HostPackageTransportException(
+          'LOCAL_PACKAGE_DIFFERS_FROM_HOST_APPROVED_RELEASE',
+        );
+      }
+      if (widget.definition.fields.any(
+            (field) =>
+                field.readPermission != null || field.writePermission != null,
+          ) &&
+          (page.readableFields == null ||
+              page.writableFields == null ||
+              page.creatableFields == null)) {
+        throw const HostPackageTransportException(
+          'HOST_FIELD_PERMISSIONS_MISSING',
+        );
+      }
+      if (page.records.length != 1 ||
+          page.records.single.recordId != _record.recordId) {
+        throw const HostPackageTransportException(
+          'CONFLICT_RECORD_NOT_AVAILABLE',
+        );
+      }
+      if (page.readableFields != null && page.writableFields != null) {
+        await widget.store.applyHostFieldPermissions(
+          moduleId: widget.moduleId,
+          docTypeName: widget.definition.name,
+          scope: widget.scope,
+          readableFields: page.readableFields!,
+          writableFields: page.writableFields!,
+          creatableFields: page.creatableFields!,
+          profile: profile,
+        );
+      }
+      final hostRecord = page.records.single;
+      final minimumRevision = _record.hostRevision ?? 0;
+      if (hostRecord.revision < minimumRevision) {
+        throw const HostPackageTransportException(
+          'HOST_RETURNED_STALE_CONFLICT_SNAPSHOT',
+        );
+      }
+      await widget.store.applyHostRecord(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+        scope: widget.scope,
+        recordId: hostRecord.recordId,
+        revision: hostRecord.revision,
+        values: hostRecord.values,
+        updatedAtUtc: DateTime.parse(hostRecord.updatedAtUtc),
+        readableFields: page.readableFields,
+        writableFields: page.writableFields,
+        creatableFields: page.creatableFields,
+      );
+      final latest = await _applications.getRecord(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+        recordId: _record.recordId,
+        scope: widget.scope,
+      );
+      if (mounted && latest != null) setState(() => _record = latest);
+    } catch (error) {
+      if (mounted) setState(() => _conflictRefreshError = error.toString());
+    } finally {
+      if (mounted) setState(() => _refreshingConflict = false);
+    }
+  }
+
+  Future<void> _editRecord({Map<String, dynamic>? initialValues}) async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (context) => DynamicRecordFormPage(
+          store: widget.store,
+          applicationService: _applications,
+          queue: widget.queue,
+          moduleId: widget.moduleId,
+          definition: widget.definition,
+          scope: widget.scope,
+          moduleVersion: widget.moduleVersion,
+          hostProfile: widget.hostProfile,
+          credentialVault: widget.credentialVault,
+          hostPackageClientFactory: widget.hostPackageClientFactory,
+          readableFields: widget.readableFields,
+          writableFields: widget.writableFields,
+          creatableFields: widget.creatableFields,
+          record: _record,
+          initialValues: initialValues,
+        ),
+      ),
+    );
+    if (!mounted || changed != true) return;
+    await _loadRecord();
+    if (mounted) Navigator.pop(context, true);
+  }
+
+  Future<void> _deleteRecord() async {
+    if (_record.pendingCommandId != null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const VentioText('native.ui.delete_record'),
+        content: const VentioText('native.ui.confirm_delete_record'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const VentioText('native.ui.cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const VentioText('native.ui.delete_record'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      if (_record.hostRevision == null) {
+        final session = widget.store.authenticatedLocalSession;
+        if (session != null) {
+          final attachments =
+              _recordAttachments ?? await _openRecordAttachments();
+          if (!mounted) return;
+          await attachments.deleteLocalRecord(
+            record: _record,
+            scope: widget.scope,
+          );
+        } else {
+          await _applications.deleteLocalRecord(
+            moduleId: widget.moduleId,
+            docTypeName: widget.definition.name,
+            recordId: _record.recordId,
+            scope: widget.scope,
+          );
+        }
+      } else {
+        final profile = widget.hostProfile;
+        final queue = widget.queue;
+        final version = widget.moduleVersion;
+        final actor = profile?.actorId;
+        final device = profile?.deviceId;
+        if (profile == null ||
+            queue == null ||
+            version == null ||
+            actor == null ||
+            device == null) {
+          throw const ExtensionStoreException(
+            'HOST_COMMAND_QUEUE_UNAVAILABLE',
+            'The Host identity and durable command queue are required to delete a shared record.',
+          );
+        }
+        final commandId = createCommandId();
+        final command = ExtensionRecordCommand.delete(
+          commandId: commandId,
+          tenantId: profile.tenantId,
+          companyId: profile.companyId,
+          branchId: profile.branchId,
+          recordId: _record.recordId,
+          expectedRevision: _record.hostRevision!,
+          actorId: actor,
+          deviceId: device,
+          moduleId: widget.moduleId,
+          moduleVersion: version,
+          docType: widget.definition.name,
+          schemaVersion: widget.definition.schemaVersion,
+        );
+        await queue.enqueue(command.envelope);
+        await widget.store.markRecordPending(
+          recordId: _record.recordId,
+          scope: widget.scope,
+          commandId: commandId,
+          operation: 'delete',
+        );
+      }
+      if (mounted) Navigator.pop(context, true);
+    } on AttachmentCleanupPendingException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: VentioText('native.ui.local_the_record_was_deleted'),
+          ),
+        );
+        Navigator.pop(context, true);
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: VentioText('native.ui.delete_record_failed')),
+        );
+      }
+    }
+  }
+
+  Future<void> _executeBusinessOperation(
+    BusinessOperationDefinition operation,
+  ) async {
+    final queue = widget.queue;
+    final profile = widget.hostProfile;
+    final moduleVersion = widget.moduleVersion;
+    final actor = profile?.actorId;
+    final device = profile?.deviceId;
+    final transitions = operation.effects
+        .where((effect) => effect.type == 'document.transition')
+        .toList(growable: false);
+    final amendments = operation.effects
+        .where((effect) => effect.type == 'document.amend')
+        .toList(growable: false);
+    final isAmendment = amendments.length == 1 && transitions.isEmpty;
+    if (queue == null ||
+        profile == null ||
+        moduleVersion == null ||
+        actor == null ||
+        device == null ||
+        _record.hostRevision == null ||
+        _record.pendingCommandId != null ||
+        _record.authorityState != 'HOST_ACCEPTED' ||
+        (isAmendment
+            ? _record.documentStatus != 2
+            : transitions.length != 1 ||
+                  transitions.single.targetStatus == null)) {
+      return;
+    }
+    if (!isAmendment) {
+      final transition = transitions.single;
+      if ((transition.targetStatus == 1 && _record.documentStatus != 0) ||
+          (transition.targetStatus == 2 && _record.documentStatus != 1)) {
+        return;
+      }
+    }
+    if (operation.inputs.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: VentioText(
+            'native.ui.business_operation_inputs_unavailable',
+          ),
+        ),
+      );
+      return;
+    }
+    final commandId = createCommandId();
+    final command = ExtensionBusinessOperationCommand.execute(
+      commandId: commandId,
+      tenantId: profile.tenantId,
+      companyId: profile.companyId,
+      branchId: profile.branchId,
+      recordId: _record.recordId,
+      expectedRevision: _record.hostRevision!,
+      actorId: actor,
+      deviceId: device,
+      moduleId: widget.moduleId,
+      moduleVersion: moduleVersion,
+      docType: widget.definition.name,
+      schemaVersion: widget.definition.schemaVersion,
+      operationId: operation.id,
+      operationVersion: operation.version,
+      inputs: const {},
+    );
+    try {
+      await queue.enqueue(command.envelope);
+      if (isAmendment) {
+        await widget.store.createAmendmentDraft(
+          moduleId: widget.moduleId,
+          docTypeName: widget.definition.name,
+          sourceRecordId: _record.recordId,
+          scope: widget.scope,
+          expectedSourceRevision: _record.hostRevision!,
+          commandId: commandId,
+          linkField: amendments.single.linkField!,
+        );
+      } else {
+        await widget.store.markRecordPending(
+          recordId: _record.recordId,
+          scope: widget.scope,
+          commandId: commandId,
+        );
+      }
+      await _loadRecord();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: VentioText('native.ui.business_operation_queue_failed'),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _reviewConflict() async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (context) => DynamicRecordConflictPage(
+          store: widget.store,
+          queue: widget.queue,
+          moduleId: widget.moduleId,
+          definition: widget.definition,
+          scope: widget.scope,
+          moduleVersion: widget.moduleVersion,
+          hostProfile: widget.hostProfile,
+          credentialVault: widget.credentialVault,
+          hostPackageClientFactory: widget.hostPackageClientFactory,
+          readableFields: widget.readableFields,
+          writableFields: widget.writableFields,
+          creatableFields: widget.creatableFields,
+          record: _record,
+        ),
+      ),
+    );
+    if (!mounted || changed != true) return;
+    await _loadRecord();
+    if (_record.authorityState != 'CONFLICT' && mounted) {
+      Navigator.pop(context, true);
+    }
+  }
+
+  List<FieldDefinition> get _detailFields => widget.definition.detailFields
+      .map(
+        (name) =>
+            widget.definition.fields.firstWhere((field) => field.name == name),
+      )
+      .where(
+        (field) =>
+            widget.readableFields?.contains(field.name) ??
+            field.readPermission == null,
+      )
+      .toList(growable: false);
+
+  @override
+  Widget build(BuildContext context) {
+    final record = _record;
+    final conflicted = record.authorityState == 'CONFLICT';
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          context.ventioText(
+            'native.ui.details_for_doctype',
+            params: {
+              'label': context.extensionMetadataText(
+                widget.definition.labelKey,
+                widget.definition.label,
+              ),
+            },
+          ),
+        ),
+        actions: [
+          if (_printFormats.isNotEmpty)
+            IconButton(
+              tooltip: context.ventioText('native.ui.print_record'),
+              onPressed:
+                  !_printingRecord &&
+                      record.authorityState == 'HOST_ACCEPTED' &&
+                      record.pendingCommandId == null &&
+                      record.hostRevision != null &&
+                      !record.isDeleted
+                  ? _printRecord
+                  : null,
+              icon: _printingRecord
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.print_outlined),
+            ),
+          if (widget.definition.operations.contains('delete'))
+            IconButton(
+              tooltip: context.ventioText('native.ui.delete_record'),
+              onPressed: record.pendingCommandId == null ? _deleteRecord : null,
+              icon: const Icon(Icons.delete_outline),
+            ),
+        ],
+      ),
+      floatingActionButton:
+          !conflicted &&
+              record.documentStatus == 0 &&
+              widget.definition.operations.contains('update') &&
+              widget.definition.formFields.any((name) {
+                final field = widget.definition.fields.firstWhere(
+                  (field) => field.name == name,
+                );
+                return widget.writableFields?.contains(field.name) ??
+                    field.writePermission == null;
+              })
+          ? FloatingActionButton.extended(
+              onPressed: _editRecord,
+              icon: const Icon(Icons.edit_outlined),
+              label: const VentioText('native.ui.edit_record'),
+            )
+          : null,
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 860),
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              RuntimeLocalOnlyNotice(
+                title: switch (record.authorityState) {
+                  'HOST_ACCEPTED' => 'Host accepted record',
+                  'PENDING' => 'Waiting for Host receipt',
+                  'CONFLICT' => 'Host revision conflict',
+                  'REJECTED' => 'Host rejected this operation',
+                  _ => 'Provisional device record',
+                },
+                body: switch (record.authorityState) {
+                  'HOST_ACCEPTED' =>
+                    'Host revision ${record.hostRevision ?? record.revision} is authoritative. Local edits remain provisional until accepted.',
+                  'PENDING' =>
+                    'This record has a durable command in the local queue and is not shared until the Host returns a real receipt.',
+                  'CONFLICT' =>
+                    'The Host has revision ${record.hostRevision ?? 'unknown'}. Local values are preserved separately until you review the latest Host version.',
+                  'REJECTED' =>
+                    'The Host denied the queued operation. Local values are preserved on this device.',
+                  _ =>
+                    'The record is stored locally. A Host receipt is required before it becomes shared data.',
+                },
+                icon: record.authorityState == 'HOST_ACCEPTED'
+                    ? Icons.verified_user_outlined
+                    : Icons.info_outline,
+              ),
+              for (final operation in widget.definition.businessOperations)
+                if (operation.effects.any((effect) {
+                  if (effect.type == 'document.amend') {
+                    return record.documentStatus == 2;
+                  }
+                  return effect.type == 'document.transition' &&
+                      ((effect.targetStatus == 1 &&
+                              record.documentStatus == 0) ||
+                          (effect.targetStatus == 2 &&
+                              record.documentStatus == 1));
+                })) ...[
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed:
+                        record.authorityState == 'HOST_ACCEPTED' &&
+                            record.pendingCommandId == null
+                        ? () => _executeBusinessOperation(operation)
+                        : null,
+                    icon: Icon(
+                      operation.effects.any(
+                            (effect) =>
+                                effect.type == 'document.transition' &&
+                                effect.targetStatus == 1,
+                          )
+                          ? Icons.task_alt
+                          : operation.effects.any(
+                              (effect) => effect.type == 'document.amend',
+                            )
+                          ? Icons.copy_outlined
+                          : Icons.cancel_outlined,
+                    ),
+                    label: VentioText(
+                      operation.effects.any(
+                            (effect) =>
+                                effect.type == 'document.transition' &&
+                                effect.targetStatus == 1,
+                          )
+                          ? 'native.ui.submit_document'
+                          : operation.effects.any(
+                              (effect) => effect.type == 'document.amend',
+                            )
+                          ? 'native.ui.amend_document'
+                          : 'native.ui.cancel_document',
+                    ),
+                  ),
+                ],
+              if (conflicted) ...[
+                const SizedBox(height: 12),
+                if (_conflictRefreshError != null)
+                  Text(
+                    _conflictRefreshError!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                if (record.conflictValues == null)
+                  FilledButton.icon(
+                    onPressed: _refreshingConflict
+                        ? null
+                        : _refreshConflictSnapshot,
+                    icon: _refreshingConflict
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.sync),
+                    label: Text(
+                      _refreshingConflict
+                          ? 'Fetching Host version…'
+                          : 'Fetch latest Host version',
+                    ),
+                  )
+                else ...[
+                  Text(
+                    context.ventioText(
+                      'native.ui.host_snapshot_revision',
+                      params: {'revision': record.conflictRevision},
+                    ),
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: _refreshingConflict
+                        ? null
+                        : _refreshConflictSnapshot,
+                    icon: const Icon(Icons.refresh),
+                    label: const VentioText('native.ui.refresh_host_version'),
+                  ),
+                  FilledButton.icon(
+                    onPressed: _reviewConflict,
+                    icon: const Icon(Icons.compare_arrows),
+                    label: const VentioText(
+                      'native.ui.review_and_resolve_conflict',
+                    ),
+                  ),
+                ],
+              ],
+              const SizedBox(height: 16),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final field in _detailFields) ...[
+                        Text(
+                          context.extensionMetadataText(
+                            field.labelKey,
+                            field.label,
+                          ),
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                        const SizedBox(height: 4),
+                        SelectableText(
+                          runtimeDisplayValue(
+                            context,
+                            field,
+                            record.values[field.name],
+                          ),
+                        ),
+                        const Divider(height: 24),
+                      ],
+                      Text(
+                        context.ventioText(
+                          'native.ui.local_host_revision',
+                          params: {
+                            'localRevision': record.revision,
+                            'hostRevision': record.hostRevision ?? 'none',
+                            'syncState': record.syncState,
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (_relationshipsLoading) const LinearProgressIndicator(),
+              if (_relationshipError case final error?) Text(error),
+              for (final relationship in _relationships)
+                _relationshipCard(relationship),
+              if (_recordAttachments case final attachments?)
+                LocalRecordAttachmentsPanel(
+                  service: attachments,
+                  record: record,
+                  scope: widget.scope,
+                )
+              else if (_attachmentError != null)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text(_attachmentError!),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
