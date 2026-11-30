@@ -57,3 +57,15 @@ No runtime verification, acceptance credit, merge, or new product scope authoriz
 | R003-L21 | Restrict remaining work to targeted source-reference/compatibility corrections and final ownership reconciliation; do not redo extraction. No verification, R004, merge or roadmap acceptance. | Maintain deferred verification policy and avoid repetitive refactoring. | Binding |
 
 Source-only targeted review, not exhaustive; no compiler, analyzer, test or build was run. Existing acceptance obligations remain open.
+
+
+## R003 source acceptance and R004 entry — 2026-12-01T00:24:57+02:00
+
+| ID | Decision | Rationale | Status |
+| --- | --- | --- | --- |
+| R003-L22 | Accept R003 structural source delivery at 089eb1b20b3d0f134e8c72b40a887436672eb170 as the frozen implementation baseline for R004. | D-006 diff is limited to the three directed files; missing imports and recovery-table identifier are corrected. Earlier source maps and independent C1–C5 owners are delivered. | SOURCE_ACCEPTED / verification NOT_RUN |
+| R003-L23 | Preserve the frozen store facade, application/record APIs, transaction/auth/snapshot contracts, D-003 exceptions, and existing public types. No further R003 extraction; corrections require separately scoped Lead direction. | R004 consumers must share an exact base; source review was targeted and is not compiler/runtime proof. | Binding |
+| R003-L24 | R004-B runtime seam and R004-C attachments/recovery may be separately assigned from the frozen base. Delegate the Studio import/part/export seam exclusively to the runtime worker for its first checkpoint; keep Builder implementation on hold until that seam and private helper ownership are accepted. | A-005: existing runtime is a Dart part of extension_studio_page.dart; parallel Builder edits would collide. Attachment service/recovery paths are disjoint, with old public APIs frozen. | Binding |
+| R003-L25 | Retain all acceptance gaps including S013, S017, S020, deletion evidence; no roadmap credit, no automatic verification or merge to main. R005 integration and owner-authorized R006 remain required. | Implementation acceptance differs from runtime acceptance. | Active |
+
+R003 worker is released from further work on the frozen branch. R004 permissions are granted only through separately initialized WRMP missions. No tests, analyzers, verification checks, builds or workflows were executed by Lead. Worker report C4 table remains stale despite final delivery event; the source-based disposition above governs current status, not historical table cells.
