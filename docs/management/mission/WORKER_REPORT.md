@@ -4,15 +4,15 @@ C0 delivered and approved; D-003 acknowledged. C1–C5 work checkpoints were pus
 
 - Mission ID: R003-CENTRAL
 - Worker: Codex Cloud 1
-- Last worker update: 2026-11-30T22:51:25+02:00
-- Status: ACTIVE — D-004 corrective completion
-- Current unit: C4 independent record/numbering/relationship ownership and C5 startup composition
-- Next action: continue C4 extraction where transaction/auth boundaries are preservable; finish C3 install/update/rollback ownership; record exact unresolved boundaries if they cannot be safely extracted
+- Last worker update: 2026-11-30T22:56:06+02:00
+- Status: PAUSED — corrective implementation incomplete; exact remaining C3/C4 boundaries documented for Lead handoff
+- Current unit: final C3/C4 source-boundary handoff after C5 composition and package metadata checkpoints
+- Next action: Lead review/continuation of the still-open typed transaction ports and lifecycle/record/numbering/relationship repositories; no runtime acceptance claimed
 - Work baseline: 117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e
 - Work branch: codex/refactoring-r003
-- Local SHA: 0a4635f9c9e997cc1c944b35a4efc48b1b2fb2d1 (C5 startup composition checkpoint)
-- Remote work SHA: 0a4635f9c9e997cc1c944b35a4efc48b1b2fb2d1 (startup lock/restore/concurrent-open composition pushed)
-- Latest report head observed by worker before this update: 70337c7 (D-004 acknowledgement pushed)
+- Local SHA: 092e13b5f4836a8390e282327e9e1752496ed30a (C3/C4 remaining boundaries mapped)
+- Remote work SHA: 092e13b5f4836a8390e282327e9e1752496ed30a (all corrective checkpoints through source-boundary map pushed)
+- Latest report head observed by worker before this update: d45f141 (C4/C5 progress update pushed)
 - Verification: NOT_RUN
 
 ## Units
@@ -27,9 +27,9 @@ C0 delivered and approved; D-003 acknowledged. C1–C5 work checkpoints were pus
 
 | C1 | CORRECTIVE DELIVERED | Canonical transaction boundary at `f9f9a98`; same connection, exact queue/retry/close semantics; no verification. |
 | C2 | CORRECTIVE DELIVERED | Canonical identity/catalog modules and facade forwarding at `2f52d05`; tests NOT_RUN. |
-| C3 | CORRECTIVE ACTIVE | Independent schema validation/history and disable/uninstall owners delivered; install/activation/update/rollback transaction remains in facade pending dependent owners; NOT_RUN. |
-| C4 | CORRECTIVE ACTIVE | Canonical record DTOs and three independent read operations delivered at `414b179`; rich CRUD, numbering and relationships remain in facade library parts pending typed repository ownership; NOT_RUN. |
-| C5 | CORRECTIVE ACTIVE | Canonical store factory and `src/app/app_composition.dart` startup lifecycle delivered at `0a4635f`; widget lifecycle remains in main; NOT_RUN. |
+| C3 | INCOMPLETE | Schema validation/history and disable/uninstall owners delivered; `activate`, `installBundle`, `installLocalPackage`, `rollbackLocalExtensionUpdate`, `saveDocType` migration transaction remain in facade. Exact dependency map in `C3_LIFECYCLE_SOURCE_MAP.md`; NOT_RUN. |
+| C4 | INCOMPLETE | Canonical DTOs/read owner and package metadata repo delivered; `createRecord`, `updateRecord`, `getRecord`, `listRecords`, hierarchy, numbering and relationship owners remain incomplete. Exact transaction dependencies in `C4_RECORDS_SOURCE_MAP.md`; NOT_RUN. |
+| C5 | PARTIALLY DELIVERED | Canonical store factory and `src/app/app_composition.dart` startup composition delivered at `0a4635f`; UI widget lifecycle/routes remain in main, without redesign; restore argument test source added at `b2f3681`, NOT_RUN. |
 
 ## Directive acknowledgements (append)
 | ID | Observed SHA | Time | Disposition | Effect |
@@ -47,6 +47,8 @@ C0 delivered and approved; D-003 acknowledged. C1–C5 work checkpoints were pus
 | 2026-11-30T21:52:45+02:00 | R003-C0-I02 | OPEN / PRESERVED | S017 source/evidence discrepancy remains: current source contains migration-history checks/recording in install/update/schema-save, but integration review preserves concern about complete lifecycle parity. Map in C3/C4; do not claim acceptance. Evidence: C0 §8, integration review, assigned-baseline source. |
 | 2026-11-30T21:52:45+02:00 | R003-C0-I03 | OPEN / PRESERVED | Local record deletion evidence remains unresolved. Preserve assertions and behavior; no unrelated functional repair. Evidence: C0 §8 and integration acceptance review. |
 | 2026-11-30T21:52:45+02:00 | R003-C0-I04 | OPEN / ACCEPTANCE GAP | S020 executable startup restore and live-process lock smoke remain outstanding and are outside R003 execution. Evidence: C0 §8 and issue #13. |
+| 2026-11-30T22:56:06+02:00 | R003-D004-B01 | OPEN / DELIVERY BLOCKER | `activate`, `installBundle`, `installLocalPackage`, `rollbackLocalExtensionUpdate`, and `saveDocType` still perform cross-domain lifecycle/schema/record/numbering/relationship work in facade library. Exact minimal missing seam: executor-scoped `LocalSchemaReadPort` for effective DocType metadata (including custom fields and enabled customization overlays) plus `LocalRecordDataPort` for parent/child transforms and same-executor reads/writes, then typed numbering/relationship collaborators. Moving now without these would retain forbidden concrete coupling, duplicate SQL/overlay logic, or split existing transactions. Affected assertions: `stage025_application_installation_test.dart`, `stage028_application_updates_test.dart`, `stage029_update_rollback_test.dart`, `s010_s014_schema_migration_test.dart`, `local_transaction_safety_test.dart`; NOT_RUN. Source evidence: `C3_LIFECYCLE_SOURCE_MAP.md`. |
+| 2026-11-30T22:56:06+02:00 | R003-D004-B02 | OPEN / DELIVERY BLOCKER | `createRecord`, `updateRecord`, `getRecord`, `listRecords`, hierarchy operations, numbering allocation/reset/preview, and relationship operations remain in facade parts. Record CRUD dependencies include `_loadActiveDocType` (extension state + DocType/custom-field/customization overlay queries), child rows, hierarchy/reference validation, numbering counters, relationship links and Host/pending state. Safe move requires the typed transaction-scoped ports documented in `C4_RECORDS_SOURCE_MAP.md`; retain current same-Transaction allocation/link/parent/child writes and direct read/preview behavior. Affected assertions: `extension_store_test.dart`, `stage010_relationships_test.dart`, `stage014_numbering_test.dart`, `local_transaction_safety_test.dart`, attachment tests; NOT_RUN. |
 
 ## Activity history (append)
 | Time | Event | Result / next action |
@@ -82,3 +84,4 @@ C0 delivered: work branch `codex/refactoring-r003`, final checkpoint `5530be71e6
 | 2026-11-30T22:44:02+02:00 | C3 repository checkpoint advanced | Pushed `e003338e6c122ff597d293dae16250c0882a94e8`: schema migration-history read/validation DTO owner and independent application lifecycle repository for disable/uninstall, with facade forwarding. SQL column sets, auth-before-transaction and retry boundaries remain mapped in `C3_LIFECYCLE_SOURCE_MAP.md`. Activation and install/update/rollback remain coupled to record/schema/relationship/numbering validation and are being extracted through typed ports. Tests preserved, NOT_RUN. Latest D-004/L10–L14 still binding; report directives fetched at `3467040`. |
 | 2026-11-30T22:47:02+02:00 | D-004 directives refreshed; C4 underway | Fetched remote report head `37b6406c8c6b9474f04928d9a84e43ac39063bd8`; D-004 and L10–L14 unchanged. D-004 acknowledged above. Current work adds independent C4 record data ownership and typed schema/record transaction-scoped collaboration; verification NOT_RUN. Next: complete C4 ownership/source map and C5 composition, with sequential pushed checkpoints and separate report commits. |
 | 2026-11-30T22:51:25+02:00 | C4 record reads and C5 composition checkpoints | Pushed `414b179` with canonical record DTOs, three independent read methods, facade re-exports/forwards, and exact read SQL/gate map. Pushed `0a4635f` with typed runtime and composition owning support path, process lock, restore recovery/restore, mode, concurrent opens and ready event; `main.dart` retains diagnostics/UI binding and widget composition. Latest directives and decision log were refreshed at the checkpoint boundary; D-004/L10–L14 unchanged. No tests or verification executed. C4 rich CRUD, numbering/relationships and C3 lifecycle install/update/rollback still require independent ownership; continue within transaction-preservation constraints. |
+| 2026-11-30T22:56:06+02:00 | C4 package metadata and C3/C4 boundary handoff | Pushed `5cbf5e5` with independent package digest/seal/parse owner; old facade API retained, existing package integrity assertions preserved and NOT_RUN. Pushed `092e13b5f4836a8390e282327e9e1752496ed30a` with exact remaining C3/C4 method dependencies, SQL/data ownership, transaction/auth constraints and mapped assertions. No tests, analyzers, format checks, builds or workflows executed during D-004 corrective work. Mission remains incomplete: neutral transaction-scoped `LocalSchemaReadPort` and `LocalRecordDataPort` are not yet implemented/consumed; record CRUD, numbering, relationships, and lifecycle install/update/rollback remain in the facade. Status PAUSED for a precise Lead handoff; no R004 or merge. |
