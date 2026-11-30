@@ -6,8 +6,8 @@
 - **Completed:** Confirmed the isolated branch starts at baseline `6bcf15b59961acc90bbd3efff8f67f6a51999e55`; added and pushed the hosted Windows workflow, focused mode for the existing script, run metadata, isolated evidence/artifact collection, and a marked-commit trigger for the final run.
 - **Successful Windows checks:** Hosted toolchain preflight on Windows Server 2025 x64: PowerShell `7.6.10`, Flutter `3.44.1`, Dart `3.12.1`. Flutter SDK and pub dependency caches restored successfully. Preflight was repeated after removing an unsupported action input; final preflight emitted no configuration warnings. No application tests ran.
 - **Failed checks:** None yet.
-- **Pending:** Push checkpoint; hosted runner preflight; await corrected integration candidate; execute Native Client Windows tests, Windows SQLite and Builder integrations, Windows file-lock and offline coverage, Release build, and payload inspection once on that candidate.
-- **Blockers:** Final verification awaits the application worker's corrected integration commit. No GitHub Actions run link yet.
+- **Pending:** Await corrected integration candidate; execute Native Client Windows tests, Windows SQLite and Builder integrations, Windows file-lock and offline coverage, Release build, and payload inspection once on that candidate.
+- **Blockers:** Final verification awaits the application worker's corrected integration commit. Workflow trigger, runner, and result retrieval are available.
 - **Tested commit SHA:** No application candidate tested. Workflow preflight ran successfully on `1161dc58ea6f631923a86ef211718e33ff1901e7`; inspected baseline: `6bcf15b59961acc90bbd3efff8f67f6a51999e55`.
 - **GitHub Actions run links:** [Final workflow preflight 46328737005](https://github.com/abedkilany/Ventio/actions/runs/46328737005) — success with no configuration warnings; [preflight 46328507721](https://github.com/abedkilany/Ventio/actions/runs/46328507721) — success. Earlier run [46328215315](https://github.com/abedkilany/Ventio/actions/runs/46328215315) also succeeded and exposed the subsequently fixed unsupported cache input.
 

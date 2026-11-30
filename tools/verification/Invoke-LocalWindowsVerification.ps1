@@ -120,13 +120,22 @@ function Initialize-Evidence {
         exitCode = $null
         evidenceRoot = Get-PathLabel $script:EvidenceRoot
         toolchain = $null
-        scope = @(
-            'ventio_core contract/unit harnesses',
-            'ventio_native_client SQLite, Flutter unit and widget tests',
-            'Windows local SQLite and declarative Builder integration tests',
-            'Windows-exclusive file locking and standalone offline execution through the Native Client suite',
-            'Windows Release build and read-only payload inspection'
-        )
+        scope = if ($WindowsCloudOnly) {
+            @(
+                'ventio_native_client SQLite, Flutter unit and widget tests',
+                'Windows local SQLite and declarative Builder integration tests',
+                'Windows-exclusive file locking and standalone offline execution through the Native Client suite',
+                'Windows Release build and read-only payload inspection'
+            )
+        }
+        else {
+            @(
+                'ventio_core contract/unit harnesses',
+                'ventio_native_client SQLite, Flutter unit and widget tests',
+                'Windows local SQLite and declarative Builder integration tests',
+                'Windows Release build and read-only payload inspection'
+            )
+        }
         excludedScope = @(
             'ventio_host, ventio_host_api and ventio_postgres package suites',
             'live Host or PostgreSQL service tests',
