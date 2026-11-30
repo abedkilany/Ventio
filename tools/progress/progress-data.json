@@ -2,12 +2,12 @@
   "schema_version": 1,
   "project": "Ventio",
   "branch": "main",
-  "baseline_commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-  "snapshot_label": "Architecture mission ground — deferred and batched verification policy",
-  "updated_at": "2026-11-30T18:31:48+02:00",
+  "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
+  "snapshot_label": "R001–R002 blueprint approved; R003-C0 ready, worker not launched",
+  "updated_at": "2026-11-30T19:34:45+02:00",
   "active_stage": "013",
-  "active_task": "تثبيت السياسة المعمارية وآلية الاختبارات المجمّعة؛ التحضير لمهمة R001–R002 دون تعديل الكود أو تشغيل الاختبارات. S013 هو مرجع الفجوة المفتوحة وليس مهمة تنفيذ جارية.",
-  "next_action": "تكليف عامل Cloud Architect واحد بدراسة المصدر ووضع المخطط التفصيلي وخريطة نقل الملفات والعقود والملكية، ثم مراجعة المخطط قبل بدء إعادة الهيكلة. تبقى التزامات S013 وS020 وبقية معايير القبول مفتوحة.",
+  "active_task": "R003-C0 — تدقيق تفصيلي للعقود والمعاملات قبل نقل الكود؛ المهمة جاهزة ولم يُطلق العامل بعد.",
+  "next_action": "إطلاق عامل Cloud 1 على الفرع المحدد؛ يرفع C0 والتقرير ثم ينتظر توجيه RESUME بعد مراجعة القائد. لا تشغيل اختبارات.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -5850,6 +5850,12 @@
   ],
   "events": [
     {
+      "time": "2026-11-30T19:34:45+02:00",
+      "stage": "013",
+      "title": "اعتماد R001–R002 وتجهيز R003-C0 (دون تقدم إضافي للقدرات)",
+      "detail": "تم دمج المخطط المصحح بمرجع 117453c؛ فرع التنفيذ codex/refactoring-r003، فرع التقارير reports/r003-central بمرجع 9535915. D-002 يعلق C1–C5 لحين مراجعة C0. العامل لم يُطلق؛ لم تُشغّل اختبارات ولم تتغير حالات القدرات."
+    },
+    {
       "time": "2026-11-30T18:31:48+02:00",
       "stage": "013",
       "title": "اعتماد سياسة التطوير والتحقق المجمّع وتجهيز مرجعية إعادة الهيكلة",
@@ -8404,6 +8410,12 @@
       "stage": "013",
       "title": "إعداد مرجعية R001–R002",
       "detail": "تم إعداد ARCHITECTURE_CHARTER.md وREFACTORING_PLAN.md وتوحيد AGENTS.md وخارطة الطريق وسياسة التحقق. الأرقام الحالية تخص الأدلة السابقة ولا تمنح إعادة الهيكلة أي تقدم إضافي."
+    },
+    {
+      "time": "2026-11-30T19:34:45+02:00",
+      "stage": "013",
+      "title": "اعتماد R001–R002 وتجهيز R003-C0 (دون تقدم إضافي للقدرات)",
+      "detail": "تم دمج المخطط المصحح بمرجع 117453c؛ فرع التنفيذ codex/refactoring-r003، فرع التقارير reports/r003-central بمرجع 9535915. D-002 يعلق C1–C5 لحين مراجعة C0. العامل لم يُطلق؛ لم تُشغّل اختبارات ولم تتغير حالات القدرات."
     }
   ],
   "workers": {
@@ -8412,8 +8424,8 @@
       "status": "AVAILABLE",
       "status_tone": "info",
       "stage": "020",
-      "assignment": "Await owner-authorized acceptance batch; preserve S020 restore obligation.",
-      "current_task": "No new verification or builds during architectural planning.",
+      "assignment": "Await owner-authorized R006 acceptance batch; preserve S020.",
+      "current_task": "No tests or builds authorized.",
       "branch": "main",
       "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
       "last_activity": "2026-11-30T18:31:48+02:00",
@@ -8423,42 +8435,58 @@
     "cloud_worker": {
       "name": "Cloud 1",
       "status": "READY_NOT_LAUNCHED",
-      "status_label": "التخطيط جاهز — لم يُطلق العامل",
+      "status_label": "R003-C0 جاهز — لم يُطلق",
       "status_tone": "info",
       "stage": null,
-      "assignment": "Proposed R001–R002 architecture audit and blueprint; documentation only.",
-      "current_task": "Await separate lead assignment from the approved current main baseline.",
-      "branch": null,
-      "commit": null,
-      "last_activity": "2026-11-30T18:31:48+02:00"
+      "assignment": "R003-C0 documentation only; C1–C5 held by D-002.",
+      "current_task": "Await launch; no worker activity or acknowledgement yet.",
+      "branch": "codex/refactoring-r003",
+      "commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
+      "last_activity": null,
+      "mission_id": "R003-CENTRAL",
+      "report_branch": "reports/r003-central",
+      "report_commit": "953591506fcae06630a36ffe8984618e04731d3f",
+      "report_observed_at": "2026-11-30T19:34:45+02:00",
+      "report_worker_updated_at": null,
+      "directive_id": "D-002",
+      "directive_ack": "UNKNOWN — awaiting worker",
+      "report_status": "NOT_STARTED (lead initialized)",
+      "report_open_issues": null,
+      "report_resolved_issues": null,
+      "report_urls": {
+        "mission": "https://github.com/abedkilany/Ventio/blob/reports/r003-central/docs/management/mission/MISSION.md",
+        "directives": "https://github.com/abedkilany/Ventio/blob/reports/r003-central/docs/management/mission/LEAD_DIRECTIVES.md",
+        "report": "https://github.com/abedkilany/Ventio/blob/reports/r003-central/docs/management/mission/WORKER_REPORT.md",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/reports/r003-central/docs/management/mission/DECISION_LOG.md"
+      }
     },
     "chatgpt_worker": {
       "name": "ChatGPT — Project Lead",
       "status": "ACTIVE",
       "status_tone": "info",
-      "status_label": "تأسيس المرجعية المعمارية",
-      "stage": "013",
-      "assignment": "Architecture mission ground and authoritative deferred/batched verification policy.",
-      "current_task": "Prepare documentation-only planning mission; preserve all outstanding acceptance obligations.",
+      "status_label": "اعتماد المخطط وتجهيز المهمة",
+      "stage": null,
+      "assignment": "R001–R002 accepted for planning; R003-C0 review gate",
+      "current_task": "Prepared report and work branches; next review C0 before RESUME.",
       "branch": "main",
-      "commit": "867c6c02ad9417c54d44501bd46f23138961fa05",
-      "planned_base": "9c72b69a749fc5ed9260b18c918bb9a6a512af1b",
-      "last_activity": "2026-11-30T18:31:48+02:00",
-      "dependencies": "Architecture blueprint approval before R003; no new stage implementation during planning.",
+      "commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
+      "planned_base": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
+      "last_activity": "2026-11-30T19:34:45+02:00",
+      "dependencies": "C0 approval before C1–C5; R004 waits for R003 and shared seam freeze.",
       "acceptance_criteria": [],
-      "observed_head": "867c6c02ad9417c54d44501bd46f23138961fa05",
-      "commit_observed_at": "2026-11-30T18:31:48+02:00"
+      "observed_head": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
+      "commit_observed_at": "2026-11-30T19:34:45+02:00"
     },
     "cloud2": {
       "name": "Cloud 2",
       "status": "PAUSED",
       "status_tone": "info",
       "stage": null,
-      "assignment": "No parallel refactoring until approved blueprint and stable shared contracts.",
+      "assignment": "No R004 assignment; wait for R003 and stable contracts.",
       "current_task": "Not launched; wait for R003 and ownership map.",
       "last_activity": "2026-11-29T16:40:00.055+02:00",
       "branch": null,
-      "status_label": "مؤجل حتى تثبيت حدود الوحدات",
+      "status_label": "مؤجل حتى دمج R003",
       "commit": null
     }
   },
@@ -8633,8 +8661,8 @@
     "local_branch": null,
     "local_commit": null,
     "remote_checkpoint_commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-    "status": "POLICY_BASELINE_OBSERVED",
-    "remote_main_commit": "867c6c02ad9417c54d44501bd46f23138961fa05",
+    "status": "ARCHITECTURE_BASELINE_OBSERVED",
+    "remote_main_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
     "pushed_at": "2026-11-30T17:01:09+02:00"
   }
 }

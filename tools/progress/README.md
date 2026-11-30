@@ -26,7 +26,7 @@ The source package's imported snapshot was superseded by the Stage 000 closeout 
 
 ## Worker monitoring (WRMP)
 
-The lead reads each active mission's separate report branch using the [worker reporting protocol](../../docs/management/WORKER_REPORTING_PROTOCOL.md). Keep the mission/report branch URL, latest observed report commit/time, current unit, directive acknowledgement, open/resolved issues and next action in the worker record and activity history. Distinguish worker-reported delivery from centrally verified acceptance. Unknown or stale reports are not inferred progress. The central dashboard remains offline; remote collection is a lead operation, not automatic page refresh. Workers do not edit central files.
+The lead reads each active mission's separate report branch using the [worker reporting protocol](../../docs/management/WORKER_REPORTING_PROTOCOL.md). Keep the mission/report branch URL, latest observed report commit/time, current unit, directive acknowledgement, open/resolved issues and next action in the worker record and activity history. Distinguish worker-reported delivery from centrally verified acceptance. Unknown or stale reports are not inferred progress. The central dashboard remains offline; remote collection is a lead operation, not automatic page refresh. Workers do not edit central files. The worker card displays the saved WRMP mission/report status, last observed report SHA/time, directive acknowledgement, issue counts (unknown when unreported), and links to the four remote mission files. Links require connectivity only when opened; the dashboard itself remains offline.
 
 ## Language boundary
 
