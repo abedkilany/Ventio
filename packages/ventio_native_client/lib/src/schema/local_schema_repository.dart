@@ -347,6 +347,16 @@ class LocalSchemaRepository implements LocalSchemaReadPort {
     }
   }
 
+  @override
+  void requireOperation(DocTypeDefinition definition, String operation) {
+    if (!definition.operations.contains(operation)) {
+      throw ExtensionStoreException(
+        'OPERATION_NOT_DECLARED',
+        'The ${definition.name} DocType does not declare the $operation operation.',
+      );
+    }
+  }
+
   void validateNonDestructiveUpgrade(
     DocTypeDefinition previous,
     DocTypeDefinition next,

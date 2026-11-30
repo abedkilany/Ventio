@@ -52,6 +52,12 @@ Current port signatures include attachment-active/read-unqueue/count projections
 
 The old `_countUsingExecutor` defect is fixed: public `countRecords` keeps `ensureOpen` and `platform.records.read` before calling `withDatabaseExecutor`, then invokes `countUsingExecutor` with that callback's `DatabaseExecutor`. Removal-impact counts still pass their original transaction executor through the existing static helper.
 
+### D-005.4 numbering owner
+
+`src/records/local_numbering_repository.dart` is now an independent `LocalNumberingRepository implements LocalNumberingPort`, wired once by the facade with the shared transaction boundary, identity permission port, schema-read port and existing clock. The former numbering part was removed; the public `resetDocumentNumberSequence` and `previewDocumentNumber` facade signatures forward to this port. Existing `activate`, schema migration/update and delete flows call typed `validateNumberingHistory`, `validateExistingNumberingRecords`, and `reclaimLatestDeletedNumber` with their original executor/transaction; createRecord passes the same record transaction to `allocateNumber`.
+
+SQL/behavior retained: workspace lookup selects `workspace_id` by `singleton = 1`; counter identity includes workspace/module/DocType/series/scope/period and its configuration fingerprint. Existing-record checks select `record_id,organization_id,company_id,branch_id,data_json` for module/DocType and nondeleted rows. Allocation performs history/config/candidate reads, then exactly one insert with `ConflictAlgorithm.abort` or counter `next_value` update; all occur in the record's existing transaction. Delete reclaim checks same-scope rows and performs conditional counter rewind in the supplied delete transaction. Public reset retains `platform.records.update` before the retrying write transaction and rejects any extant records. Preview retains `platform.extensions.read`, scope validation, direct executor query, and no counter mutation. Existing `stage014_numbering_test.dart` assertions for rollback allocation, reset, occupied candidates and nonconsuming preview are preserved and `NOT_RUN`.
+
 ## D-004 remaining C4 ownership dependencies
 
 | Required owner/operations | Exact current coupling | Safe transaction/authorization rule | Mapped assertions |

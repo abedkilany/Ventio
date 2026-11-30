@@ -16,19 +16,58 @@ class LocalRecordRepository implements LocalRecordDataPort {
     required LocalIdentityStorePort identity,
     required LocalIdentityGenerationPort identityIds,
     required LocalSchemaReadPort schema,
+    required bool enforceLocalIdentity,
   }) : _transactions = transactions,
        _identity = identity,
        _identityIds = identityIds,
-       _schema = schema;
+       _schema = schema,
+       _enforceLocalIdentity = enforceLocalIdentity;
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalIdentityStorePort _identity;
   final LocalIdentityGenerationPort _identityIds;
   final LocalSchemaReadPort _schema;
+  final bool _enforceLocalIdentity;
 
   @override
   LocalExtensionRecord decodeRecordRow(Map<String, Object?> row) =>
       LocalExtensionRecord.fromRow(row);
+
+  @override
+  Future<LocalExtensionRecord?> getRecord({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+  }) async {
+    _transactions.ensureOpen();
+    _identity.requireLocalPermission('platform.records.read');
+    scope.validate();
+    return _transactions.withDatabaseExecutor((database) async {
+      final definition = DocTypeDefinition.fromJson(
+        await _schema.loadActiveDocType(database, moduleId, docTypeName),
+      );
+      _schema.requireOperation(definition, 'read');
+      final rows = await database.query(
+        _recordsTable,
+        where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+          AND organization_id = ? AND company_id = ?
+          AND branch_id = ? AND is_deleted = 0
+          ${_enforceLocalIdentity ? "AND authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL" : ''}''',
+        whereArgs: [
+          recordId,
+          moduleId,
+          docTypeName,
+          scope.organizationId,
+          scope.companyId,
+          scope.branchId,
+        ],
+        limit: 1,
+      );
+      if (rows.isEmpty) return null;
+      return decodeRecordRow(rows.single);
+    });
+  }
 
   @override
   Map<String, dynamic> assignChildRowIdentities(

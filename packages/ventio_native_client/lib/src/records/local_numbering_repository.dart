@@ -1,4 +1,15 @@
-part of '../local_extension_store.dart';
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:sqflite_common/sqlite_api.dart';
+import 'package:ventio_core/ventio_core.dart';
+
+import '../identity/local_identity_repository.dart';
+import '../local_data/local_store_contracts.dart';
+import '../records/local_record_models.dart';
+
+const localNumberingCountersTableName = 'local_numbering_counters';
+const _recordsTable = localRecordsTableName;
 
 String _numberingScopeKey(DocumentNamingSeries series, RecordScope scope) =>
     switch (series.scope) {
@@ -79,15 +90,31 @@ Future<int> _selectAvailableNumber(
   return candidate;
 }
 
-extension LocalNumbering on LocalExtensionStore {
-  Future<void> _validateNumberingHistory(
+class LocalNumberingRepository implements LocalNumberingPort {
+  const LocalNumberingRepository({
+    required LocalStoreTransactionBoundary transactions,
+    required LocalIdentityStorePort identity,
+    required LocalSchemaReadPort schema,
+    required DateTime Function() clock,
+  }) : _transactions = transactions,
+       _identity = identity,
+       _schema = schema,
+       _clock = clock;
+
+  final LocalStoreTransactionBoundary _transactions;
+  final LocalIdentityStorePort _identity;
+  final LocalSchemaReadPort _schema;
+  final DateTime Function() _clock;
+
+  @override
+  Future<void> validateNumberingHistory(
     DatabaseExecutor executor, {
     required DocumentNamingSeries series,
     required String moduleId,
     required String docTypeName,
   }) async {
     final workspaceRows = await executor.query(
-      _localWorkspaceTable,
+      localWorkspaceTableName,
       columns: const ['workspace_id'],
       where: 'singleton = 1',
       limit: 1,
@@ -96,7 +123,7 @@ extension LocalNumbering on LocalExtensionStore {
         ? 'uninitialized-workspace'
         : workspaceRows.single['workspace_id']! as String;
     final rows = await executor.query(
-      _localNumberingTable,
+      localNumberingCountersTableName,
       columns: const ['config_fingerprint'],
       where: 'workspace_id = ? AND module_id = ? AND doctype_name = ?',
       whereArgs: [workspaceId, moduleId, docTypeName],
@@ -111,7 +138,8 @@ extension LocalNumbering on LocalExtensionStore {
     }
   }
 
-  Future<void> _validateExistingNumberingRecords(
+  @override
+  Future<void> validateExistingNumberingRecords(
     DatabaseExecutor executor,
     DocTypeDefinition definition,
   ) async {
@@ -151,7 +179,8 @@ extension LocalNumbering on LocalExtensionStore {
     }
   }
 
-  Future<void> _reclaimLatestDeletedNumber(
+  @override
+  Future<void> reclaimLatestDeletedNumber(
     Transaction transaction, {
     required DocumentNamingSeries series,
     required String moduleId,
@@ -168,7 +197,7 @@ extension LocalNumbering on LocalExtensionStore {
       deletedRow['created_at_utc']! as String,
     ).toUtc();
     final workspaceRows = await transaction.query(
-      _localWorkspaceTable,
+      localWorkspaceTableName,
       columns: const ['workspace_id'],
       where: 'singleton = 1',
       limit: 1,
@@ -179,7 +208,7 @@ extension LocalNumbering on LocalExtensionStore {
     final scopeKey = _numberingScopeKey(series, scope);
     final periodKey = _numberingPeriodKey(series, createdAt);
     final counterRows = await transaction.query(
-      _localNumberingTable,
+      localNumberingCountersTableName,
       where: '''workspace_id = ? AND module_id = ? AND doctype_name = ?
         AND series_id = ? AND scope_key = ? AND period_key = ?''',
       whereArgs: [
@@ -227,7 +256,7 @@ extension LocalNumbering on LocalExtensionStore {
       if (other is Map && other[series.field] == data[series.field]) return;
     }
     await transaction.update(
-      _localNumberingTable,
+      localNumberingCountersTableName,
       {'next_value': latestValue},
       where: '''workspace_id = ? AND module_id = ? AND doctype_name = ?
         AND series_id = ? AND scope_key = ? AND period_key = ?
@@ -246,14 +275,15 @@ extension LocalNumbering on LocalExtensionStore {
 
   /// Resets a sequence only before any record of that DocType exists. This
   /// prevents an operator reset from reissuing a previously assigned number.
+  @override
   Future<void> resetDocumentNumberSequence({
     required String moduleId,
     required String docTypeName,
   }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.records.update');
-    await _runLocalWriteTransaction((transaction) async {
-      final metadata = await _schemaReads.loadActiveDocType(
+    _transactions.ensureOpen();
+    _identity.requireLocalPermission('platform.records.update');
+    await _transactions.runRetryingWrite((transaction) async {
+      final metadata = await _schema.loadActiveDocType(
         transaction,
         moduleId,
         docTypeName,
@@ -274,7 +304,7 @@ extension LocalNumbering on LocalExtensionStore {
         );
       }
       final workspaceRows = await transaction.query(
-        _localWorkspaceTable,
+        localWorkspaceTableName,
         columns: const ['workspace_id'],
         where: 'singleton = 1',
         limit: 1,
@@ -283,7 +313,7 @@ extension LocalNumbering on LocalExtensionStore {
           ? 'uninitialized-workspace'
           : workspaceRows.single['workspace_id']! as String;
       await transaction.delete(
-        _localNumberingTable,
+        localNumberingCountersTableName,
         where:
             'workspace_id = ? AND module_id = ? AND doctype_name = ? AND series_id = ?',
         whereArgs: [workspaceId, moduleId, docTypeName, series.seriesId],
@@ -291,7 +321,8 @@ extension LocalNumbering on LocalExtensionStore {
     });
   }
 
-  Future<String> _allocateNumber(
+  @override
+  Future<String> allocateNumber(
     Transaction transaction, {
     required DocumentNamingSeries series,
     required String moduleId,
@@ -300,7 +331,7 @@ extension LocalNumbering on LocalExtensionStore {
     required DateTime at,
   }) async {
     final workspaceRows = await transaction.query(
-      _localWorkspaceTable,
+      localWorkspaceTableName,
       columns: const ['workspace_id'],
       where: 'singleton = 1',
       limit: 1,
@@ -315,7 +346,7 @@ extension LocalNumbering on LocalExtensionStore {
     final periodKey = _numberingPeriodKey(series, at.toUtc());
     final fingerprint = _numberingFingerprint(series);
     final configuredRows = await transaction.query(
-      _localNumberingTable,
+      localNumberingCountersTableName,
       columns: const ['config_fingerprint'],
       where: 'workspace_id = ? AND module_id = ? AND doctype_name = ?',
       whereArgs: [workspaceId, moduleId, docTypeName],
@@ -337,13 +368,13 @@ extension LocalNumbering on LocalExtensionStore {
       periodKey,
     ];
     final rows = await transaction.query(
-      _localNumberingTable,
+      localNumberingCountersTableName,
       where: identity,
       whereArgs: args,
       limit: 1,
     );
     var number = rows.isEmpty ? 1 : rows.single['next_value']! as int;
-    await _validateNumberingHistory(
+    await validateNumberingHistory(
       transaction,
       series: series,
       moduleId: moduleId,
@@ -366,7 +397,7 @@ extension LocalNumbering on LocalExtensionStore {
       );
     }
     if (rows.isEmpty) {
-      await transaction.insert(_localNumberingTable, {
+      await transaction.insert(localNumberingCountersTableName, {
         'workspace_id': workspaceId,
         'module_id': moduleId,
         'doctype_name': docTypeName,
@@ -378,7 +409,7 @@ extension LocalNumbering on LocalExtensionStore {
       }, conflictAlgorithm: ConflictAlgorithm.abort);
     } else {
       await transaction.update(
-        _localNumberingTable,
+        localNumberingCountersTableName,
         {'next_value': number + 1},
         where: identity,
         whereArgs: args,
@@ -396,7 +427,7 @@ extension LocalNumbering on LocalExtensionStore {
     required DateTime at,
   }) async {
     final workspaceRows = await executor.query(
-      _localWorkspaceTable,
+      localWorkspaceTableName,
       columns: const ['workspace_id'],
       where: 'singleton = 1',
       limit: 1,
@@ -404,14 +435,14 @@ extension LocalNumbering on LocalExtensionStore {
     final workspaceId = workspaceRows.isEmpty
         ? 'uninitialized-workspace'
         : workspaceRows.single['workspace_id']! as String;
-    await _validateNumberingHistory(
+    await validateNumberingHistory(
       executor,
       series: series,
       moduleId: moduleId,
       docTypeName: docTypeName,
     );
     final rows = await executor.query(
-      _localNumberingTable,
+      localNumberingCountersTableName,
       columns: const ['next_value', 'config_fingerprint'],
       where: '''workspace_id = ? AND module_id = ? AND doctype_name = ?
         AND series_id = ? AND scope_key = ? AND period_key = ?''',
@@ -444,27 +475,34 @@ extension LocalNumbering on LocalExtensionStore {
   }
 
   /// Shows the next local number without advancing its persistent counter.
+  @override
   Future<String?> previewDocumentNumber({
     required String moduleId,
     required String docTypeName,
     required RecordScope scope,
     DateTime? at,
   }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
+    _transactions.ensureOpen();
+    _identity.requireLocalPermission('platform.extensions.read');
     scope.validate();
-    final metadata = await _schemaReads.loadActiveDocType(_database, moduleId, docTypeName);
-    final series = DocTypeDefinition.fromJson(metadata).namingSeries;
-    if (series == null) return null;
-    final now = (at ?? _clock()).toUtc();
-    final next = await _peekNumber(
-      _database,
-      series: series,
-      moduleId: moduleId,
-      docTypeName: docTypeName,
-      scope: scope,
-      at: now,
-    );
-    return series.formatNumber(next, date: now);
+    return _transactions.withDatabaseExecutor((executor) async {
+      final metadata = await _schema.loadActiveDocType(
+        executor,
+        moduleId,
+        docTypeName,
+      );
+      final series = DocTypeDefinition.fromJson(metadata).namingSeries;
+      if (series == null) return null;
+      final now = (at ?? _clock()).toUtc();
+      final next = await _peekNumber(
+        executor,
+        series: series,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        scope: scope,
+        at: now,
+      );
+      return series.formatNumber(next, date: now);
+    });
   }
 }

@@ -19,6 +19,7 @@ import '../schema/schema_models.dart';
 import '../schema/local_schema_repository.dart';
 import '../records/local_record_models.dart';
 import '../records/local_record_repository.dart';
+import '../records/local_numbering_repository.dart';
 export '../local_data/local_store_contracts.dart' show ExtensionStoreException;
 export '../identity/local_identity_repository.dart' show LocalWorkspaceInfo, LocalWorkspaceSession;
 export '../applications/local_extension.dart' show ExtensionState, LocalExtension;
@@ -32,7 +33,6 @@ part 'local_data/local_store_records.part.dart';
 part 'parts/extension_store_validation.part.dart';
 part 'parts/extension_store_constraints.part.dart';
 part 'local_data/extension_store_relationships.part.dart';
-part 'local_data/local_numbering.part.dart';
 
 const _extensionsTable = localExtensionsTableName;
 const _docTypesTable = localDocTypesTableName;
@@ -43,7 +43,7 @@ const _hostRecordDenialsTable = 'local_host_record_read_denials';
 const _hostFieldPermissionsTable = 'local_host_field_permissions';
 const _localWorkspaceTable = localWorkspaceTableName;
 const _localUsersTable = localUsersTableName;
-const _localNumberingTable = 'local_numbering_counters';
+const _localNumberingTable = localNumberingCountersTableName;
 const _schemaMigrationHistoryTable = localSchemaMigrationHistoryTableName;
 const _extensionVersionsTable = 'local_extension_versions';
 const _updateRecoveryTable = 'local_extension_update_recovery_points';
@@ -248,6 +248,12 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       identity: _identity,
     );
     _schemaReads = _schema;
+    _numbering = LocalNumberingRepository(
+      transactions: _transactions,
+      identity: _identity,
+      schema: _schemaReads,
+      clock: clock,
+    );
     _lifecycle = LocalApplicationLifecycleRepository(
       transactions: _transactions,
       identity: _identity,
@@ -259,6 +265,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       identity: _identity,
       identityIds: _identity,
       schema: _schemaReads,
+      enforceLocalIdentity: enforceLocalIdentity,
     );
   }
 
@@ -273,6 +280,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   late final LocalApplicationLifecycleRepository _lifecycle;
   late final LocalSchemaRepository _schema;
   late final LocalSchemaReadPort _schemaReads;
+  late final LocalNumberingPort _numbering;
   late final LocalRecordDataPort _recordData;
   final LocalPackageMetadataRepository _packageMetadata =
       const LocalPackageMetadataRepository();
@@ -385,6 +393,38 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   }) => _recordData.listUnqueuedRecords(scope: scope, limit: limit);
 
   Future<int> countRecords(String moduleId) => _recordData.countRecords(moduleId);
+
+  Future<LocalExtensionRecord?> getRecord({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+  }) => _recordData.getRecord(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    recordId: recordId,
+    scope: scope,
+  );
+
+  Future<void> resetDocumentNumberSequence({
+    required String moduleId,
+    required String docTypeName,
+  }) => _numbering.resetDocumentNumberSequence(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+  );
+
+  Future<String?> previewDocumentNumber({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    DateTime? at,
+  }) => _numbering.previewDocumentNumber(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    scope: scope,
+    at: at,
+  );
 
   Future<Map<String, dynamic>> exportLocalPackage(String moduleId) async =>
       _packageMetadata.seal(await exportBundle(moduleId));
@@ -2753,13 +2793,13 @@ class LocalExtensionStore implements LocalIdentityStorePort {
         await _validateExistingUniqueConstraints(transaction, definition);
         await _validateStoredHierarchyGraph(transaction, definition);
         if (definition.namingSeries != null) {
-          await _validateNumberingHistory(
+          await _numbering.validateNumberingHistory(
             transaction,
             series: definition.namingSeries!,
             moduleId: definition.moduleId,
             docTypeName: definition.name,
           );
-          await _validateExistingNumberingRecords(transaction, definition);
+          await _numbering.validateExistingNumberingRecords(transaction, definition);
         }
       }
       await transaction.update(
@@ -3235,7 +3275,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
           limit: 1,
         );
         if (rows.isNotEmpty) {
-          await _reclaimLatestDeletedNumber(
+          await _numbering.reclaimLatestDeletedNumber(
             transaction,
             series: namingSeries!,
             moduleId: moduleId,

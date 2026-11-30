@@ -44,7 +44,7 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
         docTypeName,
       );
       final definition = DocTypeDefinition.fromJson(metadata);
-      _requireOperation(definition, 'create');
+      _schemaReads.requireOperation(definition, 'create');
       final creationTime = _clock();
       var storedValues = definition.applyDefaults(values, now: creationTime);
       if (enforceLocalIdentity) {
@@ -65,7 +65,7 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
       final namingSeries = definition.namingSeries;
       if (namingSeries != null) {
         storedValues[namingSeries.field] = enforceLocalIdentity
-            ? await _allocateNumber(
+            ? await _numbering.allocateNumber(
                 transaction,
                 series: namingSeries,
                 moduleId: moduleId,
@@ -175,7 +175,7 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
       final definition = DocTypeDefinition.fromJson(
         await _schemaReads.loadActiveDocType(transaction, moduleId, docTypeName),
       );
-      _requireOperation(definition, 'update');
+      _schemaReads.requireOperation(definition, 'update');
       final rows = await transaction.query(
         _recordsTable,
         where: '''record_id = ? AND module_id = ? AND doctype_name = ?
@@ -355,39 +355,6 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
 
 
 
-  Future<LocalExtensionRecord?> getRecord({
-    required String moduleId,
-    required String docTypeName,
-    required String recordId,
-    required RecordScope scope,
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.records.read');
-    scope.validate();
-    final definition = DocTypeDefinition.fromJson(
-      await _schemaReads.loadActiveDocType(_database, moduleId, docTypeName),
-    );
-    _requireOperation(definition, 'read');
-    final rows = await _database.query(
-      _recordsTable,
-      where: '''record_id = ? AND module_id = ? AND doctype_name = ?
-        AND organization_id = ? AND company_id = ?
-        AND branch_id = ? AND is_deleted = 0
-        ${enforceLocalIdentity ? "AND authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL" : ''}''',
-      whereArgs: [
-        recordId,
-        moduleId,
-        docTypeName,
-        scope.organizationId,
-        scope.companyId,
-        scope.branchId,
-      ],
-      limit: 1,
-    );
-    if (rows.isEmpty) return null;
-    return _recordData.decodeRecordRow(rows.single);
-  }
-
   /// Used by the attachment cleanup journal after a record has been
   /// soft-deleted. Record IDs are globally unique in this database; the exact
   /// module and DocType must also match before any attachment scope is pruned.
@@ -432,7 +399,7 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
     final definition = DocTypeDefinition.fromJson(
       await _schemaReads.loadActiveDocType(_database, moduleId, docTypeName),
     );
-    _requireOperation(definition, 'read');
+    _schemaReads.requireOperation(definition, 'read');
     final fieldNames = definition.fields.map((field) => field.name).toSet();
     final accessibleFields =
         readableFields ??
@@ -563,15 +530,6 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
       limit: limit,
     );
     return List.unmodifiable(rows.map(_recordData.decodeRecordRow));
-  }
-
-  void _requireOperation(DocTypeDefinition definition, String operation) {
-    if (!definition.operations.contains(operation)) {
-      throw ExtensionStoreException(
-        'OPERATION_NOT_DECLARED',
-        'The ${definition.name} DocType does not declare the $operation operation.',
-      );
-    }
   }
 
   Future<void> _validateReferences(
@@ -756,7 +714,7 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
     final definition = DocTypeDefinition.fromJson(
       await _schemaReads.loadActiveDocType(_database, moduleId, docTypeName),
     );
-    _requireOperation(definition, 'read');
+    _schemaReads.requireOperation(definition, 'read');
     final hierarchy = definition.hierarchy;
     if (hierarchy == null) {
       throw const ExtensionStoreException(
@@ -859,7 +817,7 @@ extension _LocalStoreRecordOperations on LocalExtensionStore {
     final definition = DocTypeDefinition.fromJson(
       await _schemaReads.loadActiveDocType(_database, moduleId, docTypeName),
     );
-    _requireOperation(definition, 'read');
+    _schemaReads.requireOperation(definition, 'read');
     final hierarchy = definition.hierarchy;
     if (hierarchy == null) {
       throw const ExtensionStoreException(

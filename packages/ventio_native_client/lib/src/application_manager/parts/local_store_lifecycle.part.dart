@@ -1130,13 +1130,13 @@ extension _LocalStoreLifecycleOperations on LocalExtensionStore {
     _validateDefinition(nextDefinition);
 
     if (nextDefinition.namingSeries != null) {
-      await _validateNumberingHistory(
+      await _numbering.validateNumberingHistory(
         transaction,
         series: nextDefinition.namingSeries!,
         moduleId: moduleId,
         docTypeName: definition.name,
       );
-      await _validateExistingNumberingRecords(transaction, nextDefinition);
+      await _numbering.validateExistingNumberingRecords(transaction, nextDefinition);
       if (previousBaseJson != null) {
         final previousSeries = DocTypeDefinition.fromJson(
           previousBaseJson,

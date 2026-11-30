@@ -2,6 +2,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../records/local_record_models.dart';
+import '../records/local_relationship_models.dart';
 
 /// Internal transaction boundary shared by local persistence collaborators.
 /// Executor and transaction values are valid only for the duration of the
@@ -36,6 +37,8 @@ abstract interface class LocalSchemaReadPort {
     String docTypeName,
   );
 
+  void requireOperation(DocTypeDefinition definition, String operation);
+
   void validatePayload(
     DocTypeDefinition definition,
     Map<String, dynamic> values, {
@@ -52,6 +55,13 @@ abstract interface class LocalSchemaReadPort {
 /// Executor-scoped raw and typed record-data operations used by lifecycle
 /// transactions. No method opens, commits or retains a transaction.
 abstract interface class LocalRecordDataPort {
+  Future<LocalExtensionRecord?> getRecord({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+  });
+
   Future<bool> hasActiveLocalRecordForAttachments({
     required String moduleId,
     required String docTypeName,
@@ -78,6 +88,111 @@ abstract interface class LocalRecordDataPort {
     required DocTypeDefinition previousDefinition,
     required DocTypeDefinition nextDefinition,
     required String now,
+  });
+}
+
+/// Numbering operations that may run either inside a caller-owned transaction
+/// or, for preview, through the existing direct-read executor.
+abstract interface class LocalNumberingPort {
+  Future<void> validateNumberingHistory(
+    DatabaseExecutor executor, {
+    required DocumentNamingSeries series,
+    required String moduleId,
+    required String docTypeName,
+  });
+
+  Future<void> validateExistingNumberingRecords(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+  );
+
+  Future<void> reclaimLatestDeletedNumber(
+    Transaction transaction, {
+    required DocumentNamingSeries series,
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    required Map<String, Object?> deletedRow,
+    required String recordId,
+  });
+
+  Future<void> resetDocumentNumberSequence({
+    required String moduleId,
+    required String docTypeName,
+  });
+
+  Future<String> allocateNumber(
+    Transaction transaction, {
+    required DocumentNamingSeries series,
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    required DateTime at,
+  });
+
+  Future<String?> previewDocumentNumber({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    DateTime? at,
+  });
+}
+
+abstract interface class LocalRelationshipPort {
+  Future<void> validateRelationshipChanges(
+    DatabaseExecutor executor, {
+    required String moduleId,
+    required String sourceDocType,
+    required Map<String, dynamic> previousMetadata,
+    required Map<String, dynamic> nextMetadata,
+  });
+
+  void validateRelationshipDeclarations(
+    Map<String, dynamic> metadata,
+    Set<String> knownDocTypes,
+  );
+
+  List<LocalRelationshipDefinition> relationshipsFromMetadata(
+    Map<String, dynamic> metadata,
+  );
+
+  Future<List<LocalRelationshipDefinition>> listLocalRelationships({
+    required String moduleId,
+    required String sourceDocType,
+  });
+
+  Future<void> addRelationshipLink({
+    required String moduleId,
+    required String sourceDocType,
+    required String relationshipId,
+    required String sourceRecordId,
+    required String targetRecordId,
+    required RecordScope scope,
+  });
+
+  Future<List<LocalExtensionRecord>> getRelationshipTargets({
+    required String moduleId,
+    required String sourceDocType,
+    required String relationshipId,
+    required String sourceRecordId,
+    required RecordScope scope,
+  });
+
+  Future<void> removeRelationshipLink({
+    required String moduleId,
+    required String sourceDocType,
+    required String relationshipId,
+    required String sourceRecordId,
+    required String targetRecordId,
+    required RecordScope scope,
+  });
+
+  Future<void> applyRelationshipDeletePolicies(
+    Transaction transaction, {
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
   });
 }
 
