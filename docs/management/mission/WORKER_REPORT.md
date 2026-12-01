@@ -1,52 +1,55 @@
 # R006 worker report
 
 - Mission ID / worker: R006 — integrated refactor acceptance / Codex worker
-- Last update: 2026-12-01T12:46:54+02:00
+- Last update: 2026-12-01T12:56:29+02:00
 - Status: ACTIVE
-- Current unit / next action: Review analyzer retry 46629960576 on exact repair SHA cadc3ded551d7d189827f34c2483b43578d2555a; if clean, run format-check and targeted Windows selectors. If errors remain, address only reported issues.
-- Baseline / work branch / local SHA / remote SHA: frozen candidate `lead/refactoring-r006-candidate` = 82980c3ad62757fd4a16adc04d9993970c5a3d5b / repair branch `lead/refactoring-r006-repairs` = cadc3ded551d7d189827f34c2483b43578d2555a
-- Latest report head observed: fa33159a91f3220c69b41284cf75067249b99654
-- Verification: Initial B1–B3 failed as reported; first focused analyzer retest failed on 3 remaining issues; second analyzer retest in progress. B4 blocked (no Windows desktop/process environment).
+- Current unit / next action: Monitor analyzer run 46631547936 on repair SHA 752584be656134a0afee4f6cba892c65adb52795. If clean, run focused Windows selectors B2/B3 on the repaired source, then final consolidated B1–B3 once on the stable repair SHA.
+- Baseline / work branch / local SHA / remote SHA: frozen candidate `lead/refactoring-r006-candidate` = 82980c3ad62757fd4a16adc04d9993970c5a3d5b / repair branch `lead/refactoring-r006-repairs` = 752584be656134a0afee4f6cba892c65adb52795
+- Latest report head observed: b0cbc449710ceb45b83db8f2535e8acb3c9002d6
+- Verification: Initial B1–B3 failed. Focused analyzer runs 46629183592 and 46629960576 failed on source errors; run 46630922724 had no errors but two residual unused-shown-member warnings; latest retest 46631547936 is queued. Dart format check on current formatted workspace reported 202 files, 0 changed; see command below.
 
 ## Units
 | Unit | Status | Evidence / local or pushed |
 | --- | --- | --- |
-| D-001 authorization and baseline | COMPLETE | D-001 acknowledged; initial candidate SHA frozen and untouched |
-| B1 full-regression | FAILED | [46626197543](https://github.com/abedkilany/Ventio/actions/runs/46626197543), candidate SHA; artifact 15476995443. Windows x64 / Flutter 3.44.1 / Dart 3.12.1. Aggregate 118 pass/3 fail/0 skip; Core 87/87 and Wave2 contracts 31/31 pass; Native formatter/analyzer/source compile failed; full Native test command also hit a sqlite3 DLL hash mismatch before meaningful tests. |
-| B2 attachments selector | FAILED | [46627466528](https://github.com/abedkilany/Ventio/actions/runs/46627466528), candidate SHA, artifact 15477066545; toolchain/dependency passed, app compilation failed before selector; 0 pass/1 load error/0 skip. |
-| B3 authenticated numbering selector | FAILED | [46626246789](https://github.com/abedkilany/Ventio/actions/runs/46626246789), candidate SHA, artifact 15474493239; toolchain/dependency passed, app compilation failed before selector; 0 pass/1 load error/0 skip. |
-| Initial B2 dispatch | CANCELLED_BEFORE_JOB | [46626227441](https://github.com/abedkilany/Ventio/actions/runs/46626227441), zero jobs; replaced once by 46627466528 (only actual B2 selector run). |
-| Repair checkpoint 1 | PUSHED | 45c5c4e22b9fab006f59bc61c21c11f717dd7c05; added missing imports/guard/operation delegates, corrected malformed method signatures, token constructor parameter and static/instance queue conflict. |
-| Analyzer retest 1 | FAILED | [46629183592](https://github.com/abedkilany/Ventio/actions/runs/46629183592), SHA 45c5c4e22b9fab006f59bc61c21c11f717dd7c05, artifact 15479031832. Three remaining errors: `_newLocalIdentityId` call from LocalExtensionStore static migration and three `_decodeFieldSet` invocations were unresolved. |
-| Repair checkpoint 2 | PUSHED | `cadc3ded551d7d189827f34c2483b43578d2555a`; centralized public identity generator for migration use and restored exact field permission mask decoding helper in facade. |
-| Analyzer retest 2 | IN_PROGRESS | [46629960576](https://github.com/abedkilany/Ventio/actions/runs/46629960576), operation `analyze`, exact SHA cadc3ded551d7d189827f34c2483b43578d2555a. |
-| B4 executable/restore/lock smoke | BLOCKED | Actual Windows x64 interactive desktop/process environment unavailable; no substitute used. |
+| D-001 / candidate baseline | COMPLETE | D-001 acknowledged; exact frozen candidate confirmed and unchanged |
+| B1 full-regression | FAILED | [46626197543](https://github.com/abedkilany/Ventio/actions/runs/46626197543), attempt 1, candidate SHA; artifact 15476995443. Windows x64 / Flutter 3.44.1 / Dart 3.12.1; runner total 118 pass, 3 fail, 0 skip; Core 87/87 and Wave2 contracts 31/31 passed. Native formatter/analyzer/source compilation failed. Native full suite could not start meaningful tests due sqlite3 DLL hash mismatch (observed 8e842c42d07a7910c4b73c9d7891f253fc3d8c130707c895d7a4662391f74057, expected 2bf39f2aadafdc59a90b260f582a8fccebc5b89eb94175fdbaa9148c1e1f084d). |
+| B2 attachments selector | FAILED | [46627466528](https://github.com/abedkilany/Ventio/actions/runs/46627466528), artifact 15477066545; exact candidate SHA; failed app compilation before selector, 0 pass/1 load error/0 skip. |
+| B3 authenticated numbering selector | FAILED | [46626246789](https://github.com/abedkilany/Ventio/actions/runs/46626246789), artifact 15474493239; exact candidate SHA; failed app compilation before selector, 0 pass/1 load error/0 skip. |
+| Initial B2 dispatch | CANCELLED_BEFORE_JOB | [46626227441](https://github.com/abedkilany/Ventio/actions/runs/46626227441), zero jobs; replaced once by run 46627466528, which was the only B2 selector execution. |
+| Repair commits | PUSHED | `45c5c4e` resolved the initial 29 analyzer errors; `cadc3de` resolved three remaining errors; `5241740` removed stale wrappers/imports; `622a55d` applied pinned Dart formatting to 28 lib files; `bb72cc1` formatted five affected tests; `752584b` removed two unused shown imports. All are on repair branch only. |
+| Analyzer 1 | FAILED | [46629183592](https://github.com/abedkilany/Ventio/actions/runs/46629183592), SHA 45c5c4e, artifact 15479031832; three unresolved helper errors. |
+| Analyzer 2 | FAILED | [46629960576](https://github.com/abedkilany/Ventio/actions/runs/46629960576), SHA cadc3de, artifact 15477258893; 0 errors but 27 warnings, analyzer exit 1. |
+| Analyzer 3 | FAILED | [46630922724](https://github.com/abedkilany/Ventio/actions/runs/46630922724), SHA 5241740, artifact 15478348931; 0 errors, two remaining warnings for unused `runtimeEnumLabel` and `runtimeRecordTitle` shown imports. Removed in commit 752584b. |
+| Analyzer 4 | QUEUED | [46631547936](https://github.com/abedkilany/Ventio/actions/runs/46631547936), operation `analyze`, exact repair SHA 752584be656134a0afee4f6cba892c65adb52795. |
+| Formatter | PASS_LOCAL | Dart SDK 3.12.1 exact command: `dart format --output=none --set-exit-if-changed lib test integration_test`; output: 202 files (0 changed), exit completed without error. Formatter emitted non-fatal package configuration warnings because Linux worktree had no Flutter lint package metadata; output still parsed all Dart paths. |
+| B4 executable/restore/lock smoke | BLOCKED | Requires an actual Windows x64 interactive desktop/process environment; current workspace is Linux. |
 
 ## Directive acknowledgements (append)
 | ID | Observed SHA | Time | ACKNOWLEDGED/APPLIED/BLOCKED | Effect |
 | --- | --- | --- | --- | --- |
-| D-001 | c2e9b2645b152e2ec217be2cf0ba099689507d50 | 2026-12-01T12:10:17+02:00 | ACKNOWLEDGED | Confirmed frozen candidate and explicit owner authorization. |
-| D-001 continuation | 5c1e3037d9c0d8aea56a4a94e7fa3ac583d868ff | 2026-12-01T12:25:09+02:00 | APPLIED | Verified GitHub API identity without secret output; checked existing runs; dispatched initial selectors. |
-| D-001 batch evidence | fa33159a91f3220c69b41284cf75067249b99654 | 2026-12-01T12:42:42+02:00 | APPLIED | Recorded B1–B3 exact outcomes and artifacts; pushed first repair checkpoint; analyzer run 46629183592 started. |
-| D-001 focused retest | fa33159a91f3220c69b41284cf75067249b99654 | 2026-12-01T12:46:54+02:00 | APPLIED | First analyzer found 3 remaining issues; repair checkpoint 2 pushed; second analyze dispatched once at new SHA 46629960576. Latest directives unchanged. |
+| D-001 | c2e9b2645b152e2ec217be2cf0ba099689507d50 | 2026-12-01T12:10:17+02:00 | ACKNOWLEDGED | Confirmed frozen candidate and owner authorization. |
+| D-001 execution | 5c1e3037d9c0d8aea56a4a94e7fa3ac583d868ff | 2026-12-01T12:25:09+02:00 | APPLIED | Verified API identity without secret disclosure; checked existing runs and dispatched B1/B2/B3. |
+| D-001 batch evidence | 49b8cd2cc507c1b71008211f10d79ed5ea4a67cf | 2026-12-01T12:35:24+02:00 | APPLIED | Initial B1–B3 results collected; B4 unavailable; started isolated repair branch. |
+| D-001 repair updates | b0cbc449710ceb45b83db8f2535e8acb3c9002d6 | 2026-12-01T12:56:29+02:00 | APPLIED | Cause-focused fixes pushed; exact analyzer artifacts inspected; formatted code with Dart 3.12.1, local format check showed zero changes; analyzer retry after last import fix dispatched. Latest lead directives remain D-001. |
 
 ## Issues and resolutions (append events; stable issue IDs)
 | Time | Issue ID | Open/resolved | Description, effect, remedy and evidence |
 | --- | --- | --- | --- |
-| 2026-12-01T12:30:24+02:00 | R006-FAIL-01 | OPEN | Initial compile/analyze/format defects were repeated in B1–B3; first repair commit 45c5c4e corrected major declarations/imports. First focused analyzer 46629183592 identified 3 remaining errors: migration's generator call resolved as missing LocalExtensionStore member and facade field-mask decoding calls unresolved. Repair commit cadc3de addresses them; analyzer retry pending. |
-| 2026-12-01T12:30:24+02:00 | R006-ENV-01 | OPEN | B1 Native suite blocked by sqlite3 DLL hash mismatch: observed 8e842c42d07a7910c4b73c9d7891f253fc3d8c130707c895d7a4662391f74057; expected 2bf39f2aadafdc59a90b260f582a8fccebc5b89eb94175fdbaa9148c1e1f084d. Keep distinct from source failures. |
-| 2026-12-01T12:35:24+02:00 | R006-BLOCK-02 | OPEN | B4 actual Windows executable restore/lock test needs interactive Windows process environment; Linux environment cannot supply it. S020 remains open. |
+| 2026-12-01T12:30:24+02:00 | R006-FAIL-01 | OPEN | Original source errors repeated through B1–B3. Repair commits 45c5c4e/cadc3de resolved syntax/import/transaction/token/identity/permission-mask errors. Analyzer 46629960576 found 27 warnings from unused post-extraction helpers/imports; 5241740 removed them. Analyzer 46630922724 found only two unused shown imports, removed in 752584b. Await 46631547936. |
+| 2026-12-01T12:30:24+02:00 | R006-ENV-01 | OPEN | B1 Native test command failed before meaningful test execution due sqlite3 Windows native asset hash mismatch: observed 8e842c42d07a7910c4b73c9d7891f253fc3d8c130707c895d7a4662391f74057, expected 2bf39f2aadafdc59a90b260f582a8fccebc5b89eb94175fdbaa9148c1e1f084d. Keep separate from source failures; final full batch will establish if still present. |
+| 2026-12-01T12:35:24+02:00 | R006-BLOCK-02 | OPEN | B4 requires actual Windows executable/restore/lock proof in interactive desktop/process environment; unavailable in this Linux workspace. S020 remains open. |
 
 ## Activity history (append)
 | Time | Event | Result / next action |
 | --- | --- | --- |
-| 2026-12-01T12:10:17+02:00 | Initial intake | D-001 acknowledged; candidate SHA verified. |
-| 2026-12-01T12:25:09+02:00 | API authentication and initial dispatch | Verified account as abedkilany without printing secret; dispatched B1/B2/B3. |
-| 2026-12-01T12:30:24+02:00 | B1 complete | Failed. Core suites passed; compile/format/analyze defects and separate sqlite3 DLL hash failure retained in artifact. |
-| 2026-12-01T12:31:50+02:00 | B3 complete and B2 replacement dispatched | B3 failed at compile. First B2 event had no job; replacement dispatched once. |
-| 2026-12-01T12:35:24+02:00 | B2 complete; repair prep | B2 failed during app compile. Artifact inspected; isolated repair worktree created. |
-| 2026-12-01T12:42:42+02:00 | First repair checkpoint and analyze | 45c5c4e pushed; analyze 46629183592 failed with three residual errors. |
-| 2026-12-01T12:46:54+02:00 | Second repair checkpoint and analyze | cadc3de pushed; analyze 46629960576 in progress. |
+| 2026-12-01T12:10:17+02:00 | Initial intake | D-001 acknowledged and candidate SHA verified. |
+| 2026-12-01T12:25:09+02:00 | API verification and initial dispatch | Identity abedkilany confirmed without exposing token; B1/B2/B3 dispatched once. |
+| 2026-12-01T12:30:24+02:00 | B1 complete | Failed with candidate errors and separate sqlite3 DLL hash mismatch; artifact inspected. |
+| 2026-12-01T12:31:50+02:00 | B3 complete/B2 queued | B3 failed during candidate compile; the first B2 dispatch had no job. |
+| 2026-12-01T12:35:24+02:00 | B2 complete; repair worktree | B2 failed before test because candidate did not compile. |
+| 2026-12-01T12:42:42+02:00 | Repair commit 45c5c4e | Major import, syntax, transaction queue and session token errors repaired; analyzer run 46629183592 started. |
+| 2026-12-01T12:46:54+02:00 | Repair commit cadc3de | Analyzer 46629183592 found three errors; added the shared identity generator and field mask decoder; run 46629960576 started. |
+| 2026-12-01T12:56:29+02:00 | Stale warning cleanup and formatter | Analyzer 46629960576 had 27 warnings; commit 5241740 removed stale methods/imports. Pinned Dart formatted 33 files (28 lib + 5 tests); local formatter check returned 202 files, zero changed. Analyzer 46630922724 found two unused shown names, removed in 752584b; run 46631547936 queued. |
 
 ## Delivery
-Initial authorized B1–B3 run IDs: 46626197543, 46627466528, 46626246789; artifacts 15476995443, 15477066545, 15474493239. Cancelled-before-job B2 ID 46626227441 had zero jobs. Repairs are only on `lead/refactoring-r006-repairs`, currently SHA cadc3ded551d7d189827f34c2483b43578d2555a; candidate remains frozen. Analyzer 46629960576 is the current focused retest. Format-check, affected Windows selector retests and final consolidated B1–B3 batch are pending. B4 remains blocked; no Release, main merge or roadmap acceptance. S020 remains open.
+Initial B1/B2/B3 run IDs: 46626197543, 46627466528, 46626246789; artifacts 15476995443, 15477066545, 15474493239. Initial B2 canceled-before-job run 46626227441 had zero jobs and was replaced once; no executed selector was duplicated. Repair branch currently 752584be656134a0afee4f6cba892c65adb52795; frozen candidate remains unchanged. Analyzer 46631547936 is current. Local pinned format check passed. Next: analyzer result, focused Windows B2/B3 retests, then final consolidated B1–B3 batch. B4 remains blocked, no Release/main merge/roadmap acceptance, S020 open.
