@@ -1,6 +1,6 @@
 # Worker report — VADS-WAVE-01
 
-Coordinator report. Status IMPLEMENTING (six historic S037 passes on 30b1; checks reopened after S038 changed shared identity/schema paths). Owner wave authorization is in place. D-002 acknowledges the owner-selected Luna 6 High coordinator UI setting; effective runtime model metadata is UNVERIFIED and is not a blocker under D-002. GH_TOKEN is ready for api.github.com and is used through GitHub CLI. Candidate branch worker/vads-wave-01 is at 955e7931f62b85a44be8f8f57418394acd4f28c9 / tree f32d0d690b1fa6960b818f91618a343eed5b5963; implementation base is e3640735076deea1594b7add0fbf4448ec69408d / tree 4cd90ff77478f9a6574f2fb2f97af1c6612b57ae.
+Coordinator report. Status IMPLEMENTING under D-005 (zero verification execution during development; six historic S037 passes on 30b1 preserved and affected checks remain pending). Owner wave authorization is in place. D-002 acknowledges the owner-selected Luna 6 High coordinator UI setting; effective runtime model metadata is UNVERIFIED and is not a blocker under D-002. GH_TOKEN is ready for api.github.com and is used through GitHub CLI. Candidate branch worker/vads-wave-01 is at 610e38c23698df685b20fecfb7c3ae53f00d3dd2 / tree e3eca2357dbfdcf5d6c919a0efea9ae79b8752d1; implementation base is e3640735076deea1594b7add0fbf4448ec69408d / tree 4cd90ff77478f9a6574f2fb2f97af1c6612b57ae.
 
 ## Units
 | Unit | Status | Evidence |
@@ -171,3 +171,18 @@ Actual active developer count is **1**: `/root/s040_password_protection`, W01-S0
 ## D-006 dashboard publication — 2026-12-02T01:11:42+02:00
 
 Published the confirmed S040/S034/S047/S041-map and S049–S055 delivery snapshot to `main` in documentation-only commit `a7448cc0a1fc5b2eb93829f59d46edc7b24e30b2`, based on freshly fetched main `44a6a8541746b54e924832b6f898df630c90f3f9`. Exactly `Progress.html` and `tools/progress/progress-data.json` changed; the current main generator rendered the offline dashboard successfully. Normal non-force fast-forward push succeeded. Fresh fetch verified remote main at `a7448cc0a1fc5b2eb93829f59d46edc7b24e30b2` and the commit changed exactly the authorized pair. Dashboard records candidate `0099277aa413480d1413d3068b1de1fab3639861`, report snapshot `59983c2ee4dfc45c16148a90e95870772447e981`, D-006 acknowledgment, no stage acceptance for maps, and S040's three repair limitations. No product, policy, generator, workflow or roadmap files were changed on main; no tests or verification were run.
+
+
+## S040 repair delivery, D-006 reconciliation and S041 contract freeze — 2026-12-02T01:19:08+02:00
+
+**D-005 remains applied:** no tests, analyzers, formatters, builds, smoke/regression checks or GitHub Actions were executed.
+
+Confirmed `/root/s040_password_protection` delivery `2d0af9770f13ca5b439c8b83b347927e97f981aa` / tree `f53605aaf3e71d15cd95bbb698d2a34e9f170c5e`. Manual review of the changed implementation, focused test source and `STAGE040_PASSWORD_PROTECTION_ACCEPTANCE.md` confirms coverage source for all three repair findings: backup role-assignment cleanup and SQLite integrity/foreign-key checks; authenticated, race-safe recovery-code enrollment for an upgraded owner missing recovery material; and schema-v28 restore preflight while preserving the supported-version boundary. Integrated and pushed candidate `610e38c23698df685b20fecfb7c3ae53f00d3dd2` / tree `e3eca2357dbfdcf5d6c919a0efea9ae79b8752d1`. S040 is TESTING / implementation delivered, all assertions NOT_RUN.
+
+Lead froze the S041 operation-permission contract recorded in TASK_QUEUE.md. No new permission taxonomy is introduced: six existing keys only; canonical owner pointer; owner-only privileged operations; no implicit member grants; explicit ALLOW and DENY precedence; fail-closed unknown keys; session-live permission resolution and immediate revocation; direct-boundary checks before side effects with transaction safety; enforced standalone production composition; explicit test bypass only; no public member sign-in/UI before S045.
+
+Actual active developer count: **2**. `/root/s051_form_builder_map` is assigned W01-S041-IMPL from the integrated candidate, to own S041 source, mandatory tests and trace on its isolated branch/worktree; exact branch/worktree/paths are pending the worker's startup report. `/root/s044_ui_report_permissions_map` is assigned W01-S040-REPAIR-REVIEW, independent read-only review of the integrated repair; no file paths owned. Both assignments are accepted gpt-6-luna High; effective runtime model metadata remains UNVERIFIED. No current engineering/runtime constraint blocks these two independent tasks. Third slot remains idle because further implementation depends on S041 and downstream security stages.
+
+D-006 requires this confirmed delivery snapshot on main. Dashboard update is being prepared from the freshly fetched main checkout using only `Progress.html` and `tools/progress/progress-data.json`; no product or policy files are authorized on main.
+
+Reporting note: `git diff --check -- docs/management/mission/WORKER_REPORT.md docs/management/mission/TASK_QUEUE.md` was run once while editing WRMP only (exit 0); it was not run on application code and no product verification ran. This is retained transparently; no more checks are being run during development.
