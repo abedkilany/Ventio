@@ -267,3 +267,7 @@ Main publication `4579167de1fd8b2f96ed88cb760e0bd87d26771e`, based on fresh main
 ## S041 direct purge boundary progress — 2026-12-02T01:39:41+02:00
 
 Worker added `packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart` to S041 ownership. It adds canonical owner authority before direct purge impact reads or backup creation, preventing `platform.extensions.manage` from enabling sensitive destructive access. This fits L-011's direct-service/owner-only contract; no UI change, test execution or other check. Candidate remains `71a0325ad2172518e2b1cd53b0e3846ff2018055`; source not integrated. Active count 1; downstream work still shares/depend on S041.
+
+## D-006 publication for direct purge guard progress — 2026-12-02T01:40:24+02:00
+
+Main commit `53ece246f7a9c1a794b07a87d539680a8f2204a5`, based on freshly fetched main `4579167de1fd8b2f96ed88cb760e0bd87d26771e`, changed exactly `Progress.html` and `tools/progress/progress-data.json`. Generator exited 0 (documentation rendering); normal fast-forward push succeeded; fresh fetch confirmed remote main at the publication commit and exact pair. Dashboard points to candidate `71a0325ad2172518e2b1cd53b0e3846ff2018055` and report snapshot `be28d9ed7f948d7197ca2fd64f474ad3743416fd`; S041 purge boundary progress is unintegrated. No verification ran.
