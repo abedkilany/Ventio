@@ -200,6 +200,79 @@ void main() {
   );
 
   test(
+    'schema migration persists recalculated values and child identities',
+    () async {
+      final created = await store.createRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        scope: _scope,
+        recordId: 'order-migrated',
+        values: {
+          'title': 'Migrated order',
+          'lines': [
+            {'quantity': 1, 'unitPrice': 0.2},
+            {'quantity': 2, 'unitPrice': 0.15},
+          ],
+        },
+      );
+      final originalLines = (created.values['lines'] as List).cast<Map>();
+      final originalLineIds = originalLines
+          .map((line) => line[childRowIdentityKey])
+          .toList(growable: false);
+
+      final next = _calculatedDocType();
+      next['schemaVersion'] = 2;
+      final fields = (next['fields'] as List).cast<Map<String, dynamic>>();
+      final lines = fields.singleWhere((field) => field['name'] == 'lines');
+      lines['name'] = 'items';
+      fields
+          .singleWhere((field) => field['name'] == 'total')['calculation'] = {
+        'type': 'sum',
+        'rowsField': 'items',
+        'valueField': 'unitPrice',
+      };
+      final ui = next['ui'] as Map<String, dynamic>;
+      for (final key in ['listColumns', 'formFields', 'detailFields']) {
+        ui[key] = (ui[key] as List)
+            .map((field) => field == 'lines' ? 'items' : field)
+            .toList(growable: false);
+      }
+      next['migrations'] = [
+        {
+          'fromVersion': 1,
+          'toVersion': 2,
+          'steps': [
+            {'op': 'renameField', 'from': 'lines', 'to': 'items'},
+          ],
+        },
+      ];
+
+      await store.saveDocType(next);
+      await store.close();
+      store = await openStore();
+      await store.authenticateLocalOwner(
+        username: 'calculation-owner',
+        password: _password,
+      );
+
+      final reopened = (await store.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: created.recordId,
+        scope: _scope,
+      ))!;
+      expect(reopened.schemaVersion, 2);
+      expect(reopened.values['total'], 0.35);
+      final migratedLines = (reopened.values['items'] as List).cast<Map>();
+      expect(migratedLines.map((line) => line['lineTotal']), [0.2, 0.3]);
+      expect(
+        migratedLines.map((line) => line[childRowIdentityKey]),
+        originalLineIds,
+      );
+    },
+  );
+
+  test(
     'inexact precision and unsupported formula are rejected atomically',
     () async {
       final definition = DocTypeDefinition.fromJson(_calculatedDocType());
