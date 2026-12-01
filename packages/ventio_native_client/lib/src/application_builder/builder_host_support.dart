@@ -4,7 +4,6 @@ import '../application_manager/host_extension_packages.dart';
 import '../application_manager/local_extension_store.dart';
 import '../diagnostics/local_diagnostics.dart';
 import '../host/host_transport.dart';
-import '../synchronization/command_id.dart';
 import '../synchronization/host_sync_service.dart';
 
 Future<HostSyncFailureException> builderRecordHostSyncFailure(

@@ -132,8 +132,6 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
     _identity.requireLocalPermission('platform.records.read');
     scope.validate();
     final result = await _transactions.withDatabaseExecutor((executor) async {
-      final relationship = await _loadRelationship(executor, moduleId: moduleId,
-        sourceDocType: sourceDocType, relationshipId: relationshipId);
       final source = await _relationshipEndpoint(executor, moduleId: moduleId,
         docType: sourceDocType, recordId: sourceRecordId, scope: scope);
       if (source == null) {

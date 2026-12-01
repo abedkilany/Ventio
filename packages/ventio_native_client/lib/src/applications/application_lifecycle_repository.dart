@@ -6,7 +6,6 @@ import 'package:sqflite_common/sqlite_api.dart';
 
 import '../identity/local_identity_repository.dart';
 import '../local_data/local_store_contracts.dart';
-import '../local_data/local_store_transaction.dart';
 import 'application_catalog_repository.dart';
 import 'local_extension.dart';
 import '../records/local_record_models.dart';

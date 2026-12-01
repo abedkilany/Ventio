@@ -1,7 +1,5 @@
 import 'dart:convert';
 
-import 'package:ventio_core/ventio_core.dart';
-
 const localSchemaMigrationHistoryTableName =
     'local_schema_migration_history';
 const localDocTypesTableName = 'local_extension_doctypes';

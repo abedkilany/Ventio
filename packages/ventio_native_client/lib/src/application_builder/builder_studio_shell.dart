@@ -9,7 +9,6 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../platform/localization/app_localization.dart';
 import '../synchronization/client_pairing_page.dart';
-import '../synchronization/command_id.dart';
 import '../administration/diagnostics_center_page.dart';
 import '../administration/device_management_page.dart';
 import '../application_manager/local_extension_store.dart';
@@ -54,9 +53,8 @@ import 'builder_reports_and_widgets.dart'
         BuilderExtensionFormValues,
         BuilderLocalOnlyNotice,
         BuilderStateCard;
-import 'doctype_builder_page.dart' show DocTypeBuilderPage, DynamicDocTypePage;
 import 'extension_details_page.dart'
-    show ExtensionDetailsPage, LocalApplicationPreviewPage;
+    show ExtensionDetailsPage;
 
 part 'parts/host_dialogs.part.dart';
 part 'parts/local_sandbox.part.dart';

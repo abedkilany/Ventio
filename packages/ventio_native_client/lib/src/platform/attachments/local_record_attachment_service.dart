@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:sqflite_common/sqlite_api.dart';
 import '../../application_manager/local_extension_store.dart';
-import 'local_attachment_exceptions.dart';
 import 'local_attachment_record_access.dart';
 import 'local_attachment_store.dart';
 import 'local_record_deletion_recovery.dart';

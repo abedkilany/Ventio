@@ -53,7 +53,6 @@ const _schemaMigrationHistoryTable = localSchemaMigrationHistoryTableName;
 const _extensionVersionsTable = 'local_extension_versions';
 const _updateRecoveryTable = localExtensionUpdateRecoveryTableName;
 const _customizationsTable = localCustomizationsTableName;
-const _maxHierarchyNodes = 10000;
 
 /// Read-only preview of a DocType schema change and its local data impact.
 class LocalPackageUpdatePreview {
@@ -476,22 +475,12 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     currentRecordId: currentRecordId,
   );
 
-  Future<void> _validateExistingUniqueConstraints(
-    Transaction transaction,
-    DocTypeDefinition definition,
-  ) => _recordData.validateExistingUniqueConstraints(transaction, definition);
-
   Future<void> _validateReferences(
     DatabaseExecutor executor,
     DocTypeDefinition definition,
     Map<String, dynamic> values,
     RecordScope scope,
   ) => _recordData.validateReferences(executor, definition, values, scope);
-
-  Future<void> _validateStoredHierarchyGraph(
-    DatabaseExecutor executor,
-    DocTypeDefinition definition,
-  ) => _recordData.validateStoredHierarchyGraph(executor, definition);
 
   Future<List<LocalExtensionRecord>> listRecords({
     required String moduleId,
@@ -1179,16 +1168,6 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       }
     }
   }
-
-  Map<String, dynamic> _assignChildRowIdentities(
-    DocTypeDefinition definition,
-    Map<String, dynamic> values, {
-    Map<String, dynamic>? existingValues,
-  }) => _recordData.assignChildRowIdentities(
-    definition,
-    values,
-    existingValues: existingValues,
-  );
 
   /// Serializes a workspace backup against every local application write.
   /// The callback must be short-lived, read-only with respect to the live
@@ -2480,49 +2459,10 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     docTypeName: docTypeName,
   );
 
-  String _encodeCustomFields({
-    required String moduleId,
-    required String docTypeName,
-    required List<Map<String, dynamic>> fields,
-  }) => _schema.encodeCustomFields(
-    moduleId: moduleId,
-    docTypeName: docTypeName,
-    fields: fields,
-  );
-
   Map<String, dynamic> _effectiveDocTypeMetadata(
     Map<String, dynamic> baseMetadata,
     List<Map<String, dynamic>> customFields,
   ) => _schema.effectiveDocTypeMetadata(baseMetadata, customFields);
-
-  void _removeCustomFieldsFromLayout(
-    Map<String, dynamic> metadata,
-    Set<String> customNames,
-  ) => _schema.validateRemoveCustomFieldsFromLayout(metadata, customNames);
-
-  bool _sameBaseExceptGeneratedVersion(
-    Map<String, dynamic> previous,
-    Map<String, dynamic> next,
-  ) => _schema.validateSameBaseExceptGeneratedVersion(previous, next);
-
-  void _validateCustomFieldOverlay(
-    DocTypeDefinition base,
-    List<Map<String, dynamic>> customFields,
-  ) => _schema.validateCustomFieldOverlay(base, customFields);
-
-  Future<void> _validateCustomFieldTransition(
-    Transaction transaction, {
-    required String moduleId,
-    required String docTypeName,
-    required List<Map<String, dynamic>> previousFields,
-    required List<Map<String, dynamic>> nextFields,
-  }) => _schema.validateCustomFieldTransition(
-    transaction,
-    moduleId: moduleId,
-    docTypeName: docTypeName,
-    previousFields: previousFields,
-    nextFields: nextFields,
-  );
 
   Future<({LocalExtension extension, List<DocTypeDefinition> definitions})>
   _loadExtensionDefinitionSnapshot(
@@ -4095,9 +4035,6 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     toVersion: toVersion,
   );
 
-  String _migrationChecksum(DocTypeMigration migration) =>
-      _schema.migrationChecksum(migration);
-
   Future<void> _validateMigrationHistory(
     DatabaseExecutor executor, {
     required DocTypeDefinition definition,
@@ -4110,64 +4047,11 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     targetVersion: targetVersion,
   );
 
-  Future<void> _recordSchemaMigrations(
-    DatabaseExecutor executor, {
-    required String moduleId,
-    required String docTypeName,
-    required List<DocTypeMigration> path,
-    required Map<int, int> migratedCounts,
-    required String appliedAtUtc,
-  }) => _schema.recordSchemaMigrations(
-    executor,
-    moduleId: moduleId,
-    docTypeName: docTypeName,
-    path: path,
-    migratedCounts: migratedCounts,
-    appliedAtUtc: appliedAtUtc,
-  );
-
-  Future<Map<int, int>> _migrateLocalRecords(
-    DatabaseExecutor executor, {
-    required DocTypeDefinition previousDefinition,
-    required DocTypeDefinition nextDefinition,
-    required String now,
-  }) => _recordData.migrateLocalRecords(
-    executor,
-    previousDefinition: previousDefinition,
-    nextDefinition: nextDefinition,
-    now: now,
-  );
-
-  Future<void> _validateDependencyTargets(
-    DatabaseExecutor executor,
-    Map<String, String> dependencies,
-  ) => _catalog.validateDependencyTargets(executor, dependencies);
-
-  Future<void> _validateDependencyGraph(
-    DatabaseExecutor executor, {
-    required String moduleId,
-    required Map<String, String> dependencies,
-  }) => _catalog.validateDependencyGraph(
-    executor,
-    moduleId: moduleId,
-    dependencies: dependencies,
-  );
-
-  Future<void> _validateDependenciesActive(
-    DatabaseExecutor executor,
-    Map<String, String> dependencies,
-  ) => _catalog.validateDependenciesActive(executor, dependencies);
-
   Future<void> _validateDependentsForVersion(
     DatabaseExecutor executor,
     String moduleId,
     String version,
   ) => _catalog.validateDependentsForVersion(executor, moduleId, version);
-
-  Future<void> _ensureNoActiveDependents(
-    DatabaseExecutor executor,
-    String moduleId,
-  ) => _catalog.ensureNoActiveDependents(executor, moduleId);
 
   Future<void> _ensureNoDependents(
     DatabaseExecutor executor,

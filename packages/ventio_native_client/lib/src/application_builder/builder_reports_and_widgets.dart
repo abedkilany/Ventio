@@ -1151,16 +1151,11 @@ String? builderDocTypeIdentifierError(String? value) => builderIdentifierError(
   'Use an identifier such as Asset or AssetAssignment.',
 );
 
-String _enumLabel(BuildContext context, FieldDefinition field, String value) =>
-    runtimeEnumLabel(context, field, value);
-
 String _displayValue(
   BuildContext context,
   FieldDefinition field,
   Object? value,
 ) => runtimeDisplayValue(context, field, value);
-
-String _recordTitle(LocalExtensionRecord record) => runtimeRecordTitle(record);
 
 bool builderIsHostRecordReadDenial(Object error) {
   if (error is! HostPackageTransportException) return false;
