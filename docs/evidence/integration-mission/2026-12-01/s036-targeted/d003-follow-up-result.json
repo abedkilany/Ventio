@@ -1,0 +1,37 @@
+{
+  "directive": "D-003",
+  "publishedAt": "2026-12-01T20:59:28+02:00",
+  "testedCandidateParent": "17ab557cdad6100708c684333d64ddc3e3b67abe",
+  "scope": "Core transitive calculation read-permission validation and regression only",
+  "sourceFiles": [
+    "packages/ventio_core/lib/src/metadata.dart",
+    "packages/ventio_core/test/all_tests.dart"
+  ],
+  "verification": [
+    {
+      "command": "dart --packages=..\\ventio_native_client\\.dart_tool\\package_config.json test\\all_tests.dart",
+      "workingDirectory": "packages/ventio_core",
+      "exitCode": 0,
+      "passed": 91,
+      "failed": 0,
+      "skipped": 0,
+      "includesNewAssertion": "Expressions reject bindings to read-protected fields: expression binding to an unprotected legacy sum sourced from a protected child table rejects with INVALID_CALCULATION",
+      "transcript": "docs/evidence/integration-mission/2026-12-01/s036-targeted/d003-core-all-tests.log"
+    },
+    {
+      "command": "dart --packages=..\\ventio_native_client\\.dart_tool\\package_config.json analyze lib test",
+      "workingDirectory": "packages/ventio_core",
+      "exitCode": 0,
+      "result": "No issues found",
+      "transcript": "docs/evidence/integration-mission/2026-12-01/s036-targeted/d003-core-analyze.log"
+    },
+    {
+      "command": "dart format --output=none --set-exit-if-changed lib\\src\\metadata.dart test\\all_tests.dart",
+      "workingDirectory": "packages/ventio_core",
+      "exitCode": 0,
+      "result": "0 changed after formatting"
+    }
+  ],
+  "releaseBuild": "NOT_RUN",
+  "fullRegression": "NOT_RUN"
+}

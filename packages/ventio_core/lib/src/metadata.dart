@@ -2197,6 +2197,71 @@ void _validateParentCalculations(List<FieldDefinition> fields) {
   _calculationOrder(fields);
 }
 
+bool _hasProtectedCalculationInput(
+  FieldDefinition field,
+  List<FieldDefinition> scope, [
+  Set<FieldDefinition>? active,
+]) {
+  if (field.readPermission != null) return true;
+  final calculation = field.calculation;
+  if (calculation == null) return false;
+  final path = active ?? <FieldDefinition>{};
+  if (!path.add(field)) return false;
+  try {
+    bool protectedField(String? name, List<FieldDefinition> fields) {
+      if (name == null) return false;
+      final dependency = fields.where((item) => item.name == name).firstOrNull;
+      return dependency != null &&
+          _hasProtectedCalculationInput(dependency, fields, path);
+    }
+
+    bool protectedExpression(
+      CalculationExpression node,
+      List<FieldDefinition> fields,
+    ) {
+      if (node.op == 'field' && protectedField(node.name, fields)) return true;
+      if (node.op == 'sum') {
+        final table =
+            fields.where((item) => item.name == node.rowsField).firstOrNull;
+        if (table?.readPermission != null) return true;
+        final childFields = table?.childDocType?.fields;
+        if (childFields != null &&
+            protectedExpression(node.childValue!, childFields)) {
+          return true;
+        }
+      }
+      for (final child in [
+        node.left,
+        node.right,
+        node.condition,
+        node.thenExpression,
+        node.elseExpression,
+        ...node.values,
+      ]) {
+        if (child != null && protectedExpression(child, fields)) return true;
+      }
+      return false;
+    }
+
+    if (calculation.type == 'multiply') {
+      return protectedField(calculation.leftField, scope) ||
+          protectedField(calculation.rightField, scope);
+    }
+    if (calculation.type == 'sum') {
+      final table =
+          scope.where((item) => item.name == calculation.rowsField).firstOrNull;
+      if (table?.readPermission != null) return true;
+      final child = table?.childDocType;
+      return child != null &&
+          protectedField(calculation.valueField, child.fields);
+    }
+    return calculation.type == 'expression' &&
+        protectedExpression(calculation.expression!, scope);
+  } finally {
+    path.remove(field);
+  }
+}
+
 _ExpressionType _validateExpression(
   CalculationExpression expression,
   List<FieldDefinition> scope, {
@@ -2218,10 +2283,10 @@ _ExpressionType _validateExpression(
             'INVALID_CALCULATION',
             'Expression references an unknown field.',
           );
-        if (field.readPermission != null) {
+        if (_hasProtectedCalculationInput(field, current)) {
           throw const ContractError(
             'INVALID_CALCULATION',
-            'Expression fields cannot reference a field with a read permission.',
+            'Expression fields cannot reference a protected field or calculation input.',
           );
         }
         if (field.type == 'boolean') return _ExpressionType.boolean;

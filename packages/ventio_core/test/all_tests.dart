@@ -2100,6 +2100,29 @@ void main() {
       ..add(parentAggregate());
     rejects(protectedTable, 'An aggregate bound to a protected child table');
 
+    final protectedLegacySum = base();
+    (protectedLegacySum['fields'] as List)
+      ..add(
+        tableField(
+          tableReadPermission: 'extension.com_example_assets.asset.items_read',
+        ),
+      )
+      ..add(numericField('legacyTotal', calculation: {
+        'type': 'sum',
+        'rowsField': 'items',
+        'valueField': 'amount',
+      }))
+      ..add(
+        numericField(
+          'expressionFromLegacyTotal',
+          calculation: expression({'op': 'field', 'name': 'legacyTotal'}),
+        ),
+      );
+    rejects(
+      protectedLegacySum,
+      'An expression bound to a legacy sum sourced from a protected table',
+    );
+
     final chained = base();
     (chained['fields'] as List)
       ..add(
