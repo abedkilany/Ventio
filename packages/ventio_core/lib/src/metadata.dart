@@ -1625,7 +1625,7 @@ class DocTypeDefinition {
             now: now,
             applyDefaults: applyDefaults,
           );
-          for (final childField in _calculationOrder(child.fields, childScope: true)) {
+          for (final childField in _calculationOrder(child.fields)) {
             final calculation = childField.calculation;
             if (calculation == null) continue;
             budget.visit();
@@ -1659,7 +1659,7 @@ class DocTypeDefinition {
         }).toList(growable: false);
       }
     }
-    for (final field in _calculationOrder(fields, childScope: false)) {
+    for (final field in _calculationOrder(fields)) {
       final calculation = field.calculation;
       if (calculation == null) {
         continue;
@@ -1976,7 +1976,7 @@ void _validateChildCalculations(List<FieldDefinition> fields) {
       throw const ContractError('INVALID_CALCULATION', 'Child calculation type is unsupported.');
     }
   }
-  _calculationOrder(fields, childScope: true);
+  _calculationOrder(fields);
 }
 
 void _validateParentCalculations(List<FieldDefinition> fields) {
@@ -2005,7 +2005,7 @@ void _validateParentCalculations(List<FieldDefinition> fields) {
       _validateExpression(calculation.expression!, fields, childScope: false);
     }
   }
-  _calculationOrder(fields, childScope: false);
+  _calculationOrder(fields);
 }
 
 _ExpressionType _validateExpression(
@@ -2013,7 +2013,6 @@ _ExpressionType _validateExpression(
   List<FieldDefinition> scope, {
   required bool childScope,
 }) {
-  final byName = {for (final field in scope) field.name: field};
   _ExpressionType visit(CalculationExpression node, List<FieldDefinition> current, {bool allowAggregate = true}) {
     final fieldsByName = {for (final field in current) field.name: field};
     switch (node.op) {
@@ -2066,7 +2065,7 @@ _ExpressionType _validateExpression(
   return result;
 }
 
-List<FieldDefinition> _calculationOrder(List<FieldDefinition> fields, {required bool childScope}) {
+List<FieldDefinition> _calculationOrder(List<FieldDefinition> fields) {
   final calculated = fields.where((field) => field.calculation != null).toList();
   final byName = {for (final field in fields) field.name: field};
   final dependencies = <String, Set<String>>{};
