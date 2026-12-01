@@ -61,3 +61,13 @@ Execution shall use `Invoke-LocalWindowsVerification.ps1` only with explicit `si
 
 Not delivered yet. Tests/analyzer/formatter NOT_RUN. Next: publish this pre-run report on the report branch, re-fetch latest directives, confirm selected operation semantics and SDK versions, then begin the authorized targeted Windows batch. Candidate work branch remains unchanged and clean.
 
+
+## Verification progress and focused corrections
+
+2026-12-01T20:18:43+02:00 — The candidate calculation file ran on Windows: first attempt 5 passed / 1 failed / 0 skipped, exit 1. schema migration persists recalculated values and child identities failed in its fixture because inferred List<dynamic> was assigned to a List<String> UI field. Corrected to List<String>.from; exact single-test retest passed 1/0/0, exit 0, and corrected S013 file run passed 6/0/0, exit 0. Evidence: stage013-calculations/summary.json, stage013-migration-retest/summary.json, stage013-calculations-corrected/summary.json under the mission evidence directory.
+
+2026-12-01T20:18:43+02:00 — Core harness initial run exited 255: 89 passed / 2 failed. Both failures were new assertion-fixture defects: invalid camel-case fixture message key produced INVALID_FIELD before the intended protected-binding check; Host test targeted nonexistent pprovedRate in the actual fixture. Corrected the fixture label key and used the existing decimal-compatible field with expression metadata; child-field permission assertion now verifies the existing inherited child permission boundary. Re-run on the same indivisible Core harness passed 91 / 0, exit 0. Evidence: core-all-tests.log and core-all-tests-corrected.log. No product implementation changes made.
+
+2026-12-01T20:18:43+02:00 — Initial Windows compile of dynamic_record_form_page_test.dart failed before tests: Flutter 3.44.1 TextFormField has no public decoration or eadOnly getters. Replaced introspection with label widget finders and the descendant EditableText.readOnly property. Targeted file retest is running; original failing transcript is preserved at untime-form/.
+
+Test-source corrections are in the implementation checkout; initial failures remain preserved. Because relevant test inputs changed, a final consolidated run of the approved affected inventory is still required after the remaining selectors and static checks.
