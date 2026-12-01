@@ -262,3 +262,8 @@ Worker reports a canonical owner-authority check for owner-only attachment entry
 ## D-006 publication for S041 owner-only boundary — 2026-12-02T01:39:15+02:00
 
 Main publication `4579167de1fd8b2f96ed88cb760e0bd87d26771e`, based on fresh main `4ad46b0ab2656bf8db126ff44741073e9e5a5956`, changed only `Progress.html` and `tools/progress/progress-data.json`. Current generator exited 0 (documentation rendering); non-force fast-forward push succeeded; fresh fetch confirmed remote main at the commit and exact two-path change. Snapshot records S041 owner-only attachment/purge preflight progress, no source integration or stage credit, candidate `71a0325ad2172518e2b1cd53b0e3846ff2018055`, report snapshot `690fcac46c87918d9d4745973c4e180becc8daab`. No verification ran.
+
+
+## S041 direct purge boundary progress — 2026-12-02T01:39:41+02:00
+
+Worker added `packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart` to S041 ownership. It adds canonical owner authority before direct purge impact reads or backup creation, preventing `platform.extensions.manage` from enabling sensitive destructive access. This fits L-011's direct-service/owner-only contract; no UI change, test execution or other check. Candidate remains `71a0325ad2172518e2b1cd53b0e3846ff2018055`; source not integrated. Active count 1; downstream work still shares/depend on S041.
