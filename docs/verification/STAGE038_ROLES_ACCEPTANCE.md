@@ -23,7 +23,7 @@ or non-owner authentication is introduced.
 | Reserved owner mutation/deletion and owner-role revocation rejected | Same role lifecycle test; reserved-owner and owner-pointer assertions |
 | Assigned-role deletion rejected; unassigned custom role deletion succeeds | Same role lifecycle test |
 | No self-escalation through role assignment | `local_role_administration_test.dart`, test `role names normalize, assigned roles are protected, owner role is immutable`, attempts to assign a role to the current session user. This exercises the self-assignment guard; the test removes `files.read` before this attempt, so it does not demonstrate denial of a grant-bearing role that would elevate privileges. |
-| Role administration remains owner-session-only in S038 | `local_role_administration_test.dart`, test `role administration requires the authenticated owner session`, checks that listing and creating roles after sign-out fail. Role listing and mutation methods check the current owner pointer; the separate `resolveLocalUserPermissions` read query does not check for an owner session at this baseline and is not covered by that test. Clarify whether that policy-resolution query is intended to be owner-only. This is distinct from S041's future operation-permission enforcement: S038 adds no standard-user authorization enforcement, and the roadmap criterion “unauthorized assignments denied once enforcement enabled” requires the S041 enforcement evidence after its prerequisites. |
+| Role administration and policy reads require current owner session in S038 | `local_role_administration_test.dart`, tests `role administration requires the authenticated owner session` and `permission resolution requires the authenticated owner session`. L-008 requires owner authentication for role-policy reads until S041 adds a session-scoped enforcement API. This is distinct from S041 operation-permission enforcement: S038 adds no standard-user authorization enforcement, and the roadmap criterion “unauthorized assignments denied once enforcement enabled” requires S041 evidence after its prerequisites. |
 | v26→v27 migration; preserve user IDs and creation timestamps | `local_role_administration_test.dart`, test `v26 migration assigns every existing user and preserves identity data`, asserts the user ID sequence and `createdAtUtc` values are unchanged, then checks the owner/member role assignments. The migration source also copies usernames, normalized username keys, display names, password verifiers, state, and both timestamps, but this test does not assert those copied fields or `updatedAtUtc`. |
 | v25 upgrade path, preserve owner/Host rows, transactional rollback | `local_user_administration_test.dart`, tests `v25 upgrade preserves owner credentials and unrelated Host data` and `failed v25 migration rolls back before a successful retry`. The induced collision tests rollback at the v25→v26 migration step; the successful retry continues to current schema v27. It does not inject a failure specifically during v26→v27. |
 | Current schema compatibility assertions | `stage010_relationships_test.dart`; `s010_s014_schema_migration_test.dart`; `local_transaction_safety_test.dart`; `stage022_application_versions_test.dart` |
@@ -35,17 +35,18 @@ resolution use the pointer and assigned role rows, not that projection.
 ## Focused future GitHub selectors
 
 When the coordinator schedules the authorized focused GitHub checks, run these
-from the repository root against the delivered S038 branch. They use the
+from the repository root with `--ref worker/vads-wave-01`, the exact reviewed
+integrated candidate branch. Confirm its SHA before each dispatch. They use the
 workflow's `test-file` operation; no local test commands are specified or
 implied. These selectors have not been executed:
 
 ```powershell
-gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01-s038 -f operation=test-file -f test_path=test/identity/local_role_administration_test.dart
-gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01-s038 -f operation=test-file -f test_path=test/identity/local_user_administration_test.dart
-gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01-s038 -f operation=test-file -f test_path=test/application_manager/stage010_relationships_test.dart
-gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01-s038 -f operation=test-file -f test_path=test/application_manager/s010_s014_schema_migration_test.dart
-gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01-s038 -f operation=test-file -f test_path=test/database/local_transaction_safety_test.dart
-gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01-s038 -f operation=test-file -f test_path=test/application_manager/stage022_application_versions_test.dart
+gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/identity/local_role_administration_test.dart
+gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/identity/local_user_administration_test.dart
+gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/application_manager/stage010_relationships_test.dart
+gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/application_manager/s010_s014_schema_migration_test.dart
+gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/database/local_transaction_safety_test.dart
+gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/application_manager/stage022_application_versions_test.dart
 ```
 
 The v25 fixture is intentionally historical and remains at v25. The migration

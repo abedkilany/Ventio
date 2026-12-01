@@ -6,8 +6,8 @@
   "snapshot_label": "S036 — 35/99 AUTO-VERIFIED؛ VADS-WAVE-01 — S037 REOPENED / S038 DELIVERED / S039 IMPLEMENTING",
   "updated_at": "2026-12-02T00:00:00+02:00",
   "active_stage": "039",
-  "active_task": "S038 role implementation integrated; trace corrected. Current-owner permission-resolver guard and its regression assertion are being added. S037 historic six-selector evidence on 30b1 is preserved and reopened on the changed candidate.",
-  "next_action": "Integrate the L-008 owner-session resolver guard and focused assertion, review candidate, then run seven affected Windows Actions selectors serially; no local checks.",
+  "active_task": "S038 owner-session policy-read guard, regression test and acceptance trace correction are integrated; seven focused checks remain pending on the reviewed candidate. S037 prior-candidate results are preserved and reopened after S038 changes.",
+  "next_action": "Review exact candidate cfc5c84, then run seven affected Windows Actions selectors serially; continue S039 implementation without local verification.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -2208,7 +2208,7 @@
       "group": 3,
       "order": 36,
       "status": "IMPLEMENTING",
-      "evidence": "S037 implementation is integrated in candidate worker/vads-wave-01 at ebf4bb01aa424935028a6f8819321ed17c7ab6b0 / tree cd9ab8625a7f1f6bf0ada01132eb12e919313d3. Six focused Windows selectors passed on prior exact candidate 30b1afed9897162bf0ada01132eb12e919313d3a with run/artifact pairs 46747367149/15541611525, 46747396237/15541706725, 46748323879/15540238348, 46748992165/15541672633, 46749448910/15542536712, 46750393153/15541284129. S038 then changed the shared identity repository/schema and several S037 regression files; these six checks are reopened on ebf4. No verified stage count change. Detailed counts/logs unavailable due blocked GitHub blob egress.",
+      "evidence": "S037 implementation is integrated in candidate worker/vads-wave-01 at ebf4bb01aa424935028a6f8819321ed17c7ab6b0 / tree cd9ab8625a7f1f6bf0ada01132eb12e919313d3. Six focused Windows selectors passed on prior exact candidate 30b1afed9897162bf0ada01132eb12e919313d3a with run/artifact pairs 46747367149/15541611525, 46747396237/15541706725, 46748323879/15540238348, 46748992165/15541672633, 46749448910/15542536712, 46750393153/15541284129. S038 then changed the shared identity repository/schema and several S037 regression files; these six checks are reopened on cfc5c84. No verified stage count change. Detailed counts/logs unavailable due blocked GitHub blob egress.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -2221,7 +2221,7 @@
         "تنزيل سجل GitHub Actions يحوّل إلى productionresultssa2.blob.core.windows.net غير المسموح شبكياً؛ طلب تغيير الإتاحة لم يكتمل."
       ],
       "obligations": [],
-      "next_action": "Run the six S037 focused selectors serially on the exact reviewed post-S038 candidate; keep historic 30b1 PASS evidence distinct and do not claim internal pass until all affected selectors pass on the current SHA.",
+      "next_action": "Run the six S037 focused selectors serially on the exact reviewed cfc5c84 candidate; preserve old PASS evidence and claim no current internal pass until all checks pass.",
       "result_ref": "docs/evidence/stage037/2026-12-01/vads-wave-01-targeted-windows.md",
       "updated_at": "2026-12-02T00:00:00+02:00"
     },
@@ -2234,18 +2234,18 @@
       "group": 3,
       "order": 37,
       "status": "IMPLEMENTING",
-      "evidence": "S038 role definitions, assignments, permission resolution and v26→v27 migration are integrated. Acceptance trace correction d69425ecc819fd17d99b6c2aed77291ce3d25bae is integrated in candidate ebf4bb01aa424935028a6f8819321ed17c7ab6b0 / tree 230ede659347224f3304066b0bb9d920d44d4789. L-008 requires owner-session gating for permission-policy reads until S041; source guard and focused assertion are assigned on disjoint branches. Seven affected Windows selectors remain NOT_RUN on this exact candidate. No verification credit.",
+      "evidence": "S038 implementation and acceptance trace correction are integrated in candidate cfc5c84515dffc6455b3dce28c860f905b931c84 / tree 411935308f7b5d9bc7b9a93b262f9b063588c4b0. L-008 owner-session guard is integrated (commit 66509c93dd28c983e2b2f3d279d1fe7bcb339d4f); focused regression assertion is integrated (commit cfc5c84515dffc6455b3dce28c860f905b931c84). No test/Actions/analyzer/formatter/build was run on this candidate; seven focused Windows selectors remain pending. No verification credit.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [
         "Durable local roles, assignments and allow/deny policy; v26→v27 migration; owner pointer remains authority.",
-        "L-008 tightens permission-policy read boundary pending S041; owner guard and regression assertion are in progress."
+        "Until S041, role policy reads require a valid current owner session; focused test and map trace this boundary."
       ],
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "Integrate L-008 source guard and regression assertion, then run the S038 role selector and six reopened S037 selectors serially on exact reviewed candidate.",
+      "next_action": "Review exact current candidate and run one role-administration selector plus six reopened S037 selectors serially.",
       "result_ref": "docs/verification/STAGE038_ROLES_ACCEPTANCE.md",
       "updated_at": "2026-12-02T00:00:00+02:00"
     },
@@ -7325,7 +7325,7 @@
       "time": "2026-12-02T00:00:00+02:00",
       "stage": "037",
       "title": "S038 integrated; S037 checks reopened on candidate",
-      "detail": "S038 role/schema implementation is integrated at ebf4bb01aa424935028a6f8819321ed17c7ab6b0 / tree 230ede659347224f3304066b0bb9d920d44d4789. Its acceptance trace is corrected. Six S037 selectors passed on 30b1 but reopened because S038 changed shared identity/schema paths and regressions. No verified count changed; L-008 owner-session resolver guard and assertion are in progress; focused current-candidate checks pending."
+      "detail": "S038 implementation, L-008 owner-session policy-read guard and focused test are integrated at cfc5c84515dffc6455b3dce28c860f905b931c84 / 411935308f7b5d9bc7b9a93b262f9b063588c4b0; acceptance trace is corrected. Six S037 selectors passed on 30b1 but are reopened because S038 changed shared identity/schema paths and regression files. No verified count changed. Seven focused current-candidate checks remain pending."
     },
     {
       "time": "2026-12-01T23:52:40+02:00",
@@ -7338,6 +7338,12 @@
       "stage": "038",
       "title": "L-008 owner-session resolver boundary frozen",
       "detail": "Permission-policy resolution through the local store boundary requires a current owner session until S041 introduces session-aware enforcement; a caller-supplied user ID never authenticates. Guard and regression assertion are assigned to disjoint code/test paths. No verification run."
+    },
+    {
+      "time": "2026-12-02T00:00:00+02:00",
+      "stage": "038",
+      "title": "S038 L-008 guard, regression test and trace integrated",
+      "detail": "Integrated guard commit 66509c93dd28c983e2b2f3d279d1fe7bcb339d4f, single-test commit cfc5c84515dffc6455b3dce28c860f905b931c84, and trace corrections. Candidate is cfc5c84515dffc6455b3dce28c860f905b931c84 / tree 411935308f7b5d9bc7b9a93b262f9b063588c4b0. No verification run."
     }
   ],
   "checkpoints": [
