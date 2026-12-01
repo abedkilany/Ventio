@@ -1,7 +1,7 @@
 # R006 worker report
 
 - Mission ID / worker: R006 — integrated refactor acceptance / Codex worker
-- Last update: 2026-12-01T13:19:00+02:00
+- Last update: 2026-12-01T13:32:28+02:00
 - Status: ACTIVE
 - Current unit / next action: Monitor analyzer run 46631547936 on repair SHA 752584be656134a0afee4f6cba892c65adb52795. If clean, run focused Windows selectors B2/B3 on the repaired source, then final consolidated B1–B3 once on the stable repair SHA.
 - Baseline / work branch / local SHA / remote SHA: frozen candidate `lead/refactoring-r006-candidate` = 82980c3ad62757fd4a16adc04d9993970c5a3d5b / repair branch `lead/refactoring-r006-repairs` = 752584be656134a0afee4f6cba892c65adb52795
@@ -79,3 +79,13 @@ Initial B1/B2/B3 run IDs: 46626197543, 46627466528, 46626246789; artifacts 15476
 ## Final consolidated batch dispatch (append)
 
 - Confirmed no workflow run existed for repair SHA `9e14fe6884c29359b3ef98f4b30b4431cad873c5`, then dispatched B1 `full-regression` once. Actual run: [46635161878](https://github.com/abedkilany/Ventio/actions/runs/46635161878), queued at 2026-12-01T11:18:31Z. Await its result before dispatching B2/B3 on the same SHA to avoid same-ref cancellation. This is within the owner-authorized final consolidated B1–B3 sequence.
+
+
+## B1 cause-focused correction and retest (append)
+
+- Consolidated B1 run `46635161878`, job `142599625828`, on SHA `9e14fe6884c29359b3ef98f4b30b4431cad873c5`, completed failure after 10m22s; artifact `15483180039`. Toolchain and locked dependencies passed; Native formatter/analyzer passed; Core harness 87/87 passed; Wave2 declarative contract harness 31/31 passed; Windows platform SQLite integration 1/1 passed; Windows Builder integration 1/1 passed. Native unit/widget suite: 530 pass / 3 fail / 2 skip; B1 total: 650 pass / 3 fail / 2 skip.
+- Two failures in `test/diagnostics/local_operation_diagnostics_test.dart` asserted `LocalExtensionStore.createExtension` in captured stack traces; the actual refactored implementation reports `LocalApplicationCatalogRepository.createExtension`. Updated both expectations to that refactored repository method while preserving the assertion that diagnostics identify the failing operation.
+- Third failure, `owner session revocation stays bound to its store handle` in `test/platform/standalone_foundation_test.dart`, synchronously threw the correct `LOCAL_AUTH_REQUIRED` `ExtensionStoreException` while the test passed the call result to async `expectLater`. Changed it to call through a closure with `expect`, preserving exception type and code checks.
+- Focused Linux retest on the changed test files: `/tmp/flutter/bin/flutter test --no-pub --reporter=expanded test/diagnostics/local_operation_diagnostics_test.dart test/platform/standalone_foundation_test.dart`; exit 0, 11 pass / 0 fail / 0 skip. Dart formatter on both files: 2 files / 0 changed. Repair commit `299d92ad24d2c8e452c2ffc9d66d71c104c2bc1a` pushed.
+- B1 exact component results: Native formatter exit 0; Native analyzer exit 0; Core formatter exit 0; Core unit harness 87 pass / 0 fail / 0 skip; Core declarative contract harness 31 pass / 0 fail / 0 skip; Windows SQLite 1 pass / 0 fail / 0 skip; Windows Builder 1 pass / 0 fail / 0 skip. Native suite is the failing suite; skips are not passes.
+- Next: check existing runs on new exact SHA `299d92ad24d2c8e452c2ffc9d66d71c104c2bc1a`; dispatch B1 once, then B2 and B3 once each sequentially as final consolidated batch. The previous B3 runtime failure on 752584b remains unresolved; the updated candidate includes new widget-key constructors and B3 will be included in the final selector. B4 remains BLOCKED. No Release or merge to main.
