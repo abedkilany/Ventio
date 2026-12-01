@@ -223,3 +223,10 @@ Actual active count remains **2**: `/root/s051_form_builder_map` W01-S041-IMPL f
 ## D-006 dashboard publication after S040 test review finding — 2026-12-02T01:31:50+02:00
 
 Published main commit `9bc1606c58b6d754861e8838e9a9f82bdf60ad75`, based on fresh main `6e2e71c51aabd547691b1c823f13a1a3aa20fb1e`. Only `Progress.html` and `tools/progress/progress-data.json` changed. Main generator `python tools/progress/build_dashboard.py` exited 0 (documentation rendering); normal fast-forward push succeeded; a fresh fetch confirmed remote main equals the publication commit and the exact pair. The snapshot points to candidate `bbd907d10fb4401951366afb23dbe36cab7cddf9` and report `69a9dcbec8ba7227d7b21cc7f8c6d22c0f34203e`; it records S040 as pending the focused test synchronization repair. No verification executed.
+
+
+## S040 test synchronization repair delivered and integrated — 2026-12-02T01:32:45+02:00
+
+Confirmed `/root/s040_password_protection` delivery `517be8b16acb40662467849dcb78262849f95323` / tree `75e8f8bce03e76cae97a75a9e9a6ff68c6365443`; only the new onboarding widget test changed. Review confirms the fixed 25 ms wait is replaced by bounded polling for the actual dialog (50 ms interval, at most 600 polls), and the initial sign-in future is explicitly awaited after dismissal. Integrated candidate now `71a0325ad2172518e2b1cd53b0e3846ff2018055` / tree `75e8f8bce03e76cae97a75a9e9a6ff68c6365443`. S040 source/test/trace delivery items are integrated; all assertions NOT_RUN. Independent read-only sync-repair review is active.
+
+Actual active count: **2**. `/root/s051_form_builder_map` is W01-S041-IMPL on `/workspace/vads-wave-01-s041-impl` / `worker/vads-wave-01-s041-impl`, base `610e38c23698df685b20fecfb7c3ae53f00d3dd2`; `/root/s044_ui_report_permissions_map` is W01-S040-GATE-TEST-SYNC-REVIEW at candidate 71a0325, read-only with no files owned. Both accepted gpt-6-luna High; effective metadata UNVERIFIED. No third independent implementation is ready due stage prerequisites. No checks ran.
