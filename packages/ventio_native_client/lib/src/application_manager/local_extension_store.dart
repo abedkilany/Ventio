@@ -4394,6 +4394,7 @@ class LocalExtensionStore implements
   }
 
   Future<void> close() async {
+    _identity.signOutLocalOwner();
     await _transactions.close();
   }
 
