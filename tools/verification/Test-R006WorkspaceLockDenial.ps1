@@ -3,9 +3,9 @@ param(
     [Parameter(Mandatory)][string]$Executable,
     [Parameter(Mandatory)][string]$RepositoryRoot,
     [Parameter(Mandatory)][string]$BackupDirectory,
+    [Parameter(Mandatory)][string]$SourceRevision,
     [Parameter(Mandatory)][string]$ExpectedExecutableSha256,
-    [Parameter(Mandatory)][switch]$LeadReviewedGeneratedFiles,
-    [string]$SourceRevision = '7efa5afe208fc824715685ff1a8b903f8c4e7c77',
+    [Parameter(Mandatory)][string]$ExpectedGeneratedDiffSha256,
     [int]$StartupTimeoutSeconds = 30,
     [int]$DenialExitTimeoutSeconds = 10
 )
@@ -13,91 +13,134 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-if (-not $IsWindows -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64') {
-    throw 'This probe requires an actual Windows x64 desktop.'
-}
-if ($SourceRevision -ne '7efa5afe208fc824715685ff1a8b903f8c4e7c77') {
-    throw 'This prepared probe is pinned to the D-006 source revision; obtain Lead review before changing it.'
-}
-if ($ExpectedExecutableSha256 -notmatch '^[0-9A-Fa-f]{64}$') {
-    throw 'Supply the independently recorded SHA-256 for the exact approved Debug executable.'
+function Get-FullPath([string]$Path) {
+    return [System.IO.Path]::GetFullPath($Path).TrimEnd('\')
 }
 
-$exePath = [System.IO.Path]::GetFullPath($Executable)
-$repoPath = [System.IO.Path]::GetFullPath($RepositoryRoot)
-$backupPath = [System.IO.Path]::GetFullPath($BackupDirectory)
-$tempRoot = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath()).TrimEnd('\')
-$existingBackupRoot = [System.IO.Path]::GetFullPath((Join-Path $tempRoot 'Ventio-R006-B4-2852d37d8902491eb5773566249da020\Backups')).TrimEnd('\')
-$backupParent = [System.IO.Path]::GetDirectoryName($backupPath)
-$backupFixtureRoot = [System.IO.Path]::GetDirectoryName($backupParent)
-$expectedExecutablePath = [System.IO.Path]::GetFullPath((Join-Path $repoPath 'packages\ventio_native_client\build\windows\x64\runner\Debug\ventio_native_client.exe'))
-if ($exePath -ne $expectedExecutablePath) {
-    throw 'Executable must be the Debug binary inside the reviewed disposable source checkout.'
+function Test-SamePath([string]$Left, [string]$Right) {
+    return [string]::Equals((Get-FullPath $Left), (Get-FullPath $Right), [StringComparison]::OrdinalIgnoreCase)
 }
-if (-not (Test-Path -LiteralPath (Join-Path $repoPath '.git')) -and
-    -not (Test-Path -LiteralPath (Join-Path $repoPath '.git\HEAD'))) {
+
+function Assert-NoReparsePoints([string]$Root) {
+    $pending = [System.Collections.Generic.Stack[string]]::new()
+    $pending.Push($Root)
+    while ($pending.Count -gt 0) {
+        $path = $pending.Pop()
+        $item = Get-Item -LiteralPath $path -Force -ErrorAction Stop
+        if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
+            throw 'A fixture path contains a reparse point.'
+        }
+        if ($item.PSIsContainer) {
+            foreach ($child in Get-ChildItem -LiteralPath $item.FullName -Force -ErrorAction Stop) {
+                $pending.Push($child.FullName)
+            }
+        }
+    }
+}
+
+if (-not $IsWindows -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64' -or
+    $PSVersionTable.PSVersion.Major -lt 7) {
+    throw 'This probe requires PowerShell 7 on an actual Windows x64 desktop.'
+}
+if ($SourceRevision -notmatch '^[0-9a-f]{40}$' -or
+    $ExpectedExecutableSha256 -notmatch '^[0-9A-Fa-f]{64}$' -or
+    $ExpectedGeneratedDiffSha256 -notmatch '^[0-9A-Fa-f]{64}$') {
+    throw 'Supply the exact reviewed source revision and independently reviewed SHA-256 values.'
+}
+if ($StartupTimeoutSeconds -lt 5 -or $StartupTimeoutSeconds -gt 60 -or
+    $DenialExitTimeoutSeconds -lt 1 -or $DenialExitTimeoutSeconds -gt 10) {
+    throw 'Timeouts must remain within the reviewed bounded process limits.'
+}
+
+$repoPath = Get-FullPath $RepositoryRoot
+$tempRoot = Get-FullPath ([System.IO.Path]::GetTempPath())
+$exePath = Get-FullPath $Executable
+$backupPath = Get-FullPath $BackupDirectory
+$backupParent = [System.IO.Path]::GetDirectoryName($backupPath)
+$fixtureRoot = [System.IO.Path]::GetDirectoryName($backupParent)
+$expectedExecutablePath = Get-FullPath (Join-Path $repoPath 'packages\ventio_native_client\build\windows\x64\runner\Debug\ventio_native_client.exe')
+$expectedBackupRoot = Get-FullPath (Join-Path $fixtureRoot 'Backups')
+
+if (-not (Test-SamePath $exePath $expectedExecutablePath) -or
+    -not (Test-Path -LiteralPath $exePath -PathType Leaf)) {
+    throw 'Executable must be the existing Debug binary inside the reviewed checkout.'
+}
+if (-not (Test-Path -LiteralPath (Join-Path $repoPath '.git'))) {
     throw 'RepositoryRoot is not a Git checkout.'
 }
 $revision = (& git -C $repoPath rev-parse HEAD 2>$null | Out-String).Trim()
 if ($LASTEXITCODE -ne 0 -or $revision -ne $SourceRevision) {
-    throw 'Repository checkout does not match the D-006 source revision.'
+    throw 'Repository checkout does not match the independently reviewed source revision.'
 }
-if (-not $LeadReviewedGeneratedFiles) {
-    throw 'Lead must review the owner’s generated Windows plugin diffs before this existing executable is used.'
+$allowedGeneratedPaths = @(
+    'packages/ventio_native_client/windows/flutter/generated_plugin_registrant.cc',
+    'packages/ventio_native_client/windows/flutter/generated_plugin_registrant.h',
+    'packages/ventio_native_client/windows/flutter/generated_plugins.cmake'
+)
+$changedPaths = @(& git -C $repoPath diff --name-only HEAD 2>$null)
+if ($LASTEXITCODE -ne 0 -or @($changedPaths | Where-Object { $_ -notin $allowedGeneratedPaths }).Count -ne 0) {
+    throw 'Checkout contains source changes outside the three reviewed generated Windows plugin files.'
 }
-$backupIsOriginal = $backupParent -eq $existingBackupRoot
-$backupIsNewFixture = ([System.IO.Path]::GetFileName($backupParent) -eq 'Backups' -and
-    [System.IO.Path]::GetDirectoryName($backupFixtureRoot) -eq $tempRoot -and
-    [System.IO.Path]::GetFileName($backupFixtureRoot).StartsWith('Ventio-R006-B4-followup-'))
-if (-not $backupIsOriginal -and -not $backupIsNewFixture) {
-    throw 'BackupDirectory must be under the recorded synthetic B4 backup root or a new D-006 disposable fixture root.'
+$untrackedPaths = @(& git -C $repoPath ls-files --others --exclude-standard 2>$null)
+if ($LASTEXITCODE -ne 0 -or $untrackedPaths.Count -ne 0) {
+    throw 'Checkout contains untracked files.'
 }
-if ([System.IO.Path]::GetFileName($exePath) -ne 'ventio_native_client.exe' -or
-    -not (Test-Path -LiteralPath $exePath -PathType Leaf)) {
-    throw 'Executable must be an existing ventio_native_client.exe.'
+$diffPath = Join-Path $tempRoot ('Ventio-R006-reviewed-diff-' + [Guid]::NewGuid().ToString('N') + '.bin')
+try {
+    & git -C $repoPath diff --binary HEAD "--output=$diffPath" 2>$null
+    if ($LASTEXITCODE -ne 0) { throw 'Could not fingerprint generated checkout changes.' }
+    $generatedDiffSha256 = (Get-FileHash -LiteralPath $diffPath -Algorithm SHA256).Hash
 }
-if (-not (Test-Path -LiteralPath $backupPath -PathType Container)) {
-    throw 'BackupDirectory must be an existing synthetic backup directory.'
+finally {
+    if (Test-Path -LiteralPath $diffPath) { Remove-Item -LiteralPath $diffPath -Force }
 }
+if ($generatedDiffSha256 -ne $ExpectedGeneratedDiffSha256.ToUpperInvariant()) {
+    throw 'Generated Windows plugin diff does not match Lead-reviewed evidence.'
+}
+
+if (-not [string]::Equals([System.IO.Path]::GetFileName($backupParent), 'Backups', [StringComparison]::OrdinalIgnoreCase) -or
+    -not (Test-SamePath $backupParent $expectedBackupRoot) -or
+    -not (Test-SamePath ([System.IO.Path]::GetDirectoryName($fixtureRoot)) $tempRoot) -or
+    [System.IO.Path]::GetFileName($fixtureRoot) -notmatch '(?i)^Ventio-R006-B4-followup-[0-9a-f]{32}$' -or
+    -not (Test-Path -LiteralPath $backupPath -PathType Container)) {
+    throw 'Backup must be inside a new D-007 fixture root directly under Windows TEMP.'
+}
+Assert-NoReparsePoints $fixtureRoot
 $actualHash = (Get-FileHash -LiteralPath $exePath -Algorithm SHA256).Hash
 if ($actualHash -ne $ExpectedExecutableSha256.ToUpperInvariant()) {
-    throw 'Executable hash does not match the independently recorded expected hash.'
+    throw 'Executable SHA-256 does not match the independently recorded reviewed binary.'
 }
 
-$runId = [Guid]::NewGuid().ToString('N')
-$fixtureRoot = Join-Path $tempRoot "Ventio-R006-lock-probe-$runId"
-$evidenceRoot = Join-Path $tempRoot "Ventio-R006-lock-evidence-$runId"
-if ((Test-Path -LiteralPath $fixtureRoot) -or (Test-Path -LiteralPath $evidenceRoot)) {
-    throw 'A generated run path already exists; refusing reuse.'
+$probeId = [Guid]::NewGuid().ToString('N')
+$probeRoot = Join-Path $tempRoot "Ventio-R006-lock-probe-$probeId"
+$evidenceRoot = Join-Path $tempRoot "Ventio-R006-lock-evidence-$probeId"
+if ((Test-Path -LiteralPath $probeRoot) -or (Test-Path -LiteralPath $evidenceRoot)) {
+    throw 'Generated probe paths already exist; refusing reuse.'
 }
-$null = New-Item -ItemType Directory -Path $fixtureRoot
+$null = New-Item -ItemType Directory -Path $probeRoot
 $null = New-Item -ItemType Directory -Path $evidenceRoot
-$supportDirectory = Join-Path $fixtureRoot 'Support'
+$supportDirectory = Join-Path $probeRoot 'Support'
 $null = New-Item -ItemType Directory -Path $supportDirectory
 
-$holder = $null
-$denied = $null
-$retry = $null
 $holderRun = $null
 $deniedRun = $null
 $retryRun = $null
-$holderOut = $null
-$holderErr = $null
-$deniedOut = $null
-$deniedErr = $null
+$beforeWorkspaceJson = $null
+$afterWorkspaceJson = $null
+$beforeBackupJson = $null
+$afterBackupJson = $null
+$holderStayedOpen = $false
+$holderReleased = $false
+$freshStartupSucceeded = $false
 $passed = $false
 $cleanupComplete = $false
+$outputComplete = $true
 $failureReason = $null
-$beforeWorkspaceFiles = $null
-$afterWorkspaceFiles = $null
-$beforeBackupFiles = $null
-$afterBackupFiles = $null
-$holderReleased = $false
-$holderStayedOpen = $false
-$freshStartupSucceeded = $false
+$cleanupError = $null
 $startedAt = [DateTimeOffset]::Now
 
-function Start-VentioProcess([string[]]$Arguments) {
+function Start-VentioProcess([string[]]$Arguments, [string]$Label) {
+    $tracePath = Join-Path $evidenceRoot "$Label.startup-trace.jsonl"
     $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
     $startInfo.FileName = $exePath
     $startInfo.WorkingDirectory = [System.IO.Path]::GetDirectoryName($exePath)
@@ -106,211 +149,231 @@ function Start-VentioProcess([string[]]$Arguments) {
     $startInfo.RedirectStandardOutput = $true
     $startInfo.RedirectStandardError = $true
     $startInfo.Environment['VENTIO_APP_SUPPORT_DIRECTORY'] = $supportDirectory
+    $startInfo.Environment['VENTIO_PERF_TRACE_PATH'] = $tracePath
+    [void]$startInfo.Environment.Remove('GH_TOKEN')
     foreach ($argument in $Arguments) { $startInfo.ArgumentList.Add($argument) }
     $process = [System.Diagnostics.Process]::new()
     $process.StartInfo = $startInfo
-    if (-not $process.Start()) { throw 'Could not start the prepared Ventio child process.' }
-    $stdoutTask = $process.StandardOutput.ReadToEndAsync()
-    $stderrTask = $process.StandardError.ReadToEndAsync()
-    return [pscustomobject]@{ Process = $process; Stdout = $stdoutTask; Stderr = $stderrTask }
+    if (-not $process.Start()) { throw 'Could not start a probe-owned Ventio child process.' }
+    return [pscustomobject]@{
+        Process = $process
+        Stdout = $process.StandardOutput.ReadToEndAsync()
+        Stderr = $process.StandardError.ReadToEndAsync()
+        TracePath = $tracePath
+    }
 }
 
 function Get-SanitizedText([string]$Text) {
     $result = $Text
-    foreach ($path in @($fixtureRoot, $backupPath, $exePath, $env:USERPROFILE)) {
+    foreach ($path in @($probeRoot, $fixtureRoot, $repoPath, $exePath, $env:USERPROFILE)) {
         if (-not [string]::IsNullOrWhiteSpace($path)) {
-            $result = $result.Replace($path, '<LOCAL_PATH>')
+            $result = [regex]::Replace($result, [regex]::Escape($path), '<LOCAL_PATH>', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
         }
     }
     return $result
 }
 
-function Get-WorkspaceSnapshot {
+function Get-WorkspaceSnapshotJson {
     $snapshot = [ordered]@{}
-    if (-not (Test-Path -LiteralPath $supportDirectory -PathType Container)) {
-        return $snapshot
-    }
     foreach ($file in Get-ChildItem -LiteralPath $supportDirectory -File -Recurse -Force | Sort-Object FullName) {
-        $relative = [System.IO.Path]::GetRelativePath($supportDirectory, $file.FullName)
-        if ($relative -match '(^|[\\/])ventio_diagnostics\.sqlite3(-wal|-shm)?$' -or
-            $relative -eq '.ventio-workspace.lock') {
-            continue
-        }
-        $snapshot[$relative.Replace('\\', '/')] = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
-    }
-    return $snapshot
-}
-
-function Get-BackupSnapshot {
-    $snapshot = [ordered]@{}
-    foreach ($file in Get-ChildItem -LiteralPath $backupPath -File -Recurse -Force | Sort-Object FullName) {
-        $relative = [System.IO.Path]::GetRelativePath($backupPath, $file.FullName)
+        $relative = [System.IO.Path]::GetRelativePath($supportDirectory, $file.FullName).Replace('\', '/')
+        if ($relative -match '(^|/)ventio_diagnostics\.sqlite3(-wal|-shm)?$' -or
+            $relative -eq '.ventio-workspace.lock') { continue }
         $snapshot[$relative] = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
     }
-    return $snapshot
+    if (-not $snapshot.Contains('ventio_extensions.sqlite3') -or
+        -not $snapshot.Contains('ventio_native_client.sqlite3')) {
+        throw 'Ready workspace snapshot is missing an expected local database.'
+    }
+    return (ConvertTo-Json -InputObject $snapshot -Compress)
 }
 
-function Stop-Child([System.Diagnostics.Process]$Process) {
-    if ($null -eq $Process) { return $true }
-    $Process.Refresh()
-    if ($Process.HasExited) { return $true }
-    $null = $Process.CloseMainWindow()
-    if ($Process.WaitForExit(5000)) { return $true }
-    # This PID was created by this probe and is never selected by name or discovery.
-    $Process.Kill($true)
-    return $Process.WaitForExit(5000)
+function Get-BackupSnapshotJson {
+    $snapshot = [ordered]@{}
+    foreach ($file in Get-ChildItem -LiteralPath $backupPath -File -Recurse -Force | Sort-Object FullName) {
+        $relative = [System.IO.Path]::GetRelativePath($backupPath, $file.FullName).Replace('\', '/')
+        $snapshot[$relative] = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+    }
+    return (ConvertTo-Json -InputObject $snapshot -Compress)
+}
+
+function Test-ReadyTrace([string]$TracePath) {
+    if (-not (Test-Path -LiteralPath $TracePath -PathType Leaf)) { return $false }
+    foreach ($line in Get-Content -LiteralPath $TracePath) {
+        try {
+            if ((ConvertFrom-Json -InputObject $line).workflow -eq 'app.main_ui.ready') { return $true }
+        }
+        catch { }
+    }
+    return $false
+}
+
+function Wait-VentioReady($Run, [int]$TimeoutSeconds) {
+    $deadline = [DateTimeOffset]::Now.AddSeconds($TimeoutSeconds)
+    $lastSnapshot = $null
+    $stableCount = 0
+    while ([DateTimeOffset]::Now -lt $deadline) {
+        $Run.Process.Refresh()
+        if ($Run.Process.HasExited) { throw 'Ventio exited before reaching the reviewed startup-ready trace.' }
+        if ((Test-ReadyTrace $Run.TracePath) -and $Run.Process.MainWindowHandle -ne [IntPtr]::Zero) {
+            $snapshot = Get-WorkspaceSnapshotJson
+            if ($snapshot -eq $lastSnapshot) { $stableCount++ } else { $lastSnapshot = $snapshot; $stableCount = 1 }
+            if ($stableCount -ge 3) { return $snapshot }
+        }
+        else { $stableCount = 0; $lastSnapshot = $null }
+        Start-Sleep -Milliseconds 250
+    }
+    throw 'Ventio did not reach ready trace plus three stable local workspace snapshots within the bound.'
+}
+
+function Stop-ProbeChild($Run) {
+    if ($null -eq $Run) { return $true }
+    $process = $Run.Process
+    $process.Refresh()
+    if ($process.HasExited) { return $true }
+    [void]$process.CloseMainWindow()
+    if ($process.WaitForExit(5000)) { return $true }
+    $process.Kill($true)
+    return $process.WaitForExit(5000)
+}
+
+function Stop-ProbeChildSafely($Run) {
+    try { return Stop-ProbeChild $Run }
+    catch {
+        $script:cleanupError = 'A probe-owned child process could not be closed within the bound.'
+        return $false
+    }
+}
+
+function Get-CompletedChildText($Run, [string]$StreamName) {
+    $task = if ($StreamName -eq 'stdout') { $Run.Stdout } else { $Run.Stderr }
+    if (-not $Run.Process.HasExited -or -not $task.Wait(2000)) {
+        $script:outputComplete = $false
+        return '<bounded output collection incomplete>'
+    }
+    return Get-SanitizedText $task.Result
 }
 
 try {
-    $holderRun = Start-VentioProcess @()
-    $holder = $holderRun.Process
-    $deadline = [DateTimeOffset]::Now.AddSeconds($StartupTimeoutSeconds)
-    $windowReady = $false
-    while ([DateTimeOffset]::Now -lt $deadline) {
-        $holder.Refresh()
-        if ($holder.HasExited) { break }
-        if ($holder.MainWindowHandle -ne [IntPtr]::Zero) {
-            $windowReady = $true
-            break
-        }
-        Start-Sleep -Milliseconds 200
-    }
-    if (-not $windowReady) {
-        throw 'Lock holder did not reach a visible running window; denial process was not started.'
-    }
+    $holderRun = Start-VentioProcess @() 'holder'
+    $null = Wait-VentioReady $holderRun $StartupTimeoutSeconds
+    $beforeWorkspaceJson = Get-WorkspaceSnapshotJson
+    $beforeBackupJson = Get-BackupSnapshotJson
 
-    $beforeWorkspaceFiles = Get-WorkspaceSnapshot
-    $beforeBackupFiles = Get-BackupSnapshot
-    $deniedRun = Start-VentioProcess @('--restore-local-backup', $backupPath)
-    $denied = $deniedRun.Process
+    $deniedRun = Start-VentioProcess @('--restore-local-backup', $backupPath) 'denied'
     $deadline = [DateTimeOffset]::Now.AddSeconds($DenialExitTimeoutSeconds)
     while ([DateTimeOffset]::Now -lt $deadline) {
-        $denied.Refresh()
-        if ($denied.HasExited) { break }
+        $deniedRun.Process.Refresh()
+        if ($deniedRun.Process.HasExited) { break }
         Start-Sleep -Milliseconds 100
     }
-    $denied.Refresh()
-    if (-not $denied.HasExited) {
-        throw "Lock-denial child did not exit within $DenialExitTimeoutSeconds seconds."
-    }
-    $holder.Refresh()
-    if ($holder.HasExited) {
-        throw 'The lock-holder process exited during the denial check.'
-    }
+    $deniedRun.Process.Refresh()
+    if (-not $deniedRun.Process.HasExited) { throw "Lock-denial child did not exit within $DenialExitTimeoutSeconds seconds." }
+    $holderRun.Process.Refresh()
+    if ($holderRun.Process.HasExited) { throw 'The lock holder exited during the denial attempt.' }
     $holderStayedOpen = $true
-    $afterWorkspaceFiles = Get-WorkspaceSnapshot
-    $afterBackupFiles = Get-BackupSnapshot
-    if ((ConvertTo-Json -InputObject $beforeWorkspaceFiles -Compress) -ne
-        (ConvertTo-Json -InputObject $afterWorkspaceFiles -Compress)) {
-        throw 'Workspace files changed during the denied restore attempt.'
-    }
-    if ((ConvertTo-Json -InputObject $beforeBackupFiles -Compress) -ne
-        (ConvertTo-Json -InputObject $afterBackupFiles -Compress)) {
-        throw 'Backup files changed during the denied restore attempt.'
-    }
-    if ($denied.ExitCode -eq 0) {
-        throw 'A restore process unexpectedly succeeded while another process held the workspace lock.'
-    }
-
-    $holderOut = Get-SanitizedText $holderRun.Stdout.Result
-    $holderErr = Get-SanitizedText $holderRun.Stderr.Result
-    $deniedOut = Get-SanitizedText $deniedRun.Stdout.Result
-    $deniedErr = Get-SanitizedText $deniedRun.Stderr.Result
+    $afterWorkspaceJson = Get-WorkspaceSnapshotJson
+    $afterBackupJson = Get-BackupSnapshotJson
+    if ($beforeWorkspaceJson -ne $afterWorkspaceJson) { throw 'Target workspace files changed during denied restore.' }
+    if ($beforeBackupJson -ne $afterBackupJson) { throw 'Synthetic backup files changed during denied restore.' }
+    if ($deniedRun.Process.ExitCode -eq 0) { throw 'Restore unexpectedly succeeded while another process held the lock.' }
+    $deniedOutput = Get-CompletedChildText $deniedRun 'stdout'
+    $deniedError = Get-CompletedChildText $deniedRun 'stderr'
     $diagnostic = 'Close every Ventio window before restoring this workspace.'
-    if (($deniedOut + "`n" + $deniedErr) -notlike "*$diagnostic*") {
-        throw 'The denial child exited, but did not emit the reviewed actionable lock-denial diagnostic.'
+    if (($deniedOutput + "`n" + $deniedError) -notlike "*$diagnostic*") {
+        throw 'Denial process did not emit the fixed actionable lock message.'
     }
-    Set-Content -LiteralPath (Join-Path $evidenceRoot 'holder.stdout.log') -Value $holderOut
-    Set-Content -LiteralPath (Join-Path $evidenceRoot 'holder.stderr.log') -Value $holderErr
-    Set-Content -LiteralPath (Join-Path $evidenceRoot 'denied.stdout.log') -Value $deniedOut
-    Set-Content -LiteralPath (Join-Path $evidenceRoot 'denied.stderr.log') -Value $deniedErr
+    Set-Content -LiteralPath (Join-Path $evidenceRoot 'denied.stdout.log') -Value $deniedOutput
+    Set-Content -LiteralPath (Join-Path $evidenceRoot 'denied.stderr.log') -Value $deniedError
 
-    if (-not (Stop-Child $holder)) {
-        throw 'The test-created lock holder could not be closed before the reacquisition check.'
-    }
+    if (-not (Stop-ProbeChild $holderRun)) { throw 'Probe-owned lock holder did not close.' }
     $holderReleased = $true
-    $retryRun = Start-VentioProcess @()
-    $retry = $retryRun.Process
-    $deadline = [DateTimeOffset]::Now.AddSeconds($StartupTimeoutSeconds)
-    $retryWindowReady = $false
-    while ([DateTimeOffset]::Now -lt $deadline) {
-        $retry.Refresh()
-        if ($retry.HasExited) { break }
-        if ($retry.MainWindowHandle -ne [IntPtr]::Zero) {
-            $retryWindowReady = $true
-            break
-        }
-        Start-Sleep -Milliseconds 200
-    }
-    if (-not $retryWindowReady) {
-        throw 'A new process could not acquire the workspace lock after the first process closed.'
-    }
+    $holderOutput = Get-CompletedChildText $holderRun 'stdout'
+    $holderError = Get-CompletedChildText $holderRun 'stderr'
+    Set-Content -LiteralPath (Join-Path $evidenceRoot 'holder.stdout.log') -Value $holderOutput
+    Set-Content -LiteralPath (Join-Path $evidenceRoot 'holder.stderr.log') -Value $holderError
+
+    $retryRun = Start-VentioProcess @() 'retry'
+    $null = Wait-VentioReady $retryRun $StartupTimeoutSeconds
     $freshStartupSucceeded = $true
     $passed = $true
 }
 catch {
     $failureReason = Get-SanitizedText $_.Exception.Message
-    throw
 }
 finally {
-    $deniedClosed = Stop-Child $denied
-    $retryClosed = Stop-Child $retry
-    $holderClosed = Stop-Child $holder
+    $deniedClosed = Stop-ProbeChildSafely $deniedRun
+    $retryClosed = Stop-ProbeChildSafely $retryRun
+    $holderClosed = Stop-ProbeChildSafely $holderRun
     $cleanupComplete = $deniedClosed -and $retryClosed -and $holderClosed
-    if ($null -ne $holderRun) {
-        Set-Content -LiteralPath (Join-Path $evidenceRoot 'holder.stdout.log') -Value (if ($holderRun.Stdout.Wait(0)) { Get-SanitizedText $holderRun.Stdout.Result } else { '<process output was not completed>' })
-        Set-Content -LiteralPath (Join-Path $evidenceRoot 'holder.stderr.log') -Value (if ($holderRun.Stderr.Wait(0)) { Get-SanitizedText $holderRun.Stderr.Result } else { '<process output was not completed>' })
+    if (-not $cleanupComplete -or -not $outputComplete) { $passed = $false }
+    if ($null -ne $cleanupError -and $null -eq $failureReason) { $failureReason = $cleanupError }
+    if (-not $cleanupComplete -and $null -eq $failureReason) { $failureReason = 'A probe-owned process did not close.' }
+    if (-not $outputComplete -and $null -eq $failureReason) { $failureReason = 'Bounded child-output collection did not complete.' }
+
+    foreach ($item in @(
+        @{ Run = $holderRun; Prefix = 'holder' },
+        @{ Run = $deniedRun; Prefix = 'denied' },
+        @{ Run = $retryRun; Prefix = 'retry' }
+    )) {
+        if ($null -eq $item.Run) { continue }
+        foreach ($streamName in @('stdout', 'stderr')) {
+            $file = Join-Path $evidenceRoot "$($item.Prefix).$streamName.log"
+            if (-not (Test-Path -LiteralPath $file)) {
+                $content = Get-CompletedChildText $item.Run $streamName
+                Set-Content -LiteralPath $file -Value $content
+            }
+        }
     }
-    if ($null -ne $deniedRun) {
-        Set-Content -LiteralPath (Join-Path $evidenceRoot 'denied.stdout.log') -Value (if ($deniedRun.Stdout.Wait(0)) { Get-SanitizedText $deniedRun.Stdout.Result } else { '<process output was not completed>' })
-        Set-Content -LiteralPath (Join-Path $evidenceRoot 'denied.stderr.log') -Value (if ($deniedRun.Stderr.Wait(0)) { Get-SanitizedText $deniedRun.Stderr.Result } else { '<process output was not completed>' })
+    if (-not $outputComplete) { $passed = $false }
+    if ($cleanupComplete -and $passed -and (Test-Path -LiteralPath $probeRoot)) {
+        Remove-Item -LiteralPath $probeRoot -Recurse -Force
     }
-    if ($null -ne $retryRun) {
-        Set-Content -LiteralPath (Join-Path $evidenceRoot 'retry.stdout.log') -Value (if ($retryRun.Stdout.Wait(0)) { Get-SanitizedText $retryRun.Stdout.Result } else { '<process output was not completed>' })
-        Set-Content -LiteralPath (Join-Path $evidenceRoot 'retry.stderr.log') -Value (if ($retryRun.Stderr.Wait(0)) { Get-SanitizedText $retryRun.Stderr.Result } else { '<process output was not completed>' })
-    }
-    if ($cleanupComplete -and $passed -and (Test-Path -LiteralPath $fixtureRoot)) {
-        Remove-Item -LiteralPath $fixtureRoot -Recurse -Force
-    }
+
     $logHashes = [ordered]@{}
-    foreach ($logFile in Get-ChildItem -LiteralPath $evidenceRoot -File | Sort-Object Name) {
-        $logHashes[$logFile.Name] = (Get-FileHash -LiteralPath $logFile.FullName -Algorithm SHA256).Hash
+    try {
+        foreach ($logFile in Get-ChildItem -LiteralPath $evidenceRoot -File | Sort-Object Name) {
+            if ($logFile.Name -eq 'summary.json') { continue }
+            $logHashes[$logFile.Name] = (Get-FileHash -LiteralPath $logFile.FullName -Algorithm SHA256).Hash
+        }
+        $result = [ordered]@{
+            operation = 'R006 disposable Windows workspace-lock denial process test'
+            status = if ($passed) { 'PASS' } else { 'FAIL_OR_INCOMPLETE' }
+            startedAt = $startedAt.ToString('o')
+            finishedAt = [DateTimeOffset]::Now.ToString('o')
+            sourceRevision = $SourceRevision
+            generatedDiffSha256 = $generatedDiffSha256
+            generatedDiffPaths = $changedPaths
+            executableSha256 = $actualHash
+            platform = [System.Runtime.InteropServices.RuntimeInformation]::OSDescription
+            powershellVersion = $PSVersionTable.PSVersion.ToString()
+            architecture = $env:PROCESSOR_ARCHITECTURE
+            holderProcessId = if ($null -ne $holderRun) { $holderRun.Process.Id } else { $null }
+            denialProcessId = if ($null -ne $deniedRun) { $deniedRun.Process.Id } else { $null }
+            denialExitCode = if ($null -ne $deniedRun -and $deniedRun.Process.HasExited) { $deniedRun.Process.ExitCode } else { $null }
+            denialExitDeadlineSeconds = $DenialExitTimeoutSeconds
+            holderReachedReadyTraceAndStableSnapshot = ($null -ne $beforeWorkspaceJson)
+            holderStayedOpenThroughDenial = $holderStayedOpen
+            workspaceFilesUnchanged = ($null -ne $beforeWorkspaceJson -and $beforeWorkspaceJson -eq $afterWorkspaceJson)
+            backupFilesUnchanged = ($null -ne $beforeBackupJson -and $beforeBackupJson -eq $afterBackupJson)
+            firstLockReleased = $holderReleased
+            freshProcessReacquiredLock = $freshStartupSucceeded
+            onlyOwnedChildProcessesTerminated = $cleanupComplete
+            outputCollectionComplete = $outputComplete
+            fixtureDisposition = if ($passed -and $cleanupComplete) { 'probe removed; parent B4 fixture retained' } else { 'probe and parent B4 fixture retained' }
+            probeFixtureLeaf = [System.IO.Path]::GetFileName($probeRoot)
+            expectedDiagnostic = 'Close every Ventio window before restoring this workspace.'
+            failureReason = $failureReason
+            evidenceFileSha256 = $logHashes
+        }
+        $result | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $evidenceRoot 'summary.json')
     }
-    $result = [ordered]@{
-        operation = 'R006 disposable Windows workspace-lock denial process test'
-        status = if ($passed) { 'PASS' } else { 'FAIL_OR_INCOMPLETE' }
-        startedAt = $startedAt.ToString('o')
-        finishedAt = [DateTimeOffset]::Now.ToString('o')
-        sourceRevision = $SourceRevision
-        leadReviewedGeneratedFiles = [bool]$LeadReviewedGeneratedFiles
-        executableSha256 = $actualHash
-        platform = [System.Runtime.InteropServices.RuntimeInformation]::OSDescription
-        architecture = $env:PROCESSOR_ARCHITECTURE
-        holderProcessId = if ($null -ne $holder) { $holder.Id } else { $null }
-        denialProcessId = if ($null -ne $denied) { $denied.Id } else { $null }
-        denialExitCode = if ($null -ne $denied -and $denied.HasExited) { $denied.ExitCode } else { $null }
-        denialExitDeadlineSeconds = $DenialExitTimeoutSeconds
-        holderStayedOpenThroughDenial = $holderStayedOpen
-        workspaceFilesUnchanged = ($null -ne $beforeWorkspaceFiles -and
-            $null -ne $afterWorkspaceFiles -and
-            (ConvertTo-Json -InputObject $beforeWorkspaceFiles -Compress) -eq
-            (ConvertTo-Json -InputObject $afterWorkspaceFiles -Compress))
-        backupFilesUnchanged = ($null -ne $beforeBackupFiles -and
-            $null -ne $afterBackupFiles -and
-            (ConvertTo-Json -InputObject $beforeBackupFiles -Compress) -eq
-            (ConvertTo-Json -InputObject $afterBackupFiles -Compress))
-        firstLockReleased = $holderReleased
-        freshProcessReacquiredLock = $freshStartupSucceeded
-        onlyOwnedChildProcessesTerminated = $cleanupComplete
-        fixtureDisposition = if ($passed -and $cleanupComplete) { 'removed' } else { 'retained for inspection' }
-        fixtureLeaf = [System.IO.Path]::GetFileName($fixtureRoot)
-        expectedDiagnostic = 'Close every Ventio window before restoring this workspace.'
-        failureReason = $failureReason
-        evidenceFileSha256 = $logHashes
+    catch {
+        $passed = $false
+        Write-Output 'Evidence summary could not be written; execution is not a pass.'
     }
-    $result | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $evidenceRoot 'summary.json')
-    Write-Output "Result: $($result.status)"
-    Write-Output "Evidence: $([System.IO.Path]::GetFileName($evidenceRoot)) under Windows TEMP"
 }
 
+Write-Output "Result: $(if ($passed) { 'PASS' } else { 'FAIL_OR_INCOMPLETE' })"
+Write-Output "Evidence: $([System.IO.Path]::GetFileName($evidenceRoot)) under Windows TEMP"
 if (-not $passed) { exit 1 }

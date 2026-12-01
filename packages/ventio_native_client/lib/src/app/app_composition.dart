@@ -54,14 +54,26 @@ class LocalApplicationComposition {
         lockType != FileSystemEntityType.file) {
       throw StateError('The Ventio workspace lock path is unsafe.');
     }
-    _workspaceProcessLock = await lockFile.open(mode: FileMode.append);
+    final workspaceLock = await lockFile.open(mode: FileMode.append);
+    _workspaceProcessLock = workspaceLock;
     try {
-      await _workspaceProcessLock!.lock(FileLock.exclusive);
-    } on Object {
-      await _workspaceProcessLock!.close();
+      await workspaceLock.lock(FileLock.exclusive);
+    } on Object catch (error, stackTrace) {
       _workspaceProcessLock = null;
-      rethrow;
+      try {
+        await workspaceLock.close().timeout(const Duration(seconds: 2));
+      } on Object {
+        // The original lock error remains authoritative. Startup will exit
+        // after a bounded best-effort close if the handle cannot be released.
+      }
+      final denial = WorkspaceLockDeniedException.from(
+        error,
+        isWindows: Platform.isWindows,
+      );
+      if (denial != null) throw denial;
+      Error.throwWithStackTrace(error, stackTrace);
     }
+    VentioPerformanceProbe.event('startup.workspace_lock.acquired');
 
     final restoreService = LocalWorkspaceRestoreService(
       factory: databaseFactoryForCurrentPlatform(),
@@ -103,6 +115,30 @@ class LocalApplicationComposition {
       standaloneMode: standaloneMode,
     );
   }
+}
+
+/// A process already owns the standalone workspace lock on Windows.
+/// This exception intentionally carries no path or raw operating-system text.
+class WorkspaceLockDeniedException implements Exception {
+  const WorkspaceLockDeniedException();
+
+  static const diagnostic =
+      'Close every Ventio window before restoring this workspace.';
+
+  static WorkspaceLockDeniedException? from(
+    Object failure, {
+    required bool isWindows,
+  }) {
+    if (isWindows &&
+        failure is FileSystemException &&
+        failure.osError?.errorCode == 33) {
+      return const WorkspaceLockDeniedException();
+    }
+    return null;
+  }
+
+  @override
+  String toString() => diagnostic;
 }
 
 String? parseLocalRestoreArgument(List<String> args) {

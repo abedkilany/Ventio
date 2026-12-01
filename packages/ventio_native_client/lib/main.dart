@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'src/application_manager/host_extension_packages.dart';
 
 import 'package:flutter/foundation.dart';
@@ -36,10 +37,16 @@ Future<void> main(List<String> args) async {
     // unavailable; diagnostic persistence is best-effort.
   }
   _installFlutterUiFailureHandling(source: localDiagnostics);
-  final runtime = await LocalApplicationComposition.compose(
-    args,
-    diagnosticEventSource: localDiagnostics,
-  );
+  late final LocalApplicationRuntime runtime;
+  try {
+    runtime = await LocalApplicationComposition.compose(
+      args,
+      diagnosticEventSource: localDiagnostics,
+    );
+  } on WorkspaceLockDeniedException {
+    await _exitAfterWorkspaceLockDenial(localDiagnostics);
+    return;
+  }
   runApp(
     VentioClientApp(
       queue: runtime.queue,
@@ -50,6 +57,24 @@ Future<void> main(List<String> args) async {
       standaloneMode: runtime.standaloneMode,
     ),
   );
+  VentioPerformanceProbe.event('app.main_ui.ready');
+}
+
+Future<void> _exitAfterWorkspaceLockDenial(
+  LocalDiagnosticsStore? diagnostics,
+) async {
+  try {
+    stderr.writeln(WorkspaceLockDeniedException.diagnostic);
+    await stderr.flush().timeout(const Duration(seconds: 2));
+  } on Object {
+    // Console diagnostics must not leave an unmounted Flutter process running.
+  }
+  try {
+    await diagnostics?.close().timeout(const Duration(seconds: 2));
+  } on Object {
+    // Diagnostic cleanup is best-effort; exit remains bounded.
+  }
+  exit(1);
 }
 
 void _installFlutterUiFailureHandling({DiagnosticEventSource? source}) {
