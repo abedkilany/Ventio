@@ -1,7 +1,7 @@
 # R006 worker report
 
 - Mission ID / worker: R006 — integrated refactor acceptance / Codex worker
-- Last update: 2026-12-01T13:32:28+02:00
+- Last update: 2026-12-01T13:33:30+02:00
 - Status: ACTIVE
 - Current unit / next action: Monitor analyzer run 46631547936 on repair SHA 752584be656134a0afee4f6cba892c65adb52795. If clean, run focused Windows selectors B2/B3 on the repaired source, then final consolidated B1–B3 once on the stable repair SHA.
 - Baseline / work branch / local SHA / remote SHA: frozen candidate `lead/refactoring-r006-candidate` = 82980c3ad62757fd4a16adc04d9993970c5a3d5b / repair branch `lead/refactoring-r006-repairs` = 752584be656134a0afee4f6cba892c65adb52795
@@ -89,3 +89,8 @@ Initial B1/B2/B3 run IDs: 46626197543, 46627466528, 46626246789; artifacts 15476
 - Focused Linux retest on the changed test files: `/tmp/flutter/bin/flutter test --no-pub --reporter=expanded test/diagnostics/local_operation_diagnostics_test.dart test/platform/standalone_foundation_test.dart`; exit 0, 11 pass / 0 fail / 0 skip. Dart formatter on both files: 2 files / 0 changed. Repair commit `299d92ad24d2c8e452c2ffc9d66d71c104c2bc1a` pushed.
 - B1 exact component results: Native formatter exit 0; Native analyzer exit 0; Core formatter exit 0; Core unit harness 87 pass / 0 fail / 0 skip; Core declarative contract harness 31 pass / 0 fail / 0 skip; Windows SQLite 1 pass / 0 fail / 0 skip; Windows Builder 1 pass / 0 fail / 0 skip. Native suite is the failing suite; skips are not passes.
 - Next: check existing runs on new exact SHA `299d92ad24d2c8e452c2ffc9d66d71c104c2bc1a`; dispatch B1 once, then B2 and B3 once each sequentially as final consolidated batch. The previous B3 runtime failure on 752584b remains unresolved; the updated candidate includes new widget-key constructors and B3 will be included in the final selector. B4 remains BLOCKED. No Release or merge to main.
+
+
+## B1 final consolidated retry (append)
+
+- Verified no previous workflow run on `299d92ad24d2c8e452c2ffc9d66d71c104c2bc1a`, then dispatched final B1 `full-regression` once. Actual run [46637505190](https://github.com/abedkilany/Ventio/actions/runs/46637505190) was queued at 2026-12-01T11:33:02Z for exact SHA `299d92ad24d2c8e452c2ffc9d66d71c104c2bc1a`. Await completion before B2/B3 dispatches to avoid same-ref cancellation.
