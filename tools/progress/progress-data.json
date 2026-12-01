@@ -3,11 +3,11 @@
   "project": "Ventio",
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
-  "snapshot_label": "R006 authorized; awaiting execution worker / manual dispatch; NOT_RUN",
-  "updated_at": "2026-12-01T01:54:29+02:00",
+  "snapshot_label": "R006 — HUMAN-ACCEPTED / MERGED; final Windows 654 PASS, 0 FAIL, 2 allowed SKIP",
+  "updated_at": "2026-12-01T15:47:10Z",
   "active_stage": "013",
-  "active_task": "R006: المالك وافق صراحةً على دفعة B1–B4؛ المرشح 82980c3 ثابت، فرع الإصلاح مستقل، لم يبدأ التنفيذ بعد.",
-  "next_action": "إطلاق عامل R006 وفق D-001؛ نشر معرفات التشغيل؛ إثبات S020 التنفيذي عند توفر Windows؛ إصلاحات واختبارات متأثرة فقط.",
+  "active_task": "اعتمد المالك R006 وتم الدمج في main (PR #28). نجحت دفعة التحقق المحلية: 654 ناجحاً، صفر فشل، واستثناءان مسموح بهما. لا اختبارات جديدة.",
+  "next_action": "استئناف خارطة الطريق بالترتيب المعتمد: مراجعة التزامات المراحل السابقة، ثم معالجة نطاق الحسابات S013. تبقى مراجعة S019 وS020 اللاحقة وصلاحيات S045 دون إغلاق مبكر. إعداد مهمة جديدة قبل التنفيذ.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -1444,10 +1444,12 @@
       "group": 1,
       "order": 25,
       "status": "BLOCKED",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 7 restore cases, including manifest/recovery/credential gate, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "evidence": "Historical integrated Windows run 46435753358: 7 restore cases PASS. R006 B4 actual Windows restore, capacity, reauthentication, interrupted recovery and live lock denial passed. Main merge preserves tested product and test sources. docs/evidence/integration-mission/2026-12-01/r006-final-acceptance.md",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "019"
+      ],
       "changes": [],
       "checks": [
         {
@@ -1460,18 +1462,25 @@
           "id": "S020-REVIEW",
           "name": "Central acceptance and prerequisite review",
           "status": "PENDING",
-          "evidence": "Automated restore cases passed. Issue #13 still explicitly requires Windows executable startup restore, GetDiskFreeSpaceEx and a separate live-process lock conflict on disposable workspaces."
+          "evidence": "Actual Windows executable smoke fulfilled; central roadmap closure remains pending S019 closure and later S045 permissions/reauthentication regression."
+        },
+        {
+          "id": "S020-B4",
+          "name": "Actual Windows restore, interrupted recovery, and two-process lock",
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/r006-final-acceptance.md"
         }
       ],
       "limitations": [],
       "obligations": [
-        "Automated restore cases passed. Issue #13 still explicitly requires Windows executable startup restore, GetDiskFreeSpaceEx and a separate live-process lock conflict on disposable workspaces."
+        "S019 prerequisite central closure remains outstanding.",
+        "After S045 verify restored permissions, owner reauthentication and preserved Host markers; retain later lifecycle regressions."
       ],
-      "next_action": "Automated restore cases passed. Issue #13 still explicitly requires Windows executable startup restore, GetDiskFreeSpaceEx and a separate live-process lock conflict on disposable workspaces.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-11-30T17:01:09+02:00",
+      "next_action": "Preserve B4 pass; no rerun. Complete S019 prerequisite review and later S045 permissions regression under the authorized verification policy.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/r006-final-acceptance.md",
+      "updated_at": "2026-12-01T15:47:10Z",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
+      "assignment_status": "WINDOWS_SMOKE_PASSED_ROADMAP_CLOSURE_PENDING"
     },
     {
       "id": "021",
@@ -3970,11 +3979,11 @@
     }
   ],
   "tests": {
-    "passed": 524,
+    "passed": 654,
     "failed": 0,
     "skipped": 2,
-    "total": 526,
-    "run_id": "GitHub Actions 46435753358 — exact merged tree, allowed out-of-scope skips"
+    "total": 656,
+    "run_id": "20261201T153207348Z (local Windows B1)"
   },
   "runs": [
     {
@@ -5515,15 +5524,26 @@
       "skipped": 0,
       "detail": "All 52 LocalExtensionStore tests passed on the current S008 working tree, including direct validation/rollback/reopen and existing constraints, numeric validation, schema and owner-bound overlay regressions. Transcript: docs/evidence/stage008/2026-11-29/store-regression-1.log.",
       "time": "2026-11-29T00:36:00+02:00"
+    },
+    {
+      "stage": "013",
+      "command": "Invoke-LocalWindowsVerification.ps1 -Operation full-regression",
+      "status": "PASS_WITH_ALLOWED_SKIPS",
+      "exit": 0,
+      "passed": 654,
+      "failed": 0,
+      "skipped": 2,
+      "detail": "Local Windows final R006 B1: Core 87 + contracts 31 + Native 534 + SQLite 1 + Builder 1. B2/B3 retained separately; B4 passed; no Release. docs/evidence/integration-mission/2026-12-01/r006-final-acceptance.md",
+      "time": "2026-12-01T17:37:38+02:00"
     }
   ],
   "issues": [
     {
       "stage": "020",
-      "title": "Windows restore executable smoke remains outstanding",
+      "title": "S020 executable smoke passed; roadmap closure pending",
       "status": "OPEN",
-      "detail": "Automated restore cases passed. Issue #13 still explicitly requires Windows executable startup restore, GetDiskFreeSpaceEx and a separate live-process lock conflict on disposable workspaces.",
-      "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md"
+      "detail": "Preserve B4 pass; no rerun. Complete S019 prerequisite review and later S045 permissions regression under the authorized verification policy.",
+      "evidence": "docs/evidence/integration-mission/2026-12-01/r006-final-acceptance.md"
     },
     {
       "stage": "017",
@@ -5849,6 +5869,12 @@
     }
   ],
   "events": [
+    {
+      "time": "2026-12-01T15:47:10Z",
+      "stage": "013",
+      "title": "اعتماد R006 والدمج في main",
+      "detail": "PR #28: 722d2e4؛ المصدر المختبر 745226d؛ 654 ناجحاً وصفر فشل واستثناءان مسموح بهما. B2 وB3 محفوظان وB4 ناجح. لا زيادة مصطنعة في عداد مراحل خارطة الطريق، ولا اختبارات جديدة أو Release."
+    },
     {
       "time": "2026-11-30T21:48:11+02:00",
       "stage": "013",
@@ -7298,6 +7324,17 @@
       "main_commit": "10479eb7b017b91b0952b43dc7a95bd1031457ee",
       "evidence": "docs/evidence/stage008/2026-11-29/verification-summary.json",
       "verified_at": "2026-11-29T00:55:57+02:00"
+    },
+    {
+      "stage": "013",
+      "title": "R006 owner-accepted merge PR #28",
+      "status": "PUSHED",
+      "branch": "main",
+      "base_commit": "1d20751d79e38c41b00ba6a0ee75d210efbaeb23",
+      "local_commit": "722d2e484b08aca3ca7190fe68d019d9038c5b28",
+      "remote_commit": "722d2e484b08aca3ca7190fe68d019d9038c5b28",
+      "updated_at": "2026-12-01T15:47:10Z",
+      "evidence": "docs/evidence/integration-mission/2026-12-01/r006-final-acceptance.md"
     }
   ],
   "activity": [
@@ -8446,30 +8483,36 @@
       "stage": "013",
       "title": "موافقة المالك على R006",
       "detail": "إذن صريح لدفعة B1–B4، إعداد تقرير R006 وD-001 وفرع إصلاح منفصل. أداة GitHub المتاحة لا تطلق تشغيل Actions جديد؛ التنفيذ بانتظار العامل/الإطلاق اليدوي. جميع الاختبارات NOT_RUN، لا تغيير في اعتماد القدرات."
+    },
+    {
+      "time": "2026-12-01T15:47:10Z",
+      "stage": "013",
+      "title": "اعتماد R006 والدمج في main",
+      "detail": "PR #28: 722d2e4؛ المصدر المختبر 745226d؛ 654 ناجحاً وصفر فشل واستثناءان مسموح بهما. B2 وB3 محفوظان وB4 ناجح. لا زيادة مصطنعة في عداد مراحل خارطة الطريق، ولا اختبارات جديدة أو Release."
     }
   ],
   "workers": {
     "local_lead": {
       "name": "Local Lead",
       "status": "AVAILABLE",
-      "status_tone": "info",
+      "status_tone": "good",
       "stage": "020",
       "assignment": "S020 executable restore/lock B4 in authorized batch",
-      "current_task": "B4 authorized; environment and execution not yet confirmed.",
+      "current_task": "Actual Windows restore/recovery/lock complete; no repeat.",
       "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "last_activity": "2026-11-30T18:31:48+02:00",
-      "criteria_source": "Stage 008 checks shown in the active-stage panel.",
-      "status_label": "R006 مصرح — بيئة Windows غير مؤكدة"
+      "commit": "722d2e484b08aca3ca7190fe68d019d9038c5b28",
+      "last_activity": "2026-12-01T15:47:10Z",
+      "criteria_source": "docs/evidence/integration-mission/2026-12-01/r006-final-acceptance.md",
+      "status_label": "B4 ناجح — التحقق مكتمل"
     },
     "cloud_worker": {
       "name": "Cloud 1",
       "status": "INTEGRATED",
       "status_tone": "info",
-      "status_label": "مدمج على فرع R005 — تحقق مؤجل",
+      "status_label": "مدمج — دفعة R006 ناجحة",
       "stage": null,
       "assignment": "Runtime; source accepted after Lead correction.",
-      "current_task": "Worker released; implementation integrated, verification NOT_RUN.",
+      "current_task": "Worker released; integrated in R006; final B1 local gate passed.",
       "branch": "codex/refactoring-r004-runtime",
       "commit": "14a70fb5c380be488d56331eac64bda95efba941",
       "last_activity": "2026-12-01T00:40:53+02:00",
@@ -8480,7 +8523,7 @@
       "report_worker_updated_at": "2026-12-01T00:40:53+02:00",
       "directive_id": "D-001",
       "directive_ack": "ACKNOWLEDGED",
-      "report_status": "DELIVERED / Lead source accepted; integrated, NOT_RUN",
+      "report_status": "DELIVERED; Lead integration and final R006 local gate complete",
       "report_open_issues": null,
       "report_resolved_issues": null,
       "report_urls": {
@@ -8493,28 +8536,28 @@
     "chatgpt_worker": {
       "name": "ChatGPT — Project Lead",
       "status": "ACTIVE",
-      "status_tone": "info",
-      "status_label": "R006 مصرح — ينتظر بدء التنفيذ",
+      "status_tone": "good",
+      "status_label": "اعتماد R006 — مراجعة المرحلة التالية",
       "stage": null,
-      "assignment": "Integrated refactor and prepared acceptance batch",
-      "current_task": "Owner authorized; execution worker mission prepared; current connector lacks new workflow dispatch. B1–B4 NOT_RUN.",
-      "branch": "lead/refactoring-r006-candidate",
-      "commit": "82980c3ad62757fd4a16adc04d9993970c5a3d5b",
+      "assignment": "R006 integration complete; roadmap reconciliation",
+      "current_task": "R006 accepted and integrated in PR #28, 722d2e4. Tested 745226d; 654 passed, 0 failed, 2 allowed out-of-scope skips. B2/B3 retained; B4 restore/recovery/lock passed. No further execution.",
+      "branch": "main",
+      "commit": "722d2e484b08aca3ca7190fe68d019d9038c5b28",
       "planned_base": "089eb1b20b3d0f134e8c72b40a887436672eb170",
-      "last_activity": "2026-12-01T01:54:29+02:00",
-      "dependencies": "Worker/authorized manual dispatch; suitable Windows executable environment for B4/S020.",
+      "last_activity": "2026-12-01T15:47:10Z",
+      "dependencies": "Review S013 scope and outstanding prerequisites; no new execution authorized.",
       "acceptance_criteria": [],
-      "observed_head": "82980c3ad62757fd4a16adc04d9993970c5a3d5b",
-      "commit_observed_at": "2026-12-01T01:49:00+02:00"
+      "observed_head": "722d2e484b08aca3ca7190fe68d019d9038c5b28",
+      "commit_observed_at": "2026-12-01T15:47:10Z"
     },
     "cloud2": {
       "name": "Cloud 2",
       "status": "INTEGRATED",
       "status_tone": "info",
-      "status_label": "مدمج على فرع R005 — تحقق مؤجل",
+      "status_label": "مدمج — دفعة R006 ناجحة",
       "stage": null,
       "assignment": "Recovery; source accepted and merged in R005.",
-      "current_task": "Worker released; implementation integrated, verification NOT_RUN.",
+      "current_task": "Worker released; integrated in R006; final B1 local gate passed.",
       "branch": "codex/refactoring-r004-recovery",
       "commit": "b101d82d2bdb02885ce591c32cc2f340ada41ff2",
       "last_activity": "2026-12-01T00:41:41+02:00",
@@ -8525,7 +8568,7 @@
       "report_worker_updated_at": "2026-12-01T00:41:41+02:00",
       "directive_id": "D-001",
       "directive_ack": "ACKNOWLEDGED",
-      "report_status": "DELIVERED / Lead source accepted; integrated, NOT_RUN",
+      "report_status": "DELIVERED; Lead integration and final R006 local gate complete",
       "report_open_issues": null,
       "report_resolved_issues": null,
       "report_urls": {
@@ -8539,10 +8582,10 @@
       "name": "Cloud 3",
       "status": "INTEGRATED",
       "status_tone": "info",
-      "status_label": "مدمج على فرع R005 — تحقق مؤجل",
+      "status_label": "مدمج — دفعة R006 ناجحة",
       "stage": null,
       "assignment": "Builder; source accepted after Lead correction.",
-      "current_task": "Worker released; implementation integrated, verification NOT_RUN.",
+      "current_task": "Worker released; integrated in R006; final B1 local gate passed.",
       "branch": "codex/refactoring-r004-builder",
       "commit": "7fd20af6271f5ca5a562773e71f3da0999b79604",
       "last_activity": "2026-12-01T01:07:20+02:00",
@@ -8553,7 +8596,7 @@
       "report_worker_updated_at": "2026-12-01T01:07:20+02:00",
       "directive_id": "D-001",
       "directive_ack": "ACKNOWLEDGED",
-      "report_status": "DELIVERED / Lead source accepted; integrated, NOT_RUN",
+      "report_status": "DELIVERED; Lead integration and final R006 local gate complete",
       "report_open_issues": null,
       "report_resolved_issues": null,
       "report_urls": {
@@ -8565,23 +8608,23 @@
     },
     "r006_worker": {
       "name": "R006 verification worker",
-      "status": "READY_NOT_LAUNCHED",
-      "status_tone": "info",
-      "status_label": "مصرح — بانتظار الإطلاق",
+      "status": "INTEGRATED",
+      "status_tone": "good",
+      "status_label": "انتهت المهمة — معتمدة ومدمجة",
       "stage": null,
       "assignment": "R006 acceptance B1–B4 and focused repair/retest",
-      "current_task": "Await worker start and D-001 acknowledgement; no run IDs.",
-      "branch": "lead/refactoring-r006-candidate",
-      "commit": "82980c3ad62757fd4a16adc04d9993970c5a3d5b",
-      "last_activity": null,
+      "current_task": "Mission closed by Lead/Owner. Final local verification accepted; no additional execution.",
+      "branch": "worker/r006-d007-lockfix",
+      "commit": "745226d84695b4dc9bbb03956105fe91da975199",
+      "last_activity": "2026-12-01T16:54:20+02:00",
       "mission_id": "R006-ACCEPTANCE",
       "report_branch": "reports/r006-acceptance",
-      "report_commit": "c2e9b2645b152e2ec217be2cf0ba099689507d50",
-      "report_observed_at": "2026-12-01T01:54:29+02:00",
-      "report_worker_updated_at": null,
-      "directive_id": "D-001",
-      "directive_ack": "PENDING",
-      "report_status": "AUTHORIZED — NOT_RUN",
+      "report_commit": "239c342c0c97ec6e3881d6e6011b1d81f5411274",
+      "report_observed_at": "2026-12-01T15:47:10Z",
+      "report_worker_updated_at": "2026-12-01T16:54:20+02:00",
+      "directive_id": "D-014",
+      "directive_ack": "NOT_REQUIRED — worker released",
+      "report_status": "Lead/Owner closed; last worker delivery D-008; B1–B4 accepted",
       "report_open_issues": null,
       "report_resolved_issues": null,
       "report_urls": {
@@ -8623,10 +8666,10 @@
     },
     {
       "stage": "020",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
+      "status": "WINDOWS_SMOKE_PASSED_ROADMAP_CLOSURE_PENDING",
       "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "7 restore cases, including manifest/recovery/credential gate. Automated restore cases passed. Issue #13 still explicitly requires Windows executable startup restore, GetDiskFreeSpaceEx and a separate live-process lock conflict on disposable workspaces."
+      "commit": "722d2e484b08aca3ca7190fe68d019d9038c5b28",
+      "detail": "Historical integrated Windows run 46435753358: 7 restore cases PASS. R006 B4 actual Windows restore, capacity, reauthentication, interrupted recovery and live lock denial passed. Main merge preserves tested product and test sources. docs/evidence/integration-mission/2026-12-01/r006-final-acceptance.md Preserve B4 pass; no rerun. Complete S019 prerequisite review and later S045 permissions regression under the authorized verification policy."
     },
     {
       "stage": "021",
@@ -8743,28 +8786,28 @@
     "chatgpt_stage_reserved_at": "2026-11-29T00:36:00+02:00"
   },
   "last_test_counts": {
-    "passed": 524,
+    "passed": 654,
     "failed": 0,
     "skipped": 2,
-    "total": 526,
+    "total": 656,
     "exit_code": 0,
-    "command": "Invoke-LocalWindowsVerification.ps1 -WindowsCloudOnly -Operation full-regression",
-    "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md"
+    "command": "Invoke-LocalWindowsVerification.ps1 -Operation full-regression",
+    "evidence": "docs/evidence/integration-mission/2026-12-01/r006-final-acceptance.md"
   },
   "last_command": {
-    "command": "GitHub PR #25 merge (expected head c8658a7)",
+    "command": "GitHub PR #28 merge (expected head 745226d)",
     "working_directory": "GitHub main",
     "exit_code": 0,
-    "result": "Merged; tested and merged Git tree identical. Post-merge checks separate.",
-    "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md"
+    "result": "Merged 722d2e4; only main policy/dashboard files differ from tested candidate; no new execution.",
+    "evidence": "docs/evidence/integration-mission/2026-12-01/r006-final-acceptance.md"
   },
   "git_checkpoint": {
-    "stage": "036",
-    "local_branch": null,
-    "local_commit": null,
-    "remote_checkpoint_commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-    "status": "R006_AUTHORIZED_AWAITING_DISPATCH",
-    "remote_main_commit": "795a1dd2888c320fc5b07ed7b3a8f23ba6a4718b",
-    "pushed_at": "2026-11-30T17:01:09+02:00"
+    "stage": "013",
+    "local_branch": "worker/r006-d007-lockfix",
+    "local_commit": "745226d84695b4dc9bbb03956105fe91da975199",
+    "remote_checkpoint_commit": "745226d84695b4dc9bbb03956105fe91da975199",
+    "status": "R006_HUMAN_ACCEPTED_MERGED",
+    "remote_main_commit": "722d2e484b08aca3ca7190fe68d019d9038c5b28",
+    "pushed_at": "2026-12-01T15:47:10Z"
   }
 }
