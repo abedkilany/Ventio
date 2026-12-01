@@ -1638,6 +1638,67 @@ void main() {
     check(rejectedIntermediate, 'A normalized rational intermediate over 256 digits was not rejected by its bound');
   });
 
+  test('Calculation work is bounded across fields and rows per record', () {
+    final raw = changed(
+      (extensionBundleJson()['docTypes'] as List).single as Map<String, dynamic>,
+    );
+    Map<String, dynamic> zeroTree(int depth) => depth == 0
+        ? {'op': 'literal', 'value': '0'}
+        : {
+            'op': 'add',
+            'left': zeroTree(depth - 1),
+            'right': zeroTree(depth - 1),
+          };
+    final fields = raw['fields'] as List;
+    final formFields = (raw['ui'] as Map<String, dynamic>)['formFields'] as List;
+    final payload = <String, dynamic>{'name': 'Calculation work budget'};
+    for (var index = 0; index < 62; index++) {
+      final tableName = 'workTable$index';
+      fields.add({
+        'name': tableName,
+        'type': 'table',
+        'required': true,
+        'label': 'Work table $index',
+        'labelKey': 'extension.com_example_assets.asset.work_table_$index',
+        'childDocType': {
+          'name': 'WorkChild$index',
+          'label': 'Work child $index',
+          'labelKey': 'extension.com_example_assets.asset.work_child_$index',
+          'fields': [
+            {
+              'name': 'computed',
+              'type': 'decimal',
+              'required': true,
+              'precision': 0,
+              'readOnly': true,
+              'label': 'Computed',
+              'labelKey': 'extension.com_example_assets.asset.work_computed',
+              'calculation': {
+                'type': 'expression',
+                'version': 1,
+                'rounding': 'reject',
+                'expression': zeroTree(5),
+              },
+            },
+          ],
+        },
+      });
+      formFields.add(tableName);
+      payload[tableName] = List.generate(500, (_) => <String, dynamic>{});
+    }
+    final definition = DocTypeDefinition.fromJson(raw);
+    var rejectedByBudget = false;
+    try {
+      definition.calculateValues(payload);
+    } on ContractError catch (error) {
+      rejectedByBudget = error.code == 'INVALID_CALCULATION';
+    }
+    check(
+      rejectedByBudget,
+      'A record exceeding 2,000,000 calculation nodes/row visits was not rejected as INVALID_CALCULATION',
+    );
+  });
+
   test('Reports validate bounded fields, aggregates and package labels', () {
     final source = extensionBundleJson();
     final asset = (source['docTypes'] as List).single as Map<String, dynamic>;
