@@ -343,6 +343,24 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   void _requireOperation(DocTypeDefinition definition, String operation) =>
       _schemaReads.requireOperation(definition, operation);
 
+  Set<String>? _decodeFieldSet(Object? encoded) {
+    if (encoded == null) return null;
+    final decoded = jsonDecode(encoded as String);
+    if (decoded is! List ||
+        decoded.any(
+          (field) =>
+              field is! String ||
+              !RegExp(r'^[a-z][A-Za-z0-9_]*$').hasMatch(field),
+        )) {
+      throw const FormatException('Stored field permission mask is invalid.');
+    }
+    final fields = decoded.cast<String>().toSet();
+    if (fields.length != decoded.length) {
+      throw const FormatException('Stored field permission mask is invalid.');
+    }
+    return Set.unmodifiable(fields);
+  }
+
   Future<void> createExtension({
     required String moduleId,
     required String displayName,
@@ -1144,7 +1162,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
               identity.isEmpty ||
               identity.length > 64 ||
               !seen.add(identity)) {
-            row[childRowIdentityKey] = _newLocalIdentityId();
+            row[childRowIdentityKey] = generateLocalIdentityId();
             seen.add(row[childRowIdentityKey]! as String);
             changed = true;
           }

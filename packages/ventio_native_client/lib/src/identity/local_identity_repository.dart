@@ -89,7 +89,7 @@ class LocalIdentityRepository
   final Object _sessionToken = Object();
   LocalWorkspaceSession? _localSession;
 
-  String newLocalIdentityId() => _newLocalIdentityId();
+  String newLocalIdentityId() => generateLocalIdentityId();
 
   @override
   Future<LocalWorkspaceInfo?> getLocalWorkspaceInfo() async {
@@ -149,8 +149,8 @@ class LocalIdentityRepository
       throw StateError('A local workspace has already been created.');
     }
     final verifier = await AccountPassword.hash(password);
-    final workspaceId = _newLocalIdentityId();
-    final ownerId = _newLocalIdentityId();
+    final workspaceId = generateLocalIdentityId();
+    final ownerId = generateLocalIdentityId();
     final now = _clock().toUtc().toIso8601String();
     try {
       await _transactions.runRetryingWrite((transaction) async {
@@ -375,7 +375,7 @@ class LocalIdentityRepository
   }
 }
 
-String _newLocalIdentityId() {
+String generateLocalIdentityId() {
   final random = Random.secure();
   final bytes = List<int>.generate(16, (_) => random.nextInt(256));
   bytes[6] = (bytes[6] & 0x0f) | 0x40;
