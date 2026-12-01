@@ -1250,6 +1250,21 @@ void main() {
       ..add('lines')
       ..add('total');
     final definition = DocTypeDefinition.fromJson(raw);
+    final childCalculation = definition.fields
+        .singleWhere((field) => field.name == 'lines')
+        .childDocType!.fields
+        .singleWhere((field) => field.name == 'lineTotal')
+        .calculation!;
+    final parentCalculation = definition.fields
+        .singleWhere((field) => field.name == 'total')
+        .calculation!;
+    check(
+      jsonEncode(childCalculation.toJson()) ==
+              jsonEncode({'type': 'multiply', 'leftField': 'quantity', 'rightField': 'unitPrice'}) &&
+          jsonEncode(parentCalculation.toJson()) ==
+              jsonEncode({'type': 'sum', 'rowsField': 'lines', 'valueField': 'lineTotal'}),
+      'A legacy calculation JSON shape changed during typed round-trip',
+    );
     final input = {
       'name': 'Exact calculation',
       'lines': [
@@ -1326,6 +1341,14 @@ void main() {
         'label': 'Enabled', 'labelKey': 'extension.com_example_assets.asset.enabled',
       },
       {
+        'name': 'beforeRounded', 'type': 'decimal', 'required': true, 'precision': 1,
+        'readOnly': true, 'label': 'Before rounded', 'labelKey': 'extension.com_example_assets.asset.before_rounded',
+        'calculation': {
+          'type': 'expression', 'version': 1, 'rounding': 'reject',
+          'expression': {'op': 'multiply', 'left': {'op': 'field', 'name': 'rounded'}, 'right': {'op': 'literal', 'value': '2'}},
+        },
+      },
+      {
         'name': 'rounded', 'type': 'decimal', 'required': true, 'precision': 1,
         'readOnly': true, 'label': 'Rounded', 'labelKey': 'extension.com_example_assets.asset.rounded',
         'calculation': {
@@ -1396,7 +1419,11 @@ void main() {
                     {'op': 'equal', 'left': {'op': 'field', 'name': 'amount'}, 'right': {'op': 'literal', 'value': '1'}},
                   ],
                 },
+                {'op': 'notEqual', 'left': {'op': 'field', 'name': 'amount'}, 'right': {'op': 'literal', 'value': '0'}},
+                {'op': 'lessThan', 'left': {'op': 'field', 'name': 'amount'}, 'right': {'op': 'literal', 'value': '2'}},
+                {'op': 'lessThanOrEqual', 'left': {'op': 'field', 'name': 'amount'}, 'right': {'op': 'literal', 'value': '1'}},
                 {'op': 'greaterThan', 'left': {'op': 'field', 'name': 'amount'}, 'right': {'op': 'literal', 'value': '0'}},
+                {'op': 'greaterThanOrEqual', 'left': {'op': 'field', 'name': 'amount'}, 'right': {'op': 'literal', 'value': '1'}},
               ],
             },
             'then': {'op': 'field', 'name': 'amount'},
@@ -1417,6 +1444,14 @@ void main() {
             'label': 'Value', 'labelKey': 'extension.com_example_assets.asset.item_value',
           },
           {
+            'name': 'tripleValue', 'type': 'decimal', 'required': true, 'precision': 2,
+            'readOnly': true, 'label': 'Triple value', 'labelKey': 'extension.com_example_assets.asset.triple_value',
+            'calculation': {
+              'type': 'expression', 'version': 1, 'rounding': 'reject',
+              'expression': {'op': 'multiply', 'left': {'op': 'field', 'name': 'doubleValue'}, 'right': {'op': 'literal', 'value': '1.5'}},
+            },
+          },
+          {
             'name': 'doubleValue', 'type': 'decimal', 'required': true, 'precision': 2,
             'readOnly': true, 'label': 'Double value', 'labelKey': 'extension.com_example_assets.asset.double_value',
             'calculation': {
@@ -1434,12 +1469,12 @@ void main() {
         'type': 'expression', 'version': 1, 'rounding': 'reject',
         'expression': {
           'op': 'sum', 'rowsField': 'items',
-          'value': {'op': 'field', 'name': 'doubleValue'},
+          'value': {'op': 'field', 'name': 'tripleValue'},
         },
       },
     });
     final ui = raw['ui'] as Map<String, dynamic>;
-    (ui['formFields'] as List).addAll(['amount', 'enabled', 'rounded', 'chained', 'difference', 'quotient', 'negativeTie', 'whole', 'conditionResult', 'items', 'itemTotal']);
+    (ui['formFields'] as List).addAll(['amount', 'enabled', 'beforeRounded', 'rounded', 'chained', 'difference', 'quotient', 'negativeTie', 'whole', 'conditionResult', 'items', 'itemTotal']);
     final definition = DocTypeDefinition.fromJson(raw);
     final amountCalculation = definition.fields.singleWhere((field) => field.name == 'rounded').calculation!;
     final serializedCalculation = amountCalculation.toJson();
@@ -1452,11 +1487,43 @@ void main() {
       'items': [{'value': 1.25}, {'value': 0.5}],
     });
     check(
-      result['rounded'] == 1.3 && result['chained'] == 2.6 && result['difference'] == 0.5 && result['quotient'] == 0.25 && result['negativeTie'] == -1.3 && result['itemTotal'] == 3.5 && result['conditionResult'] == 1,
+      result['beforeRounded'] == 2.6 && result['rounded'] == 1.3 && result['chained'] == 2.6 && result['difference'] == 0.5 && result['quotient'] == 0.25 && result['negativeTie'] == -1.3 && result['itemTotal'] == 5.25 && result['conditionResult'] == 1,
       'Expression rounding, selected branch or chained dependency differs',
+    );
+    checkThrows(
+      () => definition.calculateValues({'name': 'Selected invalid branch', 'amount': 1, 'enabled': false, 'items': []}),
+      'A selected conditional branch was not evaluated',
     );
     final emptyAggregate = definition.calculateValues({'name': 'Empty', 'amount': 0, 'enabled': true, 'items': []});
     check(emptyAggregate['itemTotal'] == 0, 'An empty expression aggregate did not return zero');
+    final boundaryAggregate = definition.calculateValues({
+      'name': 'Boundary aggregate', 'amount': 0, 'enabled': true,
+      'items': List.generate(500, (_) => {'value': 0.01}),
+    });
+    check(boundaryAggregate['itemTotal'] == 15, 'A 500-row expression aggregate failed its boundary');
+    checkThrows(
+      () => definition.calculateValues({'name': 'Missing aggregate input', 'amount': 0, 'enabled': true, 'items': [{}]}),
+      'A non-empty aggregate row with a missing value was accepted',
+    );
+    checkThrows(
+      () => definition.calculateValues({'name': 'Null aggregate input', 'amount': 0, 'enabled': true, 'items': [{'value': null}]}),
+      'A non-empty aggregate row with a null value was accepted',
+    );
+    checkThrows(
+      () => definition.calculateValues({'name': 'Invalid aggregate input', 'amount': 0, 'enabled': true, 'items': [{'value': 'bad'}]}),
+      'A non-empty aggregate row with an invalid value was accepted',
+    );
+    checkThrows(
+      () => definition.calculateValues({'name': 'Missing aggregate rows', 'amount': 0, 'enabled': true}),
+      'A missing aggregate table was accepted',
+    );
+    checkThrows(
+      () => definition.calculateValues({
+        'name': 'Too many aggregate rows', 'amount': 0, 'enabled': true,
+        'items': List.generate(501, (_) => {'value': 0.01}),
+      }),
+      'An expression aggregate exceeded the 500-row limit',
+    );
     checkThrows(
       () => definition.calculateValues(
         {'name': 'Tampered integer', 'amount': 1, 'enabled': true, 'items': [], 'whole': 8},
@@ -1484,6 +1551,16 @@ void main() {
     final invalidRounded = (invalidUnselectedBranch['fields'] as List).singleWhere((field) => (field as Map)['name'] == 'rounded') as Map<String, dynamic>;
     ((invalidRounded['calculation'] as Map)['expression'] as Map)['else'] = {'op': 'field', 'name': 'enabled'};
     checkThrows(() => DocTypeDefinition.fromJson(invalidUnselectedBranch), 'An invalid unselected branch was accepted');
+    final inexact = changed(raw);
+    final inexactTarget = (inexact['fields'] as List).singleWhere((field) => (field as Map)['name'] == 'chained') as Map<String, dynamic>;
+    (inexactTarget['calculation'] as Map)['expression'] = {
+      'op': 'divide', 'left': {'op': 'literal', 'value': '1'}, 'right': {'op': 'literal', 'value': '3'},
+    };
+    final inexactDefinition = DocTypeDefinition.fromJson(inexact);
+    checkThrows(
+      () => inexactDefinition.calculateValues({'name': 'Inexact reject', 'amount': 1, 'enabled': true, 'items': []}),
+      'A reject-mode expression silently rounded an inexact result',
+    );
     final selectedDivideByZero = changed(raw);
     final divideTarget = (selectedDivideByZero['fields'] as List).singleWhere((field) => (field as Map)['name'] == 'rounded') as Map<String, dynamic>;
     (divideTarget['calculation'] as Map)['expression'] = {
@@ -1503,6 +1580,36 @@ void main() {
     final directRounded = (directCycle['fields'] as List).singleWhere((field) => (field as Map)['name'] == 'rounded') as Map<String, dynamic>;
     (directRounded['calculation'] as Map)['expression'] = {'op': 'field', 'name': 'rounded'};
     checkThrows(() => DocTypeDefinition.fromJson(directCycle), 'A self-referential calculation was accepted');
+    void rejectRoundedExpression(Object expression, String message, {int version = 1}) {
+      final malformed = changed(raw);
+      final target = (malformed['fields'] as List).singleWhere((field) => (field as Map)['name'] == 'rounded') as Map<String, dynamic>;
+      (target['calculation'] as Map)
+        ..['version'] = version
+        ..['expression'] = expression;
+      checkThrows(() => DocTypeDefinition.fromJson(malformed), message);
+    }
+    rejectRoundedExpression({'op': 'field', 'name': 'unknownField'}, 'An unknown expression binding was accepted');
+    rejectRoundedExpression(
+      {'op': 'add', 'left': {'op': 'field', 'name': 'enabled'}, 'right': {'op': 'literal', 'value': '1'}},
+      'A boolean field was accepted as a numeric operand',
+    );
+    rejectRoundedExpression(
+      {'op': 'if', 'condition': {'op': 'field', 'name': 'amount'}, 'then': {'op': 'literal', 'value': '1'}, 'else': {'op': 'literal', 'value': '0'}},
+      'A numeric field was accepted as a boolean condition',
+    );
+    rejectRoundedExpression({'op': 'execute', 'source': '1 + 2'}, 'An unknown or executable operation was accepted');
+    rejectRoundedExpression({'op': 'literal', 'value': '1', 'ignored': true}, 'An expression node with an unknown key was accepted');
+    rejectRoundedExpression({'op': 'literal', 'value': '1'}, 'An unsupported expression version was accepted', version: 2);
+    rejectRoundedExpression({'op': 'literal', 'value': '1234567890123456789012345678901'}, 'A decimal literal over 30 integer digits was accepted');
+    rejectRoundedExpression({'op': 'literal', 'value': '0.1234567890123456789'}, 'A decimal literal over 18 fractional digits was accepted');
+    Map<String, dynamic> deepExpression(int depth) => depth == 0
+        ? {'op': 'literal', 'value': '1'}
+        : {
+            'op': 'add',
+            'left': {'op': 'literal', 'value': '1'},
+            'right': deepExpression(depth - 1),
+          };
+    rejectRoundedExpression(deepExpression(8), 'An expression over depth 8 was accepted');
     Map<String, dynamic> nodeTree(int depth) => depth == 0
         ? {'op': 'literal', 'value': '1'}
         : {
@@ -1514,6 +1621,82 @@ void main() {
     final oversizedRounded = (oversizedExpression['fields'] as List).singleWhere((field) => (field as Map)['name'] == 'rounded') as Map<String, dynamic>;
     (oversizedRounded['calculation'] as Map)['expression'] = nodeTree(6);
     checkThrows(() => DocTypeDefinition.fromJson(oversizedExpression), 'An expression with more than 64 nodes was accepted');
+    final oversizedIntermediate = changed(raw);
+    final intermediateRounded = (oversizedIntermediate['fields'] as List).singleWhere((field) => (field as Map)['name'] == 'rounded') as Map<String, dynamic>;
+    (intermediateRounded['calculation'] as Map)['expression'] = {
+      'op': 'multiply',
+      'left': {'op': 'field', 'name': 'amount'},
+      'right': {'op': 'literal', 'value': '10000000000'},
+    };
+    final intermediateDefinition = DocTypeDefinition.fromJson(oversizedIntermediate);
+    var rejectedIntermediate = false;
+    try {
+      intermediateDefinition.calculateValues({'name': 'Large intermediate', 'amount': 1e250, 'enabled': true, 'items': []});
+    } on ContractError catch (error) {
+      rejectedIntermediate = error.code == 'INVALID_CALCULATION' && error.details.contains('intermediate exceeds');
+    }
+    check(rejectedIntermediate, 'A normalized rational intermediate over 256 digits was not rejected by its bound');
+  });
+
+  test('Calculation work is bounded across fields and rows per record', () {
+    final raw = changed(
+      (extensionBundleJson()['docTypes'] as List).single as Map<String, dynamic>,
+    );
+    Map<String, dynamic> zeroTree(int depth) => depth == 0
+        ? {'op': 'literal', 'value': '0'}
+        : {
+            'op': 'add',
+            'left': zeroTree(depth - 1),
+            'right': zeroTree(depth - 1),
+          };
+    final fields = raw['fields'] as List;
+    final formFields = (raw['ui'] as Map<String, dynamic>)['formFields'] as List;
+    final payload = <String, dynamic>{'name': 'Calculation work budget'};
+    for (var index = 0; index < 62; index++) {
+      final tableName = 'workTable$index';
+      fields.add({
+        'name': tableName,
+        'type': 'table',
+        'required': true,
+        'label': 'Work table $index',
+        'labelKey': 'extension.com_example_assets.asset.work_table_$index',
+        'childDocType': {
+          'name': 'WorkChild$index',
+          'label': 'Work child $index',
+          'labelKey': 'extension.com_example_assets.asset.work_child_$index',
+          'fields': [
+            {
+              'name': 'computed',
+              'type': 'decimal',
+              'required': true,
+              'precision': 0,
+              'readOnly': true,
+              'label': 'Computed',
+              'labelKey': 'extension.com_example_assets.asset.work_computed',
+              'calculation': {
+                'type': 'expression',
+                'version': 1,
+                'rounding': 'reject',
+                'expression': zeroTree(5),
+              },
+            },
+          ],
+        },
+      });
+      formFields.add(tableName);
+      payload[tableName] = List.generate(500, (_) => <String, dynamic>{});
+    }
+    final definition = DocTypeDefinition.fromJson(raw);
+    var rejectedByBudget = false;
+    try {
+      definition.calculateValues(payload);
+    } on ContractError catch (error) {
+      rejectedByBudget = error.code == 'INVALID_CALCULATION';
+    }
+    check(
+      rejectedByBudget,
+      'A record exceeding 2,000,000 calculation nodes/row visits was not rejected as INVALID_CALCULATION',
+    );
   });
 
   test('Reports validate bounded fields, aggregates and package labels', () {

@@ -678,7 +678,10 @@ class _CalculationBudget {
   var _used = 0;
   void visit() {
     if (++_used > 2000000) {
-      throw const FormatException('Calculation work exceeds the per-record bound.');
+      throw const ContractError(
+        'INVALID_CALCULATION',
+        'Calculation work exceeds the 2,000,000 node/row-visit per-record bound.',
+      );
     }
   }
 }
