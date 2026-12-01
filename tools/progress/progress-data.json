@@ -3,11 +3,11 @@
   "project": "Ventio",
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
-  "snapshot_label": "WAVE 01 — D-005 end-only verification; latest observed candidate/delivery",
-  "updated_at": "2026-12-01T22:12:08Z",
+  "snapshot_label": "D-006 — delegated milestone publication; programming delivery distinct from engineering acceptance",
+  "updated_at": "2026-12-02T00:16:00+02:00",
   "active_stage": "039",
-  "active_task": "S037/S038 implementation integrated; S039 isolated code/test delivery pushed, awaiting coordinator reconciliation. D-005 prohibits all mid-wave verification.",
-  "next_action": "استكمال مراحل الدفعة العشرين وكتابة الاختبارات دون تنفيذها؛ مراجعة الدفعة وإذن Lead قبل تشغيل دفعة تحقق واحدة.",
+  "active_task": "S037/S038 confirmed; S039 isolated delivery pending Coordinator review unless subsequently confirmed in ledger. D-005 acknowledged.",
+  "next_action": "المدير يؤكد كل تسليم وينشر تحديث اللوحة على main فوراً؛ متابعة التطوير دون تنفيذ الاختبارات.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -2237,9 +2237,22 @@
       ],
       "limitations": [],
       "obligations": [],
-      "next_action": "D-005: do not execute checks during implementation; consolidate at reviewed end-of-wave gate.",
+      "next_action": "D-005: verification deferred until wave-end gate.",
       "result_ref": "",
-      "updated_at": "2026-12-01T23:55:30+02:00"
+      "updated_at": "2026-12-02T00:08:46+02:00",
+      "implementation_delivery": {
+        "status": "IMPLEMENTATION_DELIVERED",
+        "wave_id": "VADS-WAVE-01",
+        "candidate_sha": "852b112397b5278378e0e53a8451b7ae5422f971",
+        "candidate_tree": "e0cf9f9ba379e10d9bb6321765b5ac17d4f4ea37",
+        "report_commit": "c394ea13dca7df4ff4ecefc737861177e1806c1f",
+        "criteria_ref": "https://github.com/abedkilany/Ventio/blob/852b112397b5278378e0e53a8451b7ae5422f971/docs/verification/STAGE037_LOCAL_USERS_ACCEPTANCE.md",
+        "test_source_refs": [
+          "https://github.com/abedkilany/Ventio/blob/852b112397b5278378e0e53a8451b7ae5422f971/packages/ventio_native_client/test/identity/local_user_administration_test.dart"
+        ],
+        "unresolved_delivery_items": [],
+        "updated_at": "2026-12-02T00:08:46+02:00"
+      }
     },
     {
       "id": "038",
@@ -2260,9 +2273,22 @@
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "D-005: do not execute checks during implementation; consolidate at reviewed end-of-wave gate.",
+      "next_action": "D-005: verification deferred until wave-end gate.",
       "result_ref": "",
-      "updated_at": "2026-12-01T23:55:30+02:00"
+      "updated_at": "2026-12-02T00:08:46+02:00",
+      "implementation_delivery": {
+        "status": "IMPLEMENTATION_DELIVERED",
+        "wave_id": "VADS-WAVE-01",
+        "candidate_sha": "852b112397b5278378e0e53a8451b7ae5422f971",
+        "candidate_tree": "e0cf9f9ba379e10d9bb6321765b5ac17d4f4ea37",
+        "report_commit": "c394ea13dca7df4ff4ecefc737861177e1806c1f",
+        "criteria_ref": "https://github.com/abedkilany/Ventio/blob/852b112397b5278378e0e53a8451b7ae5422f971/docs/verification/STAGE038_ROLES_ACCEPTANCE.md",
+        "test_source_refs": [
+          "https://github.com/abedkilany/Ventio/blob/852b112397b5278378e0e53a8451b7ae5422f971/packages/ventio_native_client/test/identity/local_role_administration_test.dart"
+        ],
+        "unresolved_delivery_items": [],
+        "updated_at": "2026-12-02T00:08:46+02:00"
+      }
     },
     {
       "id": "039",
@@ -6109,6 +6135,12 @@
   ],
   "events": [
     {
+      "time": "2026-12-02T00:16:00+02:00",
+      "stage": "039",
+      "title": "تفويض تحديث لوحة التقدم للمدير السحابي",
+      "detail": "Confirmed programming delivery 037, 038; 37/99 including accepted. Engineering acceptance 35/99. D-005 acknowledged; D-006 delegates dashboard publication on main after every confirmed task."
+    },
+    {
       "time": "2026-12-01T22:12:08Z",
       "stage": "039",
       "title": "D-005 — وقف تنفيذ الاختبارات أثناء التطوير",
@@ -8871,6 +8903,12 @@
       "stage": "039",
       "title": "D-005 — وقف تنفيذ الاختبارات أثناء التطوير",
       "detail": "Owner restored end-only verification. No new/active Actions observed; 7 historic successes, 4 cancellations, 0 failures. S039 isolated delivery pushed. D-005 acknowledgment not yet observed; retain 35/99 accepted and 0 internal pending."
+    },
+    {
+      "time": "2026-12-02T00:16:00+02:00",
+      "stage": "039",
+      "title": "تفويض تحديث لوحة التقدم للمدير السحابي",
+      "detail": "Confirmed programming delivery 037, 038; 37/99 including accepted. Engineering acceptance 35/99. D-005 acknowledged; D-006 delegates dashboard publication on main after every confirmed task."
     }
   ],
   "workers": {
@@ -9070,18 +9108,18 @@
       "status_label": "تطوير — الاختبارات مؤجلة لنهاية الدفعة",
       "stage": "039",
       "assignment": "VADS-WAVE-01: S037–S045 + S034 + S046–S055 (20)",
-      "current_task": "Latest WRMP checkpoint: one active developer, second assigned boundary work pending reconciliation; S039 code/test delivery observed on isolated branch d8d116c9b254db2f79da74f0e091721fffafa3a7. Third slot previously supported. D-005 issued; acknowledgement not observed. No new Actions runs.",
+      "current_task": "Confirmed stages 037, 038; update each confirmed delivery and current task from WRMP. No mid-wave checks.",
       "branch": "worker/vads-wave-01",
       "commit": "852b112397b5278378e0e53a8451b7ae5422f971",
       "last_activity": "2026-12-02T00:00:00+02:00",
       "mission_id": "VADS-WAVE-01",
       "report_branch": "reports/vads-wave-01",
-      "report_commit": "f5be42a4371f26c6c3f38be9b9da6aa58eea6002",
-      "report_observed_at": "2026-12-01T22:12:08Z",
+      "report_commit": "c394ea13dca7df4ff4ecefc737861177e1806c1f",
+      "report_observed_at": "2026-12-02T00:16:00+02:00",
       "report_worker_updated_at": "2026-12-02T00:00:00+02:00",
-      "directive_id": "D-005",
+      "directive_id": "D-006",
       "directive_ack": "NOT_OBSERVED",
-      "report_status": "IMPLEMENTING — report predates D-005; no new Actions observed",
+      "report_status": "D-005 acknowledged; D-006 dashboard publication delegated",
       "report_open_issues": 1,
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",

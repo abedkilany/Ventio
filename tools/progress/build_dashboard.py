@@ -104,6 +104,28 @@ def validate(data: dict) -> None:
             except (ValueError, TypeError, AttributeError) as exc:
                 raise ValueError("Invalid internal acceptance timestamp: " + stage["id"]) from exc
 
+        delivery = stage.get("implementation_delivery")
+        if delivery is not None:
+            if not isinstance(delivery, dict) or stage["scope"] != "Local" or stage["status"] != "TESTING" or delivery.get("status") != "IMPLEMENTATION_DELIVERED":
+                raise ValueError("Invalid implementation delivery: " + stage["id"])
+            for field in ("wave_id", "criteria_ref"):
+                if not isinstance(delivery.get(field), str) or not delivery[field].strip():
+                    raise ValueError("Missing implementation delivery " + field + ": " + stage["id"])
+            for field in ("candidate_sha", "candidate_tree", "report_commit"):
+                if not isinstance(delivery.get(field), str) or not re.fullmatch(r"[0-9a-f]{40}", delivery[field]):
+                    raise ValueError("Invalid implementation delivery " + field + ": " + stage["id"])
+            refs = delivery.get("test_source_refs")
+            if not isinstance(refs, list) or not refs or any(not isinstance(x, str) or not x.strip() for x in refs):
+                raise ValueError("Missing implementation test source: " + stage["id"])
+            if delivery.get("unresolved_delivery_items") != []:
+                raise ValueError("Implementation delivery has unresolved items: " + stage["id"])
+            try:
+                stamp = datetime.fromisoformat(delivery.get("updated_at", "").replace("Z", "+00:00"))
+                if stamp.tzinfo is None or stamp.utcoffset() is None:
+                    raise ValueError("Missing UTC offset")
+            except (ValueError, TypeError, AttributeError) as exc:
+                raise ValueError("Invalid implementation delivery timestamp: " + stage["id"]) from exc
+
         score = stage.get("score")
         if score is not None and (type(score) is not int or not 0 <= score <= 10):
             raise ValueError("Invalid readiness score")
