@@ -42,8 +42,10 @@ Mandatory S020 post-S045: disposable restore with restored permissions and owner
 
 Deliver exact integrated candidate, per-stage criteria trace, queue, evidence, source/test paths, blockers/deferred ledger and safe restart point. Lead reviews and returns concrete defects for isolated repair; Lead coordinates one comprehensive standalone regression batch and deferred checks at wave boundary after review and explicit gate release; subsequent checks are surgical only. Lead alone merges main and centrally accepts; Owner alone final human acceptance. No next wave without reconciliation and separate authorization. No assumed background continuation.
 
-Coordinator owns WORKER_REPORT.md and TASK_QUEUE.md; Lead owns directives, decisions, dashboard. Follow WRMP.
+Coordinator owns WORKER_REPORT.md and TASK_QUEUE.md and publishes the official main dashboard after every confirmed task under the exact D-006 two-file exception. Lead owns directives, decisions, product integration and central engineering acceptance. Follow WRMP.
 
 Current concurrency authority: D-004 and main policy commit 3d5b412407c31f0fc70ba211fc4af78442a339ce. This supersedes older two-developer limits for this wave only; all other mission requirements and the exact implementation baseline remain unchanged.
 
 Controlling verification authority: D-005. All prior mid-wave test authorization revoked; no stage-level execution, including S037/S038 rechecks. Development and test authoring continue; no comprehensive rerun after repairs unless separately authorized by Owner. This overrides any remaining conflicting legacy text.
+
+Current dashboard authority: D-006. Confirmed complete programming deliveries count separately from verified engineering acceptance. Publish main JSON/HTML pair after each confirmed task; no tests during development, no other main writes.
