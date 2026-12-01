@@ -292,3 +292,7 @@ Actual active count is 1 on the S041 mandatory test-source completion. No second
 ## D-006 publication after S041 test-gap review — 2026-12-02T01:50:21+02:00
 
 Published main commit `b318b2a8c678daf56cd6f7879737e3d250c97ea6`, based on freshly fetched main `3f9f8a6c83e579bca4de6cace851e0b96a2d81f0`. Exactly `Progress.html` and `tools/progress/progress-data.json` changed. Current main generator exited 0 (documentation rendering); fast-forward push succeeded; fresh-fetch verification confirmed the remote head and exact pair. Dashboard points to candidate `71a0325ad2172518e2b1cd53b0e3846ff2018055` / tree `75e8f8bce03e76cae97a75a9e9a6ff68c6365443` and report snapshot `70c25a6576e82e27f62187e019f866d62438362b`; S041 delivery credit is withheld for missing mandatory operation-matrix test source. No verification ran.
+
+## D-006 publication after S041 operation-test gap — 2026-12-02T01:53:09+02:00
+
+Published `96a0107db075d895531b112d383f51aee328e69e` to main from fresh main `b318b2a8c678daf56cd6f7879737e3d250c97ea6`. Only `Progress.html` and `tools/progress/progress-data.json` changed. Main generator exited 0 (documentation rendering); non-force fast-forward push succeeded; fresh fetch confirmed remote head and exact pair. Snapshot points to candidate `71a0325ad2172518e2b1cd53b0e3846ff2018055` / tree `75e8f8bce03e76cae97a75a9e9a6ff68c6365443` and report `70c25a6576e82e27f62187e019f866d62438362b`; S041 implementation remains unintegrated pending mandatory operation-level test source. No verification ran.

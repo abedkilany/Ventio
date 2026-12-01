@@ -242,3 +242,7 @@ Actual active developers: **1** on the focused S041 test-source follow-up. No se
 ## D-006 publication after S041 test-gap review — 2026-12-02T01:50:21+02:00
 
 Published main dashboard commit `b318b2a8c678daf56cd6f7879737e3d250c97ea6`, based on fresh main `3f9f8a6c83e579bca4de6cace851e0b96a2d81f0`. Exactly `Progress.html` and `tools/progress/progress-data.json` changed. Main generator exited 0 (documentation rendering); non-force fast-forward push succeeded; fresh fetch verified remote head and exact pair. Dashboard points to candidate `71a0325ad2172518e2b1cd53b0e3846ff2018055`, report snapshot `70c25a6576e82e27f62187e019f866d62438362b`, and records S041 worker source review with delivery credit withheld pending actual operation-level member CRUD/lifecycle/no-side-effect assertions. One developer is active on that test source; no verification ran.
+
+## D-006 publication after S041 operation-test gap — 2026-12-02T01:53:09+02:00
+
+Published main commit `96a0107db075d895531b112d383f51aee328e69e`, based on fresh main `b318b2a8c678daf56cd6f7879737e3d250c97ea6`. Exactly `Progress.html` and `tools/progress/progress-data.json` changed. Main generator exited 0 (documentation rendering); fast-forward push succeeded; fresh fetch verified remote head and exact pair. Dashboard points to candidate `71a0325ad2172518e2b1cd53b0e3846ff2018055`, report `70c25a6576e82e27f62187e019f866d62438362b`, and records S041 as unintegrated with operation-level test-source gap and no delivery credit. No verification ran.
