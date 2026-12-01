@@ -34,6 +34,8 @@ Test inventory and required future assertions are recorded in the frozen contrac
 - U1-B: Native Builder/runtime/package compatibility — BLOCKED until U1-A API checkpoint, then coordinator will publish exact SHA and disjoint owned paths.
 - U2-I: static review and candidate integration — BLOCKED on deliveries.
 
+At 2026-12-01T18:42:41+02:00, Developer B reported that migration validates a locally recomputed payload but persists the pre-recompute `values` map (`records/local_record_repository.dart:247-275`). Coordinator approved one additional owned path, only the migration caller in `records/local_record_repository.dart`, alongside `schema/local_schema_repository.dart` and the existing S013 test. Direction corrected to calculate a normalized map at the caller, validate that map without changing validation API semantics, and persist the normalized map. This is a direct S013 recomputation/persistence fix; no Core-dependent Native files are authorized yet.
+
 ## Issues and limitations
 
 Effective coordinator and developer runtime model/effort are not exposed and are recorded UNVERIFIED. The coordinator assignment requested Luna/High and both developer spawn requests explicitly requested `gpt-6-luna` / `high`; no contradictory runtime evidence has been observed. No source verification or acceptance claim is made. No main merge, dashboard edit, roadmap closure, or Host feature implementation.
