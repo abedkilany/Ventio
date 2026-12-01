@@ -1,7 +1,7 @@
 # R006 worker report
 
 - Mission ID / worker: R006 — integrated refactor acceptance / Codex worker
-- Last update: 2026-12-01T13:14:00+02:00
+- Last update: 2026-12-01T13:19:00+02:00
 - Status: ACTIVE
 - Current unit / next action: Monitor analyzer run 46631547936 on repair SHA 752584be656134a0afee4f6cba892c65adb52795. If clean, run focused Windows selectors B2/B3 on the repaired source, then final consolidated B1–B3 once on the stable repair SHA.
 - Baseline / work branch / local SHA / remote SHA: frozen candidate `lead/refactoring-r006-candidate` = 82980c3ad62757fd4a16adc04d9993970c5a3d5b / repair branch `lead/refactoring-r006-repairs` = 752584be656134a0afee4f6cba892c65adb52795
@@ -74,3 +74,8 @@ Initial B1/B2/B3 run IDs: 46626197543, 46627466528, 46626246789; artifacts 15476
 - Repaired B3 Windows run `46633075355`, SHA `752584be656134a0afee4f6cba892c65adb52795`, artifact `15481420998`: Windows x64 / Flutter 3.44.1 / Dart 3.12.1; dependency resolution passed; Windows Debug app built; selected test `authenticated standalone UI previews without consuming and persists number and relationship` failed at runtime, 0 pass / 1 fail / 0 skip. Runner job ID `142592407841`. GitHub job log omits the underlying exception text; artifact metadata is available, but downloading the ZIP through the current network proxy returned HTTP 403. This leaves an actionable B3 runtime failure with its exact assertion cause unavailable in this environment; do not claim it passed.
 - Repaired B2 Windows run `46632276472`, SHA `752584be656134a0afee4f6cba892c65adb52795`, artifact `15480420626`: failed before test load during the `printing` plugin's PDFium CMake build step, 0 pass / 1 load error / 0 skip. Classified as build/dependency infrastructure.
 - Stable final repair tree is `9e14fe6884c29359b3ef98f4b30b4431cad873c5`; the next action is the single final consolidated Windows B1–B3 batch on this exact SHA. B4 remains BLOCKED on actual Windows executable/desktop/process evidence. No Release or merge to main.
+
+
+## Final consolidated batch dispatch (append)
+
+- Confirmed no workflow run existed for repair SHA `9e14fe6884c29359b3ef98f4b30b4431cad873c5`, then dispatched B1 `full-regression` once. Actual run: [46635161878](https://github.com/abedkilany/Ventio/actions/runs/46635161878), queued at 2026-12-01T11:18:31Z. Await its result before dispatching B2/B3 on the same SHA to avoid same-ref cancellation. This is within the owner-authorized final consolidated B1–B3 sequence.
