@@ -349,6 +349,10 @@ class LocalExtensionStore implements
   );
 
   @override
+  Future<String?> provisionOwnerRecoveryCodeIfMissing() =>
+      _identity.provisionOwnerRecoveryCodeIfMissing();
+
+  @override
   Future<LocalOwnerRecoveryResult?> recoverLocalOwner({
     required String username,
     required String recoveryCode,

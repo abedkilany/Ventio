@@ -75,6 +75,11 @@ class LocalWorkspaceService {
     ),
   );
 
+  Future<String?> provisionOwnerRecoveryCodeIfMissing() => _observe(
+    LocalDiagnosticOperation.workspaceWrite,
+    _ownerSecurity.provisionOwnerRecoveryCodeIfMissing,
+  );
+
   Future<LocalOwnerRecoveryResult?> recoverOwner({
     required String username,
     required String recoveryCode,

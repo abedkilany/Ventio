@@ -8,6 +8,7 @@ import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/platform/attachments/local_record_attachment_service.dart';
 import 'package:ventio_native_client/src/platform/backup/local_workspace_backup_service.dart';
+import 'package:ventio_native_client/src/platform/backup/local_workspace_restore_service.dart';
 
 const _ownerPassword = 'Local-owner-password-2026!';
 const _replacementPassword = 'Replacement-owner-password-2026!';
@@ -139,9 +140,139 @@ void main() {
       expect(snapshotText, isNot(contains(ownerVerifier)));
       expect(snapshotText, isNot(contains(recoveryVerifier)));
       expect(snapshotText, isNot(contains(code)));
+
+      final snapshotDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
+        snapshot.path,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      try {
+        expect(await snapshotDatabase.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+        expect(await snapshotDatabase.rawQuery('PRAGMA integrity_check'), [
+          {'integrity_check': 'ok'},
+        ]);
+      } finally {
+        await snapshotDatabase.close();
+      }
+
+      final restoreRoot = Directory(p.join(temporary.path, 'restore-target'));
+      await restoreRoot.create();
+      final restore = LocalWorkspaceRestoreService(
+        factory: databaseFactoryFfiNoIsolate,
+      );
+      await restore.preflight(
+        backup: backup.directory,
+        supportDirectory: restoreRoot,
+      );
+      await restore.restore(
+        backup: backup.directory,
+        supportDirectory: restoreRoot,
+      );
+      final restoredPath = p.join(restoreRoot.path, 'ventio_extensions.sqlite3');
+      final restored = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: restoredPath,
+        enforceLocalIdentity: true,
+        singleInstance: false,
+      );
+      openStores.add(restored);
+      expect(await restored.requiresLocalOwnerReauthentication(), isTrue);
+      final ownerPointer = await _readOwnerPointer(restoredPath);
+      final reconfigured = await restored.reconfigureRestoredLocalOwner(
+        ownerDisplayName: 'Restored owner',
+        username: 'restored-owner',
+        password: _replacementPassword,
+      );
+      expect(reconfigured.userId, ownerPointer);
+      expect(reconfigured.takeOwnerRecoveryCode(), isNotNull);
     } finally {
       await attachments.close();
     }
+  });
+
+  test('upgraded workspace provisions one recovery code under concurrent sign-in sessions', () async {
+    final initial = await store.createLocalWorkspaceWithRecovery(
+      workspaceName: 'Upgraded workspace',
+      ownerDisplayName: 'Workspace Owner',
+      username: 'workspace-owner',
+      password: _ownerPassword,
+    );
+    final workspaceId = initial.session.workspaceId;
+    final ownerId = initial.session.userId;
+    await store.close();
+    openStores.remove(store);
+    final legacyDb = await databaseFactoryFfiNoIsolate.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    try {
+      await legacyDb.execute('DROP TABLE local_auth_attempts');
+      await legacyDb.delete('local_owner_recovery');
+      await legacyDb.execute('DROP TABLE local_owner_recovery');
+      await legacyDb.execute('PRAGMA user_version = 27');
+    } finally {
+      await legacyDb.close();
+    }
+    store = await openStore();
+    final upgradedDb = await databaseFactoryFfiNoIsolate.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    try {
+      expect(await upgradedDb.rawQuery('PRAGMA user_version'), [
+        {'user_version': 28},
+      ]);
+      final addedTables = await upgradedDb.rawQuery('''
+        SELECT name FROM sqlite_master
+        WHERE type = 'table' AND name IN (?, ?)
+        ORDER BY name
+      ''', ['local_auth_attempts', 'local_owner_recovery']);
+      expect(addedTables.map((row) => row['name']), [
+        'local_auth_attempts',
+        'local_owner_recovery',
+      ]);
+    } finally {
+      await upgradedDb.close();
+    }
+    expect(await store.authenticateLocalOwner(
+      username: 'workspace-owner',
+      password: _ownerPassword,
+    ), isNotNull);
+    final otherStore = await openStore();
+    expect(await otherStore.authenticateLocalOwner(
+      username: 'workspace-owner',
+      password: _ownerPassword,
+    ), isNotNull);
+
+    final results = await Future.wait<String?>([
+      store.provisionOwnerRecoveryCodeIfMissing(),
+      otherStore.provisionOwnerRecoveryCodeIfMissing(),
+    ]);
+    final issuedCodes = results.whereType<String>().toList();
+    expect(issuedCodes, hasLength(1));
+    expect(results.where((code) => code == null), hasLength(1));
+    final recoveryDb = await databaseFactoryFfiNoIsolate.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    try {
+      final workspace = (await recoveryDb.query('local_workspace')).single;
+      expect(workspace['workspace_id'], workspaceId);
+      expect(workspace['owner_user_id'], ownerId);
+      final recovery = (await recoveryDb.query('local_owner_recovery')).single;
+      expect(recovery['recovery_verifier'], isNot(issuedCodes.single));
+    } finally {
+      await recoveryDb.close();
+    }
+    final recovered = await store.recoverLocalOwner(
+      username: 'workspace-owner',
+      recoveryCode: issuedCodes.single,
+      newPassword: _replacementPassword,
+    );
+    expect(recovered, isNotNull);
+    expect(await store.authenticateLocalOwner(
+      username: 'workspace-owner',
+      password: _replacementPassword,
+    ), isNotNull);
   });
 
   test('failed owner attempts share a workspace lockout that survives reopen', () async {
@@ -297,4 +428,20 @@ void main() {
       await database.close();
     }
   });
+}
+
+Future<String> _readOwnerPointer(String path) async {
+  final database = await databaseFactoryFfiNoIsolate.openDatabase(
+    path,
+    options: OpenDatabaseOptions(singleInstance: false),
+  );
+  try {
+    return (await database.query(
+      'local_workspace',
+      columns: const ['owner_user_id'],
+      limit: 1,
+    )).single['owner_user_id']! as String;
+  } finally {
+    await database.close();
+  }
 }
