@@ -119,3 +119,12 @@ Criterion trace references now cover S016/S017 lifecycle history, S023 dependent
 | D-003 tests | Core 91 passed / 0 failed / 0 skipped; analysis and formatting passed |
 | Scope | No full regression, Release build, main merge, or unrelated stage development |
 | Remaining | Project Lead acceptance; existing S019 prerequisite and post-S045 obligations remain lead-owned |
+## D-004 — final S026 targeted verification
+
+2026-12-01T21:25:07+02:00 — **ACKNOWLEDGED/APPLIED**. D-004 was explicitly issued in the user message. The latest fetched report head at review was `6df7242429a2dd9e371a47a8c9b587d8289bb5f8`; its `LEAD_DIRECTIVES.md` had not yet recorded D-004, so the acknowledgment and bounded work are recorded here without editing the Lead-owned directive file.
+
+Added one S026 acceptance regression in `packages/ventio_native_client/test/application_builder/stage026_application_preview_test.dart`: it snapshots the disposable workspace resource paths and all fixture Note/Target record identity, revision, schema version, values, and update times; opens the app preview and generated form; edits only the synthetic value; then replaces the root widget tree while both preview routes remain open, skipping normal route navigation. It verifies live record snapshots and workspace resource paths remain unchanged after teardown and asserts no widget exception. Existing in-memory preview architecture required no production changes.
+
+The exact new selector passed **1/0/0** (exit 0). The test formatter check passed (0 changed); `git diff --check` returned exit 0. The success transcript and summary are in `docs/evidence/integration-mission/2026-12-01/s036-targeted/d004-s026/`. An initial diagnostic attempt that read the open SQLite/WAL file bytes stalled; it produced no test count and was not treated as a pass or failure. The test now compares resource paths and authoritative record snapshots. A later first assertion run exposed the viewport omission in the new test; matching the existing S026 widget viewport corrected it, and the final run passed. No successful test was repeated.
+
+Final worker candidate: `5170b844b209bfb087921c03a39fc4aaa86a2baf`, tree recorded in Git as `135dfd92b3fc590b42becc09bc1028bce0a666f5`. Pushed to `origin/worker/s036-targeted-acceptance`; no main merge. No full regression or Release build. No S026 stage closure is claimed; central acceptance remains with the Project Lead.
