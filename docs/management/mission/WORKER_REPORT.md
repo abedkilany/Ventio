@@ -94,3 +94,28 @@ The worker branch contains the tested candidate commit followed by an evidence-o
 | Report branch | `reports/s036-targeted-acceptance`; final report commit recorded after push |
 | Scope limits | No full regression, Release, main merge, or changes to other worktrees |
 | Remaining lead obligations | S019 prerequisite closure, post-S045 regression, and central stage disposition |
+
+## D-003 follow-up — targeted permission review and evidence handoff
+
+2026-12-01T21:00:10+02:00 — D-003 observed on remote report branch at `9c62828704626fa59f9d5232472213b78fe6a8f1`; **ACKNOWLEDGED/APPLIED**. Applied its exact permission review, transcript publication, acceptance trace, timestamp correction, no-rerun-for-evidence, and no-stage-closure requirements. Latest remote evidence head at report preparation is worker SHA `f369012f88766d48d0b9c061c8b3d86535fdfff5`, tree `682bc25eeeab30eac71a254f8e49fc836f77c26c`.
+
+The transitive read-permission concern was confirmed by source review: `_validateExpression` only checked the bound field's own permission, while legacy parent `sum` metadata can reference a permission-protected table. A readable expression could therefore bind an unprotected legacy sum result over that protected table. No runtime exploit was demonstrated. The worker added a narrow validation-time recursive dependency check in `packages/ventio_core/lib/src/metadata.dart` and a regression in `packages/ventio_core/test/all_tests.dart`. It follows legacy sum table/value inputs, legacy multiply operands, and expression dependencies, rejecting protected ancestry with `INVALID_CALCULATION`. It preserves legacy JSON and evaluator semantics and does not add S045 behavior.
+
+After the final implementation refinement, the indivisible Core harness passed **91/0/0**, including the new expression → legacy sum → protected table case. Core analysis reported no issues; formatter check had zero changed files. Captured output is in `docs/evidence/integration-mission/2026-12-01/s036-targeted/d003-core-all-tests.log`, `d003-core-analyze.log`, `d003-core-format.log`, and `d003-core-format-check.log`. No Native test was rerun because no Native source changed.
+
+Published the existing sanitized transcript files previously omitted by Git ignore rules: Native final test and dependency-resolution logs for all nine final selectors; the final Native analyzer log; Core final test/analyzer/formatter logs; and the diff-check log. These logs were committed from existing local artifacts without rerunning their commands. D-003 result and trace detail: `docs/evidence/integration-mission/2026-12-01/s036-targeted/d003-follow-up-result.json` and `d003-review-and-trace.md`.
+
+Criterion trace references now cover S016/S017 lifecycle history, S023 dependent removal/update, S026 preview isolation/cleanup, S027 sandbox/crash cleanup, S031 service/persistence, S033 overlays, S035 template selection, and the S019 two-package/active-write backup assertion. The trace explicitly records that S026 has no process-kill injection test; the existing preview assertion checks disposal and unchanged live data, while source and S026 acceptance evidence establish that preview creates no persistent preview files or database objects. Stage/lead acceptance decisions remain open; no stage was closed.
+
+**Timestamp correction:** The prior `2026-12-01T21:05:00+02:00` line was not based on a captured clock; treat that event time as unknown. Git records the prior final report publication commit `9d6aab0ebc21f0df2557a0b20ea1544dcbc9de92` at `2026-12-01T20:46:14+02:00` and evidence publication commit `1341c1f2861c586e3032d9bbed7d00df655b1f47` at `2026-12-01T20:45:51+02:00`. These are commit publication times only. Initial targeted test completion time and D-003 harness completion time were not persisted and are marked unknown, not inferred.
+
+### D-003 delivery identity
+
+| Item | Value |
+|---|---|
+| Tested correction and evidence commit | `f369012f88766d48d0b9c061c8b3d86535fdfff5` |
+| Worker tree | `682bc25eeeab30eac71a254f8e49fc836f77c26c` |
+| Worker remote | `origin/worker/s036-targeted-acceptance` at the same SHA; pushed, not merged |
+| D-003 tests | Core 91 passed / 0 failed / 0 skipped; analysis and formatting passed |
+| Scope | No full regression, Release build, main merge, or unrelated stage development |
+| Remaining | Project Lead acceptance; existing S019 prerequisite and post-S045 obligations remain lead-owned |
