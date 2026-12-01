@@ -24,16 +24,18 @@ New focused test file: `packages/ventio_native_client/test/identity/local_passwo
 - `S040-CH01`: `password change verifies current secret and revokes open owner sessions`.
 - `S040-REC01`, `S040-RED01`, `S040-AUTH01`: `owner recovery preserves workspace and rotates single-use material`.
 - `S040-REC02`: `upgraded workspace provisions one recovery code under concurrent sign-in sessions`; it simulates a v27 upgraded workspace without an enrollment row, signs in through two open repositories and asserts only one returned code, verifier-only persistence, workspace/owner identity preservation, and successful recovery.
+- `S040-REC02`, `S040-SEC01`: `migrated owner sees one recovery code once, then later sign-in does not issue another` in `packages/ventio_native_client/test/platform/onboarding/local_workspace_gate_page_test.dart`; it exercises the real sign-in gate after a simulated v27→v28 migration, asserts a single displayed code and verifier-only persisted row, then signs out/in again and asserts no repeated dialog or code.
 - Restore compatibility continues to require manifest checksums, supported schema, database integrity/FK checks, safe paths, sufficient-space admission, atomic recovery, and existing owner reauthentication. The S040 selector exercises a valid v28 backup through restore; existing S020 restore assertions remain in scope.
 - `packages/ventio_native_client/test/application_manager/stage022_application_versions_test.dart`: historical v27 schema expectation updated to v28; its migration assertions are retained.
 - `packages/ventio_native_client/test/identity/local_authentication_session_test.dart`: S039's manually created identity fixture now includes the v28 attempt/recovery tables and matching identity keys; all S039 behavior assertions remain unchanged.
 - Restore schema compatibility is limited to the existing v22–v25 range plus v28. Versions 26 and 27 remain explicitly unsupported by S020 preflight; all manifest, path, integrity, FK, space, and safe replacement checks remain in force.
 - Existing credential/backup/diagnostic and S037–S039 coverage remains relevant; Coordinator should deduplicate and include directly affected assertions at the single D-005 authorized gate.
 
-No commands below were executed. Future manual GitHub Actions selectors must be pinned to the exact reviewed candidate ref/SHA/tree; D-005 suspends all workflow execution until Lead releases the complete-wave gate.
+No commands below were executed. Future manual GitHub Actions selectors must be pinned to the exact reviewed candidate ref/SHA/tree; the migrated-workspace gate assertion selector is `test/platform/onboarding/local_workspace_gate_page_test.dart`. D-005 suspends all workflow execution until Lead releases the complete-wave gate.
 
 ```powershell
 gh workflow run windows-cloud-verification.yml --ref <reviewed-candidate-ref> -f operation=test-file -f test_path=test/identity/local_password_protection_test.dart
+gh workflow run windows-cloud-verification.yml --ref <reviewed-candidate-ref> -f operation=test-file -f test_path=test/platform/onboarding/local_workspace_gate_page_test.dart
 gh workflow run windows-cloud-verification.yml --ref <reviewed-candidate-ref> -f operation=test-file -f test_path=test/platform/backup/local_workspace_restore_service_test.dart
 gh workflow run windows-cloud-verification.yml --ref <reviewed-candidate-ref> -f operation=test-file -f test_path=test/application_manager/stage022_application_versions_test.dart
 gh workflow run windows-cloud-verification.yml --ref <reviewed-candidate-ref> -f operation=test-file -f test_path=test/administration/account_sign_in_test.dart
