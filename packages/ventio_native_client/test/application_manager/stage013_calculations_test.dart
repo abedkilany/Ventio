@@ -101,6 +101,23 @@ Map<String, dynamic> _calculatedDocType() => {
   'labelKey': 'extension.com_example_calculation.order.label',
 };
 
+Map<String, dynamic> _expressionDocType({
+  required int schemaVersion,
+  required Map<String, dynamic> expression,
+  required List<Map<String, dynamic>> migrations,
+}) {
+  final definition = _calculatedDocType()..['schemaVersion'] = schemaVersion;
+  final fields = (definition['fields'] as List).cast<Map<String, dynamic>>();
+  fields.singleWhere((field) => field['name'] == 'total')['calculation'] = {
+    'type': 'expression',
+    'version': 1,
+    'expression': expression,
+    'rounding': 'reject',
+  };
+  definition['migrations'] = migrations;
+  return definition;
+}
+
 void main() {
   setUpAll(sqfliteFfiInit);
   late Directory temp;
@@ -269,6 +286,100 @@ void main() {
         migratedLines.map((line) => line[childRowIdentityKey]),
         originalLineIds,
       );
+    },
+  );
+
+  test(
+    'same-type expression edits require a schema version and preview recomputation',
+    () async {
+      final productExpression = {
+        'op': 'sum',
+        'rowsField': 'lines',
+        'value': {
+          'op': 'multiply',
+          'left': {'op': 'field', 'name': 'quantity'},
+          'right': {'op': 'field', 'name': 'unitPrice'},
+        },
+      };
+      final quantityExpression = {
+        'op': 'sum',
+        'rowsField': 'lines',
+        'value': {'op': 'field', 'name': 'quantity'},
+      };
+      final versionTwoMigrations = [
+        {'fromVersion': 1, 'toVersion': 2, 'steps': <Object>[]},
+      ];
+      await store.saveDocType(
+        _expressionDocType(
+          schemaVersion: 2,
+          expression: productExpression,
+          migrations: versionTwoMigrations,
+        ),
+      );
+      final created = await store.createRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        scope: _scope,
+        recordId: 'order-expression-edit',
+        values: {
+          'title': 'Expression order',
+          'lines': [
+            {'quantity': 1, 'unitPrice': 0.2},
+            {'quantity': 2, 'unitPrice': 0.15},
+          ],
+        },
+      );
+      expect(created.values['total'], 0.5);
+
+      final sameVersionEdit = _expressionDocType(
+        schemaVersion: 2,
+        expression: quantityExpression,
+        migrations: versionTwoMigrations,
+      );
+      final blockedPreview = await store.previewDocTypeUpgrade(sameVersionEdit);
+      expect(
+        blockedPreview.blockingReasons,
+        contains(startsWith('SCHEMA_VERSION_REQUIRED')),
+      );
+      expect(blockedPreview.constraintChanges, isNotEmpty);
+      await expectLater(
+        store.saveDocType(sameVersionEdit),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'SCHEMA_VERSION_REQUIRED',
+          ),
+        ),
+      );
+
+      final versionThreeMigrations = [
+        ...versionTwoMigrations,
+        {'fromVersion': 2, 'toVersion': 3, 'steps': <Object>[]},
+      ];
+      final versionThree = _expressionDocType(
+        schemaVersion: 3,
+        expression: quantityExpression,
+        migrations: versionThreeMigrations,
+      );
+      final applicablePreview = await store.previewDocTypeUpgrade(versionThree);
+      expect(applicablePreview.canApply, isTrue);
+      expect(applicablePreview.changedRecordCount, 1);
+
+      await store.saveDocType(versionThree);
+      await store.close();
+      store = await openStore();
+      await store.authenticateLocalOwner(
+        username: 'calculation-owner',
+        password: _password,
+      );
+      final reopened = (await store.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: created.recordId,
+        scope: _scope,
+      ))!;
+      expect(reopened.values['total'], 3);
     },
   );
 
