@@ -17,7 +17,7 @@ Ventio is a native English-first platform for creating and running declarative b
 
 ## Current development and verification policy
 
-Write and maintain automated tests with each implementation change. Do not run them during implementation; GitHub Actions remain manual-only. At a major completed task, the lead obtains owner authorization for one acceptance batch, resolves root causes with targeted retests, and runs one final consolidated batch if corrections were required. No automatic CI, redundant post-merge run on the identical tested tree, or intermediate Release. Historical commands below are reproducibility references, not standing authorization. See the [controlling verification policy](docs/verification/LOCAL_STAGE_VERIFICATION_POLICY.md).
+After the current HOME S036 acceptance gate finishes, use [VADS 2.0](docs/management/VADS_PROTOCOL.md): dependency-ordered 20-capability waves, one explicit Owner authorization, developer implementation/test authoring without execution, Coordinator-managed surgical GitHub Actions after delivery, isolated repairs, Lead review, then comprehensive standalone regression and deferred hosted-incompatible checks at wave end. No automatic CI, redundant tests or intermediate Release. Historical commands below are reproducibility references, not standing authorization. See the [controlling verification policy](docs/verification/LOCAL_STAGE_VERIFICATION_POLICY.md).
 
 ## Stage 000 foundation
 
