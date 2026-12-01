@@ -1112,7 +1112,12 @@ class LocalIdentityRepository
   void _unregisterActiveSession() {
     final session = _localSession;
     if (session == null) return;
-    _unregisterIdentityInterest((session.workspaceId, session.userId));
+    final key = (session.workspaceId, session.userId);
+    if (_pendingAuthenticationIdentities.contains(key)) return;
+    // This caller is removing the active session, but _localSession remains
+    // populated until its caller finishes the transition. Bypass the generic
+    // current-session guard while retaining any same-key pending auth interest.
+    _removeIdentityInterest(key);
   }
 
   void _registerIdentityInterest((String, String) key) {
@@ -1130,6 +1135,10 @@ class LocalIdentityRepository
             session.userId == key.$2)) {
       return;
     }
+    _removeIdentityInterest(key);
+  }
+
+  void _removeIdentityInterest((String, String) key) {
     final sessions = _repositoriesByIdentity[key];
     if (sessions == null) return;
     sessions.removeWhere((reference) {
