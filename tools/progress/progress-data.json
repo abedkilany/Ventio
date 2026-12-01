@@ -3,11 +3,11 @@
   "project": "Ventio",
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
-  "snapshot_label": "D-006 — S040 repair review and S041 implementation snapshot; verification deferred under D-005",
-  "updated_at": "2026-12-02T01:24:42+02:00",
-  "active_stage": "040",
-  "active_task": "S041 permissions implementation and S040 migrated-workspace recovery UI test source. Two Luna/High developers active on disjoint scopes; D-005 prohibits verification.",
-  "next_action": "Complete S040 one-time legacy recovery-code display test source and continue S041 direct-boundary permission implementation; no verification before the wave gate.",
+  "snapshot_label": "D-006 — S040 test sync repair active; do not count stage delivery yet",
+  "updated_at": "2026-12-02T01:30:46+02:00",
+  "active_stage": "041",
+  "active_task": "S041 permissions implementation and S040 widget-test synchronization repair. Two Luna/High developers active; D-005 prohibits verification.",
+  "next_action": "Replace the fixed 25 ms test wait with deterministic/bounded dialog synchronization while continuing S041; keep S040 delivery pending until review.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -2241,19 +2241,19 @@
       "obligations": [],
       "next_action": "Preserve 30b1 history; defer affected assertions to one reviewed wave-end gate.",
       "result_ref": "",
-      "updated_at": "2026-12-02T01:24:42+02:00",
+      "updated_at": "2026-12-02T01:29:36+02:00",
       "implementation_delivery": {
         "status": "IMPLEMENTATION_DELIVERED",
         "wave_id": "VADS-WAVE-01",
-        "candidate_sha": "610e38c23698df685b20fecfb7c3ae53f00d3dd2",
-        "candidate_tree": "e3eca2357dbfdcf5d6c919a0efea9ae79b8752d1",
-        "report_commit": "1188247a2c4ffce559c88a0fcab13fd937760881",
-        "criteria_ref": "https://github.com/abedkilany/Ventio/blob/610e38c23698df685b20fecfb7c3ae53f00d3dd2/docs/verification/STAGE037_LOCAL_USERS_ACCEPTANCE.md",
+        "candidate_sha": "bbd907d10fb4401951366afb23dbe36cab7cddf9",
+        "candidate_tree": "6c2ad211f3e298169ab942a79ee7087139d5b13d",
+        "report_commit": "f1228b9c94e0b7bf7c07fe3877163af6915040f8",
+        "criteria_ref": "https://github.com/abedkilany/Ventio/blob/bbd907d10fb4401951366afb23dbe36cab7cddf9/docs/verification/STAGE037_LOCAL_USERS_ACCEPTANCE.md",
         "test_source_refs": [
-          "https://github.com/abedkilany/Ventio/blob/610e38c23698df685b20fecfb7c3ae53f00d3dd2/packages/ventio_native_client/test/identity/local_user_administration_test.dart"
+          "https://github.com/abedkilany/Ventio/blob/bbd907d10fb4401951366afb23dbe36cab7cddf9/packages/ventio_native_client/test/identity/local_user_administration_test.dart"
         ],
         "unresolved_delivery_items": [],
-        "updated_at": "2026-12-02T01:24:42+02:00"
+        "updated_at": "2026-12-02T01:29:36+02:00"
       }
     },
     {
@@ -2277,19 +2277,19 @@
       "obligations": [],
       "next_action": "No execution before the authorized consolidated wave gate.",
       "result_ref": "",
-      "updated_at": "2026-12-02T01:24:42+02:00",
+      "updated_at": "2026-12-02T01:29:36+02:00",
       "implementation_delivery": {
         "status": "IMPLEMENTATION_DELIVERED",
         "wave_id": "VADS-WAVE-01",
-        "candidate_sha": "610e38c23698df685b20fecfb7c3ae53f00d3dd2",
-        "candidate_tree": "e3eca2357dbfdcf5d6c919a0efea9ae79b8752d1",
-        "report_commit": "1188247a2c4ffce559c88a0fcab13fd937760881",
-        "criteria_ref": "https://github.com/abedkilany/Ventio/blob/610e38c23698df685b20fecfb7c3ae53f00d3dd2/docs/verification/STAGE038_ROLES_ACCEPTANCE.md",
+        "candidate_sha": "bbd907d10fb4401951366afb23dbe36cab7cddf9",
+        "candidate_tree": "6c2ad211f3e298169ab942a79ee7087139d5b13d",
+        "report_commit": "f1228b9c94e0b7bf7c07fe3877163af6915040f8",
+        "criteria_ref": "https://github.com/abedkilany/Ventio/blob/bbd907d10fb4401951366afb23dbe36cab7cddf9/docs/verification/STAGE038_ROLES_ACCEPTANCE.md",
         "test_source_refs": [
-          "https://github.com/abedkilany/Ventio/blob/610e38c23698df685b20fecfb7c3ae53f00d3dd2/packages/ventio_native_client/test/identity/local_role_administration_test.dart"
+          "https://github.com/abedkilany/Ventio/blob/bbd907d10fb4401951366afb23dbe36cab7cddf9/packages/ventio_native_client/test/identity/local_role_administration_test.dart"
         ],
         "unresolved_delivery_items": [],
-        "updated_at": "2026-12-02T01:24:42+02:00"
+        "updated_at": "2026-12-02T01:29:36+02:00"
       }
     },
     {
@@ -2314,19 +2314,19 @@
       "obligations": [],
       "next_action": "No execution before the authorized consolidated wave gate.",
       "result_ref": "",
-      "updated_at": "2026-12-02T01:24:42+02:00",
+      "updated_at": "2026-12-02T01:29:36+02:00",
       "implementation_delivery": {
         "status": "IMPLEMENTATION_DELIVERED",
         "wave_id": "VADS-WAVE-01",
-        "candidate_sha": "610e38c23698df685b20fecfb7c3ae53f00d3dd2",
-        "candidate_tree": "e3eca2357dbfdcf5d6c919a0efea9ae79b8752d1",
-        "report_commit": "1188247a2c4ffce559c88a0fcab13fd937760881",
-        "criteria_ref": "https://github.com/abedkilany/Ventio/blob/610e38c23698df685b20fecfb7c3ae53f00d3dd2/docs/verification/STAGE039_AUTHENTICATION_SESSIONS_ACCEPTANCE.md",
+        "candidate_sha": "bbd907d10fb4401951366afb23dbe36cab7cddf9",
+        "candidate_tree": "6c2ad211f3e298169ab942a79ee7087139d5b13d",
+        "report_commit": "f1228b9c94e0b7bf7c07fe3877163af6915040f8",
+        "criteria_ref": "https://github.com/abedkilany/Ventio/blob/bbd907d10fb4401951366afb23dbe36cab7cddf9/docs/verification/STAGE039_AUTHENTICATION_SESSIONS_ACCEPTANCE.md",
         "test_source_refs": [
-          "https://github.com/abedkilany/Ventio/blob/610e38c23698df685b20fecfb7c3ae53f00d3dd2/packages/ventio_native_client/test/identity/local_authentication_session_test.dart"
+          "https://github.com/abedkilany/Ventio/blob/bbd907d10fb4401951366afb23dbe36cab7cddf9/packages/ventio_native_client/test/identity/local_authentication_session_test.dart"
         ],
         "unresolved_delivery_items": [],
-        "updated_at": "2026-12-02T01:24:42+02:00"
+        "updated_at": "2026-12-02T01:29:36+02:00"
       }
     },
     {
@@ -2338,7 +2338,7 @@
       "group": 3,
       "order": 39,
       "status": "TESTING",
-      "evidence": "S040 backup foreign-key cleanup/integrity validation, authenticated race-safe recovery enrollment for upgraded owners, and schema-v28 restore support are integrated and independently source-reviewed. Focused test source covers database integrity, restore and concurrent enrollment. A widget assertion for one-time recovery-code display after migrated-workspace sign-in is still being authored. All runtime assertions are NOT_RUN under D-005.",
+      "evidence": "S040 repair implementation and migrated-workspace gate test source are integrated. Independent review confirmed the gate behavior but found the test waits a fixed 25 ms before dialog assertion despite owner and recovery PBKDF2 work; a test-only synchronization repair is active. All runtime assertions are NOT_RUN under D-005.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -2348,15 +2348,14 @@
       ],
       "checks": [],
       "limitations": [
-        "No widget assertion yet covers display of newly provisioned recovery material after migrated-workspace sign-in; focused test-source task W01-S040-LEGACY-RECOVERY-UI-TEST is active.",
-        "Broader S020 restore obligations, including permissions/pending Host markers, remain for the consolidated wave gate."
+        "Migrated-workspace widget test uses a fixed 25 ms wait after two PBKDF2 operations; replace with deterministic or bounded dialog synchronization before counting the implementation/test-source delivery."
       ],
       "obligations": [
-        "Integrate the focused migrated-workspace gate display/no-repeat test source; no tests, analyzers, formatters, builds, smoke checks or Actions may execute before Lead releases the consolidated wave gate."
+        "Complete and review W01-S040-GATE-TEST-SYNC-REPAIR. S020 post-S045 restore/permission/reauthentication regression remains mandatory for the consolidated wave gate. No verification execution before Lead gate release."
       ],
-      "next_action": "Complete and review the one-time migrated-workspace recovery-code gate assertion, then continue the dependency-ordered wave; verification remains deferred.",
+      "next_action": "Complete and review deterministic test synchronization; continue the dependency-ordered wave without verification.",
       "result_ref": "",
-      "updated_at": "2026-12-02T01:24:42+02:00"
+      "updated_at": "2026-12-02T01:30:46+02:00"
     },
     {
       "id": "041",
@@ -6186,8 +6185,8 @@
       "stage": "040",
       "title": "S040 migrated-workspace recovery-code UI assertion pending",
       "status": "OPEN",
-      "detail": "Independent source review found the direct recovery enrollment test does not cover the onboarding gate displaying the code once after a v27→v28 owner sign-in. Focused test-source task assigned; no verification execution under D-005.",
-      "evidence": "reports/vads-wave-01: W01-S040-REPAIR-REVIEW and W01-S040-LEGACY-RECOVERY-UI-TEST; candidate 610e38c23698df685b20fecfb7c3ae53f00d3dd2"
+      "detail": "The widget test source is integrated, but independent review found a fixed 25 ms wait before the gate dialog after two PBKDF2 operations. Test-only synchronization repair is assigned; NOT_RUN under D-005.",
+      "evidence": "Candidate bbd907d10fb4401951366afb23dbe36cab7cddf9; packages/ventio_native_client/test/platform/onboarding/local_workspace_gate_page_test.dart; W01-S040-GATE-TEST-SYNC-REPAIR"
     }
   ],
   "events": [
@@ -7583,6 +7582,18 @@
       "stage": "040",
       "title": "S040 repair reviewed; one UI assertion assigned",
       "detail": "Independent review confirms the backup FK/integrity, upgraded-owner enrollment and v28 restore fixes. The migrated-workspace gate display/no-repeat assertion remains open; all tests are NOT_RUN. Candidate 610e38c23698df685b20fecfb7c3ae53f00d3dd2."
+    },
+    {
+      "time": "2026-12-02T01:29:36+02:00",
+      "stage": "040",
+      "title": "Integrated S040 migrated-workspace gate test source",
+      "detail": "One-time code display and no-repeat widget assertions are added and traced. All assertions remain NOT_RUN under D-005. Candidate bbd907d10fb4401951366afb23dbe36cab7cddf9."
+    },
+    {
+      "time": "2026-12-02T01:30:46+02:00",
+      "stage": "040",
+      "title": "S040 delivery held for test sync repair",
+      "detail": "Independent review found a fixed 25 ms wait before the migrated-workspace gate dialog after two PBKDF2 operations. A test-only deterministic synchronization repair is active; do not count delivery yet. Candidate bbd907d10fb4401951366afb23dbe36cab7cddf9."
     }
   ],
   "checkpoints": [
@@ -8978,6 +8989,18 @@
       "stage": "041",
       "title": "Started S041 under frozen permission contract",
       "detail": "Two active Luna/High developers: S041 implementation and isolated S040 migrated-workspace recovery UI test source. D-005 prohibits checks; report 1188247a2c4ffce559c88a0fcab13fd937760881."
+    },
+    {
+      "time": "2026-12-02T01:29:36+02:00",
+      "stage": "041",
+      "title": "S040 delivery reconciled; S041 continues",
+      "detail": "S040 source/tests/trace are integrated; a read-only review is in progress. S041 implementation continues in a disjoint worktree. Report f1228b9c94e0b7bf7c07fe3877163af6915040f8."
+    },
+    {
+      "time": "2026-12-02T01:30:46+02:00",
+      "stage": "041",
+      "title": "Started focused S040 test sync repair",
+      "detail": "S040 gate test remains NOT_RUN and delivery is pending; S041 continues. Two Luna/High developers active. Report 69a9dcbec8ba7227d7b21cc7f8c6d22c0f34203e."
     }
   ],
   "workers": {
@@ -9177,19 +9200,19 @@
       "status_label": "تطوير — الاختبارات مؤجلة لنهاية الدفعة",
       "stage": "041",
       "assignment": "VADS-WAVE-01: S037–S045 + S034 + S046–S055 (20)",
-      "current_task": "Two active Luna/High developers: /root/s051_form_builder_map on W01-S041-IMPL (isolated worker/vads-wave-01-s041-impl); /root/s040_password_protection on W01-S040-LEGACY-RECOVERY-UI-TEST (onboarding widget test source). Candidate 610e38c23698df685b20fecfb7c3ae53f00d3dd2. No verification under D-005.",
+      "current_task": "Two active Luna/High developers: /root/s051_form_builder_map W01-S041-IMPL; /root/s040_password_protection W01-S040-GATE-TEST-SYNC-REPAIR (only onboarding widget test source). S040 candidate bbd907d received a test reliability finding; all verification NOT_RUN.",
       "branch": "worker/vads-wave-01",
-      "commit": "610e38c23698df685b20fecfb7c3ae53f00d3dd2",
-      "last_activity": "2026-12-02T01:24:42+02:00",
+      "commit": "bbd907d10fb4401951366afb23dbe36cab7cddf9",
+      "last_activity": "2026-12-02T01:30:46+02:00",
       "mission_id": "VADS-WAVE-01",
       "report_branch": "reports/vads-wave-01",
-      "report_commit": "1188247a2c4ffce559c88a0fcab13fd937760881",
-      "report_observed_at": "2026-12-02T01:24:42+02:00",
-      "report_worker_updated_at": "2026-12-02T01:24:42+02:00",
+      "report_commit": "69a9dcbec8ba7227d7b21cc7f8c6d22c0f34203e",
+      "report_observed_at": "2026-12-02T01:30:46+02:00",
+      "report_worker_updated_at": "2026-12-02T01:30:46+02:00",
       "directive_id": "D-006",
       "directive_ack": "ACKNOWLEDGED",
-      "report_status": "S040 repair fixes reviewed; one legacy recovery UI widget assertion remains assigned; S041 implementation active under frozen Lead contract; tests NOT_RUN under D-005",
-      "report_open_issues": "S040 one-time recovery-code display for migrated-workspace sign-in lacks a widget assertion; broader S020 restore obligations deferred to consolidated gate.",
+      "report_status": "S040 gate test source integrated but fixed 25 ms async wait requires repair; stage delivery not counted yet. S041 implementation active; D-005 no verification.",
+      "report_open_issues": "S040 test uses a fixed 25 ms wait before expecting a gate dialog after two PBKDF2 operations; deterministic/bounded synchronization repair active.",
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",
         "directives": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/LEAD_DIRECTIVES.md",
@@ -9197,7 +9220,7 @@
         "decisions": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/DECISION_LOG.md",
         "queue": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/TASK_QUEUE.md"
       },
-      "report_resolved_issues": "S040 backup FK/integrity defect, missing recovery enrollment for upgraded workspaces, and v28 restore preflight gap were repaired and independently source-reviewed."
+      "report_resolved_issues": "S040 product-source findings fixed; S040 assertion coverage authored, with sync reliability repair pending."
     }
   },
   "pending_integrations": [],
