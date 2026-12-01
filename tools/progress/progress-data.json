@@ -4,10 +4,10 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "D-006 — delegated milestone publication; programming delivery distinct from engineering acceptance",
-  "updated_at": "2026-12-02T00:33:12+02:00",
+  "updated_at": "2026-12-02T00:39:05+02:00",
   "active_stage": "040",
-  "active_task": "S039 delivered and reviewed; 3 developers work independently on S040 implementation, S045 map, and S046 map. Verification suspended until the one reviewed wave-end gate.",
-  "next_action": "متابعة تطوير المراحل وتوثيق الاختبارات دون تشغيلها؛ نشر كل تسليم مؤكد على اللوحة وفق D-006.",
+  "active_task": "S039 confirmed and S045/S046 acceptance maps delivered (maps only, no stage credit); S040 implementation plus independent S042/S043 maps active. D-005 holds all checks to one end-of-wave gate.",
+  "next_action": "مواصلة تطوير المراحل وكتابة الاختبارات دون تشغيلها؛ تحديث اللوحة بعد كل تسليم مؤكد.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -2239,19 +2239,19 @@
       "obligations": [],
       "next_action": "D-005: verification deferred until wave-end gate.",
       "result_ref": "",
-      "updated_at": "2026-12-02T00:33:12+02:00",
+      "updated_at": "2026-12-02T00:39:05+02:00",
       "implementation_delivery": {
         "status": "IMPLEMENTATION_DELIVERED",
         "wave_id": "VADS-WAVE-01",
-        "candidate_sha": "3ee0f3f62d81c0d95673f7888bccf662e0e9a2ca",
-        "candidate_tree": "532960bc37ee70f735847573270fc7a10bdc45f0",
-        "report_commit": "e071c2cda79871e8e3791f19c1f6b46bbefaf36b",
-        "criteria_ref": "https://github.com/abedkilany/Ventio/blob/3ee0f3f62d81c0d95673f7888bccf662e0e9a2ca/docs/verification/STAGE037_LOCAL_USERS_ACCEPTANCE.md",
+        "candidate_sha": "955e7931f62b85a44be8f8f57418394acd4f28c9",
+        "candidate_tree": "f32d0d690b1fa6960b818f91618a343eed5b5963",
+        "report_commit": "95cdc228be3ba79169f5d870e49fbab71a10fd67",
+        "criteria_ref": "https://github.com/abedkilany/Ventio/blob/955e7931f62b85a44be8f8f57418394acd4f28c9/docs/verification/STAGE037_LOCAL_USERS_ACCEPTANCE.md",
         "test_source_refs": [
-          "https://github.com/abedkilany/Ventio/blob/3ee0f3f62d81c0d95673f7888bccf662e0e9a2ca/packages/ventio_native_client/test/identity/local_user_administration_test.dart"
+          "https://github.com/abedkilany/Ventio/blob/955e7931f62b85a44be8f8f57418394acd4f28c9/packages/ventio_native_client/test/identity/local_user_administration_test.dart"
         ],
         "unresolved_delivery_items": [],
-        "updated_at": "2026-12-02T00:33:12+02:00"
+        "updated_at": "2026-12-02T00:39:05+02:00"
       }
     },
     {
@@ -2275,19 +2275,19 @@
       "obligations": [],
       "next_action": "D-005: verification deferred until wave-end gate.",
       "result_ref": "",
-      "updated_at": "2026-12-02T00:33:12+02:00",
+      "updated_at": "2026-12-02T00:39:05+02:00",
       "implementation_delivery": {
         "status": "IMPLEMENTATION_DELIVERED",
         "wave_id": "VADS-WAVE-01",
-        "candidate_sha": "3ee0f3f62d81c0d95673f7888bccf662e0e9a2ca",
-        "candidate_tree": "532960bc37ee70f735847573270fc7a10bdc45f0",
-        "report_commit": "e071c2cda79871e8e3791f19c1f6b46bbefaf36b",
-        "criteria_ref": "https://github.com/abedkilany/Ventio/blob/3ee0f3f62d81c0d95673f7888bccf662e0e9a2ca/docs/verification/STAGE038_ROLES_ACCEPTANCE.md",
+        "candidate_sha": "955e7931f62b85a44be8f8f57418394acd4f28c9",
+        "candidate_tree": "f32d0d690b1fa6960b818f91618a343eed5b5963",
+        "report_commit": "95cdc228be3ba79169f5d870e49fbab71a10fd67",
+        "criteria_ref": "https://github.com/abedkilany/Ventio/blob/955e7931f62b85a44be8f8f57418394acd4f28c9/docs/verification/STAGE038_ROLES_ACCEPTANCE.md",
         "test_source_refs": [
-          "https://github.com/abedkilany/Ventio/blob/3ee0f3f62d81c0d95673f7888bccf662e0e9a2ca/packages/ventio_native_client/test/identity/local_role_administration_test.dart"
+          "https://github.com/abedkilany/Ventio/blob/955e7931f62b85a44be8f8f57418394acd4f28c9/packages/ventio_native_client/test/identity/local_role_administration_test.dart"
         ],
         "unresolved_delivery_items": [],
-        "updated_at": "2026-12-02T00:33:12+02:00"
+        "updated_at": "2026-12-02T00:39:05+02:00"
       }
     },
     {
@@ -2312,19 +2312,19 @@
       "obligations": [],
       "next_action": "Continue S040 only after verifier, rate-limit, password-change and owner-recovery contracts are frozen; no execution before the single end-of-wave gate.",
       "result_ref": "",
-      "updated_at": "2026-12-02T00:28:56+02:00",
+      "updated_at": "2026-12-02T00:39:05+02:00",
       "implementation_delivery": {
         "status": "IMPLEMENTATION_DELIVERED",
         "wave_id": "VADS-WAVE-01",
-        "candidate_sha": "3ee0f3f62d81c0d95673f7888bccf662e0e9a2ca",
-        "candidate_tree": "532960bc37ee70f735847573270fc7a10bdc45f0",
-        "report_commit": "4048108cd0cef5684fd7a47d341202068e3fcdfd",
-        "criteria_ref": "https://github.com/abedkilany/Ventio/blob/3ee0f3f62d81c0d95673f7888bccf662e0e9a2ca/docs/verification/STAGE039_AUTHENTICATION_SESSIONS_ACCEPTANCE.md",
+        "candidate_sha": "955e7931f62b85a44be8f8f57418394acd4f28c9",
+        "candidate_tree": "f32d0d690b1fa6960b818f91618a343eed5b5963",
+        "report_commit": "95cdc228be3ba79169f5d870e49fbab71a10fd67",
+        "criteria_ref": "https://github.com/abedkilany/Ventio/blob/955e7931f62b85a44be8f8f57418394acd4f28c9/docs/verification/STAGE039_AUTHENTICATION_SESSIONS_ACCEPTANCE.md",
         "test_source_refs": [
-          "https://github.com/abedkilany/Ventio/blob/3ee0f3f62d81c0d95673f7888bccf662e0e9a2ca/packages/ventio_native_client/test/identity/local_authentication_session_test.dart"
+          "https://github.com/abedkilany/Ventio/blob/955e7931f62b85a44be8f8f57418394acd4f28c9/packages/ventio_native_client/test/identity/local_authentication_session_test.dart"
         ],
         "unresolved_delivery_items": [],
-        "updated_at": "2026-12-02T00:28:56+02:00"
+        "updated_at": "2026-12-02T00:39:05+02:00"
       }
     },
     {
@@ -2335,8 +2335,8 @@
       "classification": "Essential",
       "group": 3,
       "order": 39,
-      "status": "NOT-STARTED",
-      "evidence": "No implementation or stage acceptance. https://github.com/abedkilany/Ventio/blob/1fdf5d9757cd9405e33601baad2dee1e9ee57ec4/docs/management/mission/WORKER_REPORT.md",
+      "status": "IMPLEMENTING",
+      "evidence": "S040 implementation is active on an isolated branch; mandatory tests are being authored but not executed under D-005. No confirmed S040 delivery yet.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -2346,9 +2346,9 @@
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "Await hard dependency; no duplicate preparation.",
+      "next_action": "Complete S040 verifier, rate-limit, password-change/revocation, recovery and redaction source/tests; no checks until wave-end gate.",
       "result_ref": "",
-      "updated_at": "2026-12-01T23:55:30+02:00"
+      "updated_at": "2026-12-02T00:39:05+02:00"
     },
     {
       "id": "041",
@@ -2445,7 +2445,7 @@
       "group": 3,
       "order": 44,
       "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "evidence": "S045 acceptance map delivered and integrated as documentation only; no implementation delivery or stage credit. Verification NOT_RUN under D-005.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -2455,7 +2455,7 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": "2026-12-02T00:39:05+02:00"
     },
     {
       "id": "046",
@@ -2466,7 +2466,7 @@
       "group": 3,
       "order": 46,
       "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "evidence": "S046 acceptance map delivered and integrated as documentation only; no implementation delivery or stage credit. Verification NOT_RUN under D-005.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -2476,7 +2476,7 @@
       "obligations": [],
       "next_action": "",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": "2026-12-02T00:39:05+02:00"
     },
     {
       "id": "047",
@@ -9122,18 +9122,18 @@
       "status_label": "تطوير — الاختبارات مؤجلة لنهاية الدفعة",
       "stage": "040",
       "assignment": "VADS-WAVE-01: S037–S045 + S034 + S046–S055 (20)",
-      "current_task": "3 active Luna/High developers: S040 password protection implementation, S045 sensitive-data acceptance map, and S046 audit-trail acceptance map. No mid-wave checks under D-005.",
+      "current_task": "3 active Luna/High developers: S040 implementation (/root/s040_password_protection), S042 map (/root/s042_record_permissions_map), S043 map (/root/s043_field_permissions_map). S045/S046 maps reviewed/integrated; no verification during development.",
       "branch": "worker/vads-wave-01",
-      "commit": "3ee0f3f62d81c0d95673f7888bccf662e0e9a2ca",
-      "last_activity": "2026-12-02T00:33:12+02:00",
+      "commit": "955e7931f62b85a44be8f8f57418394acd4f28c9",
+      "last_activity": "2026-12-02T00:39:05+02:00",
       "mission_id": "VADS-WAVE-01",
       "report_branch": "reports/vads-wave-01",
-      "report_commit": "e071c2cda79871e8e3791f19c1f6b46bbefaf36b",
-      "report_observed_at": "2026-12-02T00:33:12+02:00",
-      "report_worker_updated_at": "2026-12-02T00:33:12+02:00",
+      "report_commit": "95cdc228be3ba79169f5d870e49fbab71a10fd67",
+      "report_observed_at": "2026-12-02T00:39:05+02:00",
+      "report_worker_updated_at": "2026-12-02T00:39:05+02:00",
       "directive_id": "D-006",
       "directive_ack": "ACKNOWLEDGED",
-      "report_status": "D-006 acknowledged; S039 reviewed/integrated; implementation delivery recorded; verification suspended by D-005",
+      "report_status": "D-006 active; S039 implementation delivered; S045/S046 maps integrated; S040/S042/S043 active; D-005 verification suspended",
       "report_open_issues": 1,
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",
