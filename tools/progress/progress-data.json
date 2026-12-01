@@ -3,11 +3,11 @@
   "project": "Ventio",
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
-  "snapshot_label": "S036 — 35/99 AUTO-VERIFIED؛ VADS-WAVE-01 — S037 REOPENED / S038 DELIVERED / S039 IMPLEMENTING",
-  "updated_at": "2026-12-02T00:00:00+02:00",
+  "snapshot_label": "S036 — 35/99 AUTO-VERIFIED؛ VADS-WAVE-01 — S037 REOPENED / S038 IMPLEMENTED / S039 IMPLEMENTING",
+  "updated_at": "2026-12-02T00:08:46+02:00",
   "active_stage": "039",
-  "active_task": "S038 owner-session policy-read guard, regression test and acceptance trace correction are integrated; seven focused checks remain pending on the reviewed candidate. S037 prior-candidate results are preserved and reopened after S038 changes.",
-  "next_action": "Review exact candidate cfc5c84, then run seven affected Windows Actions selectors serially; continue S039 implementation without local verification.",
+  "active_task": "S038 role implementation, owner-session policy-read guard, denial regression and trace are integrated. Store close now clears the volatile identity session before closing SQLite. S037 historic six-selector PASS on 30b1 remains reopened on the changed candidate.",
+  "next_action": "Review exact candidate 47fb24b, then run seven affected Windows Actions selectors serially; keep S039 work isolated and unverified.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -2208,7 +2208,7 @@
       "group": 3,
       "order": 36,
       "status": "IMPLEMENTING",
-      "evidence": "S037 implementation is integrated in candidate worker/vads-wave-01 at ebf4bb01aa424935028a6f8819321ed17c7ab6b0 / tree cd9ab8625a7f1f6bf0ada01132eb12e919313d3. Six focused Windows selectors passed on prior exact candidate 30b1afed9897162bf0ada01132eb12e919313d3a with run/artifact pairs 46747367149/15541611525, 46747396237/15541706725, 46748323879/15540238348, 46748992165/15541672633, 46749448910/15542536712, 46750393153/15541284129. S038 then changed the shared identity repository/schema and several S037 regression files; these six checks are reopened on cfc5c84. No verified stage count change. Detailed counts/logs unavailable due blocked GitHub blob egress.",
+      "evidence": "S037 implementation is integrated in candidate worker/vads-wave-01 at 47fb24b5483eb27a9036c07f4a0d9a38ce158154 / tree 1b9e43a2a18271cb08fc4b2216a430ca431b9396. Six focused Windows selectors passed on prior exact candidate 30b1afed9897162bf0ada01132eb12e919313d3a with run/artifact pairs 46747367149/15541611525, 46747396237/15541706725, 46748323879/15540238348, 46748992165/15541672633, 46749448910/15542536712, 46750393153/15541284129. S038 and S039 boundary changes touched the shared identity/store paths; these six checks are reopened on 47fb. An additional successful run 46750550546/artifact 15542328622 is preserved but its selector cannot be identified from available metadata and is not counted. No verified stage count change. Detailed counts/logs unavailable due blocked GitHub blob egress.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -2221,9 +2221,9 @@
         "تنزيل سجل GitHub Actions يحوّل إلى productionresultssa2.blob.core.windows.net غير المسموح شبكياً؛ طلب تغيير الإتاحة لم يكتمل."
       ],
       "obligations": [],
-      "next_action": "Run the six S037 focused selectors serially on the exact reviewed cfc5c84 candidate; preserve old PASS evidence and claim no current internal pass until all checks pass.",
+      "next_action": "Run the six S037 focused selectors serially on exact reviewed candidate after S038 integration; do not count prior 30b1 passes as current.",
       "result_ref": "docs/evidence/stage037/2026-12-01/vads-wave-01-targeted-windows.md",
-      "updated_at": "2026-12-02T00:00:00+02:00"
+      "updated_at": "2026-12-02T00:08:46+02:00"
     },
     {
       "id": "038",
@@ -2234,7 +2234,7 @@
       "group": 3,
       "order": 37,
       "status": "IMPLEMENTING",
-      "evidence": "S038 implementation and acceptance trace correction are integrated in candidate cfc5c84515dffc6455b3dce28c860f905b931c84 / tree 411935308f7b5d9bc7b9a93b262f9b063588c4b0. L-008 owner-session guard is integrated (commit 66509c93dd28c983e2b2f3d279d1fe7bcb339d4f); focused regression assertion is integrated (commit cfc5c84515dffc6455b3dce28c860f905b931c84). No test/Actions/analyzer/formatter/build was run on this candidate; seven focused Windows selectors remain pending. No verification credit.",
+      "evidence": "S038 roles, assignments, permission resolution and v26→v27 migration plus L-008 owner-session guard are integrated at 47fb24b5483eb27a9036c07f4a0d9a38ce158154 / tree 1b9e43a2a18271cb08fc4b2216a430ca431b9396. Regression assertion and corrected trace are present. No current candidate checks run; seven focused Windows selectors pending. No verification credit.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -2247,7 +2247,7 @@
       "obligations": [],
       "next_action": "Review exact current candidate and run one role-administration selector plus six reopened S037 selectors serially.",
       "result_ref": "docs/verification/STAGE038_ROLES_ACCEPTANCE.md",
-      "updated_at": "2026-12-02T00:00:00+02:00"
+      "updated_at": "2026-12-02T00:08:46+02:00"
     },
     {
       "id": "039",
@@ -2258,7 +2258,7 @@
       "group": 3,
       "order": 38,
       "status": "IMPLEMENTING",
-      "evidence": "S039 acceptance map delivered at 56dc3381970ef3f285bb6c8b59b259f700a640da. Implementation assigned to /root/s039_acceptance_map on isolated worker/vads-wave-01-s039 from exact candidate base b7c0303eb98fc3f8a964675018a6aa7b78f1e42a / tree cd9ab8625a7f1f6bf0ada01132eb12e919313d3; code/tests pending, no verification run. L-007 freezes volatile session, owner identity, expiry and concurrency contract. Effective model metadata UNVERIFIED under D-002.",
+      "evidence": "S039 implementation remains active on isolated worker/vads-wave-01-s039 from b2a base; source-only L-008 guard delivered as 5338bc0a570fd0b72f123168a4e985e4a1438b17 and integrated. S039 code/tests/map in progress; L-007 session-close implementation now includes `LocalExtensionStore.close()` invalidation commit a30b8ce0b14dd4fb598db07dd611ce9b2da00e6d integrated in candidate. No tests/verification run.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -2268,7 +2268,7 @@
       "obligations": [],
       "next_action": "Continue S039 implementation and focused test authoring on isolated branch; no test execution. S038 is now delivered, while S040 remains a hard dependency for later security work.",
       "result_ref": "docs/verification/STAGE039_AUTHENTICATION_SESSIONS_ACCEPTANCE.md",
-      "updated_at": "2026-12-02T00:00:00+02:00"
+      "updated_at": "2026-12-02T00:08:46+02:00"
     },
     {
       "id": "040",
@@ -7340,10 +7340,22 @@
       "detail": "Permission-policy resolution through the local store boundary requires a current owner session until S041 introduces session-aware enforcement; a caller-supplied user ID never authenticates. Guard and regression assertion are assigned to disjoint code/test paths. No verification run."
     },
     {
-      "time": "2026-12-02T00:00:00+02:00",
+      "time": "2026-12-02T00:08:46+02:00",
       "stage": "038",
       "title": "S038 L-008 guard, regression test and trace integrated",
-      "detail": "Integrated guard commit 66509c93dd28c983e2b2f3d279d1fe7bcb339d4f, single-test commit cfc5c84515dffc6455b3dce28c860f905b931c84, and trace corrections. Candidate is cfc5c84515dffc6455b3dce28c860f905b931c84 / tree 411935308f7b5d9bc7b9a93b262f9b063588c4b0. No verification run."
+      "detail": "S038 implementation, L-008 owner-session guard, focused denial test, corrected trace, and L-007 LocalExtensionStore close invalidation are integrated at 47fb24b5483eb27a9036c07f4a0d9a38ce158154 / tree 1b9e43a2a18271cb08fc4b2216a430ca431b9396. S037 historic six-selector pass on 30b1 remains reopened because shared identity/store paths changed. No verification run."
+    },
+    {
+      "time": "2026-12-02T00:08:46+02:00",
+      "stage": "039",
+      "title": "S039 store-close session invalidation integrated",
+      "detail": "Commit a30b8ce0b14dd4fb598db07dd611ce9b2da00e6d signs out the local identity before closing the transaction coordinator. The worker declined a contrived test because post-close session state is not observable through the public store boundary without adding test-only API. No verification run."
+    },
+    {
+      "time": "2026-12-02T00:08:46+02:00",
+      "stage": "039",
+      "title": "Adaptive concurrency reassessed under D-004",
+      "detail": "Active subagents at checkpoint: /root/s039_acceptance_map implements L-007 auth/session behavior; /root/s040_acceptance_map completed the disjoint L-007 store-close boundary task. No second implementation package is ready now: S040 waits for S039 and S041 waits for S039/S040. The third developer slot remains idle under D-003/D-004."
     }
   ],
   "checkpoints": [
