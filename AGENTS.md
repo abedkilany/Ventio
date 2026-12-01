@@ -17,7 +17,7 @@
 
 ## Work-package execution
 
-- For VADS developer spawns explicitly request `gpt-6-luna` / `high` with a supported non-full-history fork. Follow the model allocation and launch-evidence policy in `docs/management/VADS_PROTOCOL.md`; never silently substitute or claim unexposed runtime identity.
+- VADS Cloud coordinator must be launched with Luna / High selected in the supported UI; no higher-model fallback for any Cloud role. For VADS developer spawns explicitly request `gpt-6-luna` / `high` with a supported non-full-history fork. Follow the model allocation and launch-evidence policy in `docs/management/VADS_PROTOCOL.md`; never silently substitute or claim unexposed runtime identity.
 
 - For explicitly designated VADS packages, the Lead may delegate within-package scheduling, ownership, routine review and candidate integration to a Cloud Coordinator managing up to two subagents. Follow `docs/management/VADS_PROTOCOL.md` and current mission directives. Shared contract freeze, isolated worktrees, disjoint writes and Lead-only main integration/central acceptance remain mandatory. This does not authorize automatic execution or broader scope.
 
