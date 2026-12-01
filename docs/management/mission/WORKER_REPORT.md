@@ -1,7 +1,7 @@
 # R006 worker report
 
 - Mission ID / worker: R006 — integrated refactor acceptance / Codex worker
-- Last update: 2026-12-01T13:33:30+02:00
+- Last update: 2026-12-01T13:38:00+02:00
 - Status: ACTIVE
 - Current unit / next action: Monitor analyzer run 46631547936 on repair SHA 752584be656134a0afee4f6cba892c65adb52795. If clean, run focused Windows selectors B2/B3 on the repaired source, then final consolidated B1–B3 once on the stable repair SHA.
 - Baseline / work branch / local SHA / remote SHA: frozen candidate `lead/refactoring-r006-candidate` = 82980c3ad62757fd4a16adc04d9993970c5a3d5b / repair branch `lead/refactoring-r006-repairs` = 752584be656134a0afee4f6cba892c65adb52795
@@ -94,3 +94,10 @@ Initial B1/B2/B3 run IDs: 46626197543, 46627466528, 46626246789; artifacts 15476
 ## B1 final consolidated retry (append)
 
 - Verified no previous workflow run on `299d92ad24d2c8e452c2ffc9d66d71c104c2bc1a`, then dispatched final B1 `full-regression` once. Actual run [46637505190](https://github.com/abedkilany/Ventio/actions/runs/46637505190) was queued at 2026-12-01T11:33:02Z for exact SHA `299d92ad24d2c8e452c2ffc9d66d71c104c2bc1a`. Await completion before B2/B3 dispatches to avoid same-ref cancellation.
+
+
+## Updated B1 final candidate evidence (append)
+
+- Final-candidate B1 `46637505190`, job `142607786214`, exact SHA `299d92ad24d2c8e452c2ffc9d66d71c104c2bc1a`, completed failure in 4m37s; artifact `15482666766`. Dependency resolution, Native format (202 files / 0 changed), Native analyze (no issues), Core format (28 files / 0 changed), Core unit harness 87/87, Core declarative contract harness 31/31, and Windows Builder integration 1/1 passed.
+- Native suite could not meaningfully start: `sqlite3.x64.windows.dll` hash observed `d3a6cc1dc7acbf22e812cae8e22ee1657d77b218c3be61e1e3c02549e271364f`, expected `2bf39f2aadafdc59a90b260f582a8fccebc5b89eb94175fdbaa9148c1e1f084d`; failed native suite reports 0 pass / 1 failure / 0 skip due native asset build failure and protected minimum 327 not reached. Windows platform SQLite integration failed before test load at `printing/windows/DownloadProject.cmake:179`, PDFium build step failed (0 pass / 1 load error / 0 skip). B1 overall: 119 pass / 2 fail / 0 skip, exit 1. These are integrity/build dependency blockers; no bypass or dependency change.
+- B2 and B3 final selectors still to be dispatched once each on the same final SHA `299d92ad24d2c8e452c2ffc9d66d71c104c2bc1a`, sequentially. Previous candidate B3 runtime failure remains in evidence; final B3 still required.
