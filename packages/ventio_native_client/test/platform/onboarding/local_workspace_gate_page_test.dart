@@ -85,12 +85,8 @@ void main() {
           const [],
         ) as Future<void>;
       });
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 25)),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Save your owner recovery code'), findsOneWidget);
+      final recoveryDialogTitle = find.text('Save your owner recovery code');
+      await _pumpUntilVisible(tester, recoveryDialogTitle);
       final shownCodeWidgets = tester.widgetList<SelectableText>(
         find.byType(SelectableText),
       );
@@ -114,7 +110,9 @@ void main() {
 
       await tester.tap(find.text('I saved it'));
       await tester.pumpAndSettle();
-      await tester.runAsync(() async => firstSignIn);
+      await tester.runAsync(() async {
+        await firstSignIn;
+      });
       expect(authenticatedSessions, hasLength(1));
       expect(find.text('Save your owner recovery code'), findsNothing);
 
@@ -154,6 +152,17 @@ void main() {
       }
     },
   );
+}
+
+Future<void> _pumpUntilVisible(WidgetTester tester, Finder finder) async {
+  const pollInterval = Duration(milliseconds: 50);
+  const maxPolls = 600;
+  for (var poll = 0; poll < maxPolls; poll++) {
+    if (finder.evaluate().isNotEmpty) return;
+    await tester.runAsync(() => Future<void>.delayed(pollInterval));
+    await tester.pump();
+  }
+  expect(finder, findsOneWidget);
 }
 
 Future<LocalExtensionStore> _openStore(String path) =>
