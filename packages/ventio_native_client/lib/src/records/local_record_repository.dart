@@ -255,7 +255,14 @@ class LocalRecordRepository
       } on ContractError catch (error) {
         throw ExtensionStoreException(error.code, error.details);
       }
-      _schema.validatePayload(nextDefinition, values);
+      // Persist the authoritative derived values for the next schema, rather
+      // than validating a recomputed copy while retaining stale saved values.
+      final normalized = nextDefinition.calculateValues(
+        values,
+        applyDefaults: false,
+      );
+      _schema.validatePayload(nextDefinition, normalized);
+      values = normalized;
       final transformed = canonicalJson(values) != row['data_json'];
       await executor.update(
         _recordsTable,
