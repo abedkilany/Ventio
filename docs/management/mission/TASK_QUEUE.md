@@ -246,3 +246,13 @@ Published main dashboard commit `b318b2a8c678daf56cd6f7879737e3d250c97ea6`, base
 ## D-006 publication after S041 operation-test gap — 2026-12-02T01:53:09+02:00
 
 Published main commit `96a0107db075d895531b112d383f51aee328e69e`, based on fresh main `b318b2a8c678daf56cd6f7879737e3d250c97ea6`. Exactly `Progress.html` and `tools/progress/progress-data.json` changed. Main generator exited 0 (documentation rendering); fast-forward push succeeded; fresh fetch verified remote head and exact pair. Dashboard points to candidate `71a0325ad2172518e2b1cd53b0e3846ff2018055`, report `70c25a6576e82e27f62187e019f866d62438362b`, and records S041 as unintegrated with operation-level test-source gap and no delivery credit. No verification ran.
+
+## L-012 — narrow deletion-boundary extraction for mandatory S041 testability — 2026-12-02T01:53:51+02:00
+
+Lead authorized the limited record-deletion repository extraction because S041 requires actual member delete-boundary and denied-side-effect tests, and a safe test cannot inject a member session into the public store's private identity. Preserve the public store signature and all delete transaction/relationship/reference/naming-series/sync invariants. No new auth seam or UI. W01-S041-OPERATION-TESTS now owns exactly the new internal repository, store composition/delegate edits, one dedicated test file, and S041 trace. D-005 unchanged.
+
+## W01-S041-OPERATION-TESTS scope update — 2026-12-02T01:53:51+02:00
+
+`/root/s051_form_builder_map`, worktree `/workspace/vads-wave-01-s041-operation-tests`, branch `worker/vads-wave-01-s041-operation-tests`, base `5e5ad9b84d898d41a4a6d3fc0368701bf7bc2013` / tree `f9b3c119b6594e79041ac30bf05d3a46713b6681`. Expanded exact ownership under L-012 to: new `packages/ventio_native_client/lib/src/records/local_record_deletion_repository.dart`; composition/delegate edits only in `packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart`; new `packages/ventio_native_client/test/identity/local_operation_boundary_test.dart`; and `docs/verification/STAGE041_OPERATION_PERMISSIONS_ACCEPTANCE.md`. Author actual read/create/update/delete and catalog/lifecycle operation-boundary assertions, explicit grant/missing/deny cases, denied-write no-side-effects, retain store anonymous denial/owner success, and honest residual limitations. No checks.
+
+Actual active developer count 1 on this coherent security/test unit; no second implementation is disjoint because S042/S043 share the modified record authorization boundary. No runtime limitation or third task.
