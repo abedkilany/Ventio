@@ -3,11 +3,11 @@
   "project": "Ventio",
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
-  "snapshot_label": "S036 — 35/99 AUTO-VERIFIED; PR #29 merged; WAVE 01 prepared",
-  "updated_at": "2026-12-01T22:07:00+02:00",
+  "snapshot_label": "S036 — 35/99 AUTO-VERIFIED؛ VADS-WAVE-01 — S037 IMPLEMENTING",
+  "updated_at": "2026-12-01T23:05:27+02:00",
   "active_stage": "037",
-  "active_task": "إغلاق التحقق المحلي S036 واعتماد 35/99؛ تجهيز WAVE 01 دون بدء التنفيذ.",
-  "next_action": "إطلاق WAVE 01 بعد إذن المالك المحدد للدفعة، اختيار Luna/High وتحقق المدير السحابي من صلاحيات GitHub Actions.",
+  "active_task": "تنفيذ المستخدمين المحليين S037 ضمن VADS-WAVE-01؛ لا اختبارات منفذة بعد.",
+  "next_action": "إنهاء واجهة إدارة المستخدمين والترحيل v25→v26 واختبارات S037؛ لا تشغيل محلي، ثم تحقق Windows مركز عبر GitHub على المرشح المحدد.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -2207,18 +2207,22 @@
       "classification": "Essential",
       "group": 3,
       "order": 36,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "IMPLEMENTING",
+      "evidence": "L-004 ثبّت عقد S037. العامل luna_high_probe يعمل في worktree معزول worker/vads-wave-01-s037 على أساس e3640735076deea1594b7add0fbf4448ec69408d. لم تُسلّم تغييرات بعد؛ لا اختبارات أو تحقق منفذ.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
-      "changes": [],
+      "changes": [
+        "بدء تنفيذ S037 بعد مسح عقدي فقط؛ لا تغيير في S000 أو صلاحيات المستخدمين غير المالكين."
+      ],
       "checks": [],
-      "limitations": [],
+      "limitations": [
+        "تنزيل سجل GitHub Actions يحوّل إلى productionresultssa2.blob.core.windows.net غير المسموح شبكياً؛ طلب تغيير الإتاحة لم يكتمل."
+      ],
       "obligations": [],
-      "next_action": "",
+      "next_action": "استلام تسليم S037 ومراجعته ودمجه على worker/vads-wave-01، ثم تشغيل المحدد الجراحي اللازم فقط.",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": "2026-12-01T23:05:27+02:00"
     },
     {
       "id": "038",
@@ -5934,6 +5938,13 @@
       "stage": "008",
       "detail": "Resolved in the test harness by scrolling the DocTypeBuilderPage viewport below the app bar before the second add action; the full focused edit/remove/form test passed without warnings.",
       "evidence": "docs/evidence/stage008/2026-11-29/builder-form-focused-5.log"
+    },
+    {
+      "stage": "037",
+      "title": "GitHub Actions evidence download egress",
+      "status": "OPEN",
+      "detail": "GH_TOKEN REST API access to workflow dispatch/status and artifact metadata is confirmed. Job log download redirects to productionresultssa2.blob.core.windows.net, outside the enforced allowlist; the environment access request did not complete. This limits verification evidence retrieval, not implementation.",
+      "evidence": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/TASK_QUEUE.md"
     }
   ],
   "events": [
@@ -7293,6 +7304,12 @@
       "stage": "006",
       "title": "بدأت إعادة التحقق بعد إصلاح نتائج التشغيل الأول",
       "detail": "أُصلح نوع مساعد الاختبار، وأصبحت أزرار الحقول تلتف على عرض الهاتف، ويفتح اختبار Builder الصفحة فوق مسار حي. يجري الآن تشغيل مجموعتي الاختبار والتحليل."
+    },
+    {
+      "time": "2026-12-01T23:05:27+02:00",
+      "stage": "037",
+      "title": "إطلاق VADS-WAVE-01 وبدء S037",
+      "detail": "المالك أذن بالموجة وأكد اختيار Luna 6 High وفق D-002. ثبت مرشح worker/vads-wave-01 على e3640735076deea1594b7add0fbf4448ec69408d / 4cd90ff77478f9a6574f2fb2f97af1c6612b57ae. سُند تنفيذ S037 للعامل luna_high_probe في فرع وعمل منفصلين. لم تُشغّل اختبارات أو Actions."
     }
   ],
   "checkpoints": [
@@ -7492,6 +7509,17 @@
       "remote_commit": "d8964bde436617e161a990cf7da7bbe1ddfb957d",
       "updated_at": "2026-12-01T22:07:00+02:00",
       "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md"
+    },
+    {
+      "stage": "037",
+      "title": "VADS-WAVE-01 candidate baseline confirmed",
+      "status": "ACTIVE_BASELINE",
+      "branch": "worker/vads-wave-01",
+      "base_commit": "e3640735076deea1594b7add0fbf4448ec69408d",
+      "local_commit": "e3640735076deea1594b7add0fbf4448ec69408d",
+      "remote_commit": "e3640735076deea1594b7add0fbf4448ec69408d",
+      "updated_at": "2026-12-01T23:05:27+02:00",
+      "evidence": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/TASK_QUEUE.md"
     }
   ],
   "activity": [
@@ -8652,6 +8680,12 @@
       "stage": "037",
       "title": "اعتماد 35/99 والدمج — تجهيز VADS 2.0",
       "detail": "PR #29 merged d8964bd. D-003 وD-004 مقبولان، 20 مرحلة إضافية؛ S026 اختبار انقطاع وليس قتل العملية، S020 تحقق بعد S045 معلّق. لا اختبارات إضافية. WAVE 01 لم يبدأ."
+    },
+    {
+      "time": "2026-12-01T23:05:27+02:00",
+      "stage": "037",
+      "title": "بدء تنفيذ المستخدمين المحليين",
+      "detail": "المهمة S037 على العامل luna_high_probe، الفرع worker/vads-wave-01-s037، الأساس e3640735076deea1594b7add0fbf4448ec69408d. الأوامر: لا اختبارات محلية. حالة الاختبارات: NOT_RUN؛ أعداد النجاح/الفشل/التخطي غير منطبقة. تحقق dispatch جرى مسبقاً فقط عبر ref غير موجود، ولم ينشئ run. سجلات Actions ما زالت غير قابلة للتنزيل بسبب egress."
     }
   ],
   "workers": {
@@ -8713,21 +8747,36 @@
       }
     },
     "chatgpt_worker": {
-      "name": "ChatGPT — Project Lead",
+      "name": "ChatGPT — Project Lead / VADS Coordinator",
       "status": "ACTIVE",
-      "status_tone": "good",
-      "status_label": "مراجعة التسليم النهائي",
+      "status_tone": "info",
+      "status_label": "تنفيذ VADS-WAVE-01",
       "stage": "037",
-      "assignment": "WAVE 01 preparation",
-      "current_task": "S036 integrated and engineering acceptance 35/99. Prepare wave scope, awaiting explicit wave authorization and coordinator capability checks.",
-      "branch": "main",
-      "commit": "51dec69e3d4472469a8a9e4221cc1859258cae9b",
-      "planned_base": "c247609dd029d188373ef69017de0ec9bf2dbcfb",
-      "last_activity": "2026-12-01T22:07:00+02:00",
+      "assignment": "VADS-WAVE-01 — 20 local capabilities; first unit S037",
+      "current_task": "L-004 freezes S037 owner/user contract. luna_high_probe implements user API, transactional v25→v26 migration, tests and criterion trace on isolated worker/vads-wave-01-s037. Tests remain NOT_RUN.",
+      "branch": "worker/vads-wave-01",
+      "commit": "e3640735076deea1594b7add0fbf4448ec69408d",
+      "planned_base": "e3640735076deea1594b7add0fbf4448ec69408d",
+      "last_activity": "2026-12-01T23:05:27+02:00",
       "dependencies": "S005/S008/S011 verified; S016/S017 and downstream closure pending; no R006 rerun.",
       "acceptance_criteria": [],
       "observed_head": "6b55e45b84f7e8bb1666f8f93d21fb3239ebb382",
-      "commit_observed_at": "2026-12-01T19:38:54+02:00"
+      "commit_observed_at": "2026-12-01T19:38:54+02:00",
+      "mission_id": "VADS-WAVE-01",
+      "report_branch": "reports/vads-wave-01",
+      "report_commit": "f92a06aaf4aa82df1a1d67c76e9cd9446ba18440",
+      "report_observed_at": "2026-12-01T23:05:27+02:00",
+      "directive_id": "D-002",
+      "directive_ack": "ACKNOWLEDGED",
+      "report_status": "IMPLEMENTING S037; exact candidate unchanged; no verification run yet",
+      "report_open_issues": 1,
+      "report_urls": {
+        "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",
+        "directives": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/LEAD_DIRECTIVES.md",
+        "report": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/WORKER_REPORT.md",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/DECISION_LOG.md",
+        "queue": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/TASK_QUEUE.md"
+      }
     },
     "cloud2": {
       "name": "Cloud 2",
