@@ -1,6 +1,6 @@
 # Deferred and Batched Verification Policy
 
-**Authority:** Project owner directive, 2026-11-30. **Status:** ACTIVE. This is the single controlling policy for verification execution, replacing all earlier per-stage, per-commit, automatic CI, milestone-count and intermediate Release execution schedules. It does not waive roadmap implementation, acceptance, security, data integrity, or evidence requirements.
+**Authority:** Project owner directives, 2026-11-30 and 2026-12-01 (Linux-first execution routing). **Status:** ACTIVE. This is the single controlling policy for verification execution, replacing all earlier per-stage, per-commit, automatic CI, milestone-count and intermediate Release execution schedules. It does not waive roadmap implementation, acceptance, security, data integrity, or evidence requirements.
 
 ## 1. Separate implementation from verification
 
@@ -30,10 +30,20 @@
 ## 4. Execution tools and build rules
 
 - GitHub Actions remain manual-only at the entry point: `workflow_dispatch`, with `workflow_call` for reusable helpers reachable through an authorized manual entry. No automatic push, pull_request, pull_request_target, merge queue, schedule, workflow_run or other automatic testing triggers. Do not cancel already-running jobs merely because a policy changes, and do not rerun them without authorization.
-- Retain selection by test name, file, directory or suite. Use `windows-cloud-verification.yml` for its supported focused operations or the local PowerShell runner, not a full regression to diagnose one failed assertion.
+- Retain selection by test name, file, directory or suite. Follow the Linux-first routing below for focused checks; use `windows-cloud-verification.yml` for Windows-specific selectors and comprehensive batches, or an appropriate Windows environment for evidence the hosted runner cannot supply. Do not use a full regression to diagnose one failed assertion.
 - During an authorized gate, batch applicable formatter/static analysis once with the acceptance work; retest the affected checks after relevant corrections. Use Windows Debug only if an actual executable check requires it and existing suitable artifacts cannot prove it.
 - Defer Windows Release, Release payload verification, installation/uninstallation acceptance and distribution until all 99 local capabilities are implemented, the necessary final gate is authorized and packaging scope is approved. Do not run Release as an intermediate architecture or functional gate.
 - `tools/verification/Invoke-LocalWindowsVerification.ps1` supports targeted operations and full-regression; `-IncludeRelease` is explicit final-only. Verify the selected operation and scope before executing. Preserve the pinned Flutter 3.44.1 / Dart 3.12.1 toolchain, tracked Native lockfile, LF policy and existing isolation controls. Do not change dependencies just for restructuring.
+
+## 4A. Linux-first execution routing (owner-approved 2026-12-01)
+
+This routing governs execution **only inside an already authorized verification phase**, including the current R006 repair cycle and future gates. It does not authorize implementation-phase checks or change acceptance scope.
+
+- **Focused portable checks — worker's Linux workspace first.** Prefer the local pinned Flutter 3.44.1 / Dart 3.12.1 toolchain for formatting, static analysis (including its existing severity settings), affected Core/contract tests and selected genuinely platform-independent unit/widget tests. Resolve the same locked dependencies with the normal trusted tooling, use isolated disposable fixtures, and preserve actual commands and evidence. No Linux product build or Linux product-support expansion is implied.
+- **Windows-specific checks — GitHub Actions.** Use existing manually dispatched Windows selectors for affected Windows integrations, Windows SQLite/native assets, Windows filesystem, plugin/credential and process behaviors. Use a suitable actual Windows environment when hosted Actions cannot establish the required executable, desktop or multi-process evidence. Linux passes never replace Windows-required evidence.
+- **Comprehensive acceptance — GitHub Actions on Windows.** Run the approved initial comprehensive suite and, if relevant fixes require it, the final consolidated approved batch on the exact stable candidate using the existing manual workflow and required extra selectors. Keep B4 or other environment-specific acceptance obligations explicit. Do not repeat already-passing unaffected suites during repair, and do not run a redundant focused Windows selector immediately before an unchanged final batch that covers it unless a concrete diagnostic need justifies it.
+- Before routing a check locally, confirm tool versions, resolved dependencies, test platform assumptions and equivalent command/flags. Install the pinned SDK in the isolated worker workspace if feasible; do not modify OS/network settings, tracked dependency pins, test expectations, analyzer severity or checksum validation to make the environment pass. If local tooling, network or dependency integrity prevents equivalent execution, record the precise blocker and use the smallest authorized compatible GitHub selector instead. Do not endlessly retry setup or dispatch.
+- Record the exact tested commit/tree, OS, SDK versions, command/selector, exit code, pass/fail/skip counts where applicable, and logs/artifacts. Distinguish Linux diagnostic evidence from Windows acceptance; maintain required evidence and actual blockers. Do not cancel existing jobs solely because routing changes. Do not duplicate a pending or completed run for unchanged inputs.
 
 ## 5. Records, responsibilities and acceptance
 
