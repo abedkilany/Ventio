@@ -4,10 +4,10 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "D-006 — S041 owner-only service boundary progress; no delivery yet",
-  "updated_at": "2026-12-02T01:39:41+02:00",
+  "updated_at": "2026-12-02T01:42:20+02:00",
   "active_stage": "041",
-  "active_task": "S041 direct-boundary permissions implementation. Direct purge now requires canonical owner authority before impact reads or backup creation; no delivery/integration yet.",
-  "next_action": "Complete assigned source/callsite/test updates and manual review under L-011; deliver S041 implementation and trace without verification.",
+  "active_task": "S041 direct-boundary permission enforcement and mandatory tests. Test-only bypasses are explicit; production identity defaults remain enforced; transactional checks use an internal authorization port.",
+  "next_action": "Complete remaining S041 test-source and trace review; deliver from isolated branch, then integrate after coordinator source review. No checks.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -9045,6 +9045,12 @@
       "stage": "041",
       "title": "Guarded direct application purge boundary",
       "detail": "S041 worker added canonical owner checks before destructive purge impact reads and backup creation; no integration yet. Report be28d9ed7f948d7197ca2fd64f474ad3743416fd."
+    },
+    {
+      "time": "2026-12-02T01:42:20+02:00",
+      "stage": "041",
+      "title": "Confirmed explicit test bypasses and internal authorization port",
+      "detail": "Worker confirms test-only identity bypasses, production defaults remain enforced, and transaction-scoped checks use an internal authorization interface. Work unintegrated; no checks. Report 8a665774fb5280dbe57de9b0333fd5b6635b0d06."
     }
   ],
   "workers": {
@@ -9244,19 +9250,19 @@
       "status_label": "تطوير — الاختبارات مؤجلة لنهاية الدفعة",
       "stage": "041",
       "assignment": "VADS-WAVE-01: S037–S045 + S034 + S046–S055 (20)",
-      "current_task": "One active Luna/High developer: /root/s051_form_builder_map W01-S041-IMPL. LocalApplicationService purge now checks canonical owner before impact reads/backup creation; grants cannot elevate owner-only actions. Candidate 71a0325ad2172518e2b1cd53b0e3846ff2018055 unchanged; work not integrated; D-005 no checks.",
+      "current_task": "One active Luna/High developer: /root/s051_form_builder_map W01-S041-IMPL. Test-only false bypasses only; production remains enforced; async checks awaited and transactional write checks use internal LocalOperationAuthorizationPort. Candidate 71a0325ad2172518e2b1cd53b0e3846ff2018055 unchanged; D-005 prohibits checks.",
       "branch": "worker/vads-wave-01",
       "commit": "71a0325ad2172518e2b1cd53b0e3846ff2018055",
-      "last_activity": "2026-12-02T01:39:41+02:00",
+      "last_activity": "2026-12-02T01:42:20+02:00",
       "mission_id": "VADS-WAVE-01",
       "report_branch": "reports/vads-wave-01",
-      "report_commit": "be28d9ed7f948d7197ca2fd64f474ad3743416fd",
-      "report_observed_at": "2026-12-02T01:39:41+02:00",
-      "report_worker_updated_at": "2026-12-02T01:39:41+02:00",
+      "report_commit": "8a665774fb5280dbe57de9b0333fd5b6635b0d06",
+      "report_observed_at": "2026-12-02T01:42:20+02:00",
+      "report_worker_updated_at": "2026-12-02T01:42:20+02:00",
       "directive_id": "D-006",
       "directive_ack": "ACKNOWLEDGED",
-      "report_status": "S041 direct purge-boundary source progress; no integration or stage credit; verification prohibited.",
-      "report_open_issues": "Remaining S041 callsite review, test-bypass updates, focused tests/trace and delivery; no unresolved contract ambiguity. Downstream dependencies prevent a second disjoint implementation.",
+      "report_status": "S041 boundary review confirms test-only bypasses and internal authorization port; implementation/test-source work remains unintegrated; no checks.",
+      "report_open_issues": "Remaining S041 mandatory test/source trace completion, manual review and delivery; no current candidate verification.",
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",
         "directives": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/LEAD_DIRECTIVES.md",
@@ -9264,7 +9270,7 @@
         "decisions": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/DECISION_LOG.md",
         "queue": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/TASK_QUEUE.md"
       },
-      "report_resolved_issues": "S040 implementation/test source/trace delivery confirmed."
+      "report_resolved_issues": "S040 delivery complete; S041 live session, direct service and transaction-boundary contract implemented in worker branch, pending review/integration."
     }
   },
   "pending_integrations": [],
