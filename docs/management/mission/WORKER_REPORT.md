@@ -1,7 +1,7 @@
 # R006 worker report
 
 - Mission ID / worker: R006 — integrated refactor acceptance / Codex worker
-- Last update: 2026-12-01T12:56:29+02:00
+- Last update: 2026-12-01T13:06:00+02:00
 - Status: ACTIVE
 - Current unit / next action: Monitor analyzer run 46631547936 on repair SHA 752584be656134a0afee4f6cba892c65adb52795. If clean, run focused Windows selectors B2/B3 on the repaired source, then final consolidated B1–B3 once on the stable repair SHA.
 - Baseline / work branch / local SHA / remote SHA: frozen candidate `lead/refactoring-r006-candidate` = 82980c3ad62757fd4a16adc04d9993970c5a3d5b / repair branch `lead/refactoring-r006-repairs` = 752584be656134a0afee4f6cba892c65adb52795
@@ -53,3 +53,13 @@
 
 ## Delivery
 Initial B1/B2/B3 run IDs: 46626197543, 46627466528, 46626246789; artifacts 15476995443, 15477066545, 15474493239. Initial B2 canceled-before-job run 46626227441 had zero jobs and was replaced once; no executed selector was duplicated. Repair branch currently 752584be656134a0afee4f6cba892c65adb52795; frozen candidate remains unchanged. Analyzer 46631547936 is current. Local pinned format check passed. Next: analyzer result, focused Windows B2/B3 retests, then final consolidated B1–B3 batch. B4 remains blocked, no Release/main merge/roadmap acceptance, S020 open.
+
+
+## D-002 and subsequent evidence (append)
+
+- D-002 observed: `8147ea09f143af35fa66b13ded039960e4cbab47`; acknowledged and applying at 2026-12-01T13:06:00+02:00. Read the directive from `docs/management/mission/LEAD_DIRECTIVES.md` on `reports/r006-acceptance`, and the active verification policy and AGENTS.md from main revision `1d20751d79e38c41b00ba6a0ee75d210efbaeb23`. Authorized D-001 scope and frozen candidate remain unchanged.
+- Local environment confirmation: Dart 3.12.1 stable, Linux x64. Flutter 3.44.1 not currently installed/discoverable. Repair worktree HEAD is `752584be656134a0afee4f6cba892c65adb52795`; Native lockfile SHA-256 `d6e6783e309597116152211a56cc66bca0db1ad4c06358e4bd762fcc33648fd7`. Prior local format check on pinned Dart: `dart format --output=none --set-exit-if-changed lib test integration_test`, 202 files, 0 changed. Assessing Flutter SDK setup for equivalent local analyzer and dependency resolution.
+- Analyzer run `46631547936`, exact repair SHA, completed failure: 72 info diagnostics, 0 warnings, 0 errors, workflow exit 1. Preserve analyzer severity; local Linux analyzer remains to be run after pinned Flutter/dependency setup.
+- Repaired B2 Windows selector run `46632276472`, SHA `752584be656134a0afee4f6cba892c65adb52795`, artifact `15480420626`: failed during Windows app build before test load. PDFium dependency CMake step failed in printing plugin; result 0 pass/1 load error/0 skip. This is a dependency/build infrastructure failure, not an application assertion.
+- Repaired B3 selector run `46633075355` was dispatched once for the exact repair SHA and was in progress at this report update; do not cancel or duplicate it. No other new runs are dispatched by this update.
+- B4 remains blocked on actual Windows executable/desktop/process evidence; Linux is not a substitute. No Release, main merge or scope expansion.
