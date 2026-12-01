@@ -202,3 +202,5 @@ S041 worker startup: `/root/s051_form_builder_map` owns W01-S041-IMPL from `610e
 ## D-006 main dashboard publication after S040 review — 2026-12-02T01:25:49+02:00
 
 Published commit `6e2e71c51aabd547691b1c823f13a1a3aa20fb1e` to main, based on fresh main `a7448cc0a1fc5b2eb93829f59d46edc7b24e30b2`. The only changed paths are `Progress.html` and `tools/progress/progress-data.json`; generation used `python tools/progress/build_dashboard.py` (exit 0, documentation rendering). Normal fast-forward push succeeded. A fresh fetch verified remote main equals the publication commit and its exact changed path pair. The dashboard points to candidate `610e38c23698df685b20fecfb7c3ae53f00d3dd2` and report snapshot `1188247a2c4ffce559c88a0fcab13fd937760881`; it reports the S040 test-source gap and actual two active developers. No product/policy file or verification run was involved.
+
+Lead decision L-011 froze the S041 permission contract in `DECISION_LOG.md` on candidate `610e38c23698df685b20fecfb7c3ae53f00d3dd2` / tree `e3eca2357dbfdcf5d6c919a0efea9ae79b8752d1`; it is the authority for W01-S041-IMPL. No verification was run or authorized.
