@@ -3,11 +3,11 @@
   "project": "Ventio",
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
-  "snapshot_label": "D-006 — S041 worker source review found mandatory operation-test gap; no delivery credit",
-  "updated_at": "2026-12-02T01:47:09+02:00",
+  "snapshot_label": "D-006 — S041 integration withheld pending mandatory service-boundary tests",
+  "updated_at": "2026-12-02T01:50:21+02:00",
   "active_stage": "041",
-  "active_task": "S041 source reviewed on worker branch; required member CRUD/package lifecycle and denied-write side-effect tests are missing. Focused test-source task active; candidate integration/credit withheld.",
-  "next_action": "Complete S041 actual operation-boundary role matrix and no-side-effect test source; integrate only after criteria coverage review. No verification.",
+  "active_task": "S041 focused operation-level test-source follow-up. Current worker implementation source was reviewed but not integrated because actual member CRUD/package lifecycle and denied-write side-effect assertions are missing.",
+  "next_action": "Complete the six-key CRUD/lifecycle direct-boundary test source, including denied-write unchanged-state assertions and honest delete coverage; then re-review/integrate.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -2396,7 +2396,7 @@
       ],
       "next_action": "Author actual operation-boundary tests for frozen permission keys and update the trace; no verification.",
       "result_ref": "",
-      "updated_at": "2026-12-02T01:47:09+02:00"
+      "updated_at": "2026-12-02T01:50:21+02:00"
     },
     {
       "id": "042",
@@ -6211,7 +6211,7 @@
       "title": "S041 operation-boundary role matrix test source pending",
       "status": "OPEN",
       "detail": "Independent review found the current S041 test source covers policy resolution and anonymous list/create only, not actual member CRUD/package lifecycle service calls or denied-write unchanged-state assertions required by MAT01/MAT02/AUTHZ02. Test-only follow-up is active; no verification under D-005.",
-      "evidence": "Worker 5e5ad9b; W01-S041-OPERATION-TESTS; integrated candidate 71a0325ad2172518e2b1cd53b0e3846ff2018055"
+      "evidence": "Worker commit 5e5ad9b; W01-S041-OPERATION-TESTS active at 70c25a6576e82e27f62187e019f866d62438362b; integrated candidate 71a0325ad2172518e2b1cd53b0e3846ff2018055"
     }
   ],
   "events": [
@@ -7631,6 +7631,12 @@
       "stage": "041",
       "title": "Withheld S041 delivery credit pending operation tests",
       "detail": "Source review found missing actual member CRUD/package lifecycle and denied-write side-effect test source. Focused test-only follow-up active; no S041 code integrated and no verification. Candidate 71a0325ad2172518e2b1cd53b0e3846ff2018055."
+    },
+    {
+      "time": "2026-12-02T01:50:21+02:00",
+      "stage": "041",
+      "title": "Held S041 integration pending operation tests",
+      "detail": "Source review confirms implementation guards but mandatory actual member CRUD/package lifecycle and denied-write side-effect assertions are missing. Test-only follow-up active; no S041 integration or credit. Candidate 71a0325ad2172518e2b1cd53b0e3846ff2018055."
     }
   ],
   "checkpoints": [
@@ -9074,6 +9080,12 @@
       "stage": "041",
       "title": "Assigned S041 service-boundary test matrix",
       "detail": "One active developer on dedicated operation-test source and trace. Downstream implementation remains dependency-gated; report 70c25a6576e82e27f62187e019f866d62438362b."
+    },
+    {
+      "time": "2026-12-02T01:50:21+02:00",
+      "stage": "041",
+      "title": "S041 operation-level test source assigned",
+      "detail": "One developer works on real service boundaries through an internal test harness, without public member auth or test seam. Report 70c25a6576e82e27f62187e019f866d62438362b."
     }
   ],
   "workers": {
@@ -9273,19 +9285,19 @@
       "status_label": "تطوير — الاختبارات مؤجلة لنهاية الدفعة",
       "stage": "041",
       "assignment": "VADS-WAVE-01: S037–S045 + S034 + S046–S055 (20)",
-      "current_task": "One active Luna/High developer: /root/s051_form_builder_map W01-S041-OPERATION-TESTS at worker/vads-wave-01-s041-operation-tests. S041 source commit 5e5ad9 reviewed but not integrated because actual member CRUD/package lifecycle and denied-write no-side-effect test source is missing. Candidate 71a0325ad2172518e2b1cd53b0e3846ff2018055. D-005 no checks.",
+      "current_task": "One active Luna/High developer: /root/s051_form_builder_map W01-S041-OPERATION-TESTS on worker/vads-wave-01-s041-operation-tests. S041 source review found actual member CRUD/lifecycle and denied-write side-effect tests missing; source commit 5e5ad9 remains unintegrated. Candidate 71a0325ad2172518e2b1cd53b0e3846ff2018055. No verification under D-005.",
       "branch": "worker/vads-wave-01",
       "commit": "71a0325ad2172518e2b1cd53b0e3846ff2018055",
-      "last_activity": "2026-12-02T01:47:09+02:00",
+      "last_activity": "2026-12-02T01:50:21+02:00",
       "mission_id": "VADS-WAVE-01",
       "report_branch": "reports/vads-wave-01",
       "report_commit": "70c25a6576e82e27f62187e019f866d62438362b",
-      "report_observed_at": "2026-12-02T01:47:09+02:00",
-      "report_worker_updated_at": "2026-12-02T01:47:09+02:00",
+      "report_observed_at": "2026-12-02T01:50:21+02:00",
+      "report_worker_updated_at": "2026-12-02T01:50:21+02:00",
       "directive_id": "D-006",
       "directive_ack": "ACKNOWLEDGED",
-      "report_status": "S041 source implementation reviewed on worker branch; operation matrix test-source gap assigned; no candidate integration or stage credit.",
-      "report_open_issues": "Missing authored service-boundary member CRUD/package lifecycle matrix and denied-write unchanged-state assertions. S041 follow-up owns new test and trace.",
+      "report_status": "S041 code reviewed on worker branch; mandatory operation-level test source gap active; no candidate integration/credit.",
+      "report_open_issues": "Missing authored actual member CRUD/package lifecycle direct-boundary matrix and denied-write unchanged-state assertions. S041 operation test authoring active.",
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",
         "directives": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/LEAD_DIRECTIVES.md",
@@ -9293,7 +9305,7 @@
         "decisions": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/DECISION_LOG.md",
         "queue": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/TASK_QUEUE.md"
       },
-      "report_resolved_issues": "S041 frozen contract, source boundary implementation, production enforcement defaults, and owner-only attachment/purge guards are source-reviewed; S040 remains delivered."
+      "report_resolved_issues": "S040 delivery complete. S041 frozen contract and worker source are reviewed; integration remains withheld pending complete mandatory test source."
     }
   },
   "pending_integrations": [],
