@@ -73,3 +73,24 @@ Not delivered yet. Tests/analyzer/formatter NOT_RUN. Next: publish this pre-run 
 D-002 ACKNOWLEDGED at the next safe boundary: retain R006 B4 PASS and do not repeat it; S019 and post-S045 remain open; run the exact affected S028 and S029 checks once; HOME is the correct environment. The D-002 acknowledgement applies no extra scope.
 
 Test-source corrections are in the implementation checkout; initial failures remain preserved. Because relevant test inputs changed, a final consolidated run of the approved affected inventory is still required after remaining selectors and static checks.
+
+## Final targeted acceptance results
+
+2026-12-01T21:05:00+02:00 — Completed the deduplicated targeted Windows batch on source candidate `17ab557cdad6100708c684333d64ddc3e3b67abe`, tree `f1b90acb6866c3dd312e6fb0badfe77da6f9f035`, descended from the assigned initial candidate/tree. Exact final Native test selectors total 15 passed / 0 failed / 0 skipped. The indivisible Core `test/all_tests.dart` harness passed 91 / 0 / 0. Combined targeted test count: 106 passed / 0 failed / 0 skipped. Native and Core analyzers passed; affected Native and Core format checks passed; `git diff --check` passed. Commands and per-run exit codes/counts are preserved in `docs/evidence/integration-mission/2026-12-01/s036-targeted/acceptance-summary.json` and the adjacent logs.
+
+The final Native checks were: S013 calculation file 6/0/0; dynamic record expression form 2/0/0; Builder expression authoring 1/0/0; Builder preview parity 1/0/0; extension mask 1/0/0; S028 unsupported-expression package-update rejection 1/0/0; S029 rollback restoration 1/0/0; S036 clone identity/dependency/record exclusion 1/0/0; S036 Extension Details clone draft UI flow 1/0/0. Full test transcripts include initial failures and focused corrections. Initial failures came from test fixture/API assumptions; the focused source/test corrections are part of the candidate commit. The isolated runtime attempt that hit a temporary run-directory collision executed zero tests; its serial retry passed, and both transcripts are retained.
+
+Criterion-level worker dispositions for all 35 in-scope stages are in `docs/evidence/integration-mission/2026-12-01/s036-targeted/criterion-dispositions.md`. Historical evidence was reused for unaffected requirements. R006 B4 remains PASS and was not repeated. S019 prerequisite closure and post-S045 regression remain open; S034 remains outside this mission. This report makes no central AUTO-VERIFIED or stage-closure claim. No full regression, Release build, or main merge was performed.
+
+The worker branch contains the tested candidate commit followed by an evidence-only commit. The tested source candidate remains `17ab557cdad6100708c684333d64ddc3e3b67abe` / tree `f1b90acb6866c3dd312e6fb0badfe77da6f9f035`; branch-head evidence commit and report-branch head are recorded after push below.
+
+## Final delivery and activity
+
+| Item | Result |
+|---|---|
+| Targeted acceptance | PASS: 106 passed / 0 failed / 0 skipped, plus analyzer/formatter/diff checks |
+| Source candidate | `17ab557cdad6100708c684333d64ddc3e3b67abe`, tree `f1b90acb6866c3dd312e6fb0badfe77da6f9f035` |
+| Worker branch | `worker/s036-targeted-acceptance`; evidence-only follow-up commit recorded after push |
+| Report branch | `reports/s036-targeted-acceptance`; final report commit recorded after push |
+| Scope limits | No full regression, Release, main merge, or changes to other worktrees |
+| Remaining lead obligations | S019 prerequisite closure, post-S045 regression, and central stage disposition |
