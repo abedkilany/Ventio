@@ -1,9 +1,9 @@
 # R006 worker report
 
 - Mission ID / worker: R006 — integrated refactor acceptance / Codex worker
-- Last update: 2026-12-01T13:53:01.000+02:00
+- Last update: 2026-12-01T14:02:55+02:00
 - Status: ACTIVE
-- Current unit / next action: D-003 consolidated checkpoint published. Await Lead review of B3 exception retrieval and Windows SQLite response diagnostics; B1/full-regression remains on HOLD until explicit Lead RESUME. No full-regression is in flight; B4 remains blocked on an actual Windows desktop/process environment.
+- Current unit / next action: D-004 acknowledged. Correct only the evidenced B3 temporary-path fixture and perform one B3 retest on the new repair SHA. B1/full-regression remains on HOLD until explicit Lead RESUME; do not repeat B2. B4 remains blocked on an actual Windows desktop/process environment.
 - Baseline / work branch / local SHA / remote SHA: frozen candidate `lead/refactoring-r006-candidate` = 82980c3ad62757fd4a16adc04d9993970c5a3d5b / repair branch `lead/refactoring-r006-repairs` = 299d92ad24d2c8e452c2ffc9d66d71c104c2bc1a
 - Latest report head observed: 78ee0d6d66368b2e3557849f96389d298c5c0e5e
 - Verification: Linux Flutter 3.44.1 / Dart 3.12.1 focused files passed 101/101 and 11/11; analyzer and format pass after repair. Windows B1 46637505190 blocked by SQLite DLL checksum and PDFium CMake; B2 final 46638414916 passed 1/1; B3 final 46639155518 failed runtime 0/1/0 with exception detail unavailable. B4 remains blocked pending actual Windows desktop/process evidence.
@@ -34,6 +34,7 @@
 
 | D-002 Linux-first routing | 8147ea09f143af35fa66b13ded039960e4cbab47 | 2026-12-01T13:06:00+02:00 | ACKNOWLEDGED / APPLIED | Main policy revision 1d20751d79e38c41b00ba6a0ee75d210efbaeb23 read; portable checks moved Linux-first; Windows selectors remain on Actions. |
 | D-003 focused diagnosis / B1 hold | 372af6ef1403a838b38de3a0b0c0262e6ba56576 | 2026-12-01T13:52:13.000+02:00 | ACKNOWLEDGED / APPLIED | No new B1/full-regression until explicit Lead RESUME. Compared identical runner/toolchain/cache inputs and trusted asset metadata; final B2/B3 collected. No blind reruns or checksum/pin/workflow changes. |
+| D-004 B3 fixture correction only | cd8dd885e49ff3495218c1221f611a7000507eff | 2026-12-01T14:02:55+02:00 | ACKNOWLEDGED / APPLYING | Confirmed artifact evidence: B3 failed before business assertions because hardcoded `V:\\TestData` was absent; test also requires a support path the runner clears. Correct both fixture assumptions only, preserve containment/cleanup/assertions, perform exactly one B3 retest on new SHA; B1 remains HOLD and B2 is not repeated. |
 
 ## Issues and resolutions (append events; stable issue IDs)
 | Time | Issue ID | Open/resolved | Description, effect, remedy and evidence |
@@ -127,3 +128,8 @@ Initial B1/B2/B3 run IDs: 46626197543, 46627466528, 46626246789; artifacts 15476
 - **Established passes by revision:** on `9e14fe6884c29359b3ef98f4b30b4431cad873c5`, Linux portable selectors 101/101. On `299d92ad24d2c8e452c2ffc9d66d71c104c2bc1a`, focused Linux diagnostic/auth retest 11/11; Native analyzer/formatter and Core formatter/harness pass in B1; final Windows B2 passes. Prior B1 46635161878 on 9e14fe6 had 650 pass/3 fail/2 skip; the failures were assertion/test invocation issues corrected on 299d92a and retested 11/11. Latest B1 on 299d92a ended 119 pass/2 infrastructure failures/0 skip; Native suite did not meaningfully run.
 - **Deduplicated remaining plan:** (1) Keep B1/full-regression HOLD until explicit Lead RESUME. (2) Obtain B3 exception via artifact/log retrieval or suitable Windows diagnostics; do not rerun unchanged inputs. (3) For SQLite, capture failed Windows response size/status/headers or trusted artifact provenance; if a concrete remedy is approved, use one focused Windows selector that exercises Native asset resolution, then retest affected assertions only. (4) Do not retry PDFium now; final B2/B3 build evidence shows it succeeded on same SHA. (5) Obtain actual Windows x64 desktop/process access for B4 or preserve it blocked. (6) After Lead review and explicit RESUME, run only the approved B1 comprehensive batch on a stable exact candidate and repair/retest only evidenced failures. No Release, main merge, scope expansion, or acceptance claim.
 - **Lead review:** This consolidated checkpoint is published for Lead review. No new full-regression is in flight; B1 remains held. Resume request is deferred pending Lead decision on Windows response diagnostics and B3 exception evidence.
+
+
+## D-004 focused B3 correction (in progress)
+
+- D-004 read from the report branch at 2026-12-01T14:02:55+02:00. Artifact `15484381922`, run `46639155518`, established `PathNotFoundException` when the test attempted to create hardcoded `V:\TestData`, before authentication/business assertions. Source inspection confirms the runner clears `VENTIO_APP_SUPPORT_DIRECTORY`, which the test requires. Applying only the authorized test-fixture and B3-specific runner correction on `lead/refactoring-r006-repairs`; B1 remains on HOLD, B2 PASS evidence is preserved, and no B2 rerun is planned.
