@@ -1,11 +1,11 @@
 # R006 worker report
 
 - Mission ID / worker: R006 — integrated refactor acceptance / Codex worker
-- Last update: 2026-12-01T14:54:00+02:00
-- Status: ACTIVE
-- Current unit / next action: D-006 acknowledged. Prepare documentation-only Windows B4 procedure and focused lock-denial source/test proposal from exact Lead repair head `7efa5afe208fc824715685ff1a8b903f8c4e7c77`; all executions, builds, checks, and workflow dispatches remain NOT_RUN/HOLD. Preserve owner B3 local pass evidence; no repeat B2/B3. Stop for Lead review.
-- Baseline / work branch / local SHA / remote SHA: frozen candidate `lead/refactoring-r006-candidate` = 82980c3ad62757fd4a16adc04d9993970c5a3d5b / repair branch `lead/refactoring-r006-repairs` = 7618283638c15874e1ef0db7941101f13db3409c
-- Latest report head observed: 67949003b83c33af9a1417e35981db1781bc6b43
+- Last update: 2026-12-01T15:22:35+02:00
+- Status: PAUSED_FOR_LEAD_REVIEW
+- Current unit / next action: D-006 bounded B4 preparation delivered on `worker/r006-d006-b4-prep`; exact source base `7efa5afe208fc824715685ff1a8b903f8c4e7c77`, worker commit `ad5d8dd25e5594f7401290e893a034101e82bfd9` (pushed). No tests, builds, analyzers, formatter checks, or Actions were run; B1/B2/B3 execution remains HOLD and B2/B3 were not repeated. Await Lead review.
+- Baseline / work branch / local SHA / remote SHA: frozen candidate `lead/refactoring-r006-candidate` = 82980c3ad62757fd4a16adc04d9993970c5a3d5b / preparation branch `worker/r006-d006-b4-prep` = ad5d8dd25e5594f7401290e893a034101e82bfd9 / repair branch remains at 7efa5afe208fc824715685ff1a8b903f8c4e7c77
+- Latest report head observed: 8a1927031783d4cddd2779023bb3444c748d6d03
 - Verification: Linux Flutter 3.44.1 / Dart 3.12.1 focused files passed 101/101 and 11/11; analyzer and format pass after repair. Windows B1 46637505190 blocked by SQLite DLL checksum and PDFium CMake; B2 46638414916 passed 1/1. D-004 B3 retest 46642668415 on 7618283 failed 0/1/0; artifact 15486476272 uploaded, but decoded job log does not expose the underlying test exception. B1 remains HOLD.
 
 ## Units
@@ -22,7 +22,7 @@
 | Analyzer 3 | FAILED | [46630922724](https://github.com/abedkilany/Ventio/actions/runs/46630922724), SHA 5241740, artifact 15478348931; 0 errors, two remaining warnings for unused `runtimeEnumLabel` and `runtimeRecordTitle` shown imports. Removed in commit 752584b. |
 | Analyzer | PASS_CURRENT | Linux Flutter analyze no issues after analyzer fixes; final B1 run 46637505190 Native analyze exit 0. Historical Windows analyzer 46631547936 on 752584b failed with 72 informational diagnostics, 0 warnings/errors; fixed mechanically in 9e14fe6 without severity changes. |
 | Formatter | PASS_CURRENT | Linux pinned Dart 3.12.1 check passed (202 files/0 changed on 752584b; corrected source 12 files/0 changed; assertion files 2/0). Final B1 46637505190 Native format passed 202 files/0 changed; Core format 28 files/0 changed. |
-| B4 executable/restore/lock smoke | BLOCKED | Requires actual Windows x64 interactive desktop/process evidence. Current environment is Linux and hosted workflow has no B4 UI/process selector; S020 remains open. |
+| B4 executable/restore/lock evidence | PARTIAL / LEAD REVIEW | Owner-local restore and lock rejection evidence reviewed; process did not exit after lock denial. New synthetic fixture helper and bounded Windows procedures are prepared on `worker/r006-d006-b4-prep` at `ad5d8dd25e5594f7401290e893a034101e82bfd9`. Identity equivalence, valid queue and marker preservation, actual interrupted-startup recovery, Windows free-space corroboration, graceful denial shutdown and clean executable provenance remain unverified. No execution due D-006 HOLD; S020 remains open. |
 
 ## Directive acknowledgements (append)
 | ID | Observed SHA | Time | ACKNOWLEDGED/APPLIED/BLOCKED | Effect |
@@ -152,3 +152,13 @@ Initial B1/B2/B3 run IDs: 46626197543, 46627466528, 46626246789; artifacts 15476
 
 - D-006 observed from report-branch `docs/management/mission/LEAD_DIRECTIVES.md` blob `5086df86e2a91134bb8ce03f83a8233eb17b6671`; acknowledged at 2026-12-01T14:54:00+02:00. Exact implementation base required: Lead repair head `7efa5afe208fc824715685ff1a8b903f8c4e7c77`; do not advance that branch. Preparation is on a separate branch. No product edits, builds, tests, format/analyze checks or workflow dispatches. No B1/B2/B3 execution; B2/B3 are not repeated.
 - Reviewed owner local B4 evidence `B4_LOCAL_WINDOWS_EVIDENCE.md` (partial) and B3 evidence `B3_LOCAL_WINDOWS_EVIDENCE.md` (one selected test pass, with generated-file provenance gap). Preparing a minimal-interaction disposable Windows procedure for unproven B4 obligations and a source/test proposal for the unhandled lock-denial shutdown path. No acceptance claim; final B1 remains on HOLD pending Lead review.
+
+
+## D-006 bounded preparation delivery
+
+- D-006 was reread from the latest report branch before delivery; directive blob `5086df86e2a91134bb8ce03f83a8233eb17b6671`. Exact implementation base `7efa5afe208fc824715685ff1a8b903f8c4e7c77` was confirmed. Preparation commit `ad5d8dd25e5594f7401290e893a034101e82bfd9` is pushed as `worker/r006-d006-b4-prep`; repair branch and main were not advanced.
+- Changed paths: `docs/management/mission/R006_D006_B4_COMPLETION_PREPARATION.md` (evidence review, diagnosis, bounded runbook, withheld B1 plan), `packages/ventio_native_client/tool/r006_b4_fixture.dart` (unrun synthetic S020-service fixture/postcheck helper), and `tools/verification/Test-R006WorkspaceLockDenial.ps1` (unrun bounded two-process test harness). No production files were changed.
+- Owner Windows evidence confirms actual restore and exclusive-lock rejection, but the second process remained alive after five seconds. Source path: Flutter initializes and awaits composition before `runApp`; composition closes the failed lock handle then rethrows the OS exception with no typed startup shutdown path. Proposed narrow fix: path-free typed lock denial and a specific pre-`runApp` diagnostic/nonzero bounded exit after handle cleanup; exclusive lock and lock-before-recovery/restore/store ordering remain unchanged. This is separable from successful restore but required to close B4 lock-denial process acceptance. No product fix made pending Lead review.
+- The helper creates a new synthetic TEMP fixture only, with one active declarative package, record/attachment, pending marker, valid durable pending queue, and a distinct interrupted-recovery journal. It includes read-only postchecks for workspace/owner identity, logical tables, backup/blob hashes, queue and marker preservation, recovery data, and residue cleanup. The Windows procedure also records owner-evidence gaps, obtains volume-space evidence through `GetDiskFreeSpaceExW`, exercises actual executable restore/recovery, and captures sanitized process evidence. The dedicated lock script requires exact revision and executable hash, a Lead-reviewed generated-file gate, a bounded denial exit, unchanged synthetic workspace/backup, and successful later lock reacquisition; failure fixtures are retained.
+- **All NOT_RUN/HOLD:** no tests or harnesses executed, no build, formatter/analyzer or parser check, no workflow dispatch, no Release. No B2/B3 repeat. B1 remains HOLD. Historical B2 run 46638414916 and owner-local B3 pass are preserved; D-004 B3 cloud failure 46642668415 remains distinct. B4 remains PARTIAL and S020 open pending evidence/Lead decision.
+- **Next action:** Lead review of the exact proposal, helper, and procedure; only then should any separately released execution or product correction proceed. Stop here for Lead review.
