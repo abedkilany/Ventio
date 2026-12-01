@@ -571,6 +571,18 @@ class LocalWorkspaceBackupService {
       final users = await db.query('local_users', columns: const ['user_id']);
       await db.execute('PRAGMA secure_delete = ON');
       await db.delete('local_users');
+      final recoveryTable = await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'local_owner_recovery'",
+      );
+      if (recoveryTable.isNotEmpty) {
+        await db.delete('local_owner_recovery');
+      }
+      final attemptsTable = await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'local_auth_attempts'",
+      );
+      if (attemptsTable.isNotEmpty) {
+        await db.delete('local_auth_attempts');
+      }
       // VACUUM INTO produced a compact snapshot before deletion. Compact it
       // again after sanitization so freed database pages cannot retain the
       // excluded credential verifiers.

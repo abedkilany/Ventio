@@ -9,6 +9,9 @@ class LocalWorkspaceService {
   final LocalIdentityStorePort _repository;
   final DiagnosticEventSource? diagnosticEventSource;
 
+  LocalOwnerSecurityPort get _ownerSecurity =>
+      _repository as LocalOwnerSecurityPort;
+
   Future<T> _observe<T>(
     LocalDiagnosticOperation operation,
     Future<T> Function() action,
@@ -43,6 +46,45 @@ class LocalWorkspaceService {
       ownerDisplayName: ownerDisplayName,
       username: username,
       password: password,
+    ),
+  );
+
+  Future<LocalWorkspaceSetupResult> createWorkspaceWithRecovery({
+    required String workspaceName,
+    required String ownerDisplayName,
+    required String username,
+    required String password,
+  }) => _observe(
+    LocalDiagnosticOperation.workspaceWrite,
+    () => _ownerSecurity.createLocalWorkspaceWithRecovery(
+      workspaceName: workspaceName,
+      ownerDisplayName: ownerDisplayName,
+      username: username,
+      password: password,
+    ),
+  );
+
+  Future<void> changeOwnerPassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => _observe(
+    LocalDiagnosticOperation.workspaceWrite,
+    () => _ownerSecurity.changeAuthenticatedOwnerPassword(
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+    ),
+  );
+
+  Future<LocalOwnerRecoveryResult?> recoverOwner({
+    required String username,
+    required String recoveryCode,
+    required String newPassword,
+  }) => _observe(
+    LocalDiagnosticOperation.workspaceWrite,
+    () => _ownerSecurity.recoverLocalOwner(
+      username: username,
+      recoveryCode: recoveryCode,
+      newPassword: newPassword,
     ),
   );
 
