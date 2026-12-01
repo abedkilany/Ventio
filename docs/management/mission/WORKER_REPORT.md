@@ -1,9 +1,9 @@
 # R006 worker report
 
 - Mission ID / worker: R006 — integrated refactor acceptance / Codex worker
-- Last update: 2026-12-01T15:22:35+02:00
-- Status: PAUSED_FOR_LEAD_REVIEW
-- Current unit / next action: D-006 bounded B4 preparation delivered on `worker/r006-d006-b4-prep`; exact source base `7efa5afe208fc824715685ff1a8b903f8c4e7c77`, worker commit `ad5d8dd25e5594f7401290e893a034101e82bfd9` (pushed). No tests, builds, analyzers, formatter checks, or Actions were run; B1/B2/B3 execution remains HOLD and B2/B3 were not repeated. Await Lead review.
+- Last update: 2026-12-01T16:14:50+02:00
+- Status: ACTIVE
+- Current unit / next action: D-007 acknowledged from directive blob f7b3872464b46b7db9147e6f069a8e3c828bba69. Applying its review corrections and authorized lock-denial shutdown fix on separate worker/r006-d007-lockfix based on D-006 prep ad5d8dd25e5594f7401290e893a034101e82bfd9; all execution/checks remain HOLD. No B2/B3 reruns.
 - Baseline / work branch / local SHA / remote SHA: frozen candidate `lead/refactoring-r006-candidate` = 82980c3ad62757fd4a16adc04d9993970c5a3d5b / preparation branch `worker/r006-d006-b4-prep` = ad5d8dd25e5594f7401290e893a034101e82bfd9 / repair branch remains at 7efa5afe208fc824715685ff1a8b903f8c4e7c77
 - Latest report head observed: 8a1927031783d4cddd2779023bb3444c748d6d03
 - Verification: Linux Flutter 3.44.1 / Dart 3.12.1 focused files passed 101/101 and 11/11; analyzer and format pass after repair. Windows B1 46637505190 blocked by SQLite DLL checksum and PDFium CMake; B2 46638414916 passed 1/1. D-004 B3 retest 46642668415 on 7618283 failed 0/1/0; artifact 15486476272 uploaded, but decoded job log does not expose the underlying test exception. B1 remains HOLD.
@@ -153,6 +153,8 @@ Initial B1/B2/B3 run IDs: 46626197543, 46627466528, 46626246789; artifacts 15476
 - D-006 observed from report-branch `docs/management/mission/LEAD_DIRECTIVES.md` blob `5086df86e2a91134bb8ce03f83a8233eb17b6671`; acknowledged at 2026-12-01T14:54:00+02:00. Exact implementation base required: Lead repair head `7efa5afe208fc824715685ff1a8b903f8c4e7c77`; do not advance that branch. Preparation is on a separate branch. No product edits, builds, tests, format/analyze checks or workflow dispatches. No B1/B2/B3 execution; B2/B3 are not repeated.
 - Reviewed owner local B4 evidence `B4_LOCAL_WINDOWS_EVIDENCE.md` (partial) and B3 evidence `B3_LOCAL_WINDOWS_EVIDENCE.md` (one selected test pass, with generated-file provenance gap). Preparing a minimal-interaction disposable Windows procedure for unproven B4 obligations and a source/test proposal for the unhandled lock-denial shutdown path. No acceptance claim; final B1 remains on HOLD pending Lead review.
 
+
+| D-007 lock fix and prep corrections | f7b3872464b46b7db9147e6f069a8e3c828bba69 | 2026-12-01T16:14:50+02:00 | ACKNOWLEDGED / APPLIED | Accepted the reviewed scope and exact source base; applying a narrow lock-contention shutdown fix and correcting the helper, harness and procedure. No execution. |
 
 ## D-006 bounded preparation delivery
 
