@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -79,6 +80,36 @@ Map<String, dynamic> _targetDocType() => {
     'detailFields': ['title'],
   },
 };
+
+List<String> _snapshotResources(Directory root) =>
+    root
+        .listSync(recursive: true, followLinks: false)
+        .map((entity) => entity.path.substring(root.path.length + 1))
+        .toList()
+      ..sort();
+
+Future<List<String>> _snapshotRecords(
+  LocalExtensionStore store,
+  String docTypeName,
+) async {
+  final records = await store.listRecords(
+    moduleId: _moduleId,
+    docTypeName: docTypeName,
+    scope: _scope,
+  );
+  return records
+      .map(
+        (record) => jsonEncode({
+          'recordId': record.recordId,
+          'revision': record.revision,
+          'schemaVersion': record.schemaVersion,
+          'values': record.values,
+          'updatedAtUtc': record.updatedAtUtc.toIso8601String(),
+        }),
+      )
+      .toList()
+    ..sort();
+}
 
 void main() {
   late Directory directory;
@@ -179,6 +210,62 @@ void main() {
       expect(liveRecords, hasLength(1));
       expect(liveRecords.single.recordId, 'live-note-1');
       expect(liveRecords.single.values['title'], 'Live business record');
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'interrupted application preview leaves no resources or live data changes',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 1500);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final workspaceBeforePreview = await _snapshotResources(directory);
+      final notesBeforePreview = await _snapshotRecords(store, 'Note');
+      final targetsBeforePreview = await _snapshotRecords(store, 'Target');
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ExtensionDetailsPage(
+            store: store,
+            moduleId: _moduleId,
+            scope: _scope,
+          ),
+        ),
+      );
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Preview application'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Note · generated list and form'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sample Title'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextFormField).first,
+        'Interrupted synthetic edit',
+      );
+      await tester.pump();
+
+      // Replace the root while both preview routes are still open. This skips
+      // normal route navigation and models an interrupted preview session.
+      await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+      await tester.pumpAndSettle();
+
+      expect(
+        await _snapshotRecords(store, 'Note'),
+        notesBeforePreview,
+        reason: 'Interrupted preview must not mutate saved business records.',
+      );
+      expect(
+        await _snapshotRecords(store, 'Target'),
+        targetsBeforePreview,
+        reason: 'Interrupted preview must not mutate referenced live records.',
+      );
+      expect(await _snapshotResources(directory), workspaceBeforePreview);
       expect(tester.takeException(), isNull);
     },
   );
