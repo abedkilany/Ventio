@@ -963,7 +963,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       await _applications.saveDocType(metadata);
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
-      _message(error.toString());
+      _message(
+        error is ContractError && error.code == 'INVALID_CALCULATION'
+            ? context.ventioText('native.ui.invalid_calculation_expression')
+            : error.toString(),
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -1936,6 +1940,9 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
   String? _calculationRight;
   String? _calculationRows;
   String? _calculationValue;
+  String _calculationRounding = 'reject';
+  Map<String, dynamic>? _expression;
+  String? _calculationError;
 
   @override
   void initState() {
@@ -1994,6 +2001,13 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
       _calculationRight = calculation['rightField'] as String?;
       _calculationRows = calculation['rowsField'] as String?;
       _calculationValue = calculation['valueField'] as String?;
+      if (calculation['type'] == 'expression') {
+        _calculationRounding = calculation['rounding'] as String? ?? 'reject';
+        final expression = calculation['expression'];
+        if (expression is Map) {
+          _expression = _copyExpressionMap(expression);
+        }
+      }
     }
   }
 
@@ -2054,7 +2068,8 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
     if (_type == 'decimal' && _precision.text.trim().isNotEmpty) {
       metadata['precision'] = int.parse(_precision.text.trim());
     }
-    if (_type == 'decimal' && _calculationType != null) {
+    if ((_type == 'decimal' || _type == 'integer') &&
+        _calculationType != null) {
       metadata['calculation'] = switch (_calculationType) {
         'multiply' => {
           'type': 'multiply',
@@ -2066,10 +2081,28 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
           'rowsField': _calculationRows,
           'valueField': _calculationValue,
         },
+        'expression' => {
+          'type': 'expression',
+          'version': 1,
+          'expression': _expression,
+          'rounding': _calculationRounding,
+        },
         _ => throw StateError('Unsupported calculation selection.'),
       };
       metadata['required'] = true;
-      if (!widget.childField) metadata['readOnly'] = true;
+      if (!widget.childField || _calculationType == 'expression') {
+        metadata['readOnly'] = true;
+      }
+      if (_calculationType == 'expression') {
+        try {
+          FieldCalculationDefinition.fromJson(
+            Map<String, dynamic>.from(metadata['calculation'] as Map),
+          );
+        } on ContractError {
+          setState(() => _calculationError = 'native.ui.invalid_calculation_expression');
+          return;
+        }
+      }
     }
     final rawDefault = _calculationType == null ? _defaultValue.text : '';
     if (_useCurrentDate && _type == 'date' && !widget.customField) {
@@ -2084,7 +2117,9 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
     }
     metadata['readOnly'] = widget.customField
         ? false
-        : _readOnly || (_calculationType == 'sum' && !widget.childField);
+        : _readOnly ||
+              _calculationType == 'expression' ||
+              (_calculationType == 'sum' && !widget.childField);
     final description = _description.text.trim();
     if (description.isNotEmpty) {
       metadata['description'] = description;
@@ -2323,19 +2358,42 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
         .toList(growable: false);
   }
 
+  List<Map<String, dynamic>> get _expressionTables => widget.availableFields
+      .where(
+        (field) =>
+            field['type'] == 'table' &&
+            field['childDocType'] is Map &&
+            field['readPermission'] == null,
+      )
+      .toList(growable: false);
+
+  List<Map<String, dynamic>> get _expressionFields => widget.availableFields
+      .where(
+        (field) =>
+            field['name'] != _name.text.trim() &&
+            field['readPermission'] == null &&
+            {'integer', 'decimal', 'boolean'}.contains(field['type']),
+      )
+      .toList(growable: false);
+
   Widget _calculationEditor(BuildContext context) {
     final canMultiply =
-        widget.childField && _numericCalculationFields.length >= 2;
-    final canSum = !widget.childField && _calculationTables.isNotEmpty;
+        _type == 'decimal' && widget.childField && _numericCalculationFields.length >= 2;
+    final canSum =
+        _type == 'decimal' && !widget.childField && _calculationTables.isNotEmpty;
+    final canExpression =
+        !widget.customField && {'integer', 'decimal'}.contains(_type);
     final selectedType = switch (_calculationType) {
       'multiply' when canMultiply => 'multiply',
       'sum' when canSum => 'sum',
+      'expression' when canExpression => 'expression',
       _ => null,
     };
     return Column(
       children: [
         const SizedBox(height: 8),
         DropdownButtonFormField<String?>(
+          key: const ValueKey<String>('calculation-type'),
           initialValue: selectedType,
           isExpanded: true,
           decoration: InputDecoration(
@@ -2356,6 +2414,11 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                 value: 'sum',
                 child: VentioText('native.ui.sum_child_rows'),
               ),
+            if (canExpression)
+              DropdownMenuItem<String?>(
+                value: 'expression',
+                child: VentioText('native.ui.expression_calculation'),
+              ),
           ],
           onChanged: (value) => setState(() {
             _calculationType = value;
@@ -2366,13 +2429,18 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
               _calculationValue = null;
             } else {
               _defaultValue.clear();
+              if (value == 'expression') {
+                _expression ??= {'op': 'literal', 'value': '0'};
+              }
             }
+            _calculationError = null;
           }),
           validator: (value) =>
               value == 'multiply' &&
                       (_calculationLeft == null || _calculationRight == null) ||
                   value == 'sum' &&
                       (_calculationRows == null || _calculationValue == null)
+                  || value == 'expression' && _expression == null
               ? context.ventioText('native.ui.complete_calculation')
               : null,
         ),
@@ -2454,6 +2522,45 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
               ],
               onChanged: (value) => setState(() => _calculationValue = value),
             ),
+          ],
+        ],
+        if (selectedType == 'expression') ...[
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            key: const ValueKey<String>('expression-rounding'),
+            initialValue: _calculationRounding,
+            decoration: InputDecoration(
+              labelText: context.ventioText('native.ui.expression_rounding'),
+            ),
+            items: const [
+              DropdownMenuItem(
+                value: 'reject',
+                child: VentioText('native.ui.expression_round_exact'),
+              ),
+              DropdownMenuItem(
+                value: 'halfAwayFromZero',
+                child: VentioText('native.ui.expression_round_nearest'),
+              ),
+            ],
+            onChanged: (value) => setState(() {
+              if (value != null) _calculationRounding = value;
+            }),
+          ),
+          const SizedBox(height: 8),
+          _ExpressionNodeEditor(
+            node: _expression ?? const {'op': 'literal', 'value': '0'},
+            expectedType: _ExpressionValueType.number,
+            fields: _expressionFields,
+            tables: widget.childField ? const [] : _expressionTables,
+            path: 'root',
+            onChanged: (node) => setState(() {
+              _expression = node;
+              _calculationError = null;
+            }),
+          ),
+          if (_calculationError != null) ...[
+            const SizedBox(height: 6),
+            VentioText(_calculationError!),
           ],
         ],
       ],
@@ -2591,7 +2698,21 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                             _precision.text = '2';
                           }
                           if (value != 'date') _useCurrentDate = false;
-                          _type = value ?? 'text';
+                          final nextType = value ?? 'text';
+                          if (nextType != 'decimal' &&
+                              _calculationType != 'expression') {
+                            _calculationType = null;
+                            _calculationLeft = null;
+                            _calculationRight = null;
+                            _calculationRows = null;
+                            _calculationValue = null;
+                          }
+                          if (!{'decimal', 'integer'}.contains(nextType)) {
+                            _calculationType = null;
+                            _expression = null;
+                          }
+                          _calculationError = null;
+                          _type = nextType;
                         }),
                 ),
                 if (widget.childField)
@@ -2691,8 +2812,9 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                     ),
                     validator: (value) => _boundError(value, minimum: false),
                   ),
-                  if (_type == 'decimal') ...[
+                if (_type == 'decimal' || _type == 'integer') ...[
                     const SizedBox(height: 8),
+                  if (_type == 'decimal')
                     TextFormField(
                       controller: _precision,
                       keyboardType: TextInputType.number,
@@ -2701,8 +2823,8 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                         hintText: '0–9',
                       ),
                       validator: _precisionError,
-                    ),
-                    if (widget.availableFields.isNotEmpty)
+                      ),
+                  if (!widget.customField)
                       _calculationEditor(context),
                   ],
                 ],
@@ -2847,6 +2969,432 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
   }
 }
 
+enum _ExpressionValueType { number, boolean }
+
+Map<String, dynamic> _copyExpressionMap(Map source) => {
+  for (final entry in source.entries)
+    entry.key as String: switch (entry.value) {
+      Map value => _copyExpressionMap(value),
+      List value => [
+        for (final item in value)
+          if (item is Map) _copyExpressionMap(item) else item,
+      ],
+      final value => value,
+    },
+};
+
+class _ExpressionNodeEditor extends StatelessWidget {
+  const _ExpressionNodeEditor({
+    super.key,
+    required this.node,
+    required this.expectedType,
+    required this.fields,
+    required this.tables,
+    required this.path,
+    required this.onChanged,
+  });
+
+  final Map<String, dynamic> node;
+  final _ExpressionValueType expectedType;
+  final List<Map<String, dynamic>> fields;
+  final List<Map<String, dynamic>> tables;
+  final String path;
+  final ValueChanged<Map<String, dynamic>> onChanged;
+
+  static const _numericOps = {
+    'add',
+    'subtract',
+    'multiply',
+    'divide',
+  };
+  static const _comparisonOps = {
+    'equal',
+    'notEqual',
+    'lessThan',
+    'lessThanOrEqual',
+    'greaterThan',
+    'greaterThanOrEqual',
+  };
+  static const _booleanOps = {'and', 'or', 'not'};
+
+  String _messageKey(String op) => switch (op) {
+    'literal' => 'native.ui.expression_literal',
+    'field' => 'native.ui.expression_field',
+    'add' => 'native.ui.expression_add',
+    'subtract' => 'native.ui.expression_subtract',
+    'multiply' => 'native.ui.expression_multiply',
+    'divide' => 'native.ui.expression_divide',
+    'equal' => 'native.ui.expression_equal',
+    'notEqual' => 'native.ui.expression_not_equal',
+    'lessThan' => 'native.ui.expression_less_than',
+    'lessThanOrEqual' => 'native.ui.expression_less_than_or_equal',
+    'greaterThan' => 'native.ui.expression_greater_than',
+    'greaterThanOrEqual' => 'native.ui.expression_greater_than_or_equal',
+    'and' => 'native.ui.expression_and',
+    'or' => 'native.ui.expression_or',
+    'not' => 'native.ui.expression_not',
+    'if' => 'native.ui.expression_if',
+    'sum' => 'native.ui.expression_sum_rows',
+    _ => 'native.ui.expression_field',
+  };
+
+  Map<String, dynamic> _newNode(String op) => switch (op) {
+    'literal' => {'op': op, 'value': '0'},
+    'field' => {'op': op, 'name': null},
+    'add' || 'subtract' || 'multiply' || 'divide' => {
+      'op': op,
+      'left': {'op': 'literal', 'value': '0'},
+      'right': {'op': 'literal', 'value': '0'},
+    },
+    'equal' || 'notEqual' || 'lessThan' || 'lessThanOrEqual' ||
+        'greaterThan' || 'greaterThanOrEqual' => {
+      'op': op,
+      'left': {'op': 'literal', 'value': '0'},
+      'right': {'op': 'literal', 'value': '0'},
+    },
+    'and' || 'or' => {
+      'op': op,
+      'values': [
+        {'op': 'field', 'name': null},
+        {'op': 'field', 'name': null},
+      ],
+    },
+    'not' => {'op': op, 'value': {'op': 'field', 'name': null}},
+    'if' => {
+      'op': op,
+      'condition': {'op': 'field', 'name': null},
+      'then': {'op': 'literal', 'value': '0'},
+      'else': {'op': 'literal', 'value': '0'},
+    },
+    'sum' => {
+      'op': op,
+      'rowsField': null,
+      'value': {'op': 'literal', 'value': '0'},
+    },
+    _ => {'op': 'literal', 'value': '0'},
+  };
+
+  List<String> get _allowedOps => expectedType == _ExpressionValueType.number
+      ? [
+          'literal',
+          'field',
+          ..._numericOps,
+          'if',
+          if (tables.isNotEmpty) 'sum',
+        ]
+      : [
+          'field',
+          ..._comparisonOps,
+          ..._booleanOps,
+        ];
+
+  Widget _child(
+    String labelKey,
+    Map<String, dynamic> childNode,
+    _ExpressionValueType type,
+    String childPath, {
+    List<Map<String, dynamic>>? childFields,
+    List<Map<String, dynamic>>? childTables,
+    required ValueChanged<Map<String, dynamic>> onChildChanged,
+  }) => Padding(
+    padding: const EdgeInsets.only(left: 12, top: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        VentioText(labelKey),
+        _ExpressionNodeEditor(
+          key: ValueKey<String>('expression-$childPath'),
+          node: childNode,
+          expectedType: type,
+          fields: childFields ?? fields,
+          tables: childTables ?? tables,
+          path: childPath,
+          onChanged: onChildChanged,
+        ),
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final op = node['op'] is String && _allowedOps.contains(node['op'])
+        ? node['op'] as String
+        : _allowedOps.first;
+    final numericFields = fields
+        .where((field) => {'integer', 'decimal'}.contains(field['type']))
+        .toList(growable: false);
+    final booleanFields = fields
+        .where((field) => field['type'] == 'boolean')
+        .toList(growable: false);
+    final selectableFields = expectedType == _ExpressionValueType.number
+        ? numericFields
+        : booleanFields;
+    final children = <Widget>[];
+    if (op == 'literal') {
+      children.add(
+        TextFormField(
+          key: ValueKey<String>('expression-literal-$path'),
+          initialValue: node['value']?.toString() ?? '0',
+          keyboardType: const TextInputType.numberWithOptions(
+            decimal: true,
+            signed: true,
+          ),
+          decoration: InputDecoration(
+            labelText: context.ventioText('native.ui.expression_literal'),
+            helperText: context.ventioText(
+              'native.ui.expression_literal_help',
+            ),
+          ),
+          onChanged: (value) => onChanged({...node, 'value': value}),
+          validator: (value) => _canonicalLiteral(value ?? '')
+              ? null
+              : context.ventioText('native.ui.invalid_expression_literal'),
+        ),
+      );
+    } else if (op == 'field') {
+      final selected = selectableFields.any(
+        (field) => field['name'] == node['name'],
+      )
+          ? node['name'] as String
+          : null;
+      children.add(
+        DropdownButtonFormField<String?>(
+          key: ValueKey<String>('expression-field-$path'),
+          initialValue: selected,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: context.ventioText('native.ui.expression_field'),
+          ),
+          items: [
+            for (final field in selectableFields)
+              DropdownMenuItem<String?>(
+                value: field['name'] as String,
+                child: Text(field['name'] as String),
+              ),
+          ],
+          onChanged: (value) => onChanged({...node, 'name': value}),
+          validator: (value) => value == null
+              ? context.ventioText('native.ui.expression_field_required')
+              : null,
+        ),
+      );
+    } else if (_numericOps.contains(op) || _comparisonOps.contains(op)) {
+      for (final side in ['left', 'right']) {
+        final child = node[side] is Map
+            ? Map<String, dynamic>.from(node[side] as Map)
+            : {'op': 'literal', 'value': '0'};
+        children.add(
+          _child(
+            side == 'left'
+                ? 'native.ui.expression_left_operand'
+                : 'native.ui.expression_right_operand',
+            child,
+            _ExpressionValueType.number,
+            '$path.$side',
+            onChildChanged: (value) => onChanged({...node, side: value}),
+          ),
+        );
+      }
+    } else if (op == 'and' || op == 'or') {
+      final rawValues = node['values'];
+      final values = rawValues is List
+          ? rawValues
+                .whereType<Map>()
+                .map((value) => Map<String, dynamic>.from(value))
+                .toList(growable: true)
+          : <Map<String, dynamic>>[
+              {'op': 'field', 'name': null},
+              {'op': 'field', 'name': null},
+            ];
+      while (values.length < 2) {
+        values.add({'op': 'field', 'name': null});
+      }
+      for (var index = 0; index < values.length; index++) {
+        final childIndex = index;
+        children.add(
+          _child(
+            'native.ui.expression_boolean_operand',
+            values[index],
+            _ExpressionValueType.boolean,
+            '$path.values.$index',
+            childFields: fields,
+            childTables: const [],
+            onChildChanged: (value) {
+              values[childIndex] = value;
+              onChanged({...node, 'values': values});
+            },
+          ),
+        );
+        if (values.length > 2) {
+          children.add(
+            Align(
+              alignment: Alignment.centerRight,
+              child: IconButton(
+                tooltip: context.ventioText('native.ui.expression_remove_term'),
+                icon: const Icon(Icons.remove_circle_outline),
+                onPressed: () {
+                  values.removeAt(childIndex);
+                  onChanged({...node, 'values': values});
+                },
+              ),
+            ),
+          );
+        }
+      }
+      if (values.length < 16) {
+        children.add(
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => onChanged({
+                ...node,
+                'values': [
+                  ...values,
+                  {'op': 'field', 'name': null},
+                ],
+              }),
+              icon: const Icon(Icons.add),
+              label: const VentioText('native.ui.expression_add_term'),
+            ),
+          ),
+        );
+      }
+    } else if (op == 'not') {
+      final child = node['value'] is Map
+          ? Map<String, dynamic>.from(node['value'] as Map)
+          : {'op': 'field', 'name': null};
+      children.add(
+        _child(
+          'native.ui.expression_boolean_operand',
+          child,
+          _ExpressionValueType.boolean,
+          '$path.value',
+          childFields: fields,
+          childTables: const [],
+          onChildChanged: (value) => onChanged({...node, 'value': value}),
+        ),
+      );
+    } else if (op == 'if') {
+      for (final entry in [
+        ('condition', _ExpressionValueType.boolean),
+        ('then', _ExpressionValueType.number),
+        ('else', _ExpressionValueType.number),
+      ]) {
+        final key = entry.$1;
+        final type = entry.$2;
+        final child = node[key] is Map
+            ? Map<String, dynamic>.from(node[key] as Map)
+            : type == _ExpressionValueType.boolean
+            ? {'op': 'field', 'name': null}
+            : {'op': 'literal', 'value': '0'};
+        children.add(
+          _child(
+            'native.ui.expression_$key',
+            child,
+            type,
+            '$path.$key',
+            childFields: type == _ExpressionValueType.boolean
+                ? fields
+                : numericFields,
+            childTables: type == _ExpressionValueType.boolean
+                ? const []
+                : tables,
+            onChildChanged: (value) => onChanged({...node, key: value}),
+          ),
+        );
+      }
+    } else if (op == 'sum') {
+      final selectedTable = tables.where(
+        (field) => field['name'] == node['rowsField'],
+      );
+      final currentTable = selectedTable.isEmpty ? null : selectedTable.first;
+      final childType = currentTable?['childDocType'];
+      final rawChildFields = childType is Map ? childType['fields'] : null;
+      final childFields = rawChildFields is List
+          ? rawChildFields
+                .whereType<Map>()
+                .map((field) => Map<String, dynamic>.from(field))
+                .where((field) => field['readPermission'] == null)
+                .toList(growable: false)
+          : const <Map<String, dynamic>>[];
+      children.add(
+        DropdownButtonFormField<String?>(
+          key: ValueKey<String>('expression-table-$path'),
+          initialValue: currentTable?['name'] as String?,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: context.ventioText('native.ui.expression_table'),
+          ),
+          items: [
+            for (final table in tables)
+              DropdownMenuItem<String?>(
+                value: table['name'] as String,
+                child: Text(table['name'] as String),
+              ),
+          ],
+          onChanged: (value) => onChanged({
+            ...node,
+            'rowsField': value,
+            'value': {'op': 'literal', 'value': '0'},
+          }),
+          validator: (value) => value == null
+              ? context.ventioText('native.ui.expression_table_required')
+              : null,
+        ),
+      );
+      final child = node['value'] is Map
+          ? Map<String, dynamic>.from(node['value'] as Map)
+          : {'op': 'literal', 'value': '0'};
+      children.add(
+        _child(
+          'native.ui.expression_sum_value',
+          child,
+          _ExpressionValueType.number,
+          '$path.value',
+          childFields: childFields,
+          childTables: const [],
+          onChildChanged: (value) => onChanged({...node, 'value': value}),
+        ),
+      );
+    }
+
+    return Card(
+      margin: const EdgeInsets.only(top: 6),
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DropdownButtonFormField<String>(
+              key: ValueKey<String>('expression-op-$path'),
+              initialValue: op,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: context.ventioText('native.ui.expression_operator'),
+              ),
+              items: [
+                for (final option in _allowedOps)
+                  DropdownMenuItem<String>(
+                    value: option,
+                    child: VentioText(_messageKey(option)),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value != null) onChanged(_newNode(value));
+              },
+            ),
+            ...children,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+bool _canonicalLiteral(String value) => RegExp(
+  r'^-?(0|[1-9][0-9]{0,29})(\.[0-9]{1,18})?$',
+).hasMatch(value);
+
 class _ChildDocTypeEditorDialog extends StatefulWidget {
   const _ChildDocTypeEditorDialog({
     required this.moduleId,
@@ -2924,8 +3472,10 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
     if (field == null || !mounted) return;
     field
       ..remove('readPermission')
-      ..remove('writePermission')
-      ..remove('readOnly');
+      ..remove('writePermission');
+    if ((field['calculation'] as Map?)?['type'] != 'expression') {
+      field.remove('readOnly');
+    }
     try {
       FieldDefinition.fromJson(field, childField: true);
       final duplicate = _fields.any(
@@ -2945,9 +3495,15 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
           if (index >= 0) _fields[index] = field;
         }
       });
-    } on ContractError {
+    } on ContractError catch (error) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: VentioText('native.ui.invalid_child_field_schema')),
+        SnackBar(
+          content: VentioText(
+            error.code == 'INVALID_CALCULATION'
+                ? 'native.ui.invalid_calculation_expression'
+                : 'native.ui.invalid_child_field_schema',
+          ),
+        ),
       );
     }
   }
@@ -2972,9 +3528,15 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
     };
     try {
       ChildDocTypeDefinition.fromJson(child);
-    } on ContractError {
+    } on ContractError catch (error) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: VentioText('native.ui.invalid_child_doctype')),
+        SnackBar(
+          content: VentioText(
+            error.code == 'INVALID_CALCULATION'
+                ? 'native.ui.invalid_calculation_expression'
+                : 'native.ui.invalid_child_doctype',
+          ),
+        ),
       );
       return;
     }
