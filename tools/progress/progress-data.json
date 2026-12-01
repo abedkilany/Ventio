@@ -4,10 +4,10 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "D-006 — S041 owner-only service boundary progress; no delivery yet",
-  "updated_at": "2026-12-02T01:38:32+02:00",
+  "updated_at": "2026-12-02T01:39:41+02:00",
   "active_stage": "041",
-  "active_task": "S041 direct-boundary permission implementation. Owner-only attachment/purge preflight and frozen-key test trace are progressing; no candidate integration yet.",
-  "next_action": "Complete live-session checks at all assigned local service boundaries, review focused tests/callsites, finish S041 trace and deliver; no verification.",
+  "active_task": "S041 direct-boundary permissions implementation. Direct purge now requires canonical owner authority before impact reads or backup creation; no delivery/integration yet.",
+  "next_action": "Complete assigned source/callsite/test updates and manual review under L-011; deliver S041 implementation and trace without verification.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -9039,6 +9039,12 @@
       "stage": "041",
       "title": "Added owner-only attachment and purge checks",
       "detail": "S041 worker reports owner-only preflight before destructive purge impact reads and owner-only attachment entry. Changes are not yet integrated; no checks. Report 690fcac46c87918d9d4745973c4e180becc8daab."
+    },
+    {
+      "time": "2026-12-02T01:39:41+02:00",
+      "stage": "041",
+      "title": "Guarded direct application purge boundary",
+      "detail": "S041 worker added canonical owner checks before destructive purge impact reads and backup creation; no integration yet. Report be28d9ed7f948d7197ca2fd64f474ad3743416fd."
     }
   ],
   "workers": {
@@ -9238,19 +9244,19 @@
       "status_label": "تطوير — الاختبارات مؤجلة لنهاية الدفعة",
       "stage": "041",
       "assignment": "VADS-WAVE-01: S037–S045 + S034 + S046–S055 (20)",
-      "current_task": "One active Luna/High developer: /root/s051_form_builder_map W01-S041-IMPL. Reports canonical owner checks for owner-only attachment entry/destructive purge before impact reads; grants do not elevate privileged operations. No S041 source is integrated; D-005 prohibits checks.",
+      "current_task": "One active Luna/High developer: /root/s051_form_builder_map W01-S041-IMPL. LocalApplicationService purge now checks canonical owner before impact reads/backup creation; grants cannot elevate owner-only actions. Candidate 71a0325ad2172518e2b1cd53b0e3846ff2018055 unchanged; work not integrated; D-005 no checks.",
       "branch": "worker/vads-wave-01",
       "commit": "71a0325ad2172518e2b1cd53b0e3846ff2018055",
-      "last_activity": "2026-12-02T01:38:32+02:00",
+      "last_activity": "2026-12-02T01:39:41+02:00",
       "mission_id": "VADS-WAVE-01",
       "report_branch": "reports/vads-wave-01",
-      "report_commit": "690fcac46c87918d9d4745973c4e180becc8daab",
-      "report_observed_at": "2026-12-02T01:38:32+02:00",
-      "report_worker_updated_at": "2026-12-02T01:38:32+02:00",
+      "report_commit": "be28d9ed7f948d7197ca2fd64f474ad3743416fd",
+      "report_observed_at": "2026-12-02T01:39:41+02:00",
+      "report_worker_updated_at": "2026-12-02T01:39:41+02:00",
       "directive_id": "D-006",
       "directive_ack": "ACKNOWLEDGED",
-      "report_status": "S041 implementation in progress; source and map edits uncommitted/unintegrated; no verification.",
-      "report_open_issues": "Remaining S041 manual source/callsite/test-bypass review and delivery; no contract ambiguity. One active developer due hard prerequisites/shared security boundaries.",
+      "report_status": "S041 direct purge-boundary source progress; no integration or stage credit; verification prohibited.",
+      "report_open_issues": "Remaining S041 callsite review, test-bypass updates, focused tests/trace and delivery; no unresolved contract ambiguity. Downstream dependencies prevent a second disjoint implementation.",
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",
         "directives": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/LEAD_DIRECTIVES.md",
@@ -9258,7 +9264,7 @@
         "decisions": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/DECISION_LOG.md",
         "queue": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/TASK_QUEUE.md"
       },
-      "report_resolved_issues": "S040 implementation, test source and trace delivered; S041 frozen by L-011."
+      "report_resolved_issues": "S040 implementation/test source/trace delivery confirmed."
     }
   },
   "pending_integrations": [],
