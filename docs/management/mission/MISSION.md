@@ -1,7 +1,7 @@
 # S013-CALCULATIONS — roadmap calculation completion
 
-Status: READY FOR WORKER LAUNCH; no worker acknowledgement or verification. Lead assignment prepared 2026-12-01T17:54:11+02:00.
-Baseline: c247609dd029d188373ef69017de0ec9bf2dbcfb (main, after accepted R006). Work branch: worker/s013-calculations, create from exact baseline in an isolated checkout. Report branch: reports/s013-calculations; never merge it into main. Single sequential worker.
+Status: VADS IMPLEMENTATION READY; read-only pilot accepted by Lead; implementation acknowledgement pending; no verification. Lead assignment prepared 2026-12-01T17:54:11+02:00.
+Baseline: c247609dd029d188373ef69017de0ec9bf2dbcfb (main, after accepted R006). Work branch: worker/s013-calculations, create from exact baseline in an isolated checkout. Report branch: reports/s013-calculations; never merge it into main. Coordinator plus up to two subagents under D-002; parallel edits only with isolated worktrees and frozen contracts.
 
 ## Objective
 Complete roadmap S013 (reference 6), including typed safe arithmetic, conditions and bounded child aggregates, exact decimals with explicit rounding, computed/read-only fields, dependencies/recomputation and rejection of cyclic/unbounded metadata. Preserve all previously accepted behavior and data. Prerequisites S005/S008/S011 are AUTO-VERIFIED. S016/S017 and downstream S021–S025/S019/S020 remain open, not assigned for independent feature development. Review directly affected schema/migration/package compatibility; narrow fixes and regressions required by S013 are in scope, other gaps report for Lead.
@@ -19,3 +19,6 @@ Complete roadmap S013 (reference 6), including typed safe arithmetic, conditions
 5. Push coherent checkpoints and final implementation evidence on work branch; update WRMP independently after each unit. Deliver exact diff, source SHA, test inventory and limitations; recommend a deduplicated affected-subsystem gate for separate Lead/Owner authorization. No main merge, roadmap closure, dashboard edits or new stages. No test runs, analyzer/format verification, builds, workflow dispatch, Release or dependency pin change during this mission.
 
 Read main AGENTS.md, VENTIO_ROADMAP.md, architecture charter, verification policy, WRMP, and latest directives before each unit. Do not reset/clean user checkouts, force-push, touch live data or credentials. Report specific blockers and continue independent authorized work. No routine owner approval needed during development; Lead owns review and integration.
+
+## VADS execution overlay
+D-002 supersedes the original single-worker ownership model. All technical requirements above remain binding. Coordinator owns task queue and report publication; each subagent owns a separate branch/worktree and assigned files. Follow D-002 and the current main VADS policy. No verification execution or expansion beyond S013.
