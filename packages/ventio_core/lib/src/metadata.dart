@@ -1907,7 +1907,15 @@ class DocTypeDefinition {
     DateTime? now,
     bool applyDefaults = true,
   }) {
-    final row = Map<String, dynamic>.from(rawRow);
+    late final Map<String, dynamic> row;
+    try {
+      row = Map<String, dynamic>.from(rawRow);
+    } catch (_) {
+      throw const ContractError(
+        'INVALID_CALCULATION',
+        'Calculation child row is malformed.',
+      );
+    }
     for (final field in child.fields) {
       if (applyDefaults && !row.containsKey(field.name) && field.hasDefault) {
         row[field.name] = field.resolveDefault(now: now);
