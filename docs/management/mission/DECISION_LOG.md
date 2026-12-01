@@ -11,3 +11,5 @@
 | S013-L06 | D-002 supersedes L03 single-worker model only: coordinator plus up to two subagents, contract-first, isolated worktrees, one writer per path, coordinator integration branch; Lead retains main/acceptance. | Binding |
 
 | S013-L07 | D-003: explicit Luna/high developer requests; no full-history forks or unconfigured pilot reuse. Accepted request permits implementation; unavailable effective runtime metadata remains UNVERIFIED. Reject silent fallback. | Binding |
+
+| S013-L08 | D-004 owner budget directive: coordinator and both developers request Luna/High only; no larger-model fallback; actual runtime identity recorded only where exposed. | Binding |
