@@ -19,6 +19,7 @@ void main() {
     var store = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
       path: path,
+      enforceLocalIdentity: false,
     );
 
     const profile = HostConnectionProfile(
@@ -63,6 +64,7 @@ void main() {
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
       path: path,
+      enforceLocalIdentity: false,
     );
 
     try {

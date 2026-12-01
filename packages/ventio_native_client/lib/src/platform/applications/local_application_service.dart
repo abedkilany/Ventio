@@ -452,6 +452,7 @@ class LocalApplicationService {
     required Directory archiveParent,
     required bool confirmed,
   }) => _observe(LocalDiagnosticOperation.applicationWrite, () async {
+    await _repository.requireLocalOwnerAuthority();
     final preview = await previewExtensionRemoval(moduleId);
     if (!preview.canPurgeRecords) {
       throw ExtensionStoreException(

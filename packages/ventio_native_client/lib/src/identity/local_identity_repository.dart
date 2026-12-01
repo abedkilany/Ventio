@@ -12,6 +12,14 @@ const localUsersTableName = 'local_users';
 const localRolesTableName = 'local_roles';
 const localRoleAssignmentsTableName = 'local_role_assignments';
 const localRolePermissionsTableName = 'local_role_permissions';
+const localOperationPermissionKeys = <String>{
+  'platform.records.read',
+  'platform.records.create',
+  'platform.records.update',
+  'platform.records.delete',
+  'platform.extensions.read',
+  'platform.extensions.manage',
+};
 const localAuthAttemptsTableName = 'local_auth_attempts';
 const localOwnerRecoveryTableName = 'local_owner_recovery';
 
@@ -145,7 +153,8 @@ class LocalPermissionResolution {
   final Set<String> denies;
 
   bool allows(String permission) =>
-      isOwner || (grants.contains(permission) && !denies.contains(permission));
+      localOperationPermissionKeys.contains(permission) &&
+      (isOwner || (grants.contains(permission) && !denies.contains(permission)));
 }
 
 /// Owner-authorized administration of local account identities.
@@ -214,7 +223,16 @@ abstract interface class LocalIdentityStorePort {
   void signOutLocalOwner();
   LocalWorkspaceSession? get authenticatedLocalSession;
   LocalWorkspaceSession requireAuthenticatedLocalOwner();
-  void requireLocalPermission(String permission);
+  Future<void> requireLocalOwnerAuthority();
+  Future<void> requireLocalPermission(String permission);
+}
+
+abstract interface class LocalOperationAuthorizationPort
+    implements LocalIdentityStorePort {
+  Future<void> requireLocalPermissionWithin(
+    DatabaseExecutor executor,
+    String permission,
+  );
 }
 
 abstract interface class LocalIdentityGenerationPort {
@@ -245,7 +263,7 @@ abstract interface class LocalOwnerSecurityPort {
 /// It shares the application's transaction coordinator and never opens a DB.
 class LocalIdentityRepository
     implements
-        LocalIdentityStorePort,
+        LocalOperationAuthorizationPort,
         LocalIdentityGenerationPort,
         LocalUserAdministrationPort,
         LocalRoleAdministrationPort,
@@ -1147,7 +1165,7 @@ class LocalIdentityRepository
     required String roleId,
     required String permission,
   }) async {
-    final key = _normalizePermission(permission);
+    final key = _normalizePermissionForRemoval(permission);
     return _transactions.runRetryingWrite((database) async {
       final owner = await _requireCurrentOwner(database);
       final role = await _requireRole(database, owner['workspace_id']!, roleId);
@@ -1285,6 +1303,14 @@ class LocalIdentityRepository
   }
 
   String _normalizePermission(String permission) {
+    final value = permission.trim();
+    if (!localOperationPermissionKeys.contains(value)) {
+      throw ArgumentError('Unknown local operation permission key.');
+    }
+    return value;
+  }
+
+  String _normalizePermissionForRemoval(String permission) {
     final value = permission.trim();
     if (value.length > 256 ||
         !RegExp(r'^[a-z][a-z0-9_.]+$').hasMatch(value)) {
@@ -1560,15 +1586,39 @@ class LocalIdentityRepository
   }
 
   @override
-  void requireLocalPermission(String permission) {
+  Future<void> requireLocalOwnerAuthority() async {
     _transactions.ensureOpen();
-    _requireLocalPermission(permission);
+    await _transactions.withDatabaseExecutor(_requireCurrentOwner);
   }
 
-  void checkLocalPermission(String permission) =>
+  @override
+  Future<void> requireLocalPermission(String permission) async {
+    _transactions.ensureOpen();
+    await _requireLocalPermission(permission);
+  }
+
+  @override
+  Future<void> requireLocalPermissionWithin(
+    DatabaseExecutor executor,
+    String permission,
+  ) async {
+    _transactions.ensureOpen();
+    await _requireLocalPermission(permission, executor: executor);
+  }
+
+  Future<void> checkLocalPermission(String permission) =>
       _requireLocalPermission(permission);
 
-  void _requireLocalPermission(String permission) {
+  Future<void> _requireLocalPermission(
+    String permission, {
+    DatabaseExecutor? executor,
+  }) async {
+    if (!localOperationPermissionKeys.contains(permission)) {
+      throw ExtensionStoreException(
+        'LOCAL_PERMISSION_DENIED',
+        'The local identity cannot perform an unknown permission.',
+      );
+    }
     if (!_enforceIdentity) return;
     final session = authenticatedLocalSession;
     if (session == null) {
@@ -1577,8 +1627,58 @@ class LocalIdentityRepository
         'Sign in to the local workspace before using local data.',
       );
     }
-    if (!session.permissions.contains('*') &&
-        !session.permissions.contains(permission)) {
+    await (executor == null
+        ? _transactions.withDatabaseExecutor(
+            (database) => _checkSessionPermission(
+              database,
+              session: session,
+              permission: permission,
+            ),
+          )
+        : _checkSessionPermission(
+            executor,
+            session: session,
+            permission: permission,
+          ));
+  }
+
+  Future<void> _checkSessionPermission(
+    DatabaseExecutor database, {
+    required LocalWorkspaceSession session,
+    required String permission,
+  }) async {
+    final ownerRows = await database.query(
+      localWorkspaceTableName,
+      columns: const ['owner_user_id'],
+      where: 'workspace_id = ? AND singleton = 1',
+      whereArgs: [session.workspaceId],
+      limit: 1,
+    );
+    final isOwner = ownerRows.isNotEmpty &&
+        ownerRows.single['owner_user_id'] == session.userId;
+    final userRows = await database.query(
+      localUsersTableName,
+      columns: const ['state'],
+      where: 'workspace_id = ? AND user_id = ?',
+      whereArgs: [session.workspaceId, session.userId],
+      limit: 1,
+    );
+    if (userRows.isEmpty || userRows.single['state'] != 'ACTIVE') {
+      throw const ExtensionStoreException(
+        'LOCAL_AUTH_REQUIRED',
+        'Sign in to the local workspace before using local data.',
+      );
+    }
+    if (isOwner) return;
+    final rows = await database.rawQuery('''
+      SELECT p.effect FROM $localRoleAssignmentsTableName a
+      JOIN $localRolePermissionsTableName p ON p.workspace_id = a.workspace_id
+        AND p.role_id = a.role_id
+      WHERE a.workspace_id = ? AND a.user_id = ? AND p.permission_key = ?
+    ''', [session.workspaceId, session.userId, permission]);
+    final denied = rows.any((row) => row['effect'] == 'DENY');
+    final allowed = rows.any((row) => row['effect'] == 'ALLOW');
+    if (denied || !allowed) {
       throw ExtensionStoreException(
         'LOCAL_PERMISSION_DENIED',
         'The local identity cannot perform $permission.',

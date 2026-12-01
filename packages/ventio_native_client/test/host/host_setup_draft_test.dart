@@ -40,6 +40,7 @@ void main() {
     var store = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
       path: path,
+      enforceLocalIdentity: false,
     );
 
     Future<void> saveDraft() => store.saveHostSetupDraft(
@@ -60,6 +61,7 @@ void main() {
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
       path: path,
+      enforceLocalIdentity: false,
     );
 
     try {

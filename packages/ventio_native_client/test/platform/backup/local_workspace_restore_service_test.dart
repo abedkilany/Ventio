@@ -81,6 +81,7 @@ void main() {
     source = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: p.join(sourceRoot.path, 'ventio_extensions.sqlite3'),
+      enforceLocalIdentity: false,
     );
     await source.createLocalWorkspace(
       workspaceName: 'Restored workspace fixture',
@@ -145,6 +146,7 @@ void main() {
     final prior = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: p.join(targetRoot.path, 'ventio_extensions.sqlite3'),
+      enforceLocalIdentity: false,
     );
     await prior.createExtension(
       moduleId: 'com.example.old_target',
@@ -183,6 +185,7 @@ void main() {
       var restored = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
         path: extensionPath,
+        enforceLocalIdentity: false,
       );
       expect(await restored.listExtensions(), hasLength(2));
       for (final moduleId in _modules) {
@@ -350,6 +353,7 @@ void main() {
       final original = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
         path: p.join(targetRoot.path, 'ventio_extensions.sqlite3'),
+        enforceLocalIdentity: false,
       );
       await original.createLocalWorkspace(
         workspaceName: 'Original target',
@@ -403,6 +407,7 @@ void main() {
       final recovered = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
         path: p.join(targetRoot.path, 'ventio_extensions.sqlite3'),
+        enforceLocalIdentity: false,
       );
       expect(await recovered.getLocalWorkspaceInfo(), isNotNull);
       expect(await recovered.listExtensions(), hasLength(1));
@@ -528,6 +533,7 @@ void main() {
       final recovered = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
         path: p.join(targetRoot.path, 'ventio_extensions.sqlite3'),
+        enforceLocalIdentity: false,
       );
       expect(
         (await recovered.listExtensions()).map((item) => item.moduleId),

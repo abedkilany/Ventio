@@ -50,6 +50,7 @@ void main() {
       factory: databaseFactoryFfiNoIsolate,
       path: '${directory.path}${Platform.pathSeparator}extensions.sqlite3',
       platformApiVersion: '0.2.0',
+      enforceLocalIdentity: false,
     );
   });
 

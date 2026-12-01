@@ -313,6 +313,7 @@ void main() {
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: '${directory.path}${Platform.pathSeparator}extensions.sqlite3',
+      enforceLocalIdentity: false,
     );
     queue = await LocalCommandQueue.open(
       factory: databaseFactoryFfiNoIsolate,
@@ -1376,6 +1377,7 @@ void main() {
           factory: databaseFactoryFfiNoIsolate,
           path: '${directory.path}${Platform.pathSeparator}extensions.sqlite3',
           clock: () => DateTime(2034, 7, 8, 12),
+          enforceLocalIdentity: false,
         );
       });
       final original = <String, dynamic>{
@@ -1746,6 +1748,7 @@ void main() {
         store = await LocalExtensionStore.open(
           factory: databaseFactoryFfiNoIsolate,
           path: extensionsPath,
+          enforceLocalIdentity: false,
         );
         return await store.getRecord(
           moduleId: moduleId,

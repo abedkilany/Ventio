@@ -33,7 +33,7 @@ class LocalRecordAttachmentService {
     required LocalExtensionStore records,
   }) async {
     final recordAccess = LocalStoreAttachmentRecordAccess(records);
-    recordAccess.requireOwner();
+    await recordAccess.requireOwner();
     final attachments = await LocalAttachmentStore.openDefault(
       authorize: _authorizer(recordAccess),
     );
@@ -48,7 +48,7 @@ class LocalRecordAttachmentService {
     int maxTotalBytes = LocalAttachmentStore.defaultMaxTotalBytes,
   }) async {
     final recordAccess = LocalStoreAttachmentRecordAccess(records);
-    recordAccess.requireOwner();
+    await recordAccess.requireOwner();
     final attachments = await LocalAttachmentStore.open(
       factory: factory,
       root: root,
@@ -82,7 +82,7 @@ class LocalRecordAttachmentService {
   }
 
   Future<int> countForApplication(String applicationId) async {
-    final owner = _records.requireOwner();
+    final owner = await _records.requireOwner();
     return _attachments.countForApplication(
       workspaceId: owner.workspaceId,
       applicationId: applicationId,

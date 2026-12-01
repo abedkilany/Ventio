@@ -168,6 +168,7 @@ void main() {
       factory: databaseFactoryFfi,
       path: '${directory.path}${Platform.pathSeparator}extensions.sqlite3',
       clock: () => DateTime.utc(2026, 10, 24, 2, sequence++),
+      enforceLocalIdentity: false,
     );
   }
 
@@ -175,6 +176,54 @@ void main() {
     directory = await Directory.systemTemp.createTemp('ventio_extensions_');
     sequence = 0;
     await openStore();
+  });
+
+  test('store construction defaults to enforced local identity', () async {
+    final enforced = await LocalExtensionStore.open(
+      factory: databaseFactoryFfi,
+      path: '${directory.path}${Platform.pathSeparator}default-enforcement.sqlite3',
+    );
+    try {
+      await expectLater(
+        enforced.listExtensions(),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_AUTH_REQUIRED',
+          ),
+        ),
+      );
+      await expectLater(
+        enforced.createExtension(
+          moduleId: 'com.example.s041_denied',
+          displayName: 'Denied application',
+          description: 'Must remain absent after anonymous denial.',
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_AUTH_REQUIRED',
+          ),
+        ),
+      );
+    } finally {
+      await enforced.close();
+    }
+    final observer = await LocalExtensionStore.open(
+      factory: databaseFactoryFfi,
+      path: '${directory.path}${Platform.pathSeparator}default-enforcement.sqlite3',
+      enforceLocalIdentity: false,
+    );
+    try {
+      expect(
+        await observer.getExtension('com.example.s041_denied'),
+        isNull,
+      );
+    } finally {
+      await observer.close();
+    }
   });
 
   tearDown(() async {
@@ -874,6 +923,7 @@ void main() {
       final installed = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: '${directory.path}${Platform.pathSeparator}installed.sqlite3',
+        enforceLocalIdentity: false,
       );
       await installed.installBundle(bundle);
       expect(
@@ -1886,6 +1936,7 @@ void main() {
     var migrated = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
       path: legacyPath,
+      enforceLocalIdentity: false,
     );
     await migrated.createExtension(
       moduleId: _moduleId,
@@ -1909,6 +1960,7 @@ void main() {
     migrated = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
       path: legacyPath,
+      enforceLocalIdentity: false,
     );
     try {
       expect(
@@ -2599,6 +2651,7 @@ void main() {
       final target = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: '${directory.path}${Platform.pathSeparator}installed.sqlite3',
+        enforceLocalIdentity: false,
       );
       try {
         await target.installBundle(bundle);
@@ -2721,6 +2774,7 @@ void main() {
         factory: databaseFactoryFfiNoIsolate,
         path: '${directory.path}${Platform.pathSeparator}old_platform.sqlite3',
         platformApiVersion: '0.1.0',
+        enforceLocalIdentity: false,
       );
       try {
         await expectLater(
@@ -2793,6 +2847,7 @@ void main() {
       final migrated = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: legacyPath,
+        enforceLocalIdentity: false,
       );
       try {
         expect((await migrated.getExtension(_moduleId))!.dependencies, isEmpty);
@@ -2891,6 +2946,7 @@ void main() {
       final migrated = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: legacyPath,
+        enforceLocalIdentity: false,
       );
       await migrated.close();
       final current = await databaseFactoryFfi.openDatabase(legacyPath);
@@ -3974,6 +4030,7 @@ void main() {
       final migrated = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: path,
+        enforceLocalIdentity: false,
       );
       try {
         expect(await migrated.getDocType(_moduleId, 'Asset'), metadata);

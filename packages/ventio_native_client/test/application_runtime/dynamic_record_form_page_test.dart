@@ -76,6 +76,7 @@ void main() {
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: '${directory.path}${Platform.pathSeparator}workspace.sqlite3',
+      enforceLocalIdentity: false,
     );
   });
 

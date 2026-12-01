@@ -473,10 +473,14 @@ class LocalExtensionStore implements
       _identity.requireAuthenticatedLocalOwner();
 
   @override
-  void requireLocalPermission(String permission) =>
+  Future<void> requireLocalOwnerAuthority() =>
+      _identity.requireLocalOwnerAuthority();
+
+  @override
+  Future<void> requireLocalPermission(String permission) =>
       _identity.requireLocalPermission(permission);
 
-  void _requireLocalPermission(String permission) =>
+  Future<void> _requireLocalPermission(String permission) =>
       _identity.checkLocalPermission(permission);
 
   void _requireHostOperationsEnabled() {
@@ -773,7 +777,7 @@ class LocalExtensionStore implements
     required String path,
     DateTime Function()? clock,
     String platformApiVersion = currentPlatformApiVersion,
-    bool enforceLocalIdentity = false,
+    bool enforceLocalIdentity = true,
     bool singleInstance = true,
   }) async {
     semverParts(platformApiVersion);
@@ -1611,9 +1615,9 @@ class LocalExtensionStore implements
   /// database, and must not call another LocalExtensionStore write method.
   Future<T> withBackupSnapshotLock<T>(
     Future<T> Function(File databaseFile) action,
-  ) {
+  ) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
+    await _requireLocalPermission('platform.extensions.read');
     return _withLocalDatabaseWriteQueue(
       _transactions.writeQueueKey,
       () => action(File(_database.path)),
@@ -1856,7 +1860,7 @@ class LocalExtensionStore implements
   /// digest with the current authenticated Host-approved package.
   Future<ExtensionBundle> readInstalledBundle(String moduleId) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
+    await _requireLocalPermission('platform.extensions.read');
     final stored = await _database.transaction((tx) async {
       final rows = await tx.query(
         _extensionsTable,
@@ -1919,7 +1923,7 @@ class LocalExtensionStore implements
     String moduleId,
   ) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
+    await _requireLocalPermission('platform.extensions.read');
     final rows = await _database.query(
       _customizationsTable,
       where: 'module_id = ?',
@@ -1935,13 +1939,17 @@ class LocalExtensionStore implements
     Map<String, dynamic> source,
   ) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     final package = LocalCustomizationPackage.fromJson(source);
     final moduleId = package.overlay.moduleId;
     final base = await readInstalledBundle(moduleId);
     package.previewApply(base);
     final id = package.json['packageSha256']! as String;
     return _runLocalWriteTransaction((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       final storedBase = await _storedBaseBundle(transaction, moduleId);
       final baseDigest = sha256
           .convert(utf8.encode(canonicalJson(storedBase.toJson())))
@@ -1992,8 +2000,12 @@ class LocalExtensionStore implements
     required bool enabled,
   }) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     await _runLocalWriteTransaction((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       final base = await _storedBaseBundle(transaction, moduleId);
       final rows = await transaction.query(
         _customizationsTable,
@@ -2030,8 +2042,12 @@ class LocalExtensionStore implements
   /// package. A failed mapping or competing override leaves all prior rows.
   Future<void> rebaseCustomizations(String moduleId) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     await _runLocalWriteTransaction((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       final base = await _storedBaseBundle(transaction, moduleId);
       final rows = await transaction.query(
         _customizationsTable,
@@ -2096,7 +2112,7 @@ class LocalExtensionStore implements
   /// The result is metadata only; exporting it does not grant Host approval.
   Future<ExtensionBundle> exportBundle(String moduleId) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
+    await _requireLocalPermission('platform.extensions.read');
     final extension = await getExtension(moduleId);
     if (extension == null) {
       throw const ExtensionStoreException(
@@ -2415,7 +2431,7 @@ class LocalExtensionStore implements
     bool allowLegacyWithoutChecksum = false,
   }) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     final bundle = parseLocalPackage(
       source,
       allowLegacyWithoutChecksum: allowLegacyWithoutChecksum,
@@ -2538,7 +2554,7 @@ class LocalExtensionStore implements
   /// Releasing only records declarative metadata; it never activates the app.
   Future<LocalExtensionRelease> releaseExtensionVersion(String moduleId) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     return _withLocalDatabaseWriteQueue(_transactions.writeQueueKey, () async {
       final extension = await getExtension(moduleId);
       if (extension == null) {
@@ -2559,6 +2575,10 @@ class LocalExtensionStore implements
       final digest = sha256.convert(utf8.encode(snapshotJson)).toString();
       final now = _now();
       return _database.transaction((transaction) async {
+        await _identity.requireLocalPermissionWithin(
+          transaction,
+          'platform.extensions.manage',
+        );
         final sameVersionRows = await transaction.query(
           _extensionVersionsTable,
           where: 'module_id = ? AND version = ?',
@@ -2612,7 +2632,7 @@ class LocalExtensionStore implements
     String moduleId,
   ) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
+    await _requireLocalPermission('platform.extensions.read');
     final rows = await _database.query(
       _extensionVersionsTable,
       where: 'module_id = ?',
@@ -2629,7 +2649,7 @@ class LocalExtensionStore implements
     String version,
   ) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
+    await _requireLocalPermission('platform.extensions.read');
     semverParts(version);
     final rows = await _database.query(
       _extensionVersionsTable,
@@ -2664,7 +2684,7 @@ class LocalExtensionStore implements
     Map<String, String>? dependencies,
   }) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
+    await _requireLocalPermission('platform.extensions.read');
     final rows = await _database.query(
       _extensionsTable,
       columns: const [
@@ -2954,8 +2974,12 @@ class LocalExtensionStore implements
     required Map<String, dynamic> metadata,
   }) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     await _runLocalWriteTransaction((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       final snapshot = await _loadExtensionDefinitionSnapshot(
         transaction,
         moduleId,
@@ -3004,8 +3028,12 @@ class LocalExtensionStore implements
     required Map<String, dynamic> metadata,
   }) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     await _runLocalWriteTransaction((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       final snapshot = await _loadExtensionDefinitionSnapshot(
         transaction,
         moduleId,
@@ -3055,8 +3083,12 @@ class LocalExtensionStore implements
 
   Future<void> remove(String moduleId) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     await _runLocalWriteTransaction((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       await _ensureNoDependents(transaction, moduleId);
       final count = await _countRecords(transaction, moduleId);
       if (count != 0) {
@@ -3078,7 +3110,7 @@ class LocalExtensionStore implements
     String moduleId,
   ) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     return _database.transaction((transaction) async {
       final rows = await transaction.query(
         _extensionsTable,
@@ -3129,7 +3161,8 @@ class LocalExtensionStore implements
     required Directory verifiedArchive,
   }) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _identity.requireLocalOwnerAuthority();
+    await _requireLocalPermission('platform.extensions.manage');
     if (!confirmed) {
       throw const ExtensionStoreException(
         'PURGE_CONFIRMATION_REQUIRED',
@@ -3158,6 +3191,10 @@ class LocalExtensionStore implements
       await archivedDatabase.close();
     }
     return _runLocalWriteTransaction((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       await LocalWorkspaceBackupService(
         factory: _factory,
       ).verify(verifiedArchive);
@@ -3478,9 +3515,13 @@ class LocalExtensionStore implements
     required RecordScope scope,
   }) async {
     _ensureOpen();
-    _requireLocalPermission('platform.records.delete');
+    await _requireLocalPermission('platform.records.delete');
     scope.validate();
     await _runLocalWriteTransaction((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.records.delete',
+      );
       final definition = DocTypeDefinition.fromJson(
         await _schemaReads.loadActiveDocType(
           transaction,
@@ -4125,7 +4166,7 @@ class LocalExtensionStore implements
 
   Future<List<Map<String, dynamic>>> listDocTypes(String moduleId) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
+    await _requireLocalPermission('platform.extensions.read');
     final rows = await _database.query(
       _docTypesTable,
       columns: const ['doctype_name', 'metadata_json', _customFieldsJsonColumn],
@@ -4172,7 +4213,7 @@ class LocalExtensionStore implements
     String docTypeName,
   ) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
+    await _requireLocalPermission('platform.extensions.read');
     final rows = await _database.query(
       _docTypesTable,
       columns: const ['metadata_json', _customFieldsJsonColumn],
@@ -4210,7 +4251,7 @@ class LocalExtensionStore implements
     Map<String, dynamic> metadata,
   ) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     final input = jsonDecode(jsonEncode(metadata)) as Map<String, dynamic>;
     final next = DocTypeDefinition.fromJson(input);
     _validateDefinition(next);
@@ -4388,7 +4429,6 @@ class LocalExtensionStore implements
 
   Map<String, dynamic> defaultValuesForNewRecord(DocTypeDefinition definition) {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
     final now = _clock();
     return {
       for (final field in definition.fields)
@@ -4401,7 +4441,6 @@ class LocalExtensionStore implements
     ChildDocTypeDefinition definition,
   ) {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
     final now = _clock();
     return {
       for (final field in definition.fields)

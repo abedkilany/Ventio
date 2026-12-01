@@ -28,6 +28,7 @@ void main() {
     applicationStore = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
       path: applicationPath,
+      enforceLocalIdentity: false,
     );
     diagnosticsStore = await LocalDiagnosticsStore.open(
       factory: databaseFactoryFfi,
@@ -118,6 +119,7 @@ void main() {
       applicationStore = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: applicationPath,
+        enforceLocalIdentity: false,
       );
       expect(await applicationStore.listExtensions(), isEmpty);
 
@@ -181,6 +183,7 @@ void main() {
       applicationStore = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: applicationPath,
+        enforceLocalIdentity: false,
       );
       expect(await applicationStore.getLocalWorkspaceInfo(), isNull);
     },
@@ -289,6 +292,7 @@ void main() {
       applicationStore = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: applicationPath,
+        enforceLocalIdentity: false,
       );
       expect(
         (await applicationStore.listExtensions()).single.moduleId,
