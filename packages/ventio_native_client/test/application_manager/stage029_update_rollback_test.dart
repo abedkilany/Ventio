@@ -38,11 +38,39 @@ Map<String, dynamic> _docType() => {
       'label': 'Name',
       'labelKey': 'extension.com_example_stage029_rollback.asset.name',
     },
+    {
+      'name': 'quantity',
+      'type': 'decimal',
+      'required': true,
+      'precision': 2,
+      'default': 2,
+      'label': 'Quantity',
+      'labelKey': 'extension.com_example_stage029_rollback.asset.quantity',
+    },
+    {
+      'name': 'total',
+      'type': 'decimal',
+      'required': true,
+      'precision': 2,
+      'readOnly': true,
+      'calculation': {
+        'type': 'expression',
+        'version': 1,
+        'expression': {
+          'op': 'add',
+          'left': {'op': 'field', 'name': 'quantity'},
+          'right': {'op': 'field', 'name': 'quantity'},
+        },
+        'rounding': 'reject',
+      },
+      'label': 'Total',
+      'labelKey': 'extension.com_example_stage029_rollback.asset.total',
+    },
   ],
   'ui': {
-    'listColumns': ['name'],
-    'formFields': ['name'],
-    'detailFields': ['name'],
+    'listColumns': ['name', 'total'],
+    'formFields': ['name', 'quantity', 'total'],
+    'detailFields': ['name', 'quantity', 'total'],
   },
 };
 
@@ -64,15 +92,22 @@ Map<String, dynamic> _update(Map<String, dynamic> package) {
     ..['version'] = '0.2.0';
   final type = (updated['docTypes'] as List).single as Map<String, dynamic>
     ..['schemaVersion'] = 2;
-  final oldField = ((type['fields'] as List).single as Map<String, dynamic>);
-  type['fields'] = [
-    {
-      ...oldField,
-      'name': 'title',
-      'label': 'Title',
-      'labelKey': 'extension.com_example_stage029_rollback.asset.title',
+  final fields = (type['fields'] as List).cast<Map<String, dynamic>>();
+  final name = fields.singleWhere((field) => field['name'] == 'name');
+  name
+    ..['name'] = 'title'
+    ..['label'] = 'Title'
+    ..['labelKey'] = 'extension.com_example_stage029_rollback.asset.title';
+  fields.singleWhere((field) => field['name'] == 'total')['calculation'] = {
+    'type': 'expression',
+    'version': 1,
+    'expression': {
+      'op': 'multiply',
+      'left': {'op': 'field', 'name': 'quantity'},
+      'right': {'op': 'literal', 'value': '3'},
     },
-  ];
+    'rounding': 'reject',
+  };
   type['migrations'] = [
     {
       'fromVersion': 1,
@@ -83,9 +118,9 @@ Map<String, dynamic> _update(Map<String, dynamic> package) {
     },
   ];
   (type['ui'] as Map<String, dynamic>)
-    ..['listColumns'] = ['title']
-    ..['formFields'] = ['title']
-    ..['detailFields'] = ['title'];
+    ..['listColumns'] = ['title', 'total']
+    ..['formFields'] = ['title', 'quantity', 'total']
+    ..['detailFields'] = ['title', 'quantity', 'total'];
   (updated['englishCatalog']
           as Map<
             String,
@@ -147,6 +182,13 @@ void main() {
     'reversible fixture restores version, schema, records and state',
     () async {
       final recoveryId = await updateToV2();
+      final afterUpdate = (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-1',
+        scope: _scope,
+      ))!;
+      expect(afterUpdate.values['total'], 6);
       final preview = await store.previewLocalExtensionRollback(
         _moduleId,
         recoveryId: recoveryId,
@@ -171,7 +213,7 @@ void main() {
           recordId: 'asset-1',
           scope: _scope,
         ))!.values,
-        {'name': 'Workshop press'},
+        {'name': 'Workshop press', 'quantity': 2, 'total': 4},
       );
       expect(await store.getLatestUpdateRecoveryPoint(_moduleId), isNull);
     },
@@ -214,7 +256,7 @@ void main() {
         recordId: 'asset-2',
         scope: _scope,
       ))!.values,
-      {'title': 'New after update'},
+      {'title': 'New after update', 'quantity': 2, 'total': 6},
     );
   });
 
