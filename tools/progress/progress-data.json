@@ -3,11 +3,11 @@
   "project": "Ventio",
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
-  "snapshot_label": "S036 — 35/99 AUTO-VERIFIED؛ VADS-WAVE-01 — S037 IMPLEMENTING",
+  "snapshot_label": "S036 — 35/99 AUTO-VERIFIED؛ VADS-WAVE-01 — S037 IMPLEMENTATION DELIVERED / TEST PENDING",
   "updated_at": "2026-12-01T23:05:27+02:00",
   "active_stage": "037",
-  "active_task": "تنفيذ المستخدمين المحليين S037 ضمن VADS-WAVE-01؛ لا اختبارات منفذة بعد.",
-  "next_action": "إنهاء واجهة إدارة المستخدمين والترحيل v25→v26 واختبارات S037؛ لا تشغيل محلي، ثم تحقق Windows مركز عبر GitHub على المرشح المحدد.",
+  "active_task": "تنفيذ S037 سُلّم ودُمج على مرشح محدد؛ التحقق الجراحي عبر Windows Actions لم يُشغّل بعد.",
+  "next_action": "مراجعة S037 على المرشح الدقيق ثم تشغيل محددات Windows الستة اللازمة فقط عبر Actions؛ لا اختبارات محلية.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -2208,21 +2208,21 @@
       "group": 3,
       "order": 36,
       "status": "IMPLEMENTING",
-      "evidence": "L-004 ثبّت عقد S037. العامل luna_high_probe يعمل في worktree معزول worker/vads-wave-01-s037 على أساس e3640735076deea1594b7add0fbf4448ec69408d. لم تُسلّم تغييرات بعد؛ لا اختبارات أو تحقق منفذ.",
+      "evidence": "S037 implementation delivered and integrated on worker/vads-wave-01 992a8d7d126e6142d7f37e6ca98b94816b28de9e / tree 784a2630aaa64b25120e95586c077b48f1fc2c88; isolated worker checkpoint 64ce81592270eabcb9dcdbf4106949a16949469c. Owner-only user administration, v25→v26 migration, six mapped Windows test files and criterion trace documented. No tests or Actions run; stage remains unverified. Log-download egress limitation remains.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [
-        "بدء تنفيذ S037 بعد مسح عقدي فقط؛ لا تغيير في S000 أو صلاحيات المستخدمين غير المالكين."
+        "S037 implementation integrated; owner pointer and owner-only authentication preserved; member sign-in remains closed through S045."
       ],
       "checks": [],
       "limitations": [
         "تنزيل سجل GitHub Actions يحوّل إلى productionresultssa2.blob.core.windows.net غير المسموح شبكياً؛ طلب تغيير الإتاحة لم يكتمل."
       ],
       "obligations": [],
-      "next_action": "استلام تسليم S037 ومراجعته ودمجه على worker/vads-wave-01، ثم تشغيل المحدد الجراحي اللازم فقط.",
+      "next_action": "Review exact candidate and dispatch the six documented focused Windows test-file selectors only; record evidence; no local tests.",
       "result_ref": "",
-      "updated_at": "2026-12-01T23:05:27+02:00"
+      "updated_at": "2026-12-01T23:16:06+02:00"
     },
     {
       "id": "038",
@@ -7310,6 +7310,12 @@
       "stage": "037",
       "title": "إطلاق VADS-WAVE-01 وبدء S037",
       "detail": "المالك أذن بالموجة وأكد اختيار Luna 6 High وفق D-002. ثبت مرشح worker/vads-wave-01 على e3640735076deea1594b7add0fbf4448ec69408d / 4cd90ff77478f9a6574f2fb2f97af1c6612b57ae. سُند تنفيذ S037 للعامل luna_high_probe في فرع وعمل منفصلين. لم تُشغّل اختبارات أو Actions."
+    },
+    {
+      "time": "2026-12-01T23:16:06+02:00",
+      "stage": "037",
+      "title": "دمج تنفيذ S037 — التحقق معلّق",
+      "detail": "وصل checkpoint العامل 64ce81592270eabcb9dcdbf4106949a16949469c وراجعه المنسق ودمجه على worker/vads-wave-01 عند 992a8d7d126e6142d7f37e6ca98b94816b28de9e / 784a2630aaa64b25120e95586c077b48f1fc2c88. واجهة إدارة محلية للمالك وترحيل SQLite v25→v26 واختبارات مكتوبة؛ لم تُشغّل اختبارات أو Actions، وS037 غير معتمد. بانتظار ستة محددات Windows الجراحية فقط."
     }
   ],
   "checkpoints": [
@@ -8753,22 +8759,22 @@
       "status_label": "تنفيذ VADS-WAVE-01",
       "stage": "037",
       "assignment": "VADS-WAVE-01 — 20 local capabilities; first unit S037",
-      "current_task": "L-004 freezes S037 owner/user contract. luna_high_probe implements user API, transactional v25→v26 migration, tests and criterion trace on isolated worker/vads-wave-01-s037. Tests remain NOT_RUN.",
+      "current_task": "S037 owner-only local user API, transactional v25→v26 migration and tests delivered from isolated worker commit 64ce81592270eabcb9dcdbf4106949a16949469c, integrated candidate 992a8d7d126e6142d7f37e6ca98b94816b28de9e / 784a2630aaa64b25120e95586c077b48f1fc2c88. Six focused Windows test-file selectors remain NOT_RUN; no internal pass claimed.",
       "branch": "worker/vads-wave-01",
-      "commit": "e3640735076deea1594b7add0fbf4448ec69408d",
+      "commit": "992a8d7d126e6142d7f37e6ca98b94816b28de9e",
       "planned_base": "e3640735076deea1594b7add0fbf4448ec69408d",
-      "last_activity": "2026-12-01T23:05:27+02:00",
+      "last_activity": "2026-12-01T23:16:06+02:00",
       "dependencies": "S005/S008/S011 verified; S016/S017 and downstream closure pending; no R006 rerun.",
       "acceptance_criteria": [],
       "observed_head": "6b55e45b84f7e8bb1666f8f93d21fb3239ebb382",
       "commit_observed_at": "2026-12-01T19:38:54+02:00",
       "mission_id": "VADS-WAVE-01",
       "report_branch": "reports/vads-wave-01",
-      "report_commit": "f92a06aaf4aa82df1a1d67c76e9cd9446ba18440",
-      "report_observed_at": "2026-12-01T23:05:27+02:00",
+      "report_commit": "168a83d5dc1ae6e345247c3c570d0c54ce712b01",
+      "report_observed_at": "2026-12-01T23:16:06+02:00",
       "directive_id": "D-002",
       "directive_ack": "ACKNOWLEDGED",
-      "report_status": "IMPLEMENTING S037; exact candidate unchanged; no verification run yet",
+      "report_status": "S037 implementation delivered; six focused Windows selectors NOT_RUN; candidate integrated; no internal pass",
       "report_open_issues": 1,
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",
