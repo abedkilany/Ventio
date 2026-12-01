@@ -26,12 +26,17 @@ import '../records/local_record_repository.dart';
 import '../records/local_numbering_repository.dart';
 import '../records/local_relationship_repository.dart';
 import '../records/local_relationship_models.dart';
-export '../records/local_relationship_models.dart' show LocalRelationshipDefinition;
+export '../records/local_relationship_models.dart'
+    show LocalRelationshipDefinition;
 export '../local_data/local_store_contracts.dart' show ExtensionStoreException;
-export '../identity/local_identity_repository.dart' show LocalWorkspaceInfo, LocalWorkspaceSession;
-export '../applications/local_extension.dart' show ExtensionState, LocalExtension;
-export '../schema/schema_models.dart' show LocalSchemaChangePreview, LocalSchemaMigrationHistoryEntry;
-export '../records/local_record_models.dart' show RecordScope, LocalExtensionRecord, LocalRecordFieldPermissions;
+export '../identity/local_identity_repository.dart'
+    show LocalWorkspaceInfo, LocalWorkspaceSession;
+export '../applications/local_extension.dart'
+    show ExtensionState, LocalExtension;
+export '../schema/schema_models.dart'
+    show LocalSchemaChangePreview, LocalSchemaMigrationHistoryEntry;
+export '../records/local_record_models.dart'
+    show RecordScope, LocalExtensionRecord, LocalRecordFieldPermissions;
 import '../platform/backup/local_workspace_backup_service.dart';
 
 part 'parts/extension_store_models.part.dart';
@@ -190,7 +195,10 @@ LocalExtensionRelease _localExtensionReleaseFromRow(Map<String, Object?> row) {
 Future<T> _withLocalDatabaseWriteQueue<T>(
   String databaseKey,
   Future<T> Function() action,
-) => LocalStoreTransactionCoordinator.withDatabaseWriteQueue(databaseKey, action);
+) => LocalStoreTransactionCoordinator.withDatabaseWriteQueue(
+  databaseKey,
+  action,
+);
 
 class LocalExtensionStore implements LocalIdentityStorePort {
   LocalExtensionStore._(
@@ -314,7 +322,8 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   Future<LocalWorkspaceSession?> authenticateLocalOwner({
     required String username,
     required String password,
-  }) => _identity.authenticateLocalOwner(username: username, password: password);
+  }) =>
+      _identity.authenticateLocalOwner(username: username, password: password);
 
   void signOutLocalOwner() => _identity.signOutLocalOwner();
 
@@ -420,7 +429,8 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     int limit = 1000,
   }) => _recordData.listUnqueuedRecords(scope: scope, limit: limit);
 
-  Future<int> countRecords(String moduleId) => _recordData.countRecords(moduleId);
+  Future<int> countRecords(String moduleId) =>
+      _recordData.countRecords(moduleId);
 
   Future<LocalExtensionRecord> createRecord({
     required String moduleId,
@@ -432,9 +442,14 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     Iterable<String>? writableFields,
     Iterable<String>? creatableFields,
   }) => _recordOperations.createRecord(
-    moduleId: moduleId, docTypeName: docTypeName, scope: scope,
-    values: values, recordId: recordId, readableFields: readableFields,
-    writableFields: writableFields, creatableFields: creatableFields,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    scope: scope,
+    values: values,
+    recordId: recordId,
+    readableFields: readableFields,
+    writableFields: writableFields,
+    creatableFields: creatableFields,
   );
 
   Future<LocalExtensionRecord> updateRecord({
@@ -448,9 +463,14 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     Iterable<String>? writableFields,
     Iterable<String>? creatableFields,
   }) => _recordOperations.updateRecord(
-    moduleId: moduleId, docTypeName: docTypeName, recordId: recordId,
-    scope: scope, expectedRevision: expectedRevision, values: values,
-    readableFields: readableFields, writableFields: writableFields,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    recordId: recordId,
+    scope: scope,
+    expectedRevision: expectedRevision,
+    values: values,
+    readableFields: readableFields,
+    writableFields: writableFields,
     creatableFields: creatableFields,
   );
 
@@ -461,8 +481,11 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     required RecordScope scope,
     Set<String>? readableFields,
   }) => _recordOperations.getHierarchyDescendants(
-    moduleId: moduleId, docTypeName: docTypeName, recordId: recordId,
-    scope: scope, readableFields: readableFields,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    recordId: recordId,
+    scope: scope,
+    readableFields: readableFields,
   );
 
   Future<List<LocalExtensionRecord>> listHierarchyParentCandidates({
@@ -471,7 +494,9 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     required RecordScope scope,
     String? currentRecordId,
   }) => _recordOperations.listHierarchyParentCandidates(
-    moduleId: moduleId, docTypeName: docTypeName, scope: scope,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    scope: scope,
     currentRecordId: currentRecordId,
   );
 
@@ -494,9 +519,15 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     int limit = 200,
     Set<String>? readableFields,
   }) => _recordOperations.listRecords(
-    moduleId: moduleId, docTypeName: docTypeName, scope: scope,
-    search: search, filterField: filterField, filterContains: filterContains,
-    sortField: sortField, ascending: ascending, limit: limit,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    scope: scope,
+    search: search,
+    filterField: filterField,
+    filterContains: filterContains,
+    sortField: sortField,
+    ascending: ascending,
+    limit: limit,
     readableFields: readableFields,
   );
 
@@ -536,7 +567,8 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     required String moduleId,
     required String sourceDocType,
   }) => _relationships.listLocalRelationships(
-    moduleId: moduleId, sourceDocType: sourceDocType,
+    moduleId: moduleId,
+    sourceDocType: sourceDocType,
   );
 
   Future<void> addRelationshipLink({
@@ -547,9 +579,12 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     required String targetRecordId,
     required RecordScope scope,
   }) => _relationships.addRelationshipLink(
-    moduleId: moduleId, sourceDocType: sourceDocType,
-    relationshipId: relationshipId, sourceRecordId: sourceRecordId,
-    targetRecordId: targetRecordId, scope: scope,
+    moduleId: moduleId,
+    sourceDocType: sourceDocType,
+    relationshipId: relationshipId,
+    sourceRecordId: sourceRecordId,
+    targetRecordId: targetRecordId,
+    scope: scope,
   );
 
   Future<List<LocalExtensionRecord>> getRelationshipTargets({
@@ -559,8 +594,11 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     required String sourceRecordId,
     required RecordScope scope,
   }) => _relationships.getRelationshipTargets(
-    moduleId: moduleId, sourceDocType: sourceDocType,
-    relationshipId: relationshipId, sourceRecordId: sourceRecordId, scope: scope,
+    moduleId: moduleId,
+    sourceDocType: sourceDocType,
+    relationshipId: relationshipId,
+    sourceRecordId: sourceRecordId,
+    scope: scope,
   );
 
   Future<void> removeRelationshipLink({
@@ -571,9 +609,12 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     required String targetRecordId,
     required RecordScope scope,
   }) => _relationships.removeRelationshipLink(
-    moduleId: moduleId, sourceDocType: sourceDocType,
-    relationshipId: relationshipId, sourceRecordId: sourceRecordId,
-    targetRecordId: targetRecordId, scope: scope,
+    moduleId: moduleId,
+    sourceDocType: sourceDocType,
+    relationshipId: relationshipId,
+    sourceRecordId: sourceRecordId,
+    targetRecordId: targetRecordId,
+    scope: scope,
   );
 
   Future<Map<String, dynamic>> exportLocalPackage(String moduleId) async =>
@@ -2214,11 +2255,10 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   Future<LocalExtensionRollbackPreview> previewLocalExtensionRollback(
     String moduleId, {
     String? recoveryId,
-  }
-  ) => _lifecycle.previewLocalExtensionRollback(
-    moduleId, recoveryId: recoveryId,
+  }) => _lifecycle.previewLocalExtensionRollback(
+    moduleId,
+    recoveryId: recoveryId,
   );
-
 
   /// Restores the exact pre-update package, schemas and local records in one
   /// transaction. The recovery point is revalidated and post-update writes
@@ -2338,7 +2378,9 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     for (final row in rows) {
       final id = row['module_id']! as String;
       try {
-        graph[id] = decodeLocalDependencies(row['dependencies_json']! as String);
+        graph[id] = decodeLocalDependencies(
+          row['dependencies_json']! as String,
+        );
       } on Object {
         addIssue(
           'INVALID_DEPENDENCY_METADATA',
@@ -2825,7 +2867,11 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     }
     return _runLocalWriteTransaction((transaction) async {
       final definition = DocTypeDefinition.fromJson(
-        await _schemaReads.loadActiveDocType(transaction, moduleId, docTypeName),
+        await _schemaReads.loadActiveDocType(
+          transaction,
+          moduleId,
+          docTypeName,
+        ),
       );
       _requireOperation(definition, 'create');
       final link = definition.fields.where((field) => field.name == linkField);
@@ -3040,7 +3086,11 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     scope.validate();
     await _runLocalWriteTransaction((transaction) async {
       final definition = DocTypeDefinition.fromJson(
-        await _schemaReads.loadActiveDocType(transaction, moduleId, docTypeName),
+        await _schemaReads.loadActiveDocType(
+          transaction,
+          moduleId,
+          docTypeName,
+        ),
       );
       _requireOperation(definition, 'delete');
       await _relationships.applyRelationshipDeletePolicies(
@@ -3236,7 +3286,11 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     final creatable = Set<String>.of(creatableFields);
     await _runLocalWriteTransaction((transaction) async {
       final definition = DocTypeDefinition.fromJson(
-        await _schemaReads.loadActiveDocType(transaction, moduleId, docTypeName),
+        await _schemaReads.loadActiveDocType(
+          transaction,
+          moduleId,
+          docTypeName,
+        ),
       );
       final knownFields = definition.fields.map((field) => field.name).toSet();
       if (!knownFields.containsAll(readable) ||
@@ -3335,7 +3389,11 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     }
     await _runLocalWriteTransaction((transaction) async {
       final definition = DocTypeDefinition.fromJson(
-        await _schemaReads.loadActiveDocType(transaction, moduleId, docTypeName),
+        await _schemaReads.loadActiveDocType(
+          transaction,
+          moduleId,
+          docTypeName,
+        ),
       );
       _requireOperation(definition, 'read');
       _validatePayload(definition, values, partial: true);
@@ -3644,7 +3702,6 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     );
   }
 
-
   Future<void> installLocalPackage(
     Map<String, dynamic> source, {
     bool allowLegacyWithoutChecksum = false,
@@ -3656,7 +3713,8 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     await _lifecycle.installBundle(bundle);
   }
 
-  Future<void> installBundle(ExtensionBundle bundle, {
+  Future<void> installBundle(
+    ExtensionBundle bundle, {
     bool requireNewApplication = false,
   }) => _lifecycle.installBundle(
     bundle,
@@ -3666,10 +3724,8 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   Future<void> rollbackLocalExtensionUpdate(
     String moduleId, {
     required String recoveryId,
-  }
-  ) => _lifecycle.rollbackLocalExtensionUpdate(
-    moduleId, recoveryId: recoveryId,
-  );
+  }) =>
+      _lifecycle.rollbackLocalExtensionUpdate(moduleId, recoveryId: recoveryId);
 
   Future<List<Map<String, dynamic>>> listDocTypes(String moduleId) async {
     _ensureOpen();

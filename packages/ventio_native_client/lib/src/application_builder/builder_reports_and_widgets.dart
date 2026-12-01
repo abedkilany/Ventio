@@ -29,13 +29,17 @@ class BuilderExtensionFormValues {
 }
 
 class BuilderReportBuilderDialog extends StatefulWidget {
-  const BuilderReportBuilderDialog({required this.moduleId, required this.docTypes});
+  const BuilderReportBuilderDialog({
+    required this.moduleId,
+    required this.docTypes,
+  });
 
   final String moduleId;
   final List<Map<String, dynamic>> docTypes;
 
   @override
-  State<BuilderReportBuilderDialog> createState() => _ReportBuilderDialogState();
+  State<BuilderReportBuilderDialog> createState() =>
+      _ReportBuilderDialogState();
 }
 
 class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
@@ -241,7 +245,8 @@ class BuilderPrintFormatBuilderDialog extends StatefulWidget {
       _PrintFormatBuilderDialogState();
 }
 
-class _PrintFormatBuilderDialogState extends State<BuilderPrintFormatBuilderDialog> {
+class _PrintFormatBuilderDialogState
+    extends State<BuilderPrintFormatBuilderDialog> {
   final _formKey = GlobalKey<FormState>();
   final _id = TextEditingController();
   final _label = TextEditingController();
@@ -558,7 +563,8 @@ class BuilderExtensionFormDialog extends StatefulWidget {
   final List<LocalExtension> availableExtensions;
 
   @override
-  State<BuilderExtensionFormDialog> createState() => _ExtensionFormDialogState();
+  State<BuilderExtensionFormDialog> createState() =>
+      _ExtensionFormDialogState();
 }
 
 class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
@@ -642,7 +648,8 @@ class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
                   decoration: InputDecoration(
                     labelText: context.ventioText('native.ui.display_name'),
                   ),
-                  validator: (value) => builderRequiredText(value, 'Enter a name.'),
+                  validator: (value) =>
+                      builderRequiredText(value, 'Enter a name.'),
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
@@ -1095,11 +1102,8 @@ class BuilderLocalOnlyNotice extends StatelessWidget {
   final IconData icon;
 
   @override
-  Widget build(BuildContext context) => RuntimeLocalOnlyNotice(
-    title: title,
-    body: body,
-    icon: icon,
-  );
+  Widget build(BuildContext context) =>
+      RuntimeLocalOnlyNotice(title: title, body: body, icon: icon);
 }
 
 class BuilderStateCard extends StatelessWidget {

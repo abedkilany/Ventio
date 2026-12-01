@@ -397,16 +397,20 @@ class LocalNumberingRepository implements LocalNumberingPort {
       );
     }
     if (rows.isEmpty) {
-      await transaction.insert(localNumberingCountersTableName, {
-        'workspace_id': workspaceId,
-        'module_id': moduleId,
-        'doctype_name': docTypeName,
-        'series_id': series.seriesId,
-        'scope_key': scopeKey,
-        'period_key': periodKey,
-        'next_value': number + 1,
-        'config_fingerprint': fingerprint,
-      }, conflictAlgorithm: ConflictAlgorithm.abort);
+      await transaction.insert(
+        localNumberingCountersTableName,
+        {
+          'workspace_id': workspaceId,
+          'module_id': moduleId,
+          'doctype_name': docTypeName,
+          'series_id': series.seriesId,
+          'scope_key': scopeKey,
+          'period_key': periodKey,
+          'next_value': number + 1,
+          'config_fingerprint': fingerprint,
+        },
+        conflictAlgorithm: ConflictAlgorithm.abort,
+      );
     } else {
       await transaction.update(
         localNumberingCountersTableName,

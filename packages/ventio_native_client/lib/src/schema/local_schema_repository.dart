@@ -11,7 +11,6 @@ import '../identity/local_identity_repository.dart';
 import '../records/local_record_models.dart';
 import 'schema_models.dart';
 
-
 /// Owns effective schema reads, declarative schema policy and migration history.
 /// Schema use-case transactions are composed by LocalSchemaOperationsRepository.
 class LocalSchemaRepository implements LocalSchemaReadPort {
@@ -281,7 +280,9 @@ class LocalSchemaRepository implements LocalSchemaReadPort {
         orderBy: 'from_version ASC',
       ),
     );
-    return List.unmodifiable(rows.map(LocalSchemaMigrationHistoryEntry.fromRow));
+    return List.unmodifiable(
+      rows.map(LocalSchemaMigrationHistoryEntry.fromRow),
+    );
   }
 
   void validateDefinition(DocTypeDefinition definition) {
@@ -478,8 +479,6 @@ class LocalSchemaRepository implements LocalSchemaReadPort {
       });
     }
   }
-
-
 
   void validateRemoveCustomFieldsFromLayout(
     Map<String, dynamic> metadata,

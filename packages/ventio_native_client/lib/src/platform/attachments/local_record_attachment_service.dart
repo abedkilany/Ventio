@@ -7,7 +7,8 @@ import 'local_attachment_record_access.dart';
 import 'local_attachment_store.dart';
 import 'local_record_deletion_recovery.dart';
 
-export 'local_attachment_exceptions.dart' show AttachmentCleanupPendingException;
+export 'local_attachment_exceptions.dart'
+    show AttachmentCleanupPendingException;
 
 typedef LocalRecordAttachmentServiceFactory =
     Future<LocalRecordAttachmentService> Function(LocalExtensionStore records);
@@ -25,7 +26,8 @@ class LocalRecordAttachmentService {
 
   static AttachmentAuthorizer _authorizer(
     LocalAttachmentRecordAccess records,
-  ) => (action, scope) => records.authorize(action, scope);
+  ) =>
+      (action, scope) => records.authorize(action, scope);
 
   static Future<LocalRecordAttachmentService> openDefault({
     required LocalExtensionStore records,

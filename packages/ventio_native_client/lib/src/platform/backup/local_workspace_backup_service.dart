@@ -58,9 +58,7 @@ class LocalWorkspaceBackupService {
     required Directory destinationParent,
     bool Function()? isCancelled,
     DateTime Function()? clock,
-  }) => LocalStoreAttachmentRecordAccess(
-    records,
-  ).withWorkspaceSnapshotLock(
+  }) => LocalStoreAttachmentRecordAccess(records).withWorkspaceSnapshotLock(
     (databaseFile) => attachments.withBackupSnapshotLock(
       (attachmentRoot) => _createLocked(
         databaseFile: databaseFile,

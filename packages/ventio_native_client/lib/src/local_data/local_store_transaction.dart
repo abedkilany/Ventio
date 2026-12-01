@@ -6,7 +6,8 @@ import 'package:sqflite_common/sqlite_api.dart';
 
 import 'local_store_contracts.dart';
 
-class LocalStoreTransactionCoordinator implements LocalStoreTransactionBoundary {
+class LocalStoreTransactionCoordinator
+    implements LocalStoreTransactionBoundary {
   LocalStoreTransactionCoordinator(Database database, String path)
     : _database = database,
       _writeQueueKey = _queueKey(path, database);
@@ -92,5 +93,3 @@ class LocalStoreTransactionCoordinator implements LocalStoreTransactionBoundary 
     await _database.close();
   }
 }
-
-

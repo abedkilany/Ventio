@@ -19,8 +19,12 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
     required LocalRelationshipPort relationships,
     required LocalNumberingPort numbering,
     required DateTime Function() clock,
-  }) : _transactions = transactions, _identity = identity, _schema = schema,
-       _records = records, _relationships = relationships, _numbering = numbering,
+  }) : _transactions = transactions,
+       _identity = identity,
+       _schema = schema,
+       _records = records,
+       _relationships = relationships,
+       _numbering = numbering,
        _clock = clock;
 
   final LocalStoreTransactionBoundary _transactions;
@@ -45,13 +49,15 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
     if (input['customFields'] is List &&
         input['moduleId'] is String &&
         input['name'] is String) {
-      final rows = await _transactions.withDatabaseExecutor((executor) => executor.query(
-        localDocTypesTableName,
-        columns: const [localCustomFieldsJsonColumn],
-        where: 'module_id = ? AND doctype_name = ?',
-        whereArgs: [input['moduleId'], input['name']],
-        limit: 1,
-      ));
+      final rows = await _transactions.withDatabaseExecutor(
+        (executor) => executor.query(
+          localDocTypesTableName,
+          columns: const [localCustomFieldsJsonColumn],
+          where: 'module_id = ? AND doctype_name = ?',
+          whereArgs: [input['moduleId'], input['name']],
+          limit: 1,
+        ),
+      );
       if (rows.isNotEmpty) {
         final previousFields = _schema.customFieldsFromStorage(
           rows.single[localCustomFieldsJsonColumn],
@@ -248,7 +254,10 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
       ...previousCustomFields.map((field) => field['name'] as String),
       ...customNames,
     };
-    _schema.validateRemoveCustomFieldsFromLayout(baseMetadata, customLayoutNames);
+    _schema.validateRemoveCustomFieldsFromLayout(
+      baseMetadata,
+      customLayoutNames,
+    );
     final candidateBase = DocTypeDefinition.fromJson(baseMetadata);
     _schema.validateDefinition(candidateBase);
     _schema.validateCustomFieldOverlay(candidateBase, customFields);
@@ -262,7 +271,10 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
 
     final sameBase =
         previousBaseJson != null &&
-        _schema.validateSameBaseExceptGeneratedVersion(previousBaseJson, baseMetadata);
+        _schema.validateSameBaseExceptGeneratedVersion(
+          previousBaseJson,
+          baseMetadata,
+        );
     final nextBaseJson = sameBase ? previousBaseJson : baseMetadata;
     final nextBase = DocTypeDefinition.fromJson(nextBaseJson);
     final baseChanged =
@@ -280,7 +292,10 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
         moduleId: moduleId,
         docTypeName: definition.name,
       );
-      await _numbering.validateExistingNumberingRecords(transaction, nextDefinition);
+      await _numbering.validateExistingNumberingRecords(
+        transaction,
+        nextDefinition,
+      );
       if (previousBaseJson != null) {
         final previousSeries = DocTypeDefinition.fromJson(
           previousBaseJson,
@@ -321,7 +336,10 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
               .toList(growable: false),
         );
         final previousForUpgrade = DocTypeDefinition.fromJson(retainedPrevious);
-        _schema.validateNonDestructiveUpgrade(previousForUpgrade, nextDefinition);
+        _schema.validateNonDestructiveUpgrade(
+          previousForUpgrade,
+          nextDefinition,
+        );
         final migrationPath = _schema.migrationPath(
           nextDefinition,
           fromVersion: previousForUpgrade.schemaVersion,
@@ -347,8 +365,14 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
           migratedCounts: migratedCounts,
           appliedAtUtc: now,
         );
-        await _records.validateStoredHierarchyGraph(transaction, nextDefinition);
-        await _records.validateExistingUniqueConstraints(transaction, nextDefinition);
+        await _records.validateStoredHierarchyGraph(
+          transaction,
+          nextDefinition,
+        );
+        await _records.validateExistingUniqueConstraints(
+          transaction,
+          nextDefinition,
+        );
         final module = LocalExtension.fromRow(extensions.single);
         await transaction.update(
           localExtensionsTableName,

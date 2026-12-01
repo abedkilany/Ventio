@@ -13,8 +13,7 @@ class _HostConnectionDialog extends StatefulWidget {
   final HostConnectionProfile? profile;
 
   @override
-  State<_HostConnectionDialog> createState() =>
-      _HostConnectionDialogState();
+  State<_HostConnectionDialog> createState() => _HostConnectionDialogState();
 }
 
 class _HostConnectionDialogState extends State<_HostConnectionDialog> {
@@ -351,7 +350,10 @@ class _HostApprovedPackageDialogState
                             ),
                             title: Text(
                               context.extensionMetadataText(
-                                builderExtensionMessageKey(package.moduleId, 'name'),
+                                builderExtensionMessageKey(
+                                  package.moduleId,
+                                  'name',
+                                ),
                                 package.displayName,
                               ),
                             ),
@@ -472,4 +474,3 @@ class _ExtensionBundleImportDialogState
     ],
   );
 }
-

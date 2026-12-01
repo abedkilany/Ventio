@@ -53,12 +53,10 @@ import 'builder_reports_and_widgets.dart'
         BuilderExtensionFormValues,
         BuilderLocalOnlyNotice,
         BuilderStateCard;
-import 'extension_details_page.dart'
-    show ExtensionDetailsPage;
+import 'extension_details_page.dart' show ExtensionDetailsPage;
 
 part 'parts/host_dialogs.part.dart';
 part 'parts/local_sandbox.part.dart';
-
 
 class ExtensionStudioPage extends StatefulWidget {
   const ExtensionStudioPage({

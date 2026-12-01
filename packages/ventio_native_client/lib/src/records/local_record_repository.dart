@@ -14,7 +14,8 @@ const _maxHierarchyNodes = 10000;
 /// Owns local record persistence use cases and executor-scoped record data.
 /// Transaction and authorization boundaries remain those of the original
 /// public operations.
-class LocalRecordRepository implements LocalRecordDataPort, LocalRecordOperationsPort {
+class LocalRecordRepository
+    implements LocalRecordDataPort, LocalRecordOperationsPort {
   const LocalRecordRepository({
     required LocalStoreTransactionBoundary transactions,
     required LocalIdentityStorePort identity,
@@ -374,7 +375,8 @@ class LocalRecordRepository implements LocalRecordDataPort, LocalRecordOperation
     }
     final definition = DocTypeDefinition.fromJson(
       await _transactions.withDatabaseExecutor(
-        (executor) => _schema.loadActiveDocType(executor, moduleId, docTypeName),
+        (executor) =>
+            _schema.loadActiveDocType(executor, moduleId, docTypeName),
       ),
     );
     _schema.requireOperation(definition, 'read');
@@ -452,10 +454,12 @@ class LocalRecordRepository implements LocalRecordDataPort, LocalRecordOperation
         : 'json_extract(data_json, ?)';
     if (sortField != null) parameters.add(jsonPath(sortField));
     parameters.add(limit);
-    final rows = await _transactions.withDatabaseExecutor((executor) => executor.rawQuery('''SELECT * FROM $localRecordsTableName
+    final rows = await _transactions.withDatabaseExecutor(
+      (executor) => executor.rawQuery('''SELECT * FROM $localRecordsTableName
         WHERE ${conditions.join(' AND ')}
         ORDER BY $orderExpression ${ascending ? 'ASC' : 'DESC'}, record_id ASC
-        LIMIT ?''', parameters));
+        LIMIT ?''', parameters),
+    );
     final records = rows
         .map((row) {
           final record = decodeRecordRow(row);
@@ -999,37 +1003,40 @@ class LocalRecordRepository implements LocalRecordDataPort, LocalRecordOperation
     }
   }
 
-String? _uniqueConstraintKey(
-  UniqueConstraintDefinition constraint,
-  Map<String, dynamic> values,
-) {
-  final components = <Map<String, Object?>>[];
-  for (final name in constraint.fields) {
-    if (!values.containsKey(name) || values[name] == null) {
-      // S009 uses NULLS DISTINCT: any null component opts out.
-      return null;
+  String? _uniqueConstraintKey(
+    UniqueConstraintDefinition constraint,
+    Map<String, dynamic> values,
+  ) {
+    final components = <Map<String, Object?>>[];
+    for (final name in constraint.fields) {
+      if (!values.containsKey(name) || values[name] == null) {
+        // S009 uses NULLS DISTINCT: any null component opts out.
+        return null;
+      }
+      final value = values[name];
+      final normalized = value is String && constraint.collation == 'unicode_ci'
+          ? value.trim().toLowerCase()
+          : value;
+      components.add({
+        'type': value.runtimeType.toString(),
+        'value': normalized,
+      });
     }
-    final value = values[name];
-    final normalized = value is String && constraint.collation == 'unicode_ci'
-        ? value.trim().toLowerCase()
-        : value;
-    components.add({'type': value.runtimeType.toString(), 'value': normalized});
+    return canonicalJson(components);
   }
-  return canonicalJson(components);
-}
 
-Map<String, dynamic> _decodeConstraintRecord(Object? raw) {
-  try {
-    final decoded = jsonDecode(raw! as String);
-    if (decoded is! Map) throw const FormatException();
-    return Map<String, dynamic>.from(decoded);
-  } catch (_) {
-    throw const ExtensionStoreException(
-      'INVALID_STORED_RECORD',
-      'A stored record cannot be evaluated against the declared constraints.',
-    );
+  Map<String, dynamic> _decodeConstraintRecord(Object? raw) {
+    try {
+      final decoded = jsonDecode(raw! as String);
+      if (decoded is! Map) throw const FormatException();
+      return Map<String, dynamic>.from(decoded);
+    } catch (_) {
+      throw const ExtensionStoreException(
+        'INVALID_STORED_RECORD',
+        'A stored record cannot be evaluated against the declared constraints.',
+      );
+    }
   }
-}
 
   @override
   Future<List<LocalExtensionRecord>> getHierarchyDescendants({
@@ -1043,7 +1050,10 @@ Map<String, dynamic> _decodeConstraintRecord(Object? raw) {
     _identity.requireLocalPermission('platform.records.read');
     scope.validate();
     final definition = DocTypeDefinition.fromJson(
-      await _transactions.withDatabaseExecutor((executor) => _schema.loadActiveDocType(executor, moduleId, docTypeName)),
+      await _transactions.withDatabaseExecutor(
+        (executor) =>
+            _schema.loadActiveDocType(executor, moduleId, docTypeName),
+      ),
     );
     _schema.requireOperation(definition, 'read');
     final hierarchy = definition.hierarchy;
@@ -1053,7 +1063,9 @@ Map<String, dynamic> _decodeConstraintRecord(Object? raw) {
         'This DocType has no declared hierarchy.',
       );
     }
-    final parents = await _transactions.withDatabaseExecutor((executor) => _loadHierarchyParents(executor, definition, scope));
+    final parents = await _transactions.withDatabaseExecutor(
+      (executor) => _loadHierarchyParents(executor, definition, scope),
+    );
     _validateHierarchyGraph(parents, hierarchy);
     if (!parents.containsKey(recordId)) {
       throw const ExtensionStoreException(
@@ -1094,18 +1106,20 @@ Map<String, dynamic> _decodeConstraintRecord(Object? raw) {
         "authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL",
       );
     }
-    final rows = await _transactions.withDatabaseExecutor((executor) => executor.query(
-      _recordsTable,
-      where: recordConditions.join(' AND '),
-      whereArgs: [
-        moduleId,
-        docTypeName,
-        scope.organizationId,
-        scope.companyId,
-        scope.branchId,
-      ],
-      limit: _maxHierarchyNodes + 1,
-    ));
+    final rows = await _transactions.withDatabaseExecutor(
+      (executor) => executor.query(
+        _recordsTable,
+        where: recordConditions.join(' AND '),
+        whereArgs: [
+          moduleId,
+          docTypeName,
+          scope.organizationId,
+          scope.companyId,
+          scope.branchId,
+        ],
+        limit: _maxHierarchyNodes + 1,
+      ),
+    );
     if (rows.length > _maxHierarchyNodes) {
       throw const ExtensionStoreException(
         'HIERARCHY_NODE_LIMIT',
@@ -1128,10 +1142,7 @@ Map<String, dynamic> _decodeConstraintRecord(Object? raw) {
     return List.unmodifiable([
       for (final id in descendants)
         if (byId[id] case final row?)
-          _projectHierarchyRecord(
-            decodeRecordRow(row),
-            visibleFields,
-          ),
+          _projectHierarchyRecord(decodeRecordRow(row), visibleFields),
     ]);
   }
 
@@ -1146,7 +1157,10 @@ Map<String, dynamic> _decodeConstraintRecord(Object? raw) {
     _identity.requireLocalPermission('platform.records.read');
     scope.validate();
     final definition = DocTypeDefinition.fromJson(
-      await _transactions.withDatabaseExecutor((executor) => _schema.loadActiveDocType(executor, moduleId, docTypeName)),
+      await _transactions.withDatabaseExecutor(
+        (executor) =>
+            _schema.loadActiveDocType(executor, moduleId, docTypeName),
+      ),
     );
     _schema.requireOperation(definition, 'read');
     final hierarchy = definition.hierarchy;
@@ -1156,7 +1170,9 @@ Map<String, dynamic> _decodeConstraintRecord(Object? raw) {
         'This DocType has no declared hierarchy.',
       );
     }
-    final parents = await _transactions.withDatabaseExecutor((executor) => _loadHierarchyParents(executor, definition, scope));
+    final parents = await _transactions.withDatabaseExecutor(
+      (executor) => _loadHierarchyParents(executor, definition, scope),
+    );
     _validateHierarchyGraph(parents, hierarchy);
     var candidateId = currentRecordId ?? _identityIds.newLocalIdentityId();
     while (currentRecordId == null && parents.containsKey(candidateId)) {

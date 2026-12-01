@@ -1,6 +1,5 @@
 part of '../builder_studio_shell.dart';
 
-
 class LocalSandboxPage extends StatefulWidget {
   const LocalSandboxPage({required this.service, super.key});
 

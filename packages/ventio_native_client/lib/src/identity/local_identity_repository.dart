@@ -94,14 +94,15 @@ class LocalIdentityRepository
   @override
   Future<LocalWorkspaceInfo?> getLocalWorkspaceInfo() async {
     _transactions.ensureOpen();
-    final rows = await _transactions.withDatabaseExecutor((database) =>
-        database.rawQuery('''
+    final rows = await _transactions.withDatabaseExecutor(
+      (database) => database.rawQuery('''
       SELECT w.workspace_id, w.display_name AS workspace_name,
         w.created_at_utc, u.user_id, u.username, u.display_name AS owner_name
       FROM $localWorkspaceTableName w
       JOIN $localUsersTableName u ON u.user_id = w.owner_user_id
       WHERE w.singleton = 1 AND u.role = 'OWNER' AND u.state = 'ACTIVE'
-    '''));
+    '''),
+    );
     if (rows.isEmpty) return null;
     final row = rows.single;
     return LocalWorkspaceInfo(
@@ -154,8 +155,10 @@ class LocalIdentityRepository
     final now = _clock().toUtc().toIso8601String();
     try {
       await _transactions.runRetryingWrite((transaction) async {
-        if ((await transaction.query(localWorkspaceTableName, limit: 1))
-            .isNotEmpty) {
+        if ((await transaction.query(
+          localWorkspaceTableName,
+          limit: 1,
+        )).isNotEmpty) {
           throw StateError('A local workspace has already been created.');
         }
         await transaction.insert(localWorkspaceTableName, {
@@ -331,7 +334,8 @@ class LocalIdentityRepository
   LocalWorkspaceSession? get authenticatedLocalSession {
     _transactions.ensureOpen();
     final session = _localSession;
-    if (session == null || !identical(session._token, _sessionToken)) return null;
+    if (session == null || !identical(session._token, _sessionToken))
+      return null;
     return session;
   }
 
@@ -380,7 +384,9 @@ String generateLocalIdentityId() {
   final bytes = List<int>.generate(16, (_) => random.nextInt(256));
   bytes[6] = (bytes[6] & 0x0f) | 0x40;
   bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  final hex = bytes.map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
+  final hex = bytes
+      .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
+      .join();
   return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
       '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
 }

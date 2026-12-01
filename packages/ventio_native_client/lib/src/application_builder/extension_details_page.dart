@@ -333,8 +333,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     if (_docTypes.isEmpty) return;
     final metadata = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (context) =>
-          BuilderReportBuilderDialog(moduleId: widget.moduleId, docTypes: _docTypes),
+      builder: (context) => BuilderReportBuilderDialog(
+        moduleId: widget.moduleId,
+        docTypes: _docTypes,
+      ),
     );
     if (metadata == null) return;
     await _run(() async {
@@ -1322,7 +1324,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 BuilderStatusPill(label: extension.state.databaseValue),
-                BuilderStatusPill(label: context.ventioText('native.ui.local_only')),
+                BuilderStatusPill(
+                  label: context.ventioText('native.ui.local_only'),
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -1330,7 +1334,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
               extension.description.isEmpty
                   ? context.ventioText('native.ui.no_description')
                   : context.extensionMetadataText(
-                      builderExtensionMessageKey(extension.moduleId, 'description'),
+                      builderExtensionMessageKey(
+                        extension.moduleId,
+                        'description',
+                      ),
                       extension.description,
                     ),
             ),
@@ -1352,7 +1359,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                   value: extension.dependencies.isEmpty
                       ? 'None'
                       : extension.dependencies.entries
-                            .map((entry) => builderDependencyVersionRange(entry))
+                            .map(
+                              (entry) => builderDependencyVersionRange(entry),
+                            )
                             .join(', '),
                 ),
                 BuilderMetadataText(

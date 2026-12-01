@@ -5,7 +5,10 @@ import 'local_attachment_store.dart';
 
 /// Authenticated identity used to scope local attachment metadata queries.
 final class LocalAttachmentOwner {
-  const LocalAttachmentOwner({required this.workspaceId, required this.ownerId});
+  const LocalAttachmentOwner({
+    required this.workspaceId,
+    required this.ownerId,
+  });
 
   final String workspaceId;
   final String ownerId;

@@ -103,7 +103,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       _pageOrderController.text = ui is Map && ui['pageOrder'] is int
           ? (ui['pageOrder'] as int).toString()
           : '0';
-      _pageIcon = ui is Map && builderGeneratedPageIcons.containsKey(ui['pageIcon'])
+      _pageIcon =
+          ui is Map && builderGeneratedPageIcons.containsKey(ui['pageIcon'])
           ? ui['pageIcon'] as String
           : 'list';
       final rawHierarchy = metadata['hierarchy'];
@@ -1157,7 +1158,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                             border: OutlineInputBorder(),
                           ),
                           items: [
-                            for (final entry in builderGeneratedPageIcons.entries)
+                            for (final entry
+                                in builderGeneratedPageIcons.entries)
                               DropdownMenuItem(
                                 value: entry.key,
                                 child: Row(
@@ -2759,7 +2761,9 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                           'native.ui.choice_values_must_be_unique',
                         );
                       }
-                      if (values.any((item) => !builderEnumValue.hasMatch(item))) {
+                      if (values.any(
+                        (item) => !builderEnumValue.hasMatch(item),
+                      )) {
                         return context.ventioText(
                           'native.ui.use_lowercase_stable_choice_ids',
                         );

@@ -7,7 +7,6 @@ import '../identity/local_identity_repository.dart';
 import '../local_data/local_store_contracts.dart';
 import 'local_extension.dart';
 
-
 Map<String, String> normalizeLocalDependencies(
   String moduleId,
   Map<String, String> dependencies,
@@ -66,7 +65,10 @@ bool localVersionSatisfies(String version, String minimumCompatibleVersion) {
   return current[0] == minimum[0];
 }
 
-bool sameLocalDependencies(Map<String, String> left, Map<String, String> right) =>
+bool sameLocalDependencies(
+  Map<String, String> left,
+  Map<String, String> right,
+) =>
     left.length == right.length &&
     left.entries.every((entry) => right[entry.key] == entry.value);
 
@@ -98,7 +100,9 @@ class LocalApplicationCatalogRepository {
     final id = moduleId.trim();
     final name = displayName.trim();
     final summary = description.trim();
-    if (!isValidLocalModuleId(id) || id.length > 128 || isReservedModuleId(id)) {
+    if (!isValidLocalModuleId(id) ||
+        id.length > 128 ||
+        isReservedModuleId(id)) {
       throw const ExtensionStoreException(
         'INVALID_MODULE_ID',
         'Use a non-reserved lowercase namespaced ID such as com.example.asset_register.',
@@ -344,7 +348,10 @@ class LocalApplicationCatalogRepository {
           '${entry.key} must be active on this device first.',
         );
       }
-      if (!localVersionSatisfies(rows.single['version']! as String, entry.value)) {
+      if (!localVersionSatisfies(
+        rows.single['version']! as String,
+        entry.value,
+      )) {
         throw ExtensionStoreException(
           'INCOMPATIBLE_DEPENDENCY',
           '${entry.key} no longer satisfies the required compatible version ${entry.value}.',
@@ -387,8 +394,9 @@ class LocalApplicationCatalogRepository {
     );
     for (final row in rows) {
       if (row['state'] == ExtensionState.active.databaseValue &&
-          decodeLocalDependencies(row['dependencies_json']! as String)
-              .containsKey(moduleId)) {
+          decodeLocalDependencies(
+            row['dependencies_json']! as String,
+          ).containsKey(moduleId)) {
         throw ExtensionStoreException(
           'ACTIVE_DEPENDENTS',
           'Disable ${row['module_id']} before disabling $moduleId.',
@@ -406,8 +414,9 @@ class LocalApplicationCatalogRepository {
       columns: const ['module_id', 'dependencies_json'],
     );
     for (final row in rows) {
-      if (decodeLocalDependencies(row['dependencies_json']! as String)
-          .containsKey(moduleId)) {
+      if (decodeLocalDependencies(
+        row['dependencies_json']! as String,
+      ).containsKey(moduleId)) {
         throw ExtensionStoreException(
           'EXTENSION_IS_DEPENDENCY',
           'Remove ${row['module_id']} dependency on $moduleId before removing it.',

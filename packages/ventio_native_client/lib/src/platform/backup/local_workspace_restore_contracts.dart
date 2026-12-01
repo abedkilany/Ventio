@@ -16,4 +16,3 @@ class LocalWorkspaceRestoreException implements Exception {
   @override
   String toString() => '$code: $message';
 }
-

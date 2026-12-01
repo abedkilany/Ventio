@@ -1,9 +1,7 @@
 part of '../local_extension_store.dart';
 
-
 String permissionKey(String moduleId, String docTypeName, String operation) =>
     '${localPermissionPrefix(moduleId)}.${docTypeName.toLowerCase()}.$operation';
-
 
 String _nextPatch(String version) {
   final parts = semverParts(version);

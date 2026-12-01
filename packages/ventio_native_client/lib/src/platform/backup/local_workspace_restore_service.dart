@@ -163,7 +163,9 @@ class LocalWorkspaceRestoreService {
         existed[item.name] = await item.live.exists();
         if (existed[item.name]!) {
           await _recovery.copyEntity(item.live, item.rollback);
-          rollbackDigests[item.name] = await _recovery.digestEntity(item.rollback);
+          rollbackDigests[item.name] = await _recovery.digestEntity(
+            item.rollback,
+          );
         }
       }
       await _writeJournal(journal, token, 'prepared', existed, rollbackDigests);

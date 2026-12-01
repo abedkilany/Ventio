@@ -16,8 +16,11 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
     required LocalSchemaReadPort schema,
     required LocalRecordDataPort records,
     required DateTime Function() clock,
-  }) : _transactions = transactions, _identity = identity, _schema = schema,
-       _records = records, _clock = clock;
+  }) : _transactions = transactions,
+       _identity = identity,
+       _schema = schema,
+       _records = records,
+       _clock = clock;
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalIdentityStorePort _identity;
@@ -110,11 +113,19 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
     _transactions.ensureOpen();
     _identity.requireLocalPermission('platform.records.read');
     return _transactions.withDatabaseExecutor((executor) async {
-      final metadata = await _schema.loadActiveDocType(executor, moduleId, sourceDocType);
+      final metadata = await _schema.loadActiveDocType(
+        executor,
+        moduleId,
+        sourceDocType,
+      );
       final definitions = relationshipsFromMetadata(metadata);
       for (final relationship in definitions) {
-        await _loadRelationship(executor, moduleId: moduleId,
-          sourceDocType: sourceDocType, relationshipId: relationship.id);
+        await _loadRelationship(
+          executor,
+          moduleId: moduleId,
+          sourceDocType: sourceDocType,
+          relationshipId: relationship.id,
+        );
       }
       return List.unmodifiable(definitions);
     });
@@ -132,27 +143,54 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
     _identity.requireLocalPermission('platform.records.read');
     scope.validate();
     final result = await _transactions.withDatabaseExecutor((executor) async {
-      final source = await _relationshipEndpoint(executor, moduleId: moduleId,
-        docType: sourceDocType, recordId: sourceRecordId, scope: scope);
+      final source = await _relationshipEndpoint(
+        executor,
+        moduleId: moduleId,
+        docType: sourceDocType,
+        recordId: sourceRecordId,
+        scope: scope,
+      );
       if (source == null) {
-        throw const ExtensionStoreException('INVALID_RELATIONSHIP_TARGET',
-          'The source record is not available in this local scope.');
+        throw const ExtensionStoreException(
+          'INVALID_RELATIONSHIP_TARGET',
+          'The source record is not available in this local scope.',
+        );
       }
-      final rows = await executor.query(localRelationshipLinksTableName,
+      final rows = await executor.query(
+        localRelationshipLinksTableName,
         columns: const ['target_record_id'],
-        where: '''module_id = ? AND source_doctype = ? AND relationship_id = ? AND source_record_id = ?
+        where:
+            '''module_id = ? AND source_doctype = ? AND relationship_id = ? AND source_record_id = ?
           AND organization_id = ? AND company_id = ? AND branch_id = ?''',
-        whereArgs: [moduleId, sourceDocType, relationshipId, sourceRecordId,
-          scope.organizationId, scope.companyId, scope.branchId]);
-      final confirmed = await _loadRelationship(executor, moduleId: moduleId,
-        sourceDocType: sourceDocType, relationshipId: relationshipId);
-      return (confirmed.targetDocType,
-        rows.map((row) => row['target_record_id']! as String).toList());
+        whereArgs: [
+          moduleId,
+          sourceDocType,
+          relationshipId,
+          sourceRecordId,
+          scope.organizationId,
+          scope.companyId,
+          scope.branchId,
+        ],
+      );
+      final confirmed = await _loadRelationship(
+        executor,
+        moduleId: moduleId,
+        sourceDocType: sourceDocType,
+        relationshipId: relationshipId,
+      );
+      return (
+        confirmed.targetDocType,
+        rows.map((row) => row['target_record_id']! as String).toList(),
+      );
     });
     final targets = <LocalExtensionRecord>[];
     for (final targetId in result.$2) {
-      final target = await _records.getRecord(moduleId: moduleId,
-        docTypeName: result.$1, recordId: targetId, scope: scope);
+      final target = await _records.getRecord(
+        moduleId: moduleId,
+        docTypeName: result.$1,
+        recordId: targetId,
+        scope: scope,
+      );
       if (target != null) targets.add(target);
     }
     return targets;
@@ -276,17 +314,21 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
           'The relationship cardinality limit has been reached.',
         );
       }
-      await transaction.insert(localRelationshipLinksTableName, {
-        'module_id': moduleId,
-        'source_doctype': sourceDocType,
-        'relationship_id': relationshipId,
-        'source_record_id': sourceRecordId,
-        'target_record_id': targetRecordId,
-        'organization_id': scope.organizationId,
-        'company_id': scope.companyId,
-        'branch_id': scope.branchId,
-        'created_at_utc': _clock().toUtc().toIso8601String(),
-      }, conflictAlgorithm: ConflictAlgorithm.abort);
+      await transaction.insert(
+        localRelationshipLinksTableName,
+        {
+          'module_id': moduleId,
+          'source_doctype': sourceDocType,
+          'relationship_id': relationshipId,
+          'source_record_id': sourceRecordId,
+          'target_record_id': targetRecordId,
+          'organization_id': scope.organizationId,
+          'company_id': scope.companyId,
+          'branch_id': scope.branchId,
+          'created_at_utc': _clock().toUtc().toIso8601String(),
+        },
+        conflictAlgorithm: ConflictAlgorithm.abort,
+      );
     });
   }
 

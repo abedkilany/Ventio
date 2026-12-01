@@ -17,7 +17,6 @@ import '../records/local_numbering_repository.dart';
 const localExtensionUpdateRecoveryTableName =
     'local_extension_update_recovery_points';
 
-
 /// Owns local application activation, install/update recovery, and
 /// enabled/disabled/uninstalled state transitions.
 class LocalApplicationLifecycleRepository {
@@ -72,7 +71,10 @@ class LocalApplicationLifecycleRepository {
           'Import the local package to reinstall this application before activation.',
         );
       }
-      await _catalog.validateDependenciesActive(transaction, extension.dependencies);
+      await _catalog.validateDependenciesActive(
+        transaction,
+        extension.dependencies,
+      );
       final definitions = await transaction.query(
         localDocTypesTableName,
         columns: const ['metadata_json'],
@@ -89,7 +91,10 @@ class LocalApplicationLifecycleRepository {
         final definition = DocTypeDefinition.fromJson(
           decodeStoredMap(row['metadata_json']),
         );
-        await _records.validateExistingUniqueConstraints(transaction, definition);
+        await _records.validateExistingUniqueConstraints(
+          transaction,
+          definition,
+        );
         await _records.validateStoredHierarchyGraph(transaction, definition);
         if (definition.namingSeries != null) {
           await _numbering.validateNumberingHistory(
@@ -98,7 +103,10 @@ class LocalApplicationLifecycleRepository {
             moduleId: definition.moduleId,
             docTypeName: definition.name,
           );
-          await _numbering.validateExistingNumberingRecords(transaction, definition);
+          await _numbering.validateExistingNumberingRecords(
+            transaction,
+            definition,
+          );
         }
       }
       await transaction.update(
@@ -169,7 +177,8 @@ class LocalApplicationLifecycleRepository {
   }) async {
     _transactions.ensureOpen();
     _identity.requireLocalPermission('platform.extensions.manage');
-    if (compareSemver(_platformApiVersion, bundle.manifest.minPlatformApi) < 0) {
+    if (compareSemver(_platformApiVersion, bundle.manifest.minPlatformApi) <
+        0) {
       throw const ExtensionStoreException(
         'INCOMPATIBLE_PLATFORM',
         'This Ventio version does not satisfy the package platform requirement.',
@@ -287,7 +296,10 @@ class LocalApplicationLifecycleRepository {
             );
           }
           if (nextDefinition.schemaVersion > previousDefinition.schemaVersion) {
-            _schema.validateNonDestructiveUpgrade(previousDefinition, nextDefinition);
+            _schema.validateNonDestructiveUpgrade(
+              previousDefinition,
+              nextDefinition,
+            );
           }
         }
 
@@ -441,7 +453,10 @@ class LocalApplicationLifecycleRepository {
       for (final entry in incomingByName.entries) {
         final definition = DocTypeDefinition.fromJson(entry.value);
         _schema.validateDefinition(definition);
-        _relationships.validateRelationshipDeclarations(entry.value, knownNames);
+        _relationships.validateRelationshipDeclarations(
+          entry.value,
+          knownNames,
+        );
         if (definition.allFields.any(
           (field) =>
               field.type == 'reference' &&
@@ -684,6 +699,7 @@ class LocalApplicationLifecycleRepository {
       );
     });
   }
+
   Future<LocalExtensionUpdateRecoveryPoint?> getLatestUpdateRecoveryPoint(
     String moduleId,
   ) async {
@@ -704,7 +720,9 @@ class LocalApplicationLifecycleRepository {
       final decoded = jsonDecode(row['snapshot_json']! as String);
       if (decoded is! Map) throw const FormatException();
       final snapshot = Map<String, dynamic>.from(decoded);
-      final digest = sha256.convert(utf8.encode(canonicalJson(snapshot))).toString();
+      final digest = sha256
+          .convert(utf8.encode(canonicalJson(snapshot)))
+          .toString();
       if (digest != row['content_sha256']! as String ||
           snapshot['moduleId'] != moduleId ||
           snapshot['fromVersion'] != row['from_version'] ||
@@ -731,8 +749,7 @@ class LocalApplicationLifecycleRepository {
   Future<LocalExtensionRollbackPreview> previewLocalExtensionRollback(
     String moduleId, {
     String? recoveryId,
-  }
-  ) async {
+  }) async {
     _transactions.ensureOpen();
     _identity.requireLocalPermission('platform.extensions.manage');
     final point = recoveryId == null
@@ -750,12 +767,17 @@ class LocalApplicationLifecycleRepository {
     final expected = point.snapshot['updatedState'];
     if (expected is! Map) {
       return LocalExtensionRollbackPreview(
-        recoveryPoint: point, canRollback: false, hasWritesSinceUpdate: true,
+        recoveryPoint: point,
+        canRollback: false,
+        hasWritesSinceUpdate: true,
         blockingReasons: const ['UPDATE_RECOVERY_BASELINE_MISSING'],
       );
     }
-    final hasWrites = canonicalJson(rollbackComparableState(current)) !=
-        canonicalJson(rollbackComparableState(Map<String, dynamic>.from(expected)));
+    final hasWrites =
+        canonicalJson(rollbackComparableState(current)) !=
+        canonicalJson(
+          rollbackComparableState(Map<String, dynamic>.from(expected)),
+        );
     final blockers = <String>[];
     if (current['extension'] == null ||
         (current['extension'] as Map)['version'] != point.toVersion) {
@@ -763,8 +785,10 @@ class LocalApplicationLifecycleRepository {
     }
     if (hasWrites) blockers.add('POST_UPDATE_CHANGES_REQUIRE_BACKUP');
     return LocalExtensionRollbackPreview(
-      recoveryPoint: point, canRollback: blockers.isEmpty,
-      hasWritesSinceUpdate: hasWrites, blockingReasons: List.unmodifiable(blockers),
+      recoveryPoint: point,
+      canRollback: blockers.isEmpty,
+      hasWritesSinceUpdate: hasWrites,
+      blockingReasons: List.unmodifiable(blockers),
     );
   }
 
@@ -788,7 +812,9 @@ class LocalApplicationLifecycleRepository {
       final decoded = jsonDecode(row['snapshot_json']! as String);
       if (decoded is! Map) throw const FormatException();
       final snapshot = Map<String, dynamic>.from(decoded);
-      final digest = sha256.convert(utf8.encode(canonicalJson(snapshot))).toString();
+      final digest = sha256
+          .convert(utf8.encode(canonicalJson(snapshot)))
+          .toString();
       if (digest != row['content_sha256']! as String ||
           snapshot['moduleId'] != moduleId ||
           snapshot['fromVersion'] != row['from_version'] ||
@@ -796,9 +822,11 @@ class LocalApplicationLifecycleRepository {
         throw const FormatException();
       }
       return LocalExtensionUpdateRecoveryPoint(
-        recoveryId: recoveryId, moduleId: moduleId,
+        recoveryId: recoveryId,
+        moduleId: moduleId,
         fromVersion: row['from_version']! as String,
-        toVersion: row['to_version']! as String, contentSha256: digest,
+        toVersion: row['to_version']! as String,
+        contentSha256: digest,
         snapshot: immutableJson(snapshot) as Map<String, dynamic>,
         createdAtUtc: DateTime.parse(row['created_at_utc']! as String).toUtc(),
       );
@@ -811,13 +839,35 @@ class LocalApplicationLifecycleRepository {
   }
 
   Future<Map<String, dynamic>> currentUpdateState(
-    DatabaseExecutor executor, String moduleId,
+    DatabaseExecutor executor,
+    String moduleId,
   ) async => {
-    'extension': (await executor.query(localExtensionsTableName, where: 'module_id = ?', whereArgs: [moduleId], limit: 1)).map(Map<String, Object?>.from).firstOrNull,
-    'docTypes': (await executor.query(localDocTypesTableName, where: 'module_id = ?', whereArgs: [moduleId])).map(Map<String, Object?>.from).toList(growable: false),
-    'records': (await executor.query(localRecordsTableName, where: 'module_id = ?', whereArgs: [moduleId])).map(Map<String, Object?>.from).toList(growable: false),
-    'migrationHistory': (await executor.query(localSchemaMigrationHistoryTableName, where: 'module_id = ?', whereArgs: [moduleId])).map(Map<String, Object?>.from).toList(growable: false),
-    'numberingCounters': (await executor.query(localNumberingCountersTableName, where: 'module_id = ?', whereArgs: [moduleId])).map(Map<String, Object?>.from).toList(growable: false),
+    'extension': (await executor.query(
+      localExtensionsTableName,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      limit: 1,
+    )).map(Map<String, Object?>.from).firstOrNull,
+    'docTypes': (await executor.query(
+      localDocTypesTableName,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+    )).map(Map<String, Object?>.from).toList(growable: false),
+    'records': (await executor.query(
+      localRecordsTableName,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+    )).map(Map<String, Object?>.from).toList(growable: false),
+    'migrationHistory': (await executor.query(
+      localSchemaMigrationHistoryTableName,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+    )).map(Map<String, Object?>.from).toList(growable: false),
+    'numberingCounters': (await executor.query(
+      localNumberingCountersTableName,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+    )).map(Map<String, Object?>.from).toList(growable: false),
   };
 
   Map<String, dynamic> rollbackComparableState(Map<String, dynamic> state) {

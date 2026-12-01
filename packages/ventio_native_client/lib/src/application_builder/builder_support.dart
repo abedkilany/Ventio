@@ -33,8 +33,6 @@ String builderExtensionMessageKey(String moduleId, String message) {
 String builderLocalDiagnosticsLabel(BuildContext context) => context
     .extensionMetadataText('native.ui.local_diagnostics', 'Local diagnostics');
 
-
-
 Future<void> queueBuilderDynamicRecordCommand({
   required LocalCommandQueue? queue,
   required LocalExtensionStore store,

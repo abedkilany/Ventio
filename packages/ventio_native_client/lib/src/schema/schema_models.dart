@@ -1,7 +1,6 @@
 import 'dart:convert';
 
-const localSchemaMigrationHistoryTableName =
-    'local_schema_migration_history';
+const localSchemaMigrationHistoryTableName = 'local_schema_migration_history';
 const localDocTypesTableName = 'local_extension_doctypes';
 const localCustomizationsTableName = 'local_extension_customizations';
 const localCustomFieldsJsonColumn = 'custom_fields_json';
@@ -90,4 +89,3 @@ class LocalSchemaMigrationHistoryEntry {
         appliedAtUtc: DateTime.parse(row['applied_at_utc']! as String),
       );
 }
-

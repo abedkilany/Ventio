@@ -69,7 +69,9 @@ class LocalApplicationComposition {
     await restoreService.recoverInterrupted(supportDirectory: supportDirectory);
     final restorePath = parseLocalRestoreArgument(args);
     if (restorePath != null && args.contains('--host-setup')) {
-      throw ArgumentError('Local restore cannot start the Host setup workflow.');
+      throw ArgumentError(
+        'Local restore cannot start the Host setup workflow.',
+      );
     }
     if (restorePath != null) {
       await restoreService.restore(

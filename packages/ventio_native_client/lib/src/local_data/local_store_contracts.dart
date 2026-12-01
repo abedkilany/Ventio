@@ -18,10 +18,7 @@ abstract interface class LocalStoreTransactionBoundary {
     Future<T> Function(Transaction transaction) action,
   );
 
-  Future<T> withWriteQueue<T>(
-    String databaseKey,
-    Future<T> Function() action,
-  );
+  Future<T> withWriteQueue<T>(String databaseKey, Future<T> Function() action);
 
   String get databasePath;
   String get writeQueueKey;
@@ -112,7 +109,6 @@ abstract interface class LocalRecordDataPort {
   });
 }
 
-
 /// Public record use cases with their original authorization and transaction
 /// semantics. Low-level executor-scoped data remains on LocalRecordDataPort.
 abstract interface class LocalRecordOperationsPort {
@@ -166,7 +162,6 @@ abstract interface class LocalRecordOperationsPort {
     int limit = 200,
     Set<String>? readableFields,
   });
-
 }
 
 /// Numbering operations that may run either inside a caller-owned transaction
