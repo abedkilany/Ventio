@@ -104,6 +104,7 @@ void main() {
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: databasePath,
+      enforceLocalIdentity: false,
     );
   }
 

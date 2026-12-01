@@ -27,7 +27,7 @@ class LocalRecordRepository
   });
 
   final LocalStoreTransactionBoundary _transactions;
-  final LocalIdentityStorePort _identity;
+  final LocalOperationAuthorizationPort _identity;
   final LocalIdentityGenerationPort _identityIds;
   final LocalSchemaReadPort _schema;
   final LocalNumberingPort _numbering;
@@ -46,7 +46,7 @@ class LocalRecordRepository
     required RecordScope scope,
   }) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.records.read');
+    await _identity.requireLocalPermission('platform.records.read');
     scope.validate();
     return _transactions.withDatabaseExecutor((database) async {
       final definition = DocTypeDefinition.fromJson(
@@ -292,7 +292,7 @@ class LocalRecordRepository
     required String recordId,
   }) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.records.read');
+    await _identity.requireLocalPermission('platform.records.read');
     final rows = await _transactions.withDatabaseExecutor(
       (database) => database.query(
         _recordsTable,
@@ -313,7 +313,7 @@ class LocalRecordRepository
     int limit = 1000,
   }) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.records.read');
+    await _identity.requireLocalPermission('platform.records.read');
     scope.validate();
     if (limit < 1 || limit > 1000) {
       throw ArgumentError.value(limit, 'limit', 'Must be between 1 and 1000');
@@ -335,7 +335,7 @@ class LocalRecordRepository
   @override
   Future<int> countRecords(String moduleId) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.records.read');
+    await _identity.requireLocalPermission('platform.records.read');
     return _transactions.withDatabaseExecutor(
       (executor) => countUsingExecutor(executor, moduleId),
     );
@@ -366,7 +366,7 @@ class LocalRecordRepository
     Set<String>? readableFields,
   }) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.records.read');
+    await _identity.requireLocalPermission('platform.records.read');
     scope.validate();
     if (limit < 1 || limit > 1000) {
       throw ArgumentError.value(limit, 'limit', 'Must be between 1 and 1000');
@@ -508,9 +508,13 @@ class LocalRecordRepository
     Iterable<String>? creatableFields,
   }) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.records.create');
+    await _identity.requireLocalPermission('platform.records.create');
     scope.validate();
     return _transactions.runRetryingWrite((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.records.create',
+      );
       final metadata = await _schema.loadActiveDocType(
         transaction,
         moduleId,
@@ -643,10 +647,14 @@ class LocalRecordRepository
     Iterable<String>? creatableFields,
   }) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.records.update');
+    await _identity.requireLocalPermission('platform.records.update');
     scope.validate();
     if (expectedRevision < 1) throw ArgumentError.value(expectedRevision);
     return _transactions.runRetryingWrite((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.records.update',
+      );
       final definition = DocTypeDefinition.fromJson(
         await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
       );
@@ -1052,7 +1060,7 @@ class LocalRecordRepository
     Set<String>? readableFields,
   }) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.records.read');
+    await _identity.requireLocalPermission('platform.records.read');
     scope.validate();
     final definition = DocTypeDefinition.fromJson(
       await _transactions.withDatabaseExecutor(
@@ -1159,7 +1167,7 @@ class LocalRecordRepository
     String? currentRecordId,
   }) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.records.read');
+    await _identity.requireLocalPermission('platform.records.read');
     scope.validate();
     final definition = DocTypeDefinition.fromJson(
       await _transactions.withDatabaseExecutor(

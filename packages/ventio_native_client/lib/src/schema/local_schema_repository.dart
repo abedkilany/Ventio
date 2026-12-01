@@ -270,7 +270,7 @@ class LocalSchemaRepository implements LocalSchemaReadPort {
     String docTypeName,
   ) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.extensions.read');
+    await _identity.requireLocalPermission('platform.extensions.read');
     final rows = await _transactions.withDatabaseExecutor(
       (database) => database.query(
         localSchemaMigrationHistoryTableName,

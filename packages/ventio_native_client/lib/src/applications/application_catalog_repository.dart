@@ -83,7 +83,7 @@ class LocalApplicationCatalogRepository {
   });
 
   final LocalStoreTransactionBoundary _transactions;
-  final LocalIdentityStorePort _identity;
+  final LocalOperationAuthorizationPort _identity;
   final DateTime Function() _clock;
 
   Future<void> createExtension({
@@ -94,7 +94,7 @@ class LocalApplicationCatalogRepository {
     Map<String, String> dependencies = const {},
   }) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.extensions.manage');
+    await _identity.requireLocalPermission('platform.extensions.manage');
     final id = moduleId.trim();
     final name = displayName.trim();
     final summary = description.trim();
@@ -123,6 +123,10 @@ class LocalApplicationCatalogRepository {
     final now = _clock().toUtc().toIso8601String();
     try {
       await _transactions.runRetryingWrite((transaction) async {
+        await _identity.requireLocalPermissionWithin(
+          transaction,
+          'platform.extensions.manage',
+        );
         await validateDependencyGraph(
           transaction,
           moduleId: id,
@@ -155,7 +159,7 @@ class LocalApplicationCatalogRepository {
 
   Future<List<LocalExtension>> listExtensions() async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.extensions.read');
+    await _identity.requireLocalPermission('platform.extensions.read');
     final rows = await _transactions.withDatabaseExecutor(
       (database) => database.query(
         localExtensionsTableName,
@@ -168,7 +172,7 @@ class LocalApplicationCatalogRepository {
 
   Future<List<LocalExtension>> listUninstalledExtensions() async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.extensions.read');
+    await _identity.requireLocalPermission('platform.extensions.read');
     final rows = await _transactions.withDatabaseExecutor(
       (database) => database.query(
         localExtensionsTableName,
@@ -181,7 +185,7 @@ class LocalApplicationCatalogRepository {
 
   Future<LocalExtension?> getExtension(String moduleId) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.extensions.read');
+    await _identity.requireLocalPermission('platform.extensions.read');
     final rows = await _transactions.withDatabaseExecutor(
       (database) => database.query(
         localExtensionsTableName,
@@ -201,7 +205,7 @@ class LocalApplicationCatalogRepository {
     Map<String, String>? dependencies,
   }) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.extensions.manage');
+    await _identity.requireLocalPermission('platform.extensions.manage');
     final name = displayName.trim();
     final summary = description.trim();
     semverParts(version);
@@ -212,6 +216,10 @@ class LocalApplicationCatalogRepository {
       );
     }
     await _transactions.runRetryingWrite((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       final rows = await transaction.query(
         localExtensionsTableName,
         where: 'module_id = ?',

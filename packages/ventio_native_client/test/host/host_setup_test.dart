@@ -253,6 +253,7 @@ void main() {
         final store = await LocalExtensionStore.open(
           factory: databaseFactoryFfi,
           path: ':memory:',
+          enforceLocalIdentity: false,
         );
         addTearDown(store.close);
         final vault = HostCredentialVault(_MemoryHostCredentialBackend());
@@ -317,6 +318,7 @@ void main() {
       final store = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: ':memory:',
+        enforceLocalIdentity: false,
       );
       addTearDown(store.close);
       final backend = _MemoryHostCredentialBackend();
@@ -358,6 +360,7 @@ void main() {
         final store = await LocalExtensionStore.open(
           factory: databaseFactoryFfi,
           path: ':memory:',
+          enforceLocalIdentity: false,
         );
         addTearDown(store.close);
         final backend = _MemoryHostCredentialBackend();

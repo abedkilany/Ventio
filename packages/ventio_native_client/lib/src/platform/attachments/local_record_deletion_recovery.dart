@@ -39,8 +39,8 @@ final class LocalRecordDeletionRecovery {
   }
 
   Future<int> recoverPending() async {
-    final owner = _records.requireOwner();
-    _records.requireDeletePermission();
+    final owner = await _records.requireOwner();
+    await _records.requireDeletePermission();
     var removed = 0;
     while (true) {
       final pending = await _attachments.pendingRecordDeletions(

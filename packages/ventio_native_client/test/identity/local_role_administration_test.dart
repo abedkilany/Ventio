@@ -47,7 +47,7 @@ void main() {
     expect((await store.resolveLocalUserPermissions(userId: owner.userId)).isOwner,
         isTrue);
     expect((await store.resolveLocalUserPermissions(userId: member.userId))
-        .allows('records.read'), isFalse);
+        .allows('platform.records.read'), isFalse);
   });
 
   test('v26 migration assigns every existing user and preserves identity data',
@@ -83,33 +83,37 @@ void main() {
     await store.assignLocalRole(userId: member.userId, roleId: restricted.roleId);
     await store.setLocalRolePermission(
       roleId: reader.roleId,
-      permission: 'records.read',
+      permission: 'platform.records.read',
       effect: LocalPermissionEffect.allow,
     );
     await store.setLocalRolePermission(
       roleId: restricted.roleId,
-      permission: 'records.read',
+      permission: 'platform.records.read',
       effect: LocalPermissionEffect.deny,
     );
     await store.setLocalRolePermission(
       roleId: reader.roleId,
-      permission: 'reports.read',
+      permission: 'platform.extensions.read',
       effect: LocalPermissionEffect.allow,
     );
 
     final resolved = await store.resolveLocalUserPermissions(userId: member.userId);
-    expect(resolved.grants, containsAll(['records.read', 'reports.read']));
-    expect(resolved.denies, contains('records.read'));
-    expect(resolved.allows('reports.read'), isTrue);
-    expect(resolved.allows('records.read'), isFalse);
+    expect(
+      resolved.grants,
+      containsAll(['platform.records.read', 'platform.extensions.read']),
+    );
+    expect(resolved.denies, contains('platform.records.read'));
+    expect(resolved.allows('platform.extensions.read'), isTrue);
+    expect(resolved.allows('platform.records.read'), isFalse);
+    expect(resolved.allows('platform.records.export'), isFalse);
     expect(resolved.allows('missing.permission'), isFalse);
 
     await store.close();
     store = await _openStore(databasePath);
     await store.authenticateLocalOwner(username: 'workspace-owner', password: _password);
     final reopened = await store.resolveLocalUserPermissions(userId: member.userId);
-    expect(reopened.allows('reports.read'), isTrue);
-    expect(reopened.allows('records.read'), isFalse);
+    expect(reopened.allows('platform.extensions.read'), isTrue);
+    expect(reopened.allows('platform.records.read'), isFalse);
     expect((await store.listLocalUsers())
         .singleWhere((user) => user.userId == member.userId).roles,
         containsAll(['member', 'Reader', 'Restricted']));
@@ -122,12 +126,12 @@ void main() {
     await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
     await store.setLocalRolePermission(
       roleId: role.roleId,
-      permission: 'files.read',
+      permission: 'platform.extensions.manage',
       effect: LocalPermissionEffect.allow,
     );
     await store.removeLocalRolePermission(
       roleId: role.roleId,
-      permission: 'files.read',
+      permission: 'platform.extensions.manage',
     );
     final renamed = await store.renameLocalRole(
       roleId: role.roleId,
@@ -152,7 +156,7 @@ void main() {
         throwsA(isA<StateError>()));
     await expectLater(store.setLocalRolePermission(
       roleId: ownerRole.roleId,
-      permission: 'records.read',
+      permission: 'platform.records.read',
       effect: LocalPermissionEffect.deny,
     ), throwsA(isA<StateError>()));
     final owner = (await store.listLocalUsers()).singleWhere((u) => u.role == 'OWNER');

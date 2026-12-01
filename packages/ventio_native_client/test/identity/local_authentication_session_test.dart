@@ -157,6 +157,115 @@ void main() {
     expect(identical(memberSession, ownerSession), isFalse);
   });
 
+  test('operation grants are live, deny wins, and unknown keys fail closed', () async {
+    await expectLater(
+      identity.requireLocalPermission('platform.records.read'),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_AUTH_REQUIRED',
+        ),
+      ),
+    );
+
+    await identity.authenticateLocalOwner(
+      username: 'workspace-owner',
+      password: _ownerPassword,
+    );
+    final reader = await identity.createLocalRole(name: 'Record Reader');
+    final deny = await identity.createLocalRole(name: 'Reader Denial');
+    await identity.assignLocalRole(userId: _memberId, roleId: reader.roleId);
+    final memberIdentity = newIdentity();
+    await memberIdentity.authenticateLocalUser(
+      username: 'Local.Member',
+      password: _memberPassword,
+    );
+    await expectLater(
+      memberIdentity.requireLocalPermission('platform.records.read'),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        ),
+      ),
+    );
+    await identity.setLocalRolePermission(
+      roleId: reader.roleId,
+      permission: 'platform.records.read',
+      effect: LocalPermissionEffect.allow,
+    );
+    await identity.setLocalRolePermission(
+      roleId: reader.roleId,
+      permission: 'platform.extensions.manage',
+      effect: LocalPermissionEffect.allow,
+    );
+    await expectLater(
+      identity.setLocalRolePermission(
+        roleId: reader.roleId,
+        permission: 'platform.records.export',
+        effect: LocalPermissionEffect.allow,
+      ),
+      throwsArgumentError,
+    );
+
+    await memberIdentity.requireLocalPermission('platform.records.read');
+    await expectLater(
+      memberIdentity.createLocalRole(name: 'Member Cannot Administer Roles'),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_OWNER_REQUIRED',
+        ),
+      ),
+    );
+
+    // A second store sees policy updates at the next operation without a
+    // session refresh or a role-resolution cache.
+    await identity.removeLocalRolePermission(
+      roleId: reader.roleId,
+      permission: 'platform.records.read',
+    );
+    await expectLater(
+      memberIdentity.requireLocalPermission('platform.records.read'),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        ),
+      ),
+    );
+
+    await identity.setLocalRolePermission(
+      roleId: reader.roleId,
+      permission: 'platform.records.read',
+      effect: LocalPermissionEffect.allow,
+    );
+    await identity.assignLocalRole(userId: _memberId, roleId: deny.roleId);
+    await identity.setLocalRolePermission(
+      roleId: deny.roleId,
+      permission: 'platform.records.read',
+      effect: LocalPermissionEffect.deny,
+    );
+    await expectLater(
+      memberIdentity.requireLocalPermission('platform.records.read'),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        ),
+      ),
+    );
+    await expectLater(
+      memberIdentity.requireLocalPermission('platform.records.export'),
+      throwsA(isA<ExtensionStoreException>()),
+    );
+  });
+
   test('wrong credentials preserve the existing session without extending it', () async {
     final ownerSession = await identity.authenticateLocalOwner(
       username: 'workspace-owner',
@@ -229,6 +338,16 @@ void main() {
     await identity.setLocalUserEnabled(userId: _memberId, enabled: false);
 
     expect(memberIdentity.authenticatedLocalSession, isNull);
+    await expectLater(
+      memberIdentity.requireLocalPermission('platform.records.read'),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_AUTH_REQUIRED',
+        ),
+      ),
+    );
     expect(
       await identity.authenticateLocalUser(
         username: 'Local.Member',

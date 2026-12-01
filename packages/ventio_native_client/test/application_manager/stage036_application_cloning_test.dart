@@ -67,6 +67,7 @@ void main() {
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: '${directory.path}${Platform.pathSeparator}extensions.sqlite3',
+      enforceLocalIdentity: false,
     );
     await store.installBundle(
       LocalApplicationTemplateCatalog.byId('inventory_starter').instantiate(

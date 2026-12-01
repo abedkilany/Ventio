@@ -19,7 +19,7 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
   });
 
   final LocalStoreTransactionBoundary _transactions;
-  final LocalIdentityStorePort _identity;
+  final LocalOperationAuthorizationPort _identity;
   final LocalSchemaReadPort _schema;
   final LocalRecordDataPort _records;
   final DateTime Function() _clock;
@@ -107,7 +107,7 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
     required String sourceDocType,
   }) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.records.read');
+    await _identity.requireLocalPermission('platform.records.read');
     return _transactions.withDatabaseExecutor((executor) async {
       final metadata = await _schema.loadActiveDocType(
         executor,
@@ -136,7 +136,7 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
     required RecordScope scope,
   }) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.records.read');
+    await _identity.requireLocalPermission('platform.records.read');
     scope.validate();
     final result = await _transactions.withDatabaseExecutor((executor) async {
       final source = await _relationshipEndpoint(
@@ -238,9 +238,13 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
     required RecordScope scope,
   }) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.records.update');
+    await _identity.requireLocalPermission('platform.records.update');
     scope.validate();
     await _transactions.runRetryingWrite((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.records.update',
+      );
       final relationship = await _loadRelationship(
         transaction,
         moduleId: moduleId,
@@ -338,9 +342,13 @@ class LocalRelationshipRepository implements LocalRelationshipPort {
     required RecordScope scope,
   }) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.records.update');
+    await _identity.requireLocalPermission('platform.records.update');
     scope.validate();
     await _transactions.runRetryingWrite((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.records.update',
+      );
       final relationship = await _loadRelationship(
         transaction,
         moduleId: moduleId,

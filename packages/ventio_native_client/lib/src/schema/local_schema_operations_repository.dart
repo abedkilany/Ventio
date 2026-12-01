@@ -22,7 +22,7 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
   });
 
   final LocalStoreTransactionBoundary _transactions;
-  final LocalIdentityStorePort _identity;
+  final LocalOperationAuthorizationPort _identity;
   final LocalSchemaRepository _schema;
   final LocalRecordDataPort _records;
   final LocalRelationshipPort _relationships;
@@ -32,7 +32,7 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
   @override
   Future<void> saveDocType(Map<String, dynamic> metadata) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.extensions.manage');
+    await _identity.requireLocalPermission('platform.extensions.manage');
     final input = jsonDecode(jsonEncode(metadata)) as Map<String, dynamic>;
     if (input.containsKey('customFields') && input['customFields'] is! List) {
       throw const ExtensionStoreException(
@@ -100,12 +100,18 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
     _schema.validateDefinition(definition);
     final now = _clock().toUtc().toIso8601String();
     await _transactions.runRetryingWrite(
-      (transaction) => _saveDocTypeInTransaction(
-        transaction,
-        input: input,
-        definition: definition,
-        now: now,
-      ),
+      (transaction) async {
+        await _identity.requireLocalPermissionWithin(
+          transaction,
+          'platform.extensions.manage',
+        );
+        await _saveDocTypeInTransaction(
+          transaction,
+          input: input,
+          definition: definition,
+          now: now,
+        );
+      },
     );
   }
 

@@ -34,7 +34,7 @@ class LocalApplicationLifecycleRepository {
   });
 
   final LocalStoreTransactionBoundary _transactions;
-  final LocalIdentityStorePort _identity;
+  final LocalOperationAuthorizationPort _identity;
   final LocalApplicationCatalogRepository _catalog;
   final LocalRecordDataPort _records;
   final LocalIdentityGenerationPort _identityIds;
@@ -46,8 +46,12 @@ class LocalApplicationLifecycleRepository {
 
   Future<void> activate(String moduleId) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.extensions.manage');
+    await _identity.requireLocalPermission('platform.extensions.manage');
     await _transactions.runRetryingWrite((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       final module = await transaction.query(
         localExtensionsTableName,
         where: 'module_id = ?',
@@ -114,8 +118,12 @@ class LocalApplicationLifecycleRepository {
 
   Future<void> disable(String moduleId) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.extensions.manage');
+    await _identity.requireLocalPermission('platform.extensions.manage');
     await _transactions.runRetryingWrite((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       final modules = await transaction.query(
         localExtensionsTableName,
         where: 'module_id = ?',
@@ -138,8 +146,12 @@ class LocalApplicationLifecycleRepository {
 
   Future<void> uninstall(String moduleId) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.extensions.manage');
+    await _identity.requireLocalPermission('platform.extensions.manage');
     await _transactions.runRetryingWrite((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       final modules = await transaction.query(
         localExtensionsTableName,
         where: 'module_id = ?',
@@ -167,7 +179,7 @@ class LocalApplicationLifecycleRepository {
     bool requireNewApplication = false,
   }) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.extensions.manage');
+    await _identity.requireLocalPermission('platform.extensions.manage');
     if (compareSemver(_platformApiVersion, bundle.manifest.minPlatformApi) <
         0) {
       throw const ExtensionStoreException(
@@ -188,6 +200,10 @@ class LocalApplicationLifecycleRepository {
     String? updateRecoveryId;
 
     await _transactions.runRetryingWrite((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       final modules = await transaction.query(
         localExtensionsTableName,
         where: 'module_id = ?',
@@ -570,8 +586,12 @@ class LocalApplicationLifecycleRepository {
     required String recoveryId,
   }) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.extensions.manage');
+    await _identity.requireLocalPermission('platform.extensions.manage');
     await _transactions.runRetryingWrite((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       final point = await getUpdateRecoveryPoint(
         moduleId,
         recoveryId: recoveryId,
@@ -695,7 +715,7 @@ class LocalApplicationLifecycleRepository {
     String moduleId,
   ) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.extensions.read');
+    await _identity.requireLocalPermission('platform.extensions.read');
     final rows = await _transactions.withDatabaseExecutor(
       (executor) => executor.query(
         localExtensionUpdateRecoveryTableName,
@@ -742,7 +762,7 @@ class LocalApplicationLifecycleRepository {
     String? recoveryId,
   }) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.extensions.manage');
+    await _identity.requireLocalPermission('platform.extensions.manage');
     final point = recoveryId == null
         ? await getLatestUpdateRecoveryPoint(moduleId)
         : await getUpdateRecoveryPoint(moduleId, recoveryId: recoveryId);

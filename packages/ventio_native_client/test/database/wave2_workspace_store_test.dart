@@ -469,6 +469,7 @@ void main() {
       var local = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: file,
+        enforceLocalIdentity: false,
       );
       try {
         await local.installBundle(original);
@@ -486,6 +487,7 @@ void main() {
         local = await LocalExtensionStore.open(
           factory: databaseFactoryFfi,
           path: file,
+          enforceLocalIdentity: false,
         );
         expect(
           canonicalJson((await local.readInstalledBundle(w2Module)).toJson()),
@@ -502,6 +504,7 @@ void main() {
       final local = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: '${root.path}/immutable.sqlite',
+        enforceLocalIdentity: false,
       );
       final original = ExtensionBundle.fromJson(w2BundleJson());
       try {
@@ -536,6 +539,7 @@ void main() {
       var local = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: file,
+        enforceLocalIdentity: false,
       );
       await local.installBundle(original);
       await local.activate(w2Module);
@@ -575,6 +579,7 @@ void main() {
       local = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: file,
+        enforceLocalIdentity: false,
       );
       expect(
         (await local.getExtension(w2Module))!.state,
@@ -618,6 +623,7 @@ void main() {
       local = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: file,
+        enforceLocalIdentity: false,
       );
       try {
         await expectLater(
