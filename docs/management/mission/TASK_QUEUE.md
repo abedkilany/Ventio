@@ -1,7 +1,7 @@
 # S013-CALCULATIONS — Task queue
 
-Last updated: 2026-12-01T19:23:22+02:00
-Remote report baseline: 9bf41b9 (origin/reports/s013-calculations)
+Last updated: 2026-12-01T19:35:46+02:00
+Remote report baseline: 645187a (origin/reports/s013-calculations)
 Implementation baseline: c247609dd029d188373ef69017de0ec9bf2dbcfb
 Coordinator branch/worktree: worker/s013-calculations — /workspace/Ventio-worktrees/coordinator
 
@@ -19,13 +19,13 @@ Coordinator branch/worktree: worker/s013-calculations — /workspace/Ventio-work
 | U0-ACL | Read-only security audit of protected expression inputs and runtime read masks | Contract freeze | P1 | Developer A | worker/s013-core — `/workspace/Ventio-worktrees/core` | Read-only Native ACL audit | d0ff309 / findings returned | DELIVERED | None | Core validation follow-up implemented below |
 | U1-A-ACL | Reject expression bindings to permission-protected fields and cover source tests | Contract permission boundary | P1 | Developer A | worker/s013-core — `/workspace/Ventio-worktrees/core` | `metadata.dart`; `test/all_tests.dart` | c89eeab / d9472d7; candidate merge d65ce04 | REVIEWED | None | Tests NOT_RUN; coordinator incidentally observed `git diff --check` on agent inspection |
 | U1-B-BUILDER | Author/edit expression-v1 with typed structured controls and round-trip validation | Reviewed Core API/Host guard | P1 | Developer B | worker/s013-native — `/workspace/Ventio-worktrees/native` | `application_builder/doctype_builder_page.dart`; `platform/localization/native_english_messages.dart`; `test/application_builder/extension_studio_test.dart` | d0ff309 / 3a476bb; candidate merge 118c117 | REVIEWED | None | Done; tests NOT_RUN |
-| U1-B-RUNTIME | Recompute derived values on generated-form changes; enforce local service create/update/partial-update behavior and mask update returns | Core API plus Builder contract | P1 | Developer B | worker/s013-native — `/workspace/Ventio-worktrees/native` | `application_runtime/dynamic_record_form_page.dart`, `records/local_record_repository.dart`, focused Native tests | 118c117 / pending | IN_PROGRESS | None | Merge candidate 118c117 into Native branch, then address form/persistence audit findings; tests NOT_RUN |
-| U2-I | Static source/diff review and candidate integration | U1-A, U1-B-MIG, U1-B | P2 | Coordinator | worker/s013-calculations — /workspace/Ventio-worktrees/coordinator | Candidate integration only | c247609 / pending | BLOCKED | Deliveries pending | Review then integrate only on candidate branch |
+| U1-B-RUNTIME | Recompute derived values on generated-form changes; enforce local service create/update/partial-update behavior and mask update returns | Core API plus Builder contract | P1 | Developer B | worker/s013-native — `/workspace/Ventio-worktrees/native` | `application_runtime/dynamic_record_form_page.dart`, `records/local_record_repository.dart`, focused Native tests | 118c117 / f900924; candidate merge dad1ea5 | REVIEWED | None | Done; tests NOT_RUN |
+| U2-I | Static source/diff review and candidate integration | U1-A, U1-B-MIG, U1-B | P2 | Coordinator | worker/s013-calculations — /workspace/Ventio-worktrees/coordinator | Candidate integration only | c247609 / dad1ea5 | DELIVERED | None | Candidate checkpoint pushed; proceed with final static source review and queue/report closeout; no main merge |
 
 ## Launch evidence
 
 - Coordinator assignment requested GPT-6 Luna / High by owner prompt on 2026-12-01. Effective runtime model/effort and UI selection evidence are not exposed: UNVERIFIED; no contradictory evidence observed.
-- Developer A `/root/developer_core`: spawn accepted with `model=gpt-6-luna`, `reasoning_effort=high`, `fork_turns=none`; effective runtime metadata UNVERIFIED. Read-only U0 done; now assigned U1-A.
-- Developer B `/root/developer_native`: spawn accepted with `model=gpt-6-luna`, `reasoning_effort=high`, `fork_turns=none`; effective runtime metadata UNVERIFIED. Read-only U0 done; now assigned U1-B-MIG only.
+- Developer A `/root/developer_core`: spawn accepted with `model=gpt-6-luna`, `reasoning_effort=high`, `fork_turns=none`; effective runtime metadata UNVERIFIED. Delivered Core implementation/tests and read-only Runtime/ACL audits.
+- Developer B `/root/developer_native`: spawn accepted with `model=gpt-6-luna`, `reasoning_effort=high`, `fork_turns=none`; effective runtime metadata UNVERIFIED. Delivered Native migration, schema/package, Builder, and runtime implementation/test-source tasks.
 - All worktrees are isolated and based on exact mission baseline c247609. Report checkout is based on report branch history; it contains reporting files only.
-- No tests executed or scheduled. Test source work in progress is NOT_RUN; no analyzer, format, build, workflow or Release execution.
+- No tests executed or scheduled. All authored test sources remain NOT_RUN; no analyzer, format, build, workflow or Release execution.
