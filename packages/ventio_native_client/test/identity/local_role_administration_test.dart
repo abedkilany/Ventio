@@ -177,6 +177,22 @@ void main() {
     await expectLater(store.createLocalRole(name: 'No owner'),
         throwsA(isA<ExtensionStoreException>()));
   });
+
+  test('permission resolution requires the authenticated owner session', () async {
+    final member = await _createMember(store);
+    store.signOutLocalOwner();
+
+    await expectLater(
+      store.resolveLocalUserPermissions(userId: member.userId),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_AUTH_REQUIRED',
+        ),
+      ),
+    );
+  });
 }
 
 Future<LocalUserSummary> _createOwner(LocalExtensionStore store) async {
