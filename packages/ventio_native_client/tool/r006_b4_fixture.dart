@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -27,33 +26,33 @@ const _scope = RecordScope(
 Map<String, dynamic> _docType(String moduleId) {
   final namespace = moduleId.replaceAll('.', '_');
   return {
-  'name': 'Item',
-  'moduleId': moduleId,
-  'schemaVersion': 1,
-  'kind': 'operational',
-  'label': 'B4 fixture item',
-  'labelKey': 'extension.$namespace.item.label',
-  'operations': ['read', 'create', 'update'],
-  'permissions': {
-    'read': 'extension.$namespace.item.read',
-    'create': 'extension.$namespace.item.create',
-    'update': 'extension.$namespace.item.update',
-  },
-  'fields': [
-    {
-      'name': 'label',
-      'type': 'text',
-      'required': true,
-      'maxLength': 100,
-      'label': 'Label',
-      'labelKey': 'extension.$namespace.item.field.label',
+    'name': 'Item',
+    'moduleId': moduleId,
+    'schemaVersion': 1,
+    'kind': 'operational',
+    'label': 'B4 fixture item',
+    'labelKey': 'extension.$namespace.item.label',
+    'operations': ['read', 'create', 'update'],
+    'permissions': {
+      'read': 'extension.$namespace.item.read',
+      'create': 'extension.$namespace.item.create',
+      'update': 'extension.$namespace.item.update',
     },
-  ],
-  'ui': {
-    'listColumns': ['label'],
-    'formFields': ['label'],
-    'detailFields': ['label'],
-  },
+    'fields': [
+      {
+        'name': 'label',
+        'type': 'text',
+        'required': true,
+        'maxLength': 100,
+        'label': 'Label',
+        'labelKey': 'extension.$namespace.item.field.label',
+      },
+    ],
+    'ui': {
+      'listColumns': ['label'],
+      'formFields': ['label'],
+      'detailFields': ['label'],
+    },
   };
 }
 
@@ -75,7 +74,9 @@ Future<Map<String, String>> _createWorkspace({
   final store = await LocalExtensionStore.open(
     factory: databaseFactoryFfiNoIsolate,
     path: p.join(support.path, 'ventio_extensions.sqlite3'),
-    enforceLocalIdentity: true,
+    // Fixture seeding must retain dormant Host pending state; production
+    // standalone Host-operation guards remain unchanged.
+    enforceLocalIdentity: false,
     singleInstance: false,
   );
   LocalRecordAttachmentService? attachments;
@@ -86,6 +87,13 @@ Future<Map<String, String>> _createWorkspace({
       username: username,
       password: _password,
     );
+    final session = await store.authenticateLocalOwner(
+      username: username,
+      password: _password,
+    );
+    if (session == null) {
+      throw StateError('The synthetic workspace owner could not authenticate.');
+    }
     await store.createExtension(
       moduleId: moduleId,
       displayName: 'R006 B4 fixture',
@@ -129,7 +137,9 @@ Future<Map<String, String>> _createWorkspace({
       );
       if (pendingRecord?.pendingCommandId != pendingCommandId ||
           pendingRecord?.authorityState != 'PENDING') {
-        throw StateError('The pending marker did not reach the S020 PENDING state.');
+        throw StateError(
+          'The pending marker did not reach the S020 PENDING state.',
+        );
       }
     }
     final attachmentRecord = await store.createRecord(
@@ -178,7 +188,9 @@ Future<Map<String, String>> _treeHashes(Directory root) async {
       throw StateError('A fixture tree contains a symbolic link.');
     }
     if (entity is Directory) continue;
-    if (entity is! File) throw StateError('A fixture tree contains a special file.');
+    if (entity is! File) {
+      throw StateError('A fixture tree contains a special file.');
+    }
     final relative = p.relative(entity.path, from: root.path);
     result[relative.replaceAll('\\', '/')] = await _sha256(entity);
   }
@@ -198,7 +210,9 @@ Future<void> _rejectReparsePoints(
   Directory root, {
   bool recursive = true,
 }) async {
-  if (!await root.exists()) throw StateError('A required fixture directory is missing.');
+  if (!await root.exists()) {
+    throw StateError('A required fixture directory is missing.');
+  }
   final scriptFile = File(
     p.join(
       Directory.systemTemp.path,
@@ -207,7 +221,8 @@ Future<void> _rejectReparsePoints(
   );
   await scriptFile.create(exclusive: true);
   try {
-    await scriptFile.writeAsString(r'''param([Parameter(Mandatory=$true)][string]$Root, [switch]$RootOnly)
+    await scriptFile.writeAsString(
+      r'''param([Parameter(Mandatory=$true)][string]$Root, [switch]$RootOnly)
 $pending = [System.Collections.Generic.Stack[string]]::new()
 $pending.Push($Root)
 while ($pending.Count -gt 0) {
@@ -221,7 +236,8 @@ while ($pending.Count -gt 0) {
   }
 }
 exit 0
-''');
+''',
+    );
     final arguments = [
       '-NoLogo',
       '-NoProfile',
@@ -261,17 +277,17 @@ Future<Directory> _validatedFixtureRoot(
   await _rejectReparsePoints(Directory.systemTemp, recursive: false);
   final leaf = p.basename(fullPath);
   if (_normalizedPath(p.dirname(fullPath)) != tempPath ||
-      !RegExp(
-        r'(?i)^Ventio-R006-B4-followup-[0-9a-f]{32}$',
-      ).hasMatch(leaf)) {
+      !RegExp(r'^ventio-r006-b4-followup-[0-9a-f]{32}$').hasMatch(leaf)) {
     throw StateError(
       'Fixture root must be a direct Ventio-R006-B4-followup-<guid> child of Windows TEMP.',
     );
   }
   if (mustExist != await root.exists()) {
-    throw StateError(mustExist
-        ? 'The selected disposable fixture root does not exist.'
-        : 'The selected disposable fixture root already exists.');
+    throw StateError(
+      mustExist
+          ? 'The selected disposable fixture root does not exist.'
+          : 'The selected disposable fixture root already exists.',
+    );
   }
   if (mustExist) {
     await _rejectReparsePoints(root);
@@ -296,7 +312,10 @@ Future<int> _protectedTargetBytes(Directory target) async {
   }
   final attachments = Directory(p.join(target.path, 'ventio_attachments'));
   if (await attachments.exists()) {
-    for (final entity in attachments.listSync(recursive: true, followLinks: false)) {
+    for (final entity in attachments.listSync(
+      recursive: true,
+      followLinks: false,
+    )) {
       if (entity is Link) throw StateError('Target contains a symbolic link.');
       if (entity is File) total += await entity.length();
       if (entity is! Link && entity is! File && entity is! Directory) {
@@ -323,7 +342,9 @@ Future<int> _backupPayloadBytes(Directory backup) async {
         entry['size'] is! int ||
         entry['path'] is! String ||
         entry['sha256'] is! String) {
-      throw const FormatException('Backup manifest contains a malformed file entry.');
+      throw const FormatException(
+        'Backup manifest contains a malformed file entry.',
+      );
     }
     final relative = entry['path']! as String;
     final size = entry['size']! as int;
@@ -332,23 +353,31 @@ Future<int> _backupPayloadBytes(Directory backup) async {
         p.posix.isAbsolute(relative) ||
         relative.contains('\\') ||
         relative.contains(':') ||
-        p.posix.split(relative).any((part) => part.isEmpty || part == '.' || part == '..') ||
+        p.posix
+            .split(relative)
+            .any((part) => part.isEmpty || part == '.' || part == '..') ||
         size < 0 ||
         !RegExp(r'^[0-9a-f]{64}$').hasMatch(digest) ||
         !seen.add(relative)) {
-      throw const FormatException('Backup manifest contains an unsafe or duplicate file.');
+      throw const FormatException(
+        'Backup manifest contains an unsafe or duplicate file.',
+      );
     }
     final dataPath = relative.substring('data/'.length);
     final file = File(
-      p.join(backup.path, 'data', ...p.posix.split(dataPath)),
+      p.joinAll([backup.path, 'data', ...p.posix.split(dataPath)]),
     );
     if (!p.isWithin(backup.path, file.path)) {
-      throw const FormatException('Backup manifest file escapes its backup root.');
+      throw const FormatException(
+        'Backup manifest file escapes its backup root.',
+      );
     }
     if (!await file.exists() ||
         await file.length() != size ||
         await _sha256(file) != digest) {
-      throw StateError('Synthetic backup entry failed its manifest hash: $relative.');
+      throw StateError(
+        'Synthetic backup entry failed its manifest hash: $relative.',
+      );
     }
     sawExtensionsDatabase |= dataPath == 'ventio_extensions.sqlite3';
     sawAttachmentsDatabase |=
@@ -356,7 +385,9 @@ Future<int> _backupPayloadBytes(Directory backup) async {
     total += size;
   }
   if (!sawExtensionsDatabase || !sawAttachmentsDatabase) {
-    throw const FormatException('Backup manifest omits a required workspace database.');
+    throw const FormatException(
+      'Backup manifest omits a required workspace database.',
+    );
   }
   return total;
 }
@@ -379,7 +410,9 @@ Future<Map<String, Object>> _currentSourceRevision({
   }
   final packageRoot = p.normalize(p.absolute(Directory.current.path));
   if (p.basename(packageRoot).toLowerCase() != 'ventio_native_client') {
-    throw StateError('Run the fixture helper from packages/ventio_native_client.');
+    throw StateError(
+      'Run the fixture helper from packages/ventio_native_client.',
+    );
   }
   final rootResult = await Process.run(
     'git',
@@ -398,7 +431,9 @@ Future<Map<String, Object>> _currentSourceRevision({
     p.join(repositoryRoot, 'packages', 'ventio_native_client'),
   );
   if (packageRoot.toLowerCase() != expectedPackageRoot.toLowerCase()) {
-    throw StateError('Fixture helper is outside the reviewed native-client checkout.');
+    throw StateError(
+      'Fixture helper is outside the reviewed native-client checkout.',
+    );
   }
   final revisionResult = await Process.run(
     'git',
@@ -409,7 +444,9 @@ Future<Map<String, Object>> _currentSourceRevision({
   );
   final revision = (revisionResult.stdout as String).trim();
   if (revisionResult.exitCode != 0 || revision != expectedRevision) {
-    throw StateError('Checkout HEAD does not match the reviewed source revision.');
+    throw StateError(
+      'Checkout HEAD does not match the reviewed source revision.',
+    );
   }
   final changedResult = await Process.run(
     'git',
@@ -426,7 +463,9 @@ Future<Map<String, Object>> _currentSourceRevision({
       .where((path) => path.isNotEmpty)
       .toSet();
   if (!changedPaths.every(_generatedWindowsPluginPaths.contains)) {
-    throw StateError('Checkout has changes outside generated Windows plugin files.');
+    throw StateError(
+      'Checkout has changes outside generated Windows plugin files.',
+    );
   }
   final untrackedResult = await Process.run(
     'git',
@@ -459,7 +498,9 @@ Future<Map<String, Object>> _currentSourceRevision({
     }
     final diffSha = await _sha256(diffFile);
     if (diffSha != expectedGeneratedDiffSha256.toLowerCase()) {
-      throw StateError('Generated-file diff does not match Lead-reviewed evidence.');
+      throw StateError(
+        'Generated-file diff does not match Lead-reviewed evidence.',
+      );
     }
   } finally {
     if (await diffFile.exists()) await diffFile.delete();
@@ -490,7 +531,9 @@ Future<Map<String, dynamic>> _readManifest(Directory root) async {
   _requiredString(decoded, 'generatedDiffSha256');
   final diffPaths = decoded['generatedDiffPaths'];
   if (diffPaths is! List || diffPaths.any((path) => path is! String)) {
-    throw const FormatException('Fixture generated-file provenance is malformed.');
+    throw const FormatException(
+      'Fixture generated-file provenance is malformed.',
+    );
   }
   final backupFiles = decoded['backupFiles'];
   if (backupFiles is! Map<String, dynamic> || backupFiles.isEmpty) {
@@ -500,10 +543,14 @@ Future<Map<String, dynamic>> _readManifest(Directory root) async {
     if (p.posix.isAbsolute(entry.key) ||
         entry.key.contains('\\') ||
         entry.key.contains(':') ||
-        p.posix.split(entry.key).any((part) => part.isEmpty || part == '.' || part == '..') ||
+        p.posix
+            .split(entry.key)
+            .any((part) => part.isEmpty || part == '.' || part == '..') ||
         entry.value is! String ||
         !RegExp(r'^[0-9a-f]{64}$').hasMatch(entry.value as String)) {
-      throw const FormatException('Fixture backup-file manifest contains an unsafe entry.');
+      throw const FormatException(
+        'Fixture backup-file manifest contains an unsafe entry.',
+      );
     }
   }
   return decoded;
@@ -518,12 +565,12 @@ Directory _backupDirectory(Directory root, Map<String, dynamic> expected) {
       backupLeaf == '..') {
     throw StateError('Manifest backup name is not a single path segment.');
   }
-  final backup = Directory(
-    p.join(backupRoot.path, backupLeaf),
-  );
+  final backup = Directory(p.join(backupRoot.path, backupLeaf));
   if (_normalizedPath(p.dirname(backup.path)) !=
       _normalizedPath(backupRoot.path)) {
-    throw StateError('Manifest backup path escapes the fixture Backups directory.');
+    throw StateError(
+      'Manifest backup path escapes the fixture Backups directory.',
+    );
   }
   return backup;
 }
@@ -540,7 +587,9 @@ Future<void> _requireCurrentManifestRevision(
   final expectedPaths = expected['generatedDiffPaths'];
   if (expectedPaths is! List ||
       jsonEncode(expectedPaths) != jsonEncode(checkout['changedPaths'])) {
-    throw StateError('Generated plugin file list differs from fixture provenance.');
+    throw StateError(
+      'Generated plugin file list differs from fixture provenance.',
+    );
   }
 }
 
@@ -549,7 +598,8 @@ Future<void> _prepare(
   String expectedRevision,
   String expectedGeneratedDiffSha256,
 ) async {
-  if (!Platform.isWindows || !Platform.version.toLowerCase().contains('windows_x64')) {
+  if (!Platform.isWindows ||
+      !Platform.version.toLowerCase().contains('windows_x64')) {
     throw UnsupportedError('Fixture preparation requires actual Windows x64.');
   }
   root = await _validatedFixtureRoot(root.path, mustExist: false);
@@ -602,13 +652,15 @@ Future<void> _prepare(
       factory: databaseFactoryFfiNoIsolate,
       root: Directory(p.join(source.path, 'ventio_attachments')),
     );
-    backup = (await LocalWorkspaceBackupService(
-      factory: databaseFactoryFfiNoIsolate,
-    ).create(
-      records: sourceStore,
-      attachments: sourceAttachments!,
-      destinationParent: backups,
-    )).directory;
+    backup =
+        (await LocalWorkspaceBackupService(
+              factory: databaseFactoryFfiNoIsolate,
+            ).create(
+              records: sourceStore,
+              attachments: sourceAttachments,
+              destinationParent: backups,
+            ))
+            .directory;
   } finally {
     try {
       await sourceAttachments?.close();
@@ -633,11 +685,18 @@ Future<void> _prepare(
   );
   await _rejectReparsePoints(root);
   final specPath = p.normalize(
-    p.join(Directory.current.path, '..', '..', 'spec/v1.2/examples/create_maintenance_command.json'),
+    p.join(
+      Directory.current.path,
+      '..',
+      '..',
+      'spec/v1.2/examples/create_maintenance_command.json',
+    ),
   );
   final commandJson = jsonDecode(await File(specPath).readAsString());
   if (commandJson is! Map<String, dynamic>) {
-    throw const FormatException('The synthetic command contract example is invalid.');
+    throw const FormatException(
+      'The synthetic command contract example is invalid.',
+    );
   }
   final command = CommandEnvelope.fromJson(commandJson);
   final queuePath = p.join(target.path, 'ventio_native_client.sqlite3');
@@ -697,7 +756,9 @@ Future<void> _prepare(
       !await File(
         p.join(recoveryTarget.path, '.ventio-restore-journal.json'),
       ).exists()) {
-    throw StateError('Could not prepare the disposable interrupted-recovery fixture.');
+    throw StateError(
+      'Could not prepare the disposable interrupted-recovery fixture.',
+    );
   }
 
   final expectedQueueSha = await _sha256(File(queuePath));
@@ -768,7 +829,9 @@ Future<Map<String, String>> _identity(Directory support) async {
       LEFT JOIN local_users u ON u.user_id = w.owner_user_id
       WHERE w.singleton = 1
     ''');
-    if (rows.length != 1) throw StateError('Expected exactly one local workspace identity.');
+    if (rows.length != 1) {
+      throw StateError('Expected exactly one local workspace identity.');
+    }
     return {
       'workspaceId': rows.single['workspace_id']! as String,
       'ownerUserId': rows.single['owner_user_id']! as String,
@@ -815,7 +878,9 @@ Future<bool> _hasRestoreResidue(Directory support) async {
     final name = p.basename(entity.path);
     if (name == '.ventio-restore-journal.json' ||
         name == '.ventio-restore-journal.json.tmp' ||
-        RegExp(r'^\.restore-(stage|rollback|committed)-[0-9a-f]{24}$').hasMatch(name)) {
+        RegExp(
+          r'^\.restore-(stage|rollback|committed)-[0-9a-f]{24}$',
+        ).hasMatch(name)) {
       return true;
     }
   }
@@ -833,11 +898,15 @@ Future<void> _verifyRestored(Directory root) async {
   if (sourceIdentity['workspaceId'] != targetIdentity['workspaceId'] ||
       sourceIdentity['ownerUserId'] != targetIdentity['ownerUserId'] ||
       targetIdentity['localUserId'] != targetIdentity['ownerUserId']) {
-    throw StateError('Restored identity or owner reconfiguration did not preserve the original IDs.');
+    throw StateError(
+      'Restored identity or owner reconfiguration did not preserve the original IDs.',
+    );
   }
   if (await _logicalWorkspaceSnapshot(source) !=
       await _logicalWorkspaceSnapshot(target)) {
-    throw StateError('Restored workspace logical tables differ from the closed source.');
+    throw StateError(
+      'Restored workspace logical tables differ from the closed source.',
+    );
   }
   final backupManifestFile = File(p.join(backup.path, 'manifest.json'));
   if (await _sha256(backupManifestFile) != expected['backupManifestSha256']) {
@@ -847,14 +916,18 @@ Future<void> _verifyRestored(Directory root) async {
   if (jsonEncode(backupTree) != jsonEncode(expected['backupFiles'])) {
     throw StateError('The preserved synthetic backup files changed.');
   }
-  final decodedBackupManifest = jsonDecode(await backupManifestFile.readAsString());
+  final decodedBackupManifest = jsonDecode(
+    await backupManifestFile.readAsString(),
+  );
   if (decodedBackupManifest is! Map<String, dynamic> ||
       decodedBackupManifest['files'] is! List) {
     throw const FormatException('The verified backup manifest is malformed.');
   }
   final manifestFiles = decodedBackupManifest['files'] as List;
   if (manifestFiles.isEmpty) {
-    throw const FormatException('Backup manifest has no workspace file entries.');
+    throw const FormatException(
+      'Backup manifest has no workspace file entries.',
+    );
   }
   final seenPaths = <String>{};
   var sawExtensionsDatabase = false;
@@ -874,17 +947,23 @@ Future<void> _verifyRestored(Directory root) async {
         p.posix.isAbsolute(relative) ||
         relative.contains('\\') ||
         relative.contains(':') ||
-        p.posix.split(relative).any((part) => part.isEmpty || part == '.' || part == '..') ||
+        p.posix
+            .split(relative)
+            .any((part) => part.isEmpty || part == '.' || part == '..') ||
         !RegExp(r'^[0-9a-f]{64}$').hasMatch(digest) ||
         !seenPaths.add(relative)) {
-      throw const FormatException('Backup manifest contains an unsafe or duplicate entry.');
+      throw const FormatException(
+        'Backup manifest contains an unsafe or duplicate entry.',
+      );
     }
     final targetRelative = relative.substring('data/'.length);
     final backupFile = File(
-      p.join(backup.path, 'data', ...p.posix.split(targetRelative)),
+      p.joinAll([backup.path, 'data', ...p.posix.split(targetRelative)]),
     );
     if (!p.isWithin(backup.path, backupFile.path)) {
-      throw const FormatException('Backup manifest entry escapes the backup directory.');
+      throw const FormatException(
+        'Backup manifest entry escapes the backup directory.',
+      );
     }
     if (!await backupFile.exists() ||
         await backupFile.length() != size ||
@@ -899,19 +978,25 @@ Future<void> _verifyRestored(Directory root) async {
       sawAttachmentsDatabase = true;
     }
     final targetFile = File(
-      p.join(target.path, ...p.posix.split(targetRelative)),
+      p.joinAll([target.path, ...p.posix.split(targetRelative)]),
     );
     if (!p.isWithin(target.path, targetFile.path)) {
-      throw const FormatException('Backup manifest entry escapes the target workspace.');
+      throw const FormatException(
+        'Backup manifest entry escapes the target workspace.',
+      );
     }
     if (!await targetFile.exists() ||
         await targetFile.length() != size ||
         await _sha256(targetFile) != digest) {
-      throw StateError('Restored file hash differs from backup manifest: $targetRelative.');
+      throw StateError(
+        'Restored file hash differs from backup manifest: $targetRelative.',
+      );
     }
   }
   if (!sawExtensionsDatabase || !sawAttachmentsDatabase) {
-    throw const FormatException('Backup manifest omits a required workspace database.');
+    throw const FormatException(
+      'Backup manifest omits a required workspace database.',
+    );
   }
   final db = await _openReadOnly(
     File(p.join(target.path, 'ventio_extensions.sqlite3')),
@@ -924,7 +1009,9 @@ Future<void> _verifyRestored(Directory root) async {
     if (records.length != 1 ||
         records.single['pending_command_id'] != expected['pendingCommandId'] ||
         records.single['authority_state'] != 'PENDING') {
-      throw StateError('The synthetic pending record marker did not survive restore.');
+      throw StateError(
+        'The synthetic pending record marker did not survive restore.',
+      );
     }
   } finally {
     await db.close();
@@ -932,13 +1019,20 @@ Future<void> _verifyRestored(Directory root) async {
   final queueFile = File(p.join(target.path, 'ventio_native_client.sqlite3'));
   if (!await queueFile.exists() ||
       await _sha256(queueFile) != expected['queueSha256BeforeRestore']) {
-    throw StateError('The durable command queue changed during standalone restore.');
+    throw StateError(
+      'The durable command queue changed during standalone restore.',
+    );
   }
   final queueDb = await _openReadOnly(queueFile);
   try {
     final rows = await queueDb.query(
       'local_commands',
-      columns: const ['command_id', 'host_status', 'attempt_count', 'host_receipt_json'],
+      columns: const [
+        'command_id',
+        'host_status',
+        'attempt_count',
+        'host_receipt_json',
+      ],
       where: 'command_id = ?',
       whereArgs: [expected['queueCommandId']],
     );
@@ -946,7 +1040,9 @@ Future<void> _verifyRestored(Directory root) async {
         rows.single['host_status'] != 'PENDING' ||
         rows.single['attempt_count'] != 1 ||
         rows.single['host_receipt_json'] != null) {
-      throw StateError('The synthetic durable command is not unchanged and pending.');
+      throw StateError(
+        'The synthetic durable command is not unchanged and pending.',
+      );
     }
   } finally {
     await queueDb.close();
@@ -954,17 +1050,19 @@ Future<void> _verifyRestored(Directory root) async {
   if (await _hasRestoreResidue(target)) {
     throw StateError('Successful restore left journal/stage/rollback residue.');
   }
-  stdout.writeln(jsonEncode({
-    'status': 'PASS_RESTORE_POSTCHECK',
-    'workspaceAndOwnerIdsPreserved': true,
-    'ownerReconfiguredUnderSameUserId': true,
-    'backupPayloadHashesMatchTarget': true,
-    'extensionDatabasePhysicalHashCompared': false,
-    'extensionDatabaseLogicalTablesMatch': true,
-    'pendingMarkerPreserved': true,
-    'validDurableQueueHashAndPendingEntryPreserved': true,
-    'restoreResidueAbsent': true,
-  }));
+  stdout.writeln(
+    jsonEncode({
+      'status': 'PASS_RESTORE_POSTCHECK',
+      'workspaceAndOwnerIdsPreserved': true,
+      'ownerReconfiguredUnderSameUserId': true,
+      'backupPayloadHashesMatchTarget': true,
+      'extensionDatabasePhysicalHashCompared': false,
+      'extensionDatabaseLogicalTablesMatch': true,
+      'pendingMarkerPreserved': true,
+      'validDurableQueueHashAndPendingEntryPreserved': true,
+      'restoreResidueAbsent': true,
+    }),
+  );
 }
 
 Future<void> _verifyRecovered(Directory root) async {
@@ -973,9 +1071,13 @@ Future<void> _verifyRecovered(Directory root) async {
   final recoveryTarget = Directory(p.join(root.path, 'RecoveryTarget'));
   final identity = await _identity(recoveryTarget);
   final recovery = expected['recoveryBeforeFiles'] as Map<String, dynamic>;
-  final extensions = File(p.join(recoveryTarget.path, 'ventio_extensions.sqlite3'));
+  final extensions = File(
+    p.join(recoveryTarget.path, 'ventio_extensions.sqlite3'),
+  );
   if (await _sha256(extensions) != recovery['extensionsDatabaseSha256']) {
-    throw StateError('Interrupted startup did not restore the prior workspace database bytes.');
+    throw StateError(
+      'Interrupted startup did not restore the prior workspace database bytes.',
+    );
   }
   final attachments = await _treeHashes(
     Directory(p.join(recoveryTarget.path, 'ventio_attachments')),
@@ -984,22 +1086,31 @@ Future<void> _verifyRecovered(Directory root) async {
     recovery['attachmentTreeSha256'] as Map,
   );
   if (jsonEncode(attachments) != jsonEncode(expectedAttachments)) {
-    throw StateError('Interrupted startup did not restore prior attachment bytes.');
+    throw StateError(
+      'Interrupted startup did not restore prior attachment bytes.',
+    );
   }
-  final priorIdentity = expected['recoveryBeforeInterruption'] as Map<String, dynamic>;
+  final priorIdentity =
+      expected['recoveryBeforeInterruption'] as Map<String, dynamic>;
   if (identity['workspaceId'] != priorIdentity['workspaceId'] ||
       identity['ownerUserId'] != priorIdentity['ownerUserId']) {
-    throw StateError('Interrupted startup recovered different workspace identity.');
+    throw StateError(
+      'Interrupted startup recovered different workspace identity.',
+    );
   }
   if (await _hasRestoreResidue(recoveryTarget)) {
-    throw StateError('Interrupted startup left journal/stage/rollback residue.');
+    throw StateError(
+      'Interrupted startup left journal/stage/rollback residue.',
+    );
   }
-  stdout.writeln(jsonEncode({
-    'status': 'PASS_RECOVERY_POSTCHECK',
-    'priorWorkspaceAndAttachmentBytesRecovered': true,
-    'priorWorkspaceAndOwnerIdsPreserved': true,
-    'recoveryResidueAbsent': true,
-  }));
+  stdout.writeln(
+    jsonEncode({
+      'status': 'PASS_RECOVERY_POSTCHECK',
+      'priorWorkspaceAndAttachmentBytesRecovered': true,
+      'priorWorkspaceAndOwnerIdsPreserved': true,
+      'recoveryResidueAbsent': true,
+    }),
+  );
 }
 
 Future<void> main(List<String> args) async {
@@ -1016,11 +1127,7 @@ Future<void> main(List<String> args) async {
   try {
     switch (args[0]) {
       case 'prepare':
-        await _prepare(
-          Directory(args[1]),
-          args[2],
-          args[3],
-        );
+        await _prepare(Directory(args[1]), args[2], args[3]);
         return;
       case 'verify-restored':
         final root = await _validatedFixtureRoot(args[1], mustExist: true);
@@ -1035,7 +1142,9 @@ Future<void> main(List<String> args) async {
         exitCode = 64;
     }
   } on Object catch (error) {
-    stderr.writeln('Fixture operation failed (${error.runtimeType}); no pass was recorded.');
+    stderr.writeln(
+      'Fixture operation failed (${error.runtimeType}); no pass was recorded.',
+    );
     exitCode = 1;
   }
 }

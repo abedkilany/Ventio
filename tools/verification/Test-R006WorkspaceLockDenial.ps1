@@ -181,9 +181,11 @@ function Get-WorkspaceSnapshotJson {
             $relative -eq '.ventio-workspace.lock') { continue }
         $snapshot[$relative] = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
     }
-    if (-not $snapshot.Contains('ventio_extensions.sqlite3') -or
-        -not $snapshot.Contains('ventio_native_client.sqlite3')) {
-        throw 'Ready workspace snapshot is missing an expected local database.'
+    if (-not $snapshot.Contains('ventio_extensions.sqlite3')) {
+        throw 'Ready workspace snapshot is missing the local extensions database.'
+    }
+    if ($snapshot.Contains('ventio_native_client.sqlite3')) {
+        throw 'Standalone startup unexpectedly created the durable Host command queue.'
     }
     return (ConvertTo-Json -InputObject $snapshot -Compress)
 }
@@ -197,15 +199,18 @@ function Get-BackupSnapshotJson {
     return (ConvertTo-Json -InputObject $snapshot -Compress)
 }
 
-function Test-ReadyTrace([string]$TracePath) {
+function Test-StartupTrace([string]$TracePath) {
     if (-not (Test-Path -LiteralPath $TracePath -PathType Leaf)) { return $false }
+    $events = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($line in Get-Content -LiteralPath $TracePath) {
         try {
-            if ((ConvertFrom-Json -InputObject $line).workflow -eq 'app.main_ui.ready') { return $true }
+            $eventName = (ConvertFrom-Json -InputObject $line).workflow
+            if ($eventName -is [string]) { [void]$events.Add($eventName) }
         }
         catch { }
     }
-    return $false
+    return ($events.Contains('startup.workspace_lock.acquired') -and
+        $events.Contains('app.main_ui.ready'))
 }
 
 function Wait-VentioReady($Run, [int]$TimeoutSeconds) {
@@ -215,7 +220,7 @@ function Wait-VentioReady($Run, [int]$TimeoutSeconds) {
     while ([DateTimeOffset]::Now -lt $deadline) {
         $Run.Process.Refresh()
         if ($Run.Process.HasExited) { throw 'Ventio exited before reaching the reviewed startup-ready trace.' }
-        if ((Test-ReadyTrace $Run.TracePath) -and $Run.Process.MainWindowHandle -ne [IntPtr]::Zero) {
+        if ((Test-StartupTrace $Run.TracePath) -and $Run.Process.MainWindowHandle -ne [IntPtr]::Zero) {
             $snapshot = Get-WorkspaceSnapshotJson
             if ($snapshot -eq $lastSnapshot) { $stableCount++ } else { $lastSnapshot = $snapshot; $stableCount = 1 }
             if ($stableCount -ge 3) { return $snapshot }

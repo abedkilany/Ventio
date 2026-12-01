@@ -57,11 +57,16 @@ class LocalApplicationComposition {
     final workspaceLock = await lockFile.open(mode: FileMode.append);
     _workspaceProcessLock = workspaceLock;
     try {
-      await workspaceLock.lock(FileLock.exclusive);
+      final retainedLock = _workspaceProcessLock;
+      if (retainedLock == null) {
+        throw StateError('The workspace process lock was not retained.');
+      }
+      await retainedLock.lock(FileLock.exclusive);
     } on Object catch (error, stackTrace) {
+      final failedLock = _workspaceProcessLock;
       _workspaceProcessLock = null;
       try {
-        await workspaceLock.close().timeout(const Duration(seconds: 2));
+        await failedLock?.close().timeout(const Duration(seconds: 2));
       } on Object {
         // The original lock error remains authoritative. Startup will exit
         // after a bounded best-effort close if the handle cannot be released.
