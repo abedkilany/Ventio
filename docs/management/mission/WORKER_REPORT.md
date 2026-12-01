@@ -1,9 +1,9 @@
 # R006 worker report
 
 - Mission ID / worker: R006 — integrated refactor acceptance / Codex worker
-- Last update: 2026-12-01T14:02:55+02:00
+- Last update: 2026-12-01T14:05:00+02:00
 - Status: ACTIVE
-- Current unit / next action: D-004 acknowledged. Correct only the evidenced B3 temporary-path fixture and perform one B3 retest on the new repair SHA. B1/full-regression remains on HOLD until explicit Lead RESUME; do not repeat B2. B4 remains blocked on an actual Windows desktop/process environment.
+- Current unit / next action: B3 fixture correction pushed as `7618283638c15874e1ef0db7941101f13db3409c`; the single authorized B3 retest `46642668415` is running. Collect its result and artifact, update WRMP; B1/full-regression remains on HOLD and B2 is not repeated.
 - Baseline / work branch / local SHA / remote SHA: frozen candidate `lead/refactoring-r006-candidate` = 82980c3ad62757fd4a16adc04d9993970c5a3d5b / repair branch `lead/refactoring-r006-repairs` = 299d92ad24d2c8e452c2ffc9d66d71c104c2bc1a
 - Latest report head observed: 78ee0d6d66368b2e3557849f96389d298c5c0e5e
 - Verification: Linux Flutter 3.44.1 / Dart 3.12.1 focused files passed 101/101 and 11/11; analyzer and format pass after repair. Windows B1 46637505190 blocked by SQLite DLL checksum and PDFium CMake; B2 final 46638414916 passed 1/1; B3 final 46639155518 failed runtime 0/1/0 with exception detail unavailable. B4 remains blocked pending actual Windows desktop/process evidence.
@@ -133,3 +133,9 @@ Initial B1/B2/B3 run IDs: 46626197543, 46627466528, 46626246789; artifacts 15476
 ## D-004 focused B3 correction (in progress)
 
 - D-004 read from the report branch at 2026-12-01T14:02:55+02:00. Artifact `15484381922`, run `46639155518`, established `PathNotFoundException` when the test attempted to create hardcoded `V:\TestData`, before authentication/business assertions. Source inspection confirms the runner clears `VENTIO_APP_SUPPORT_DIRECTORY`, which the test requires. Applying only the authorized test-fixture and B3-specific runner correction on `lead/refactoring-r006-repairs`; B1 remains on HOLD, B2 PASS evidence is preserved, and no B2 rerun is planned.
+
+
+## D-004 B3 retest dispatch (in progress)
+
+- Repair commit `7618283638c15874e1ef0db7941101f13db3409c` is pushed to `lead/refactoring-r006-repairs`. Changed only `packages/ventio_native_client/integration_test/application_builder/s010_s014_authenticated_numbering_windows_test.dart` and `tools/verification/Invoke-LocalWindowsVerification.ps1`. The test now anchors disposable fixture data to `Directory.systemTemp` (the runner’s unique TEMP/TMP root), validates normalized absolute containment and a nonexistent uniquely prefixed support path, and retains scoped cleanup and all product/authentication/numbering/relationship checks. The runner supplies a newly generated B3-only support path after its environment clearing and validates it remains under its unique run root. Changed Dart file format check passed (1 file, 0 changed); `git diff --check` passed. No PowerShell parser was available in this Linux environment.
+- Checked Actions for exact new SHA before dispatch: no runs existed. Dispatched only B3 `test-file` (`integration_test/application_builder/s010_s014_authenticated_numbering_windows_test.dart`): run [46642668415](https://github.com/abedkilany/Ventio/actions/runs/46642668415), SHA `7618283638c15874e1ef0db7941101f13db3409c`, job `142625647917`; currently running. B2 PASS `46638414916` remains preserved and not repeated. B1/full-regression remains on HOLD. No Release or main merge.
