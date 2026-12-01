@@ -1,6 +1,6 @@
 # Stage 039 — Authentication and sessions
 
-**Status:** S039 implementation and assertions written; NOT_RUN pending Coordinator's authorized Windows Actions checks. S038 implementation is delivered/integrated but its focused verification is pending; the final integrated S039 authentication assertions must be repeated after S040 completes its vetted password-verifier contract. **Implementation base:** `b7c0303eb98fc3f8a964675018a6aa7b78f1e42a` / tree `cd9ab8625a7fcb04e4d4dcb1a0b03f9f0387aa21`. **L-008 checkpoint:** `5338bc0a570fd0b72f123168a4e985e4a1438b17` adds the current-owner guard to permission-policy resolution; no verification was run. **Map updated:** 2026-12-02T00:11:24+02:00.
+**Status:** S039 implementation and mandatory assertions are integrated in `worker/vads-wave-01`; all verification is NOT_RUN under D-005. **Implementation base:** `852b112397b5278378e0e53a8451b7ae5422f971` / tree `e0cf9f9ba379e10d9bb6321765b5ac17d4f4ea37`. **Worker delivery:** `d8d116c9b254db2f79da74f0e091721fffafa3a` plus identity-interest cleanup repair `a550714f0f0fef986d45639eecf33074b9f2b551`. **L-008 checkpoint:** `5338bc0a570fd0b72f123168a4e985e4a1438b17` adds the current-owner guard to permission-policy resolution; no verification was run. The final integrated S039 assertions remain part of the single end-of-wave gate after S040's verifier contract is implemented. **Map updated:** 2026-12-02.
 
 ## Roadmap trace
 
@@ -45,23 +45,23 @@ The S039 assertions are written in `packages/ventio_native_client/test/identity/
 
 S037 deliberately keeps non-owner accounts unavailable through the public store boundary. S038 establishes durable roles and assignments but does not enable non-owner authentication. The internal `LocalIdentityRepository.authenticateLocalUser` verification boundary is absent from `LocalIdentityStorePort`, `LocalExtensionStore`, and application/UI composition; do not expose it there before S037–S045 pass. A repository holds one active session; a successful verified sign-in replaces only that repository's session, while another store's current session remains isolated. Failed credentials neither create, replace, nor refresh an existing session. UTC idle expiry is 30 minutes and absolute expiry is 12 hours; a clock reversal expires the session. These checks run at every repository-backed authenticated local boundary. Logout/lock invalidates the private token immediately, a late verifier completion cannot restore it, and disabling a user invalidates matching sessions across open repositories for that workspace. Reopen has no session state and requires fresh verified credentials. S040 is a required integrated recheck because S039 must consume its vetted verifier contract. Preserve dormant Host identity, role, pairing, and synchronization behavior; this S039 path adds no Host transport.
 
-## Future smallest Windows selectors
+## End-of-wave selector inventory (NOT_RUN)
 
 The current manual workflow is `.github/workflows/windows-cloud-verification.yml`; its selector script is `tools/verification/Invoke-LocalWindowsVerification.ps1`. For focused tests, the workflow supports `operation=test-file` and `operation=single-test`, with `test_path` relative to `packages/ventio_native_client` and `test_name` as a plain test name.
 
-The smallest current S039 selector is one `test-file` dispatch on the exact delivered candidate:
+The S039 test file is included in the consolidated end-of-wave batch after all 20 stage implementations and mandatory tests are reviewed. D-005 prohibits dispatch or local execution during development. The selector below is an inventory item only; it is not authorization to run it now:
 
 ```powershell
 gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01-s039 -f operation=test-file -f test_path=test/identity/local_authentication_session_test.dart
 ```
 
-If a single assertion needs diagnosis, use `single-test` on that same path with its exact committed test title. Preserve the current S037 prerequisite regression with `test_path=test/identity/local_user_administration_test.dart` if the coordinator's review finds S037 auth interaction changed. The S038 role test path must be confirmed from its delivery before selection.
+If a single assertion fails in the authorized consolidated batch, use `single-test` on that same path with its exact committed test title. Preserve S037 and S038 coverage in the consolidated batch where affected by integrated identity changes.
 
-After S040 completes, the coordinator should run the smallest relevant final integrated set: S037 identity file, the delivered S038 role file, the delivered S039 authentication/session file, and the S040 verifier file or other directly affected verifier assertions. Use the exact tested candidate ref and record run ID, SHA/tree, status, exit/counts, and available artifact/log evidence. These are future selector recommendations only; no selector was dispatched from this assignment.
+After all 20 stages are delivered, Lead review releases one deduplicated comprehensive batch. Include the S037 identity file, delivered S038 role file, S039 authentication/session file, S040 verifier assertions, and other required roadmap checks on the pinned candidate. Record run ID, SHA/tree, status, exit/counts, and available artifact/log evidence. Following any fix, rerun only failed or directly affected assertions; never repeat the comprehensive batch without separate Owner authorization.
 
 ## Blockers and limits
 
 - S038 implementation is integrated but its focused verification is pending. S039 implementation now consumes that schema/identity contract; S039 is not internally accepted while prerequisite evidence and its own authorized selectors remain pending.
-- The final integrated S039 run remains pending S040's vetted verifier contract and authorized coordinator verification.
+- S040's vetted verifier contract and implementation remain outstanding; D-005 suspends all execution until the end-of-wave gate.
 - L-008's owner-session permission-resolution boundary is present, while the separate S038 role-admin regression remains with its assigned worker. S040's vetted password-verifier contract and integrated S037–S040 recheck remain outstanding.
 - S037 tests and existing Host session tests do not prove the full S039 minimum test set. Current evidence is source/test inventory only; there is no S039 passing evidence, no stage internal pass, and no central acceptance claim.
