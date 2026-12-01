@@ -4,10 +4,10 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "D-006 — S041 integration withheld pending mandatory service-boundary tests",
-  "updated_at": "2026-12-02T01:50:21+02:00",
+  "updated_at": "2026-12-02T01:53:51+02:00",
   "active_stage": "041",
-  "active_task": "S041 focused operation-level test-source follow-up. Current worker implementation source was reviewed but not integrated because actual member CRUD/package lifecycle and denied-write side-effect assertions are missing.",
-  "next_action": "Complete the six-key CRUD/lifecycle direct-boundary test source, including denied-write unchanged-state assertions and honest delete coverage; then re-review/integrate.",
+  "active_task": "S041 actual operation-boundary test source. L-012 authorizes a narrow internal record-deletion repository extraction so the real member delete transaction can be tested without public auth/injection seams.",
+  "next_action": "Deliver the authorized deletion repository/store delegation plus actual CRUD/lifecycle/delete assertions and trace, preserving all existing delete behavior; no verification.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -6210,8 +6210,8 @@
       "stage": "041",
       "title": "S041 operation-boundary role matrix test source pending",
       "status": "OPEN",
-      "detail": "Independent review found the current S041 test source covers policy resolution and anonymous list/create only, not actual member CRUD/package lifecycle service calls or denied-write unchanged-state assertions required by MAT01/MAT02/AUTHZ02. Test-only follow-up is active; no verification under D-005.",
-      "evidence": "Worker commit 5e5ad9b; W01-S041-OPERATION-TESTS active at 70c25a6576e82e27f62187e019f866d62438362b; integrated candidate 71a0325ad2172518e2b1cd53b0e3846ff2018055"
+      "detail": "Actual member CRUD/package lifecycle/direct-service and denied-write side-effect test source remains missing. L-012 authorizes a narrow internal record-deletion repository extraction to test delete safely without public auth/injection seams. Focused follow-up active; no verification under D-005.",
+      "evidence": "Worker 5e5ad9b; W01-S041-OPERATION-TESTS; L-012 in DECISION_LOG.md; candidate 71a0325ad2172518e2b1cd53b0e3846ff2018055"
     }
   ],
   "events": [
@@ -7637,6 +7637,12 @@
       "stage": "041",
       "title": "Held S041 integration pending operation tests",
       "detail": "Source review confirms implementation guards but mandatory actual member CRUD/package lifecycle and denied-write side-effect assertions are missing. Test-only follow-up active; no S041 integration or credit. Candidate 71a0325ad2172518e2b1cd53b0e3846ff2018055."
+    },
+    {
+      "time": "2026-12-02T01:53:51+02:00",
+      "stage": "041",
+      "title": "Authorized narrow delete boundary extraction",
+      "detail": "L-012 allows internal LocalRecordDeletionRepository extraction solely to test real member deletion without a public identity seam. Preserve public signature and all delete invariants. No candidate integration or verification. Report d2f137a58cf21a4b6235f365d07f1c0187bf7269."
     }
   ],
   "checkpoints": [
@@ -9086,6 +9092,12 @@
       "stage": "041",
       "title": "S041 operation-level test source assigned",
       "detail": "One developer works on real service boundaries through an internal test harness, without public member auth or test seam. Report 70c25a6576e82e27f62187e019f866d62438362b."
+    },
+    {
+      "time": "2026-12-02T01:53:51+02:00",
+      "stage": "041",
+      "title": "Expanded S041 test assignment under L-012",
+      "detail": "One developer owns the dedicated test and narrow internal deletion extraction; no public member auth/injection seam. Report d2f137a58cf21a4b6235f365d07f1c0187bf7269."
     }
   ],
   "workers": {
@@ -9285,19 +9297,19 @@
       "status_label": "تطوير — الاختبارات مؤجلة لنهاية الدفعة",
       "stage": "041",
       "assignment": "VADS-WAVE-01: S037–S045 + S034 + S046–S055 (20)",
-      "current_task": "One active Luna/High developer: /root/s051_form_builder_map W01-S041-OPERATION-TESTS on worker/vads-wave-01-s041-operation-tests. S041 source review found actual member CRUD/lifecycle and denied-write side-effect tests missing; source commit 5e5ad9 remains unintegrated. Candidate 71a0325ad2172518e2b1cd53b0e3846ff2018055. No verification under D-005.",
+      "current_task": "One active Luna/High developer: /root/s051_form_builder_map W01-S041-OPERATION-TESTS. L-012 authorizes a narrow internal LocalRecordDeletionRepository extraction, store delegation, and actual member operation tests; exact owned paths in WRMP. No candidate integration/credit. D-005 no checks.",
       "branch": "worker/vads-wave-01",
       "commit": "71a0325ad2172518e2b1cd53b0e3846ff2018055",
-      "last_activity": "2026-12-02T01:50:21+02:00",
+      "last_activity": "2026-12-02T01:53:51+02:00",
       "mission_id": "VADS-WAVE-01",
       "report_branch": "reports/vads-wave-01",
-      "report_commit": "70c25a6576e82e27f62187e019f866d62438362b",
-      "report_observed_at": "2026-12-02T01:50:21+02:00",
-      "report_worker_updated_at": "2026-12-02T01:50:21+02:00",
+      "report_commit": "d2f137a58cf21a4b6235f365d07f1c0187bf7269",
+      "report_observed_at": "2026-12-02T01:53:51+02:00",
+      "report_worker_updated_at": "2026-12-02T01:53:51+02:00",
       "directive_id": "D-006",
       "directive_ack": "ACKNOWLEDGED",
-      "report_status": "S041 code reviewed on worker branch; mandatory operation-level test source gap active; no candidate integration/credit.",
-      "report_open_issues": "Missing authored actual member CRUD/package lifecycle direct-boundary matrix and denied-write unchanged-state assertions. S041 operation test authoring active.",
+      "report_status": "S041 service-operation test gap remains open; limited internal deletion extraction now authorized under L-012; no source integrated.",
+      "report_open_issues": "Missing actual member CRUD/lifecycle/delete service assertions and denied-write unchanged state; focused follow-up in progress.",
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",
         "directives": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/LEAD_DIRECTIVES.md",
@@ -9305,7 +9317,7 @@
         "decisions": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/DECISION_LOG.md",
         "queue": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/TASK_QUEUE.md"
       },
-      "report_resolved_issues": "S040 delivery complete. S041 frozen contract and worker source are reviewed; integration remains withheld pending complete mandatory test source."
+      "report_resolved_issues": "S040 complete; L-011 S041 six-key session contract frozen; L-012 testability extraction narrowly authorized."
     }
   },
   "pending_integrations": [],
