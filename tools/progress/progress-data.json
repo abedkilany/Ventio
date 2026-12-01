@@ -4,10 +4,10 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "S036 — 35/99 AUTO-VERIFIED; PR #29 merged; WAVE 01 prepared",
-  "updated_at": "2026-12-01T22:07:00+02:00",
+  "updated_at": "2026-12-01T20:11:49Z",
   "active_stage": "037",
-  "active_task": "إغلاق التحقق المحلي S036 واعتماد 35/99؛ تجهيز WAVE 01 دون بدء التنفيذ.",
-  "next_action": "إطلاق WAVE 01 بعد إذن المالك المحدد للدفعة، اختيار Luna/High وتحقق المدير السحابي من صلاحيات GitHub Actions.",
+  "active_task": "WAVE 01 جاهزة للإطلاق: S037–S045، ثم S034، ثم S046–S055. لم يبدأ التنفيذ.",
+  "next_action": "إذن المالك المحدد للدفعة ثم اختيار Luna/High والتحقق من صلاحيات المدير السحابي في GitHub.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -5938,6 +5938,12 @@
   ],
   "events": [
     {
+      "time": "2026-12-01T20:11:49Z",
+      "stage": "037",
+      "title": "تجهيز مهمة VADS-WAVE-01 على GitHub",
+      "detail": "Work branch worker/vads-wave-01 at e3640735076deea1594b7add0fbf4448ec69408d; report branch reports/vads-wave-01 at d8fc7f161d4a872a947c2ac327921afeb453f74e. 20 capability scope, awaiting Owner launch and runtime/access checks. No tests or worker launches."
+    },
+    {
       "time": "2026-12-01T22:07:00+02:00",
       "stage": "037",
       "title": "اعتماد 35/99 والدمج — تجهيز VADS 2.0",
@@ -8652,6 +8658,12 @@
       "stage": "037",
       "title": "اعتماد 35/99 والدمج — تجهيز VADS 2.0",
       "detail": "PR #29 merged d8964bd. D-003 وD-004 مقبولان، 20 مرحلة إضافية؛ S026 اختبار انقطاع وليس قتل العملية، S020 تحقق بعد S045 معلّق. لا اختبارات إضافية. WAVE 01 لم يبدأ."
+    },
+    {
+      "time": "2026-12-01T20:11:49Z",
+      "stage": "037",
+      "title": "تجهيز مهمة VADS-WAVE-01 على GitHub",
+      "detail": "Work branch worker/vads-wave-01 at e3640735076deea1594b7add0fbf4448ec69408d; report branch reports/vads-wave-01 at d8fc7f161d4a872a947c2ac327921afeb453f74e. 20 capability scope, awaiting Owner launch and runtime/access checks. No tests or worker launches."
     }
   ],
   "workers": {
@@ -8670,12 +8682,12 @@
       "planned_base": "62ec72cb852436c2a2bca9db062b285b5db6426e",
       "mission_id": "S036-TARGETED-ACCEPTANCE",
       "report_branch": "reports/s036-targeted-acceptance",
-      "report_commit": "b368412f6ebcf5ca7adae38396a99df8c02c9939",
-      "report_observed_at": "2026-12-01T22:07:00+02:00",
+      "report_commit": "59acbb88e870436c5abebde8c69f118f6bb19673",
+      "report_observed_at": "2026-12-01T20:11:49Z",
       "report_worker_updated_at": null,
-      "directive_id": "D-004",
-      "directive_ack": "ACKNOWLEDGED",
-      "report_status": "COMPLETE — Lead accepted; no further assignment",
+      "directive_id": "D-005",
+      "directive_ack": "NOT_OBSERVED",
+      "report_status": "CLOSED BY LEAD; D-004 accepted; no further worker execution",
       "report_open_issues": 0,
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/s036-targeted-acceptance/docs/management/mission/MISSION.md",
@@ -8842,6 +8854,34 @@
         "decisions": "https://github.com/abedkilany/Ventio/blob/reports/s013-calculations/docs/management/mission/DECISION_LOG.md",
         "queue": "https://github.com/abedkilany/Ventio/blob/reports/s013-calculations/docs/management/mission/TASK_QUEUE.md",
         "contract": "https://github.com/abedkilany/Ventio/blob/worker/s013-calculations/docs/coordination/S013_CALCULATIONS_CONTRACT.md"
+      }
+    },
+    "wave01_coordinator": {
+      "name": "VADS 2.0 — Cloud Coordinator",
+      "status": "READY_NOT_LAUNCHED",
+      "status_tone": "info",
+      "status_label": "جاهز — لم يُطلق",
+      "stage": "037",
+      "assignment": "VADS-WAVE-01: S037–S045 + S034 + S046–S055 (20)",
+      "current_task": "Await explicit Owner wave authorization, supported Luna/High selection and authenticated GitHub dispatch/status/log/artifact checks. No agents or tests launched.",
+      "branch": "worker/vads-wave-01",
+      "commit": "e3640735076deea1594b7add0fbf4448ec69408d",
+      "last_activity": null,
+      "mission_id": "VADS-WAVE-01",
+      "report_branch": "reports/vads-wave-01",
+      "report_commit": "d8fc7f161d4a872a947c2ac327921afeb453f74e",
+      "report_observed_at": "2026-12-01T20:11:49Z",
+      "report_worker_updated_at": null,
+      "directive_id": "D-001",
+      "directive_ack": "NOT_OBSERVED",
+      "report_status": "NOT_STARTED — Lead initialized templates only",
+      "report_open_issues": null,
+      "report_urls": {
+        "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",
+        "directives": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/LEAD_DIRECTIVES.md",
+        "report": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/WORKER_REPORT.md",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/DECISION_LOG.md",
+        "queue": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/TASK_QUEUE.md"
       }
     }
   },
