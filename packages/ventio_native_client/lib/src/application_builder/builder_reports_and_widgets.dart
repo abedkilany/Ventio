@@ -6,9 +6,7 @@ import '../application_manager/local_extension_store.dart';
 import '../application_runtime/runtime_presentation_support.dart'
     show
         RuntimeLocalOnlyNotice,
-        runtimeDisplayValue,
-        runtimeEnumLabel,
-        runtimeRecordTitle;
+        runtimeDisplayValue;
 import '../platform/localization/app_localization.dart';
 import 'builder_support.dart';
 
