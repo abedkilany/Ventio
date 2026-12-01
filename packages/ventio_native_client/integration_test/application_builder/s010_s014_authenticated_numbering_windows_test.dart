@@ -101,6 +101,70 @@ Future<void> _waitForWidget(
   );
 }
 
+Future<void> _scrollTo(
+  WidgetTester tester,
+  Finder target, {
+  double delta = 240,
+}) async {
+  final verticalScrollables = find.byWidgetPredicate(
+    (widget) =>
+        widget is Scrollable && widget.axisDirection == AxisDirection.down,
+  );
+  final targetCount = target.evaluate().length;
+  if (targetCount == 1) {
+    await Scrollable.ensureVisible(tester.element(target), alignment: 0.5);
+    await tester.pumpAndSettle();
+    return;
+  }
+  if (targetCount > 1) {
+    throw TestFailure('Expected one matching widget, found $targetCount.');
+  }
+  final activePage = [
+    find.byType(DynamicRecordConflictPage),
+    find.byType(DynamicRecordFormPage),
+    find.byType(DynamicRecordDetailsPage),
+    find.byType(DynamicDocTypePage),
+    find.byType(DocTypeBuilderPage),
+    find.byType(ExtensionDetailsPage),
+    find.byType(ExtensionStudioPage),
+  ].firstWhere((page) => page.evaluate().isNotEmpty);
+  final pageScrollables = find.descendant(
+    of: activePage,
+    matching: verticalScrollables,
+  );
+  if (pageScrollables.evaluate().isEmpty) {
+    throw TestFailure('The active Builder page has no vertical scrollable.');
+  }
+  Finder? scrollable;
+  var maxScrollExtent = 0.0;
+  final elements = pageScrollables.evaluate().toList();
+  for (var index = 0; index < elements.length; index++) {
+    final element = elements[index];
+    final candidate = find.byElementPredicate((current) => current == element);
+    final position = tester.state<ScrollableState>(candidate).position;
+    if (position.maxScrollExtent > maxScrollExtent) {
+      maxScrollExtent = position.maxScrollExtent;
+      scrollable = pageScrollables.at(index);
+    }
+  }
+  if (scrollable == null) {
+    throw TestFailure(
+      'Could not find the target on the active screen, and it cannot scroll.',
+    );
+  }
+  final position = tester.state<ScrollableState>(scrollable).position;
+  position.jumpTo(position.minScrollExtent);
+  await tester.pumpAndSettle();
+  await tester.scrollUntilVisible(
+    target,
+    delta,
+    scrollable: scrollable,
+    maxScrolls: 20,
+  );
+  await Scrollable.ensureVisible(tester.element(target), alignment: 0.5);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   expect(finder, findsOneWidget);
   await tester.ensureVisible(finder);
@@ -239,6 +303,7 @@ void main() {
         await _waitForWidget(tester, find.text('S010 S014 UI integration'));
         await _tap(tester, find.text('S010 S014 UI integration'));
         await _waitForWidget(tester, find.byType(ExtensionDetailsPage));
+        await _scrollTo(tester, find.text('Open records'));
         await _tap(tester, find.text('Open records'));
         await _waitForWidget(tester, find.byType(DynamicDocTypePage));
         debugPrint('UI_CHECKPOINT: records-list-open');
