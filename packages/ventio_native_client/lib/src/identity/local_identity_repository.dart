@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:sqflite_common/sqlite_api.dart';
@@ -31,13 +32,13 @@ class LocalWorkspaceInfo {
 
 /// In-memory owner capability bound to one repository instance.
 class LocalWorkspaceSession {
-  const LocalWorkspaceSession._({
+  LocalWorkspaceSession._({
     required this.workspaceId,
     required this.userId,
     required this.displayName,
-    required this.permissions,
+    required Iterable<String> permissions,
     required this._token,
-  });
+  }) : permissions = Set.unmodifiable(permissions);
 
   final String workspaceId;
   final String userId;
@@ -200,16 +201,27 @@ class LocalIdentityRepository
         LocalUserAdministrationPort,
         LocalRoleAdministrationPort {
   LocalIdentityRepository({
-    required this._transactions,
-    required this._enforceIdentity,
-    required this._clock,
-  });
+    required LocalStoreTransactionBoundary transactions,
+    required bool enforceIdentity,
+    required DateTime Function() clock,
+  }) : _transactions = transactions,
+       _enforceIdentity = enforceIdentity,
+       _clock = clock;
 
   final DateTime Function() _clock;
   final LocalStoreTransactionBoundary _transactions;
   final bool _enforceIdentity;
-  final Object _sessionToken = Object();
+  static const _idleTimeout = Duration(minutes: 30);
+  static const _absoluteTimeout = Duration(hours: 12);
+  static final Map<(String, String), Set<WeakReference<LocalIdentityRepository>>>
+      _repositoriesByIdentity = {};
+  Future<void> _sessionTransitionTail = Future<void>.value();
+  final Set<(String, String)> _pendingAuthenticationIdentities = {};
+  int _sessionGeneration = 0;
+  Object? _sessionToken;
   LocalWorkspaceSession? _localSession;
+  DateTime? _sessionStartedAtUtc;
+  DateTime? _sessionLastActivityAtUtc;
 
   @override
   String newLocalIdentityId() => generateLocalIdentityId();
@@ -423,41 +435,120 @@ class LocalIdentityRepository
   Future<LocalWorkspaceSession?> authenticateLocalOwner({
     required String username,
     required String password,
+  }) => _serializeSessionTransition(
+    (generation) => _authenticateLocalUser(
+      username: username,
+      password: password,
+      ownerOnly: true,
+      generation: generation,
+    ),
+  );
+
+  /// Internal S039 authentication boundary for local accounts.
+  ///
+  /// Keep this repository method out of [LocalIdentityStorePort], the public
+  /// LocalExtensionStore facade, and application/UI composition until S037–
+  /// S045 have passed. Non-owner sessions carry no operation permissions.
+  Future<LocalWorkspaceSession?> authenticateLocalUser({
+    required String username,
+    required String password,
+  }) => _serializeSessionTransition(
+    (generation) => _authenticateLocalUser(
+      username: username,
+      password: password,
+      ownerOnly: false,
+      generation: generation,
+    ),
+  );
+
+  Future<LocalWorkspaceSession?> _authenticateLocalUser({
+    required String username,
+    required String password,
+    required bool ownerOnly,
+    required int generation,
   }) async {
     _transactions.ensureOpen();
     final key = username.trim().toLowerCase();
+    if (!AccountPassword.validUsername(key)) return null;
     final rows = await _transactions.withDatabaseExecutor(
       (database) => database.query(
         localUsersTableName,
-        where: '''username_key = ? AND state = 'ACTIVE'
-          AND user_id = (SELECT owner_user_id FROM $localWorkspaceTableName
-            WHERE singleton = 1)''',
+        where: ownerOnly
+            ? '''username_key = ? AND state = 'ACTIVE'
+                AND user_id = (SELECT owner_user_id FROM $localWorkspaceTableName
+                  WHERE singleton = 1)'''
+            : '''username_key = ? AND state = 'ACTIVE'
+                AND workspace_id = (SELECT workspace_id FROM $localWorkspaceTableName
+                  WHERE singleton = 1)''',
         whereArgs: [key],
         limit: 1,
       ),
     );
     if (rows.isEmpty) return null;
     final row = rows.single;
-    final verifier = row['password_verifier']! as String;
-    if (!await AccountPassword.verify(password, verifier)) return null;
+    final userId = row['user_id']! as String;
     final workspaceId = row['workspace_id']! as String;
-    final workspaceRows = await _transactions.withDatabaseExecutor(
-      (database) => database.query(
-        localWorkspaceTableName,
-        where: 'workspace_id = ? AND singleton = 1',
-        whereArgs: [workspaceId],
-        limit: 1,
-      ),
-    );
-    if (workspaceRows.isEmpty ||
-        workspaceRows.single['owner_user_id'] != row['user_id']) {
-      throw const FormatException('The local owner/workspace link is invalid.');
+    final verifier = row['password_verifier']! as String;
+    final identityKey = (workspaceId, userId);
+    _pendingAuthenticationIdentities.add(identityKey);
+    _registerIdentityInterest(identityKey);
+    try {
+      if (!await AccountPassword.verify(password, verifier)) return null;
+
+      // Re-read after verifier work so a concurrent disable or credential
+      // replacement cannot authenticate the stale account row.
+      final currentRows = await _transactions.withDatabaseExecutor(
+        (database) => database.query(
+          localUsersTableName,
+          where: '''user_id = ? AND workspace_id = ? AND username_key = ?
+            AND state = 'ACTIVE' AND password_verifier = ?''',
+          whereArgs: [userId, workspaceId, key, verifier],
+          limit: 1,
+        ),
+      );
+      if (currentRows.isEmpty || generation != _sessionGeneration) return null;
+
+      final workspaceRows = await _transactions.withDatabaseExecutor(
+        (database) => database.query(
+          localWorkspaceTableName,
+          columns: const ['workspace_id', 'owner_user_id'],
+          where: 'workspace_id = ? AND singleton = 1',
+          whereArgs: [workspaceId],
+          limit: 1,
+        ),
+      );
+      if (workspaceRows.isEmpty) return null;
+      final ownerUserId = workspaceRows.single['owner_user_id']! as String;
+      if (ownerOnly && ownerUserId != userId) return null;
+      if (generation != _sessionGeneration) return null;
+
+      return _establishLocalSession(
+        workspaceId: workspaceId,
+        userId: userId,
+        displayName: currentRows.single['display_name']! as String,
+        isOwner: ownerUserId == userId,
+      );
+    } finally {
+      _pendingAuthenticationIdentities.remove(identityKey);
+      _unregisterIdentityInterest(identityKey);
     }
-    return _establishLocalSession(
-      workspaceId: workspaceId,
-      userId: row['user_id']! as String,
-      displayName: row['display_name']! as String,
-    );
+  }
+
+  Future<T> _serializeSessionTransition<T>(
+    Future<T> Function(int generation) transition,
+  ) {
+    final requestedGeneration = _sessionGeneration;
+    final previous = _sessionTransitionTail;
+    final release = Completer<void>();
+    _sessionTransitionTail = release.future;
+    return () async {
+      await previous;
+      try {
+        return await transition(requestedGeneration);
+      } finally {
+        release.complete();
+      }
+    }();
   }
 
   @override
@@ -854,11 +945,13 @@ class LocalIdentityRepository
   Future<LocalUserSummary> setLocalUserEnabled({
     required String userId,
     required bool enabled,
-  }) async {
+  }) => _serializeSessionTransition((_) async {
     _transactions.ensureOpen();
+    String? targetWorkspaceId;
     try {
-      return await _transactions.runRetryingWrite((transaction) async {
+      final updated = await _transactions.runRetryingWrite((transaction) async {
         final owner = await _requireCurrentOwner(transaction);
+        targetWorkspaceId = owner['workspace_id']! as String;
         final rows = await transaction.query(
           localUsersTableName,
           where: 'user_id = ? AND workspace_id = ?',
@@ -891,13 +984,17 @@ class LocalIdentityRepository
           owner['workspace_id']! as String,
           owner['owner_user_id']! as String)).singleWhere((u) => u.userId == userId);
       });
+      if (!enabled && targetWorkspaceId != null) {
+        _invalidateSessionsForIdentity(targetWorkspaceId!, userId);
+      }
+      return updated;
     } on DatabaseException catch (error) {
       if (error.isUniqueConstraintError()) {
         throw StateError('The local owner account cannot be disabled.');
       }
       rethrow;
     }
-  }
+  });
 
   Future<Map<String, Object?>> _requireCurrentOwner(
     DatabaseExecutor database,
@@ -971,28 +1068,119 @@ class LocalIdentityRepository
     required String workspaceId,
     required String userId,
     required String displayName,
+    bool isOwner = true,
   }) {
+    _unregisterActiveSession();
+    final token = Object();
+    final now = _clock().toUtc();
     final session = LocalWorkspaceSession._(
       workspaceId: workspaceId,
       userId: userId,
       displayName: displayName,
-      permissions: const {'*'},
-      token: _sessionToken,
+      permissions: isOwner ? const {'*'} : const <String>{},
+      token: token,
     );
     _localSession = session;
+    _sessionToken = token;
+    _sessionStartedAtUtc = now;
+    _sessionLastActivityAtUtc = now;
+    _registerActiveSession(session);
     return session;
   }
 
   @override
-  void signOutLocalOwner() => _localSession = null;
+  void signOutLocalOwner() => _invalidateLocalSession();
+
+  /// Clears local access immediately when the workspace is locked.
+  void lockLocalSession() => _invalidateLocalSession();
+
+  /// Invalidates the current session immediately, including authentication
+  /// already awaiting verifier work. A queued later sign-in remains eligible.
+  void _invalidateLocalSession() {
+    _sessionGeneration++;
+    _unregisterActiveSession();
+    _sessionToken = null;
+    _localSession = null;
+    _sessionStartedAtUtc = null;
+    _sessionLastActivityAtUtc = null;
+  }
+
+  void _registerActiveSession(LocalWorkspaceSession session) {
+    _registerIdentityInterest((session.workspaceId, session.userId));
+  }
+
+  void _unregisterActiveSession() {
+    final session = _localSession;
+    if (session == null) return;
+    _unregisterIdentityInterest((session.workspaceId, session.userId));
+  }
+
+  void _registerIdentityInterest((String, String) key) {
+    final repositories = _repositoriesByIdentity
+        .putIfAbsent(key, () => <WeakReference<LocalIdentityRepository>>{});
+    if (!repositories.any((reference) => identical(reference.target, this))) {
+      repositories.add(WeakReference(this));
+    }
+  }
+
+  void _unregisterIdentityInterest((String, String) key) {
+    final session = _localSession;
+    if (_pendingAuthenticationIdentities.contains(key) ||
+        (session != null && session.workspaceId == key.$1 &&
+            session.userId == key.$2)) {
+      return;
+    }
+    final sessions = _repositoriesByIdentity[key];
+    if (sessions == null) return;
+    sessions.removeWhere((reference) {
+      final repository = reference.target;
+      return repository == null || identical(repository, this);
+    });
+    if (sessions.isEmpty) _repositoriesByIdentity.remove(key);
+  }
+
+  static void _invalidateSessionsForIdentity(String workspaceId, String userId) {
+    final key = (workspaceId, userId);
+    final sessions = _repositoriesByIdentity[key];
+    if (sessions == null) return;
+    for (final reference in sessions.toList()) {
+      final repository = reference.target;
+      if (repository == null) {
+        sessions.remove(reference);
+        continue;
+      }
+      final session = repository._localSession;
+      if (session != null && session.workspaceId == workspaceId &&
+          session.userId == userId) {
+        repository._invalidateLocalSession();
+      } else if (repository._pendingAuthenticationIdentities.contains(key)) {
+        // Cancel auth already verifying this account without disturbing an
+        // unrelated current session held by the same repository.
+        repository._sessionGeneration++;
+      }
+    }
+    if (sessions.isEmpty) _repositoriesByIdentity.remove(key);
+  }
 
   @override
   LocalWorkspaceSession? get authenticatedLocalSession {
     _transactions.ensureOpen();
     final session = _localSession;
-    if (session == null || !identical(session._token, _sessionToken)) {
+    final token = _sessionToken;
+    final startedAt = _sessionStartedAtUtc;
+    final lastActivityAt = _sessionLastActivityAtUtc;
+    if (session == null || token == null || startedAt == null ||
+        lastActivityAt == null || !identical(session._token, token)) {
       return null;
     }
+    final now = _clock().toUtc();
+    if (now.isBefore(startedAt) || now.isBefore(lastActivityAt) ||
+        !now.isBefore(startedAt.add(_absoluteTimeout)) ||
+        !now.isBefore(lastActivityAt.add(_idleTimeout))) {
+      _invalidateLocalSession();
+      return null;
+    }
+    _sessionLastActivityAtUtc = now;
     return session;
   }
 
@@ -1019,8 +1207,8 @@ class LocalIdentityRepository
 
   void _requireLocalPermission(String permission) {
     if (!_enforceIdentity) return;
-    final session = _localSession;
-    if (session == null || !identical(session._token, _sessionToken)) {
+    final session = authenticatedLocalSession;
+    if (session == null) {
       throw const ExtensionStoreException(
         'LOCAL_AUTH_REQUIRED',
         'Sign in to the local workspace before using local data.',
