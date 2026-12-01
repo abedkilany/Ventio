@@ -3,11 +3,11 @@
   "project": "Ventio",
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
-  "snapshot_label": "D-006 — S040 implementation/test source delivered; runtime verification deferred under D-005",
-  "updated_at": "2026-12-02T01:34:11+02:00",
+  "snapshot_label": "D-006 — S041 source implementation progress; verification deferred under D-005",
+  "updated_at": "2026-12-02T01:36:25+02:00",
   "active_stage": "041",
-  "active_task": "S041 operation permissions implementation. One Luna/High developer active; remaining stages share or depend on its permission boundary. D-005 prohibits verification.",
-  "next_action": "Continue S041 source/test/trace implementation under frozen L-011; assign next independent hard-prerequisite-ready task at delivery boundary, with verification still deferred.",
+  "active_task": "S041 operation-permission implementation. Live grant resolution, direct-boundary rechecks and test source are in progress; no code delivery yet.",
+  "next_action": "Complete manual S041 source/callsite review, mandatory tests and trace; integrate only after delivery review. Do not run verification.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -9027,6 +9027,12 @@
       "stage": "041",
       "title": "S040 delivered; S041 is the sole ready implementation",
       "detail": "One developer remains active on S041 because later implementation shares or depends on the frozen permission boundary; no second disjoint task is ready. Report f99220921d0740a15f35dad490b63327252dca4d."
+    },
+    {
+      "time": "2026-12-02T01:36:25+02:00",
+      "stage": "041",
+      "title": "S041 permission implementation in progress",
+      "detail": "Live session-scoped grants, fail-closed key handling, transactional operation checks and focused test source are in progress. No source delivery or verification yet. Report 11d45dbbfe4f37fd5b3f3a5ea133051f245c6173."
     }
   ],
   "workers": {
@@ -9226,19 +9232,19 @@
       "status_label": "تطوير — الاختبارات مؤجلة لنهاية الدفعة",
       "stage": "041",
       "assignment": "VADS-WAVE-01: S037–S045 + S034 + S046–S055 (20)",
-      "current_task": "One active Luna/High developer: /root/s051_form_builder_map W01-S041-IMPL on isolated worker/vads-wave-01-s041-impl. S040 delivered and source-reviewed at candidate 71a0325ad2172518e2b1cd53b0e3846ff2018055. Next implementations share the S041 permission boundary or depend on S041/S042/S043/S045/S046. No second disjoint implementation task is ready; D-005 no verification.",
+      "current_task": "One active Luna/High developer: /root/s051_form_builder_map W01-S041-IMPL. Live per-operation checks, six-key fail-closed policy, direct-boundary transaction rechecks and focused tests are in progress on an isolated branch. Candidate 71a0325ad2172518e2b1cd53b0e3846ff2018055. No worker source integrated; no checks under D-005.",
       "branch": "worker/vads-wave-01",
       "commit": "71a0325ad2172518e2b1cd53b0e3846ff2018055",
-      "last_activity": "2026-12-02T01:34:11+02:00",
+      "last_activity": "2026-12-02T01:36:25+02:00",
       "mission_id": "VADS-WAVE-01",
       "report_branch": "reports/vads-wave-01",
-      "report_commit": "f99220921d0740a15f35dad490b63327252dca4d",
-      "report_observed_at": "2026-12-02T01:34:11+02:00",
-      "report_worker_updated_at": "2026-12-02T01:34:11+02:00",
+      "report_commit": "11d45dbbfe4f37fd5b3f3a5ea133051f245c6173",
+      "report_observed_at": "2026-12-02T01:36:25+02:00",
+      "report_worker_updated_at": "2026-12-02T01:36:25+02:00",
       "directive_id": "D-006",
       "directive_ack": "ACKNOWLEDGED",
-      "report_status": "S040 implementation/tests/trace delivered and independently source-reviewed; all runtime assertions NOT_RUN. S041 implementation active; one active developer due hard dependencies/shared boundary.",
-      "report_open_issues": "One prohibited whitespace-only git diff --check was accidentally run by reviewer during source review (exit unknown); no tests/analyzers/build/Actions ran. S020 broader restore obligations deferred to final gate.",
+      "report_status": "S041 implementation in progress; no source delivered/integrated; exact readiness/dependency rationale in TASK_QUEUE; D-005 NOT_RUN",
+      "report_open_issues": "No unresolved S041 contract or shared path issue. Remaining work is manual review of test-only bypass callsites, source/callsite review and trace. No second disjoint implementation is ready due hard prerequisites.",
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",
         "directives": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/LEAD_DIRECTIVES.md",
@@ -9246,7 +9252,7 @@
         "decisions": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/DECISION_LOG.md",
         "queue": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/TASK_QUEUE.md"
       },
-      "report_resolved_issues": "S040 backup FK/integrity, legacy owner recovery enrollment, v28 restore preflight and migrated-workspace one-time gate test source are integrated."
+      "report_resolved_issues": "S040 implementation/test source and trace delivered/integrated; independent source reviews complete."
     }
   },
   "pending_integrations": [],
