@@ -3,11 +3,11 @@
   "project": "Ventio",
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
-  "snapshot_label": "R006 — HUMAN-ACCEPTED / MERGED; final Windows 654 PASS, 0 FAIL, 2 allowed SKIP",
-  "updated_at": "2026-12-01T20:47:24+02:00",
-  "active_stage": "013",
-  "active_task": "S036 — سلّم العامل المحلي نتائج الحزمة المخصصة 106/106؛ مراجعة الأدلة والقبول المركزي معلّقة.",
-  "next_action": "مراجعة المرشح النهائي وتوافق المعايير والأدلة، استكمال نشر السجلات الأصلية الموجودة دون إعادة الاختبارات، ثم قرار الدمج والإغلاق قبل VADS 2.0.",
+  "snapshot_label": "S036 — 35/99 AUTO-VERIFIED; PR #29 merged; WAVE 01 prepared",
+  "updated_at": "2026-12-01T22:07:00+02:00",
+  "active_stage": "037",
+  "active_task": "إغلاق التحقق المحلي S036 واعتماد 35/99؛ تجهيز WAVE 01 دون بدء التنفيذ.",
+  "next_action": "إطلاق WAVE 01 بعد إذن المالك المحدد للدفعة، اختيار Luna/High وتحقق المدير السحابي من صلاحيات GitHub Actions.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -960,8 +960,8 @@
       "classification": "Essential",
       "group": 1,
       "order": 13,
-      "status": "TESTING",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 4 calculation + 6 child-table + 1 child-store + 1 Builder = 12 passing cases for the existing bounded contract, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Typed exact rational expressions, explicit rounding, conditions, aggregate/dependency order, fail-closed protected ancestry, Host rejection, Builder authoring/preview, authoritative persistence and child identity. Core 91/0/0 on f369012 with D-003 regression; earlier Native calculation 6, runtime 2, Builder 2, mask 1 on 17ab557; affected S028/S029 checks retained.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -974,40 +974,37 @@
         {
           "id": "S013-AC01",
           "name": "Declarative calculations and authoring",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Typed exact rational expressions, explicit rounding, conditions, aggregate/dependency order, fail-closed protected ancestry, Host rejection, Builder authoring/preview, authoritative persistence and child identity. Core 91/0/0 on f369012 with D-003 regression; earlier Native calculation 6, runtime 2, Builder 2, mask 1 on 17ab557; affected S028/S029 checks retained."
         },
         {
           "id": "S013-AC02",
           "name": "Exact recomputation and bounded calculation",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Typed exact rational expressions, explicit rounding, conditions, aggregate/dependency order, fail-closed protected ancestry, Host rejection, Builder authoring/preview, authoritative persistence and child identity. Core 91/0/0 on f369012 with D-003 regression; earlier Native calculation 6, runtime 2, Builder 2, mask 1 on 17ab557; affected S028/S029 checks retained."
         },
         {
           "id": "S013-AC03",
           "name": "Persistence and invalid input handling",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Typed exact rational expressions, explicit rounding, conditions, aggregate/dependency order, fail-closed protected ancestry, Host rejection, Builder authoring/preview, authoritative persistence and child identity. Core 91/0/0 on f369012 with D-003 regression; earlier Native calculation 6, runtime 2, Builder 2, mask 1 on 17ab557; affected S028/S029 checks retained."
         },
         {
           "id": "S013-AC04",
           "name": "Focused calculation and child identity regressions",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Typed exact rational expressions, explicit rounding, conditions, aggregate/dependency order, fail-closed protected ancestry, Host rejection, Builder authoring/preview, authoritative persistence and child identity. Core 91/0/0 on f369012 with D-003 regression; earlier Native calculation 6, runtime 2, Builder 2, mask 1 on 17ab557; affected S028/S029 checks retained."
         }
       ],
       "limitations": [
-        "ADR-012 multiply/sum only; no division or arbitrary expressions; preserve child IDs in later migrations and updates. Scope remains subject to lead review."
+        "Expression v1 only; bounded data-only contract, legacy semantics preserved, shared Host rejects expression-v1."
       ],
-      "obligations": [
-        "Independent review: Calculation contract narrower than roadmap.",
-        "Roadmap S013 is broader than the October Wave 1 ADR-012: current metadata accepts only multiply/sum, rejects inexact precision instead of defining rounding, and has no typed conditional calculation or division/divide-by-zero acceptance. Implement the approved roadmap scope and targeted tests; no scope reduction."
-      ],
-      "next_action": "Review source changes, exact criterion trace and evidence; obtain existing raw logs without rerun. No central acceptance credit yet.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-12-01T20:47:24+02:00",
+      "obligations": [],
+      "next_action": "Central engineering acceptance closed; retain relevant regression evidence.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Local Codex",
-      "assignment_status": "TARGETED_BATCH_DELIVERED_REVIEW_PENDING",
+      "assignment_status": "INTEGRATED_VERIFIED",
       "assignment_ref": "https://github.com/abedkilany/Ventio/blob/reports/s036-targeted-acceptance/docs/management/mission/MISSION.md"
     },
     {
@@ -1219,8 +1216,8 @@
       "classification": "Essential",
       "group": 1,
       "order": 16,
-      "status": "TESTING",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 7 named store/Builder cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Integrated seven schema/Builder cases; schema impact, explicit transformations, unsupported-change rejection, interrupted rollback; correction ledger A4 plus candidate S013 migration/preview recomputation parity.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -1237,46 +1234,43 @@
         {
           "id": "S016-AC01",
           "name": "Schema diff and data impact preview",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated seven schema/Builder cases; schema impact, explicit transformations, unsupported-change rejection, interrupted rollback; correction ledger A4 plus candidate S013 migration/preview recomputation parity."
         },
         {
           "id": "S016-AC02",
           "name": "Explicit compatible migration operations",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated seven schema/Builder cases; schema impact, explicit transformations, unsupported-change rejection, interrupted rollback; correction ledger A4 plus candidate S013 migration/preview recomputation parity."
         },
         {
           "id": "S016-AC03",
           "name": "Destructive or unsupported change guards",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated seven schema/Builder cases; schema impact, explicit transformations, unsupported-change rejection, interrupted rollback; correction ledger A4 plus candidate S013 migration/preview recomputation parity."
         },
         {
           "id": "S016-AC04",
           "name": "Atomic record and metadata rollback",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated seven schema/Builder cases; schema impact, explicit transformations, unsupported-change rejection, interrupted rollback; correction ledger A4 plus candidate S013 migration/preview recomputation parity."
         },
         {
           "id": "S016-AC05",
           "name": "Builder and affected regression evidence",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated seven schema/Builder cases; schema impact, explicit transformations, unsupported-change rejection, interrupted rollback; correction ledger A4 plus candidate S013 migration/preview recomputation parity."
         }
       ],
       "limitations": [
         "Conversion/removal/retargeting/narrowing blocked absent supported explicit migration; later backup/update obligations."
       ],
-      "obligations": [
-        "Independent review: Preview and save validation coverage differs.",
-        "Direct acceptance tests passed; closure depends on S013 and final review of preview/save validation parity."
-      ],
-      "next_action": "Direct acceptance tests passed; closure depends on S013 and final review of preview/save validation parity.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-11-30T17:01:09+02:00",
+      "obligations": [],
+      "next_action": "Central engineering acceptance closed; retain relevant regression evidence.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
+      "assignment_status": "INTEGRATED_VERIFIED"
     },
     {
       "id": "017",
@@ -1286,8 +1280,8 @@
       "classification": "Essential",
       "group": 1,
       "order": 17,
-      "status": "TESTING",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 5 named store + 6 migration + 1 v19 child identity = 12 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Integrated twelve store/migration/identity cases and A5 transactional package migration history correction; checksummed durable replay protection, upgrade preflight and rollback; current store calls migration history validation in package and schema paths.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -1298,40 +1292,37 @@
         {
           "id": "S017-AC01",
           "name": "Deterministic migration history and checksums",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated twelve store/migration/identity cases and A5 transactional package migration history correction; checksummed durable replay protection, upgrade preflight and rollback; current store calls migration history validation in package and schema paths."
         },
         {
           "id": "S017-AC02",
           "name": "Transactional migration and history",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated twelve store/migration/identity cases and A5 transactional package migration history correction; checksummed durable replay protection, upgrade preflight and rollback; current store calls migration history validation in package and schema paths."
         },
         {
           "id": "S017-AC03",
           "name": "Rollback, retry and replay prevention",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated twelve store/migration/identity cases and A5 transactional package migration history correction; checksummed durable replay protection, upgrade preflight and rollback; current store calls migration history validation in package and schema paths."
         },
         {
           "id": "S017-AC04",
           "name": "Historical data/schema compatibility",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated twelve store/migration/identity cases and A5 transactional package migration history correction; checksummed durable replay protection, upgrade preflight and rollback; current store calls migration history validation in package and schema paths."
         }
       ],
       "limitations": [
         "Rename/scalar defaults only; historical migrations lack retroactive checksums; restrictive FK handled in backup/restore/removal."
       ],
-      "obligations": [
-        "Independent review: Package migration path bypasses history.",
-        "Direct acceptance tests passed, including migration history; closure depends on S016 and review of all package lifecycle migration paths."
-      ],
-      "next_action": "Direct acceptance tests passed, including migration history; closure depends on S016 and review of all package lifecycle migration paths.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-11-30T17:01:09+02:00",
+      "obligations": [],
+      "next_action": "Central engineering acceptance closed; retain relevant regression evidence.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
+      "assignment_status": "INTEGRATED_VERIFIED"
     },
     {
       "id": "018",
@@ -1406,35 +1397,39 @@
       "classification": "Essential",
       "group": 1,
       "order": 24,
-      "status": "TESTING",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 3 backup + 16 attachment store + 6 attachment service = 25 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Integrated three backup, sixteen attachment-store and six attachment-service cases; existing active-write snapshot test explicitly includes two installed packages, records and attachment evidence; upstream S017/S025 accepted.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "003",
+        "015",
+        "017",
+        "018",
+        "025"
+      ],
       "changes": [],
       "checks": [
         {
           "id": "S019-WIN",
           "name": "Direct Windows stage and affected regression execution",
           "status": "PASS",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 3 backup + 16 attachment store + 6 attachment service = 25 passing cases."
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated three backup, sixteen attachment-store and six attachment-service cases; existing active-write snapshot test explicitly includes two installed packages, records and attachment evidence; upstream S017/S025 accepted."
         },
         {
           "id": "S019-REVIEW",
           "name": "Central acceptance and prerequisite review",
-          "status": "PENDING",
-          "evidence": "Direct backup and attachment cases passed; closure requires upstream S017/S025 acceptance."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated three backup, sixteen attachment-store and six attachment-service cases; existing active-write snapshot test explicitly includes two installed packages, records and attachment evidence; upstream S017/S025 accepted."
         }
       ],
       "limitations": [],
-      "obligations": [
-        "Direct backup and attachment cases passed; closure requires upstream S017/S025 acceptance."
-      ],
-      "next_action": "Direct backup and attachment cases passed; closure requires upstream S017/S025 acceptance.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-11-30T17:01:09+02:00",
+      "obligations": [],
+      "next_action": "Central engineering acceptance closed; retain relevant regression evidence.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
+      "assignment_status": "INTEGRATED_VERIFIED"
     },
     {
       "id": "020",
@@ -1444,8 +1439,8 @@
       "classification": "Essential",
       "group": 1,
       "order": 25,
-      "status": "BLOCKED",
-      "evidence": "Historical integrated Windows run 46435753358: 7 restore cases PASS. R006 B4 actual Windows restore, capacity, reauthentication, interrupted recovery and live lock denial passed. Main merge preserves tested product and test sources. docs/evidence/integration-mission/2026-12-01/r006-final-acceptance.md",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Integrated seven restore cases; R006 B4 actual Windows executable restore, capacity, interrupted recovery and independent-process lock PASS. Post-S045 permission/reauth/Host-marker regression remains a future obligation, not a current pass.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -1457,31 +1452,32 @@
           "id": "S020-WIN",
           "name": "Direct Windows stage and affected regression execution",
           "status": "PASS",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 7 restore cases, including manifest/recovery/credential gate."
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated seven restore cases; R006 B4 actual Windows executable restore, capacity, interrupted recovery and independent-process lock PASS. Post-S045 permission/reauth/Host-marker regression remains a future obligation, not a current pass."
         },
         {
           "id": "S020-REVIEW",
           "name": "Central acceptance and prerequisite review",
-          "status": "PENDING",
-          "evidence": "Actual Windows executable smoke fulfilled; central roadmap closure remains pending S019 closure and later S045 permissions/reauthentication regression."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated seven restore cases; R006 B4 actual Windows executable restore, capacity, interrupted recovery and independent-process lock PASS. Post-S045 permission/reauth/Host-marker regression remains a future obligation, not a current pass."
         },
         {
           "id": "S020-B4",
           "name": "Actual Windows restore, interrupted recovery, and two-process lock",
           "status": "PASS",
-          "evidence": "docs/evidence/integration-mission/2026-12-01/r006-final-acceptance.md"
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated seven restore cases; R006 B4 actual Windows executable restore, capacity, interrupted recovery and independent-process lock PASS. Post-S045 permission/reauth/Host-marker regression remains a future obligation, not a current pass."
         }
       ],
-      "limitations": [],
-      "obligations": [
-        "S019 prerequisite central closure remains outstanding.",
-        "After S045 verify restored permissions, owner reauthentication and preserved Host markers; retain later lifecycle regressions."
+      "limitations": [
+        "Future post-S045 regression remains mandatory, not yet run."
       ],
-      "next_action": "Preserve B4 pass; no rerun. Complete S019 prerequisite review and later S045 permissions regression under the authorized verification policy.",
-      "result_ref": "docs/evidence/integration-mission/2026-12-01/r006-final-acceptance.md",
-      "updated_at": "2026-12-01T15:47:10Z",
+      "obligations": [
+        "Mandatory post-S045 restore/permissions/owner reauthentication and preserved Host-pending marker regression at WAVE 01 boundary."
+      ],
+      "next_action": "Retain post-S045 mandatory regression in WAVE 01.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "WINDOWS_SMOKE_PASSED_ROADMAP_CLOSURE_PENDING"
+      "assignment_status": "INTEGRATED_VERIFIED"
     },
     {
       "id": "021",
@@ -1491,8 +1487,8 @@
       "classification": "Essential",
       "group": 2,
       "order": 19,
-      "status": "TESTING",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 3 creation + 1 cold standalone startup = 4 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Integrated three creation and one offline cold-start case; declarative manifest/owned metadata, reserved IDs, draft/export and no-network operation.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -1506,57 +1502,55 @@
         {
           "id": "S021-AC01",
           "name": "Application manifest and owned entry points",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated three creation and one offline cold-start case; declarative manifest/owned metadata, reserved IDs, draft/export and no-network operation."
         },
         {
           "id": "S021-AC02",
           "name": "Reserved ID and dependency validation",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated three creation and one offline cold-start case; declarative manifest/owned metadata, reserved IDs, draft/export and no-network operation."
         },
         {
           "id": "S021-AC03",
           "name": "Declarative draft creation",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated three creation and one offline cold-start case; declarative manifest/owned metadata, reserved IDs, draft/export and no-network operation."
         },
         {
           "id": "S021-AC04",
           "name": "Package export",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated three creation and one offline cold-start case; declarative manifest/owned metadata, reserved IDs, draft/export and no-network operation."
         },
         {
           "id": "S021-AC05",
           "name": "Builder authoring",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated three creation and one offline cold-start case; declarative manifest/owned metadata, reserved IDs, draft/export and no-network operation."
         },
         {
           "id": "S021-AC06",
           "name": "Offline standalone cold-start",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated three creation and one offline cold-start case; declarative manifest/owned metadata, reserved IDs, draft/export and no-network operation."
         },
         {
           "id": "S021-AC07",
           "name": "Windows platform verification",
           "status": "PASS",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated three creation and one offline cold-start case; declarative manifest/owned metadata, reserved IDs, draft/export and no-network operation."
         }
       ],
       "limitations": [
         "Entry points not executable hooks; digest/ownership preservation in later lifecycle stages."
       ],
-      "obligations": [
-        "Direct application creation and no-network tests passed; prerequisite S017 closure remains."
-      ],
-      "next_action": "Direct application creation and no-network tests passed; prerequisite S017 closure remains.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-11-30T17:01:09+02:00",
+      "obligations": [],
+      "next_action": "Central engineering acceptance closed; retain relevant regression evidence.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
+      "assignment_status": "INTEGRATED_VERIFIED"
     },
     {
       "id": "022",
@@ -1566,8 +1560,8 @@
       "classification": "Essential",
       "group": 2,
       "order": 20,
-      "status": "TESTING",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 5 version + 1 history UI + 1 fresh v25 schema = 7 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Integrated five version, history UI and fresh-schema cases; immutable snapshots, deterministic versions/digest and preserved draft/history.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -1578,57 +1572,55 @@
         {
           "id": "S022-AC01",
           "name": "S022 acceptance criterion 1 (see worker acceptance report)",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated five version, history UI and fresh-schema cases; immutable snapshots, deterministic versions/digest and preserved draft/history."
         },
         {
           "id": "S022-AC02",
           "name": "S022 acceptance criterion 2 (see worker acceptance report)",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated five version, history UI and fresh-schema cases; immutable snapshots, deterministic versions/digest and preserved draft/history."
         },
         {
           "id": "S022-AC03",
           "name": "S022 acceptance criterion 3 (see worker acceptance report)",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated five version, history UI and fresh-schema cases; immutable snapshots, deterministic versions/digest and preserved draft/history."
         },
         {
           "id": "S022-AC04",
           "name": "S022 acceptance criterion 4 (see worker acceptance report)",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated five version, history UI and fresh-schema cases; immutable snapshots, deterministic versions/digest and preserved draft/history."
         },
         {
           "id": "S022-AC05",
           "name": "S022 acceptance criterion 5 (see worker acceptance report)",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated five version, history UI and fresh-schema cases; immutable snapshots, deterministic versions/digest and preserved draft/history."
         },
         {
           "id": "S022-AC06",
           "name": "S022 acceptance criterion 6 (see worker acceptance report)",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated five version, history UI and fresh-schema cases; immutable snapshots, deterministic versions/digest and preserved draft/history."
         },
         {
           "id": "S022-AC07",
           "name": "S022 acceptance criterion 7 (see worker acceptance report)",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated five version, history UI and fresh-schema cases; immutable snapshots, deterministic versions/digest and preserved draft/history."
         }
       ],
       "limitations": [
         "Strict major.minor.patch stable versions; version rows cascade on removal, requiring S030/S031 protection."
       ],
-      "obligations": [
-        "Direct version and history cases passed; fresh-schema assertion now targets integrated v25 rather than historical v22; prerequisite S021 closure remains."
-      ],
-      "next_action": "Direct version and history cases passed; fresh-schema assertion now targets integrated v25 rather than historical v22; prerequisite S021 closure remains.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-11-30T17:01:09+02:00",
+      "obligations": [],
+      "next_action": "Central engineering acceptance closed; retain relevant regression evidence.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
+      "assignment_status": "INTEGRATED_VERIFIED"
     },
     {
       "id": "023",
@@ -1638,8 +1630,8 @@
       "classification": "Essential",
       "group": 2,
       "order": 21,
-      "status": "TESTING",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 3 dependency + 2 preview + 2 named store + 1 version UI = 8 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Integrated eight dependency/preview/store/version cases, chain/diamond and missing/conflict/cycle handling; dependent uninstall rejection and unsafe upstream update block; current store validates dependents on version change.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [
@@ -1651,49 +1643,47 @@
         {
           "id": "S023-AC01",
           "name": "Worker acceptance criterion 1",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated eight dependency/preview/store/version cases, chain/diamond and missing/conflict/cycle handling; dependent uninstall rejection and unsafe upstream update block; current store validates dependents on version change."
         },
         {
           "id": "S023-AC02",
           "name": "Worker acceptance criterion 2",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated eight dependency/preview/store/version cases, chain/diamond and missing/conflict/cycle handling; dependent uninstall rejection and unsafe upstream update block; current store validates dependents on version change."
         },
         {
           "id": "S023-AC03",
           "name": "Worker acceptance criterion 3",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated eight dependency/preview/store/version cases, chain/diamond and missing/conflict/cycle handling; dependent uninstall rejection and unsafe upstream update block; current store validates dependents on version change."
         },
         {
           "id": "S023-AC04",
           "name": "Worker acceptance criterion 4",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated eight dependency/preview/store/version cases, chain/diamond and missing/conflict/cycle handling; dependent uninstall rejection and unsafe upstream update block; current store validates dependents on version change."
         },
         {
           "id": "S023-AC05",
           "name": "Worker acceptance criterion 5",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated eight dependency/preview/store/version cases, chain/diamond and missing/conflict/cycle handling; dependent uninstall rejection and unsafe upstream update block; current store validates dependents on version change."
         },
         {
           "id": "S023-AC06",
           "name": "Worker acceptance criterion 6",
-          "status": "IMPLEMENTED",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md; direct Windows tests passed; central criterion/prerequisite review remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated eight dependency/preview/store/version cases, chain/diamond and missing/conflict/cycle handling; dependent uninstall rejection and unsafe upstream update block; current store validates dependents on version change."
         }
       ],
       "limitations": [],
-      "obligations": [
-        "Direct dependency/preview tests passed; broader lifecycle and dependent removal review remains, plus prerequisite S022."
-      ],
-      "next_action": "Direct dependency/preview tests passed; broader lifecycle and dependent removal review remains, plus prerequisite S022.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-11-30T17:01:09+02:00",
+      "obligations": [],
+      "next_action": "Central engineering acceptance closed; retain relevant regression evidence.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
+      "assignment_status": "INTEGRATED_VERIFIED"
     },
     {
       "id": "024",
@@ -1703,35 +1693,36 @@
       "classification": "Essential",
       "group": 2,
       "order": 22,
-      "status": "TESTING",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 3 compatibility + 2 package preview = 5 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Integrated three compatibility and two package preview cases; incompatible API/schema/requirements rejected before activation.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "022",
+        "023"
+      ],
       "changes": [],
       "checks": [
         {
           "id": "S024-WIN",
           "name": "Direct Windows stage and affected regression execution",
           "status": "PASS",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 3 compatibility + 2 package preview = 5 passing cases."
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated three compatibility and two package preview cases; incompatible API/schema/requirements rejected before activation."
         },
         {
           "id": "S024-REVIEW",
           "name": "Central acceptance and prerequisite review",
-          "status": "PENDING",
-          "evidence": "Direct compatibility tests passed; prerequisite S023 closure remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated three compatibility and two package preview cases; incompatible API/schema/requirements rejected before activation."
         }
       ],
       "limitations": [],
-      "obligations": [
-        "Direct compatibility tests passed; prerequisite S023 closure remains."
-      ],
-      "next_action": "Direct compatibility tests passed; prerequisite S023 closure remains.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-11-30T17:01:09+02:00",
+      "obligations": [],
+      "next_action": "Central engineering acceptance closed; retain relevant regression evidence.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
+      "assignment_status": "INTEGRATED_VERIFIED"
     },
     {
       "id": "025",
@@ -1741,35 +1732,39 @@
       "classification": "Essential",
       "group": 2,
       "order": 23,
-      "status": "TESTING",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 5 install + 1 install UI + 2 dependency/compatibility preview = 8 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Integrated five install, one install UI and two dependency/compatibility preview cases; transactional install, tamper rejection, persistence and rollback.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "017",
+        "021",
+        "022",
+        "023",
+        "024"
+      ],
       "changes": [],
       "checks": [
         {
           "id": "S025-WIN",
           "name": "Direct Windows stage and affected regression execution",
           "status": "PASS",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 5 install + 1 install UI + 2 dependency/compatibility preview = 8 passing cases."
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated five install, one install UI and two dependency/compatibility preview cases; transactional install, tamper rejection, persistence and rollback."
         },
         {
           "id": "S025-REVIEW",
           "name": "Central acceptance and prerequisite review",
-          "status": "PENDING",
-          "evidence": "Direct install and package review tests passed; prerequisite S017/S023/S024 closure remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated five install, one install UI and two dependency/compatibility preview cases; transactional install, tamper rejection, persistence and rollback."
         }
       ],
       "limitations": [],
-      "obligations": [
-        "Direct install and package review tests passed; prerequisite S017/S023/S024 closure remains."
-      ],
-      "next_action": "Direct install and package review tests passed; prerequisite S017/S023/S024 closure remains.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-11-30T17:01:09+02:00",
+      "obligations": [],
+      "next_action": "Central engineering acceptance closed; retain relevant regression evidence.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
+      "assignment_status": "INTEGRATED_VERIFIED"
     },
     {
       "id": "026",
@@ -1779,35 +1774,39 @@
       "classification": "Essential",
       "group": 2,
       "order": 26,
-      "status": "TESTING",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 1 preview widget case, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Existing preview widget test verifies synthetic list/form, no Save/disabled preview action and live record isolation. D-004 new interruption regression 1/0/0 verifies unchanged Note/Target IDs, revisions, schema versions, values, update timestamps and workspace resource paths after root teardown without normal navigation. Source previewOnly bypasses live load, numbering, writes and remote paths; synthetic state is in memory. Lead accepts cleanup by design plus interruption regression for this nonpersistent architecture, not an actual OS process kill or byte-level DB proof.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "021",
+        "024",
+        "025"
+      ],
       "changes": [],
       "checks": [
         {
           "id": "S026-WIN",
           "name": "Direct Windows stage and affected regression execution",
           "status": "PASS",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 1 preview widget case."
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Existing preview widget test verifies synthetic list/form, no Save/disabled preview action and live record isolation. D-004 new interruption regression 1/0/0 verifies unchanged Note/Target IDs, revisions, schema versions, values, update timestamps and workspace resource paths after root teardown without normal navigation. Source previewOnly bypasses live load, numbering, writes and remote paths; synthetic state is in memory. Lead accepts cleanup by design plus interruption regression for this nonpersistent architecture, not an actual OS process kill or byte-level DB proof."
         },
         {
           "id": "S026-REVIEW",
           "name": "Central acceptance and prerequisite review",
-          "status": "PENDING",
-          "evidence": "Direct preview widget case passed. Roadmap also asks for crash cleanup and full side-effect isolation evidence; review this trace before final closure."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Existing preview widget test verifies synthetic list/form, no Save/disabled preview action and live record isolation. D-004 new interruption regression 1/0/0 verifies unchanged Note/Target IDs, revisions, schema versions, values, update timestamps and workspace resource paths after root teardown without normal navigation. Source previewOnly bypasses live load, numbering, writes and remote paths; synthetic state is in memory. Lead accepts cleanup by design plus interruption regression for this nonpersistent architecture, not an actual OS process kill or byte-level DB proof."
         }
       ],
-      "limitations": [],
-      "obligations": [
-        "Direct preview widget case passed. Roadmap also asks for crash cleanup and full side-effect isolation evidence; review this trace before final closure."
+      "limitations": [
+        "D-004 interruption via root teardown; no actual OS process-kill or database-byte equality test. In-memory cleanup-by-design accepted; revisit if persistent preview resources introduced."
       ],
-      "next_action": "Direct preview widget case passed. Roadmap also asks for crash cleanup and full side-effect isolation evidence; review this trace before final closure.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-11-30T17:01:09+02:00",
+      "obligations": [],
+      "next_action": "Central engineering acceptance closed; retain relevant regression evidence.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
+      "assignment_status": "INTEGRATED_VERIFIED"
     },
     {
       "id": "027",
@@ -1817,35 +1816,38 @@
       "classification": "Essential",
       "group": 2,
       "order": 27,
-      "status": "TESTING",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 6 sandbox cases including Windows exclusive file lock and UI isolation, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Six integrated Windows sandbox cases cover separate workspace identity/SQLite/files/queue, reset, failed startup, crash-leftover cleanup, actual Windows lock and UI isolation; upstream restore and preview reviewed.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "003",
+        "020",
+        "025",
+        "026"
+      ],
       "changes": [],
       "checks": [
         {
           "id": "S027-WIN",
           "name": "Direct Windows stage and affected regression execution",
           "status": "PASS",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 6 sandbox cases including Windows exclusive file lock and UI isolation."
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Six integrated Windows sandbox cases cover separate workspace identity/SQLite/files/queue, reset, failed startup, crash-leftover cleanup, actual Windows lock and UI isolation; upstream restore and preview reviewed."
         },
         {
           "id": "S027-REVIEW",
           "name": "Central acceptance and prerequisite review",
-          "status": "PENDING",
-          "evidence": "All six Windows sandbox tests passed, including real lock. Prerequisite S020 restore closure and cross-capability install/update isolation review remain."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Six integrated Windows sandbox cases cover separate workspace identity/SQLite/files/queue, reset, failed startup, crash-leftover cleanup, actual Windows lock and UI isolation; upstream restore and preview reviewed."
         }
       ],
       "limitations": [],
-      "obligations": [
-        "All six Windows sandbox tests passed, including real lock. Prerequisite S020 restore closure and cross-capability install/update isolation review remain."
-      ],
-      "next_action": "All six Windows sandbox tests passed, including real lock. Prerequisite S020 restore closure and cross-capability install/update isolation review remain.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-11-30T17:01:09+02:00",
+      "obligations": [],
+      "next_action": "Central engineering acceptance closed; retain relevant regression evidence.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
+      "assignment_status": "INTEGRATED_VERIFIED"
     },
     {
       "id": "028",
@@ -1855,35 +1857,42 @@
       "classification": "Essential",
       "group": 2,
       "order": 28,
-      "status": "TESTING",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 4 update cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Four integrated update/recovery cases and exact candidate unsupported-expression rejection before writes 1/0/0; retain atomic migration and recovery evidence.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "017",
+        "019",
+        "020",
+        "022",
+        "023",
+        "024",
+        "025",
+        "027"
+      ],
       "changes": [],
       "checks": [
         {
           "id": "S028-WIN",
           "name": "Direct Windows stage and affected regression execution",
           "status": "PASS",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 4 update cases."
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Four integrated update/recovery cases and exact candidate unsupported-expression rejection before writes 1/0/0; retain atomic migration and recovery evidence."
         },
         {
           "id": "S028-REVIEW",
           "name": "Central acceptance and prerequisite review",
-          "status": "PENDING",
-          "evidence": "Direct update and recovery tests passed; prerequisite S017/S019/S020/S027 closure remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Four integrated update/recovery cases and exact candidate unsupported-expression rejection before writes 1/0/0; retain atomic migration and recovery evidence."
         }
       ],
       "limitations": [],
-      "obligations": [
-        "Direct update and recovery tests passed; prerequisite S017/S019/S020/S027 closure remains."
-      ],
-      "next_action": "Direct update and recovery tests passed; prerequisite S017/S019/S020/S027 closure remains.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-11-30T17:01:09+02:00",
+      "obligations": [],
+      "next_action": "Central engineering acceptance closed; retain relevant regression evidence.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
+      "assignment_status": "INTEGRATED_VERIFIED"
     },
     {
       "id": "029",
@@ -1893,35 +1902,37 @@
       "classification": "Essential",
       "group": 2,
       "order": 29,
-      "status": "TESTING",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 5 rollback cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Five integrated rollback cases and exact candidate reversible fixture restoring version/schema/records/state 1/0/0.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "020",
+        "022",
+        "028"
+      ],
       "changes": [],
       "checks": [
         {
           "id": "S029-WIN",
           "name": "Direct Windows stage and affected regression execution",
           "status": "PASS",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 5 rollback cases."
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Five integrated rollback cases and exact candidate reversible fixture restoring version/schema/records/state 1/0/0."
         },
         {
           "id": "S029-REVIEW",
           "name": "Central acceptance and prerequisite review",
-          "status": "PENDING",
-          "evidence": "Direct rollback tests passed; prerequisite S020/S028 closure remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Five integrated rollback cases and exact candidate reversible fixture restoring version/schema/records/state 1/0/0."
         }
       ],
       "limitations": [],
-      "obligations": [
-        "Direct rollback tests passed; prerequisite S020/S028 closure remains."
-      ],
-      "next_action": "Direct rollback tests passed; prerequisite S020/S028 closure remains.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-11-30T17:01:09+02:00",
+      "obligations": [],
+      "next_action": "Central engineering acceptance closed; retain relevant regression evidence.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
+      "assignment_status": "INTEGRATED_VERIFIED"
     },
     {
       "id": "030",
@@ -1931,35 +1942,38 @@
       "classification": "Essential",
       "group": 2,
       "order": 30,
-      "status": "TESTING",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 5 removal/purge + 7 restore = 12 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Five removal/purge and seven restore cases; retention by default, dependent removal blocked, explicit purge/archive and failure recovery.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "015",
+        "023",
+        "025",
+        "029"
+      ],
       "changes": [],
       "checks": [
         {
           "id": "S030-WIN",
           "name": "Direct Windows stage and affected regression execution",
           "status": "PASS",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 5 removal/purge + 7 restore = 12 passing cases."
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Five removal/purge and seven restore cases; retention by default, dependent removal blocked, explicit purge/archive and failure recovery."
         },
         {
           "id": "S030-REVIEW",
           "name": "Central acceptance and prerequisite review",
-          "status": "PENDING",
-          "evidence": "Direct archive/purge and restore tests passed; prerequisite S029 closure remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Five removal/purge and seven restore cases; retention by default, dependent removal blocked, explicit purge/archive and failure recovery."
         }
       ],
       "limitations": [],
-      "obligations": [
-        "Direct archive/purge and restore tests passed; prerequisite S029 closure remains."
-      ],
-      "next_action": "Direct archive/purge and restore tests passed; prerequisite S029 closure remains.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-11-30T17:01:09+02:00",
+      "obligations": [],
+      "next_action": "Central engineering acceptance closed; retain relevant regression evidence.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
+      "assignment_status": "INTEGRATED_VERIFIED"
     },
     {
       "id": "031",
@@ -1969,35 +1983,37 @@
       "classification": "Essential",
       "group": 2,
       "order": 31,
-      "status": "TESTING",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 2 removal + 1 named pending-command UI + 1 v21 upgrade + 7 restore = 11 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Integrated removal/reinstall, pending-command UI, migration and restore evidence; LocalApplicationService.uninstall delegates repository/store lifecycle; dependent uninstall blocked.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "023",
+        "025",
+        "030"
+      ],
       "changes": [],
       "checks": [
         {
           "id": "S031-WIN",
           "name": "Direct Windows stage and affected regression execution",
           "status": "PASS",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 2 removal + 1 named pending-command UI + 1 v21 upgrade + 7 restore = 11 passing cases."
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated removal/reinstall, pending-command UI, migration and restore evidence; LocalApplicationService.uninstall delegates repository/store lifecycle; dependent uninstall blocked."
         },
         {
           "id": "S031-REVIEW",
           "name": "Central acceptance and prerequisite review",
-          "status": "PENDING",
-          "evidence": "Direct removal/reinstall, migration, restore and pending-command checks passed; prerequisite S030 closure and service/persistence boundary review remain."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated removal/reinstall, pending-command UI, migration and restore evidence; LocalApplicationService.uninstall delegates repository/store lifecycle; dependent uninstall blocked."
         }
       ],
       "limitations": [],
-      "obligations": [
-        "Direct removal/reinstall, migration, restore and pending-command checks passed; prerequisite S030 closure and service/persistence boundary review remain."
-      ],
-      "next_action": "Direct removal/reinstall, migration, restore and pending-command checks passed; prerequisite S030 closure and service/persistence boundary review remain.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-11-30T17:01:09+02:00",
+      "obligations": [],
+      "next_action": "Central engineering acceptance closed; retain relevant regression evidence.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
+      "assignment_status": "INTEGRATED_VERIFIED"
     },
     {
       "id": "032",
@@ -2007,35 +2023,38 @@
       "classification": "Essential",
       "group": 2,
       "order": 32,
-      "status": "TESTING",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 3 customization cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Three integrated customization round-trip/conflict/tamper cases; canonical overlay package and no base mutation.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "006",
+        "022",
+        "024",
+        "025"
+      ],
       "changes": [],
       "checks": [
         {
           "id": "S032-WIN",
           "name": "Direct Windows stage and affected regression execution",
           "status": "PASS",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 3 customization cases."
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Three integrated customization round-trip/conflict/tamper cases; canonical overlay package and no base mutation."
         },
         {
           "id": "S032-REVIEW",
           "name": "Central acceptance and prerequisite review",
-          "status": "PENDING",
-          "evidence": "Direct overlay package tests passed; prerequisite S025 closure remains."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Three integrated customization round-trip/conflict/tamper cases; canonical overlay package and no base mutation."
         }
       ],
       "limitations": [],
-      "obligations": [
-        "Direct overlay package tests passed; prerequisite S025 closure remains."
-      ],
-      "next_action": "Direct overlay package tests passed; prerequisite S025 closure remains.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-11-30T17:01:09+02:00",
+      "obligations": [],
+      "next_action": "Central engineering acceptance closed; retain relevant regression evidence.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
+      "assignment_status": "INTEGRATED_VERIFIED"
     },
     {
       "id": "033",
@@ -2045,35 +2064,37 @@
       "classification": "Essential",
       "group": 2,
       "order": 33,
-      "status": "TESTING",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 4 inheritance + 3 customization + 2 removal + 1 v21 upgrade + 7 restore + 1 pending-command UI = 18 passing cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Integrated overlay, rebase, security and related regressions; direct tests compose two overlays, disable one, reject conflicting IDs/unsafe upstream update/security metadata override.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "023",
+        "028",
+        "032"
+      ],
       "changes": [],
       "checks": [
         {
           "id": "S033-WIN",
           "name": "Direct Windows stage and affected regression execution",
           "status": "PASS",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 4 inheritance + 3 customization + 2 removal + 1 v21 upgrade + 7 restore + 1 pending-command UI = 18 passing cases."
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated overlay, rebase, security and related regressions; direct tests compose two overlays, disable one, reject conflicting IDs/unsafe upstream update/security metadata override."
         },
         {
           "id": "S033-REVIEW",
           "name": "Central acceptance and prerequisite review",
-          "status": "PENDING",
-          "evidence": "Direct overlay, rebase, security and related regression tests passed; prerequisite S028/S032 closure and final overlay review remain."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Integrated overlay, rebase, security and related regressions; direct tests compose two overlays, disable one, reject conflicting IDs/unsafe upstream update/security metadata override."
         }
       ],
       "limitations": [],
-      "obligations": [
-        "Direct overlay, rebase, security and related regression tests passed; prerequisite S028/S032 closure and final overlay review remain."
-      ],
-      "next_action": "Direct overlay, rebase, security and related regression tests passed; prerequisite S028/S032 closure and final overlay review remain.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-11-30T17:01:09+02:00",
+      "obligations": [],
+      "next_action": "Central engineering acceptance closed; retain relevant regression evidence.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
+      "assignment_status": "INTEGRATED_VERIFIED"
     },
     {
       "id": "034",
@@ -2104,35 +2125,37 @@
       "classification": "Optional",
       "group": 2,
       "order": 34,
-      "status": "TESTING",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 4 template cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Four integrated template cases; independent drafts/identity, invalid placeholders, collision rejection and install/reopen. Source builder_studio_shell.dart exposes catalog dropdown and delegates chosen ID to instantiateTemplate.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "021",
+        "025",
+        "032"
+      ],
       "changes": [],
       "checks": [
         {
           "id": "S035-WIN",
           "name": "Direct Windows stage and affected regression execution",
           "status": "PASS",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 4 template cases."
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Four integrated template cases; independent drafts/identity, invalid placeholders, collision rejection and install/reopen. Source builder_studio_shell.dart exposes catalog dropdown and delegates chosen ID to instantiateTemplate."
         },
         {
           "id": "S035-REVIEW",
           "name": "Central acceptance and prerequisite review",
-          "status": "PENDING",
-          "evidence": "Direct template tests passed; prerequisite S025/S032 and template-selector acceptance trace remain."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Four integrated template cases; independent drafts/identity, invalid placeholders, collision rejection and install/reopen. Source builder_studio_shell.dart exposes catalog dropdown and delegates chosen ID to instantiateTemplate."
         }
       ],
       "limitations": [],
-      "obligations": [
-        "Direct template tests passed; prerequisite S025/S032 and template-selector acceptance trace remain."
-      ],
-      "next_action": "Direct template tests passed; prerequisite S025/S032 and template-selector acceptance trace remain.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-11-30T17:01:09+02:00",
+      "obligations": [],
+      "next_action": "Central engineering acceptance closed; retain relevant regression evidence.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
+      "assignment_status": "INTEGRATED_VERIFIED"
     },
     {
       "id": "036",
@@ -2142,35 +2165,39 @@
       "classification": "Optional",
       "group": 2,
       "order": 35,
-      "status": "TESTING",
-      "evidence": "Integrated Windows run 46435753358, artifact 15387801602: 4 clone cases, 0 failed/0 skipped. Tested Git tree matches merged main 1d54f462ef7a. Central closure pending.",
+      "status": "AUTO-VERIFIED",
+      "evidence": "Four historical clone cases; exact candidate clone core and Extension Details clone draft UI 2/0/0; namespace/identity remapping, dependencies and record exclusion.",
       "score": null,
       "baseline_score": null,
-      "prerequisites": [],
+      "prerequisites": [
+        "021",
+        "022",
+        "023",
+        "032",
+        "035"
+      ],
       "changes": [],
       "checks": [
         {
           "id": "S036-WIN",
           "name": "Direct Windows stage and affected regression execution",
           "status": "PASS",
-          "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md: 4 clone cases."
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Four historical clone cases; exact candidate clone core and Extension Details clone draft UI 2/0/0; namespace/identity remapping, dependencies and record exclusion."
         },
         {
           "id": "S036-REVIEW",
           "name": "Central acceptance and prerequisite review",
-          "status": "PENDING",
-          "evidence": "Direct clone tests passed; prerequisite S035/S032 and clone UI acceptance trace remain."
+          "status": "PASS",
+          "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md — Four historical clone cases; exact candidate clone core and Extension Details clone draft UI 2/0/0; namespace/identity remapping, dependencies and record exclusion."
         }
       ],
       "limitations": [],
-      "obligations": [
-        "Direct clone tests passed; prerequisite S035/S032 and clone UI acceptance trace remain."
-      ],
-      "next_action": "Direct clone tests passed; prerequisite S035/S032 and clone UI acceptance trace remain.",
-      "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-11-30T17:01:09+02:00",
+      "obligations": [],
+      "next_action": "Central engineering acceptance closed; retain relevant regression evidence.",
+      "result_ref": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md",
+      "updated_at": "2026-12-01T22:07:00+02:00",
       "assigned_worker": "Cloud 1",
-      "assignment_status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING"
+      "assignment_status": "INTEGRATED_VERIFIED"
     },
     {
       "id": "037",
@@ -3980,13 +4007,46 @@
     }
   ],
   "tests": {
-    "passed": 654,
+    "passed": 107,
     "failed": 0,
-    "skipped": 2,
-    "total": 656,
-    "run_id": "20261201T153207348Z (local Windows B1)"
+    "skipped": 0,
+    "total": 107,
+    "run_id": "Retained targeted evidence: Core D-003 91 + Native pre-D003 15 + D-004 1; not a single run"
   },
   "runs": [
+    {
+      "stage": "026",
+      "command": "D-004 exact interrupted preview widget selector",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "No production change; root replacement interruption, not OS process kill. docs/evidence/integration-mission/2026-12-01/s036-targeted/d004-s026/summary.json",
+      "time": null
+    },
+    {
+      "stage": "013",
+      "command": "D-003 Core test/all_tests.dart",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 91,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Core source correction f369012; transitive permissions regression. docs/evidence/integration-mission/2026-12-01/s036-targeted/d003-follow-up-result.json",
+      "time": null
+    },
+    {
+      "stage": "013",
+      "command": "Pre-D003 targeted Native selectors (nine)",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "detail": "Exact pre-D003 source 17ab557; raw published logs retained. docs/evidence/integration-mission/2026-12-01/s036-targeted/acceptance-summary.json",
+      "time": null
+    },
     {
       "stage": "036",
       "command": "Invoke-LocalWindowsVerification.ps1 -WindowsCloudOnly -Operation full-regression",
@@ -5541,31 +5601,38 @@
   "issues": [
     {
       "stage": "020",
-      "title": "S020 executable smoke passed; roadmap closure pending",
+      "title": "Mandatory post-S045 restore authorization regression",
       "status": "OPEN",
-      "detail": "Preserve B4 pass; no rerun. Complete S019 prerequisite review and later S045 permissions regression under the authorized verification policy.",
-      "evidence": "docs/evidence/integration-mission/2026-12-01/r006-final-acceptance.md"
+      "detail": "Future cross-stage obligation; verify restored permissions, owner reauthentication, preserved Host-pending markers after S045 at WAVE 01 boundary. Existing B4 PASS retained; no repeat unless affected.",
+      "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md"
+    },
+    {
+      "stage": "020",
+      "title": "S020 executable smoke passed; roadmap closure pending",
+      "status": "RESOLVED",
+      "detail": "Preserve B4 pass; no rerun. Complete S019 prerequisite review and later S045 permissions regression under the authorized verification policy. Lead closeout: Integrated seven restore cases; R006 B4 actual Windows executable restore, capacity, interrupted recovery and independent-process lock PASS. Post-S045 permission/reauth/Host-marker regression remains a future obligation, not a current pass.",
+      "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md"
     },
     {
       "stage": "017",
       "title": "Package migration path bypasses history",
-      "status": "OPEN",
-      "detail": "installBundle calls _migrateLocalRecords without _validateMigrationHistory or _recordSchemaMigrations, unlike saveDocType. Reuse one transactional migration path with checksum/history/replay and hierarchy/uniqueness validation before lifecycle installation/update.",
-      "evidence": "Source review b39fc6cca3e213592671d7e061440520ebc60558; local_extension_store.dart:2040–2120, 2655–2750. Core/store findings remain visible at 9034cb921e47939534fb467bb5629aef1d3b3d05. Not runtime-tested by lead."
+      "status": "RESOLVED",
+      "detail": "installBundle calls _migrateLocalRecords without _validateMigrationHistory or _recordSchemaMigrations, unlike saveDocType. Reuse one transactional migration path with checksum/history/replay and hierarchy/uniqueness validation before lifecycle installation/update. Lead closeout: Integrated twelve store/migration/identity cases and A5 transactional package migration history correction; checksummed durable replay protection, upgrade preflight and rollback; current store calls migration history validation in package and schema paths.",
+      "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md"
     },
     {
       "stage": "016",
       "title": "Preview and save validation coverage differs",
-      "status": "OPEN",
-      "detail": "Preview validates transformations and payload but does not exercise all transactional graph, uniqueness and history checks. Verify preview accurately reports blockers that save would reject, including custom-field overlays.",
-      "evidence": "Source review b39fc6cca3e213592671d7e061440520ebc60558; local_extension_store.dart:2248–2395, 2655–2750. Core/store findings remain visible at 9034cb921e47939534fb467bb5629aef1d3b3d05. Not runtime-tested by lead."
+      "status": "RESOLVED",
+      "detail": "Preview validates transformations and payload but does not exercise all transactional graph, uniqueness and history checks. Verify preview accurately reports blockers that save would reject, including custom-field overlays. Lead closeout: Integrated seven schema/Builder cases; schema impact, explicit transformations, unsupported-change rejection, interrupted rollback; correction ledger A4 plus candidate S013 migration/preview recomputation parity.",
+      "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md"
     },
     {
       "stage": "013",
       "title": "Calculation contract narrower than roadmap",
-      "status": "OPEN",
-      "detail": "Only multiply and sum supported; ADR-012 rejection semantics do not implement current roadmap arithmetic, conditional computed expressions, explicit rounding and division-by-zero coverage. Implement bounded typed semantics or obtain explicit owner scope decision. Reconfirmed against merged metadata.dart and the current roadmap; passing multiply/sum tests do not cover division, conditionals or rounding.",
-      "evidence": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md"
+      "status": "RESOLVED",
+      "detail": "Only multiply and sum supported; ADR-012 rejection semantics do not implement current roadmap arithmetic, conditional computed expressions, explicit rounding and division-by-zero coverage. Implement bounded typed semantics or obtain explicit owner scope decision. Reconfirmed against merged metadata.dart and the current roadmap; passing multiply/sum tests do not cover division, conditionals or rounding. Lead closeout: Typed exact rational expressions, explicit rounding, conditions, aggregate/dependency order, fail-closed protected ancestry, Host rejection, Builder authoring/preview, authoritative persistence and child identity. Core 91/0/0 on f369012 with D-003 regression; earlier Native calculation 6, runtime 2, Builder 2, mask 1 on 17ab557; affected S028/S029 checks retained.",
+      "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md"
     },
     {
       "stage": "012",
@@ -5870,6 +5937,12 @@
     }
   ],
   "events": [
+    {
+      "time": "2026-12-01T22:07:00+02:00",
+      "stage": "037",
+      "title": "اعتماد 35/99 والدمج — تجهيز VADS 2.0",
+      "detail": "PR #29 merged d8964bd. D-003 وD-004 مقبولان، 20 مرحلة إضافية؛ S026 اختبار انقطاع وليس قتل العملية، S020 تحقق بعد S045 معلّق. لا اختبارات إضافية. WAVE 01 لم يبدأ."
+    },
     {
       "time": "2026-12-01T20:46:14+02:00",
       "stage": "013",
@@ -7408,6 +7481,17 @@
       "remote_commit": "722d2e484b08aca3ca7190fe68d019d9038c5b28",
       "updated_at": "2026-12-01T15:47:10Z",
       "evidence": "docs/evidence/integration-mission/2026-12-01/r006-final-acceptance.md"
+    },
+    {
+      "stage": "036",
+      "title": "S036 Lead acceptance and PR #29 merge",
+      "status": "PUSHED",
+      "branch": "main",
+      "base_commit": "93deb7475800c2d0258a24a934eb2dd5a50f0438",
+      "local_commit": "d8964bde436617e161a990cf7da7bbe1ddfb957d",
+      "remote_commit": "d8964bde436617e161a990cf7da7bbe1ddfb957d",
+      "updated_at": "2026-12-01T22:07:00+02:00",
+      "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md"
     }
   ],
   "activity": [
@@ -8562,31 +8646,37 @@
       "stage": "013",
       "title": "اعتماد R006 والدمج في main",
       "detail": "PR #28: 722d2e4؛ المصدر المختبر 745226d؛ 654 ناجحاً وصفر فشل واستثناءان مسموح بهما. B2 وB3 محفوظان وB4 ناجح. لا زيادة مصطنعة في عداد مراحل خارطة الطريق، ولا اختبارات جديدة أو Release."
+    },
+    {
+      "time": "2026-12-01T22:07:00+02:00",
+      "stage": "037",
+      "title": "اعتماد 35/99 والدمج — تجهيز VADS 2.0",
+      "detail": "PR #29 merged d8964bd. D-003 وD-004 مقبولان، 20 مرحلة إضافية؛ S026 اختبار انقطاع وليس قتل العملية، S020 تحقق بعد S045 معلّق. لا اختبارات إضافية. WAVE 01 لم يبدأ."
     }
   ],
   "workers": {
     "local_lead": {
       "name": "Local Lead",
-      "status": "DELIVERED",
+      "status": "INTEGRATED",
       "status_tone": "good",
-      "stage": "013",
+      "stage": null,
       "assignment": "S036-TARGETED-ACCEPTANCE — local Windows",
-      "current_task": "Home Windows: reported Core 91/91 + Native 15/15; analyzers/format PASS. Tested source 17ab557; evidence commit 1341c1f. Summary JSON published, raw logs absent from delivery tree. Report content timestamp 21:05 conflicts with report Git timestamp 20:46:14; actual completion time uncertain.",
+      "current_task": "D-003 + D-004 accepted; exact worker candidate 5170b84 merged PR #29. Worker released; no new tests.",
       "branch": "worker/s036-targeted-acceptance",
-      "commit": "1341c1f2861c586e3032d9bbed7d00df655b1f47",
-      "last_activity": "2026-12-01T20:46:14+02:00",
+      "commit": "5170b844b209bfb087921c03a39fc4aaa86a2baf",
+      "last_activity": "2026-12-01T22:07:00+02:00",
       "criteria_source": "VENTIO_ROADMAP.md",
-      "status_label": "سلّم نتائج الاختبارات — بانتظار مراجعة Lead",
+      "status_label": "اكتمل — مدمج ومعتمد هندسياً",
       "planned_base": "62ec72cb852436c2a2bca9db062b285b5db6426e",
       "mission_id": "S036-TARGETED-ACCEPTANCE",
       "report_branch": "reports/s036-targeted-acceptance",
-      "report_commit": "9d6aab0ebc21f0df2557a0b20ea1544dcbc9de92",
-      "report_observed_at": "2026-12-01T20:47:24+02:00",
+      "report_commit": "b368412f6ebcf5ca7adae38396a99df8c02c9939",
+      "report_observed_at": "2026-12-01T22:07:00+02:00",
       "report_worker_updated_at": null,
-      "directive_id": "D-002",
+      "directive_id": "D-004",
       "directive_ack": "ACKNOWLEDGED",
-      "report_status": "Delivered targeted batch PASS per report; evidence review pending",
-      "report_open_issues": 2,
+      "report_status": "COMPLETE — Lead accepted; no further assignment",
+      "report_open_issues": 0,
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/s036-targeted-acceptance/docs/management/mission/MISSION.md",
         "directives": "https://github.com/abedkilany/Ventio/blob/reports/s036-targeted-acceptance/docs/management/mission/LEAD_DIRECTIVES.md",
@@ -8627,13 +8717,13 @@
       "status": "ACTIVE",
       "status_tone": "good",
       "status_label": "مراجعة التسليم النهائي",
-      "stage": "013",
-      "assignment": "S013 scope and prerequisite review; initialize WRMP",
-      "current_task": "Confirmed tested source tree and evidence-only follow-up; summaries available, raw logs not published. Criterion review and Lead acceptance pending. VADS 2.0 approved for subsequent waves only.",
+      "stage": "037",
+      "assignment": "WAVE 01 preparation",
+      "current_task": "S036 integrated and engineering acceptance 35/99. Prepare wave scope, awaiting explicit wave authorization and coordinator capability checks.",
       "branch": "main",
       "commit": "51dec69e3d4472469a8a9e4221cc1859258cae9b",
       "planned_base": "c247609dd029d188373ef69017de0ec9bf2dbcfb",
-      "last_activity": "2026-12-01T20:47:24+02:00",
+      "last_activity": "2026-12-01T22:07:00+02:00",
       "dependencies": "S005/S008/S011 verified; S016/S017 and downstream closure pending; no R006 rerun.",
       "acceptance_criteria": [],
       "observed_head": "6b55e45b84f7e8bb1666f8f93d21fb3239ebb382",
@@ -8725,12 +8815,12 @@
     },
     "s013_worker": {
       "name": "VADS — Cloud Coordinator",
-      "status": "ACTIVE",
+      "status": "INTEGRATED",
       "status_tone": "good",
-      "status_label": "S013 — المرشح مدمج، إغلاق التقرير",
-      "stage": "013",
+      "status_label": "مدمج — S013 معتمد",
+      "stage": null,
       "assignment": "S013-CALCULATIONS — VADS Coordinator",
-      "current_task": "All 14 task units delivered/reviewed per queue; runtime commit f900924 integrated at dad1ea5. Core/Native/candidate branches pushed. Final report closeout and Lead review pending. All checks NOT_RUN; effective models UNVERIFIED.",
+      "current_task": "S013 accepted following local targeted verification, D-003 and PR #29. No further assignment.",
       "branch": "worker/s013-calculations",
       "commit": "dad1ea56aa900f7c0cfd0c46634d34434fa3890d",
       "planned_base": "c247609dd029d188373ef69017de0ec9bf2dbcfb",
@@ -8755,179 +8845,38 @@
       }
     }
   },
-  "pending_integrations": [
-    {
-      "stage": "013",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "4 calculation + 6 child-table + 1 child-store + 1 Builder = 12 passing cases for the existing bounded contract. Roadmap S013 is broader than the October Wave 1 ADR-012: current metadata accepts only multiply/sum, rejects inexact precision instead of defining rounding, and has no typed conditional calculation or division/divide-by-zero acceptance. Implement the approved roadmap scope and targeted tests; no scope reduction."
-    },
-    {
-      "stage": "016",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "7 named store/Builder cases. Direct acceptance tests passed; closure depends on S013 and final review of preview/save validation parity."
-    },
-    {
-      "stage": "017",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "5 named store + 6 migration + 1 v19 child identity = 12 passing cases. Direct acceptance tests passed, including migration history; closure depends on S016 and review of all package lifecycle migration paths."
-    },
-    {
-      "stage": "019",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "3 backup + 16 attachment store + 6 attachment service = 25 passing cases. Direct backup and attachment cases passed; closure requires upstream S017/S025 acceptance."
-    },
-    {
-      "stage": "020",
-      "status": "WINDOWS_SMOKE_PASSED_ROADMAP_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "722d2e484b08aca3ca7190fe68d019d9038c5b28",
-      "detail": "Historical integrated Windows run 46435753358: 7 restore cases PASS. R006 B4 actual Windows restore, capacity, reauthentication, interrupted recovery and live lock denial passed. Main merge preserves tested product and test sources. docs/evidence/integration-mission/2026-12-01/r006-final-acceptance.md Preserve B4 pass; no rerun. Complete S019 prerequisite review and later S045 permissions regression under the authorized verification policy."
-    },
-    {
-      "stage": "021",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "3 creation + 1 cold standalone startup = 4 passing cases. Direct application creation and no-network tests passed; prerequisite S017 closure remains."
-    },
-    {
-      "stage": "022",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "5 version + 1 history UI + 1 fresh v25 schema = 7 passing cases. Direct version and history cases passed; fresh-schema assertion now targets integrated v25 rather than historical v22; prerequisite S021 closure remains."
-    },
-    {
-      "stage": "023",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "3 dependency + 2 preview + 2 named store + 1 version UI = 8 passing cases. Direct dependency/preview tests passed; broader lifecycle and dependent removal review remains, plus prerequisite S022."
-    },
-    {
-      "stage": "024",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "3 compatibility + 2 package preview = 5 passing cases. Direct compatibility tests passed; prerequisite S023 closure remains."
-    },
-    {
-      "stage": "025",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "5 install + 1 install UI + 2 dependency/compatibility preview = 8 passing cases. Direct install and package review tests passed; prerequisite S017/S023/S024 closure remains."
-    },
-    {
-      "stage": "026",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "1 preview widget case. Direct preview widget case passed. Roadmap also asks for crash cleanup and full side-effect isolation evidence; review this trace before final closure."
-    },
-    {
-      "stage": "027",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "6 sandbox cases including Windows exclusive file lock and UI isolation. All six Windows sandbox tests passed, including real lock. Prerequisite S020 restore closure and cross-capability install/update isolation review remain."
-    },
-    {
-      "stage": "028",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "4 update cases. Direct update and recovery tests passed; prerequisite S017/S019/S020/S027 closure remains."
-    },
-    {
-      "stage": "029",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "5 rollback cases. Direct rollback tests passed; prerequisite S020/S028 closure remains."
-    },
-    {
-      "stage": "030",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "5 removal/purge + 7 restore = 12 passing cases. Direct archive/purge and restore tests passed; prerequisite S029 closure remains."
-    },
-    {
-      "stage": "031",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "2 removal + 1 named pending-command UI + 1 v21 upgrade + 7 restore = 11 passing cases. Direct removal/reinstall, migration, restore and pending-command checks passed; prerequisite S030 closure and service/persistence boundary review remain."
-    },
-    {
-      "stage": "032",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "3 customization cases. Direct overlay package tests passed; prerequisite S025 closure remains."
-    },
-    {
-      "stage": "033",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "4 inheritance + 3 customization + 2 removal + 1 v21 upgrade + 7 restore + 1 pending-command UI = 18 passing cases. Direct overlay, rebase, security and related regression tests passed; prerequisite S028/S032 closure and final overlay review remain."
-    },
-    {
-      "stage": "035",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "4 template cases. Direct template tests passed; prerequisite S025/S032 and template-selector acceptance trace remain."
-    },
-    {
-      "stage": "036",
-      "status": "INTEGRATED_WINDOWS_TESTS_PASSED_CLOSURE_PENDING",
-      "branch": "main",
-      "commit": "1d54f462ef7a7bdc76cf3b8ddfa36b4698d21eed",
-      "detail": "4 clone cases. Direct clone tests passed; prerequisite S035/S032 and clone UI acceptance trace remain."
-    }
-  ],
+  "pending_integrations": [],
   "parallel_metrics": {
     "stage_started_at": "2026-11-29T01:00:38+02:00",
-    "completed_local_stages": 15,
+    "completed_local_stages": 35,
     "total_local_stages": 99,
     "cloud_stage_started_at": null,
     "cloud_stage_completed_at": "2026-11-29T01:22:42+02:00",
     "chatgpt_stage_reserved_at": "2026-11-29T00:36:00+02:00"
   },
   "last_test_counts": {
-    "passed": 654,
+    "passed": 1,
     "failed": 0,
-    "skipped": 2,
-    "total": 656,
+    "skipped": 0,
+    "total": 1,
     "exit_code": 0,
-    "command": "Invoke-LocalWindowsVerification.ps1 -Operation full-regression",
-    "evidence": "docs/evidence/integration-mission/2026-12-01/r006-final-acceptance.md"
+    "command": "D-004 exact S026 interrupted preview selector",
+    "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/d004-s026/summary.json"
   },
   "last_command": {
-    "command": "GitHub PR #28 merge (expected head 745226d)",
+    "command": "GitHub PR #29 merge; exact head 5170b84",
     "working_directory": "GitHub main",
     "exit_code": 0,
-    "result": "Merged 722d2e4; only main policy/dashboard files differ from tested candidate; no new execution.",
-    "evidence": "docs/evidence/integration-mission/2026-12-01/r006-final-acceptance.md"
+    "result": "Merged d8964bd; no product/test differences from worker; VADS 2.0 policies preserved.",
+    "evidence": "docs/evidence/integration-mission/2026-12-01/s036-targeted/lead-final-acceptance.md"
   },
   "git_checkpoint": {
-    "stage": "013",
-    "local_branch": "worker/r006-d007-lockfix",
-    "local_commit": "745226d84695b4dc9bbb03956105fe91da975199",
-    "remote_checkpoint_commit": "745226d84695b4dc9bbb03956105fe91da975199",
-    "status": "R006_HUMAN_ACCEPTED_MERGED",
-    "remote_main_commit": "722d2e484b08aca3ca7190fe68d019d9038c5b28",
-    "pushed_at": "2026-12-01T15:47:10Z"
+    "stage": "036",
+    "local_branch": "worker/s036-targeted-acceptance",
+    "local_commit": "5170b844b209bfb087921c03a39fc4aaa86a2baf",
+    "remote_checkpoint_commit": "5170b844b209bfb087921c03a39fc4aaa86a2baf",
+    "status": "LEAD_ACCEPTED_MERGED",
+    "remote_main_commit": "d8964bde436617e161a990cf7da7bbe1ddfb957d",
+    "pushed_at": "2026-12-01T19:57:53Z"
   }
 }
