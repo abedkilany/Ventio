@@ -172,6 +172,13 @@ class InMemoryHost {
         )) {
       return failure('REJECTED', 'PERMISSION_DENIED');
     }
+    if (docType.allFields.any(
+      (field) => field.calculation?.type == 'expression',
+    )) {
+      // This Host deliberately implements only the legacy calculation shapes.
+      // Reject v1 before journal lookup or shared Core evaluation can execute it.
+      return failure('REJECTED', 'INVALID_CALCULATION');
+    }
     final journalKey = '${command.tenantId}\u0000${command.commandId}';
     final fingerprint = canonicalJson(command.original);
     final past = _state.journal[journalKey];

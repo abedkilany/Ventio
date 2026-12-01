@@ -1295,6 +1295,8 @@ void main() {
       () => ExactDecimal.toScaledInteger(0.1 + 0.2, 2),
       'Binary floating-point noise was accepted as a two-place decimal',
     );
+    final omittedRows = definition.calculateValues({'name': 'Legacy omitted table'});
+    check(!omittedRows.containsKey('total'), 'An omitted legacy sum table no longer skips its calculation');
     final invalid = changed(raw);
     final invalidTotal =
         (invalid['fields'] as List).last as Map<String, dynamic>;
@@ -1307,6 +1309,211 @@ void main() {
       () => DocTypeDefinition.fromJson(invalid),
       'A calculation referencing a missing child table was accepted',
     );
+  });
+
+  test('Versioned expressions are typed, exact and dependency ordered', () {
+    final raw = changed(
+      (extensionBundleJson()['docTypes'] as List).single as Map<String, dynamic>,
+    );
+    final fields = raw['fields'] as List;
+    fields.addAll([
+      {
+        'name': 'amount', 'type': 'decimal', 'required': true, 'precision': 2,
+        'label': 'Amount', 'labelKey': 'extension.com_example_assets.asset.amount',
+      },
+      {
+        'name': 'enabled', 'type': 'boolean', 'required': true,
+        'label': 'Enabled', 'labelKey': 'extension.com_example_assets.asset.enabled',
+      },
+      {
+        'name': 'rounded', 'type': 'decimal', 'required': true, 'precision': 1,
+        'readOnly': true, 'label': 'Rounded', 'labelKey': 'extension.com_example_assets.asset.rounded',
+        'calculation': {
+          'type': 'expression', 'version': 1, 'rounding': 'halfAwayFromZero',
+          'expression': {
+            'op': 'if',
+            'condition': {'op': 'field', 'name': 'enabled'},
+            'then': {'op': 'add', 'left': {'op': 'field', 'name': 'amount'}, 'right': {'op': 'literal', 'value': '0.25'}},
+            'else': {'op': 'divide', 'left': {'op': 'literal', 'value': '1'}, 'right': {'op': 'literal', 'value': '0'}},
+          },
+        },
+      },
+      {
+        'name': 'chained', 'type': 'decimal', 'required': true, 'precision': 1,
+        'readOnly': true, 'label': 'Chained', 'labelKey': 'extension.com_example_assets.asset.chained',
+        'calculation': {
+          'type': 'expression', 'version': 1, 'rounding': 'reject',
+          'expression': {'op': 'multiply', 'left': {'op': 'field', 'name': 'rounded'}, 'right': {'op': 'literal', 'value': '2'}},
+        },
+      },
+      {
+        'name': 'difference', 'type': 'decimal', 'required': true, 'precision': 2,
+        'readOnly': true, 'label': 'Difference', 'labelKey': 'extension.com_example_assets.asset.difference',
+        'calculation': {
+          'type': 'expression', 'version': 1, 'rounding': 'reject',
+          'expression': {'op': 'subtract', 'left': {'op': 'field', 'name': 'amount'}, 'right': {'op': 'literal', 'value': '0.5'}},
+        },
+      },
+      {
+        'name': 'quotient', 'type': 'decimal', 'required': true, 'precision': 2,
+        'readOnly': true, 'label': 'Quotient', 'labelKey': 'extension.com_example_assets.asset.quotient',
+        'calculation': {
+          'type': 'expression', 'version': 1, 'rounding': 'reject',
+          'expression': {'op': 'divide', 'left': {'op': 'field', 'name': 'amount'}, 'right': {'op': 'literal', 'value': '4'}},
+        },
+      },
+      {
+        'name': 'negativeTie', 'type': 'decimal', 'required': true, 'precision': 1,
+        'readOnly': true, 'label': 'Negative tie', 'labelKey': 'extension.com_example_assets.asset.negative_tie',
+        'calculation': {
+          'type': 'expression', 'version': 1, 'rounding': 'halfAwayFromZero',
+          'expression': {'op': 'literal', 'value': '-1.25'},
+        },
+      },
+      {
+        'name': 'whole', 'type': 'integer', 'required': true,
+        'readOnly': true, 'label': 'Whole', 'labelKey': 'extension.com_example_assets.asset.whole',
+        'calculation': {
+          'type': 'expression', 'version': 1, 'rounding': 'reject',
+          'expression': {'op': 'literal', 'value': '7'},
+        },
+      },
+      {
+        'name': 'conditionResult', 'type': 'decimal', 'required': true, 'precision': 2,
+        'readOnly': true, 'label': 'Condition result', 'labelKey': 'extension.com_example_assets.asset.condition_result',
+        'calculation': {
+          'type': 'expression', 'version': 1, 'rounding': 'reject',
+          'expression': {
+            'op': 'if',
+            'condition': {
+              'op': 'and',
+              'values': [
+                {'op': 'field', 'name': 'enabled'},
+                {
+                  'op': 'or',
+                  'values': [
+                    {'op': 'not', 'value': {'op': 'field', 'name': 'enabled'}},
+                    {'op': 'equal', 'left': {'op': 'field', 'name': 'amount'}, 'right': {'op': 'literal', 'value': '1'}},
+                  ],
+                },
+                {'op': 'greaterThan', 'left': {'op': 'field', 'name': 'amount'}, 'right': {'op': 'literal', 'value': '0'}},
+              ],
+            },
+            'then': {'op': 'field', 'name': 'amount'},
+            'else': {'op': 'literal', 'value': '0'},
+          },
+        },
+      },
+    ]);
+    fields.add({
+      'name': 'items', 'type': 'table', 'required': true,
+      'label': 'Items', 'labelKey': 'extension.com_example_assets.asset.items',
+      'childDocType': {
+        'name': 'ExpressionItem', 'label': 'Expression item',
+        'labelKey': 'extension.com_example_assets.asset.expression_item',
+        'fields': [
+          {
+            'name': 'value', 'type': 'decimal', 'required': true, 'precision': 2,
+            'label': 'Value', 'labelKey': 'extension.com_example_assets.asset.item_value',
+          },
+          {
+            'name': 'doubleValue', 'type': 'decimal', 'required': true, 'precision': 2,
+            'readOnly': true, 'label': 'Double value', 'labelKey': 'extension.com_example_assets.asset.double_value',
+            'calculation': {
+              'type': 'expression', 'version': 1, 'rounding': 'reject',
+              'expression': {'op': 'multiply', 'left': {'op': 'field', 'name': 'value'}, 'right': {'op': 'literal', 'value': '2'}},
+            },
+          },
+        ],
+      },
+    });
+    fields.add({
+      'name': 'itemTotal', 'type': 'decimal', 'required': true, 'precision': 2,
+      'readOnly': true, 'label': 'Item total', 'labelKey': 'extension.com_example_assets.asset.item_total',
+      'calculation': {
+        'type': 'expression', 'version': 1, 'rounding': 'reject',
+        'expression': {
+          'op': 'sum', 'rowsField': 'items',
+          'value': {'op': 'field', 'name': 'doubleValue'},
+        },
+      },
+    });
+    final ui = raw['ui'] as Map<String, dynamic>;
+    (ui['formFields'] as List).addAll(['amount', 'enabled', 'rounded', 'chained', 'difference', 'quotient', 'negativeTie', 'whole', 'conditionResult', 'items', 'itemTotal']);
+    final definition = DocTypeDefinition.fromJson(raw);
+    final amountCalculation = definition.fields.singleWhere((field) => field.name == 'rounded').calculation!;
+    final serializedCalculation = amountCalculation.toJson();
+    check(
+      jsonEncode(FieldCalculationDefinition.fromJson(serializedCalculation).toJson()) == jsonEncode(serializedCalculation),
+      'Expression metadata did not serialize in its stable versioned shape',
+    );
+    final result = definition.calculateValues({
+      'name': 'Expression', 'amount': 1, 'enabled': true,
+      'items': [{'value': 1.25}, {'value': 0.5}],
+    });
+    check(
+      result['rounded'] == 1.3 && result['chained'] == 2.6 && result['difference'] == 0.5 && result['quotient'] == 0.25 && result['negativeTie'] == -1.3 && result['itemTotal'] == 3.5 && result['conditionResult'] == 1,
+      'Expression rounding, selected branch or chained dependency differs',
+    );
+    final emptyAggregate = definition.calculateValues({'name': 'Empty', 'amount': 0, 'enabled': true, 'items': []});
+    check(emptyAggregate['itemTotal'] == 0, 'An empty expression aggregate did not return zero');
+    checkThrows(
+      () => definition.calculateValues(
+        {'name': 'Tampered integer', 'amount': 1, 'enabled': true, 'items': [], 'whole': 8},
+        verifyCalculatedFields: {'whole'},
+      ),
+      'A tampered integer calculated field escaped verification',
+    );
+    checkThrows(
+      () => definition.calculateValues({'name': 'Missing', 'enabled': true}),
+      'A missing numeric expression input was accepted',
+    );
+    checkThrows(
+      () => definition.calculateValues({'name': 'Null input', 'amount': null, 'enabled': true}),
+      'A null numeric expression input was accepted',
+    );
+    checkThrows(
+      () => definition.calculateValues({'name': 'Unsafe result', 'amount': 1e100, 'enabled': true}),
+      'An unsafe JSON number result was accepted',
+    );
+    final invalid = changed(raw);
+    final invalidTarget = (invalid['fields'] as List).singleWhere((field) => (field as Map)['name'] == 'rounded') as Map<String, dynamic>;
+    invalidTarget['calculation']['rounding'] = 'nearest';
+    checkThrows(() => DocTypeDefinition.fromJson(invalid), 'An unknown rounding mode was accepted');
+    final invalidUnselectedBranch = changed(raw);
+    final invalidRounded = (invalidUnselectedBranch['fields'] as List).singleWhere((field) => (field as Map)['name'] == 'rounded') as Map<String, dynamic>;
+    ((invalidRounded['calculation'] as Map)['expression'] as Map)['else'] = {'op': 'field', 'name': 'enabled'};
+    checkThrows(() => DocTypeDefinition.fromJson(invalidUnselectedBranch), 'An invalid unselected branch was accepted');
+    final selectedDivideByZero = changed(raw);
+    final divideTarget = (selectedDivideByZero['fields'] as List).singleWhere((field) => (field as Map)['name'] == 'rounded') as Map<String, dynamic>;
+    (divideTarget['calculation'] as Map)['expression'] = {
+      'op': 'divide', 'left': {'op': 'literal', 'value': '1'}, 'right': {'op': 'literal', 'value': '0'},
+    };
+    final divideDefinition = DocTypeDefinition.fromJson(selectedDivideByZero);
+    checkThrows(
+      () => divideDefinition.calculateValues({'name': 'Divide by zero', 'amount': 1, 'enabled': true, 'items': []}),
+      'A selected divide-by-zero expression was accepted',
+    );
+    final cyclic = changed(raw);
+    final cyclicFields = cyclic['fields'] as List;
+    final rounded = cyclicFields.singleWhere((field) => (field as Map)['name'] == 'rounded') as Map<String, dynamic>;
+    (rounded['calculation'] as Map)['expression'] = {'op': 'field', 'name': 'chained'};
+    checkThrows(() => DocTypeDefinition.fromJson(cyclic), 'A direct or indirect calculation cycle was accepted');
+    final directCycle = changed(raw);
+    final directRounded = (directCycle['fields'] as List).singleWhere((field) => (field as Map)['name'] == 'rounded') as Map<String, dynamic>;
+    (directRounded['calculation'] as Map)['expression'] = {'op': 'field', 'name': 'rounded'};
+    checkThrows(() => DocTypeDefinition.fromJson(directCycle), 'A self-referential calculation was accepted');
+    Map<String, dynamic> nodeTree(int depth) => depth == 0
+        ? {'op': 'literal', 'value': '1'}
+        : {
+            'op': 'add',
+            'left': nodeTree(depth - 1),
+            'right': nodeTree(depth - 1),
+          };
+    final oversizedExpression = changed(raw);
+    final oversizedRounded = (oversizedExpression['fields'] as List).singleWhere((field) => (field as Map)['name'] == 'rounded') as Map<String, dynamic>;
+    (oversizedRounded['calculation'] as Map)['expression'] = nodeTree(6);
+    checkThrows(() => DocTypeDefinition.fromJson(oversizedExpression), 'An expression with more than 64 nodes was accepted');
   });
 
   test('Reports validate bounded fields, aggregates and package labels', () {
@@ -2108,6 +2315,60 @@ void main() {
               'INVALID_REFERENCE' &&
           effectsUnchanged(beforeCrossTenantReference),
       'Host refuses a cross-tenant reference without business effects',
+    );
+  });
+
+  test('Host rejects expression v1 before record calculation or mutation', () {
+    const fixture = '../../fixtures/inspection';
+    final modules = ModuleRegistry();
+    final docTypes = DocTypeRegistry();
+    final english = EnglishCatalog();
+    final doctype = loadJsonFile('$fixture/doctype.json');
+    final approvedRate = (doctype['fields'] as List)
+        .cast<Map<String, dynamic>>()
+        .singleWhere((field) => field['name'] == 'approvedRate');
+    approvedRate
+      ..remove('default')
+      ..['calculation'] = {
+        'type': 'expression',
+        'version': 1,
+        'rounding': 'reject',
+        'expression': {'op': 'literal', 'value': '1.25'},
+      };
+    modules.registerTrustedCapability(
+      Capability.fromJson(loadJsonFile('$fixture/capability.json')),
+    );
+    DeclarativeModuleInstaller(
+      modules: modules,
+      docTypes: docTypes,
+      english: english,
+    ).install(
+      manifestJson: loadJsonFile('$fixture/manifest.json'),
+      docTypeJsons: [doctype],
+      englishCatalog: loadJsonFile('$fixture/localization/en.inspection.json'),
+    );
+    final host = InMemoryHost(modules: modules, docTypes: docTypes)
+      ..registerTrustedCreateBinding(
+        const TrustedCommandBinding('inspection.create', 1, 'EquipmentInspection'),
+      );
+    final raw = loadJsonFile('$fixture/create_command.json');
+    final command = CommandEnvelope.fromJson(raw);
+    final principal = Principal(
+      tenantId: command.tenantId,
+      actorId: command.actorId,
+      deviceId: command.deviceId,
+      companyIds: {command.companyId},
+      branchIds: {command.branchId},
+      permissions: {'inspection.create'},
+    );
+    final before = [host.recordCount, host.acceptedCommandCount, host.auditCount, host.outboxCount];
+    final receipt = host.execute(command, principal);
+    final after = [host.recordCount, host.acceptedCommandCount, host.auditCount, host.outboxCount];
+    check(
+      receipt.status == 'REJECTED' &&
+          receipt.reasonCode == 'INVALID_CALCULATION' &&
+          before.toString() == after.toString(),
+      'Host executed expression v1 or changed state before rejecting it',
     );
   });
 
