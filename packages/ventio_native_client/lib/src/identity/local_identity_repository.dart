@@ -723,7 +723,9 @@ class LocalIdentityRepository
   Future<LocalPermissionResolution> resolveLocalUserPermissions({
     required String userId,
   }) async => _transactions.withDatabaseExecutor((database) async {
-    final owner = await _ownerPointer(database);
+    // Until S041 wires current-session role resolution, only an authenticated
+    // current owner may read local permission policy.
+    final owner = await _requireCurrentOwner(database);
     final workspaceId = owner['workspace_id']! as String;
     final user = await database.query(localUsersTableName,
       columns: const ['user_id'], where: 'workspace_id = ? AND user_id = ?',
