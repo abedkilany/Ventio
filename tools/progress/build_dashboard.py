@@ -130,6 +130,64 @@ def validate(data: dict) -> None:
         if score is not None and (type(score) is not int or not 0 <= score <= 10):
             raise ValueError("Invalid readiness score")
 
+    owner = data.get("owner_view")
+    if owner is not None:
+        def stamp(value):
+            if value is None:
+                return None
+            if not isinstance(value, str):
+                raise ValueError("Invalid owner dashboard timestamp")
+            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            if parsed.utcoffset() is None:
+                raise ValueError("Owner dashboard timestamps need UTC offset")
+            return parsed
+
+        if not isinstance(owner, dict) or owner.get("version") != 1:
+            raise ValueError("Unsupported owner dashboard record")
+        stamp(owner.get("as_of"))
+        wave_ids = owner.get("stage_ids", [])
+        local_ids = {s["id"] for s in local}
+        if not isinstance(wave_ids, list) or len(wave_ids) != len(set(wave_ids)) or not set(wave_ids) <= local_ids:
+            raise ValueError("Invalid owner wave scope")
+        if owner.get("current_stage") not in STAGE_IDS:
+            raise ValueError("Invalid owner active stage")
+        allowed = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN"}
+        if owner.get("manager", {}).get("status") not in allowed:
+            raise ValueError("Invalid manager status")
+        developers = owner.get("developers", [])
+        if not isinstance(developers, list) or sorted(d.get("slot") for d in developers) != [1, 2, 3]:
+            raise ValueError("Owner dashboard requires three developer slots")
+        for developer in developers:
+            if developer.get("status") not in allowed or (developer.get("stage") is not None and developer["stage"] not in local_ids):
+                raise ValueError("Invalid developer status/stage")
+            if developer.get("status") == "ACTIVE" and not developer.get("id"):
+                raise ValueError("Active developer lacks runtime identifier")
+            stamp(developer.get("started_at"))
+        active_ids = [d["id"] for d in developers if d["status"] == "ACTIVE"]
+        if len(active_ids) != len(set(active_ids)):
+            raise ValueError("Duplicate active developer")
+        if owner.get("owner_attention", {}).get("status") not in {"NONE", "REQUIRED", "UNKNOWN"}:
+            raise ValueError("Invalid owner attention status")
+        metrics = owner.get("metrics", {})
+        stamp(metrics.get("counted_at"))
+        for key in ("written_cases", "executed_cases", "passed_cases", "failed_cases", "skipped_cases"):
+            number = metrics.get(key)
+            if number is not None and (type(number) is not int or number < 0):
+                raise ValueError("Invalid owner test count")
+        for number in metrics.get("workflow_runs", {}).values():
+            if number is not None and (type(number) is not int or number < 0):
+                raise ValueError("Invalid owner workflow count")
+        for stage_id, timing in owner.get("stage_times", {}).items():
+            if stage_id not in local_ids or not isinstance(timing, dict):
+                raise ValueError("Invalid owner timing stage")
+            start, end = stamp(timing.get("started_at")), stamp(timing.get("completed_at"))
+            if start and end and end < start:
+                raise ValueError("Owner stage completion precedes start")
+        for task in owner.get("task_history", []):
+            start, end = stamp(task.get("started_at")), stamp(task.get("completed_at"))
+            if start and end and end < start:
+                raise ValueError("Owner task completion precedes start")
+
     tests = data["tests"]
     counts = [tests.get(key) for key in ("passed", "failed", "skipped")]
     if any(value is not None and (type(value) is not int or value < 0) for value in counts):
