@@ -12,20 +12,14 @@ import '../schema/schema_models.dart';
 
 class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
   const LocalSchemaOperationsRepository({
-    required LocalStoreTransactionBoundary transactions,
-    required LocalIdentityStorePort identity,
-    required LocalSchemaRepository schema,
-    required LocalRecordDataPort records,
-    required LocalRelationshipPort relationships,
-    required LocalNumberingPort numbering,
-    required DateTime Function() clock,
-  }) : _transactions = transactions,
-       _identity = identity,
-       _schema = schema,
-       _records = records,
-       _relationships = relationships,
-       _numbering = numbering,
-       _clock = clock;
+    required this._transactions,
+    required this._identity,
+    required this._schema,
+    required this._records,
+    required this._relationships,
+    required this._numbering,
+    required this._clock,
+  });
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalIdentityStorePort _identity;

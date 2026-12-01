@@ -33,8 +33,8 @@ class LocalWorkspaceSession {
     required this.userId,
     required this.displayName,
     required this.permissions,
-    required Object token,
-  }) : _token = token;
+    required this._token,
+  });
 
   final String workspaceId;
   final String userId;
@@ -76,12 +76,10 @@ abstract interface class LocalIdentityGenerationPort {
 class LocalIdentityRepository
     implements LocalIdentityStorePort, LocalIdentityGenerationPort {
   LocalIdentityRepository({
-    required LocalStoreTransactionBoundary transactions,
-    required bool enforceIdentity,
-    required DateTime Function() clock,
-  }) : _clock = clock,
-       _transactions = transactions,
-       _enforceIdentity = enforceIdentity;
+    required this._transactions,
+    required this._enforceIdentity,
+    required this._clock,
+  });
 
   final DateTime Function() _clock;
   final LocalStoreTransactionBoundary _transactions;
@@ -89,6 +87,7 @@ class LocalIdentityRepository
   final Object _sessionToken = Object();
   LocalWorkspaceSession? _localSession;
 
+  @override
   String newLocalIdentityId() => generateLocalIdentityId();
 
   @override
@@ -334,8 +333,9 @@ class LocalIdentityRepository
   LocalWorkspaceSession? get authenticatedLocalSession {
     _transactions.ensureOpen();
     final session = _localSession;
-    if (session == null || !identical(session._token, _sessionToken))
+    if (session == null || !identical(session._token, _sessionToken)) {
       return null;
+    }
     return session;
   }
 

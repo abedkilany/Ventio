@@ -291,9 +291,11 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   final LocalPackageMetadataRepository _packageMetadata =
       const LocalPackageMetadataRepository();
 
+  @override
   Future<LocalWorkspaceInfo?> getLocalWorkspaceInfo() =>
       _identity.getLocalWorkspaceInfo();
 
+  @override
   Future<LocalWorkspaceSession> createLocalWorkspace({
     required String workspaceName,
     required String ownerDisplayName,
@@ -306,9 +308,11 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     password: password,
   );
 
+  @override
   Future<bool> requiresLocalOwnerReauthentication() =>
       _identity.requiresLocalOwnerReauthentication();
 
+  @override
   Future<LocalWorkspaceSession> reconfigureRestoredLocalOwner({
     required String ownerDisplayName,
     required String username,
@@ -319,20 +323,25 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     password: password,
   );
 
+  @override
   Future<LocalWorkspaceSession?> authenticateLocalOwner({
     required String username,
     required String password,
   }) =>
       _identity.authenticateLocalOwner(username: username, password: password);
 
+  @override
   void signOutLocalOwner() => _identity.signOutLocalOwner();
 
+  @override
   LocalWorkspaceSession? get authenticatedLocalSession =>
       _identity.authenticatedLocalSession;
 
+  @override
   LocalWorkspaceSession requireAuthenticatedLocalOwner() =>
       _identity.requireAuthenticatedLocalOwner();
 
+  @override
   void requireLocalPermission(String permission) =>
       _identity.requireLocalPermission(permission);
 

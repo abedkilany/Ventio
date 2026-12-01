@@ -92,14 +92,11 @@ Future<int> _selectAvailableNumber(
 
 class LocalNumberingRepository implements LocalNumberingPort {
   const LocalNumberingRepository({
-    required LocalStoreTransactionBoundary transactions,
-    required LocalIdentityStorePort identity,
-    required LocalSchemaReadPort schema,
-    required DateTime Function() clock,
-  }) : _transactions = transactions,
-       _identity = identity,
-       _schema = schema,
-       _clock = clock;
+    required this._transactions,
+    required this._identity,
+    required this._schema,
+    required this._clock,
+  });
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalIdentityStorePort _identity;

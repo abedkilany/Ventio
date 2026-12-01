@@ -4,9 +4,7 @@ import 'package:ventio_core/ventio_core.dart';
 import '../application_manager/host_extension_packages.dart';
 import '../application_manager/local_extension_store.dart';
 import '../application_runtime/runtime_presentation_support.dart'
-    show
-        RuntimeLocalOnlyNotice,
-        runtimeDisplayValue;
+    show RuntimeLocalOnlyNotice, runtimeDisplayValue;
 import '../platform/localization/app_localization.dart';
 import 'builder_support.dart';
 
@@ -28,6 +26,7 @@ class BuilderExtensionFormValues {
 
 class BuilderReportBuilderDialog extends StatefulWidget {
   const BuilderReportBuilderDialog({
+    super.key,
     required this.moduleId,
     required this.docTypes,
   });
@@ -231,6 +230,7 @@ class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
 
 class BuilderPrintFormatBuilderDialog extends StatefulWidget {
   const BuilderPrintFormatBuilderDialog({
+    super.key,
     required this.moduleId,
     required this.docTypes,
   });
@@ -553,6 +553,7 @@ class _PrintFormatBuilderDialogState
 
 class BuilderExtensionFormDialog extends StatefulWidget {
   const BuilderExtensionFormDialog({
+    super.key,
     this.extension,
     this.availableExtensions = const [],
   });
@@ -761,7 +762,11 @@ class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
 }
 
 class BuilderExtensionCard extends StatelessWidget {
-  const BuilderExtensionCard({required this.extension, required this.onTap});
+  const BuilderExtensionCard({
+    super.key,
+    required this.extension,
+    required this.onTap,
+  });
 
   final LocalExtension extension;
   final VoidCallback onTap;
@@ -805,6 +810,7 @@ class BuilderExtensionCard extends StatelessWidget {
 
 class BuilderDocTypeCard extends StatelessWidget {
   const BuilderDocTypeCard({
+    super.key,
     required this.metadata,
     required this.active,
     required this.onEdit,
@@ -920,6 +926,7 @@ class BuilderDocTypeCard extends StatelessWidget {
 
 class BuilderFieldCard extends StatelessWidget {
   const BuilderFieldCard({
+    super.key,
     required this.field,
     this.isCustom = false,
     required this.onEdit,
@@ -1004,6 +1011,7 @@ class BuilderFieldCard extends StatelessWidget {
 
 class BuilderRecordCard extends StatelessWidget {
   const BuilderRecordCard({
+    super.key,
     required this.record,
     required this.columns,
     required this.onTap,
@@ -1055,7 +1063,11 @@ class BuilderRecordCard extends StatelessWidget {
 }
 
 class BuilderMetadataText extends StatelessWidget {
-  const BuilderMetadataText({required this.label, required this.value});
+  const BuilderMetadataText({
+    super.key,
+    required this.label,
+    required this.value,
+  });
   final String label;
   final String value;
   @override
@@ -1074,7 +1086,7 @@ class BuilderMetadataText extends StatelessWidget {
 }
 
 class BuilderStatusPill extends StatelessWidget {
-  const BuilderStatusPill({required this.label});
+  const BuilderStatusPill({super.key, required this.label});
   final String label;
 
   @override
@@ -1090,6 +1102,7 @@ class BuilderStatusPill extends StatelessWidget {
 
 class BuilderLocalOnlyNotice extends StatelessWidget {
   const BuilderLocalOnlyNotice({
+    super.key,
     required this.title,
     required this.body,
     required this.icon,
@@ -1106,6 +1119,7 @@ class BuilderLocalOnlyNotice extends StatelessWidget {
 
 class BuilderStateCard extends StatelessWidget {
   const BuilderStateCard({
+    super.key,
     required this.icon,
     required this.title,
     required this.body,

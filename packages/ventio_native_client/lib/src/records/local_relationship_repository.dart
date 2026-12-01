@@ -11,16 +11,12 @@ const localRelationshipLinksTableName = 'local_relationship_links';
 
 class LocalRelationshipRepository implements LocalRelationshipPort {
   const LocalRelationshipRepository({
-    required LocalStoreTransactionBoundary transactions,
-    required LocalIdentityStorePort identity,
-    required LocalSchemaReadPort schema,
-    required LocalRecordDataPort records,
-    required DateTime Function() clock,
-  }) : _transactions = transactions,
-       _identity = identity,
-       _schema = schema,
-       _records = records,
-       _clock = clock;
+    required this._transactions,
+    required this._identity,
+    required this._schema,
+    required this._records,
+    required this._clock,
+  });
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalIdentityStorePort _identity;

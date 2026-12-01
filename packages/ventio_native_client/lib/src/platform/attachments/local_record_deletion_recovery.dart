@@ -7,10 +7,9 @@ import 'local_attachment_store.dart';
 /// The durable attachment intent is written before the record soft-delete.
 final class LocalRecordDeletionRecovery {
   const LocalRecordDeletionRecovery({
-    required LocalAttachmentRecordAccess records,
-    required LocalAttachmentStore attachments,
-  }) : _records = records,
-       _attachments = attachments;
+    required this._records,
+    required this._attachments,
+  });
 
   final LocalAttachmentRecordAccess _records;
   final LocalAttachmentStore _attachments;

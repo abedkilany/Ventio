@@ -77,12 +77,10 @@ bool sameLocalDependencies(
 /// identity capability; it never imports or calls the facade.
 class LocalApplicationCatalogRepository {
   LocalApplicationCatalogRepository({
-    required LocalStoreTransactionBoundary transactions,
-    required LocalIdentityStorePort identity,
-    required DateTime Function() clock,
-  }) : _transactions = transactions,
-       _identity = identity,
-       _clock = clock;
+    required this._transactions,
+    required this._identity,
+    required this._clock,
+  });
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalIdentityStorePort _identity;

@@ -17,9 +17,12 @@ class LocalStoreTransactionCoordinator
   final Database _database;
   final String _writeQueueKey;
 
+  @override
   String get writeQueueKey => _writeQueueKey;
+  @override
   String get databasePath => _database.path;
 
+  @override
   Future<T> withDatabaseExecutor<T>(
     Future<T> Function(DatabaseExecutor executor) action,
   ) => action(_database);
@@ -51,6 +54,7 @@ class LocalStoreTransactionCoordinator
     }
   }
 
+  @override
   void ensureOpen() {
     if (_closed) throw StateError('Extension store is closed.');
   }
@@ -61,6 +65,7 @@ class LocalStoreTransactionCoordinator
     Future<T> Function() action,
   ) => withDatabaseWriteQueue(databaseKey, action);
 
+  @override
   Future<T> runRetryingWrite<T>(
     Future<T> Function(Transaction transaction) action,
   ) async {
@@ -87,6 +92,7 @@ class LocalStoreTransactionCoordinator
     });
   }
 
+  @override
   Future<void> close() async {
     if (_closed) return;
     _closed = true;

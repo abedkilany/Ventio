@@ -15,10 +15,9 @@ import 'schema_models.dart';
 /// Schema use-case transactions are composed by LocalSchemaOperationsRepository.
 class LocalSchemaRepository implements LocalSchemaReadPort {
   const LocalSchemaRepository({
-    required LocalStoreTransactionBoundary transactions,
-    required LocalIdentityStorePort identity,
-  }) : _transactions = transactions,
-       _identity = identity;
+    required this._transactions,
+    required this._identity,
+  });
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalIdentityStorePort _identity;

@@ -17,20 +17,14 @@ const _maxHierarchyNodes = 10000;
 class LocalRecordRepository
     implements LocalRecordDataPort, LocalRecordOperationsPort {
   const LocalRecordRepository({
-    required LocalStoreTransactionBoundary transactions,
-    required LocalIdentityStorePort identity,
-    required LocalIdentityGenerationPort identityIds,
-    required LocalSchemaReadPort schema,
-    required bool enforceLocalIdentity,
-    required LocalNumberingPort numbering,
-    required DateTime Function() clock,
-  }) : _transactions = transactions,
-       _identity = identity,
-       _identityIds = identityIds,
-       _schema = schema,
-       _numbering = numbering,
-       _clock = clock,
-       _enforceLocalIdentity = enforceLocalIdentity;
+    required this._transactions,
+    required this._identity,
+    required this._identityIds,
+    required this._schema,
+    required this._enforceLocalIdentity,
+    required this._numbering,
+    required this._clock,
+  });
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalIdentityStorePort _identity;

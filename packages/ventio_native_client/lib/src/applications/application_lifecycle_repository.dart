@@ -21,26 +21,17 @@ const localExtensionUpdateRecoveryTableName =
 /// enabled/disabled/uninstalled state transitions.
 class LocalApplicationLifecycleRepository {
   const LocalApplicationLifecycleRepository({
-    required LocalStoreTransactionBoundary transactions,
-    required LocalIdentityStorePort identity,
-    required LocalApplicationCatalogRepository catalog,
-    required LocalRecordDataPort records,
-    required LocalIdentityGenerationPort identityIds,
-    required LocalRelationshipPort relationships,
-    required LocalSchemaRepository schema,
-    required String platformApiVersion,
-    required LocalNumberingPort numbering,
-    required DateTime Function() clock,
-  }) : _transactions = transactions,
-       _identity = identity,
-       _catalog = catalog,
-       _records = records,
-       _identityIds = identityIds,
-       _relationships = relationships,
-       _schema = schema,
-       _platformApiVersion = platformApiVersion,
-       _numbering = numbering,
-       _clock = clock;
+    required this._transactions,
+    required this._identity,
+    required this._catalog,
+    required this._records,
+    required this._identityIds,
+    required this._relationships,
+    required this._schema,
+    required this._platformApiVersion,
+    required this._numbering,
+    required this._clock,
+  });
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalIdentityStorePort _identity;
