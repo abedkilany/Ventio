@@ -30,11 +30,14 @@ Test inventory and required future assertions are recorded in the frozen contrac
 ## Current units and next action
 
 - U1-A: Core expression parsing, validation, dependency order, exact rational evaluator and Core test source — IN_PROGRESS.
-- U1-B-MIG: make schema migration persist authoritative recomputed values and add regression source — IN_PROGRESS, limited to `schema/local_schema_repository.dart` and `test/application_manager/stage013_calculations_test.dart`.
+- U1-B-MIG: persist authoritative recomputed values during schema migration and add regression source — REVIEWED and integrated at `d661b1c7d6c4bebfe2bef76205b25b75d5855350`.
 - U1-B: Native Builder/runtime/package compatibility — BLOCKED until U1-A API checkpoint, then coordinator will publish exact SHA and disjoint owned paths.
-- U2-I: static review and candidate integration — BLOCKED on deliveries.
+- U0-B2: Native package/schema change detection, activation fail-closed and rollback audit — IN_PROGRESS, read-only.
+- U2-I: further static review and candidate integration — BLOCKED on Core-dependent Native delivery.
 
 At 2026-12-01T18:42:41+02:00, Developer B reported that migration validates a locally recomputed payload but persists the pre-recompute `values` map (`records/local_record_repository.dart:247-275`). Coordinator approved one additional owned path, only the migration caller in `records/local_record_repository.dart`, alongside `schema/local_schema_repository.dart` and the existing S013 test. Direction corrected to calculate a normalized map at the caller, validate that map without changing validation API semantics, and persist the normalized map. This is a direct S013 recomputation/persistence fix; no Core-dependent Native files are authorized yet.
+
+At 2026-12-01T18:44:27+02:00, Developer B delivered commit `247e59e60260b604fad6ee32c0ef4cbc9492ad08` on `worker/s013-native`. Static review confirmed only the assigned migration caller and S013 test changed. The migration now persists values returned by `calculateValues` before validation/persistence. Added test source renames the child table and changes parent aggregation from `lineTotal` to `unitPrice`, expecting recalculated parent/child totals and preserved child identities after reopen. Coordinator integrated by normal merge into `worker/s013-calculations` at `d661b1c7d6c4bebfe2bef76205b25b75d5855350`. Tests remain NOT_RUN. Developer B was reassigned to independent read-only U0-B2 package/schema/activation audit.
 
 ## Issues and limitations
 
