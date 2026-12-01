@@ -1,6 +1,6 @@
 # Wave task queue — VADS-WAVE-01
 
-Lead-initialized empty template; coordinator owns subsequent content. Baseline e3640735076deea1594b7add0fbf4448ec69408d / 4cd90ff77478f9a6574f2fb2f97af1c6612b57ae, candidate worker/vads-wave-01, report reports/vads-wave-01. Owner authorized the defined wave on 2026-12-01. Startup preflight observed GitHub content access and authenticated identity, but actual report push is pending; Actions write/dispatch access is blocked (HTTP 403; no dispatch tool); coordinator and child effective model IDs are unavailable. No implementation assignment or verification run.
+Lead-initialized empty template; coordinator owns subsequent content. Baseline e3640735076deea1594b7add0fbf4448ec69408d / 4cd90ff77478f9a6574f2fb2f97af1c6612b57ae, candidate worker/vads-wave-01, report reports/vads-wave-01. Owner authorized the defined wave on 2026-12-01. Startup preflight observed GitHub content access and authenticated identity, and report-branch push confirmed at 9c29bf78f2ec66ca6ce7b81a0d4d01b74d1e65ac; Actions write/dispatch access is blocked (HTTP 403; no dispatch tool); coordinator and child effective model IDs are unavailable. No implementation assignment or verification run.
 
 ## Tasks
 | Task / criterion | Dependencies / priority | Agent ID / requested model / effective evidence | Owned paths / branch / worktree | Base / delivery SHA / candidate SHA/tree | Status / blocker | Next action |
