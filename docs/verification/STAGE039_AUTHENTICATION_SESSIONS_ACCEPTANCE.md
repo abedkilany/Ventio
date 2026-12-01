@@ -52,7 +52,7 @@ The current manual workflow is `.github/workflows/windows-cloud-verification.yml
 The S039 test file is included in the consolidated end-of-wave batch after all 20 stage implementations and mandatory tests are reviewed. D-005 prohibits dispatch or local execution during development. The selector below is an inventory item only; it is not authorization to run it now:
 
 ```powershell
-gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01-s039 -f operation=test-file -f test_path=test/identity/local_authentication_session_test.dart
+gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/identity/local_authentication_session_test.dart
 ```
 
 If a single assertion fails in the authorized consolidated batch, use `single-test` on that same path with its exact committed test title. Preserve S037 and S038 coverage in the consolidated batch where affected by integrated identity changes.

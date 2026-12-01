@@ -19,7 +19,7 @@ Keep the evidence boundary explicit:
 - `packages/ventio_host_api` audit tables, PostgreSQL transactions, Host management audit endpoints, tenant/branch scoping, outbox and Host audit tests describe the separate Host service. They are dormant in the standalone path and are not S046 implementation evidence or selectors.
 - Local Host-pending command metadata and Host state on SQLite records are synchronization/recovery state, not a local audit history.
 - Existing local transaction, identity, permission and package tests below provide reusable fixtures and regression surfaces only. They do not assert local audit events.
-- S039 implementation is delivered on an isolated branch but awaits Coordinator review/integration at this baseline. S041 is currently an acceptance map, not delivered operation-permission implementation. S045 is a hard prerequisite and is not yet delivered. S046 implementation must not assume those capabilities are accepted or relax their authorization/redaction boundaries.
+- S039 authentication/session implementation and mandatory test source are reviewed and integrated in the stated 3ee0f3f candidate; runtime acceptance remains NOT_RUN. S041 is currently an acceptance map, not delivered operation-permission implementation. S045 is a hard prerequisite; its source-grounded map is delivered, but implementation is not. S046 implementation must not assume those capabilities are accepted or relax their authorization/redaction boundaries.
 
 ## Criterion and assertion map
 
@@ -58,7 +58,7 @@ These are future selector candidates only. No tests, analyzers, format checks, b
 ## Hard prerequisites, decisions and limitations
 
 - **S003:** preserve the existing single local SQLite workspace and transaction/recovery behavior. Successful audit events must commit atomically with their operation where appropriate; do not create a second authoritative store.
-- **S039:** the active authenticated local session must supply attributable stable actor identity; no public caller-provided actor substitution. Current S039 delivery is awaiting review/integration in the assigned candidate.
+- **S039:** the active authenticated local session must supply attributable stable actor identity; no public caller-provided actor substitution. S039 source and mandatory tests are integrated; runtime assertions remain pending under D-005.
 - **S041:** the trusted operation boundary, deny-by-default result semantics, exact permission inventory, audit read policy and immediate revocation behavior must be available and accepted. At this base, S041 remains map-only and S046 must not bypass or replace it.
 - **S045:** its sensitive-data classification and masking rules must govern audit fields, exports, diagnostics and projections. S045 is not yet delivered; do not log record contents or credentials by default.
 - Lead must freeze canonical event schema/action identifiers, operation correlation creation/propagation, actor behavior for anonymous/revoked attempts, event outcome model, read projection/access grant, audit-write failure semantics for denials, retention period/cleanup rules, and backup/restore behavior before coding against those contracts.
