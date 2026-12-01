@@ -107,7 +107,10 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
       if (session == null) {
         throw StateError('The username or password is incorrect.');
       }
-      final recoveryCode = session.takeOwnerRecoveryCode();
+      var recoveryCode = session.takeOwnerRecoveryCode();
+      if (recoveryCode == null && !_isSetup && !_isReauthentication) {
+        recoveryCode = await widget.service.provisionOwnerRecoveryCodeIfMissing();
+      }
       if (recoveryCode != null && mounted) {
         await _showRecoveryCode(recoveryCode);
       }

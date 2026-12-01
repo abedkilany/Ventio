@@ -233,6 +233,7 @@ abstract interface class LocalOwnerSecurityPort {
     required String currentPassword,
     required String newPassword,
   });
+  Future<String?> provisionOwnerRecoveryCodeIfMissing();
   Future<LocalOwnerRecoveryResult?> recoverLocalOwner({
     required String username,
     required String recoveryCode,
@@ -695,6 +696,57 @@ class LocalIdentityRepository
     });
     await _clearAuthenticationFailures(session.workspaceId);
     _invalidateSessionsForIdentity(session.workspaceId, session.userId);
+  }
+
+  @override
+  Future<String?> provisionOwnerRecoveryCodeIfMissing() async {
+    _transactions.ensureOpen();
+    final session = authenticatedLocalSession;
+    if (session == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_AUTH_REQUIRED',
+        'Sign in to the local workspace owner account before creating recovery material.',
+      );
+    }
+    final existing = await _transactions.withDatabaseExecutor((database) async {
+      await _requireCurrentOwner(database);
+      return database.query(
+        localOwnerRecoveryTableName,
+        where: 'workspace_id = ? AND owner_user_id = ?',
+        whereArgs: [session.workspaceId, session.userId],
+        limit: 1,
+      );
+    });
+    if (existing.isNotEmpty) return null;
+
+    final recoveryCode = _newRecoveryCode();
+    final recoveryVerifier = await AccountPassword.hash(recoveryCode);
+    final timestamp = _clock().toUtc().toIso8601String();
+    final provisioned = await _transactions.runRetryingWrite((transaction) async {
+      final owner = await _requireCurrentOwner(transaction);
+      if (owner['workspace_id'] != session.workspaceId ||
+          owner['owner_user_id'] != session.userId) {
+        throw const ExtensionStoreException(
+          'LOCAL_OWNER_REQUIRED',
+          'Only the active local workspace owner can create recovery material.',
+        );
+      }
+      final existingRows = await transaction.query(
+        localOwnerRecoveryTableName,
+        where: 'workspace_id = ? AND owner_user_id = ?',
+        whereArgs: [session.workspaceId, session.userId],
+        limit: 1,
+      );
+      if (existingRows.isNotEmpty) return false;
+      await transaction.insert(localOwnerRecoveryTableName, {
+        'workspace_id': session.workspaceId,
+        'owner_user_id': session.userId,
+        'recovery_verifier': recoveryVerifier,
+        'updated_at_utc': timestamp,
+      });
+      return true;
+    });
+    return provisioned ? recoveryCode : null;
   }
 
   @override
