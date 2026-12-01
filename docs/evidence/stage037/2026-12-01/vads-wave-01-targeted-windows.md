@@ -42,3 +42,13 @@ The initial rapid dispatches shared a per-ref concurrency group. GitHub canceled
 - Source, criterion map and test path review completed on the coordinator candidate. S037 retains the immutable S000 owner pointer, owner-only local administration and unavailable non-owner sign-in through S045.
 - Successful workflow conclusions and artifact metadata are retained; detailed logs, artifact payloads and test pass counts remain unavailable through current egress. No local tests, analyzer, formatter check, build, broad regression or Release was run.
 - S020 post-S045 restore/permissions/owner-reauthentication remains a separate mandatory wave-gate obligation. S037 internal pass does not imply central Lead acceptance or Owner human acceptance.
+
+## Additional successful Actions run without an attributable selector
+
+GitHub run metadata also contains successful run `46750550546` on the same exact
+commit `30b1afed9897162bf0ada01132eb12e919313d3a`, with artifact
+`15542328622` (`ventio-windows-verification-46750550546`). The Actions API
+metadata does not expose the `workflow_dispatch` test-path input, and the
+artifact/log payload remains inaccessible through the current blob-host egress
+restriction. This run is retained as an observed success but is not attributed
+to any of the six required selector paths and does not change the 6/6 mapping.

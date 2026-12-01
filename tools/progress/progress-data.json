@@ -2208,7 +2208,7 @@
       "group": 3,
       "order": 36,
       "status": "IMPLEMENTING",
-      "evidence": "S037 implementation is integrated in candidate worker/vads-wave-01 at 47fb24b5483eb27a9036c07f4a0d9a38ce158154 / tree 1b9e43a2a18271cb08fc4b2216a430ca431b9396. Six focused Windows selectors passed on prior exact candidate 30b1afed9897162bf0ada01132eb12e919313d3a with run/artifact pairs 46747367149/15541611525, 46747396237/15541706725, 46748323879/15540238348, 46748992165/15541672633, 46749448910/15542536712, 46750393153/15541284129. S038 and S039 boundary changes touched the shared identity/store paths; these six checks are reopened on 47fb. An additional successful run 46750550546/artifact 15542328622 is preserved but its selector cannot be identified from available metadata and is not counted. No verified stage count change. Detailed counts/logs unavailable due blocked GitHub blob egress.",
+      "evidence": "S037 implementation is integrated in candidate worker/vads-wave-01 at e2a5994eb34a4fbbad04ced21737d92479debb60 / tree 87917ce5ff62346ebb1dc0e5cb992a020273f04d. Six focused Windows selectors passed on prior exact candidate 30b1afed9897162bf0ada01132eb12e919313d3a with run/artifact pairs 46747367149/15541611525, 46747396237/15541706725, 46748323879/15540238348, 46748992165/15541672633, 46749448910/15542536712, 46750393153/15541284129. S038 and S039 boundary changes touched the shared identity/store paths; these six checks are reopened on 47fb. An additional successful run 46750550546/artifact 15542328622 is preserved but its selector cannot be identified from available metadata and is not counted. No verified stage count change. Detailed counts/logs unavailable due blocked GitHub blob egress.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -2234,7 +2234,7 @@
       "group": 3,
       "order": 37,
       "status": "IMPLEMENTING",
-      "evidence": "S038 roles, assignments, permission resolution and v26→v27 migration plus L-008 owner-session guard are integrated at 47fb24b5483eb27a9036c07f4a0d9a38ce158154 / tree 1b9e43a2a18271cb08fc4b2216a430ca431b9396. Regression assertion and corrected trace are present. No current candidate checks run; seven focused Windows selectors pending. No verification credit.",
+      "evidence": "S038 roles, assignments, permission resolution and v26→v27 migration plus L-008 owner-session guard are integrated at e2a5994eb34a4fbbad04ced21737d92479debb60 / tree 87917ce5ff62346ebb1dc0e5cb992a020273f04d. Regression assertion and corrected trace are present. No current candidate checks run; seven focused Windows selectors pending. No verification credit.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -7356,6 +7356,12 @@
       "stage": "039",
       "title": "Adaptive concurrency reassessed under D-004",
       "detail": "Active subagents at checkpoint: /root/s039_acceptance_map implements L-007 auth/session behavior; /root/s040_acceptance_map completed the disjoint L-007 store-close boundary task. No second implementation package is ready now: S040 waits for S039 and S041 waits for S039/S040. The third developer slot remains idle under D-003/D-004."
+    },
+    {
+      "time": "2026-12-02T00:08:46+02:00",
+      "stage": "037",
+      "title": "S037 historic Actions metadata reconciled",
+      "detail": "All six required selector paths are mapped to successful runs on 30b1 and are reopened on the changed current candidate. Additional successful run 46750550546/artifact 15542328622 on 30b1 has no selector input available in readable API metadata; it is retained but unclassified and does not affect 6/6 attribution. No test rerun for reporting."
     }
   ],
   "checkpoints": [
