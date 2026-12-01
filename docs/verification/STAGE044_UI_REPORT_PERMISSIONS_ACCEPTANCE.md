@@ -1,0 +1,87 @@
+# Stage 044 — UI and report permissions acceptance trace
+
+**Status:** map-only preparation; all assertions are **NOT_RUN**. This document is not implementation, runtime evidence, stage completion, or acceptance credit. **Inspection baseline:** `ff14292099c357ab9e45e7546a4c46059ba1d5e2` / tree `219dfe946898a4e0da76f51bd2c840c3bcaee780`. D-005 prohibits all verification execution during development; this assignment edits only this acceptance map.
+
+## Roadmap identity and prerequisites
+
+**Reference ID:** 69 · **Classification:** Essential · **Scope:** LOCAL · **Hard prerequisites:** S041 operation permissions, S042 record permissions, S043 field permissions.
+
+The roadmap requires gating navigation, pages, report definitions and execution, dashboard cards, and print access through centralized permission checks. UI visibility is convenience, not authorization. Acceptance requires forbidden pages/reports to fail through direct navigation and service API while authorized views continue to obey row and field policy. Minimum tests cover a role matrix for pages and a sample report API, direct route/deep link, report filters and unauthorized columns, and repeat regression after S084–S092.
+
+S041–S043 are hard implementation and acceptance prerequisites: S041 supplies the trusted session-aware operation boundary; S042 supplies row policy across direct and query access; S043 supplies field projections and input/output protection. Do not claim S044 acceptance or expose non-owner permission-backed application behavior through the public `LocalExtensionStore` facade/application UI before the S037–S045 security chain passes its required gate. S045 is downstream of S044 and adds sensitive-data masking; S044 must preserve its future masking boundary and must not claim it is complete.
+
+## Inspected standalone and dormant Host surfaces
+
+### Standalone local application shell
+
+- `packages/ventio_native_client/lib/src/application_builder/builder_studio_shell.dart` composes the standalone `VentioWorkspaceShell`. Its standalone sections include Home, Applications (local Extension Studio), Extension Studio, and Settings/Diagnostics when enabled; Host workspaces, synchronization, Host administration and Host settings are conditional on non-standalone mode or a Host profile. The dynamic shell list is presentation composition, not a permission decision for a page/service.
+- `packages/ventio_native_client/lib/src/platform/navigation/unified_workspace_shell.dart` owns section selection, a nested `Navigator`, and `_select`. `selectSection` can request an existing section by ID. `_select` ignores IDs absent from the current section list and asks before leaving a pushed route. The nested navigator's `onGenerateRoute` creates only the workspace root; it is not a named page/deep-link authorization router. A section hidden from navigation is not thereby protected from an independently callable page/service entry point.
+- The same shell resets to the root when the selected section is removed, and currently reacts to `authorizationRevision` changes only for the selected `administration` section. That is useful Host/admin UI lifecycle behavior, not general local route revocation or proof that retained page data is cleared after a local permission change.
+- `packages/ventio_native_client/lib/src/application_runtime/dynamic_record_form_page.dart` and `dynamic_record_details_page.dart` are direct record-page widgets. The details page pushes nested forms/relationship selection with `MaterialPageRoute`; these widgets and their builders are direct UI entry points that must consume authorized record/field projections and recheck the service boundary. Existing form filtering based on metadata and widget callbacks do not replace S041–S043 service enforcement.
+- No standalone local report execution page or local report-query service/API was found in the inspected candidate. `LocalExtensionStore.saveReportDefinition` stores bounded report metadata in an extension draft; that is definition persistence, not an executable report API. Record this absence as an open obligation until a local report surface is actually implemented; do not invent a route or endpoint for this map.
+
+### Host report, dashboard, print, and export paths (dormant for standalone)
+
+- `packages/ventio_native_client/lib/src/platform/workspaces/parts/workspace_home.part.dart` belongs to Host `WorkspacePage`. Its dashboard cards are stored in Host `WorkspaceStore`; `_report` validates the current Host identity and installed bundle then calls `HostExtensionPackageClient.queryReport`.
+- `packages/ventio_native_client/lib/src/application_manager/host_extension_packages.dart` implements `queryReport` by POSTing `/api/v1/extensions/reports/query` to Host. It validates filter shape and the Host response, returning row count and grouped aggregates. This is a real direct service route, but it is Host-backed and must remain dormant/conditional in the standalone path. Its presence is not proof of local report authorization.
+- `packages/ventio_core/lib/src/report_metadata.dart` defines bounded declarative reports with source DocType, filter fields, optional grouping/sorting, and count/sum aggregates. The Host query accepts filter values for an approved report ID; it does not make caller-selected report columns safe for the future local service. S044 tests must establish that unauthorized report definitions, filters, grouped values, aggregate inputs/outputs, and result columns cannot reveal denied fields or rows once a local path exists.
+- `packages/ventio_native_client/lib/src/application_runtime/dynamic_record_details_page.dart` exposes print only for Host-accepted records with Host profile, credential vault, and module version. `_printRecord` fetches the record from Host and passes an approved Host snapshot through `verifiedHostPrintValues` before PDF generation. This is Host print behavior and must not be treated as standalone local print authorization.
+- `packages/ventio_native_client/lib/src/platform/workspaces/parts/workspace_views.part.dart` includes Host workspace page CSV clipboard export. `LocalExtensionStore` package export includes report/print definitions and metadata, not a local record report result. Keep those Host routes and historical tests intact; do not count them as S044 local proof.
+
+## Future assertion map
+
+IDs below are planning identities for the final integrated criteria ledger. They do not imply that an API, permission string, route, test, or behavior is already implemented. Final permission identifiers and denial/error contracts must come from the Lead-frozen S041–S043 contracts; this map intentionally invents none.
+
+| ID | Requirement and proof target | Future assertion / evidence |
+|---|---|---|
+| `S044-MAT01` | Page/report role matrix over the approved permission inventory. | For owner and each approved non-owner role, assert allowed pages/reports open and denied pages/reports fail closed. Include anonymous, expired/revoked session, missing policy, explicit deny, and multiple-role combinations as defined by S041. Verify service denial even when the relevant nav item/control is hidden or bypassed. Do not expose non-owner production UI before the S037–S045 gate. |
+| `S044-NAV01` | Navigation and page gating, including section selection, pushed pages, and direct entry. | Test visible/hidden sections; call `VentioWorkspaceShell.selectSection` and direct page builders independently of the menu; attempt direct `Navigator`/`MaterialPageRoute` entry to each protected destination. A forbidden route must not render or retain protected state. Test unknown/removed IDs and safe fallback without substituting UI hiding for authorization. |
+| `S044-DEEP01` | Forbidden page/report cannot be opened by direct navigation or deep link. | Exercise every supported route mechanism found in the final candidate, including named/deep-link entry if added, section selection and direct widget/service entry. Assert denied pages never expose title, rows, fields, cached result, or error payload. If the final app has no externally addressable deep-link mechanism, record that fact; still test direct in-app route/widget and service calls. |
+| `S044-REPORT01` | Report definitions and execution are authorized at a trusted local service boundary. | For a local report API when present, attempt list/get/execute by authorized and denied roles, including a forged caller subject, guessed report ID, changed package/version, direct API call and unavailable/removed report. Denial must have no data side effect or result leakage. Until a local report service exists, this criterion remains open; the Host API is compatibility context only. |
+| `S044-FILTER01` | Filters cannot reveal denied rows or fields. | Use unique sentinels and vary allowed/denied filters, empty/missing/unknown filters, pagination, sort/group and aggregate selection. Assert response values, counts, group membership, ordering, errors, logs and timing-independent observables do not reveal policy-denied rows/fields. Row scope follows S042; filter/field scope follows S043. |
+| `S044-COLS01` | Unauthorized columns and aggregates are unavailable in report definitions and outputs. | Try direct selection of a forbidden source field as visible column, filter, group key, sort key, count/sum input, derived aggregate, or nested/child field. Assert denied requests are rejected or safely omitted only if the frozen contract explicitly permits that, with no value/name leakage. Cover authorized columns and result reconciliation. Do not infer a local column API from the current Host aggregate schema. |
+| `S044-DASH01` | Dashboard cards honor page, report, row, and field permissions. | Hide/deny a report card according to frozen policy; call card execution directly, tamper with stored dashboard metadata, change report/package revision, and revisit after revocation. Assert no card title/data/aggregate leaks before or after activation. Host `WorkspaceStore` cards are a separate dormant path and remain covered by their existing Host regressions. |
+| `S044-PRINT01` | Print access and rendered values enforce current policy. | Try authorized and denied print-format selection, direct renderer/service invocation, stale/forged record snapshot, denied row, denied field and revoked access between fetch and print. Assert no PDF/clipboard/output contains hidden values or unauthorized columns. Use only already-projected S042/S043 values; renderer hiding is not service authorization. Distinguish Host-only `verifiedHostPrintValues` behavior from any local print implementation. |
+| `S044-CACHE01` | Revocation invalidates application-controlled route and report state. | Open authorized page/report and prime view/dashboard/result caches; revoke role/policy or expire/logout session through the frozen S041 route; next call, visible route, back/forward navigation and print must deny/reproject, clear retained protected widget state, and prevent cached reopen. Define in-flight operation ordering. Do not claim revocation can retract data already copied outside the application. |
+| `S044-EXPORT01` | Report, print, and export output preserve row/field policy. | Inventory all actual standalone result-producing routes on the final candidate. Test PDF, any report export, clipboard, CSV and any persisted/generated cache with denied row/field sentinels and authorized controls. Current local package export is metadata; current workspace CSV is Host-backed. If no standalone local record-report/export route exists, keep the obligation open rather than misclassifying those paths. |
+| `S044-REVOKE01` | Direct route/API access is rechecked after revocation and session changes. | Keep a route/page/result open, then revoke role/access, disable account, logout, expire idle/absolute session, or switch workspace as supported. Verify direct service call and attempted route reopen deny immediately under the frozen S039/S041 semantics, and retained UI state is cleared. Test changes from another authorized actor/store if the approved contract supports it. |
+
+## Role matrix and boundary rules
+
+Use a synthetic workspace and role assignments from the S037–S043 approved fixtures. The exact final grants and permission keys are intentionally unresolved here.
+
+| Principal state | Navigation/page | Report definition/query | Dashboard/print | Expected proof boundary |
+|---|---|---|---|---|
+| Anonymous or no current session | No protected page | No definition/result | No protected card/PDF | Trusted service boundary denies; menu visibility is supplementary. |
+| Current owner session | Per frozen policy | Per frozen policy | Per frozen policy | Authorized local result still obeys S042 row and S043 field projection. |
+| Non-owner session with required grant | Per frozen policy | Per frozen policy | Per frozen policy | Only after S041–S043 prerequisites and S037–S045 gate; current public non-owner path remains unavailable before that gate. |
+| Non-owner session missing grant or explicit deny | Denied | Denied | Denied | Direct route/service call denies regardless of visible controls. |
+| Expired, logged-out, disabled, or revoked session | Denied on next authenticated boundary | Denied on next query | Denied; clear retained result/view state | Apply S039 session invalidation and S041 immediate authorization-change rules. |
+
+## Test/source inventory and future commands (NOT_RUN)
+
+Candidate existing sources to extend or retain after reviewing final integration:
+
+- `packages/ventio_native_client/test/platform/unified_workspace_shell_test.dart` — navigation sections, `selectSection`, route stack, identity/authorization revision behavior. It currently does not prove local role-derived route authorization.
+- `packages/ventio_native_client/test/application_builder/extension_studio_test.dart` — standalone shell composition and dynamic record/print flows; distinguish Host-backed print tests from standalone behavior.
+- `packages/ventio_native_client/test/application_runtime/dynamic_record_form_page_test.dart` and `packages/ventio_native_client/test/application_runtime/print_format_renderer_test.dart` — presentation and renderer surfaces; supplement with trusted service/route enforcement, not widget-only hiding.
+- `packages/ventio_native_client/test/application_manager/extension_store_test.dart` — local report definition save/export metadata and local facade access; no local report-query acceptance currently established.
+- `packages/ventio_native_client/test/application_manager/host_extension_packages_test.dart` — Host `queryReport` response/validation regression only, not local S044 authorization evidence.
+- `packages/ventio_native_client/test/platform/workspaces/` tests and `packages/ventio_native_client/test/database/official_inventory_host_sqlite_integration_test.dart` — preserve relevant Host dashboard/report/print/export regressions; do not count them as standalone S044 proof.
+- `packages/ventio_native_client/test/identity/local_role_administration_test.dart`, `local_authentication_session_test.dart`, and the final S041/S042/S043 security suites — prerequisite regressions for role/session enforcement and row/field projection. These remain distinct from page/report behavior.
+- Add a dedicated local integration/security suite at a Lead-approved path only after the real standalone local report/page service boundary and permission contract are defined; do not introduce a fake endpoint solely to satisfy this map.
+
+Future Windows workflow selectors, subject to final source inventory and the single D-005 wave gate, may include:
+
+```powershell
+gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/platform/unified_workspace_shell_test.dart
+gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/application_builder/extension_studio_test.dart
+gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/application_runtime/dynamic_record_form_page_test.dart
+gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/application_runtime/print_format_renderer_test.dart
+gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/application_manager/extension_store_test.dart
+gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/application_manager/host_extension_packages_test.dart
+gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/identity/local_role_administration_test.dart
+gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/identity/local_authentication_session_test.dart
+```
+
+These commands are a future selector inventory, not authorization to execute or proof that each selector will remain necessary. The Coordinator/Lead must deduplicate against all 20 stages, exact final source/test changes, supported workflow selectors and D-005 gate release. No test, analyzer, verification formatter, build, smoke check, or GitHub Actions workflow was run for this map. All S044 assertions are **NOT_RUN**; S041–S043 remain hard prerequisites, local report execution is not present in the inspected baseline, and this map earns no stage credit.
