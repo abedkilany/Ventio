@@ -565,8 +565,9 @@ class ChildDocTypeDefinition {
   }
 }
 
-/// A small data-only calculation understood identically by Core, SQLite and
-/// the PostgreSQL Host.
+/// A data-only calculation declaration. Legacy shapes retain their historical
+/// cross-consumer meaning; expression v1 is Core/local and must be rejected by
+/// consumers that do not implement its versioned contract.
 class FieldCalculationDefinition {
   const FieldCalculationDefinition._({
     required this.type,
@@ -589,7 +590,10 @@ class FieldCalculationDefinition {
   final String? rounding;
 
   factory FieldCalculationDefinition.fromJson(Map<String, dynamic> json) {
-    final type = requireString(json, 'type');
+    if (json['type'] is! String) {
+      throw const ContractError('INVALID_CALCULATION', 'Calculation type is missing or invalid.');
+    }
+    final type = json['type'] as String;
     final allowed = switch (type) {
       'multiply' => const {'type', 'leftField', 'rightField'},
       'sum' => const {'type', 'rowsField', 'valueField'},
@@ -605,7 +609,8 @@ class FieldCalculationDefinition {
       );
     }
     if (type == 'expression') {
-      if (json['version'] != 1 ||
+      if (json['version'] is! int ||
+          json['version'] != 1 ||
           json['rounding'] is! String ||
           !{'reject', 'halfAwayFromZero'}.contains(json['rounding'])) {
         throw const ContractError(
@@ -699,11 +704,6 @@ class CalculationExpression {
     'add', 'subtract', 'multiply', 'divide', 'equal', 'notEqual',
     'lessThan', 'lessThanOrEqual', 'greaterThan', 'greaterThanOrEqual',
   };
-  static const _comparisons = {
-    'equal', 'notEqual', 'lessThan', 'lessThanOrEqual',
-    'greaterThan', 'greaterThanOrEqual',
-  };
-
   final String op;
   final String? value;
   final String? name;
@@ -719,7 +719,8 @@ class CalculationExpression {
   factory CalculationExpression.fromJson(Object? raw) {
     var nodes = 0;
     CalculationExpression parse(Object? value, int depth) {
-      if (depth > 8 || ++nodes > 64 || value is! Map) {
+      if (depth > 8 || ++nodes > 64 || value is! Map ||
+          value.keys.any((key) => key is! String)) {
         throw const ContractError(
           'INVALID_CALCULATION',
           'Expression shape exceeds its node or depth bound.',
@@ -794,7 +795,14 @@ class CalculationExpression {
       }
       throw const ContractError('INVALID_CALCULATION', 'Expression operation is unsupported.');
     }
-    return parse(raw, 1);
+    try {
+      return parse(raw, 1);
+    } on ContractError catch (error) {
+      if (error.code == 'INVALID_CALCULATION') rethrow;
+      throw ContractError('INVALID_CALCULATION', error.details);
+    } catch (_) {
+      throw const ContractError('INVALID_CALCULATION', 'Expression metadata is malformed.');
+    }
   }
 
   Map<String, dynamic> toJson() => switch (op) {
@@ -1605,7 +1613,11 @@ class DocTypeDefinition {
       final child = field.childDocType;
       final rows = values[field.name];
       if (child != null && rows is List) {
+        if (rows.length > maxRowsPerTableField) {
+          throw const ContractError('INVALID_CALCULATION', 'Calculation table exceeds the row bound.');
+        }
         values[field.name] = rows.map((rawRow) {
+          budget.visit();
           if (rawRow is! Map) return rawRow;
           final row = _applyChildDefaults(
             rawRow,
@@ -1616,6 +1628,7 @@ class DocTypeDefinition {
           for (final childField in _calculationOrder(child.fields, childScope: true)) {
             final calculation = childField.calculation;
             if (calculation == null) continue;
+            budget.visit();
             final calculated = calculation.type == 'expression'
                 ? _evaluateExpressionField(
                     childField,
@@ -1629,6 +1642,7 @@ class DocTypeDefinition {
                     childField,
                     calculation,
                     row,
+                    budget: budget,
                     childPrecision: {
                       for (final item in child.fields) item.name: item.precision,
                     },
@@ -1650,9 +1664,15 @@ class DocTypeDefinition {
       if (calculation == null) {
         continue;
       }
+      if (calculation.type == 'sum' &&
+          !values.containsKey(calculation.rowsField)) {
+        // Preserve the established legacy parent-sum omission behavior.
+        continue;
+      }
+      budget.visit();
       final calculated = calculation.type == 'expression'
           ? _evaluateExpressionField(field, calculation, values, fields, values, budget)
-          : _calculateField(field, calculation, values);
+          : _calculateField(field, calculation, values, budget: budget);
       _verifySuppliedCalculation(
         field,
         values,
@@ -1691,6 +1711,11 @@ class DocTypeDefinition {
       return ExactDecimal.fromScaledInteger(scaled, scale);
     } on FormatException catch (error) {
       throw ContractError('INVALID_CALCULATION', error.message);
+    } catch (_) {
+      throw const ContractError(
+        'INVALID_CALCULATION',
+        'Calculation input is malformed or exceeds a supported bound.',
+      );
     }
   }
 
@@ -1780,14 +1805,20 @@ class DocTypeDefinition {
   ) {
     final provided = source[field.name];
     if (!rejectMismatch || !source.containsKey(field.name)) return;
-    if (provided is! num ||
-        ExactDecimal.toScaledInteger(provided, field.precision!) !=
-            ExactDecimal.toScaledInteger(calculated, field.precision!)) {
-      throw const ContractError(
-        'INVALID_CALCULATION',
-        'A supplied calculated value does not match its declared calculation.',
-      );
+    try {
+      final scale = _fieldScale(field);
+      if (provided is num &&
+          ExactDecimal.toScaledInteger(provided, scale) ==
+              ExactDecimal.toScaledInteger(calculated, scale)) {
+        return;
+      }
+    } on FormatException {
+      // The stable error below intentionally hides parser-specific details.
     }
+    throw const ContractError(
+      'INVALID_CALCULATION',
+      'A supplied calculated value does not match its declared calculation.',
+    );
   }
 
   num _calculateField(
@@ -1795,6 +1826,7 @@ class DocTypeDefinition {
     FieldCalculationDefinition calculation,
     Map<String, dynamic> values, {
     Map<String, int?>? childPrecision,
+    _CalculationBudget? budget,
   }) {
     try {
       final outputScale = target.precision!;
@@ -1843,6 +1875,7 @@ class DocTypeDefinition {
           sourceField.type == 'integer' ? 0 : sourceField.precision!;
       var total = BigInt.zero;
       for (final row in rows) {
+        budget?.visit();
         if (row is! Map || row[sourceField.name] is! num) {
           throw const FormatException('Calculated row value is missing.');
         }

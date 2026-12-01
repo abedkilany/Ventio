@@ -1295,6 +1295,8 @@ void main() {
       () => ExactDecimal.toScaledInteger(0.1 + 0.2, 2),
       'Binary floating-point noise was accepted as a two-place decimal',
     );
+    final omittedRows = definition.calculateValues({'name': 'Legacy omitted table'});
+    check(!omittedRows.containsKey('total'), 'An omitted legacy sum table no longer skips its calculation');
     final invalid = changed(raw);
     final invalidTotal =
         (invalid['fields'] as List).last as Map<String, dynamic>;
@@ -1352,6 +1354,33 @@ void main() {
           'expression': {'op': 'literal', 'value': '-1.25'},
         },
       },
+      {
+        'name': 'whole', 'type': 'integer', 'required': true,
+        'readOnly': true, 'label': 'Whole', 'labelKey': 'extension.com_example_assets.asset.whole',
+        'calculation': {
+          'type': 'expression', 'version': 1, 'rounding': 'reject',
+          'expression': {'op': 'literal', 'value': '7'},
+        },
+      },
+      {
+        'name': 'conditionResult', 'type': 'decimal', 'required': true, 'precision': 2,
+        'readOnly': true, 'label': 'Condition result', 'labelKey': 'extension.com_example_assets.asset.condition_result',
+        'calculation': {
+          'type': 'expression', 'version': 1, 'rounding': 'reject',
+          'expression': {
+            'op': 'if',
+            'condition': {
+              'op': 'and',
+              'values': [
+                {'op': 'field', 'name': 'enabled'},
+                {'op': 'greaterThan', 'left': {'op': 'field', 'name': 'amount'}, 'right': {'op': 'literal', 'value': '0'}},
+              ],
+            },
+            'then': {'op': 'field', 'name': 'amount'},
+            'else': {'op': 'literal', 'value': '0'},
+          },
+        },
+      },
     ]);
     fields.add({
       'name': 'items', 'type': 'table', 'required': true,
@@ -1387,11 +1416,12 @@ void main() {
       },
     });
     final ui = raw['ui'] as Map<String, dynamic>;
-    (ui['formFields'] as List).addAll(['amount', 'enabled', 'rounded', 'chained', 'negativeTie', 'items', 'itemTotal']);
+    (ui['formFields'] as List).addAll(['amount', 'enabled', 'rounded', 'chained', 'negativeTie', 'whole', 'conditionResult', 'items', 'itemTotal']);
     final definition = DocTypeDefinition.fromJson(raw);
     final amountCalculation = definition.fields.singleWhere((field) => field.name == 'rounded').calculation!;
+    final serializedCalculation = amountCalculation.toJson();
     check(
-      jsonEncode(amountCalculation.toJson()) == jsonEncode((fields.singleWhere((field) => (field as Map)['name'] == 'rounded') as Map)['calculation']),
+      jsonEncode(FieldCalculationDefinition.fromJson(serializedCalculation).toJson()) == jsonEncode(serializedCalculation),
       'Expression metadata did not serialize in its stable versioned shape',
     );
     final result = definition.calculateValues({
@@ -1399,11 +1429,18 @@ void main() {
       'items': [{'value': 1.25}, {'value': 0.5}],
     });
     check(
-      result['rounded'] == 1.3 && result['chained'] == 2.6 && result['negativeTie'] == -1.3 && result['itemTotal'] == 3.5,
+      result['rounded'] == 1.3 && result['chained'] == 2.6 && result['negativeTie'] == -1.3 && result['itemTotal'] == 3.5 && result['conditionResult'] == 1,
       'Expression rounding, selected branch or chained dependency differs',
     );
     final emptyAggregate = definition.calculateValues({'name': 'Empty', 'amount': 0, 'enabled': true, 'items': []});
     check(emptyAggregate['itemTotal'] == 0, 'An empty expression aggregate did not return zero');
+    checkThrows(
+      () => definition.calculateValues(
+        {'name': 'Tampered integer', 'amount': 1, 'enabled': true, 'items': [], 'whole': 8},
+        verifyCalculatedFields: {'whole'},
+      ),
+      'A tampered integer calculated field escaped verification',
+    );
     checkThrows(
       () => definition.calculateValues({'name': 'Missing', 'enabled': true}),
       'A missing numeric expression input was accepted',
