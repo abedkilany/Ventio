@@ -21,6 +21,7 @@ import 'src/administration/account_sign_in.dart';
 import 'src/host/host_setup_windows.dart';
 import 'src/host/host_setup.dart';
 import 'src/host/host_setup_page.dart';
+import 'src/database/local_command_queue.dart';
 import 'src/app/app_composition.dart';
 
 Future<void> main(List<String> args) async {

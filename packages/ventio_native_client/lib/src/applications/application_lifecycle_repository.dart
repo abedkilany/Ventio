@@ -730,7 +730,9 @@ class LocalApplicationLifecycleRepository {
   }
 
   Future<LocalExtensionRollbackPreview> previewLocalExtensionRollback(
-    String moduleId, {String? recoveryId},
+    String moduleId, {
+    String? recoveryId,
+  }
   ) async {
     _transactions.ensureOpen();
     _identity.requireLocalPermission('platform.extensions.manage');

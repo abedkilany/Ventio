@@ -31,7 +31,7 @@ class LocalStoreTransactionCoordinator implements LocalStoreTransactionBoundary 
     return Platform.isWindows ? absolutePath.toLowerCase() : absolutePath;
   }
 
-  static Future<T> withWriteQueue<T>(
+  static Future<T> withDatabaseWriteQueue<T>(
     String databaseKey,
     Future<T> Function() action,
   ) async {
@@ -54,6 +54,12 @@ class LocalStoreTransactionCoordinator implements LocalStoreTransactionBoundary 
     if (_closed) throw StateError('Extension store is closed.');
   }
 
+  @override
+  Future<T> withWriteQueue<T>(
+    String databaseKey,
+    Future<T> Function() action,
+  ) => withDatabaseWriteQueue(databaseKey, action);
+
   Future<T> runRetryingWrite<T>(
     Future<T> Function(Transaction transaction) action,
   ) async {
@@ -61,7 +67,7 @@ class LocalStoreTransactionCoordinator implements LocalStoreTransactionBoundary 
     // BEGIN IMMEDIATE still protects against other processes. Retry only
     // SQLite BUSY/LOCKED failures; rerunning the full transaction then reads
     // fresh state and lets declared constraints return their stable errors.
-    return withWriteQueue(_writeQueueKey, () async {
+    return withDatabaseWriteQueue(_writeQueueKey, () async {
       for (var attempt = 0; ; attempt++) {
         try {
           return await _database.transaction(action, exclusive: false);

@@ -8,6 +8,7 @@ import '../diagnostics/local_diagnostics.dart';
 import '../diagnostics/performance_probe.dart';
 import '../platform/backup/local_workspace_restore_service.dart';
 import '../application_manager/local_extension_store.dart';
+import '../host/host_credentials.dart';
 import '../../host_credentials_flutter.dart';
 
 /// Fully opened application dependencies and startup mode, ready for UI mount.

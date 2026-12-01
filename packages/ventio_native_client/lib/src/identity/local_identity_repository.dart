@@ -33,8 +33,8 @@ class LocalWorkspaceSession {
     required this.userId,
     required this.displayName,
     required this.permissions,
-    required this._token,
-  });
+    required Object token,
+  }) : _token = token;
 
   final String workspaceId;
   final String userId;
@@ -318,7 +318,7 @@ class LocalIdentityRepository
       userId: userId,
       displayName: displayName,
       permissions: const {'*'},
-      _token: _sessionToken,
+      token: _sessionToken,
     );
     _localSession = session;
     return session;

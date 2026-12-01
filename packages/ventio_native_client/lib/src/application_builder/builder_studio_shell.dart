@@ -43,6 +43,7 @@ import '../database/app_database.dart';
 import '../platform/system_settings/system_settings_page.dart';
 import '../platform/attachments/local_record_attachment_service.dart';
 import '../platform/workspaces/local_sandbox_service.dart';
+import '../platform/workspaces/workspace_page.dart';
 
 import 'builder_host_support.dart';
 import 'builder_support.dart';

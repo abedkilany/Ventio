@@ -191,7 +191,7 @@ LocalExtensionRelease _localExtensionReleaseFromRow(Map<String, Object?> row) {
 Future<T> _withLocalDatabaseWriteQueue<T>(
   String databaseKey,
   Future<T> Function() action,
-) => LocalStoreTransactionCoordinator.withWriteQueue(databaseKey, action);
+) => LocalStoreTransactionCoordinator.withDatabaseWriteQueue(databaseKey, action);
 
 class LocalExtensionStore implements LocalIdentityStorePort {
   LocalExtensionStore._(
@@ -330,6 +330,18 @@ class LocalExtensionStore implements LocalIdentityStorePort {
 
   void _requireLocalPermission(String permission) =>
       _identity.checkLocalPermission(permission);
+
+  void _requireHostOperationsEnabled() {
+    if (enforceLocalIdentity) {
+      throw const ExtensionStoreException(
+        'HOST_OPERATION_DISABLED',
+        'Host operations are disabled in standalone workspace mode.',
+      );
+    }
+  }
+
+  void _requireOperation(DocTypeDefinition definition, String operation) =>
+      _schemaReads.requireOperation(definition, operation);
 
   Future<void> createExtension({
     required String moduleId,
@@ -1132,7 +1144,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
               identity.isEmpty ||
               identity.length > 64 ||
               !seen.add(identity)) {
-            row[childRowIdentityKey] = _identity.newLocalIdentityId();
+            row[childRowIdentityKey] = _newLocalIdentityId();
             seen.add(row[childRowIdentityKey]! as String);
             changed = true;
           }
@@ -1169,7 +1181,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.read');
     return _withLocalDatabaseWriteQueue(
-      _writeQueueKey,
+      _transactions.writeQueueKey,
       () => action(File(_database.path)),
     );
   }
@@ -2093,7 +2105,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   Future<LocalExtensionRelease> releaseExtensionVersion(String moduleId) async {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.manage');
-    return _withLocalDatabaseWriteQueue(_writeQueueKey, () async {
+    return _withLocalDatabaseWriteQueue(_transactions.writeQueueKey, () async {
       final extension = await getExtension(moduleId);
       if (extension == null) {
         throw const ExtensionStoreException(
@@ -2203,7 +2215,9 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   /// destructive rollback unsafe until the current data is separately backed
   /// up and reconciled.
   Future<LocalExtensionRollbackPreview> previewLocalExtensionRollback(
-    String moduleId, {String? recoveryId},
+    String moduleId, {
+    String? recoveryId,
+  }
   ) => _lifecycle.previewLocalExtensionRollback(
     moduleId, recoveryId: recoveryId,
   );
@@ -3692,7 +3706,9 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   );
 
   Future<void> rollbackLocalExtensionUpdate(
-    String moduleId, {required String recoveryId},
+    String moduleId, {
+    required String recoveryId,
+  }
   ) => _lifecycle.rollbackLocalExtensionUpdate(
     moduleId, recoveryId: recoveryId,
   );
