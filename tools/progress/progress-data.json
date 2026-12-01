@@ -4,10 +4,10 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "R006 — HUMAN-ACCEPTED / MERGED; final Windows 654 PASS, 0 FAIL, 2 allowed SKIP",
-  "updated_at": "2026-12-01T18:42:10+02:00",
+  "updated_at": "2026-12-01T18:47:15+02:00",
   "active_stage": "013",
-  "active_task": "S013 — المدير نشر أول تقرير؛ إطلاق عاملين بطلب Luna/High مقبول ومساحات معزولة بحسب التقرير. U0 تثبيت العقد قيد العمل.",
-  "next_action": "متابعة تثبيت عقد الحسابات U0 ثم بدء التنفيذ U1؛ لا اختبارات أو تحقق. فروع العمل محلية بحسب التقرير ولم تظهر عن بعد.",
+  "active_task": "S013 — اكتمل تثبيت العقد، نُشر أول تعديل برمجي لإصلاح حفظ الحسابات عند الترحيل، وبدأ تطوير Core.",
+  "next_action": "استكمال Core وتثبيت واجهته ثم استكمال Native؛ المدير يراجع ويسلّم مرشح S013. التحقق مؤجل.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -1003,11 +1003,11 @@
         "Independent review: Calculation contract narrower than roadmap.",
         "Roadmap S013 is broader than the October Wave 1 ADR-012: current metadata accepts only multiply/sum, rejects inexact precision instead of defining rounding, and has no typed conditional calculation or division/divide-by-zero acceptance. Implement the approved roadmap scope and targeted tests; no scope reduction."
       ],
-      "next_action": "Contract freeze U0, then U1 implementation and test source. Verification remains HOLD; no candidate SHA yet.",
+      "next_action": "Core API checkpoint, dependent Native implementation, candidate integration. Migration persistence fix and regression source delivered unverified; all verification HOLD.",
       "result_ref": "docs/evidence/integration-mission/2026-11-30/main-merge-and-acceptance-review.md",
-      "updated_at": "2026-12-01T18:42:10+02:00",
+      "updated_at": "2026-12-01T18:47:15+02:00",
       "assigned_worker": "VADS Coordinator + 2 subagents",
-      "assignment_status": "VADS_U0_IN_PROGRESS",
+      "assignment_status": "VADS_U1_IN_PROGRESS",
       "assignment_ref": "https://github.com/abedkilany/Ventio/blob/reports/s013-calculations/docs/management/mission/MISSION.md"
     },
     {
@@ -5871,6 +5871,12 @@
   ],
   "events": [
     {
+      "time": "2026-12-01T18:45:47+02:00",
+      "stage": "013",
+      "title": "S013 — أول تعديل برمجي منشور",
+      "detail": "U0 frozen contract cd80ea7. Native migration fix and test source 247e59e integrated into candidate d661b1c, both remote branches observed; Core U1-A ongoing, U1-B waiting on API, U0-B2 read-only audit. All tests NOT_RUN; no main integration or new acceptance credit."
+    },
+    {
       "time": "2026-12-01T18:38:09+02:00",
       "stage": "013",
       "title": "أول تقرير VADS — بدء U0",
@@ -8562,18 +8568,18 @@
       "name": "ChatGPT — Project Lead",
       "status": "ACTIVE",
       "status_tone": "good",
-      "status_label": "مراجعة تقرير الانطلاق",
+      "status_label": "مراجعة أول تسليم",
       "stage": "013",
       "assignment": "S013 scope and prerequisite review; initialize WRMP",
-      "current_task": "Observed first published VADS worker report and queue; exact baseline and D-001–004 acknowledgements reported, no engineering delivery. No further directive required.",
+      "current_task": "Observed frozen contract and confirmed remote candidate/Native branch changes; coordinator static review reported. Core branch not yet visible; no acceptance or test execution.",
       "branch": "main",
-      "commit": "654677f507c9744935e7342462bf5818e15f29ca",
+      "commit": "7841e892d7e88431c60158ef0b4845641c649840",
       "planned_base": "c247609dd029d188373ef69017de0ec9bf2dbcfb",
-      "last_activity": "2026-12-01T18:42:10+02:00",
+      "last_activity": "2026-12-01T18:47:15+02:00",
       "dependencies": "S005/S008/S011 verified; S016/S017 and downstream closure pending; no R006 rerun.",
       "acceptance_criteria": [],
-      "observed_head": "654677f507c9744935e7342462bf5818e15f29ca",
-      "commit_observed_at": "2026-12-01T18:42:10+02:00"
+      "observed_head": "7841e892d7e88431c60158ef0b4845641c649840",
+      "commit_observed_at": "2026-12-01T18:47:15+02:00"
     },
     "cloud2": {
       "name": "Cloud 2",
@@ -8663,30 +8669,31 @@
       "name": "VADS — Cloud Coordinator",
       "status": "ACTIVE",
       "status_tone": "good",
-      "status_label": "U0 — تثبيت العقد المشترك",
+      "status_label": "U1 — التطوير وأول دمج",
       "stage": "013",
       "assignment": "S013-CALCULATIONS — VADS Coordinator",
-      "current_task": "Startup report: two explicit Luna/high spawns accepted, effective runtime metadata unverified; isolated local worktrees reported. U0-C/A/B in progress, U1/U2 waiting on dependencies. No source edits or checks reported.",
+      "current_task": "U0 delivered. U1-A in progress; U1-B-MIG reviewed and merged/pushed at d661b1c, Native 247e59e. U0-B2 read-only audit in progress; U1-B waits on Core API checkpoint. All verification NOT_RUN; effective models UNVERIFIED.",
       "branch": "worker/s013-calculations",
-      "commit": null,
+      "commit": "d661b1c7d6c4bebfe2bef76205b25b75d5855350",
       "planned_base": "c247609dd029d188373ef69017de0ec9bf2dbcfb",
-      "last_activity": "2026-12-01T18:38:09+02:00",
+      "last_activity": "2026-12-01T18:45:47+02:00",
       "mission_id": "S013-CALCULATIONS",
       "report_branch": "reports/s013-calculations",
-      "report_commit": "1085774f1cbd2d9906b08e23e2169f5751c186bf",
-      "report_observed_at": "2026-12-01T18:42:10+02:00",
-      "report_worker_updated_at": "2026-12-01T18:38:09+02:00",
+      "report_commit": "2eb005e2fb52314f32649c45b816c4aeeb442153",
+      "report_observed_at": "2026-12-01T18:47:15+02:00",
+      "report_worker_updated_at": "2026-12-01T18:45:47+02:00",
       "directive_id": "D-004",
       "directive_ack": "ACKNOWLEDGED",
-      "report_status": "U0 IN_PROGRESS; first report and queue published",
-      "report_open_issues": 0,
+      "report_status": "Contract frozen; first Native migration fix integrated on candidate branch",
+      "report_open_issues": null,
       "report_resolved_issues": null,
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/s013-calculations/docs/management/mission/MISSION.md",
         "directives": "https://github.com/abedkilany/Ventio/blob/reports/s013-calculations/docs/management/mission/LEAD_DIRECTIVES.md",
         "report": "https://github.com/abedkilany/Ventio/blob/reports/s013-calculations/docs/management/mission/WORKER_REPORT.md",
         "decisions": "https://github.com/abedkilany/Ventio/blob/reports/s013-calculations/docs/management/mission/DECISION_LOG.md",
-        "queue": "https://github.com/abedkilany/Ventio/blob/reports/s013-calculations/docs/management/mission/TASK_QUEUE.md"
+        "queue": "https://github.com/abedkilany/Ventio/blob/reports/s013-calculations/docs/management/mission/TASK_QUEUE.md",
+        "contract": "https://github.com/abedkilany/Ventio/blob/worker/s013-calculations/docs/coordination/S013_CALCULATIONS_CONTRACT.md"
       }
     }
   },
