@@ -47,7 +47,7 @@ Execution shall use `Invoke-LocalWindowsVerification.ps1` only with explicit `si
 | Time | Issue ID | Open/resolved | Description, effect, remedy and evidence |
 |---|---|---|---|
 | 2026-12-01T20:10:20+02:00 | S036-A01 | OPEN | Nov 30 integrated Windows results are on the pre-S013 candidate tree. Retain unaffected evidence; execute only S013 candidate assertions and directly affected checks. |
-| 2026-12-01T20:10:20+02:00 | S036-A02 | OPEN | Mission says no new stage development; repair authority is limited to proven corrections necessary to this acceptance batch. Any wider missing capability is a lead/owner scope decision, not worker scope expansion. |
+| 2026-12-01T20:10:20+02:00 | S036-A02 | OPEN | Mission says no new stage development; repair authority is limited to proven corrections necessary to this acceptance batch. Any wider missing capability is a lead/owner scope decision, not worker scope expansion. |`n| 2026-12-01T20:10:20+02:00 | S036-A03 | RESOLVED | Initial pre-run draft placed two stage013 migration/preview tests under extension_store_test.dart. Source inspection corrected inventory: both are in stage013_calculations_test.dart; package mask case remains in extension_store_test.dart. No verification had run before correction. |
 
 ## Activity history
 
@@ -55,8 +55,9 @@ Execution shall use `Invoke-LocalWindowsVerification.ps1` only with explicit `si
 |---|---|---|
 | 2026-12-01T20:10:20+02:00 | Startup and baseline review | Read repository instructions, mission, D-001, decision log, WRMP and verification policy; exact candidate/tree and clean worktree verified. |
 | 2026-12-01T20:10:20+02:00 | Historical evidence and changed paths review | Existing integrated Windows artifact and R006 evidence retained; S013 changed source/test paths identified; no verification run. |
-| 2026-12-01T20:10:20+02:00 | Inventory prepared | Deduplicated selectors and stage evidence dispositions documented above before any execution. |
+| 2026-12-01T20:10:20+02:00 | Inventory prepared | Deduplicated selectors and stage evidence dispositions documented above before any execution; source inspection corrected two test paths before any verification. |
 
 ## Delivery
 
 Not delivered yet. Tests/analyzer/formatter NOT_RUN. Next: publish this pre-run report on the report branch, re-fetch latest directives, confirm selected operation semantics and SDK versions, then begin the authorized targeted Windows batch. Candidate work branch remains unchanged and clean.
+
