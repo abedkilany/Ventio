@@ -260,3 +260,5 @@ Actual active developer count 1 on this coherent security/test unit; no second i
 ## D-006 publication for L-012 S041 testability scope — 2026-12-02T01:54:58+02:00
 
 Published main `d924d1cd46efd40aac22cd03de40bbf8c8ae23b5`, based on freshly fetched `96a0107db075d895531b112d383f51aee328e69e`. Exactly `Progress.html` and `tools/progress/progress-data.json` changed. Main generator exited 0 (documentation rendering); normal fast-forward push succeeded; fresh fetch confirmed remote head and exact pair. Dashboard points to candidate `71a0325ad2172518e2b1cd53b0e3846ff2018055`, report `d2f137a58cf21a4b6235f365d07f1c0187bf7269`, and records L-012's narrow internal deletion extraction for mandatory actual service-boundary tests; S041 remains unintegrated/no delivery credit. No verification ran.
+
+Worker acknowledgment recorded: `/root/s051_form_builder_map` reread report HEAD `7f1293488d64e74c290cb20c9b0cefe4c75aa04f` and mission/directives/decision/queue; acknowledged D-005, D-006 and L-012; exact isolated worktree/branch/base and four-path scope confirmed; no checks.
