@@ -198,3 +198,9 @@ Actual active developer count remains **1**: `/root/s051_form_builder_map` W01-S
 ## D-006 publication for S041 progress checkpoint — 2026-12-02T01:37:14+02:00
 
 Published `Progress.html` and `tools/progress/progress-data.json` to main in commit `4ad46b0ab2656bf8db126ff44741073e9e5a5956`, based on fresh main `b3286cb86b3a3cfd8bb01f6a82f998517747ffcb`. Current main generator ran as documentation rendering (`python tools/progress/build_dashboard.py`, exit 0); normal fast-forward push succeeded; fresh fetch confirmed remote main equals this commit and the exact authorized pair. It records S041 source/test authoring in progress, no candidate integration yet, actual active developer count 1 and hard prerequisite/shared-boundary constraint; candidate remains `71a0325ad2172518e2b1cd53b0e3846ff2018055`, report snapshot `11d45dbbfe4f37fd5b3f3a5ea133051f245c6173`. No verification or product file changed.
+
+## S041 owner-only authority progress — 2026-12-02T01:38:32+02:00
+
+Worker `/root/s051_form_builder_map` reports a canonical owner-authority check for owner-only attachment-service entry and destructive purge, including `LocalApplicationService` preflight before impact data is read. Purge remains distinct from `platform.extensions.manage`, and grants cannot elevate an owner-only action. The S041 map now reflects frozen keys and implementation/test trace. No checks ran; onboarding test path remains outside S041 ownership. Candidate remains `71a0325ad2172518e2b1cd53b0e3846ff2018055` / tree `75e8f8bce03e76cae97a75a9e9a6ff68c6365443`; these uncommitted/in-progress changes are not integrated and earn no stage status.
+
+Actual active developer count: 1, `/root/s051_form_builder_map` W01-S041-IMPL. No second disjoint implementation is dependency-ready; S042/S043 and downstream security work remain behind the active permission boundary. No third task or runtime constraint.
