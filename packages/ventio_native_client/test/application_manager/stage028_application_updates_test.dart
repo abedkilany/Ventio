@@ -232,11 +232,23 @@ void main() {
       final sealed = _seal(candidate);
       await expectLater(
         store.previewLocalPackageUpdate(sealed),
-        throwsA(isA<Object>()),
+        throwsA(
+          isA<ContractError>().having(
+            (error) => error.code,
+            'code',
+            'INVALID_CALCULATION',
+          ),
+        ),
       );
       await expectLater(
         store.installLocalPackage(sealed),
-        throwsA(isA<Object>()),
+        throwsA(
+          isA<ContractError>().having(
+            (error) => error.code,
+            'code',
+            'INVALID_CALCULATION',
+          ),
+        ),
       );
 
       expect((await store.getExtension(_moduleId))!.version, '0.1.0');
