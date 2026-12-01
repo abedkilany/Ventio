@@ -1,6 +1,6 @@
 # Worker report — VADS-WAVE-01
 
-Coordinator report. Status IMPLEMENTING (six historic S037 passes on 30b1; checks reopened after S038 changed shared identity/schema paths). Owner wave authorization is in place. D-002 acknowledges the owner-selected Luna 6 High coordinator UI setting; effective runtime model metadata is UNVERIFIED and is not a blocker under D-002. GH_TOKEN is ready for api.github.com and is used through GitHub CLI. Candidate branch worker/vads-wave-01 is at 3ee0f3f62d81c0d95673f7888bccf662e0e9a2ca / tree 532960bc37ee70f735847573270fc7a10bdc45f0; implementation base is e3640735076deea1594b7add0fbf4448ec69408d / tree 4cd90ff77478f9a6574f2fb2f97af1c6612b57ae.
+Coordinator report. Status IMPLEMENTING (six historic S037 passes on 30b1; checks reopened after S038 changed shared identity/schema paths). Owner wave authorization is in place. D-002 acknowledges the owner-selected Luna 6 High coordinator UI setting; effective runtime model metadata is UNVERIFIED and is not a blocker under D-002. GH_TOKEN is ready for api.github.com and is used through GitHub CLI. Candidate branch worker/vads-wave-01 is at 955e7931f62b85a44be8f8f57418394acd4f28c9 / tree f32d0d690b1fa6960b818f91618a343eed5b5963; implementation base is e3640735076deea1594b7add0fbf4448ec69408d / tree 4cd90ff77478f9a6574f2fb2f97af1c6612b57ae.
 
 ## Units
 | Unit | Status | Evidence |
@@ -72,9 +72,9 @@ Actual active developer count: **3**, each launched with explicit gpt-6-luna / H
 
 | Agent ID | Assignment | Exact owned path / branch / worktree | Base SHA/tree |
 |---|---|---|---|
-| `/root/s040_password_protection` | W01-S040-IMPL | S040 local identity/recovery/rate-limit source, required schema/service/onboarding surfaces, a new S040 test file and S040 acceptance doc only; `worker/vads-wave-01-s040`, `/workspace/vads-wave-01-s040` | `3ee0f3f62d81c0d95673f7888bccf662e0e9a2ca` / `532960bc37ee70f735847573270fc7a10bdc45f0` |
-| `/root/s045_sensitive_data_map` | W01-S045-MAP | `docs/verification/STAGE045_SENSITIVE_DATA_PROTECTION_ACCEPTANCE.md` only; `worker/vads-wave-01-s045-map`, `/workspace/vads-wave-01-s045-map` | same base SHA/tree |
-| `/root/s046_audit_trail_map` | W01-S046-MAP | `docs/verification/STAGE046_AUDIT_TRAIL_ACCEPTANCE.md` only; `worker/vads-wave-01-s046-map`, `/workspace/vads-wave-01-s046-map` | same base SHA/tree |
+| `/root/s040_password_protection` | W01-S040-IMPL | S040 local identity/recovery/rate-limit source, required schema/service/onboarding surfaces, a new S040 test file, S040 acceptance doc, and the directly affected S022 schema-version test assertion only; `worker/vads-wave-01-s040`, `/workspace/vads-wave-01-s040` | `3ee0f3f62d81c0d95673f7888bccf662e0e9a2ca` / `532960bc37ee70f735847573270fc7a10bdc45f0` |
+| `/root/s045_sensitive_data_map` | W01-S045-MAP | `docs/verification/STAGE045_SENSITIVE_DATA_PROTECTION_ACCEPTANCE.md` only; completed and integrated, branch `worker/vads-wave-01-s045-map`, `/workspace/vads-wave-01-s045-map` | base `3ee0f3f62d81c0d95673f7888bccf662e0e9a2ca`; delivery `c281f6d9114dd15508c3402de59c825c9e854a11` |
+| `/root/s046_audit_trail_map` | W01-S046-MAP | `docs/verification/STAGE046_AUDIT_TRAIL_ACCEPTANCE.md` only; completed and integrated, branch `worker/vads-wave-01-s046-map`, `/workspace/vads-wave-01-s046-map` | base `3ee0f3f62d81c0d95673f7888bccf662e0e9a2ca`; delivery `cb5da894c5e28cf5ba6ab7c0b1dacd5ecfedc553` |
 
 The two map tasks are useful, independent source-grounded traceability work; maps do not count as implementation deliveries or stage credit. S040 is the sole writer on shared local identity/schema/recovery code. S041/S042 implementations wait for their hard prerequisites. No worker may run checks under D-005.
 
@@ -83,3 +83,10 @@ The two map tasks are useful, independent source-grounded traceability work; map
 
 Published S039's confirmed implementation delivery to main in documentation-only commit `7e8542e9a86d24ff524ad1e76c3a19068a8292a3`, based on freshly fetched main `2fe119ca7d668fe01563e3d6e65fa96d066b034d`. Changed paths were exactly `Progress.html` and `tools/progress/progress-data.json`. The current main generator rendered the offline dashboard; the non-force push fast-forwarded successfully, and a fresh fetch confirmed remote main at `7e8542e9a86d24ff524ad1e76c3a19068a8292a3` with S039 delivery candidate `3ee0f3f62d81c0d95673f7888bccf662e0e9a2ca`. No product, policy, generator, workflow, roadmap, or acceptance files were changed on main.
 
+
+
+## Confirmed map deliveries and reassignment — 2026-12-02T00:37:03+02:00
+
+S045 map `c281f6d9114dd15508c3402de59c825c9e854a11` / tree `82ee3f414e0143688b09429b9e77e8010539c8fd` and S046 map `cb5da894c5e28cf5ba6ab7c0b1dacd5ecfedc553` / tree `01915fa7abbd380becd2c86eb65240bab42bde23` were manually reviewed and integrated as documentation-only files. S041 refresh `bead039452da89f6c9021da1a2a027d9d8799df2` was also integrated; stale S039 pending-review statements were reconciled. Current candidate: `955e7931f62b85a44be8f8f57418394acd4f28c9` / tree `f32d0d690b1fa6960b818f91618a343eed5b5963`. No stage implementation credit is assigned for maps; no tests were run.
+
+Adaptive count is 3: W01-S040-IMPL `/root/s040_password_protection` remains active on its isolated source worktree; previous S045/S046 map workers completed. Two accepted new independent map tasks are now active: W01-S042-MAP `/root/s042_record_permissions_map` (only `docs/verification/STAGE042_RECORD_PERMISSIONS_ACCEPTANCE.md`) and W01-S043-MAP `/root/s043_field_permissions_map` (only `docs/verification/STAGE043_FIELD_PERMISSIONS_ACCEPTANCE.md`). Exact branches/worktrees/bases and model requests are in TASK_QUEUE.md. Both maps are independent of the S040 source writer and do not advance implementation across hard prerequisites. Third Luna/High slot is used; no runtime capacity limitation observed, effective metadata UNVERIFIED.
