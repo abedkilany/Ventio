@@ -126,17 +126,22 @@ void main() {
       if (!Platform.isWindows) {
         throw UnsupportedError('This acceptance test requires Windows.');
       }
-      final testRoot = Directory(r'V:\TestData');
-      await testRoot.create(recursive: true);
+      // The verification runner redirects TEMP/TMP to a unique run-scoped
+      // directory. Keep all fixture data beneath that disposable root.
+      final testRoot = Directory.systemTemp;
+      final normalizedTestRoot = p.normalize(p.absolute(testRoot.path));
       final supportPath =
           Platform.environment['VENTIO_APP_SUPPORT_DIRECTORY']?.trim() ?? '';
       final supportDirectory = Directory(supportPath);
+      final normalizedSupportPath = p.normalize(p.absolute(supportPath));
       if (supportPath.isEmpty ||
           !p.isAbsolute(supportPath) ||
-          !p.isWithin(p.normalize(testRoot.path), p.normalize(supportPath)) ||
-          !p.basename(supportPath).startsWith('ventio-s010-s014-ui-')) {
+          !p.isWithin(normalizedTestRoot, normalizedSupportPath) ||
+          !p
+              .basename(normalizedSupportPath)
+              .startsWith('ventio-s010-s014-ui-')) {
         throw StateError(
-          'VENTIO_APP_SUPPORT_DIRECTORY must be a unique directory under V:\\TestData.',
+          'VENTIO_APP_SUPPORT_DIRECTORY must be a unique directory under the isolated system temp root.',
         );
       }
       if (await supportDirectory.exists()) {
@@ -338,19 +343,17 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
         await queue?.close();
         if (storeOpen) await store.close();
-        final normalizedTestRoot = p.normalize(testRoot.path);
-        final normalizedTemporary = p.normalize(temporary.path);
+        final normalizedTemporary = p.normalize(p.absolute(temporary.path));
         if (!p.isWithin(normalizedTestRoot, normalizedTemporary)) {
           throw StateError(
-            'Refusing to remove test data outside V:\\TestData.',
+            'Refusing to remove test data outside the isolated system temp root.',
           );
         }
         await temporary.delete(recursive: true);
         if (await supportDirectory.exists()) {
-          final normalizedSupport = p.normalize(supportDirectory.path);
-          if (!p.isWithin(normalizedTestRoot, normalizedSupport) ||
+          if (!p.isWithin(normalizedTestRoot, normalizedSupportPath) ||
               !p
-                  .basename(normalizedSupport)
+                  .basename(normalizedSupportPath)
                   .startsWith('ventio-s010-s014-ui-')) {
             throw StateError(
               'Refusing to remove app support data outside its isolated test directory.',
