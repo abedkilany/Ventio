@@ -204,7 +204,7 @@ void main() {
       final database = await databaseFactoryFfi.openDatabase(dbPath('pragmas'));
       expect(
         (await database.rawQuery('PRAGMA user_version')).single.values.single,
-        26,
+        27,
       );
       expect(
         (await database.rawQuery('PRAGMA foreign_keys')).single.values.single,

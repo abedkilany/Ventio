@@ -356,18 +356,19 @@ void main() {
     }
   }
 
-  Future<void> expectSchema26() async {
+  Future<void> expectSchema27() async {
     final database = await openRawDatabase();
     try {
       expect(
         (await database.rawQuery('PRAGMA user_version')).single['user_version'],
-        26,
+        27,
       );
       final tables = await database.rawQuery('''
         SELECT name FROM sqlite_master WHERE type = 'table'
           AND name IN (
             'local_relationship_links', 'local_numbering_counters',
-            'local_schema_migration_history', 'local_extension_versions'
+            'local_schema_migration_history', 'local_extension_versions',
+            'local_roles', 'local_role_assignments', 'local_role_permissions'
           )
         ORDER BY name
       ''');
@@ -375,6 +376,9 @@ void main() {
         'local_extension_versions',
         'local_numbering_counters',
         'local_relationship_links',
+        'local_role_assignments',
+        'local_role_permissions',
+        'local_roles',
         'local_schema_migration_history',
       ]);
       final columns = await database.rawQuery(
@@ -427,7 +431,7 @@ void main() {
   Future<void> verifyMigratedData(_HistoricalLayout layout) async {
     store = await openStore();
     await signIn();
-    await expectSchema26();
+    await expectSchema27();
 
     final records = await store!.listRecords(
       moduleId: _moduleId,
@@ -560,7 +564,7 @@ void main() {
 
   test('fresh local store creates the combined v25 schema', () async {
     store = await openStore();
-    await expectSchema26();
+    await expectSchema27();
   });
 
   for (final testCase in <(_HistoricalLayout, String)>[

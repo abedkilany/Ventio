@@ -7,6 +7,9 @@ import '../local_data/local_store_contracts.dart';
 
 const localWorkspaceTableName = 'local_workspace';
 const localUsersTableName = 'local_users';
+const localRolesTableName = 'local_roles';
+const localRoleAssignmentsTableName = 'local_role_assignments';
+const localRolePermissionsTableName = 'local_role_permissions';
 
 class LocalWorkspaceInfo {
   const LocalWorkspaceInfo({
@@ -45,25 +48,74 @@ class LocalWorkspaceSession {
 
 /// Public, credential-free view of one local account.
 class LocalUserSummary {
-  const LocalUserSummary({
+  LocalUserSummary({
     required this.userId,
     required this.username,
     required this.displayName,
-    required this.role,
+    required Iterable<String> roles,
+    required bool isOwner,
     required this.state,
     required this.createdAtUtc,
     required this.updatedAtUtc,
-  });
+  }) : roles = Set.unmodifiable(roles),
+       role = isOwner ? 'OWNER' : 'MEMBER';
 
   final String userId;
   final String username;
   final String displayName;
+
+  /// Normalized role names currently assigned to this identity.
+  final Set<String> roles;
+
+  /// S037 compatibility projection. Authorization must use [roles] and the
+  /// immutable workspace owner pointer, not this account-kind label.
   final String role;
   final String state;
   final DateTime createdAtUtc;
   final DateTime updatedAtUtc;
 
   bool get isEnabled => state == 'ACTIVE';
+}
+
+class LocalRoleSummary {
+  LocalRoleSummary({
+    required this.roleId,
+    required this.name,
+    required this.isReserved,
+    required this.isDefaultMemberRole,
+    required Iterable<String> grants,
+    required Iterable<String> denies,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+  }) : grants = Set.unmodifiable(grants),
+       denies = Set.unmodifiable(denies);
+
+  final String roleId;
+  final String name;
+  final bool isReserved;
+  final bool isDefaultMemberRole;
+  final Set<String> grants;
+  final Set<String> denies;
+  final DateTime createdAtUtc;
+  final DateTime updatedAtUtc;
+}
+
+enum LocalPermissionEffect { allow, deny }
+
+class LocalPermissionResolution {
+  LocalPermissionResolution({
+    required this.isOwner,
+    required Iterable<String> grants,
+    required Iterable<String> denies,
+  }) : grants = Set.unmodifiable(grants),
+       denies = Set.unmodifiable(denies);
+
+  final bool isOwner;
+  final Set<String> grants;
+  final Set<String> denies;
+
+  bool allows(String permission) =>
+      isOwner || (grants.contains(permission) && !denies.contains(permission));
 }
 
 /// Owner-authorized administration of local account identities.
@@ -77,6 +129,37 @@ abstract interface class LocalUserAdministrationPort {
   Future<LocalUserSummary> setLocalUserEnabled({
     required String userId,
     required bool enabled,
+  });
+}
+
+/// Owner-authorized persistence and resolution of local role policy.
+abstract interface class LocalRoleAdministrationPort {
+  Future<List<LocalRoleSummary>> listLocalRoles();
+  Future<LocalRoleSummary> createLocalRole({required String name});
+  Future<LocalRoleSummary> renameLocalRole({
+    required String roleId,
+    required String name,
+  });
+  Future<void> deleteLocalRole({required String roleId});
+  Future<void> assignLocalRole({
+    required String userId,
+    required String roleId,
+  });
+  Future<void> revokeLocalRole({
+    required String userId,
+    required String roleId,
+  });
+  Future<LocalRoleSummary> setLocalRolePermission({
+    required String roleId,
+    required String permission,
+    required LocalPermissionEffect effect,
+  });
+  Future<LocalRoleSummary> removeLocalRolePermission({
+    required String roleId,
+    required String permission,
+  });
+  Future<LocalPermissionResolution> resolveLocalUserPermissions({
+    required String userId,
   });
 }
 
@@ -114,7 +197,8 @@ class LocalIdentityRepository
     implements
         LocalIdentityStorePort,
         LocalIdentityGenerationPort,
-        LocalUserAdministrationPort {
+        LocalUserAdministrationPort,
+        LocalRoleAdministrationPort {
   LocalIdentityRepository({
     required this._transactions,
     required this._enforceIdentity,
@@ -140,7 +224,7 @@ class LocalIdentityRepository
       FROM $localWorkspaceTableName w
       JOIN $localUsersTableName u ON u.user_id = w.owner_user_id
       WHERE w.singleton = 1 AND u.user_id = w.owner_user_id
-        AND u.role = 'OWNER' AND u.state = 'ACTIVE'
+        AND u.state = 'ACTIVE'
     '''),
     );
     if (rows.isEmpty) return null;
@@ -215,11 +299,22 @@ class LocalIdentityRepository
           'username_key': usernameKey,
           'display_name': normalizedDisplayName,
           'password_verifier': verifier,
-          'role': 'OWNER',
           'state': 'ACTIVE',
           'created_at_utc': now,
           'updated_at_utc': now,
         });
+        final builtIns = await _ensureBuiltInRoles(
+          transaction,
+          workspaceId: workspaceId,
+          timestamp: now,
+        );
+        await _ensureOwnerRoleAssignment(
+          transaction,
+          workspaceId: workspaceId,
+          ownerUserId: ownerId,
+          ownerRoleId: builtIns['OWNER']!,
+          timestamp: now,
+        );
       });
     } on DatabaseException catch (error) {
       if (error.isUniqueConstraintError()) {
@@ -244,7 +339,7 @@ class LocalIdentityRepository
     final owners = await _transactions.withDatabaseExecutor(
       (database) => database.query(
         localUsersTableName,
-        where: "user_id = ? AND role = 'OWNER' AND state = 'ACTIVE'",
+        where: "user_id = ? AND state = 'ACTIVE'",
         whereArgs: [workspace.single['owner_user_id']],
         limit: 1,
       ),
@@ -300,11 +395,22 @@ class LocalIdentityRepository
         'username_key': normalizedUsername.toLowerCase(),
         'display_name': displayName,
         'password_verifier': verifier,
-        'role': 'OWNER',
         'state': 'ACTIVE',
         'created_at_utc': now,
         'updated_at_utc': now,
       }, conflictAlgorithm: ConflictAlgorithm.abort);
+      final builtIns = await _ensureBuiltInRoles(
+        transaction,
+        workspaceId: workspaceId,
+        timestamp: now,
+      );
+      await _ensureOwnerRoleAssignment(
+        transaction,
+        workspaceId: workspaceId,
+        ownerUserId: userId,
+        ownerRoleId: builtIns['OWNER']!,
+        timestamp: now,
+      );
     });
     return _establishLocalSession(
       workspaceId: workspaceId,
@@ -323,7 +429,7 @@ class LocalIdentityRepository
     final rows = await _transactions.withDatabaseExecutor(
       (database) => database.query(
         localUsersTableName,
-        where: '''username_key = ? AND role = 'OWNER' AND state = 'ACTIVE'
+        where: '''username_key = ? AND state = 'ACTIVE'
           AND user_id = (SELECT owner_user_id FROM $localWorkspaceTableName
             WHERE singleton = 1)''',
         whereArgs: [key],
@@ -359,22 +465,11 @@ class LocalIdentityRepository
     _transactions.ensureOpen();
     return _transactions.withDatabaseExecutor((database) async {
       final owner = await _requireCurrentOwner(database);
-      final rows = await database.query(
-        localUsersTableName,
-        columns: const [
-          'user_id',
-          'username',
-          'display_name',
-          'role',
-          'state',
-          'created_at_utc',
-          'updated_at_utc',
-        ],
-        where: 'workspace_id = ?',
-        whereArgs: [owner['workspace_id']],
-        orderBy: 'created_at_utc ASC, user_id ASC',
-      );
-      return List.unmodifiable(rows.map(_userSummaryFromRow));
+      return List.unmodifiable(await _listUserSummaries(
+        database,
+        owner['workspace_id']! as String,
+        owner['owner_user_id']! as String,
+      ));
     });
   }
 
@@ -415,27 +510,21 @@ class LocalIdentityRepository
           'username_key': usernameKey,
           'display_name': normalizedDisplayName,
           'password_verifier': verifier,
-          'role': 'MEMBER',
           'state': 'ACTIVE',
           'created_at_utc': now,
           'updated_at_utc': now,
         }, conflictAlgorithm: ConflictAlgorithm.abort);
-        final rows = await transaction.query(
-          localUsersTableName,
-          columns: const [
-            'user_id',
-            'username',
-            'display_name',
-            'role',
-            'state',
-            'created_at_utc',
-            'updated_at_utc',
-          ],
-          where: 'user_id = ?',
-          whereArgs: [userId],
-          limit: 1,
-        );
-        return _userSummaryFromRow(rows.single);
+        final memberRole = await _roleByKind(transaction,
+          owner['workspace_id']! as String, 'MEMBER');
+        await transaction.insert(localRoleAssignmentsTableName, {
+          'workspace_id': owner['workspace_id'],
+          'user_id': userId,
+          'role_id': memberRole['role_id'],
+          'assigned_at_utc': now,
+        });
+        return (await _listUserSummaries(transaction,
+          owner['workspace_id']! as String,
+          owner['owner_user_id']! as String)).singleWhere((u) => u.userId == userId);
       });
     } on DatabaseException catch (error) {
       if (error.isUniqueConstraintError()) {
@@ -443,6 +532,320 @@ class LocalIdentityRepository
       }
       rethrow;
     }
+  }
+
+  @override
+  Future<List<LocalRoleSummary>> listLocalRoles() async {
+    _transactions.ensureOpen();
+    return _transactions.withDatabaseExecutor((database) async {
+      final owner = await _requireCurrentOwner(database);
+      return List.unmodifiable(await _listRoleSummaries(
+        database, owner['workspace_id']! as String,
+      ));
+    });
+  }
+
+  @override
+  Future<LocalRoleSummary> createLocalRole({required String name}) async {
+    final normalized = _normalizeRoleName(name);
+    final roleId = generateLocalIdentityId();
+    final now = _clock().toUtc().toIso8601String();
+    try {
+      return await _transactions.runRetryingWrite((database) async {
+        final owner = await _requireCurrentOwner(database);
+        await database.insert(localRolesTableName, {
+          'role_id': roleId,
+          'workspace_id': owner['workspace_id'],
+          'name': normalized.$1,
+          'name_key': normalized.$2,
+          'role_kind': 'CUSTOM',
+          'is_reserved': 0,
+          'created_at_utc': now,
+          'updated_at_utc': now,
+        });
+        return (await _listRoleSummaries(database,
+          owner['workspace_id']! as String)).singleWhere((r) => r.roleId == roleId);
+      });
+    } on DatabaseException catch (error) {
+      if (error.isUniqueConstraintError()) {
+        throw StateError('A local role with this name already exists.');
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<LocalRoleSummary> renameLocalRole({
+    required String roleId,
+    required String name,
+  }) async {
+    final normalized = _normalizeRoleName(name);
+    final now = _clock().toUtc().toIso8601String();
+    try {
+      return await _transactions.runRetryingWrite((database) async {
+        final owner = await _requireCurrentOwner(database);
+        final role = await _requireRole(database, owner['workspace_id']!, roleId);
+        if (role['is_reserved'] == 1 || role['role_kind'] == 'MEMBER') {
+          throw StateError('A built-in local role cannot be renamed.');
+        }
+        await database.update(localRolesTableName, {
+          'name': normalized.$1,
+          'name_key': normalized.$2,
+          'updated_at_utc': now,
+        }, where: 'workspace_id = ? AND role_id = ?',
+          whereArgs: [owner['workspace_id'], roleId]);
+        return (await _listRoleSummaries(database,
+          owner['workspace_id']! as String)).singleWhere((r) => r.roleId == roleId);
+      });
+    } on DatabaseException catch (error) {
+      if (error.isUniqueConstraintError()) {
+        throw StateError('A local role with this name already exists.');
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> deleteLocalRole({required String roleId}) async {
+    await _transactions.runRetryingWrite((database) async {
+      final owner = await _requireCurrentOwner(database);
+      final role = await _requireRole(database, owner['workspace_id']!, roleId);
+      if (role['is_reserved'] == 1 || role['role_kind'] == 'MEMBER') {
+        throw StateError('A built-in local role cannot be deleted.');
+      }
+      final assigned = await database.query(localRoleAssignmentsTableName,
+        columns: const ['user_id'], where: 'workspace_id = ? AND role_id = ?',
+        whereArgs: [owner['workspace_id'], roleId], limit: 1);
+      if (assigned.isNotEmpty) {
+        throw StateError('A local role assigned to users cannot be deleted.');
+      }
+      await database.delete(localRolesTableName,
+        where: 'workspace_id = ? AND role_id = ?',
+        whereArgs: [owner['workspace_id'], roleId]);
+    });
+  }
+
+  @override
+  Future<void> assignLocalRole({
+    required String userId,
+    required String roleId,
+  }) async {
+    await _transactions.runRetryingWrite((database) async {
+      final owner = await _requireCurrentOwner(database);
+      final workspaceId = owner['workspace_id']! as String;
+      final session = authenticatedLocalSession!;
+      if (session.userId == userId) {
+        throw StateError('A local user cannot assign a role to themselves.');
+      }
+      final user = await database.query(localUsersTableName,
+        columns: const ['user_id'], where: 'workspace_id = ? AND user_id = ?',
+        whereArgs: [workspaceId, userId], limit: 1);
+      if (user.isEmpty) throw StateError('The local user does not exist.');
+      final role = await _requireRole(database, workspaceId, roleId);
+      if (role['role_kind'] == 'OWNER' && userId != owner['owner_user_id']) {
+        throw StateError('The owner role belongs only to the workspace owner.');
+      }
+      await database.insert(localRoleAssignmentsTableName, {
+        'workspace_id': workspaceId,
+        'user_id': userId,
+        'role_id': roleId,
+        'assigned_at_utc': _clock().toUtc().toIso8601String(),
+      });
+    });
+  }
+
+  @override
+  Future<void> revokeLocalRole({
+    required String userId,
+    required String roleId,
+  }) async {
+    await _transactions.runRetryingWrite((database) async {
+      final owner = await _requireCurrentOwner(database);
+      final role = await _requireRole(database, owner['workspace_id']!, roleId);
+      if (role['role_kind'] == 'OWNER' &&
+          userId == owner['owner_user_id']) {
+        throw StateError('The workspace owner role cannot be revoked.');
+      }
+      await database.delete(localRoleAssignmentsTableName,
+        where: 'workspace_id = ? AND user_id = ? AND role_id = ?',
+        whereArgs: [owner['workspace_id'], userId, roleId]);
+    });
+  }
+
+  @override
+  Future<LocalRoleSummary> setLocalRolePermission({
+    required String roleId,
+    required String permission,
+    required LocalPermissionEffect effect,
+  }) async {
+    final key = _normalizePermission(permission);
+    final now = _clock().toUtc().toIso8601String();
+    return _transactions.runRetryingWrite((database) async {
+      final owner = await _requireCurrentOwner(database);
+      final role = await _requireRole(database, owner['workspace_id']!, roleId);
+      if (role['is_reserved'] == 1) {
+        throw StateError('The reserved owner role permissions cannot be edited.');
+      }
+      await database.insert(localRolePermissionsTableName, {
+        'workspace_id': owner['workspace_id'],
+        'role_id': roleId,
+        'permission_key': key,
+        'effect': effect == LocalPermissionEffect.allow ? 'ALLOW' : 'DENY',
+        'created_at_utc': now,
+        'updated_at_utc': now,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+      return (await _listRoleSummaries(database,
+        owner['workspace_id']! as String)).singleWhere((r) => r.roleId == roleId);
+    });
+  }
+
+  @override
+  Future<LocalRoleSummary> removeLocalRolePermission({
+    required String roleId,
+    required String permission,
+  }) async {
+    final key = _normalizePermission(permission);
+    return _transactions.runRetryingWrite((database) async {
+      final owner = await _requireCurrentOwner(database);
+      final role = await _requireRole(database, owner['workspace_id']!, roleId);
+      if (role['is_reserved'] == 1) {
+        throw StateError('The reserved owner role permissions cannot be edited.');
+      }
+      await database.delete(localRolePermissionsTableName,
+        where: 'workspace_id = ? AND role_id = ? AND permission_key = ?',
+        whereArgs: [owner['workspace_id'], roleId, key]);
+      return (await _listRoleSummaries(database,
+        owner['workspace_id']! as String)).singleWhere((r) => r.roleId == roleId);
+    });
+  }
+
+  @override
+  Future<LocalPermissionResolution> resolveLocalUserPermissions({
+    required String userId,
+  }) async => _transactions.withDatabaseExecutor((database) async {
+    final owner = await _ownerPointer(database);
+    final workspaceId = owner['workspace_id']! as String;
+    final user = await database.query(localUsersTableName,
+      columns: const ['user_id'], where: 'workspace_id = ? AND user_id = ?',
+      whereArgs: [workspaceId, userId], limit: 1);
+    if (user.isEmpty) throw StateError('The local user does not exist.');
+    if (userId == owner['owner_user_id']) {
+      return LocalPermissionResolution(isOwner: true, grants: const [], denies: const []);
+    }
+    final rows = await database.rawQuery('''
+      SELECT p.permission_key, p.effect FROM $localRoleAssignmentsTableName a
+      JOIN $localRolePermissionsTableName p ON p.workspace_id = a.workspace_id
+        AND p.role_id = a.role_id
+      WHERE a.workspace_id = ? AND a.user_id = ?
+    ''', [workspaceId, userId]);
+    return LocalPermissionResolution(
+      isOwner: false,
+      grants: rows.where((r) => r['effect'] == 'ALLOW').map((r) => r['permission_key']! as String),
+      denies: rows.where((r) => r['effect'] == 'DENY').map((r) => r['permission_key']! as String),
+    );
+  });
+
+  Future<List<LocalRoleSummary>> _listRoleSummaries(
+    DatabaseExecutor database, String workspaceId,
+  ) async {
+    final roles = await database.query(localRolesTableName,
+      where: 'workspace_id = ?', whereArgs: [workspaceId],
+      orderBy: 'role_kind, name_key');
+    final result = <LocalRoleSummary>[];
+    for (final role in roles) {
+      final permissions = await database.query(localRolePermissionsTableName,
+        columns: const ['permission_key', 'effect'],
+        where: 'workspace_id = ? AND role_id = ?',
+        whereArgs: [workspaceId, role['role_id']]);
+      result.add(LocalRoleSummary(
+        roleId: role['role_id']! as String,
+        name: role['name']! as String,
+        isReserved: role['is_reserved'] == 1,
+        isDefaultMemberRole: role['role_kind'] == 'MEMBER',
+        grants: permissions.where((p) => p['effect'] == 'ALLOW').map((p) => p['permission_key']! as String),
+        denies: permissions.where((p) => p['effect'] == 'DENY').map((p) => p['permission_key']! as String),
+        createdAtUtc: DateTime.parse(role['created_at_utc']! as String).toUtc(),
+        updatedAtUtc: DateTime.parse(role['updated_at_utc']! as String).toUtc(),
+      ));
+    }
+    return result;
+  }
+
+  Future<Map<String, Object?>> _requireRole(
+    DatabaseExecutor database, Object workspaceId, String roleId,
+  ) async {
+    final rows = await database.query(localRolesTableName,
+      where: 'workspace_id = ? AND role_id = ?',
+      whereArgs: [workspaceId, roleId], limit: 1);
+    if (rows.isEmpty) throw StateError('The local role does not exist.');
+    return rows.single;
+  }
+
+  Future<Map<String, Object?>> _roleByKind(
+    DatabaseExecutor database, String workspaceId, String kind,
+  ) async {
+    final rows = await database.query(localRolesTableName,
+      where: 'workspace_id = ? AND role_kind = ?',
+      whereArgs: [workspaceId, kind], limit: 1);
+    if (rows.isEmpty) throw StateError('The built-in local role is unavailable.');
+    return rows.single;
+  }
+
+  Future<Map<String, String>> _ensureBuiltInRoles(
+    DatabaseExecutor database, {
+    required String workspaceId,
+    required String timestamp,
+  }) async {
+    final owner = await database.query(localRolesTableName,
+      where: 'workspace_id = ? AND role_kind = \'OWNER\'',
+      whereArgs: [workspaceId], limit: 1);
+    final ownerRoleId = owner.isEmpty ? generateLocalIdentityId() : owner.single['role_id']! as String;
+    if (owner.isEmpty) await database.insert(localRolesTableName, {
+      'role_id': ownerRoleId, 'workspace_id': workspaceId, 'name': 'owner',
+      'name_key': 'owner', 'role_kind': 'OWNER', 'is_reserved': 1,
+      'created_at_utc': timestamp, 'updated_at_utc': timestamp,
+    });
+    final member = await database.query(localRolesTableName,
+      where: 'workspace_id = ? AND role_kind = \'MEMBER\'',
+      whereArgs: [workspaceId], limit: 1);
+    final memberRoleId = member.isEmpty ? generateLocalIdentityId() : member.single['role_id']! as String;
+    if (member.isEmpty) await database.insert(localRolesTableName, {
+      'role_id': memberRoleId, 'workspace_id': workspaceId, 'name': 'member',
+      'name_key': 'member', 'role_kind': 'MEMBER', 'is_reserved': 0,
+      'created_at_utc': timestamp, 'updated_at_utc': timestamp,
+    });
+    return {'OWNER': ownerRoleId, 'MEMBER': memberRoleId};
+  }
+
+  Future<void> _ensureOwnerRoleAssignment(
+    DatabaseExecutor database, {
+    required String workspaceId,
+    required String ownerUserId,
+    required String ownerRoleId,
+    required String timestamp,
+  }) async {
+    await database.insert(localRoleAssignmentsTableName, {
+      'workspace_id': workspaceId, 'user_id': ownerUserId,
+      'role_id': ownerRoleId, 'assigned_at_utc': timestamp,
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
+  }
+
+  (String, String) _normalizeRoleName(String name) {
+    final value = name.trim();
+    if (value.isEmpty || value.length > 64 ||
+        !RegExp(r'^[A-Za-z0-9][A-Za-z0-9 _.-]*$').hasMatch(value)) {
+      throw ArgumentError('Role names must be 1 to 64 supported characters.');
+    }
+    return (value, value.toLowerCase());
+  }
+
+  String _normalizePermission(String permission) {
+    final value = permission.trim();
+    if (value.length > 256 ||
+        !RegExp(r'^[a-z][a-z0-9_.]+$').hasMatch(value)) {
+      throw ArgumentError('Permission keys must be stable lowercase identifiers.');
+    }
+    return value;
   }
 
   @override
@@ -466,37 +869,25 @@ class LocalIdentityRepository
           if (!enabled) {
             throw StateError('The local workspace owner cannot be disabled.');
           }
-          return _userSummaryFromRow(current);
-        }
-        if (current['role'] != 'MEMBER') {
-          throw StateError('Only additional local users can be disabled.');
+          return (await _listUserSummaries(transaction,
+            owner['workspace_id']! as String,
+            owner['owner_user_id']! as String)).singleWhere((u) => u.userId == userId);
         }
         final state = enabled ? 'ACTIVE' : 'DISABLED';
         if (current['state'] == state) {
-          return _userSummaryFromRow(current);
+          return (await _listUserSummaries(transaction,
+            owner['workspace_id']! as String,
+            owner['owner_user_id']! as String)).singleWhere((u) => u.userId == userId);
         }
         await transaction.update(
           localUsersTableName,
           {'state': state, 'updated_at_utc': _clock().toUtc().toIso8601String()},
-          where: 'user_id = ? AND role = \'MEMBER\'',
-          whereArgs: [userId],
+          where: 'user_id = ? AND workspace_id = ?',
+          whereArgs: [userId, owner['workspace_id']],
         );
-        final updated = await transaction.query(
-          localUsersTableName,
-          columns: const [
-            'user_id',
-            'username',
-            'display_name',
-            'role',
-            'state',
-            'created_at_utc',
-            'updated_at_utc',
-          ],
-          where: 'user_id = ?',
-          whereArgs: [userId],
-          limit: 1,
-        );
-        return _userSummaryFromRow(updated.single);
+        return (await _listUserSummaries(transaction,
+          owner['workspace_id']! as String,
+          owner['owner_user_id']! as String)).singleWhere((u) => u.userId == userId);
       });
     } on DatabaseException catch (error) {
       if (error.isUniqueConstraintError()) {
@@ -519,8 +910,7 @@ class LocalIdentityRepository
     final owner = await _ownerPointer(database);
     if (session.workspaceId != owner['workspace_id'] ||
         session.userId != owner['owner_user_id'] ||
-        owner['state'] != 'ACTIVE' ||
-        owner['role'] != 'OWNER') {
+        owner['state'] != 'ACTIVE') {
       throw const ExtensionStoreException(
         'LOCAL_OWNER_REQUIRED',
         'Only the active local workspace owner can manage users.',
@@ -531,7 +921,7 @@ class LocalIdentityRepository
 
   Future<Map<String, Object?>> _ownerPointer(DatabaseExecutor database) async {
     final rows = await database.rawQuery('''
-      SELECT w.workspace_id, w.owner_user_id, u.role, u.state
+      SELECT w.workspace_id, w.owner_user_id, u.state
       FROM $localWorkspaceTableName w
       LEFT JOIN $localUsersTableName u ON u.user_id = w.owner_user_id
         AND u.workspace_id = w.workspace_id
@@ -547,16 +937,33 @@ class LocalIdentityRepository
     return rows.single;
   }
 
-  LocalUserSummary _userSummaryFromRow(Map<String, Object?> row) =>
-      LocalUserSummary(
+  Future<List<LocalUserSummary>> _listUserSummaries(
+    DatabaseExecutor database, String workspaceId, String ownerUserId,
+  ) async {
+    final rows = await database.query(localUsersTableName,
+      where: 'workspace_id = ?', whereArgs: [workspaceId],
+      orderBy: 'created_at_utc ASC, user_id ASC');
+    final result = <LocalUserSummary>[];
+    for (final row in rows) {
+      final assignments = await database.rawQuery('''
+        SELECT r.name FROM $localRoleAssignmentsTableName a
+        JOIN $localRolesTableName r ON r.workspace_id = a.workspace_id
+          AND r.role_id = a.role_id
+        WHERE a.workspace_id = ? AND a.user_id = ? ORDER BY r.name_key
+      ''', [workspaceId, row['user_id']]);
+      result.add(LocalUserSummary(
         userId: row['user_id']! as String,
         username: row['username']! as String,
         displayName: row['display_name']! as String,
-        role: row['role']! as String,
+        roles: assignments.map((r) => r['name']! as String),
+        isOwner: row['user_id'] == ownerUserId,
         state: row['state']! as String,
         createdAtUtc: DateTime.parse(row['created_at_utc']! as String).toUtc(),
         updatedAtUtc: DateTime.parse(row['updated_at_utc']! as String).toUtc(),
-      );
+      ));
+    }
+    return result;
+  }
 
   LocalWorkspaceSession _establishLocalSession({
     required String workspaceId,

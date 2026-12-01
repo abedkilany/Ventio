@@ -34,7 +34,11 @@ export '../identity/local_identity_repository.dart'
         LocalWorkspaceInfo,
         LocalWorkspaceSession,
         LocalUserSummary,
-        LocalUserAdministrationPort;
+        LocalUserAdministrationPort,
+        LocalRoleSummary,
+        LocalPermissionEffect,
+        LocalPermissionResolution,
+        LocalRoleAdministrationPort;
 export '../applications/local_extension.dart'
     show ExtensionState, LocalExtension;
 export '../schema/schema_models.dart'
@@ -57,6 +61,9 @@ const _hostRecordDenialsTable = 'local_host_record_read_denials';
 const _hostFieldPermissionsTable = 'local_host_field_permissions';
 const _localWorkspaceTable = localWorkspaceTableName;
 const _localUsersTable = localUsersTableName;
+const _localRolesTable = localRolesTableName;
+const _localRoleAssignmentsTable = localRoleAssignmentsTableName;
+const _localRolePermissionsTable = localRolePermissionsTableName;
 const _localNumberingTable = localNumberingCountersTableName;
 const _schemaMigrationHistoryTable = localSchemaMigrationHistoryTableName;
 const _extensionVersionsTable = 'local_extension_versions';
@@ -204,8 +211,10 @@ Future<T> _withLocalDatabaseWriteQueue<T>(
   action,
 );
 
-class LocalExtensionStore
-    implements LocalIdentityStorePort, LocalUserAdministrationPort {
+class LocalExtensionStore implements
+    LocalIdentityStorePort,
+    LocalUserAdministrationPort,
+    LocalRoleAdministrationPort {
   LocalExtensionStore._(
     this._database,
     this._transactions,
@@ -355,6 +364,61 @@ class LocalExtensionStore
     required String userId,
     required bool enabled,
   }) => _identity.setLocalUserEnabled(userId: userId, enabled: enabled);
+
+  @override
+  Future<List<LocalRoleSummary>> listLocalRoles() =>
+      _identity.listLocalRoles();
+
+  @override
+  Future<LocalRoleSummary> createLocalRole({required String name}) =>
+      _identity.createLocalRole(name: name);
+
+  @override
+  Future<LocalRoleSummary> renameLocalRole({
+    required String roleId,
+    required String name,
+  }) => _identity.renameLocalRole(roleId: roleId, name: name);
+
+  @override
+  Future<void> deleteLocalRole({required String roleId}) =>
+      _identity.deleteLocalRole(roleId: roleId);
+
+  @override
+  Future<void> assignLocalRole({
+    required String userId,
+    required String roleId,
+  }) => _identity.assignLocalRole(userId: userId, roleId: roleId);
+
+  @override
+  Future<void> revokeLocalRole({
+    required String userId,
+    required String roleId,
+  }) => _identity.revokeLocalRole(userId: userId, roleId: roleId);
+
+  @override
+  Future<LocalRoleSummary> setLocalRolePermission({
+    required String roleId,
+    required String permission,
+    required LocalPermissionEffect effect,
+  }) => _identity.setLocalRolePermission(
+    roleId: roleId,
+    permission: permission,
+    effect: effect,
+  );
+
+  @override
+  Future<LocalRoleSummary> removeLocalRolePermission({
+    required String roleId,
+    required String permission,
+  }) => _identity.removeLocalRolePermission(
+    roleId: roleId,
+    permission: permission,
+  );
+
+  @override
+  Future<LocalPermissionResolution> resolveLocalUserPermissions({
+    required String userId,
+  }) => _identity.resolveLocalUserPermissions(userId: userId);
 
   @override
   void signOutLocalOwner() => _identity.signOutLocalOwner();
@@ -675,7 +739,7 @@ class LocalExtensionStore
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 26,
+        version: 27,
         singleInstance: singleInstance,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
@@ -686,6 +750,7 @@ class LocalExtensionStore
         onCreate: (database, version) async {
           await _createHostSetupDraftTable(database);
           await _createLocalIdentityTables(database);
+          await _createLocalRoleTables(database);
           await _createLocalNumberingTable(database);
           await _createSchemaMigrationHistoryTable(database);
           await database.execute('''
@@ -1009,6 +1074,7 @@ class LocalExtensionStore
           }
           if (oldVersion < 15) {
             await _createLocalIdentityTables(database);
+            await _createLocalRoleTables(database);
           }
           if (oldVersion < 16) {
             final table = await database.rawQuery(
@@ -1053,7 +1119,17 @@ class LocalExtensionStore
           if (oldVersion < 25) await _createCustomizationsTable(database);
           if (oldVersion < 26) {
             await _ensureLocalIdentityTables(database);
-            await _migrateLocalUsersToV26(database);
+            if (await _localUsersHasColumn(database, 'role')) {
+              await _migrateLocalUsersToV26(database);
+            }
+          }
+          if (oldVersion < 27) {
+            await _ensureLocalIdentityTables(database);
+            if (await _localUsersHasColumn(database, 'role')) {
+              await _migrateLocalIdentityToV27(database);
+            } else {
+              await _createLocalRoleTables(database);
+            }
           }
         },
       ),
@@ -1130,14 +1206,162 @@ class LocalExtensionStore
         username_key TEXT NOT NULL UNIQUE,
         display_name TEXT NOT NULL,
         password_verifier TEXT NOT NULL,
-        role TEXT NOT NULL CHECK (role IN ('OWNER', 'MEMBER')),
         state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
         created_at_utc TEXT NOT NULL,
         updated_at_utc TEXT NOT NULL,
+        UNIQUE (workspace_id, user_id),
         FOREIGN KEY (workspace_id) REFERENCES $_localWorkspaceTable(workspace_id)
           ON DELETE CASCADE
       )
     ''');
+  }
+
+  static Future<void> _createLocalRoleTables(DatabaseExecutor database) async {
+    await database.execute('''
+      CREATE TABLE IF NOT EXISTS $_localRolesTable (
+        role_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        name_key TEXT NOT NULL,
+        role_kind TEXT NOT NULL CHECK (role_kind IN ('OWNER', 'MEMBER', 'CUSTOM')),
+        is_reserved INTEGER NOT NULL CHECK (is_reserved IN (0, 1)),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        CHECK ((role_kind = 'OWNER' AND is_reserved = 1 AND name_key = 'owner') OR
+          (role_kind <> 'OWNER' AND is_reserved = 0)),
+        UNIQUE (workspace_id, name_key),
+        UNIQUE (workspace_id, role_id),
+        FOREIGN KEY (workspace_id) REFERENCES $_localWorkspaceTable(workspace_id)
+          ON DELETE CASCADE
+      )
+    ''');
+    await database.execute('''
+      CREATE UNIQUE INDEX IF NOT EXISTS local_roles_one_owner
+      ON $_localRolesTable(workspace_id) WHERE role_kind = 'OWNER'
+    ''');
+    await database.execute('''
+      CREATE UNIQUE INDEX IF NOT EXISTS local_roles_one_member
+      ON $_localRolesTable(workspace_id) WHERE role_kind = 'MEMBER'
+    ''');
+    await database.execute('''
+      CREATE TABLE IF NOT EXISTS $_localRoleAssignmentsTable (
+        workspace_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        role_id TEXT NOT NULL,
+        assigned_at_utc TEXT NOT NULL,
+        PRIMARY KEY (workspace_id, user_id, role_id),
+        FOREIGN KEY (workspace_id, user_id)
+          REFERENCES $_localUsersTable(workspace_id, user_id) ON DELETE CASCADE,
+        FOREIGN KEY (workspace_id, role_id)
+          REFERENCES $_localRolesTable(workspace_id, role_id) ON DELETE RESTRICT
+      )
+    ''');
+    await database.execute('''
+      CREATE TABLE IF NOT EXISTS $_localRolePermissionsTable (
+        workspace_id TEXT NOT NULL,
+        role_id TEXT NOT NULL,
+        permission_key TEXT NOT NULL,
+        effect TEXT NOT NULL CHECK (effect IN ('ALLOW', 'DENY')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        PRIMARY KEY (workspace_id, role_id, permission_key),
+        FOREIGN KEY (workspace_id, role_id)
+          REFERENCES $_localRolesTable(workspace_id, role_id) ON DELETE CASCADE
+      )
+    ''');
+  }
+
+  static Future<bool> _localUsersHasColumn(
+    DatabaseExecutor database,
+    String column,
+  ) async =>
+      (await database.rawQuery('PRAGMA table_info($_localUsersTable)')).any(
+        (row) => row['name'] == column,
+      );
+
+  /// Replaces the transitional account discriminator with durable role
+  /// assignments while retaining the workspace pointer as owner authority.
+  static Future<void> _migrateLocalIdentityToV27(
+    DatabaseExecutor database,
+  ) async {
+    await database.execute('''
+      CREATE TABLE local_users_migration_v27 (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        UNIQUE (workspace_id, user_id),
+        FOREIGN KEY (workspace_id) REFERENCES $_localWorkspaceTable(workspace_id)
+          ON DELETE CASCADE
+      )
+    ''');
+    await database.execute('''
+      INSERT INTO local_users_migration_v27 (
+        user_id, workspace_id, username, username_key, display_name,
+        password_verifier, state, created_at_utc, updated_at_utc
+      )
+      SELECT user_id, workspace_id, username, username_key, display_name,
+        password_verifier, state, created_at_utc, updated_at_utc
+      FROM $_localUsersTable
+    ''');
+    await database.execute('DROP TABLE $_localUsersTable');
+    await database.execute('''
+      ALTER TABLE local_users_migration_v27 RENAME TO $_localUsersTable
+    ''');
+    await _createLocalRoleTables(database);
+
+    final workspaces = await database.query(
+      _localWorkspaceTable,
+      columns: const ['workspace_id', 'owner_user_id', 'created_at_utc'],
+    );
+    for (final workspace in workspaces) {
+      final workspaceId = workspace['workspace_id']! as String;
+      final ownerUserId = workspace['owner_user_id']! as String;
+      final timestamp = workspace['created_at_utc']! as String;
+      final ownerRoleId = generateLocalIdentityId();
+      final memberRoleId = generateLocalIdentityId();
+      await database.insert(_localRolesTable, {
+        'role_id': ownerRoleId,
+        'workspace_id': workspaceId,
+        'name': 'owner',
+        'name_key': 'owner',
+        'role_kind': 'OWNER',
+        'is_reserved': 1,
+        'created_at_utc': timestamp,
+        'updated_at_utc': timestamp,
+      });
+      await database.insert(_localRolesTable, {
+        'role_id': memberRoleId,
+        'workspace_id': workspaceId,
+        'name': 'member',
+        'name_key': 'member',
+        'role_kind': 'MEMBER',
+        'is_reserved': 0,
+        'created_at_utc': timestamp,
+        'updated_at_utc': timestamp,
+      });
+      final users = await database.query(
+        _localUsersTable,
+        columns: const ['user_id', 'created_at_utc'],
+        where: 'workspace_id = ?',
+        whereArgs: [workspaceId],
+        orderBy: 'user_id ASC',
+      );
+      for (final user in users) {
+        final isOwner = user['user_id'] == ownerUserId;
+        await database.insert(_localRoleAssignmentsTable, {
+          'workspace_id': workspaceId,
+          'user_id': user['user_id'],
+          'role_id': isOwner ? ownerRoleId : memberRoleId,
+          'assigned_at_utc': user['created_at_utc'],
+        });
+      }
+    }
   }
 
   /// Adds the transitional MEMBER role without changing the S000 owner row
