@@ -30,7 +30,11 @@ export '../records/local_relationship_models.dart'
     show LocalRelationshipDefinition;
 export '../local_data/local_store_contracts.dart' show ExtensionStoreException;
 export '../identity/local_identity_repository.dart'
-    show LocalWorkspaceInfo, LocalWorkspaceSession;
+    show
+        LocalWorkspaceInfo,
+        LocalWorkspaceSession,
+        LocalUserSummary,
+        LocalUserAdministrationPort;
 export '../applications/local_extension.dart'
     show ExtensionState, LocalExtension;
 export '../schema/schema_models.dart'
@@ -200,7 +204,8 @@ Future<T> _withLocalDatabaseWriteQueue<T>(
   action,
 );
 
-class LocalExtensionStore implements LocalIdentityStorePort {
+class LocalExtensionStore
+    implements LocalIdentityStorePort, LocalUserAdministrationPort {
   LocalExtensionStore._(
     this._database,
     this._transactions,
@@ -329,6 +334,27 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     required String password,
   }) =>
       _identity.authenticateLocalOwner(username: username, password: password);
+
+  @override
+  Future<List<LocalUserSummary>> listLocalUsers() =>
+      _identity.listLocalUsers();
+
+  @override
+  Future<LocalUserSummary> createLocalUser({
+    required String username,
+    required String displayName,
+    required String password,
+  }) => _identity.createLocalUser(
+    username: username,
+    displayName: displayName,
+    password: password,
+  );
+
+  @override
+  Future<LocalUserSummary> setLocalUserEnabled({
+    required String userId,
+    required bool enabled,
+  }) => _identity.setLocalUserEnabled(userId: userId, enabled: enabled);
 
   @override
   void signOutLocalOwner() => _identity.signOutLocalOwner();
@@ -649,7 +675,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 25,
+        version: 26,
         singleInstance: singleInstance,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
@@ -1025,6 +1051,10 @@ class LocalExtensionStore implements LocalIdentityStorePort {
             ''');
           }
           if (oldVersion < 25) await _createCustomizationsTable(database);
+          if (oldVersion < 26) {
+            await _ensureLocalIdentityTables(database);
+            await _migrateLocalUsersToV26(database);
+          }
         },
       ),
     );
@@ -1056,6 +1086,28 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   }
 
   static Future<void> _createLocalIdentityTables(Database database) async {
+    await _createLocalWorkspaceTable(database);
+    await _createLocalUsersTable(database);
+  }
+
+  static Future<void> _ensureLocalIdentityTables(
+    DatabaseExecutor database,
+  ) async {
+    final workspace = await database.rawQuery('''
+      SELECT name FROM sqlite_master
+      WHERE type = 'table' AND name = ?
+    ''', [_localWorkspaceTable]);
+    if (workspace.isEmpty) await _createLocalWorkspaceTable(database);
+    final users = await database.rawQuery('''
+      SELECT name FROM sqlite_master
+      WHERE type = 'table' AND name = ?
+    ''', [_localUsersTable]);
+    if (users.isEmpty) await _createLocalUsersTable(database);
+  }
+
+  static Future<void> _createLocalWorkspaceTable(
+    DatabaseExecutor database,
+  ) async {
     await database.execute('''
       CREATE TABLE $_localWorkspaceTable (
         singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
@@ -1065,6 +1117,11 @@ class LocalExtensionStore implements LocalIdentityStorePort {
         created_at_utc TEXT NOT NULL
       )
     ''');
+  }
+
+  static Future<void> _createLocalUsersTable(
+    DatabaseExecutor database,
+  ) async {
     await database.execute('''
       CREATE TABLE $_localUsersTable (
         user_id TEXT PRIMARY KEY NOT NULL,
@@ -1073,13 +1130,49 @@ class LocalExtensionStore implements LocalIdentityStorePort {
         username_key TEXT NOT NULL UNIQUE,
         display_name TEXT NOT NULL,
         password_verifier TEXT NOT NULL,
-        role TEXT NOT NULL CHECK (role = 'OWNER'),
+        role TEXT NOT NULL CHECK (role IN ('OWNER', 'MEMBER')),
         state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
         created_at_utc TEXT NOT NULL,
         updated_at_utc TEXT NOT NULL,
         FOREIGN KEY (workspace_id) REFERENCES $_localWorkspaceTable(workspace_id)
           ON DELETE CASCADE
       )
+    ''');
+  }
+
+  /// Adds the transitional MEMBER role without changing the S000 owner row
+  /// or its singleton workspace pointer. SQLite runs onUpgrade transactionally.
+  static Future<void> _migrateLocalUsersToV26(
+    DatabaseExecutor database,
+  ) async {
+    await database.execute('''
+      CREATE TABLE local_users_migration_v26 (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role IN ('OWNER', 'MEMBER')),
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES $_localWorkspaceTable(workspace_id)
+          ON DELETE CASCADE
+      )
+    ''');
+    await database.execute('''
+      INSERT INTO local_users_migration_v26 (
+        user_id, workspace_id, username, username_key, display_name,
+        password_verifier, role, state, created_at_utc, updated_at_utc
+      )
+      SELECT user_id, workspace_id, username, username_key, display_name,
+        password_verifier, role, state, created_at_utc, updated_at_utc
+      FROM $_localUsersTable
+    ''');
+    await database.execute('DROP TABLE $_localUsersTable');
+    await database.execute('''
+      ALTER TABLE local_users_migration_v26 RENAME TO $_localUsersTable
     ''');
   }
 

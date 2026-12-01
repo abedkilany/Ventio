@@ -43,6 +43,43 @@ class LocalWorkspaceSession {
   final Object _token;
 }
 
+/// Public, credential-free view of one local account.
+class LocalUserSummary {
+  const LocalUserSummary({
+    required this.userId,
+    required this.username,
+    required this.displayName,
+    required this.role,
+    required this.state,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+  });
+
+  final String userId;
+  final String username;
+  final String displayName;
+  final String role;
+  final String state;
+  final DateTime createdAtUtc;
+  final DateTime updatedAtUtc;
+
+  bool get isEnabled => state == 'ACTIVE';
+}
+
+/// Owner-authorized administration of local account identities.
+abstract interface class LocalUserAdministrationPort {
+  Future<List<LocalUserSummary>> listLocalUsers();
+  Future<LocalUserSummary> createLocalUser({
+    required String username,
+    required String displayName,
+    required String password,
+  });
+  Future<LocalUserSummary> setLocalUserEnabled({
+    required String userId,
+    required bool enabled,
+  });
+}
+
 abstract interface class LocalIdentityStorePort {
   Future<LocalWorkspaceInfo?> getLocalWorkspaceInfo();
   Future<LocalWorkspaceSession> createLocalWorkspace({
@@ -74,7 +111,10 @@ abstract interface class LocalIdentityGenerationPort {
 /// Owns local workspace identity SQL and the per-store in-memory session.
 /// It shares the application's transaction coordinator and never opens a DB.
 class LocalIdentityRepository
-    implements LocalIdentityStorePort, LocalIdentityGenerationPort {
+    implements
+        LocalIdentityStorePort,
+        LocalIdentityGenerationPort,
+        LocalUserAdministrationPort {
   LocalIdentityRepository({
     required this._transactions,
     required this._enforceIdentity,
@@ -99,7 +139,8 @@ class LocalIdentityRepository
         w.created_at_utc, u.user_id, u.username, u.display_name AS owner_name
       FROM $localWorkspaceTableName w
       JOIN $localUsersTableName u ON u.user_id = w.owner_user_id
-      WHERE w.singleton = 1 AND u.role = 'OWNER' AND u.state = 'ACTIVE'
+      WHERE w.singleton = 1 AND u.user_id = w.owner_user_id
+        AND u.role = 'OWNER' AND u.state = 'ACTIVE'
     '''),
     );
     if (rows.isEmpty) return null;
@@ -203,7 +244,8 @@ class LocalIdentityRepository
     final owners = await _transactions.withDatabaseExecutor(
       (database) => database.query(
         localUsersTableName,
-        where: "role = 'OWNER' AND state = 'ACTIVE'",
+        where: "user_id = ? AND role = 'OWNER' AND state = 'ACTIVE'",
+        whereArgs: [workspace.single['owner_user_id']],
         limit: 1,
       ),
     );
@@ -281,7 +323,9 @@ class LocalIdentityRepository
     final rows = await _transactions.withDatabaseExecutor(
       (database) => database.query(
         localUsersTableName,
-        where: "username_key = ? AND role = 'OWNER' AND state = 'ACTIVE'",
+        where: '''username_key = ? AND role = 'OWNER' AND state = 'ACTIVE'
+          AND user_id = (SELECT owner_user_id FROM $localWorkspaceTableName
+            WHERE singleton = 1)''',
         whereArgs: [key],
         limit: 1,
       ),
@@ -309,6 +353,210 @@ class LocalIdentityRepository
       displayName: row['display_name']! as String,
     );
   }
+
+  @override
+  Future<List<LocalUserSummary>> listLocalUsers() async {
+    _transactions.ensureOpen();
+    return _transactions.withDatabaseExecutor((database) async {
+      final owner = await _requireCurrentOwner(database);
+      final rows = await database.query(
+        localUsersTableName,
+        columns: const [
+          'user_id',
+          'username',
+          'display_name',
+          'role',
+          'state',
+          'created_at_utc',
+          'updated_at_utc',
+        ],
+        where: 'workspace_id = ?',
+        whereArgs: [owner['workspace_id']],
+        orderBy: 'created_at_utc ASC, user_id ASC',
+      );
+      return List.unmodifiable(rows.map(_userSummaryFromRow));
+    });
+  }
+
+  @override
+  Future<LocalUserSummary> createLocalUser({
+    required String username,
+    required String displayName,
+    required String password,
+  }) async {
+    _transactions.ensureOpen();
+    await _transactions.withDatabaseExecutor(_requireCurrentOwner);
+    final normalizedUsername = username.trim();
+    final usernameKey = normalizedUsername.toLowerCase();
+    final normalizedDisplayName = displayName.trim();
+    if (!AccountPassword.validUsername(normalizedUsername)) {
+      throw ArgumentError(
+        'Username must contain 3 to 64 supported letters, numbers or symbols.',
+      );
+    }
+    if (normalizedDisplayName.isEmpty || normalizedDisplayName.length > 120) {
+      throw ArgumentError('User name must contain 1 to 120 characters.');
+    }
+    if (!AccountPassword.validPassword(password)) {
+      throw ArgumentError(
+        'Password must contain at least 15 characters and no more than 1,024 UTF-8 bytes.',
+      );
+    }
+    final verifier = await AccountPassword.hash(password);
+    final userId = generateLocalIdentityId();
+    final now = _clock().toUtc().toIso8601String();
+    try {
+      return await _transactions.runRetryingWrite((transaction) async {
+        final owner = await _requireCurrentOwner(transaction);
+        await transaction.insert(localUsersTableName, {
+          'user_id': userId,
+          'workspace_id': owner['workspace_id'],
+          'username': normalizedUsername,
+          'username_key': usernameKey,
+          'display_name': normalizedDisplayName,
+          'password_verifier': verifier,
+          'role': 'MEMBER',
+          'state': 'ACTIVE',
+          'created_at_utc': now,
+          'updated_at_utc': now,
+        }, conflictAlgorithm: ConflictAlgorithm.abort);
+        final rows = await transaction.query(
+          localUsersTableName,
+          columns: const [
+            'user_id',
+            'username',
+            'display_name',
+            'role',
+            'state',
+            'created_at_utc',
+            'updated_at_utc',
+          ],
+          where: 'user_id = ?',
+          whereArgs: [userId],
+          limit: 1,
+        );
+        return _userSummaryFromRow(rows.single);
+      });
+    } on DatabaseException catch (error) {
+      if (error.isUniqueConstraintError()) {
+        throw StateError('A local user with this username already exists.');
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<LocalUserSummary> setLocalUserEnabled({
+    required String userId,
+    required bool enabled,
+  }) async {
+    _transactions.ensureOpen();
+    try {
+      return await _transactions.runRetryingWrite((transaction) async {
+        final owner = await _requireCurrentOwner(transaction);
+        final rows = await transaction.query(
+          localUsersTableName,
+          where: 'user_id = ? AND workspace_id = ?',
+          whereArgs: [userId, owner['workspace_id']],
+          limit: 1,
+        );
+        if (rows.isEmpty) throw StateError('The local user does not exist.');
+        final current = rows.single;
+        if (userId == owner['owner_user_id']) {
+          if (!enabled) {
+            throw StateError('The local workspace owner cannot be disabled.');
+          }
+          return _userSummaryFromRow(current);
+        }
+        if (current['role'] != 'MEMBER') {
+          throw StateError('Only additional local users can be disabled.');
+        }
+        final state = enabled ? 'ACTIVE' : 'DISABLED';
+        if (current['state'] == state) {
+          return _userSummaryFromRow(current);
+        }
+        await transaction.update(
+          localUsersTableName,
+          {'state': state, 'updated_at_utc': _clock().toUtc().toIso8601String()},
+          where: 'user_id = ? AND role = \'MEMBER\'',
+          whereArgs: [userId],
+        );
+        final updated = await transaction.query(
+          localUsersTableName,
+          columns: const [
+            'user_id',
+            'username',
+            'display_name',
+            'role',
+            'state',
+            'created_at_utc',
+            'updated_at_utc',
+          ],
+          where: 'user_id = ?',
+          whereArgs: [userId],
+          limit: 1,
+        );
+        return _userSummaryFromRow(updated.single);
+      });
+    } on DatabaseException catch (error) {
+      if (error.isUniqueConstraintError()) {
+        throw StateError('The local owner account cannot be disabled.');
+      }
+      rethrow;
+    }
+  }
+
+  Future<Map<String, Object?>> _requireCurrentOwner(
+    DatabaseExecutor database,
+  ) async {
+    final session = authenticatedLocalSession;
+    if (session == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_AUTH_REQUIRED',
+        'Sign in to the local workspace owner account before managing users.',
+      );
+    }
+    final owner = await _ownerPointer(database);
+    if (session.workspaceId != owner['workspace_id'] ||
+        session.userId != owner['owner_user_id'] ||
+        owner['state'] != 'ACTIVE' ||
+        owner['role'] != 'OWNER') {
+      throw const ExtensionStoreException(
+        'LOCAL_OWNER_REQUIRED',
+        'Only the active local workspace owner can manage users.',
+      );
+    }
+    return owner;
+  }
+
+  Future<Map<String, Object?>> _ownerPointer(DatabaseExecutor database) async {
+    final rows = await database.rawQuery('''
+      SELECT w.workspace_id, w.owner_user_id, u.role, u.state
+      FROM $localWorkspaceTableName w
+      LEFT JOIN $localUsersTableName u ON u.user_id = w.owner_user_id
+        AND u.workspace_id = w.workspace_id
+      WHERE w.singleton = 1
+      LIMIT 1
+    ''');
+    if (rows.isEmpty) {
+      throw const ExtensionStoreException(
+        'LOCAL_OWNER_REQUIRED',
+        'The local workspace owner record is unavailable.',
+      );
+    }
+    return rows.single;
+  }
+
+  LocalUserSummary _userSummaryFromRow(Map<String, Object?> row) =>
+      LocalUserSummary(
+        userId: row['user_id']! as String,
+        username: row['username']! as String,
+        displayName: row['display_name']! as String,
+        role: row['role']! as String,
+        state: row['state']! as String,
+        createdAtUtc: DateTime.parse(row['created_at_utc']! as String).toUtc(),
+        updatedAtUtc: DateTime.parse(row['updated_at_utc']! as String).toUtc(),
+      );
 
   LocalWorkspaceSession _establishLocalSession({
     required String workspaceId,

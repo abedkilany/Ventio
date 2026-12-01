@@ -356,12 +356,12 @@ void main() {
     }
   }
 
-  Future<void> expectSchema25() async {
+  Future<void> expectSchema26() async {
     final database = await openRawDatabase();
     try {
       expect(
         (await database.rawQuery('PRAGMA user_version')).single['user_version'],
-        25,
+        26,
       );
       final tables = await database.rawQuery('''
         SELECT name FROM sqlite_master WHERE type = 'table'
@@ -427,7 +427,7 @@ void main() {
   Future<void> verifyMigratedData(_HistoricalLayout layout) async {
     store = await openStore();
     await signIn();
-    await expectSchema25();
+    await expectSchema26();
 
     final records = await store!.listRecords(
       moduleId: _moduleId,
@@ -560,7 +560,7 @@ void main() {
 
   test('fresh local store creates the combined v25 schema', () async {
     store = await openStore();
-    await expectSchema25();
+    await expectSchema26();
   });
 
   for (final testCase in <(_HistoricalLayout, String)>[
