@@ -3,11 +3,11 @@
   "project": "Ventio",
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
-  "snapshot_label": "VADS-WAVE-01 — latest observed report and candidate checkpoint; no central acceptance change",
-  "updated_at": "2026-12-01T22:02:46Z",
-  "active_stage": "037",
-  "active_task": "S037/S038: إعادة تحقق موضعية بانتظار التشغيل؛ S039 قيد التطوير، S040/S041 خرائط قبول فقط.",
-  "next_action": "مراجعة أثر تغييرات S038 على فحوص S037 وحصر إعادة الاختبار بالمتأثر فعلاً؛ تحديث سجل القبول الداخلي عند اكتمال الأدلة. D-004 مطبق.",
+  "snapshot_label": "WAVE 01 — D-005 end-only verification; latest observed candidate/delivery",
+  "updated_at": "2026-12-01T22:12:08Z",
+  "active_stage": "039",
+  "active_task": "S037/S038 implementation integrated; S039 isolated code/test delivery pushed, awaiting coordinator reconciliation. D-005 prohibits all mid-wave verification.",
+  "next_action": "استكمال مراحل الدفعة العشرين وكتابة الاختبارات دون تنفيذها؛ مراجعة الدفعة وإذن Lead قبل تشغيل دفعة تحقق واحدة.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -2208,7 +2208,7 @@
       "group": 3,
       "order": 36,
       "status": "TESTING",
-      "evidence": "Six historical selectors PASS on 30b1afed; reopened after S038 changes. No current INTERNAL_PASS. https://github.com/abedkilany/Ventio/blob/b81d1b39cb8030a3d6482ec3ee5111f4bd8c6754/docs/evidence/stage037/2026-12-01/vads-wave-01-targeted-windows.md",
+      "evidence": "Six required selectors passed on historical 30b1; affected current evidence pending end gate. Seventh successful run has unidentified selector. No current internal acceptance.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -2224,9 +2224,9 @@
         },
         {
           "id": "S037-RECHECK",
-          "name": "التحقق الموضعي المتأثر بعد S038",
+          "name": "التحقق المؤجل لنهاية الدفعة",
           "status": "PENDING",
-          "evidence": "Six historic passing selectors; current candidate rechecks outstanding. https://github.com/abedkilany/Ventio/blob/b81d1b39cb8030a3d6482ec3ee5111f4bd8c6754/docs/evidence/stage037/2026-12-01/vads-wave-01-targeted-windows.md"
+          "evidence": "D-005: no mid-wave reruns. https://github.com/abedkilany/Ventio/blob/f5be42a4371f26c6c3f38be9b9da6aa58eea6002/docs/management/mission/LEAD_DIRECTIVES.md"
         },
         {
           "id": "S037-INTERNAL",
@@ -2237,7 +2237,7 @@
       ],
       "limitations": [],
       "obligations": [],
-      "next_action": "Review actual affected assertions; targeted current-candidate verification only.",
+      "next_action": "D-005: do not execute checks during implementation; consolidate at reviewed end-of-wave gate.",
       "result_ref": "",
       "updated_at": "2026-12-01T23:55:30+02:00"
     },
@@ -2250,7 +2250,7 @@
       "group": 3,
       "order": 37,
       "status": "TESTING",
-      "evidence": "Implementation delivered, current verification NOT_RUN per report. https://github.com/abedkilany/Ventio/blob/1fdf5d9757cd9405e33601baad2dee1e9ee57ec4/docs/management/mission/WORKER_REPORT.md",
+      "evidence": "Roles, migration and L-008 guard/test integrated; current verification pending end gate under D-005.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -2260,7 +2260,7 @@
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "Review exact latest candidate and run only necessary focused selectors.",
+      "next_action": "D-005: do not execute checks during implementation; consolidate at reviewed end-of-wave gate.",
       "result_ref": "",
       "updated_at": "2026-12-01T23:55:30+02:00"
     },
@@ -2273,19 +2273,19 @@
       "group": 3,
       "order": 38,
       "status": "IMPLEMENTING",
-      "evidence": "Last worker report: active implementation, not delivered. https://github.com/abedkilany/Ventio/blob/1fdf5d9757cd9405e33601baad2dee1e9ee57ec4/docs/management/mission/WORKER_REPORT.md",
+      "evidence": "Code and tests delivered on isolated branch; coordinator integration/criteria reconciliation not yet confirmed. NOT_RUN.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [
-        "Acceptance map delivered; isolated authentication/session implementation assigned under L-007."
+        "Isolated S039 source/test delivery pushed: d8d116c9b254db2f79da74f0e091721fffafa3a7. Store-close change observed in integrated branch."
       ],
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "Deliver scoped identity/session changes; no public facade/UI sign-in before authorized security gate.",
+      "next_action": "Review/integrate isolated delivery, continue S040 when implementation prerequisites met. No test execution.",
       "result_ref": "",
-      "updated_at": "2026-12-01T23:55:30+02:00"
+      "updated_at": "2026-12-01T22:12:08Z"
     },
     {
       "id": "040",
@@ -5752,9 +5752,9 @@
     {
       "stage": "037",
       "title": "S037 — أثر تعديلات S038 على التحقق",
-      "status": "RECHECK",
-      "detail": "Historic six PASS retained. Coordinator reopened all six after shared identity/schema edits; Lead must review exact affected assertions and avoid duplicate unaffected checks.",
-      "evidence": "https://github.com/abedkilany/Ventio/blob/b81d1b39cb8030a3d6482ec3ee5111f4bd8c6754/docs/evidence/stage037/2026-12-01/vads-wave-01-targeted-windows.md"
+      "status": "OPEN",
+      "detail": "D-005: all rechecks deferred to end-of-wave batch; historical passes retained, no mid-wave execution.",
+      "evidence": "https://github.com/abedkilany/Ventio/blob/f5be42a4371f26c6c3f38be9b9da6aa58eea6002/docs/management/mission/LEAD_DIRECTIVES.md"
     },
     {
       "stage": "037",
@@ -6108,6 +6108,12 @@
     }
   ],
   "events": [
+    {
+      "time": "2026-12-01T22:12:08Z",
+      "stage": "039",
+      "title": "D-005 — وقف تنفيذ الاختبارات أثناء التطوير",
+      "detail": "Owner restored end-only verification. No new/active Actions observed; 7 historic successes, 4 cancellations, 0 failures. S039 isolated delivery pushed. D-005 acknowledgment not yet observed; retain 35/99 accepted and 0 internal pending."
+    },
     {
       "time": "2026-12-01T22:02:46Z",
       "stage": "037",
@@ -8859,6 +8865,12 @@
       "stage": "037",
       "title": "مزامنة لوحة التقدم مع WAVE 01",
       "detail": "D-004 acknowledged; two assigned developers, third-slot accepted previously. 7 successful workflow runs, 4 cancelled, 0 failed; 6 S037 selectors passed historically and reopened. S038 delivered; S039 implementing as of report. Latest branch b81d1b39cb8030a3d6482ec3ee5111f4bd8c6754 includes later identity/test edits not yet reconciled by worker. Central 35/99; internal pending 0."
+    },
+    {
+      "time": "2026-12-01T22:12:08Z",
+      "stage": "039",
+      "title": "D-005 — وقف تنفيذ الاختبارات أثناء التطوير",
+      "detail": "Owner restored end-only verification. No new/active Actions observed; 7 historic successes, 4 cancellations, 0 failures. S039 isolated delivery pushed. D-005 acknowledgment not yet observed; retain 35/99 accepted and 0 internal pending."
     }
   ],
   "workers": {
@@ -9055,21 +9067,21 @@
       "name": "VADS 2.0 — Cloud Coordinator",
       "status": "RUNNING",
       "status_tone": "info",
-      "status_label": "نشط — عاملان وفق آخر تقرير",
-      "stage": "037",
+      "status_label": "تطوير — الاختبارات مؤجلة لنهاية الدفعة",
+      "stage": "039",
       "assignment": "VADS-WAVE-01: S037–S045 + S034 + S046–S055 (20)",
-      "current_task": "D-004 acknowledged. Two active assignments at last checkpoint: /root/s039_acceptance_map S039 implementation; /root/s040_acceptance_map S038 acceptance-trace correction. Third-slot launch previously accepted, currently idle (dependency constraint). S037 six historic passes reopened; S038 integrated; current candidate has newer identity/test edits after report. No verified current-candidate INTERNAL_PASS.",
+      "current_task": "Latest WRMP checkpoint: one active developer, second assigned boundary work pending reconciliation; S039 code/test delivery observed on isolated branch d8d116c9b254db2f79da74f0e091721fffafa3a7. Third slot previously supported. D-005 issued; acknowledgement not observed. No new Actions runs.",
       "branch": "worker/vads-wave-01",
-      "commit": "b81d1b39cb8030a3d6482ec3ee5111f4bd8c6754",
-      "last_activity": "2026-12-01T23:55:30+02:00",
+      "commit": "852b112397b5278378e0e53a8451b7ae5422f971",
+      "last_activity": "2026-12-02T00:00:00+02:00",
       "mission_id": "VADS-WAVE-01",
       "report_branch": "reports/vads-wave-01",
-      "report_commit": "1fdf5d9757cd9405e33601baad2dee1e9ee57ec4",
-      "report_observed_at": "2026-12-01T22:02:46Z",
-      "report_worker_updated_at": "2026-12-01T23:55:30+02:00",
-      "directive_id": "D-004",
-      "directive_ack": "ACKNOWLEDGED 2026-12-01T23:32:57+02:00",
-      "report_status": "IMPLEMENTING — two active developers at last checkpoint; third-slot supported; latest candidate newer than report",
+      "report_commit": "f5be42a4371f26c6c3f38be9b9da6aa58eea6002",
+      "report_observed_at": "2026-12-01T22:12:08Z",
+      "report_worker_updated_at": "2026-12-02T00:00:00+02:00",
+      "directive_id": "D-005",
+      "directive_ack": "NOT_OBSERVED",
+      "report_status": "IMPLEMENTING — report predates D-005; no new Actions observed",
       "report_open_issues": 1,
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",
