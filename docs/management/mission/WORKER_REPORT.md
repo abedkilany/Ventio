@@ -1,7 +1,7 @@
 # R006 worker report
 
 - Mission ID / worker: R006 — integrated refactor acceptance / Codex worker
-- Last update: 2026-12-01T13:39:00+02:00
+- Last update: 2026-12-01T13:42:30+02:00
 - Status: ACTIVE
 - Current unit / next action: Monitor analyzer run 46631547936 on repair SHA 752584be656134a0afee4f6cba892c65adb52795. If clean, run focused Windows selectors B2/B3 on the repaired source, then final consolidated B1–B3 once on the stable repair SHA.
 - Baseline / work branch / local SHA / remote SHA: frozen candidate `lead/refactoring-r006-candidate` = 82980c3ad62757fd4a16adc04d9993970c5a3d5b / repair branch `lead/refactoring-r006-repairs` = 752584be656134a0afee4f6cba892c65adb52795
@@ -106,3 +106,9 @@ Initial B1/B2/B3 run IDs: 46626197543, 46627466528, 46626246789; artifacts 15476
 ## Final B2 dispatch (append)
 
 - Confirmed no B2 selector run existed on final SHA `299d92ad24d2c8e452c2ffc9d66d71c104c2bc1a`, then dispatched `test-file` for `integration_test/platform/record_attachments_windows_test.dart` once. Actual run [46638414916](https://github.com/abedkilany/Ventio/actions/runs/46638414916), in progress, queued at 2026-12-01T11:38:39Z. Wait for completion before final B3 dispatch to avoid same-ref cancellation.
+
+
+## Final B2 result and B3 dispatch (append)
+
+- Final B2 run [46638414916](https://github.com/abedkilany/Ventio/actions/runs/46638414916), job `142610911816`, exact SHA `299d92ad24d2c8e452c2ffc9d66d71c104c2bc1a`, artifact `15483182198`: PASS, exit 0, attachment selector `integration_test/platform/record_attachments_windows_test.dart` 1 pass / 0 fail / 0 skip; pinned dependency resolution passed.
+- Checked workflow runs on exact SHA; no B3 existed. Dispatched B3 `test-file` for `integration_test/application_builder/s010_s014_authenticated_numbering_windows_test.dart` once; awaiting actual run ID/result.
