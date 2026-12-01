@@ -29,10 +29,10 @@ Test inventory and required future assertions are recorded in the frozen contrac
 
 ## Current units and next action
 
-- U1-A: Core expression parsing, validation, dependency order, exact rational evaluator and Core test source — IN_PROGRESS.
+- U1-A: Core expression parsing, validation, dependency order, exact rational evaluator and Core test source — IN_PROGRESS; API checkpoints f280091/f47e837 reviewed, Host fail-closed regression assigned before integration.
 - U1-B-MIG: persist authoritative recomputed values during schema migration and add regression source — REVIEWED and integrated at `d661b1c7d6c4bebfe2bef76205b25b75d5855350`.
 - U1-B: Native Builder/runtime/package compatibility — BLOCKED until U1-A API checkpoint, then coordinator will publish exact SHA and disjoint owned paths.
-- U0-B2: Native package/schema change detection, activation fail-closed and rollback audit — IN_PROGRESS, read-only.
+- U0-B2: Native package/schema change detection, activation fail-closed and rollback audit — DELIVERED, read-only.
 - U2-I: further static review and candidate integration — BLOCKED on Core-dependent Native delivery.
 
 At 2026-12-01T18:42:41+02:00, Developer B reported that migration validates a locally recomputed payload but persists the pre-recompute `values` map (`records/local_record_repository.dart:247-275`). Coordinator approved one additional owned path, only the migration caller in `records/local_record_repository.dart`, alongside `schema/local_schema_repository.dart` and the existing S013 test. Direction corrected to calculate a normalized map at the caller, validate that map without changing validation API semantics, and persist the normalized map. This is a direct S013 recomputation/persistence fix; no Core-dependent Native files are authorized yet.
@@ -40,6 +40,12 @@ At 2026-12-01T18:42:41+02:00, Developer B reported that migration validates a lo
 At 2026-12-01T18:44:27+02:00, Developer B delivered commit `247e59e60260b604fad6ee32c0ef4cbc9492ad08` on `worker/s013-native`. Static review confirmed only the assigned migration caller and S013 test changed. The migration now persists values returned by `calculateValues` before validation/persistence. Added test source renames the child table and changes parent aggregation from `lineTotal` to `unitPrice`, expecting recalculated parent/child totals and preserved child identities after reopen. Coordinator integrated by normal merge into `worker/s013-calculations` at `d661b1c7d6c4bebfe2bef76205b25b75d5855350`. Tests remain NOT_RUN. Developer B was reassigned to independent read-only U0-B2 package/schema/activation audit.
 
 At 2026-12-01T18:45:47+02:00, coordinator pushed the approved implementation checkpoints `worker/s013-calculations` at `d661b1c7d6c4bebfe2bef76205b25b75d5855350` and `worker/s013-native` at `247e59e60260b604fad6ee32c0ef4cbc9492ad08`. Static workflow inspection found no push, pull-request, or schedule event triggers; no workflows were dispatched. These are candidate/worker branches only; no main merge.
+
+At 2026-12-01T18:52:05+02:00, Developer A delivered a reviewed Core API checkpoint through `f47e8376df1d884aac388221430f3c615dfb8bea` (including expression metadata/evaluation checkpoint `f280091`). Static review found the shared `InMemoryHost` command path in `packages/ventio_core/lib/src/host.dart:217-235` calls `calculateValues`, which would execute expression-v1 using the shared evaluator. Coordinator amended the frozen contract at candidate commit `4d8e3521dc6122c516cdca0b0870a8bc0ce191bf` and assigned Developer A the narrow `host.dart` fail-closed guard plus a source regression in the already owned Core test file. This is reject-only compatibility behavior; Host expression execution remains out of scope. Core checkpoints are not yet integrated pending this guard.
+
+Developer A reports that the omitted legacy parent-sum behavior and integer-target supplied-value comparison issues are fixed in `f47e837`; assertions were added and remain NOT_RUN. Developer B completed U0-B2 package/activation audit. Required Native follow-up after Core checkpoint: in `local_extension_store.dart`, compare full `calculation.toJson()` in schema shape and recompute normalized values in preview before counting changes; existing canonical digests, package parser, install activation and rollback already fail closed or preserve exact snapshots. Planned regression files are `stage013_calculations_test.dart`, `stage028_application_updates_test.dart`, and `stage029_update_rollback_test.dart`.
+
+Verification execution remains prohibited and none was run. Developer A reported one generic `git diff --check` command on the Core checkpoint (whitespace check only); no test, analyzer, formatter, build, workflow or Release command was run.
 
 ## Issues and limitations
 
