@@ -578,6 +578,7 @@ class LocalRecordRepository
           (createMask != null && !knownFields.containsAll(createMask))) {
         throw const FormatException('Host field permission mask is invalid.');
       }
+      _requireCalculatedReadDependencies(definition, readMask);
       if (readMask != null) {
         storedValues.removeWhere(
           (field, _) =>
@@ -724,6 +725,7 @@ class LocalRecordRepository
       final effectiveCreateMask = creatableFields == null
           ? current.creatableFields
           : Set<String>.of(creatableFields);
+      _requireCalculatedReadDependencies(definition, effectiveReadMask);
       if (effectiveWriteMask != null) {
         if (values.keys.any((field) => !effectiveWriteMask.contains(field))) {
           throw const ExtensionStoreException(
@@ -752,10 +754,12 @@ class LocalRecordRepository
       if (effectiveReadMask case final readMask?) {
         mergedValues.removeWhere((field, _) => !readMask.contains(field));
       }
-      final calculatedValues = definition.calculateValues(
-        mergedValues,
-        applyDefaults: false,
+      final calculatedValues = Map<String, dynamic>.of(
+        definition.calculateValues(mergedValues, applyDefaults: false),
       );
+      if (effectiveReadMask case final readMask?) {
+        calculatedValues.removeWhere((field, _) => !readMask.contains(field));
+      }
       _schema.validatePayload(definition, calculatedValues, partial: true);
       await validateReferences(transaction, definition, values, scope);
       await _validateUniqueConstraints(
@@ -1304,6 +1308,75 @@ class LocalRecordRepository
           );
         }
       }
+    }
+  }
+}
+
+/// A calculated value is only observable when every ordinary input it may
+/// reveal is readable under the effective per-record Host mask. Child row
+/// bindings are covered by their containing table's mask.
+void _requireCalculatedReadDependencies(
+  DocTypeDefinition definition,
+  Set<String>? readableFields,
+) {
+  if (readableFields == null) return;
+  final byName = {for (final field in definition.fields) field.name: field};
+
+  Set<String> directSources(FieldCalculationDefinition calculation) {
+    if (calculation.type == 'multiply') {
+      return {calculation.leftField!, calculation.rightField!};
+    }
+    if (calculation.type == 'sum') return {calculation.rowsField!};
+    final result = <String>{};
+    void collect(CalculationExpression node) {
+      if (node.op == 'field') {
+        result.add(node.name!);
+      } else if (node.op == 'sum') {
+        result.add(node.rowsField!);
+      } else {
+        if (node.left != null) collect(node.left!);
+        if (node.right != null) collect(node.right!);
+        for (final value in node.values) {
+          collect(value);
+        }
+        if (node.condition != null) collect(node.condition!);
+        if (node.thenExpression != null) collect(node.thenExpression!);
+        if (node.elseExpression != null) collect(node.elseExpression!);
+      }
+    }
+
+    collect(calculation.expression!);
+    return result;
+  }
+
+  Set<String> exposedInputs(String name, Set<String> visiting) {
+    if (!visiting.add(name)) return const {};
+    final source = byName[name];
+    final calculation = source?.calculation;
+    if (calculation == null) return {name};
+    final result = <String>{};
+    for (final dependency in directSources(calculation)) {
+      final dependencyField = byName[dependency];
+      if (dependencyField?.calculation == null) {
+        result.add(dependency);
+      } else {
+        result.addAll(exposedInputs(dependency, visiting));
+      }
+    }
+    visiting.remove(name);
+    return result;
+  }
+
+  for (final target in definition.fields.where(
+    (field) => field.calculation != null && readableFields.contains(field.name),
+  )) {
+    final missing = exposedInputs(target.name, <String>{})
+        .where((name) => !readableFields.contains(name));
+    if (missing.isNotEmpty) {
+      throw const ExtensionStoreException(
+        'PERMISSION_DENIED',
+        'A calculated field cannot be returned unless its inputs are readable.',
+      );
     }
   }
 }

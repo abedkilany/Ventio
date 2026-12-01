@@ -2143,6 +2143,150 @@ void main() {
     },
   );
 
+  test(
+    'calculation masks hide outputs or reject missing inputs atomically',
+    () async {
+      final quantity = {
+        'name': 'quantity',
+        'type': 'integer',
+        'required': true,
+        'label': 'Quantity',
+        'labelKey': 'asset_register.asset.quantity',
+      };
+      final description = _textField(name: 'description', required: false);
+      final total = {
+        'name': 'total',
+        'type': 'integer',
+        'required': true,
+        'readOnly': true,
+        'calculation': {
+          'type': 'expression',
+          'version': 1,
+          'expression': {
+            'op': 'add',
+            'left': {'op': 'field', 'name': 'quantity'},
+            'right': {'op': 'literal', 'value': '1'},
+          },
+          'rounding': 'reject',
+        },
+        'label': 'Total',
+        'labelKey': 'asset_register.asset.total',
+      };
+      await createActiveExtension(
+        docType: _docType(fields: [quantity, description, total]),
+      );
+
+      await expectLater(
+        store.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+          recordId: 'masked-calculation-create',
+          readableFields: const ['description', 'total'],
+          writableFields: const ['description'],
+          creatableFields: const ['description'],
+          values: const {
+            'quantity': 4,
+            'description': 'should not be stored',
+            'total': 999,
+          },
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'PERMISSION_DENIED',
+          ),
+        ),
+      );
+      expect(
+        await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'masked-calculation-create',
+          scope: _scope,
+        ),
+        isNull,
+      );
+
+      final created = await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: 'masked-calculation-update',
+        values: const {
+          'quantity': 4,
+          'description': 'Original',
+          'total': 999,
+        },
+      );
+      expect(created.values['total'], 5);
+      final recomputed = await store.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: created.recordId,
+        scope: _scope,
+        expectedRevision: created.revision,
+        values: const {'quantity': 5, 'total': -999},
+      );
+      expect(recomputed.values['total'], 6);
+      final projected = await store.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: created.recordId,
+        scope: _scope,
+        expectedRevision: recomputed.revision,
+        readableFields: const ['quantity', 'description'],
+        writableFields: const ['quantity', 'description'],
+        creatableFields: const ['quantity', 'description'],
+        values: const {'quantity': 6},
+      );
+      expect(projected.values, {'quantity': 6, 'description': 'Original'});
+      expect(projected.values, isNot(contains('total')));
+
+      await store.applyHostFieldPermissions(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        readableFields: const ['description', 'total'],
+        writableFields: const ['description'],
+        creatableFields: const ['description'],
+      );
+      final before = (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: created.recordId,
+        scope: _scope,
+      ))!;
+      expect(before.values.containsKey('quantity'), isFalse);
+      await expectLater(
+        store.updateRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: created.recordId,
+          scope: _scope,
+          expectedRevision: before.revision,
+          values: const {'description': 'must remain unchanged'},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'PERMISSION_DENIED',
+          ),
+        ),
+      );
+      final after = (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: created.recordId,
+        scope: _scope,
+      ))!;
+      expect(after.revision, before.revision);
+      expect(after.values, before.values);
+    },
+  );
+
   test('Conflict and rejection receipts preserve the local draft', () async {
     await createActiveExtension();
     final created = await store.createRecord(
