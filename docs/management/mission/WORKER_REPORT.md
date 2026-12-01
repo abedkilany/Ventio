@@ -39,6 +39,8 @@ At 2026-12-01T18:42:41+02:00, Developer B reported that migration validates a lo
 
 At 2026-12-01T18:44:27+02:00, Developer B delivered commit `247e59e60260b604fad6ee32c0ef4cbc9492ad08` on `worker/s013-native`. Static review confirmed only the assigned migration caller and S013 test changed. The migration now persists values returned by `calculateValues` before validation/persistence. Added test source renames the child table and changes parent aggregation from `lineTotal` to `unitPrice`, expecting recalculated parent/child totals and preserved child identities after reopen. Coordinator integrated by normal merge into `worker/s013-calculations` at `d661b1c7d6c4bebfe2bef76205b25b75d5855350`. Tests remain NOT_RUN. Developer B was reassigned to independent read-only U0-B2 package/schema/activation audit.
 
+At 2026-12-01T18:45:47+02:00, coordinator pushed the approved implementation checkpoints `worker/s013-calculations` at `d661b1c7d6c4bebfe2bef76205b25b75d5855350` and `worker/s013-native` at `247e59e60260b604fad6ee32c0ef4cbc9492ad08`. Static workflow inspection found no push, pull-request, or schedule event triggers; no workflows were dispatched. These are candidate/worker branches only; no main merge.
+
 ## Issues and limitations
 
 Effective coordinator and developer runtime model/effort are not exposed and are recorded UNVERIFIED. The coordinator assignment requested Luna/High and both developer spawn requests explicitly requested `gpt-6-luna` / `high`; no contradictory runtime evidence has been observed. No source verification or acceptance claim is made. No main merge, dashboard edit, roadmap closure, or Host feature implementation.
