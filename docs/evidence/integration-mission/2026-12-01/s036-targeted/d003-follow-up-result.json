@@ -1,6 +1,7 @@
 {
   "directive": "D-003",
-  "publishedAt": "2026-12-01T20:59:28+02:00",
+  "publishedAt": "2026-12-01T20:59:42+02:00",
+  "publishedAtMeaning": "Git committer timestamp of the worker commit containing this result and its captured logs",
   "testedCandidateParent": "17ab557cdad6100708c684333d64ddc3e3b67abe",
   "scope": "Core transitive calculation read-permission validation and regression only",
   "sourceFiles": [
