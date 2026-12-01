@@ -4,10 +4,10 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "S036 — 35/99 AUTO-VERIFIED; PR #29 merged; WAVE 01 prepared",
-  "updated_at": "2026-12-01T20:11:49Z",
+  "updated_at": "2026-12-01T20:23:24Z",
   "active_stage": "037",
-  "active_task": "WAVE 01 جاهزة للإطلاق: S037–S045، ثم S034، ثم S046–S055. لم يبدأ التنفيذ.",
-  "next_action": "إذن المالك المحدد للدفعة ثم اختيار Luna/High والتحقق من صلاحيات المدير السحابي في GitHub.",
+  "active_task": "WAVE 01 — أذن المالك بالإطلاق؛ فحص بدء المدير السحابي مسجل، صلاحية Actions غير متاحة بعد.",
+  "next_action": "قراءة D-002 وتوثيق INTERNAL_PASS على مستوى المرحلة؛ معالجة DISPATCH_BLOCKED وفق سياسة VADS دون اختبارات محلية وسط الدفعة.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -5600,6 +5600,13 @@
   ],
   "issues": [
     {
+      "stage": "037",
+      "title": "WAVE 01 — DISPATCH_BLOCKED",
+      "status": "BLOCKED",
+      "detail": "Coordinator reports HTTP 403 on Actions permissions query and no dispatch operation. No run dispatched. D-002 clarifies model metadata UNVERIFIED and authorized dispatch path; continue independent work within policy.",
+      "evidence": "https://github.com/abedkilany/Ventio/blob/9c29bf78f2ec66ca6ce7b81a0d4d01b74d1e65ac/docs/management/mission/WORKER_REPORT.md"
+    },
+    {
       "stage": "020",
       "title": "Mandatory post-S045 restore authorization regression",
       "status": "OPEN",
@@ -5937,6 +5944,12 @@
     }
   ],
   "events": [
+    {
+      "time": "2026-12-01T20:23:24Z",
+      "stage": "037",
+      "title": "إضافة مؤشر الإنجاز الداخلي بانتظار الاعتماد",
+      "detail": "D-002 issued on report branch b5916027e23bce8b2c609c44d1fa37d6c864958e. Two distinct local-stage counts: 35 centrally accepted, 0 qualifying internal pending; dashboard remains offline. Worker startup report shows dispatch blocked; no tests or central acceptance changes."
+    },
     {
       "time": "2026-12-01T20:11:49Z",
       "stage": "037",
@@ -8664,6 +8677,12 @@
       "stage": "037",
       "title": "تجهيز مهمة VADS-WAVE-01 على GitHub",
       "detail": "Work branch worker/vads-wave-01 at e3640735076deea1594b7add0fbf4448ec69408d; report branch reports/vads-wave-01 at d8fc7f161d4a872a947c2ac327921afeb453f74e. 20 capability scope, awaiting Owner launch and runtime/access checks. No tests or worker launches."
+    },
+    {
+      "time": "2026-12-01T20:23:24Z",
+      "stage": "037",
+      "title": "إضافة مؤشر الإنجاز الداخلي بانتظار الاعتماد",
+      "detail": "D-002 issued on report branch b5916027e23bce8b2c609c44d1fa37d6c864958e. Two distinct local-stage counts: 35 centrally accepted, 0 qualifying internal pending; dashboard remains offline. Worker startup report shows dispatch blocked; no tests or central acceptance changes."
     }
   ],
   "workers": {
@@ -8858,24 +8877,24 @@
     },
     "wave01_coordinator": {
       "name": "VADS 2.0 — Cloud Coordinator",
-      "status": "READY_NOT_LAUNCHED",
-      "status_tone": "info",
-      "status_label": "جاهز — لم يُطلق",
+      "status": "BLOCKED",
+      "status_tone": "warn",
+      "status_label": "فحص البدء — تعذّر تشغيل Actions",
       "stage": "037",
       "assignment": "VADS-WAVE-01: S037–S045 + S034 + S046–S055 (20)",
-      "current_task": "Await explicit Owner wave authorization, supported Luna/High selection and authenticated GitHub dispatch/status/log/artifact checks. No agents or tests launched.",
+      "current_task": "Owner confirmed Luna/High launch. Worker report 9c29bf7: preflight completed, implementation not started, Actions permissions HTTP 403/no dispatch operation. Effective model metadata UNVERIFIED; D-002 clarifies existing policy. No internal stage passes.",
       "branch": "worker/vads-wave-01",
       "commit": "e3640735076deea1594b7add0fbf4448ec69408d",
-      "last_activity": null,
+      "last_activity": "2026-12-01T22:21:21+02:00",
       "mission_id": "VADS-WAVE-01",
       "report_branch": "reports/vads-wave-01",
-      "report_commit": "d8fc7f161d4a872a947c2ac327921afeb453f74e",
-      "report_observed_at": "2026-12-01T20:11:49Z",
-      "report_worker_updated_at": null,
-      "directive_id": "D-001",
+      "report_commit": "b5916027e23bce8b2c609c44d1fa37d6c864958e",
+      "report_observed_at": "2026-12-01T20:23:24Z",
+      "report_worker_updated_at": "2026-12-01T22:21:21+02:00",
+      "directive_id": "D-002",
       "directive_ack": "NOT_OBSERVED",
-      "report_status": "NOT_STARTED — Lead initialized templates only",
-      "report_open_issues": null,
+      "report_status": "PREFLIGHT_COMPLETE / DISPATCH_BLOCKED per worker; D-002 pending acknowledgement",
+      "report_open_issues": 2,
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",
         "directives": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/LEAD_DIRECTIVES.md",

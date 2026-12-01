@@ -7,6 +7,8 @@ import html
 import json
 import os
 import pathlib
+import re
+from datetime import datetime
 import tempfile
 
 
@@ -74,6 +76,34 @@ def validate(data: dict) -> None:
                 or not stage.get("updated_at")
             ):
                 raise ValueError("Verified stage missing passing criteria, result reference or timestamp: " + stage["id"])
+        internal = stage.get("internal_acceptance")
+        if internal is not None:
+            if not isinstance(internal, dict):
+                raise ValueError("Invalid internal acceptance record: " + stage["id"])
+            if (
+                stage["scope"] != "Local"
+                or stage["status"] != "TESTING"
+                or internal.get("status") != "INTERNAL_PASS"
+            ):
+                raise ValueError("Internal acceptance requires a noncentral local TESTING stage: " + stage["id"])
+            for field in ("wave_id", "criteria_ref"):
+                if not isinstance(internal.get(field), str) or not internal[field].strip():
+                    raise ValueError("Missing internal acceptance " + field + ": " + stage["id"])
+            for field in ("candidate_sha", "candidate_tree", "report_commit"):
+                if not isinstance(internal.get(field), str) or not re.fullmatch(r"[0-9a-f]{40}", internal[field]):
+                    raise ValueError("Invalid internal acceptance " + field + ": " + stage["id"])
+            refs = internal.get("evidence_refs")
+            if not isinstance(refs, list) or not refs or any(not isinstance(x, str) or not x.strip() for x in refs):
+                raise ValueError("Missing internal acceptance evidence: " + stage["id"])
+            if internal.get("unresolved_mandatory_checks") != []:
+                raise ValueError("Internal acceptance has unresolved mandatory checks: " + stage["id"])
+            try:
+                stamp = datetime.fromisoformat(internal.get("updated_at", "").replace("Z", "+00:00"))
+                if stamp.tzinfo is None or stamp.utcoffset() is None:
+                    raise ValueError("Missing UTC offset")
+            except (ValueError, TypeError, AttributeError) as exc:
+                raise ValueError("Invalid internal acceptance timestamp: " + stage["id"]) from exc
+
         score = stage.get("score")
         if score is not None and (type(score) is not int or not 0 <= score <= 10):
             raise ValueError("Invalid readiness score")
