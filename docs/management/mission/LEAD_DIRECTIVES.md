@@ -82,3 +82,7 @@
 ## D-013 — VERIFICATION COMPLETE; FREEZE FOR FINAL ACCEPTANCE REVIEW
 - D-012 local B1 PASS_WITH_ALLOWED_SKIPS, exit 0, 654 pass / 0 fail / 2 permitted Host/PostgreSQL skips. B4 final lock summary confirms denial exit 1, unchanged workspace/backup, holder survival, reacquisition, cleanup and matching provenance. See R006_FINAL_WINDOWS_EVIDENCE.md for operator transcript provenance, per-suite counts and evidence gaps. B2/B3 retained.
 - All new tests, builds, workflows and retries HOLD. Preserve local evidence; read-only evidence collection and integration/roadmap review only. No worker task, no Release or merge/main/repair advancement before Owner acceptance and exact integration review. Engineering execution results are not blanket roadmap or distributed Host acceptance.
+
+## D-014 — OWNER ACCEPTANCE AND CONTROLLED INTEGRATION
+- Owner explicitly approved R006 acceptance, merge into main and dashboard update in the current conversation (2026-12-01). Lead accepts the agreed local R006 gate with B1 654/0/2 allowed skips, retained B2/B3 and actual B4 evidence; no blanket roadmap or distributed acceptance.
+- Integrate exact tested head 745226d84695b4dc9bbb03956105fe91da975199 into main 1d20751d79e38c41b00ba6a0ee75d210efbaeb23 preserving both histories. Verify resulting changed-path inventory; no force push or report branch merge. Record final evidence and update central dashboard without assigning unearned capability credit. All tests/builds/workflows remain HOLD; no Release. Worker mission complete, no further assignment under R006.
