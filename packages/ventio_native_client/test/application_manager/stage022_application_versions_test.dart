@@ -127,7 +127,7 @@ void main() {
       await store.close();
       var database = await databaseFactoryFfi.openDatabase(
         databasePath,
-        options: OpenDatabaseOptions(version: 26),
+        options: OpenDatabaseOptions(version: 27),
       );
       await expectLater(
         database.update(
@@ -264,12 +264,12 @@ void main() {
     await store.close();
     final migrated = await databaseFactoryFfi.openDatabase(
       databasePath,
-      options: OpenDatabaseOptions(version: 26),
+      options: OpenDatabaseOptions(version: 27),
     );
     final rows = await migrated.query('local_extensions');
     expect(rows.single['module_id'], 'com.example.historical');
     expect(await migrated.rawQuery('PRAGMA user_version'), [
-      {'user_version': 26},
+      {'user_version': 27},
     ]);
     await migrated.close();
     await openStore();

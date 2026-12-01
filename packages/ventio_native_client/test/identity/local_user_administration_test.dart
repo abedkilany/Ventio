@@ -182,7 +182,7 @@ void main() {
     store = await _openStore(databasePath, clock: nextTime);
     final upgradedOwner = await _readOwnerRow(databasePath);
     expect(upgradedOwner, originalOwner);
-    expect((await _readUserVersion(databasePath)), 26);
+    expect((await _readUserVersion(databasePath)), 27);
     expect(await _readHostFixture(databasePath), 'Synthetic Branch');
     expect((await store.getLocalWorkspaceInfo())?.ownerUserId,
         originalOwner['user_id']);
@@ -222,7 +222,7 @@ void main() {
     await recoveryDatabase.execute('DROP TABLE local_users_migration_v26');
     await recoveryDatabase.close();
     store = await _openStore(databasePath, clock: nextTime);
-    expect(await _readUserVersion(databasePath), 26);
+    expect(await _readUserVersion(databasePath), 27);
     expect(await _readOwnerRow(databasePath), originalOwner);
     expect((await store.getLocalWorkspaceInfo())?.ownerUserId,
         originalOwner['user_id']);
@@ -256,7 +256,7 @@ Future<Map<String, Object?>> _readOwnerRow(String path) async {
   try {
     return (await database.rawQuery('''
       SELECT u.user_id, u.workspace_id, u.username, u.username_key,
-        u.display_name, u.password_verifier, u.role, u.state,
+        u.display_name, u.password_verifier, u.state,
         u.created_at_utc, u.updated_at_utc, w.owner_user_id
       FROM local_users u JOIN local_workspace w ON w.owner_user_id = u.user_id
       WHERE w.singleton = 1
@@ -274,6 +274,9 @@ Future<void> _installV25Schema(String path) async {
   try {
     await database.execute('PRAGMA foreign_keys = OFF');
     await database.transaction((transaction) async {
+      await transaction.execute('DROP TABLE local_role_permissions');
+      await transaction.execute('DROP TABLE local_role_assignments');
+      await transaction.execute('DROP TABLE local_roles');
       await transaction.execute('''
         CREATE TABLE local_users_v25 (
           user_id TEXT PRIMARY KEY NOT NULL,
@@ -293,7 +296,7 @@ Future<void> _installV25Schema(String path) async {
       await transaction.execute('''
         INSERT INTO local_users_v25
         SELECT user_id, workspace_id, username, username_key, display_name,
-          password_verifier, role, state, created_at_utc, updated_at_utc
+          password_verifier, 'OWNER', state, created_at_utc, updated_at_utc
         FROM local_users
       ''');
       await transaction.execute('DROP TABLE local_users');
