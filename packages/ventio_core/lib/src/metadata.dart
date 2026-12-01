@@ -2032,6 +2032,12 @@ _ExpressionType _validateExpression(
       case 'field':
         final field = fieldsByName[node.name];
         if (field == null) throw const ContractError('INVALID_CALCULATION', 'Expression references an unknown field.');
+        if (field.readPermission != null) {
+          throw const ContractError(
+            'INVALID_CALCULATION',
+            'Expression fields cannot reference a field with a read permission.',
+          );
+        }
         if (field.type == 'boolean') return _ExpressionType.boolean;
         if ({'integer', 'decimal'}.contains(field.type)) return _ExpressionType.numeric;
         throw const ContractError('INVALID_CALCULATION', 'Expression field must be numeric or boolean.');
@@ -2063,6 +2069,12 @@ _ExpressionType _validateExpression(
       case 'sum':
         if (childScope || !allowAggregate) throw const ContractError('INVALID_CALCULATION', 'Child aggregates are allowed only from parent expressions.');
         final table = fieldsByName[node.rowsField];
+        if (table?.readPermission != null) {
+          throw const ContractError(
+            'INVALID_CALCULATION',
+            'Expression aggregates cannot reference a table with a read permission.',
+          );
+        }
         if (table?.type != 'table' || table?.childDocType == null || visit(node.childValue!, table!.childDocType!.fields, allowAggregate: false) != _ExpressionType.numeric) {
           throw const ContractError('INVALID_CALCULATION', 'Aggregate requires a typed child table and numeric row expression.');
         }

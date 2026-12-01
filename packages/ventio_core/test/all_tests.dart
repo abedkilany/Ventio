@@ -1638,6 +1638,143 @@ void main() {
     check(rejectedIntermediate, 'A normalized rational intermediate over 256 digits was not rejected by its bound');
   });
 
+  test('Expressions reject bindings to read-protected fields', () {
+    final template =
+        (extensionBundleJson()['docTypes'] as List).single as Map<String, dynamic>;
+    Map<String, dynamic> base() => changed(template);
+    Map<String, dynamic> expression(Object node) => {
+      'type': 'expression',
+      'version': 1,
+      'expression': node,
+      'rounding': 'reject',
+    };
+    Map<String, dynamic> numericField(
+      String name, {
+      Map<String, dynamic>? calculation,
+      String? readPermission,
+    }) => {
+      'name': name,
+      'type': 'decimal',
+      'required': true,
+      'precision': 2,
+      'readOnly': calculation != null,
+      'label': name,
+      'labelKey': 'extension.com_example_assets.asset.$name',
+      if (readPermission != null) 'readPermission': readPermission,
+      if (calculation != null) 'calculation': calculation,
+    };
+    void rejects(Map<String, dynamic> raw, String message) {
+      try {
+        DocTypeDefinition.fromJson(raw);
+      } on ContractError catch (error) {
+        check(error.code == 'INVALID_CALCULATION', '$message: wrong error ${error.code}');
+        return;
+      }
+      throw StateError(message);
+    }
+    Map<String, dynamic> tableField({
+      String? tableReadPermission,
+      String? valueReadPermission,
+      Map<String, dynamic>? childCalculation,
+    }) => {
+      'name': 'items',
+      'type': 'table',
+      'required': true,
+      'label': 'Items',
+      'labelKey': 'extension.com_example_assets.asset.items',
+      if (tableReadPermission != null) 'readPermission': tableReadPermission,
+      'childDocType': {
+        'name': 'ExpressionItem',
+        'label': 'Expression item',
+        'labelKey': 'extension.com_example_assets.asset.expression_item',
+        'fields': [
+          numericField('amount', readPermission: valueReadPermission),
+          if (childCalculation != null)
+            numericField('childTotal', calculation: childCalculation),
+        ],
+      },
+    };
+    Map<String, dynamic> parentAggregate() => numericField(
+      'total',
+      calculation: expression({
+        'op': 'sum',
+        'rowsField': 'items',
+        'value': {'op': 'field', 'name': 'amount'},
+      }),
+    );
+
+    final topLevel = base();
+    (topLevel['fields'] as List)
+      ..add(
+        numericField(
+          'secretAmount',
+          readPermission: 'extension.com_example_assets.asset.secret_read',
+        ),
+      )
+      ..add(
+        numericField(
+          'derived',
+          calculation: expression({'op': 'field', 'name': 'secretAmount'}),
+        ),
+      );
+    rejects(topLevel, 'A top-level expression bound to a protected field');
+
+    final childExpression = base();
+    (childExpression['fields'] as List).add(
+      tableField(
+        valueReadPermission:
+            'extension.com_example_assets.asset.child_amount_read',
+        childCalculation: expression({'op': 'field', 'name': 'amount'}),
+      ),
+    );
+    rejects(childExpression, 'A child expression bound to a protected sibling');
+
+    final protectedTable = base();
+    (protectedTable['fields'] as List)
+      ..add(
+        tableField(
+          tableReadPermission: 'extension.com_example_assets.asset.items_read',
+        ),
+      )
+      ..add(parentAggregate());
+    rejects(protectedTable, 'An aggregate bound to a protected child table');
+
+    final protectedAggregateValue = base();
+    (protectedAggregateValue['fields'] as List)
+      ..add(
+        tableField(
+          valueReadPermission:
+              'extension.com_example_assets.asset.child_amount_read',
+        ),
+      )
+      ..add(parentAggregate());
+    rejects(
+      protectedAggregateValue,
+      'An aggregate value bound to a protected child field',
+    );
+
+    final chained = base();
+    (chained['fields'] as List)
+      ..add(
+        numericField(
+          'protectedIntermediate',
+          readPermission:
+              'extension.com_example_assets.asset.intermediate_read',
+          calculation: expression({'op': 'literal', 'value': '3'}),
+        ),
+      )
+      ..add(
+        numericField(
+          'derivedFromIntermediate',
+          calculation: expression({
+            'op': 'field',
+            'name': 'protectedIntermediate',
+          }),
+        ),
+      );
+    rejects(chained, 'A chained expression bound to a protected calculated field');
+  });
+
   test('Calculation work is bounded across fields and rows per record', () {
     final raw = changed(
       (extensionBundleJson()['docTypes'] as List).single as Map<String, dynamic>,
