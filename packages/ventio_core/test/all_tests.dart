@@ -98,20 +98,22 @@ Map<String, dynamic> extensionBundleJson() => {
 CommandEnvelope command([Map<String, dynamic>? json]) =>
     CommandEnvelope.fromJson(json ?? commandJson());
 
-Principal actor(
-        {String tenant = 'example-tenant',
-        String company = 'example-company',
-        String branch = 'example-branch',
-        String user = 'example-user',
-        String device = 'example-device',
-        Set<String>? permissions}) =>
+Principal actor({
+  String tenant = 'example-tenant',
+  String company = 'example-company',
+  String branch = 'example-branch',
+  String user = 'example-user',
+  String device = 'example-device',
+  Set<String>? permissions,
+}) =>
     Principal(
-        tenantId: tenant,
-        actorId: user,
-        deviceId: device,
-        companyIds: {company},
-        branchIds: {branch},
-        permissions: permissions ?? {'maintenance.create', 'maintenance.read'});
+      tenantId: tenant,
+      actorId: user,
+      deviceId: device,
+      companyIds: {company},
+      branchIds: {branch},
+      permissions: permissions ?? {'maintenance.create', 'maintenance.read'},
+    );
 
 MaintenancePrototype fresh() => bootstrapMaintenancePrototype(root);
 
@@ -168,8 +170,10 @@ void main() {
     final mixedEffects = changed(source);
     final mixedOperation = ((mixedEffects['docTypes'] as List).single
         as Map<String, dynamic>)['businessOperations'] as List;
-    (((mixedOperation.single as Map<String, dynamic>)['effects'] as List)
-        .add({'type': 'document.transition', 'targetStatus': 1}));
+    (((mixedOperation.single as Map<String, dynamic>)['effects'] as List).add({
+      'type': 'document.transition',
+      'targetStatus': 1,
+    }));
     checkThrows(
       () => ExtensionBundle.fromJson(mixedEffects),
       'An amend effect combined with another effect was accepted',
@@ -280,7 +284,7 @@ void main() {
       {
         'type': 'document.allocate_number',
         'field': 'documentNumber',
-        'output': 'number'
+        'output': 'number',
       },
     ];
     checkThrows(
@@ -307,8 +311,9 @@ void main() {
       operationVersion: 1,
       inputs: {'reason': 'Count verified'},
     );
-    final parsed =
-        ExtensionBusinessOperationCommand.fromEnvelope(command.envelope);
+    final parsed = ExtensionBusinessOperationCommand.fromEnvelope(
+      command.envelope,
+    );
     check(
       parsed.operationId == 'inventory.submit' &&
           parsed.operationVersion == 1 &&
@@ -318,7 +323,7 @@ void main() {
     );
     final nested = changed(command.envelope.original);
     (nested['payload'] as Map)['inputs'] = {
-      'reason': {'code': 'forbidden'}
+      'reason': {'code': 'forbidden'},
     };
     checkThrows(
       () => ExtensionBusinessOperationCommand.fromEnvelope(
@@ -452,8 +457,9 @@ void main() {
       'A custom page title without its localization key was accepted',
     );
     final legacy = changed(source);
-    ((legacy['docTypes'] as List).single as Map<String, dynamic>)['ui']
-        .remove('detailFields');
+    ((legacy['docTypes'] as List).single as Map<String, dynamic>)['ui'].remove(
+      'detailFields',
+    );
     check(
       ExtensionBundle.fromJson(legacy).docTypes.single.detailFields.single ==
               'name' &&
@@ -579,12 +585,9 @@ void main() {
         .single as Map<String, dynamic>;
     minimumLengthField['minLength'] = 3;
     check(
-      ExtensionBundle.fromJson(minimumLength)
-              .docTypes
-              .single
-              .fields
-              .single
-              .minLength ==
+      ExtensionBundle.fromJson(
+            minimumLength,
+          ).docTypes.single.fields.single.minLength ==
           3,
       'Minimum text length did not survive extension bundle parsing',
     );
@@ -600,11 +603,7 @@ void main() {
           'toVersion': fromVersion + 1,
           'steps': [
             for (var step = 0; step < 32; step++)
-              {
-                'op': 'setDefault',
-                'field': 'name',
-                'value': 'Imported',
-              },
+              {'op': 'setDefault', 'field': 'name', 'value': 'Imported'},
           ],
         },
     ];
@@ -670,21 +669,16 @@ void main() {
     );
 
     checkThrows(
-      () => FieldDefinition.fromJson(
-        numberField(type: 'integer', minimum: 1.5),
-      ),
+      () =>
+          FieldDefinition.fromJson(numberField(type: 'integer', minimum: 1.5)),
       'Fractional bounds were accepted for integer fields',
     );
     checkThrows(
-      () => FieldDefinition.fromJson(
-        numberField(type: 'text', minimum: 1),
-      ),
+      () => FieldDefinition.fromJson(numberField(type: 'text', minimum: 1)),
       'Numeric bounds were accepted for text fields',
     );
     checkThrows(
-      () => FieldDefinition.fromJson(
-        numberField(minimum: 11, maximum: 10),
-      ),
+      () => FieldDefinition.fromJson(numberField(minimum: 11, maximum: 10)),
       'A minimum greater than the maximum was accepted',
     );
     checkThrows(
@@ -696,29 +690,27 @@ void main() {
   });
 
   test(
-      'Partial updates validate supplied fields without requiring omitted ones',
-      () {
-    final definition = DocTypeDefinition.fromJson(
-      (extensionBundleJson()['docTypes'] as List).single
-          as Map<String, dynamic>,
-    );
-    check(
-      definition.validatePayload({}, partial: true).isEmpty &&
-          definition.validatePayload({}).any(
-            (issue) => issue == 'name:REQUIRED',
-          ),
-      'Partial validation must skip omitted required fields only',
-    );
-    check(
-      definition.validatePayload({'name': 4}, partial: true).any(
-            (issue) => issue == 'name:INVALID_TEXT',
-          ) &&
-          definition.validatePayload({'unknown': 'x'}, partial: true).any(
-            (issue) => issue == 'unknown:UNKNOWN_FIELD',
-          ),
-      'Partial validation must still validate supplied values and field names',
-    );
-  });
+    'Partial updates validate supplied fields without requiring omitted ones',
+    () {
+      final definition = DocTypeDefinition.fromJson(
+        (extensionBundleJson()['docTypes'] as List).single
+            as Map<String, dynamic>,
+      );
+      check(
+        definition.validatePayload({}, partial: true).isEmpty &&
+            definition
+                .validatePayload({}).any((issue) => issue == 'name:REQUIRED'),
+        'Partial validation must skip omitted required fields only',
+      );
+      check(
+        definition.validatePayload({'name': 4},
+                partial: true).any((issue) => issue == 'name:INVALID_TEXT') &&
+            definition.validatePayload({'unknown': 'x'},
+                partial: true).any((issue) => issue == 'unknown:UNKNOWN_FIELD'),
+        'Partial validation must still validate supplied values and field names',
+      );
+    },
+  );
 
   test('Text length bounds are typed and enforced', () {
     Map<String, dynamic> textField({
@@ -751,8 +743,9 @@ void main() {
       'A blank optional text field was rejected by its minimum length',
     );
     check(
-      FieldDefinition.fromJson(textField(minimum: null, maximum: 2))
-              .minLength ==
+      FieldDefinition.fromJson(
+            textField(minimum: null, maximum: 2),
+          ).minLength ==
           null,
       'A field without a minimum length acquired one',
     );
@@ -781,9 +774,7 @@ void main() {
           'labelKey': 'extension.example.asset.code',
         };
 
-    final code = FieldDefinition.fromJson(
-      field(pattern: '[A-Z][a-z]*[0-9]?'),
-    );
+    final code = FieldDefinition.fromJson(field(pattern: '[A-Z][a-z]*[0-9]?'));
     check(
       code.validate('Ventio7') == null &&
           code.validate('Ventio') == null &&
@@ -810,8 +801,9 @@ void main() {
       'An absent optional pattern value was rejected',
     );
     check(
-      FieldDefinition.fromJson(field(pattern: 'a*'))
-              .validate(List.filled(4097, 'a').join()) ==
+      FieldDefinition.fromJson(
+            field(pattern: 'a*'),
+          ).validate(List.filled(4097, 'a').join()) ==
           'PATTERN_INPUT_TOO_LONG',
       'Pattern matching accepted an oversized input',
     );
@@ -832,9 +824,7 @@ void main() {
       );
     }
     checkThrows(
-      () => FieldDefinition.fromJson(
-        field(type: 'integer', pattern: '[0-9]+'),
-      ),
+      () => FieldDefinition.fromJson(field(type: 'integer', pattern: '[0-9]+')),
       'A text pattern was accepted for a non-text field',
     );
   });
@@ -864,27 +854,32 @@ void main() {
       'labelKey': 'extension.example.asset.name2',
     });
     raw['crossFieldValidations'] = [
-      {
-        'field': 'end',
-        'operator': 'greaterThanOrEqual',
-        'otherField': 'start',
-      },
+      {'field': 'end', 'operator': 'greaterThanOrEqual', 'otherField': 'start'},
     ];
     final definition = DocTypeDefinition.fromJson(raw);
     check(
-      definition.validatePayload(
-              {'name': 'Asset', 'start': 2, 'end': 2}).isEmpty &&
-          definition
-              .validatePayload({'name': 'Asset', 'start': 2, 'end': 3}).isEmpty,
+      definition.validatePayload({
+            'name': 'Asset',
+            'start': 2,
+            'end': 2,
+          }).isEmpty &&
+          definition.validatePayload({
+            'name': 'Asset',
+            'start': 2,
+            'end': 3,
+          }).isEmpty,
       'Inclusive cross-field boundaries or valid ordering were rejected',
     );
     check(
-      definition.validatePayload(
-              {'name': 'Asset', 'start': 3, 'end': 2}).contains(
-            'end:CROSS_FIELD_FAILURE:greaterThanOrEqual:start',
-          ) &&
-          definition.validatePayload({'name': 'Asset', 'end': 2},
-              partial: true).isEmpty,
+      definition.validatePayload({
+            'name': 'Asset',
+            'start': 3,
+            'end': 2
+          }).contains('end:CROSS_FIELD_FAILURE:greaterThanOrEqual:start') &&
+          definition.validatePayload({
+            'name': 'Asset',
+            'end': 2,
+          }, partial: true).isEmpty,
       'Cross-field error attribution or optional partial semantics failed',
     );
     check(
@@ -989,11 +984,7 @@ void main() {
     ]);
     docType['fields'] = fields;
     docType['crossFieldValidations'] = [
-      {
-        'field': 'end',
-        'operator': 'greaterThanOrEqual',
-        'otherField': 'start',
-      },
+      {'field': 'end', 'operator': 'greaterThanOrEqual', 'otherField': 'start'},
     ];
     (source['englishCatalog'] as Map<String, dynamic>)
       ..['extension.com_example_assets.asset.start'] = 'Start'
@@ -1048,142 +1039,147 @@ void main() {
       table.validate([]) == 'INVALID_TABLE' &&
           table.validate([
                 {
-                  'nested': {'unsupported': true}
+                  'nested': {'unsupported': true},
                 },
               ]) ==
               'INVALID_TABLE' &&
           table.validate(
                 List.generate(
-                    maxRowsPerTableField + 1, (index) => {'row': index}),
+                  maxRowsPerTableField + 1,
+                  (index) => {'row': index},
+                ),
               ) ==
               'INVALID_TABLE',
       'Required, nested, or oversized table data was accepted',
     );
   });
 
-  test('Child DocType rows validate defaults, fields, references and bounds',
-      () {
-    final raw = changed(
-      (extensionBundleJson()['docTypes'] as List).single
-          as Map<String, dynamic>,
-    );
-    final fields = raw['fields'] as List;
-    fields.add({
-      'name': 'lines',
-      'type': 'table',
-      'required': true,
-      'label': 'Lines',
-      'labelKey': 'extension.com_example_assets.asset.lines',
-      'childDocType': {
-        'name': 'AssetLine',
-        'label': 'Asset line',
-        'labelKey': 'extension.com_example_assets.asset.line',
-        'fields': [
-          {
-            'name': 'asset',
-            'type': 'reference',
-            'referenceTo': 'Asset',
-            'required': true,
-            'label': 'Asset',
-            'labelKey': 'extension.com_example_assets.asset.line_asset',
-          },
-          {
-            'name': 'quantity',
-            'type': 'decimal',
-            'required': true,
-            'default': 1.25,
-            'precision': 2,
-            'label': 'Quantity',
-            'labelKey': 'extension.com_example_assets.asset.line_quantity',
-          },
-        ],
-      },
-    });
-    ((raw['ui'] as Map<String, dynamic>)['formFields'] as List).add('lines');
-    final definition = DocTypeDefinition.fromJson(raw);
-    final normalized = definition.applyDefaults({
-      'name': 'Grouped asset',
-      'lines': [
-        {'asset': 'asset-1'},
-      ],
-    });
-    check(
-      definition.validatePayload(normalized).isEmpty &&
-          ((normalized['lines'] as List).single as Map)['quantity'] == 1.25,
-      'Child row defaults were not applied and validated',
-    );
-    check(
-      definition.referencesIn(normalized).single.recordId == 'asset-1' &&
-          definition.referencesIn(normalized).single.targetDocType == 'Asset',
-      'Nested child references were not discoverable for scoped validation',
-    );
-    final package = extensionBundleJson();
-    final packageDocType =
-        (package['docTypes'] as List).single as Map<String, dynamic>;
-    (packageDocType['fields'] as List).add(fields.last);
-    ((packageDocType['ui'] as Map<String, dynamic>)['formFields'] as List)
-        .add('lines');
-    (package['englishCatalog'] as Map<String, String>).addAll({
-      'extension.com_example_assets.asset.lines': 'Lines',
-      'extension.com_example_assets.asset.line': 'Asset line',
-      'extension.com_example_assets.asset.line_asset': 'Asset',
-      'extension.com_example_assets.asset.line_quantity': 'Quantity',
-    });
-    final packageRoundTrip = ExtensionBundle.fromJson(
-      ExtensionBundle.fromJson(package).toJson(),
-    );
-    check(
-      packageRoundTrip.docTypes.single.fields.last.childDocType?.name ==
-              'AssetLine' &&
-          packageRoundTrip.docTypes.single.fields.last.childDocType!.fields.last
-                  .precision ==
-              2,
-      'Extension package did not retain nested child schema metadata',
-    );
-    check(
-      definition.validatePayload({
-        'name': 'Invalid child',
+  test(
+    'Child DocType rows validate defaults, fields, references and bounds',
+    () {
+      final raw = changed(
+        (extensionBundleJson()['docTypes'] as List).single
+            as Map<String, dynamic>,
+      );
+      final fields = raw['fields'] as List;
+      fields.add({
+        'name': 'lines',
+        'type': 'table',
+        'required': true,
+        'label': 'Lines',
+        'labelKey': 'extension.com_example_assets.asset.lines',
+        'childDocType': {
+          'name': 'AssetLine',
+          'label': 'Asset line',
+          'labelKey': 'extension.com_example_assets.asset.line',
+          'fields': [
+            {
+              'name': 'asset',
+              'type': 'reference',
+              'referenceTo': 'Asset',
+              'required': true,
+              'label': 'Asset',
+              'labelKey': 'extension.com_example_assets.asset.line_asset',
+            },
+            {
+              'name': 'quantity',
+              'type': 'decimal',
+              'required': true,
+              'default': 1.25,
+              'precision': 2,
+              'label': 'Quantity',
+              'labelKey': 'extension.com_example_assets.asset.line_quantity',
+            },
+          ],
+        },
+      });
+      ((raw['ui'] as Map<String, dynamic>)['formFields'] as List).add('lines');
+      final definition = DocTypeDefinition.fromJson(raw);
+      final normalized = definition.applyDefaults({
+        'name': 'Grouped asset',
         'lines': [
-          {'asset': 'asset-1', 'quantity': 1.234},
+          {'asset': 'asset-1'},
         ],
-      }).isNotEmpty,
-      'Child decimal precision was not enforced',
-    );
-    check(
-      definition.validatePayload({
-        'name': 'Unknown child key',
-        'lines': [
-          {'asset': 'asset-1', 'extra': 'not declared'},
-        ],
-      }).isNotEmpty,
-      'Unknown child fields were accepted',
-    );
-    check(
-      definition.validatePayload({
-        'name': 'Too many rows',
-        'lines': List.generate(501, (_) => {'asset': 'asset-1'}),
-      }).isNotEmpty,
-      'The child row count exceeded the bounded table contract',
-    );
-    final invalidNested = changed(raw);
-    final child = (((invalidNested['fields'] as List).last
-        as Map)['childDocType'] as Map<String, dynamic>);
-    ((child['fields'] as List).last as Map<String, dynamic>)['type'] = 'table';
-    checkThrows(
-      () => DocTypeDefinition.fromJson(invalidNested),
-      'Nested child tables were accepted',
-    );
-    final invalidPermission = changed(raw);
-    final permissionChild = (((invalidPermission['fields'] as List).last
-        as Map)['childDocType'] as Map<String, dynamic>);
-    ((permissionChild['fields'] as List).first
-            as Map<String, dynamic>)['readPermission'] =
-        'extension.com_example_assets.asset.secret.read';
-    checkThrows(
-      () => DocTypeDefinition.fromJson(invalidPermission),
-      'A child field escaped the parent table permission boundary',
-    );
-  });
+      });
+      check(
+        definition.validatePayload(normalized).isEmpty &&
+            ((normalized['lines'] as List).single as Map)['quantity'] == 1.25,
+        'Child row defaults were not applied and validated',
+      );
+      check(
+        definition.referencesIn(normalized).single.recordId == 'asset-1' &&
+            definition.referencesIn(normalized).single.targetDocType == 'Asset',
+        'Nested child references were not discoverable for scoped validation',
+      );
+      final package = extensionBundleJson();
+      final packageDocType =
+          (package['docTypes'] as List).single as Map<String, dynamic>;
+      (packageDocType['fields'] as List).add(fields.last);
+      ((packageDocType['ui'] as Map<String, dynamic>)['formFields'] as List)
+          .add('lines');
+      (package['englishCatalog'] as Map<String, String>).addAll({
+        'extension.com_example_assets.asset.lines': 'Lines',
+        'extension.com_example_assets.asset.line': 'Asset line',
+        'extension.com_example_assets.asset.line_asset': 'Asset',
+        'extension.com_example_assets.asset.line_quantity': 'Quantity',
+      });
+      final packageRoundTrip = ExtensionBundle.fromJson(
+        ExtensionBundle.fromJson(package).toJson(),
+      );
+      check(
+        packageRoundTrip.docTypes.single.fields.last.childDocType?.name ==
+                'AssetLine' &&
+            packageRoundTrip.docTypes.single.fields.last.childDocType!.fields
+                    .last.precision ==
+                2,
+        'Extension package did not retain nested child schema metadata',
+      );
+      check(
+        definition.validatePayload({
+          'name': 'Invalid child',
+          'lines': [
+            {'asset': 'asset-1', 'quantity': 1.234},
+          ],
+        }).isNotEmpty,
+        'Child decimal precision was not enforced',
+      );
+      check(
+        definition.validatePayload({
+          'name': 'Unknown child key',
+          'lines': [
+            {'asset': 'asset-1', 'extra': 'not declared'},
+          ],
+        }).isNotEmpty,
+        'Unknown child fields were accepted',
+      );
+      check(
+        definition.validatePayload({
+          'name': 'Too many rows',
+          'lines': List.generate(501, (_) => {'asset': 'asset-1'}),
+        }).isNotEmpty,
+        'The child row count exceeded the bounded table contract',
+      );
+      final invalidNested = changed(raw);
+      final child = (((invalidNested['fields'] as List).last
+          as Map)['childDocType'] as Map<String, dynamic>);
+      ((child['fields'] as List).last as Map<String, dynamic>)['type'] =
+          'table';
+      checkThrows(
+        () => DocTypeDefinition.fromJson(invalidNested),
+        'Nested child tables were accepted',
+      );
+      final invalidPermission = changed(raw);
+      final permissionChild = (((invalidPermission['fields'] as List).last
+          as Map)['childDocType'] as Map<String, dynamic>);
+      ((permissionChild['fields'] as List).first
+              as Map<String, dynamic>)['readPermission'] =
+          'extension.com_example_assets.asset.secret.read';
+      checkThrows(
+        () => DocTypeDefinition.fromJson(invalidPermission),
+        'A child field escaped the parent table permission boundary',
+      );
+    },
+  );
 
   test('Declarative line and parent totals use exact decimal arithmetic', () {
     final raw = changed(
@@ -1250,6 +1246,30 @@ void main() {
       ..add('lines')
       ..add('total');
     final definition = DocTypeDefinition.fromJson(raw);
+    final childCalculation = definition.fields
+        .singleWhere((field) => field.name == 'lines')
+        .childDocType!
+        .fields
+        .singleWhere((field) => field.name == 'lineTotal')
+        .calculation!;
+    final parentCalculation = definition.fields
+        .singleWhere((field) => field.name == 'total')
+        .calculation!;
+    check(
+      jsonEncode(childCalculation.toJson()) ==
+              jsonEncode({
+                'type': 'multiply',
+                'leftField': 'quantity',
+                'rightField': 'unitPrice',
+              }) &&
+          jsonEncode(parentCalculation.toJson()) ==
+              jsonEncode({
+                'type': 'sum',
+                'rowsField': 'lines',
+                'valueField': 'lineTotal',
+              }),
+      'A legacy calculation JSON shape changed during typed round-trip',
+    );
     final input = {
       'name': 'Exact calculation',
       'lines': [
@@ -1271,11 +1291,7 @@ void main() {
         {
           'name': 'Forged value',
           'lines': [
-            {
-              'quantity': 0.1,
-              'unitPrice': 0.2,
-              'lineTotal': 999,
-            },
+            {'quantity': 0.1, 'unitPrice': 0.2, 'lineTotal': 999},
           ],
         },
         verifyCalculatedFields: {'lines'},
@@ -1295,6 +1311,13 @@ void main() {
       () => ExactDecimal.toScaledInteger(0.1 + 0.2, 2),
       'Binary floating-point noise was accepted as a two-place decimal',
     );
+    final omittedRows = definition.calculateValues({
+      'name': 'Legacy omitted table',
+    });
+    check(
+      !omittedRows.containsKey('total'),
+      'An omitted legacy sum table no longer skips its calculation',
+    );
     final invalid = changed(raw);
     final invalidTotal =
         (invalid['fields'] as List).last as Map<String, dynamic>;
@@ -1306,6 +1329,885 @@ void main() {
     checkThrows(
       () => DocTypeDefinition.fromJson(invalid),
       'A calculation referencing a missing child table was accepted',
+    );
+  });
+
+  test('Versioned expressions are typed, exact and dependency ordered', () {
+    final raw = changed(
+      (extensionBundleJson()['docTypes'] as List).single
+          as Map<String, dynamic>,
+    );
+    final fields = raw['fields'] as List;
+    fields.addAll([
+      {
+        'name': 'amount',
+        'type': 'decimal',
+        'required': true,
+        'precision': 2,
+        'label': 'Amount',
+        'labelKey': 'extension.com_example_assets.asset.amount',
+      },
+      {
+        'name': 'enabled',
+        'type': 'boolean',
+        'required': true,
+        'label': 'Enabled',
+        'labelKey': 'extension.com_example_assets.asset.enabled',
+      },
+      {
+        'name': 'beforeRounded',
+        'type': 'decimal',
+        'required': true,
+        'precision': 1,
+        'readOnly': true,
+        'label': 'Before rounded',
+        'labelKey': 'extension.com_example_assets.asset.before_rounded',
+        'calculation': {
+          'type': 'expression',
+          'version': 1,
+          'rounding': 'reject',
+          'expression': {
+            'op': 'multiply',
+            'left': {'op': 'field', 'name': 'rounded'},
+            'right': {'op': 'literal', 'value': '2'},
+          },
+        },
+      },
+      {
+        'name': 'rounded',
+        'type': 'decimal',
+        'required': true,
+        'precision': 1,
+        'readOnly': true,
+        'label': 'Rounded',
+        'labelKey': 'extension.com_example_assets.asset.rounded',
+        'calculation': {
+          'type': 'expression',
+          'version': 1,
+          'rounding': 'halfAwayFromZero',
+          'expression': {
+            'op': 'if',
+            'condition': {'op': 'field', 'name': 'enabled'},
+            'then': {
+              'op': 'add',
+              'left': {'op': 'field', 'name': 'amount'},
+              'right': {'op': 'literal', 'value': '0.25'},
+            },
+            'else': {
+              'op': 'divide',
+              'left': {'op': 'literal', 'value': '1'},
+              'right': {'op': 'literal', 'value': '0'},
+            },
+          },
+        },
+      },
+      {
+        'name': 'chained',
+        'type': 'decimal',
+        'required': true,
+        'precision': 1,
+        'readOnly': true,
+        'label': 'Chained',
+        'labelKey': 'extension.com_example_assets.asset.chained',
+        'calculation': {
+          'type': 'expression',
+          'version': 1,
+          'rounding': 'reject',
+          'expression': {
+            'op': 'multiply',
+            'left': {'op': 'field', 'name': 'rounded'},
+            'right': {'op': 'literal', 'value': '2'},
+          },
+        },
+      },
+      {
+        'name': 'difference',
+        'type': 'decimal',
+        'required': true,
+        'precision': 2,
+        'readOnly': true,
+        'label': 'Difference',
+        'labelKey': 'extension.com_example_assets.asset.difference',
+        'calculation': {
+          'type': 'expression',
+          'version': 1,
+          'rounding': 'reject',
+          'expression': {
+            'op': 'subtract',
+            'left': {'op': 'field', 'name': 'amount'},
+            'right': {'op': 'literal', 'value': '0.5'},
+          },
+        },
+      },
+      {
+        'name': 'quotient',
+        'type': 'decimal',
+        'required': true,
+        'precision': 2,
+        'readOnly': true,
+        'label': 'Quotient',
+        'labelKey': 'extension.com_example_assets.asset.quotient',
+        'calculation': {
+          'type': 'expression',
+          'version': 1,
+          'rounding': 'reject',
+          'expression': {
+            'op': 'divide',
+            'left': {'op': 'field', 'name': 'amount'},
+            'right': {'op': 'literal', 'value': '4'},
+          },
+        },
+      },
+      {
+        'name': 'negativeTie',
+        'type': 'decimal',
+        'required': true,
+        'precision': 1,
+        'readOnly': true,
+        'label': 'Negative tie',
+        'labelKey': 'extension.com_example_assets.asset.negative_tie',
+        'calculation': {
+          'type': 'expression',
+          'version': 1,
+          'rounding': 'halfAwayFromZero',
+          'expression': {'op': 'literal', 'value': '-1.25'},
+        },
+      },
+      {
+        'name': 'whole',
+        'type': 'integer',
+        'required': true,
+        'readOnly': true,
+        'label': 'Whole',
+        'labelKey': 'extension.com_example_assets.asset.whole',
+        'calculation': {
+          'type': 'expression',
+          'version': 1,
+          'rounding': 'reject',
+          'expression': {'op': 'literal', 'value': '7'},
+        },
+      },
+      {
+        'name': 'conditionResult',
+        'type': 'decimal',
+        'required': true,
+        'precision': 2,
+        'readOnly': true,
+        'label': 'Condition result',
+        'labelKey': 'extension.com_example_assets.asset.condition_result',
+        'calculation': {
+          'type': 'expression',
+          'version': 1,
+          'rounding': 'reject',
+          'expression': {
+            'op': 'if',
+            'condition': {
+              'op': 'and',
+              'values': [
+                {'op': 'field', 'name': 'enabled'},
+                {
+                  'op': 'or',
+                  'values': [
+                    {
+                      'op': 'not',
+                      'value': {'op': 'field', 'name': 'enabled'},
+                    },
+                    {
+                      'op': 'equal',
+                      'left': {'op': 'field', 'name': 'amount'},
+                      'right': {'op': 'literal', 'value': '1'},
+                    },
+                  ],
+                },
+                {
+                  'op': 'notEqual',
+                  'left': {'op': 'field', 'name': 'amount'},
+                  'right': {'op': 'literal', 'value': '0'},
+                },
+                {
+                  'op': 'lessThan',
+                  'left': {'op': 'field', 'name': 'amount'},
+                  'right': {'op': 'literal', 'value': '2'},
+                },
+                {
+                  'op': 'lessThanOrEqual',
+                  'left': {'op': 'field', 'name': 'amount'},
+                  'right': {'op': 'literal', 'value': '1'},
+                },
+                {
+                  'op': 'greaterThan',
+                  'left': {'op': 'field', 'name': 'amount'},
+                  'right': {'op': 'literal', 'value': '0'},
+                },
+                {
+                  'op': 'greaterThanOrEqual',
+                  'left': {'op': 'field', 'name': 'amount'},
+                  'right': {'op': 'literal', 'value': '1'},
+                },
+              ],
+            },
+            'then': {'op': 'field', 'name': 'amount'},
+            'else': {'op': 'literal', 'value': '0'},
+          },
+        },
+      },
+    ]);
+    fields.add({
+      'name': 'items',
+      'type': 'table',
+      'required': true,
+      'label': 'Items',
+      'labelKey': 'extension.com_example_assets.asset.items',
+      'childDocType': {
+        'name': 'ExpressionItem',
+        'label': 'Expression item',
+        'labelKey': 'extension.com_example_assets.asset.expression_item',
+        'fields': [
+          {
+            'name': 'value',
+            'type': 'decimal',
+            'required': true,
+            'precision': 2,
+            'label': 'Value',
+            'labelKey': 'extension.com_example_assets.asset.item_value',
+          },
+          {
+            'name': 'tripleValue',
+            'type': 'decimal',
+            'required': true,
+            'precision': 2,
+            'readOnly': true,
+            'label': 'Triple value',
+            'labelKey': 'extension.com_example_assets.asset.triple_value',
+            'calculation': {
+              'type': 'expression',
+              'version': 1,
+              'rounding': 'reject',
+              'expression': {
+                'op': 'multiply',
+                'left': {'op': 'field', 'name': 'doubleValue'},
+                'right': {'op': 'literal', 'value': '1.5'},
+              },
+            },
+          },
+          {
+            'name': 'doubleValue',
+            'type': 'decimal',
+            'required': true,
+            'precision': 2,
+            'readOnly': true,
+            'label': 'Double value',
+            'labelKey': 'extension.com_example_assets.asset.double_value',
+            'calculation': {
+              'type': 'expression',
+              'version': 1,
+              'rounding': 'reject',
+              'expression': {
+                'op': 'multiply',
+                'left': {'op': 'field', 'name': 'value'},
+                'right': {'op': 'literal', 'value': '2'},
+              },
+            },
+          },
+        ],
+      },
+    });
+    fields.add({
+      'name': 'itemTotal',
+      'type': 'decimal',
+      'required': true,
+      'precision': 2,
+      'readOnly': true,
+      'label': 'Item total',
+      'labelKey': 'extension.com_example_assets.asset.item_total',
+      'calculation': {
+        'type': 'expression',
+        'version': 1,
+        'rounding': 'reject',
+        'expression': {
+          'op': 'sum',
+          'rowsField': 'items',
+          'value': {'op': 'field', 'name': 'tripleValue'},
+        },
+      },
+    });
+    final ui = raw['ui'] as Map<String, dynamic>;
+    (ui['formFields'] as List).addAll([
+      'amount',
+      'enabled',
+      'beforeRounded',
+      'rounded',
+      'chained',
+      'difference',
+      'quotient',
+      'negativeTie',
+      'whole',
+      'conditionResult',
+      'items',
+      'itemTotal',
+    ]);
+    final definition = DocTypeDefinition.fromJson(raw);
+    final amountCalculation = definition.fields
+        .singleWhere((field) => field.name == 'rounded')
+        .calculation!;
+    final serializedCalculation = amountCalculation.toJson();
+    check(
+      jsonEncode(
+            FieldCalculationDefinition.fromJson(serializedCalculation).toJson(),
+          ) ==
+          jsonEncode(serializedCalculation),
+      'Expression metadata did not serialize in its stable versioned shape',
+    );
+    final result = definition.calculateValues({
+      'name': 'Expression',
+      'amount': 1,
+      'enabled': true,
+      'items': [
+        {'value': 1.25},
+        {'value': 0.5},
+      ],
+    });
+    check(
+      result['beforeRounded'] == 2.6 &&
+          result['rounded'] == 1.3 &&
+          result['chained'] == 2.6 &&
+          result['difference'] == 0.5 &&
+          result['quotient'] == 0.25 &&
+          result['negativeTie'] == -1.3 &&
+          result['itemTotal'] == 5.25 &&
+          result['conditionResult'] == 1,
+      'Expression rounding, selected branch or chained dependency differs',
+    );
+    checkThrows(
+      () => definition.calculateValues({
+        'name': 'Selected invalid branch',
+        'amount': 1,
+        'enabled': false,
+        'items': [],
+      }),
+      'A selected conditional branch was not evaluated',
+    );
+    final emptyAggregate = definition.calculateValues({
+      'name': 'Empty',
+      'amount': 0,
+      'enabled': true,
+      'items': [],
+    });
+    check(
+      emptyAggregate['itemTotal'] == 0,
+      'An empty expression aggregate did not return zero',
+    );
+    final boundaryAggregate = definition.calculateValues({
+      'name': 'Boundary aggregate',
+      'amount': 0,
+      'enabled': true,
+      'items': List.generate(500, (_) => {'value': 0.01}),
+    });
+    check(
+      boundaryAggregate['itemTotal'] == 15,
+      'A 500-row expression aggregate failed its boundary',
+    );
+    checkThrows(
+      () => definition.calculateValues({
+        'name': 'Missing aggregate input',
+        'amount': 0,
+        'enabled': true,
+        'items': [{}],
+      }),
+      'A non-empty aggregate row with a missing value was accepted',
+    );
+    checkThrows(
+      () => definition.calculateValues({
+        'name': 'Null aggregate input',
+        'amount': 0,
+        'enabled': true,
+        'items': [
+          {'value': null},
+        ],
+      }),
+      'A non-empty aggregate row with a null value was accepted',
+    );
+    checkThrows(
+      () => definition.calculateValues({
+        'name': 'Invalid aggregate input',
+        'amount': 0,
+        'enabled': true,
+        'items': [
+          {'value': 'bad'},
+        ],
+      }),
+      'A non-empty aggregate row with an invalid value was accepted',
+    );
+    checkThrows(
+      () => definition.calculateValues({
+        'name': 'Missing aggregate rows',
+        'amount': 0,
+        'enabled': true,
+      }),
+      'A missing aggregate table was accepted',
+    );
+    checkThrows(
+      () => definition.calculateValues({
+        'name': 'Too many aggregate rows',
+        'amount': 0,
+        'enabled': true,
+        'items': List.generate(501, (_) => {'value': 0.01}),
+      }),
+      'An expression aggregate exceeded the 500-row limit',
+    );
+    checkThrows(
+      () => definition.calculateValues(
+        {
+          'name': 'Tampered integer',
+          'amount': 1,
+          'enabled': true,
+          'items': [],
+          'whole': 8,
+        },
+        verifyCalculatedFields: {'whole'},
+      ),
+      'A tampered integer calculated field escaped verification',
+    );
+    checkThrows(
+      () => definition.calculateValues({'name': 'Missing', 'enabled': true}),
+      'A missing numeric expression input was accepted',
+    );
+    checkThrows(
+      () => definition.calculateValues({
+        'name': 'Null input',
+        'amount': null,
+        'enabled': true,
+      }),
+      'A null numeric expression input was accepted',
+    );
+    checkThrows(
+      () => definition.calculateValues({
+        'name': 'Unsafe result',
+        'amount': 1e100,
+        'enabled': true,
+      }),
+      'An unsafe JSON number result was accepted',
+    );
+    final invalid = changed(raw);
+    final invalidTarget = (invalid['fields'] as List).singleWhere(
+      (field) => (field as Map)['name'] == 'rounded',
+    ) as Map<String, dynamic>;
+    invalidTarget['calculation']['rounding'] = 'nearest';
+    checkThrows(
+      () => DocTypeDefinition.fromJson(invalid),
+      'An unknown rounding mode was accepted',
+    );
+    final invalidUnselectedBranch = changed(raw);
+    final invalidRounded =
+        (invalidUnselectedBranch['fields'] as List).singleWhere(
+      (field) => (field as Map)['name'] == 'rounded',
+    ) as Map<String, dynamic>;
+    ((invalidRounded['calculation'] as Map)['expression'] as Map)['else'] = {
+      'op': 'field',
+      'name': 'enabled',
+    };
+    checkThrows(
+      () => DocTypeDefinition.fromJson(invalidUnselectedBranch),
+      'An invalid unselected branch was accepted',
+    );
+    final inexact = changed(raw);
+    final inexactTarget = (inexact['fields'] as List).singleWhere(
+      (field) => (field as Map)['name'] == 'chained',
+    ) as Map<String, dynamic>;
+    (inexactTarget['calculation'] as Map)['expression'] = {
+      'op': 'divide',
+      'left': {'op': 'literal', 'value': '1'},
+      'right': {'op': 'literal', 'value': '3'},
+    };
+    final inexactDefinition = DocTypeDefinition.fromJson(inexact);
+    checkThrows(
+      () => inexactDefinition.calculateValues({
+        'name': 'Inexact reject',
+        'amount': 1,
+        'enabled': true,
+        'items': [],
+      }),
+      'A reject-mode expression silently rounded an inexact result',
+    );
+    final selectedDivideByZero = changed(raw);
+    final divideTarget = (selectedDivideByZero['fields'] as List).singleWhere(
+      (field) => (field as Map)['name'] == 'rounded',
+    ) as Map<String, dynamic>;
+    (divideTarget['calculation'] as Map)['expression'] = {
+      'op': 'divide',
+      'left': {'op': 'literal', 'value': '1'},
+      'right': {'op': 'literal', 'value': '0'},
+    };
+    final divideDefinition = DocTypeDefinition.fromJson(selectedDivideByZero);
+    checkThrows(
+      () => divideDefinition.calculateValues({
+        'name': 'Divide by zero',
+        'amount': 1,
+        'enabled': true,
+        'items': [],
+      }),
+      'A selected divide-by-zero expression was accepted',
+    );
+    final cyclic = changed(raw);
+    final cyclicFields = cyclic['fields'] as List;
+    final rounded =
+        cyclicFields.singleWhere((field) => (field as Map)['name'] == 'rounded')
+            as Map<String, dynamic>;
+    (rounded['calculation'] as Map)['expression'] = {
+      'op': 'field',
+      'name': 'chained',
+    };
+    checkThrows(
+      () => DocTypeDefinition.fromJson(cyclic),
+      'A direct or indirect calculation cycle was accepted',
+    );
+    final directCycle = changed(raw);
+    final directRounded = (directCycle['fields'] as List).singleWhere(
+      (field) => (field as Map)['name'] == 'rounded',
+    ) as Map<String, dynamic>;
+    (directRounded['calculation'] as Map)['expression'] = {
+      'op': 'field',
+      'name': 'rounded',
+    };
+    checkThrows(
+      () => DocTypeDefinition.fromJson(directCycle),
+      'A self-referential calculation was accepted',
+    );
+    void rejectRoundedExpression(
+      Object expression,
+      String message, {
+      int version = 1,
+    }) {
+      final malformed = changed(raw);
+      final target = (malformed['fields'] as List).singleWhere(
+        (field) => (field as Map)['name'] == 'rounded',
+      ) as Map<String, dynamic>;
+      (target['calculation'] as Map)
+        ..['version'] = version
+        ..['expression'] = expression;
+      checkThrows(() => DocTypeDefinition.fromJson(malformed), message);
+    }
+
+    rejectRoundedExpression({
+      'op': 'field',
+      'name': 'unknownField',
+    }, 'An unknown expression binding was accepted');
+    rejectRoundedExpression({
+      'op': 'add',
+      'left': {'op': 'field', 'name': 'enabled'},
+      'right': {'op': 'literal', 'value': '1'},
+    }, 'A boolean field was accepted as a numeric operand');
+    rejectRoundedExpression({
+      'op': 'if',
+      'condition': {'op': 'field', 'name': 'amount'},
+      'then': {'op': 'literal', 'value': '1'},
+      'else': {'op': 'literal', 'value': '0'},
+    }, 'A numeric field was accepted as a boolean condition');
+    rejectRoundedExpression({
+      'op': 'execute',
+      'source': '1 + 2',
+    }, 'An unknown or executable operation was accepted');
+    rejectRoundedExpression({
+      'op': 'literal',
+      'value': '1',
+      'ignored': true,
+    }, 'An expression node with an unknown key was accepted');
+    rejectRoundedExpression(
+      {'op': 'literal', 'value': '1'},
+      'An unsupported expression version was accepted',
+      version: 2,
+    );
+    rejectRoundedExpression({
+      'op': 'literal',
+      'value': '1234567890123456789012345678901',
+    }, 'A decimal literal over 30 integer digits was accepted');
+    rejectRoundedExpression({
+      'op': 'literal',
+      'value': '0.1234567890123456789',
+    }, 'A decimal literal over 18 fractional digits was accepted');
+    Map<String, dynamic> deepExpression(int depth) => depth == 0
+        ? {'op': 'literal', 'value': '1'}
+        : {
+            'op': 'add',
+            'left': {'op': 'literal', 'value': '1'},
+            'right': deepExpression(depth - 1),
+          };
+    rejectRoundedExpression(
+      deepExpression(8),
+      'An expression over depth 8 was accepted',
+    );
+    Map<String, dynamic> nodeTree(int depth) => depth == 0
+        ? {'op': 'literal', 'value': '1'}
+        : {
+            'op': 'add',
+            'left': nodeTree(depth - 1),
+            'right': nodeTree(depth - 1),
+          };
+    final oversizedExpression = changed(raw);
+    final oversizedRounded =
+        (oversizedExpression['fields'] as List).singleWhere(
+      (field) => (field as Map)['name'] == 'rounded',
+    ) as Map<String, dynamic>;
+    (oversizedRounded['calculation'] as Map)['expression'] = nodeTree(6);
+    checkThrows(
+      () => DocTypeDefinition.fromJson(oversizedExpression),
+      'An expression with more than 64 nodes was accepted',
+    );
+    final oversizedIntermediate = changed(raw);
+    final intermediateRounded =
+        (oversizedIntermediate['fields'] as List).singleWhere(
+      (field) => (field as Map)['name'] == 'rounded',
+    ) as Map<String, dynamic>;
+    (intermediateRounded['calculation'] as Map)['expression'] = {
+      'op': 'multiply',
+      'left': {'op': 'field', 'name': 'amount'},
+      'right': {'op': 'literal', 'value': '10000000000'},
+    };
+    final intermediateDefinition = DocTypeDefinition.fromJson(
+      oversizedIntermediate,
+    );
+    var rejectedIntermediate = false;
+    try {
+      intermediateDefinition.calculateValues({
+        'name': 'Large intermediate',
+        'amount': 1e250,
+        'enabled': true,
+        'items': [],
+      });
+    } on ContractError catch (error) {
+      rejectedIntermediate = error.code == 'INVALID_CALCULATION' &&
+          error.details.contains('intermediate exceeds');
+    }
+    check(
+      rejectedIntermediate,
+      'A normalized rational intermediate over 256 digits was not rejected by its bound',
+    );
+  });
+
+  test('Expressions reject bindings to read-protected fields', () {
+    final template = (extensionBundleJson()['docTypes'] as List).single
+        as Map<String, dynamic>;
+    Map<String, dynamic> base() => changed(template);
+    Map<String, dynamic> expression(Object node) => {
+          'type': 'expression',
+          'version': 1,
+          'expression': node,
+          'rounding': 'reject',
+        };
+    Map<String, dynamic> numericField(
+      String name, {
+      Map<String, dynamic>? calculation,
+      String? readPermission,
+    }) =>
+        {
+          'name': name,
+          'type': 'decimal',
+          'required': true,
+          'precision': 2,
+          'readOnly': calculation != null,
+          'label': name,
+          'labelKey': 'extension.com_example_assets.asset.calculation_field',
+          if (readPermission != null) 'readPermission': readPermission,
+          if (calculation != null) 'calculation': calculation,
+        };
+    void rejects(Map<String, dynamic> raw, String message) {
+      try {
+        DocTypeDefinition.fromJson(raw);
+      } on ContractError catch (error) {
+        check(
+          error.code == 'INVALID_CALCULATION',
+          '$message: wrong error ${error.code}',
+        );
+        return;
+      }
+      throw StateError(message);
+    }
+
+    Map<String, dynamic> tableField({
+      String? tableReadPermission,
+      String? valueReadPermission,
+      Map<String, dynamic>? childCalculation,
+    }) =>
+        {
+          'name': 'items',
+          'type': 'table',
+          'required': true,
+          'label': 'Items',
+          'labelKey': 'extension.com_example_assets.asset.items',
+          if (tableReadPermission != null)
+            'readPermission': tableReadPermission,
+          'childDocType': {
+            'name': 'ExpressionItem',
+            'label': 'Expression item',
+            'labelKey': 'extension.com_example_assets.asset.expression_item',
+            'fields': [
+              numericField('amount', readPermission: valueReadPermission),
+              if (childCalculation != null)
+                numericField('childTotal', calculation: childCalculation),
+            ],
+          },
+        };
+    Map<String, dynamic> parentAggregate() => numericField(
+          'total',
+          calculation: expression({
+            'op': 'sum',
+            'rowsField': 'items',
+            'value': {'op': 'field', 'name': 'amount'},
+          }),
+        );
+
+    final topLevel = base();
+    (topLevel['fields'] as List)
+      ..add(
+        numericField(
+          'secretAmount',
+          readPermission: 'extension.com_example_assets.asset.secret_read',
+        ),
+      )
+      ..add(
+        numericField(
+          'derived',
+          calculation: expression({'op': 'field', 'name': 'secretAmount'}),
+        ),
+      );
+    rejects(topLevel, 'A top-level expression bound to a protected field');
+
+    final childExpression = base();
+    (childExpression['fields'] as List).add(
+      tableField(
+        valueReadPermission:
+            'extension.com_example_assets.asset.child_amount_read',
+        childCalculation: expression({'op': 'field', 'name': 'amount'}),
+      ),
+    );
+    try {
+      DocTypeDefinition.fromJson(childExpression);
+      throw StateError('A child field declared a separate read permission');
+    } on ContractError catch (error) {
+      check(
+        error.code == 'INVALID_CHILD_DOCTYPE',
+        'Child field permissions must be rejected by the existing inherited access boundary',
+      );
+    }
+
+    final protectedTable = base();
+    (protectedTable['fields'] as List)
+      ..add(
+        tableField(
+          tableReadPermission: 'extension.com_example_assets.asset.items_read',
+        ),
+      )
+      ..add(parentAggregate());
+    rejects(protectedTable, 'An aggregate bound to a protected child table');
+
+    final protectedLegacySum = base();
+    (protectedLegacySum['fields'] as List)
+      ..add(
+        tableField(
+          tableReadPermission: 'extension.com_example_assets.asset.items_read',
+        ),
+      )
+      ..add(numericField('legacyTotal', calculation: {
+        'type': 'sum',
+        'rowsField': 'items',
+        'valueField': 'amount',
+      }))
+      ..add(
+        numericField(
+          'expressionFromLegacyTotal',
+          calculation: expression({'op': 'field', 'name': 'legacyTotal'}),
+        ),
+      );
+    rejects(
+      protectedLegacySum,
+      'An expression bound to a legacy sum sourced from a protected table',
+    );
+
+    final chained = base();
+    (chained['fields'] as List)
+      ..add(
+        numericField(
+          'protectedIntermediate',
+          readPermission:
+              'extension.com_example_assets.asset.intermediate_read',
+          calculation: expression({'op': 'literal', 'value': '3'}),
+        ),
+      )
+      ..add(
+        numericField(
+          'derivedFromIntermediate',
+          calculation: expression({
+            'op': 'field',
+            'name': 'protectedIntermediate',
+          }),
+        ),
+      );
+    rejects(
+      chained,
+      'A chained expression bound to a protected calculated field',
+    );
+  });
+
+  test('Calculation work is bounded across fields and rows per record', () {
+    final raw = changed(
+      (extensionBundleJson()['docTypes'] as List).single
+          as Map<String, dynamic>,
+    );
+    Map<String, dynamic> zeroTree(int depth) => depth == 0
+        ? {'op': 'literal', 'value': '0'}
+        : {
+            'op': 'add',
+            'left': zeroTree(depth - 1),
+            'right': zeroTree(depth - 1),
+          };
+    final fields = raw['fields'] as List;
+    final formFields =
+        (raw['ui'] as Map<String, dynamic>)['formFields'] as List;
+    final payload = <String, dynamic>{'name': 'Calculation work budget'};
+    for (var index = 0; index < 62; index++) {
+      final tableName = 'workTable$index';
+      fields.add({
+        'name': tableName,
+        'type': 'table',
+        'required': true,
+        'label': 'Work table $index',
+        'labelKey': 'extension.com_example_assets.asset.work_table_$index',
+        'childDocType': {
+          'name': 'WorkChild$index',
+          'label': 'Work child $index',
+          'labelKey': 'extension.com_example_assets.asset.work_child_$index',
+          'fields': [
+            {
+              'name': 'computed',
+              'type': 'decimal',
+              'required': true,
+              'precision': 0,
+              'readOnly': true,
+              'label': 'Computed',
+              'labelKey': 'extension.com_example_assets.asset.work_computed',
+              'calculation': {
+                'type': 'expression',
+                'version': 1,
+                'rounding': 'reject',
+                'expression': zeroTree(5),
+              },
+            },
+          ],
+        },
+      });
+      formFields.add(tableName);
+      payload[tableName] = List.generate(500, (_) => <String, dynamic>{});
+    }
+    final definition = DocTypeDefinition.fromJson(raw);
+    var rejectedByBudget = false;
+    try {
+      definition.calculateValues(payload);
+    } on ContractError catch (error) {
+      rejectedByBudget = error.code == 'INVALID_CALCULATION';
+    }
+    check(
+      rejectedByBudget,
+      'A record exceeding 2,000,000 calculation nodes/row visits was not rejected as INVALID_CALCULATION',
     );
   });
 
@@ -1418,8 +2320,10 @@ void main() {
 
     final invalidBlock = changed(source);
     (((invalidBlock['printFormats'] as List).single
-            as Map<String, dynamic>)['blocks']
-        as List)[0] = {'type': 'html', 'source': '<script/>'};
+        as Map<String, dynamic>)['blocks'] as List)[0] = {
+      'type': 'html',
+      'source': '<script/>',
+    };
     checkThrows(
       () => ExtensionBundle.fromJson(invalidBlock),
       'An executable print block was accepted',
@@ -1527,202 +2431,216 @@ void main() {
     check(previousField['precision'] == 4, 'Previous precision was mutated');
   });
 
-  test('Field type matrix validates nulls, boundaries, and timezone strings',
-      () {
-    Map<String, dynamic> field(String name, String type,
-            {bool required = false, Map<String, dynamic>? extra}) =>
-        {
-          'name': name,
-          'type': type,
-          'required': required,
-          'label': name,
-          'labelKey': 'extension.example.fields.${name.toLowerCase()}',
-          ...?extra,
-        };
+  test(
+    'Field type matrix validates nulls, boundaries, and timezone strings',
+    () {
+      Map<String, dynamic> field(
+        String name,
+        String type, {
+        bool required = false,
+        Map<String, dynamic>? extra,
+      }) =>
+          {
+            'name': name,
+            'type': type,
+            'required': required,
+            'label': name,
+            'labelKey': 'extension.example.fields.${name.toLowerCase()}',
+            ...?extra,
+          };
 
-    final cases = <({Map<String, dynamic> metadata, Object value})>[
-      (metadata: field('title', 'text'), value: 'Asset'),
-      (metadata: field('notes', 'long_text'), value: 'Several lines\nfollow'),
-      (metadata: field('quantity', 'integer'), value: 0),
-      (
-        metadata: field('amount', 'decimal', extra: {'precision': 9}),
-        value: 0.123456789,
-      ),
-      (metadata: field('enabled', 'boolean'), value: false),
-      (metadata: field('dueDate', 'date'), value: '2024-02-29'),
-      (
-        metadata: field('occurredAt', 'datetime'),
-        value: '2026-11-28T12:15:00+05:30',
-      ),
-      (
-        metadata: field('status', 'enum', extra: {
-          'enumValues': ['active'],
-          'enumLabels': {
-            'active': {
-              'label': 'Active',
-              'labelKey': 'extension.example.fields.status.active',
+      final cases = <({Map<String, dynamic> metadata, Object value})>[
+        (metadata: field('title', 'text'), value: 'Asset'),
+        (metadata: field('notes', 'long_text'), value: 'Several lines\nfollow'),
+        (metadata: field('quantity', 'integer'), value: 0),
+        (
+          metadata: field('amount', 'decimal', extra: {'precision': 9}),
+          value: 0.123456789,
+        ),
+        (metadata: field('enabled', 'boolean'), value: false),
+        (metadata: field('dueDate', 'date'), value: '2024-02-29'),
+        (
+          metadata: field('occurredAt', 'datetime'),
+          value: '2026-11-28T12:15:00+05:30',
+        ),
+        (
+          metadata: field(
+            'status',
+            'enum',
+            extra: {
+              'enumValues': ['active'],
+              'enumLabels': {
+                'active': {
+                  'label': 'Active',
+                  'labelKey': 'extension.example.fields.status.active',
+                },
+              },
             },
-          },
-        }),
-        value: 'active',
-      ),
-      (
-        metadata: field('directory', 'reference', extra: {
-          'referenceTo': 'Directory',
-        }),
-        value: 'directory-record-1',
-      ),
-      (
-        metadata: field('lines', 'table'),
-        value: [
-          {'item': 'A-1', 'count': 2},
-        ]
-      ),
-    ];
-    for (final entry in cases) {
-      final definition = FieldDefinition.fromJson(entry.metadata);
+          ),
+          value: 'active',
+        ),
+        (
+          metadata: field(
+            'directory',
+            'reference',
+            extra: {'referenceTo': 'Directory'},
+          ),
+          value: 'directory-record-1',
+        ),
+        (
+          metadata: field('lines', 'table'),
+          value: [
+            {'item': 'A-1', 'count': 2},
+          ],
+        ),
+      ];
+      for (final entry in cases) {
+        final definition = FieldDefinition.fromJson(entry.metadata);
+        check(
+          definition.validate(entry.value) == null,
+          'Valid ${definition.type} value was rejected',
+        );
+        check(
+          definition.validate(null) == null,
+          'Optional ${definition.type} did not accept null',
+        );
+      }
+
+      final requiredFlag = FieldDefinition.fromJson(
+        field('requiredFlag', 'boolean', required: true),
+      );
+      final flag = FieldDefinition.fromJson(field('flag', 'boolean'));
       check(
-        definition.validate(entry.value) == null,
-        'Valid ${definition.type} value was rejected',
+        requiredFlag.validate(null) == 'REQUIRED' &&
+            flag.validate(null) == null &&
+            flag.validate(false) == null,
+        'Boolean null and false were not distinguished',
+      );
+      final scaleZero = FieldDefinition.fromJson(
+        field('wholeDecimal', 'decimal', extra: {'precision': 0}),
+      );
+      final scaleNine = FieldDefinition.fromJson(
+        field('fineDecimal', 'decimal', extra: {'precision': 9}),
       );
       check(
-        definition.validate(null) == null,
-        'Optional ${definition.type} did not accept null',
+        scaleZero.validate(12) == null &&
+            scaleZero.validate(12.1) == 'INVALID_PRECISION' &&
+            scaleNine.validate(0.123456789) == null &&
+            scaleNine.validate(0.1234567891) == 'INVALID_PRECISION',
+        'Decimal scale boundaries were rounded or accepted incorrectly',
       );
-    }
+      check(
+        FieldDefinition.fromJson(
+              field('legacyDecimal', 'decimal'),
+            ).validate(1.23456789) ==
+            null,
+        'Legacy decimal metadata without precision was rejected',
+      );
 
-    final requiredFlag = FieldDefinition.fromJson(
-      field('requiredFlag', 'boolean', required: true),
-    );
-    final flag = FieldDefinition.fromJson(field('flag', 'boolean'));
-    check(
-      requiredFlag.validate(null) == 'REQUIRED' &&
-          flag.validate(null) == null &&
-          flag.validate(false) == null,
-      'Boolean null and false were not distinguished',
-    );
-    final scaleZero = FieldDefinition.fromJson(
-      field('wholeDecimal', 'decimal', extra: {'precision': 0}),
-    );
-    final scaleNine = FieldDefinition.fromJson(
-      field('fineDecimal', 'decimal', extra: {'precision': 9}),
-    );
-    check(
-      scaleZero.validate(12) == null &&
-          scaleZero.validate(12.1) == 'INVALID_PRECISION' &&
-          scaleNine.validate(0.123456789) == null &&
-          scaleNine.validate(0.1234567891) == 'INVALID_PRECISION',
-      'Decimal scale boundaries were rounded or accepted incorrectly',
-    );
-    check(
-      FieldDefinition.fromJson(field('legacyDecimal', 'decimal'))
-              .validate(1.23456789) ==
-          null,
-      'Legacy decimal metadata without precision was rejected',
-    );
+      final date = FieldDefinition.fromJson(field('date', 'date'));
+      final datetime = FieldDefinition.fromJson(field('datetime', 'datetime'));
+      check(
+        date.validate('2023-02-29') == 'INVALID_DATE' &&
+            date.validate('2024-02-29') == null &&
+            datetime.validate('2026-11-28T12:15:00Z') == null &&
+            datetime.validate('2026-11-28T12:15:00-04:00') == null &&
+            datetime.validate('2026-11-28T12:15:00') == 'INVALID_DATETIME',
+        'Date/calendar or explicit timezone validation failed',
+      );
+      checkThrows(
+        () => FieldDefinition.fromJson(field('unknown', 'currency')),
+        'An unknown field type was accepted',
+      );
+      checkThrows(
+        () => FieldDefinition.fromJson(
+          field('badScale', 'decimal', extra: {'precision': 10}),
+        ),
+        'An out-of-range decimal scale was accepted',
+      );
+      checkThrows(
+        () => FieldDefinition.fromJson(
+          field('badDefault', 'date', extra: {'default': '2023-02-29'}),
+        ),
+        'An invalid date default was accepted',
+      );
 
-    final date = FieldDefinition.fromJson(field('date', 'date'));
-    final datetime = FieldDefinition.fromJson(field('datetime', 'datetime'));
-    check(
-      date.validate('2023-02-29') == 'INVALID_DATE' &&
-          date.validate('2024-02-29') == null &&
-          datetime.validate('2026-11-28T12:15:00Z') == null &&
-          datetime.validate('2026-11-28T12:15:00-04:00') == null &&
-          datetime.validate('2026-11-28T12:15:00') == 'INVALID_DATETIME',
-      'Date/calendar or explicit timezone validation failed',
-    );
-    checkThrows(
-      () => FieldDefinition.fromJson(field('unknown', 'currency')),
-      'An unknown field type was accepted',
-    );
-    checkThrows(
-      () => FieldDefinition.fromJson(
-        field('badScale', 'decimal', extra: {'precision': 10}),
-      ),
-      'An out-of-range decimal scale was accepted',
-    );
-    checkThrows(
-      () => FieldDefinition.fromJson(field('badDefault', 'date', extra: {
-        'default': '2023-02-29',
-      })),
-      'An invalid date default was accepted',
-    );
-
-    final rawType = (extensionBundleJson()['docTypes'] as List).single
-        as Map<String, dynamic>;
-    (rawType['fields'] as List).add({
-      'name': 'optionalFlag',
-      'type': 'boolean',
-      'required': false,
-      'default': true,
-      'label': 'Optional flag',
-      'labelKey': 'extension.com_example_assets.asset.optional_flag',
-    });
-    final docType = DocTypeDefinition.fromJson(rawType);
-    final defaulted = docType.applyDefaults({'name': 'Asset'});
-    final explicitlyNull = docType.applyDefaults({
-      'name': 'Asset',
-      'optionalFlag': null,
-    });
-    check(
-      defaulted['optionalFlag'] == true &&
-          explicitlyNull.containsKey('optionalFlag') &&
-          explicitlyNull['optionalFlag'] == null &&
-          docType.validatePayload(explicitlyNull).isEmpty,
-      'Defaults replaced explicit null or optional null failed validation',
-    );
-  });
+      final rawType = (extensionBundleJson()['docTypes'] as List).single
+          as Map<String, dynamic>;
+      (rawType['fields'] as List).add({
+        'name': 'optionalFlag',
+        'type': 'boolean',
+        'required': false,
+        'default': true,
+        'label': 'Optional flag',
+        'labelKey': 'extension.com_example_assets.asset.optional_flag',
+      });
+      final docType = DocTypeDefinition.fromJson(rawType);
+      final defaulted = docType.applyDefaults({'name': 'Asset'});
+      final explicitlyNull = docType.applyDefaults({
+        'name': 'Asset',
+        'optionalFlag': null,
+      });
+      check(
+        defaulted['optionalFlag'] == true &&
+            explicitlyNull.containsKey('optionalFlag') &&
+            explicitlyNull['optionalFlag'] == null &&
+            docType.validatePayload(explicitlyNull).isEmpty,
+        'Defaults replaced explicit null or optional null failed validation',
+      );
+    },
+  );
 
   test(
-      'Hierarchy metadata requires an optional self-reference and bounded depth',
-      () {
-    final raw = (extensionBundleJson()['docTypes'] as List).single
-        as Map<String, dynamic>;
-    (raw['fields'] as List).add({
-      'name': 'parent',
-      'type': 'reference',
-      'referenceTo': 'Asset',
-      'required': false,
-      'label': 'Parent',
-      'labelKey': 'extension.com_example_assets.asset.parent',
-    });
-    raw['hierarchy'] = {'parentField': 'parent', 'maxDepth': 4};
-    final definition = DocTypeDefinition.fromJson(raw);
-    check(
-      definition.hierarchy?.parentField == 'parent' &&
-          definition.hierarchy?.maxDepth == 4,
-      'A valid self-reference hierarchy was not preserved',
-    );
+    'Hierarchy metadata requires an optional self-reference and bounded depth',
+    () {
+      final raw = (extensionBundleJson()['docTypes'] as List).single
+          as Map<String, dynamic>;
+      (raw['fields'] as List).add({
+        'name': 'parent',
+        'type': 'reference',
+        'referenceTo': 'Asset',
+        'required': false,
+        'label': 'Parent',
+        'labelKey': 'extension.com_example_assets.asset.parent',
+      });
+      raw['hierarchy'] = {'parentField': 'parent', 'maxDepth': 4};
+      final definition = DocTypeDefinition.fromJson(raw);
+      check(
+        definition.hierarchy?.parentField == 'parent' &&
+            definition.hierarchy?.maxDepth == 4,
+        'A valid self-reference hierarchy was not preserved',
+      );
 
-    final missing = Map<String, dynamic>.from(raw)
-      ..['hierarchy'] = {'parentField': 'unknown', 'maxDepth': 4};
-    checkThrows(
-      () => DocTypeDefinition.fromJson(missing),
-      'An undeclared hierarchy parent field was accepted',
-    );
-    final foreign = Map<String, dynamic>.from(raw)
-      ..['fields'] = [
-        ...(raw['fields'] as List).take(1),
-        {
-          'name': 'parent',
-          'type': 'reference',
-          'referenceTo': 'OtherType',
-          'required': false,
-          'label': 'Parent',
-          'labelKey': 'extension.com_example_assets.asset.parent',
-        },
-      ];
-    checkThrows(
-      () => DocTypeDefinition.fromJson(foreign),
-      'A hierarchy parent outside its DocType was accepted',
-    );
-    final tooDeep = Map<String, dynamic>.from(raw)
-      ..['hierarchy'] = {'parentField': 'parent', 'maxDepth': 33};
-    checkThrows(
-      () => DocTypeDefinition.fromJson(tooDeep),
-      'An unbounded hierarchy depth was accepted',
-    );
-  });
+      final missing = Map<String, dynamic>.from(raw)
+        ..['hierarchy'] = {'parentField': 'unknown', 'maxDepth': 4};
+      checkThrows(
+        () => DocTypeDefinition.fromJson(missing),
+        'An undeclared hierarchy parent field was accepted',
+      );
+      final foreign = Map<String, dynamic>.from(raw)
+        ..['fields'] = [
+          ...(raw['fields'] as List).take(1),
+          {
+            'name': 'parent',
+            'type': 'reference',
+            'referenceTo': 'OtherType',
+            'required': false,
+            'label': 'Parent',
+            'labelKey': 'extension.com_example_assets.asset.parent',
+          },
+        ];
+      checkThrows(
+        () => DocTypeDefinition.fromJson(foreign),
+        'A hierarchy parent outside its DocType was accepted',
+      );
+      final tooDeep = Map<String, dynamic>.from(raw)
+        ..['hierarchy'] = {'parentField': 'parent', 'maxDepth': 33};
+      checkThrows(
+        () => DocTypeDefinition.fromJson(tooDeep),
+        'An unbounded hierarchy depth was accepted',
+      );
+    },
+  );
 
   test('Contextual defaults are bounded and resolve from an explicit clock',
       () {
@@ -1785,22 +2703,20 @@ void main() {
       'labelKey': 'extension.com_example_assets.asset.effective_date',
     });
     final definition = DocTypeDefinition.fromJson(raw);
-    final created = definition.applyDefaults(
-      {'name': 'New asset'},
-      now: DateTime(2031, 2, 3),
-    );
-    final explicitlySet = definition.applyDefaults(
-      {'name': 'New asset', 'effectiveDate': '2030-01-02'},
-      now: DateTime(2031, 2, 3),
-    );
-    final explicitlyNull = definition.applyDefaults(
-      {'name': 'New asset', 'effectiveDate': null},
-      now: DateTime(2031, 2, 3),
-    );
-    final unchanged = definition.calculateValues(
-      {'name': 'Historical asset'},
-      applyDefaults: false,
-    );
+    final created = definition.applyDefaults({
+      'name': 'New asset',
+    }, now: DateTime(2031, 2, 3));
+    final explicitlySet = definition.applyDefaults({
+      'name': 'New asset',
+      'effectiveDate': '2030-01-02',
+    }, now: DateTime(2031, 2, 3));
+    final explicitlyNull = definition.applyDefaults({
+      'name': 'New asset',
+      'effectiveDate': null,
+    }, now: DateTime(2031, 2, 3));
+    final unchanged = definition.calculateValues({
+      'name': 'Historical asset',
+    }, applyDefaults: false);
     check(
       created['effectiveDate'] == '2031-02-03' &&
           explicitlySet['effectiveDate'] == '2030-01-02' &&
@@ -1848,8 +2764,9 @@ void main() {
         'descriptionKey': 'inspection.record.approved_rate_description',
       },
     ]);
-    ((doctype['ui'] as Map<String, dynamic>)['formFields'] as List)
-        .add('relatedInspection');
+    ((doctype['ui'] as Map<String, dynamic>)['formFields'] as List).add(
+      'relatedInspection',
+    );
     ((doctype['fields'] as List).first as Map<String, dynamic>)['minLength'] =
         5;
     final priority = (doctype['fields'] as List)
@@ -1864,14 +2781,13 @@ void main() {
     modules.registerTrustedCapability(
       Capability.fromJson(loadJsonFile('$fixture/capability.json')),
     );
-    final englishCatalog = loadJsonFile(
-      '$fixture/localization/en.inspection.json',
-    )
-      ..['inspection.record.related_inspection'] = 'Related inspection'
-      ..['inspection.record.tax_rate'] = 'Tax rate'
-      ..['inspection.record.approved_rate'] = 'Approved rate'
-      ..['inspection.record.approved_rate_description'] =
-          'Host managed approved rate.';
+    final englishCatalog =
+        loadJsonFile('$fixture/localization/en.inspection.json')
+          ..['inspection.record.related_inspection'] = 'Related inspection'
+          ..['inspection.record.tax_rate'] = 'Tax rate'
+          ..['inspection.record.approved_rate'] = 'Approved rate'
+          ..['inspection.record.approved_rate_description'] =
+              'Host managed approved rate.';
     DeclarativeModuleInstaller(
       modules: modules,
       docTypes: docTypes,
@@ -2111,78 +3027,109 @@ void main() {
     );
   });
 
-  test('Generic extension record commands have a strict offline wire shape',
-      () {
-    final create = ExtensionRecordCommand.create(
-      commandId: uuid(901),
-      tenantId: 'tenant',
-      companyId: 'company',
-      branchId: 'branch',
-      recordId: 'asset-1',
-      actorId: 'actor',
-      deviceId: 'device',
-      moduleId: 'com.example.assets',
-      moduleVersion: '0.1.0',
-      docType: 'Asset',
-      schemaVersion: 1,
-      values: {'name': 'Keyboard'},
+  test('Host rejects expression v1 before record calculation or mutation', () {
+    const fixture = '../../fixtures/inspection';
+    final modules = ModuleRegistry();
+    final docTypes = DocTypeRegistry();
+    final english = EnglishCatalog();
+    final doctype = loadJsonFile('$fixture/doctype.json');
+    final inspectionDate = (doctype['fields'] as List)
+        .cast<Map<String, dynamic>>()
+        .singleWhere((field) => field['name'] == 'inspectionDate');
+    inspectionDate
+      ..['type'] = 'decimal'
+      ..['precision'] = 2
+      ..['readOnly'] = true
+      ..['calculation'] = {
+        'type': 'expression',
+        'version': 1,
+        'rounding': 'reject',
+        'expression': {'op': 'literal', 'value': '1.25'},
+      };
+    modules.registerTrustedCapability(
+      Capability.fromJson(loadJsonFile('$fixture/capability.json')),
     );
+    DeclarativeModuleInstaller(
+      modules: modules,
+      docTypes: docTypes,
+      english: english,
+    ).install(
+      manifestJson: loadJsonFile('$fixture/manifest.json'),
+      docTypeJsons: [doctype],
+      englishCatalog: loadJsonFile('$fixture/localization/en.inspection.json'),
+    );
+    final host = InMemoryHost(modules: modules, docTypes: docTypes)
+      ..registerTrustedCreateBinding(
+        const TrustedCommandBinding(
+          'inspection.create',
+          1,
+          'EquipmentInspection',
+        ),
+      );
+    final raw = loadJsonFile('$fixture/create_command.json');
+    final command = CommandEnvelope.fromJson(raw);
+    final principal = Principal(
+      tenantId: command.tenantId,
+      actorId: command.actorId,
+      deviceId: command.deviceId,
+      companyIds: {command.companyId},
+      branchIds: {command.branchId},
+      permissions: {'inspection.create'},
+    );
+    final before = [
+      host.recordCount,
+      host.acceptedCommandCount,
+      host.auditCount,
+      host.outboxCount,
+    ];
+    final receipt = host.execute(command, principal);
+    final after = [
+      host.recordCount,
+      host.acceptedCommandCount,
+      host.auditCount,
+      host.outboxCount,
+    ];
     check(
-      create.operation == 'create' &&
-          create.envelope.type == ExtensionRecordCommand.createType &&
-          create.envelope.expectedRevision == null &&
-          create.moduleId == 'com.example.assets' &&
-          create.values['name'] == 'Keyboard',
-      'Generic create command did not preserve the extension record identity',
+      receipt.status == 'REJECTED' &&
+          receipt.reasonCode == 'INVALID_CALCULATION' &&
+          before.toString() == after.toString(),
+      'Host executed expression v1 or changed state before rejecting it',
     );
+  });
 
-    final update = ExtensionRecordCommand.update(
-      commandId: uuid(902),
-      tenantId: 'tenant',
-      companyId: 'company',
-      branchId: 'branch',
-      recordId: 'asset-1',
-      expectedRevision: 3,
-      actorId: 'actor',
-      deviceId: 'device',
-      moduleId: 'com.example.assets',
-      moduleVersion: '0.1.0',
-      docType: 'Asset',
-      schemaVersion: 1,
-      values: {'name': 'Mouse'},
-    );
-    check(
-      update.operation == 'update' && update.envelope.expectedRevision == 3,
-      'Generic update command lost its optimistic revision',
-    );
-    final deletion = ExtensionRecordCommand.delete(
-      commandId: uuid(904),
-      tenantId: 'tenant',
-      companyId: 'company',
-      branchId: 'branch',
-      recordId: 'asset-1',
-      expectedRevision: 3,
-      actorId: 'actor',
-      deviceId: 'device',
-      moduleId: 'com.example.assets',
-      moduleVersion: '0.1.0',
-      docType: 'Asset',
-      schemaVersion: 1,
-    );
-    check(
-      deletion.operation == 'delete' &&
-          deletion.envelope.expectedRevision == 3 &&
-          deletion.values.isEmpty,
-      'Generic delete command carries only its record identity and revision',
-    );
-    checkThrows(
-      () => ExtensionRecordCommand.update(
-        commandId: uuid(903),
+  test(
+    'Generic extension record commands have a strict offline wire shape',
+    () {
+      final create = ExtensionRecordCommand.create(
+        commandId: uuid(901),
         tenantId: 'tenant',
         companyId: 'company',
         branchId: 'branch',
         recordId: 'asset-1',
-        expectedRevision: 0,
+        actorId: 'actor',
+        deviceId: 'device',
+        moduleId: 'com.example.assets',
+        moduleVersion: '0.1.0',
+        docType: 'Asset',
+        schemaVersion: 1,
+        values: {'name': 'Keyboard'},
+      );
+      check(
+        create.operation == 'create' &&
+            create.envelope.type == ExtensionRecordCommand.createType &&
+            create.envelope.expectedRevision == null &&
+            create.moduleId == 'com.example.assets' &&
+            create.values['name'] == 'Keyboard',
+        'Generic create command did not preserve the extension record identity',
+      );
+
+      final update = ExtensionRecordCommand.update(
+        commandId: uuid(902),
+        tenantId: 'tenant',
+        companyId: 'company',
+        branchId: 'branch',
+        recordId: 'asset-1',
+        expectedRevision: 3,
         actorId: 'actor',
         deviceId: 'device',
         moduleId: 'com.example.assets',
@@ -2190,34 +3137,77 @@ void main() {
         docType: 'Asset',
         schemaVersion: 1,
         values: {'name': 'Mouse'},
-      ),
-      'Generic updates accepted a missing or zero revision',
-    );
+      );
+      check(
+        update.operation == 'update' && update.envelope.expectedRevision == 3,
+        'Generic update command lost its optimistic revision',
+      );
+      final deletion = ExtensionRecordCommand.delete(
+        commandId: uuid(904),
+        tenantId: 'tenant',
+        companyId: 'company',
+        branchId: 'branch',
+        recordId: 'asset-1',
+        expectedRevision: 3,
+        actorId: 'actor',
+        deviceId: 'device',
+        moduleId: 'com.example.assets',
+        moduleVersion: '0.1.0',
+        docType: 'Asset',
+        schemaVersion: 1,
+      );
+      check(
+        deletion.operation == 'delete' &&
+            deletion.envelope.expectedRevision == 3 &&
+            deletion.values.isEmpty,
+        'Generic delete command carries only its record identity and revision',
+      );
+      checkThrows(
+        () => ExtensionRecordCommand.update(
+          commandId: uuid(903),
+          tenantId: 'tenant',
+          companyId: 'company',
+          branchId: 'branch',
+          recordId: 'asset-1',
+          expectedRevision: 0,
+          actorId: 'actor',
+          deviceId: 'device',
+          moduleId: 'com.example.assets',
+          moduleVersion: '0.1.0',
+          docType: 'Asset',
+          schemaVersion: 1,
+          values: {'name': 'Mouse'},
+        ),
+        'Generic updates accepted a missing or zero revision',
+      );
 
-    final injected = changed(create.envelope.original);
-    (injected['payload'] as Map<String, dynamic>)['permission'] =
-        'system.admin';
-    checkThrows(
-      () => ExtensionRecordCommand.fromEnvelope(
-        CommandEnvelope.fromJson(injected),
-      ),
-      'Client supplied authority fields were accepted in a record command',
-    );
+      final injected = changed(create.envelope.original);
+      (injected['payload'] as Map<String, dynamic>)['permission'] =
+          'system.admin';
+      checkThrows(
+        () => ExtensionRecordCommand.fromEnvelope(
+          CommandEnvelope.fromJson(injected),
+        ),
+        'Client supplied authority fields were accepted in a record command',
+      );
 
-    final unsupportedVersion = changed(create.envelope.original);
-    unsupportedVersion['typeVersion'] = 2;
-    checkThrows(
-      () => ExtensionRecordCommand.fromEnvelope(
-        CommandEnvelope.fromJson(unsupportedVersion),
-      ),
-      'An unsupported generic record command version was accepted',
-    );
-  });
+      final unsupportedVersion = changed(create.envelope.original);
+      unsupportedVersion['typeVersion'] = 2;
+      checkThrows(
+        () => ExtensionRecordCommand.fromEnvelope(
+          CommandEnvelope.fromJson(unsupportedVersion),
+        ),
+        'An unsupported generic record command version was accepted',
+      );
+    },
+  );
 
   test('V1.2 fixture bootstraps an operational module', () {
     final p = fresh();
-    check(p.modules.installedIds.single == 'com.ventio.maintenance',
-        'Module missing');
+    check(
+      p.modules.installedIds.single == 'com.ventio.maintenance',
+      'Module missing',
+    );
     check(p.docTypes.get('MaintenanceRequest') != null, 'DocType missing');
   });
   test('Dynamic layouts retain order and keep required fields visible', () {
@@ -2277,16 +3267,17 @@ void main() {
     );
   });
   test('DocType and field identifiers are validated by Core metadata', () {
-    final invalidDocType =
-        loadJsonFile('$root/examples/maintenance_doctype.json')
-          ..['name'] = 'Invalid DocType';
+    final invalidDocType = loadJsonFile(
+      '$root/examples/maintenance_doctype.json',
+    )..['name'] = 'Invalid DocType';
     checkThrows(
       () => DocTypeDefinition.fromJson(invalidDocType),
       'Core accepted an invalid DocType identifier',
     );
 
-    final invalidField =
-        loadJsonFile('$root/examples/maintenance_doctype.json');
+    final invalidField = loadJsonFile(
+      '$root/examples/maintenance_doctype.json',
+    );
     (invalidField['fields'] as List).first['name'] = 'InvalidField';
     checkThrows(
       () => DocTypeDefinition.fromJson(invalidField),
@@ -2358,9 +3349,9 @@ void main() {
       'A template or executable expression was accepted as a series prefix',
     );
 
-    final writableField =
-        loadJsonFile('$root/examples/maintenance_doctype.json')
-          ..['naming'] = valid['naming'];
+    final writableField = loadJsonFile(
+      '$root/examples/maintenance_doctype.json',
+    )..['naming'] = valid['naming'];
     (writableField['fields'] as List).add({
       ...(valid['fields'] as List).last as Map<String, dynamic>,
       'readOnly': false,
@@ -2371,58 +3362,65 @@ void main() {
       'A client-writable field was accepted as the official document number',
     );
   });
-  test('DocTypes default operations and can restrict their declared surface',
-      () {
-    final json = loadJsonFile('$root/examples/maintenance_doctype.json');
-    final legacy = DocTypeDefinition.fromJson(json);
-    check(
-      legacy.operations.join(',') == 'read,create,update',
-      'Legacy operation defaults changed',
-    );
+  test(
+    'DocTypes default operations and can restrict their declared surface',
+    () {
+      final json = loadJsonFile('$root/examples/maintenance_doctype.json');
+      final legacy = DocTypeDefinition.fromJson(json);
+      check(
+        legacy.operations.join(',') == 'read,create,update',
+        'Legacy operation defaults changed',
+      );
 
-    json['operations'] = ['read'];
-    json['permissions'] = {'read': 'maintenance.read'};
-    final readOnly = DocTypeDefinition.fromJson(json);
-    check(
-      readOnly.operations.single == 'read' && readOnly.permissions.length == 1,
-      'Read-only operation declaration was not retained',
-    );
+      json['operations'] = ['read'];
+      json['permissions'] = {'read': 'maintenance.read'};
+      final readOnly = DocTypeDefinition.fromJson(json);
+      check(
+        readOnly.operations.single == 'read' &&
+            readOnly.permissions.length == 1,
+        'Read-only operation declaration was not retained',
+      );
 
-    json['operations'] = ['read', 'delete'];
-    json['permissions'] = {
-      'read': 'maintenance.read',
-      'delete': 'maintenance.delete',
-    };
-    final deletable = DocTypeDefinition.fromJson(json);
-    check(
-      deletable.operations.join(',') == 'read,delete',
-      'A declared safe-delete operation was not retained',
-    );
+      json['operations'] = ['read', 'delete'];
+      json['permissions'] = {
+        'read': 'maintenance.read',
+        'delete': 'maintenance.delete',
+      };
+      final deletable = DocTypeDefinition.fromJson(json);
+      check(
+        deletable.operations.join(',') == 'read,delete',
+        'A declared safe-delete operation was not retained',
+      );
 
-    json['operations'] = ['read'];
-    json['permissions'] = {
-      'read': 'maintenance.read',
-      'create': 'maintenance.create',
-    };
-    checkThrows(
-      () => DocTypeDefinition.fromJson(json),
-      'Undeclared permission key was accepted',
-    );
-  });
+      json['operations'] = ['read'];
+      json['permissions'] = {
+        'read': 'maintenance.read',
+        'create': 'maintenance.create',
+      };
+      checkThrows(
+        () => DocTypeDefinition.fromJson(json),
+        'Undeclared permission key was accepted',
+      );
+    },
+  );
   test('English is built in without a translation module', () {
     final en = fresh().english;
-    check(en.text('maintenance.module.name') == 'Maintenance Requests',
-        'English missing');
     check(
-        en.text('maintenance.module.name', locale: 'fr') ==
-            'Maintenance Requests',
-        'Fallback failed');
+      en.text('maintenance.module.name') == 'Maintenance Requests',
+      'English missing',
+    );
+    check(
+      en.text('maintenance.module.name', locale: 'fr') ==
+          'Maintenance Requests',
+      'Fallback failed',
+    );
   });
   test('Enum metadata preserves stable label keys and English fallbacks', () {
     final json = loadJsonFile('$root/examples/maintenance_doctype.json');
     final definition = DocTypeDefinition.fromJson(json);
-    final status =
-        definition.fields.singleWhere((field) => field.name == 'status');
+    final status = definition.fields.singleWhere(
+      (field) => field.name == 'status',
+    );
     check(
       status.enumLabels['new'] == 'New' &&
           status.enumLabelKeys['new'] == 'maintenance.request.status.new',
@@ -2432,76 +3430,90 @@ void main() {
   });
   test('English catalog supports interpolation', () {
     check(
-        fresh().english.text('core.error.validation_required_field',
-                params: {'field': 'Customer Name'}) ==
-            'Required field is missing: Customer Name.',
-        'Interpolation failed');
+      fresh().english.text(
+            'core.error.validation_required_field',
+            params: {'field': 'Customer Name'},
+          ) ==
+          'Required field is missing: Customer Name.',
+      'Interpolation failed',
+    );
   });
   test('Duplicate English keys are rejected', () {
     final en = EnglishCatalog();
     en.registerCatalog({'demo.screen.title': 'Title'});
-    checkThrows(() => en.registerCatalog({'demo.screen.title': 'Other'}),
-        'Duplicate allowed');
-  });
-  test('Optional display catalogs preserve English fallbacks and placeholders',
-      () {
-    final catalog = EnglishCatalog()
-      ..registerCatalog({'demo.message.greeting': 'Hello {name}'})
-      ..registerFallback('extension.demo.item.label', 'Inventory item');
-    catalog.registerTranslationCatalog('en-XA', {
-      'demo.message.greeting': '[Hëllö {name}]',
-      'extension.demo.item.label': '[Ínvëntöry ítëm]',
-    });
-    check(
-      catalog.text('demo.message.greeting', locale: 'en-XA', params: {
-            'name': 'Sam',
-          }) ==
-          '[Hëllö Sam]',
-      'Pseudo-localized message or interpolation failed',
-    );
-    check(
-      catalog.text('demo.message.greeting', params: {'name': 'Sam'}) ==
-          'Hello Sam',
-      'English was not retained as the default',
-    );
-    check(
-      catalog.text('demo.message.greeting', locale: 'fr') == 'Hello {name}',
-      'Missing locale did not fall back to English',
-    );
-    catalog.removeTranslationCatalog('en-XA');
-    check(
-      catalog.text('extension.demo.item.label', locale: 'en-XA') ==
-          'Inventory item',
-      'Removing the optional catalog did not restore English',
-    );
-  });
-  test('Optional display catalogs reject unknown keys and changed placeholders',
-      () {
-    final catalog = EnglishCatalog()
-      ..registerCatalog({'demo.message.greeting': 'Hello {name}'});
     checkThrows(
-      () => catalog.registerTranslationCatalog('en-XA', {
-        'other.module.label': 'Unexpected',
-      }),
-      'Unknown translation key was accepted',
-    );
-    checkThrows(
-      () => catalog.registerTranslationCatalog('en-XA', {
-        'demo.message.greeting': 'Hello {person}',
-      }),
-      'Changed interpolation placeholder was accepted',
+      () => en.registerCatalog({'demo.screen.title': 'Other'}),
+      'Duplicate allowed',
     );
   });
+  test(
+    'Optional display catalogs preserve English fallbacks and placeholders',
+    () {
+      final catalog = EnglishCatalog()
+        ..registerCatalog({'demo.message.greeting': 'Hello {name}'})
+        ..registerFallback('extension.demo.item.label', 'Inventory item');
+      catalog.registerTranslationCatalog('en-XA', {
+        'demo.message.greeting': '[Hëllö {name}]',
+        'extension.demo.item.label': '[Ínvëntöry ítëm]',
+      });
+      check(
+        catalog.text(
+              'demo.message.greeting',
+              locale: 'en-XA',
+              params: {'name': 'Sam'},
+            ) ==
+            '[Hëllö Sam]',
+        'Pseudo-localized message or interpolation failed',
+      );
+      check(
+        catalog.text('demo.message.greeting', params: {'name': 'Sam'}) ==
+            'Hello Sam',
+        'English was not retained as the default',
+      );
+      check(
+        catalog.text('demo.message.greeting', locale: 'fr') == 'Hello {name}',
+        'Missing locale did not fall back to English',
+      );
+      catalog.removeTranslationCatalog('en-XA');
+      check(
+        catalog.text('extension.demo.item.label', locale: 'en-XA') ==
+            'Inventory item',
+        'Removing the optional catalog did not restore English',
+      );
+    },
+  );
+  test(
+    'Optional display catalogs reject unknown keys and changed placeholders',
+    () {
+      final catalog = EnglishCatalog()
+        ..registerCatalog({'demo.message.greeting': 'Hello {name}'});
+      checkThrows(
+        () => catalog.registerTranslationCatalog('en-XA', {
+          'other.module.label': 'Unexpected',
+        }),
+        'Unknown translation key was accepted',
+      );
+      checkThrows(
+        () => catalog.registerTranslationCatalog('en-XA', {
+          'demo.message.greeting': 'Hello {person}',
+        }),
+        'Changed interpolation placeholder was accepted',
+      );
+    },
+  );
   test('Module manifest parses V1.2 declarations', () {
     final manifest = ModuleManifest.fromJson(
-        loadJsonFile('$root/examples/maintenance_manifest.json'));
+      loadJsonFile('$root/examples/maintenance_manifest.json'),
+    );
     check(
-        manifest.commands.single.capabilityId == 'records.operational.create@1',
-        'Capability changed');
+      manifest.commands.single.capabilityId == 'records.operational.create@1',
+      'Capability changed',
+    );
     check(
-        manifest.offlineEnabled &&
-            manifest.offlineCommands.single == 'maintenance.create',
-        'Offline metadata lost');
+      manifest.offlineEnabled &&
+          manifest.offlineCommands.single == 'maintenance.create',
+      'Offline metadata lost',
+    );
   });
   test('Module and dependency IDs fail closed when invalid', () {
     final source = loadJsonFile('$root/examples/maintenance_manifest.json');
@@ -2535,14 +3547,11 @@ void main() {
       offlineCommands: valid.offlineCommands,
     );
     checkThrows(
-      () => ModuleRegistry().install(
-        manuallyConstructed,
-        [
-          DocTypeDefinition.fromJson(
-            loadJsonFile('$root/examples/maintenance_doctype.json'),
-          ),
-        ],
-      ),
+      () => ModuleRegistry().install(manuallyConstructed, [
+        DocTypeDefinition.fromJson(
+          loadJsonFile('$root/examples/maintenance_doctype.json'),
+        ),
+      ]),
       'Registry accepted an invalid manually constructed module ID',
     );
   });
@@ -2550,22 +3559,30 @@ void main() {
     final json = loadJsonFile('$root/examples/maintenance_manifest.json');
     json['manifestVersion'] = 2;
     checkThrows(
-        () => ModuleManifest.fromJson(json), 'Unsupported manifest accepted');
+      () => ModuleManifest.fromJson(json),
+      'Unsupported manifest accepted',
+    );
   });
   test('Missing command capability declaration is rejected', () {
     final json = loadJsonFile('$root/examples/maintenance_manifest.json');
     json['requiredCapabilities'] = <String>[];
     checkThrows(
-        () => ModuleManifest.fromJson(json), 'Missing capability accepted');
+      () => ModuleManifest.fromJson(json),
+      'Missing capability accepted',
+    );
   });
   test('Duplicate module installation is rejected', () {
     final p = fresh();
     final manifest = ModuleManifest.fromJson(
-        loadJsonFile('$root/examples/maintenance_manifest.json'));
+      loadJsonFile('$root/examples/maintenance_manifest.json'),
+    );
     final doc = DocTypeDefinition.fromJson(
-        loadJsonFile('$root/examples/maintenance_doctype.json'));
+      loadJsonFile('$root/examples/maintenance_doctype.json'),
+    );
     checkThrows(
-        () => p.modules.install(manifest, [doc]), 'Duplicate installed');
+      () => p.modules.install(manifest, [doc]),
+      'Duplicate installed',
+    );
   });
   test('Missing module dependency is rejected', () {
     final p = fresh();
@@ -2576,17 +3593,22 @@ void main() {
     final doc = loadJsonFile('$root/examples/maintenance_doctype.json');
     doc['moduleId'] = 'com.example.other';
     checkThrows(
-        () => p.modules.install(manifest, [DocTypeDefinition.fromJson(doc)]),
-        'Missing dependency accepted');
+      () => p.modules.install(manifest, [DocTypeDefinition.fromJson(doc)]),
+      'Missing dependency accepted',
+    );
   });
   test('Missing trusted capability is rejected', () {
     final modules = ModuleRegistry();
     final manifest = ModuleManifest.fromJson(
-        loadJsonFile('$root/examples/maintenance_manifest.json'));
+      loadJsonFile('$root/examples/maintenance_manifest.json'),
+    );
     final doc = DocTypeDefinition.fromJson(
-        loadJsonFile('$root/examples/maintenance_doctype.json'));
+      loadJsonFile('$root/examples/maintenance_doctype.json'),
+    );
     checkThrows(
-        () => modules.install(manifest, [doc]), 'Missing capability accepted');
+      () => modules.install(manifest, [doc]),
+      'Missing capability accepted',
+    );
   });
   test('Minimum platform API is enforced', () {
     check(
@@ -2595,14 +3617,21 @@ void main() {
       'The default platform API did not advance for field authorization',
     );
     final modules = ModuleRegistry(platformApiVersion: '0.0.1');
-    modules.registerTrustedCapability(Capability.fromJson(
-        loadJsonFile('$root/examples/maintenance_capability.json')));
+    modules.registerTrustedCapability(
+      Capability.fromJson(
+        loadJsonFile('$root/examples/maintenance_capability.json'),
+      ),
+    );
     final manifest = ModuleManifest.fromJson(
-        loadJsonFile('$root/examples/maintenance_manifest.json'));
+      loadJsonFile('$root/examples/maintenance_manifest.json'),
+    );
     final doc = DocTypeDefinition.fromJson(
-        loadJsonFile('$root/examples/maintenance_doctype.json'));
-    checkThrows(() => modules.install(manifest, [doc]),
-        'Incompatible platform accepted');
+      loadJsonFile('$root/examples/maintenance_doctype.json'),
+    );
+    checkThrows(
+      () => modules.install(manifest, [doc]),
+      'Incompatible platform accepted',
+    );
   });
   test('Pure Dart Host accepts valid maintenance creation', () {
     final p = fresh();
@@ -2610,10 +3639,11 @@ void main() {
     check(receipt.accepted, 'Create was not accepted');
     check(receipt.hostRevision == 1, 'Revision missing');
     check(
-        p.host.recordCount == 1 &&
-            p.host.auditCount == 1 &&
-            p.host.outboxCount == 1,
-        'Effects missing');
+      p.host.recordCount == 1 &&
+          p.host.auditCount == 1 &&
+          p.host.outboxCount == 1,
+      'Effects missing',
+    );
   });
   test('Identical retries do not duplicate business effects', () {
     final p = fresh();
@@ -2621,10 +3651,11 @@ void main() {
     final second = p.host.execute(command(), actor());
     check(identical(first, second), 'Receipt was not replayed');
     check(
-        p.host.recordCount == 1 &&
-            p.host.auditCount == 1 &&
-            p.host.outboxCount == 1,
-        'Duplicate effect');
+      p.host.recordCount == 1 &&
+          p.host.auditCount == 1 &&
+          p.host.outboxCount == 1,
+      'Duplicate effect',
+    );
   });
   test('Reusing commandId with different content is rejected', () {
     final p = fresh();
@@ -2633,8 +3664,10 @@ void main() {
     (json['payload'] as Map<String, dynamic>)['deviceModel'] =
         'Different Device';
     final receipt = p.host.execute(command(json), actor());
-    check(receipt.reasonCode == 'COMMAND_ID_REUSED' && p.host.recordCount == 1,
-        'Unsafe replay');
+    check(
+      receipt.reasonCode == 'COMMAND_ID_REUSED' && p.host.recordCount == 1,
+      'Unsafe replay',
+    );
   });
   test('An untrusted actor cannot replay another actor command', () {
     final p = fresh();
@@ -2643,23 +3676,31 @@ void main() {
     check(receipt.reasonCode == 'SCOPE_DENIED', 'Replay leaked receipt');
   });
   test('Untrusted device scope is rejected', () {
-    final receipt =
-        fresh().host.execute(command(), actor(device: 'other-device'));
+    final receipt = fresh().host.execute(
+          command(),
+          actor(device: 'other-device'),
+        );
     check(receipt.reasonCode == 'SCOPE_DENIED', 'Device spoof allowed');
   });
   test('Cross-tenant command is rejected', () {
-    final receipt =
-        fresh().host.execute(command(), actor(tenant: 'different-tenant'));
+    final receipt = fresh().host.execute(
+          command(),
+          actor(tenant: 'different-tenant'),
+        );
     check(receipt.reasonCode == 'SCOPE_DENIED', 'Tenant isolation failed');
   });
   test('Cross-branch command is rejected', () {
-    final receipt =
-        fresh().host.execute(command(), actor(branch: 'different-branch'));
+    final receipt = fresh().host.execute(
+          command(),
+          actor(branch: 'different-branch'),
+        );
     check(receipt.reasonCode == 'SCOPE_DENIED', 'Branch isolation failed');
   });
   test('Permission is denied by default', () {
-    final receipt =
-        fresh().host.execute(command(), actor(permissions: <String>{}));
+    final receipt = fresh().host.execute(
+          command(),
+          actor(permissions: <String>{}),
+        );
     check(receipt.reasonCode == 'PERMISSION_DENIED', 'Permission bypass');
   });
   test('Permission on another scope cannot authorize a Host command', () {
@@ -2695,79 +3736,91 @@ void main() {
     final json = commandJson();
     (json['payload'] as Map<String, dynamic>)['deviceModel'] = 33;
     check(
-        p.host.execute(command(json), actor()).reasonCode == 'INVALID_PAYLOAD',
-        'Invalid input accepted');
+      p.host.execute(command(json), actor()).reasonCode == 'INVALID_PAYLOAD',
+      'Invalid input accepted',
+    );
     check(p.host.recordCount == 0 && p.host.outboxCount == 0, 'Partial effect');
   });
   test('Unknown payload fields are rejected', () {
     final json = commandJson();
     (json['payload'] as Map<String, dynamic>)['unknown'] = 'data';
     check(
-        fresh().host.execute(command(json), actor()).reasonCode ==
-            'INVALID_PAYLOAD',
-        'Extra field accepted');
+      fresh().host.execute(command(json), actor()).reasonCode ==
+          'INVALID_PAYLOAD',
+      'Extra field accepted',
+    );
   });
   test('Missing required field is rejected', () {
     final json = commandJson();
     (json['payload'] as Map<String, dynamic>).remove('customerName');
     check(
-        fresh().host.execute(command(json), actor()).reasonCode ==
-            'INVALID_PAYLOAD',
-        'Required field absent');
+      fresh().host.execute(command(json), actor()).reasonCode ==
+          'INVALID_PAYLOAD',
+      'Required field absent',
+    );
   });
   test('Invalid enum value is rejected', () {
     final json = commandJson();
     (json['payload'] as Map<String, dynamic>)['status'] = 'invented';
     check(
-        fresh().host.execute(command(json), actor()).reasonCode ==
-            'INVALID_PAYLOAD',
-        'Invalid enum accepted');
+      fresh().host.execute(command(json), actor()).reasonCode ==
+          'INVALID_PAYLOAD',
+      'Invalid enum accepted',
+    );
   });
   test('Max length is enforced', () {
     final json = commandJson();
     (json['payload'] as Map<String, dynamic>)['deviceModel'] = 'x' * 141;
     check(
-        fresh().host.execute(command(json), actor()).reasonCode ==
-            'INVALID_PAYLOAD',
-        'Oversized value accepted');
+      fresh().host.execute(command(json), actor()).reasonCode ==
+          'INVALID_PAYLOAD',
+      'Oversized value accepted',
+    );
   });
   test('Outdated DocType schema version is rejected', () {
     final json = commandJson();
     (json['clientContext'] as Map<String, dynamic>)['docTypeVersion'] = 99;
     check(
-        fresh().host.execute(command(json), actor()).reasonCode ==
-            'UPGRADE_REQUIRED',
-        'Outdated schema accepted');
+      fresh().host.execute(command(json), actor()).reasonCode ==
+          'UPGRADE_REQUIRED',
+      'Outdated schema accepted',
+    );
   });
   test('Outdated module version is rejected', () {
     final json = commandJson();
     (json['clientContext'] as Map<String, dynamic>)['moduleVersion'] = '0.0.1';
     check(
-        fresh().host.execute(command(json), actor()).reasonCode ==
-            'UPGRADE_REQUIRED',
-        'Outdated module accepted');
+      fresh().host.execute(command(json), actor()).reasonCode ==
+          'UPGRADE_REQUIRED',
+      'Outdated module accepted',
+    );
   });
   test('Unregistered command cannot execute', () {
     final json = commandJson();
     json['type'] = 'maintenance.erase';
     check(
-        fresh().host.execute(command(json), actor()).reasonCode ==
-            'UNKNOWN_COMMAND',
-        'Unknown command accepted');
+      fresh().host.execute(command(json), actor()).reasonCode ==
+          'UNKNOWN_COMMAND',
+      'Unknown command accepted',
+    );
   });
   test('Unexpected revision on create is a conflict', () {
     final json = commandJson();
     json['expectedRevision'] = 0;
-    check(fresh().host.execute(command(json), actor()).status == 'CONFLICT',
-        'Revision accepted');
+    check(
+      fresh().host.execute(command(json), actor()).status == 'CONFLICT',
+      'Revision accepted',
+    );
   });
   test('Different commands cannot create duplicate records in one scope', () {
     final p = fresh();
     p.host.execute(command(), actor());
     final json = commandJson();
     json['commandId'] = uuid(10);
-    check(p.host.execute(command(json), actor()).status == 'CONFLICT',
-        'Record overwritten');
+    check(
+      p.host.execute(command(json), actor()).status == 'CONFLICT',
+      'Record overwritten',
+    );
     check(p.host.recordCount == 1, 'Overwrite occurred');
   });
   test('Record ID can be reused in a different branch without collision', () {
@@ -2776,8 +3829,10 @@ void main() {
     final json = commandJson();
     json['commandId'] = uuid(11);
     json['branchId'] = 'branch-two';
-    check(p.host.execute(command(json), actor(branch: 'branch-two')).accepted,
-        'Branch collision');
+    check(
+      p.host.execute(command(json), actor(branch: 'branch-two')).accepted,
+      'Branch collision',
+    );
     check(p.host.recordCount == 2, 'Second branch record absent');
   });
   test('Pending dependencies return retry later', () {
@@ -2785,9 +3840,10 @@ void main() {
     json['dependsOn'] = [uuid(99)];
     final receipt = fresh().host.execute(command(json), actor());
     check(
-        receipt.status == 'RETRY_LATER' &&
-            receipt.reasonCode == 'DEPENDENCY_PENDING',
-        'Missing dependency accepted');
+      receipt.status == 'RETRY_LATER' &&
+          receipt.reasonCode == 'DEPENDENCY_PENDING',
+      'Missing dependency accepted',
+    );
   });
   test('Accepted dependencies allow subsequent commands', () {
     final p = fresh();
@@ -2796,28 +3852,41 @@ void main() {
     json['commandId'] = uuid(13);
     json['aggregateId'] = 'local-maintenance-002';
     json['dependsOn'] = [command().commandId];
-    check(p.host.execute(command(json), actor()).accepted,
-        'Dependency remained blocked');
+    check(
+      p.host.execute(command(json), actor()).accepted,
+      'Dependency remained blocked',
+    );
   });
   test('Read access requires permissions', () {
     final p = fresh();
     p.host.execute(command(), actor());
     check(
-        p.host.readRecord('MaintenanceRequest', 'local-maintenance-001',
-                actor(permissions: {'maintenance.create'}),
-                companyId: 'example-company', branchId: 'example-branch') ==
-            null,
-        'Unauthorized read');
+      p.host.readRecord(
+            'MaintenanceRequest',
+            'local-maintenance-001',
+            actor(permissions: {'maintenance.create'}),
+            companyId: 'example-company',
+            branchId: 'example-branch',
+          ) ==
+          null,
+      'Unauthorized read',
+    );
   });
   test('Stored record cannot be changed via returned data map', () {
     final p = fresh();
     p.host.execute(command(), actor());
     final record = p.host.readRecord(
-        'MaintenanceRequest', 'local-maintenance-001', actor(),
-        companyId: 'example-company', branchId: 'example-branch')!;
+      'MaintenanceRequest',
+      'local-maintenance-001',
+      actor(),
+      companyId: 'example-company',
+      branchId: 'example-branch',
+    )!;
     record.data['status'] = 'tampered';
     check(
-        record.data['status'] == 'new', 'State mutated outside command engine');
+      record.data['status'] == 'new',
+      'State mutated outside command engine',
+    );
   });
   test('Sensitive DocTypes cannot be bound to generic operational create', () {
     final p = fresh();
@@ -2826,9 +3895,11 @@ void main() {
     json['kind'] = 'sensitive';
     p.docTypes.register(DocTypeDefinition.fromJson(json));
     checkThrows(
-        () => p.host.registerTrustedCreateBinding(const TrustedCommandBinding(
-            'maintenance.create', 1, 'SensitiveTest')),
-        'Sensitive data bound to generic executor');
+      () => p.host.registerTrustedCreateBinding(
+        const TrustedCommandBinding('maintenance.create', 1, 'SensitiveTest'),
+      ),
+      'Sensitive data bound to generic executor',
+    );
   });
   test('Invalid UUID fails command parsing', () {
     final json = commandJson();
@@ -2837,370 +3908,491 @@ void main() {
   });
   test('Canonical JSON is independent of key order', () {
     check(
-        canonicalJson({
-              'b': 1,
-              'a': {'z': 9, 'y': 8}
-            }) ==
-            canonicalJson({
-              'a': {'y': 8, 'z': 9},
-              'b': 1
-            }),
-        'Canonicalization failed');
+      canonicalJson({
+            'b': 1,
+            'a': {'z': 9, 'y': 8},
+          }) ==
+          canonicalJson({
+            'a': {'y': 8, 'z': 9},
+            'b': 1,
+          }),
+      'Canonicalization failed',
+    );
   });
   test('Second operational module installs without Core modifications', () {
     final p = fresh();
     const fixture = '../../fixtures/inspection';
     p.modules.registerTrustedCapability(
-        Capability.fromJson(loadJsonFile('$fixture/capability.json')));
+      Capability.fromJson(loadJsonFile('$fixture/capability.json')),
+    );
     DeclarativeModuleInstaller(
-            modules: p.modules, docTypes: p.docTypes, english: p.english)
-        .install(
+      modules: p.modules,
+      docTypes: p.docTypes,
+      english: p.english,
+    ).install(
       manifestJson: loadJsonFile('$fixture/manifest.json'),
       docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
       englishCatalog: loadJsonFile('$fixture/localization/en.inspection.json'),
     );
-    p.host.registerTrustedCreateBinding(const TrustedCommandBinding(
-        'inspection.create', 1, 'EquipmentInspection'));
+    p.host.registerTrustedCreateBinding(
+      const TrustedCommandBinding(
+        'inspection.create',
+        1,
+        'EquipmentInspection',
+      ),
+    );
     final inspection = command(loadJsonFile('$fixture/create_command.json'));
-    final principal =
-        actor(permissions: {'inspection.create', 'inspection.read'});
-    check(p.host.execute(inspection, principal).accepted,
-        'Inspection create rejected');
-    check(p.modules.installedIds.length == 2, 'Second module missing');
-    check(p.english.text('inspection.module.name') == 'Equipment Inspections',
-        'English fallback missing');
-  });
-  test('Two independent module commands preserve separate records and effects',
-      () {
-    final p = fresh();
-    const fixture = '../../fixtures/inspection';
-    p.modules.registerTrustedCapability(
-        Capability.fromJson(loadJsonFile('$fixture/capability.json')));
-    DeclarativeModuleInstaller(
-            modules: p.modules, docTypes: p.docTypes, english: p.english)
-        .install(
-      manifestJson: loadJsonFile('$fixture/manifest.json'),
-      docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
-      englishCatalog: loadJsonFile('$fixture/localization/en.inspection.json'),
+    final principal = actor(
+      permissions: {'inspection.create', 'inspection.read'},
     );
-    p.host.registerTrustedCreateBinding(const TrustedCommandBinding(
-        'inspection.create', 1, 'EquipmentInspection'));
-    final all = actor(permissions: {
-      'maintenance.create',
-      'maintenance.read',
-      'inspection.create',
-      'inspection.read'
-    });
-    final maintenance = p.host.execute(command(), all);
-    final inspectionCommand =
-        command(loadJsonFile('$fixture/create_command.json'));
-    final inspection = p.host.execute(inspectionCommand, all);
-    final replay = p.host.execute(inspectionCommand, all);
-    check(maintenance.accepted && inspection.accepted,
-        'Multi-module commands failed');
-    check(identical(inspection, replay), 'Second module idempotency failed');
     check(
+      p.host.execute(inspection, principal).accepted,
+      'Inspection create rejected',
+    );
+    check(p.modules.installedIds.length == 2, 'Second module missing');
+    check(
+      p.english.text('inspection.module.name') == 'Equipment Inspections',
+      'English fallback missing',
+    );
+  });
+  test(
+    'Two independent module commands preserve separate records and effects',
+    () {
+      final p = fresh();
+      const fixture = '../../fixtures/inspection';
+      p.modules.registerTrustedCapability(
+        Capability.fromJson(loadJsonFile('$fixture/capability.json')),
+      );
+      DeclarativeModuleInstaller(
+        modules: p.modules,
+        docTypes: p.docTypes,
+        english: p.english,
+      ).install(
+        manifestJson: loadJsonFile('$fixture/manifest.json'),
+        docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
+        englishCatalog: loadJsonFile(
+          '$fixture/localization/en.inspection.json',
+        ),
+      );
+      p.host.registerTrustedCreateBinding(
+        const TrustedCommandBinding(
+          'inspection.create',
+          1,
+          'EquipmentInspection',
+        ),
+      );
+      final all = actor(
+        permissions: {
+          'maintenance.create',
+          'maintenance.read',
+          'inspection.create',
+          'inspection.read',
+        },
+      );
+      final maintenance = p.host.execute(command(), all);
+      final inspectionCommand = command(
+        loadJsonFile('$fixture/create_command.json'),
+      );
+      final inspection = p.host.execute(inspectionCommand, all);
+      final replay = p.host.execute(inspectionCommand, all);
+      check(
+        maintenance.accepted && inspection.accepted,
+        'Multi-module commands failed',
+      );
+      check(identical(inspection, replay), 'Second module idempotency failed');
+      check(
         p.host.recordCount == 2 &&
             p.host.auditCount == 2 &&
             p.host.outboxCount == 2,
-        'Unexpected cross-module effects');
-  });
+        'Unexpected cross-module effects',
+      );
+    },
+  );
   test('Unauthorized cross-module command is rejected', () {
     final p = fresh();
     const fixture = '../../fixtures/inspection';
     p.modules.registerTrustedCapability(
-        Capability.fromJson(loadJsonFile('$fixture/capability.json')));
+      Capability.fromJson(loadJsonFile('$fixture/capability.json')),
+    );
     DeclarativeModuleInstaller(
-            modules: p.modules, docTypes: p.docTypes, english: p.english)
-        .install(
+      modules: p.modules,
+      docTypes: p.docTypes,
+      english: p.english,
+    ).install(
       manifestJson: loadJsonFile('$fixture/manifest.json'),
       docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
       englishCatalog: loadJsonFile('$fixture/localization/en.inspection.json'),
     );
-    p.host.registerTrustedCreateBinding(const TrustedCommandBinding(
-        'inspection.create', 1, 'EquipmentInspection'));
+    p.host.registerTrustedCreateBinding(
+      const TrustedCommandBinding(
+        'inspection.create',
+        1,
+        'EquipmentInspection',
+      ),
+    );
     final inspection = command(loadJsonFile('$fixture/create_command.json'));
     final receipt = p.host.execute(inspection, actor());
-    check(receipt.reasonCode == 'PERMISSION_DENIED',
-        'Cross-module permission bypass');
+    check(
+      receipt.reasonCode == 'PERMISSION_DENIED',
+      'Cross-module permission bypass',
+    );
     check(p.host.recordCount == 0, 'Unauthorized effect');
   });
-  test('Missing English translation aborts installation without partial state',
-      () {
-    final p = fresh();
-    const fixture = '../../fixtures/inspection';
-    p.modules.registerTrustedCapability(
-        Capability.fromJson(loadJsonFile('$fixture/capability.json')));
-    final catalog = loadJsonFile('$fixture/localization/en.inspection.json');
-    catalog.remove('inspection.record.asset_tag');
-    checkThrows(
+  test(
+    'Missing English translation aborts installation without partial state',
+    () {
+      final p = fresh();
+      const fixture = '../../fixtures/inspection';
+      p.modules.registerTrustedCapability(
+        Capability.fromJson(loadJsonFile('$fixture/capability.json')),
+      );
+      final catalog = loadJsonFile('$fixture/localization/en.inspection.json');
+      catalog.remove('inspection.record.asset_tag');
+      checkThrows(
         () => DeclarativeModuleInstaller(
-                    modules: p.modules,
-                    docTypes: p.docTypes,
-                    english: p.english)
-                .install(
-              manifestJson: loadJsonFile('$fixture/manifest.json'),
-              docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
-              englishCatalog: catalog,
-            ),
-        'Missing English label accepted');
-    check(
+          modules: p.modules,
+          docTypes: p.docTypes,
+          english: p.english,
+        ).install(
+          manifestJson: loadJsonFile('$fixture/manifest.json'),
+          docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
+          englishCatalog: catalog,
+        ),
+        'Missing English label accepted',
+      );
+      check(
         p.modules.installedIds.length == 1 &&
             p.docTypes.get('EquipmentInspection') == null &&
             !p.english.hasKey('inspection.module.name'),
-        'Partial installation changed registries');
-  });
+        'Partial installation changed registries',
+      );
+    },
+  );
   test('Duplicate DocType aborts installation without partial state', () {
     final p = fresh();
     const fixture = '../../fixtures/inspection';
     p.modules.registerTrustedCapability(
-        Capability.fromJson(loadJsonFile('$fixture/capability.json')));
+      Capability.fromJson(loadJsonFile('$fixture/capability.json')),
+    );
     final manifest = loadJsonFile('$fixture/manifest.json');
     manifest['docTypes'] = ['MaintenanceRequest'];
     final docType = loadJsonFile('$fixture/doctype.json');
     docType['name'] = 'MaintenanceRequest';
     checkThrows(
-        () => DeclarativeModuleInstaller(
-                    modules: p.modules,
-                    docTypes: p.docTypes,
-                    english: p.english)
-                .install(
-              manifestJson: manifest,
-              docTypeJsons: [docType],
-              englishCatalog:
-                  loadJsonFile('$fixture/localization/en.inspection.json'),
-            ),
-        'Duplicate DocType accepted');
+      () => DeclarativeModuleInstaller(
+        modules: p.modules,
+        docTypes: p.docTypes,
+        english: p.english,
+      ).install(
+        manifestJson: manifest,
+        docTypeJsons: [docType],
+        englishCatalog: loadJsonFile(
+          '$fixture/localization/en.inspection.json',
+        ),
+      ),
+      'Duplicate DocType accepted',
+    );
     check(
-        p.modules.installedIds.length == 1 &&
-            !p.english.hasKey('inspection.module.name'),
-        'Failed install left residue');
+      p.modules.installedIds.length == 1 &&
+          !p.english.hasKey('inspection.module.name'),
+      'Failed install left residue',
+    );
   });
   test('Invalid English catalog aborts installation without partial state', () {
     final p = fresh();
     const fixture = '../../fixtures/inspection';
     p.modules.registerTrustedCapability(
-        Capability.fromJson(loadJsonFile('$fixture/capability.json')));
+      Capability.fromJson(loadJsonFile('$fixture/capability.json')),
+    );
     final catalog = loadJsonFile('$fixture/localization/en.inspection.json');
     catalog['inspection.record.asset_tag'] = '';
     checkThrows(
-        () => DeclarativeModuleInstaller(
-                    modules: p.modules,
-                    docTypes: p.docTypes,
-                    english: p.english)
-                .install(
-              manifestJson: loadJsonFile('$fixture/manifest.json'),
-              docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
-              englishCatalog: catalog,
-            ),
-        'Invalid English catalog accepted');
+      () => DeclarativeModuleInstaller(
+        modules: p.modules,
+        docTypes: p.docTypes,
+        english: p.english,
+      ).install(
+        manifestJson: loadJsonFile('$fixture/manifest.json'),
+        docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
+        englishCatalog: catalog,
+      ),
+      'Invalid English catalog accepted',
+    );
     check(
-        p.modules.installedIds.length == 1 &&
-            p.docTypes.get('EquipmentInspection') == null,
-        'Partial installation occurred');
+      p.modules.installedIds.length == 1 &&
+          p.docTypes.get('EquipmentInspection') == null,
+      'Partial installation occurred',
+    );
   });
   test('Unknown capability rejects second module before any installation', () {
     final p = fresh();
     const fixture = '../../fixtures/inspection';
     checkThrows(
-        () => DeclarativeModuleInstaller(
-                    modules: p.modules,
-                    docTypes: p.docTypes,
-                    english: p.english)
-                .install(
-              manifestJson: loadJsonFile('$fixture/manifest.json'),
-              docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
-              englishCatalog:
-                  loadJsonFile('$fixture/localization/en.inspection.json'),
-            ),
-        'Untrusted capability was accepted');
-    check(p.modules.installedIds.length == 1,
-        'Module installed without trusted capability');
+      () => DeclarativeModuleInstaller(
+        modules: p.modules,
+        docTypes: p.docTypes,
+        english: p.english,
+      ).install(
+        manifestJson: loadJsonFile('$fixture/manifest.json'),
+        docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
+        englishCatalog: loadJsonFile(
+          '$fixture/localization/en.inspection.json',
+        ),
+      ),
+      'Untrusted capability was accepted',
+    );
+    check(
+      p.modules.installedIds.length == 1,
+      'Module installed without trusted capability',
+    );
   });
   test('Offline metadata cannot bypass a Host capability restriction', () {
     final p = fresh();
     const fixture = '../../fixtures/inspection';
     p.modules.registerTrustedCapability(
-        Capability.fromJson(loadJsonFile('$fixture/capability.json')));
+      Capability.fromJson(loadJsonFile('$fixture/capability.json')),
+    );
     final manifest = loadJsonFile('$fixture/manifest.json');
     (manifest['offline'] as Map<String, dynamic>)['enabled'] = true;
     (manifest['offline'] as Map<String, dynamic>)['allowedCommands'] = [
-      'inspection.create'
+      'inspection.create',
     ];
     checkThrows(
-        () => DeclarativeModuleInstaller(
-                    modules: p.modules,
-                    docTypes: p.docTypes,
-                    english: p.english)
-                .install(
-              manifestJson: manifest,
-              docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
-              englishCatalog:
-                  loadJsonFile('$fixture/localization/en.inspection.json'),
-            ),
-        'Offline permission bypassed Host capability');
-    check(p.modules.installedIds.length == 1,
-        'Offline rejection left an installed module');
+      () => DeclarativeModuleInstaller(
+        modules: p.modules,
+        docTypes: p.docTypes,
+        english: p.english,
+      ).install(
+        manifestJson: manifest,
+        docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
+        englishCatalog: loadJsonFile(
+          '$fixture/localization/en.inspection.json',
+        ),
+      ),
+      'Offline permission bypassed Host capability',
+    );
+    check(
+      p.modules.installedIds.length == 1,
+      'Offline rejection left an installed module',
+    );
   });
   test('Installed module dependency is accepted in the correct order', () {
     final p = fresh();
     const fixture = '../../fixtures/inspection';
     p.modules.registerTrustedCapability(
-        Capability.fromJson(loadJsonFile('$fixture/capability.json')));
+      Capability.fromJson(loadJsonFile('$fixture/capability.json')),
+    );
     final manifest = loadJsonFile('$fixture/manifest.json');
     manifest['dependencies'] = ['com.ventio.maintenance'];
     DeclarativeModuleInstaller(
-            modules: p.modules, docTypes: p.docTypes, english: p.english)
-        .install(
+      modules: p.modules,
+      docTypes: p.docTypes,
+      english: p.english,
+    ).install(
       manifestJson: manifest,
       docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
       englishCatalog: loadJsonFile('$fixture/localization/en.inspection.json'),
     );
     check(p.modules.installedIds.length == 2, 'Valid dependency was rejected');
   });
-  test('Permission mismatch between command and trusted capability is rejected',
-      () {
-    final p = fresh();
-    const fixture = '../../fixtures/inspection';
-    p.modules.registerTrustedCapability(
-        Capability.fromJson(loadJsonFile('$fixture/capability.json')));
-    final manifest = loadJsonFile('$fixture/manifest.json');
-    (manifest['commands'] as List<dynamic>).first['permission'] =
-        'maintenance.create';
-    checkThrows(
+  test(
+    'Permission mismatch between command and trusted capability is rejected',
+    () {
+      final p = fresh();
+      const fixture = '../../fixtures/inspection';
+      p.modules.registerTrustedCapability(
+        Capability.fromJson(loadJsonFile('$fixture/capability.json')),
+      );
+      final manifest = loadJsonFile('$fixture/manifest.json');
+      (manifest['commands'] as List<dynamic>).first['permission'] =
+          'maintenance.create';
+      checkThrows(
         () => DeclarativeModuleInstaller(
-                    modules: p.modules,
-                    docTypes: p.docTypes,
-                    english: p.english)
-                .install(
-              manifestJson: manifest,
-              docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
-              englishCatalog:
-                  loadJsonFile('$fixture/localization/en.inspection.json'),
-            ),
-        'Capability mismatch accepted');
-    check(p.modules.installedIds.length == 1,
-        'Failed command validation mutated registry');
-  });
+          modules: p.modules,
+          docTypes: p.docTypes,
+          english: p.english,
+        ).install(
+          manifestJson: manifest,
+          docTypeJsons: [loadJsonFile('$fixture/doctype.json')],
+          englishCatalog: loadJsonFile(
+            '$fixture/localization/en.inspection.json',
+          ),
+        ),
+        'Capability mismatch accepted',
+      );
+      check(
+        p.modules.installedIds.length == 1,
+        'Failed command validation mutated registry',
+      );
+    },
+  );
   test('Nested command values cannot diverge from their fingerprint', () {
     final source = commandJson();
     source['payload']['nested'] = {
       'items': [
         1,
-        {'value': 'original'}
-      ]
+        {'value': 'original'},
+      ],
     };
     final envelope = CommandEnvelope.fromJson(source);
     final fingerprint = canonicalJson(envelope.original);
     source['payload']['nested']['items'][1]['value'] = 'caller-change';
-    check(canonicalJson(envelope.original) == fingerprint,
-        'Source mutated envelope');
-    checkThrows(
-        () => envelope.payload['nested']['items'][1]['value'] = 'changed',
-        'Nested payload allowed a write');
-    checkThrows(() => envelope.original['clientContext']['actorId'] = 'forged',
-        'Nested wire context allowed a write');
-    checkThrows(() => envelope.original['payload']['nested']['items'].add(2),
-        'Nested wire array allowed a write');
     check(
-        canonicalJson(envelope.original) == fingerprint, 'Fingerprint changed');
+      canonicalJson(envelope.original) == fingerprint,
+      'Source mutated envelope',
+    );
+    checkThrows(
+      () => envelope.payload['nested']['items'][1]['value'] = 'changed',
+      'Nested payload allowed a write',
+    );
+    checkThrows(
+      () => envelope.original['clientContext']['actorId'] = 'forged',
+      'Nested wire context allowed a write',
+    );
+    checkThrows(
+      () => envelope.original['payload']['nested']['items'].add(2),
+      'Nested wire array allowed a write',
+    );
+    check(
+      canonicalJson(envelope.original) == fingerprint,
+      'Fingerprint changed',
+    );
   });
   test('A caller cannot corrupt a journaled receipt through its output', () {
     final prototype = fresh();
     final receipt = prototype.host.execute(command(), actor());
     check(receipt.accepted, 'Command was not accepted');
     final expected = canonicalJson(receipt.toJson());
-    checkThrows(() => receipt.output!['serverRecordId'] = 'forged',
-        'Receipt output was writable');
+    checkThrows(
+      () => receipt.output!['serverRecordId'] = 'forged',
+      'Receipt output was writable',
+    );
     final wire = receipt.toJson();
-    checkThrows(() => (wire['output'] as Map)['serverRecordId'] = 'forged',
-        'Serialized receipt leaked writable journal data');
+    checkThrows(
+      () => (wire['output'] as Map)['serverRecordId'] = 'forged',
+      'Serialized receipt leaked writable journal data',
+    );
     check(
-        canonicalJson(prototype.host.execute(command(), actor()).toJson()) ==
-            expected,
-        'Retry receipt was corrupted');
+      canonicalJson(prototype.host.execute(command(), actor()).toJson()) ==
+          expected,
+      'Retry receipt was corrupted',
+    );
   });
   test('Nonfinite JSON values cannot enter an envelope', () {
     final raw = commandJson();
     raw['payload']['overflow'] = double.infinity;
     checkThrows(
-        () => CommandEnvelope.fromJson(raw), 'Nonfinite value accepted');
+      () => CommandEnvelope.fromJson(raw),
+      'Nonfinite value accepted',
+    );
   });
-  test('Host receipts parse and round-trip through the shared Core contract',
-      () {
-    final acceptedJson = loadJsonFile('$root/examples/accepted_receipt.json');
-    final accepted = CommandReceipt.fromJson(acceptedJson);
-    check(accepted.accepted, 'Accepted Host receipt changed state');
-    check(accepted.serverTimestamp == acceptedJson['serverTimestamp'],
-        'Host timestamp was replaced with a client timestamp');
-    check(canonicalJson(accepted.toJson()) == canonicalJson(acceptedJson),
-        'Accepted Host receipt did not round-trip');
-    checkThrows(() => accepted.output!['serverRecordId'] = 'forged',
-        'Parsed Host receipt output was mutable');
+  test(
+    'Host receipts parse and round-trip through the shared Core contract',
+    () {
+      final acceptedJson = loadJsonFile('$root/examples/accepted_receipt.json');
+      final accepted = CommandReceipt.fromJson(acceptedJson);
+      check(accepted.accepted, 'Accepted Host receipt changed state');
+      check(
+        accepted.serverTimestamp == acceptedJson['serverTimestamp'],
+        'Host timestamp was replaced with a client timestamp',
+      );
+      check(
+        canonicalJson(accepted.toJson()) == canonicalJson(acceptedJson),
+        'Accepted Host receipt did not round-trip',
+      );
+      checkThrows(
+        () => accepted.output!['serverRecordId'] = 'forged',
+        'Parsed Host receipt output was mutable',
+      );
 
-    final rejectedJson = loadJsonFile('$root/examples/rejected_receipt.json');
-    final rejected = CommandReceipt.fromJson(rejectedJson);
-    check(rejected.status == 'REJECTED', 'Rejected receipt status changed');
-    check(rejected.messageParams?['field'] == 'Device Model',
-        'Localized receipt parameters were lost');
-    check(canonicalJson(rejected.toJson()) == canonicalJson(rejectedJson),
-        'Rejected Host receipt did not round-trip');
-  });
+      final rejectedJson = loadJsonFile('$root/examples/rejected_receipt.json');
+      final rejected = CommandReceipt.fromJson(rejectedJson);
+      check(rejected.status == 'REJECTED', 'Rejected receipt status changed');
+      check(
+        rejected.messageParams?['field'] == 'Device Model',
+        'Localized receipt parameters were lost',
+      );
+      check(
+        canonicalJson(rejected.toJson()) == canonicalJson(rejectedJson),
+        'Rejected Host receipt did not round-trip',
+      );
+    },
+  );
   test('Malformed Host receipt combinations fail closed', () {
     final invalid = loadJsonFile('$root/examples/accepted_receipt.json');
     invalid['retryable'] = true;
-    checkThrows(() => CommandReceipt.fromJson(invalid),
-        'Accepted receipt with retryable=true was accepted');
+    checkThrows(
+      () => CommandReceipt.fromJson(invalid),
+      'Accepted receipt with retryable=true was accepted',
+    );
     final unknown = loadJsonFile('$root/examples/accepted_receipt.json');
     unknown['scope'] = 'client-controlled';
-    checkThrows(() => CommandReceipt.fromJson(unknown),
-        'Receipt with unsupported authority field was accepted');
+    checkThrows(
+      () => CommandReceipt.fromJson(unknown),
+      'Receipt with unsupported authority field was accepted',
+    );
   });
   test(
-      'Official Ventio Inventory Operations package is ordinary declarative metadata',
-      () {
-    final package = ExtensionBundle.fromJson(
-      loadJsonFile('../../examples/ventio_inventory_operations/extension.json'),
-    );
-    check(package.moduleId == 'com.ventio.inventory_operations',
-        'Official module identity changed');
-    check(package.manifest.displayName == 'Ventio Inventory Operations',
-        'Official extension display name changed');
-    check(
+    'Official Ventio Inventory Operations package is ordinary declarative metadata',
+    () {
+      final package = ExtensionBundle.fromJson(
+        loadJsonFile(
+          '../../examples/ventio_inventory_operations/extension.json',
+        ),
+      );
+      check(
+        package.moduleId == 'com.ventio.inventory_operations',
+        'Official module identity changed',
+      );
+      check(
+        package.manifest.displayName == 'Ventio Inventory Operations',
+        'Official extension display name changed',
+      );
+      check(
         package.docTypes.length == 2 &&
             package.docTypes.any((type) => type.name == 'Product') &&
             package.docTypes.any((type) => type.name == 'Movement'),
-        'Official package must define Product and Movement');
-    final movement =
-        package.docTypes.singleWhere((type) => type.name == 'Movement');
-    check(
+        'Official package must define Product and Movement',
+      );
+      final movement = package.docTypes.singleWhere(
+        (type) => type.name == 'Movement',
+      );
+      check(
         movement.fields
                 .singleWhere((field) => field.name == 'lines')
                 .childDocType
                 ?.fields
                 .length ==
             4,
-        'Movement line schema changed');
-    check(
+        'Movement line schema changed',
+      );
+      check(
         movement.businessOperations.length == 3 &&
-            movement.businessOperations
-                .any((operation) => operation.id == 'inventory.submit') &&
-            movement.businessOperations
-                .any((operation) => operation.id == 'inventory.cancel') &&
-            movement.businessOperations
-                .any((operation) => operation.id == 'document.amend'),
-        'Governed lifecycle declarations are incomplete');
-    check(
+            movement.businessOperations.any(
+              (operation) => operation.id == 'inventory.submit',
+            ) &&
+            movement.businessOperations.any(
+              (operation) => operation.id == 'inventory.cancel',
+            ) &&
+            movement.businessOperations.any(
+              (operation) => operation.id == 'document.amend',
+            ),
+        'Governed lifecycle declarations are incomplete',
+      );
+      check(
         package.reports.single.id == 'movement_totals' &&
             package.printFormats.single.id == 'inventory_movement',
-        'Official report or print format is missing');
-    check(
+        'Official report or print format is missing',
+      );
+      check(
         package.manifest.commands.isEmpty &&
             package.manifest.requiredCapabilities.isEmpty &&
             !package.manifest.offlineEnabled &&
             package.manifest.offlineCommands.isEmpty,
-        'Official package must not ship executable handlers');
-  });
+        'Official package must not ship executable handlers',
+      );
+    },
+  );
   test('Management readiness contract is versioned and self-consistent', () {
     final checkedAtUtc = DateTime.utc(2026, 10, 29);
     final ready = HostReadinessSnapshot(
@@ -3218,44 +4410,50 @@ void main() {
     );
     final roundTrip = HostReadinessSnapshot.fromJson(ready.toJson());
     check(
-        roundTrip.overallState == ManagementHealthState.ready &&
-            roundTrip.components.length == ManagementComponent.values.length,
-        'Host readiness round-trip lost a component or status');
+      roundTrip.overallState == ManagementHealthState.ready &&
+          roundTrip.components.length == ManagementComponent.values.length,
+      'Host readiness round-trip lost a component or status',
+    );
     final inconsistent = changed(ready.toJson())
       ..['overallState'] = ManagementHealthState.unavailable.wireValue;
-    checkThrows(() => HostReadinessSnapshot.fromJson(inconsistent),
-        'Readiness accepted a summary that disagrees with component details');
+    checkThrows(
+      () => HostReadinessSnapshot.fromJson(inconsistent),
+      'Readiness accepted a summary that disagrees with component details',
+    );
     final unsupported = changed(ready.toJson())
       ..['secret'] = 'must-not-be-forward-compatible';
-    checkThrows(() => HostReadinessSnapshot.fromJson(unsupported),
-        'Readiness accepted an unsupported field');
+    checkThrows(
+      () => HostReadinessSnapshot.fromJson(unsupported),
+      'Readiness accepted an unsupported field',
+    );
   });
   test(
-      'Management diagnostics serialize safe fields and reject secret material',
-      () {
-    final event = ManagementDiagnosticEvent(
-      code: 'HOST_UNAVAILABLE',
-      component: 'host_api',
-      category: ManagementDiagnosticCategory.apiExecution,
-      severity: ManagementDiagnosticSeverity.error,
-      occurredAtUtc: DateTime.utc(2026, 10, 29),
-      correlationId: 'cor_0123456789abcdef0123456789abcdef',
-      retryable: true,
-      messageKey: 'host_api.error.host_unavailable',
-      safeExplanation: 'The Host could not complete this request.',
-      recommendedAction: 'Retry safely and share the correlation ID.',
-      protectedTechnicalCode: '42501',
-      protectedFailureType: 'StateError',
-      protectedFailureSource: 'RecoveryAuthority.change',
-    );
-    final encoded = jsonEncode(event.toJson());
-    check(
+    'Management diagnostics serialize safe fields and reject secret material',
+    () {
+      final event = ManagementDiagnosticEvent(
+        code: 'HOST_UNAVAILABLE',
+        component: 'host_api',
+        category: ManagementDiagnosticCategory.apiExecution,
+        severity: ManagementDiagnosticSeverity.error,
+        occurredAtUtc: DateTime.utc(2026, 10, 29),
+        correlationId: 'cor_0123456789abcdef0123456789abcdef',
+        retryable: true,
+        messageKey: 'host_api.error.host_unavailable',
+        safeExplanation: 'The Host could not complete this request.',
+        recommendedAction: 'Retry safely and share the correlation ID.',
+        protectedTechnicalCode: '42501',
+        protectedFailureType: 'StateError',
+        protectedFailureSource: 'RecoveryAuthority.change',
+      );
+      final encoded = jsonEncode(event.toJson());
+      check(
         identityRolesManagePermission == 'identity.roles.manage' &&
             identityUsersManagePermission == 'identity.users.manage' &&
             identityDevicesManagePermission == 'identity.devices.manage' &&
             identityPairingManagePermission == 'identity.pairing.manage',
-        'Management permissions expose stable cross-client contracts');
-    check(
+        'Management permissions expose stable cross-client contracts',
+      );
+      check(
         event.toJson()['managementApiVersion'] == managementApiVersion &&
             event.correlationId.startsWith('cor_') &&
             event.protectedTechnicalCode == '42501' &&
@@ -3266,37 +4464,44 @@ void main() {
             !encoded.contains('42501') &&
             !encoded.contains('StateError') &&
             !encoded.contains('RecoveryAuthority.change'),
-        'Diagnostic event must serialize only versioned user-safe fields');
-    final apiError = ManagementApiError(
-      code: 'HOST_UNAVAILABLE',
-      messageKey: 'host_api.error.host_unavailable',
-      message: 'Outcome may be unknown. Retry the identical command.',
-      retryable: true,
-      correlationId: event.correlationId,
-    );
-    check(
+        'Diagnostic event must serialize only versioned user-safe fields',
+      );
+      final apiError = ManagementApiError(
+        code: 'HOST_UNAVAILABLE',
+        messageKey: 'host_api.error.host_unavailable',
+        message: 'Outcome may be unknown. Retry the identical command.',
+        retryable: true,
+        correlationId: event.correlationId,
+      );
+      check(
         ManagementApiError.fromJson(apiError.toJson()).correlationId ==
                 event.correlationId &&
             ManagementApiError.fromJson(apiError.toJson()).retryable,
-        'Management error envelope round-trips its code and correlation ID');
-    final extra = changed(apiError.toJson())..['technicalDetails'] = 'private';
-    checkThrows(() => ManagementApiError.fromJson(extra),
-        'Management error contract exposed a technical detail field');
-    checkThrows(
+        'Management error envelope round-trips its code and correlation ID',
+      );
+      final extra = changed(apiError.toJson())
+        ..['technicalDetails'] = 'private';
+      checkThrows(
+        () => ManagementApiError.fromJson(extra),
+        'Management error contract exposed a technical detail field',
+      );
+      checkThrows(
         () => ManagementDiagnosticEvent(
-              code: 'HOST_UNAVAILABLE',
-              component: 'host_api',
-              category: ManagementDiagnosticCategory.apiExecution,
-              severity: ManagementDiagnosticSeverity.error,
-              occurredAtUtc: DateTime.utc(2026, 10, 29),
-              correlationId: 'cor_0123456789abcdef0123456789abcdef',
-              retryable: true,
-              messageKey: 'host_api.error.host_unavailable',
-              safeExplanation: 'The Host could not complete this request.',
-              recommendedAction: 'Use token=abcdefghijklmnop1234 now.',
-            ),
-        'Diagnostic copy accepted a token-shaped secret');
-  });
+          code: 'HOST_UNAVAILABLE',
+          component: 'host_api',
+          category: ManagementDiagnosticCategory.apiExecution,
+          severity: ManagementDiagnosticSeverity.error,
+          occurredAtUtc: DateTime.utc(2026, 10, 29),
+          correlationId: 'cor_0123456789abcdef0123456789abcdef',
+          retryable: true,
+          messageKey: 'host_api.error.host_unavailable',
+          safeExplanation: 'The Host could not complete this request.',
+          recommendedAction: 'Use token=abcdefghijklmnop1234 now.',
+        ),
+        'Diagnostic copy accepted a token-shaped secret',
+      );
+    },
+  );
   test('Management inventory and synchronization contracts omit credentials',
       () {
     final device = ManagedDeviceSummary(
@@ -3333,22 +4538,24 @@ void main() {
       ).toJson(),
     ]);
     check(
-        !encoded.contains('token') &&
-            !encoded.contains('digest') &&
-            !encoded.contains('pairingCode') &&
-            encoded.contains('CLIENT') &&
-            encoded.contains('host.status.read') == false,
-        'Inventory contracts must not carry secrets or derive permissions from device role');
+      !encoded.contains('token') &&
+          !encoded.contains('digest') &&
+          !encoded.contains('pairingCode') &&
+          encoded.contains('CLIENT') &&
+          encoded.contains('host.status.read') == false,
+      'Inventory contracts must not carry secrets or derive permissions from device role',
+    );
     checkThrows(
-        () => HostSynchronizationSummary(
-              state: SynchronizationState.idle,
-              pending: -1,
-              accepted: 0,
-              rejected: 0,
-              conflicts: 0,
-              retryable: 0,
-            ),
-        'Synchronization summary accepted a negative count');
+      () => HostSynchronizationSummary(
+        state: SynchronizationState.idle,
+        pending: -1,
+        accepted: 0,
+        rejected: 0,
+        conflicts: 0,
+        retryable: 0,
+      ),
+      'Synchronization summary accepted a negative count',
+    );
   });
   print('RESULT: $passed passed, $failed failed');
   if (failed > 0) throw StateError('$failed tests failed');

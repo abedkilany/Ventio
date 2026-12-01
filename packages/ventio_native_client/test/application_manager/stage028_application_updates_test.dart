@@ -212,6 +212,67 @@ void main() {
   );
 
   test(
+    'unsupported expression metadata in a package update fails before writes',
+    () async {
+      final candidate = Map<String, dynamic>.from(
+        jsonDecode(jsonEncode(await store.exportLocalPackage(_moduleId)))
+            as Map,
+      )..remove('packageSha256');
+      (candidate['manifest'] as Map<String, dynamic>)['version'] = '0.2.0';
+      final docType =
+          (candidate['docTypes'] as List).single as Map<String, dynamic>;
+      final field = (docType['fields'] as List).single as Map<String, dynamic>;
+      field['calculation'] = {
+        'type': 'expression',
+        'version': 1,
+        'expression': {'op': 'execute'},
+        'rounding': 'reject',
+      };
+      await store.disable(_moduleId);
+
+      final sealed = _seal(candidate);
+      await expectLater(
+        store.previewLocalPackageUpdate(sealed),
+        throwsA(
+          isA<ContractError>().having(
+            (error) => error.code,
+            'code',
+            'INVALID_CALCULATION',
+          ),
+        ),
+      );
+      await expectLater(
+        store.installLocalPackage(sealed),
+        throwsA(
+          isA<ContractError>().having(
+            (error) => error.code,
+            'code',
+            'INVALID_CALCULATION',
+          ),
+        ),
+      );
+
+      expect((await store.getExtension(_moduleId))!.version, '0.1.0');
+      expect(
+        (await store.getExtension(_moduleId))!.state,
+        ExtensionState.disabled,
+      );
+      expect((await store.getDocType(_moduleId, 'Asset'))!['schemaVersion'], 1);
+      expect(await store.getLatestUpdateRecoveryPoint(_moduleId), isNull);
+      await store.activate(_moduleId);
+      expect(
+        (await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'asset-1',
+          scope: _scope,
+        ))!.values,
+        {'name': 'Workshop press'},
+      );
+    },
+  );
+
+  test(
     'failed migration rolls back version, records and recovery point',
     () async {
       final candidate = _renamedUpdate(

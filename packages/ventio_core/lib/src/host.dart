@@ -13,20 +13,31 @@ class TrustedCommandBinding {
   final String docTypeName;
 
   const TrustedCommandBinding(
-      this.commandType, this.commandVersion, this.docTypeName);
+    this.commandType,
+    this.commandVersion,
+    this.docTypeName,
+  );
 }
 
 /// Shared binding contract for the in-memory proof and durable SQL engine.
 /// Each engine retains its own execution/transaction implementation.
-DocTypeDefinition validateTrustedCreateBinding(ModuleRegistry modules,
-    DocTypeRegistry docTypes, TrustedCommandBinding binding) {
-  final module =
-      modules.moduleForCommand(binding.commandType, binding.commandVersion);
+DocTypeDefinition validateTrustedCreateBinding(
+  ModuleRegistry modules,
+  DocTypeRegistry docTypes,
+  TrustedCommandBinding binding,
+) {
+  final module = modules.moduleForCommand(
+    binding.commandType,
+    binding.commandVersion,
+  );
   final docType = docTypes.get(binding.docTypeName);
   final declaration = module == null
       ? null
       : modules.getCommand(
-          module.moduleId, binding.commandType, binding.commandVersion);
+          module.moduleId,
+          binding.commandType,
+          binding.commandVersion,
+        );
   final capability = declaration == null
       ? null
       : modules.getCapability(declaration.capabilityId);
@@ -46,8 +57,10 @@ DocTypeDefinition validateTrustedCreateBinding(ModuleRegistry modules,
       docType.fields.any(
         (field) => field.type == 'decimal' && field.precision == null,
       )) {
-    throw const ContractError('INVALID_BINDING',
-        'Trusted binding requires an installed operational DocType and transactional create capability');
+    throw const ContractError(
+      'INVALID_BINDING',
+      'Trusted binding requires an installed operational DocType and transactional create capability',
+    );
   }
   return docType;
 }
@@ -63,15 +76,15 @@ class StoredRecord {
   Map<String, dynamic> get data =>
       jsonDecode(jsonEncode(_data)) as Map<String, dynamic>;
 
-  StoredRecord(
-      {required this.id,
-      required this.tenantId,
-      required this.companyId,
-      required this.branchId,
-      required this.docType,
-      required this.revision,
-      required Map<String, dynamic> data})
-      : _data = jsonDecode(jsonEncode(data)) as Map<String, dynamic>;
+  StoredRecord({
+    required this.id,
+    required this.tenantId,
+    required this.companyId,
+    required this.branchId,
+    required this.docType,
+    required this.revision,
+    required Map<String, dynamic> data,
+  }) : _data = jsonDecode(jsonEncode(data)) as Map<String, dynamic>;
 }
 
 class _JournalEntry {
@@ -80,7 +93,11 @@ class _JournalEntry {
   final String companyId;
   final String branchId;
   const _JournalEntry(
-      this.fingerprint, this.receipt, this.companyId, this.branchId);
+    this.fingerprint,
+    this.receipt,
+    this.companyId,
+    this.branchId,
+  );
 }
 
 /// One immutable state root permits a single-swap commit in this isolate.
@@ -92,15 +109,21 @@ class _HostState {
   final List<Map<String, dynamic>> outbox;
   final int cursor;
 
-  const _HostState(
-      {required this.records,
-      required this.journal,
-      required this.audit,
-      required this.outbox,
-      required this.cursor});
+  const _HostState({
+    required this.records,
+    required this.journal,
+    required this.audit,
+    required this.outbox,
+    required this.cursor,
+  });
 
   factory _HostState.empty() => const _HostState(
-      records: {}, journal: {}, audit: [], outbox: [], cursor: 0);
+        records: {},
+        journal: {},
+        audit: [],
+        outbox: [],
+        cursor: 0,
+      );
 }
 
 /// Single-process, in-memory Host prototype.
@@ -127,7 +150,9 @@ class InMemoryHost {
   }
 
   CommandReceipt execute(
-      CommandEnvelope command, Principal authenticatedPrincipal) {
+    CommandEnvelope command,
+    Principal authenticatedPrincipal,
+  ) {
     CommandReceipt failure(String status, String code, {int? revision}) =>
         CommandReceipt(
           commandId: command.commandId,
@@ -140,11 +165,12 @@ class InMemoryHost {
     // Authenticate scope BEFORE responding from the idempotency journal; a
     // commandId must not become an information leak across security domains.
     if (!authenticatedPrincipal.withinScope(
-        tenantId: command.tenantId,
-        companyId: command.companyId,
-        branchId: command.branchId,
-        actorId: command.actorId,
-        deviceId: command.deviceId)) {
+      tenantId: command.tenantId,
+      companyId: command.companyId,
+      branchId: command.branchId,
+      actorId: command.actorId,
+      deviceId: command.deviceId,
+    )) {
       return failure('REJECTED', 'SCOPE_DENIED');
     }
 
@@ -152,8 +178,11 @@ class InMemoryHost {
     final binding = _bindings[_bindingKey(command.type, command.typeVersion)];
     if (module == null || binding == null)
       return failure('REJECTED', 'UNKNOWN_COMMAND');
-    final declaration =
-        modules.getCommand(module.moduleId, command.type, command.typeVersion)!;
+    final declaration = modules.getCommand(
+      module.moduleId,
+      command.type,
+      command.typeVersion,
+    )!;
     final capability = modules.getCapability(declaration.capabilityId);
     final docType = docTypes.get(binding.docTypeName)!;
     // Re-check authorization on every request, including idempotent retries.
@@ -171,6 +200,13 @@ class InMemoryHost {
           ),
         )) {
       return failure('REJECTED', 'PERMISSION_DENIED');
+    }
+    if (docType.allFields.any(
+      (field) => field.calculation?.type == 'expression',
+    )) {
+      // This Host deliberately implements only the legacy calculation shapes.
+      // Reject v1 before journal lookup or shared Core evaluation can execute it.
+      return failure('REJECTED', 'INVALID_CALCULATION');
     }
     final journalKey = '${command.tenantId}\u0000${command.commandId}';
     final fingerprint = canonicalJson(command.original);
@@ -249,27 +285,32 @@ class InMemoryHost {
         '${command.tenantId}\u0000${command.companyId}\u0000${command.branchId}\u0000${module.moduleId}\u0000${docType.name}\u0000${command.aggregateId}';
     final existing = _state.records[recordKey];
     if (existing != null) {
-      return failure('CONFLICT', 'RECORD_ALREADY_EXISTS',
-          revision: existing.revision);
+      return failure(
+        'CONFLICT',
+        'RECORD_ALREADY_EXISTS',
+        revision: existing.revision,
+      );
     }
 
     // Prepare all state changes before publishing one new state root.
     // This is isolate-local atomicity, NOT crash-safe database atomicity.
     final nextCursor = _state.cursor + 1;
     final record = StoredRecord(
-        id: command.aggregateId,
-        tenantId: command.tenantId,
-        companyId: command.companyId,
-        branchId: command.branchId,
-        docType: docType.name,
-        revision: 1,
-        data: normalizedValues);
+      id: command.aggregateId,
+      tenantId: command.tenantId,
+      companyId: command.companyId,
+      branchId: command.branchId,
+      docType: docType.name,
+      revision: 1,
+      data: normalizedValues,
+    );
     final receipt = CommandReceipt(
-        commandId: command.commandId,
-        status: 'ACCEPTED',
-        hostRevision: 1,
-        scopeCursor: 'prototype-cursor-$nextCursor',
-        output: {'serverRecordId': record.id});
+      commandId: command.commandId,
+      status: 'ACCEPTED',
+      hostRevision: 1,
+      scopeCursor: 'prototype-cursor-$nextCursor',
+      output: {'serverRecordId': record.id},
+    );
     final audit = <String, dynamic>{
       'tenantId': command.tenantId,
       'companyId': command.companyId,
@@ -290,14 +331,22 @@ class InMemoryHost {
     };
     _state = _HostState(
       records: Map.unmodifiable({..._state.records, recordKey: record}),
-      audit: List.unmodifiable(
-          [..._state.audit, Map<String, dynamic>.unmodifiable(audit)]),
-      outbox: List.unmodifiable(
-          [..._state.outbox, Map<String, dynamic>.unmodifiable(event)]),
+      audit: List.unmodifiable([
+        ..._state.audit,
+        Map<String, dynamic>.unmodifiable(audit),
+      ]),
+      outbox: List.unmodifiable([
+        ..._state.outbox,
+        Map<String, dynamic>.unmodifiable(event),
+      ]),
       journal: Map.unmodifiable({
         ..._state.journal,
         journalKey: _JournalEntry(
-            fingerprint, receipt, command.companyId, command.branchId)
+          fingerprint,
+          receipt,
+          command.companyId,
+          command.branchId,
+        ),
       }),
       cursor: nextCursor,
     );
@@ -305,8 +354,12 @@ class InMemoryHost {
   }
 
   StoredRecord? readRecord(
-      String docType, String aggregateId, Principal principal,
-      {required String companyId, required String branchId}) {
+    String docType,
+    String aggregateId,
+    Principal principal, {
+    required String companyId,
+    required String branchId,
+  }) {
     if (!principal.hasScope(companyId, branchId)) return null;
     final type = docTypes.get(docType);
     if (type == null ||

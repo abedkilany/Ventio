@@ -5,8 +5,9 @@ class ExactDecimal {
 
   static final BigInt _maxSafeInteger = BigInt.from(9007199254740991);
   static final RegExp _decimalPattern = RegExp(
-      r'^([+-]?)(\d+)(?:\.(\d*))?(?:e([+-]?\d+))?$',
-      caseSensitive: false);
+    r'^([+-]?)(\d+)(?:\.(\d*))?(?:e([+-]?\d+))?$',
+    caseSensitive: false,
+  );
 
   /// Converts a finite JSON number to an integer at [scale] decimal places.
   /// Excess fractional digits are accepted only when they are trailing zeros.
@@ -84,5 +85,107 @@ class ExactDecimal {
       );
     }
     return product ~/ divisor;
+  }
+}
+
+/// An exact, normalized rational used only while evaluating typed expressions.
+/// The public persistence boundary remains [ExactDecimal]'s JSON number API.
+class ExactRational {
+  ExactRational._(this.numerator, this.denominator) {
+    if (numerator.abs().toString().length > 256 ||
+        denominator.toString().length > 256) {
+      throw const FormatException(
+        'Calculation intermediate exceeds its bound.',
+      );
+    }
+  }
+
+  final BigInt numerator;
+  final BigInt denominator;
+
+  static final BigInt _ten = BigInt.from(10);
+  static final RegExp _literal = RegExp(
+    r'^(-?)(0|[1-9][0-9]*)(?:\.([0-9]+))?$',
+  );
+
+  static BigInt _gcd(BigInt left, BigInt right) {
+    var a = left.abs();
+    var b = right.abs();
+    while (b != BigInt.zero) {
+      final remainder = a.remainder(b);
+      a = b;
+      b = remainder;
+    }
+    return a == BigInt.zero ? BigInt.one : a;
+  }
+
+  factory ExactRational._normalized(BigInt numerator, BigInt denominator) {
+    if (denominator == BigInt.zero) {
+      throw const FormatException('Division by zero in calculation.');
+    }
+    final sign = denominator.isNegative ? BigInt.from(-1) : BigInt.one;
+    numerator *= sign;
+    denominator *= sign;
+    final divisor = _gcd(numerator, denominator);
+    return ExactRational._(numerator ~/ divisor, denominator ~/ divisor);
+  }
+
+  factory ExactRational.fromInteger(BigInt value) =>
+      ExactRational._(value, BigInt.one);
+
+  factory ExactRational.fromLiteral(String value) {
+    final match = _literal.firstMatch(value);
+    if (match == null) throw const FormatException('Invalid decimal literal.');
+    final fraction = match.group(3) ?? '';
+    if (match.group(2)!.length > 30 || fraction.length > 18) {
+      throw const FormatException('Decimal literal exceeds its bound.');
+    }
+    var numerator = BigInt.parse('${match.group(2)}$fraction');
+    if (match.group(1) == '-') numerator = -numerator;
+    return ExactRational._normalized(numerator, _ten.pow(fraction.length));
+  }
+
+  factory ExactRational.fromScaledJson(num value, int scale) {
+    return ExactRational.fromInteger(
+      ExactDecimal.toScaledInteger(value, scale),
+    ).divide(ExactRational.fromInteger(_ten.pow(scale)));
+  }
+
+  ExactRational add(ExactRational other) => ExactRational._normalized(
+        numerator * other.denominator + other.numerator * denominator,
+        denominator * other.denominator,
+      );
+
+  ExactRational subtract(ExactRational other) => ExactRational._normalized(
+        numerator * other.denominator - other.numerator * denominator,
+        denominator * other.denominator,
+      );
+
+  ExactRational multiply(ExactRational other) => ExactRational._normalized(
+        numerator * other.numerator,
+        denominator * other.denominator,
+      );
+
+  ExactRational divide(ExactRational other) => ExactRational._normalized(
+        numerator * other.denominator,
+        denominator * other.numerator,
+      );
+
+  int compareTo(ExactRational other) =>
+      (numerator * other.denominator).compareTo(other.numerator * denominator);
+
+  BigInt quantize(int scale, {required bool halfAwayFromZero}) {
+    final scaledNumerator = numerator * _ten.pow(scale);
+    final quotient = scaledNumerator ~/ denominator;
+    final remainder = scaledNumerator.remainder(denominator).abs();
+    if (remainder == BigInt.zero) return quotient;
+    if (!halfAwayFromZero) {
+      throw const FormatException('Calculation result requires rounding.');
+    }
+    if (remainder * BigInt.two >= denominator) {
+      return quotient +
+          (scaledNumerator.isNegative ? BigInt.from(-1) : BigInt.one);
+    }
+    return quotient;
   }
 }

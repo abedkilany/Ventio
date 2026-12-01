@@ -308,10 +308,18 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     }
   }
 
-  Map<String, dynamic> _values({bool changedOnly = true}) {
+  Map<String, dynamic> _values({
+    bool changedOnly = true,
+    bool includeReadOnlySources = false,
+  }) {
     final values = <String, dynamic>{};
     for (final field in _formFields) {
-      if (!_isEditable(field)) continue;
+      if (!_isEditable(field) &&
+          !(includeReadOnlySources &&
+              field.calculation == null &&
+              _effectiveReadableFields.contains(field.name))) {
+        continue;
+      }
       if (widget.record != null &&
           !_effectiveReadableFields.contains(field.name) &&
           !_replaceProtected.contains(field.name)) {
@@ -652,34 +660,29 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
   }
 
   void _refreshCalculatedValues() {
-    for (final tableField in widget.definition.fields.where(
-      (field) => field.childDocType != null,
-    )) {
-      final calculatedFields = tableField.childDocType!.fields
-          .where((field) => field.calculation != null)
-          .toList(growable: false);
-      if (calculatedFields.isEmpty) continue;
-      try {
-        final calculated = widget.definition.calculateValues({
-          tableField.name: _childRows[tableField.name] ?? const [],
-        }, applyDefaults: false);
-        _childRows[tableField.name] = (calculated[tableField.name] as List)
-            .map((row) => Map<String, dynamic>.from(row as Map))
-            .toList();
-      } on ContractError {
-        for (final row in _childRows[tableField.name] ?? const []) {
-          for (final field in calculatedFields) {
-            row.remove(field.name);
-          }
-        }
-      }
-    }
     if (widget.submitGovernedDraft != null) return;
     try {
+      final values = _values(changedOnly: false, includeReadOnlySources: true);
+      final childTables = widget.definition.fields
+          .where((field) => field.childDocType != null)
+          .toList(growable: false);
+      for (final tableField in childTables) {
+        values[tableField.name] = [
+          for (final row in _childRows[tableField.name] ?? const [])
+            Map<String, dynamic>.of(row),
+        ];
+      }
       final calculated = widget.definition.calculateValues(
-        _values(),
+        values,
         applyDefaults: false,
       );
+      for (final tableField in childTables) {
+        final rows = calculated[tableField.name];
+        if (rows is! List) continue;
+        _childRows[tableField.name] = rows
+            .map((row) => Map<String, dynamic>.from(row as Map))
+            .toList(growable: false);
+      }
       for (final field in widget.definition.fields.where(
         (item) => item.calculation != null,
       )) {
@@ -692,6 +695,18 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         }
       }
     } on ContractError {
+      for (final tableField in widget.definition.fields.where(
+        (field) => field.childDocType != null,
+      )) {
+        final calculatedFields = tableField.childDocType!.fields.where(
+          (field) => field.calculation != null,
+        );
+        for (final row in _childRows[tableField.name] ?? const []) {
+          for (final field in calculatedFields) {
+            row.remove(field.name);
+          }
+        }
+      }
       for (final field in widget.definition.fields.where(
         (item) => item.calculation != null,
       )) {
@@ -958,11 +973,13 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         border: const OutlineInputBorder(),
       ),
       onChanged: editable
-          ? (next) => _setChildValue(
-              tableField,
-              rowIndex,
-              field,
-              _parseChildValue(field, next),
+          ? (next) => setState(
+              () => _setChildValue(
+                tableField,
+                rowIndex,
+                field,
+                _parseChildValue(field, next),
+              ),
             )
           : null,
       validator: (next) =>
@@ -1065,7 +1082,10 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
                   ? null
                   : (value) {
                       state.didChange(value);
-                      setState(() => _booleans[field.name] = value);
+                      setState(() {
+                        _booleans[field.name] = value;
+                        _refreshCalculatedValues();
+                      });
                     },
             ),
             if (state.errorText != null)
@@ -1102,7 +1122,10 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         ],
         onChanged: !editable
             ? null
-            : (value) => setState(() => _selections[field.name] = value),
+            : (value) => setState(() {
+                _selections[field.name] = value;
+                _refreshCalculatedValues();
+              }),
         validator: (value) {
           if (field.required && value == null) {
             return context.ventioText(
@@ -1155,7 +1178,10 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         ],
         onChanged: !editable
             ? null
-            : (value) => setState(() => _selections[field.name] = value),
+            : (value) => setState(() {
+                _selections[field.name] = value;
+                _refreshCalculatedValues();
+              }),
         validator: (value) {
           if (field.required && value == null) {
             return context.ventioText(
@@ -1202,6 +1228,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     return TextFormField(
       controller: _controllers[field.name],
       readOnly: !editable,
+      onChanged: editable ? (_) => _refreshCalculatedValues() : null,
       keyboardType: field.type == 'long_text' || field.type == 'table'
           ? TextInputType.multiline
           : switch (field.type) {

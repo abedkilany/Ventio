@@ -3676,6 +3676,53 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Future<void> selectExpressionOperator(String path, String option) async {
+      final dropdown = find.byKey(ValueKey<String>('expression-op-$path'));
+      await tester.ensureVisible(dropdown);
+      await tester.tap(dropdown);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> selectExpressionField(String path, String field) async {
+      final dropdown = find.byKey(ValueKey<String>('expression-field-$path'));
+      await tester.ensureVisible(dropdown);
+      await tester.tap(dropdown);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(field).last);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> selectExpressionTable(String path, String table) async {
+      final dropdown = find.byKey(ValueKey<String>('expression-table-$path'));
+      await tester.ensureVisible(dropdown);
+      await tester.tap(dropdown);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(table).last);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> selectExpressionRounding(String option) async {
+      final dropdown = find.byKey(
+        const ValueKey<String>('expression-rounding'),
+      );
+      await tester.ensureVisible(dropdown);
+      await tester.tap(dropdown);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> addBooleanChildField(String name, String label) async {
+      await tester.tap(find.text('Add child field'));
+      await tester.pumpAndSettle();
+      await tester.enterText(fieldInput('Field ID'), name);
+      await tester.enterText(fieldInput('Label'), label);
+      await selectFieldDialogOption('Data type', 'Yes / no');
+      await invokeDialogAction('Save field');
+    }
+
     await tester.enterText(fieldInput('Field ID'), 'lines');
     await tester.enterText(fieldInput('Label'), 'Lines');
     final fieldType = find.descendant(
@@ -3709,21 +3756,85 @@ void main() {
     expect(find.text('itemCode · text'), findsOneWidget);
     await addDecimalChildField('quantity', 'Quantity');
     await addDecimalChildField('unitPrice', 'Unit price');
+    await addBooleanChildField('taxable', 'Taxable');
+    await addBooleanChildField('approved', 'Approved');
     await tester.tap(find.text('Add child field'));
     await tester.pumpAndSettle();
     await tester.enterText(fieldInput('Field ID'), 'lineTotal');
     await tester.enterText(fieldInput('Label'), 'Line total');
     await selectFieldDialogOption('Data type', 'Decimal');
     await tester.enterText(fieldInput('Decimal places'), '2');
-    await selectCalculationOption(
-      'Calculated value',
-      'Multiply two row fields',
+    await selectCalculationOption('Calculated value', 'Typed expression');
+    await selectExpressionRounding('Nearest, ties away from zero');
+    await selectExpressionOperator('root', 'Choose a value by condition');
+    await selectExpressionOperator('root.condition', 'All conditions are true');
+    await selectExpressionOperator(
+      'root.condition.values.0',
+      'Condition is false',
     );
-    await selectCalculationOption('First number field', 'quantity');
-    await selectCalculationOption('Second number field', 'unitPrice');
+    await selectExpressionOperator(
+      'root.condition.values.0.value',
+      'First number is greater than second',
+    );
+    await selectExpressionField(
+      'root.condition.values.0.value.left',
+      'quantity',
+    );
+    await selectExpressionField(
+      'root.condition.values.0.value.right',
+      'unitPrice',
+    );
+    await selectExpressionOperator(
+      'root.condition.values.1',
+      'Any condition is true',
+    );
+    await selectExpressionField('root.condition.values.1.values.0', 'taxable');
+    await selectExpressionField('root.condition.values.1.values.1', 'approved');
+    await selectExpressionOperator('root.then', 'Multiply numbers');
+    await selectExpressionField('root.then.left', 'quantity');
+    await selectExpressionField('root.then.right', 'unitPrice');
+    final invalidLiteral = find.byKey(
+      const ValueKey<String>('expression-literal-root.else'),
+    );
+    await tester.ensureVisible(invalidLiteral);
+    await tester.enterText(invalidLiteral, '01.2');
+    await invokeDialogAction('Save field');
+    expect(
+      find.text(
+        'Enter a canonical decimal number with up to 30 integer and 18 fractional digits.',
+      ),
+      findsOneWidget,
+    );
+    await tester.enterText(invalidLiteral, '0');
+    await invokeDialogAction('Save field');
+    final lineTotalTile = find.ancestor(
+      of: find.text('lineTotal · decimal'),
+      matching: find.byType(ListTile),
+    );
+    final lineTotalMenu = find.descendant(
+      of: lineTotalTile,
+      matching: find.byType(PopupMenuButton<String>),
+    );
+    await tester.tap(lineTotalMenu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit field').last);
+    await tester.pumpAndSettle();
+    await selectExpressionField('root.condition.values.1.values.1', 'taxable');
     await invokeDialogAction('Save field');
     await invokeDialogAction('Save child DocType');
     expect(find.text('Edit child DocType · OrderLine'), findsOneWidget);
+    await invokeDialogAction('Save field');
+
+    await tester.tap(find.text('Add field'));
+    await tester.pumpAndSettle();
+    await tester.enterText(fieldInput('Field ID'), 'privateRate');
+    await tester.enterText(fieldInput('Label'), 'Private rate');
+    await selectFieldDialogOption('Data type', 'Decimal');
+    await tester.enterText(fieldInput('Decimal places'), '2');
+    await tester.enterText(
+      fieldInput('Read permission (optional)'),
+      'extension.com_example_child_builder.order.private_rate.read',
+    );
     await invokeDialogAction('Save field');
 
     await tester.tap(find.text('Add field'));
@@ -3735,6 +3846,40 @@ void main() {
     await selectCalculationOption('Calculated value', 'Sum a child row field');
     await selectCalculationOption('Child table', 'lines');
     await selectCalculationOption('Child number field to sum', 'lineTotal');
+    await selectFieldDialogOption('Data type', 'Whole number');
+    expect(
+      tester
+          .widget<DropdownButtonFormField<String?>>(
+            find.byKey(const ValueKey<String>('calculation-type')),
+          )
+          .initialValue,
+      isNull,
+    );
+    await selectFieldDialogOption('Data type', 'Decimal');
+    await selectCalculationOption('Calculated value', 'Sum a child row field');
+    await selectCalculationOption('Child table', 'lines');
+    await selectCalculationOption('Child number field to sum', 'lineTotal');
+    await selectCalculationOption('Calculated value', 'Typed expression');
+    await selectExpressionRounding('Reject inexact results');
+    await selectExpressionOperator('root', 'Field');
+    final expressionFieldDropdown = find.byKey(
+      const ValueKey<String>('expression-field-root'),
+    );
+    await tester.tap(expressionFieldDropdown);
+    await tester.pumpAndSettle();
+    final expressionFieldOptions = tester
+        .widgetList<DropdownMenuItem<String?>>(
+          find.byWidgetPredicate(
+            (widget) => widget is DropdownMenuItem<String?>,
+          ),
+        )
+        .map((item) => item.value);
+    expect(expressionFieldOptions, isNot(contains('privateRate')));
+    await tester.tap(expressionFieldDropdown);
+    await tester.pumpAndSettle();
+    await selectExpressionOperator('root', 'Sum a child row expression');
+    await selectExpressionTable('root', 'lines');
+    await selectExpressionField('root.value', 'lineTotal');
     await invokeDialogAction('Save field');
 
     final saveDocType = find.text('Save DocType');
@@ -3767,19 +3912,100 @@ void main() {
       'itemCode',
     );
     final childFields = table['childDocType']['fields'] as List;
+    expect((childFields.last as Map)['readOnly'], isTrue);
     expect((childFields.last as Map)['calculation'], {
-      'type': 'multiply',
-      'leftField': 'quantity',
-      'rightField': 'unitPrice',
+      'type': 'expression',
+      'version': 1,
+      'expression': {
+        'op': 'if',
+        'condition': {
+          'op': 'and',
+          'values': [
+            {
+              'op': 'not',
+              'value': {
+                'op': 'greaterThan',
+                'left': {'op': 'field', 'name': 'quantity'},
+                'right': {'op': 'field', 'name': 'unitPrice'},
+              },
+            },
+            {
+              'op': 'or',
+              'values': [
+                {'op': 'field', 'name': 'taxable'},
+                {'op': 'field', 'name': 'taxable'},
+              ],
+            },
+          ],
+        },
+        'then': {
+          'op': 'multiply',
+          'left': {'op': 'field', 'name': 'quantity'},
+          'right': {'op': 'field', 'name': 'unitPrice'},
+        },
+        'else': {'op': 'literal', 'value': '0'},
+      },
+      'rounding': 'halfAwayFromZero',
     });
     final total = (saved['fields'] as List).cast<Map>().singleWhere(
       (field) => field['name'] == 'total',
     );
     expect(total['calculation'], {
-      'type': 'sum',
-      'rowsField': 'lines',
-      'valueField': 'lineTotal',
+      'type': 'expression',
+      'version': 1,
+      'expression': {
+        'op': 'sum',
+        'rowsField': 'lines',
+        'value': {'op': 'field', 'name': 'lineTotal'},
+      },
+      'rounding': 'reject',
     });
+    final totalCalculation = Map<String, dynamic>.from(
+      total['calculation'] as Map,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DocTypeBuilderPage(
+          store: store,
+          moduleId: moduleId,
+          existing: saved,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final totalTile = find.ancestor(
+      of: find.text('total · decimal'),
+      matching: find.byType(ListTile),
+    );
+    await tester.tap(
+      find.descendant(
+        of: totalTile,
+        matching: find.byType(PopupMenuButton<String>),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit field').last);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<DropdownButtonFormField<String>>(
+            find.byKey(const ValueKey<String>('expression-op-root')),
+          )
+          .initialValue,
+      'sum',
+    );
+    await invokeDialogAction('Save field');
+    await invokeDialogAction('Save DocType');
+    final editedReload = DocTypeDefinition.fromJson(
+      (await store.getDocType(moduleId, 'Order'))!,
+    );
+    expect(
+      editedReload.fields
+          .singleWhere((field) => field.name == 'total')
+          .calculation!
+          .toJson(),
+      totalCalculation,
+    );
     final bundle = await store.exportBundle(moduleId);
     expect(
       bundle.englishCatalog.containsKey(
@@ -3788,6 +4014,217 @@ void main() {
       isTrue,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('DocType Builder can author an integer expression field', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const moduleId = 'com.example.integer_expression_builder';
+    await store.createExtension(
+      moduleId: moduleId,
+      displayName: 'Integer expression builder',
+      description: '',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DocTypeBuilderPage(store: store, moduleId: moduleId),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    var inputs = find.byType(TextFormField);
+    await tester.enterText(inputs.at(0), 'Counter');
+    await tester.enterText(inputs.at(1), 'Counter');
+    await tester.enterText(inputs.at(2), 'An integer calculated field.');
+    await tester.tap(find.text('Add field'));
+    await tester.pumpAndSettle();
+
+    Finder fieldInput(String label) => find.descendant(
+      of: find.byType(AlertDialog).last,
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField && widget.decoration?.labelText == label,
+      ),
+    );
+    Future<void> selectFieldDialogOption(
+      String fieldLabel,
+      String option,
+    ) async {
+      final dropdown = find.byWidgetPredicate(
+        (widget) =>
+            widget is DropdownButtonFormField<String> &&
+            widget.decoration.labelText == fieldLabel,
+      );
+      await tester.ensureVisible(dropdown.last);
+      await tester.tap(dropdown.last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> invokeDialogAction(String label) async {
+      final action = find
+          .ancestor(of: find.text(label), matching: find.byType(FilledButton))
+          .last;
+      tester.widget<FilledButton>(action).onPressed!.call();
+      await tester.pumpAndSettle();
+    }
+
+    await tester.enterText(fieldInput('Field ID'), 'count');
+    await tester.enterText(fieldInput('Label'), 'Count');
+    await selectFieldDialogOption('Data type', 'Whole number');
+    final calculation = find.byWidgetPredicate(
+      (widget) =>
+          widget is DropdownButtonFormField<String?> &&
+          widget.decoration.labelText == 'Calculated value',
+    );
+    await tester.ensureVisible(calculation.last);
+    await tester.tap(calculation.last);
+    await tester.pumpAndSettle();
+    expect(find.text('Multiply two row fields'), findsNothing);
+    expect(find.text('Sum a child row field'), findsNothing);
+    await tester.tap(find.text('Typed expression').last);
+    await tester.pumpAndSettle();
+    await invokeDialogAction('Save field');
+    final saveDocType = find.text('Save DocType');
+    await tester.scrollUntilVisible(
+      saveDocType,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await invokeDialogAction('Save DocType');
+
+    final saved = await store.getDocType(moduleId, 'Counter');
+    expect(saved, isNotNull);
+    final count = (saved!['fields'] as List).cast<Map>().single;
+    expect(count['type'], 'integer');
+    expect(count['readOnly'], isTrue);
+    expect(count['calculation'], {
+      'type': 'expression',
+      'version': 1,
+      'expression': {'op': 'literal', 'value': '0'},
+      'rounding': 'reject',
+    });
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('expression schema preview matches saved recomputation', (
+    tester,
+  ) async {
+    const moduleId = 'com.example.expression_preview_parity';
+    const scope = RecordScope(
+      organizationId: 'tenant-1',
+      companyId: 'company-1',
+      branchId: 'branch-1',
+    );
+    const permission = 'extension.com_example_expression_preview_parity.item';
+    final base = <String, dynamic>{
+      'name': 'Item',
+      'moduleId': moduleId,
+      'schemaVersion': 1,
+      'kind': 'operational',
+      'label': 'Item',
+      'labelKey': '$permission.label',
+      'fields': [
+        for (final field in ['leftValue', 'rightValue', 'total'])
+          {
+            'name': field,
+            'type': 'decimal',
+            'required': true,
+            'precision': 0,
+            'label': field,
+            'labelKey': '$permission.${field.toLowerCase()}',
+          },
+      ],
+      'operations': ['read', 'create', 'update'],
+      'permissions': {
+        'read': '$permission.read',
+        'create': '$permission.create',
+        'update': '$permission.update',
+      },
+      'ui': {
+        'listColumns': ['total'],
+        'formFields': ['leftValue', 'rightValue', 'total'],
+        'detailFields': ['leftValue', 'rightValue', 'total'],
+      },
+    };
+    await store.createExtension(
+      moduleId: moduleId,
+      displayName: 'Expression Preview Parity',
+      description: '',
+    );
+    await store.saveDocType(base);
+    await store.activate(moduleId);
+    await store.createRecord(
+      moduleId: moduleId,
+      docTypeName: 'Item',
+      scope: scope,
+      recordId: 'preview-record',
+      values: const {'leftValue': 2, 'rightValue': 4, 'total': 5},
+    );
+
+    final next = <String, dynamic>{
+      ...base,
+      'schemaVersion': 2,
+      'migrations': [
+        {'fromVersion': 1, 'toVersion': 2, 'steps': <Map<String, dynamic>>[]},
+      ],
+      'fields': [
+        ...(base['fields'] as List).cast<Map<String, dynamic>>().take(2),
+        {
+          'name': 'total',
+          'type': 'decimal',
+          'required': true,
+          'readOnly': true,
+          'precision': 0,
+          'label': 'total',
+          'labelKey': '$permission.total',
+          'calculation': {
+            'type': 'expression',
+            'version': 1,
+            'expression': {
+              'op': 'add',
+              'left': {'op': 'field', 'name': 'leftValue'},
+              'right': {'op': 'field', 'name': 'rightValue'},
+            },
+            'rounding': 'reject',
+          },
+        },
+      ],
+    };
+    final preview = await store.previewDocTypeUpgrade(next);
+    expect(
+      preview.canApply,
+      isTrue,
+      reason: preview.blockingReasons.join('; '),
+    );
+    expect(preview.recordCount, 1);
+    expect(preview.changedRecordCount, 1);
+    expect(preview.constraintChanges, contains(startsWith('total:')));
+
+    await store.saveDocType(next);
+    final reloaded = DocTypeDefinition.fromJson(
+      (await store.getDocType(moduleId, 'Item'))!,
+    );
+    expect(
+      reloaded.fields
+          .singleWhere((field) => field.name == 'total')
+          .calculation!
+          .toJson(),
+      (next['fields'] as List).cast<Map>().last['calculation'],
+    );
+    final persisted = await store.getRecord(
+      moduleId: moduleId,
+      docTypeName: 'Item',
+      recordId: 'preview-record',
+      scope: scope,
+    );
+    expect(persisted?.values['total'], 6);
   });
 
   testWidgets('Conflict review seeds a merge from the selected Host values', (
