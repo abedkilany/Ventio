@@ -259,8 +259,8 @@ void main() {
 
     store!.signOutLocalOwner();
     expect(store!.authenticatedLocalSession, isNull);
-    await expectLater(
-      store!.requireAuthenticatedLocalOwner(),
+    expect(
+      () => store!.requireAuthenticatedLocalOwner(),
       throwsA(
         isA<ExtensionStoreException>().having(
           (error) => error.code,
