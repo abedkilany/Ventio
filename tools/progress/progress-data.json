@@ -3,11 +3,11 @@
   "project": "Ventio",
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
-  "snapshot_label": "S036 — 35/99 AUTO-VERIFIED; PR #29 merged; WAVE 01 prepared",
-  "updated_at": "2026-12-01T20:23:24Z",
+  "snapshot_label": "VADS-WAVE-01 — latest observed report and candidate checkpoint; no central acceptance change",
+  "updated_at": "2026-12-01T22:02:46Z",
   "active_stage": "037",
-  "active_task": "WAVE 01 — أذن المالك بالإطلاق؛ فحص بدء المدير السحابي مسجل، صلاحية Actions غير متاحة بعد.",
-  "next_action": "قراءة D-002 وتوثيق INTERNAL_PASS على مستوى المرحلة؛ معالجة DISPATCH_BLOCKED وفق سياسة VADS دون اختبارات محلية وسط الدفعة.",
+  "active_task": "S037/S038: إعادة تحقق موضعية بانتظار التشغيل؛ S039 قيد التطوير، S040/S041 خرائط قبول فقط.",
+  "next_action": "مراجعة أثر تغييرات S038 على فحوص S037 وحصر إعادة الاختبار بالمتأثر فعلاً؛ تحديث سجل القبول الداخلي عند اكتمال الأدلة. D-004 مطبق.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -2207,18 +2207,39 @@
       "classification": "Essential",
       "group": 3,
       "order": 36,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Six historical selectors PASS on 30b1afed; reopened after S038 changes. No current INTERNAL_PASS. https://github.com/abedkilany/Ventio/blob/b81d1b39cb8030a3d6482ec3ee5111f4bd8c6754/docs/evidence/stage037/2026-12-01/vads-wave-01-targeted-windows.md",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
-      "changes": [],
-      "checks": [],
+      "changes": [
+        "Local user administration delivered; SQLite v25→v26; owner pointer preserved."
+      ],
+      "checks": [
+        {
+          "id": "S037-DELIVERY",
+          "name": "تسليم التنفيذ وخريطة معايير القبول",
+          "status": "PASS",
+          "evidence": "Implementation delivery 64ce815; integrated candidate; source and test files present."
+        },
+        {
+          "id": "S037-RECHECK",
+          "name": "التحقق الموضعي المتأثر بعد S038",
+          "status": "PENDING",
+          "evidence": "Six historic passing selectors; current candidate rechecks outstanding. https://github.com/abedkilany/Ventio/blob/b81d1b39cb8030a3d6482ec3ee5111f4bd8c6754/docs/evidence/stage037/2026-12-01/vads-wave-01-targeted-windows.md"
+        },
+        {
+          "id": "S037-INTERNAL",
+          "name": "تسجيل القبول الداخلي الحالي",
+          "status": "PENDING",
+          "evidence": "No current INTERNAL_PASS in TASK_QUEUE.md."
+        }
+      ],
       "limitations": [],
       "obligations": [],
-      "next_action": "",
+      "next_action": "Review actual affected assertions; targeted current-candidate verification only.",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": "2026-12-01T23:55:30+02:00"
     },
     {
       "id": "038",
@@ -2228,18 +2249,20 @@
       "classification": "Essential",
       "group": 3,
       "order": 37,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "TESTING",
+      "evidence": "Implementation delivered, current verification NOT_RUN per report. https://github.com/abedkilany/Ventio/blob/1fdf5d9757cd9405e33601baad2dee1e9ee57ec4/docs/management/mission/WORKER_REPORT.md",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
-      "changes": [],
+      "changes": [
+        "Role definitions/assignments, deny precedence and v26→v27 migration delivered and integrated; subsequent identity/test edits observed."
+      ],
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "",
+      "next_action": "Review exact latest candidate and run only necessary focused selectors.",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": "2026-12-01T23:55:30+02:00"
     },
     {
       "id": "039",
@@ -2249,18 +2272,20 @@
       "classification": "Essential",
       "group": 3,
       "order": 38,
-      "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "status": "IMPLEMENTING",
+      "evidence": "Last worker report: active implementation, not delivered. https://github.com/abedkilany/Ventio/blob/1fdf5d9757cd9405e33601baad2dee1e9ee57ec4/docs/management/mission/WORKER_REPORT.md",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
-      "changes": [],
+      "changes": [
+        "Acceptance map delivered; isolated authentication/session implementation assigned under L-007."
+      ],
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "",
+      "next_action": "Deliver scoped identity/session changes; no public facade/UI sign-in before authorized security gate.",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": "2026-12-01T23:55:30+02:00"
     },
     {
       "id": "040",
@@ -2271,17 +2296,19 @@
       "group": 3,
       "order": 39,
       "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "evidence": "No implementation or stage acceptance. https://github.com/abedkilany/Ventio/blob/1fdf5d9757cd9405e33601baad2dee1e9ee57ec4/docs/management/mission/WORKER_REPORT.md",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
-      "changes": [],
+      "changes": [
+        "Acceptance map prepared only; implementation awaits S039."
+      ],
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "",
+      "next_action": "Await hard dependency; no duplicate preparation.",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": "2026-12-01T23:55:30+02:00"
     },
     {
       "id": "041",
@@ -2292,17 +2319,19 @@
       "group": 3,
       "order": 40,
       "status": "NOT-STARTED",
-      "evidence": "لا يوجد تحقق حديث مسجل",
+      "evidence": "No implementation or stage acceptance. https://github.com/abedkilany/Ventio/blob/1fdf5d9757cd9405e33601baad2dee1e9ee57ec4/docs/management/mission/WORKER_REPORT.md",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
-      "changes": [],
+      "changes": [
+        "Acceptance map prepared only; implementation awaits security contracts."
+      ],
       "checks": [],
       "limitations": [],
       "obligations": [],
-      "next_action": "",
+      "next_action": "Await S038/S039/S040 prerequisites.",
       "result_ref": "",
-      "updated_at": null
+      "updated_at": "2026-12-01T23:55:30+02:00"
     },
     {
       "id": "042",
@@ -4007,13 +4036,134 @@
     }
   ],
   "tests": {
-    "passed": 107,
-    "failed": 0,
-    "skipped": 0,
-    "total": 107,
-    "run_id": "Retained targeted evidence: Core D-003 91 + Native pre-D003 15 + D-004 1; not a single run"
+    "passed": null,
+    "failed": null,
+    "skipped": null,
+    "total": null,
+    "run_id": "WAVE 01: 7 successful workflow runs, 4 cancelled, 0 failed, 0 active at snapshot; individual test counts unavailable. Historical S036 evidence retained."
   },
   "runs": [
+    {
+      "stage": "037",
+      "command": "GitHub Actions 46750550546",
+      "status": "PASS",
+      "exit": null,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "time": "2026-12-01T21:35:33Z",
+      "detail": "Workflow conclusion success; exact tested SHA 30b1afed9897162bf0ada01132eb12e919313d3a; historical S037 candidate, not current acceptance. https://github.com/abedkilany/Ventio/actions/runs/46750550546 — counts unavailable."
+    },
+    {
+      "stage": "037",
+      "command": "GitHub Actions 46750393153 — local_transaction_safety_test.dart",
+      "status": "PASS",
+      "exit": null,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "time": "2026-12-01T21:34:41Z",
+      "detail": "Workflow conclusion success; exact tested SHA 30b1afed9897162bf0ada01132eb12e919313d3a; historical S037 candidate, not current acceptance. https://github.com/abedkilany/Ventio/actions/runs/46750393153 — counts unavailable."
+    },
+    {
+      "stage": "037",
+      "command": "GitHub Actions 46749448910 — s010_s014_schema_migration_test.dart",
+      "status": "PASS",
+      "exit": null,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "time": "2026-12-01T21:29:39Z",
+      "detail": "Workflow conclusion success; exact tested SHA 30b1afed9897162bf0ada01132eb12e919313d3a; historical S037 candidate, not current acceptance. https://github.com/abedkilany/Ventio/actions/runs/46749448910 — counts unavailable."
+    },
+    {
+      "stage": "037",
+      "command": "GitHub Actions 46748992165 — stage010_relationships_test.dart",
+      "status": "PASS",
+      "exit": null,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "time": "2026-12-01T21:27:12Z",
+      "detail": "Workflow conclusion success; exact tested SHA 30b1afed9897162bf0ada01132eb12e919313d3a; historical S037 candidate, not current acceptance. https://github.com/abedkilany/Ventio/actions/runs/46748992165 — counts unavailable."
+    },
+    {
+      "stage": "037",
+      "command": "GitHub Actions 46748323879 — standalone_foundation_test.dart",
+      "status": "PASS",
+      "exit": null,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "time": "2026-12-01T21:23:36Z",
+      "detail": "Workflow conclusion success; exact tested SHA 30b1afed9897162bf0ada01132eb12e919313d3a; historical S037 candidate, not current acceptance. https://github.com/abedkilany/Ventio/actions/runs/46748323879 — counts unavailable."
+    },
+    {
+      "stage": "037",
+      "command": "GitHub Actions 46747396237 — stage022_application_versions_test.dart",
+      "status": "PASS",
+      "exit": null,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "time": "2026-12-01T21:18:34Z",
+      "detail": "Workflow conclusion success; exact tested SHA 30b1afed9897162bf0ada01132eb12e919313d3a; historical S037 candidate, not current acceptance. https://github.com/abedkilany/Ventio/actions/runs/46747396237 — counts unavailable."
+    },
+    {
+      "stage": "037",
+      "command": "GitHub Actions 46747391040",
+      "status": "SKIP",
+      "exit": null,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "time": "2026-12-01T21:18:33Z",
+      "detail": "Workflow conclusion cancelled; exact tested SHA 30b1afed9897162bf0ada01132eb12e919313d3a; historical S037 candidate, not current acceptance. https://github.com/abedkilany/Ventio/actions/runs/46747391040 — cancelled, not an assertion skip/pass."
+    },
+    {
+      "stage": "037",
+      "command": "GitHub Actions 46747385616",
+      "status": "SKIP",
+      "exit": null,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "time": "2026-12-01T21:18:31Z",
+      "detail": "Workflow conclusion cancelled; exact tested SHA 30b1afed9897162bf0ada01132eb12e919313d3a; historical S037 candidate, not current acceptance. https://github.com/abedkilany/Ventio/actions/runs/46747385616 — cancelled, not an assertion skip/pass."
+    },
+    {
+      "stage": "037",
+      "command": "GitHub Actions 46747379214",
+      "status": "SKIP",
+      "exit": null,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "time": "2026-12-01T21:18:29Z",
+      "detail": "Workflow conclusion cancelled; exact tested SHA 30b1afed9897162bf0ada01132eb12e919313d3a; historical S037 candidate, not current acceptance. https://github.com/abedkilany/Ventio/actions/runs/46747379214 — cancelled, not an assertion skip/pass."
+    },
+    {
+      "stage": "037",
+      "command": "GitHub Actions 46747373249",
+      "status": "SKIP",
+      "exit": null,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "time": "2026-12-01T21:18:27Z",
+      "detail": "Workflow conclusion cancelled; exact tested SHA 30b1afed9897162bf0ada01132eb12e919313d3a; historical S037 candidate, not current acceptance. https://github.com/abedkilany/Ventio/actions/runs/46747373249 — cancelled, not an assertion skip/pass."
+    },
+    {
+      "stage": "037",
+      "command": "GitHub Actions 46747367149 — local_user_administration_test.dart",
+      "status": "PASS",
+      "exit": null,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "time": "2026-12-01T21:18:25Z",
+      "detail": "Workflow conclusion success; exact tested SHA 30b1afed9897162bf0ada01132eb12e919313d3a; historical S037 candidate, not current acceptance. https://github.com/abedkilany/Ventio/actions/runs/46747367149 — counts unavailable."
+    },
     {
       "stage": "026",
       "command": "D-004 exact interrupted preview widget selector",
@@ -5601,10 +5751,24 @@
   "issues": [
     {
       "stage": "037",
+      "title": "S037 — أثر تعديلات S038 على التحقق",
+      "status": "RECHECK",
+      "detail": "Historic six PASS retained. Coordinator reopened all six after shared identity/schema edits; Lead must review exact affected assertions and avoid duplicate unaffected checks.",
+      "evidence": "https://github.com/abedkilany/Ventio/blob/b81d1b39cb8030a3d6482ec3ee5111f4bd8c6754/docs/evidence/stage037/2026-12-01/vads-wave-01-targeted-windows.md"
+    },
+    {
+      "stage": "037",
+      "title": "WAVE 01 — log/artifact payload retrieval",
+      "status": "OPEN",
+      "detail": "Last coordinator report: signed blob redirect blocked; detailed assertion counts unavailable. Run conclusions and metadata readable.",
+      "evidence": "https://github.com/abedkilany/Ventio/blob/1fdf5d9757cd9405e33601baad2dee1e9ee57ec4/docs/management/mission/WORKER_REPORT.md"
+    },
+    {
+      "stage": "037",
       "title": "WAVE 01 — DISPATCH_BLOCKED",
-      "status": "BLOCKED",
-      "detail": "Coordinator reports HTTP 403 on Actions permissions query and no dispatch operation. No run dispatched. D-002 clarifies model metadata UNVERIFIED and authorized dispatch path; continue independent work within policy.",
-      "evidence": "https://github.com/abedkilany/Ventio/blob/9c29bf78f2ec66ca6ce7b81a0d4d01b74d1e65ac/docs/management/mission/WORKER_REPORT.md"
+      "status": "RESOLVED",
+      "detail": "GH_TOKEN-backed manual dispatch demonstrated by 11 actual workflow runs (7 success, 4 cancelled). Earlier 403 no longer prevents dispatch.",
+      "evidence": "https://github.com/abedkilany/Ventio/actions"
     },
     {
       "stage": "020",
@@ -5944,6 +6108,12 @@
     }
   ],
   "events": [
+    {
+      "time": "2026-12-01T22:02:46Z",
+      "stage": "037",
+      "title": "مزامنة لوحة التقدم مع WAVE 01",
+      "detail": "D-004 acknowledged; two assigned developers, third-slot accepted previously. 7 successful workflow runs, 4 cancelled, 0 failed; 6 S037 selectors passed historically and reopened. S038 delivered; S039 implementing as of report. Latest branch b81d1b39cb8030a3d6482ec3ee5111f4bd8c6754 includes later identity/test edits not yet reconciled by worker. Central 35/99; internal pending 0."
+    },
     {
       "time": "2026-12-01T20:23:24Z",
       "stage": "037",
@@ -8683,6 +8853,12 @@
       "stage": "037",
       "title": "إضافة مؤشر الإنجاز الداخلي بانتظار الاعتماد",
       "detail": "D-002 issued on report branch b5916027e23bce8b2c609c44d1fa37d6c864958e. Two distinct local-stage counts: 35 centrally accepted, 0 qualifying internal pending; dashboard remains offline. Worker startup report shows dispatch blocked; no tests or central acceptance changes."
+    },
+    {
+      "time": "2026-12-01T22:02:46Z",
+      "stage": "037",
+      "title": "مزامنة لوحة التقدم مع WAVE 01",
+      "detail": "D-004 acknowledged; two assigned developers, third-slot accepted previously. 7 successful workflow runs, 4 cancelled, 0 failed; 6 S037 selectors passed historically and reopened. S038 delivered; S039 implementing as of report. Latest branch b81d1b39cb8030a3d6482ec3ee5111f4bd8c6754 includes later identity/test edits not yet reconciled by worker. Central 35/99; internal pending 0."
     }
   ],
   "workers": {
@@ -8877,31 +9053,32 @@
     },
     "wave01_coordinator": {
       "name": "VADS 2.0 — Cloud Coordinator",
-      "status": "BLOCKED",
-      "status_tone": "warn",
-      "status_label": "فحص البدء — تعذّر تشغيل Actions",
+      "status": "RUNNING",
+      "status_tone": "info",
+      "status_label": "نشط — عاملان وفق آخر تقرير",
       "stage": "037",
       "assignment": "VADS-WAVE-01: S037–S045 + S034 + S046–S055 (20)",
-      "current_task": "Owner confirmed Luna/High launch. Worker report 9c29bf7: preflight completed, implementation not started, Actions permissions HTTP 403/no dispatch operation. Effective model metadata UNVERIFIED; D-002 clarifies existing policy. No internal stage passes.",
+      "current_task": "D-004 acknowledged. Two active assignments at last checkpoint: /root/s039_acceptance_map S039 implementation; /root/s040_acceptance_map S038 acceptance-trace correction. Third-slot launch previously accepted, currently idle (dependency constraint). S037 six historic passes reopened; S038 integrated; current candidate has newer identity/test edits after report. No verified current-candidate INTERNAL_PASS.",
       "branch": "worker/vads-wave-01",
-      "commit": "e3640735076deea1594b7add0fbf4448ec69408d",
-      "last_activity": "2026-12-01T22:21:21+02:00",
+      "commit": "b81d1b39cb8030a3d6482ec3ee5111f4bd8c6754",
+      "last_activity": "2026-12-01T23:55:30+02:00",
       "mission_id": "VADS-WAVE-01",
       "report_branch": "reports/vads-wave-01",
-      "report_commit": "b5916027e23bce8b2c609c44d1fa37d6c864958e",
-      "report_observed_at": "2026-12-01T20:23:24Z",
-      "report_worker_updated_at": "2026-12-01T22:21:21+02:00",
-      "directive_id": "D-002",
-      "directive_ack": "NOT_OBSERVED",
-      "report_status": "PREFLIGHT_COMPLETE / DISPATCH_BLOCKED per worker; D-002 pending acknowledgement",
-      "report_open_issues": 2,
+      "report_commit": "1fdf5d9757cd9405e33601baad2dee1e9ee57ec4",
+      "report_observed_at": "2026-12-01T22:02:46Z",
+      "report_worker_updated_at": "2026-12-01T23:55:30+02:00",
+      "directive_id": "D-004",
+      "directive_ack": "ACKNOWLEDGED 2026-12-01T23:32:57+02:00",
+      "report_status": "IMPLEMENTING — two active developers at last checkpoint; third-slot supported; latest candidate newer than report",
+      "report_open_issues": 1,
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",
         "directives": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/LEAD_DIRECTIVES.md",
         "report": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/WORKER_REPORT.md",
         "decisions": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/DECISION_LOG.md",
         "queue": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/TASK_QUEUE.md"
-      }
+      },
+      "report_resolved_issues": 3
     }
   },
   "pending_integrations": [],
