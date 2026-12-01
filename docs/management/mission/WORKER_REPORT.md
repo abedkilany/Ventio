@@ -20,7 +20,7 @@
 - Confirmed assignment baseline c247609 is an ancestor of current main 654677f. Implementation worktrees are based on c247609 as assigned.
 - Coordinator froze expression contract in `docs/coordination/S013_CALCULATIONS_CONTRACT.md` at `cd80ea7`. It defines additive v1 typed expression JSON, legacy JSON preservation, exact rational evaluation, mandatory target rounding, static type and dependency checks, bounded work, failure/atomicity behavior, S013 acceptance IDs and file ownership.
 - Developer A `/root/developer_core` completed read-only Core inventory and proposed the contract, then received U1-A assignment on `worker/s013-core`.
-- Developer B `/root/developer_native` completed read-only Native/package/Host compatibility mapping, including a migration persistence gap, then received U1-B-MIG on disjoint files only. Core-dependent Native work remains queued until a Core API SHA is reviewed and shared.
+- Developer B `/root/developer_native` completed read-only Native/package/Host compatibility mapping, including a migration persistence gap, then received U1-B-MIG on disjoint files only. Core-dependent Native work began only after reviewed Core API/Host-guard checkpoints were integrated into its branch.
 - Worktrees: coordinator `/workspace/Ventio-worktrees/coordinator`; Core `/workspace/Ventio-worktrees/core`; Native `/workspace/Ventio-worktrees/native`; report checkout `/workspace/Ventio-worktrees/report`.
 
 ## Tests and verification
@@ -29,11 +29,14 @@ Test inventory and required future assertions are recorded in the frozen contrac
 
 ## Current units and next action
 
-- U1-A: Core expression parsing, validation, dependency order, exact rational evaluator and Core test source — IN_PROGRESS; API checkpoints f280091/f47e837 reviewed, Host fail-closed regression assigned before integration.
+- U1-A: Core expression parsing, validation, dependency order, exact rational evaluator, Host fail-closed guard and expanded source tests — REVIEWED and integrated through candidate `c89eeab`.
 - U1-B-MIG: persist authoritative recomputed values during schema migration and add regression source — REVIEWED and integrated at `d661b1c7d6c4bebfe2bef76205b25b75d5855350`.
-- U1-B: Native Builder/runtime/package compatibility — BLOCKED until U1-A API checkpoint, then coordinator will publish exact SHA and disjoint owned paths.
+- U1-B-SCHEMA: Native schema change detection and preview recomputation — REVIEWED and integrated at candidate `fac8fde`.
+- U1-B-BUILDER: Native structured expression authoring/edit — IN_PROGRESS on disjoint Builder/localization/test paths.
 - U0-B2: Native package/schema change detection, activation fail-closed and rollback audit — DELIVERED, read-only.
-- U2-I: further static review and candidate integration — BLOCKED on Core-dependent Native delivery.
+- U0-RUNTIME: Core agent read-only audit of generated form and local persistence paths — IN_PROGRESS.
+- U1-B-RUNTIME: generated form and local create/update assertions — READY pending U0-RUNTIME recommendations and Builder review.
+- U2-I: further static review and candidate integration — BLOCKED on Builder/runtime delivery.
 
 At 2026-12-01T18:42:41+02:00, Developer B reported that migration validates a locally recomputed payload but persists the pre-recompute `values` map (`records/local_record_repository.dart:247-275`). Coordinator approved one additional owned path, only the migration caller in `records/local_record_repository.dart`, alongside `schema/local_schema_repository.dart` and the existing S013 test. Direction corrected to calculate a normalized map at the caller, validate that map without changing validation API semantics, and persist the normalized map. This is a direct S013 recomputation/persistence fix; no Core-dependent Native files are authorized yet.
 
@@ -54,3 +57,9 @@ Effective coordinator and developer runtime model/effort are not exposed and are
 At 2026-12-01T18:56:15+02:00, Core commit `99c3156dcf273bfdc21c9abec4da8496e5b5684f` added a reject-only Host command guard plus source assertions for Host rejection/no mutation, expression operators, null/missing/unsafe values, branches, division-by-zero, cycles and size limits. Coordinator statically reviewed and integrated Core through `d29ec52ba97f0e2c8ed8f11248df35d39f23384f` into candidate `worker/s013-calculations` at `562feab4dd40ca81ec315463347432f285e48775`, then pushed it. Developer B incorporated that same reviewed baseline into `worker/s013-native` at `ebcf69e1bc4b54a057b39312e18caa798a0a3a98`.
 
 Developer B is now implementing Native schema-change detection and preview recomputation, owning only `local_extension_store.dart` and the S013/stage028/stage029 test files. Developer A has been reassigned to U1-A-TEST, filling Core source-test gaps in `all_tests.dart` only. Both tasks are IN_PROGRESS; all added assertions remain NOT_RUN. Current candidate branch is `worker/s013-calculations` at `562feab4dd40ca81ec315463347432f285e48775`; no main merge.
+
+Correction/checkpoint at 2026-12-01T19:03:36+02:00: Developer A committed U1-A-TEST at `5c5b773ef1dc7715cebc4b33326cd85ed67456d9`, adding the >2,000,000 record-work fixture and correcting `_CalculationBudget.visit()` to throw `ContractError('INVALID_CALCULATION')` on all budget paths. Candidate now includes this at `c89eeabedbf1a753586b249e32576b51c04b4118`.
+
+Developer B delivered U1-B-SCHEMA at `69901dea440e6edbeb1f72a9e45941f326ee4edf` plus test expectation correction `8ed0a7abf05f67f7b9f84103ccb21ea1bdf5ef25`. Static review confirmed full calculation JSON in schema shape, normalized preview change counts, same-type edit/version tests, package parser rejection with exact `INVALID_CALCULATION`, and rollback restoring calculated values. Coordinator merged into `worker/s013-calculations` at `fac8fde4fd3dec59e90b6d5825c30223d3c94ad7` and pushed. Test sources remain NOT_RUN.
+
+At the same timestamp, Developer B began U1-B-BUILDER on the current Native branch with ownership limited to the Builder page, English message catalog, and Builder tests. Developer A is on a read-only U0-RUNTIME audit of generated form and local record persistence paths to prepare exact assertions/path ownership for the next Native unit. Neither is authorized to edit the other's Native files.
