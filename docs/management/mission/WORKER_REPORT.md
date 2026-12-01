@@ -1,9 +1,9 @@
 # R006 worker report
 
 - Mission ID / worker: R006 — integrated refactor acceptance / Codex worker
-- Last update: 2026-12-01T13:52:13.000+02:00
+- Last update: 2026-12-01T13:53:01.000+02:00
 - Status: ACTIVE
-- Current unit / next action: D-003 applied. B2 passed on final SHA; B3 final selector 46639155518 failed at runtime and the artifact/runner logs omit the exception text. Compared successful and failed infrastructure evidence; publish the consolidated D-003 checkpoint below. No new B1/full-regression dispatch until explicit Lead RESUME.
+- Current unit / next action: D-003 consolidated checkpoint published. Await Lead review of B3 exception retrieval and Windows SQLite response diagnostics; B1/full-regression remains on HOLD until explicit Lead RESUME. No full-regression is in flight; B4 remains blocked on an actual Windows desktop/process environment.
 - Baseline / work branch / local SHA / remote SHA: frozen candidate `lead/refactoring-r006-candidate` = 82980c3ad62757fd4a16adc04d9993970c5a3d5b / repair branch `lead/refactoring-r006-repairs` = 299d92ad24d2c8e452c2ffc9d66d71c104c2bc1a
 - Latest report head observed: 78ee0d6d66368b2e3557849f96389d298c5c0e5e
 - Verification: Linux Flutter 3.44.1 / Dart 3.12.1 focused files passed 101/101 and 11/11; analyzer and format pass after repair. Windows B1 46637505190 blocked by SQLite DLL checksum and PDFium CMake; B2 final 46638414916 passed 1/1; B3 final 46639155518 failed runtime 0/1/0 with exception detail unavailable. B4 remains blocked pending actual Windows desktop/process evidence.
