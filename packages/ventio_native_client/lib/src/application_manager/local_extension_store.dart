@@ -3945,14 +3945,18 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     var invalidRecords = 0;
     for (final record in recordRows) {
       try {
-        final values = applyDocTypeMigrations(
+        final migratedValues = applyDocTypeMigrations(
           _decodeMap(record['data_json']),
           next.migrations,
           fromVersion: record['schema_version']! as int,
           toVersion: next.schemaVersion,
         );
-        _validatePayload(next, values);
-        if (canonicalJson(values) != record['data_json']) changedRecords++;
+        final normalized = next.calculateValues(
+          migratedValues,
+          applyDefaults: false,
+        );
+        _validatePayload(next, normalized);
+        if (canonicalJson(normalized) != record['data_json']) changedRecords++;
       } on Object catch (error) {
         invalidRecords++;
         if (blockers.length < 3) blockers.add(error.toString());
@@ -3992,7 +3996,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     'readOnly': field.readOnly,
     'referenceTo': field.referenceTo,
     'childName': field.childDocType?.name,
-    'calculation': field.calculation?.type,
+    'calculation': field.calculation?.toJson(),
   };
 
   Map<String, dynamic> defaultValuesForNewRecord(DocTypeDefinition definition) {
