@@ -38,7 +38,10 @@ export '../identity/local_identity_repository.dart'
         LocalRoleSummary,
         LocalPermissionEffect,
         LocalPermissionResolution,
-        LocalRoleAdministrationPort;
+        LocalRoleAdministrationPort,
+        LocalOwnerSecurityPort,
+        LocalWorkspaceSetupResult,
+        LocalOwnerRecoveryResult;
 export '../applications/local_extension.dart'
     show ExtensionState, LocalExtension;
 export '../schema/schema_models.dart'
@@ -214,7 +217,8 @@ Future<T> _withLocalDatabaseWriteQueue<T>(
 class LocalExtensionStore implements
     LocalIdentityStorePort,
     LocalUserAdministrationPort,
-    LocalRoleAdministrationPort {
+    LocalRoleAdministrationPort,
+    LocalOwnerSecurityPort {
   LocalExtensionStore._(
     this._database,
     this._transactions,
@@ -320,6 +324,39 @@ class LocalExtensionStore implements
     ownerDisplayName: ownerDisplayName,
     username: username,
     password: password,
+  );
+
+  @override
+  Future<LocalWorkspaceSetupResult> createLocalWorkspaceWithRecovery({
+    required String workspaceName,
+    required String ownerDisplayName,
+    required String username,
+    required String password,
+  }) => _identity.createLocalWorkspaceWithRecovery(
+    workspaceName: workspaceName,
+    ownerDisplayName: ownerDisplayName,
+    username: username,
+    password: password,
+  );
+
+  @override
+  Future<void> changeAuthenticatedOwnerPassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => _identity.changeAuthenticatedOwnerPassword(
+    currentPassword: currentPassword,
+    newPassword: newPassword,
+  );
+
+  @override
+  Future<LocalOwnerRecoveryResult?> recoverLocalOwner({
+    required String username,
+    required String recoveryCode,
+    required String newPassword,
+  }) => _identity.recoverLocalOwner(
+    username: username,
+    recoveryCode: recoveryCode,
+    newPassword: newPassword,
   );
 
   @override
@@ -739,7 +776,7 @@ class LocalExtensionStore implements
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 27,
+        version: 28,
         singleInstance: singleInstance,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
@@ -751,6 +788,7 @@ class LocalExtensionStore implements
           await _createHostSetupDraftTable(database);
           await _createLocalIdentityTables(database);
           await _createLocalRoleTables(database);
+          await _createLocalPasswordProtectionTables(database);
           await _createLocalNumberingTable(database);
           await _createSchemaMigrationHistoryTable(database);
           await database.execute('''
@@ -1131,6 +1169,9 @@ class LocalExtensionStore implements
               await _createLocalRoleTables(database);
             }
           }
+          if (oldVersion < 28) {
+            await _createLocalPasswordProtectionTables(database);
+          }
         },
       ),
     );
@@ -1164,6 +1205,31 @@ class LocalExtensionStore implements
   static Future<void> _createLocalIdentityTables(Database database) async {
     await _createLocalWorkspaceTable(database);
     await _createLocalUsersTable(database);
+  }
+
+  static Future<void> _createLocalPasswordProtectionTables(
+    DatabaseExecutor database,
+  ) async {
+    await database.execute('''
+      CREATE TABLE IF NOT EXISTS $localAuthAttemptsTableName (
+        workspace_id TEXT PRIMARY KEY NOT NULL,
+        failure_count INTEGER NOT NULL CHECK (failure_count >= 0),
+        locked_until_utc TEXT,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES $_localWorkspaceTable(workspace_id)
+          ON DELETE CASCADE
+      )
+    ''');
+    await database.execute('''
+      CREATE TABLE IF NOT EXISTS $localOwnerRecoveryTableName (
+        workspace_id TEXT PRIMARY KEY NOT NULL,
+        owner_user_id TEXT NOT NULL,
+        recovery_verifier TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id, owner_user_id)
+          REFERENCES $_localUsersTable(workspace_id, user_id) ON DELETE CASCADE
+      )
+    ''');
   }
 
   static Future<void> _ensureLocalIdentityTables(

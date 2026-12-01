@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:sqflite_common/sqlite_api.dart';
@@ -11,6 +12,8 @@ const localUsersTableName = 'local_users';
 const localRolesTableName = 'local_roles';
 const localRoleAssignmentsTableName = 'local_role_assignments';
 const localRolePermissionsTableName = 'local_role_permissions';
+const localAuthAttemptsTableName = 'local_auth_attempts';
+const localOwnerRecoveryTableName = 'local_owner_recovery';
 
 class LocalWorkspaceInfo {
   const LocalWorkspaceInfo({
@@ -38,13 +41,39 @@ class LocalWorkspaceSession {
     required this.displayName,
     required Iterable<String> permissions,
     required this._token,
-  }) : permissions = Set.unmodifiable(permissions);
+    String? ownerRecoveryCode,
+  }) : permissions = Set.unmodifiable(permissions),
+       _ownerRecoveryCode = ownerRecoveryCode;
 
   final String workspaceId;
   final String userId;
   final String displayName;
   final Set<String> permissions;
   final Object _token;
+  String? _ownerRecoveryCode;
+
+  /// Returns first-run recovery material once to the onboarding surface.
+  String? takeOwnerRecoveryCode() {
+    final code = _ownerRecoveryCode;
+    _ownerRecoveryCode = null;
+    return code;
+  }
+}
+
+class LocalWorkspaceSetupResult {
+  const LocalWorkspaceSetupResult({
+    required this.session,
+    required this.ownerRecoveryCode,
+  });
+
+  final LocalWorkspaceSession session;
+  final String ownerRecoveryCode;
+}
+
+class LocalOwnerRecoveryResult {
+  const LocalOwnerRecoveryResult({required this.ownerRecoveryCode});
+
+  final String ownerRecoveryCode;
 }
 
 /// Public, credential-free view of one local account.
@@ -192,6 +221,25 @@ abstract interface class LocalIdentityGenerationPort {
   String newLocalIdentityId();
 }
 
+/// Owner credential maintenance that does not expose member sign-in.
+abstract interface class LocalOwnerSecurityPort {
+  Future<LocalWorkspaceSetupResult> createLocalWorkspaceWithRecovery({
+    required String workspaceName,
+    required String ownerDisplayName,
+    required String username,
+    required String password,
+  });
+  Future<void> changeAuthenticatedOwnerPassword({
+    required String currentPassword,
+    required String newPassword,
+  });
+  Future<LocalOwnerRecoveryResult?> recoverLocalOwner({
+    required String username,
+    required String recoveryCode,
+    required String newPassword,
+  });
+}
+
 /// Owns local workspace identity SQL and the per-store in-memory session.
 /// It shares the application's transaction coordinator and never opens a DB.
 class LocalIdentityRepository
@@ -199,7 +247,8 @@ class LocalIdentityRepository
         LocalIdentityStorePort,
         LocalIdentityGenerationPort,
         LocalUserAdministrationPort,
-        LocalRoleAdministrationPort {
+        LocalRoleAdministrationPort,
+        LocalOwnerSecurityPort {
   LocalIdentityRepository({
     required LocalStoreTransactionBoundary transactions,
     required bool enforceIdentity,
@@ -213,6 +262,8 @@ class LocalIdentityRepository
   final bool _enforceIdentity;
   static const _idleTimeout = Duration(minutes: 30);
   static const _absoluteTimeout = Duration(hours: 12);
+  static const _authenticationFailureLimit = 5;
+  static const _authenticationLockout = Duration(minutes: 15);
   static final Map<(String, String), Set<WeakReference<LocalIdentityRepository>>>
       _repositoriesByIdentity = {};
   Future<void> _sessionTransitionTail = Future<void>.value();
@@ -257,6 +308,19 @@ class LocalIdentityRepository
     required String ownerDisplayName,
     required String username,
     required String password,
+  }) async => (await createLocalWorkspaceWithRecovery(
+    workspaceName: workspaceName,
+    ownerDisplayName: ownerDisplayName,
+    username: username,
+    password: password,
+  )).session;
+
+  @override
+  Future<LocalWorkspaceSetupResult> createLocalWorkspaceWithRecovery({
+    required String workspaceName,
+    required String ownerDisplayName,
+    required String username,
+    required String password,
   }) async {
     _transactions.ensureOpen();
     final normalizedWorkspace = workspaceName.trim();
@@ -286,6 +350,8 @@ class LocalIdentityRepository
       throw StateError('A local workspace has already been created.');
     }
     final verifier = await AccountPassword.hash(password);
+    final recoveryCode = _newRecoveryCode();
+    final recoveryVerifier = await AccountPassword.hash(recoveryCode);
     final workspaceId = generateLocalIdentityId();
     final ownerId = generateLocalIdentityId();
     final now = _clock().toUtc().toIso8601String();
@@ -315,6 +381,12 @@ class LocalIdentityRepository
           'created_at_utc': now,
           'updated_at_utc': now,
         });
+        await transaction.insert(localOwnerRecoveryTableName, {
+          'workspace_id': workspaceId,
+          'owner_user_id': ownerId,
+          'recovery_verifier': recoveryVerifier,
+          'updated_at_utc': now,
+        });
         final builtIns = await _ensureBuiltInRoles(
           transaction,
           workspaceId: workspaceId,
@@ -334,10 +406,15 @@ class LocalIdentityRepository
       }
       rethrow;
     }
-    return _establishLocalSession(
+    final session = _establishLocalSession(
       workspaceId: workspaceId,
       userId: ownerId,
       displayName: normalizedDisplayName,
+      ownerRecoveryCode: recoveryCode,
+    );
+    return LocalWorkspaceSetupResult(
+      session: session,
+      ownerRecoveryCode: recoveryCode,
     );
   }
 
@@ -398,6 +475,8 @@ class LocalIdentityRepository
     final workspaceId = workspace['workspace_id']! as String;
     final userId = workspace['owner_user_id']! as String;
     final verifier = await AccountPassword.hash(password);
+    final recoveryCode = _newRecoveryCode();
+    final recoveryVerifier = await AccountPassword.hash(recoveryCode);
     final now = _clock().toUtc().toIso8601String();
     await _transactions.runRetryingWrite((transaction) async {
       await transaction.insert(localUsersTableName, {
@@ -411,6 +490,12 @@ class LocalIdentityRepository
         'created_at_utc': now,
         'updated_at_utc': now,
       }, conflictAlgorithm: ConflictAlgorithm.abort);
+      await transaction.insert(localOwnerRecoveryTableName, {
+        'workspace_id': workspaceId,
+        'owner_user_id': userId,
+        'recovery_verifier': recoveryVerifier,
+        'updated_at_utc': now,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
       final builtIns = await _ensureBuiltInRoles(
         transaction,
         workspaceId: workspaceId,
@@ -428,6 +513,7 @@ class LocalIdentityRepository
       workspaceId: workspaceId,
       userId: userId,
       displayName: displayName,
+      ownerRecoveryCode: recoveryCode,
     );
   }
 
@@ -468,8 +554,17 @@ class LocalIdentityRepository
     required int generation,
   }) async {
     _transactions.ensureOpen();
+    final workspaceRows = await _transactions.withDatabaseExecutor(
+      (database) => database.query(localWorkspaceTableName, limit: 1),
+    );
+    if (workspaceRows.isEmpty) return null;
+    final workspaceId = workspaceRows.single['workspace_id']! as String;
+    if (await _isAuthenticationLocked(workspaceId)) return null;
     final key = username.trim().toLowerCase();
-    if (!AccountPassword.validUsername(key)) return null;
+    if (!AccountPassword.validUsername(key)) {
+      await _recordAuthenticationFailure(workspaceId);
+      return null;
+    }
     final rows = await _transactions.withDatabaseExecutor(
       (database) => database.query(
         localUsersTableName,
@@ -484,7 +579,10 @@ class LocalIdentityRepository
         limit: 1,
       ),
     );
-    if (rows.isEmpty) return null;
+    if (rows.isEmpty) {
+      await _recordAuthenticationFailure(workspaceId);
+      return null;
+    }
     final row = rows.single;
     final userId = row['user_id']! as String;
     final workspaceId = row['workspace_id']! as String;
@@ -493,7 +591,11 @@ class LocalIdentityRepository
     _pendingAuthenticationIdentities.add(identityKey);
     _registerIdentityInterest(identityKey);
     try {
-      if (!await AccountPassword.verify(password, verifier)) return null;
+      if (!await AccountPassword.verify(password, verifier)) {
+        await _recordAuthenticationFailure(workspaceId);
+        return null;
+      }
+      if (await _isAuthenticationLocked(workspaceId)) return null;
 
       // Re-read after verifier work so a concurrent disable or credential
       // replacement cannot authenticate the stale account row.
@@ -522,6 +624,8 @@ class LocalIdentityRepository
       if (ownerOnly && ownerUserId != userId) return null;
       if (generation != _sessionGeneration) return null;
 
+      await _clearAuthenticationFailures(workspaceId);
+
       return _establishLocalSession(
         workspaceId: workspaceId,
         userId: userId,
@@ -532,6 +636,202 @@ class LocalIdentityRepository
       _pendingAuthenticationIdentities.remove(identityKey);
       _unregisterIdentityInterest(identityKey);
     }
+  }
+
+  @override
+  Future<void> changeAuthenticatedOwnerPassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    _transactions.ensureOpen();
+    if (!AccountPassword.validPassword(newPassword)) {
+      throw ArgumentError(
+        'Password must contain at least 15 characters and no more than 1,024 UTF-8 bytes.',
+      );
+    }
+    final session = authenticatedLocalSession;
+    if (session == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_AUTH_REQUIRED',
+        'Sign in to the local workspace owner account before changing its password.',
+      );
+    }
+    final rows = await _transactions.withDatabaseExecutor((database) async {
+      await _requireCurrentOwner(database);
+      return database.query(
+        localUsersTableName,
+        where: 'workspace_id = ? AND user_id = ? AND state = \'ACTIVE\'',
+        whereArgs: [session.workspaceId, session.userId],
+        limit: 1,
+      );
+    });
+    if (rows.isEmpty ||
+        !await AccountPassword.verify(
+          currentPassword,
+          rows.single['password_verifier']! as String,
+        )) {
+      throw const ExtensionStoreException(
+        'LOCAL_CREDENTIAL_INVALID',
+        'The current owner credential could not be verified.',
+      );
+    }
+    final priorVerifier = rows.single['password_verifier']! as String;
+    final newVerifier = await AccountPassword.hash(newPassword);
+    final timestamp = _clock().toUtc().toIso8601String();
+    await _transactions.runRetryingWrite((transaction) async {
+      final affected = await transaction.update(
+        localUsersTableName,
+        {'password_verifier': newVerifier, 'updated_at_utc': timestamp},
+        where: '''workspace_id = ? AND user_id = ? AND state = 'ACTIVE'
+          AND password_verifier = ?''',
+        whereArgs: [session.workspaceId, session.userId, priorVerifier],
+      );
+      if (affected != 1) {
+        throw const ExtensionStoreException(
+          'LOCAL_CREDENTIAL_INVALID',
+          'The owner credential changed while the request was in progress.',
+        );
+      }
+    });
+    await _clearAuthenticationFailures(session.workspaceId);
+    _invalidateSessionsForIdentity(session.workspaceId, session.userId);
+  }
+
+  @override
+  Future<LocalOwnerRecoveryResult?> recoverLocalOwner({
+    required String username,
+    required String recoveryCode,
+    required String newPassword,
+  }) async {
+    _transactions.ensureOpen();
+    if (!AccountPassword.validPassword(newPassword)) {
+      throw ArgumentError(
+        'Password must contain at least 15 characters and no more than 1,024 UTF-8 bytes.',
+      );
+    }
+    final workspaceRows = await _transactions.withDatabaseExecutor(
+      (database) => database.query(localWorkspaceTableName, limit: 1),
+    );
+    if (workspaceRows.isEmpty) return null;
+    final workspace = workspaceRows.single;
+    final workspaceId = workspace['workspace_id']! as String;
+    if (await _isAuthenticationLocked(workspaceId)) return null;
+    final ownerId = workspace['owner_user_id']! as String;
+    final rows = await _transactions.withDatabaseExecutor((database) async {
+      return database.rawQuery('''
+        SELECT u.user_id, u.username_key, r.recovery_verifier
+        FROM $localUsersTableName u
+        JOIN $localOwnerRecoveryTableName r ON r.workspace_id = u.workspace_id
+          AND r.owner_user_id = u.user_id
+        WHERE u.workspace_id = ? AND u.user_id = ? AND u.state = 'ACTIVE'
+      ''', [workspaceId, ownerId]);
+    });
+    if (rows.isEmpty ||
+        (rows.single['username_key']! as String) !=
+            username.trim().toLowerCase() ||
+        !await AccountPassword.verify(
+          recoveryCode,
+          rows.single['recovery_verifier']! as String,
+        )) {
+      await _recordAuthenticationFailure(workspaceId);
+      return null;
+    }
+    if (await _isAuthenticationLocked(workspaceId)) return null;
+    final oldRecoveryVerifier = rows.single['recovery_verifier']! as String;
+    final newVerifier = await AccountPassword.hash(newPassword);
+    final rotatedCode = _newRecoveryCode();
+    final rotatedVerifier = await AccountPassword.hash(rotatedCode);
+    final timestamp = _clock().toUtc().toIso8601String();
+    await _transactions.runRetryingWrite((transaction) async {
+      final recoveryUpdate = await transaction.update(
+        localOwnerRecoveryTableName,
+        {'recovery_verifier': rotatedVerifier, 'updated_at_utc': timestamp},
+        where: 'workspace_id = ? AND owner_user_id = ? AND recovery_verifier = ?',
+        whereArgs: [workspaceId, ownerId, oldRecoveryVerifier],
+      );
+      final userUpdate = await transaction.update(
+        localUsersTableName,
+        {'password_verifier': newVerifier, 'updated_at_utc': timestamp},
+        where: 'workspace_id = ? AND user_id = ? AND state = \'ACTIVE\'',
+        whereArgs: [workspaceId, ownerId],
+      );
+      if (recoveryUpdate != 1 || userUpdate != 1) {
+        throw const ExtensionStoreException(
+          'LOCAL_RECOVERY_INVALID',
+          'Owner recovery material is no longer valid.',
+        );
+      }
+    });
+    await _clearAuthenticationFailures(workspaceId);
+    _invalidateSessionsForIdentity(workspaceId, ownerId);
+    return LocalOwnerRecoveryResult(ownerRecoveryCode: rotatedCode);
+  }
+
+  Future<bool> _isAuthenticationLocked(String workspaceId) async {
+    final rows = await _transactions.withDatabaseExecutor(
+      (database) => database.query(
+        localAuthAttemptsTableName,
+        where: 'workspace_id = ?',
+        whereArgs: [workspaceId],
+        limit: 1,
+      ),
+    );
+    if (rows.isEmpty) return false;
+    final lockValue = rows.single['locked_until_utc'] as String?;
+    if (lockValue == null) return false;
+    final lockedUntil = DateTime.parse(lockValue).toUtc();
+    if (lockedUntil.isAfter(_clock().toUtc())) return true;
+    await _clearAuthenticationFailures(workspaceId);
+    return false;
+  }
+
+  Future<void> _recordAuthenticationFailure(String workspaceId) async {
+    final now = _clock().toUtc();
+    await _transactions.runRetryingWrite((transaction) async {
+      final rows = await transaction.query(
+        localAuthAttemptsTableName,
+        where: 'workspace_id = ?',
+        whereArgs: [workspaceId],
+        limit: 1,
+      );
+      final current = rows.isEmpty ? 0 : rows.single['failure_count']! as int;
+      final lockValue = rows.isEmpty
+          ? null
+          : rows.single['locked_until_utc'] as String?;
+      if (lockValue != null && DateTime.parse(lockValue).toUtc().isAfter(now)) {
+        return;
+      }
+      final count = lockValue != null ? 1 : current + 1;
+      final lockedUntil = count >= _authenticationFailureLimit
+          ? now.add(_authenticationLockout).toIso8601String()
+          : null;
+      await transaction.insert(
+        localAuthAttemptsTableName,
+        {
+          'workspace_id': workspaceId,
+          'failure_count': count,
+          'locked_until_utc': lockedUntil,
+          'updated_at_utc': now.toIso8601String(),
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    });
+  }
+
+  Future<void> _clearAuthenticationFailures(String workspaceId) async {
+    await _transactions.runRetryingWrite((transaction) async {
+      await transaction.delete(
+        localAuthAttemptsTableName,
+        where: 'workspace_id = ?',
+        whereArgs: [workspaceId],
+      );
+    });
+  }
+
+  String _newRecoveryCode() {
+    final random = Random.secure();
+    final bytes = List<int>.generate(32, (_) => random.nextInt(256));
+    return base64Url.encode(bytes).replaceAll('=', '');
   }
 
   Future<T> _serializeSessionTransition<T>(
@@ -1069,6 +1369,7 @@ class LocalIdentityRepository
     required String userId,
     required String displayName,
     bool isOwner = true,
+    String? ownerRecoveryCode,
   }) {
     _unregisterActiveSession();
     final token = Object();
@@ -1079,6 +1380,7 @@ class LocalIdentityRepository
       displayName: displayName,
       permissions: isOwner ? const {'*'} : const <String>{},
       token: token,
+      ownerRecoveryCode: ownerRecoveryCode,
     );
     _localSession = session;
     _sessionToken = token;

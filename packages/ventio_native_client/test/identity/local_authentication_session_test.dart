@@ -354,7 +354,7 @@ Future<void> _createIdentitySchema(Database database) async {
   await database.execute('''
     CREATE TABLE local_workspace (
       singleton INTEGER PRIMARY KEY,
-      workspace_id TEXT NOT NULL,
+      workspace_id TEXT NOT NULL UNIQUE,
       display_name TEXT NOT NULL,
       owner_user_id TEXT NOT NULL,
       created_at_utc TEXT NOT NULL
@@ -370,7 +370,28 @@ Future<void> _createIdentitySchema(Database database) async {
       password_verifier TEXT NOT NULL,
       state TEXT NOT NULL,
       created_at_utc TEXT NOT NULL,
-      updated_at_utc TEXT NOT NULL
+      updated_at_utc TEXT NOT NULL,
+      UNIQUE (workspace_id, user_id)
+    )
+  ''');
+  await database.execute('''
+    CREATE TABLE local_auth_attempts (
+      workspace_id TEXT PRIMARY KEY NOT NULL,
+      failure_count INTEGER NOT NULL CHECK (failure_count >= 0),
+      locked_until_utc TEXT,
+      updated_at_utc TEXT NOT NULL,
+      FOREIGN KEY (workspace_id) REFERENCES local_workspace(workspace_id)
+        ON DELETE CASCADE
+    )
+  ''');
+  await database.execute('''
+    CREATE TABLE local_owner_recovery (
+      workspace_id TEXT PRIMARY KEY NOT NULL,
+      owner_user_id TEXT NOT NULL,
+      recovery_verifier TEXT NOT NULL,
+      updated_at_utc TEXT NOT NULL,
+      FOREIGN KEY (workspace_id, owner_user_id)
+        REFERENCES local_users(workspace_id, user_id) ON DELETE CASCADE
     )
   ''');
   await database.execute('''
