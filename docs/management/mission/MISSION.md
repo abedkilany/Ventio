@@ -49,3 +49,5 @@ Current concurrency authority: D-004 and main policy commit 3d5b412407c31f0fc70b
 Controlling verification authority: D-005. All prior mid-wave test authorization revoked; no stage-level execution, including S037/S038 rechecks. Development and test authoring continue; no comprehensive rerun after repairs unless separately authorized by Owner. This overrides any remaining conflicting legacy text.
 
 Current dashboard authority: D-006. Confirmed complete programming deliveries count separately from verified engineering acceptance. Publish main JSON/HTML pair after each confirmed task; no tests during development, no other main writes.
+
+Owner dashboard reporting: D-007 (main cf82a1398329d09134a2b35af5ecddeb878e246c). Maintain the simplified owner_view statistics, timings, actual developer assignments and owner-attention status with existing engineering evidence. Use current main renderer and exact D-006 pair; do not execute verification to obtain statistics. No scope/acceptance change.
