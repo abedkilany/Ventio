@@ -15,6 +15,10 @@ The lead assigns a unique mission ID, exact implementation baseline, work branch
 
 Workers may recommend decisions in their report. Lead reads reports and writes directives/decisions, never fabricates worker acknowledgements. Use one report branch per assignment, even when a worker is reused. The templates are not live reports.
 
+## VADS coordinator overlay
+
+For explicitly assigned VADS missions, the coordinator is the assigned worker and exclusive author of WORKER_REPORT.md and TASK_QUEUE.md. Subagents report to the coordinator; their actual assignments, IDs, branch/worktree ownership, evidence, acknowledgements and next tasks are recorded by the coordinator. Lead delegates only within approved package boundaries and designated candidate branch; Lead-owned files, main integration, verification authorization and central dashboard remain unchanged. Follow `docs/management/VADS_PROTOCOL.md`. Active-session delegation does not prove scheduled resumption.
+
 ## 2. Required communication cycle
 
 At startup read the assigned mission and latest directives from the remote report branch, verify identity and baseline, publish the first status, then proceed without waiting for routine approval. Before each coherent unit and before final delivery, fetch the latest remote directives and decisions, acknowledge new directive IDs, and apply them. During long active work, poll about every 10–15 minutes at safe boundaries when connectivity permits; publish a heartbeat at least every 30 minutes of active work where feasible. These intervals are targets for an active worker, not background timers or a guarantee of real-time control.
