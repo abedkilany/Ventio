@@ -115,23 +115,26 @@ void main() {
     await target.activate(_moduleId);
   }
 
-  test('store factory preserves the selected backend and identity gate', () async {
-    store = await LocalExtensionStoreFactory.open(
-      factory: databaseFactoryForCurrentPlatform(),
-      path: extensionsPath(),
-      enforceLocalIdentity: true,
-    );
-    await expectLater(
-      store!.listExtensions(),
-      throwsA(
-        isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_AUTH_REQUIRED',
+  test(
+    'store factory preserves the selected backend and identity gate',
+    () async {
+      store = await LocalExtensionStoreFactory.open(
+        factory: databaseFactoryForCurrentPlatform(),
+        path: extensionsPath(),
+        enforceLocalIdentity: true,
+      );
+      await expectLater(
+        store!.listExtensions(),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_AUTH_REQUIRED',
+          ),
         ),
-      ),
-    );
-  });
+      );
+    },
+  );
 
   test(
     'standalone in-memory queue permits a second local SQLite file',

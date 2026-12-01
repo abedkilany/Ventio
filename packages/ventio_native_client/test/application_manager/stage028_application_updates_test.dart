@@ -239,10 +239,7 @@ void main() {
         await injector.close();
       }
       expect((await store.getExtension(_moduleId))!.version, '0.1.0');
-      expect(
-        (await store.getDocType(_moduleId, 'Asset'))!['schemaVersion'],
-        1,
-      );
+      expect((await store.getDocType(_moduleId, 'Asset'))!['schemaVersion'], 1);
       expect(
         await store.listSchemaMigrationHistory(_moduleId, 'Asset'),
         isEmpty,

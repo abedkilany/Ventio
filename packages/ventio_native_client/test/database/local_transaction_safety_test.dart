@@ -508,8 +508,9 @@ void main() {
         ),
       ]);
 
-      final ids = (await first.listExtensions())
-          .map((extension) => extension.moduleId);
+      final ids = (await first.listExtensions()).map(
+        (extension) => extension.moduleId,
+      );
       expect(
         ids,
         containsAll([
@@ -520,10 +521,7 @@ void main() {
 
       await first.close();
       await first.close();
-      await expectLater(
-        first.listExtensions(),
-        throwsA(isA<StateError>()),
-      );
+      await expectLater(first.listExtensions(), throwsA(isA<StateError>()));
     },
   );
 }

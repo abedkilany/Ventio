@@ -458,7 +458,10 @@ void main() {
   });
 
   test('failed record validation rolls back its number allocation', () async {
-    await expectLater(create('invalid-invoice', values: {}), throwsA(isA<Object>()));
+    await expectLater(
+      create('invalid-invoice', values: {}),
+      throwsA(isA<Object>()),
+    );
 
     final firstValid = await create('first-valid-invoice');
     expect(firstValid.values['documentNumber'], 'INV-2026-01-0001');

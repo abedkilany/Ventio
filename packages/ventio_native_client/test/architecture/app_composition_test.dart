@@ -9,9 +9,10 @@ void main() {
         '/tmp/backup',
       );
       expect(
-        parseLocalRestoreArgument(
-          const ['--restore-local-backup', '/tmp/backup'],
-        ),
+        parseLocalRestoreArgument(const [
+          '--restore-local-backup',
+          '/tmp/backup',
+        ]),
         '/tmp/backup',
       );
     });
