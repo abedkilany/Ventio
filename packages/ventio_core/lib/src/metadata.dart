@@ -591,7 +591,10 @@ class FieldCalculationDefinition {
 
   factory FieldCalculationDefinition.fromJson(Map<String, dynamic> json) {
     if (json['type'] is! String) {
-      throw const ContractError('INVALID_CALCULATION', 'Calculation type is missing or invalid.');
+      throw const ContractError(
+        'INVALID_CALCULATION',
+        'Calculation type is missing or invalid.',
+      );
     }
     final type = json['type'] as String;
     final allowed = switch (type) {
@@ -662,7 +665,7 @@ class FieldCalculationDefinition {
         'sum' => {
             'type': 'sum',
             'rowsField': rowsField,
-            'valueField': valueField,
+            'valueField': valueField
           },
         'expression' => {
             'type': 'expression',
@@ -670,7 +673,10 @@ class FieldCalculationDefinition {
             'expression': expression!.toJson(),
             'rounding': rounding,
           },
-        _ => throw const ContractError('INVALID_CALCULATION', 'Unsupported calculation.'),
+        _ => throw const ContractError(
+            'INVALID_CALCULATION',
+            'Unsupported calculation.',
+          ),
       };
 }
 
@@ -704,8 +710,16 @@ class CalculationExpression {
   });
 
   static const _binary = {
-    'add', 'subtract', 'multiply', 'divide', 'equal', 'notEqual',
-    'lessThan', 'lessThanOrEqual', 'greaterThan', 'greaterThanOrEqual',
+    'add',
+    'subtract',
+    'multiply',
+    'divide',
+    'equal',
+    'notEqual',
+    'lessThan',
+    'lessThanOrEqual',
+    'greaterThan',
+    'greaterThanOrEqual',
   };
   final String op;
   final String? value;
@@ -722,7 +736,9 @@ class CalculationExpression {
   factory CalculationExpression.fromJson(Object? raw) {
     var nodes = 0;
     CalculationExpression parse(Object? value, int depth) {
-      if (depth > 8 || ++nodes > 64 || value is! Map ||
+      if (depth > 8 ||
+          ++nodes > 64 ||
+          value is! Map ||
           value.keys.any((key) => key is! String)) {
         throw const ContractError(
           'INVALID_CALCULATION',
@@ -734,9 +750,13 @@ class CalculationExpression {
       void exactKeys(Set<String> expected) {
         if (map.keys.toSet().difference(expected).isNotEmpty ||
             expected.difference(map.keys.toSet()).isNotEmpty) {
-          throw const ContractError('INVALID_CALCULATION', 'Expression node has unsupported or missing keys.');
+          throw const ContractError(
+            'INVALID_CALCULATION',
+            'Expression node has unsupported or missing keys.',
+          );
         }
       }
+
       CalculationExpression child(String key) => parse(map[key], depth + 1);
       if (op == 'literal') {
         exactKeys(const {'op', 'value'});
@@ -752,23 +772,35 @@ class CalculationExpression {
         exactKeys(const {'op', 'name'});
         final name = requireString(map, 'name');
         if (!_docFieldIdentifier.hasMatch(name)) {
-          throw const ContractError('INVALID_CALCULATION', 'Expression field binding is invalid.');
+          throw const ContractError(
+            'INVALID_CALCULATION',
+            'Expression field binding is invalid.',
+          );
         }
         return CalculationExpression._(op, name: name);
       }
       if (_binary.contains(op)) {
         exactKeys(const {'op', 'left', 'right'});
-        return CalculationExpression._(op, left: child('left'), right: child('right'));
+        return CalculationExpression._(
+          op,
+          left: child('left'),
+          right: child('right'),
+        );
       }
       if (op == 'and' || op == 'or') {
         exactKeys(const {'op', 'values'});
         final rawValues = requireList(map, 'values');
         if (rawValues.length < 2 || rawValues.length > 16) {
-          throw const ContractError('INVALID_CALCULATION', 'Boolean expressions require 2 to 16 operands.');
+          throw const ContractError(
+            'INVALID_CALCULATION',
+            'Boolean expressions require 2 to 16 operands.',
+          );
         }
         return CalculationExpression._(
           op,
-          values: List.unmodifiable(rawValues.map((item) => parse(item, depth + 1))),
+          values: List.unmodifiable(
+            rawValues.map((item) => parse(item, depth + 1)),
+          ),
         );
       }
       if (op == 'not') {
@@ -788,7 +820,10 @@ class CalculationExpression {
         exactKeys(const {'op', 'rowsField', 'value'});
         final rowsField = requireString(map, 'rowsField');
         if (!_docFieldIdentifier.hasMatch(rowsField)) {
-          throw const ContractError('INVALID_CALCULATION', 'Aggregate table binding is invalid.');
+          throw const ContractError(
+            'INVALID_CALCULATION',
+            'Aggregate table binding is invalid.',
+          );
         }
         return CalculationExpression._(
           op,
@@ -796,25 +831,48 @@ class CalculationExpression {
           childValue: child('value'),
         );
       }
-      throw const ContractError('INVALID_CALCULATION', 'Expression operation is unsupported.');
+      throw const ContractError(
+        'INVALID_CALCULATION',
+        'Expression operation is unsupported.',
+      );
     }
+
     try {
       return parse(raw, 1);
     } on ContractError catch (error) {
       if (error.code == 'INVALID_CALCULATION') rethrow;
       throw ContractError('INVALID_CALCULATION', error.details);
     } catch (_) {
-      throw const ContractError('INVALID_CALCULATION', 'Expression metadata is malformed.');
+      throw const ContractError(
+        'INVALID_CALCULATION',
+        'Expression metadata is malformed.',
+      );
     }
   }
 
   Map<String, dynamic> toJson() => switch (op) {
         'literal' => {'op': op, 'value': value},
         'field' => {'op': op, 'name': name},
-        'add' || 'subtract' || 'multiply' || 'divide' || 'equal' ||
-        'notEqual' || 'lessThan' || 'lessThanOrEqual' || 'greaterThan' ||
-        'greaterThanOrEqual' => {'op': op, 'left': left!.toJson(), 'right': right!.toJson()},
-        'and' || 'or' => {'op': op, 'values': values.map((item) => item.toJson()).toList(growable: false)},
+        'add' ||
+        'subtract' ||
+        'multiply' ||
+        'divide' ||
+        'equal' ||
+        'notEqual' ||
+        'lessThan' ||
+        'lessThanOrEqual' ||
+        'greaterThan' ||
+        'greaterThanOrEqual' =>
+          {
+            'op': op,
+            'left': left!.toJson(),
+            'right': right!.toJson(),
+          },
+        'and' || 'or' => {
+            'op': op,
+            'values':
+                values.map((item) => item.toJson()).toList(growable: false),
+          },
         'not' => {'op': op, 'value': left!.toJson()},
         'if' => {
             'op': op,
@@ -822,8 +880,15 @@ class CalculationExpression {
             'then': thenExpression!.toJson(),
             'else': elseExpression!.toJson(),
           },
-        'sum' => {'op': op, 'rowsField': rowsField, 'value': childValue!.toJson()},
-        _ => throw const ContractError('INVALID_CALCULATION', 'Unsupported expression operation.'),
+        'sum' => {
+            'op': op,
+            'rowsField': rowsField,
+            'value': childValue!.toJson()
+          },
+        _ => throw const ContractError(
+            'INVALID_CALCULATION',
+            'Unsupported expression operation.',
+          ),
       };
 }
 
@@ -987,7 +1052,10 @@ class DocumentNamingSeries {
         ? ''
         : dateFormat!
             .replaceAll('yyyy', timestamp.year.toString().padLeft(4, '0'))
-            .replaceAll('yy', (timestamp.year % 100).toString().padLeft(2, '0'))
+            .replaceAll(
+              'yy',
+              (timestamp.year % 100).toString().padLeft(2, '0'),
+            )
             .replaceAll('MM', timestamp.month.toString().padLeft(2, '0'))
             .replaceAll('dd', timestamp.day.toString().padLeft(2, '0'));
     return '$prefix${datePart.isEmpty ? '' : '$datePart-'}'
@@ -1033,8 +1101,12 @@ class DocumentNamingSeries {
                 !(dateFormat?.contains('MM') ?? false))) ||
         !const {'never', 'yearly', 'monthly'}.contains(resetPolicy) ||
         !const {'preserve', 'reuse_latest'}.contains(gapPolicy) ||
-        !const {'doctype', 'organization', 'company', 'branch'}
-            .contains(scope)) {
+        !const {
+          'doctype',
+          'organization',
+          'company',
+          'branch',
+        }.contains(scope)) {
       throw const ContractError(
         'INVALID_NAMING_SERIES',
         'Naming series must use a stable ID, known field name, literal safe prefix, and padding from one to twelve.',
@@ -1617,7 +1689,10 @@ class DocTypeDefinition {
       final rows = values[field.name];
       if (child != null && rows is List) {
         if (rows.length > maxRowsPerTableField) {
-          throw const ContractError('INVALID_CALCULATION', 'Calculation table exceeds the row bound.');
+          throw const ContractError(
+            'INVALID_CALCULATION',
+            'Calculation table exceeds the row bound.',
+          );
         }
         values[field.name] = rows.map((rawRow) {
           budget.visit();
@@ -1647,7 +1722,8 @@ class DocTypeDefinition {
                     row,
                     budget: budget,
                     childPrecision: {
-                      for (final item in child.fields) item.name: item.precision,
+                      for (final item in child.fields)
+                        item.name: item.precision,
                     },
                   );
             _verifySuppliedCalculation(
@@ -1674,7 +1750,14 @@ class DocTypeDefinition {
       }
       budget.visit();
       final calculated = calculation.type == 'expression'
-          ? _evaluateExpressionField(field, calculation, values, fields, values, budget)
+          ? _evaluateExpressionField(
+              field,
+              calculation,
+              values,
+              fields,
+              values,
+              budget,
+            )
           : _calculateField(field, calculation, values, budget: budget);
       _verifySuppliedCalculation(
         field,
@@ -1704,7 +1787,9 @@ class DocTypeDefinition {
         budget,
       );
       if (value is! ExactRational) {
-        throw const FormatException('Calculated expression did not produce a number.');
+        throw const FormatException(
+          'Calculated expression did not produce a number.',
+        );
       }
       final scale = _fieldScale(target);
       final scaled = value.quantize(
@@ -1732,66 +1817,129 @@ class DocTypeDefinition {
     budget.visit();
     final scope = {for (final field in scopeFields) field.name: field};
     ExactRational numeric(CalculationExpression expression) {
-      final value = _evaluateExpression(expression, scopeValues, scopeFields, parentValues, budget);
-      if (value is! ExactRational) throw const FormatException('Numeric expression value required.');
+      final value = _evaluateExpression(
+        expression,
+        scopeValues,
+        scopeFields,
+        parentValues,
+        budget,
+      );
+      if (value is! ExactRational)
+        throw const FormatException('Numeric expression value required.');
       return value;
     }
+
     bool boolean(CalculationExpression expression) {
-      final value = _evaluateExpression(expression, scopeValues, scopeFields, parentValues, budget);
-      if (value is! bool) throw const FormatException('Boolean expression value required.');
+      final value = _evaluateExpression(
+        expression,
+        scopeValues,
+        scopeFields,
+        parentValues,
+        budget,
+      );
+      if (value is! bool)
+        throw const FormatException('Boolean expression value required.');
       return value;
     }
+
     switch (node.op) {
       case 'literal':
         return ExactRational.fromLiteral(node.value!);
       case 'field':
         final field = scope[node.name];
         final values = scopeValues;
-        if (field == null || !values.containsKey(node.name) || values[node.name] == null) {
-          throw const FormatException('Calculation field value is missing or null.');
+        if (field == null ||
+            !values.containsKey(node.name) ||
+            values[node.name] == null) {
+          throw const FormatException(
+            'Calculation field value is missing or null.',
+          );
         }
         if (field.type == 'boolean') {
           final value = values[node.name];
-          if (value is! bool) throw const FormatException('Boolean calculation input is invalid.');
+          if (value is! bool)
+            throw const FormatException(
+              'Boolean calculation input is invalid.',
+            );
           return value;
         }
         final value = values[node.name];
-        if (value is! num) throw const FormatException('Numeric calculation input is invalid.');
+        if (value is! num)
+          throw const FormatException('Numeric calculation input is invalid.');
         return ExactRational.fromScaledJson(value, _fieldScale(field));
-      case 'add': return numeric(node.left!).add(numeric(node.right!));
-      case 'subtract': return numeric(node.left!).subtract(numeric(node.right!));
-      case 'multiply': return numeric(node.left!).multiply(numeric(node.right!));
-      case 'divide': return numeric(node.left!).divide(numeric(node.right!));
-      case 'equal': return numeric(node.left!).compareTo(numeric(node.right!)) == 0;
-      case 'notEqual': return numeric(node.left!).compareTo(numeric(node.right!)) != 0;
-      case 'lessThan': return numeric(node.left!).compareTo(numeric(node.right!)) < 0;
-      case 'lessThanOrEqual': return numeric(node.left!).compareTo(numeric(node.right!)) <= 0;
-      case 'greaterThan': return numeric(node.left!).compareTo(numeric(node.right!)) > 0;
-      case 'greaterThanOrEqual': return numeric(node.left!).compareTo(numeric(node.right!)) >= 0;
+      case 'add':
+        return numeric(node.left!).add(numeric(node.right!));
+      case 'subtract':
+        return numeric(node.left!).subtract(numeric(node.right!));
+      case 'multiply':
+        return numeric(node.left!).multiply(numeric(node.right!));
+      case 'divide':
+        return numeric(node.left!).divide(numeric(node.right!));
+      case 'equal':
+        return numeric(node.left!).compareTo(numeric(node.right!)) == 0;
+      case 'notEqual':
+        return numeric(node.left!).compareTo(numeric(node.right!)) != 0;
+      case 'lessThan':
+        return numeric(node.left!).compareTo(numeric(node.right!)) < 0;
+      case 'lessThanOrEqual':
+        return numeric(node.left!).compareTo(numeric(node.right!)) <= 0;
+      case 'greaterThan':
+        return numeric(node.left!).compareTo(numeric(node.right!)) > 0;
+      case 'greaterThanOrEqual':
+        return numeric(node.left!).compareTo(numeric(node.right!)) >= 0;
       case 'and':
-        for (final item in node.values) { if (!boolean(item)) return false; }
+        for (final item in node.values) {
+          if (!boolean(item)) return false;
+        }
         return true;
       case 'or':
-        for (final item in node.values) { if (boolean(item)) return true; }
+        for (final item in node.values) {
+          if (boolean(item)) return true;
+        }
         return false;
-      case 'not': return !boolean(node.left!);
+      case 'not':
+        return !boolean(node.left!);
       case 'if':
         return boolean(node.condition!)
             ? numeric(node.thenExpression!)
             : numeric(node.elseExpression!);
       case 'sum':
         final rows = parentValues[node.rowsField];
-        if (rows is! List) throw const FormatException('Calculation aggregate rows are missing.');
-        if (rows.length > maxRowsPerTableField) throw const FormatException('Calculation aggregate exceeds the table row bound.');
-        final child = fields.where((field) => field.name == node.rowsField).firstOrNull?.childDocType;
-        if (child == null) throw const FormatException('Calculation aggregate table is invalid.');
+        if (rows is! List)
+          throw const FormatException(
+            'Calculation aggregate rows are missing.',
+          );
+        if (rows.length > maxRowsPerTableField)
+          throw const FormatException(
+            'Calculation aggregate exceeds the table row bound.',
+          );
+        final child = fields
+            .where((field) => field.name == node.rowsField)
+            .firstOrNull
+            ?.childDocType;
+        if (child == null)
+          throw const FormatException(
+            'Calculation aggregate table is invalid.',
+          );
         var total = ExactRational.fromInteger(BigInt.zero);
         for (final rawRow in rows) {
           budget.visit();
-          if (rawRow is! Map) throw const FormatException('Calculation aggregate row is invalid.');
+          if (rawRow is! Map)
+            throw const FormatException(
+              'Calculation aggregate row is invalid.',
+            );
           final row = Map<String, dynamic>.from(rawRow);
-          final item = _evaluateExpression(node.childValue!, row, child.fields, parentValues, budget);
-          if (item is! ExactRational) throw const FormatException('Calculation aggregate value must be numeric.');
+          final item = _evaluateExpression(
+            node.childValue!,
+            row,
+            child.fields,
+            parentValues,
+            budget,
+          );
+          if (item is! ExactRational)
+            throw const FormatException(
+              'Calculation aggregate value must be numeric.',
+            );
           total = total.add(item);
         }
         return total;
@@ -1970,21 +2118,33 @@ void _validateChildCalculations(List<FieldDefinition> fields) {
     final calculation = target.calculation!;
     if (calculation.type == 'multiply') {
       if (target.type != 'decimal') {
-        throw const ContractError('INVALID_CALCULATION', 'Legacy child multiplication requires a decimal target.');
+        throw const ContractError(
+          'INVALID_CALCULATION',
+          'Legacy child multiplication requires a decimal target.',
+        );
       }
       for (final name in [calculation.leftField!, calculation.rightField!]) {
         final source = fields.where((field) => field.name == name).firstOrNull;
         if (source == null || !{'integer', 'decimal'}.contains(source.type)) {
-          throw const ContractError('INVALID_CALCULATION', 'Multiplication inputs must be numeric sibling fields.');
+          throw const ContractError(
+            'INVALID_CALCULATION',
+            'Multiplication inputs must be numeric sibling fields.',
+          );
         }
       }
     } else if (calculation.type == 'expression') {
       if (!target.readOnly) {
-        throw const ContractError('INVALID_CALCULATION', 'Expression targets must be read-only.');
+        throw const ContractError(
+          'INVALID_CALCULATION',
+          'Expression targets must be read-only.',
+        );
       }
       _validateExpression(calculation.expression!, fields, childScope: true);
     } else {
-      throw const ContractError('INVALID_CALCULATION', 'Child calculation type is unsupported.');
+      throw const ContractError(
+        'INVALID_CALCULATION',
+        'Child calculation type is unsupported.',
+      );
     }
   }
   _calculationOrder(fields);
@@ -1996,22 +2156,40 @@ void _validateParentCalculations(List<FieldDefinition> fields) {
     final calculation = target.calculation!;
     if (calculation.type == 'sum') {
       if (target.type != 'decimal' || !target.readOnly) {
-        throw const ContractError('INVALID_CALCULATION', 'Legacy parent sums require a read-only decimal target.');
+        throw const ContractError(
+          'INVALID_CALCULATION',
+          'Legacy parent sums require a read-only decimal target.',
+        );
       }
       final table = byName[calculation.rowsField];
       if (table?.type != 'table' || table?.childDocType == null) {
-        throw const ContractError('INVALID_CALCULATION', 'A parent sum must reference one typed table field.');
+        throw const ContractError(
+          'INVALID_CALCULATION',
+          'A parent sum must reference one typed table field.',
+        );
       }
-      final source = table!.childDocType!.fields.where((field) => field.name == calculation.valueField).firstOrNull;
-      if (source == null || !{'integer', 'decimal'}.contains(source.type) ||
+      final source = table!.childDocType!.fields
+          .where((field) => field.name == calculation.valueField)
+          .firstOrNull;
+      if (source == null ||
+          !{'integer', 'decimal'}.contains(source.type) ||
           (source.type == 'decimal' && source.precision! > target.precision!)) {
-        throw const ContractError('INVALID_CALCULATION', 'A parent sum must reference a numeric child field at no greater precision.');
+        throw const ContractError(
+          'INVALID_CALCULATION',
+          'A parent sum must reference a numeric child field at no greater precision.',
+        );
       }
     } else if (calculation.type == 'multiply') {
-      throw const ContractError('INVALID_CALCULATION', 'Legacy multiplication is supported only for child sibling fields.');
+      throw const ContractError(
+        'INVALID_CALCULATION',
+        'Legacy multiplication is supported only for child sibling fields.',
+      );
     } else if (calculation.type == 'expression') {
       if (!target.readOnly) {
-        throw const ContractError('INVALID_CALCULATION', 'Expression targets must be read-only.');
+        throw const ContractError(
+          'INVALID_CALCULATION',
+          'Expression targets must be read-only.',
+        );
       }
       _validateExpression(calculation.expression!, fields, childScope: false);
     }
@@ -2024,14 +2202,22 @@ _ExpressionType _validateExpression(
   List<FieldDefinition> scope, {
   required bool childScope,
 }) {
-  _ExpressionType visit(CalculationExpression node, List<FieldDefinition> current, {bool allowAggregate = true}) {
+  _ExpressionType visit(
+    CalculationExpression node,
+    List<FieldDefinition> current, {
+    bool allowAggregate = true,
+  }) {
     final fieldsByName = {for (final field in current) field.name: field};
     switch (node.op) {
       case 'literal':
         return _ExpressionType.numeric;
       case 'field':
         final field = fieldsByName[node.name];
-        if (field == null) throw const ContractError('INVALID_CALCULATION', 'Expression references an unknown field.');
+        if (field == null)
+          throw const ContractError(
+            'INVALID_CALCULATION',
+            'Expression references an unknown field.',
+          );
         if (field.readPermission != null) {
           throw const ContractError(
             'INVALID_CALCULATION',
@@ -2039,35 +2225,72 @@ _ExpressionType _validateExpression(
           );
         }
         if (field.type == 'boolean') return _ExpressionType.boolean;
-        if ({'integer', 'decimal'}.contains(field.type)) return _ExpressionType.numeric;
-        throw const ContractError('INVALID_CALCULATION', 'Expression field must be numeric or boolean.');
-      case 'add': case 'subtract': case 'multiply': case 'divide':
-        if (visit(node.left!, current) != _ExpressionType.numeric || visit(node.right!, current) != _ExpressionType.numeric) {
-          throw const ContractError('INVALID_CALCULATION', 'Arithmetic operands must be numeric.');
+        if ({'integer', 'decimal'}.contains(field.type))
+          return _ExpressionType.numeric;
+        throw const ContractError(
+          'INVALID_CALCULATION',
+          'Expression field must be numeric or boolean.',
+        );
+      case 'add':
+      case 'subtract':
+      case 'multiply':
+      case 'divide':
+        if (visit(node.left!, current) != _ExpressionType.numeric ||
+            visit(node.right!, current) != _ExpressionType.numeric) {
+          throw const ContractError(
+            'INVALID_CALCULATION',
+            'Arithmetic operands must be numeric.',
+          );
         }
         return _ExpressionType.numeric;
-      case 'equal': case 'notEqual': case 'lessThan': case 'lessThanOrEqual': case 'greaterThan': case 'greaterThanOrEqual':
-        if (visit(node.left!, current) != _ExpressionType.numeric || visit(node.right!, current) != _ExpressionType.numeric) {
-          throw const ContractError('INVALID_CALCULATION', 'Comparison operands must be numeric.');
+      case 'equal':
+      case 'notEqual':
+      case 'lessThan':
+      case 'lessThanOrEqual':
+      case 'greaterThan':
+      case 'greaterThanOrEqual':
+        if (visit(node.left!, current) != _ExpressionType.numeric ||
+            visit(node.right!, current) != _ExpressionType.numeric) {
+          throw const ContractError(
+            'INVALID_CALCULATION',
+            'Comparison operands must be numeric.',
+          );
         }
         return _ExpressionType.boolean;
-      case 'and': case 'or':
-        if (node.values.any((item) => visit(item, current) != _ExpressionType.boolean)) {
-          throw const ContractError('INVALID_CALCULATION', 'Boolean operands must have boolean type.');
+      case 'and':
+      case 'or':
+        if (node.values.any(
+          (item) => visit(item, current) != _ExpressionType.boolean,
+        )) {
+          throw const ContractError(
+            'INVALID_CALCULATION',
+            'Boolean operands must have boolean type.',
+          );
         }
         return _ExpressionType.boolean;
       case 'not':
-        if (visit(node.left!, current) != _ExpressionType.boolean) throw const ContractError('INVALID_CALCULATION', 'not requires a boolean operand.');
+        if (visit(node.left!, current) != _ExpressionType.boolean)
+          throw const ContractError(
+            'INVALID_CALCULATION',
+            'not requires a boolean operand.',
+          );
         return _ExpressionType.boolean;
       case 'if':
         if (visit(node.condition!, current) != _ExpressionType.boolean ||
             visit(node.thenExpression!, current) != _ExpressionType.numeric ||
             visit(node.elseExpression!, current) != _ExpressionType.numeric) {
-          throw const ContractError('INVALID_CALCULATION', 'Conditional requires a boolean condition and numeric branches.');
+          throw const ContractError(
+            'INVALID_CALCULATION',
+            'Conditional requires a boolean condition and numeric branches.',
+          );
         }
         return _ExpressionType.numeric;
       case 'sum':
-        if (childScope || !allowAggregate) throw const ContractError('INVALID_CALCULATION', 'Child aggregates are allowed only from parent expressions.');
+        if (childScope || !allowAggregate)
+          throw const ContractError(
+            'INVALID_CALCULATION',
+            'Child aggregates are allowed only from parent expressions.',
+          );
         final table = fieldsByName[node.rowsField];
         if (table?.readPermission != null) {
           throw const ContractError(
@@ -2075,21 +2298,40 @@ _ExpressionType _validateExpression(
             'Expression aggregates cannot reference a table with a read permission.',
           );
         }
-        if (table?.type != 'table' || table?.childDocType == null || visit(node.childValue!, table!.childDocType!.fields, allowAggregate: false) != _ExpressionType.numeric) {
-          throw const ContractError('INVALID_CALCULATION', 'Aggregate requires a typed child table and numeric row expression.');
+        if (table?.type != 'table' ||
+            table?.childDocType == null ||
+            visit(
+                  node.childValue!,
+                  table!.childDocType!.fields,
+                  allowAggregate: false,
+                ) !=
+                _ExpressionType.numeric) {
+          throw const ContractError(
+            'INVALID_CALCULATION',
+            'Aggregate requires a typed child table and numeric row expression.',
+          );
         }
         return _ExpressionType.numeric;
       default:
-        throw const ContractError('INVALID_CALCULATION', 'Expression operation is unsupported.');
+        throw const ContractError(
+          'INVALID_CALCULATION',
+          'Expression operation is unsupported.',
+        );
     }
   }
+
   final result = visit(expression, scope);
-  if (result != _ExpressionType.numeric) throw const ContractError('INVALID_CALCULATION', 'Calculated expression target must be numeric.');
+  if (result != _ExpressionType.numeric)
+    throw const ContractError(
+      'INVALID_CALCULATION',
+      'Calculated expression target must be numeric.',
+    );
   return result;
 }
 
 List<FieldDefinition> _calculationOrder(List<FieldDefinition> fields) {
-  final calculated = fields.where((field) => field.calculation != null).toList();
+  final calculated =
+      fields.where((field) => field.calculation != null).toList();
   final byName = {for (final field in fields) field.name: field};
   final dependencies = <String, Set<String>>{};
   void collect(CalculationExpression node, Set<String> names) {
@@ -2097,31 +2339,42 @@ List<FieldDefinition> _calculationOrder(List<FieldDefinition> fields) {
     if (node.op == 'sum') return;
     if (node.left != null) collect(node.left!, names);
     if (node.right != null) collect(node.right!, names);
-    for (final value in node.values) { collect(value, names); }
+    for (final value in node.values) {
+      collect(value, names);
+    }
     if (node.condition != null) collect(node.condition!, names);
     if (node.thenExpression != null) collect(node.thenExpression!, names);
     if (node.elseExpression != null) collect(node.elseExpression!, names);
     if (node.childValue != null) collect(node.childValue!, names);
   }
+
   for (final field in calculated) {
     final calculation = field.calculation!;
     final refs = <String>{};
-    if (calculation.type == 'multiply') refs.addAll([calculation.leftField!, calculation.rightField!]);
-    if (calculation.type == 'expression') collect(calculation.expression!, refs);
-    dependencies[field.name] = refs.where((name) => byName[name]?.calculation != null).toSet();
+    if (calculation.type == 'multiply')
+      refs.addAll([calculation.leftField!, calculation.rightField!]);
+    if (calculation.type == 'expression')
+      collect(calculation.expression!, refs);
+    dependencies[field.name] =
+        refs.where((name) => byName[name]?.calculation != null).toSet();
   }
   final result = <FieldDefinition>[];
   final active = <String>{};
   final done = <String>{};
   void visit(String name) {
     if (done.contains(name)) return;
-    if (!active.add(name)) throw const ContractError('INVALID_CALCULATION', 'Calculated field dependencies contain a cycle.');
+    if (!active.add(name))
+      throw const ContractError(
+        'INVALID_CALCULATION',
+        'Calculated field dependencies contain a cycle.',
+      );
     final deps = dependencies[name]!.toList()..sort();
     for (final dep in deps) visit(dep);
     active.remove(name);
     done.add(name);
     result.add(byName[name]!);
   }
+
   final names = dependencies.keys.toList()..sort();
   for (final name in names) visit(name);
   return List.unmodifiable(result);

@@ -242,17 +242,16 @@ void main() {
       final fields = (next['fields'] as List).cast<Map<String, dynamic>>();
       final lines = fields.singleWhere((field) => field['name'] == 'lines');
       lines['name'] = 'items';
-      fields
-          .singleWhere((field) => field['name'] == 'total')['calculation'] = {
+      fields.singleWhere((field) => field['name'] == 'total')['calculation'] = {
         'type': 'sum',
         'rowsField': 'items',
         'valueField': 'unitPrice',
       };
       final ui = next['ui'] as Map<String, dynamic>;
       for (final key in ['listColumns', 'formFields', 'detailFields']) {
-        ui[key] = (ui[key] as List)
-            .map((field) => field == 'lines' ? 'items' : field)
-            .toList(growable: false);
+        ui[key] = List<String>.from(
+          (ui[key] as List).map((field) => field == 'lines' ? 'items' : field),
+        );
       }
       next['migrations'] = [
         {

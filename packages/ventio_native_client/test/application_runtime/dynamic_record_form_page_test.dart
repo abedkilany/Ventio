@@ -42,7 +42,7 @@ Map<String, dynamic> _inputField(String name, String type) => {
   'required': true,
   if (type == 'decimal') 'precision': 2,
   'label': name,
-  'labelKey': '$_namespace.$name',
+  'labelKey': '$_namespace.${name.toLowerCase()}',
 };
 
 Map<String, dynamic> _expressionField(
@@ -62,7 +62,7 @@ Map<String, dynamic> _expressionField(
     'rounding': 'reject',
   },
   'label': name,
-  'labelKey': '$_namespace.$name',
+  'labelKey': '$_namespace.${name.toLowerCase()}',
 };
 
 void main() {
@@ -112,18 +112,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final quantityField = find.byWidgetPredicate(
-      (widget) =>
-          widget is TextFormField &&
-          widget.decoration?.labelText == 'quantity',
-    );
+    final quantityField = find.widgetWithText(TextFormField, 'quantity');
     await tester.enterText(quantityField, '5');
     await tester.pumpAndSettle();
-    final totalField = find.byWidgetPredicate(
-      (widget) =>
-          widget is TextFormField &&
-          widget.decoration?.labelText == 'total',
-    );
+    final totalField = find.widgetWithText(TextFormField, 'total');
     expect(tester.widget<TextFormField>(totalField).controller!.text, '6');
   });
 
@@ -139,7 +131,7 @@ void main() {
       'childDocType': {
         'name': childName,
         'label': childName,
-        'labelKey': '$_namespace.$childName',
+        'labelKey': '$_namespace.${childName.toLowerCase()}',
         'fields': [
           _inputField('quantity', 'integer'),
           _inputField('unitPrice', 'decimal'),
@@ -198,13 +190,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('6.0'), findsOneWidget);
-    final totalField = find.byWidgetPredicate(
-      (widget) =>
-          widget is TextFormField &&
-          widget.controller?.text == '8.0' &&
-          widget.readOnly,
-    );
+    final totalField = find.widgetWithText(TextFormField, 'total');
     expect(totalField, findsOneWidget);
     expect(tester.widget<TextFormField>(totalField).controller!.text, '8.0');
+    final totalEditor = find.descendant(
+      of: totalField,
+      matching: find.byType(EditableText),
+    );
+    expect(tester.widget<EditableText>(totalEditor).readOnly, isTrue);
   });
 }

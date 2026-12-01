@@ -5,8 +5,9 @@ class ExactDecimal {
 
   static final BigInt _maxSafeInteger = BigInt.from(9007199254740991);
   static final RegExp _decimalPattern = RegExp(
-      r'^([+-]?)(\d+)(?:\.(\d*))?(?:e([+-]?\d+))?$',
-      caseSensitive: false);
+    r'^([+-]?)(\d+)(?:\.(\d*))?(?:e([+-]?\d+))?$',
+    caseSensitive: false,
+  );
 
   /// Converts a finite JSON number to an integer at [scale] decimal places.
   /// Excess fractional digits are accepted only when they are trailing zeros.
@@ -93,7 +94,9 @@ class ExactRational {
   ExactRational._(this.numerator, this.denominator) {
     if (numerator.abs().toString().length > 256 ||
         denominator.toString().length > 256) {
-      throw const FormatException('Calculation intermediate exceeds its bound.');
+      throw const FormatException(
+        'Calculation intermediate exceeds its bound.',
+      );
     }
   }
 
@@ -101,7 +104,9 @@ class ExactRational {
   final BigInt denominator;
 
   static final BigInt _ten = BigInt.from(10);
-  static final RegExp _literal = RegExp(r'^(-?)(0|[1-9][0-9]*)(?:\.([0-9]+))?$');
+  static final RegExp _literal = RegExp(
+    r'^(-?)(0|[1-9][0-9]*)(?:\.([0-9]+))?$',
+  );
 
   static BigInt _gcd(BigInt left, BigInt right) {
     var a = left.abs();
@@ -178,7 +183,8 @@ class ExactRational {
       throw const FormatException('Calculation result requires rounding.');
     }
     if (remainder * BigInt.two >= denominator) {
-      return quotient + (scaledNumerator.isNegative ? BigInt.from(-1) : BigInt.one);
+      return quotient +
+          (scaledNumerator.isNegative ? BigInt.from(-1) : BigInt.one);
     }
     return quotient;
   }

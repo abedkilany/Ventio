@@ -3676,10 +3676,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Future<void> selectExpressionOperator(
-      String path,
-      String option,
-    ) async {
+    Future<void> selectExpressionOperator(String path, String option) async {
       final dropdown = find.byKey(ValueKey<String>('expression-op-$path'));
       await tester.ensureVisible(dropdown);
       await tester.tap(dropdown);
@@ -3771,7 +3768,10 @@ void main() {
     await selectExpressionRounding('Nearest, ties away from zero');
     await selectExpressionOperator('root', 'Choose a value by condition');
     await selectExpressionOperator('root.condition', 'All conditions are true');
-    await selectExpressionOperator('root.condition.values.0', 'Condition is false');
+    await selectExpressionOperator(
+      'root.condition.values.0',
+      'Condition is false',
+    );
     await selectExpressionOperator(
       'root.condition.values.0.value',
       'First number is greater than second',
@@ -3862,13 +3862,21 @@ void main() {
     await selectCalculationOption('Calculated value', 'Typed expression');
     await selectExpressionRounding('Reject inexact results');
     await selectExpressionOperator('root', 'Field');
-    final expressionFieldDropdown = tester.widget<DropdownButtonFormField<String?>>(
-      find.byKey(const ValueKey<String>('expression-field-root')),
+    final expressionFieldDropdown = find.byKey(
+      const ValueKey<String>('expression-field-root'),
     );
-    expect(
-      expressionFieldDropdown.items!.map((item) => item.value),
-      isNot(contains('privateRate')),
-    );
+    await tester.tap(expressionFieldDropdown);
+    await tester.pumpAndSettle();
+    final expressionFieldOptions = tester
+        .widgetList<DropdownMenuItem<String?>>(
+          find.byWidgetPredicate(
+            (widget) => widget is DropdownMenuItem<String?>,
+          ),
+        )
+        .map((item) => item.value);
+    expect(expressionFieldOptions, isNot(contains('privateRate')));
+    await tester.tap(expressionFieldDropdown);
+    await tester.pumpAndSettle();
     await selectExpressionOperator('root', 'Sum a child row expression');
     await selectExpressionTable('root', 'lines');
     await selectExpressionField('root.value', 'lineTotal');
@@ -4042,7 +4050,10 @@ void main() {
             widget is TextField && widget.decoration?.labelText == label,
       ),
     );
-    Future<void> selectFieldDialogOption(String fieldLabel, String option) async {
+    Future<void> selectFieldDialogOption(
+      String fieldLabel,
+      String option,
+    ) async {
       final dropdown = find.byWidgetPredicate(
         (widget) =>
             widget is DropdownButtonFormField<String> &&
@@ -4065,7 +4076,7 @@ void main() {
 
     await tester.enterText(fieldInput('Field ID'), 'count');
     await tester.enterText(fieldInput('Label'), 'Count');
-    await selectFieldDialogOption('Data type', 'Integer');
+    await selectFieldDialogOption('Data type', 'Whole number');
     final calculation = find.byWidgetPredicate(
       (widget) =>
           widget is DropdownButtonFormField<String?> &&
@@ -4079,6 +4090,13 @@ void main() {
     await tester.tap(find.text('Typed expression').last);
     await tester.pumpAndSettle();
     await invokeDialogAction('Save field');
+    final saveDocType = find.text('Save DocType');
+    await tester.scrollUntilVisible(
+      saveDocType,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await invokeDialogAction('Save DocType');
 
     final saved = await store.getDocType(moduleId, 'Counter');
@@ -4110,6 +4128,8 @@ void main() {
       'moduleId': moduleId,
       'schemaVersion': 1,
       'kind': 'operational',
+      'label': 'Item',
+      'labelKey': '$permission.label',
       'fields': [
         for (final field in ['leftValue', 'rightValue', 'total'])
           {
@@ -4118,7 +4138,7 @@ void main() {
             'required': true,
             'precision': 0,
             'label': field,
-            'labelKey': '$permission.$field',
+            'labelKey': '$permission.${field.toLowerCase()}',
           },
       ],
       'operations': ['read', 'create', 'update'],
@@ -4178,7 +4198,11 @@ void main() {
       ],
     };
     final preview = await store.previewDocTypeUpgrade(next);
-    expect(preview.canApply, isTrue, reason: preview.blockingReasons.join('; '));
+    expect(
+      preview.canApply,
+      isTrue,
+      reason: preview.blockingReasons.join('; '),
+    );
     expect(preview.recordCount, 1);
     expect(preview.changedRecordCount, 1);
     expect(preview.constraintChanges, contains(startsWith('total:')));
@@ -4188,7 +4212,9 @@ void main() {
       (await store.getDocType(moduleId, 'Item'))!,
     );
     expect(
-      reloaded.fields.singleWhere((field) => field.name == 'total').calculation!
+      reloaded.fields
+          .singleWhere((field) => field.name == 'total')
+          .calculation!
           .toJson(),
       (next['fields'] as List).cast<Map>().last['calculation'],
     );

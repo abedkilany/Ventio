@@ -963,6 +963,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       await _applications.saveDocType(metadata);
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
+      if (!mounted) return;
       _message(
         error is ContractError && error.code == 'INVALID_CALCULATION'
             ? context.ventioText('native.ui.invalid_calculation_expression')
@@ -2099,7 +2100,10 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
             Map<String, dynamic>.from(metadata['calculation'] as Map),
           );
         } on ContractError {
-          setState(() => _calculationError = 'native.ui.invalid_calculation_expression');
+          setState(
+            () =>
+                _calculationError = 'native.ui.invalid_calculation_expression',
+          );
           return;
         }
       }
@@ -2378,9 +2382,13 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
 
   Widget _calculationEditor(BuildContext context) {
     final canMultiply =
-        _type == 'decimal' && widget.childField && _numericCalculationFields.length >= 2;
+        _type == 'decimal' &&
+        widget.childField &&
+        _numericCalculationFields.length >= 2;
     final canSum =
-        _type == 'decimal' && !widget.childField && _calculationTables.isNotEmpty;
+        _type == 'decimal' &&
+        !widget.childField &&
+        _calculationTables.isNotEmpty;
     final canExpression =
         !widget.customField && {'integer', 'decimal'}.contains(_type);
     final selectedType = switch (_calculationType) {
@@ -2439,8 +2447,8 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
               value == 'multiply' &&
                       (_calculationLeft == null || _calculationRight == null) ||
                   value == 'sum' &&
-                      (_calculationRows == null || _calculationValue == null)
-                  || value == 'expression' && _expression == null
+                      (_calculationRows == null || _calculationValue == null) ||
+                  value == 'expression' && _expression == null
               ? context.ventioText('native.ui.complete_calculation')
               : null,
         ),
@@ -2812,20 +2820,19 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                     ),
                     validator: (value) => _boundError(value, minimum: false),
                   ),
-                if (_type == 'decimal' || _type == 'integer') ...[
+                  if (_type == 'decimal' || _type == 'integer') ...[
                     const SizedBox(height: 8),
-                  if (_type == 'decimal')
-                    TextFormField(
-                      controller: _precision,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        labelText: context.ventioText('native.ui.precision'),
-                        hintText: '0–9',
+                    if (_type == 'decimal')
+                      TextFormField(
+                        controller: _precision,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: context.ventioText('native.ui.precision'),
+                          hintText: '0–9',
+                        ),
+                        validator: _precisionError,
                       ),
-                      validator: _precisionError,
-                      ),
-                  if (!widget.customField)
-                      _calculationEditor(context),
+                    if (!widget.customField) _calculationEditor(context),
                   ],
                 ],
                 if (!widget.customField && _type == 'date')
@@ -3001,12 +3008,7 @@ class _ExpressionNodeEditor extends StatelessWidget {
   final String path;
   final ValueChanged<Map<String, dynamic>> onChanged;
 
-  static const _numericOps = {
-    'add',
-    'subtract',
-    'multiply',
-    'divide',
-  };
+  static const _numericOps = {'add', 'subtract', 'multiply', 'divide'};
   static const _comparisonOps = {
     'equal',
     'notEqual',
@@ -3046,8 +3048,12 @@ class _ExpressionNodeEditor extends StatelessWidget {
       'left': {'op': 'literal', 'value': '0'},
       'right': {'op': 'literal', 'value': '0'},
     },
-    'equal' || 'notEqual' || 'lessThan' || 'lessThanOrEqual' ||
-        'greaterThan' || 'greaterThanOrEqual' => {
+    'equal' ||
+    'notEqual' ||
+    'lessThan' ||
+    'lessThanOrEqual' ||
+    'greaterThan' ||
+    'greaterThanOrEqual' => {
       'op': op,
       'left': {'op': 'literal', 'value': '0'},
       'right': {'op': 'literal', 'value': '0'},
@@ -3059,7 +3065,10 @@ class _ExpressionNodeEditor extends StatelessWidget {
         {'op': 'field', 'name': null},
       ],
     },
-    'not' => {'op': op, 'value': {'op': 'field', 'name': null}},
+    'not' => {
+      'op': op,
+      'value': {'op': 'field', 'name': null},
+    },
     'if' => {
       'op': op,
       'condition': {'op': 'field', 'name': null},
@@ -3075,18 +3084,8 @@ class _ExpressionNodeEditor extends StatelessWidget {
   };
 
   List<String> get _allowedOps => expectedType == _ExpressionValueType.number
-      ? [
-          'literal',
-          'field',
-          ..._numericOps,
-          'if',
-          if (tables.isNotEmpty) 'sum',
-        ]
-      : [
-          'field',
-          ..._comparisonOps,
-          ..._booleanOps,
-        ];
+      ? ['literal', 'field', ..._numericOps, 'if', if (tables.isNotEmpty) 'sum']
+      : ['field', ..._comparisonOps, ..._booleanOps];
 
   Widget _child(
     String labelKey,
@@ -3141,9 +3140,7 @@ class _ExpressionNodeEditor extends StatelessWidget {
           ),
           decoration: InputDecoration(
             labelText: context.ventioText('native.ui.expression_literal'),
-            helperText: context.ventioText(
-              'native.ui.expression_literal_help',
-            ),
+            helperText: context.ventioText('native.ui.expression_literal_help'),
           ),
           onChanged: (value) => onChanged({...node, 'value': value}),
           validator: (value) => _canonicalLiteral(value ?? '')
@@ -3152,9 +3149,8 @@ class _ExpressionNodeEditor extends StatelessWidget {
         ),
       );
     } else if (op == 'field') {
-      final selected = selectableFields.any(
-        (field) => field['name'] == node['name'],
-      )
+      final selected =
+          selectableFields.any((field) => field['name'] == node['name'])
           ? node['name'] as String
           : null;
       children.add(
@@ -3391,9 +3387,8 @@ class _ExpressionNodeEditor extends StatelessWidget {
   }
 }
 
-bool _canonicalLiteral(String value) => RegExp(
-  r'^-?(0|[1-9][0-9]{0,29})(\.[0-9]{1,18})?$',
-).hasMatch(value);
+bool _canonicalLiteral(String value) =>
+    RegExp(r'^-?(0|[1-9][0-9]{0,29})(\.[0-9]{1,18})?$').hasMatch(value);
 
 class _ChildDocTypeEditorDialog extends StatefulWidget {
   const _ChildDocTypeEditorDialog({

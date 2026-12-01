@@ -662,10 +662,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
   void _refreshCalculatedValues() {
     if (widget.submitGovernedDraft != null) return;
     try {
-      final values = _values(
-        changedOnly: false,
-        includeReadOnlySources: true,
-      );
+      final values = _values(changedOnly: false, includeReadOnlySources: true);
       final childTables = widget.definition.fields
           .where((field) => field.childDocType != null)
           .toList(growable: false);
@@ -701,8 +698,9 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       for (final tableField in widget.definition.fields.where(
         (field) => field.childDocType != null,
       )) {
-        final calculatedFields = tableField.childDocType!.fields
-            .where((field) => field.calculation != null);
+        final calculatedFields = tableField.childDocType!.fields.where(
+          (field) => field.calculation != null,
+        );
         for (final row in _childRows[tableField.name] ?? const []) {
           for (final field in calculatedFields) {
             row.remove(field.name);

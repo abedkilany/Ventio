@@ -1370,8 +1370,10 @@ void _requireCalculatedReadDependencies(
   for (final target in definition.fields.where(
     (field) => field.calculation != null && readableFields.contains(field.name),
   )) {
-    final missing = exposedInputs(target.name, <String>{})
-        .where((name) => !readableFields.contains(name));
+    final missing = exposedInputs(
+      target.name,
+      <String>{},
+    ).where((name) => !readableFields.contains(name));
     if (missing.isNotEmpty) {
       throw const ExtensionStoreException(
         'PERMISSION_DENIED',

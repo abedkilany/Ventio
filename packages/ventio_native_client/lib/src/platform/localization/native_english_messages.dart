@@ -686,8 +686,7 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.expression_less_than': 'First number is less than second',
   'native.ui.expression_less_than_or_equal':
       'First number is at most the second',
-  'native.ui.expression_greater_than':
-      'First number is greater than second',
+  'native.ui.expression_greater_than': 'First number is greater than second',
   'native.ui.expression_greater_than_or_equal':
       'First number is at least the second',
   'native.ui.expression_and': 'All conditions are true',

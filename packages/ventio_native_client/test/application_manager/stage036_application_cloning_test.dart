@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
@@ -9,6 +10,7 @@ import 'package:ventio_native_client/src/application_manager/local_application_c
 import 'package:ventio_native_client/src/application_manager/local_customization_package.dart';
 import 'package:ventio_native_client/src/application_manager/local_application_templates.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/application_builder/extension_details_page.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 
 const _sourceId = 'com.example.clone_source';
@@ -224,6 +226,68 @@ void main() {
         canonicalJson((await store.exportBundle(_sourceId)).toJson()),
         sourceJson,
       );
+    },
+  );
+
+  testWidgets(
+    'Extension Details reviews clone identity and creates an empty draft',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 1500);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ExtensionDetailsPage(
+            store: store,
+            moduleId: _sourceId,
+            scope: _scope,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Clone application'));
+      await tester.pumpAndSettle();
+
+      final inputs = find.byType(TextField);
+      await tester.enterText(inputs.at(0), 'Cloned source');
+      await tester.enterText(inputs.at(1), 'com.example.clone_ui');
+      await tester.tap(find.text('Review clone'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Review application clone'), findsOneWidget);
+      expect(
+        find.textContaining('Business records are not copied.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Create clone'));
+      await tester.pumpAndSettle();
+
+      expect(
+        (await store.getExtension('com.example.clone_ui'))!.state,
+        ExtensionState.draft,
+      );
+      await store.activate('com.example.clone_ui');
+      expect(
+        await store.getRecord(
+          moduleId: 'com.example.clone_ui',
+          docTypeName: 'Asset',
+          recordId: 'source-asset',
+          scope: _scope,
+        ),
+        isNull,
+      );
+      expect(
+        (await store.getRecord(
+          moduleId: _sourceId,
+          docTypeName: 'Asset',
+          recordId: 'source-asset',
+          scope: _scope,
+        ))!.values,
+        {'title': 'Source only'},
+      );
+      expect(tester.takeException(), isNull);
     },
   );
 

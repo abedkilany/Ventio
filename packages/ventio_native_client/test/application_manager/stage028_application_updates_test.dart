@@ -215,11 +215,12 @@ void main() {
     'unsupported expression metadata in a package update fails before writes',
     () async {
       final candidate = Map<String, dynamic>.from(
-        jsonDecode(jsonEncode(await store.exportLocalPackage(_moduleId))) as Map,
+        jsonDecode(jsonEncode(await store.exportLocalPackage(_moduleId)))
+            as Map,
       )..remove('packageSha256');
       (candidate['manifest'] as Map<String, dynamic>)['version'] = '0.2.0';
-      final docType = (candidate['docTypes'] as List).single
-          as Map<String, dynamic>;
+      final docType =
+          (candidate['docTypes'] as List).single as Map<String, dynamic>;
       final field = (docType['fields'] as List).single as Map<String, dynamic>;
       field['calculation'] = {
         'type': 'expression',
@@ -258,6 +259,7 @@ void main() {
       );
       expect((await store.getDocType(_moduleId, 'Asset'))!['schemaVersion'], 1);
       expect(await store.getLatestUpdateRecoveryPoint(_moduleId), isNull);
+      await store.activate(_moduleId);
       expect(
         (await store.getRecord(
           moduleId: _moduleId,

@@ -2214,11 +2214,7 @@ void main() {
         docTypeName: 'Asset',
         scope: _scope,
         recordId: 'masked-calculation-update',
-        values: const {
-          'quantity': 4,
-          'description': 'Original',
-          'total': 999,
-        },
+        values: const {'quantity': 4, 'description': 'Original', 'total': 999},
       );
       expect(created.values['total'], 5);
       final recomputed = await store.updateRecord(
