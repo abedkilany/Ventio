@@ -1,0 +1,1372 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:ventio_core/ventio_core.dart';
+
+import '../application_manager/host_extension_packages.dart';
+import '../application_manager/local_extension_store.dart';
+import '../database/local_command_queue.dart';
+import '../synchronization/command_id.dart';
+import '../host/host_credentials.dart';
+import '../platform/applications/local_application_service.dart';
+import '../platform/localization/app_localization.dart';
+import 'dynamic_record_command_support.dart';
+import 'runtime_presentation_support.dart';
+
+class DynamicRecordFormPage extends StatefulWidget {
+  const DynamicRecordFormPage({
+    required this.store,
+    this.queue,
+    this.applicationService,
+    required this.moduleId,
+    required this.definition,
+    required this.scope,
+    this.moduleVersion,
+    this.hostProfile,
+    this.credentialVault,
+    this.hostPackageClientFactory,
+    this.record,
+    this.initialValues,
+    this.initialChangedFields = const {},
+    this.initialRecordId,
+    this.readableFields,
+    this.writableFields,
+    this.creatableFields,
+    this.previewOnly = false,
+    this.submitGovernedDraft,
+    this.referenceLoader,
+    super.key,
+  });
+
+  final LocalExtensionStore store;
+  final LocalCommandQueue? queue;
+  final LocalApplicationService? applicationService;
+  final String moduleId;
+  final DocTypeDefinition definition;
+  final RecordScope scope;
+  final String? moduleVersion;
+  final HostConnectionProfile? hostProfile;
+  final HostCredentialVault? credentialVault;
+  final HostExtensionPackageClientFactory? hostPackageClientFactory;
+  final LocalExtensionRecord? record;
+  final Map<String, dynamic>? initialValues;
+  final Set<String> initialChangedFields;
+  final String? initialRecordId;
+  final Set<String>? readableFields;
+  final Set<String>? writableFields;
+  final Set<String>? creatableFields;
+  final bool previewOnly;
+
+  /// Optional persistence adapter for separately governed effective metadata.
+  /// The default Wave 1 local-record and command behavior remains unchanged.
+  final Future<void> Function(String recordId, Map<String, dynamic> values)?
+  submitGovernedDraft;
+  final Future<List<LocalExtensionRecord>> Function(String docType)?
+  referenceLoader;
+
+  @override
+  State<DynamicRecordFormPage> createState() => _DynamicRecordFormPageState();
+}
+
+class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
+  LocalApplicationService get _applications =>
+      widget.applicationService ?? LocalApplicationService(widget.store);
+
+  final _formKey = GlobalKey<FormState>();
+  String? _newRecordId;
+  final Map<String, TextEditingController> _controllers = {};
+  // A missing protected value is unknown, never an empty value. Replacement
+  // requires explicit intent for every field, including booleans and tables.
+  final Set<String> _replaceProtected = {};
+  Map<String, dynamic> _initialControlValues = {};
+  final Map<String, bool?> _booleans = {};
+  final Map<String, String?> _selections = {};
+  final Map<String, List<LocalExtensionRecord>> _references = {};
+  final Map<String, List<Map<String, dynamic>>> _childRows = {};
+  final Map<String, List<Object>> _childRowKeys = {};
+  bool _loadingReferences = false;
+  bool _saving = false;
+
+  Set<String> get _effectiveReadableFields =>
+      widget.readableFields ??
+      widget.definition.fields
+          .where((field) => field.readPermission == null)
+          .map((field) => field.name)
+          .toSet();
+
+  Set<String> get _effectiveWritableFields =>
+      widget.writableFields ??
+      widget.definition.fields
+          .where((field) => field.writePermission == null)
+          .map((field) => field.name)
+          .toSet();
+
+  Set<String> get _effectiveCreatableFields =>
+      widget.creatableFields ??
+      widget.definition.fields
+          .where(
+            (field) =>
+                field.writePermission == null && field.readPermission == null,
+          )
+          .map((field) => field.name)
+          .toSet();
+
+  bool _isEditable(FieldDefinition field) => widget.previewOnly
+      ? !field.readOnly
+      : widget.record == null
+      ? !field.readOnly && _effectiveCreatableFields.contains(field.name)
+      : !field.readOnly && _effectiveWritableFields.contains(field.name);
+
+  bool get _canSaveOperation {
+    final editing = widget.record != null;
+    if (!widget.definition.operations.contains(editing ? 'update' : 'create')) {
+      return false;
+    }
+    if (editing) return _formFields.any(_isEditable);
+    final requiredFields = widget.definition.fields.where(
+      (field) =>
+          field.required && !field.hasDefault && field.calculation == null,
+    );
+    return requiredFields.every(
+      (field) => _effectiveCreatableFields.contains(field.name),
+    );
+  }
+
+  List<FieldDefinition> get _formFields {
+    final byName = {
+      for (final field in widget.definition.fields) field.name: field,
+    };
+    return widget.definition.formFields
+        .map((name) => byName[name]!)
+        .where(
+          (field) =>
+              widget.previewOnly ||
+              (widget.record == null
+                  ? _effectiveCreatableFields.contains(field.name) ||
+                        (field.readOnly &&
+                            _effectiveReadableFields.contains(field.name))
+                  : _effectiveReadableFields.contains(field.name) ||
+                        _effectiveWritableFields.contains(field.name)),
+        )
+        .toList(growable: false);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _newRecordId = widget.initialRecordId;
+    if (widget.record == null && widget.definition.namingSeries != null) {
+      _newRecordId ??= createCommandId();
+    }
+    final creationDefaults = widget.record == null
+        ? widget.store.defaultValuesForNewRecord(widget.definition)
+        : const <String, dynamic>{};
+    for (final field in _formFields) {
+      final initialValues = widget.initialValues;
+      final canRead =
+          widget.previewOnly || _effectiveReadableFields.contains(field.name);
+      final value = !canRead
+          ? null
+          : initialValues != null && initialValues.containsKey(field.name)
+          ? initialValues[field.name]
+          : widget.record != null &&
+                widget.record!.values.containsKey(field.name)
+          ? widget.record!.values[field.name]
+          : creationDefaults[field.name];
+      final displayValue =
+          value == null && widget.definition.namingSeries?.field == field.name
+          ? widget.hostProfile == null
+                ? null
+                : widget.definition.namingSeries!.provisionalName(_newRecordId!)
+          : value;
+      if (field.type == 'boolean') {
+        _booleans[field.name] = displayValue as bool?;
+      } else if (field.type == 'enum' || field.type == 'reference') {
+        _selections[field.name] = displayValue as String?;
+      } else if (field.type == 'table' && field.childDocType != null) {
+        final child = field.childDocType!;
+        final sourceRows = displayValue is List
+            ? displayValue.whereType<Map>().toList()
+            : [];
+        _childRows[field.name] = [
+          for (final row in sourceRows)
+            {
+              if (row[childRowIdentityKey] is String)
+                childRowIdentityKey: row[childRowIdentityKey],
+              for (final childField in child.fields)
+                if (row.containsKey(childField.name))
+                  childField.name: row[childField.name],
+            },
+        ];
+        _childRowKeys[field.name] = List<Object>.generate(
+          sourceRows.length,
+          (index) =>
+              sourceRows[index][childRowIdentityKey] as String? ?? Object(),
+        );
+      } else if (field.type == 'table') {
+        _controllers[field.name] = TextEditingController(
+          text: displayValue == null ? '[]' : jsonEncode(displayValue),
+        );
+      } else {
+        _controllers[field.name] = TextEditingController(
+          text: displayValue?.toString() ?? '',
+        );
+      }
+    }
+    _initialControlValues = requireMap(
+      jsonDecode(canonicalJson(_values(changedOnly: false))),
+      'initial controls',
+    );
+    _loadNumberPreview();
+    _loadReferences();
+  }
+
+  Future<void> _loadNumberPreview() async {
+    final series = widget.definition.namingSeries;
+    if (widget.previewOnly ||
+        widget.record != null ||
+        widget.hostProfile != null ||
+        series == null) {
+      return;
+    }
+    try {
+      final preview = await _applications.previewDocumentNumber(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+        scope: widget.scope,
+      );
+      if (!mounted || preview == null) return;
+      _controllers[series.field]?.text = preview;
+      _initialControlValues[series.field] = preview;
+      setState(() {});
+    } on Object {
+      // The display remains empty if metadata is not active yet; allocation
+      // still happens only in the record-create transaction.
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _loadReferences() async {
+    final references = <({String key, String docType})>[];
+    for (final field in _formFields) {
+      if (field.type == 'reference') {
+        references.add((key: field.name, docType: field.referenceTo!));
+      }
+      if (field.type == 'table') {
+        for (final childField
+            in field.childDocType?.fields ?? const <FieldDefinition>[]) {
+          if (childField.type == 'reference') {
+            references.add((
+              key: '${field.name}.${childField.name}',
+              docType: childField.referenceTo!,
+            ));
+          }
+        }
+      }
+    }
+    if (references.isEmpty) return;
+    setState(() => _loadingReferences = true);
+    try {
+      for (final reference in references) {
+        if (widget.previewOnly) {
+          final loader = widget.referenceLoader;
+          _references[reference.key] = loader == null
+              ? const <LocalExtensionRecord>[]
+              : await loader(reference.docType);
+        } else if (widget.referenceLoader != null) {
+          _references[reference.key] = await widget.referenceLoader!(
+            reference.docType,
+          );
+        } else if (widget.definition.hierarchy?.parentField == reference.key) {
+          _references[reference.key] = await _applications
+              .listHierarchyParentCandidates(
+                moduleId: widget.moduleId,
+                docTypeName: widget.definition.name,
+                scope: widget.scope,
+                currentRecordId: widget.record?.recordId ?? _newRecordId,
+              );
+        } else {
+          _references[reference.key] = await _applications.listRecords(
+            moduleId: widget.moduleId,
+            docTypeName: reference.docType,
+            scope: widget.scope,
+            limit: 500,
+          );
+        }
+      }
+    } catch (_) {
+      // A reference list can be empty in a preview; saving still validates it.
+    } finally {
+      if (mounted) setState(() => _loadingReferences = false);
+    }
+  }
+
+  Map<String, dynamic> _values({bool changedOnly = true}) {
+    final values = <String, dynamic>{};
+    for (final field in _formFields) {
+      if (!_isEditable(field)) continue;
+      if (widget.record != null &&
+          !_effectiveReadableFields.contains(field.name) &&
+          !_replaceProtected.contains(field.name)) {
+        continue;
+      }
+      if (field.type == 'table' && field.childDocType != null) {
+        values[field.name] = [
+          for (final row in _childRows[field.name] ?? const [])
+            Map<String, dynamic>.of(row),
+        ];
+        continue;
+      }
+      if (field.type == 'boolean') {
+        values[field.name] = _booleans[field.name];
+      } else if (field.type == 'enum' || field.type == 'reference') {
+        values[field.name] = _selections[field.name];
+      } else {
+        final raw = _controllers[field.name]!.text.trim();
+        if (raw.isEmpty) {
+          values[field.name] = null;
+        } else if (field.type == 'table') {
+          try {
+            values[field.name] = jsonDecode(raw);
+          } on FormatException {
+            values[field.name] = raw;
+          }
+        } else if (field.type == 'integer') {
+          values[field.name] = int.tryParse(raw);
+        } else if (field.type == 'decimal') {
+          values[field.name] = num.tryParse(raw);
+        } else {
+          values[field.name] = raw;
+        }
+      }
+    }
+    if (changedOnly && widget.record != null) {
+      if (widget.submitGovernedDraft != null) {
+        values.removeWhere(
+          (name, value) =>
+              _effectiveReadableFields.contains(name) &&
+              !widget.initialChangedFields.contains(name) &&
+              canonicalJson(value) ==
+                  canonicalJson(_initialControlValues[name]),
+        );
+      } else {
+        // An absent optional field on a historical record must remain absent
+        // when the user edits an unrelated field.
+        values.removeWhere(
+          (name, value) =>
+              !widget.record!.values.containsKey(name) &&
+              canonicalJson(value) ==
+                  canonicalJson(_initialControlValues[name]),
+        );
+      }
+    }
+    return values;
+  }
+
+  Future<void> _save() async {
+    if (widget.previewOnly) return;
+    final operation = widget.record == null ? 'create' : 'update';
+    if (!widget.definition.operations.contains(operation)) {
+      _message('native.ui.form_operation_not_declared');
+      return;
+    }
+    if (!_formKey.currentState!.validate()) return;
+    // A governed patch may omit protected dependencies. Only the Host can
+    // calculate against their stored values; the client never guesses them.
+    Map<String, dynamic> values;
+    try {
+      values = widget.submitGovernedDraft != null
+          ? _values()
+          : widget.definition.calculateValues(_values(), applyDefaults: false);
+    } on ContractError {
+      _message('native.ui.correct_form_errors_before_saving');
+      return;
+    }
+    if (widget.submitGovernedDraft != null &&
+        widget.record != null &&
+        values.isEmpty) {
+      _message('native.ui.no_record_changes');
+      return;
+    }
+    final issues = widget.definition.validatePayload(
+      values,
+      partial: widget.record != null || widget.submitGovernedDraft != null,
+    );
+    if (issues.isNotEmpty) {
+      _message('native.ui.correct_form_errors_before_saving');
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      if (widget.submitGovernedDraft != null) {
+        await widget.submitGovernedDraft!(
+          widget.record?.recordId ?? _newRecordId ?? createCommandId(),
+          values,
+        );
+        if (mounted) Navigator.pop(context, true);
+        return;
+      }
+      late final LocalExtensionRecord saved;
+      if (widget.record == null) {
+        final recordId = _newRecordId ?? createCommandId();
+        saved = await _applications.createRecord(
+          moduleId: widget.moduleId,
+          docTypeName: widget.definition.name,
+          scope: widget.scope,
+          values: values,
+          recordId: recordId,
+          readableFields: _effectiveReadableFields,
+          writableFields: _effectiveWritableFields,
+          creatableFields: _effectiveCreatableFields,
+        );
+      } else {
+        saved = await _applications.updateRecord(
+          moduleId: widget.moduleId,
+          docTypeName: widget.definition.name,
+          recordId: widget.record!.recordId,
+          scope: widget.scope,
+          expectedRevision: widget.record!.revision,
+          values: values,
+          readableFields: _effectiveReadableFields,
+          writableFields: _effectiveWritableFields,
+          creatableFields: _effectiveCreatableFields,
+        );
+      }
+      try {
+        await queueDynamicRecordCommand(
+          queue: widget.queue,
+          store: widget.store,
+          profile: widget.hostProfile,
+          record: saved,
+          moduleVersion: widget.moduleVersion,
+          definition: widget.definition,
+          values: values,
+        );
+      } catch (_) {
+        _message('native.ui.saved_record_needs_queue_recovery');
+      }
+      if (mounted) Navigator.pop(context, true);
+    } catch (_) {
+      _message('native.ui.form_save_failed');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  void _message(String key) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: VentioText(key)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final editing = widget.record != null;
+    final canSave = _canSaveOperation;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          editing
+              ? context.ventioText(
+                  'native.ui.edit_document',
+                  params: {
+                    'label': context.extensionMetadataText(
+                      widget.definition.labelKey,
+                      widget.definition.label,
+                    ),
+                  },
+                )
+              : context.ventioText(
+                  'native.ui.new_document',
+                  params: {
+                    'label': context.extensionMetadataText(
+                      widget.definition.labelKey,
+                      widget.definition.label,
+                    ),
+                  },
+                ),
+        ),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(24),
+              children: [
+                RuntimeLocalOnlyNotice(
+                  title: widget.previewOnly
+                      ? context.ventioText('native.ui.preview_form')
+                      : widget.record?.authorityState == 'HOST_ACCEPTED'
+                      ? context.ventioText('native.ui.host_record_local_edits')
+                      : context.ventioText(
+                          'native.ui.provisional_device_record',
+                        ),
+                  body: widget.previewOnly
+                      ? context.ventioText('native.ui.form_preview_cannot_save')
+                      : widget.record?.authorityState == 'HOST_ACCEPTED'
+                      ? context.ventioText(
+                          'native.ui.host_record_revision_notice',
+                          params: {
+                            'revision':
+                                widget.record!.hostRevision ??
+                                widget.record!.revision,
+                          },
+                        )
+                      : context.ventioText(
+                          'native.ui.provisional_record_notice',
+                        ),
+                  icon: widget.previewOnly
+                      ? Icons.preview_outlined
+                      : Icons.save_outlined,
+                ),
+                const SizedBox(height: 20),
+                for (final field in _formFields) ...[
+                  _protectedFieldInput(field),
+                  const SizedBox(height: 14),
+                ],
+                if (_loadingReferences) const LinearProgressIndicator(),
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton.icon(
+                    onPressed: _saving || widget.previewOnly || !canSave
+                        ? null
+                        : _save,
+                    icon: const Icon(Icons.save_outlined),
+                    label: Text(
+                      widget.previewOnly
+                          ? context.ventioText('native.ui.preview_only')
+                          : !canSave
+                          ? context.ventioText(
+                              'native.ui.operation_not_declared',
+                            )
+                          : _saving
+                          ? context.ventioText('native.ui.saving')
+                          : editing
+                          ? context.ventioText('native.ui.save_changes')
+                          : context.ventioText('native.ui.save_on_device'),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _childReferenceKey(
+    FieldDefinition tableField,
+    FieldDefinition field,
+  ) => '${tableField.name}.${field.name}';
+
+  Widget _protectedFieldInput(FieldDefinition field) {
+    if (widget.record == null ||
+        _effectiveReadableFields.contains(field.name) ||
+        widget.previewOnly) {
+      return _fieldInput(field, editable: _isEditable(field));
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CheckboxListTile(
+          title: VentioText(
+            'native.wave2.replace_protected_c247301c',
+            params: {
+              'v0': (context.extensionMetadataText(
+                field.labelKey,
+                field.label,
+              )),
+            },
+          ),
+          subtitle: const VentioText(
+            'native.wave2.the_current_value_is_hidden_leave_unchecked_to_p_7a471b1e',
+          ),
+          value: _replaceProtected.contains(field.name),
+          onChanged: _isEditable(field) && !_saving
+              ? (value) => setState(() {
+                  if (value == true) {
+                    _replaceProtected.add(field.name);
+                  } else {
+                    _replaceProtected.remove(field.name);
+                  }
+                })
+              : null,
+        ),
+        if (_replaceProtected.contains(field.name))
+          _fieldInput(field, editable: true),
+      ],
+    );
+  }
+
+  void _addChildRow(FieldDefinition tableField) {
+    final child = tableField.childDocType!;
+    final rows = _childRows[tableField.name] ??= [];
+    if (rows.length >= 500) return;
+    setState(() {
+      rows.add(widget.store.defaultValuesForNewChildRow(child));
+      (_childRowKeys[tableField.name] ??= []).add(Object());
+      _refreshCalculatedValues();
+    });
+  }
+
+  void _moveChildRow(FieldDefinition tableField, int index, int delta) {
+    final rows = _childRows[tableField.name]!;
+    final destination = index + delta;
+    if (destination < 0 || destination >= rows.length) return;
+    setState(() {
+      final row = rows.removeAt(index);
+      rows.insert(destination, row);
+      final keys = _childRowKeys[tableField.name]!;
+      keys.insert(destination, keys.removeAt(index));
+      _refreshCalculatedValues();
+    });
+  }
+
+  void _removeChildRow(FieldDefinition tableField, int index) {
+    setState(() {
+      _childRows[tableField.name]!.removeAt(index);
+      _childRowKeys[tableField.name]!.removeAt(index);
+      _refreshCalculatedValues();
+    });
+  }
+
+  void _setChildValue(
+    FieldDefinition tableField,
+    int rowIndex,
+    FieldDefinition childField,
+    dynamic value,
+  ) {
+    _childRows[tableField.name]![rowIndex][childField.name] = value;
+    _refreshCalculatedValues();
+  }
+
+  void _refreshCalculatedValues() {
+    for (final tableField in widget.definition.fields.where(
+      (field) => field.childDocType != null,
+    )) {
+      final calculatedFields = tableField.childDocType!.fields
+          .where((field) => field.calculation != null)
+          .toList(growable: false);
+      if (calculatedFields.isEmpty) continue;
+      try {
+        final calculated = widget.definition.calculateValues({
+          tableField.name: _childRows[tableField.name] ?? const [],
+        }, applyDefaults: false);
+        _childRows[tableField.name] = (calculated[tableField.name] as List)
+            .map((row) => Map<String, dynamic>.from(row as Map))
+            .toList();
+      } on ContractError {
+        for (final row in _childRows[tableField.name] ?? const []) {
+          for (final field in calculatedFields) {
+            row.remove(field.name);
+          }
+        }
+      }
+    }
+    if (widget.submitGovernedDraft != null) return;
+    try {
+      final calculated = widget.definition.calculateValues(
+        _values(),
+        applyDefaults: false,
+      );
+      for (final field in widget.definition.fields.where(
+        (item) => item.calculation != null,
+      )) {
+        final controller = _controllers[field.name];
+        final value = calculated[field.name];
+        if (controller != null &&
+            value != null &&
+            controller.text != '$value') {
+          controller.text = '$value';
+        }
+      }
+    } on ContractError {
+      for (final field in widget.definition.fields.where(
+        (item) => item.calculation != null,
+      )) {
+        _controllers[field.name]?.clear();
+      }
+    }
+  }
+
+  dynamic _parseChildValue(FieldDefinition field, String raw) {
+    final value = raw.trim();
+    if (value.isEmpty) return null;
+    return switch (field.type) {
+      'integer' => int.tryParse(value) ?? value,
+      'decimal' => num.tryParse(value) ?? value,
+      _ => value,
+    };
+  }
+
+  String? _validateChildValue(FieldDefinition field, dynamic value) {
+    if (field.calculation != null) return null;
+    if (value == null || (value is String && value.trim().isEmpty)) {
+      if (!field.required) return null;
+      return context.ventioText(
+        'native.ui.enter_field',
+        params: {
+          'label': context
+              .extensionMetadataText(field.labelKey, field.label)
+              .toLowerCase(),
+        },
+      );
+    }
+    if (field.validate(value) != null) {
+      return context.ventioText(
+        'native.ui.child_row_field_invalid',
+        params: {
+          'label': context.extensionMetadataText(field.labelKey, field.label),
+        },
+      );
+    }
+    return null;
+  }
+
+  Widget _childRowsGrid(FieldDefinition tableField, {required bool editable}) {
+    final child = tableField.childDocType!;
+    final rows = _childRows[tableField.name] ?? const [];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                context.extensionMetadataText(child.labelKey, child.label),
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ),
+            Text(
+              context.ventioText(
+                'native.ui.child_row_count',
+                params: {'count': rows.length},
+              ),
+            ),
+            if (editable)
+              IconButton(
+                tooltip: context.ventioText('native.ui.add_child_row'),
+                onPressed: rows.length >= 500
+                    ? null
+                    : () => _addChildRow(tableField),
+                icon: const Icon(Icons.add),
+              ),
+          ],
+        ),
+        if (rows.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text(context.ventioText('native.ui.no_child_rows')),
+          )
+        else
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: DataTable(
+              columns: [
+                DataColumn(
+                  label: Text(context.ventioText('native.ui.row_number')),
+                ),
+                for (final field in child.fields)
+                  DataColumn(
+                    label: Text(
+                      context.extensionMetadataText(
+                        field.labelKey,
+                        field.label,
+                      ),
+                    ),
+                  ),
+                if (editable)
+                  DataColumn(
+                    label: Text(context.ventioText('native.ui.row_actions')),
+                  ),
+              ],
+              rows: [
+                for (var rowIndex = 0; rowIndex < rows.length; rowIndex++)
+                  DataRow(
+                    key: ValueKey<Object>(
+                      _childRowKeys[tableField.name]![rowIndex],
+                    ),
+                    cells: [
+                      DataCell(Text('${rowIndex + 1}')),
+                      for (final childField in child.fields)
+                        DataCell(
+                          SizedBox(
+                            width: 176,
+                            child: _childCell(
+                              tableField,
+                              childField,
+                              rowIndex,
+                              editable: editable,
+                            ),
+                          ),
+                        ),
+                      if (editable)
+                        DataCell(
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                tooltip: context.ventioText(
+                                  'native.ui.move_row_up',
+                                ),
+                                onPressed: rowIndex == 0
+                                    ? null
+                                    : () => _moveChildRow(
+                                        tableField,
+                                        rowIndex,
+                                        -1,
+                                      ),
+                                icon: const Icon(Icons.arrow_upward),
+                              ),
+                              IconButton(
+                                tooltip: context.ventioText(
+                                  'native.ui.move_row_down',
+                                ),
+                                onPressed: rowIndex == rows.length - 1
+                                    ? null
+                                    : () => _moveChildRow(
+                                        tableField,
+                                        rowIndex,
+                                        1,
+                                      ),
+                                icon: const Icon(Icons.arrow_downward),
+                              ),
+                              IconButton(
+                                tooltip: context.ventioText(
+                                  'native.ui.remove_child_row',
+                                ),
+                                onPressed: () =>
+                                    _removeChildRow(tableField, rowIndex),
+                                icon: const Icon(Icons.delete_outline),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _childCell(
+    FieldDefinition tableField,
+    FieldDefinition field,
+    int rowIndex, {
+    required bool editable,
+  }) {
+    final value = _childRows[tableField.name]![rowIndex][field.name];
+    final rowKey = _childRowKeys[tableField.name]![rowIndex];
+    if (field.calculation != null) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(value?.toString() ?? '—'),
+        ),
+      );
+    }
+    if (field.type == 'boolean') {
+      return Checkbox(
+        tristate: true,
+        value: value as bool?,
+        onChanged: editable
+            ? (next) => setState(
+                () => _setChildValue(tableField, rowIndex, field, next),
+              )
+            : null,
+      );
+    }
+    if (field.type == 'enum' || field.type == 'reference') {
+      final records = field.type == 'reference'
+          ? _references[_childReferenceKey(tableField, field)] ??
+                const <LocalExtensionRecord>[]
+          : const <LocalExtensionRecord>[];
+      final options = field.type == 'enum'
+          ? field.enumValues
+          : records.map((record) => record.recordId).toList();
+      return DropdownButtonFormField<String?>(
+        key: ValueKey<String>(
+          '${rowKey.hashCode}:${field.name}:${field.enumValues.join(',')}',
+        ),
+        initialValue: value as String?,
+        isExpanded: true,
+        decoration: InputDecoration(
+          labelText: context.extensionMetadataText(field.labelKey, field.label),
+          border: const OutlineInputBorder(),
+        ),
+        items: [
+          if (!field.required)
+            const DropdownMenuItem<String?>(
+              value: null,
+              child: VentioText('native.ui.not_set'),
+            ),
+          if (widget.referenceLoader != null &&
+              field.type == 'reference' &&
+              value is String &&
+              !options.contains(value))
+            DropdownMenuItem<String?>(value: value, child: Text(value)),
+          for (final option in options)
+            DropdownMenuItem<String?>(
+              value: option,
+              child: Text(
+                field.type == 'enum'
+                    ? runtimeEnumLabel(context, field, option)
+                    : runtimeRecordTitle(
+                        records.firstWhere(
+                          (record) => record.recordId == option,
+                        ),
+                      ),
+              ),
+            ),
+          if (value is String && !options.contains(value))
+            DropdownMenuItem<String?>(value: value, child: Text(value)),
+        ],
+        onChanged: editable
+            ? (next) => setState(
+                () => _setChildValue(tableField, rowIndex, field, next),
+              )
+            : null,
+        validator: (next) => _validateChildValue(field, next),
+      );
+    }
+    final raw = value?.toString() ?? '';
+    return TextFormField(
+      key: ValueKey<String>('${rowKey.hashCode}:${field.name}:text'),
+      initialValue: raw,
+      readOnly: !editable,
+      keyboardType: switch (field.type) {
+        'integer' => TextInputType.number,
+        'decimal' => const TextInputType.numberWithOptions(decimal: true),
+        _ => TextInputType.text,
+      },
+      decoration: InputDecoration(
+        labelText: context.extensionMetadataText(field.labelKey, field.label),
+        border: const OutlineInputBorder(),
+      ),
+      onChanged: editable
+          ? (next) => _setChildValue(
+              tableField,
+              rowIndex,
+              field,
+              _parseChildValue(field, next),
+            )
+          : null,
+      validator: (next) =>
+          _validateChildValue(field, _parseChildValue(field, next ?? '')),
+    );
+  }
+
+  Map<String, dynamic> _visibleValidationValues() {
+    final values = <String, dynamic>{};
+    for (final field in _formFields) {
+      if (widget.record != null &&
+          !_effectiveReadableFields.contains(field.name)) {
+        continue;
+      }
+      if (field.type == 'boolean') {
+        values[field.name] = _booleans[field.name];
+      } else if (field.type == 'enum' || field.type == 'reference') {
+        values[field.name] = _selections[field.name];
+      } else if (field.type == 'table') {
+        continue;
+      } else {
+        final raw = _controllers[field.name]?.text.trim() ?? '';
+        if (raw.isEmpty) {
+          values[field.name] = null;
+        } else if (field.type == 'integer') {
+          values[field.name] = int.tryParse(raw);
+        } else if (field.type == 'decimal') {
+          values[field.name] = num.tryParse(raw);
+        } else {
+          values[field.name] = raw;
+        }
+      }
+    }
+    return values;
+  }
+
+  String? _crossFieldValidationMessage(FieldDefinition field) {
+    final values = _visibleValidationValues();
+    for (final rule in widget.definition.crossFieldValidations.where(
+      (rule) => rule.field == field.name,
+    )) {
+      final other = widget.definition.fields
+          .where((candidate) => candidate.name == rule.otherField)
+          .firstOrNull;
+      if (other == null ||
+          !values.containsKey(rule.otherField) ||
+          !rule.fails(values, field, other)) {
+        continue;
+      }
+      final messageKey = switch (rule.operator) {
+        'equals' => 'native.ui.cross_field_equals',
+        'notEquals' => 'native.ui.cross_field_not_equal',
+        'greaterThan' => 'native.ui.cross_field_greater_than',
+        'greaterThanOrEqual' => 'native.ui.cross_field_greater_than_or_equal',
+        'lessThan' => 'native.ui.cross_field_less_than',
+        'lessThanOrEqual' => 'native.ui.cross_field_less_than_or_equal',
+        _ => null,
+      };
+      if (messageKey == null) continue;
+      return context.ventioText(
+        messageKey,
+        params: {
+          'otherField': context.extensionMetadataText(
+            other.labelKey,
+            other.label,
+          ),
+        },
+      );
+    }
+    return null;
+  }
+
+  Widget _fieldInput(FieldDefinition field, {required bool editable}) {
+    if (field.type == 'table' && field.childDocType != null) {
+      return _childRowsGrid(field, editable: editable);
+    }
+    if (field.type == 'boolean') {
+      return FormField<bool?>(
+        initialValue: _booleans[field.name],
+        validator: (value) {
+          if (field.required && value == null) {
+            return context.ventioText('native.ui.select_boolean_value');
+          }
+          return _crossFieldValidationMessage(field);
+        },
+        builder: (state) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              tristate: true,
+              title: Text(
+                context.extensionMetadataText(field.labelKey, field.label),
+              ),
+              subtitle: VentioText(
+                field.required ? 'native.ui.required' : 'native.ui.optional',
+              ),
+              value: state.value,
+              onChanged: !editable
+                  ? null
+                  : (value) {
+                      state.didChange(value);
+                      setState(() => _booleans[field.name] = value);
+                    },
+            ),
+            if (state.errorText != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 16, bottom: 8),
+                child: Text(
+                  state.errorText!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+    if (field.type == 'enum') {
+      return DropdownButtonFormField<String?>(
+        initialValue: _selections[field.name],
+        isExpanded: true,
+        decoration: InputDecoration(
+          labelText: context.extensionMetadataText(field.labelKey, field.label),
+          border: const OutlineInputBorder(),
+        ),
+        items: [
+          if (!field.required)
+            const DropdownMenuItem<String?>(
+              value: null,
+              child: VentioText('native.ui.not_set'),
+            ),
+          for (final value in field.enumValues)
+            DropdownMenuItem<String?>(
+              value: value,
+              child: Text(runtimeEnumLabel(context, field, value)),
+            ),
+        ],
+        onChanged: !editable
+            ? null
+            : (value) => setState(() => _selections[field.name] = value),
+        validator: (value) {
+          if (field.required && value == null) {
+            return context.ventioText(
+              'native.ui.select_field',
+              params: {
+                'label': context
+                    .extensionMetadataText(field.labelKey, field.label)
+                    .toLowerCase(),
+              },
+            );
+          }
+          return _crossFieldValidationMessage(field);
+        },
+      );
+    }
+    if (field.type == 'reference') {
+      final records = _references[field.name] ?? const <LocalExtensionRecord>[];
+      return DropdownButtonFormField<String?>(
+        initialValue: _selections[field.name],
+        isExpanded: true,
+        decoration: InputDecoration(
+          labelText: context.extensionMetadataText(field.labelKey, field.label),
+          helperText: context.ventioText(
+            'native.ui.related_reference_scope',
+            params: {'doctype': field.referenceTo!},
+          ),
+          border: const OutlineInputBorder(),
+        ),
+        items: [
+          if (!field.required)
+            const DropdownMenuItem<String?>(
+              value: null,
+              child: VentioText('native.ui.not_set'),
+            ),
+          if ((widget.referenceLoader != null ||
+                  widget.definition.hierarchy?.parentField == field.name) &&
+              _selections[field.name] != null &&
+              !records.any(
+                (record) => record.recordId == _selections[field.name],
+              ))
+            DropdownMenuItem<String?>(
+              value: _selections[field.name],
+              child: Text(_selections[field.name]!),
+            ),
+          for (final record in records)
+            DropdownMenuItem<String?>(
+              value: record.recordId,
+              child: Text(runtimeRecordTitle(record)),
+            ),
+        ],
+        onChanged: !editable
+            ? null
+            : (value) => setState(() => _selections[field.name] = value),
+        validator: (value) {
+          if (field.required && value == null) {
+            return context.ventioText(
+              'native.ui.select_related_record',
+              params: {'doctype': field.referenceTo!},
+            );
+          }
+          return _crossFieldValidationMessage(field);
+        },
+      );
+    }
+    final numericBounds = <String>[
+      if (field.minValue != null)
+        context.ventioText(
+          'native.ui.minimum_value_summary',
+          params: {'minimum': field.minValue!},
+        ),
+      if (field.maxValue != null)
+        context.ventioText(
+          'native.ui.maximum_value_summary',
+          params: {'maximum': field.maxValue!},
+        ),
+    ];
+    final lengthConstraints = <String>[
+      if (field.minLength != null)
+        context.ventioText(
+          'native.ui.minimum_length_summary',
+          params: {'minimum': field.minLength!},
+        ),
+      if (field.maxLength != null)
+        context.ventioText(
+          'native.ui.maximum_length_summary',
+          params: {'maximum': field.maxLength!},
+        ),
+    ];
+    if (field.precision != null) {
+      numericBounds.add(
+        context.ventioText(
+          'native.ui.decimal_precision_summary',
+          params: {'precision': field.precision!},
+        ),
+      );
+    }
+    return TextFormField(
+      controller: _controllers[field.name],
+      readOnly: !editable,
+      keyboardType: field.type == 'long_text' || field.type == 'table'
+          ? TextInputType.multiline
+          : switch (field.type) {
+              'integer' => TextInputType.number,
+              'decimal' => const TextInputType.numberWithOptions(decimal: true),
+              _ => TextInputType.text,
+            },
+      maxLength: field.type == 'text' || field.type == 'long_text'
+          ? field.maxLength
+          : null,
+      maxLines: switch (field.type) {
+        'long_text' => 4,
+        'table' => 8,
+        'text' when (field.maxLength ?? 0) > 500 => 4,
+        _ => 1,
+      },
+      decoration: InputDecoration(
+        labelText: context.extensionMetadataText(field.labelKey, field.label),
+        helperText: [
+          context.ventioText(switch (field.type) {
+            'text' => 'native.ui.field_type_text',
+            'long_text' => 'native.ui.field_type_long_text',
+            'integer' => 'native.ui.field_type_integer',
+            'decimal' => 'native.ui.field_type_decimal',
+            'date' => 'native.ui.field_type_date',
+            'datetime' => 'native.ui.field_type_datetime',
+            'boolean' => 'native.ui.field_type_boolean',
+            'enum' => 'native.ui.field_type_enum',
+            'reference' => 'native.ui.field_type_reference',
+            'table' => 'native.ui.field_type_table',
+            _ => 'native.ui.field_type_text',
+          }),
+          context
+              .ventioText(
+                field.required ? 'native.ui.required' : 'native.ui.optional',
+              )
+              .toLowerCase(),
+          ...lengthConstraints,
+          ...numericBounds,
+          if (field.description != null)
+            context.extensionMetadataText(
+              field.descriptionKey!,
+              field.description!,
+            ),
+          if (field.type == 'table')
+            context.ventioText('native.ui.table_json_help'),
+        ].join(' · '),
+        border: const OutlineInputBorder(),
+      ),
+      validator: (value) {
+        final raw = value?.trim() ?? '';
+        if (editable && field.required && raw.isEmpty) {
+          return context.ventioText(
+            'native.ui.enter_field',
+            params: {
+              'label': context
+                  .extensionMetadataText(field.labelKey, field.label)
+                  .toLowerCase(),
+            },
+          );
+        }
+        if (raw.isEmpty) return _crossFieldValidationMessage(field);
+        if (field.type == 'text') {
+          final issue = field.validate(raw);
+          if (issue == 'TOO_SHORT') {
+            return context.ventioText(
+              'native.ui.too_short',
+              params: {'minLength': field.minLength!},
+            );
+          }
+          if (issue == 'TOO_LONG') {
+            return context.ventioText(
+              'native.ui.too_long',
+              params: {'maxLength': field.maxLength!},
+            );
+          }
+          if (issue == 'PATTERN_MISMATCH') {
+            return context.ventioText('native.ui.pattern_mismatch');
+          }
+          if (issue == 'PATTERN_INPUT_TOO_LONG') {
+            return context.ventioText('native.ui.pattern_input_too_long');
+          }
+        }
+        if (field.type == 'long_text') {
+          final issue = field.validate(raw);
+          if (issue == 'TOO_SHORT') {
+            return context.ventioText(
+              'native.ui.too_short',
+              params: {'minLength': field.minLength!},
+            );
+          }
+          if (issue == 'TOO_LONG') {
+            return context.ventioText(
+              'native.ui.too_long',
+              params: {'maxLength': field.maxLength!},
+            );
+          }
+          if (issue == 'PATTERN_MISMATCH') {
+            return context.ventioText('native.ui.pattern_mismatch');
+          }
+          if (issue == 'PATTERN_INPUT_TOO_LONG') {
+            return context.ventioText('native.ui.pattern_input_too_long');
+          }
+        }
+        if (field.type == 'table') {
+          try {
+            final decoded = jsonDecode(raw);
+            if (field.validate(decoded) != null) {
+              return context.ventioText('native.ui.table_json_error');
+            }
+          } on FormatException {
+            return context.ventioText('native.ui.table_json_error');
+          }
+        }
+        if (field.type == 'integer') {
+          final parsed = int.tryParse(raw);
+          if (parsed == null) {
+            return context.ventioText('native.ui.enter_whole_number');
+          }
+          final message = _numericValidationMessage(field, parsed);
+          return message ?? _crossFieldValidationMessage(field);
+        }
+        if (field.type == 'decimal') {
+          final parsed = num.tryParse(raw);
+          if (parsed == null) {
+            return context.ventioText('native.ui.enter_number');
+          }
+          final issue = field.validate(parsed);
+          if (issue == 'INVALID_DECIMAL') {
+            return context.ventioText('native.ui.enter_finite_number');
+          }
+          if (issue == 'INVALID_PRECISION') {
+            return context.ventioText(
+              'native.ui.decimal_precision',
+              params: {'precision': field.precision!},
+            );
+          }
+          final message = _numericValidationMessage(field, parsed);
+          return message ?? _crossFieldValidationMessage(field);
+        }
+        if (field.type == 'date' && field.validate(raw) != null) {
+          return context.ventioText('native.ui.enter_valid_date');
+        }
+        if (field.type == 'datetime' && field.validate(raw) != null) {
+          return context.ventioText('native.ui.enter_valid_datetime');
+        }
+        return _crossFieldValidationMessage(field);
+      },
+    );
+  }
+
+  String? _numericValidationMessage(FieldDefinition field, num value) {
+    final issue = field.validate(value);
+    if (issue == 'BELOW_MINIMUM') {
+      return context.ventioText(
+        'native.ui.value_at_least',
+        params: {'minimum': field.minValue!},
+      );
+    }
+    if (issue == 'ABOVE_MAXIMUM') {
+      return context.ventioText(
+        'native.ui.value_at_most',
+        params: {'maximum': field.maxValue!},
+      );
+    }
+    return null;
+  }
+}

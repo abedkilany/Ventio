@@ -1,4 +1,36 @@
-part of '../extension_studio_page.dart';
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:ventio_core/ventio_core.dart';
+
+import '../application_manager/host_extension_packages.dart';
+import '../application_manager/local_extension_store.dart';
+import '../application_runtime/dynamic_record_details_page.dart';
+import '../application_runtime/dynamic_record_form_page.dart';
+import '../database/local_command_queue.dart';
+import '../database/queued_record_reconciliation.dart';
+import '../host/host_credentials.dart';
+import '../host/host_transport.dart';
+import '../platform/applications/local_application_service.dart';
+import '../platform/attachments/local_record_attachment_service.dart';
+import '../platform/localization/app_localization.dart';
+import '../synchronization/host_sync_service.dart';
+import 'builder_host_support.dart';
+import 'builder_reports_and_widgets.dart'
+    show
+        BuilderFieldCard,
+        BuilderLocalOnlyNotice,
+        BuilderRecordCard,
+        BuilderStateCard,
+        builderDocTypeIdentifierError,
+        builderEnumValue,
+        builderIdentifierError,
+        builderRequiredText,
+        builderIsHostRecordReadDenial,
+        builderMessageNamespace;
+import 'builder_support.dart';
 
 class DocTypeBuilderPage extends StatefulWidget {
   const DocTypeBuilderPage({
@@ -71,7 +103,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       _pageOrderController.text = ui is Map && ui['pageOrder'] is int
           ? (ui['pageOrder'] as int).toString()
           : '0';
-      _pageIcon = ui is Map && _generatedPageIcons.containsKey(ui['pageIcon'])
+      _pageIcon =
+          ui is Map && builderGeneratedPageIcons.containsKey(ui['pageIcon'])
           ? ui['pageIcon'] as String
           : 'list';
       final rawHierarchy = metadata['hierarchy'];
@@ -200,7 +233,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     bool customField = false,
   }) async {
     final docTypeName = _nameController.text.trim();
-    final docTypeNameError = _docTypeIdentifierError(docTypeName);
+    final docTypeNameError = builderDocTypeIdentifierError(docTypeName);
     if (docTypeNameError != null) {
       _message('Enter a valid DocType ID before adding fields.');
       return;
@@ -751,7 +784,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     final pageOrder = int.parse(_pageOrderController.text.trim());
     final previousVersion = widget.existing?['schemaVersion'] as int?;
     final fields = List<Map<String, dynamic>>.from(_fields);
-    final namespace = _messageNamespace(widget.moduleId);
+    final namespace = builderMessageNamespace(widget.moduleId);
     final labelKey =
         widget.existing?['labelKey'] as String? ??
         '$namespace.doctype.${name.toLowerCase()}.label';
@@ -995,7 +1028,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                       ),
                     ],
                   ),
-                _LocalOnlyNotice(
+                BuilderLocalOnlyNotice(
                   title: context.ventioText('native.ui.schema_designer'),
                   body: context.ventioText(
                     'native.ui.doctype_definitions_are_validated_metadata_they_cannot_contain_sql_scrip',
@@ -1014,7 +1047,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                     ),
                     border: OutlineInputBorder(),
                   ),
-                  validator: _docTypeIdentifierError,
+                  validator: builderDocTypeIdentifierError,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
@@ -1029,7 +1062,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                     }
                   },
                   validator: (value) =>
-                      _requiredText(value, 'Enter a display name.'),
+                      builderRequiredText(value, 'Enter a display name.'),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
@@ -1125,7 +1158,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                             border: OutlineInputBorder(),
                           ),
                           items: [
-                            for (final entry in _generatedPageIcons.entries)
+                            for (final entry
+                                in builderGeneratedPageIcons.entries)
                               DropdownMenuItem(
                                 value: entry.key,
                                 child: Row(
@@ -1213,7 +1247,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 ),
                 const SizedBox(height: 12),
                 if (_fields.isEmpty)
-                  _StateCard(
+                  BuilderStateCard(
                     icon: Icons.view_list_outlined,
                     title: context.ventioText('native.ui.add_the_first_field'),
                     body: context.ventioText(
@@ -1222,7 +1256,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                   )
                 else
                   for (var index = 0; index < _fields.length; index++)
-                    _FieldCard(
+                    BuilderFieldCard(
                       field: _fields[index],
                       isCustom: _customFieldIds.contains(
                         _fields[index]['name'],
@@ -1986,9 +2020,9 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
     final fieldName = _name.text.trim();
     final label = _label.text.trim();
     final fieldNamespace = widget.customField
-        ? '${_messageNamespace(widget.moduleId)}.custom.'
+        ? '${builderMessageNamespace(widget.moduleId)}.custom.'
               '${widget.docTypeName.toLowerCase()}.field.${fieldName.toLowerCase()}'
-        : '${_messageNamespace(widget.moduleId)}.'
+        : '${builderMessageNamespace(widget.moduleId)}.'
               '${widget.docTypeName.toLowerCase()}.field.${fieldName.toLowerCase()}';
     final metadata = <String, dynamic>{
       'name': fieldName,
@@ -2448,12 +2482,12 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                         : 'serialNumber',
                   ),
                   validator: (value) => widget.customField
-                      ? _identifierError(
+                      ? builderIdentifierError(
                           value,
                           RegExp(r'^custom_[a-z][A-Za-z0-9_]{0,72}$'),
                           'Use a stable custom ID such as custom_serial_number.',
                         )
-                      : _identifierError(
+                      : builderIdentifierError(
                           value,
                           RegExp(r'^[a-z][A-Za-z0-9_]*$'),
                           'Use lower camel case, such as serialNumber.',
@@ -2466,7 +2500,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                     labelText: context.ventioText('native.ui.label'),
                   ),
                   validator: (value) =>
-                      _requiredText(value, 'Enter a field label.'),
+                      builderRequiredText(value, 'Enter a field label.'),
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
@@ -2727,7 +2761,9 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                           'native.ui.choice_values_must_be_unique',
                         );
                       }
-                      if (values.any((item) => !_enumValue.hasMatch(item))) {
+                      if (values.any(
+                        (item) => !builderEnumValue.hasMatch(item),
+                      )) {
                         return context.ventioText(
                           'native.ui.use_lowercase_stable_choice_ids',
                         );
@@ -2926,7 +2962,7 @@ class _ChildDocTypeEditorDialogState extends State<_ChildDocTypeEditorDialog> {
     }
     final name = _name.text.trim();
     final namespace =
-        '${_messageNamespace(widget.moduleId)}.'
+        '${builderMessageNamespace(widget.moduleId)}.'
         '${widget.parentDocTypeName.toLowerCase()}.child.${name.toLowerCase()}';
     final child = <String, dynamic>{
       'name': name,
@@ -3440,7 +3476,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
   }) async {
     if (!mounted ||
         generation != _loadGeneration ||
-        !_isHostRecordReadDenial(error)) {
+        !builderIsHostRecordReadDenial(error)) {
       return;
     }
     _hostAccessDenied = true;
@@ -3611,7 +3647,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
             endpoint: Uri.parse(profile.endpoint),
             credentials: vault,
           );
-      final identity = await _requireHostSyncIdentity(client, profile);
+      final identity = await builderRequireHostSyncIdentity(client, profile);
       final count = await HostSyncService(
         queue: queue,
         identity: identity,
@@ -3634,7 +3670,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
       }
     } catch (error) {
       await reconcileQueuedRecords(widget.store, queue);
-      final failure = await _recordHostSyncFailure(error);
+      final failure = await builderRecordHostSyncFailure(error);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -3791,7 +3827,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 96),
             children: [
-              _LocalOnlyNotice(
+              BuilderLocalOnlyNotice(
                 title: _hostAccessDenied
                     ? context.ventioText(
                         'native.ui.host_authorization_required',
@@ -3843,7 +3879,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
               ],
               if (_hostWarning != null) ...[
                 const SizedBox(height: 10),
-                _StateCard(
+                BuilderStateCard(
                   icon: Icons.cloud_off_outlined,
                   title: context.ventioText(
                     'native.ui.host_records_were_not_refreshed',
@@ -3987,7 +4023,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _StateCard(
+                    BuilderStateCard(
                       icon: Icons.view_list_outlined,
                       title: context.ventioText(
                         'native.ui.generated_list_view',
@@ -4010,7 +4046,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
                       ),
                     ),
                     for (final record in _visibleRecords)
-                      _RecordCard(
+                      BuilderRecordCard(
                         record: record,
                         columns: _listColumns,
                         onTap: () => _openForm(record),
@@ -4018,7 +4054,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
                   ],
                 )
               else if (!canRead)
-                _StateCard(
+                BuilderStateCard(
                   icon: Icons.lock_outline,
                   title: context.ventioText(
                     'native.ui.read_operation_is_not_declared',
@@ -4030,7 +4066,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
               else if (_loading)
                 const Center(child: CircularProgressIndicator())
               else if (_hostAccessDenied)
-                _StateCard(
+                BuilderStateCard(
                   icon: Icons.lock_outline,
                   title: context.ventioText(
                     'native.ui.host_denied_record_access',
@@ -4040,7 +4076,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
                   ),
                 )
               else if (_error != null)
-                _StateCard(
+                BuilderStateCard(
                   icon: Icons.error_outline,
                   title: context.ventioText(
                     'native.ui.records_could_not_be_loaded',
@@ -4055,7 +4091,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
                   ),
                 )
               else if (_visibleRecords.isEmpty)
-                _StateCard(
+                BuilderStateCard(
                   icon: Icons.inbox_outlined,
                   title: context.ventioText('native.ui.no_matching_records'),
                   body: context.ventioText(
@@ -4064,7 +4100,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
                 )
               else
                 for (final record in _visibleRecords)
-                  _RecordCard(
+                  BuilderRecordCard(
                     record: record,
                     columns: _listColumns,
                     onTap: () => _openDetails(record),

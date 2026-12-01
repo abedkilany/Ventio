@@ -101,6 +101,70 @@ Future<void> _waitForWidget(
   );
 }
 
+Future<void> _scrollTo(
+  WidgetTester tester,
+  Finder target, {
+  double delta = 240,
+}) async {
+  final verticalScrollables = find.byWidgetPredicate(
+    (widget) =>
+        widget is Scrollable && widget.axisDirection == AxisDirection.down,
+  );
+  final targetCount = target.evaluate().length;
+  if (targetCount == 1) {
+    await Scrollable.ensureVisible(tester.element(target), alignment: 0.5);
+    await tester.pumpAndSettle();
+    return;
+  }
+  if (targetCount > 1) {
+    throw TestFailure('Expected one matching widget, found $targetCount.');
+  }
+  final activePage = [
+    find.byType(DynamicRecordConflictPage),
+    find.byType(DynamicRecordFormPage),
+    find.byType(DynamicRecordDetailsPage),
+    find.byType(DynamicDocTypePage),
+    find.byType(DocTypeBuilderPage),
+    find.byType(ExtensionDetailsPage),
+    find.byType(ExtensionStudioPage),
+  ].firstWhere((page) => page.evaluate().isNotEmpty);
+  final pageScrollables = find.descendant(
+    of: activePage,
+    matching: verticalScrollables,
+  );
+  if (pageScrollables.evaluate().isEmpty) {
+    throw TestFailure('The active Builder page has no vertical scrollable.');
+  }
+  Finder? scrollable;
+  var maxScrollExtent = 0.0;
+  final elements = pageScrollables.evaluate().toList();
+  for (var index = 0; index < elements.length; index++) {
+    final element = elements[index];
+    final candidate = find.byElementPredicate((current) => current == element);
+    final position = tester.state<ScrollableState>(candidate).position;
+    if (position.maxScrollExtent > maxScrollExtent) {
+      maxScrollExtent = position.maxScrollExtent;
+      scrollable = pageScrollables.at(index);
+    }
+  }
+  if (scrollable == null) {
+    throw TestFailure(
+      'Could not find the target on the active screen, and it cannot scroll.',
+    );
+  }
+  final position = tester.state<ScrollableState>(scrollable).position;
+  position.jumpTo(position.minScrollExtent);
+  await tester.pumpAndSettle();
+  await tester.scrollUntilVisible(
+    target,
+    delta,
+    scrollable: scrollable,
+    maxScrolls: 20,
+  );
+  await Scrollable.ensureVisible(tester.element(target), alignment: 0.5);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   expect(finder, findsOneWidget);
   await tester.ensureVisible(finder);
@@ -126,17 +190,22 @@ void main() {
       if (!Platform.isWindows) {
         throw UnsupportedError('This acceptance test requires Windows.');
       }
-      final testRoot = Directory(r'V:\TestData');
-      await testRoot.create(recursive: true);
+      // The verification runner redirects TEMP/TMP to a unique run-scoped
+      // directory. Keep all fixture data beneath that disposable root.
+      final testRoot = Directory.systemTemp;
+      final normalizedTestRoot = p.normalize(p.absolute(testRoot.path));
       final supportPath =
           Platform.environment['VENTIO_APP_SUPPORT_DIRECTORY']?.trim() ?? '';
       final supportDirectory = Directory(supportPath);
+      final normalizedSupportPath = p.normalize(p.absolute(supportPath));
       if (supportPath.isEmpty ||
           !p.isAbsolute(supportPath) ||
-          !p.isWithin(p.normalize(testRoot.path), p.normalize(supportPath)) ||
-          !p.basename(supportPath).startsWith('ventio-s010-s014-ui-')) {
+          !p.isWithin(normalizedTestRoot, normalizedSupportPath) ||
+          !p
+              .basename(normalizedSupportPath)
+              .startsWith('ventio-s010-s014-ui-')) {
         throw StateError(
-          'VENTIO_APP_SUPPORT_DIRECTORY must be a unique directory under V:\\TestData.',
+          'VENTIO_APP_SUPPORT_DIRECTORY must be a unique directory under the isolated system temp root.',
         );
       }
       if (await supportDirectory.exists()) {
@@ -234,6 +303,7 @@ void main() {
         await _waitForWidget(tester, find.text('S010 S014 UI integration'));
         await _tap(tester, find.text('S010 S014 UI integration'));
         await _waitForWidget(tester, find.byType(ExtensionDetailsPage));
+        await _scrollTo(tester, find.text('Open records'));
         await _tap(tester, find.text('Open records'));
         await _waitForWidget(tester, find.byType(DynamicDocTypePage));
         debugPrint('UI_CHECKPOINT: records-list-open');
@@ -338,19 +408,17 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
         await queue?.close();
         if (storeOpen) await store.close();
-        final normalizedTestRoot = p.normalize(testRoot.path);
-        final normalizedTemporary = p.normalize(temporary.path);
+        final normalizedTemporary = p.normalize(p.absolute(temporary.path));
         if (!p.isWithin(normalizedTestRoot, normalizedTemporary)) {
           throw StateError(
-            'Refusing to remove test data outside V:\\TestData.',
+            'Refusing to remove test data outside the isolated system temp root.',
           );
         }
         await temporary.delete(recursive: true);
         if (await supportDirectory.exists()) {
-          final normalizedSupport = p.normalize(supportDirectory.path);
-          if (!p.isWithin(normalizedTestRoot, normalizedSupport) ||
+          if (!p.isWithin(normalizedTestRoot, normalizedSupportPath) ||
               !p
-                  .basename(normalizedSupport)
+                  .basename(normalizedSupportPath)
                   .startsWith('ventio-s010-s014-ui-')) {
             throw StateError(
               'Refusing to remove app support data outside its isolated test directory.',

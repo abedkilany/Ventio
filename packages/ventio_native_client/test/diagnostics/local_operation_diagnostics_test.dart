@@ -75,7 +75,7 @@ void main() {
       expect(observedFailure.error, isA<DatabaseException>());
       expect(
         observedFailure.stackTrace.toString(),
-        contains('LocalExtensionStore.createExtension'),
+        contains('LocalApplicationCatalogRepository.createExtension'),
       );
 
       final event = (await diagnosticsStore.recent()).single;
@@ -266,7 +266,7 @@ void main() {
       expect(observedFailure.error, isA<DatabaseException>());
       expect(
         observedFailure.stackTrace.toString(),
-        contains('LocalExtensionStore.createExtension'),
+        contains('LocalApplicationCatalogRepository.createExtension'),
       );
       expect(await applicationStore.listExtensions(), isEmpty);
 

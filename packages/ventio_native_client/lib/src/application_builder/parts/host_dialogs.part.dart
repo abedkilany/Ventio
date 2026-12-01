@@ -1,4 +1,4 @@
-part of '../extension_studio_page.dart';
+part of '../builder_studio_shell.dart';
 
 class _HostConnectionValues {
   const _HostConnectionValues(this.endpoint, this.token);
@@ -350,7 +350,10 @@ class _HostApprovedPackageDialogState
                             ),
                             title: Text(
                               context.extensionMetadataText(
-                                _extensionMessageKey(package.moduleId, 'name'),
+                                builderExtensionMessageKey(
+                                  package.moduleId,
+                                  'name',
+                                ),
                                 package.displayName,
                               ),
                             ),
@@ -363,7 +366,7 @@ class _HostApprovedPackageDialogState
                                 if (package.description?.isNotEmpty == true)
                                   Text(
                                     context.extensionMetadataText(
-                                      _extensionMessageKey(
+                                      builderExtensionMessageKey(
                                         package.moduleId,
                                         'description',
                                       ),
@@ -469,31 +472,5 @@ class _ExtensionBundleImportDialogState
         child: const VentioText('native.ui.validate_package'),
       ),
     ],
-  );
-}
-
-Future<HostSyncIdentity> _requireHostSyncIdentity(
-  HostExtensionPackageClient client,
-  HostConnectionProfile profile,
-) async {
-  final identity = await client.session();
-  final selectedScopeIsGranted = identity.scopes.any(
-    (scope) =>
-        scope.companyId == profile.companyId &&
-        scope.branchId == profile.branchId,
-  );
-  if (!identity.persistent ||
-      identity.tenantId != profile.tenantId ||
-      identity.actorId != profile.actorId ||
-      identity.deviceId != profile.deviceId ||
-      !selectedScopeIsGranted) {
-    throw const HostPackageTransportException('HOST_PROFILE_IDENTITY_CHANGED');
-  }
-  return HostSyncIdentity(
-    tenantId: profile.tenantId,
-    companyId: profile.companyId,
-    branchId: profile.branchId,
-    actorId: profile.actorId!,
-    deviceId: profile.deviceId!,
   );
 }

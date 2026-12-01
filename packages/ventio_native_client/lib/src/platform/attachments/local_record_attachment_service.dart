@@ -3,55 +3,41 @@ import 'dart:typed_data';
 
 import 'package:sqflite_common/sqlite_api.dart';
 import '../../application_manager/local_extension_store.dart';
+import 'local_attachment_record_access.dart';
 import 'local_attachment_store.dart';
+import 'local_record_deletion_recovery.dart';
+
+export 'local_attachment_exceptions.dart'
+    show AttachmentCleanupPendingException;
 
 typedef LocalRecordAttachmentServiceFactory =
     Future<LocalRecordAttachmentService> Function(LocalExtensionStore records);
-
-class AttachmentCleanupPendingException implements Exception {
-  const AttachmentCleanupPendingException();
-}
 
 /// Application boundary that derives attachment ownership from the current
 /// local owner session and revalidates the parent record for every operation.
 class LocalRecordAttachmentService {
   LocalRecordAttachmentService._(this._records, this._attachments);
 
-  final LocalExtensionStore _records;
+  final LocalAttachmentRecordAccess _records;
   final LocalAttachmentStore _attachments;
 
-  static AttachmentAuthorizer _authorizer(LocalExtensionStore records) =>
-      (action, scope) {
-        final session = records.authenticatedLocalSession;
-        if (session == null ||
-            session.workspaceId != scope.workspaceId ||
-            session.userId != scope.ownerId) {
-          return false;
-        }
-        final permission = switch (action) {
-          AttachmentAction.read ||
-          AttachmentAction.export => 'platform.records.read',
-          AttachmentAction.upload ||
-          AttachmentAction.remove => 'platform.records.update',
-          AttachmentAction.deleteRecord ||
-          AttachmentAction.cleanup => 'platform.records.delete',
-        };
-        try {
-          records.requireLocalPermission(permission);
-          return true;
-        } on Object {
-          return false;
-        }
-      };
+  LocalRecordDeletionRecovery get _deletionRecovery =>
+      LocalRecordDeletionRecovery(records: _records, attachments: _attachments);
+
+  static AttachmentAuthorizer _authorizer(
+    LocalAttachmentRecordAccess records,
+  ) =>
+      (action, scope) => records.authorize(action, scope);
 
   static Future<LocalRecordAttachmentService> openDefault({
     required LocalExtensionStore records,
   }) async {
-    records.requireAuthenticatedLocalOwner();
+    final recordAccess = LocalStoreAttachmentRecordAccess(records);
+    recordAccess.requireOwner();
     final attachments = await LocalAttachmentStore.openDefault(
-      authorize: _authorizer(records),
+      authorize: _authorizer(recordAccess),
     );
-    return LocalRecordAttachmentService._(records, attachments);
+    return LocalRecordAttachmentService._(recordAccess, attachments);
   }
 
   static Future<LocalRecordAttachmentService> open({
@@ -61,47 +47,27 @@ class LocalRecordAttachmentService {
     int maxFileBytes = LocalAttachmentStore.defaultMaxFileBytes,
     int maxTotalBytes = LocalAttachmentStore.defaultMaxTotalBytes,
   }) async {
-    records.requireAuthenticatedLocalOwner();
+    final recordAccess = LocalStoreAttachmentRecordAccess(records);
+    recordAccess.requireOwner();
     final attachments = await LocalAttachmentStore.open(
       factory: factory,
       root: root,
-      authorize: _authorizer(records),
+      authorize: _authorizer(recordAccess),
       maxFileBytes: maxFileBytes,
       maxTotalBytes: maxTotalBytes,
     );
-    return LocalRecordAttachmentService._(records, attachments);
+    return LocalRecordAttachmentService._(recordAccess, attachments);
   }
 
   Future<AttachmentScope> _scopeForRecord(
     LocalExtensionRecord snapshot,
     RecordScope scope, {
     required String permission,
-  }) async {
-    final session = _records.requireAuthenticatedLocalOwner();
-    _records.requireLocalPermission(permission);
-    final current = await _records.getRecord(
-      moduleId: snapshot.moduleId,
-      docTypeName: snapshot.docTypeName,
-      recordId: snapshot.recordId,
-      scope: scope,
-    );
-    if (current == null ||
-        current.hostRevision != null ||
-        current.pendingCommandId != null ||
-        current.authorityState != 'LOCAL_ONLY' ||
-        snapshot.moduleId != current.moduleId ||
-        snapshot.docTypeName != current.docTypeName ||
-        snapshot.recordId != current.recordId) {
-      throw const AttachmentException(AttachmentError.notFound);
-    }
-    return AttachmentScope(
-      workspaceId: session.workspaceId,
-      applicationId: current.moduleId,
-      docTypeId: current.docTypeName,
-      recordId: current.recordId,
-      ownerId: session.userId,
-    );
-  }
+  }) => _records.requireCurrentLocalRecord(
+    snapshot: snapshot,
+    scope: scope,
+    permission: permission,
+  );
 
   Future<List<AttachmentMetadata>> list({
     required LocalExtensionRecord record,
@@ -116,11 +82,11 @@ class LocalRecordAttachmentService {
   }
 
   Future<int> countForApplication(String applicationId) async {
-    final session = _records.requireAuthenticatedLocalOwner();
+    final owner = _records.requireOwner();
     return _attachments.countForApplication(
-      workspaceId: session.workspaceId,
+      workspaceId: owner.workspaceId,
       applicationId: applicationId,
-      ownerId: session.userId,
+      ownerId: owner.ownerId,
     );
   }
 
@@ -189,67 +155,20 @@ class LocalRecordAttachmentService {
   }
 
   /// The journal is committed before the record's soft-delete transaction.
-  /// Startup recovery distinguishes a failed record delete (preserve files)
-  /// from a completed delete (remove attachment metadata and managed bytes).
+  /// Startup recovery resolves ambiguous outcomes against the parent record.
   Future<void> deleteLocalRecord({
     required LocalExtensionRecord record,
     required RecordScope scope,
-  }) async {
-    final attachmentScope = await _scopeForRecord(
-      record,
-      scope,
-      permission: 'platform.records.delete',
-    );
-    await _attachments.prepareRecordDeletion(attachmentScope);
-    try {
-      await _records.deleteLocalRecord(
-        moduleId: record.moduleId,
-        docTypeName: record.docTypeName,
-        recordId: record.recordId,
-        scope: scope,
-      );
-    } on Object {
-      // The SQLite transaction outcome may be ambiguous if an error surfaces
-      // during commit. Keep the intent so recovery checks the committed record
-      // state before deciding whether to preserve or remove attachments.
-      rethrow;
-    }
-    try {
-      await _attachments.removeForRecord(attachmentScope);
-      await _attachments.completeRecordDeletion(attachmentScope);
-    } on Object {
-      throw const AttachmentCleanupPendingException();
-    }
-  }
+  }) => _deletionRecovery.delete(record: record, scope: scope);
 
-  Future<int> recoverPendingRecordDeletions() async {
-    final session = _records.requireAuthenticatedLocalOwner();
-    _records.requireLocalPermission('platform.records.delete');
-    var removed = 0;
-    while (true) {
-      final pending = await _attachments.pendingRecordDeletions(
-        workspaceId: session.workspaceId,
-        ownerId: session.userId,
-      );
-      if (pending.isEmpty) return removed;
-      for (final scope in pending) {
-        final parentIsActive = await _records
-            .hasActiveLocalRecordForAttachments(
-              moduleId: scope.applicationId,
-              docTypeName: scope.docTypeId,
-              recordId: scope.recordId,
-            );
-        if (parentIsActive) {
-          await _attachments.cancelRecordDeletion(scope);
-          continue;
-        }
-        removed += await _attachments.removeForRecord(scope);
-        await _attachments.completeRecordDeletion(scope);
-      }
-    }
-  }
+  Future<int> recoverPendingRecordDeletions() =>
+      _deletionRecovery.recoverPending();
 
   Future<void> close() => _attachments.close();
+
+  Future<T> withWorkspaceSnapshotLock<T>(
+    Future<T> Function(File databaseFile) action,
+  ) => _records.withWorkspaceSnapshotLock(action);
 
   Future<T> withBackupSnapshotLock<T>(
     Future<T> Function(Directory root) action,

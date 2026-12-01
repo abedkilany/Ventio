@@ -1,7 +1,15 @@
-part of '../extension_studio_page.dart';
+import 'package:flutter/material.dart';
+import 'package:ventio_core/ventio_core.dart';
 
-class _ExtensionFormValues {
-  const _ExtensionFormValues({
+import '../application_manager/host_extension_packages.dart';
+import '../application_manager/local_extension_store.dart';
+import '../application_runtime/runtime_presentation_support.dart'
+    show RuntimeLocalOnlyNotice, runtimeDisplayValue;
+import '../platform/localization/app_localization.dart';
+import 'builder_support.dart';
+
+class BuilderExtensionFormValues {
+  const BuilderExtensionFormValues({
     required this.moduleId,
     required this.displayName,
     required this.description,
@@ -16,17 +24,22 @@ class _ExtensionFormValues {
   final Map<String, String> dependencies;
 }
 
-class _ReportBuilderDialog extends StatefulWidget {
-  const _ReportBuilderDialog({required this.moduleId, required this.docTypes});
+class BuilderReportBuilderDialog extends StatefulWidget {
+  const BuilderReportBuilderDialog({
+    super.key,
+    required this.moduleId,
+    required this.docTypes,
+  });
 
   final String moduleId;
   final List<Map<String, dynamic>> docTypes;
 
   @override
-  State<_ReportBuilderDialog> createState() => _ReportBuilderDialogState();
+  State<BuilderReportBuilderDialog> createState() =>
+      _ReportBuilderDialogState();
 }
 
-class _ReportBuilderDialogState extends State<_ReportBuilderDialog> {
+class _ReportBuilderDialogState extends State<BuilderReportBuilderDialog> {
   final _formKey = GlobalKey<FormState>();
   final _id = TextEditingController();
   final _label = TextEditingController();
@@ -215,8 +228,9 @@ class _ReportBuilderDialogState extends State<_ReportBuilderDialog> {
   }
 }
 
-class _PrintFormatBuilderDialog extends StatefulWidget {
-  const _PrintFormatBuilderDialog({
+class BuilderPrintFormatBuilderDialog extends StatefulWidget {
+  const BuilderPrintFormatBuilderDialog({
+    super.key,
     required this.moduleId,
     required this.docTypes,
   });
@@ -225,11 +239,12 @@ class _PrintFormatBuilderDialog extends StatefulWidget {
   final List<Map<String, dynamic>> docTypes;
 
   @override
-  State<_PrintFormatBuilderDialog> createState() =>
+  State<BuilderPrintFormatBuilderDialog> createState() =>
       _PrintFormatBuilderDialogState();
 }
 
-class _PrintFormatBuilderDialogState extends State<_PrintFormatBuilderDialog> {
+class _PrintFormatBuilderDialogState
+    extends State<BuilderPrintFormatBuilderDialog> {
   final _formKey = GlobalKey<FormState>();
   final _id = TextEditingController();
   final _label = TextEditingController();
@@ -536,8 +551,9 @@ class _PrintFormatBuilderDialogState extends State<_PrintFormatBuilderDialog> {
   );
 }
 
-class _ExtensionFormDialog extends StatefulWidget {
-  const _ExtensionFormDialog({
+class BuilderExtensionFormDialog extends StatefulWidget {
+  const BuilderExtensionFormDialog({
+    super.key,
     this.extension,
     this.availableExtensions = const [],
   });
@@ -546,10 +562,11 @@ class _ExtensionFormDialog extends StatefulWidget {
   final List<LocalExtension> availableExtensions;
 
   @override
-  State<_ExtensionFormDialog> createState() => _ExtensionFormDialogState();
+  State<BuilderExtensionFormDialog> createState() =>
+      _ExtensionFormDialogState();
 }
 
-class _ExtensionFormDialogState extends State<_ExtensionFormDialog> {
+class _ExtensionFormDialogState extends State<BuilderExtensionFormDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _moduleId;
   late final TextEditingController _name;
@@ -583,7 +600,7 @@ class _ExtensionFormDialogState extends State<_ExtensionFormDialog> {
     if (!_formKey.currentState!.validate()) return;
     Navigator.pop(
       context,
-      _ExtensionFormValues(
+      BuilderExtensionFormValues(
         moduleId: _moduleId.text.trim(),
         displayName: _name.text.trim(),
         description: _description.text.trim(),
@@ -618,7 +635,7 @@ class _ExtensionFormDialogState extends State<_ExtensionFormDialog> {
                       'native.ui.stable_namespaced_id_it_cannot_be_changed_later',
                     ),
                   ),
-                  validator: (value) => _identifierError(
+                  validator: (value) => builderIdentifierError(
                     value,
                     RegExp(r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$'),
                     'Use lowercase words separated by dots, such as com.example.assets.',
@@ -630,7 +647,8 @@ class _ExtensionFormDialogState extends State<_ExtensionFormDialog> {
                   decoration: InputDecoration(
                     labelText: context.ventioText('native.ui.display_name'),
                   ),
-                  validator: (value) => _requiredText(value, 'Enter a name.'),
+                  validator: (value) =>
+                      builderRequiredText(value, 'Enter a name.'),
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
@@ -707,7 +725,7 @@ class _ExtensionFormDialogState extends State<_ExtensionFormDialog> {
                       value: _dependencies.containsKey(dependency.moduleId),
                       title: Text(dependency.displayName),
                       subtitle: Text(
-                        '${dependency.moduleId} · ${_dependencyVersionRange(MapEntry(dependency.moduleId, _dependencies[dependency.moduleId] ?? dependency.version))}',
+                        '${dependency.moduleId} · ${builderDependencyVersionRange(MapEntry(dependency.moduleId, _dependencies[dependency.moduleId] ?? dependency.version))}',
                       ),
                       onChanged:
                           widget.extension?.state == ExtensionState.active
@@ -743,8 +761,12 @@ class _ExtensionFormDialogState extends State<_ExtensionFormDialog> {
   }
 }
 
-class _ExtensionCard extends StatelessWidget {
-  const _ExtensionCard({required this.extension, required this.onTap});
+class BuilderExtensionCard extends StatelessWidget {
+  const BuilderExtensionCard({
+    super.key,
+    required this.extension,
+    required this.onTap,
+  });
 
   final LocalExtension extension;
   final VoidCallback onTap;
@@ -777,7 +799,7 @@ class _ExtensionCard extends StatelessWidget {
           spacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            _StatusPill(label: extension.state.databaseValue),
+            BuilderStatusPill(label: extension.state.databaseValue),
             const Icon(Icons.chevron_right),
           ],
         ),
@@ -786,8 +808,9 @@ class _ExtensionCard extends StatelessWidget {
   }
 }
 
-class _DocTypeCard extends StatelessWidget {
-  const _DocTypeCard({
+class BuilderDocTypeCard extends StatelessWidget {
+  const BuilderDocTypeCard({
+    super.key,
     required this.metadata,
     required this.active,
     required this.onEdit,
@@ -824,9 +847,9 @@ class _DocTypeCard extends StatelessWidget {
               runSpacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Icon(_generatedPageIcon(pageIcon)),
+                Icon(builderGeneratedPageIcon(pageIcon)),
                 Text(pageTitle, style: Theme.of(context).textTheme.titleMedium),
-                _StatusPill(label: 'SCHEMA ${metadata['schemaVersion']}'),
+                BuilderStatusPill(label: 'SCHEMA ${metadata['schemaVersion']}'),
                 Text(
                   context.ventioText(
                     'native.ui.fields_count',
@@ -901,8 +924,9 @@ class _DocTypeCard extends StatelessWidget {
   }
 }
 
-class _FieldCard extends StatelessWidget {
-  const _FieldCard({
+class BuilderFieldCard extends StatelessWidget {
+  const BuilderFieldCard({
+    super.key,
     required this.field,
     this.isCustom = false,
     required this.onEdit,
@@ -985,8 +1009,9 @@ class _FieldCard extends StatelessWidget {
   }
 }
 
-class _RecordCard extends StatelessWidget {
-  const _RecordCard({
+class BuilderRecordCard extends StatelessWidget {
+  const BuilderRecordCard({
+    super.key,
     required this.record,
     required this.columns,
     required this.onTap,
@@ -1037,8 +1062,12 @@ class _RecordCard extends StatelessWidget {
   }
 }
 
-class _MetadataText extends StatelessWidget {
-  const _MetadataText({required this.label, required this.value});
+class BuilderMetadataText extends StatelessWidget {
+  const BuilderMetadataText({
+    super.key,
+    required this.label,
+    required this.value,
+  });
   final String label;
   final String value;
   @override
@@ -1056,8 +1085,8 @@ class _MetadataText extends StatelessWidget {
   );
 }
 
-class _StatusPill extends StatelessWidget {
-  const _StatusPill({required this.label});
+class BuilderStatusPill extends StatelessWidget {
+  const BuilderStatusPill({super.key, required this.label});
   final String label;
 
   @override
@@ -1071,44 +1100,26 @@ class _StatusPill extends StatelessWidget {
   );
 }
 
-class _LocalOnlyNotice extends StatelessWidget {
-  const _LocalOnlyNotice({
+class BuilderLocalOnlyNotice extends StatelessWidget {
+  const BuilderLocalOnlyNotice({
+    super.key,
     required this.title,
     required this.body,
     required this.icon,
   });
+
   final String title;
   final String body;
   final IconData icon;
 
   @override
-  Widget build(BuildContext context) => Card(
-    color: Theme.of(context).colorScheme.secondaryContainer,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: 4),
-                Text(body),
-              ],
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      RuntimeLocalOnlyNotice(title: title, body: body, icon: icon);
 }
 
-class _StateCard extends StatelessWidget {
-  const _StateCard({
+class BuilderStateCard extends StatelessWidget {
+  const BuilderStateCard({
+    super.key,
     required this.icon,
     required this.title,
     required this.body,
@@ -1139,61 +1150,30 @@ class _StateCard extends StatelessWidget {
   );
 }
 
-String _messageNamespace(String moduleId) =>
+String builderMessageNamespace(String moduleId) =>
     'extension.${moduleId.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}';
 
-String? _requiredText(String? value, String error) =>
+String? builderRequiredText(String? value, String error) =>
     (value == null || value.trim().isEmpty) ? error : null;
 
-String? _identifierError(String? value, RegExp pattern, String message) {
+String? builderIdentifierError(String? value, RegExp pattern, String message) {
   final raw = value?.trim() ?? '';
   return pattern.hasMatch(raw) ? null : message;
 }
 
-String? _docTypeIdentifierError(String? value) => _identifierError(
+String? builderDocTypeIdentifierError(String? value) => builderIdentifierError(
   value,
   RegExp(r'^[A-Z][A-Za-z0-9_]*$'),
   'Use an identifier such as Asset or AssetAssignment.',
 );
 
-String _enumLabel(BuildContext context, FieldDefinition field, String value) {
-  final raw = field.enumValues;
-  if (!raw.contains(value)) return value;
-  final fallback =
-      field.enumLabels[value] ??
-      value
-          .replaceAll('_', ' ')
-          .split(' ')
-          .map((part) {
-            if (part.isEmpty) return part;
-            return '${part[0].toUpperCase()}${part.substring(1)}';
-          })
-          .join(' ');
-  final key =
-      field.enumLabelKeys[value] ??
-      '${field.labelKey.substring(0, field.labelKey.lastIndexOf('.label'))}.enum.$value';
-  return context.extensionMetadataText(key, fallback);
-}
-
 String _displayValue(
   BuildContext context,
   FieldDefinition field,
   Object? value,
-) {
-  if (value == null || value == '') return '—';
-  if (field.type == 'enum') return _enumLabel(context, field, value.toString());
-  return value.toString();
-}
+) => runtimeDisplayValue(context, field, value);
 
-String _recordTitle(LocalExtensionRecord record) {
-  final first = record.values.values.firstWhere(
-    (value) => value != null && value.toString().isNotEmpty,
-    orElse: () => record.recordId,
-  );
-  return first.toString();
-}
-
-bool _isHostRecordReadDenial(Object error) {
+bool builderIsHostRecordReadDenial(Object error) {
   if (error is! HostPackageTransportException) return false;
   if (error.statusCode == 401 ||
       error.statusCode == 403 ||
@@ -1209,7 +1189,7 @@ bool _isHostRecordReadDenial(Object error) {
   }.contains(error.code);
 }
 
-String _dependencyVersionRange(MapEntry<String, String> dependency) {
+String builderDependencyVersionRange(MapEntry<String, String> dependency) {
   final version = semverParts(dependency.value);
   final upperBound = version[0] == 0
       ? '0.${version[1] + 1}.0'
@@ -1217,4 +1197,4 @@ String _dependencyVersionRange(MapEntry<String, String> dependency) {
   return '>=${dependency.value}, <$upperBound';
 }
 
-final RegExp _enumValue = RegExp(r'^[a-z][a-z0-9_]*$');
+final RegExp builderEnumValue = RegExp(r'^[a-z][a-z0-9_]*$');

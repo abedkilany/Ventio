@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
@@ -9,85 +8,58 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import 'local_customization_package.dart';
+import '../local_data/local_store_transaction.dart';
+import '../local_data/local_store_contracts.dart';
+import '../identity/local_identity_repository.dart';
+import '../applications/local_extension.dart';
+import '../applications/application_catalog_repository.dart';
+import '../applications/application_lifecycle_repository.dart';
+import '../applications/application_lifecycle_models.dart';
+export '../applications/application_lifecycle_models.dart'
+    show LocalExtensionUpdateRecoveryPoint, LocalExtensionRollbackPreview;
+import '../applications/local_package_metadata_repository.dart';
+import '../schema/schema_models.dart';
+import '../schema/local_schema_repository.dart';
+import '../schema/local_schema_operations_repository.dart';
+import '../records/local_record_models.dart';
+import '../records/local_record_repository.dart';
+import '../records/local_numbering_repository.dart';
+import '../records/local_relationship_repository.dart';
+import '../records/local_relationship_models.dart';
+export '../records/local_relationship_models.dart'
+    show LocalRelationshipDefinition;
+export '../local_data/local_store_contracts.dart' show ExtensionStoreException;
+export '../identity/local_identity_repository.dart'
+    show LocalWorkspaceInfo, LocalWorkspaceSession;
+export '../applications/local_extension.dart'
+    show ExtensionState, LocalExtension;
+export '../schema/schema_models.dart'
+    show LocalSchemaChangePreview, LocalSchemaMigrationHistoryEntry;
+export '../records/local_record_models.dart'
+    show RecordScope, LocalExtensionRecord, LocalRecordFieldPermissions;
 import '../platform/backup/local_workspace_backup_service.dart';
 
 part 'parts/extension_store_models.part.dart';
 part 'parts/extension_store_validation.part.dart';
 part 'parts/extension_store_constraints.part.dart';
-part 'parts/extension_store_relationships.part.dart';
-part 'parts/local_numbering.part.dart';
+part 'local_data/extension_store_relationships.part.dart';
 
-const _extensionsTable = 'local_extensions';
-const _docTypesTable = 'local_extension_doctypes';
-const _customFieldsJsonColumn = 'custom_fields_json';
-const _recordsTable = 'local_extension_records';
+const _extensionsTable = localExtensionsTableName;
+const _docTypesTable = localDocTypesTableName;
+const _customFieldsJsonColumn = localCustomFieldsJsonColumn;
+const _recordsTable = localRecordsTableName;
 const _hostProfileTable = 'local_host_profile';
 const _hostRecordDenialsTable = 'local_host_record_read_denials';
 const _hostFieldPermissionsTable = 'local_host_field_permissions';
-const _localWorkspaceTable = 'local_workspace';
-const _localUsersTable = 'local_users';
-const _localNumberingTable = 'local_numbering_counters';
-const _schemaMigrationHistoryTable = 'local_schema_migration_history';
+const _localWorkspaceTable = localWorkspaceTableName;
+const _localUsersTable = localUsersTableName;
+const _localNumberingTable = localNumberingCountersTableName;
+const _schemaMigrationHistoryTable = localSchemaMigrationHistoryTableName;
 const _extensionVersionsTable = 'local_extension_versions';
-const _updateRecoveryTable = 'local_extension_update_recovery_points';
-const _customizationsTable = 'local_extension_customizations';
-const _maxHierarchyNodes = 10000;
-
-class LocalWorkspaceInfo {
-  const LocalWorkspaceInfo({
-    required this.workspaceId,
-    required this.workspaceName,
-    required this.ownerUserId,
-    required this.ownerUsername,
-    required this.ownerDisplayName,
-    required this.createdAtUtc,
-  });
-
-  final String workspaceId;
-  final String workspaceName;
-  final String ownerUserId;
-  final String ownerUsername;
-  final String ownerDisplayName;
-  final DateTime createdAtUtc;
-}
+const _updateRecoveryTable = localExtensionUpdateRecoveryTableName;
+const _customizationsTable = localCustomizationsTableName;
 
 /// Read-only preview of a DocType schema change and its local data impact.
-class LocalSchemaChangePreview {
-  const LocalSchemaChangePreview({
-    required this.currentVersion,
-    required this.nextVersion,
-    required this.recordCount,
-    required this.changedRecordCount,
-    required this.addedFields,
-    required this.renamedFields,
-    required this.removedFields,
-    required this.typeChanges,
-    required this.constraintChanges,
-    required this.blockingReasons,
-  });
-
-  final int? currentVersion;
-  final int nextVersion;
-  final int recordCount;
-  final int changedRecordCount;
-  final List<String> addedFields;
-  final List<String> renamedFields;
-  final List<String> removedFields;
-  final List<String> typeChanges;
-  final List<String> constraintChanges;
-  final List<String> blockingReasons;
-
-  bool get hasChanges =>
-      addedFields.isNotEmpty ||
-      renamedFields.isNotEmpty ||
-      removedFields.isNotEmpty ||
-      typeChanges.isNotEmpty ||
-      constraintChanges.isNotEmpty ||
-      changedRecordCount > 0;
-
-  bool get canApply => blockingReasons.isEmpty;
-}
-
 class LocalPackageUpdatePreview {
   const LocalPackageUpdatePreview({
     required this.moduleId,
@@ -107,41 +79,6 @@ class LocalPackageUpdatePreview {
 
   bool get canInstall => blockingReasons.isEmpty && dependencies.canActivate;
   bool get isUpdate => installedVersion != null;
-}
-
-class LocalExtensionUpdateRecoveryPoint {
-  const LocalExtensionUpdateRecoveryPoint({
-    required this.recoveryId,
-    required this.moduleId,
-    required this.fromVersion,
-    required this.toVersion,
-    required this.contentSha256,
-    required this.snapshot,
-    required this.createdAtUtc,
-  });
-
-  final String recoveryId;
-  final String moduleId;
-  final String fromVersion;
-  final String toVersion;
-  final String contentSha256;
-  final Map<String, dynamic> snapshot;
-  final DateTime createdAtUtc;
-}
-
-/// Read-only decision for rolling back one committed local application update.
-class LocalExtensionRollbackPreview {
-  const LocalExtensionRollbackPreview({
-    required this.recoveryPoint,
-    required this.canRollback,
-    required this.hasWritesSinceUpdate,
-    required this.blockingReasons,
-  });
-
-  final LocalExtensionUpdateRecoveryPoint recoveryPoint;
-  final bool canRollback;
-  final bool hasWritesSinceUpdate;
-  final List<String> blockingReasons;
 }
 
 /// Impact summary shared by disable, uninstall and explicit purge flows.
@@ -167,37 +104,6 @@ class LocalExtensionRemovalImpact {
   final List<String> dependentModuleIds;
 
   bool get hasDependents => dependentModuleIds.isNotEmpty;
-}
-
-class LocalSchemaMigrationHistoryEntry {
-  const LocalSchemaMigrationHistoryEntry({
-    required this.moduleId,
-    required this.docTypeName,
-    required this.fromVersion,
-    required this.toVersion,
-    required this.checksum,
-    required this.recordCount,
-    required this.appliedAtUtc,
-  });
-
-  final String moduleId;
-  final String docTypeName;
-  final int fromVersion;
-  final int toVersion;
-  final String checksum;
-  final int recordCount;
-  final DateTime appliedAtUtc;
-
-  factory LocalSchemaMigrationHistoryEntry.fromRow(Map<String, Object?> row) =>
-      LocalSchemaMigrationHistoryEntry(
-        moduleId: row['module_id']! as String,
-        docTypeName: row['doctype_name']! as String,
-        fromVersion: row['from_version']! as int,
-        toVersion: row['to_version']! as int,
-        checksum: row['checksum']! as String,
-        recordCount: row['record_count']! as int,
-        appliedAtUtc: DateTime.parse(row['applied_at_utc']! as String),
-      );
 }
 
 /// Immutable, locally released declarative extension snapshot.
@@ -249,36 +155,6 @@ class LocalDependencyPreview {
   bool get canActivate => issues.isEmpty;
 }
 
-/// In-memory owner session. The private store token prevents a session from
-/// one open database handle authorizing another handle.
-class LocalWorkspaceSession {
-  const LocalWorkspaceSession._({
-    required this.workspaceId,
-    required this.userId,
-    required this.displayName,
-    required this.permissions,
-    required this._token,
-  });
-
-  final String workspaceId;
-  final String userId;
-  final String displayName;
-  final Set<String> permissions;
-  final Object _token;
-}
-
-String _newLocalIdentityId() {
-  final random = Random.secure();
-  final bytes = List<int>.generate(16, (_) => random.nextInt(256));
-  bytes[6] = (bytes[6] & 0x0f) | 0x40;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  final hex = bytes
-      .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
-      .join();
-  return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
-      '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
-}
-
 LocalExtensionRelease _localExtensionReleaseFromRow(Map<String, Object?> row) {
   try {
     final moduleId = row['module_id']! as String;
@@ -314,55 +190,452 @@ LocalExtensionRelease _localExtensionReleaseFromRow(Map<String, Object?> row) {
   }
 }
 
-final Map<String, Future<void>> _localDatabaseWriteQueues = {};
-
-String _localDatabaseWriteQueueKey(String path, Database database) {
-  if (path == ':memory:') return '$path:${identityHashCode(database)}';
-  final absolutePath = p.normalize(p.absolute(path));
-  return Platform.isWindows ? absolutePath.toLowerCase() : absolutePath;
-}
-
+/// Durable device-local extension drafts, schemas and provisional records.
+/// This store deliberately has no Host transport or approval authority.
 Future<T> _withLocalDatabaseWriteQueue<T>(
   String databaseKey,
   Future<T> Function() action,
-) async {
-  final previous =
-      _localDatabaseWriteQueues[databaseKey] ?? Future<void>.value();
-  final release = Completer<void>();
-  final queued = release.future;
-  _localDatabaseWriteQueues[databaseKey] = queued;
-  try {
-    await previous;
-    return await action();
-  } finally {
-    release.complete();
-    if (identical(_localDatabaseWriteQueues[databaseKey], queued)) {
-      _localDatabaseWriteQueues.remove(databaseKey);
-    }
-  }
-}
+) => LocalStoreTransactionCoordinator.withDatabaseWriteQueue(
+  databaseKey,
+  action,
+);
 
-/// Durable device-local extension drafts, schemas and provisional records.
-/// This store deliberately has no Host transport or approval authority.
-class LocalExtensionStore {
+class LocalExtensionStore implements LocalIdentityStorePort {
   LocalExtensionStore._(
     this._database,
+    this._transactions,
     this._factory,
-    this._clock,
+    DateTime Function() clock,
     this.platformApiVersion,
-    this.enforceLocalIdentity,
-    this._writeQueueKey,
-  );
+    bool enforceLocalIdentity,
+  ) : _clock = clock,
+      enforceLocalIdentity = enforceLocalIdentity {
+    _identity = LocalIdentityRepository(
+      transactions: _transactions,
+      enforceIdentity: enforceLocalIdentity,
+      clock: clock,
+    );
+    _catalog = LocalApplicationCatalogRepository(
+      transactions: _transactions,
+      identity: _identity,
+      clock: clock,
+    );
+    _schema = LocalSchemaRepository(
+      transactions: _transactions,
+      identity: _identity,
+    );
+    _schemaReads = _schema;
+    _numbering = LocalNumberingRepository(
+      transactions: _transactions,
+      identity: _identity,
+      schema: _schemaReads,
+      clock: clock,
+    );
+    final recordRepository = LocalRecordRepository(
+      transactions: _transactions,
+      identity: _identity,
+      identityIds: _identity,
+      schema: _schemaReads,
+      enforceLocalIdentity: enforceLocalIdentity,
+      numbering: _numbering,
+      clock: clock,
+    );
+    _recordData = recordRepository;
+    _recordOperations = recordRepository;
+    _relationships = LocalRelationshipRepository(
+      transactions: _transactions,
+      identity: _identity,
+      schema: _schemaReads,
+      records: _recordData,
+      clock: clock,
+    );
+    _lifecycle = LocalApplicationLifecycleRepository(
+      transactions: _transactions,
+      identity: _identity,
+      catalog: _catalog,
+      records: _recordData,
+      identityIds: _identity,
+      relationships: _relationships,
+      schema: _schema,
+      platformApiVersion: platformApiVersion,
+      numbering: _numbering,
+      clock: clock,
+    );
+    _schemaOperations = LocalSchemaOperationsRepository(
+      transactions: _transactions,
+      identity: _identity,
+      schema: _schema,
+      records: _recordData,
+      relationships: _relationships,
+      numbering: _numbering,
+      clock: clock,
+    );
+  }
 
   final Database _database;
+  final LocalStoreTransactionCoordinator _transactions;
   final DatabaseFactory _factory;
-  final String _writeQueueKey;
   final DateTime Function() _clock;
   final String platformApiVersion;
   final bool enforceLocalIdentity;
-  final Object _sessionToken = Object();
-  LocalWorkspaceSession? _localSession;
-  bool _closed = false;
+  late final LocalIdentityRepository _identity;
+  late final LocalApplicationCatalogRepository _catalog;
+  late final LocalApplicationLifecycleRepository _lifecycle;
+  late final LocalSchemaOperationsRepository _schemaOperations;
+  late final LocalSchemaRepository _schema;
+  late final LocalSchemaReadPort _schemaReads;
+  late final LocalNumberingPort _numbering;
+  late final LocalRecordDataPort _recordData;
+  late final LocalRecordOperationsPort _recordOperations;
+  late final LocalRelationshipPort _relationships;
+  final LocalPackageMetadataRepository _packageMetadata =
+      const LocalPackageMetadataRepository();
+
+  @override
+  Future<LocalWorkspaceInfo?> getLocalWorkspaceInfo() =>
+      _identity.getLocalWorkspaceInfo();
+
+  @override
+  Future<LocalWorkspaceSession> createLocalWorkspace({
+    required String workspaceName,
+    required String ownerDisplayName,
+    required String username,
+    required String password,
+  }) => _identity.createLocalWorkspace(
+    workspaceName: workspaceName,
+    ownerDisplayName: ownerDisplayName,
+    username: username,
+    password: password,
+  );
+
+  @override
+  Future<bool> requiresLocalOwnerReauthentication() =>
+      _identity.requiresLocalOwnerReauthentication();
+
+  @override
+  Future<LocalWorkspaceSession> reconfigureRestoredLocalOwner({
+    required String ownerDisplayName,
+    required String username,
+    required String password,
+  }) => _identity.reconfigureRestoredLocalOwner(
+    ownerDisplayName: ownerDisplayName,
+    username: username,
+    password: password,
+  );
+
+  @override
+  Future<LocalWorkspaceSession?> authenticateLocalOwner({
+    required String username,
+    required String password,
+  }) =>
+      _identity.authenticateLocalOwner(username: username, password: password);
+
+  @override
+  void signOutLocalOwner() => _identity.signOutLocalOwner();
+
+  @override
+  LocalWorkspaceSession? get authenticatedLocalSession =>
+      _identity.authenticatedLocalSession;
+
+  @override
+  LocalWorkspaceSession requireAuthenticatedLocalOwner() =>
+      _identity.requireAuthenticatedLocalOwner();
+
+  @override
+  void requireLocalPermission(String permission) =>
+      _identity.requireLocalPermission(permission);
+
+  void _requireLocalPermission(String permission) =>
+      _identity.checkLocalPermission(permission);
+
+  void _requireHostOperationsEnabled() {
+    if (enforceLocalIdentity) {
+      throw const ExtensionStoreException(
+        'HOST_OPERATION_DISABLED',
+        'Host operations are disabled in standalone workspace mode.',
+      );
+    }
+  }
+
+  void _requireOperation(DocTypeDefinition definition, String operation) =>
+      _schemaReads.requireOperation(definition, operation);
+
+  Set<String>? _decodeFieldSet(Object? encoded) {
+    if (encoded == null) return null;
+    final decoded = jsonDecode(encoded as String);
+    if (decoded is! List ||
+        decoded.any(
+          (field) =>
+              field is! String ||
+              !RegExp(r'^[a-z][A-Za-z0-9_]*$').hasMatch(field),
+        )) {
+      throw const FormatException('Stored field permission mask is invalid.');
+    }
+    final fields = decoded.cast<String>().toSet();
+    if (fields.length != decoded.length) {
+      throw const FormatException('Stored field permission mask is invalid.');
+    }
+    return Set.unmodifiable(fields);
+  }
+
+  Future<void> createExtension({
+    required String moduleId,
+    required String displayName,
+    required String description,
+    String version = '0.1.0',
+    Map<String, String> dependencies = const {},
+  }) => _catalog.createExtension(
+    moduleId: moduleId,
+    displayName: displayName,
+    description: description,
+    version: version,
+    dependencies: dependencies,
+  );
+
+  Future<List<LocalExtension>> listExtensions() => _catalog.listExtensions();
+
+  Future<List<LocalExtension>> listUninstalledExtensions() =>
+      _catalog.listUninstalledExtensions();
+
+  Future<LocalExtension?> getExtension(String moduleId) =>
+      _catalog.getExtension(moduleId);
+
+  Future<void> updateExtensionDetails({
+    required String moduleId,
+    required String displayName,
+    required String description,
+    required String version,
+    Map<String, String>? dependencies,
+  }) => _catalog.updateExtensionDetails(
+    moduleId: moduleId,
+    displayName: displayName,
+    description: description,
+    version: version,
+    dependencies: dependencies,
+  );
+
+  Future<List<LocalSchemaMigrationHistoryEntry>> listSchemaMigrationHistory(
+    String moduleId,
+    String docTypeName,
+  ) => _schema.listSchemaMigrationHistory(moduleId, docTypeName);
+
+  Future<void> disable(String moduleId) => _lifecycle.disable(moduleId);
+
+  Future<void> uninstall(String moduleId) => _lifecycle.uninstall(moduleId);
+
+  Future<bool> hasActiveLocalRecordForAttachments({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+  }) => _recordData.hasActiveLocalRecordForAttachments(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    recordId: recordId,
+  );
+
+  Future<List<LocalExtensionRecord>> listUnqueuedRecords({
+    required RecordScope scope,
+    int limit = 1000,
+  }) => _recordData.listUnqueuedRecords(scope: scope, limit: limit);
+
+  Future<int> countRecords(String moduleId) =>
+      _recordData.countRecords(moduleId);
+
+  Future<LocalExtensionRecord> createRecord({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    required Map<String, dynamic> values,
+    required String recordId,
+    Iterable<String>? readableFields,
+    Iterable<String>? writableFields,
+    Iterable<String>? creatableFields,
+  }) => _recordOperations.createRecord(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    scope: scope,
+    values: values,
+    recordId: recordId,
+    readableFields: readableFields,
+    writableFields: writableFields,
+    creatableFields: creatableFields,
+  );
+
+  Future<LocalExtensionRecord> updateRecord({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    required int expectedRevision,
+    required Map<String, dynamic> values,
+    Iterable<String>? readableFields,
+    Iterable<String>? writableFields,
+    Iterable<String>? creatableFields,
+  }) => _recordOperations.updateRecord(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    recordId: recordId,
+    scope: scope,
+    expectedRevision: expectedRevision,
+    values: values,
+    readableFields: readableFields,
+    writableFields: writableFields,
+    creatableFields: creatableFields,
+  );
+
+  Future<List<LocalExtensionRecord>> getHierarchyDescendants({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    Set<String>? readableFields,
+  }) => _recordOperations.getHierarchyDescendants(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    recordId: recordId,
+    scope: scope,
+    readableFields: readableFields,
+  );
+
+  Future<List<LocalExtensionRecord>> listHierarchyParentCandidates({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String? currentRecordId,
+  }) => _recordOperations.listHierarchyParentCandidates(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    scope: scope,
+    currentRecordId: currentRecordId,
+  );
+
+  Future<void> _validateReferences(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+    Map<String, dynamic> values,
+    RecordScope scope,
+  ) => _recordData.validateReferences(executor, definition, values, scope);
+
+  Future<List<LocalExtensionRecord>> listRecords({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String search = '',
+    String? filterField,
+    String filterContains = '',
+    String? sortField,
+    bool ascending = true,
+    int limit = 200,
+    Set<String>? readableFields,
+  }) => _recordOperations.listRecords(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    scope: scope,
+    search: search,
+    filterField: filterField,
+    filterContains: filterContains,
+    sortField: sortField,
+    ascending: ascending,
+    limit: limit,
+    readableFields: readableFields,
+  );
+
+  Future<LocalExtensionRecord?> getRecord({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+  }) => _recordData.getRecord(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    recordId: recordId,
+    scope: scope,
+  );
+
+  Future<void> resetDocumentNumberSequence({
+    required String moduleId,
+    required String docTypeName,
+  }) => _numbering.resetDocumentNumberSequence(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+  );
+
+  Future<String?> previewDocumentNumber({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    DateTime? at,
+  }) => _numbering.previewDocumentNumber(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    scope: scope,
+    at: at,
+  );
+
+  Future<List<LocalRelationshipDefinition>> listLocalRelationships({
+    required String moduleId,
+    required String sourceDocType,
+  }) => _relationships.listLocalRelationships(
+    moduleId: moduleId,
+    sourceDocType: sourceDocType,
+  );
+
+  Future<void> addRelationshipLink({
+    required String moduleId,
+    required String sourceDocType,
+    required String relationshipId,
+    required String sourceRecordId,
+    required String targetRecordId,
+    required RecordScope scope,
+  }) => _relationships.addRelationshipLink(
+    moduleId: moduleId,
+    sourceDocType: sourceDocType,
+    relationshipId: relationshipId,
+    sourceRecordId: sourceRecordId,
+    targetRecordId: targetRecordId,
+    scope: scope,
+  );
+
+  Future<List<LocalExtensionRecord>> getRelationshipTargets({
+    required String moduleId,
+    required String sourceDocType,
+    required String relationshipId,
+    required String sourceRecordId,
+    required RecordScope scope,
+  }) => _relationships.getRelationshipTargets(
+    moduleId: moduleId,
+    sourceDocType: sourceDocType,
+    relationshipId: relationshipId,
+    sourceRecordId: sourceRecordId,
+    scope: scope,
+  );
+
+  Future<void> removeRelationshipLink({
+    required String moduleId,
+    required String sourceDocType,
+    required String relationshipId,
+    required String sourceRecordId,
+    required String targetRecordId,
+    required RecordScope scope,
+  }) => _relationships.removeRelationshipLink(
+    moduleId: moduleId,
+    sourceDocType: sourceDocType,
+    relationshipId: relationshipId,
+    sourceRecordId: sourceRecordId,
+    targetRecordId: targetRecordId,
+    scope: scope,
+  );
+
+  Future<Map<String, dynamic>> exportLocalPackage(String moduleId) async =>
+      _packageMetadata.seal(await exportBundle(moduleId));
+
+  ExtensionBundle parseLocalPackage(
+    Map<String, dynamic> source, {
+    bool allowLegacyWithoutChecksum = false,
+  }) => _packageMetadata.parse(
+    source,
+    allowLegacyWithoutChecksum: allowLegacyWithoutChecksum,
+  );
 
   static Future<LocalExtensionStore> open({
     required DatabaseFactory factory,
@@ -757,11 +1030,11 @@ class LocalExtensionStore {
     );
     return LocalExtensionStore._(
       database,
+      LocalStoreTransactionCoordinator(database, path),
       factory,
       clock ?? DateTime.now,
       platformApiVersion,
       enforceLocalIdentity,
-      _localDatabaseWriteQueueKey(path, database),
     );
   }
 
@@ -928,7 +1201,7 @@ class LocalExtensionStore {
               identity.isEmpty ||
               identity.length > 64 ||
               !seen.add(identity)) {
-            row[childRowIdentityKey] = _newLocalIdentityId();
+            row[childRowIdentityKey] = generateLocalIdentityId();
             seen.add(row[childRowIdentityKey]! as String);
             changed = true;
           }
@@ -946,494 +1219,6 @@ class LocalExtensionStore {
     }
   }
 
-  Map<String, dynamic> _assignChildRowIdentities(
-    DocTypeDefinition definition,
-    Map<String, dynamic> values, {
-    Map<String, dynamic>? existingValues,
-  }) {
-    final result = Map<String, dynamic>.of(values);
-    for (final field in definition.fields) {
-      if (field.childDocType == null || result[field.name] is! List) continue;
-      final rows = (result[field.name] as List)
-          .map((raw) => Map<String, dynamic>.from(raw as Map))
-          .toList(growable: false);
-      final priorRows = existingValues?[field.name] is List
-          ? (existingValues![field.name] as List)
-                .map((raw) => raw is Map ? raw[childRowIdentityKey] : null)
-                .toList(growable: false)
-          : const <Object?>[];
-      final existingRows = priorRows.whereType<String>().toSet();
-      final explicitIdentities = rows
-          .map((row) => row[childRowIdentityKey])
-          .whereType<String>()
-          .toSet();
-      final contentMatches = <int, int>{};
-      final matchedPriorIndexes = <int>{};
-      String contentKey(Map<String, dynamic> row) => canonicalJson({
-        for (final childField in field.childDocType!.fields)
-          if (childField.calculation == null &&
-              row.containsKey(childField.name))
-            childField.name: row[childField.name],
-      });
-
-      if (existingValues != null) {
-        for (var index = 0; index < rows.length; index++) {
-          if (rows[index][childRowIdentityKey] != null) continue;
-          final incomingKey = contentKey(rows[index]);
-          final candidates = <int>[];
-          for (
-            var priorIndex = 0;
-            priorIndex < priorRows.length;
-            priorIndex++
-          ) {
-            final rawPrior = (existingValues[field.name] as List)[priorIndex];
-            if (rawPrior is! Map) continue;
-            final prior = Map<String, dynamic>.from(rawPrior);
-            if (contentKey(prior) == incomingKey) candidates.add(priorIndex);
-          }
-          if (candidates.length > 1 ||
-              (candidates.length == 1 &&
-                  (matchedPriorIndexes.contains(candidates.single) ||
-                      explicitIdentities.contains(
-                        priorRows[candidates.single],
-                      )))) {
-            throw const ExtensionStoreException(
-              'AMBIGUOUS_CHILD_ROW_IDENTITY',
-              'Supply child row identities when an update cannot identify retained rows safely.',
-            );
-          }
-          if (candidates.length == 1) {
-            contentMatches[index] = candidates.single;
-            matchedPriorIndexes.add(candidates.single);
-          }
-        }
-      }
-      final seen = <String>{};
-      for (var index = 0; index < rows.length; index++) {
-        final row = rows[index];
-        final supplied = row[childRowIdentityKey];
-        if (existingValues == null) {
-          if (supplied != null) {
-            throw const ExtensionStoreException(
-              'INVALID_CHILD_ROW_IDENTITY',
-              'Child row identities are assigned by the local store.',
-            );
-          }
-          row[childRowIdentityKey] = _newLocalIdentityId();
-        } else if (supplied == null) {
-          // Match unchanged rows by their declared data fields so a reorder
-          // does not transfer identity by position. A positional fallback is
-          // safe only when no other row was matched into that slot.
-          final matchedIndex = contentMatches[index];
-          final positionalIndex =
-              rows.length == priorRows.length &&
-                  index < priorRows.length &&
-                  !matchedPriorIndexes.contains(index)
-              ? index
-              : null;
-          final priorIndex = matchedIndex ?? positionalIndex;
-          final prior = priorIndex == null ? null : priorRows[priorIndex];
-          if (prior is String &&
-              !explicitIdentities.contains(prior) &&
-              seen.add(prior)) {
-            row[childRowIdentityKey] = prior;
-          } else {
-            row[childRowIdentityKey] = _newLocalIdentityId();
-          }
-        } else if (supplied is! String ||
-            !existingRows.contains(supplied) ||
-            !seen.add(supplied)) {
-          throw const ExtensionStoreException(
-            'INVALID_CHILD_ROW_IDENTITY',
-            'A child row identity is invalid for this parent and table.',
-          );
-        }
-        if (row[childRowIdentityKey] case final String identity) {
-          if (!seen.add(identity) && existingValues == null) {
-            throw const ExtensionStoreException(
-              'INVALID_CHILD_ROW_IDENTITY',
-              'Child row identities must be unique.',
-            );
-          }
-        }
-      }
-      result[field.name] = rows;
-    }
-    return result;
-  }
-
-  /// Returns the one local workspace and its owner, if initial setup finished.
-  /// The password verifier is intentionally never exposed by this projection.
-  Future<LocalWorkspaceInfo?> getLocalWorkspaceInfo() async {
-    _ensureOpen();
-    final rows = await _database.rawQuery('''
-      SELECT w.workspace_id, w.display_name AS workspace_name,
-        w.created_at_utc, u.user_id, u.username, u.display_name AS owner_name
-      FROM $_localWorkspaceTable w
-      JOIN $_localUsersTable u ON u.user_id = w.owner_user_id
-      WHERE w.singleton = 1 AND u.role = 'OWNER' AND u.state = 'ACTIVE'
-    ''');
-    if (rows.isEmpty) return null;
-    final row = rows.single;
-    return LocalWorkspaceInfo(
-      workspaceId: row['workspace_id']! as String,
-      workspaceName: row['workspace_name']! as String,
-      ownerUserId: row['user_id']! as String,
-      ownerUsername: row['username']! as String,
-      ownerDisplayName: row['owner_name']! as String,
-      createdAtUtc: DateTime.parse(row['created_at_utc']! as String).toUtc(),
-    );
-  }
-
-  /// Atomically creates the local workspace and its first (owner) identity.
-  /// Password hashing uses Core's versioned PBKDF2 verifier and never stores
-  /// the supplied password.
-  Future<LocalWorkspaceSession> createLocalWorkspace({
-    required String workspaceName,
-    required String ownerDisplayName,
-    required String username,
-    required String password,
-  }) async {
-    _ensureOpen();
-    final normalizedWorkspace = workspaceName.trim();
-    final normalizedDisplayName = ownerDisplayName.trim();
-    final normalizedUsername = username.trim();
-    final usernameKey = normalizedUsername.toLowerCase();
-    if (normalizedWorkspace.isEmpty || normalizedWorkspace.length > 120) {
-      throw ArgumentError('Workspace name must contain 1 to 120 characters.');
-    }
-    if (normalizedDisplayName.isEmpty || normalizedDisplayName.length > 120) {
-      throw ArgumentError('Owner name must contain 1 to 120 characters.');
-    }
-    if (!AccountPassword.validUsername(normalizedUsername)) {
-      throw ArgumentError(
-        'Username must contain 3 to 64 supported letters, numbers or symbols.',
-      );
-    }
-    if (!AccountPassword.validPassword(password)) {
-      throw ArgumentError(
-        'Password must contain at least 15 characters and no more than 1,024 UTF-8 bytes.',
-      );
-    }
-    if ((await _database.query(_localWorkspaceTable, limit: 1)).isNotEmpty) {
-      throw StateError('A local workspace has already been created.');
-    }
-
-    final verifier = await AccountPassword.hash(password);
-    final workspaceId = _newLocalIdentityId();
-    final ownerId = _newLocalIdentityId();
-    final now = _now();
-    try {
-      await _runLocalWriteTransaction((transaction) async {
-        if ((await transaction.query(
-          _localWorkspaceTable,
-          limit: 1,
-        )).isNotEmpty) {
-          throw StateError('A local workspace has already been created.');
-        }
-        await transaction.insert(_localWorkspaceTable, {
-          'singleton': 1,
-          'workspace_id': workspaceId,
-          'display_name': normalizedWorkspace,
-          'owner_user_id': ownerId,
-          'created_at_utc': now,
-        });
-        await transaction.insert(_localUsersTable, {
-          'user_id': ownerId,
-          'workspace_id': workspaceId,
-          'username': normalizedUsername,
-          'username_key': usernameKey,
-          'display_name': normalizedDisplayName,
-          'password_verifier': verifier,
-          'role': 'OWNER',
-          'state': 'ACTIVE',
-          'created_at_utc': now,
-          'updated_at_utc': now,
-        });
-      });
-    } on DatabaseException catch (error) {
-      if (error.isUniqueConstraintError()) {
-        throw StateError('A local workspace or owner already exists.');
-      }
-      rethrow;
-    }
-    return _establishLocalSession(
-      workspaceId: workspaceId,
-      userId: ownerId,
-      displayName: normalizedDisplayName,
-    );
-  }
-
-  Future<bool> requiresLocalOwnerReauthentication() async {
-    _ensureOpen();
-    final workspace = await _database.query(_localWorkspaceTable, limit: 1);
-    if (workspace.isEmpty) return false;
-    final owners = await _database.query(
-      _localUsersTable,
-      where: "role = 'OWNER' AND state = 'ACTIVE'",
-      limit: 1,
-    );
-    return owners.isEmpty;
-  }
-
-  /// Recreates only the local owner credential row after a backup restore.
-  /// Existing workspace identity and data remain intact; this cannot replace
-  /// credentials for a workspace that still has an active owner.
-  Future<LocalWorkspaceSession> reconfigureRestoredLocalOwner({
-    required String ownerDisplayName,
-    required String username,
-    required String password,
-  }) async {
-    _ensureOpen();
-    final displayName = ownerDisplayName.trim();
-    final normalizedUsername = username.trim();
-    if (displayName.isEmpty || displayName.length > 120) {
-      throw ArgumentError('Owner name must contain 1 to 120 characters.');
-    }
-    if (!AccountPassword.validUsername(normalizedUsername)) {
-      throw ArgumentError(
-        'Username must contain 3 to 64 supported letters, numbers or symbols.',
-      );
-    }
-    if (!AccountPassword.validPassword(password)) {
-      throw ArgumentError(
-        'Password must contain at least 15 characters and no more than 1,024 UTF-8 bytes.',
-      );
-    }
-    final workspaces = await _database.query(
-      _localWorkspaceTable,
-      where: 'singleton = 1',
-      limit: 1,
-    );
-    if (workspaces.isEmpty ||
-        (await _database.query(_localUsersTable, limit: 1)).isNotEmpty) {
-      throw StateError('The restored workspace is not awaiting owner setup.');
-    }
-    final workspace = workspaces.single;
-    final workspaceId = workspace['workspace_id']! as String;
-    final userId = workspace['owner_user_id']! as String;
-    final verifier = await AccountPassword.hash(password);
-    final now = _now();
-    await _runLocalWriteTransaction((transaction) async {
-      await transaction.insert(_localUsersTable, {
-        'user_id': userId,
-        'workspace_id': workspaceId,
-        'username': normalizedUsername,
-        'username_key': normalizedUsername.toLowerCase(),
-        'display_name': displayName,
-        'password_verifier': verifier,
-        'role': 'OWNER',
-        'state': 'ACTIVE',
-        'created_at_utc': now,
-        'updated_at_utc': now,
-      }, conflictAlgorithm: ConflictAlgorithm.abort);
-    });
-    return _establishLocalSession(
-      workspaceId: workspaceId,
-      userId: userId,
-      displayName: displayName,
-    );
-  }
-
-  /// Authenticates the single local owner. Returns null for an invalid login.
-  Future<LocalWorkspaceSession?> authenticateLocalOwner({
-    required String username,
-    required String password,
-  }) async {
-    _ensureOpen();
-    final key = username.trim().toLowerCase();
-    final rows = await _database.query(
-      _localUsersTable,
-      where: "username_key = ? AND role = 'OWNER' AND state = 'ACTIVE'",
-      whereArgs: [key],
-      limit: 1,
-    );
-    if (rows.isEmpty) return null;
-    final row = rows.single;
-    final verifier = row['password_verifier']! as String;
-    if (!await AccountPassword.verify(password, verifier)) return null;
-    final workspaceId = row['workspace_id']! as String;
-    final workspace = await _database.query(
-      _localWorkspaceTable,
-      where: 'workspace_id = ? AND singleton = 1',
-      whereArgs: [workspaceId],
-      limit: 1,
-    );
-    if (workspace.isEmpty ||
-        workspace.single['owner_user_id'] != row['user_id']) {
-      throw const FormatException('The local owner/workspace link is invalid.');
-    }
-    return _establishLocalSession(
-      workspaceId: workspaceId,
-      userId: row['user_id']! as String,
-      displayName: row['display_name']! as String,
-    );
-  }
-
-  LocalWorkspaceSession _establishLocalSession({
-    required String workspaceId,
-    required String userId,
-    required String displayName,
-  }) {
-    final session = LocalWorkspaceSession._(
-      workspaceId: workspaceId,
-      userId: userId,
-      displayName: displayName,
-      permissions: const {'*'},
-      token: _sessionToken,
-    );
-    _localSession = session;
-    return session;
-  }
-
-  void signOutLocalOwner() {
-    _localSession = null;
-  }
-
-  /// The current session is an in-memory capability bound to this exact store
-  /// handle. Consumers must not construct a session from persisted identity
-  /// rows or retain it after sign-out.
-  LocalWorkspaceSession? get authenticatedLocalSession {
-    _ensureOpen();
-    final session = _localSession;
-    if (session == null || !identical(session._token, _sessionToken)) {
-      return null;
-    }
-    return session;
-  }
-
-  LocalWorkspaceSession requireAuthenticatedLocalOwner() {
-    final session = authenticatedLocalSession;
-    if (session == null) {
-      throw const ExtensionStoreException(
-        'LOCAL_AUTH_REQUIRED',
-        'Sign in to the local workspace before using local data.',
-      );
-    }
-    return session;
-  }
-
-  /// Public service-boundary check for capabilities that live outside this
-  /// repository, such as local attachment storage.
-  void requireLocalPermission(String permission) {
-    _ensureOpen();
-    _requireLocalPermission(permission);
-  }
-
-  void _requireLocalPermission(String permission) {
-    if (!enforceLocalIdentity) return;
-    final session = _localSession;
-    if (session == null || !identical(session._token, _sessionToken)) {
-      throw const ExtensionStoreException(
-        'LOCAL_AUTH_REQUIRED',
-        'Sign in to the local workspace before using local data.',
-      );
-    }
-    if (!session.permissions.contains('*') &&
-        !session.permissions.contains(permission)) {
-      throw ExtensionStoreException(
-        'LOCAL_PERMISSION_DENIED',
-        'The local identity cannot perform $permission.',
-      );
-    }
-  }
-
-  void _requireHostOperationsEnabled() {
-    if (enforceLocalIdentity) {
-      throw const ExtensionStoreException(
-        'HOST_OPERATION_DISABLED',
-        'Host operations are disabled in standalone workspace mode.',
-      );
-    }
-  }
-
-  Future<void> createExtension({
-    required String moduleId,
-    required String displayName,
-    required String description,
-    String version = '0.1.0',
-    Map<String, String> dependencies = const {},
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
-    final id = moduleId.trim();
-    final name = displayName.trim();
-    final summary = description.trim();
-    if (!_moduleId.hasMatch(id) || id.length > 128 || isReservedModuleId(id)) {
-      throw const ExtensionStoreException(
-        'INVALID_MODULE_ID',
-        'Use a non-reserved lowercase namespaced ID such as com.example.asset_register.',
-      );
-    }
-    if (name.isEmpty || name.length > 120) {
-      throw const ExtensionStoreException(
-        'INVALID_DISPLAY_NAME',
-        'The extension name must contain 1 to 120 characters.',
-      );
-    }
-    if (summary.length > 2000) {
-      throw const ExtensionStoreException(
-        'INVALID_DESCRIPTION',
-        'The description cannot exceed 2,000 characters.',
-      );
-    }
-    semverParts(version);
-    final normalizedDependencies = _normalizeDependencies(id, dependencies);
-    final now = _now();
-    try {
-      await _runLocalWriteTransaction((transaction) async {
-        await _validateDependencyGraph(
-          transaction,
-          moduleId: id,
-          dependencies: normalizedDependencies,
-        );
-        await _validateDependencyTargets(transaction, normalizedDependencies);
-        await transaction.insert(_extensionsTable, {
-          'module_id': id,
-          'display_name': name,
-          'description': summary,
-          'version': version,
-          'dependencies_json': canonicalJson(normalizedDependencies),
-          'reports_json': '[]',
-          'print_formats_json': '[]',
-          'state': ExtensionState.draft.databaseValue,
-          'created_at_utc': now,
-          'updated_at_utc': now,
-        }, conflictAlgorithm: ConflictAlgorithm.abort);
-      });
-    } on DatabaseException catch (error) {
-      if (error.isUniqueConstraintError()) {
-        throw const ExtensionStoreException(
-          'DUPLICATE_MODULE',
-          'An extension with this ID already exists on this device.',
-        );
-      }
-      rethrow;
-    }
-  }
-
-  Future<List<LocalExtension>> listExtensions() async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
-    final rows = await _database.query(
-      _extensionsTable,
-      where: "installation_state = 'INSTALLED'",
-      orderBy: 'display_name COLLATE NOCASE, module_id',
-    );
-    return List.unmodifiable(rows.map(LocalExtension.fromRow));
-  }
-
-  Future<List<LocalExtension>> listUninstalledExtensions() async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
-    final rows = await _database.query(
-      _extensionsTable,
-      where: "installation_state = 'UNINSTALLED'",
-      orderBy: 'display_name COLLATE NOCASE, module_id',
-    );
-    return List.unmodifiable(rows.map(LocalExtension.fromRow));
-  }
-
   /// Serializes a workspace backup against every local application write.
   /// The callback must be short-lived, read-only with respect to the live
   /// database, and must not call another LocalExtensionStore write method.
@@ -1443,21 +1228,9 @@ class LocalExtensionStore {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.read');
     return _withLocalDatabaseWriteQueue(
-      _writeQueueKey,
+      _transactions.writeQueueKey,
       () => action(File(_database.path)),
     );
-  }
-
-  Future<LocalExtension?> getExtension(String moduleId) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
-    final rows = await _database.query(
-      _extensionsTable,
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-      limit: 1,
-    );
-    return rows.isEmpty ? null : LocalExtension.fromRow(rows.single);
   }
 
   static Future<void> _createHostSetupDraftTable(Database database) async {
@@ -1676,7 +1449,7 @@ class LocalExtensionStore {
           (value) =>
               value == null || value.trim().isEmpty || value.length > 256,
         ) ||
-        !_moduleId.hasMatch(moduleId)) {
+        !isValidLocalModuleId(moduleId)) {
       throw ArgumentError('A complete Host identity and module are required.');
     }
     return [
@@ -1925,90 +1698,12 @@ class LocalExtensionStore {
   Future<ExtensionBundle> _storedBaseBundle(
     DatabaseExecutor executor,
     String moduleId,
-  ) async {
-    final rows = await executor.query(
-      _extensionsTable,
-      columns: const ['installed_bundle_json'],
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-      limit: 1,
-    );
-    if (rows.isEmpty || rows.single['installed_bundle_json'] == null) {
-      throw const ExtensionStoreException(
-        'CUSTOMIZATION_BASE_UNAVAILABLE',
-        'Install the base declarative package before importing customizations.',
-      );
-    }
-    return ExtensionBundle.fromJson(
-      _decodeMap(rows.single['installed_bundle_json']),
-    );
-  }
+  ) => _schema.storedBaseBundle(executor, moduleId);
 
   Future<ExtensionBundle> _composeCustomizationRows(
     ExtensionBundle base,
     List<Map<String, Object?>> rows,
-  ) async {
-    final digest = sha256
-        .convert(utf8.encode(canonicalJson(base.toJson())))
-        .toString();
-    var effective = base;
-    for (final row in rows.where((row) => row['enabled'] == 1)) {
-      final package = LocalCustomizationPackage.fromJson(
-        _decodeMap(row['package_json']),
-      );
-      if (package.overlay.moduleId != base.moduleId ||
-          package.overlay.moduleVersion != base.version ||
-          package.overlay.baseSha256 != digest) {
-        throw const ExtensionStoreException(
-          'CUSTOMIZATION_REBASE_REQUIRED',
-          'This customization is pinned to a different base package. Rebase it before enabling.',
-        );
-      }
-      try {
-        final baseDoc = base.docTypeJson
-            .where((item) => item['name'] == package.overlay.docType)
-            .single;
-        final currentDoc = effective.docTypeJson
-            .where((item) => item['name'] == package.overlay.docType)
-            .single;
-        final overlayJson = package.overlay.json;
-        final baseProperties = baseDoc['properties'] is Map
-            ? baseDoc['properties'] as Map
-            : const <Object?, Object?>{};
-        final currentProperties = currentDoc['properties'] is Map
-            ? currentDoc['properties'] as Map
-            : const <Object?, Object?>{};
-        for (final entry in (overlayJson['properties'] as Map).entries) {
-          if (currentProperties[entry.key] != baseProperties[entry.key] &&
-              currentProperties[entry.key] != entry.value) {
-            throw const ContractError(
-              'CUSTOMIZATION_PRESENTATION_CONFLICT',
-              'Two overlays set different values for the same DocType label.',
-            );
-          }
-        }
-        final baseUi = baseDoc['ui'] as Map;
-        final currentUi = currentDoc['ui'] as Map;
-        for (final entry in (overlayJson['ui'] as Map).entries) {
-          if (currentUi[entry.key] != baseUi[entry.key] &&
-              canonicalJson(currentUi[entry.key]) !=
-                  canonicalJson(entry.value)) {
-            throw const ContractError(
-              'CUSTOMIZATION_PRESENTATION_CONFLICT',
-              'Two overlays configure the same layout or page property differently.',
-            );
-          }
-        }
-        effective = package.overlay.merge(effective);
-      } on ContractError catch (error) {
-        throw ExtensionStoreException(
-          'CUSTOMIZATION_CONFLICT',
-          'Customization ${row['customization_id']} conflicts: ${error.details}',
-        );
-      }
-    }
-    return effective;
-  }
+  ) => _schema.composeCustomizationRows(base, rows);
 
   /// Produces a bounded declarative package from the persisted local draft.
   /// The result is metadata only; exporting it does not grant Host approval.
@@ -2326,50 +2021,6 @@ class LocalExtensionStore {
   /// Creates a portable local JSON package with a canonical SHA-256 integrity
   /// checksum. The checksum detects accidental or uncoordinated content edits;
   /// it does not authenticate the package author or replace Host approval.
-  Future<Map<String, dynamic>> exportLocalPackage(String moduleId) async {
-    final payload = (await exportBundle(moduleId)).toJson();
-    final digest = sha256
-        .convert(utf8.encode(canonicalJson(payload)))
-        .toString();
-    return Map.unmodifiable({...payload, 'packageSha256': digest});
-  }
-
-  /// Validates an imported local package before preview or persistence.
-  /// Current packages require a checksum. The explicit compatibility option
-  /// accepts only a legacy manifest-v0 package without one; the UI must obtain
-  /// informed confirmation before passing this option.
-  ExtensionBundle parseLocalPackage(
-    Map<String, dynamic> source, {
-    bool allowLegacyWithoutChecksum = false,
-  }) {
-    final payload = Map<String, dynamic>.from(source)..remove('packageSha256');
-    if (source.containsKey('packageSha256')) {
-      final supplied = source['packageSha256'];
-      final actual = sha256
-          .convert(utf8.encode(canonicalJson(payload)))
-          .toString();
-      if (supplied is! String ||
-          !RegExp(r'^[0-9a-f]{64}$').hasMatch(supplied) ||
-          supplied != actual) {
-        throw const ExtensionStoreException(
-          'PACKAGE_DIGEST_MISMATCH',
-          'The package checksum does not match its content.',
-        );
-      }
-    } else {
-      final manifest = payload['manifest'];
-      if (!allowLegacyWithoutChecksum ||
-          manifest is! Map ||
-          manifest['manifestVersion'] != 0) {
-        throw const ExtensionStoreException(
-          'PACKAGE_CHECKSUM_REQUIRED',
-          'This package has no checksum. Use the explicit legacy compatibility flow only for a trusted source.',
-        );
-      }
-    }
-    return ExtensionBundle.fromJson(payload);
-  }
-
   /// Read-only package preflight for an install or update. This check repeats
   /// at install time inside the authoritative transaction.
   Future<LocalPackageUpdatePreview> previewLocalPackageUpdate(
@@ -2496,23 +2147,12 @@ class LocalExtensionStore {
 
   /// Revalidates package integrity at the persistence boundary, then installs
   /// atomically as a draft. Activation remains an explicit separate action.
-  Future<void> installLocalPackage(
-    Map<String, dynamic> source, {
-    bool allowLegacyWithoutChecksum = false,
-  }) async {
-    final bundle = parseLocalPackage(
-      source,
-      allowLegacyWithoutChecksum: allowLegacyWithoutChecksum,
-    );
-    await installBundle(bundle);
-  }
-
   /// Captures the current draft as an immutable local semantic-version release.
   /// Releasing only records declarative metadata; it never activates the app.
   Future<LocalExtensionRelease> releaseExtensionVersion(String moduleId) async {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.manage');
-    return _withLocalDatabaseWriteQueue(_writeQueueKey, () async {
+    return _withLocalDatabaseWriteQueue(_transactions.writeQueueKey, () async {
       final extension = await getExtension(moduleId);
       if (extension == null) {
         throw const ExtensionStoreException(
@@ -2615,49 +2255,7 @@ class LocalExtensionStore {
 
   Future<LocalExtensionUpdateRecoveryPoint?> getLatestUpdateRecoveryPoint(
     String moduleId,
-  ) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
-    final rows = await _database.query(
-      _updateRecoveryTable,
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-      orderBy: 'created_at_utc DESC, recovery_id DESC',
-      limit: 1,
-    );
-    if (rows.isEmpty) return null;
-    try {
-      final row = rows.single;
-      final decoded = jsonDecode(row['snapshot_json']! as String);
-      if (decoded is! Map) {
-        throw const FormatException('snapshot is not an object');
-      }
-      final snapshot = Map<String, dynamic>.from(decoded);
-      final digest = sha256
-          .convert(utf8.encode(canonicalJson(snapshot)))
-          .toString();
-      if (digest != row['content_sha256']! as String ||
-          snapshot['moduleId'] != moduleId ||
-          snapshot['fromVersion'] != row['from_version'] ||
-          snapshot['toVersion'] != row['to_version']) {
-        throw const FormatException('snapshot identity or checksum mismatch');
-      }
-      return LocalExtensionUpdateRecoveryPoint(
-        recoveryId: row['recovery_id']! as String,
-        moduleId: moduleId,
-        fromVersion: row['from_version']! as String,
-        toVersion: row['to_version']! as String,
-        contentSha256: digest,
-        snapshot: immutableJson(snapshot) as Map<String, dynamic>,
-        createdAtUtc: DateTime.parse(row['created_at_utc']! as String).toUtc(),
-      );
-    } on Object {
-      throw const ExtensionStoreException(
-        'UPDATE_RECOVERY_INTEGRITY_FAILED',
-        'The latest local update recovery point failed its integrity check.',
-      );
-    }
-  }
+  ) => _lifecycle.getLatestUpdateRecoveryPoint(moduleId);
 
   /// Checks whether the installed state still matches the exact post-update
   /// baseline retained with the recovery point. Any subsequent writes make
@@ -2666,263 +2264,14 @@ class LocalExtensionStore {
   Future<LocalExtensionRollbackPreview> previewLocalExtensionRollback(
     String moduleId, {
     String? recoveryId,
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
-    final point = recoveryId == null
-        ? await getLatestUpdateRecoveryPoint(moduleId)
-        : await _getUpdateRecoveryPoint(moduleId, recoveryId: recoveryId);
-    if (point == null) {
-      throw const ExtensionStoreException(
-        'UPDATE_RECOVERY_POINT_MISSING',
-        'No local recovery point exists for this application update.',
-      );
-    }
-    final current = await _currentUpdateState(_database, moduleId);
-    final expected = point.snapshot['updatedState'];
-    if (expected is! Map) {
-      return LocalExtensionRollbackPreview(
-        recoveryPoint: point,
-        canRollback: false,
-        hasWritesSinceUpdate: true,
-        blockingReasons: const ['UPDATE_RECOVERY_BASELINE_MISSING'],
-      );
-    }
-    final hasWrites =
-        canonicalJson(_rollbackComparableState(current)) !=
-        canonicalJson(
-          _rollbackComparableState(Map<String, dynamic>.from(expected)),
-        );
-    final blockers = <String>[];
-    if (current['extension'] == null ||
-        (current['extension'] as Map)['version'] != point.toVersion) {
-      blockers.add('INSTALLED_VERSION_CHANGED');
-    }
-    if (hasWrites) blockers.add('POST_UPDATE_CHANGES_REQUIRE_BACKUP');
-    return LocalExtensionRollbackPreview(
-      recoveryPoint: point,
-      canRollback: blockers.isEmpty,
-      hasWritesSinceUpdate: hasWrites,
-      blockingReasons: List.unmodifiable(blockers),
-    );
-  }
+  }) => _lifecycle.previewLocalExtensionRollback(
+    moduleId,
+    recoveryId: recoveryId,
+  );
 
   /// Restores the exact pre-update package, schemas and local records in one
   /// transaction. The recovery point is revalidated and post-update writes
   /// cause a fail-closed refusal; metadata replacement alone is never used.
-  Future<void> rollbackLocalExtensionUpdate(
-    String moduleId, {
-    required String recoveryId,
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
-    await _runLocalWriteTransaction((transaction) async {
-      final point = await _getUpdateRecoveryPoint(
-        moduleId,
-        recoveryId: recoveryId,
-        executor: transaction,
-      );
-      if (point == null) {
-        throw const ExtensionStoreException(
-          'UPDATE_RECOVERY_POINT_MISSING',
-          'No local recovery point exists for this application update.',
-        );
-      }
-      final snapshot = point.snapshot;
-      final expectedState = snapshot['updatedState'];
-      if (expectedState is! Map) {
-        throw const ExtensionStoreException(
-          'UPDATE_RECOVERY_BASELINE_MISSING',
-          'The recovery point has no verified post-update baseline.',
-        );
-      }
-      final current = await _currentUpdateState(transaction, moduleId);
-      if (canonicalJson(_rollbackComparableState(current)) !=
-          canonicalJson(
-            _rollbackComparableState(Map<String, dynamic>.from(expectedState)),
-          )) {
-        throw const ExtensionStoreException(
-          'POST_UPDATE_CHANGES_REQUIRE_BACKUP',
-          'Application data changed after this update. Create and verify a local backup before choosing a recovery path.',
-        );
-      }
-      if (current['extension'] == null ||
-          (current['extension'] as Map)['version'] != point.toVersion) {
-        throw const ExtensionStoreException(
-          'INSTALLED_VERSION_CHANGED',
-          'The installed application no longer matches this update recovery point.',
-        );
-      }
-      final priorExtension = snapshot['extension'];
-      final docTypes = snapshot['docTypes'];
-      final records = snapshot['records'];
-      final history = snapshot['migrationHistory'];
-      final counters = snapshot['numberingCounters'];
-      if (priorExtension is! Map ||
-          docTypes is! List ||
-          records is! List ||
-          history is! List ||
-          counters is! List) {
-        throw const ExtensionStoreException(
-          'UPDATE_RECOVERY_SNAPSHOT_INVALID',
-          'The update recovery point is incomplete.',
-        );
-      }
-      await _validateDependentsForVersion(
-        transaction,
-        moduleId,
-        point.fromVersion,
-      );
-      await _validateDependenciesActive(
-        transaction,
-        _decodeDependencies(priorExtension['dependencies_json']! as String),
-      );
-
-      await transaction.delete(
-        _recordsTable,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-      await transaction.delete(
-        _schemaMigrationHistoryTable,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-      await transaction.delete(
-        _localNumberingTable,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-      await transaction.delete(
-        _docTypesTable,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-      await transaction.update(
-        _extensionsTable,
-        Map<String, Object?>.from(priorExtension),
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-      for (final row in docTypes) {
-        await transaction.insert(
-          _docTypesTable,
-          Map<String, Object?>.from(row as Map),
-        );
-      }
-      for (final row in records) {
-        await transaction.insert(
-          _recordsTable,
-          Map<String, Object?>.from(row as Map),
-        );
-      }
-      for (final row in history) {
-        await transaction.insert(
-          _schemaMigrationHistoryTable,
-          Map<String, Object?>.from(row as Map),
-        );
-      }
-      for (final row in counters) {
-        await transaction.insert(
-          _localNumberingTable,
-          Map<String, Object?>.from(row as Map),
-        );
-      }
-      await transaction.delete(
-        _updateRecoveryTable,
-        where: 'recovery_id = ?',
-        whereArgs: [recoveryId],
-      );
-    });
-  }
-
-  Future<LocalExtensionUpdateRecoveryPoint?> _getUpdateRecoveryPoint(
-    String moduleId, {
-    required String recoveryId,
-    DatabaseExecutor? executor,
-  }) async {
-    final rows = await (executor ?? _database).query(
-      _updateRecoveryTable,
-      where: 'module_id = ? AND recovery_id = ?',
-      whereArgs: [moduleId, recoveryId],
-      limit: 1,
-    );
-    if (rows.isEmpty) return null;
-    final row = rows.single;
-    try {
-      final decoded = jsonDecode(row['snapshot_json']! as String);
-      if (decoded is! Map) throw const FormatException();
-      final snapshot = Map<String, dynamic>.from(decoded);
-      final digest = sha256
-          .convert(utf8.encode(canonicalJson(snapshot)))
-          .toString();
-      if (digest != row['content_sha256']! as String ||
-          snapshot['moduleId'] != moduleId ||
-          snapshot['fromVersion'] != row['from_version'] ||
-          snapshot['toVersion'] != row['to_version']) {
-        throw const FormatException();
-      }
-      return LocalExtensionUpdateRecoveryPoint(
-        recoveryId: recoveryId,
-        moduleId: moduleId,
-        fromVersion: row['from_version']! as String,
-        toVersion: row['to_version']! as String,
-        contentSha256: digest,
-        snapshot: immutableJson(snapshot) as Map<String, dynamic>,
-        createdAtUtc: DateTime.parse(row['created_at_utc']! as String).toUtc(),
-      );
-    } on Object {
-      throw const ExtensionStoreException(
-        'UPDATE_RECOVERY_INTEGRITY_FAILED',
-        'The local update recovery point failed its integrity check.',
-      );
-    }
-  }
-
-  Future<Map<String, dynamic>> _currentUpdateState(
-    DatabaseExecutor executor,
-    String moduleId,
-  ) async => {
-    'extension': (await executor.query(
-      _extensionsTable,
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-      limit: 1,
-    )).map(Map<String, Object?>.from).firstOrNull,
-    'docTypes': (await executor.query(
-      _docTypesTable,
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-    )).map(Map<String, Object?>.from).toList(growable: false),
-    'records': (await executor.query(
-      _recordsTable,
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-    )).map(Map<String, Object?>.from).toList(growable: false),
-    'migrationHistory': (await executor.query(
-      _schemaMigrationHistoryTable,
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-    )).map(Map<String, Object?>.from).toList(growable: false),
-    'numberingCounters': (await executor.query(
-      _localNumberingTable,
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-    )).map(Map<String, Object?>.from).toList(growable: false),
-  };
-
-  Map<String, dynamic> _rollbackComparableState(Map<String, dynamic> state) {
-    final extension = state['extension'];
-    if (extension is Map) {
-      state['extension'] = Map<String, dynamic>.from(extension)
-        ..remove('state')
-        ..remove('updated_at_utc');
-    }
-    return state;
-  }
-
-  /// Preflights a stored extension or a package's candidate dependency list.
-  /// This is a local-only read; it never fetches dependencies from a network.
   Future<LocalDependencyPreview> previewDependencyActivation(
     String moduleId, {
     Map<String, String>? dependencies,
@@ -3021,7 +2370,7 @@ class LocalExtensionStore {
       }
     } else {
       try {
-        candidateDependencies = _decodeDependencies(
+        candidateDependencies = decodeLocalDependencies(
           installed[moduleId]!['dependencies_json']! as String,
         );
       } on Object {
@@ -3038,7 +2387,9 @@ class LocalExtensionStore {
     for (final row in rows) {
       final id = row['module_id']! as String;
       try {
-        graph[id] = _decodeDependencies(row['dependencies_json']! as String);
+        graph[id] = decodeLocalDependencies(
+          row['dependencies_json']! as String,
+        );
       } on Object {
         addIssue(
           'INVALID_DEPENDENCY_METADATA',
@@ -3093,7 +2444,7 @@ class LocalExtensionStore {
         }
         var compatible = false;
         try {
-          compatible = _versionSatisfies(
+          compatible = localVersionSatisfies(
             dependency['version']! as String,
             entry.value,
           );
@@ -3149,460 +2500,109 @@ class LocalExtensionStore {
   /// Executable content is rejected by ExtensionBundle before this method can
   /// be called. A new package remains a local draft; an existing disabled
   /// package is migrated and reactivated in the same transaction.
-  Future<void> installBundle(
-    ExtensionBundle bundle, {
-    bool requireNewApplication = false,
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
-    if (compareSemver(platformApiVersion, bundle.manifest.minPlatformApi) < 0) {
+  List<Map<String, dynamic>> _customFieldsFromStorage(
+    Object? value, {
+    required String moduleId,
+    required String docTypeName,
+  }) => _schema.customFieldsFromStorage(
+    value,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+  );
+
+  Map<String, dynamic> _effectiveDocTypeMetadata(
+    Map<String, dynamic> baseMetadata,
+    List<Map<String, dynamic>> customFields,
+  ) => _schema.effectiveDocTypeMetadata(baseMetadata, customFields);
+
+  Future<({LocalExtension extension, List<DocTypeDefinition> definitions})>
+  _loadExtensionDefinitionSnapshot(
+    Transaction transaction,
+    String moduleId,
+  ) async {
+    final extensionRows = await transaction.query(
+      _extensionsTable,
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      limit: 1,
+    );
+    if (extensionRows.isEmpty) {
       throw const ExtensionStoreException(
-        'INCOMPATIBLE_PLATFORM',
-        'This Ventio version does not satisfy the package platform requirement.',
+        'UNKNOWN_MODULE',
+        'Create the extension before adding a report or print format.',
       );
     }
-    final moduleId = bundle.moduleId;
-    final displayName = bundle.manifest.displayName;
-    final description = bundle.manifestJson['description'] as String? ?? '';
-    final dependencies = bundle.dependencyVersions;
-    final incomingByName = <String, Map<String, dynamic>>{
-      for (final json in bundle.docTypeJson) json['name'] as String: json,
-    };
-    final incomingReports = canonicalJson(bundle.reportJson);
-    final incomingPrintFormats = canonicalJson(bundle.printFormatJson);
-    final now = _now();
-    String? updateRecoveryId;
-
-    await _runLocalWriteTransaction((transaction) async {
-      final modules = await transaction.query(
-        _extensionsTable,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-        limit: 1,
-      );
-      if (requireNewApplication && modules.isNotEmpty) {
-        throw const ExtensionStoreException(
-          'APPLICATION_ID_COLLISION',
-          'An application with this ID already exists on this device.',
-        );
-      }
-      await _validateDependencyGraph(
-        transaction,
-        moduleId: moduleId,
-        dependencies: dependencies,
-      );
-      await _validateDependencyTargets(transaction, dependencies);
-
-      final existingByName = <String, Map<String, dynamic>>{};
-      if (modules.isNotEmpty) {
-        final current = LocalExtension.fromRow(modules.single);
-        final currentRows = await transaction.query(
-          _docTypesTable,
-          columns: const ['doctype_name', 'metadata_json'],
-          where: 'module_id = ?',
-          whereArgs: [moduleId],
-        );
-        for (final row in currentRows) {
-          existingByName[row['doctype_name']! as String] = _decodeMap(
-            row['metadata_json'],
-          );
-        }
-        if (incomingByName.keys.toSet().containsAll(existingByName.keys) ==
-            false) {
-          throw const ExtensionStoreException(
-            'DESTRUCTIVE_PACKAGE_UPDATE',
-            'A package cannot remove an installed DocType or its saved data.',
-          );
-        }
-        final versionOrder = compareSemver(bundle.version, current.version);
-        if (versionOrder < 0) {
-          throw const ExtensionStoreException(
-            'VERSION_DOWNGRADE',
-            'Installed extension versions cannot move backwards.',
-          );
-        }
-        if (versionOrder > 0) {
-          final customizations = await transaction.query(
-            _customizationsTable,
-            where: 'module_id = ? AND enabled = 1',
-            whereArgs: [moduleId],
-            limit: 1,
-          );
-          if (customizations.isNotEmpty) {
-            throw const ExtensionStoreException(
-              'CUSTOMIZATION_REBASE_REQUIRED',
-              'Disable or rebase active application customizations before updating the base package.',
+    final docTypeRows = await transaction.query(
+      _docTypesTable,
+      columns: const ['doctype_name', 'metadata_json', _customFieldsJsonColumn],
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+    );
+    return (
+      extension: LocalExtension.fromRow(extensionRows.single),
+      definitions: docTypeRows
+          .map((row) {
+            final docTypeName = row['doctype_name']! as String;
+            final customFields = _customFieldsFromStorage(
+              row[_customFieldsJsonColumn],
+              moduleId: moduleId,
+              docTypeName: docTypeName,
             );
-          }
-        }
-        for (final entry in existingByName.entries) {
-          final next = incomingByName[entry.key]!;
-          final overlayRows = await transaction.query(
-            _docTypesTable,
-            columns: const [_customFieldsJsonColumn],
-            where: 'module_id = ? AND doctype_name = ?',
-            whereArgs: [moduleId, entry.key],
-            limit: 1,
-          );
-          final customFields = overlayRows.isEmpty
-              ? const <Map<String, dynamic>>[]
-              : _customFieldsFromStorage(
-                  overlayRows.single[_customFieldsJsonColumn],
-                  moduleId: moduleId,
-                  docTypeName: entry.key,
-                );
-          final previousDefinition = DocTypeDefinition.fromJson(
-            _effectiveDocTypeMetadata(entry.value, customFields),
-          );
-          final nextDefinition = DocTypeDefinition.fromJson(
-            _effectiveDocTypeMetadata(next, customFields),
-          );
-          _validateDefinition(nextDefinition);
-          if (nextDefinition.schemaVersion < previousDefinition.schemaVersion) {
-            throw const ExtensionStoreException(
-              'SCHEMA_VERSION_DOWNGRADE',
-              'DocType schema versions cannot move backwards.',
+            return DocTypeDefinition.fromJson(
+              _effectiveDocTypeMetadata(
+                _decodeMap(row['metadata_json']),
+                customFields,
+              ),
             );
-          }
-          if (nextDefinition.schemaVersion ==
-                  previousDefinition.schemaVersion &&
-              canonicalJson(next) != canonicalJson(entry.value)) {
-            throw const ExtensionStoreException(
-              'SCHEMA_VERSION_REQUIRED',
-              'Changed DocType metadata requires a higher schema version.',
-            );
-          }
-          if (nextDefinition.schemaVersion > previousDefinition.schemaVersion) {
-            _validateNonDestructiveUpgrade(previousDefinition, nextDefinition);
-          }
-        }
-
-        if (versionOrder == 0) {
-          final unchanged =
-              current.displayName == displayName &&
-              current.description == description &&
-              canonicalJson(current.reportDefinitions) == incomingReports &&
-              canonicalJson(current.printFormatDefinitions) ==
-                  incomingPrintFormats &&
-              _sameDependencies(current.dependencies, dependencies) &&
-              incomingByName.length == existingByName.length &&
-              incomingByName.entries.every(
-                (entry) =>
-                    existingByName.containsKey(entry.key) &&
-                    canonicalJson(entry.value) ==
-                        canonicalJson(existingByName[entry.key]),
-              );
-          if (unchanged) {
-            final original = modules.single['installed_bundle_json'] as String?;
-            if (original != null &&
-                canonicalJson(_decodeMap(original)) !=
-                    canonicalJson(bundle.toJson())) {
-              throw const ExtensionStoreException(
-                'VERSION_CONFLICT',
-                'Package contents changed without increasing the extension version.',
-              );
-            }
-            if (original == null) {
-              await transaction.update(
-                _extensionsTable,
-                {
-                  'installed_bundle_json': canonicalJson(bundle.toJson()),
-                  if (modules.single['installation_state'] == 'UNINSTALLED')
-                    'installation_state': 'INSTALLED',
-                  if (modules.single['installation_state'] == 'UNINSTALLED')
-                    'state': ExtensionState.draft.databaseValue,
-                  'updated_at_utc': _now(),
-                },
-                where: 'module_id = ?',
-                whereArgs: [moduleId],
-              );
-            } else if (modules.single['installation_state'] == 'UNINSTALLED') {
-              await transaction.update(
-                _extensionsTable,
-                {
-                  'installation_state': 'INSTALLED',
-                  'state': ExtensionState.draft.databaseValue,
-                  'updated_at_utc': _now(),
-                },
-                where: 'module_id = ?',
-                whereArgs: [moduleId],
-              );
-            }
-            return;
-          }
-          throw const ExtensionStoreException(
-            'VERSION_CONFLICT',
-            'Package contents changed without increasing the extension version.',
-          );
-        }
-        if (current.state == ExtensionState.active) {
-          throw const ExtensionStoreException(
-            'DISABLE_BEFORE_UPDATE',
-            'Disable the local extension before installing an update.',
-          );
-        }
-        await _validateDependentsForVersion(
-          transaction,
-          moduleId,
-          bundle.version,
-        );
-        await _validateDependenciesActive(transaction, dependencies);
-        final recoverySnapshot = <String, dynamic>{
-          'formatVersion': 1,
-          'moduleId': moduleId,
-          'fromVersion': current.version,
-          'toVersion': bundle.version,
-          'extension': Map<String, Object?>.from(modules.single),
-          'docTypes': (await transaction.query(
-            _docTypesTable,
-            where: 'module_id = ?',
-            whereArgs: [moduleId],
-          )).map(Map<String, Object?>.from).toList(growable: false),
-          'records': (await transaction.query(
-            _recordsTable,
-            where: 'module_id = ?',
-            whereArgs: [moduleId],
-          )).map(Map<String, Object?>.from).toList(growable: false),
-          'migrationHistory': (await transaction.query(
-            _schemaMigrationHistoryTable,
-            where: 'module_id = ?',
-            whereArgs: [moduleId],
-          )).map(Map<String, Object?>.from).toList(growable: false),
-          'numberingCounters': (await transaction.query(
-            _localNumberingTable,
-            where: 'module_id = ?',
-            whereArgs: [moduleId],
-          )).map(Map<String, Object?>.from).toList(growable: false),
-        };
-        final recoveryJson = canonicalJson(recoverySnapshot);
-        updateRecoveryId = _newLocalIdentityId();
-        await transaction.insert(_updateRecoveryTable, {
-          'recovery_id': updateRecoveryId,
-          'module_id': moduleId,
-          'from_version': current.version,
-          'to_version': bundle.version,
-          'snapshot_json': recoveryJson,
-          'content_sha256': sha256
-              .convert(utf8.encode(recoveryJson))
-              .toString(),
-          'created_at_utc': now,
-        });
-        await transaction.update(
-          _extensionsTable,
-          {
-            'display_name': displayName,
-            'description': description,
-            'version': bundle.version,
-            'state': ExtensionState.active.databaseValue,
-            'dependencies_json': canonicalJson(dependencies),
-            'reports_json': incomingReports,
-            'print_formats_json': incomingPrintFormats,
-            'installed_bundle_json': canonicalJson(bundle.toJson()),
-            'installation_state': 'INSTALLED',
-            'updated_at_utc': now,
-          },
-          where: 'module_id = ?',
-          whereArgs: [moduleId],
-        );
-      } else {
-        await transaction.insert(_extensionsTable, {
-          'module_id': moduleId,
-          'display_name': displayName,
-          'description': description,
-          'version': bundle.version,
-          'dependencies_json': canonicalJson(dependencies),
-          'reports_json': incomingReports,
-          'print_formats_json': incomingPrintFormats,
-          'installed_bundle_json': canonicalJson(bundle.toJson()),
-          'state': ExtensionState.draft.databaseValue,
-          'created_at_utc': now,
-          'updated_at_utc': now,
-        });
-      }
-
-      final knownNames = <String>{
-        ...existingByName.keys,
-        ...incomingByName.keys,
-      };
-      for (final entry in incomingByName.entries) {
-        final definition = DocTypeDefinition.fromJson(entry.value);
-        _validateDefinition(definition);
-        _validateRelationshipDeclarations(entry.value, knownNames);
-        if (definition.allFields.any(
-          (field) =>
-              field.type == 'reference' &&
-              !knownNames.contains(field.referenceTo),
-        )) {
-          throw ExtensionStoreException(
-            'UNKNOWN_RELATION_TARGET',
-            '${definition.name} refers to a DocType outside the installed package.',
-          );
-        }
-        final previous = existingByName[entry.key];
-        if (previous != null) {
-          await _validateRelationshipChanges(
-            transaction,
-            moduleId: moduleId,
-            sourceDocType: entry.key,
-            previousMetadata: previous,
-            nextMetadata: entry.value,
-          );
-        }
-        if (previous == null) {
-          await transaction.insert(_docTypesTable, {
-            'module_id': moduleId,
-            'doctype_name': entry.key,
-            'schema_version': definition.schemaVersion,
-            'metadata_json': canonicalJson(entry.value),
-          });
-        } else if (canonicalJson(previous) != canonicalJson(entry.value)) {
-          final overlayRows = await transaction.query(
-            _docTypesTable,
-            columns: const [_customFieldsJsonColumn],
-            where: 'module_id = ? AND doctype_name = ?',
-            whereArgs: [moduleId, entry.key],
-            limit: 1,
-          );
-          final customFields = overlayRows.isEmpty
-              ? const <Map<String, dynamic>>[]
-              : _customFieldsFromStorage(
-                  overlayRows.single[_customFieldsJsonColumn],
-                  moduleId: moduleId,
-                  docTypeName: entry.key,
-                );
-          final previousDefinition = DocTypeDefinition.fromJson(
-            _effectiveDocTypeMetadata(previous, customFields),
-          );
-          final nextDefinition = DocTypeDefinition.fromJson(
-            _effectiveDocTypeMetadata(entry.value, customFields),
-          );
-          final migrationPath = _migrationPath(
-            nextDefinition,
-            fromVersion: previousDefinition.schemaVersion,
-            toVersion: nextDefinition.schemaVersion,
-          );
-          await _validateMigrationHistory(
-            transaction,
-            definition: nextDefinition,
-            installedVersion: previousDefinition.schemaVersion,
-            targetVersion: nextDefinition.schemaVersion,
-          );
-          final migratedCounts = await _migrateLocalRecords(
-            transaction,
-            previousDefinition: previousDefinition,
-            nextDefinition: nextDefinition,
-            now: now,
-          );
-          await _recordSchemaMigrations(
-            transaction,
-            moduleId: moduleId,
-            docTypeName: entry.key,
-            path: migrationPath,
-            migratedCounts: migratedCounts,
-            appliedAtUtc: now,
-          );
-          await transaction.update(
-            _docTypesTable,
-            {
-              'schema_version': definition.schemaVersion,
-              'metadata_json': canonicalJson(entry.value),
-            },
-            where: 'module_id = ? AND doctype_name = ?',
-            whereArgs: [moduleId, entry.key],
-          );
-        }
-      }
-      if (updateRecoveryId != null) {
-        final rows = await transaction.query(
-          _updateRecoveryTable,
-          columns: const ['snapshot_json'],
-          where: 'recovery_id = ?',
-          whereArgs: [updateRecoveryId],
-          limit: 1,
-        );
-        if (rows.length != 1) {
-          throw const ExtensionStoreException(
-            'UPDATE_RECOVERY_POINT_MISSING',
-            'The update recovery point could not be finalized.',
-          );
-        }
-        final recoverySnapshot = Map<String, dynamic>.from(
-          _decodeMap(rows.single['snapshot_json']),
-        )..['updatedState'] = await _currentUpdateState(transaction, moduleId);
-        final recoveryJson = canonicalJson(recoverySnapshot);
-        await transaction.update(
-          _updateRecoveryTable,
-          {
-            'snapshot_json': recoveryJson,
-            'content_sha256': sha256
-                .convert(utf8.encode(recoveryJson))
-                .toString(),
-          },
-          where: 'recovery_id = ?',
-          whereArgs: [updateRecoveryId],
-        );
-      }
-    });
+          })
+          .toList(growable: false),
+    );
   }
 
-  Future<void> updateExtensionDetails({
+  /// Saves one data-only report definition in the local extension draft.
+  /// The definition is exported with the ordinary package and gains no Host
+  /// authority until that package is reviewed and approved.
+  Future<void> saveReportDefinition({
     required String moduleId,
-    required String displayName,
-    required String description,
-    required String version,
-    Map<String, String>? dependencies,
+    required Map<String, dynamic> metadata,
   }) async {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.manage');
-    final name = displayName.trim();
-    final summary = description.trim();
-    semverParts(version);
-    if (name.isEmpty || name.length > 120 || summary.length > 2000) {
-      throw const ExtensionStoreException(
-        'INVALID_EXTENSION_DETAILS',
-        'Enter a name up to 120 characters and a description up to 2,000 characters.',
-      );
-    }
     await _runLocalWriteTransaction((transaction) async {
-      final rows = await transaction.query(
-        _extensionsTable,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-        limit: 1,
-      );
-      if (rows.isEmpty) throw StateError('Unknown extension: $moduleId');
-      final existing = LocalExtension.fromRow(rows.single);
-      if (compareSemver(version, existing.version) < 0) {
-        throw const ExtensionStoreException(
-          'VERSION_DOWNGRADE',
-          'Extension versions cannot move backwards.',
-        );
-      }
-      final nextDependencies = _normalizeDependencies(
-        moduleId,
-        dependencies ?? existing.dependencies,
-      );
-      if (existing.state == ExtensionState.active &&
-          !_sameDependencies(existing.dependencies, nextDependencies)) {
-        throw const ExtensionStoreException(
-          'DISABLE_BEFORE_DEPENDENCY_CHANGE',
-          'Disable the extension before changing its dependencies.',
-        );
-      }
-      await _validateDependencyGraph(
+      final snapshot = await _loadExtensionDefinitionSnapshot(
         transaction,
-        moduleId: moduleId,
-        dependencies: nextDependencies,
+        moduleId,
       );
-      await _validateDependencyTargets(transaction, nextDependencies);
-      await _validateDependentsForVersion(transaction, moduleId, version);
+      final report = ReportDefinition.fromJson(
+        metadata,
+        moduleId: moduleId,
+        docTypes: snapshot.definitions,
+      );
+      final reports = snapshot.extension.reportDefinitions
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+      final existing = reports.indexWhere((item) => item['id'] == report.id);
+      if (existing < 0 &&
+          reports.length >= ReportDefinition.maxReportsPerBundle) {
+        throw const ExtensionStoreException(
+          'TOO_MANY_REPORTS',
+          'An extension may define at most 32 reports.',
+        );
+      }
+      if (existing < 0) {
+        reports.add(report.toJson());
+      } else {
+        if (canonicalJson(reports[existing]) ==
+            canonicalJson(report.toJson())) {
+          return;
+        }
+        reports[existing] = report.toJson();
+      }
       await transaction.update(
         _extensionsTable,
         {
-          'display_name': name,
-          'description': summary,
-          'version': version,
-          'dependencies_json': canonicalJson(nextDependencies),
+          'reports_json': canonicalJson(reports),
+          'version': _nextPatch(snapshot.extension.version),
           'updated_at_utc': _now(),
         },
         where: 'module_id = ?',
@@ -3610,6 +2610,1131 @@ class LocalExtensionStore {
       );
     });
   }
+
+  /// Saves a bounded data-only print format in an ordinary extension draft.
+  Future<void> savePrintFormatDefinition({
+    required String moduleId,
+    required Map<String, dynamic> metadata,
+  }) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    await _runLocalWriteTransaction((transaction) async {
+      final snapshot = await _loadExtensionDefinitionSnapshot(
+        transaction,
+        moduleId,
+      );
+      final format = PrintFormatDefinition.fromJson(
+        metadata,
+        moduleId: moduleId,
+        docTypes: snapshot.definitions,
+      );
+      final formats = snapshot.extension.printFormatDefinitions
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+      final existing = formats.indexWhere((item) => item['id'] == format.id);
+      if (existing < 0 &&
+          formats.length >= PrintFormatDefinition.maxFormatsPerBundle) {
+        throw const ExtensionStoreException(
+          'TOO_MANY_PRINT_FORMATS',
+          'An extension may define at most 32 print formats.',
+        );
+      }
+      if (existing >= 0 &&
+          canonicalJson(formats[existing]) == canonicalJson(format.toJson())) {
+        return;
+      }
+      if (existing < 0) {
+        formats.add(format.toJson());
+      } else {
+        formats[existing] = format.toJson();
+      }
+      await transaction.update(
+        _extensionsTable,
+        {
+          'print_formats_json': canonicalJson(formats),
+          'version': _nextPatch(snapshot.extension.version),
+          'updated_at_utc': _now(),
+        },
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+    });
+  }
+
+  Future<void> saveDocType(Map<String, dynamic> metadata) =>
+      _schemaOperations.saveDocType(metadata);
+
+  Future<void> activate(String moduleId) => _lifecycle.activate(moduleId);
+
+  Future<void> remove(String moduleId) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    await _runLocalWriteTransaction((transaction) async {
+      await _ensureNoDependents(transaction, moduleId);
+      final count = await _countRecords(transaction, moduleId);
+      if (count != 0) {
+        throw const ExtensionStoreException(
+          'DATA_PRESERVED',
+          'This extension has local records. Disable it to preserve its data; export and review the records before removal.',
+        );
+      }
+      final deleted = await transaction.delete(
+        _extensionsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+      if (deleted == 0) throw StateError('Unknown extension: $moduleId');
+    });
+  }
+
+  Future<LocalExtensionRemovalImpact> previewExtensionRemoval(
+    String moduleId,
+  ) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    return _database.transaction((transaction) async {
+      final rows = await transaction.query(
+        _extensionsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+        limit: 1,
+      );
+      if (rows.isEmpty) throw StateError('Unknown extension: $moduleId');
+      final extension = LocalExtension.fromRow(rows.single);
+      final all = await transaction.query(
+        _extensionsTable,
+        columns: const ['module_id', 'dependencies_json'],
+      );
+      final dependents =
+          all
+              .where(
+                (row) => decodeLocalDependencies(
+                  row['dependencies_json']! as String,
+                ).containsKey(moduleId),
+              )
+              .map((row) => row['module_id']! as String)
+              .toList()
+            ..sort();
+      Future<int> count(String table) async =>
+          (await transaction.rawQuery(
+                'SELECT COUNT(*) FROM $table WHERE module_id = ?',
+                [moduleId],
+              )).single.values.single
+              as int;
+      return LocalExtensionRemovalImpact(
+        moduleId: moduleId,
+        version: extension.version,
+        state: extension.state,
+        recordCount: await _countRecords(transaction, moduleId),
+        schemaHistoryCount: await count(_schemaMigrationHistoryTable),
+        recoveryPointCount: await count(_updateRecoveryTable),
+        releasedVersionCount: await count(_extensionVersionsTable),
+        dependentModuleIds: List.unmodifiable(dependents),
+      );
+    });
+  }
+
+  /// Destructively purges business records only after an explicit confirmation.
+  /// The caller must first create and verify a complete workspace archive.
+  Future<int> purgeExtensionRecords(
+    String moduleId, {
+    required bool confirmed,
+    required Directory verifiedArchive,
+  }) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.extensions.manage');
+    if (!confirmed) {
+      throw const ExtensionStoreException(
+        'PURGE_CONFIRMATION_REQUIRED',
+        'Explicit confirmation is required to purge local application records.',
+      );
+    }
+    // A caller supplied count or confirmation is not proof of protection.
+    // Validate the archive manifest and compare the actual backed-up record
+    // rows with the live rows before entering the destructive transaction.
+    await LocalWorkspaceBackupService(
+      factory: _factory,
+    ).verify(verifiedArchive);
+    final archivedDatabase = await _factory.openDatabase(
+      p.join(verifiedArchive.path, 'data', 'ventio_extensions.sqlite3'),
+      options: OpenDatabaseOptions(readOnly: true, singleInstance: false),
+    );
+    late final List<Map<String, Object?>> archivedRecords;
+    try {
+      archivedRecords = await archivedDatabase.query(
+        _recordsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+        orderBy: 'record_id',
+      );
+    } finally {
+      await archivedDatabase.close();
+    }
+    return _runLocalWriteTransaction((transaction) async {
+      await LocalWorkspaceBackupService(
+        factory: _factory,
+      ).verify(verifiedArchive);
+      final rows = await transaction.query(
+        _extensionsTable,
+        columns: const ['state'],
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+        limit: 1,
+      );
+      if (rows.isEmpty) throw StateError('Unknown extension: $moduleId');
+      if (rows.single['state'] == ExtensionState.active.databaseValue) {
+        throw const ExtensionStoreException(
+          'DISABLE_BEFORE_PURGE',
+          'Disable the application before purging its local records.',
+        );
+      }
+      await _ensureNoDependents(transaction, moduleId);
+      final liveRecords = await transaction.query(
+        _recordsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+        orderBy: 'record_id',
+      );
+      final count = liveRecords.length;
+      if (canonicalJson(liveRecords) != canonicalJson(archivedRecords)) {
+        throw const ExtensionStoreException(
+          'REMOVAL_IMPACT_CHANGED',
+          'Application record content differs from the verified archive.',
+        );
+      }
+      await transaction.delete(
+        _recordsTable,
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+      return count;
+    });
+  }
+
+  /// Resolve declared defaults for a new generated form without persisting them.
+  Future<void> markRecordPending({
+    required String recordId,
+    required RecordScope scope,
+    required String commandId,
+    String operation = 'update',
+  }) async {
+    _ensureOpen();
+    _requireHostOperationsEnabled();
+    scope.validate();
+    if (commandId.isEmpty || commandId.length > 80) {
+      throw ArgumentError.value(commandId, 'commandId');
+    }
+    if (operation != 'create' &&
+        operation != 'update' &&
+        operation != 'delete') {
+      throw ArgumentError.value(operation, 'operation');
+    }
+    final changed = await _database.update(
+      _recordsTable,
+      {
+        'pending_command_id': commandId,
+        'authority_state': 'PENDING',
+        if (operation == 'delete') 'is_deleted': 1,
+      },
+      where: '''record_id = ? AND organization_id = ? AND company_id = ?
+        AND branch_id = ? AND (pending_command_id IS NULL OR pending_command_id = ?)''',
+      whereArgs: [
+        recordId,
+        scope.organizationId,
+        scope.companyId,
+        scope.branchId,
+        commandId,
+      ],
+    );
+    if (changed != 1) {
+      throw const ExtensionStoreException(
+        'RECORD_SYNC_STATE_CHANGED',
+        'The local record changed before its pending Host command was recorded.',
+      );
+    }
+  }
+
+  /// Persists the offline copy for a governed Amend command and marks its
+  /// cancelled source pending in the same SQLite transaction. The copy uses
+  /// the command ID as its provisional record ID, matching the Host receipt.
+  Future<LocalExtensionRecord> createAmendmentDraft({
+    required String moduleId,
+    required String docTypeName,
+    required String sourceRecordId,
+    required RecordScope scope,
+    required int expectedSourceRevision,
+    required String commandId,
+    required String linkField,
+  }) async {
+    _ensureOpen();
+    _requireHostOperationsEnabled();
+    scope.validate();
+    if (expectedSourceRevision < 1 ||
+        commandId.isEmpty ||
+        commandId.length > 80) {
+      throw ArgumentError('Amendment revision and command ID are required.');
+    }
+    return _runLocalWriteTransaction((transaction) async {
+      final definition = DocTypeDefinition.fromJson(
+        await _schemaReads.loadActiveDocType(
+          transaction,
+          moduleId,
+          docTypeName,
+        ),
+      );
+      _requireOperation(definition, 'create');
+      final link = definition.fields.where((field) => field.name == linkField);
+      if (link.length != 1 ||
+          link.single.type != 'reference' ||
+          link.single.referenceTo != docTypeName ||
+          !link.single.readOnly ||
+          link.single.required) {
+        throw const ExtensionStoreException(
+          'INVALID_AMENDMENT_FIELD',
+          'Amendment requires an optional read-only self-reference field.',
+        );
+      }
+      final sourceRows = await transaction.query(
+        _recordsTable,
+        where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+          AND organization_id = ? AND company_id = ? AND branch_id = ?
+          AND is_deleted = 0''',
+        whereArgs: [
+          sourceRecordId,
+          moduleId,
+          docTypeName,
+          scope.organizationId,
+          scope.companyId,
+          scope.branchId,
+        ],
+        limit: 1,
+      );
+      if (sourceRows.isEmpty) {
+        throw const ExtensionStoreException(
+          'AMENDMENT_SOURCE_UNAVAILABLE',
+          'The cancelled source is not available in this scope.',
+        );
+      }
+      final source = _recordData.decodeRecordRow(sourceRows.single);
+      if (source.hostRevision != expectedSourceRevision ||
+          source.documentStatus != 2) {
+        throw const ExtensionStoreException(
+          'AMENDMENT_SOURCE_CHANGED',
+          'Amend requires the current Host-accepted cancelled revision.',
+        );
+      }
+
+      final existingCopy = await transaction.query(
+        _recordsTable,
+        where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+          AND organization_id = ? AND company_id = ? AND branch_id = ?''',
+        whereArgs: [
+          commandId,
+          moduleId,
+          docTypeName,
+          scope.organizationId,
+          scope.companyId,
+          scope.branchId,
+        ],
+        limit: 1,
+      );
+      if (existingCopy.isNotEmpty) {
+        final copy = _recordData.decodeRecordRow(existingCopy.single);
+        final linkMatches = copy.values[linkField] == sourceRecordId;
+        final commandMatches = copy.pendingCommandId == commandId;
+        final terminalState = {
+          'HOST_ACCEPTED',
+          'REJECTED',
+          'CONFLICT',
+        }.contains(copy.authorityState);
+        final followUpCommandPending =
+            copy.authorityState == 'PENDING' && copy.pendingCommandId != null;
+        if (!linkMatches ||
+            (!commandMatches && !terminalState && !followUpCommandPending)) {
+          throw ExtensionStoreException(
+            'AMENDMENT_COPY_MISMATCH',
+            'The provisional amendment copy no longer matches its link or '
+                'pending command (linkMatches=$linkMatches, '
+                'commandMatches=$commandMatches, '
+                'authorityState=${copy.authorityState}).',
+          );
+        }
+        return copy;
+      }
+
+      final candidateRows = await transaction.query(
+        _recordsTable,
+        where: '''module_id = ? AND doctype_name = ? AND organization_id = ?
+          AND company_id = ? AND branch_id = ? AND is_deleted = 0''',
+        whereArgs: [
+          moduleId,
+          docTypeName,
+          scope.organizationId,
+          scope.companyId,
+          scope.branchId,
+        ],
+      );
+      for (final row in candidateRows) {
+        if (row['document_status'] == 2) continue;
+        final data = jsonDecode(row['data_json']! as String);
+        if (data is Map && data[linkField] == sourceRecordId) {
+          throw const ExtensionStoreException(
+            'AMENDMENT_ALREADY_ACTIVE',
+            'An active local amendment already exists for this source.',
+          );
+        }
+      }
+      if ((source.pendingCommandId != null &&
+              source.pendingCommandId != commandId) ||
+          (source.authorityState != 'HOST_ACCEPTED' &&
+              !(source.authorityState == 'PENDING' &&
+                  source.pendingCommandId == commandId) &&
+              !(source.pendingCommandId == null &&
+                  {'REJECTED', 'CONFLICT'}.contains(source.authorityState)))) {
+        throw const ExtensionStoreException(
+          'RECORD_COMMAND_PENDING',
+          'Resolve the source record command before amending it.',
+        );
+      }
+
+      final namingSeries = definition.namingSeries;
+      final amendedValues = Map<String, dynamic>.of(source.values)
+        ..remove(namingSeries?.field)
+        ..[linkField] = sourceRecordId;
+      final storedValues = definition.applyDefaults(
+        amendedValues,
+        now: _clock(),
+      );
+      if (namingSeries != null) {
+        storedValues[namingSeries.field] = namingSeries.provisionalName(
+          commandId,
+        );
+      }
+      _validatePayload(definition, storedValues);
+      await _validateReferences(transaction, definition, storedValues, scope);
+      if (source.readableFields case final readMask?) {
+        storedValues.removeWhere(
+          (field, _) => field != linkField && !readMask.contains(field),
+        );
+      }
+      final now = _now();
+      await transaction.insert(_recordsTable, {
+        'record_id': commandId,
+        'module_id': moduleId,
+        'doctype_name': docTypeName,
+        'organization_id': scope.organizationId,
+        'company_id': scope.companyId,
+        'branch_id': scope.branchId,
+        'data_json': canonicalJson(storedValues),
+        'schema_version': definition.schemaVersion,
+        'revision': 1,
+        'document_status': 0,
+        'is_deleted': 0,
+        'sync_state': 'LOCAL_ONLY',
+        'pending_command_id': commandId,
+        'authority_state': 'PENDING',
+        'readable_fields_json': source.readableFields == null
+            ? null
+            : canonicalJson(source.readableFields!.toList()..sort()),
+        'writable_fields_json': source.writableFields == null
+            ? null
+            : canonicalJson(source.writableFields!.toList()..sort()),
+        'creatable_fields_json': source.creatableFields == null
+            ? null
+            : canonicalJson(source.creatableFields!.toList()..sort()),
+        'created_at_utc': now,
+        'updated_at_utc': now,
+      }, conflictAlgorithm: ConflictAlgorithm.abort);
+      final changed = await transaction.update(
+        _recordsTable,
+        {'pending_command_id': commandId, 'authority_state': 'PENDING'},
+        where: '''record_id = ? AND organization_id = ? AND company_id = ?
+          AND branch_id = ? AND revision = ?
+          AND (pending_command_id IS NULL OR pending_command_id = ?)''',
+        whereArgs: [
+          sourceRecordId,
+          scope.organizationId,
+          scope.companyId,
+          scope.branchId,
+          source.revision,
+          commandId,
+        ],
+      );
+      if (changed != 1) {
+        throw const ExtensionStoreException(
+          'RECORD_SYNC_STATE_CHANGED',
+          'The source changed while its amendment was being saved.',
+        );
+      }
+      return LocalExtensionRecord(
+        recordId: commandId,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        scope: scope,
+        schemaVersion: definition.schemaVersion,
+        revision: 1,
+        values: Map.unmodifiable(storedValues),
+        updatedAtUtc: DateTime.parse(now),
+        pendingCommandId: commandId,
+        authorityState: 'PENDING',
+        readableFields: source.readableFields,
+        writableFields: source.writableFields,
+        creatableFields: source.creatableFields,
+      );
+    });
+  }
+
+  Future<void> deleteLocalRecord({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+  }) async {
+    _ensureOpen();
+    _requireLocalPermission('platform.records.delete');
+    scope.validate();
+    await _runLocalWriteTransaction((transaction) async {
+      final definition = DocTypeDefinition.fromJson(
+        await _schemaReads.loadActiveDocType(
+          transaction,
+          moduleId,
+          docTypeName,
+        ),
+      );
+      _requireOperation(definition, 'delete');
+      await _relationships.applyRelationshipDeletePolicies(
+        transaction,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        recordId: recordId,
+        scope: scope,
+      );
+      await _ensureNoReferencingRecords(
+        transaction,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        recordId: recordId,
+        scope: scope,
+      );
+      final namingSeries = definition.namingSeries;
+      if (namingSeries?.gapPolicy == 'reuse_latest') {
+        final rows = await transaction.query(
+          _recordsTable,
+          columns: const ['data_json', 'created_at_utc'],
+          where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+            AND organization_id = ? AND company_id = ? AND branch_id = ?
+            AND is_deleted = 0''',
+          whereArgs: [
+            recordId,
+            moduleId,
+            docTypeName,
+            scope.organizationId,
+            scope.companyId,
+            scope.branchId,
+          ],
+          limit: 1,
+        );
+        if (rows.isNotEmpty) {
+          await _numbering.reclaimLatestDeletedNumber(
+            transaction,
+            series: namingSeries!,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            scope: scope,
+            deletedRow: rows.single,
+            recordId: recordId,
+          );
+        }
+      }
+      final changed = await transaction.update(
+        _recordsTable,
+        {'is_deleted': 1, 'updated_at_utc': _now()},
+        where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+          AND organization_id = ? AND company_id = ? AND branch_id = ?
+          AND host_revision IS NULL AND pending_command_id IS NULL
+          AND is_deleted = 0''',
+        whereArgs: [
+          recordId,
+          moduleId,
+          docTypeName,
+          scope.organizationId,
+          scope.companyId,
+          scope.branchId,
+        ],
+      );
+      if (changed != 1) {
+        throw const ExtensionStoreException(
+          'RECORD_SYNC_STATE_CHANGED',
+          'Only an unshared local record with no pending command can be removed locally.',
+        );
+      }
+    });
+  }
+
+  Future<void> applyHostReceipt({
+    required String recordId,
+    required RecordScope scope,
+    required String commandId,
+    required CommandReceipt receipt,
+    String operation = 'update',
+    int? documentStatus,
+    Map<String, dynamic> valueUpdates = const {},
+  }) async {
+    _ensureOpen();
+    _requireHostOperationsEnabled();
+    scope.validate();
+    if (receipt.commandId != commandId) {
+      throw const FormatException('Host receipt command ID mismatch.');
+    }
+    if (documentStatus != null && (documentStatus < 0 || documentStatus > 2)) {
+      throw const FormatException('Host document status is invalid.');
+    }
+    final rows = await _database.query(
+      _recordsTable,
+      where: '''record_id = ? AND organization_id = ? AND company_id = ?
+        AND branch_id = ?''',
+      whereArgs: [
+        recordId,
+        scope.organizationId,
+        scope.companyId,
+        scope.branchId,
+      ],
+      limit: 1,
+    );
+    if (rows.isEmpty) return;
+    final current = _recordData.decodeRecordRow(rows.single);
+    if (receipt.status == 'ACCEPTED') {
+      final hostRevision = receipt.hostRevision;
+      if (hostRevision == null || hostRevision < 1) {
+        throw const FormatException('Accepted Host receipt has no revision.');
+      }
+      if (current.hostRevision != null &&
+          hostRevision < current.hostRevision!) {
+        return;
+      }
+      final hasNewerPending =
+          current.pendingCommandId != null &&
+          current.pendingCommandId != commandId;
+      final authorizedUpdates = Map<String, dynamic>.of(valueUpdates)
+        ..removeWhere(
+          (field, _) =>
+              current.readableFields != null &&
+              !current.readableFields!.contains(field),
+        );
+      final mergedValues = Map<String, dynamic>.of(current.values)
+        ..addAll(authorizedUpdates);
+      await _database.update(
+        _recordsTable,
+        {
+          'host_revision': hostRevision,
+          if (!hasNewerPending) 'pending_command_id': null,
+          'authority_state': hasNewerPending ? 'PENDING' : 'HOST_ACCEPTED',
+          if (!hasNewerPending) 'is_deleted': operation == 'delete' ? 1 : 0,
+          if (!hasNewerPending && documentStatus != null)
+            'document_status': documentStatus,
+          if (!hasNewerPending && authorizedUpdates.isNotEmpty)
+            'data_json': canonicalJson(mergedValues),
+        },
+        where: '''record_id = ? AND organization_id = ? AND company_id = ?
+          AND branch_id = ?''',
+        whereArgs: [
+          recordId,
+          scope.organizationId,
+          scope.companyId,
+          scope.branchId,
+        ],
+      );
+      return;
+    }
+    if (receipt.status != 'CONFLICT' && receipt.status != 'REJECTED') return;
+    if (current.pendingCommandId != null &&
+        current.pendingCommandId != commandId) {
+      return;
+    }
+    final hostRevision = receipt.status == 'CONFLICT'
+        ? receipt.currentRevision
+        : null;
+    await _database.update(
+      _recordsTable,
+      {
+        'pending_command_id': null,
+        'authority_state': receipt.status,
+        'is_deleted': 0,
+        'conflict_revision': null,
+        'conflict_data_json': null,
+        if (hostRevision != null && hostRevision > 0 && operation != 'amend')
+          'host_revision': hostRevision,
+      },
+      where: '''record_id = ? AND organization_id = ? AND company_id = ?
+        AND branch_id = ?''',
+      whereArgs: [
+        recordId,
+        scope.organizationId,
+        scope.companyId,
+        scope.branchId,
+      ],
+    );
+  }
+
+  /// Applies a fresh Host field policy to every cached record in the exact
+  /// local scope and removes values that this principal may no longer read.
+  Future<void> applyHostFieldPermissions({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    required Iterable<String> readableFields,
+    required Iterable<String> writableFields,
+    required Iterable<String> creatableFields,
+    HostConnectionProfile? profile,
+  }) async {
+    _ensureOpen();
+    _requireHostOperationsEnabled();
+    scope.validate();
+    final readable = Set<String>.of(readableFields);
+    final writable = Set<String>.of(writableFields);
+    final creatable = Set<String>.of(creatableFields);
+    await _runLocalWriteTransaction((transaction) async {
+      final definition = DocTypeDefinition.fromJson(
+        await _schemaReads.loadActiveDocType(
+          transaction,
+          moduleId,
+          docTypeName,
+        ),
+      );
+      final knownFields = definition.fields.map((field) => field.name).toSet();
+      if (!knownFields.containsAll(readable) ||
+          !knownFields.containsAll(writable) ||
+          !knownFields.containsAll(creatable)) {
+        throw const FormatException('Host field permission mask is invalid.');
+      }
+      final rows = await transaction.query(
+        _recordsTable,
+        where: '''module_id = ? AND doctype_name = ? AND organization_id = ?
+          AND company_id = ? AND branch_id = ?''',
+        whereArgs: [
+          moduleId,
+          docTypeName,
+          scope.organizationId,
+          scope.companyId,
+          scope.branchId,
+        ],
+      );
+      final readJson = canonicalJson(readable.toList()..sort());
+      final writeJson = canonicalJson(writable.toList()..sort());
+      final createJson = canonicalJson(creatable.toList()..sort());
+      if (profile != null) {
+        if (profile.tenantId != scope.organizationId ||
+            profile.companyId != scope.companyId ||
+            profile.branchId != scope.branchId) {
+          throw const FormatException(
+            'Host field policy profile does not match the record scope.',
+          );
+        }
+        await transaction.insert(_hostFieldPermissionsTable, {
+          'endpoint': profile.endpoint,
+          'tenant_id': profile.tenantId,
+          'company_id': profile.companyId,
+          'branch_id': profile.branchId,
+          'actor_id': profile.actorId ?? '',
+          'device_id': profile.deviceId ?? '',
+          'module_id': moduleId,
+          'doctype_name': docTypeName,
+          'readable_fields_json': readJson,
+          'writable_fields_json': writeJson,
+          'creatable_fields_json': createJson,
+          'updated_at_utc': _now(),
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+      for (final row in rows) {
+        final record = _recordData.decodeRecordRow(row);
+        final visibleValues = Map<String, dynamic>.of(record.values)
+          ..removeWhere((field, _) => !readable.contains(field));
+        Map<String, dynamic>? visibleConflict;
+        if (record.conflictValues != null) {
+          visibleConflict = Map<String, dynamic>.of(record.conflictValues!)
+            ..removeWhere((field, _) => !readable.contains(field));
+        }
+        await transaction.update(
+          _recordsTable,
+          {
+            'data_json': canonicalJson(visibleValues),
+            'conflict_data_json': visibleConflict == null
+                ? null
+                : canonicalJson(visibleConflict),
+            'readable_fields_json': readJson,
+            'writable_fields_json': writeJson,
+            'creatable_fields_json': createJson,
+          },
+          where:
+              'record_id = ? AND organization_id = ? AND company_id = ? AND branch_id = ?',
+          whereArgs: [
+            record.recordId,
+            scope.organizationId,
+            scope.companyId,
+            scope.branchId,
+          ],
+        );
+      }
+    });
+  }
+
+  Future<void> applyHostRecord({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    required String recordId,
+    required int revision,
+    required Map<String, dynamic> values,
+    required DateTime updatedAtUtc,
+    Iterable<String>? readableFields,
+    Iterable<String>? writableFields,
+    Iterable<String>? creatableFields,
+  }) async {
+    _ensureOpen();
+    _requireHostOperationsEnabled();
+    scope.validate();
+    if (recordId.trim().isEmpty || revision < 1) {
+      throw const FormatException('Invalid Host record identity.');
+    }
+    await _runLocalWriteTransaction((transaction) async {
+      final definition = DocTypeDefinition.fromJson(
+        await _schemaReads.loadActiveDocType(
+          transaction,
+          moduleId,
+          docTypeName,
+        ),
+      );
+      _requireOperation(definition, 'read');
+      _validatePayload(definition, values, partial: true);
+      final knownFields = definition.fields.map((field) => field.name).toSet();
+      final readMask = readableFields == null
+          ? null
+          : Set<String>.of(readableFields);
+      final writeMask = writableFields == null
+          ? null
+          : Set<String>.of(writableFields);
+      final createMask = creatableFields == null
+          ? null
+          : Set<String>.of(creatableFields);
+      if (definition.fields.any(
+            (field) =>
+                field.readPermission != null || field.writePermission != null,
+          ) &&
+          (readMask == null || writeMask == null || createMask == null)) {
+        throw const FormatException(
+          'Host field permission masks are required for a protected DocType.',
+        );
+      }
+      if ((readMask != null && !knownFields.containsAll(readMask)) ||
+          (writeMask != null && !knownFields.containsAll(writeMask)) ||
+          (createMask != null && !knownFields.containsAll(createMask)) ||
+          (readMask != null && !readMask.containsAll(values.keys))) {
+        throw const FormatException('Host field permission mask is invalid.');
+      }
+      final readJson = readMask == null
+          ? null
+          : canonicalJson(readMask.toList()..sort());
+      final writeJson = writeMask == null
+          ? null
+          : canonicalJson(writeMask.toList()..sort());
+      final createJson = createMask == null
+          ? null
+          : canonicalJson(createMask.toList()..sort());
+      final where = '''record_id = ? AND module_id = ? AND doctype_name = ?
+        AND organization_id = ? AND company_id = ? AND branch_id = ?''';
+      final whereArgs = [
+        recordId,
+        moduleId,
+        docTypeName,
+        scope.organizationId,
+        scope.companyId,
+        scope.branchId,
+      ];
+      final rows = await transaction.query(
+        _recordsTable,
+        where: where,
+        whereArgs: whereArgs,
+        limit: 1,
+      );
+      if (rows.isNotEmpty) {
+        final current = _recordData.decodeRecordRow(rows.single);
+        if (current.authorityState == 'CONFLICT') {
+          if (revision >= (current.conflictRevision ?? 0) &&
+              revision >= (current.hostRevision ?? 0)) {
+            await transaction.update(
+              _recordsTable,
+              {
+                'conflict_revision': revision,
+                'conflict_data_json': canonicalJson(values),
+                'host_revision': revision,
+                'readable_fields_json': readJson,
+                'writable_fields_json': writeJson,
+                'creatable_fields_json': createJson,
+              },
+              where: where,
+              whereArgs: whereArgs,
+            );
+          }
+          return;
+        }
+        if (current.pendingCommandId != null ||
+            current.authorityState == 'REJECTED' ||
+            (current.hostRevision != null &&
+                current.hostRevision! > revision) ||
+            (current.authorityState == 'LOCAL_ONLY' &&
+                current.hostRevision != null &&
+                current.revision > revision)) {
+          return;
+        }
+        await transaction.update(
+          _recordsTable,
+          {
+            'data_json': canonicalJson(values),
+            'schema_version': definition.schemaVersion,
+            'revision': revision,
+            'host_revision': revision,
+            'pending_command_id': null,
+            'authority_state': 'HOST_ACCEPTED',
+            'conflict_revision': null,
+            'conflict_data_json': null,
+            'readable_fields_json': readJson,
+            'writable_fields_json': writeJson,
+            'creatable_fields_json': createJson,
+            'updated_at_utc': updatedAtUtc.toUtc().toIso8601String(),
+          },
+          where: where,
+          whereArgs: whereArgs,
+        );
+        return;
+      }
+      final timestamp = updatedAtUtc.toUtc().toIso8601String();
+      await transaction.insert(_recordsTable, {
+        'record_id': recordId,
+        'module_id': moduleId,
+        'doctype_name': docTypeName,
+        'organization_id': scope.organizationId,
+        'company_id': scope.companyId,
+        'branch_id': scope.branchId,
+        'data_json': canonicalJson(values),
+        'schema_version': definition.schemaVersion,
+        'revision': revision,
+        'sync_state': 'LOCAL_ONLY',
+        'host_revision': revision,
+        'pending_command_id': null,
+        'authority_state': 'HOST_ACCEPTED',
+        'readable_fields_json': readJson,
+        'writable_fields_json': writeJson,
+        'creatable_fields_json': createJson,
+        'created_at_utc': timestamp,
+        'updated_at_utc': timestamp,
+      }, conflictAlgorithm: ConflictAlgorithm.abort);
+    });
+  }
+
+  /// Replaces a conflicted provisional value only after the user chooses to
+  /// discard local edits and adopt a captured Host snapshot.
+  Future<LocalExtensionRecord> resolveConflictWithHostSnapshot({
+    required String recordId,
+    required RecordScope scope,
+    Iterable<String>? readableFields,
+    Iterable<String>? writableFields,
+    Iterable<String>? creatableFields,
+  }) async {
+    _ensureOpen();
+    _requireHostOperationsEnabled();
+    scope.validate();
+    return _runLocalWriteTransaction((transaction) async {
+      final rows = await transaction.query(
+        _recordsTable,
+        where: '''record_id = ? AND organization_id = ? AND company_id = ?
+          AND branch_id = ?''',
+        whereArgs: [
+          recordId,
+          scope.organizationId,
+          scope.companyId,
+          scope.branchId,
+        ],
+        limit: 1,
+      );
+      if (rows.isEmpty) {
+        throw StateError('Record is not available in this scope.');
+      }
+      final current = _recordData.decodeRecordRow(rows.single);
+      final values = current.conflictValues;
+      final hostRevision = current.conflictRevision;
+      if (current.authorityState != 'CONFLICT' ||
+          values == null ||
+          hostRevision == null ||
+          hostRevision < (current.hostRevision ?? 0)) {
+        throw const ExtensionStoreException(
+          'CONFLICT_SNAPSHOT_REQUIRED',
+          'Fetch the latest Host version before resolving this conflict.',
+        );
+      }
+      final definition = DocTypeDefinition.fromJson(
+        await _schemaReads.loadActiveDocType(
+          transaction,
+          current.moduleId,
+          current.docTypeName,
+        ),
+      );
+      final knownFields = definition.fields.map((field) => field.name).toSet();
+      final readMask = readableFields == null
+          ? definition.fields
+                .where((field) => field.readPermission == null)
+                .map((field) => field.name)
+                .toSet()
+          : Set<String>.of(readableFields);
+      final writeMask = writableFields == null
+          ? definition.fields
+                .where((field) => field.writePermission == null)
+                .map((field) => field.name)
+                .toSet()
+          : Set<String>.of(writableFields);
+      final createMask = creatableFields == null
+          ? definition.fields
+                .where(
+                  (field) =>
+                      field.writePermission == null &&
+                      field.readPermission == null,
+                )
+                .map((field) => field.name)
+                .toSet()
+          : Set<String>.of(creatableFields);
+      if (!knownFields.containsAll(readMask) ||
+          !knownFields.containsAll(writeMask) ||
+          !knownFields.containsAll(createMask)) {
+        throw const FormatException('Host field permission mask is invalid.');
+      }
+      final visibleValues = Map<String, dynamic>.of(values)
+        ..removeWhere((field, _) => !readMask.contains(field));
+      _validatePayload(definition, visibleValues, partial: true);
+      final now = _now();
+      final changed = await transaction.update(
+        _recordsTable,
+        {
+          'data_json': canonicalJson(visibleValues),
+          'revision': hostRevision,
+          'host_revision': hostRevision,
+          'pending_command_id': null,
+          'authority_state': 'HOST_ACCEPTED',
+          'conflict_revision': null,
+          'conflict_data_json': null,
+          'readable_fields_json': canonicalJson(readMask.toList()..sort()),
+          'writable_fields_json': canonicalJson(writeMask.toList()..sort()),
+          'creatable_fields_json': canonicalJson(createMask.toList()..sort()),
+          'updated_at_utc': now,
+        },
+        where: '''record_id = ? AND organization_id = ? AND company_id = ?
+          AND branch_id = ? AND authority_state = 'CONFLICT'
+          AND conflict_revision = ?''',
+        whereArgs: [
+          recordId,
+          scope.organizationId,
+          scope.companyId,
+          scope.branchId,
+          hostRevision,
+        ],
+      );
+      if (changed != 1) {
+        throw const ExtensionStoreException(
+          'RECORD_SYNC_STATE_CHANGED',
+          'The conflict changed while it was being resolved.',
+        );
+      }
+      return LocalExtensionRecord(
+        recordId: current.recordId,
+        moduleId: current.moduleId,
+        docTypeName: current.docTypeName,
+        scope: scope,
+        schemaVersion: definition.schemaVersion,
+        revision: hostRevision,
+        values: Map.unmodifiable(visibleValues),
+        updatedAtUtc: DateTime.parse(now),
+        hostRevision: hostRevision,
+        authorityState: 'HOST_ACCEPTED',
+        readableFields: readMask,
+        writableFields: writeMask,
+        creatableFields: createMask,
+      );
+    });
+  }
+
+  Future<LocalRecordFieldPermissions?> getHostFieldPermissions({
+    required HostConnectionProfile profile,
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    _ensureOpen();
+    final rows = await _database.query(
+      _hostFieldPermissionsTable,
+      columns: const [
+        'readable_fields_json',
+        'writable_fields_json',
+        'creatable_fields_json',
+      ],
+      where: '''endpoint = ? AND tenant_id = ? AND company_id = ?
+        AND branch_id = ? AND actor_id = ? AND device_id = ?
+        AND module_id = ? AND doctype_name = ?''',
+      whereArgs: [
+        profile.endpoint,
+        profile.tenantId,
+        profile.companyId,
+        profile.branchId,
+        profile.actorId ?? '',
+        profile.deviceId ?? '',
+        moduleId,
+        docTypeName,
+      ],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    final readable = _decodeFieldSet(rows.single['readable_fields_json']);
+    final writable = _decodeFieldSet(rows.single['writable_fields_json']);
+    final creatable = _decodeFieldSet(rows.single['creatable_fields_json']);
+    if (readable == null || writable == null || creatable == null) {
+      throw const FormatException('Stored Host field policy is incomplete.');
+    }
+    final definition = DocTypeDefinition.fromJson(
+      await _schemaReads.loadActiveDocType(_database, moduleId, docTypeName),
+    );
+    final knownFields = definition.fields.map((field) => field.name).toSet();
+    if (!knownFields.containsAll(readable) ||
+        !knownFields.containsAll(writable) ||
+        !knownFields.containsAll(creatable)) {
+      return null;
+    }
+    return LocalRecordFieldPermissions(
+      readableFields: readable,
+      writableFields: writable,
+      creatableFields: creatable,
+    );
+  }
+
+  Future<void> installLocalPackage(
+    Map<String, dynamic> source, {
+    bool allowLegacyWithoutChecksum = false,
+  }) async {
+    final bundle = parseLocalPackage(
+      source,
+      allowLegacyWithoutChecksum: allowLegacyWithoutChecksum,
+    );
+    await _lifecycle.installBundle(bundle);
+  }
+
+  Future<void> installBundle(
+    ExtensionBundle bundle, {
+    bool requireNewApplication = false,
+  }) => _lifecycle.installBundle(
+    bundle,
+    requireNewApplication: requireNewApplication,
+  );
+
+  Future<void> rollbackLocalExtensionUpdate(
+    String moduleId, {
+    required String recoveryId,
+  }) =>
+      _lifecycle.rollbackLocalExtensionUpdate(moduleId, recoveryId: recoveryId);
 
   Future<List<Map<String, dynamic>>> listDocTypes(String moduleId) async {
     _ensureOpen();
@@ -3691,23 +3816,6 @@ class LocalExtensionStore {
     return _effectiveDocTypeMetadata(
       overlaid ?? _decodeMap(rows.single['metadata_json']),
       customFields,
-    );
-  }
-
-  Future<List<LocalSchemaMigrationHistoryEntry>> listSchemaMigrationHistory(
-    String moduleId,
-    String docTypeName,
-  ) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
-    final rows = await _database.query(
-      _schemaMigrationHistoryTable,
-      where: 'module_id = ? AND doctype_name = ?',
-      whereArgs: [moduleId, docTypeName],
-      orderBy: 'from_version ASC',
-    );
-    return List.unmodifiable(
-      rows.map(LocalSchemaMigrationHistoryEntry.fromRow),
     );
   }
 
@@ -3887,1086 +3995,6 @@ class LocalExtensionStore {
     'calculation': field.calculation?.type,
   };
 
-  Future<void> saveDocType(Map<String, dynamic> metadata) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
-    final input = jsonDecode(jsonEncode(metadata)) as Map<String, dynamic>;
-    if (input.containsKey('customFields') && input['customFields'] is! List) {
-      throw const ExtensionStoreException(
-        'INVALID_CUSTOM_FIELD_OVERLAY',
-        'Custom fields must be a declarative field list.',
-      );
-    }
-    if (input['customFields'] is List &&
-        input['moduleId'] is String &&
-        input['name'] is String) {
-      final rows = await _database.query(
-        _docTypesTable,
-        columns: const [_customFieldsJsonColumn],
-        where: 'module_id = ? AND doctype_name = ?',
-        whereArgs: [input['moduleId'], input['name']],
-        limit: 1,
-      );
-      if (rows.isNotEmpty) {
-        final previousFields = _customFieldsFromStorage(
-          rows.single[_customFieldsJsonColumn],
-          moduleId: input['moduleId']! as String,
-          docTypeName: input['name']! as String,
-        );
-        final nextNames = (input['customFields'] as List)
-            .whereType<Map>()
-            .map((field) => field['name'])
-            .whereType<String>()
-            .toSet();
-        final removedNames = previousFields
-            .map((field) => field['name'] as String)
-            .where((name) => !nextNames.contains(name))
-            .toSet();
-        _removeCustomFieldsFromLayout(input, removedNames);
-      }
-    }
-    if (input['customFields'] is List && input['fields'] is List) {
-      final customNames = (input['customFields'] as List)
-          .whereType<Map>()
-          .map((field) => field['name'])
-          .whereType<String>()
-          .toSet();
-      final counts = <String, int>{};
-      for (final field in (input['fields'] as List).whereType<Map>()) {
-        final name = field['name'];
-        if (name is String && customNames.contains(name)) {
-          counts.update(name, (count) => count + 1, ifAbsent: () => 1);
-        }
-      }
-      if (counts.values.any((count) => count > 1)) {
-        throw const ExtensionStoreException(
-          'CUSTOM_FIELD_ID_COLLISION',
-          'A custom field ID cannot occur more than once in the effective schema.',
-        );
-      }
-    }
-    final definition = DocTypeDefinition.fromJson(input);
-    if (definition.kind != 'operational') {
-      throw const ExtensionStoreException(
-        'UNSUPPORTED_DOCTYPE_KIND',
-        'Only operational DocTypes are supported by the local data engine.',
-      );
-    }
-    _validateDefinition(definition);
-    final now = _now();
-    await _runLocalWriteTransaction(
-      (transaction) => _saveDocTypeInTransaction(
-        transaction,
-        input: input,
-        definition: definition,
-        now: now,
-      ),
-    );
-  }
-
-  Future<void> _saveDocTypeInTransaction(
-    Transaction transaction, {
-    required Map<String, dynamic> input,
-    required DocTypeDefinition definition,
-    required String now,
-  }) async {
-    final moduleId = definition.moduleId;
-    final activeOverlays = await transaction.query(
-      _customizationsTable,
-      where: 'module_id = ? AND enabled = 1',
-      whereArgs: [moduleId],
-      limit: 1,
-    );
-    if (activeOverlays.isNotEmpty) {
-      throw const ExtensionStoreException(
-        'CUSTOMIZATION_REBASE_REQUIRED',
-        'Disable active customization overlays before changing base metadata.',
-      );
-    }
-    await _validateStoredHierarchyGraph(transaction, definition);
-    final extensions = await transaction.query(
-      _extensionsTable,
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-      limit: 1,
-    );
-    if (extensions.isEmpty) {
-      throw const ExtensionStoreException(
-        'UNKNOWN_MODULE',
-        'Create the extension before adding DocTypes.',
-      );
-    }
-    final oldRows = await transaction.query(
-      _docTypesTable,
-      columns: const ['metadata_json', _customFieldsJsonColumn],
-      where: 'module_id = ? AND doctype_name = ?',
-      whereArgs: [moduleId, definition.name],
-      limit: 1,
-    );
-    final knownRows = await transaction.query(
-      _docTypesTable,
-      columns: const ['doctype_name'],
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-    );
-    final knownNames =
-        knownRows.map((row) => row['doctype_name']! as String).toSet()
-          ..add(definition.name);
-    _validateRelationshipDeclarations(input, knownNames);
-    for (final field in definition.allFields.where(
-      (item) => item.type == 'reference',
-    )) {
-      if (!knownNames.contains(field.referenceTo)) {
-        throw ExtensionStoreException(
-          'UNKNOWN_RELATION_TARGET',
-          '${field.name} refers to an unknown DocType: ${field.referenceTo}',
-        );
-      }
-    }
-
-    final previousBaseJson = oldRows.isEmpty
-        ? null
-        : _decodeMap(oldRows.single['metadata_json']);
-    if (previousBaseJson != null) {
-      await _validateRelationshipChanges(
-        transaction,
-        moduleId: moduleId,
-        sourceDocType: definition.name,
-        previousMetadata: previousBaseJson,
-        nextMetadata: input,
-      );
-    }
-    final previousCustomFields = oldRows.isEmpty
-        ? const <Map<String, dynamic>>[]
-        : _customFieldsFromStorage(
-            oldRows.single[_customFieldsJsonColumn],
-            moduleId: moduleId,
-            docTypeName: definition.name,
-          );
-    final customFields = input.containsKey('customFields')
-        ? (input['customFields'] as List)
-              .map((item) {
-                if (item is! Map) {
-                  throw const ExtensionStoreException(
-                    'INVALID_CUSTOM_FIELD_OVERLAY',
-                    'Custom fields must be metadata objects.',
-                  );
-                }
-                return Map<String, dynamic>.from(item);
-              })
-              .toList(growable: false)
-        : previousCustomFields;
-    final customNames = customFields
-        .map((field) => field['name'] as String?)
-        .whereType<String>()
-        .toSet();
-    if (previousBaseJson == null && customFields.isNotEmpty) {
-      throw const ExtensionStoreException(
-        'CUSTOMIZATION_BASE_REQUIRED',
-        'Add custom fields to an existing DocType base definition.',
-      );
-    }
-    if (previousBaseJson != null) {
-      final previousBaseNames = (previousBaseJson['fields'] as List)
-          .whereType<Map>()
-          .map((field) => field['name'])
-          .whereType<String>()
-          .toSet();
-      if (customNames.intersection(previousBaseNames).isNotEmpty) {
-        throw const ExtensionStoreException(
-          'CUSTOM_FIELD_ID_COLLISION',
-          'A base field cannot be reassigned to the custom-field overlay.',
-        );
-      }
-    }
-    final incomingFields = (input['fields'] as List)
-        .map((item) => Map<String, dynamic>.from(item as Map))
-        .toList(growable: false);
-    for (final custom in customFields) {
-      final matches = incomingFields
-          .where((field) => field['name'] == custom['name'])
-          .toList(growable: false);
-      if (matches.length != 1 ||
-          canonicalJson(matches.single) != canonicalJson(custom)) {
-        throw const ExtensionStoreException(
-          'INVALID_CUSTOM_FIELD_OVERLAY',
-          'The effective field list must match its custom-field overlay.',
-        );
-      }
-    }
-    final baseMetadata = Map<String, dynamic>.from(input)
-      ..remove('customFields')
-      ..['fields'] = incomingFields
-          .where((field) => !customNames.contains(field['name']))
-          .toList(growable: false);
-    final customLayoutNames = {
-      ...previousCustomFields.map((field) => field['name'] as String),
-      ...customNames,
-    };
-    _removeCustomFieldsFromLayout(baseMetadata, customLayoutNames);
-    final candidateBase = DocTypeDefinition.fromJson(baseMetadata);
-    _validateDefinition(candidateBase);
-    _validateCustomFieldOverlay(candidateBase, customFields);
-    await _validateCustomFieldTransition(
-      transaction,
-      moduleId: moduleId,
-      docTypeName: definition.name,
-      previousFields: previousCustomFields,
-      nextFields: customFields,
-    );
-
-    final sameBase =
-        previousBaseJson != null &&
-        _sameBaseExceptGeneratedVersion(previousBaseJson, baseMetadata);
-    final nextBaseJson = sameBase ? previousBaseJson : baseMetadata;
-    final nextBase = DocTypeDefinition.fromJson(nextBaseJson);
-    final baseChanged =
-        previousBaseJson != null &&
-        canonicalJson(previousBaseJson) != canonicalJson(nextBaseJson);
-    final nextDefinition = DocTypeDefinition.fromJson(
-      _effectiveDocTypeMetadata(nextBaseJson, customFields),
-    );
-    _validateDefinition(nextDefinition);
-
-    if (nextDefinition.namingSeries != null) {
-      await _validateNumberingHistory(
-        transaction,
-        series: nextDefinition.namingSeries!,
-        moduleId: moduleId,
-        docTypeName: definition.name,
-      );
-      await _validateExistingNumberingRecords(transaction, nextDefinition);
-      if (previousBaseJson != null) {
-        final previousSeries = DocTypeDefinition.fromJson(
-          previousBaseJson,
-        ).namingSeries;
-        if (previousSeries != null &&
-            canonicalJson(previousSeries.toJson()) !=
-                canonicalJson(nextDefinition.namingSeries!.toJson())) {
-          final records = await transaction.query(
-            _recordsTable,
-            columns: const ['record_id'],
-            where: 'module_id = ? AND doctype_name = ?',
-            whereArgs: [moduleId, definition.name],
-            limit: 1,
-          );
-          if (records.isNotEmpty) {
-            throw const ExtensionStoreException(
-              'NUMBERING_CONFIGURATION_CONFLICT',
-              'A numbering series cannot be changed after records have been created.',
-            );
-          }
-        }
-      }
-    }
-
-    if (oldRows.isNotEmpty) {
-      final previousBase = DocTypeDefinition.fromJson(previousBaseJson!);
-      if (baseChanged) {
-        if (nextBase.schemaVersion <= previousBase.schemaVersion) {
-          throw const ExtensionStoreException(
-            'SCHEMA_VERSION_REQUIRED',
-            'A saved DocType update must increase its schema version.',
-          );
-        }
-        final retainedPrevious = _effectiveDocTypeMetadata(
-          previousBaseJson,
-          previousCustomFields
-              .where((field) => customNames.contains(field['name']))
-              .toList(growable: false),
-        );
-        final previousForUpgrade = DocTypeDefinition.fromJson(retainedPrevious);
-        _validateNonDestructiveUpgrade(previousForUpgrade, nextDefinition);
-        final migrationPath = _migrationPath(
-          nextDefinition,
-          fromVersion: previousForUpgrade.schemaVersion,
-          toVersion: nextDefinition.schemaVersion,
-        );
-        await _validateMigrationHistory(
-          transaction,
-          definition: nextDefinition,
-          installedVersion: previousForUpgrade.schemaVersion,
-          targetVersion: nextDefinition.schemaVersion,
-        );
-        final migratedCounts = await _migrateLocalRecords(
-          transaction,
-          previousDefinition: previousForUpgrade,
-          nextDefinition: nextDefinition,
-          now: now,
-        );
-        await _recordSchemaMigrations(
-          transaction,
-          moduleId: moduleId,
-          docTypeName: definition.name,
-          path: migrationPath,
-          migratedCounts: migratedCounts,
-          appliedAtUtc: now,
-        );
-        await _validateStoredHierarchyGraph(transaction, nextDefinition);
-        await _validateExistingUniqueConstraints(transaction, nextDefinition);
-        final module = LocalExtension.fromRow(extensions.single);
-        await transaction.update(
-          _extensionsTable,
-          {'version': _nextPatch(module.version), 'updated_at_utc': now},
-          where: 'module_id = ?',
-          whereArgs: [moduleId],
-        );
-        await transaction.update(
-          _docTypesTable,
-          {
-            'schema_version': nextBase.schemaVersion,
-            'metadata_json': canonicalJson(nextBaseJson),
-          },
-          where: 'module_id = ? AND doctype_name = ?',
-          whereArgs: [moduleId, definition.name],
-        );
-      }
-      final previousCustomJson = _encodeCustomFields(
-        moduleId: moduleId,
-        docTypeName: definition.name,
-        fields: previousCustomFields,
-      );
-      final nextCustomJson = _encodeCustomFields(
-        moduleId: moduleId,
-        docTypeName: definition.name,
-        fields: customFields,
-      );
-      if (previousCustomJson != nextCustomJson) {
-        await transaction.update(
-          _docTypesTable,
-          {_customFieldsJsonColumn: nextCustomJson},
-          where: 'module_id = ? AND doctype_name = ?',
-          whereArgs: [moduleId, definition.name],
-        );
-      }
-      return;
-    }
-
-    await transaction.insert(_docTypesTable, {
-      'module_id': moduleId,
-      'doctype_name': definition.name,
-      'schema_version': nextBase.schemaVersion,
-      'metadata_json': canonicalJson(nextBaseJson),
-      _customFieldsJsonColumn: _encodeCustomFields(
-        moduleId: moduleId,
-        docTypeName: definition.name,
-        fields: customFields,
-      ),
-    });
-    if (knownRows.isNotEmpty) {
-      final module = LocalExtension.fromRow(extensions.single);
-      await transaction.update(
-        _extensionsTable,
-        {'version': _nextPatch(module.version), 'updated_at_utc': now},
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-    }
-  }
-
-  List<Map<String, dynamic>> _customFieldsFromStorage(
-    Object? value, {
-    required String moduleId,
-    required String docTypeName,
-  }) {
-    if (value == null || value == '[]') return const [];
-    if (value is! String) {
-      throw const ExtensionStoreException(
-        'INVALID_CUSTOM_FIELD_OVERLAY',
-        'Stored custom-field metadata is invalid.',
-      );
-    }
-    final decoded = jsonDecode(value);
-    if (decoded is List && decoded.isEmpty) return const [];
-    if (decoded is! Map ||
-        decoded['contractVersion'] != 1 ||
-        decoded['moduleId'] != moduleId ||
-        decoded['docType'] != docTypeName ||
-        decoded['fields'] is! List) {
-      throw const ExtensionStoreException(
-        'INVALID_CUSTOM_FIELD_OVERLAY',
-        'Stored custom-field ownership or contract version is invalid.',
-      );
-    }
-    final rawFields = decoded['fields'] as List;
-    if (rawFields.length > 20 || rawFields.any((field) => field is! Map)) {
-      throw const ExtensionStoreException(
-        'INVALID_CUSTOM_FIELD_OVERLAY',
-        'Stored custom fields exceed the limit or contain invalid metadata.',
-      );
-    }
-    return List.unmodifiable(
-      rawFields.map((field) => Map<String, dynamic>.from(field as Map)),
-    );
-  }
-
-  String _encodeCustomFields({
-    required String moduleId,
-    required String docTypeName,
-    required List<Map<String, dynamic>> fields,
-  }) => fields.isEmpty
-      ? '[]'
-      : canonicalJson({
-          'contractVersion': 1,
-          'moduleId': moduleId,
-          'docType': docTypeName,
-          'fields': fields,
-        });
-
-  Map<String, dynamic> _effectiveDocTypeMetadata(
-    Map<String, dynamic> baseMetadata,
-    List<Map<String, dynamic>> customFields,
-  ) {
-    final result = Map<String, dynamic>.from(baseMetadata);
-    result.remove('customFields');
-    if (customFields.isEmpty) return result;
-    final fields = (baseMetadata['fields'] as List)
-        .map((field) => Map<String, dynamic>.from(field as Map))
-        .toList();
-    final names = fields.map((field) => field['name'] as String).toSet();
-    for (final custom in customFields) {
-      final name = custom['name'];
-      if (name is! String || !names.add(name)) {
-        throw const ExtensionStoreException(
-          'CUSTOM_FIELD_ID_COLLISION',
-          'A custom field ID conflicts with a base or custom field.',
-        );
-      }
-      fields.add(Map<String, dynamic>.from(custom));
-    }
-    result['fields'] = fields;
-    result['customFields'] = customFields
-        .map((field) => Map<String, dynamic>.from(field))
-        .toList(growable: false);
-    final baseNames = fields
-        .take(fields.length - customFields.length)
-        .map((field) => field['name'] as String)
-        .toList(growable: false);
-    final ui = baseMetadata['ui'] is Map
-        ? Map<String, dynamic>.from(baseMetadata['ui'] as Map)
-        : <String, dynamic>{
-            'listColumns': baseNames.take(4).toList(),
-            'formFields': baseNames,
-            'detailFields': baseNames,
-          };
-    final customNames = customFields
-        .map((field) => field['name'] as String)
-        .toList(growable: false);
-    for (final key in const ['listColumns', 'formFields', 'detailFields']) {
-      final configured = ui[key] is List
-          ? (ui[key] as List).whereType<String>().toList()
-          : <String>[];
-      for (final name in customNames) {
-        if (!configured.contains(name)) configured.add(name);
-      }
-      ui[key] = configured;
-    }
-    result['ui'] = ui;
-    DocTypeDefinition.fromJson(result);
-    return result;
-  }
-
-  void _removeCustomFieldsFromLayout(
-    Map<String, dynamic> metadata,
-    Set<String> customNames,
-  ) {
-    final uiRaw = metadata['ui'];
-    if (uiRaw is! Map) return;
-    final ui = Map<String, dynamic>.from(uiRaw);
-    final baseNames = (metadata['fields'] as List)
-        .cast<Map>()
-        .map((field) => field['name'] as String)
-        .toList(growable: false);
-    for (final key in const ['listColumns', 'formFields', 'detailFields']) {
-      final value = ui[key];
-      if (value is! List) continue;
-      final retained = value
-          .whereType<String>()
-          .where((name) => !customNames.contains(name))
-          .toList(growable: false);
-      ui[key] = retained.isNotEmpty
-          ? retained
-          : key == 'listColumns'
-          ? baseNames.take(4).toList(growable: false)
-          : baseNames;
-    }
-    metadata['ui'] = ui;
-  }
-
-  bool _sameBaseExceptGeneratedVersion(
-    Map<String, dynamic> previous,
-    Map<String, dynamic> next,
-  ) {
-    Map<String, dynamic> body(Map<String, dynamic> source) {
-      final result = Map<String, dynamic>.from(source)
-        ..remove('schemaVersion')
-        ..remove('migrations')
-        ..remove('customFields');
-      final fields = (source['fields'] as List)
-          .cast<Map>()
-          .map((field) => Map<String, dynamic>.from(field))
-          .toList(growable: false);
-      final names = fields.map((field) => field['name'] as String).toList();
-      final rawUi = source['ui'];
-      final ui = rawUi is Map
-          ? Map<String, dynamic>.from(rawUi)
-          : <String, dynamic>{};
-      ui.putIfAbsent('listColumns', () => names.take(4).toList());
-      ui.putIfAbsent('formFields', () => names);
-      ui.putIfAbsent('detailFields', () => names);
-      ui.putIfAbsent('pageTitle', () => source['label']);
-      ui.putIfAbsent('pageTitleKey', () => source['labelKey']);
-      ui.putIfAbsent('pageIcon', () => 'list');
-      ui.putIfAbsent('pageOrder', () => 0);
-      result['ui'] = ui;
-      result.putIfAbsent('description', () => '');
-      if (result['description'] == '') result.remove('descriptionKey');
-      return result;
-    }
-
-    final oldBody = body(previous);
-    final nextBody = body(next);
-    if (canonicalJson(oldBody) != canonicalJson(nextBody)) return false;
-    final oldMigrations = previous['migrations'] as List? ?? const [];
-    final nextMigrations = next['migrations'] as List? ?? const [];
-    if (canonicalJson(oldMigrations) == canonicalJson(nextMigrations)) {
-      return true;
-    }
-    if (nextMigrations.length != oldMigrations.length + 1 ||
-        canonicalJson(nextMigrations.take(oldMigrations.length).toList()) !=
-            canonicalJson(oldMigrations)) {
-      return false;
-    }
-    final generated = nextMigrations.last;
-    return generated is Map &&
-        generated['fromVersion'] == previous['schemaVersion'] &&
-        generated['toVersion'] == next['schemaVersion'] &&
-        generated['steps'] is List &&
-        (generated['steps'] as List).isEmpty;
-  }
-
-  void _validateCustomFieldOverlay(
-    DocTypeDefinition base,
-    List<Map<String, dynamic>> customFields,
-  ) {
-    if (customFields.isEmpty) return;
-    if (customFields.length > 20 ||
-        base.fields.length + customFields.length > 100) {
-      throw const ExtensionStoreException(
-        'TOO_MANY_CUSTOM_FIELDS',
-        'A DocType may contain at most 20 custom fields and 100 fields total.',
-      );
-    }
-    final baseNames = base.fields.map((field) => field.name).toSet();
-    final names = <String>{};
-    final labelKeys = base.fields.map((field) => field.labelKey).toSet();
-    final namespace = '${_permissionPrefix(base.moduleId)}.custom.';
-    for (final metadata in customFields) {
-      late final FieldDefinition field;
-      try {
-        field = FieldDefinition.fromJson(metadata);
-      } on ContractError catch (error) {
-        throw ExtensionStoreException('INVALID_CUSTOM_FIELD', error.details);
-      }
-      if (!RegExp(r'^custom_[a-z][A-Za-z0-9_]{0,72}$').hasMatch(field.name) ||
-          !names.add(field.name) ||
-          baseNames.contains(field.name)) {
-        throw const ExtensionStoreException(
-          'CUSTOM_FIELD_ID_COLLISION',
-          'Custom field IDs must be unique and cannot replace base field IDs.',
-        );
-      }
-      if (!const {
-            'text',
-            'long_text',
-            'integer',
-            'decimal',
-            'boolean',
-            'date',
-            'datetime',
-          }.contains(field.type) ||
-          field.required ||
-          metadata.containsKey('default') ||
-          field.readOnly ||
-          field.calculation != null ||
-          field.childDocType != null ||
-          field.referenceTo != null ||
-          field.readPermission != null ||
-          field.writePermission != null ||
-          !field.labelKey.startsWith(namespace) ||
-          !labelKeys.add(field.labelKey)) {
-        throw const ExtensionStoreException(
-          'INVALID_CUSTOM_FIELD',
-          'Custom fields must be optional scalar metadata owned by the extension and inherit DocType permissions.',
-        );
-      }
-    }
-  }
-
-  Future<void> _validateCustomFieldTransition(
-    Transaction transaction, {
-    required String moduleId,
-    required String docTypeName,
-    required List<Map<String, dynamic>> previousFields,
-    required List<Map<String, dynamic>> nextFields,
-  }) async {
-    final previousByName = {
-      for (final field in previousFields) field['name'] as String: field,
-    };
-    final nextByName = {
-      for (final field in nextFields) field['name'] as String: field,
-    };
-    const presentationKeys = {
-      'label',
-      'labelKey',
-      'description',
-      'descriptionKey',
-    };
-    Map<String, dynamic> structural(Map<String, dynamic> field) => {
-      for (final entry in field.entries)
-        if (!presentationKeys.contains(entry.key)) entry.key: entry.value,
-    };
-    for (final entry in previousByName.entries) {
-      final updated = nextByName[entry.key];
-      if (updated != null &&
-          canonicalJson(structural(entry.value)) !=
-              canonicalJson(structural(updated))) {
-        throw const ExtensionStoreException(
-          'CUSTOM_FIELD_MIGRATION_REQUIRED',
-          'Changing a saved custom field structure requires the schema migration capability.',
-        );
-      }
-    }
-    final removed = previousByName.keys
-        .where((name) => !nextByName.containsKey(name))
-        .toSet();
-    if (removed.isEmpty) return;
-    final records = await transaction.query(
-      _recordsTable,
-      columns: const ['data_json', 'conflict_data_json'],
-      where: 'module_id = ? AND doctype_name = ?',
-      whereArgs: [moduleId, docTypeName],
-    );
-    for (final row in records) {
-      final values = _decodeMap(row['data_json']);
-      final conflictJson = row['conflict_data_json'];
-      final conflictValues = conflictJson is String
-          ? _decodeMap(conflictJson)
-          : const <String, dynamic>{};
-      if (removed.any(
-        (name) => values.containsKey(name) || conflictValues.containsKey(name),
-      )) {
-        throw const ExtensionStoreException(
-          'CUSTOM_FIELD_DATA_IN_USE',
-          'A custom field containing saved record data cannot be removed before a migration is available.',
-        );
-      }
-    }
-  }
-
-  Future<({LocalExtension extension, List<DocTypeDefinition> definitions})>
-  _loadExtensionDefinitionSnapshot(
-    Transaction transaction,
-    String moduleId,
-  ) async {
-    final extensionRows = await transaction.query(
-      _extensionsTable,
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-      limit: 1,
-    );
-    if (extensionRows.isEmpty) {
-      throw const ExtensionStoreException(
-        'UNKNOWN_MODULE',
-        'Create the extension before adding a report or print format.',
-      );
-    }
-    final docTypeRows = await transaction.query(
-      _docTypesTable,
-      columns: const ['doctype_name', 'metadata_json', _customFieldsJsonColumn],
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-    );
-    return (
-      extension: LocalExtension.fromRow(extensionRows.single),
-      definitions: docTypeRows
-          .map((row) {
-            final docTypeName = row['doctype_name']! as String;
-            final customFields = _customFieldsFromStorage(
-              row[_customFieldsJsonColumn],
-              moduleId: moduleId,
-              docTypeName: docTypeName,
-            );
-            return DocTypeDefinition.fromJson(
-              _effectiveDocTypeMetadata(
-                _decodeMap(row['metadata_json']),
-                customFields,
-              ),
-            );
-          })
-          .toList(growable: false),
-    );
-  }
-
-  /// Saves one data-only report definition in the local extension draft.
-  /// The definition is exported with the ordinary package and gains no Host
-  /// authority until that package is reviewed and approved.
-  Future<void> saveReportDefinition({
-    required String moduleId,
-    required Map<String, dynamic> metadata,
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
-    await _runLocalWriteTransaction((transaction) async {
-      final snapshot = await _loadExtensionDefinitionSnapshot(
-        transaction,
-        moduleId,
-      );
-      final report = ReportDefinition.fromJson(
-        metadata,
-        moduleId: moduleId,
-        docTypes: snapshot.definitions,
-      );
-      final reports = snapshot.extension.reportDefinitions
-          .map((item) => Map<String, dynamic>.from(item))
-          .toList();
-      final existing = reports.indexWhere((item) => item['id'] == report.id);
-      if (existing < 0 &&
-          reports.length >= ReportDefinition.maxReportsPerBundle) {
-        throw const ExtensionStoreException(
-          'TOO_MANY_REPORTS',
-          'An extension may define at most 32 reports.',
-        );
-      }
-      if (existing < 0) {
-        reports.add(report.toJson());
-      } else {
-        if (canonicalJson(reports[existing]) ==
-            canonicalJson(report.toJson())) {
-          return;
-        }
-        reports[existing] = report.toJson();
-      }
-      await transaction.update(
-        _extensionsTable,
-        {
-          'reports_json': canonicalJson(reports),
-          'version': _nextPatch(snapshot.extension.version),
-          'updated_at_utc': _now(),
-        },
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-    });
-  }
-
-  /// Saves a bounded data-only print format in an ordinary extension draft.
-  Future<void> savePrintFormatDefinition({
-    required String moduleId,
-    required Map<String, dynamic> metadata,
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
-    await _runLocalWriteTransaction((transaction) async {
-      final snapshot = await _loadExtensionDefinitionSnapshot(
-        transaction,
-        moduleId,
-      );
-      final format = PrintFormatDefinition.fromJson(
-        metadata,
-        moduleId: moduleId,
-        docTypes: snapshot.definitions,
-      );
-      final formats = snapshot.extension.printFormatDefinitions
-          .map((item) => Map<String, dynamic>.from(item))
-          .toList();
-      final existing = formats.indexWhere((item) => item['id'] == format.id);
-      if (existing < 0 &&
-          formats.length >= PrintFormatDefinition.maxFormatsPerBundle) {
-        throw const ExtensionStoreException(
-          'TOO_MANY_PRINT_FORMATS',
-          'An extension may define at most 32 print formats.',
-        );
-      }
-      if (existing >= 0 &&
-          canonicalJson(formats[existing]) == canonicalJson(format.toJson())) {
-        return;
-      }
-      if (existing < 0) {
-        formats.add(format.toJson());
-      } else {
-        formats[existing] = format.toJson();
-      }
-      await transaction.update(
-        _extensionsTable,
-        {
-          'print_formats_json': canonicalJson(formats),
-          'version': _nextPatch(snapshot.extension.version),
-          'updated_at_utc': _now(),
-        },
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-    });
-  }
-
-  Future<void> activate(String moduleId) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
-    await _runLocalWriteTransaction((transaction) async {
-      final module = await transaction.query(
-        _extensionsTable,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-        limit: 1,
-      );
-      if (module.isEmpty) throw StateError('Unknown extension: $moduleId');
-      final extension = LocalExtension.fromRow(module.single);
-      if (!extension.isInstalled) {
-        throw const ExtensionStoreException(
-          'APPLICATION_UNINSTALLED',
-          'Import the local package to reinstall this application before activation.',
-        );
-      }
-      await _validateDependenciesActive(transaction, extension.dependencies);
-      final definitions = await transaction.query(
-        _docTypesTable,
-        columns: const ['metadata_json'],
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-      if (definitions.isEmpty) {
-        throw const ExtensionStoreException(
-          'EMPTY_EXTENSION',
-          'Add at least one DocType before activating this extension.',
-        );
-      }
-      for (final row in definitions) {
-        final definition = DocTypeDefinition.fromJson(
-          _decodeMap(row['metadata_json']),
-        );
-        await _validateExistingUniqueConstraints(transaction, definition);
-        await _validateStoredHierarchyGraph(transaction, definition);
-        if (definition.namingSeries != null) {
-          await _validateNumberingHistory(
-            transaction,
-            series: definition.namingSeries!,
-            moduleId: definition.moduleId,
-            docTypeName: definition.name,
-          );
-          await _validateExistingNumberingRecords(transaction, definition);
-        }
-      }
-      await transaction.update(
-        _extensionsTable,
-        {
-          'state': ExtensionState.active.databaseValue,
-          'updated_at_utc': _now(),
-        },
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-    });
-  }
-
-  Future<void> disable(String moduleId) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
-    await _runLocalWriteTransaction((transaction) async {
-      final modules = await transaction.query(
-        _extensionsTable,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-        limit: 1,
-      );
-      if (modules.isEmpty) throw StateError('Unknown extension: $moduleId');
-      await _ensureNoActiveDependents(transaction, moduleId);
-      await transaction.update(
-        _extensionsTable,
-        {
-          'state': ExtensionState.disabled.databaseValue,
-          'updated_at_utc': _now(),
-        },
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-    });
-  }
-
-  /// Uninstalls runtime/navigation access while retaining application metadata,
-  /// schemas and records for a compatible package reinstall.
-  Future<void> uninstall(String moduleId) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
-    await _runLocalWriteTransaction((transaction) async {
-      final modules = await transaction.query(
-        _extensionsTable,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-        limit: 1,
-      );
-      if (modules.isEmpty) throw StateError('Unknown extension: $moduleId');
-      if (modules.single['installation_state'] == 'UNINSTALLED') return;
-      await _ensureNoDependents(transaction, moduleId);
-      await transaction.update(
-        _extensionsTable,
-        {
-          'state': ExtensionState.disabled.databaseValue,
-          'installation_state': 'UNINSTALLED',
-          'updated_at_utc': _now(),
-        },
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-    });
-  }
-
-  Future<void> remove(String moduleId) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
-    await _runLocalWriteTransaction((transaction) async {
-      await _ensureNoDependents(transaction, moduleId);
-      final count = await _countRecords(transaction, moduleId);
-      if (count != 0) {
-        throw const ExtensionStoreException(
-          'DATA_PRESERVED',
-          'This extension has local records. Disable it to preserve its data; export and review the records before removal.',
-        );
-      }
-      final deleted = await transaction.delete(
-        _extensionsTable,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-      if (deleted == 0) throw StateError('Unknown extension: $moduleId');
-    });
-  }
-
-  Future<LocalExtensionRemovalImpact> previewExtensionRemoval(
-    String moduleId,
-  ) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
-    return _database.transaction((transaction) async {
-      final rows = await transaction.query(
-        _extensionsTable,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-        limit: 1,
-      );
-      if (rows.isEmpty) throw StateError('Unknown extension: $moduleId');
-      final extension = LocalExtension.fromRow(rows.single);
-      final all = await transaction.query(
-        _extensionsTable,
-        columns: const ['module_id', 'dependencies_json'],
-      );
-      final dependents =
-          all
-              .where(
-                (row) => _decodeDependencies(
-                  row['dependencies_json']! as String,
-                ).containsKey(moduleId),
-              )
-              .map((row) => row['module_id']! as String)
-              .toList()
-            ..sort();
-      Future<int> count(String table) async =>
-          (await transaction.rawQuery(
-                'SELECT COUNT(*) FROM $table WHERE module_id = ?',
-                [moduleId],
-              )).single.values.single
-              as int;
-      return LocalExtensionRemovalImpact(
-        moduleId: moduleId,
-        version: extension.version,
-        state: extension.state,
-        recordCount: await _countRecords(transaction, moduleId),
-        schemaHistoryCount: await count(_schemaMigrationHistoryTable),
-        recoveryPointCount: await count(_updateRecoveryTable),
-        releasedVersionCount: await count(_extensionVersionsTable),
-        dependentModuleIds: List.unmodifiable(dependents),
-      );
-    });
-  }
-
-  /// Destructively purges business records only after an explicit confirmation.
-  /// The caller must first create and verify a complete workspace archive.
-  Future<int> purgeExtensionRecords(
-    String moduleId, {
-    required bool confirmed,
-    required Directory verifiedArchive,
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
-    if (!confirmed) {
-      throw const ExtensionStoreException(
-        'PURGE_CONFIRMATION_REQUIRED',
-        'Explicit confirmation is required to purge local application records.',
-      );
-    }
-    // A caller supplied count or confirmation is not proof of protection.
-    // Validate the archive manifest and compare the actual backed-up record
-    // rows with the live rows before entering the destructive transaction.
-    await LocalWorkspaceBackupService(
-      factory: _factory,
-    ).verify(verifiedArchive);
-    final archivedDatabase = await _factory.openDatabase(
-      p.join(verifiedArchive.path, 'data', 'ventio_extensions.sqlite3'),
-      options: OpenDatabaseOptions(readOnly: true, singleInstance: false),
-    );
-    late final List<Map<String, Object?>> archivedRecords;
-    try {
-      archivedRecords = await archivedDatabase.query(
-        _recordsTable,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-        orderBy: 'record_id',
-      );
-    } finally {
-      await archivedDatabase.close();
-    }
-    return _runLocalWriteTransaction((transaction) async {
-      await LocalWorkspaceBackupService(
-        factory: _factory,
-      ).verify(verifiedArchive);
-      final rows = await transaction.query(
-        _extensionsTable,
-        columns: const ['state'],
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-        limit: 1,
-      );
-      if (rows.isEmpty) throw StateError('Unknown extension: $moduleId');
-      if (rows.single['state'] == ExtensionState.active.databaseValue) {
-        throw const ExtensionStoreException(
-          'DISABLE_BEFORE_PURGE',
-          'Disable the application before purging its local records.',
-        );
-      }
-      await _ensureNoDependents(transaction, moduleId);
-      final liveRecords = await transaction.query(
-        _recordsTable,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-        orderBy: 'record_id',
-      );
-      final count = liveRecords.length;
-      if (canonicalJson(liveRecords) != canonicalJson(archivedRecords)) {
-        throw const ExtensionStoreException(
-          'REMOVAL_IMPACT_CHANGED',
-          'Application record content differs from the verified archive.',
-        );
-      }
-      await transaction.delete(
-        _recordsTable,
-        where: 'module_id = ?',
-        whereArgs: [moduleId],
-      );
-      return count;
-    });
-  }
-
-  /// Resolve declared defaults for a new generated form without persisting them.
   Map<String, dynamic> defaultValuesForNewRecord(DocTypeDefinition definition) {
     _ensureOpen();
     _requireLocalPermission('platform.extensions.read');
@@ -4990,2294 +4018,110 @@ class LocalExtensionStore {
     };
   }
 
-  Future<LocalExtensionRecord> createRecord({
+  Future<void> _ensureNoReferencingRecords(
+    Transaction transaction, {
     required String moduleId,
     required String docTypeName,
-    required RecordScope scope,
-    required Map<String, dynamic> values,
     required String recordId,
-    Iterable<String>? readableFields,
-    Iterable<String>? writableFields,
-    Iterable<String>? creatableFields,
+    required RecordScope scope,
   }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.records.create');
-    scope.validate();
-    return _runLocalWriteTransaction((transaction) async {
-      final metadata = await _loadActiveDocType(
-        transaction,
-        moduleId,
-        docTypeName,
+    final definitions = await transaction.query(
+      _docTypesTable,
+      columns: const ['doctype_name', 'metadata_json'],
+      where: 'module_id=?',
+      whereArgs: [moduleId],
+    );
+    for (final row in definitions) {
+      final definition = DocTypeDefinition.fromJson(
+        _decodeMap(row['metadata_json']),
       );
-      final definition = DocTypeDefinition.fromJson(metadata);
-      _requireOperation(definition, 'create');
-      final creationTime = _clock();
-      var storedValues = definition.applyDefaults(values, now: creationTime);
-      if (enforceLocalIdentity) {
-        storedValues = _assignChildRowIdentities(definition, storedValues);
-      }
-      if (definition.fields.any(
+      if (!definition.allFields.any(
         (field) =>
-            field.readOnly &&
-            field.calculation == null &&
-            values.containsKey(field.name) &&
-            values[field.name] != field.resolveDefault(now: creationTime),
+            field.type == 'reference' && field.referenceTo == docTypeName,
       )) {
-        throw const ExtensionStoreException(
-          'READ_ONLY_FIELD',
-          'A read-only field cannot be set by a record creator.',
-        );
+        continue;
       }
-      final namingSeries = definition.namingSeries;
-      if (namingSeries != null) {
-        storedValues[namingSeries.field] = enforceLocalIdentity
-            ? await _allocateNumber(
-                transaction,
-                series: namingSeries,
-                moduleId: moduleId,
-                docTypeName: docTypeName,
-                scope: scope,
-                at: creationTime,
-              )
-            : namingSeries.provisionalName(recordId);
-      }
-      _validatePayload(definition, storedValues);
-      await _validateReferences(transaction, definition, storedValues, scope);
-      await _validateHierarchyCandidate(
-        transaction,
-        definition,
-        recordId: recordId,
-        scope: scope,
-        values: storedValues,
-      );
-      await _validateUniqueConstraints(
-        transaction,
-        definition,
-        storedValues,
-        scope,
-      );
-      final knownFields = definition.fields.map((field) => field.name).toSet();
-      final readMask = readableFields == null
-          ? null
-          : Set<String>.of(readableFields);
-      final writeMask = writableFields == null
-          ? null
-          : Set<String>.of(writableFields);
-      final createMask = creatableFields == null
-          ? null
-          : Set<String>.of(creatableFields);
-      if ((readMask != null && !knownFields.containsAll(readMask)) ||
-          (writeMask != null && !knownFields.containsAll(writeMask)) ||
-          (createMask != null && !knownFields.containsAll(createMask))) {
-        throw const FormatException('Host field permission mask is invalid.');
-      }
-      if (readMask != null) {
-        storedValues.removeWhere(
-          (field, _) =>
-              !readMask.contains(field) &&
-              !(enforceLocalIdentity && field == namingSeries?.field),
-        );
-      }
-      final now = _now();
-      await transaction.insert(_recordsTable, {
-        'record_id': recordId,
-        'module_id': moduleId,
-        'doctype_name': docTypeName,
-        'organization_id': scope.organizationId,
-        'company_id': scope.companyId,
-        'branch_id': scope.branchId,
-        'data_json': canonicalJson(storedValues),
-        'schema_version': definition.schemaVersion,
-        'revision': 1,
-        'document_status': 0,
-        'is_deleted': 0,
-        'sync_state': 'LOCAL_ONLY',
-        'readable_fields_json': readMask == null
-            ? null
-            : canonicalJson(readMask.toList()..sort()),
-        'writable_fields_json': writeMask == null
-            ? null
-            : canonicalJson(writeMask.toList()..sort()),
-        'creatable_fields_json': createMask == null
-            ? null
-            : canonicalJson(createMask.toList()..sort()),
-        'created_at_utc': now,
-        'updated_at_utc': now,
-      }, conflictAlgorithm: ConflictAlgorithm.abort);
-      return LocalExtensionRecord(
-        recordId: recordId,
-        moduleId: moduleId,
-        docTypeName: docTypeName,
-        scope: scope,
-        schemaVersion: definition.schemaVersion,
-        revision: 1,
-        values: Map.unmodifiable(
-          jsonDecode(canonicalJson(storedValues)) as Map<String, dynamic>,
-        ),
-        updatedAtUtc: DateTime.parse(now),
-        readableFields: readMask,
-        writableFields: writeMask,
-        creatableFields: createMask,
-      );
-    });
-  }
-
-  Future<LocalExtensionRecord> updateRecord({
-    required String moduleId,
-    required String docTypeName,
-    required String recordId,
-    required RecordScope scope,
-    required int expectedRevision,
-    required Map<String, dynamic> values,
-    Iterable<String>? readableFields,
-    Iterable<String>? writableFields,
-    Iterable<String>? creatableFields,
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.records.update');
-    scope.validate();
-    if (expectedRevision < 1) throw ArgumentError.value(expectedRevision);
-    return _runLocalWriteTransaction((transaction) async {
-      final definition = DocTypeDefinition.fromJson(
-        await _loadActiveDocType(transaction, moduleId, docTypeName),
-      );
-      _requireOperation(definition, 'update');
-      final rows = await transaction.query(
+      final records = await transaction.query(
         _recordsTable,
-        where: '''record_id = ? AND module_id = ? AND doctype_name = ?
-          AND organization_id = ? AND company_id = ?
-          AND branch_id = ? AND is_deleted = 0''',
-        whereArgs: [
-          recordId,
-          moduleId,
-          docTypeName,
-          scope.organizationId,
-          scope.companyId,
-          scope.branchId,
-        ],
-        limit: 1,
-      );
-      if (rows.isEmpty) {
-        throw StateError('Record is not available in this scope.');
-      }
-      final current = LocalExtensionRecord.fromRow(rows.single);
-      if (current.pendingCommandId != null) {
-        throw const ExtensionStoreException(
-          'RECORD_COMMAND_PENDING',
-          'Wait for the current Host command to resolve before editing this record again.',
-        );
-      }
-      if (current.documentStatus != 0) {
-        throw const ExtensionStoreException(
-          'DOCUMENT_NOT_DRAFT',
-          'Only draft documents can be edited.',
-        );
-      }
-      if (current.authorityState == 'CONFLICT' &&
-          (current.conflictValues == null ||
-              current.conflictRevision == null ||
-              current.conflictRevision != current.hostRevision)) {
-        throw const ExtensionStoreException(
-          'CONFLICT_SNAPSHOT_REQUIRED',
-          'Fetch the latest Host version before editing a conflicted record.',
-        );
-      }
-      if (current.revision != expectedRevision) {
-        throw ExtensionStoreException(
-          'REVISION_CONFLICT',
-          'The record is at revision ${current.revision}; reload before saving.',
-        );
-      }
-      if (enforceLocalIdentity) {
-        values = _assignChildRowIdentities(
-          definition,
-          values,
-          existingValues: current.values,
-        );
-      }
-      if (definition.fields.any(
-        (field) =>
-            field.readOnly &&
-            field.calculation == null &&
-            values.containsKey(field.name) &&
-            values[field.name] != current.values[field.name],
-      )) {
-        throw const ExtensionStoreException(
-          'READ_ONLY_FIELD',
-          'A read-only field cannot be changed after record creation.',
-        );
-      }
-      final effectiveReadMask = readableFields == null
-          ? current.readableFields
-          : Set<String>.of(readableFields);
-      final effectiveWriteMask = writableFields == null
-          ? current.writableFields
-          : Set<String>.of(writableFields);
-      final effectiveCreateMask = creatableFields == null
-          ? current.creatableFields
-          : Set<String>.of(creatableFields);
-      if (effectiveWriteMask != null) {
-        if (values.keys.any((field) => !effectiveWriteMask.contains(field))) {
-          throw const ExtensionStoreException(
-            'PERMISSION_DENIED',
-            'This record contains fields that the current Host policy does not allow you to change.',
-          );
-        }
-      }
-      _validatePayload(definition, values, partial: true);
-      final mergedValues = Map<String, dynamic>.of(current.values)
-        ..addAll(values);
-      final completeCandidate = definition.calculateValues(
-        mergedValues,
-        applyDefaults: false,
-      );
-      // Cross-field rules must see the full persisted record before a read
-      // mask removes values the caller is not allowed to inspect.
-      _validatePayload(definition, completeCandidate, partial: true);
-      await _validateHierarchyCandidate(
-        transaction,
-        definition,
-        recordId: recordId,
-        scope: scope,
-        values: completeCandidate,
-      );
-      if (effectiveReadMask case final readMask?) {
-        mergedValues.removeWhere((field, _) => !readMask.contains(field));
-      }
-      final calculatedValues = definition.calculateValues(
-        mergedValues,
-        applyDefaults: false,
-      );
-      _validatePayload(definition, calculatedValues, partial: true);
-      await _validateReferences(transaction, definition, values, scope);
-      await _validateUniqueConstraints(
-        transaction,
-        definition,
-        calculatedValues,
-        scope,
-        excludingRecordId: recordId,
-      );
-      final nextRevision = current.revision + 1;
-      final now = _now();
-      final changed = await transaction.update(
-        _recordsTable,
-        {
-          'data_json': canonicalJson(calculatedValues),
-          'schema_version': definition.schemaVersion,
-          'revision': nextRevision,
-          'pending_command_id': null,
-          'authority_state': 'LOCAL_ONLY',
-          'conflict_revision': null,
-          'conflict_data_json': null,
-          if (effectiveReadMask != null)
-            'readable_fields_json': canonicalJson(
-              effectiveReadMask.toList()..sort(),
-            ),
-          if (effectiveWriteMask != null)
-            'writable_fields_json': canonicalJson(
-              effectiveWriteMask.toList()..sort(),
-            ),
-          if (effectiveCreateMask != null)
-            'creatable_fields_json': canonicalJson(
-              effectiveCreateMask.toList()..sort(),
-            ),
-          'updated_at_utc': now,
-        },
-        where: '''record_id = ? AND organization_id = ? AND company_id = ?
-          AND branch_id = ? AND revision = ?''',
-        whereArgs: [
-          recordId,
-          scope.organizationId,
-          scope.companyId,
-          scope.branchId,
-          expectedRevision,
-        ],
-      );
-      if (changed != 1) {
-        throw const ExtensionStoreException(
-          'REVISION_CONFLICT',
-          'The record changed while it was being saved.',
-        );
-      }
-      return LocalExtensionRecord(
-        recordId: recordId,
-        moduleId: current.moduleId,
-        docTypeName: current.docTypeName,
-        scope: scope,
-        schemaVersion: definition.schemaVersion,
-        revision: nextRevision,
-        values: Map.unmodifiable(
-          jsonDecode(canonicalJson(calculatedValues)) as Map<String, dynamic>,
-        ),
-        updatedAtUtc: DateTime.parse(now),
-        hostRevision: current.hostRevision,
-        authorityState: 'LOCAL_ONLY',
-        readableFields: effectiveReadMask,
-        writableFields: effectiveWriteMask,
-        creatableFields: effectiveCreateMask,
-      );
-    });
-  }
-
-  Future<void> markRecordPending({
-    required String recordId,
-    required RecordScope scope,
-    required String commandId,
-    String operation = 'update',
-  }) async {
-    _ensureOpen();
-    _requireHostOperationsEnabled();
-    scope.validate();
-    if (commandId.isEmpty || commandId.length > 80) {
-      throw ArgumentError.value(commandId, 'commandId');
-    }
-    if (operation != 'create' &&
-        operation != 'update' &&
-        operation != 'delete') {
-      throw ArgumentError.value(operation, 'operation');
-    }
-    final changed = await _database.update(
-      _recordsTable,
-      {
-        'pending_command_id': commandId,
-        'authority_state': 'PENDING',
-        if (operation == 'delete') 'is_deleted': 1,
-      },
-      where: '''record_id = ? AND organization_id = ? AND company_id = ?
-        AND branch_id = ? AND (pending_command_id IS NULL OR pending_command_id = ?)''',
-      whereArgs: [
-        recordId,
-        scope.organizationId,
-        scope.companyId,
-        scope.branchId,
-        commandId,
-      ],
-    );
-    if (changed != 1) {
-      throw const ExtensionStoreException(
-        'RECORD_SYNC_STATE_CHANGED',
-        'The local record changed before its pending Host command was recorded.',
-      );
-    }
-  }
-
-  /// Persists the offline copy for a governed Amend command and marks its
-  /// cancelled source pending in the same SQLite transaction. The copy uses
-  /// the command ID as its provisional record ID, matching the Host receipt.
-  Future<LocalExtensionRecord> createAmendmentDraft({
-    required String moduleId,
-    required String docTypeName,
-    required String sourceRecordId,
-    required RecordScope scope,
-    required int expectedSourceRevision,
-    required String commandId,
-    required String linkField,
-  }) async {
-    _ensureOpen();
-    _requireHostOperationsEnabled();
-    scope.validate();
-    if (expectedSourceRevision < 1 ||
-        commandId.isEmpty ||
-        commandId.length > 80) {
-      throw ArgumentError('Amendment revision and command ID are required.');
-    }
-    return _runLocalWriteTransaction((transaction) async {
-      final definition = DocTypeDefinition.fromJson(
-        await _loadActiveDocType(transaction, moduleId, docTypeName),
-      );
-      _requireOperation(definition, 'create');
-      final link = definition.fields.where((field) => field.name == linkField);
-      if (link.length != 1 ||
-          link.single.type != 'reference' ||
-          link.single.referenceTo != docTypeName ||
-          !link.single.readOnly ||
-          link.single.required) {
-        throw const ExtensionStoreException(
-          'INVALID_AMENDMENT_FIELD',
-          'Amendment requires an optional read-only self-reference field.',
-        );
-      }
-      final sourceRows = await transaction.query(
-        _recordsTable,
-        where: '''record_id = ? AND module_id = ? AND doctype_name = ?
-          AND organization_id = ? AND company_id = ? AND branch_id = ?
-          AND is_deleted = 0''',
-        whereArgs: [
-          sourceRecordId,
-          moduleId,
-          docTypeName,
-          scope.organizationId,
-          scope.companyId,
-          scope.branchId,
-        ],
-        limit: 1,
-      );
-      if (sourceRows.isEmpty) {
-        throw const ExtensionStoreException(
-          'AMENDMENT_SOURCE_UNAVAILABLE',
-          'The cancelled source is not available in this scope.',
-        );
-      }
-      final source = LocalExtensionRecord.fromRow(sourceRows.single);
-      if (source.hostRevision != expectedSourceRevision ||
-          source.documentStatus != 2) {
-        throw const ExtensionStoreException(
-          'AMENDMENT_SOURCE_CHANGED',
-          'Amend requires the current Host-accepted cancelled revision.',
-        );
-      }
-
-      final existingCopy = await transaction.query(
-        _recordsTable,
-        where: '''record_id = ? AND module_id = ? AND doctype_name = ?
-          AND organization_id = ? AND company_id = ? AND branch_id = ?''',
-        whereArgs: [
-          commandId,
-          moduleId,
-          docTypeName,
-          scope.organizationId,
-          scope.companyId,
-          scope.branchId,
-        ],
-        limit: 1,
-      );
-      if (existingCopy.isNotEmpty) {
-        final copy = LocalExtensionRecord.fromRow(existingCopy.single);
-        final linkMatches = copy.values[linkField] == sourceRecordId;
-        final commandMatches = copy.pendingCommandId == commandId;
-        final terminalState = {
-          'HOST_ACCEPTED',
-          'REJECTED',
-          'CONFLICT',
-        }.contains(copy.authorityState);
-        final followUpCommandPending =
-            copy.authorityState == 'PENDING' && copy.pendingCommandId != null;
-        if (!linkMatches ||
-            (!commandMatches && !terminalState && !followUpCommandPending)) {
-          throw ExtensionStoreException(
-            'AMENDMENT_COPY_MISMATCH',
-            'The provisional amendment copy no longer matches its link or '
-                'pending command (linkMatches=$linkMatches, '
-                'commandMatches=$commandMatches, '
-                'authorityState=${copy.authorityState}).',
-          );
-        }
-        return copy;
-      }
-
-      final candidateRows = await transaction.query(
-        _recordsTable,
-        where: '''module_id = ? AND doctype_name = ? AND organization_id = ?
-          AND company_id = ? AND branch_id = ? AND is_deleted = 0''',
+        columns: const ['data_json'],
+        where: '''module_id=? AND doctype_name=? AND organization_id=?
+          AND company_id=? AND branch_id=? AND is_deleted=0''',
         whereArgs: [
           moduleId,
-          docTypeName,
+          definition.name,
           scope.organizationId,
           scope.companyId,
           scope.branchId,
         ],
       );
-      for (final row in candidateRows) {
-        if (row['document_status'] == 2) continue;
-        final data = jsonDecode(row['data_json']! as String);
-        if (data is Map && data[linkField] == sourceRecordId) {
-          throw const ExtensionStoreException(
-            'AMENDMENT_ALREADY_ACTIVE',
-            'An active local amendment already exists for this source.',
-          );
-        }
-      }
-      if ((source.pendingCommandId != null &&
-              source.pendingCommandId != commandId) ||
-          (source.authorityState != 'HOST_ACCEPTED' &&
-              !(source.authorityState == 'PENDING' &&
-                  source.pendingCommandId == commandId) &&
-              !(source.pendingCommandId == null &&
-                  {'REJECTED', 'CONFLICT'}.contains(source.authorityState)))) {
-        throw const ExtensionStoreException(
-          'RECORD_COMMAND_PENDING',
-          'Resolve the source record command before amending it.',
-        );
-      }
-
-      final namingSeries = definition.namingSeries;
-      final amendedValues = Map<String, dynamic>.of(source.values)
-        ..remove(namingSeries?.field)
-        ..[linkField] = sourceRecordId;
-      final storedValues = definition.applyDefaults(
-        amendedValues,
-        now: _clock(),
-      );
-      if (namingSeries != null) {
-        storedValues[namingSeries.field] = namingSeries.provisionalName(
-          commandId,
-        );
-      }
-      _validatePayload(definition, storedValues);
-      await _validateReferences(transaction, definition, storedValues, scope);
-      if (source.readableFields case final readMask?) {
-        storedValues.removeWhere(
-          (field, _) => field != linkField && !readMask.contains(field),
-        );
-      }
-      final now = _now();
-      await transaction.insert(_recordsTable, {
-        'record_id': commandId,
-        'module_id': moduleId,
-        'doctype_name': docTypeName,
-        'organization_id': scope.organizationId,
-        'company_id': scope.companyId,
-        'branch_id': scope.branchId,
-        'data_json': canonicalJson(storedValues),
-        'schema_version': definition.schemaVersion,
-        'revision': 1,
-        'document_status': 0,
-        'is_deleted': 0,
-        'sync_state': 'LOCAL_ONLY',
-        'pending_command_id': commandId,
-        'authority_state': 'PENDING',
-        'readable_fields_json': source.readableFields == null
-            ? null
-            : canonicalJson(source.readableFields!.toList()..sort()),
-        'writable_fields_json': source.writableFields == null
-            ? null
-            : canonicalJson(source.writableFields!.toList()..sort()),
-        'creatable_fields_json': source.creatableFields == null
-            ? null
-            : canonicalJson(source.creatableFields!.toList()..sort()),
-        'created_at_utc': now,
-        'updated_at_utc': now,
-      }, conflictAlgorithm: ConflictAlgorithm.abort);
-      final changed = await transaction.update(
-        _recordsTable,
-        {'pending_command_id': commandId, 'authority_state': 'PENDING'},
-        where: '''record_id = ? AND organization_id = ? AND company_id = ?
-          AND branch_id = ? AND revision = ?
-          AND (pending_command_id IS NULL OR pending_command_id = ?)''',
-        whereArgs: [
-          sourceRecordId,
-          scope.organizationId,
-          scope.companyId,
-          scope.branchId,
-          source.revision,
-          commandId,
-        ],
-      );
-      if (changed != 1) {
-        throw const ExtensionStoreException(
-          'RECORD_SYNC_STATE_CHANGED',
-          'The source changed while its amendment was being saved.',
-        );
-      }
-      return LocalExtensionRecord(
-        recordId: commandId,
-        moduleId: moduleId,
-        docTypeName: docTypeName,
-        scope: scope,
-        schemaVersion: definition.schemaVersion,
-        revision: 1,
-        values: Map.unmodifiable(storedValues),
-        updatedAtUtc: DateTime.parse(now),
-        pendingCommandId: commandId,
-        authorityState: 'PENDING',
-        readableFields: source.readableFields,
-        writableFields: source.writableFields,
-        creatableFields: source.creatableFields,
-      );
-    });
-  }
-
-  Future<void> deleteLocalRecord({
-    required String moduleId,
-    required String docTypeName,
-    required String recordId,
-    required RecordScope scope,
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.records.delete');
-    scope.validate();
-    await _runLocalWriteTransaction((transaction) async {
-      final definition = DocTypeDefinition.fromJson(
-        await _loadActiveDocType(transaction, moduleId, docTypeName),
-      );
-      _requireOperation(definition, 'delete');
-      await _applyRelationshipDeletePolicies(
-        transaction,
-        moduleId: moduleId,
-        docTypeName: docTypeName,
-        recordId: recordId,
-        scope: scope,
-      );
-      await _ensureNoReferencingRecords(
-        transaction,
-        moduleId: moduleId,
-        docTypeName: docTypeName,
-        recordId: recordId,
-        scope: scope,
-      );
-      final namingSeries = definition.namingSeries;
-      if (namingSeries?.gapPolicy == 'reuse_latest') {
-        final rows = await transaction.query(
-          _recordsTable,
-          columns: const ['data_json', 'created_at_utc'],
-          where: '''record_id = ? AND module_id = ? AND doctype_name = ?
-            AND organization_id = ? AND company_id = ? AND branch_id = ?
-            AND is_deleted = 0''',
-          whereArgs: [
-            recordId,
-            moduleId,
-            docTypeName,
-            scope.organizationId,
-            scope.companyId,
-            scope.branchId,
-          ],
-          limit: 1,
-        );
-        if (rows.isNotEmpty) {
-          await _reclaimLatestDeletedNumber(
-            transaction,
-            series: namingSeries!,
-            moduleId: moduleId,
-            docTypeName: docTypeName,
-            scope: scope,
-            deletedRow: rows.single,
-            recordId: recordId,
-          );
-        }
-      }
-      final changed = await transaction.update(
-        _recordsTable,
-        {'is_deleted': 1, 'updated_at_utc': _now()},
-        where: '''record_id = ? AND module_id = ? AND doctype_name = ?
-          AND organization_id = ? AND company_id = ? AND branch_id = ?
-          AND host_revision IS NULL AND pending_command_id IS NULL
-          AND is_deleted = 0''',
-        whereArgs: [
-          recordId,
-          moduleId,
-          docTypeName,
-          scope.organizationId,
-          scope.companyId,
-          scope.branchId,
-        ],
-      );
-      if (changed != 1) {
-        throw const ExtensionStoreException(
-          'RECORD_SYNC_STATE_CHANGED',
-          'Only an unshared local record with no pending command can be removed locally.',
-        );
-      }
-    });
-  }
-
-  Future<void> applyHostReceipt({
-    required String recordId,
-    required RecordScope scope,
-    required String commandId,
-    required CommandReceipt receipt,
-    String operation = 'update',
-    int? documentStatus,
-    Map<String, dynamic> valueUpdates = const {},
-  }) async {
-    _ensureOpen();
-    _requireHostOperationsEnabled();
-    scope.validate();
-    if (receipt.commandId != commandId) {
-      throw const FormatException('Host receipt command ID mismatch.');
-    }
-    if (documentStatus != null && (documentStatus < 0 || documentStatus > 2)) {
-      throw const FormatException('Host document status is invalid.');
-    }
-    final rows = await _database.query(
-      _recordsTable,
-      where: '''record_id = ? AND organization_id = ? AND company_id = ?
-        AND branch_id = ?''',
-      whereArgs: [
-        recordId,
-        scope.organizationId,
-        scope.companyId,
-        scope.branchId,
-      ],
-      limit: 1,
-    );
-    if (rows.isEmpty) return;
-    final current = LocalExtensionRecord.fromRow(rows.single);
-    if (receipt.status == 'ACCEPTED') {
-      final hostRevision = receipt.hostRevision;
-      if (hostRevision == null || hostRevision < 1) {
-        throw const FormatException('Accepted Host receipt has no revision.');
-      }
-      if (current.hostRevision != null &&
-          hostRevision < current.hostRevision!) {
-        return;
-      }
-      final hasNewerPending =
-          current.pendingCommandId != null &&
-          current.pendingCommandId != commandId;
-      final authorizedUpdates = Map<String, dynamic>.of(valueUpdates)
-        ..removeWhere(
-          (field, _) =>
-              current.readableFields != null &&
-              !current.readableFields!.contains(field),
-        );
-      final mergedValues = Map<String, dynamic>.of(current.values)
-        ..addAll(authorizedUpdates);
-      await _database.update(
-        _recordsTable,
-        {
-          'host_revision': hostRevision,
-          if (!hasNewerPending) 'pending_command_id': null,
-          'authority_state': hasNewerPending ? 'PENDING' : 'HOST_ACCEPTED',
-          if (!hasNewerPending) 'is_deleted': operation == 'delete' ? 1 : 0,
-          if (!hasNewerPending && documentStatus != null)
-            'document_status': documentStatus,
-          if (!hasNewerPending && authorizedUpdates.isNotEmpty)
-            'data_json': canonicalJson(mergedValues),
-        },
-        where: '''record_id = ? AND organization_id = ? AND company_id = ?
-          AND branch_id = ?''',
-        whereArgs: [
-          recordId,
-          scope.organizationId,
-          scope.companyId,
-          scope.branchId,
-        ],
-      );
-      return;
-    }
-    if (receipt.status != 'CONFLICT' && receipt.status != 'REJECTED') return;
-    if (current.pendingCommandId != null &&
-        current.pendingCommandId != commandId) {
-      return;
-    }
-    final hostRevision = receipt.status == 'CONFLICT'
-        ? receipt.currentRevision
-        : null;
-    await _database.update(
-      _recordsTable,
-      {
-        'pending_command_id': null,
-        'authority_state': receipt.status,
-        'is_deleted': 0,
-        'conflict_revision': null,
-        'conflict_data_json': null,
-        if (hostRevision != null && hostRevision > 0 && operation != 'amend')
-          'host_revision': hostRevision,
-      },
-      where: '''record_id = ? AND organization_id = ? AND company_id = ?
-        AND branch_id = ?''',
-      whereArgs: [
-        recordId,
-        scope.organizationId,
-        scope.companyId,
-        scope.branchId,
-      ],
-    );
-  }
-
-  /// Applies a fresh Host field policy to every cached record in the exact
-  /// local scope and removes values that this principal may no longer read.
-  Future<void> applyHostFieldPermissions({
-    required String moduleId,
-    required String docTypeName,
-    required RecordScope scope,
-    required Iterable<String> readableFields,
-    required Iterable<String> writableFields,
-    required Iterable<String> creatableFields,
-    HostConnectionProfile? profile,
-  }) async {
-    _ensureOpen();
-    _requireHostOperationsEnabled();
-    scope.validate();
-    final readable = Set<String>.of(readableFields);
-    final writable = Set<String>.of(writableFields);
-    final creatable = Set<String>.of(creatableFields);
-    await _runLocalWriteTransaction((transaction) async {
-      final definition = DocTypeDefinition.fromJson(
-        await _loadActiveDocType(transaction, moduleId, docTypeName),
-      );
-      final knownFields = definition.fields.map((field) => field.name).toSet();
-      if (!knownFields.containsAll(readable) ||
-          !knownFields.containsAll(writable) ||
-          !knownFields.containsAll(creatable)) {
-        throw const FormatException('Host field permission mask is invalid.');
-      }
-      final rows = await transaction.query(
-        _recordsTable,
-        where: '''module_id = ? AND doctype_name = ? AND organization_id = ?
-          AND company_id = ? AND branch_id = ?''',
-        whereArgs: [
-          moduleId,
-          docTypeName,
-          scope.organizationId,
-          scope.companyId,
-          scope.branchId,
-        ],
-      );
-      final readJson = canonicalJson(readable.toList()..sort());
-      final writeJson = canonicalJson(writable.toList()..sort());
-      final createJson = canonicalJson(creatable.toList()..sort());
-      if (profile != null) {
-        if (profile.tenantId != scope.organizationId ||
-            profile.companyId != scope.companyId ||
-            profile.branchId != scope.branchId) {
-          throw const FormatException(
-            'Host field policy profile does not match the record scope.',
-          );
-        }
-        await transaction.insert(_hostFieldPermissionsTable, {
-          'endpoint': profile.endpoint,
-          'tenant_id': profile.tenantId,
-          'company_id': profile.companyId,
-          'branch_id': profile.branchId,
-          'actor_id': profile.actorId ?? '',
-          'device_id': profile.deviceId ?? '',
-          'module_id': moduleId,
-          'doctype_name': docTypeName,
-          'readable_fields_json': readJson,
-          'writable_fields_json': writeJson,
-          'creatable_fields_json': createJson,
-          'updated_at_utc': _now(),
-        }, conflictAlgorithm: ConflictAlgorithm.replace);
-      }
-      for (final row in rows) {
-        final record = LocalExtensionRecord.fromRow(row);
-        final visibleValues = Map<String, dynamic>.of(record.values)
-          ..removeWhere((field, _) => !readable.contains(field));
-        Map<String, dynamic>? visibleConflict;
-        if (record.conflictValues != null) {
-          visibleConflict = Map<String, dynamic>.of(record.conflictValues!)
-            ..removeWhere((field, _) => !readable.contains(field));
-        }
-        await transaction.update(
-          _recordsTable,
-          {
-            'data_json': canonicalJson(visibleValues),
-            'conflict_data_json': visibleConflict == null
-                ? null
-                : canonicalJson(visibleConflict),
-            'readable_fields_json': readJson,
-            'writable_fields_json': writeJson,
-            'creatable_fields_json': createJson,
-          },
-          where:
-              'record_id = ? AND organization_id = ? AND company_id = ? AND branch_id = ?',
-          whereArgs: [
-            record.recordId,
-            scope.organizationId,
-            scope.companyId,
-            scope.branchId,
-          ],
-        );
-      }
-    });
-  }
-
-  Future<void> applyHostRecord({
-    required String moduleId,
-    required String docTypeName,
-    required RecordScope scope,
-    required String recordId,
-    required int revision,
-    required Map<String, dynamic> values,
-    required DateTime updatedAtUtc,
-    Iterable<String>? readableFields,
-    Iterable<String>? writableFields,
-    Iterable<String>? creatableFields,
-  }) async {
-    _ensureOpen();
-    _requireHostOperationsEnabled();
-    scope.validate();
-    if (recordId.trim().isEmpty || revision < 1) {
-      throw const FormatException('Invalid Host record identity.');
-    }
-    await _runLocalWriteTransaction((transaction) async {
-      final definition = DocTypeDefinition.fromJson(
-        await _loadActiveDocType(transaction, moduleId, docTypeName),
-      );
-      _requireOperation(definition, 'read');
-      _validatePayload(definition, values, partial: true);
-      final knownFields = definition.fields.map((field) => field.name).toSet();
-      final readMask = readableFields == null
-          ? null
-          : Set<String>.of(readableFields);
-      final writeMask = writableFields == null
-          ? null
-          : Set<String>.of(writableFields);
-      final createMask = creatableFields == null
-          ? null
-          : Set<String>.of(creatableFields);
-      if (definition.fields.any(
-            (field) =>
-                field.readPermission != null || field.writePermission != null,
-          ) &&
-          (readMask == null || writeMask == null || createMask == null)) {
-        throw const FormatException(
-          'Host field permission masks are required for a protected DocType.',
-        );
-      }
-      if ((readMask != null && !knownFields.containsAll(readMask)) ||
-          (writeMask != null && !knownFields.containsAll(writeMask)) ||
-          (createMask != null && !knownFields.containsAll(createMask)) ||
-          (readMask != null && !readMask.containsAll(values.keys))) {
-        throw const FormatException('Host field permission mask is invalid.');
-      }
-      final readJson = readMask == null
-          ? null
-          : canonicalJson(readMask.toList()..sort());
-      final writeJson = writeMask == null
-          ? null
-          : canonicalJson(writeMask.toList()..sort());
-      final createJson = createMask == null
-          ? null
-          : canonicalJson(createMask.toList()..sort());
-      final where = '''record_id = ? AND module_id = ? AND doctype_name = ?
-        AND organization_id = ? AND company_id = ? AND branch_id = ?''';
-      final whereArgs = [
-        recordId,
-        moduleId,
-        docTypeName,
-        scope.organizationId,
-        scope.companyId,
-        scope.branchId,
-      ];
-      final rows = await transaction.query(
-        _recordsTable,
-        where: where,
-        whereArgs: whereArgs,
-        limit: 1,
-      );
-      if (rows.isNotEmpty) {
-        final current = LocalExtensionRecord.fromRow(rows.single);
-        if (current.authorityState == 'CONFLICT') {
-          if (revision >= (current.conflictRevision ?? 0) &&
-              revision >= (current.hostRevision ?? 0)) {
-            await transaction.update(
-              _recordsTable,
-              {
-                'conflict_revision': revision,
-                'conflict_data_json': canonicalJson(values),
-                'host_revision': revision,
-                'readable_fields_json': readJson,
-                'writable_fields_json': writeJson,
-                'creatable_fields_json': createJson,
-              },
-              where: where,
-              whereArgs: whereArgs,
+      if (records.any((candidate) {
+        final data = _decodeConstraintRecord(candidate['data_json']);
+        return definition
+            .referencesIn(data)
+            .any(
+              (reference) =>
+                  reference.targetDocType == docTypeName &&
+                  reference.recordId == recordId,
             );
-          }
-          return;
-        }
-        if (current.pendingCommandId != null ||
-            current.authorityState == 'REJECTED' ||
-            (current.hostRevision != null &&
-                current.hostRevision! > revision) ||
-            (current.authorityState == 'LOCAL_ONLY' &&
-                current.hostRevision != null &&
-                current.revision > revision)) {
-          return;
-        }
-        await transaction.update(
-          _recordsTable,
-          {
-            'data_json': canonicalJson(values),
-            'schema_version': definition.schemaVersion,
-            'revision': revision,
-            'host_revision': revision,
-            'pending_command_id': null,
-            'authority_state': 'HOST_ACCEPTED',
-            'conflict_revision': null,
-            'conflict_data_json': null,
-            'readable_fields_json': readJson,
-            'writable_fields_json': writeJson,
-            'creatable_fields_json': createJson,
-            'updated_at_utc': updatedAtUtc.toUtc().toIso8601String(),
-          },
-          where: where,
-          whereArgs: whereArgs,
-        );
-        return;
-      }
-      final timestamp = updatedAtUtc.toUtc().toIso8601String();
-      await transaction.insert(_recordsTable, {
-        'record_id': recordId,
-        'module_id': moduleId,
-        'doctype_name': docTypeName,
-        'organization_id': scope.organizationId,
-        'company_id': scope.companyId,
-        'branch_id': scope.branchId,
-        'data_json': canonicalJson(values),
-        'schema_version': definition.schemaVersion,
-        'revision': revision,
-        'sync_state': 'LOCAL_ONLY',
-        'host_revision': revision,
-        'pending_command_id': null,
-        'authority_state': 'HOST_ACCEPTED',
-        'readable_fields_json': readJson,
-        'writable_fields_json': writeJson,
-        'creatable_fields_json': createJson,
-        'created_at_utc': timestamp,
-        'updated_at_utc': timestamp,
-      }, conflictAlgorithm: ConflictAlgorithm.abort);
-    });
-  }
-
-  /// Replaces a conflicted provisional value only after the user chooses to
-  /// discard local edits and adopt a captured Host snapshot.
-  Future<LocalExtensionRecord> resolveConflictWithHostSnapshot({
-    required String recordId,
-    required RecordScope scope,
-    Iterable<String>? readableFields,
-    Iterable<String>? writableFields,
-    Iterable<String>? creatableFields,
-  }) async {
-    _ensureOpen();
-    _requireHostOperationsEnabled();
-    scope.validate();
-    return _runLocalWriteTransaction((transaction) async {
-      final rows = await transaction.query(
-        _recordsTable,
-        where: '''record_id = ? AND organization_id = ? AND company_id = ?
-          AND branch_id = ?''',
-        whereArgs: [
-          recordId,
-          scope.organizationId,
-          scope.companyId,
-          scope.branchId,
-        ],
-        limit: 1,
-      );
-      if (rows.isEmpty) {
-        throw StateError('Record is not available in this scope.');
-      }
-      final current = LocalExtensionRecord.fromRow(rows.single);
-      final values = current.conflictValues;
-      final hostRevision = current.conflictRevision;
-      if (current.authorityState != 'CONFLICT' ||
-          values == null ||
-          hostRevision == null ||
-          hostRevision < (current.hostRevision ?? 0)) {
+      })) {
         throw const ExtensionStoreException(
-          'CONFLICT_SNAPSHOT_REQUIRED',
-          'Fetch the latest Host version before resolving this conflict.',
+          'REFERENCE_IN_USE',
+          'The record is referenced by another local record and cannot be deleted.',
         );
       }
-      final definition = DocTypeDefinition.fromJson(
-        await _loadActiveDocType(
-          transaction,
-          current.moduleId,
-          current.docTypeName,
-        ),
-      );
-      final knownFields = definition.fields.map((field) => field.name).toSet();
-      final readMask = readableFields == null
-          ? definition.fields
-                .where((field) => field.readPermission == null)
-                .map((field) => field.name)
-                .toSet()
-          : Set<String>.of(readableFields);
-      final writeMask = writableFields == null
-          ? definition.fields
-                .where((field) => field.writePermission == null)
-                .map((field) => field.name)
-                .toSet()
-          : Set<String>.of(writableFields);
-      final createMask = creatableFields == null
-          ? definition.fields
-                .where(
-                  (field) =>
-                      field.writePermission == null &&
-                      field.readPermission == null,
-                )
-                .map((field) => field.name)
-                .toSet()
-          : Set<String>.of(creatableFields);
-      if (!knownFields.containsAll(readMask) ||
-          !knownFields.containsAll(writeMask) ||
-          !knownFields.containsAll(createMask)) {
-        throw const FormatException('Host field permission mask is invalid.');
-      }
-      final visibleValues = Map<String, dynamic>.of(values)
-        ..removeWhere((field, _) => !readMask.contains(field));
-      _validatePayload(definition, visibleValues, partial: true);
-      final now = _now();
-      final changed = await transaction.update(
-        _recordsTable,
-        {
-          'data_json': canonicalJson(visibleValues),
-          'revision': hostRevision,
-          'host_revision': hostRevision,
-          'pending_command_id': null,
-          'authority_state': 'HOST_ACCEPTED',
-          'conflict_revision': null,
-          'conflict_data_json': null,
-          'readable_fields_json': canonicalJson(readMask.toList()..sort()),
-          'writable_fields_json': canonicalJson(writeMask.toList()..sort()),
-          'creatable_fields_json': canonicalJson(createMask.toList()..sort()),
-          'updated_at_utc': now,
-        },
-        where: '''record_id = ? AND organization_id = ? AND company_id = ?
-          AND branch_id = ? AND authority_state = 'CONFLICT'
-          AND conflict_revision = ?''',
-        whereArgs: [
-          recordId,
-          scope.organizationId,
-          scope.companyId,
-          scope.branchId,
-          hostRevision,
-        ],
-      );
-      if (changed != 1) {
-        throw const ExtensionStoreException(
-          'RECORD_SYNC_STATE_CHANGED',
-          'The conflict changed while it was being resolved.',
-        );
-      }
-      return LocalExtensionRecord(
-        recordId: current.recordId,
-        moduleId: current.moduleId,
-        docTypeName: current.docTypeName,
-        scope: scope,
-        schemaVersion: definition.schemaVersion,
-        revision: hostRevision,
-        values: Map.unmodifiable(visibleValues),
-        updatedAtUtc: DateTime.parse(now),
-        hostRevision: hostRevision,
-        authorityState: 'HOST_ACCEPTED',
-        readableFields: readMask,
-        writableFields: writeMask,
-        creatableFields: createMask,
-      );
-    });
-  }
-
-  Future<LocalExtensionRecord?> getRecord({
-    required String moduleId,
-    required String docTypeName,
-    required String recordId,
-    required RecordScope scope,
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.records.read');
-    scope.validate();
-    final definition = DocTypeDefinition.fromJson(
-      await _loadActiveDocType(_database, moduleId, docTypeName),
-    );
-    _requireOperation(definition, 'read');
-    final rows = await _database.query(
-      _recordsTable,
-      where: '''record_id = ? AND module_id = ? AND doctype_name = ?
-        AND organization_id = ? AND company_id = ?
-        AND branch_id = ? AND is_deleted = 0
-        ${enforceLocalIdentity ? "AND authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL" : ''}''',
-      whereArgs: [
-        recordId,
-        moduleId,
-        docTypeName,
-        scope.organizationId,
-        scope.companyId,
-        scope.branchId,
-      ],
-      limit: 1,
-    );
-    if (rows.isEmpty) return null;
-    return LocalExtensionRecord.fromRow(rows.single);
-  }
-
-  /// Used by the attachment cleanup journal after a record has been
-  /// soft-deleted. Record IDs are globally unique in this database; the exact
-  /// module and DocType must also match before any attachment scope is pruned.
-  Future<bool> hasActiveLocalRecordForAttachments({
-    required String moduleId,
-    required String docTypeName,
-    required String recordId,
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.records.read');
-    final rows = await _database.query(
-      _recordsTable,
-      columns: const ['record_id'],
-      where: '''record_id = ? AND module_id = ? AND doctype_name = ?
-        AND host_revision IS NULL AND pending_command_id IS NULL
-        AND authority_state = 'LOCAL_ONLY' AND is_deleted = 0''',
-      whereArgs: [recordId, moduleId, docTypeName],
-      limit: 1,
-    );
-    return rows.isNotEmpty;
-  }
-
-  Future<LocalRecordFieldPermissions?> getHostFieldPermissions({
-    required HostConnectionProfile profile,
-    required String moduleId,
-    required String docTypeName,
-  }) async {
-    _ensureOpen();
-    final rows = await _database.query(
-      _hostFieldPermissionsTable,
-      columns: const [
-        'readable_fields_json',
-        'writable_fields_json',
-        'creatable_fields_json',
-      ],
-      where: '''endpoint = ? AND tenant_id = ? AND company_id = ?
-        AND branch_id = ? AND actor_id = ? AND device_id = ?
-        AND module_id = ? AND doctype_name = ?''',
-      whereArgs: [
-        profile.endpoint,
-        profile.tenantId,
-        profile.companyId,
-        profile.branchId,
-        profile.actorId ?? '',
-        profile.deviceId ?? '',
-        moduleId,
-        docTypeName,
-      ],
-      limit: 1,
-    );
-    if (rows.isEmpty) return null;
-    final readable = _decodeFieldSet(rows.single['readable_fields_json']);
-    final writable = _decodeFieldSet(rows.single['writable_fields_json']);
-    final creatable = _decodeFieldSet(rows.single['creatable_fields_json']);
-    if (readable == null || writable == null || creatable == null) {
-      throw const FormatException('Stored Host field policy is incomplete.');
     }
-    final definition = DocTypeDefinition.fromJson(
-      await _loadActiveDocType(_database, moduleId, docTypeName),
-    );
-    final knownFields = definition.fields.map((field) => field.name).toSet();
-    if (!knownFields.containsAll(readable) ||
-        !knownFields.containsAll(writable) ||
-        !knownFields.containsAll(creatable)) {
-      return null;
-    }
-    return LocalRecordFieldPermissions(
-      readableFields: readable,
-      writableFields: writable,
-      creatableFields: creatable,
-    );
-  }
-
-  Future<List<LocalExtensionRecord>> listRecords({
-    required String moduleId,
-    required String docTypeName,
-    required RecordScope scope,
-    String search = '',
-    String? filterField,
-    String filterContains = '',
-    String? sortField,
-    bool ascending = true,
-    int limit = 200,
-    Set<String>? readableFields,
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.records.read');
-    scope.validate();
-    if (limit < 1 || limit > 1000) {
-      throw ArgumentError.value(limit, 'limit', 'Must be between 1 and 1000');
-    }
-    if (search.length > 256 || filterContains.length > 256) {
-      throw ArgumentError('Record search input exceeds the supported bound.');
-    }
-    final definition = DocTypeDefinition.fromJson(
-      await _loadActiveDocType(_database, moduleId, docTypeName),
-    );
-    _requireOperation(definition, 'read');
-    final fieldNames = definition.fields.map((field) => field.name).toSet();
-    final accessibleFields =
-        readableFields ??
-        definition.fields
-            .where((field) => field.readPermission == null)
-            .map((field) => field.name)
-            .toSet();
-    if ((filterField != null && !fieldNames.contains(filterField)) ||
-        (sortField != null && !fieldNames.contains(sortField))) {
-      throw ArgumentError(
-        'Filter and sort fields must belong to this DocType.',
-      );
-    }
-    if ((filterField != null && !accessibleFields.contains(filterField)) ||
-        (sortField != null && !accessibleFields.contains(sortField))) {
-      throw const ExtensionStoreException(
-        'PERMISSION_DENIED',
-        'The current Host field policy does not allow filtering or sorting by this field.',
-      );
-    }
-
-    final conditions = <String>[
-      'module_id = ? AND doctype_name = ? AND organization_id = ? '
-          'AND company_id = ? AND branch_id = ? AND is_deleted = 0',
-    ];
-    if (enforceLocalIdentity) {
-      conditions.add(
-        "authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL",
-      );
-    }
-    final parameters = <Object?>[
-      moduleId,
-      docTypeName,
-      scope.organizationId,
-      scope.companyId,
-      scope.branchId,
-    ];
-    String jsonPath(String fieldName) => r'$."' + fieldName + r'"';
-    String likePattern(String value) =>
-        '%${value.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_')}%';
-
-    final query = search.trim().toLowerCase();
-    if (query.isNotEmpty) {
-      final searchableFields = definition.fields
-          .where((field) => accessibleFields.contains(field.name))
-          .toList(growable: false);
-      if (searchableFields.isEmpty) {
-        conditions.add('0');
-      } else {
-        conditions.add(
-          '(${searchableFields.map((_) => "lower(CAST(json_extract(data_json, ?) AS TEXT)) LIKE ? ESCAPE '\\'").join(' OR ')})',
-        );
-        for (final field in searchableFields) {
-          parameters
-            ..add(jsonPath(field.name))
-            ..add(likePattern(query));
-        }
-      }
-    }
-    final filterValue = filterContains.trim().toLowerCase();
-    if (filterField != null && filterValue.isNotEmpty) {
-      conditions.add(
-        "lower(CAST(json_extract(data_json, ?) AS TEXT)) LIKE ? ESCAPE '\\'",
-      );
-      parameters
-        ..add(jsonPath(filterField))
-        ..add(likePattern(filterValue));
-    }
-
-    final orderExpression = sortField == null
-        ? 'updated_at_utc'
-        : 'json_extract(data_json, ?)';
-    if (sortField != null) parameters.add(jsonPath(sortField));
-    parameters.add(limit);
-    final rows = await _database.rawQuery('''SELECT * FROM $_recordsTable
-        WHERE ${conditions.join(' AND ')}
-        ORDER BY $orderExpression ${ascending ? 'ASC' : 'DESC'}, record_id ASC
-        LIMIT ?''', parameters);
-    final records = rows
-        .map((row) {
-          final record = LocalExtensionRecord.fromRow(row);
-          final recordReadableFields = readableFields ?? accessibleFields;
-          final visibleValues = Map<String, dynamic>.of(record.values)
-            ..removeWhere((field, _) => !recordReadableFields.contains(field));
-          return LocalExtensionRecord(
-            recordId: record.recordId,
-            moduleId: record.moduleId,
-            docTypeName: record.docTypeName,
-            scope: record.scope,
-            schemaVersion: record.schemaVersion,
-            revision: record.revision,
-            values: Map.unmodifiable(visibleValues),
-            updatedAtUtc: record.updatedAtUtc,
-            hostRevision: record.hostRevision,
-            pendingCommandId: record.pendingCommandId,
-            authorityState: record.authorityState,
-            conflictRevision: record.conflictRevision,
-            conflictValues: record.conflictValues == null
-                ? null
-                : Map.unmodifiable(
-                    Map<String, dynamic>.of(record.conflictValues!)
-                      ..removeWhere(
-                        (field, _) => !recordReadableFields.contains(field),
-                      ),
-                  ),
-            readableFields: recordReadableFields,
-            writableFields: record.writableFields,
-          );
-        })
-        .toList(growable: false);
-    return List.unmodifiable(records);
-  }
-
-  Future<List<LocalExtensionRecord>> listUnqueuedRecords({
-    required RecordScope scope,
-    int limit = 1000,
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.records.read');
-    scope.validate();
-    if (limit < 1 || limit > 1000) {
-      throw ArgumentError.value(limit, 'limit', 'Must be between 1 and 1000');
-    }
-    final rows = await _database.query(
-      _recordsTable,
-      where: '''organization_id = ? AND company_id = ? AND branch_id = ?
-        AND authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL
-        AND is_deleted = 0''',
-      whereArgs: [scope.organizationId, scope.companyId, scope.branchId],
-      orderBy: 'updated_at_utc ASC, record_id ASC',
-      limit: limit,
-    );
-    return List.unmodifiable(rows.map(LocalExtensionRecord.fromRow));
-  }
-
-  Future<int> countRecords(String moduleId) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.records.read');
-    return _countRecords(_database, moduleId);
   }
 
   Future<void> close() async {
-    if (_closed) return;
-    _closed = true;
-    await _database.close();
+    await _transactions.close();
   }
 
-  Future<Map<String, dynamic>> _loadActiveDocType(
-    DatabaseExecutor transaction,
-    String moduleId,
-    String docTypeName,
-  ) async {
-    final modules = await transaction.query(
-      _extensionsTable,
-      columns: const ['state'],
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-      limit: 1,
-    );
-    if (modules.isEmpty) throw StateError('Unknown extension: $moduleId');
-    if (modules.single['state'] != ExtensionState.active.databaseValue) {
-      throw StateError('Only active local extensions can change records.');
-    }
-    final rows = await transaction.query(
-      _docTypesTable,
-      columns: const ['metadata_json', _customFieldsJsonColumn],
-      where: 'module_id = ? AND doctype_name = ?',
-      whereArgs: [moduleId, docTypeName],
-      limit: 1,
-    );
-    if (rows.isEmpty) throw StateError('Unknown DocType: $docTypeName');
-    final customFields = _customFieldsFromStorage(
-      rows.single[_customFieldsJsonColumn],
-      moduleId: moduleId,
-      docTypeName: docTypeName,
-    );
-    final customizationRows = await transaction.query(
-      _customizationsTable,
-      where: 'module_id = ?',
-      whereArgs: [moduleId],
-      orderBy: 'customization_id ASC',
-    );
-    final activeCustomizations = customizationRows.any(
-      (row) => row['enabled'] == 1,
-    );
-    final overlaidMetadata = activeCustomizations
-        ? (await _composeCustomizationRows(
-                await _storedBaseBundle(transaction, moduleId),
-                customizationRows,
-              )).docTypeJson
-              .where((item) => item['name'] == docTypeName)
-              .firstOrNull
-        : null;
-    return _effectiveDocTypeMetadata(
-      overlaidMetadata ?? _decodeMap(rows.single['metadata_json']),
-      customFields,
-    );
-  }
-
-  void _requireOperation(DocTypeDefinition definition, String operation) {
-    if (!definition.operations.contains(operation)) {
-      throw ExtensionStoreException(
-        'OPERATION_NOT_DECLARED',
-        'The ${definition.name} DocType does not declare the $operation operation.',
-      );
-    }
-  }
-
-  Future<void> _validateReferences(
-    Transaction transaction,
-    DocTypeDefinition definition,
-    Map<String, dynamic> values,
-    RecordScope scope,
-  ) async {
-    for (final reference in definition.referencesIn(values)) {
-      final targets = await transaction.query(
-        _recordsTable,
-        columns: const ['record_id'],
-        where: '''record_id = ? AND module_id = ? AND doctype_name = ?
-          AND organization_id = ? AND company_id = ? AND branch_id = ?
-          AND is_deleted = 0''',
-        whereArgs: [
-          reference.recordId,
-          definition.moduleId,
-          reference.targetDocType,
-          scope.organizationId,
-          scope.companyId,
-          scope.branchId,
-        ],
-        limit: 1,
-      );
-      if (targets.isEmpty) {
-        throw ExtensionStoreException(
-          'INVALID_REFERENCE',
-          '${reference.fieldPath} must reference a record of ${reference.targetDocType} in the same organization, company and branch.',
-        );
-      }
-    }
-  }
-
-  Future<Map<String, String?>> _loadHierarchyParents(
-    DatabaseExecutor executor,
-    DocTypeDefinition definition,
-    RecordScope scope,
-  ) async {
-    final conditions = <String>[
-      '''module_id = ? AND doctype_name = ? AND organization_id = ?
-        AND company_id = ? AND branch_id = ? AND is_deleted = 0''',
-    ];
-    if (enforceLocalIdentity) {
-      conditions.add(
-        "authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL",
-      );
-    }
-    final rows = await executor.query(
-      _recordsTable,
-      columns: const ['record_id', 'data_json'],
-      where: conditions.join(' AND '),
-      whereArgs: [
-        definition.moduleId,
-        definition.name,
-        scope.organizationId,
-        scope.companyId,
-        scope.branchId,
-      ],
-      limit: _maxHierarchyNodes + 1,
-    );
-    if (rows.length > _maxHierarchyNodes) {
-      throw const ExtensionStoreException(
-        'HIERARCHY_NODE_LIMIT',
-        'This hierarchy exceeds the supported traversal limit.',
-      );
-    }
-    final hierarchy = definition.hierarchy!;
-    final parents = <String, String?>{};
-    for (final row in rows) {
-      final recordId = row['record_id']! as String;
-      final values = _decodeMap(row['data_json']);
-      final parent = values[hierarchy.parentField];
-      if (parent != null && parent is! String) {
-        throw const ExtensionStoreException(
-          'INVALID_HIERARCHY',
-          'A stored hierarchy parent value is invalid.',
-        );
-      }
-      parents[recordId] = parent as String?;
-    }
-    return parents;
-  }
-
-  void _validateHierarchyGraph(
-    Map<String, String?> parents,
-    HierarchyDefinition hierarchy,
-  ) {
-    for (final recordId in parents.keys) {
-      final visited = <String>{};
-      var current = recordId;
-      var depth = 0;
-      while (true) {
-        if (!visited.add(current)) {
-          throw const ExtensionStoreException(
-            'HIERARCHY_CYCLE',
-            'The proposed hierarchy contains a cycle.',
-          );
-        }
-        depth++;
-        if (depth > hierarchy.maxDepth) {
-          throw const ExtensionStoreException(
-            'HIERARCHY_DEPTH_EXCEEDED',
-            'The proposed hierarchy exceeds its declared maximum depth.',
-          );
-        }
-        final parent = parents[current];
-        if (parent == null) break;
-        if (!parents.containsKey(parent)) {
-          throw const ExtensionStoreException(
-            'INVALID_HIERARCHY_PARENT',
-            'A hierarchy parent is missing or outside this scope.',
-          );
-        }
-        current = parent;
-      }
-    }
-  }
-
-  Future<void> _validateHierarchyCandidate(
-    DatabaseExecutor executor,
-    DocTypeDefinition definition, {
-    required String recordId,
-    required RecordScope scope,
-    required Map<String, dynamic> values,
-  }) async {
-    final hierarchy = definition.hierarchy;
-    if (hierarchy == null) return;
-    final parents = await _loadHierarchyParents(executor, definition, scope);
-    if (!parents.containsKey(recordId)) parents[recordId] = null;
-    final parent = values[hierarchy.parentField];
-    if (parent != null && parent is! String) {
-      throw const ExtensionStoreException(
-        'INVALID_HIERARCHY_PARENT',
-        'Choose a valid parent record or leave the record at the root.',
-      );
-    }
-    parents[recordId] = parent as String?;
-    _validateHierarchyGraph(parents, hierarchy);
-  }
-
-  Future<void> _validateStoredHierarchyGraph(
-    DatabaseExecutor executor,
-    DocTypeDefinition definition,
-  ) async {
-    final hierarchy = definition.hierarchy;
-    if (hierarchy == null) return;
-    final scopes = await executor.rawQuery(
-      '''SELECT DISTINCT organization_id, company_id, branch_id
-        FROM $_recordsTable WHERE module_id = ? AND doctype_name = ?
-        AND is_deleted = 0 LIMIT ?''',
-      [definition.moduleId, definition.name, _maxHierarchyNodes + 1],
-    );
-    if (scopes.length > _maxHierarchyNodes) {
-      throw const ExtensionStoreException(
-        'HIERARCHY_SCOPE_LIMIT',
-        'This DocType has too many scopes for hierarchy validation.',
-      );
-    }
-    for (final row in scopes) {
-      final scope = RecordScope(
-        organizationId: row['organization_id']! as String,
-        companyId: row['company_id']! as String,
-        branchId: row['branch_id']! as String,
-      );
-      final parents = await _loadHierarchyParents(executor, definition, scope);
-      _validateHierarchyGraph(parents, hierarchy);
-    }
-  }
-
-  /// Returns stable, scope-local descendants in breadth-first order.
-  Future<List<LocalExtensionRecord>> getHierarchyDescendants({
-    required String moduleId,
-    required String docTypeName,
-    required String recordId,
-    required RecordScope scope,
-    Set<String>? readableFields,
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.records.read');
-    scope.validate();
-    final definition = DocTypeDefinition.fromJson(
-      await _loadActiveDocType(_database, moduleId, docTypeName),
-    );
-    _requireOperation(definition, 'read');
-    final hierarchy = definition.hierarchy;
-    if (hierarchy == null) {
-      throw const ExtensionStoreException(
-        'HIERARCHY_NOT_CONFIGURED',
-        'This DocType has no declared hierarchy.',
-      );
-    }
-    final parents = await _loadHierarchyParents(_database, definition, scope);
-    _validateHierarchyGraph(parents, hierarchy);
-    if (!parents.containsKey(recordId)) {
-      throw const ExtensionStoreException(
-        'RECORD_NOT_FOUND',
-        'The hierarchy root is not available in this scope.',
-      );
-    }
-    final children = <String, List<String>>{};
-    for (final entry in parents.entries) {
-      final parent = entry.value;
-      if (parent != null) (children[parent] ??= []).add(entry.key);
-    }
-    for (final items in children.values) {
-      items.sort();
-    }
-    final descendants = <String>[];
-    final queue = <String>[recordId];
-    for (var index = 0; index < queue.length; index++) {
-      final current = queue[index];
-      for (final child in children[current] ?? const <String>[]) {
-        descendants.add(child);
-        queue.add(child);
-      }
-      if (queue.length > _maxHierarchyNodes) {
-        throw const ExtensionStoreException(
-          'HIERARCHY_NODE_LIMIT',
-          'This hierarchy exceeds the supported traversal limit.',
-        );
-      }
-    }
-    if (descendants.isEmpty) return const [];
-    final recordConditions = <String>[
-      'module_id = ? AND doctype_name = ? AND organization_id = ? '
-          'AND company_id = ? AND branch_id = ? AND is_deleted = 0',
-    ];
-    if (enforceLocalIdentity) {
-      recordConditions.add(
-        "authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL",
-      );
-    }
-    final rows = await _database.query(
-      _recordsTable,
-      where: recordConditions.join(' AND '),
-      whereArgs: [
-        moduleId,
-        docTypeName,
-        scope.organizationId,
-        scope.companyId,
-        scope.branchId,
-      ],
-      limit: _maxHierarchyNodes + 1,
-    );
-    if (rows.length > _maxHierarchyNodes) {
-      throw const ExtensionStoreException(
-        'HIERARCHY_NODE_LIMIT',
-        'This hierarchy exceeds the supported traversal limit.',
-      );
-    }
-    final scopedRows = {
-      for (final row in rows) row['record_id'] as String: row,
-    };
-    final byId = {
-      for (final id in descendants)
-        if (scopedRows[id] != null) id: scopedRows[id]!,
-    };
-    final visibleFields =
-        readableFields ??
-        definition.fields
-            .where((field) => field.readPermission == null)
-            .map((field) => field.name)
-            .toSet();
-    return List.unmodifiable([
-      for (final id in descendants)
-        if (byId[id] case final row?)
-          _projectHierarchyRecord(
-            LocalExtensionRecord.fromRow(row),
-            visibleFields,
-          ),
-    ]);
-  }
-
-  /// Returns only parent choices whose resulting tree remains valid.
-  Future<List<LocalExtensionRecord>> listHierarchyParentCandidates({
-    required String moduleId,
-    required String docTypeName,
-    required RecordScope scope,
-    String? currentRecordId,
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.records.read');
-    scope.validate();
-    final definition = DocTypeDefinition.fromJson(
-      await _loadActiveDocType(_database, moduleId, docTypeName),
-    );
-    _requireOperation(definition, 'read');
-    final hierarchy = definition.hierarchy;
-    if (hierarchy == null) {
-      throw const ExtensionStoreException(
-        'HIERARCHY_NOT_CONFIGURED',
-        'This DocType has no declared hierarchy.',
-      );
-    }
-    final parents = await _loadHierarchyParents(_database, definition, scope);
-    _validateHierarchyGraph(parents, hierarchy);
-    var candidateId = currentRecordId ?? _newLocalIdentityId();
-    while (currentRecordId == null && parents.containsKey(candidateId)) {
-      candidateId = _newLocalIdentityId();
-    }
-    final records = await listRecords(
-      moduleId: moduleId,
-      docTypeName: docTypeName,
-      scope: scope,
-      limit: 1000,
-    );
-    final result = <LocalExtensionRecord>[];
-    for (final record in records) {
-      if (record.recordId == currentRecordId) continue;
-      final proposed = Map<String, String?>.of(parents)
-        ..[candidateId] = record.recordId;
-      try {
-        _validateHierarchyGraph(proposed, hierarchy);
-        result.add(record);
-      } on ExtensionStoreException catch (error) {
-        if (!{
-          'HIERARCHY_CYCLE',
-          'HIERARCHY_DEPTH_EXCEEDED',
-          'INVALID_HIERARCHY_PARENT',
-        }.contains(error.code)) {
-          rethrow;
-        }
-      }
-    }
-    return List.unmodifiable(result);
-  }
-
-  LocalExtensionRecord _projectHierarchyRecord(
-    LocalExtensionRecord record,
-    Set<String> readableFields,
-  ) {
-    final values = Map<String, dynamic>.of(record.values)
-      ..removeWhere((field, _) => !readableFields.contains(field));
-    return LocalExtensionRecord(
-      recordId: record.recordId,
-      moduleId: record.moduleId,
-      docTypeName: record.docTypeName,
-      scope: record.scope,
-      schemaVersion: record.schemaVersion,
-      revision: record.revision,
-      values: Map.unmodifiable(values),
-      updatedAtUtc: record.updatedAtUtc,
-      hostRevision: record.hostRevision,
-      pendingCommandId: record.pendingCommandId,
-      authorityState: record.authorityState,
-      conflictRevision: record.conflictRevision,
-      conflictValues: record.conflictValues == null
-          ? null
-          : Map.unmodifiable(
-              Map<String, dynamic>.of(record.conflictValues!)
-                ..removeWhere((field, _) => !readableFields.contains(field)),
-            ),
-      readableFields: readableFields,
-      writableFields: record.writableFields,
-    );
-  }
-
-  void _validateDefinition(DocTypeDefinition definition) {
-    if (!_docTypeName.hasMatch(definition.name) ||
-        definition.name.length > 80) {
-      throw const ExtensionStoreException(
-        'INVALID_DOCTYPE_NAME',
-        'Use a DocType name beginning with a letter and containing letters, numbers or underscores.',
-      );
-    }
-    if (definition.fields.length > 100) {
-      throw const ExtensionStoreException(
-        'TOO_MANY_FIELDS',
-        'A DocType may contain at most 100 fields.',
-      );
-    }
-    final permissionPrefix = _permissionPrefix(definition.moduleId);
-    if (definition.permissions.values.any(
-      (permission) => !permission.startsWith('$permissionPrefix.'),
-    )) {
-      throw const ExtensionStoreException(
-        'PERMISSION_NAMESPACE',
-        'An extension can declare only permission names in its own namespace. A Host administrator grants permissions separately.',
-      );
-    }
-    if (definition.fields.any(
-      (field) => [field.readPermission, field.writePermission]
-          .whereType<String>()
-          .any((permission) => !permission.startsWith('$permissionPrefix.')),
-    )) {
-      throw const ExtensionStoreException(
-        'PERMISSION_NAMESPACE',
-        'An extension can declare field permissions only in its own namespace. A Host administrator grants them separately.',
-      );
-    }
-    for (final field in definition.allFields) {
-      if (!_fieldName.hasMatch(field.name) || field.name.length > 80) {
-        throw ExtensionStoreException(
-          'INVALID_FIELD_NAME',
-          'Invalid field name: ${field.name}',
-        );
-      }
-      if (field.type == 'reference' &&
-          !_docTypeName.hasMatch(field.referenceTo ?? '')) {
-        throw ExtensionStoreException(
-          'INVALID_RELATION',
-          'Invalid referenced DocType for ${field.name}.',
-        );
-      }
-    }
-  }
+  void _validateDefinition(DocTypeDefinition definition) =>
+      _schema.validateDefinition(definition);
 
   void _validatePayload(
     DocTypeDefinition definition,
     Map<String, dynamic> values, {
     bool partial = false,
-  }) {
-    final normalized = definition.calculateValues(values, applyDefaults: false);
-    final issues = definition.validatePayload(normalized, partial: partial);
-    if (issues.isNotEmpty) {
-      throw ExtensionStoreException('INVALID_RECORD', issues.join(', '));
-    }
-  }
+  }) => _schema.validatePayload(definition, values, partial: partial);
 
   void _validateNonDestructiveUpgrade(
     DocTypeDefinition previous,
     DocTypeDefinition next,
-  ) {
-    try {
-      validateDocTypeUpgrade(previous, next);
-    } on ContractError catch (error) {
-      throw ExtensionStoreException(error.code, error.details);
-    }
-  }
+  ) => _schema.validateNonDestructiveUpgrade(previous, next);
 
   List<DocTypeMigration> _migrationPath(
     DocTypeDefinition definition, {
     required int fromVersion,
     required int toVersion,
-  }) {
-    final path =
-        definition.migrations
-            .where(
-              (migration) =>
-                  migration.fromVersion >= fromVersion &&
-                  migration.toVersion <= toVersion,
-            )
-            .toList()
-          ..sort(
-            (left, right) => left.fromVersion.compareTo(right.fromVersion),
-          );
-    var cursor = fromVersion;
-    for (final migration in path) {
-      if (migration.fromVersion != cursor) {
-        throw const ExtensionStoreException(
-          'INVALID_MIGRATION_CHAIN',
-          'Migration path has a gap.',
-        );
-      }
-      cursor = migration.toVersion;
-    }
-    if (cursor != toVersion) {
-      if (path.isEmpty && toVersion == fromVersion + 1) {
-        return [
-          DocTypeMigration(
-            fromVersion: fromVersion,
-            toVersion: toVersion,
-            steps: const [],
-          ),
-        ];
-      }
-      throw const ExtensionStoreException(
-        'INVALID_MIGRATION_CHAIN',
-        'Migration path does not reach the target schema version.',
-      );
-    }
-    return path;
-  }
-
-  String _migrationChecksum(DocTypeMigration migration) =>
-      sha256.convert(utf8.encode(canonicalJson(migration.toJson()))).toString();
+  }) => _schema.migrationPath(
+    definition,
+    fromVersion: fromVersion,
+    toVersion: toVersion,
+  );
 
   Future<void> _validateMigrationHistory(
     DatabaseExecutor executor, {
     required DocTypeDefinition definition,
     required int installedVersion,
     required int targetVersion,
-  }) async {
-    final rows = await executor.query(
-      _schemaMigrationHistoryTable,
-      where: 'module_id = ? AND doctype_name = ?',
-      whereArgs: [definition.moduleId, definition.name],
-      orderBy: 'from_version ASC',
-    );
-    for (final row in rows) {
-      final from = row['from_version']! as int;
-      final to = row['to_version']! as int;
-      DocTypeMigration? declaration;
-      for (final migration in definition.migrations) {
-        if (migration.fromVersion == from && migration.toVersion == to) {
-          declaration = migration;
-          break;
-        }
-      }
-      declaration ??= DocTypeMigration(
-        fromVersion: from,
-        toVersion: to,
-        steps: const [],
-      );
-      if (_migrationChecksum(declaration) != row['checksum']) {
-        throw ExtensionStoreException(
-          'MIGRATION_CHECKSUM_MISMATCH',
-          'The declared migration $from → $to does not match the applied migration history.',
-        );
-      }
-      if (from >= installedVersion && to <= targetVersion) {
-        throw ExtensionStoreException(
-          'MIGRATION_ALREADY_APPLIED',
-          'Migration $from → $to already exists in history and cannot be applied again.',
-        );
-      }
-    }
-  }
-
-  Future<void> _recordSchemaMigrations(
-    DatabaseExecutor executor, {
-    required String moduleId,
-    required String docTypeName,
-    required List<DocTypeMigration> path,
-    required Map<int, int> migratedCounts,
-    required String appliedAtUtc,
-  }) async {
-    for (final migration in path) {
-      await executor.insert(_schemaMigrationHistoryTable, {
-        'module_id': moduleId,
-        'doctype_name': docTypeName,
-        'from_version': migration.fromVersion,
-        'to_version': migration.toVersion,
-        'checksum': _migrationChecksum(migration),
-        'record_count': migratedCounts[migration.fromVersion] ?? 0,
-        'applied_at_utc': appliedAtUtc,
-      });
-    }
-  }
-
-  Future<Map<int, int>> _migrateLocalRecords(
-    DatabaseExecutor executor, {
-    required DocTypeDefinition previousDefinition,
-    required DocTypeDefinition nextDefinition,
-    required String now,
-  }) async {
-    final rows = await executor.query(
-      _recordsTable,
-      columns: const [
-        'record_id',
-        'data_json',
-        'schema_version',
-        'revision',
-        'pending_command_id',
-        'authority_state',
-      ],
-      where: 'module_id = ? AND doctype_name = ?',
-      whereArgs: [previousDefinition.moduleId, previousDefinition.name],
-    );
-    final migratedCounts = <int, int>{};
-    final migrationPath = _migrationPath(
-      nextDefinition,
-      fromVersion: previousDefinition.schemaVersion,
-      toVersion: nextDefinition.schemaVersion,
-    );
-    final hasTransformations = nextDefinition.migrations.any(
-      (migration) => migration.steps.isNotEmpty,
-    );
-    if (hasTransformations &&
-        rows.any(
-          (row) =>
-              row['pending_command_id'] != null ||
-              const {
-                'PENDING',
-                'CONFLICT',
-                'REJECTED',
-              }.contains(row['authority_state']),
-        )) {
-      throw const ExtensionStoreException(
-        'MIGRATION_PENDING_COMMANDS',
-        'Resolve pending, conflicted, or rejected Host commands before applying a data migration.',
-      );
-    }
-
-    for (final row in rows) {
-      final fromVersion = row['schema_version']! as int;
-      for (final migration in migrationPath) {
-        if (fromVersion <= migration.fromVersion) {
-          migratedCounts.update(
-            migration.fromVersion,
-            (count) => count + 1,
-            ifAbsent: () => 1,
-          );
-        }
-      }
-      Map<String, dynamic> values;
-      try {
-        values = applyDocTypeMigrations(
-          _decodeMap(row['data_json']),
-          nextDefinition.migrations,
-          fromVersion: fromVersion,
-          toVersion: nextDefinition.schemaVersion,
-        );
-      } on ContractError catch (error) {
-        throw ExtensionStoreException(error.code, error.details);
-      }
-      _validatePayload(nextDefinition, values);
-      final transformed = canonicalJson(values) != row['data_json'];
-      await executor.update(
-        _recordsTable,
-        {
-          'data_json': canonicalJson(values),
-          'schema_version': nextDefinition.schemaVersion,
-          if (transformed) 'revision': (row['revision']! as int) + 1,
-          if (transformed && row['authority_state'] == 'HOST_ACCEPTED')
-            'authority_state': 'CONFLICT',
-          if (transformed && row['authority_state'] == 'HOST_ACCEPTED')
-            'conflict_revision': null,
-          if (transformed && row['authority_state'] == 'HOST_ACCEPTED')
-            'conflict_data_json': null,
-          'updated_at_utc': now,
-        },
-        where: 'record_id = ?',
-        whereArgs: [row['record_id']],
-      );
-    }
-    return migratedCounts;
-  }
-
-  Future<void> _validateDependencyTargets(
-    DatabaseExecutor executor,
-    Map<String, String> dependencies,
-  ) async {
-    for (final entry in dependencies.entries) {
-      final rows = await executor.query(
-        _extensionsTable,
-        columns: const ['version'],
-        where: 'module_id = ?',
-        whereArgs: [entry.key],
-        limit: 1,
-      );
-      if (rows.isEmpty) {
-        throw ExtensionStoreException(
-          'MISSING_DEPENDENCY',
-          'Install local dependency ${entry.key} before declaring it.',
-        );
-      }
-      final currentVersion = rows.single['version']! as String;
-      if (!_versionSatisfies(currentVersion, entry.value)) {
-        throw ExtensionStoreException(
-          'INCOMPATIBLE_DEPENDENCY',
-          '${entry.key} $currentVersion does not satisfy the compatible range starting at ${entry.value}.',
-        );
-      }
-    }
-  }
-
-  Future<void> _validateDependencyGraph(
-    DatabaseExecutor executor, {
-    required String moduleId,
-    required Map<String, String> dependencies,
-  }) async {
-    final rows = await executor.query(
-      _extensionsTable,
-      columns: const ['module_id', 'dependencies_json'],
-    );
-    final graph = <String, Set<String>>{
-      for (final row in rows)
-        row['module_id']! as String: _decodeDependencies(
-          row['dependencies_json']! as String,
-        ).keys.toSet(),
-    };
-    graph[moduleId] = dependencies.keys.toSet();
-    final visiting = <String>{};
-    final visited = <String>{};
-    bool visit(String current) {
-      if (visiting.contains(current)) return false;
-      if (!visited.add(current)) return true;
-      visiting.add(current);
-      for (final dependency in graph[current] ?? const <String>{}) {
-        if (graph.containsKey(dependency) && !visit(dependency)) return false;
-      }
-      visiting.remove(current);
-      return true;
-    }
-
-    for (final id in graph.keys) {
-      if (!visit(id)) {
-        throw const ExtensionStoreException(
-          'DEPENDENCY_CYCLE',
-          'Extension dependencies cannot contain a cycle.',
-        );
-      }
-    }
-  }
-
-  Future<void> _validateDependenciesActive(
-    DatabaseExecutor executor,
-    Map<String, String> dependencies,
-  ) async {
-    for (final entry in dependencies.entries) {
-      final rows = await executor.query(
-        _extensionsTable,
-        columns: const ['version', 'state', 'installation_state'],
-        where: 'module_id = ?',
-        whereArgs: [entry.key],
-        limit: 1,
-      );
-      if (rows.isEmpty ||
-          rows.single['installation_state'] == 'UNINSTALLED' ||
-          rows.single['state'] != ExtensionState.active.databaseValue) {
-        throw ExtensionStoreException(
-          'DEPENDENCY_NOT_ACTIVE',
-          '${entry.key} must be active on this device first.',
-        );
-      }
-      if (!_versionSatisfies(rows.single['version']! as String, entry.value)) {
-        throw ExtensionStoreException(
-          'INCOMPATIBLE_DEPENDENCY',
-          '${entry.key} no longer satisfies the required compatible version ${entry.value}.',
-        );
-      }
-    }
-  }
+  }) => _schema.validateMigrationHistory(
+    executor,
+    definition: definition,
+    installedVersion: installedVersion,
+    targetVersion: targetVersion,
+  );
 
   Future<void> _validateDependentsForVersion(
     DatabaseExecutor executor,
     String moduleId,
     String version,
-  ) async {
-    final rows = await executor.query(
-      _extensionsTable,
-      columns: const ['module_id', 'dependencies_json'],
-    );
-    for (final row in rows) {
-      final dependencies = _decodeDependencies(
-        row['dependencies_json']! as String,
-      );
-      final requiredVersion = dependencies[moduleId];
-      if (requiredVersion != null &&
-          !_versionSatisfies(version, requiredVersion)) {
-        throw ExtensionStoreException(
-          'BREAKING_DEPENDENCY_UPDATE',
-          '${row['module_id']} requires $moduleId compatible with $requiredVersion.',
-        );
-      }
-    }
-  }
-
-  Future<void> _ensureNoActiveDependents(
-    DatabaseExecutor executor,
-    String moduleId,
-  ) async {
-    final rows = await executor.query(
-      _extensionsTable,
-      columns: const ['module_id', 'state', 'dependencies_json'],
-    );
-    for (final row in rows) {
-      if (row['state'] == ExtensionState.active.databaseValue &&
-          _decodeDependencies(
-            row['dependencies_json']! as String,
-          ).containsKey(moduleId)) {
-        throw ExtensionStoreException(
-          'ACTIVE_DEPENDENTS',
-          'Disable ${row['module_id']} before disabling $moduleId.',
-        );
-      }
-    }
-  }
+  ) => _catalog.validateDependentsForVersion(executor, moduleId, version);
 
   Future<void> _ensureNoDependents(
     DatabaseExecutor executor,
     String moduleId,
-  ) async {
-    final rows = await executor.query(
-      _extensionsTable,
-      columns: const ['module_id', 'dependencies_json'],
-    );
-    for (final row in rows) {
-      if (_decodeDependencies(
-        row['dependencies_json']! as String,
-      ).containsKey(moduleId)) {
-        throw ExtensionStoreException(
-          'EXTENSION_IS_DEPENDENCY',
-          'Remove ${row['module_id']} dependency on $moduleId before removing it.',
-        );
-      }
-    }
-  }
+  ) => _catalog.ensureNoDependents(executor, moduleId);
 
   String _now() => _clock().toUtc().toIso8601String();
 
@@ -7285,30 +4129,10 @@ class LocalExtensionStore {
     Future<T> Function(Transaction transaction) action,
   ) async {
     _ensureOpen();
-    // Serialize handles in this process before reserving SQLite's writer.
-    // BEGIN IMMEDIATE still protects against other processes. Retry only
-    // SQLite BUSY/LOCKED failures; rerunning the full transaction then reads
-    // fresh state and lets declared constraints return their stable errors.
-    return _withLocalDatabaseWriteQueue(_writeQueueKey, () async {
-      for (var attempt = 0; ; attempt++) {
-        try {
-          return await _database.transaction(action, exclusive: false);
-        } on DatabaseException catch (error) {
-          final resultCode = error.getResultCode();
-          final primaryResultCode = resultCode == null
-              ? null
-              : resultCode & 0xff;
-          if ((primaryResultCode != 5 && primaryResultCode != 6) ||
-              attempt >= 8) {
-            rethrow;
-          }
-          await Future<void>.delayed(Duration(milliseconds: 20 << attempt));
-        }
-      }
-    });
+    return _transactions.runRetryingWrite(action);
   }
 
   void _ensureOpen() {
-    if (_closed) throw StateError('Extension store is closed.');
+    _transactions.ensureOpen();
   }
 }

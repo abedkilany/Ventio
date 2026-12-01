@@ -1103,6 +1103,16 @@ try {
                         $argsForTest += @('--plain-name',$TestName)
                     }
                     $argsForTest += $TestPath
+                    if ($Operation -eq 'test-file' -and $TestPath -eq 'integration_test/application_builder/s010_s014_authenticated_numbering_windows_test.dart') {
+                        $isolatedRoot = [System.IO.Path]::GetFullPath($script:Isolation.tempRoot).TrimEnd('\') + '\'
+                        $supportLeaf = 'ventio-s010-s014-ui-' + [Guid]::NewGuid().ToString('N')
+                        $supportPath = [System.IO.Path]::GetFullPath((Join-Path $script:Isolation.tempRoot $supportLeaf))
+                        if (-not $supportPath.StartsWith($isolatedRoot, [StringComparison]::OrdinalIgnoreCase) -or
+                            (Test-Path -LiteralPath $supportPath)) {
+                            throw 'Refusing an invalid or pre-existing B3 app support fixture path.'
+                        }
+                        $env:VENTIO_APP_SUPPORT_DIRECTORY = $supportPath
+                    }
                     $targetStep = $steps | Where-Object Id -eq 'native-tests'
                     $targetStep.Args = $argsForTest
                     $targetStep.Min = 1

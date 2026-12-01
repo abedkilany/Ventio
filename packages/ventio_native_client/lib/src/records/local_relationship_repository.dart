@@ -1,142 +1,40 @@
-part of '../local_extension_store.dart';
+import 'package:sqflite_common/sqlite_api.dart';
+import 'package:ventio_core/ventio_core.dart';
 
-const _relationshipLinksTable = 'local_relationship_links';
-const _relationshipIdPattern = r'^[A-Za-z][A-Za-z0-9_]{0,63}$';
+import '../identity/local_identity_repository.dart';
+import '../local_data/local_store_contracts.dart';
+import 'local_record_models.dart';
+import 'local_relationship_models.dart';
+import '../schema/schema_models.dart';
 
-class LocalRelationshipDefinition {
-  const LocalRelationshipDefinition({
-    required this.id,
-    required this.name,
-    required this.targetDocType,
-    required this.cardinality,
-    required this.onDelete,
+const localRelationshipLinksTableName = 'local_relationship_links';
+
+class LocalRelationshipRepository implements LocalRelationshipPort {
+  const LocalRelationshipRepository({
+    required this._transactions,
+    required this._identity,
+    required this._schema,
+    required this._records,
+    required this._clock,
   });
 
-  final String id;
-  final String name;
-  final String targetDocType;
-  final String cardinality;
-  final String onDelete;
+  final LocalStoreTransactionBoundary _transactions;
+  final LocalIdentityStorePort _identity;
+  final LocalSchemaReadPort _schema;
+  final LocalRecordDataPort _records;
+  final DateTime Function() _clock;
 
-  factory LocalRelationshipDefinition.fromJson(Map<String, dynamic> json) {
-    const keys = {'id', 'name', 'targetDocType', 'cardinality', 'onDelete'};
-    if (json.keys.toSet().difference(keys).isNotEmpty ||
-        !json.keys.toSet().containsAll(keys)) {
-      throw const FormatException('Relationship declaration is malformed.');
-    }
-    final id = json['id'];
-    final name = json['name'];
-    final targetDocType = json['targetDocType'];
-    final cardinality = json['cardinality'];
-    final onDelete = json['onDelete'];
-    if (id is! String ||
-        !RegExp(_relationshipIdPattern).hasMatch(id) ||
-        name is! String ||
-        name.trim().isEmpty ||
-        name.length > 100 ||
-        targetDocType is! String ||
-        !RegExp(r'^[A-Za-z][A-Za-z0-9_]{0,79}$').hasMatch(targetDocType) ||
-        !const {'oneToOne', 'oneToMany', 'manyToMany'}.contains(cardinality) ||
-        !const {'restrict', 'cascade'}.contains(onDelete)) {
-      throw const FormatException('Relationship declaration is invalid.');
-    }
-    return LocalRelationshipDefinition(
-      id: id,
-      name: name.trim(),
-      targetDocType: targetDocType,
-      cardinality: cardinality as String,
-      onDelete: onDelete as String,
-    );
-  }
-}
-
-Future<void> _createRelationshipLinksTable(DatabaseExecutor database) async {
-  await database.execute('''
-    CREATE TABLE IF NOT EXISTS $_relationshipLinksTable (
-      module_id TEXT NOT NULL,
-      relationship_id TEXT NOT NULL,
-      source_doctype TEXT NOT NULL,
-      source_record_id TEXT NOT NULL,
-      target_record_id TEXT NOT NULL,
-      organization_id TEXT NOT NULL,
-      company_id TEXT NOT NULL,
-      branch_id TEXT NOT NULL,
-      created_at_utc TEXT NOT NULL,
-      PRIMARY KEY (module_id, source_doctype, relationship_id, source_record_id, target_record_id),
-      FOREIGN KEY (source_record_id) REFERENCES local_extension_records(record_id)
-        ON DELETE RESTRICT,
-      FOREIGN KEY (target_record_id) REFERENCES local_extension_records(record_id)
-        ON DELETE RESTRICT
-    )
-  ''');
-  await database.execute('''
-    CREATE INDEX IF NOT EXISTS local_relationship_links_target
-    ON $_relationshipLinksTable(module_id, source_doctype, relationship_id, target_record_id)
-  ''');
-}
-
-Future<void> _migrateRelationshipLinkIdentity(Database database) async {
-  final tables = await database.rawQuery(
-    "SELECT name FROM sqlite_master WHERE type='table' AND name=?",
-    [_relationshipLinksTable],
-  );
-  if (tables.isEmpty) {
-    // S014's independent v17 database has numbering counters but predates
-    // relationship storage. Create the final relationship shape directly.
-    await _createRelationshipLinksTable(database);
-    return;
-  }
-
-  final columns = await database.rawQuery(
-    'PRAGMA table_info($_relationshipLinksTable)',
-  );
-  if (columns.any((column) => column['name'] == 'source_doctype')) return;
-
-  final invalidLinks = await database.rawQuery('''
-    SELECT COUNT(*) AS link_count
-    FROM $_relationshipLinksTable AS links
-    LEFT JOIN $_recordsTable AS source ON source.record_id = links.source_record_id
-    LEFT JOIN $_recordsTable AS target ON target.record_id = links.target_record_id
-    WHERE source.record_id IS NULL OR target.record_id IS NULL
-  ''');
-  if ((invalidLinks.single['link_count']! as int) != 0) {
-    throw StateError(
-      'Relationship identity migration found links without matching record identities.',
-    );
-  }
-
-  await database.execute(
-    'DROP INDEX IF EXISTS local_relationship_links_target',
-  );
-  await database.execute(
-    'ALTER TABLE $_relationshipLinksTable RENAME TO local_relationship_links_v17',
-  );
-  await _createRelationshipLinksTable(database);
-  await database.execute('''
-    INSERT INTO $_relationshipLinksTable (
-      module_id, relationship_id, source_doctype, source_record_id,
-      target_record_id, organization_id, company_id, branch_id, created_at_utc
-    )
-    SELECT links.module_id, links.relationship_id, source.doctype_name,
-      links.source_record_id, links.target_record_id, links.organization_id,
-      links.company_id, links.branch_id, links.created_at_utc
-    FROM local_relationship_links_v17 AS links
-    JOIN $_recordsTable AS source ON source.record_id = links.source_record_id
-  ''');
-  await database.execute('DROP TABLE local_relationship_links_v17');
-}
-
-extension LocalExtensionRelationships on LocalExtensionStore {
-  Future<void> _validateRelationshipChanges(
+  @override
+  Future<void> validateRelationshipChanges(
     DatabaseExecutor executor, {
     required String moduleId,
     required String sourceDocType,
     required Map<String, dynamic> previousMetadata,
     required Map<String, dynamic> nextMetadata,
   }) async {
-    final previous = _relationshipsFromMetadata(previousMetadata);
+    final previous = relationshipsFromMetadata(previousMetadata);
     final nextById = {
-      for (final relationship in _relationshipsFromMetadata(nextMetadata))
+      for (final relationship in relationshipsFromMetadata(nextMetadata))
         relationship.id: relationship,
     };
     for (final relationship in previous) {
@@ -147,7 +45,7 @@ extension LocalExtensionRelationships on LocalExtensionStore {
         continue;
       }
       final links = await executor.query(
-        _relationshipLinksTable,
+        localRelationshipLinksTableName,
         columns: const ['source_record_id'],
         where: 'module_id = ? AND source_doctype = ? AND relationship_id = ?',
         whereArgs: [moduleId, sourceDocType, relationship.id],
@@ -162,11 +60,12 @@ extension LocalExtensionRelationships on LocalExtensionStore {
     }
   }
 
-  void _validateRelationshipDeclarations(
+  @override
+  void validateRelationshipDeclarations(
     Map<String, dynamic> metadata,
     Set<String> knownDocTypes,
   ) {
-    final definitions = _relationshipsFromMetadata(metadata);
+    final definitions = relationshipsFromMetadata(metadata);
     if (definitions.any(
       (relationship) => !knownDocTypes.contains(relationship.targetDocType),
     )) {
@@ -177,7 +76,8 @@ extension LocalExtensionRelationships on LocalExtensionStore {
     }
   }
 
-  List<LocalRelationshipDefinition> _relationshipsFromMetadata(
+  @override
+  List<LocalRelationshipDefinition> relationshipsFromMetadata(
     Map<String, dynamic> metadata,
   ) {
     final raw = metadata['relationships'];
@@ -201,22 +101,113 @@ extension LocalExtensionRelationships on LocalExtensionStore {
     return definitions;
   }
 
+  @override
+  Future<List<LocalRelationshipDefinition>> listLocalRelationships({
+    required String moduleId,
+    required String sourceDocType,
+  }) async {
+    _transactions.ensureOpen();
+    _identity.requireLocalPermission('platform.records.read');
+    return _transactions.withDatabaseExecutor((executor) async {
+      final metadata = await _schema.loadActiveDocType(
+        executor,
+        moduleId,
+        sourceDocType,
+      );
+      final definitions = relationshipsFromMetadata(metadata);
+      for (final relationship in definitions) {
+        await _loadRelationship(
+          executor,
+          moduleId: moduleId,
+          sourceDocType: sourceDocType,
+          relationshipId: relationship.id,
+        );
+      }
+      return List.unmodifiable(definitions);
+    });
+  }
+
+  @override
+  Future<List<LocalExtensionRecord>> getRelationshipTargets({
+    required String moduleId,
+    required String sourceDocType,
+    required String relationshipId,
+    required String sourceRecordId,
+    required RecordScope scope,
+  }) async {
+    _transactions.ensureOpen();
+    _identity.requireLocalPermission('platform.records.read');
+    scope.validate();
+    final result = await _transactions.withDatabaseExecutor((executor) async {
+      final source = await _relationshipEndpoint(
+        executor,
+        moduleId: moduleId,
+        docType: sourceDocType,
+        recordId: sourceRecordId,
+        scope: scope,
+      );
+      if (source == null) {
+        throw const ExtensionStoreException(
+          'INVALID_RELATIONSHIP_TARGET',
+          'The source record is not available in this local scope.',
+        );
+      }
+      final rows = await executor.query(
+        localRelationshipLinksTableName,
+        columns: const ['target_record_id'],
+        where:
+            '''module_id = ? AND source_doctype = ? AND relationship_id = ? AND source_record_id = ?
+          AND organization_id = ? AND company_id = ? AND branch_id = ?''',
+        whereArgs: [
+          moduleId,
+          sourceDocType,
+          relationshipId,
+          sourceRecordId,
+          scope.organizationId,
+          scope.companyId,
+          scope.branchId,
+        ],
+      );
+      final confirmed = await _loadRelationship(
+        executor,
+        moduleId: moduleId,
+        sourceDocType: sourceDocType,
+        relationshipId: relationshipId,
+      );
+      return (
+        confirmed.targetDocType,
+        rows.map((row) => row['target_record_id']! as String).toList(),
+      );
+    });
+    final targets = <LocalExtensionRecord>[];
+    for (final targetId in result.$2) {
+      final target = await _records.getRecord(
+        moduleId: moduleId,
+        docTypeName: result.$1,
+        recordId: targetId,
+        scope: scope,
+      );
+      if (target != null) targets.add(target);
+    }
+    return targets;
+  }
+
   Future<LocalRelationshipDefinition> _loadRelationship(
     DatabaseExecutor executor, {
     required String moduleId,
     required String sourceDocType,
     required String relationshipId,
   }) async {
-    final metadata = await _loadActiveDocType(
+    final metadata = await _schema.loadActiveDocType(
       executor,
       moduleId,
       sourceDocType,
     );
-    final relationships = _relationshipsFromMetadata(metadata);
+    final relationships = relationshipsFromMetadata(metadata);
     for (final relationship in relationships) {
       if (relationship.id == relationshipId) {
         final target = await executor.query(
-          _docTypesTable,
+          localDocTypesTableName,
           columns: const ['doctype_name'],
           where: 'module_id = ? AND doctype_name = ?',
           whereArgs: [moduleId, relationship.targetDocType],
@@ -237,29 +228,7 @@ extension LocalExtensionRelationships on LocalExtensionStore {
     );
   }
 
-  Future<List<LocalRelationshipDefinition>> listLocalRelationships({
-    required String moduleId,
-    required String sourceDocType,
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.records.read');
-    final metadata = await _loadActiveDocType(
-      _database,
-      moduleId,
-      sourceDocType,
-    );
-    final definitions = _relationshipsFromMetadata(metadata);
-    for (final relationship in definitions) {
-      await _loadRelationship(
-        _database,
-        moduleId: moduleId,
-        sourceDocType: sourceDocType,
-        relationshipId: relationship.id,
-      );
-    }
-    return List.unmodifiable(definitions);
-  }
-
+  @override
   Future<void> addRelationshipLink({
     required String moduleId,
     required String sourceDocType,
@@ -268,10 +237,10 @@ extension LocalExtensionRelationships on LocalExtensionStore {
     required String targetRecordId,
     required RecordScope scope,
   }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.records.update');
+    _transactions.ensureOpen();
+    _identity.requireLocalPermission('platform.records.update');
     scope.validate();
-    await _runLocalWriteTransaction((transaction) async {
+    await _transactions.runRetryingWrite((transaction) async {
       final relationship = await _loadRelationship(
         transaction,
         moduleId: moduleId,
@@ -299,7 +268,7 @@ extension LocalExtensionRelationships on LocalExtensionStore {
         );
       }
       final current = await transaction.query(
-        _relationshipLinksTable,
+        localRelationshipLinksTableName,
         where: '''module_id = ? AND source_doctype = ? AND relationship_id = ?
           AND organization_id = ? AND company_id = ? AND branch_id = ?
           AND (source_record_id = ? OR target_record_id = ?)''',
@@ -341,85 +310,25 @@ extension LocalExtensionRelationships on LocalExtensionStore {
           'The relationship cardinality limit has been reached.',
         );
       }
-      await transaction.insert(_relationshipLinksTable, {
-        'module_id': moduleId,
-        'source_doctype': sourceDocType,
-        'relationship_id': relationshipId,
-        'source_record_id': sourceRecordId,
-        'target_record_id': targetRecordId,
-        'organization_id': scope.organizationId,
-        'company_id': scope.companyId,
-        'branch_id': scope.branchId,
-        'created_at_utc': _now(),
-      }, conflictAlgorithm: ConflictAlgorithm.abort);
+      await transaction.insert(
+        localRelationshipLinksTableName,
+        {
+          'module_id': moduleId,
+          'source_doctype': sourceDocType,
+          'relationship_id': relationshipId,
+          'source_record_id': sourceRecordId,
+          'target_record_id': targetRecordId,
+          'organization_id': scope.organizationId,
+          'company_id': scope.companyId,
+          'branch_id': scope.branchId,
+          'created_at_utc': _clock().toUtc().toIso8601String(),
+        },
+        conflictAlgorithm: ConflictAlgorithm.abort,
+      );
     });
   }
 
-  Future<List<LocalExtensionRecord>> getRelationshipTargets({
-    required String moduleId,
-    required String sourceDocType,
-    required String relationshipId,
-    required String sourceRecordId,
-    required RecordScope scope,
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.records.read');
-    scope.validate();
-    await _loadRelationship(
-      _database,
-      moduleId: moduleId,
-      sourceDocType: sourceDocType,
-      relationshipId: relationshipId,
-    );
-    final source = await _relationshipEndpoint(
-      _database,
-      moduleId: moduleId,
-      docType: sourceDocType,
-      recordId: sourceRecordId,
-      scope: scope,
-    );
-    if (source == null) {
-      throw const ExtensionStoreException(
-        'INVALID_RELATIONSHIP_TARGET',
-        'The source record is not available in this local scope.',
-      );
-    }
-    final rows = await _database.query(
-      _relationshipLinksTable,
-      columns: const ['target_record_id'],
-      where:
-          '''module_id = ? AND source_doctype = ? AND relationship_id = ? AND source_record_id = ?
-        AND organization_id = ? AND company_id = ? AND branch_id = ?''',
-      whereArgs: [
-        moduleId,
-        sourceDocType,
-        relationshipId,
-        sourceRecordId,
-        scope.organizationId,
-        scope.companyId,
-        scope.branchId,
-      ],
-    );
-    final result = <LocalExtensionRecord>[];
-    final relationship = await _loadRelationship(
-      _database,
-      moduleId: moduleId,
-      sourceDocType: sourceDocType,
-      relationshipId: relationshipId,
-    );
-    for (final row in rows) {
-      final targetId = row['target_record_id']! as String;
-      final target = await getRecord(
-        moduleId: moduleId,
-        docTypeName: relationship.targetDocType,
-        recordId: targetId,
-        scope: scope,
-      );
-      if (target != null) result.add(target);
-    }
-    return result;
-  }
-
+  @override
   Future<void> removeRelationshipLink({
     required String moduleId,
     required String sourceDocType,
@@ -428,10 +337,10 @@ extension LocalExtensionRelationships on LocalExtensionStore {
     required String targetRecordId,
     required RecordScope scope,
   }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.records.update');
+    _transactions.ensureOpen();
+    _identity.requireLocalPermission('platform.records.update');
     scope.validate();
-    await _runLocalWriteTransaction((transaction) async {
+    await _transactions.runRetryingWrite((transaction) async {
       final relationship = await _loadRelationship(
         transaction,
         moduleId: moduleId,
@@ -459,7 +368,7 @@ extension LocalExtensionRelationships on LocalExtensionStore {
         );
       }
       await transaction.delete(
-        _relationshipLinksTable,
+        localRelationshipLinksTableName,
         where:
             '''module_id = ? AND source_doctype = ? AND relationship_id = ? AND source_record_id = ?
           AND target_record_id = ? AND organization_id = ? AND company_id = ?
@@ -486,7 +395,7 @@ extension LocalExtensionRelationships on LocalExtensionStore {
     required RecordScope scope,
   }) async {
     final rows = await executor.query(
-      _recordsTable,
+      localRecordsTableName,
       columns: const ['record_id'],
       where: '''record_id = ? AND module_id = ? AND doctype_name = ?
         AND organization_id = ? AND company_id = ? AND branch_id = ?
@@ -505,7 +414,8 @@ extension LocalExtensionRelationships on LocalExtensionStore {
     return rows.isEmpty ? null : rows.single;
   }
 
-  Future<void> _applyRelationshipDeletePolicies(
+  @override
+  Future<void> applyRelationshipDeletePolicies(
     Transaction transaction, {
     required String moduleId,
     required String docTypeName,
@@ -515,21 +425,21 @@ extension LocalExtensionRelationships on LocalExtensionStore {
     // `cascade` removes edges only. Business records require their own explicit
     // deletion so attachment cleanup and other record lifecycle services run.
     final docTypes = await transaction.query(
-      _docTypesTable,
+      localDocTypesTableName,
       columns: const ['doctype_name', 'metadata_json'],
       where: 'module_id = ?',
       whereArgs: [moduleId],
     );
     for (final row in docTypes) {
       final sourceType = row['doctype_name']! as String;
-      for (final relationship in _relationshipsFromMetadata(
-        _decodeMap(row['metadata_json']),
+      for (final relationship in relationshipsFromMetadata(
+        decodeStoredMap(row['metadata_json']),
       )) {
         final sourceEnd = sourceType == docTypeName;
         final targetEnd = relationship.targetDocType == docTypeName;
         if (!sourceEnd && !targetEnd) continue;
         final rows = await transaction.query(
-          _relationshipLinksTable,
+          localRelationshipLinksTableName,
           where:
               '''module_id = ? AND source_doctype = ? AND relationship_id = ?
             AND organization_id = ? AND company_id = ? AND branch_id = ?
@@ -556,7 +466,7 @@ extension LocalExtensionRelationships on LocalExtensionStore {
           );
         }
         await transaction.delete(
-          _relationshipLinksTable,
+          localRelationshipLinksTableName,
           where:
               '''module_id = ? AND source_doctype = ? AND relationship_id = ?
             AND organization_id = ? AND company_id = ? AND branch_id = ?

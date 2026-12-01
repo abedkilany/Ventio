@@ -1,4 +1,30 @@
-part of '../extension_studio_page.dart';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:ventio_core/ventio_core.dart';
+
+import '../application_manager/host_extension_packages.dart';
+import '../application_manager/local_extension_store.dart';
+import '../database/local_command_queue.dart';
+import '../host/host_credentials.dart';
+import '../platform/applications/local_application_service.dart';
+import '../platform/localization/app_localization.dart';
+import 'builder_reports_and_widgets.dart'
+    show
+        BuilderDocTypeCard,
+        BuilderExtensionFormDialog,
+        BuilderExtensionFormValues,
+        BuilderLocalOnlyNotice,
+        BuilderMetadataText,
+        BuilderPrintFormatBuilderDialog,
+        BuilderReportBuilderDialog,
+        BuilderStateCard,
+        BuilderStatusPill,
+        builderDependencyVersionRange;
+import 'builder_support.dart';
+import 'doctype_builder_page.dart' show DocTypeBuilderPage, DynamicDocTypePage;
 
 class LocalApplicationPreviewPage extends StatelessWidget {
   const LocalApplicationPreviewPage({
@@ -39,7 +65,7 @@ class LocalApplicationPreviewPage extends StatelessWidget {
         Text(moduleName, style: Theme.of(context).textTheme.headlineMedium),
         SelectableText('$moduleId · $moduleVersion'),
         const SizedBox(height: 16),
-        _LocalOnlyNotice(
+        BuilderLocalOnlyNotice(
           title: context.ventioText('native.ui.metadata_preview'),
           body: context.ventioText('native.ui.form_preview_cannot_save'),
           icon: Icons.visibility_outlined,
@@ -92,7 +118,7 @@ class LocalApplicationPreviewPage extends StatelessWidget {
           Card(
             child: ListTile(
               leading: Icon(
-                _generatedPageIcon(
+                builderGeneratedPageIcon(
                   (metadata['ui'] as Map?)?['pageIcon'] as String?,
                 ),
               ),
@@ -270,9 +296,9 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     if (extension == null) return;
     final availableExtensions = await _applications.listExtensions();
     if (!mounted) return;
-    final values = await showDialog<_ExtensionFormValues>(
+    final values = await showDialog<BuilderExtensionFormValues>(
       context: context,
-      builder: (context) => _ExtensionFormDialog(
+      builder: (context) => BuilderExtensionFormDialog(
         extension: extension,
         availableExtensions: availableExtensions,
       ),
@@ -307,8 +333,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     if (_docTypes.isEmpty) return;
     final metadata = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (context) =>
-          _ReportBuilderDialog(moduleId: widget.moduleId, docTypes: _docTypes),
+      builder: (context) => BuilderReportBuilderDialog(
+        moduleId: widget.moduleId,
+        docTypes: _docTypes,
+      ),
     );
     if (metadata == null) return;
     await _run(() async {
@@ -323,7 +351,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     if (_docTypes.isEmpty) return;
     final metadata = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (context) => _PrintFormatBuilderDialog(
+      builder: (context) => BuilderPrintFormatBuilderDialog(
         moduleId: widget.moduleId,
         docTypes: _docTypes,
       ),
@@ -726,7 +754,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
             'native.ui.extension_review_submission',
             params: {
               'displayName': context.extensionMetadataText(
-                _extensionMessageKey(bundle.moduleId, 'name'),
+                builderExtensionMessageKey(bundle.moduleId, 'name'),
                 bundle.manifest.displayName,
               ),
               'moduleId': bundle.moduleId,
@@ -1048,7 +1076,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
           extension == null
               ? context.ventioText('native.ui.extension')
               : context.extensionMetadataText(
-                  _extensionMessageKey(extension.moduleId, 'name'),
+                  builderExtensionMessageKey(extension.moduleId, 'name'),
                   extension.displayName,
                 ),
         ),
@@ -1090,7 +1118,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                 child: ListView(
                   padding: const EdgeInsets.all(24),
                   children: [
-                    _LocalOnlyNotice(
+                    BuilderLocalOnlyNotice(
                       title: context.ventioText(
                         'native.ui.device_local_extension_copy',
                       ),
@@ -1156,7 +1184,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                     ),
                     const SizedBox(height: 12),
                     if (_docTypes.isEmpty)
-                      _StateCard(
+                      BuilderStateCard(
                         icon: Icons.schema_outlined,
                         title: context.ventioText('native.ui.no_doctypes_yet'),
                         body: context.ventioText(
@@ -1165,7 +1193,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                       )
                     else
                       for (final metadata in _docTypes)
-                        _DocTypeCard(
+                        BuilderDocTypeCard(
                           metadata: metadata,
                           active: extension.state == ExtensionState.active,
                           onEdit: () => _addDocType(metadata),
@@ -1195,7 +1223,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                     ),
                     const SizedBox(height: 12),
                     if (extension.reportDefinitions.isEmpty)
-                      _StateCard(
+                      BuilderStateCard(
                         icon: Icons.summarize_outlined,
                         title: context.ventioText('native.ui.no_reports_yet'),
                         body: context.ventioText(
@@ -1240,7 +1268,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                     ),
                     const SizedBox(height: 12),
                     if (extension.printFormatDefinitions.isEmpty)
-                      _StateCard(
+                      BuilderStateCard(
                         icon: Icons.print_disabled_outlined,
                         title: context.ventioText(
                           'native.ui.no_print_formats_yet',
@@ -1290,13 +1318,15 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
               children: [
                 Text(
                   context.extensionMetadataText(
-                    _extensionMessageKey(extension.moduleId, 'name'),
+                    builderExtensionMessageKey(extension.moduleId, 'name'),
                     extension.displayName,
                   ),
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
-                _StatusPill(label: extension.state.databaseValue),
-                _StatusPill(label: context.ventioText('native.ui.local_only')),
+                BuilderStatusPill(label: extension.state.databaseValue),
+                BuilderStatusPill(
+                  label: context.ventioText('native.ui.local_only'),
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -1304,7 +1334,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
               extension.description.isEmpty
                   ? context.ventioText('native.ui.no_description')
                   : context.extensionMetadataText(
-                      _extensionMessageKey(extension.moduleId, 'description'),
+                      builderExtensionMessageKey(
+                        extension.moduleId,
+                        'description',
+                      ),
                       extension.description,
                     ),
             ),
@@ -1313,23 +1346,25 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
               spacing: 16,
               runSpacing: 8,
               children: [
-                _MetadataText(
+                BuilderMetadataText(
                   label: context.ventioText('native.ui.module_id'),
                   value: extension.moduleId,
                 ),
-                _MetadataText(
+                BuilderMetadataText(
                   label: context.ventioText('native.ui.version'),
                   value: extension.version,
                 ),
-                _MetadataText(
+                BuilderMetadataText(
                   label: context.ventioText('native.ui.dependencies'),
                   value: extension.dependencies.isEmpty
                       ? 'None'
                       : extension.dependencies.entries
-                            .map((entry) => _dependencyVersionRange(entry))
+                            .map(
+                              (entry) => builderDependencyVersionRange(entry),
+                            )
                             .join(', '),
                 ),
-                _MetadataText(
+                BuilderMetadataText(
                   label: context.ventioText('native.ui.updated'),
                   value: extension.updatedAtUtc
                       .toLocal()
@@ -1451,7 +1486,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                       params: {'value1': release.contentSha256},
                     ),
                   ),
-                  trailing: const _StatusPill(label: 'RELEASED · LOCAL'),
+                  trailing: const BuilderStatusPill(label: 'RELEASED · LOCAL'),
                 ),
           ],
         ),

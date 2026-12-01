@@ -1,4 +1,62 @@
-part of '../extension_studio_page.dart';
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
+import 'package:ventio_core/ventio_core.dart';
+
+import '../platform/localization/app_localization.dart';
+import '../synchronization/client_pairing_page.dart';
+import '../administration/diagnostics_center_page.dart';
+import '../administration/device_management_page.dart';
+import '../application_manager/local_extension_store.dart';
+import '../application_manager/local_application_templates.dart';
+import '../platform/applications/local_application_service.dart';
+import '../host/host_credentials.dart';
+import '../host/host_diagnostics.dart';
+import '../host/host_device_management.dart';
+import '../application_manager/host_extension_packages.dart';
+import '../application_manager/host_extension_review_page.dart';
+import '../host/host_overview_page.dart';
+import '../host/host_readiness.dart';
+import '../host/host_setup.dart';
+import '../host/host_setup_page.dart';
+import '../host/host_settings_page.dart';
+import '../host/host_user_management.dart';
+import '../synchronization/host_sync_service.dart';
+import '../host/host_transport.dart';
+import '../database/local_command_queue.dart';
+import '../diagnostics/local_diagnostics.dart';
+import '../administration/maintenance_request_page.dart';
+
+import '../database/queued_record_reconciliation.dart';
+import '../administration/role_administration_page.dart';
+import '../synchronization/synchronization_page.dart';
+import '../testing/transport_fixture.dart';
+import '../administration/users_permissions_page.dart';
+import '../host/host_setup_windows.dart';
+import '../platform/navigation/unified_workspace_shell.dart';
+import '../database/app_database.dart';
+import '../platform/system_settings/system_settings_page.dart';
+import '../platform/attachments/local_record_attachment_service.dart';
+import '../platform/workspaces/local_sandbox_service.dart';
+import '../platform/workspaces/workspace_page.dart';
+
+import 'builder_host_support.dart';
+import 'builder_support.dart';
+import 'builder_reports_and_widgets.dart'
+    show
+        BuilderExtensionCard,
+        BuilderExtensionFormDialog,
+        BuilderExtensionFormValues,
+        BuilderLocalOnlyNotice,
+        BuilderStateCard;
+import 'extension_details_page.dart' show ExtensionDetailsPage;
+
+part 'parts/host_dialogs.part.dart';
+part 'parts/local_sandbox.part.dart';
 
 class ExtensionStudioPage extends StatefulWidget {
   const ExtensionStudioPage({
@@ -795,7 +853,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
       final operation = record.hostRevision == null ? 'create' : 'update';
       if (!definition.operations.contains(operation)) continue;
       try {
-        await _queueDynamicRecordCommand(
+        await queueBuilderDynamicRecordCommand(
           queue: widget.queue,
           store: widget.store,
           profile: profile,
@@ -813,10 +871,10 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
   }
 
   Future<void> _createExtension() async {
-    final values = await showDialog<_ExtensionFormValues>(
+    final values = await showDialog<BuilderExtensionFormValues>(
       context: context,
       builder: (context) =>
-          _ExtensionFormDialog(availableExtensions: _extensions),
+          BuilderExtensionFormDialog(availableExtensions: _extensions),
     );
     if (values == null) return;
     try {
@@ -1117,7 +1175,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                     ),
                 ],
                 const SizedBox(height: 12),
-                _LocalOnlyNotice(
+                BuilderLocalOnlyNotice(
                   title: context.ventioText(
                     'native.ui.local_installation_only',
                   ),
@@ -1300,7 +1358,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
       );
     }
     try {
-      final identity = await _requireHostSyncIdentity(
+      final identity = await builderRequireHostSyncIdentity(
         _hostPackageClient(endpoint: Uri.parse(profile.endpoint), vault: vault),
         profile,
       );
@@ -1321,7 +1379,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
       } catch (_) {
         // Queue recovery remains visible through the dedicated recovery warning.
       }
-      throw await _recordHostSyncFailure(
+      throw await builderRecordHostSyncFailure(
         error,
         source: widget.diagnosticEventSource,
       );
@@ -1387,7 +1445,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                _LocalOnlyNotice(
+                BuilderLocalOnlyNotice(
                   title: context.ventioText('native.ui.host_approved_package'),
                   body: context.ventioText(
                     'native.ui.the_host_approved_this_metadata_package_installing_saves_it_on_this_devi',
@@ -1614,7 +1672,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         ),
       )
     else if (_loadError != null)
-      _StateCard(
+      BuilderStateCard(
         icon: Icons.error_outline,
         title: context.ventioText('native.ui.extensions_could_not_be_loaded'),
         body: _loadError!,
@@ -1625,7 +1683,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         ),
       )
     else if (_extensions.isEmpty)
-      _StateCard(
+      BuilderStateCard(
         icon: Icons.extension_outlined,
         title: context.ventioText('native.ui.start_with_an_extension'),
         body: context.ventioText(
@@ -1639,7 +1697,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
       )
     else
       for (final extension in _extensions)
-        _ExtensionCard(
+        BuilderExtensionCard(
           extension: extension,
           onTap: () => _openExtension(extension.moduleId),
         ),
@@ -1681,7 +1739,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         ),
       ],
       if (_attachmentCleanupWarning != null)
-        _StateCard(
+        BuilderStateCard(
           icon: Icons.warning_amber_outlined,
           title: 'Attachment cleanup needs attention',
           body: _attachmentCleanupWarning!,
@@ -1692,7 +1750,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
           ),
         ),
       if (!widget.standaloneMode && _queueRecoveryWarning != null)
-        _StateCard(
+        BuilderStateCard(
           icon: Icons.warning_amber_outlined,
           title: context.ventioText(
             'native.ui.a_saved_record_could_not_enter_the_host_queue',
@@ -2066,7 +2124,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
       _workspaceHeading(context, 'Support'),
       if (!widget.sandboxMode)
         VentioWorkspaceAction(
-          label: _localDiagnosticsLabel(context),
+          label: builderLocalDiagnosticsLabel(context),
           icon: Icons.health_and_safety_outlined,
           onPressed: _openLocalDiagnostics,
         ),

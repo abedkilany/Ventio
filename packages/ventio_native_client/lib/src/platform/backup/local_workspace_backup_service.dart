@@ -9,6 +9,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../../application_manager/local_extension_store.dart';
+import '../attachments/local_attachment_record_access.dart';
 import '../attachments/local_record_attachment_service.dart';
 
 typedef BackupWriteProbe = FutureOr<void> Function(String relativePath);
@@ -57,7 +58,7 @@ class LocalWorkspaceBackupService {
     required Directory destinationParent,
     bool Function()? isCancelled,
     DateTime Function()? clock,
-  }) => records.withBackupSnapshotLock(
+  }) => LocalStoreAttachmentRecordAccess(records).withWorkspaceSnapshotLock(
     (databaseFile) => attachments.withBackupSnapshotLock(
       (attachmentRoot) => _createLocked(
         databaseFile: databaseFile,
