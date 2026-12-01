@@ -22,9 +22,10 @@ or non-owner authentication is introduced.
 | Normalized duplicate role rejection | `local_role_administration_test.dart`, test `role names normalize, assigned roles are protected, owner role is immutable` |
 | Reserved owner mutation/deletion and owner-role revocation rejected | Same role lifecycle test; reserved-owner and owner-pointer assertions |
 | Assigned-role deletion rejected; unassigned custom role deletion succeeds | Same role lifecycle test |
-| Active owner session required for role administration | `local_role_administration_test.dart`, test `role administration requires the authenticated owner session` |
-| v26→v27 migration; preserve all user identities/timestamps | `local_role_administration_test.dart`, test `v26 migration assigns every existing user and preserves identity data` |
-| v25 upgrade path, preserve owner/Host rows, transactional rollback | `local_user_administration_test.dart`, tests `v25 upgrade preserves owner credentials and unrelated Host data` and `failed v25 migration rolls back before a successful retry` |
+| No self-escalation through role assignment | `local_role_administration_test.dart`, test `role names normalize, assigned roles are protected, owner role is immutable`, attempts to assign a role to the current session user. This exercises the self-assignment guard; the test removes `files.read` before this attempt, so it does not demonstrate denial of a grant-bearing role that would elevate privileges. |
+| Role administration remains owner-session-only in S038 | `local_role_administration_test.dart`, test `role administration requires the authenticated owner session`, checks that listing and creating roles after sign-out fail. Role listing and mutation methods check the current owner pointer; the separate `resolveLocalUserPermissions` read query does not check for an owner session at this baseline and is not covered by that test. Clarify whether that policy-resolution query is intended to be owner-only. This is distinct from S041's future operation-permission enforcement: S038 adds no standard-user authorization enforcement, and the roadmap criterion “unauthorized assignments denied once enforcement enabled” requires the S041 enforcement evidence after its prerequisites. |
+| v26→v27 migration; preserve user IDs and creation timestamps | `local_role_administration_test.dart`, test `v26 migration assigns every existing user and preserves identity data`, asserts the user ID sequence and `createdAtUtc` values are unchanged, then checks the owner/member role assignments. The migration source also copies usernames, normalized username keys, display names, password verifiers, state, and both timestamps, but this test does not assert those copied fields or `updatedAtUtc`. |
+| v25 upgrade path, preserve owner/Host rows, transactional rollback | `local_user_administration_test.dart`, tests `v25 upgrade preserves owner credentials and unrelated Host data` and `failed v25 migration rolls back before a successful retry`. The induced collision tests rollback at the v25→v26 migration step; the successful retry continues to current schema v27. It does not inject a failure specifically during v26→v27. |
 | Current schema compatibility assertions | `stage010_relationships_test.dart`; `s010_s014_schema_migration_test.dart`; `local_transaction_safety_test.dart`; `stage022_application_versions_test.dart` |
 
 The S037 compatibility projection `LocalUserSummary.role` remains `OWNER` for
@@ -54,8 +55,12 @@ The S038 v26 fixture includes both owner and member identities before the
 v26→v27 migration.
 The v26 historical application-version fixture remains unchanged; only its
 post-open current-version assertion is v27. `standalone_foundation_test.dart`
-is not a required S038 selector because it asserts historical v14 recovery and
-is not changed by this stage.
+is included in the combined S037/S038 candidate batch as reopened regression
+coverage, but is not a unique S038 selector because it is already included in
+the S037 regression set. Its local-workspace service test covers owner creation,
+anonymous denial, wrong and correct owner authentication after reopen, and
+record access; the file also covers owner-session revocation. S038 changed the
+shared local identity creation/session and schema paths those tests exercise.
 
 ## Limits and integration notes
 
