@@ -77,6 +77,7 @@ class LocalRecordDeletionRepository {
     required String docTypeName,
     required String recordId,
     required RecordScope scope,
+    int? expectedRevision,
   }) async {
     _transactions.ensureOpen();
     final correlationId = generateLocalIdentityId();
@@ -120,6 +121,14 @@ class LocalRecordDeletionRepository {
           docTypeName: docTypeName,
           operation: 'delete',
           values: LocalExtensionRecord.fromRow(targetRows.single).values,
+        );
+      }
+      if (expectedRevision != null &&
+          (targetRows.isEmpty ||
+              LocalExtensionRecord.fromRow(targetRows.single).revision != expectedRevision)) {
+        throw const ExtensionStoreException(
+          'RECORD_REVISION_CONFLICT',
+          'The local record changed before deletion.',
         );
       }
       final definition = DocTypeDefinition.fromJson(

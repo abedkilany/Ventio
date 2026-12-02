@@ -996,6 +996,106 @@ class SharedOperationDefinition {
 
 final RegExp _messageKey = RegExp(r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$');
 
+/// A bounded, non-executable local UI action binding.
+///
+/// The action declares only an approved operation kind, placement and local
+/// DocType target. Runtime authorization and dispatch remain native-owned.
+class LocalUiActionDefinition {
+  const LocalUiActionDefinition({
+    required this.id,
+    required this.labelKey,
+    required this.placement,
+    required this.kind,
+    required this.targetDocType,
+  });
+
+  static const int maxActions = 16;
+  static final _idPattern = RegExp(r'^[A-Za-z][A-Za-z0-9_-]{0,63}$');
+  static final _targetPattern = RegExp(r'^[A-Z][A-Za-z0-9_]{0,79}$');
+
+  final String id;
+  final String labelKey;
+  final String placement;
+  final String kind;
+  final String targetDocType;
+
+  factory LocalUiActionDefinition.fromJson(Map<String, dynamic> json) {
+    const exactKeys = {
+      'id',
+      'labelKey',
+      'placement',
+      'kind',
+      'targetDocType',
+    };
+    final id = requireString(json, 'id');
+    final labelKey = requireString(json, 'labelKey');
+    final placement = requireString(json, 'placement');
+    final kind = requireString(json, 'kind');
+    final targetDocType = requireString(json, 'targetDocType');
+    final allowedKinds = switch (placement) {
+      'listToolbar' => const {'openList', 'createRecord'},
+      'listRow' => const {'openRecord', 'editRecord', 'deleteRecord'},
+      'recordDetails' => const {'openList', 'editRecord', 'deleteRecord'},
+      _ => const <String>{},
+    };
+    if (json.keys.toSet().difference(exactKeys).isNotEmpty ||
+        exactKeys.difference(json.keys.toSet()).isNotEmpty ||
+        !_idPattern.hasMatch(id) ||
+        labelKey.length > 512 ||
+        !_messageKey.hasMatch(labelKey) ||
+        !allowedKinds.contains(kind) ||
+        !_targetPattern.hasMatch(targetDocType)) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.actions contains an invalid local action.',
+      );
+    }
+    return LocalUiActionDefinition(
+      id: id,
+      labelKey: labelKey,
+      placement: placement,
+      kind: kind,
+      targetDocType: targetDocType,
+    );
+  }
+
+  static List<LocalUiActionDefinition> parse(Object? raw) {
+    if (raw == null) return const [];
+    if (raw is! Map || raw.keys.any((key) => key is! String)) {
+      throw const ContractError('INVALID_DOCTYPE', 'ui.actions is invalid.');
+    }
+    final wrapper = Map<String, dynamic>.from(raw);
+    if (wrapper.keys.toSet().difference(const {'version', 'items'}).isNotEmpty ||
+        wrapper.keys.toSet().length != 2 ||
+        wrapper['version'] != 1 ||
+        wrapper['version'] is! int ||
+        wrapper['items'] is! List ||
+        (wrapper['items'] as List).length > maxActions) {
+      throw const ContractError('INVALID_DOCTYPE', 'ui.actions is invalid.');
+    }
+    final actions = (wrapper['items'] as List)
+        .map((item) => LocalUiActionDefinition.fromJson(
+              requireMap(item, 'ui.actions.items[]'),
+            ))
+        .toList(growable: false);
+    if (actions.map((item) => item.id).toSet().length != actions.length) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.actions identifiers must be unique.',
+      );
+    }
+    return List.unmodifiable(actions);
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'labelKey': labelKey,
+        'placement': placement,
+        'kind': kind,
+        'targetDocType': targetDocType,
+      };
+}
+
 class CrossFieldValidationRule {
   const CrossFieldValidationRule({
     required this.field,
@@ -1691,6 +1791,7 @@ class DocTypeDefinition {
   final DocumentNamingSeries? namingSeries;
   final List<BusinessOperationDefinition> businessOperations;
   final List<SharedOperationDefinition> sharedOperations;
+  final List<LocalUiActionDefinition> actions;
   final List<CrossFieldValidationRule> crossFieldValidations;
   final List<UniqueConstraintDefinition> uniqueConstraints;
   final HierarchyDefinition? hierarchy;
@@ -1718,6 +1819,7 @@ class DocTypeDefinition {
     this.namingSeries,
     this.businessOperations = const [],
     this.sharedOperations = const [],
+    this.actions = const [],
     this.crossFieldValidations = const [],
     this.uniqueConstraints = const [],
     this.hierarchy,
@@ -2089,6 +2191,10 @@ class DocTypeDefinition {
     final pageOrder = ui == null || ui['pageOrder'] == null
         ? 0
         : requireInt(ui, 'pageOrder', min: 0);
+    if (ui != null && ui.containsKey('actions') && ui['actions'] == null) {
+      throw const ContractError('INVALID_DOCTYPE', 'ui.actions is invalid.');
+    }
+    final actions = LocalUiActionDefinition.parse(ui?['actions']);
     const supportedPageIcons = {
       'list',
       'folder',
@@ -2179,6 +2285,7 @@ class DocTypeDefinition {
       namingSeries: namingSeries,
       businessOperations: List.unmodifiable(businessOperations),
       sharedOperations: List.unmodifiable(sharedOperations),
+      actions: actions,
       crossFieldValidations: List.unmodifiable(crossFieldValidations),
       uniqueConstraints: List.unmodifiable(uniqueConstraints),
       hierarchy: hierarchy,

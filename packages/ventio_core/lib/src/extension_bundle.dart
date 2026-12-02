@@ -176,6 +176,7 @@ class ExtensionBundle {
             'formFields',
             'formSections',
             'formFieldConditions',
+            'actions',
             'detailFields',
             'pageTitle',
             'pageTitleKey',
@@ -343,6 +344,18 @@ class ExtensionBundle {
     }
     final docTypes =
         docTypeJson.map(DocTypeDefinition.fromJson).toList(growable: false);
+    if (docTypes.any(
+      (type) => type.actions.any(
+        (action) => !docTypeNames.contains(action.targetDocType) ||
+            (const {'openRecord', 'editRecord', 'deleteRecord'}.contains(action.kind) &&
+                action.targetDocType != type.name),
+      ),
+    )) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'Local UI actions require a same-package target; record actions require the source DocType.',
+      );
+    }
     final rawReports = source['reports'] ?? const <Object>[];
     if (rawReports is! List ||
         rawReports.length > ReportDefinition.maxReportsPerBundle) {
@@ -669,6 +682,10 @@ class ExtensionBundle {
       final type = DocTypeDefinition.fromJson(raw);
       requiredLabels.add(type.labelKey);
       requiredLabels.add(type.pageTitleKey);
+      for (final action in type.actions) {
+        _requireNamespace(action.labelKey, messageNamespace);
+        requiredLabels.add(action.labelKey);
+      }
       for (final section in type.formSections) {
         _requireNamespace(section.labelKey, messageNamespace);
         requiredLabels.add(section.labelKey);

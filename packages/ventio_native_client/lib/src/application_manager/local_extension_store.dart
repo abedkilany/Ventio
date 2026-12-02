@@ -2305,6 +2305,26 @@ class LocalExtensionStore implements
 
     final namespace =
         'extension.${moduleId.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}';
+    Map<String, String> priorEnglishCatalog = const {};
+    final installedCatalogRows = await _database.query(
+      _extensionsTable,
+      columns: const ['installed_bundle_json'],
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      limit: 1,
+    );
+    final installedCatalogJson = installedCatalogRows.isEmpty
+        ? null
+        : installedCatalogRows.single['installed_bundle_json'] as String?;
+    if (installedCatalogJson != null) {
+      try {
+        priorEnglishCatalog = ExtensionBundle.fromJson(
+          _decodeMap(installedCatalogJson),
+        ).englishCatalog;
+      } on Object {
+        // A stale imported package label is never used as a fallback.
+      }
+    }
     final exportDocTypes = docTypes
         .map((type) {
           final exported = jsonDecode(jsonEncode(type)) as Map<String, dynamic>;
@@ -2380,6 +2400,84 @@ class LocalExtensionStore implements
           fallbackKey: '$namespace.doctype.${rawName.toLowerCase()}.page_title',
         );
         addLabel(ui['pageTitleKey'], ui['pageTitle']);
+      }
+      if (ui is Map && ui['actions'] is Map) {
+        final actions = ui['actions'] as Map;
+        final items = actions['items'];
+        if (actions['version'] != 1 || items is! List) {
+          throw const ExtensionStoreException(
+            'INVALID_BUNDLE_METADATA',
+            'A DocType has invalid local action metadata.',
+          );
+        }
+        for (final rawAction in items) {
+          if (rawAction is! Map<String, dynamic>) {
+            throw const ExtensionStoreException(
+              'INVALID_BUNDLE_METADATA',
+              'A local action has invalid metadata.',
+            );
+          }
+          final labelKey = rawAction['labelKey'];
+          final prefix = '$typeNamespace.actions.';
+          if (labelKey is! String) {
+            throw const ExtensionStoreException(
+              'INVALID_BUNDLE_METADATA',
+              'A local action needs an English catalog key.',
+            );
+          }
+          final importedLabel = priorEnglishCatalog[labelKey];
+          if (importedLabel != null) {
+            addLabel(labelKey, importedLabel);
+          } else {
+            if (!labelKey.startsWith(prefix)) {
+              throw const ExtensionStoreException(
+                'INVALID_BUNDLE_METADATA',
+                'A local action needs an English catalog key.',
+              );
+            }
+            final slug = labelKey.substring(prefix.length);
+            String? generatedLabel;
+            if (slug.startsWith('label_')) {
+              final encoded = slug.substring('label_'.length);
+              if (encoded.isEmpty ||
+                  encoded.length.isOdd ||
+                  !RegExp(r'^(?:[0-9a-f]{2})+$').hasMatch(encoded)) {
+                throw const ExtensionStoreException(
+                  'INVALID_BUNDLE_METADATA',
+                  'A local action needs an English catalog key.',
+                );
+              }
+              try {
+                generatedLabel = ascii.decode([
+                  for (var index = 0; index < encoded.length; index += 2)
+                    int.parse(encoded.substring(index, index + 2), radix: 16),
+                ]);
+              } on Object {
+                throw const ExtensionStoreException(
+                  'INVALID_BUNDLE_METADATA',
+                  'A local action needs an English catalog key.',
+                );
+              }
+              if (generatedLabel.isEmpty ||
+                  generatedLabel.length > 120 ||
+                  !RegExp(r'^[\x20-\x7E]+$').hasMatch(generatedLabel)) {
+                throw const ExtensionStoreException(
+                  'INVALID_BUNDLE_METADATA',
+                  'A local action needs an English catalog key.',
+                );
+              }
+            } else if (RegExp(r'^[a-z][a-z0-9_]{0,63}$').hasMatch(slug)) {
+              final words = slug.replaceAll('_', ' ');
+              generatedLabel = '${words[0].toUpperCase()}${words.substring(1)}';
+            } else {
+              throw const ExtensionStoreException(
+                'INVALID_BUNDLE_METADATA',
+                'A local action needs an English catalog key.',
+              );
+            }
+            addLabel(labelKey, generatedLabel);
+          }
+        }
       }
       if (ui is Map && ui['formSections'] is List) {
         for (final rawSection in ui['formSections'] as List) {
@@ -3691,11 +3789,13 @@ class LocalExtensionStore implements
     required String docTypeName,
     required String recordId,
     required RecordScope scope,
+    int? expectedRevision,
   }) => _recordDeletion.deleteLocalRecord(
     moduleId: moduleId,
     docTypeName: docTypeName,
     recordId: recordId,
     scope: scope,
+    expectedRevision: expectedRevision,
   );
 
   Future<void> applyHostReceipt({

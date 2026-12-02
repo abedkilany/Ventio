@@ -5,7 +5,9 @@ import 'package:ventio_core/ventio_core.dart';
 import '../application_manager/local_extension_store.dart';
 import '../records/local_record_models.dart';
 import '../platform/applications/local_application_service.dart';
+import '../platform/applications/local_ui_action_dispatcher.dart';
 import '../platform/applications/local_grid_preferences_service.dart';
+import '../platform/attachments/local_record_attachment_service.dart';
 import '../platform/localization/app_localization.dart';
 import 'dynamic_record_details_page.dart';
 import 'dynamic_record_form_page.dart';
@@ -65,6 +67,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   String? _editingField;
   String? _editError;
   TextEditingController? _editController;
+  Map<String, String> _actionLabels = const {};
 
   List<LocalGridColumnPreference> get _visibleColumns => [
     for (final column in _columns)
@@ -105,6 +108,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   @override
   void initState() {
     super.initState();
+    _loadActionLabels();
     _loadPage(reset: true);
   }
 
@@ -121,6 +125,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       _groupBy = null;
       _groupCounts = const [];
       _clearEditor();
+      _actionLabels = const {};
+      _loadActionLabels();
       _loadPage(reset: true);
     }
   }
@@ -139,6 +145,148 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   FieldDefinition _field(String name) => widget.definition.fields.firstWhere(
     (field) => field.name == name,
   );
+
+  Future<void> _loadActionLabels() async {
+    if (widget.definition.actions.isEmpty) return;
+    try {
+      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+      if (!mounted) return;
+      setState(() => _actionLabels = Map.unmodifiable(bundle.englishCatalog));
+    } on Object {
+      if (mounted) setState(() => _actionLabels = const {});
+    }
+  }
+
+  Future<void> _invokeLocalAction(
+    LocalUiActionDefinition action,
+    String placement, {
+    LocalExtensionRecord? record,
+  }) async {
+    final dispatcher = LocalUiActionDispatcher(widget.store, widget.scope);
+    try {
+      await dispatcher.run<void>(
+        moduleId: widget.moduleId,
+        sourceDocType: widget.definition.name,
+        placement: placement,
+        action: action,
+        record: record,
+        perform: (invocation) async {
+          if (!mounted) throw LocalUiActionDispatcher.unavailable;
+          switch (action.kind) {
+            case 'openList':
+              await Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (context) => DynamicRecordGridPage(
+                    store: widget.store,
+                    applicationService: _applications,
+                    moduleId: widget.moduleId,
+                    definition: invocation.target,
+                    scope: widget.scope,
+                  ),
+                ),
+              );
+              return;
+            case 'createRecord':
+              final changed = await Navigator.of(context).push<bool>(
+                MaterialPageRoute<bool>(
+                  builder: (context) => DynamicRecordFormPage(
+                    store: widget.store,
+                    applicationService: _applications,
+                    moduleId: widget.moduleId,
+                    definition: invocation.target,
+                    scope: widget.scope,
+                  ),
+                ),
+              );
+              if (changed == true && mounted) await _loadPage(reset: true);
+              return;
+            case 'openRecord':
+              final targetRecord = invocation.record;
+              if (targetRecord == null) throw LocalUiActionDispatcher.unavailable;
+              await Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (context) => DynamicRecordDetailsPage(
+                    store: widget.store,
+                    applicationService: _applications,
+                    moduleId: widget.moduleId,
+                    definition: invocation.target,
+                    scope: widget.scope,
+                    record: targetRecord,
+                  ),
+                ),
+              );
+              if (mounted) await _loadPage();
+              return;
+            case 'editRecord':
+              final targetRecord = invocation.record;
+              if (targetRecord == null) throw LocalUiActionDispatcher.unavailable;
+              final changed = await Navigator.of(context).push<bool>(
+                MaterialPageRoute<bool>(
+                  builder: (context) => DynamicRecordFormPage(
+                    store: widget.store,
+                    applicationService: _applications,
+                    moduleId: widget.moduleId,
+                    definition: invocation.target,
+                    scope: widget.scope,
+                    record: targetRecord,
+                  ),
+                ),
+              );
+              if (changed == true && mounted) await _loadPage();
+              return;
+            case 'deleteRecord':
+              final targetRecord = invocation.record;
+              if (targetRecord == null ||
+                  targetRecord.authorityState != 'LOCAL_ONLY' ||
+                  targetRecord.pendingCommandId != null) {
+                throw LocalUiActionDispatcher.unavailable;
+              }
+              final confirmed = await showDialog<bool>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text('Delete record'),
+                  content: const Text('Delete this local record?'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: const Text('Cancel'),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      child: const Text('Delete'),
+                    ),
+                  ],
+                ),
+              );
+              if (confirmed != true || !mounted) return;
+              try {
+                await dispatcher.deleteConfirmed(
+                  moduleId: widget.moduleId,
+                  sourceDocType: widget.definition.name,
+                  placement: placement,
+                  action: action,
+                  record: targetRecord,
+                );
+              } on AttachmentCleanupPendingException {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: VentioText('native.ui.local_the_record_was_deleted')),
+                  );
+                }
+              }
+              if (mounted) await _loadPage();
+              return;
+          }
+        },
+      );
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(const SnackBar(content: Text('Action unavailable.')));
+      }
+    }
+  }
 
   void _setSortField(int index, String? fieldName) {
     final nextFields = List<String?>.of(_sortFieldSelections);
@@ -807,6 +955,21 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       appBar: AppBar(
         title: Text(widget.definition.pageTitle),
         actions: [
+          for (final action in widget.definition.actions.where(
+            (item) => item.placement == 'listToolbar',
+          ))
+            if (_actionLabels[action.labelKey] case final label?)
+              TextButton.icon(
+                key: ValueKey('s055-action:${action.id}'),
+                onPressed: _loading
+                    ? null
+                    : () => _invokeLocalAction(action, 'listToolbar'),
+                icon: Icon(switch (action.kind) {
+                  'openList' => Icons.list_alt,
+                  _ => Icons.add,
+                }),
+                label: Text(label),
+              ),
           IconButton(
             tooltip: 'Refresh records',
             onPressed: _loading ? null : _loadPage,
@@ -998,7 +1161,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                   children: [
                                     Row(
                                       children: [
-                                        const SizedBox(width: 72),
+                                        const SizedBox(width: 128),
                                         for (final column in columns)
                                           SizedBox(
                                             width: column.widthLogicalPixels.toDouble(),
@@ -1051,14 +1214,47 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                       Row(
                                     children: [
                                       SizedBox(
-                                        width: 72,
-                                        child: IconButton(
-                                          key: ValueKey<String>(
-                                            's050-grid-open-record:${record.recordId}',
-                                          ),
-                                          tooltip: 'Open record',
-                                          onPressed: () => _openRecord(record),
-                                          icon: const Icon(Icons.open_in_new),
+                                        width: 128,
+                                        child: Row(
+                                          children: [
+                                            IconButton(
+                                              key: ValueKey<String>(
+                                                's050-grid-open-record:${record.recordId}',
+                                              ),
+                                              tooltip: 'Open record',
+                                              onPressed: () => _openRecord(record),
+                                              icon: const Icon(Icons.open_in_new),
+                                            ),
+                                            if (widget.definition.actions.any(
+                                              (item) => item.placement == 'listRow',
+                                            ))
+                                              PopupMenuButton<String>(
+                                                key: ValueKey('s055-action-menu:${record.recordId}'),
+                                                tooltip: 'Record actions',
+                                                onSelected: (id) {
+                                                  final action = widget.definition.actions
+                                                      .where((item) => item.id == id)
+                                                      .firstOrNull;
+                                                  if (action != null) {
+                                                    _invokeLocalAction(
+                                                      action,
+                                                      'listRow',
+                                                      record: record,
+                                                    );
+                                                  }
+                                                },
+                                                itemBuilder: (context) => [
+                                                  for (final action in widget.definition.actions.where(
+                                                    (item) => item.placement == 'listRow' &&
+                                                        _actionLabels.containsKey(item.labelKey),
+                                                  ))
+                                                    PopupMenuItem<String>(
+                                                      value: action.id,
+                                                      child: Text(_actionLabels[action.labelKey]!),
+                                                    ),
+                                                ],
+                                              ),
+                                          ],
                                         ),
                                       ),
                                       for (final column in columns)

@@ -737,6 +737,7 @@ class LocalApplicationService {
     required String docTypeName,
     required String recordId,
     required RecordScope scope,
+    int? expectedRevision,
   }) => _observe(
     LocalDiagnosticOperation.recordWrite,
     () => _repository.deleteLocalRecord(
@@ -744,6 +745,7 @@ class LocalApplicationService {
       docTypeName: docTypeName,
       recordId: recordId,
       scope: scope,
+      expectedRevision: expectedRevision,
     ),
   );
 
