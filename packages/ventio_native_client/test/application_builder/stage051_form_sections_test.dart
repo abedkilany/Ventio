@@ -76,7 +76,7 @@ Map<String, dynamic> _docType({bool sections = true}) => {
         'expression': {
           'op': 'add',
           'left': {'op': 'field', 'name': 'quantity'},
-          'right': {'op': 'literal', 'value': 1},
+          'right': {'op': 'literal', 'value': '1'},
         },
         'rounding': 'reject',
       },

@@ -33,12 +33,12 @@ Map<String, dynamic> _docType() => {
   'schemaVersion': 1,
   'kind': 'operational',
   'label': 'Uninstall Home',
-  'labelKey': 'extension.s048_uninstall.home.label',
+  'labelKey': 'extension.com_example_s048_uninstall_lifecycle.home.label',
   'operations': ['read', 'create', 'update'],
   'permissions': {
-    'read': 'extension.s048_uninstall.home.read',
-    'create': 'extension.s048_uninstall.home.create',
-    'update': 'extension.s048_uninstall.home.update',
+    'read': 'extension.com_example_s048_uninstall_lifecycle.home.read',
+    'create': 'extension.com_example_s048_uninstall_lifecycle.home.create',
+    'update': 'extension.com_example_s048_uninstall_lifecycle.home.update',
   },
   'fields': [
     {
@@ -47,7 +47,7 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Title',
-      'labelKey': 'extension.s048_uninstall.home.title',
+      'labelKey': 'extension.com_example_s048_uninstall_lifecycle.home.title',
     },
   ],
   'ui': {
@@ -55,7 +55,7 @@ Map<String, dynamic> _docType() => {
     'formFields': ['title'],
     'detailFields': ['title'],
     'pageTitle': 'Uninstall Home page',
-    'pageTitleKey': 'extension.s048_uninstall.home.page_title',
+    'pageTitleKey': 'extension.com_example_s048_uninstall_lifecycle.home.page_title',
     'pageIcon': 'folder',
     'pageOrder': 0,
   },

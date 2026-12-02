@@ -193,7 +193,7 @@ void main() {
       metadata: _report(
         id: 'department_totals',
         label: 'Department totals',
-        labelKey: 'extension.com_example_s044_report_dialog.department_totals',
+        labelKey: 'extension.com_example_s044_report_dialog.report.department_totals',
         groupBy: 'department',
         aggregateId: 'total',
         aggregateOperation: 'sum',
@@ -206,7 +206,7 @@ void main() {
         id: 'asset_counts_by_name',
         label: 'Asset counts by name',
         labelKey:
-            'extension.com_example_s044_report_dialog.asset_counts_by_name',
+            'extension.com_example_s044_report_dialog.report.asset_counts_by_name',
         groupBy: 'name',
         aggregateId: 'count',
         aggregateOperation: 'count',

@@ -397,6 +397,8 @@ function Invoke-LoggedCommand {
     Push-Location -LiteralPath $WorkingDirectory
     try {
         $testNames = @{}
+        $testSources = @{}
+        $suiteSources = @{}
         & $Executable @Arguments 2>&1 |
             Tee-Object -FilePath $logPath -Append |
             ForEach-Object {
@@ -411,8 +413,19 @@ function Invoke-LoggedCommand {
 
                 if ($event -is [System.Collections.IDictionary]) {
                     switch ($event.type) {
+                        'suite' {
+                            $suiteSources[[string]$event.suite.id] = $event.suite.path
+                        }
                         'testStart' {
-                            $testNames[[string]$event.test.id] = $event.test.name
+                            $id = [string]$event.test.id
+                            $testNames[$id] = $event.test.name
+                            $testSources[$id] = $suiteSources[[string]$event.test.suiteID]
+                            Write-Host "[START] $($testNames[$id]) | $($testSources[$id])"
+                        }
+                        'print' {
+                            $id = [string]$event.testID
+                            Write-Host "[TEST OUTPUT] $($testNames[$id]) | $($testSources[$id])"
+                            Write-Host $event.message
                         }
                         'testDone' {
                             if (-not $event.hidden -or $event.skipped -or $event.result -ne 'success') {
@@ -423,7 +436,8 @@ function Invoke-LoggedCommand {
                                 } else {
                                     'FAIL'
                                 }
-                                Write-Host "[$result] $($testNames[[string]$event.testID])"
+                                $id = [string]$event.testID
+                                Write-Host "[$result] $($testNames[$id]) | $($testSources[$id])"
                             }
                         }
                         'error' {

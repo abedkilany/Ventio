@@ -1205,7 +1205,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
         if (rows is! List) continue;
         _childRows[tableField.name] = rows
             .map((row) => Map<String, dynamic>.from(row as Map))
-            .toList(growable: false);
+            .toList();
       }
       for (final field in widget.definition.fields.where(
         (item) => item.calculation != null,
