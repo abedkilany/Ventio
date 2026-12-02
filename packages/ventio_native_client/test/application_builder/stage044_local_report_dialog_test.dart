@@ -2,9 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/extension_details_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
@@ -96,7 +94,7 @@ Map<String, dynamic> _report({
     {
       'id': aggregateId,
       'operation': aggregateOperation,
-      if (aggregateField case final field?) 'field': field,
+      'field': ?aggregateField,
       'label': aggregateId,
       'labelKey': '$labelKey.$aggregateId',
     },

@@ -35,10 +35,9 @@ Map<String, dynamic> _target({
   Map<String, dynamic>? requiredWhen,
 }) => {
   'field': field,
-  if (visibleWhen case final visibleCondition?) 'visibleWhen': visibleCondition,
-  if (enabledWhen case final enabledCondition?) 'enabledWhen': enabledCondition,
-  if (requiredWhen case final requiredCondition?)
-    'requiredWhen': requiredCondition,
+  'visibleWhen': ?visibleWhen,
+  'enabledWhen': ?enabledWhen,
+  'requiredWhen': ?requiredWhen,
 };
 
 Map<String, dynamic> _docType({
@@ -104,7 +103,7 @@ Map<String, dynamic> _docType({
       },
     ],
     'detailFields': ['status', 'details', 'secret'],
-    if (conditions case final value?) 'formFieldConditions': value,
+    'formFieldConditions': ?conditions,
   },
 };
 
