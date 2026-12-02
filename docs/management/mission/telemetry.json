@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T04:02:21+02:00",
+  "updated_at": "2026-12-02T04:03:05+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "8ee6121974e18966763bc0c69fc63284681bfc78",
@@ -9,14 +9,14 @@
   },
   "coverage": {
     "task_ledger": "partial",
-    "task_count_known": 37,
+    "task_count_known": 38,
     "task_total": null,
     "source_inventory": "partial",
     "known_executable_cases": 19,
     "source_inventory_total": null,
     "case_results": "unavailable; D-005 verification suspension remains active",
     "historical_run_payloads": "unavailable in current WRMP evidence",
-    "task_attempts_known": 40
+    "task_attempts_known": 41
   },
   "tasks": [
     {
@@ -830,6 +830,29 @@
       "evidence_refs": [
         "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/docs/verification/STAGE042_RECORD_PERMISSIONS_ACCEPTANCE.md",
         "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
+      ]
+    },
+    {
+      "task_id": "W01-S043-FIELD-CONTRACT-PROPOSAL",
+      "stage_id": "043",
+      "agent_id": "/root/s042_row_policy_implementation",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "disposition": "active read-only critical-path contract proposal; no files owned",
+      "blockers": [
+        "S043 field-right representation/mapping, create and partial-patch semantics, derived/child rules, cache/revocation and diagnostics/export boundaries are not frozen"
+      ],
+      "candidate_sha": "8ee6121974e18966763bc0c69fc63284681bfc78",
+      "tree": "b558669454b40617d77da08acb512e2a8809e1e4",
+      "branch": null,
+      "worktree": "/workspace/vads-wave-01-l015-candidate",
+      "owned_paths": [],
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/docs/verification/STAGE043_FIELD_PERMISSIONS_ACCEPTANCE.md",
+        "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/docs/verification/STAGE042_RECORD_PERMISSIONS_ACCEPTANCE.md"
       ]
     }
   ],

@@ -484,3 +484,10 @@ No active developer remains after confirmed S042 implementation and test-source 
 ## D-006 publication after S042 corrected bundle — 2026-12-02T04:02:21+02:00
 
 Published main `cd59c180b9983836ff88ec109fdfe946e38b7cec` from fresh base `a689a863b3bcabc3fd3b77bbbd95216121c26332`; only `tools/progress/progress-data.json` changed. Push was non-force and fast-forward; fresh fetch confirmed remote SHA/path. Pages build `1423070518` for the exact SHA is `building` at `04:01:37+02:00`. No dispatch or verification ran. Current S041/S042 statuses are TESTING/IMPLEMENTATION_DELIVERED, runtime NOT_RUN.
+
+
+## W01-S043-FIELD-CONTRACT-PROPOSAL assignment — 2026-12-02T04:03:05+02:00
+
+One Luna/High developer is active on the critical-path read-only contract proposal: `/root/s042_row_policy_implementation`, task `W01-S043-FIELD-CONTRACT-PROPOSAL`, assigned base `8ee6121974e18966763bc0c69fc63284681bfc78` / tree `b558669454b40617d77da08acb512e2a8809e1e4`, worktree `/workspace/vads-wave-01-l015-candidate`. No files are owned or to be edited; deliver one source-grounded proposal message citing the existing S043 acceptance map, field schema, record/store contracts and criteria. It must cover the unresolved field policy semantics before code/tests are assigned. No verification is authorized or run. Actual assignment/start timestamps are unobserved and null.
+
+Adaptive concurrency: 1 active developer, 0 path owners on product code, 0 runtime limitation. A second/third coding task cannot safely start until this shared S043 contract is frozen; assigning tests against undecided grant names/patch/derived-field semantics would be speculative. After proposal review/freeze, reassess two disjoint S043 implementation and test-source assignments.
