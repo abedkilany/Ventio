@@ -66,6 +66,48 @@ Map<String, dynamic> _docType() => {
   },
 };
 
+Map<String, dynamic> _numberedDocType() => {
+  'name': 'NumberedAsset',
+  'moduleId': _moduleId,
+  'schemaVersion': 1,
+  'kind': 'operational',
+  'label': 'Numbered asset',
+  'labelKey': 'extension.com_example_s041_operations.numbered_asset.name',
+  'operations': ['read', 'create', 'update', 'delete'],
+  'naming': {
+    'seriesId': 'numbered-asset',
+    'field': 'documentNumber',
+    'prefix': 'AST-',
+    'padding': 4,
+    'resetPolicy': 'never',
+    'gapPolicy': 'preserve',
+    'scope': 'doctype',
+  },
+  'permissions': {
+    'read': 'extension.com_example_s041_operations.numbered_asset.read',
+    'create': 'extension.com_example_s041_operations.numbered_asset.create',
+    'update': 'extension.com_example_s041_operations.numbered_asset.update',
+    'delete': 'extension.com_example_s041_operations.numbered_asset.delete',
+  },
+  'fields': [
+    {
+      'name': 'documentNumber',
+      'type': 'text',
+      'required': false,
+      'readOnly': true,
+      'maxLength': 80,
+      'label': 'Document number',
+      'labelKey':
+          'extension.com_example_s041_operations.numbered_asset.document_number',
+    },
+  ],
+  'ui': {
+    'listColumns': ['documentNumber'],
+    'formFields': ['documentNumber'],
+    'detailFields': ['documentNumber'],
+  },
+};
+
 void main() {
   late Directory temporary;
   late String databasePath;
@@ -162,6 +204,7 @@ void main() {
     );
     operationBundle = await setup.exportBundle(_moduleId);
     operationPackage = await setup.exportLocalPackage(_moduleId);
+    await setup.saveDocType(_numberedDocType());
     final member = await setup.createLocalUser(
       username: 'operation-member',
       displayName: 'Operation Member',
@@ -690,6 +733,43 @@ void main() {
           'LOCAL_PERMISSION_DENIED',
         )),
       );
+      await expectLater(
+        records.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'NumberedAsset',
+          recordId: 'numbered-denied',
+          scope: _scope,
+          values: const {},
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        )),
+      );
+      await expectLater(
+        numbering.resetDocumentNumberSequence(
+          moduleId: _moduleId,
+          docTypeName: 'NumberedAsset',
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        )),
+      );
+      await expectLater(
+        numbering.previewDocumentNumber(
+          moduleId: _moduleId,
+          docTypeName: 'NumberedAsset',
+          scope: _scope,
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        )),
+      );
       expect(
         await database.rawQuery(
           'SELECT COUNT(*) AS row_count FROM local_relationship_links',
@@ -701,6 +781,58 @@ void main() {
           'SELECT COUNT(*) AS row_count FROM local_numbering_counters',
         ),
         everyElement(containsPair('row_count', 0)),
+      );
+      expect(await recordCount(), 2);
+
+      await allow('platform.extensions.read');
+      expect(
+        await numbering.previewDocumentNumber(
+          moduleId: _moduleId,
+          docTypeName: 'NumberedAsset',
+          scope: _scope,
+        ),
+        'AST-0001',
+      );
+      expect(
+        await database.rawQuery(
+          'SELECT COUNT(*) AS row_count FROM local_numbering_counters',
+        ),
+        everyElement(containsPair('row_count', 0)),
+      );
+
+      await allow('platform.records.create');
+      final numbered = await records.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'NumberedAsset',
+        recordId: 'numbered-allowed',
+        scope: _scope,
+        values: const {},
+      );
+      expect(numbered.values['documentNumber'], 'AST-0001');
+      final sequence = await database.query(
+        'local_numbering_counters',
+        columns: const ['next_value'],
+        where: 'module_id = ? AND doctype_name = ? AND series_id = ?',
+        whereArgs: const [_moduleId, 'NumberedAsset', 'numbered-asset'],
+      );
+      expect(sequence, hasLength(1));
+      expect(sequence.single['next_value'], 2);
+      expect(
+        await numbering.previewDocumentNumber(
+          moduleId: _moduleId,
+          docTypeName: 'NumberedAsset',
+          scope: _scope,
+        ),
+        'AST-0002',
+      );
+      expect(
+        (await database.query(
+          'local_numbering_counters',
+          columns: const ['next_value'],
+          where: 'module_id = ? AND doctype_name = ? AND series_id = ?',
+          whereArgs: const [_moduleId, 'NumberedAsset', 'numbered-asset'],
+        )).single['next_value'],
+        2,
       );
 
       await allow('platform.records.read');
