@@ -8,6 +8,7 @@ on:
       - 'docs/management/mission/WORKER_REPORT.md'
       - '.github/workflows/dashboard-data-sync.yml'
       - 'tools/progress/sync_report.py'
+      - 'tools/progress/interruptions.py'
       - 'tools/progress/test_sync_report.py'
       - 'tools/progress/build_dashboard.py'
   schedule:

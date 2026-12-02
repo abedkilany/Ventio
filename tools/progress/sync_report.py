@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 import os
 from build_dashboard import validate, write_atomically
+from interruptions import summarize_interruptions
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "tools/progress/progress-data.json"
@@ -18,7 +19,7 @@ URL = "https://github.com/abedkilany/Ventio/blob/"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 CENTRAL = {"AUTO-VERIFIED", "HUMAN-ACCEPTED"}
 TEAM = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN"}
-PROJECTION_VERSION = 4
+PROJECTION_VERSION = 5
 
 
 def require(condition, message):
@@ -359,6 +360,7 @@ def project(data, ledger, queue, report, markdown):
                  **team)
     owner["notes_ar"] = "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار."
     owner["telemetry"] = dict(version=1,report_commit=report,source_ref=evidence+"telemetry.json",ledger=ledger,projection="validated normalized view; immutable raw source linked")
+    owner["interruptions"] = summarize_interruptions(ledger, markdown, rows, owner.get("interruptions"), at, ids, evidence)
     metrics = owner["metrics"]
     runs = ledger["result_ledger"].get("workflow_totals_last_recorded", {})
     metrics.update(written_cases=inventory["total"],known_written_cases=inventory["known_subtotal"],

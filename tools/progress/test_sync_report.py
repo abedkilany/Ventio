@@ -1,6 +1,7 @@
 """Only dashboard data projection; no product imports, builds, or tests."""
 import unittest
 from sync_report import runtime_view, stage_rows, normalize_ledger
+from interruptions import summarize_interruptions
 
 AT="2026-12-02T12:15:16+02:00"
 OLD="2026-12-02T11:43:30+02:00"
@@ -73,6 +74,37 @@ class DashboardProjectionTests(unittest.TestCase):
         result=normalize_ledger(ledger,IDS,warnings)
         self.assertEqual(len(result["tasks"]),2)
         self.assertTrue(any("conflicting" in w for w in warnings))
+
+    def test_interruption_evidence_and_overlap(self):
+        evidence="https://github.com/abedkilany/Ventio/blob/"+"a"*40+"/docs/management/mission/"
+        md="## S043 source deliveries integrated; LOG01 decision requested — 2026-12-02T04:58:11+02:00\n## L-017 acknowledged; S043 reconciled and S044/S045 resumed — 2026-12-02T11:31:03+02:00\n"
+        ledger={"wave_id":"W","interruptions":[]}
+        result=summarize_interruptions(ledger,md,{},None,AT,["043","044"],evidence)
+        self.assertEqual(result["count"],1)
+        self.assertEqual(result["stage_seconds"]["043"],23572)
+        self.assertIsNone(result["project_seconds"])
+        event=dict(result["events"][0],id="additional",started_at="2026-12-02T10:00:00+02:00",ended_at="2026-12-02T12:00:00+02:00",observed_at=AT)
+        ledger["interruptions"]=[event,event]
+        result=summarize_interruptions(ledger,"",{},result,AT,["043","044"],evidence)
+        self.assertEqual(result["count"],2)
+        self.assertEqual(result["stage_seconds"]["043"],25309)
+        self.assertEqual(result["categories"][0]["count"],2)
+        self.assertIsNone(result["stage_seconds"]["044"])
+
+    def test_interruption_unknown_time_and_blocked_observation(self):
+        evidence="https://github.com/abedkilany/Ventio/blob/"+"a"*40+"/docs/management/mission/"
+        ledger={"wave_id":"W","interruptions":[]}
+        first=summarize_interruptions(ledger,"",{"044":{"status":"BLOCKED","updated_at":OLD}},None,AT,["044"],evidence)
+        self.assertEqual(first["open_count"],1)
+        self.assertIsNone(first["stage_seconds"]["044"])
+        next=summarize_interruptions(ledger,"",{"044":{"status":"IMPLEMENTING","updated_at":AT}},first,AT,["044"],evidence)
+        self.assertEqual(next["count"],1)
+        self.assertEqual(next["open_count"],0)
+        self.assertIsNone(next["stage_seconds"]["044"])
+        ledger["interruptions"]=[{"id":"bad"}]
+        again=summarize_interruptions(ledger,"",{},next,AT,["044"],evidence)
+        self.assertEqual(again["count"],1)
+        self.assertTrue(again["warnings"])
 
 if __name__=="__main__":
     unittest.main()
