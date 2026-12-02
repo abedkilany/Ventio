@@ -12738,13 +12738,18 @@
     "runtime_current": true
   },
   "dashboard_sync": {
-    "version": 2,
+    "version": 3,
     "source_report": "466c12b6f776b8e0a3cd98fd99f4c240b6ebebb1",
     "source_at": "2026-12-02T12:15:16+02:00",
     "telemetry_at": "2026-12-02T12:15:16+02:00",
     "worker_report_at": "2026-12-02T12:15:16+02:00",
     "warnings": [],
     "mode": "automatic",
-    "historical_advanced_fields": true
+    "historical_advanced_fields": true,
+    "source_hashes": {
+      "telemetry.json": "e60351e621531e92c55e0573fb83d113785d268a5580566749a9e9ec0a8e601e",
+      "TASK_QUEUE.md": "945f4984acf02e30e37a4cf7d18544ce5efcdd3f07a067fd467d9d58ee4993ba",
+      "WORKER_REPORT.md": "4c700c8e39046557d113632060e4fd9c8f91339f71f6f5f2c9583048721cfeac"
+    }
   }
 }
