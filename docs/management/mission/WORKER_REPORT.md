@@ -1212,3 +1212,8 @@ Commit `4e39f46f125cde06c7c4f7ea69af7fb57266cefb` adds a real two-store concurre
 ## S047 mutation wiring progress and isolated UI gate repair — 2026-12-02T15:45:45+02:00
 
 The implementation worker reports transactionally placed create/update/delete hooks, table creation at successful workspace open, the internal history service/page, and details-route source authored in its isolated worktree. Source review found history read applies live row policy and field policy to each changed path and ancestor table. The details history action was initially visible for all eligible local-only records; I directed the worker to keep it unavailable to non-owners until the S037–S045 security gate using only store-owned current identity. This is isolated to S047 UI; other wave work continues. No source was committed/integrated yet, and no verification ran.
+
+
+## S047 non-owner UI gate resolved in active source — 2026-12-02T15:46:56+02:00
+
+Read-only re-review confirmed the active S047 source now requires the store-owned current owner before rendering the details history action, rechecks before route navigation, and repeats the owner check on page load/resume. Member UI exposure remains closed pending the S037–S045 gate. The service retains live records.read/S042/S043 checks. The prior isolated blocker is resolved in work-in-progress source; it has not been delivered or integrated. No verification ran.

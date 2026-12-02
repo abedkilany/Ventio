@@ -1060,3 +1060,8 @@ Active roster remains three: `/root/s044_report_implementation` S047 production 
 ## S047 mutation wiring and UI-gate review progress — 2026-12-02T15:45:45+02:00
 
 The S047 implementation worker reports additive open-time table creation, transactionally placed create/update/delete history hooks, internal details-page route and history service/page source are now authored but remain uncommitted in its isolated worktree. Read-only review confirmed the data hooks follow the existing transaction boundaries and live row/field-policy checks. Coordinator identified one isolated L-022 issue: the details action is currently visible for any local-only record, while non-owner UI exposure must stay closed until the S037–S045 gate. Worker is adding a store-owned current-owner gate. This does not suspend other stages. Candidate remains `98ef68354f5d7d8379d0bf37796f3150053a47a7` / `b21022836cba8775bf237285605e8662fb126a39`; no S047 production delivery/integration yet. No verification ran.
+
+
+## S047 owner-only UI gate repaired in source work — 2026-12-02T15:46:56+02:00
+
+Source-only review confirmed the S047 worker has now hidden the details action unless the current store session passes `requireLocalOwnerAuthority()`, rechecks owner authority before navigation, and repeats the owner gate on history page load/resume. The initial non-owner UI exposure issue is resolved in the uncommitted worker source; no current-candidate implementation delivery yet. History service still reauthorizes records.read/S042/S043 for every read. This closes the isolated blocker without changing other work.
