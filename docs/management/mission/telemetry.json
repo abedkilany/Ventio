@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T16:12:16+02:00",
+  "updated_at": "2026-12-02T16:13:11+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "1610111ca59ecc3c3aa0a57a8b1b8f77b20c7523",
@@ -5288,23 +5288,21 @@
     }
   },
   "dashboard_publication": {
-    "status": "AUTO_SUCCESS_WITH_SOURCE_WARNINGS",
-    "report_commit": "861bfbb40114ca42c6c03add7fe7c09c6e47da5e",
-    "run_id": "46899106149",
+    "status": "AUTO_SUCCESS",
+    "report_commit": "bfab659b75e931ef5460f9093f3579de9ec93833",
+    "run_id": "46900023208",
     "workflow_job": "sync",
     "conclusion": "success",
-    "main_commit": "c63652cd092f8ddd5a24e8e4e8ff34005c6c71aa",
+    "main_commit": "dda62cabf2f7740ecc18d622cfd294f1855543f2",
     "main_changed_paths": [
       "tools/progress/progress-data.json"
     ],
-    "main_report_commit": "861bfbb40114ca42c6c03add7fe7c09c6e47da5e",
-    "main_updated_at": "2026-12-02T16:11:04+02:00",
+    "main_report_commit": "bfab659b75e931ef5460f9093f3579de9ec93833",
+    "main_updated_at": "2026-12-02T16:13:11+02:00",
     "manual_main_write": false,
     "dispatch": false,
     "warnings": [
-      "prior run 46899106149 succeeded and changed only main progress JSON",
-      "fixed S051/S052 status prefixes and added acceptance-map links for all 20 stage ledger rows in this checkpoint",
-      "pre-existing malformed/conflicting task records remain quarantined; historical reconciliation pending"
+      "historical malformed/conflicting task records quarantined; reconciliation pending"
     ]
   },
   "dashboard_publication_history": [
@@ -5377,7 +5375,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T16:12:16+02:00",
+    "as_of": "2026-12-02T16:13:11+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "تطبيق L-025، مراجعة تسليمات الموجة ودمجها؛ لا تحقق وفق D-005."

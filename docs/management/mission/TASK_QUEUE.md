@@ -1116,3 +1116,8 @@ S050 production remains active and not delivered. S051 mandatory tests/map are a
 ## L-025 query-tree clarification and dashboard warning repair — 2026-12-02T16:12:16+02:00
 
 L-025 now also specifies the serialized node shape and safe invalid-input outcome for test authoring. The same checkpoint corrected current stage-ledger acceptance-map links for all 20 wave stages and changed S051/S052 status prefixes to the projector's recognized `NOT_STARTED`; source authoring remains in the evidence text and earns no stage progress. Prior dashboard run `46899106149` succeeded and touched only main JSON, but its warnings identified these source-row issues; a new report push will cause the projector to reconcile them. The worker's S052 branch/worktree and start observation are recorded above.
+
+
+## D-011 report projector reconciliation result — 2026-12-02T16:13:11+02:00
+
+Projector run `46900023208` succeeded for report commit `bfab659b75e931ef5460f9093f3579de9ec93833`. It cleared the malformed-stage evidence warnings after the current rows were corrected: S046–S049 now appear as TESTING / IMPLEMENTATION_DELIVERED with the criteria maps and known source-case inventory; S050 IMPLEMENTING; S051/S052 NOT-STARTED. Main JSON-only commit is `dda62cabf2f7740ecc18d622cfd294f1855543f2`, based on `c63652cd092f8ddd5a24e8e4e8ff34005c6c71aa`. Remaining data warnings are the historical malformed/conflicting task records listed in the corresponding WORKER_REPORT entry; no implementation work was interrupted.

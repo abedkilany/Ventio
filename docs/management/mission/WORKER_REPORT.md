@@ -1272,3 +1272,10 @@ L-025 now also names the implementation seam requested by the assigned test auth
 ## L-025 serialized tree clarification — 2026-12-02T16:12:16+02:00
 
 Confirmed the source-test API shape with `/root/s052_tests` and added it to L-025: boolean group nodes are `{op: 'and'|'or', children: [...]}`; leaf nodes are `{op, field, value}`, with no `value` on null tests. Values are native JSON scalars validated against the field type. Invalid query shape/type fails closed with a generic `ArgumentError` that never echoes submitted values; unreadable fields keep the established generic denial. Test source must assert rejection/denial and no result leakage without pinning exact error text. D-005 remains active.
+
+
+## D-011 projector warning reconciliation confirmed — 2026-12-02T16:13:11+02:00
+
+The source-row correction in report commit `bfab659b75e931ef5460f9093f3579de9ec93833` was projected successfully by workflow run `46900023208`. Main advanced from `c63652cd092f8ddd5a24e8e4e8ff34005c6c71aa` to `dda62cabf2f7740ecc18d622cfd294f1855543f2`; the commit changed exactly `tools/progress/progress-data.json`. Remote dashboard now reflects S046–S049 as `TESTING` with `IMPLEMENTATION_DELIVERED`, S050 as `IMPLEMENTING`, S051/S052 as `NOT-STARTED`, and current stage S050. No stage acceptance is implied by delivered source or dashboard status. The missing-stage-map and unknown-status warnings are cleared. Remaining projector warnings concern historic malformed task records and three conflicting duplicate task identities (S053 map refresh; two S045 tasks); they remain isolated/quarantined pending evidence-backed single-writer reconciliation.
+
+S052 worker `/root/s052_tests` confirmed L-025 and the full internal API seam, started at 2026-12-02T16:08+02:00 on `worker/vads-wave-01-s052-search-filter-tests` / `/workspace/vads-wave-01-s052-search-filter-tests`, exact candidate 1610111/tree 1fe8b1f. It is now preparing source tests and the current acceptance trace on isolated paths; no production files or checks are involved. S050 remains in source review/implementation and S051 test/map authoring remains active.
