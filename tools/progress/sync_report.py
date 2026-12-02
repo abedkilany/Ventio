@@ -121,7 +121,9 @@ def project(data, ledger, queue, report):
                 refs = sorted({c["source_ref"] for c in inventory["cases"]
                                if c["stage_id"] == sid and c["new_or_materially_updated"] is True})
                 require(row["criteria"] and refs, "Delivered stage lacks trace/test inventory " + sid)
-                require(row["candidate"] == candidate["sha"] and row["tree"] == candidate["tree"], "New delivery not on current candidate " + sid)
+                # The report can lag publication: preserve the exact earlier confirmed
+                # delivery candidate, rather than demanding the latest integration SHA.
+                require(stamp(row["updated_at"]) <= stamp(at), "Stage delivery is newer than report " + sid)
                 s["implementation_delivery"] = dict(
                     status="IMPLEMENTATION_DELIVERED", wave_id=wave, candidate_sha=row["candidate"],
                     candidate_tree=row["tree"], report_commit=report,
@@ -135,10 +137,7 @@ def project(data, ledger, queue, report):
         s.update(status=row["status"], evidence=row["detail"],
                  next_action=row["raw"], updated_at=row["updated_at"])
         timing = owner.setdefault("stage_times", {}).setdefault(sid, {"started_at":None,"completed_at":None,"evidence_refs":[]})
-        starts = [t["start_at"] for t in ledger["tasks"] if t["stage_id"] == sid and t.get("start_at")]
-        if starts and not timing.get("started_at"):
-            timing["started_at"] = min(starts, key=stamp)
-            timing["evidence_refs"] = [evidence+"telemetry.json"]
+        # Do not use map/test/review task starts as implementation-start evidence.
         explicit = ledger.get("stage_times", {}).get(sid, {})
         if explicit.get("started_at") and not timing.get("started_at"):
             timing["started_at"] = explicit["started_at"]
