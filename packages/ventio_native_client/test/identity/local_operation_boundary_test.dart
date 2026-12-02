@@ -13,6 +13,7 @@ import 'package:ventio_native_client/src/local_data/local_store_transaction.dart
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 import 'package:ventio_native_client/src/records/local_numbering_repository.dart';
 import 'package:ventio_native_client/src/records/local_record_deletion_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
 import 'package:ventio_native_client/src/records/local_record_repository.dart';
 import 'package:ventio_native_client/src/records/local_relationship_repository.dart';
 import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
@@ -185,6 +186,7 @@ void main() {
   late Map<String, dynamic> operationPackage;
   late LocalNumberingRepository numbering;
   late LocalRelationshipRepository relationships;
+  late LocalRecordFieldPermissionsRepository fieldPermissions;
   late LocalRoleSummary operatorRole;
   late LocalRoleSummary denyRole;
   _RevokingOperationIdentity? revocationIdentity;
@@ -206,6 +208,20 @@ void main() {
   Future<void> remove(String roleId, String key) => ownerIdentity
       .removeLocalRolePermission(roleId: roleId, permission: key)
       .then((_) {});
+
+  Future<void> allowField({
+    required String moduleId,
+    required String docTypeName,
+    required String fieldPath,
+    required String operation,
+  }) => fieldPermissions.setPolicy(
+    roleId: operatorRole.roleId,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    fieldPath: fieldPath,
+    operation: operation,
+    effect: 'ALLOW',
+  );
 
   Future<int> recordCount() async => (await database.rawQuery(
     'SELECT COUNT(*) AS row_count FROM local_extension_records WHERE module_id = ?',
@@ -328,6 +344,38 @@ void main() {
       password: _memberPassword,
     );
 
+    final ownerSchema = LocalSchemaRepository(
+      transactions: transactions,
+      identity: ownerIdentity,
+    );
+    fieldPermissions = LocalRecordFieldPermissionsRepository(
+      transactions: transactions,
+      identity: ownerIdentity,
+      schema: ownerSchema,
+    );
+    for (final operation in const ['read', 'create', 'update']) {
+      await allowField(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        fieldPath: 'name',
+        operation: operation,
+      );
+    }
+    await allowField(
+      moduleId: _moduleId,
+      docTypeName: 'NumberedAsset',
+      fieldPath: 'documentNumber',
+      operation: 'read',
+    );
+    for (final fieldPath in const ['title', 'parent']) {
+      await allowField(
+        moduleId: _hierarchyModuleId,
+        docTypeName: 'Category',
+        fieldPath: fieldPath,
+        operation: 'read',
+      );
+    }
+
     final schema = LocalSchemaRepository(
       transactions: transactions,
       identity: memberIdentity,
@@ -343,6 +391,7 @@ void main() {
       identity: memberIdentity,
       identityIds: memberIdentity,
       schema: schema,
+      fieldPermissions: fieldPermissions,
       enforceLocalIdentity: true,
       numbering: numbering,
       clock: clock,
@@ -599,6 +648,7 @@ void main() {
       identity: ownerIdentity,
       identityIds: ownerIdentity,
       schema: ownerSchema,
+      fieldPermissions: fieldPermissions,
       enforceLocalIdentity: true,
       numbering: ownerNumbering,
       clock: clock,
@@ -748,6 +798,7 @@ void main() {
         identity: raceIdentity,
         identityIds: raceIdentity,
         schema: raceSchema,
+        fieldPermissions: fieldPermissions,
         enforceLocalIdentity: true,
         numbering: raceNumbering,
         clock: clock,

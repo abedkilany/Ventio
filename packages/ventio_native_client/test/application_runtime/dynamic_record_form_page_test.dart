@@ -6,6 +6,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/application_runtime/dynamic_record_form_page.dart';
+import 'package:ventio_native_client/src/records/local_record_models.dart';
 
 const _moduleId = 'com.example.runtime_calculation_form';
 const _scope = RecordScope(
@@ -199,5 +200,57 @@ void main() {
       matching: find.byType(EditableText),
     );
     expect(tester.widget<EditableText>(totalEditor).readOnly, isTrue);
+  });
+
+  testWidgets('record form renders only fields in an authorized projection', (
+    tester,
+  ) async {
+    const visibleValue = 'S043-AUTHORIZED-PROJECTION-SENTINEL';
+    const protectedValue = 'S043-PROTECTED-FIELD-SENTINEL';
+    final definition = DocTypeDefinition.fromJson(
+      _baseDocType([
+        _inputField('visibleNote', 'text'),
+        _inputField('protectedNote', 'text'),
+      ]),
+    );
+    // This value map represents data already projected by the trusted local
+    // field boundary. The legacy masks below only further restrict rendering;
+    // they do not authorize access to local fields.
+    final authorizedProjection = LocalExtensionRecord(
+      recordId: 'projected-order',
+      moduleId: _moduleId,
+      docTypeName: 'Order',
+      scope: _scope,
+      schemaVersion: 1,
+      revision: 3,
+      values: const {'visibleNote': visibleValue},
+      updatedAtUtc: DateTime.utc(2026, 12, 2),
+      readableFields: const {'visibleNote'},
+      writableFields: const {'visibleNote'},
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DynamicRecordFormPage(
+          store: store,
+          moduleId: _moduleId,
+          definition: definition,
+          scope: _scope,
+          record: authorizedProjection,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(visibleValue), findsOneWidget);
+    expect(find.text('visibleNote'), findsOneWidget);
+    expect(find.text('protectedNote'), findsNothing);
+    expect(find.text(protectedValue), findsNothing);
+    expect(
+      tester.widgetList<EditableText>(find.byType(EditableText)).every(
+        (editor) => !editor.controller.text.contains(protectedValue),
+      ),
+      isTrue,
+    );
   });
 }

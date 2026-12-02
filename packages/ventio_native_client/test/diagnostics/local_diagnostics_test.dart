@@ -160,6 +160,54 @@ void main() {
     },
   );
 
+  test(
+    'S043 field denial diagnostics persist only generic safe context',
+    () async {
+      const protectedFieldValue = 'S043-PROTECTED-FIELD-DIAGNOSTIC-SENTINEL';
+      const rawPatchValue = 'S043-RAW-PATCH-DIAGNOSTIC-SENTINEL';
+      final event = await recordLocalDiagnosticFailure(
+        source: store,
+        operation: LocalDiagnosticOperation.recordWrite,
+        failure: const ExtensionStoreException(
+          'LOCAL_FIELD_PERMISSION_DENIED',
+          'Field value $protectedFieldValue rejected from '
+          'patch $rawPatchValue',
+        ),
+        stackTrace: StackTrace.fromString(
+          '#0 LocalRecordRepository.updateRecord ('
+          '$protectedFieldValue:1:1)',
+        ),
+      );
+
+      expect(event?.code, 'LOCAL_FIELD_PERMISSION_DENIED');
+      expect(event?.safeExplanation, isNot(contains(protectedFieldValue)));
+      expect(event?.safeExplanation, isNot(contains(rawPatchValue)));
+      expect(event?.protectedFailureType, 'ExtensionStoreException');
+      expect(
+        event?.protectedFailureSource,
+        'LocalRecordRepository.updateRecord',
+      );
+
+      final persisted = (await store.recent()).single;
+      expect(persisted.correlationId, event?.correlationId);
+      final exported = await store.exportJson();
+      expect(exported, contains('LOCAL_FIELD_PERMISSION_DENIED'));
+      expect(exported, isNot(contains(protectedFieldValue)));
+      expect(exported, isNot(contains(rawPatchValue)));
+
+      await store.close();
+      store = await LocalDiagnosticsStore.open(
+        factory: databaseFactoryFfi,
+        path: diagnosticsPath,
+      );
+      final reopened = (await store.recent()).single;
+      expect(reopened.code, 'LOCAL_FIELD_PERMISSION_DENIED');
+      final reopenedExport = await store.exportJson();
+      expect(reopenedExport, isNot(contains(protectedFieldValue)));
+      expect(reopenedExport, isNot(contains(rawPatchValue)));
+    },
+  );
+
   test('limits retained exception context to type and symbol', () {
     expect(
       safeDiagnosticFailureType(StateError('password=private-value')),
