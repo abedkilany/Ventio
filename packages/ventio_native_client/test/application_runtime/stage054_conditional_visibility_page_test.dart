@@ -26,6 +26,7 @@ const _scope = RecordScope(
 const _ownerPassword = 'S054-Form-Owner-2026!';
 const _memberPassword = 'S054-Form-Member-2026!';
 const _protectedSentinel = 'S054-PROTECTED-DEPENDENCY-SENTINEL';
+const _alternateProtectedSentinel = 'S054-ALTERNATE-PRIVATE-VALUE';
 const _draftSentinel = 'S054-HIDDEN-DRAFT-RETAINED';
 
 Map<String, dynamic> _leaf(
@@ -524,6 +525,17 @@ void main() {
         'secret': _protectedSentinel,
       },
     );
+    await seed.createRecord(
+      moduleId: _module,
+      docTypeName: 'Order',
+      recordId: 's054-alternate-protected-dependency',
+      scope: _scope,
+      values: {
+        'status': 'open',
+        'details': 'Alternate protected-dependent target value',
+        'secret': _alternateProtectedSentinel,
+      },
+    );
     final member = await seed.createLocalUser(
       username: 's054-form-member',
       displayName: 'S054 Member',
@@ -585,7 +597,6 @@ void main() {
           operation: operation,
           effect: 'ALLOW',
         );
-      }
       }
     }
     // No `secret` read grant: the policy default is deny.
@@ -681,6 +692,71 @@ void main() {
     expect(
       visibleControllerValues,
       isNot(contains('Protected-dependent target value')),
+    );
+    expect(tester.takeException(), isNull);
+    final firstDeniedPresentation = [
+      find.text('Private gate').evaluate().isNotEmpty,
+      find.text('Details').evaluate().isNotEmpty,
+      find.text('Protected-dependent target value').evaluate().isNotEmpty,
+    ];
+
+    final alternateMemberRecord =
+        (await LocalApplicationService(memberStore).getRecord(
+          moduleId: _module,
+          docTypeName: 'Order',
+          recordId: 's054-alternate-protected-dependency',
+          scope: _scope,
+        ))!;
+    expect(alternateMemberRecord.values, isNot(contains(_alternateProtectedSentinel)));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DynamicRecordFormPage(
+          store: memberStore,
+          moduleId: _module,
+          definition: DocTypeDefinition.fromJson(
+            _docType(conditions: _conditions(
+              source: 'secret',
+              op: 'eq',
+              value: _alternateProtectedSentinel,
+              requireWhenVisible: false,
+            )),
+          ),
+          scope: _scope,
+          record: alternateMemberRecord,
+          readableFields: alternateMemberRecord.readableFields,
+          writableFields: alternateMemberRecord.writableFields,
+          creatableFields: alternateMemberRecord.creatableFields,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Private gate'), findsNothing);
+    expect(find.text('Details'), findsNothing);
+    expect(find.text(_protectedSentinel), findsNothing);
+    expect(find.text(_alternateProtectedSentinel), findsNothing);
+    expect(find.text('Protected-dependent target value'), findsNothing);
+    expect(find.text('Alternate protected-dependent target value'), findsNothing);
+    expect(find.textContaining('secret'), findsNothing);
+    expect(
+      [
+        find.text('Private gate').evaluate().isNotEmpty,
+        find.text('Details').evaluate().isNotEmpty,
+        find.text('Alternate protected-dependent target value')
+            .evaluate()
+            .isNotEmpty,
+      ],
+      firstDeniedPresentation,
+      reason: 'Different protected values must yield the same generic form outcome.',
+    );
+    final alternateControllerValues = tester
+        .widgetList<TextFormField>(find.byType(TextFormField))
+        .map((field) => field.controller?.text)
+        .whereType<String>()
+        .toList();
+    expect(alternateControllerValues, isNot(contains(_alternateProtectedSentinel)));
+    expect(
+      alternateControllerValues,
+      isNot(contains('Alternate protected-dependent target value')),
     );
     expect(tester.takeException(), isNull);
   });

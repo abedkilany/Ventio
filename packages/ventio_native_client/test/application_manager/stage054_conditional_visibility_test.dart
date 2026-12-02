@@ -178,6 +178,70 @@ Map<String, dynamic> _withLongText(Map<String, dynamic> source) {
   return json;
 }
 
+Map<String, dynamic> _withConditionScalarFields(
+  Map<String, dynamic> source,
+) {
+  final json = Map<String, dynamic>.from(source);
+  final additions = <Map<String, dynamic>>[
+    {
+      'name': 'occurredOn',
+      'type': 'date',
+      'required': false,
+      'label': 'Occurred on',
+      'labelKey': 'extension.com_example_s054_conditions.order.occurred_on',
+    },
+    {
+      'name': 'occurredAt',
+      'type': 'datetime',
+      'required': false,
+      'label': 'Occurred at',
+      'labelKey': 'extension.com_example_s054_conditions.order.occurred_at',
+    },
+    {
+      'name': 'isUrgent',
+      'type': 'boolean',
+      'required': false,
+      'label': 'Urgent',
+      'labelKey': 'extension.com_example_s054_conditions.order.is_urgent',
+    },
+    {
+      'name': 'quantity',
+      'type': 'integer',
+      'required': false,
+      'label': 'Quantity',
+      'labelKey': 'extension.com_example_s054_conditions.order.quantity',
+    },
+    {
+      'name': 'priority',
+      'type': 'enum',
+      'required': false,
+      'enumValues': ['low', 'high'],
+      'enumLabels': {
+        'low': {
+          'label': 'Low',
+          'labelKey': 'extension.com_example_s054_conditions.order.priority.low',
+        },
+        'high': {
+          'label': 'High',
+          'labelKey': 'extension.com_example_s054_conditions.order.priority.high',
+        },
+      },
+      'label': 'Priority',
+      'labelKey': 'extension.com_example_s054_conditions.order.priority',
+    },
+  ];
+  (json['fields'] as List).addAll(additions);
+  final ui = json['ui'] as Map<String, dynamic>;
+  for (final key in ['formFields', 'detailFields']) {
+    (ui[key] as List).addAll(
+      additions.map((field) => field['name']),
+    );
+  }
+  (((ui['formSections'] as List).last as Map)['fields'] as List)
+      .addAll(additions.map((field) => field['name']));
+  return json;
+}
+
 Map<String, dynamic> _withCalculatedField(Map<String, dynamic> source) {
   final json = Map<String, dynamic>.from(source);
   (json['fields'] as List).addAll([
@@ -352,7 +416,7 @@ void main() {
     }
   });
 
-  test('S054-DECL-03 accepts typed text and decimal scalar dependencies', () {
+  test('S054-DECL-03 enforces exact scalar operand types', () {
     final definition = _withLongText(_docType(conditions: [
       _target(visibleWhen: _leaf('eq', 'longValue', 'multi-line text')),
     ]));
@@ -364,6 +428,47 @@ void main() {
     _expectInvalid(_withCalculatedField(_docType(conditions: [
       _target(visibleWhen: _leaf('eq', 'amount', '1.25')),
     ])));
+
+    const validOperands = <String, Object>{
+      'occurredOn': '2026-12-02',
+      'occurredAt': '2026-12-02T14:30:00Z',
+      'isUrgent': true,
+      'quantity': 12,
+      'priority': 'high',
+    };
+    const invalidOperands = <String, Object>{
+      'occurredOn': '2026-12-02T00:00:00Z',
+      'occurredAt': '2026-12-02',
+      'isUrgent': 'true',
+      'quantity': 12.0,
+      'priority': 'urgent',
+    };
+    for (final entry in validOperands.entries) {
+      for (final op in ['eq', 'ne']) {
+        expect(
+          () => DocTypeDefinition.fromJson(
+            _withConditionScalarFields(
+              _docType(conditions: [
+                _target(visibleWhen: _leaf(op, entry.key, entry.value)),
+              ]),
+            ),
+          ),
+          returnsNormally,
+          reason: '$op accepts the exact ${entry.key} operand type',
+        );
+      }
+    }
+    for (final entry in invalidOperands.entries) {
+      for (final op in ['eq', 'ne']) {
+        _expectInvalid(
+          _withConditionScalarFields(
+            _docType(conditions: [
+              _target(visibleWhen: _leaf(op, entry.key, entry.value)),
+            ]),
+          ),
+        );
+      }
+    }
   });
 
   test('S054-BOUND-01 enforces depth 8 and total-node 128 limits', () {

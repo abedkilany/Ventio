@@ -1,6 +1,6 @@
 # Stage 054 — Conditional field visibility acceptance map
 
-**Disposition:** source/test authoring only. S054 production implementation is absent on the assigned base. Eleven S054 test definitions have been authored; every assertion is **NOT_RUN** under D-005. No S054 implementation, verification, stage credit, or acceptance is claimed. **Assigned base:** `db420fded385fa4fbbdc2d2744a57f3fe82e06f7` / tree `91d374b9b94b1a0a0a6a430d4246c17b2211e3f0`.
+**Disposition:** source/test authoring only. S054 production implementation is absent on the assigned base. Eleven S054 test definitions have been authored; every assertion is **NOT_RUN** under D-005. No S054 implementation, verification, stage credit, or acceptance is claimed. **Repair base:** `38bfe8132c14eafff02babcb55693adea9e64ab2` / tree `1dedb7cd2b91081468209736f3cad1d5e96d8926`.
 
 ## Roadmap identity, prerequisites, and current boundary
 
@@ -36,7 +36,7 @@ All definitions below are authored test source only and **NOT_RUN**.
 |---|---|---|
 | `packages/ventio_native_client/test/application_manager/stage054_conditional_visibility_test.dart` | `S054-DECL-01` | Parse and save the exact condition metadata, preserve S051 flat-field and section order, round-trip through `ExtensionBundle`, reject an invalid condition update atomically, close/reopen SQLite, and retain the metadata. |
 | Same | `S054-DECL-02` | Reject missing/extra keys, script-like extras, missing leaf operands, values on null operators, and mixed node versions. |
-| Same | `S054-DECL-03` | Accept type-matched `long_text` and decimal dependencies; reject a text operand for the decimal field. |
+| Same | `S054-DECL-03` | Accept type-matched `long_text`/decimal and valid `eq`/`ne` operands for date, datetime, boolean, integer, and enum dependencies; reject malformed or mismatched operands for both operators. |
 | Same | `S054-BOUND-01` | Accept depth 8 and 128 total nodes; reject depth 9 and 129 nodes. |
 | Same | `S054-REF-01` | Reject unknown/off-form targets, type mismatches, references, tables, child paths, calculated sources, duplicate targets, empty condition entries, self/cyclic dependencies, and conditional hiding of static-required fields. |
 | Same | `S054-VALID-01` | Through the real trusted local store create/update path, reject a missing conditionally-required value and preserve record values/revision/timestamp on failed update; accept a valid update. |
@@ -44,16 +44,16 @@ All definitions below are authored test source only and **NOT_RUN**.
 | Same | `S054-NULL-01` | Assert null/missing behavior and distinguish empty text from null. |
 | Same | `S054-HIDE-01` | Hide a previously persisted readable value, save another field, verify the hidden value was neither submitted nor cleared, then rebuild and reevaluate from the persisted record. |
 | Same | `S054-REQ-01` | Hidden conditional-required fields do not block create; visible conditional-required fields do block an empty UI save. |
-| Same | `S054-PERM-01` | Use a verified member session and real S043 row/field policy. An unreadable condition source fails closed without source/dependent sentinels or dependency-name output; a direct forged write to that denied field returns generic `LOCAL_FIELD_PERMISSION_DENIED` and leaves the record unchanged. |
+| Same | `S054-PERM-01` | Use a verified member session and real S043 row/field policy. Two records with different unreadable source sentinels and dependent values produce the same fail-closed form outcome without either sentinel, dependent value, or dependency-name output; a direct forged write to the denied field returns generic `LOCAL_FIELD_PERMISSION_DENIED` and leaves the record unchanged. |
 | Both suites | `S054-LOCAL-01` | Exercise the standalone local SQLite store/service and local form directly, with no Host client, Host permission mask, or network route participating. |
 
-Both suites use disposable local SQLite workspaces and existing store/service composition. The member scenario uses only internal verified authentication for source testing; it does not create a public authentication seam or authorize ordinary non-owner navigation. No Host route or export/print behavior is invented.
+Both suites use disposable local SQLite workspaces and existing store/service composition. The member scenario uses only internal verified authentication for source testing; it does not create a public authentication seam or authorize ordinary non-owner navigation. The separate Builder test source at `packages/ventio_native_client/test/application_builder/stage054_conditional_visibility_builder_test.dart` remains independently owned and is not folded into these eleven definitions. No Host route or export/print behavior is invented.
 
 ## Remaining source and acceptance obligations
 
 - S054 production work remains to implement typed metadata validation/serialization, Builder authoring if required by the final product scope, runtime reevaluation and stale-state handling, hidden-value preservation, and matching trusted create/update conditional-required validation.
 - Add Builder authoring and package/install coverage if the S054 implementation adds an authoring UI or changes bundle handling beyond the metadata round-trip source assertion above. Preserve S051’s six existing source definitions and legacy bundle behavior.
-- Review all eleven test definitions against the integrated implementation and update this trace to the exact integrated candidate. No test, analyzer, formatter, build, smoke, regression, or Action was executed while authoring this source. All S054 assertions, S013/S043/S051 prerequisite assertions, the S045 security gate, and required S020 Windows/post-S045 restore obligations remain open.
+- Review all eleven test definitions against the integrated implementation and update this trace to the exact integrated candidate. The member suite now compares distinct unreadable source/dependent sentinels; the schema suite covers both comparison operators across the remaining supported scalar types. These source assertions remain NOT_RUN. All S054 assertions, S013/S043/S051 prerequisite assertions, the S045 security gate, and required S020 Windows/post-S045 restore obligations remain open.
 - S020 still requires restored records/schema/packages/attachments and permissions, owner reauthentication, and preserved non-replayed Host-pending markers. Existing focused restore evidence does not complete Windows-specific replacement/rollback/startup checks or the post-S045 permission/pending-marker regression.
 
 No verification result, stage acceptance, or public non-owner exposure is claimed.
