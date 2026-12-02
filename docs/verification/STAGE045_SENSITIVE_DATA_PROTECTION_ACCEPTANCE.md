@@ -105,7 +105,7 @@ promoted to a pass.
   caller-selected mask, or member-session injection is added.
 - **S044:** local report execution, Extension Details entry, navigation gate,
   route-state clearing, and output-route inventory are implementation-authored;
-  ten focused suites (28 authored cases) are integrated and remain **NOT_RUN**.
+  ten focused suites (29 authored cases) are integrated and remain **NOT_RUN**.
   The S045 trace must retain local report-result obligations because they are
   real local routes, while keeping Host report/CSV/snapshot-print evidence
   distinct. The actual local report result remains in an in-memory dialog;
@@ -139,7 +139,7 @@ All paths below are mandatory source assertions and **NOT_RUN under D-005**:
 - `packages/ventio_native_client/test/security/stage045_local_report_result_sensitivity_test.dart` — one S045-A02/A04 assertion. Same-store owner/member credential verification confirms exact owner report groups, generic member denial for a protected filter, exact authorized Extension Details summary aggregates, and a generic denied report action. It checks exception/UI text and diagnostics recent/exported/persisted sinks for sentinel absence. This source assertion is NOT_RUN and does not establish broader logging, clipboard, platform, or runtime coverage.
 - `packages/ventio_native_client/test/application_builder/stage045_sensitive_classification_builder_test.dart` — one integrated S045-A01 assertion. It exercises package import, editing, saving, and database close/reopen while checking that `kind: sensitive` is retained. This definition is NOT_RUN.
 
-S044's ten local report/navigation suites (28 authored cases), all **NOT_RUN**,
+S044's ten local report/navigation suites (29 authored cases), all **NOT_RUN**,
 are separately defined in:
 
 - `packages/ventio_native_client/test/security/stage044_local_report_permissions_test.dart`
