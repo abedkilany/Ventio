@@ -189,6 +189,13 @@ void main() {
       );
     }
 
+    final explicitEmptySections =
+        jsonDecode(jsonEncode(_docType(sections: false)))
+            as Map<String, dynamic>;
+    (explicitEmptySections['ui'] as Map<String, dynamic>)['formSections'] =
+        <Map<String, dynamic>>[];
+    expectInvalid(explicitEmptySections);
+
     final duplicateId =
         jsonDecode(jsonEncode(sectionedJson)) as Map<String, dynamic>;
     (duplicateId['ui']['formSections'] as List)[1]['id'] = 'overview';

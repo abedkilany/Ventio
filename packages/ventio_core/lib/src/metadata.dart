@@ -1578,13 +1578,23 @@ class DocTypeDefinition {
     final formFields = ui == null
         ? fields.map((field) => field.name).toList()
         : strings(requireList(ui, 'formFields'), 'ui.formFields');
-    final formSections = ui == null || ui['formSections'] == null
+    final hasFormSections = ui?.containsKey('formSections') ?? false;
+    final rawFormSections = hasFormSections
+        ? requireList(ui!, 'formSections')
+        : null;
+    final formSections = rawFormSections == null
         ? const <FormSectionDefinition>[]
-        : requireList(ui, 'formSections')
+        : rawFormSections
             .map((raw) => FormSectionDefinition.fromJson(
                   requireMap(raw, 'ui.formSections[]'),
                 ))
             .toList(growable: false);
+    if (hasFormSections && formSections.isEmpty) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.formSections must contain at least one nonempty section.',
+      );
+    }
     final detailFields = ui == null || ui['detailFields'] == null
         ? fields.map((field) => field.name).toList()
         : strings(requireList(ui, 'detailFields'), 'ui.detailFields');
