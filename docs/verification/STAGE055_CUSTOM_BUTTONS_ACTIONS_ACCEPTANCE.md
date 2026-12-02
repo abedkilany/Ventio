@@ -1,6 +1,6 @@
 # Stage 055 — Custom buttons and actions
 
-**Status:** source-grounded acceptance map only; no implementation or completion is claimed. This map is pinned to assigned candidate base `11158c84b43adeb2065945d7ffc024358eb48154` / tree `0c2e5e3f2856485a59137c712a0c3f08417999a4`. Planned assertions and selectors are **NOT_RUN** under D-005. This document does not change stage credit.
+**Status:** source-grounded acceptance map only; no implementation or completion is claimed. This refresh is pinned to assigned candidate base `bc199b2b6e47be885f567cec9e8d8d73a7b9f676` / tree `f516ad24f57d444835f22d2afe6333c353668b3d`. Planned assertions and selectors are **NOT_RUN** under D-005. This document does not change stage credit.
 
 ## Roadmap trace
 
@@ -9,6 +9,23 @@
 **Implementation requirements:** Allow declarative buttons bound to an allowlist of local CRUD/navigation or named registered actions; validate targets and permissions, prevent accidental double execution; extend rule binding after stage 72.  
 **Acceptance criteria:** Builder configures labeled action without code; unauthorized/malformed action fails; no executable content; repeated click follows action idempotency policy.  
 **Minimum automated tests:** Widget invoke valid action, direct unauthorized action, unknown action, duplicate clicks and failure feedback; regression with business actions in stage 72.
+
+## Current prerequisite disposition at assigned candidate
+
+The assigned candidate includes later S052 map work; it does not establish acceptance of S055's hard prerequisites. Their current evidence and remaining gates are:
+
+| Prerequisite | Current evidence at `bc199b2` | S055 boundary |
+|---|---|---|
+| **S041 — Operation permissions** | Integrated source and authored operation-boundary test definitions are present, including the L-012 internal deletion repository boundary. The S041 trace still records incomplete role/lifecycle matrix and regression coverage, configured numbering coverage, and write-race obligations. All runtime assertions remain **NOT_RUN** under D-005; S041 has no stage acceptance. | Hard implementation prerequisite. Do not treat source/test presence as accepted authorization or enable S055 direct action calls. |
+| **S048 — Navigation customization** | The candidate contains a refreshed source-grounded acceptance map, but no completed S048 implementation, mandatory S048 test-source delivery, or runtime evidence. Its S041 and S044 permission prerequisites remain open. | Hard implementation prerequisite for any navigation action or route target. The code-composed shell is not an accepted local route contract. |
+| **S051 — Form builder** | The candidate contains the S051 acceptance map only. It records existing flat `formFields` authoring/runtime behavior and missing named-section and section-aware preview/runtime behavior; S043, S048, and S013 acceptance remain unresolved. No S051 implementation or complete required test-source delivery is established here. | Hard implementation prerequisite for Builder action configuration and its persisted form/page binding. Do not assume the current Builder metadata is an accepted S055 action contract. |
+| **S054 — Conditional field visibility** | The candidate contains the S054 map only; conditional visibility/enabled/required metadata, Builder authoring, runtime reevaluation, trusted validation, and focused test source remain open. Its S013, S043, and S051 prerequisites are not accepted. | Hard implementation prerequisite for any conditional S055 button visibility or enabled state. A condition cannot grant permission or replace the direct S041 check. |
+
+Accordingly, S055 implementation and action test-source work remain **blocked pending acceptance of S041, S048, S051, and S054**. This map refresh is planning only and does not release those dependencies. All prerequisite assertions and S055 assertions remain **NOT_RUN**.
+
+## S045 security exposure gate
+
+Even after the four direct prerequisites are accepted, do not expose non-owner action controls, successful non-owner action execution, or public-facade/UI session behavior until the full S037–S045 security chain has passed its authorized acceptance gate. Use only the approved local session and authorization contracts; never accept caller-selected identity or Host permissions as authority. Authoring or internal test coverage for denied calls must preserve this gate and cannot be reported as successful non-owner runtime acceptance before it passes. The mandatory post-S045 S020 disposable restore/reauthentication regression remains due at the authorized wave boundary, including restored permissions and preservation of Host-pending markers without replay. D-005 keeps all mapped assertions **NOT_RUN** until the Lead releases the single consolidated wave gate.
 
 ## Baseline source findings
 
