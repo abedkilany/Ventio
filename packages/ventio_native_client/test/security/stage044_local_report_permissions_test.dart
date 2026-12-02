@@ -97,6 +97,27 @@ Map<String, dynamic> _report({
   ],
 };
 
+Map<String, dynamic> _memberReadableReport() => {
+  'id': 'asset_counts_by_name',
+  'docType': 'Asset',
+  'label': 'Asset counts by name',
+  'labelKey':
+      'extension.com_example_s044_local_reports.report.asset_counts_by_name',
+  'filters': const <String>[],
+  'groupBy': 'name',
+  'sortBy': 'name',
+  'descending': false,
+  'aggregates': [
+    {
+      'id': 'count',
+      'operation': 'count',
+      'label': 'Count',
+      'labelKey':
+          'extension.com_example_s044_local_reports.report.asset_counts_by_name.count',
+    },
+  ],
+};
+
 void main() {
   setUpAll(sqfliteFfiInit);
 
@@ -194,6 +215,10 @@ void main() {
         aggregateField: 'amount',
       ),
     );
+    await store.saveReportDefinition(
+      moduleId: _moduleId,
+      metadata: _memberReadableReport(),
+    );
     await store.createRecord(
       moduleId: _moduleId,
       docTypeName: 'Asset',
@@ -263,31 +288,58 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
-  test('S044-REPORT01 owner runs the saved local report through the service', () async {
-    final result = await service.runLocalReport(
-      moduleId: _moduleId,
-      reportId: 'department_totals',
-      scope: _scope,
-    );
-    final currentPackage = await store.getExtension(_moduleId);
+  test(
+    'S044-REPORT01 owner runs the saved local report through the service',
+    () async {
+      final result = await service.runLocalReport(
+        moduleId: _moduleId,
+        reportId: 'department_totals',
+        scope: _scope,
+      );
+      final currentPackage = await store.getExtension(_moduleId);
 
-    expect(result.moduleId, _moduleId);
-    expect(result.packageVersion, currentPackage!.version);
-    expect(result.reportId, 'department_totals');
-    expect(result.rowCount, 2);
-    expect(result.groups, hasLength(2));
-    expect(
-      result.groups.map((group) => group.key),
-      containsAll([
-        'S044-PRIVATE-DEPARTMENT-ONE',
-        'S044-PRIVATE-DEPARTMENT-TWO',
-      ]),
-    );
-    expect(
-      result.groups.map((group) => group.aggregates['total']),
-      containsAll([11, 19]),
-    );
-  });
+      expect(result.moduleId, _moduleId);
+      expect(result.packageVersion, currentPackage!.version);
+      expect(result.reportId, 'department_totals');
+      expect(result.rowCount, 2);
+      expect(result.groups, hasLength(2));
+      expect(
+        result.groups.map((group) => group.key),
+        containsAll([
+          'S044-PRIVATE-DEPARTMENT-ONE',
+          'S044-PRIVATE-DEPARTMENT-TWO',
+        ]),
+      );
+      expect(
+        result.groups.map((group) => group.aggregates['total']),
+        containsAll([11, 19]),
+      );
+    },
+  );
+
+  test(
+    'S044-MAT01 member runs only the report covered by row and field grants',
+    () async {
+      await allowMember('platform.records.read');
+      await authenticateMember();
+
+      final result = await service.runLocalReport(
+        moduleId: _moduleId,
+        reportId: 'asset_counts_by_name',
+        scope: _scope,
+      );
+
+      expect(result.rowCount, 2);
+      expect(
+        result.groups.map((group) => group.key),
+        containsAll(['Asset One', 'Asset Two']),
+      );
+      expect(
+        result.groups.map((group) => group.aggregates['count']),
+        everyElement(1),
+      );
+    },
+  );
 
   test('S044-MAT01 anonymous and missing operation grants fail closed', () async {
     store.signOutLocalOwner();
