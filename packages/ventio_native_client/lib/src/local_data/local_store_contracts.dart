@@ -25,6 +25,102 @@ abstract interface class LocalStoreTransactionBoundary {
   Future<void> close();
 }
 
+enum LocalAuditOutcome { success, denied }
+
+/// Fixed, redacted view of one local S046 audit event.
+class LocalAuditEvent {
+  const LocalAuditEvent({
+    required this.sequence,
+    required this.eventId,
+    required this.occurredAtUtc,
+    required this.actorUserId,
+    required this.action,
+    required this.targetKind,
+    required this.targetId,
+    required this.outcome,
+    required this.reasonCode,
+    required this.correlationId,
+  });
+
+  final int sequence;
+  final String eventId;
+  final DateTime occurredAtUtc;
+  final String? actorUserId;
+  final String action;
+  final String targetKind;
+  final String? targetId;
+  final LocalAuditOutcome outcome;
+  final String? reasonCode;
+  final String correlationId;
+}
+
+/// Internal append/read capability for the local audit table. Successful
+/// appends receive the caller's existing transaction; denied events use a
+/// separate transaction after the protected operation has been rejected.
+abstract interface class LocalAuditEventPort {
+  Future<void> appendSuccess(
+    DatabaseExecutor transaction, {
+    required String action,
+    required String targetKind,
+    String? targetId,
+    required String correlationId,
+  });
+
+  Future<void> recordDenied({
+    required String action,
+    required String targetKind,
+    String? targetId,
+    required String reasonCode,
+    required String correlationId,
+  });
+
+  Future<List<LocalAuditEvent>> readRecent({
+    int limit = 100,
+    int? beforeSequence,
+  });
+}
+
+/// Store-owned current identity used by the internal audit repository. Actor
+/// identity is resolved from the verified live session, never supplied by a
+/// mutation caller.
+abstract interface class LocalAuditIdentityPort {
+  String? get localAuditActorUserId;
+  Future<void> requireLocalOwnerAuthority();
+}
+
+String? localAuditDenialReason(Object failure) {
+  if (failure is! ExtensionStoreException) return null;
+  return switch (failure.code) {
+    'LOCAL_AUTH_REQUIRED' => 'local_identity_required',
+    'LOCAL_OWNER_REQUIRED' => 'local_owner_required',
+    'LOCAL_PERMISSION_DENIED' => 'local_permission_denied',
+    'LOCAL_RECORD_PERMISSION_DENIED' || 'LOCAL_FIELD_PERMISSION_DENIED' =>
+      'local_policy_unavailable',
+    _ => null,
+  };
+}
+
+Future<void> recordLocalAuditDenialBestEffort(
+  LocalAuditEventPort? auditEvents, {
+  required String targetKind,
+  String? targetId,
+  required String reasonCode,
+  required String correlationId,
+}) async {
+  if (auditEvents == null) return;
+  try {
+    await auditEvents.recordDenied(
+      action: 'authorization.denied',
+      targetKind: targetKind,
+      targetId: targetId,
+      reasonCode: reasonCode,
+      correlationId: correlationId,
+    );
+  } on Object {
+    // Persistence failures must never replace the original denial.
+  }
+}
+
 /// Resolves the effective active DocType metadata using the caller's executor.
 /// Implementations must not retain the executor or open another transaction.
 abstract interface class LocalSchemaReadPort {

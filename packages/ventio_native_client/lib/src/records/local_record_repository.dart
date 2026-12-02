@@ -27,6 +27,7 @@ class LocalRecordRepository
     required this._enforceLocalIdentity,
     required this._numbering,
     required this._clock,
+    this.auditEvents,
   });
 
   final LocalStoreTransactionBoundary _transactions;
@@ -41,7 +42,30 @@ class LocalRecordRepository
   final LocalRecordFieldPermissionPort? fieldPermissions;
   final LocalNumberingPort _numbering;
   final DateTime Function() _clock;
+  final LocalAuditEventPort? auditEvents;
   final bool _enforceLocalIdentity;
+
+  Future<T> _captureAuthorizationDenial<T>(
+    Future<T> Function() action, {
+    required String correlationId,
+    required String? targetId,
+  }) async {
+    try {
+      return await action();
+    } on Object catch (error) {
+      final reason = localAuditDenialReason(error);
+      if (reason != null) {
+        await recordLocalAuditDenialBestEffort(
+          auditEvents,
+          targetKind: 'record',
+          targetId: targetId,
+          reasonCode: reason,
+          correlationId: correlationId,
+        );
+      }
+      rethrow;
+    }
+  }
 
   @override
   LocalExtensionRecord decodeRecordRow(Map<String, Object?> row) =>
@@ -647,9 +671,15 @@ class LocalRecordRepository
     Iterable<String>? creatableFields,
   }) async {
     _transactions.ensureOpen();
-    await _identity.requireLocalPermission('platform.records.create');
+    final correlationId = _identityIds.newLocalIdentityId();
+    await _captureAuthorizationDenial(
+      () => _identity.requireLocalPermission('platform.records.create'),
+      correlationId: correlationId,
+      targetId: recordId,
+    );
     scope.validate();
-    return _transactions.runRetryingWrite((transaction) async {
+    return _captureAuthorizationDenial(
+      () => _transactions.runRetryingWrite((transaction) async {
       await _identity.requireLocalPermissionWithin(
         transaction,
         'platform.records.create',
@@ -781,6 +811,13 @@ class LocalRecordRepository
         'created_at_utc': now,
         'updated_at_utc': now,
       }, conflictAlgorithm: ConflictAlgorithm.abort);
+      await auditEvents?.appendSuccess(
+        transaction,
+        action: 'record.create',
+        targetKind: 'record',
+        targetId: recordId,
+        correlationId: correlationId,
+      );
       final created = LocalExtensionRecord(
         recordId: recordId,
         moduleId: moduleId,
@@ -802,7 +839,10 @@ class LocalRecordRepository
         definition,
         additionalReadMask: readMask,
       );
-    });
+      }),
+      correlationId: correlationId,
+      targetId: recordId,
+    );
   }
 
   @override
@@ -818,10 +858,16 @@ class LocalRecordRepository
     Iterable<String>? creatableFields,
   }) async {
     _transactions.ensureOpen();
-    await _identity.requireLocalPermission('platform.records.update');
+    final correlationId = _identityIds.newLocalIdentityId();
+    await _captureAuthorizationDenial(
+      () => _identity.requireLocalPermission('platform.records.update'),
+      correlationId: correlationId,
+      targetId: recordId,
+    );
     scope.validate();
     if (expectedRevision < 1) throw ArgumentError.value(expectedRevision);
-    return _transactions.runRetryingWrite((transaction) async {
+    return _captureAuthorizationDenial(
+      () => _transactions.runRetryingWrite((transaction) async {
       await _identity.requireLocalPermissionWithin(
         transaction,
         'platform.records.update',
@@ -1035,6 +1081,13 @@ class LocalRecordRepository
           'The record changed while it was being saved.',
         );
       }
+      await auditEvents?.appendSuccess(
+        transaction,
+        action: 'record.update',
+        targetKind: 'record',
+        targetId: recordId,
+        correlationId: correlationId,
+      );
       final updated = LocalExtensionRecord(
         recordId: recordId,
         moduleId: current.moduleId,
@@ -1058,7 +1111,10 @@ class LocalRecordRepository
         definition,
         additionalReadMask: effectiveReadMask,
       );
-    });
+      }),
+      correlationId: correlationId,
+      targetId: recordId,
+    );
   }
 
   @override
