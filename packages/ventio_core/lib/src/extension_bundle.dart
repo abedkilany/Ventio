@@ -173,6 +173,7 @@ class ExtensionBundle {
           const {
             'listColumns',
             'formFields',
+            'formSections',
             'detailFields',
             'pageTitle',
             'pageTitleKey',
@@ -649,6 +650,10 @@ class ExtensionBundle {
       final type = DocTypeDefinition.fromJson(raw);
       requiredLabels.add(type.labelKey);
       requiredLabels.add(type.pageTitleKey);
+      for (final section in type.formSections) {
+        _requireNamespace(section.labelKey, messageNamespace);
+        requiredLabels.add(section.labelKey);
+      }
       if (raw.containsKey('descriptionKey')) {
         final key = requireString(raw, 'descriptionKey');
         _requireNamespace(key, messageNamespace);

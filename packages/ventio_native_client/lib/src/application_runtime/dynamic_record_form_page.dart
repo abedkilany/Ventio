@@ -751,10 +751,33 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
                       : Icons.save_outlined,
                 ),
                 const SizedBox(height: 20),
-                for (final field in _formFields) ...[
-                  _protectedFieldInput(field),
-                  const SizedBox(height: 14),
-                ],
+                if (widget.definition.formSections.isEmpty)
+                  for (final field in _formFields) ...[
+                    _protectedFieldInput(field),
+                    const SizedBox(height: 14),
+                  ]
+                else
+                  for (final section in widget.definition.formSections)
+                    if (_formFields.any(
+                      (field) => section.fields.contains(field.name),
+                    )) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8, bottom: 4),
+                        child: Text(
+                          context.extensionMetadataText(
+                            section.labelKey,
+                            section.label,
+                          ),
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                      for (final field in _formFields.where(
+                        (field) => section.fields.contains(field.name),
+                      )) ...[
+                        _protectedFieldInput(field),
+                        const SizedBox(height: 14),
+                      ],
+                    ],
                 if (_loadingReferences) const LinearProgressIndicator(),
                 const SizedBox(height: 12),
                 Align(

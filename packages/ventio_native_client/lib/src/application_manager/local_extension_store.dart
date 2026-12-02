@@ -2379,6 +2379,28 @@ class LocalExtensionStore implements
         );
         addLabel(ui['pageTitleKey'], ui['pageTitle']);
       }
+      if (ui is Map && ui['formSections'] is List) {
+        for (final rawSection in ui['formSections'] as List) {
+          if (rawSection is! Map<String, dynamic> ||
+              rawSection['id'] is! String) {
+            throw const ExtensionStoreException(
+              'INVALID_BUNDLE_METADATA',
+              'A form section needs a stable ID before it can be exported.',
+            );
+          }
+          final sectionId = rawSection['id'] as String;
+          final sectionLabelSlug = sectionId.toLowerCase().replaceAll(
+            RegExp(r'[^a-z0-9]+'),
+            '_',
+          );
+          rawSection['labelKey'] = collisionSafeLabelKey(
+            key: rawSection['labelKey'],
+            label: rawSection['label'],
+            fallbackKey: '$typeNamespace.section.$sectionLabelSlug.label',
+          );
+          addLabel(rawSection['labelKey'], rawSection['label']);
+        }
+      }
       if (docType.containsKey('descriptionKey')) {
         docType['descriptionKey'] = collisionSafeLabelKey(
           key: docType['descriptionKey'],
