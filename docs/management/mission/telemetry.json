@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T03:45:30+02:00",
+  "updated_at": "2026-12-02T03:47:00+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "32f372c3a29e1c00dd831a5cde6c20eaf117f56d",
@@ -735,14 +735,14 @@
       "agent_id": "/root/s042_row_policy_implementation",
       "assignment_at": null,
       "start_at": null,
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-02T03:47:00+02:00",
+      "review_at": "2026-12-02T03:47:00+02:00",
       "integration_at": null,
-      "disposition": "active; consolidated correction bundle assigned from integrated candidate; source-only",
+      "disposition": "production correction delivered, source-reviewed, and held unintegrated pending dedicated test-source correction and consolidated review",
       "blockers": [
-        "D-005 verification suspension; deliver source and tests without executing checks"
+        "S042 mandatory test-source correction is still active; no integration/delivery status until complete bundle review"
       ],
-      "candidate_sha": "32f372c3a29e1c00dd831a5cde6c20eaf117f56d",
+      "candidate_sha": "aed59be9519ae0915c3e4b10e80a8e1fec761cdc",
       "base_tree": "e7dbef3b1af8555af8385d66ac3879023da20510",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
@@ -753,12 +753,13 @@
         "docs/verification/STAGE042_RECORD_PERMISSIONS_ACCEPTANCE.md"
       ],
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/fc86037a612853b9079c7a8ada91846cde110f5a/docs/management/mission/WORKER_REPORT.md"
+        "https://github.com/abedkilany/Ventio/commit/aed59be9519ae0915c3e4b10e80a8e1fec761cdc",
+        "https://github.com/abedkilany/Ventio/blob/aed59be9519ae0915c3e4b10e80a8e1fec761cdc/docs/verification/STAGE042_RECORD_PERMISSIONS_ACCEPTANCE.md"
       ],
       "branch": "worker/vads-wave-01-s042-row-policy-correction-2",
       "worktree": "/workspace/vads-wave-01-s042-row-policy-correction-2",
       "prior_commit": "6396508",
-      "status_note": "Worker acknowledged D-005/D-006 override/D-010; correction work in progress, not yet delivered."
+      "tree": "e5272480a5054433706405fbc8ac2253530c1bcd"
     },
     {
       "task_id": "W01-S042-ROW-POLICY-TEST-CORRECTION",
