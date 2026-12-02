@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T20:52:48+02:00",
+  "updated_at": "2026-12-02T21:19:56+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "be6319c104bc431e19d359a3b232560af63af883",
@@ -12,7 +12,7 @@
     "task_count_known": 220,
     "task_total": null,
     "source_inventory": "partial",
-    "known_executable_cases": 150,
+    "known_executable_cases": 189,
     "source_inventory_total": null,
     "case_results": "Official remote be6319c has 150 integrated definitions, all NOT_RUN. Local isolated S054 integration candidate 6507164 has 32 definitions, all NOT_RUN and unpushed. S055 Builder test commit 2f1da64 adds four further source definitions on a separate local branch, NOT_RUN and unintegrated. No verification executed.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
@@ -5568,11 +5568,11 @@
       "start_at": "2026-12-02T20:50:10+02:00",
       "delivery_at": null,
       "review_at": null,
-      "integration_at": null,
+      "integration_at": "2026-12-02T21:11:21+02:00",
       "blockers": [],
-      "integration_commit": null,
+      "integration_commit": "e84eb177ede7063ed21c7af07439c27be53e724b",
       "agent_id": "/root/s052_tests",
-      "disposition": "active independent review of map 9fb7758 against local integrated candidate 6507164; no runtime acceptance",
+      "disposition": "review complete: no gap in 32-definition/12-ID map; integrated map into local candidate e84eb17 with refreshed tree pin. L-033 create UNKNOWN/update FALSE precedence assertions remain an explicit source gap.",
       "candidate_sha": "9fb77586493eb10b7982e30a3e36b0b28236ce67",
       "evidence_refs": [
         "https://github.com/abedkilany/Ventio/commit/9fb77586493eb10b7982e30a3e36b0b28236ce67",
@@ -5645,20 +5645,194 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "disposition": "active read-only review of S055 Builder source test commit 2f1da64 against L-031/roadmap",
-      "blockers": [],
+      "disposition": "complete: initial review found missing unknown-kind/wrapper-version coverage and absent production controls; coverage follow-up delivered in 6214346",
+      "blockers": [
+        "candidate lacks S055 Core parser and Builder controls; tests require matching production API"
+      ],
       "candidate_sha": "2f1da645ae2b6de7e0e632feabd92c7c9ac30e25",
       "evidence_refs": [
         "https://github.com/abedkilany/Ventio/commit/2f1da645ae2b6de7e0e632feabd92c7c9ac30e25"
       ],
       "integration_commit": null
+    },
+    {
+      "task_id": "W01-S055-BUILDER-TEST-COVERAGE",
+      "stage_id": "055",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": "2026-12-02T20:58:37+02:00",
+      "review_at": null,
+      "integration_at": null,
+      "blockers": [
+        "test assertions remain NOT_RUN and local/unintegrated",
+        "production parser and Builder controls absent from base 6507164"
+      ],
+      "integration_commit": null,
+      "agent_id": "/root/s044_report_implementation",
+      "disposition": "delivered test-only commit 6214346893bc55796a7c4fdec545e7df2f69f1b8/tree 6ddf2b8; added unknown runCustomCode and missing/unsupported wrapper version/items/executable wrapper rejection inside existing ALLOW01; four top-level definitions unchanged",
+      "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/6214346893bc55796a7c4fdec545e7df2f69f1b8",
+        "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      ]
+    },
+    {
+      "task_id": "W01-S055-BUILDER-TEST-REVIEW-2",
+      "stage_id": "055",
+      "assignment_at": null,
+      "start_at": "2026-12-02T20:59:41+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "blockers": [
+        "candidate lacks S055 Core parser and Builder controls; do not treat as runnable/current passing"
+      ],
+      "integration_commit": null,
+      "agent_id": "/root/s052_tests",
+      "disposition": "complete: independent review of 6214346 found the four definitions cover frozen L-031 matrix, metadata validation and round-trip; no further source correction; all NOT_RUN",
+      "candidate_sha": "6214346893bc55796a7c4fdec545e7df2f69f1b8",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/6214346893bc55796a7c4fdec545e7df2f69f1b8"
+      ]
+    },
+    {
+      "task_id": "W01-S045-L017-SOURCE-GAP-REVIEW",
+      "stage_id": "045",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "blockers": [
+        "DocTypeBuilderPage hardcodes kind operational on save and can downgrade sensitive; A05 trace/map references require reconciliation"
+      ],
+      "integration_commit": null,
+      "agent_id": "/root/s045_security_integration",
+      "disposition": "complete: confirmed integrated internal proof through same-store verified member authentication, LocalApplicationService denial/projection, sanitized persisted/reopened/exported diagnostics, S041/S044 controls, report-result/copy/display and live revocation; found Builder sensitive-kind demotion plus stale map/trace refs; S045 delivery remains pending focused repair",
+      "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      ]
+    },
+    {
+      "task_id": "W01-S045-SENSITIVITY-CLASSIFICATION-REPAIR",
+      "stage_id": "045",
+      "assignment_at": null,
+      "start_at": "2026-12-02T19:02:19Z",
+      "delivery_at": "2026-12-02T21:07:03+02:00",
+      "review_at": null,
+      "integration_at": "2026-12-02T21:11:21+02:00",
+      "blockers": [
+        "local candidate is unpushed; all runtime assertions NOT_RUN",
+        "Windows/OS plugin and S020 restore obligations remain open"
+      ],
+      "integration_commit": "e84eb177ede7063ed21c7af07439c27be53e724b",
+      "agent_id": "/root/s045_security_integration",
+      "disposition": "reviewed and integrated locally into e84eb17/tree 260420d; Builder preserves kind on edit, one NOT_RUN package edit/save/reopen assertion, corrected A05/candidate trace; no central acceptance",
+      "candidate_sha": "e84eb177ede7063ed21c7af07439c27be53e724b",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      ]
+    },
+    {
+      "task_id": "W01-S045-SENSITIVITY-CLASSIFICATION-REVIEW",
+      "stage_id": "045",
+      "assignment_at": null,
+      "start_at": "2026-12-02T19:07:42Z",
+      "delivery_at": null,
+      "review_at": "2026-12-02T21:12:44+02:00",
+      "integration_at": null,
+      "blockers": [],
+      "integration_commit": null,
+      "agent_id": "/root/s052_tests",
+      "disposition": "complete: independently reviewed all three paths in d66c674; kind preservation, package import/edit/save/reopen assertion and A05 pointer are correct; no gap found",
+      "candidate_sha": "d66c674e111331b537b5e3896275eaa03250eeda",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/d66c674e111331b537b5e3896275eaa03250eeda"
+      ]
+    },
+    {
+      "task_id": "W01-S054-L033-COMPLEMENTARY-ORDER-TEST-SOURCE",
+      "stage_id": "054",
+      "assignment_at": null,
+      "start_at": "2026-12-02T19:12:26Z",
+      "delivery_at": "2026-12-02T21:15:09+02:00",
+      "review_at": null,
+      "integration_at": null,
+      "blockers": [
+        "local-only/unintegrated; independent review active"
+      ],
+      "integration_commit": null,
+      "agent_id": "/root/s052_tests",
+      "disposition": "delivered test-only commit 5f1aa99afd2bf546a416e5630c43d9f9007f06d3/tree c1af182; adds create UNKNOWN and update FALSE cases versus S043 write DENY; generic denial, one sanitized audit event, no mutation; file now 20 definitions; NOT_RUN",
+      "candidate_sha": "e84eb177ede7063ed21c7af07439c27be53e724b",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/e84eb177ede7063ed21c7af07439c27be53e724b"
+      ]
+    },
+    {
+      "task_id": "W01-S054-L033-COMPLEMENTARY-ORDER-TEST-REVIEW",
+      "stage_id": "054",
+      "assignment_at": null,
+      "start_at": "2026-12-02T19:16:11Z",
+      "delivery_at": null,
+      "review_at": "2026-12-02T21:19:56+02:00",
+      "integration_at": null,
+      "blockers": [
+        "corrective commit review pending"
+      ],
+      "integration_commit": null,
+      "agent_id": "/root/s044_report_implementation",
+      "disposition": "complete: create-UNKNOWN case is valid; original update-FALSE setup denied existing persisted row before candidate evaluation; corrective test commit c9dc4 delivered",
+      "candidate_sha": "5f1aa99afd2bf546a416e5630c43d9f9007f06d3",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/5f1aa99afd2bf546a416e5630c43d9f9007f06d3",
+        "https://github.com/abedkilany/Ventio/commit/e84eb177ede7063ed21c7af07439c27be53e724b"
+      ]
+    },
+    {
+      "task_id": "W01-S054-L033-UPDATE-FALSE-TEST-REPAIR",
+      "stage_id": "054",
+      "assignment_at": null,
+      "start_at": "2026-12-02T19:18:49Z",
+      "delivery_at": "2026-12-02T21:19:20+02:00",
+      "review_at": null,
+      "integration_at": null,
+      "blockers": [
+        "independent source review active; local/unintegrated"
+      ],
+      "integration_commit": null,
+      "agent_id": "/root/s052_tests",
+      "disposition": "delivered correction c9dc4dfa9c09712750333cd4e5cf6251e153ad51/tree 4dfb440; persisted details satisfies S042 predicate, proposed deniedDetails makes candidate FALSE; 20 file definitions; NOT_RUN",
+      "candidate_sha": "c9dc4dfa9c09712750333cd4e5cf6251e153ad51",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/c9dc4dfa9c09712750333cd4e5cf6251e153ad51"
+      ]
+    },
+    {
+      "task_id": "W01-S054-L033-UPDATE-FALSE-REPAIR-REVIEW",
+      "stage_id": "054",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "blockers": [],
+      "integration_commit": null,
+      "agent_id": "/root/s045_security_integration",
+      "disposition": "active read-only review of corrected update-FALSE fixture in c9dc4dfa9c09712750333cd4e5cf6251e153ad51 against e84 L-033/L-034 production",
+      "candidate_sha": "c9dc4dfa9c09712750333cd4e5cf6251e153ad51",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/c9dc4dfa9c09712750333cd4e5cf6251e153ad51",
+        "https://github.com/abedkilany/Ventio/commit/e84eb177ede7063ed21c7af07439c27be53e724b"
+      ]
     }
   ],
   "test_source_inventory": {
     "complete": false,
-    "known_subtotal": 150,
+    "known_subtotal": 189,
     "total": null,
-    "coverage_note": "Official remote be6319c has 150 integrated S041-S053 definitions, all NOT_RUN. S054 is locally integrated at 6507164 with 32 definitions, all NOT_RUN and unpushed. S055 has four Builder test definitions at local commit 2f1da64, all NOT_RUN and unintegrated; runtime assertions remain blocked because no L-031 parser/dispatcher/controls exist. S034 L-030 sole-writer implementation is active. No verification ran.",
+    "coverage_note": "Known lower bound 189: 150 integrated on official remote be6319c; 32 S054 definitions integrated locally at e84eb17 plus two complementary L-033 definitions in c9dc4 (correction review pending); four S055 Builder definitions at 6214346; one S045 classification Builder definition integrated locally at e84eb17. All NOT_RUN; total incomplete.",
     "cases": [
       {
         "key": "packages/ventio_native_client/test/identity/local_operation_boundary_test.dart::CRUD service boundaries deny missing grants before side effects",
@@ -7437,6 +7611,401 @@
         "new_or_materially_updated": true,
         "source_commit": "a6caa5744ce130debec249251be477068b324c6c",
         "source_ref": "https://github.com/abedkilany/Ventio/blob/d4daf60f1c55f08930be3ca4756ec621549026f5/packages/ventio_native_client/test/audit/local_audit_trail_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_manager/stage054_conditional_visibility_test.dart::S054-DECL-01 exact v1 grammar saves, round-trips, and reopens",
+        "stage_id": "054",
+        "criteria": [
+          "S054-DECL-01"
+        ],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_manager/stage054_conditional_visibility_test.dart::S054-DECL-02 rejects malformed, extra, and mixed-version nodes",
+        "stage_id": "054",
+        "criteria": [
+          "S054-DECL-02"
+        ],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_manager/stage054_conditional_visibility_test.dart::S054-DECL-03 enforces exact scalar operand types",
+        "stage_id": "054",
+        "criteria": [
+          "S054-DECL-03"
+        ],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_manager/stage054_conditional_visibility_test.dart::S054-BOUND-01 enforces depth 8 and total-node 128 limits",
+        "stage_id": "054",
+        "criteria": [
+          "S054-BOUND-01"
+        ],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_manager/stage054_conditional_visibility_test.dart::S054-REF-01 preflights all typed scalar references and dependency graph",
+        "stage_id": "054",
+        "criteria": [
+          "S054-REF-01"
+        ],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_manager/stage054_conditional_visibility_test.dart::S054-VALID-01 service enforces conditional requiredness atomically",
+        "stage_id": "054",
+        "criteria": [
+          "S054-VALID-01"
+        ],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage054_conditional_visibility_page_test.dart::S054-TOGGLE-01 reevaluates visibility, enabled, and required state",
+        "stage_id": "054",
+        "criteria": [
+          "S054-TOGGLE-01"
+        ],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage054_conditional_visibility_page_test.dart::S054-NULL-01 missing and null match; empty remains distinct",
+        "stage_id": "054",
+        "criteria": [
+          "S054-NULL-01"
+        ],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage054_conditional_visibility_page_test.dart::S054-NULL-02 false, zero, and typed scalar values reevaluate at runtime",
+        "stage_id": "054",
+        "criteria": [
+          "S054-NULL-02"
+        ],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage054_conditional_visibility_page_test.dart::S054-HIDE-01 hidden edit values persist and are not submitted",
+        "stage_id": "054",
+        "criteria": [
+          "S054-HIDE-01"
+        ],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage054_conditional_visibility_page_test.dart::S054-REQ-01 requiredWhileVisible blocks UI save only while visible",
+        "stage_id": "054",
+        "criteria": [
+          "S054-REQ-01"
+        ],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage054_conditional_visibility_page_test.dart::S054-PERM-01 unreadable S043 condition source fails closed",
+        "stage_id": "054",
+        "criteria": [
+          "S054-PERM-01"
+        ],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage054_conditional_visibility_builder_test.dart::S054-BUILDER-01 Builder saves typed declarative conditions and rejects scripts",
+        "stage_id": "054",
+        "criteria": [
+          "S054-BUILDER-01"
+        ],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage054_conditional_visibility_builder_test.dart::S054-BUILDER-02 preserves untouched nested condition groups on save",
+        "stage_id": "054",
+        "criteria": [
+          "S054-BUILDER-02"
+        ],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 resume hides revoked conditions and restores only after reauthorization",
+        "stage_id": "054",
+        "criteria": [],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 unchanged widget rebuild revalidates live condition dependencies",
+        "stage_id": "054",
+        "criteria": [],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 stale condition refresh cannot overwrite a newer store projection",
+        "stage_id": "054",
+        "criteria": [],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 disposed form ignores a pending condition refresh completion",
+        "stage_id": "054",
+        "criteria": [],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 malformed non-null stored values fail generically for eq and ne",
+        "stage_id": "054",
+        "criteria": [],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 static-required fields cannot declare conditional visibility",
+        "stage_id": "054",
+        "criteria": [],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 trusted update preflights every condition expression generically",
+        "stage_id": "054",
+        "criteria": [],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 malformed stored eq and ne values fail generically at form and trusted write boundaries",
+        "stage_id": "054",
+        "criteria": [],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 numeric eq and ne dependencies fail before calculated create and update values",
+        "stage_id": "054",
+        "criteria": [],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 row denial precedes condition-field denial on create and update",
+        "stage_id": "054",
+        "criteria": [],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 candidate row denial precedes field-write denial on create and update",
+        "stage_id": "054",
+        "criteria": [],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 later malformed condition precedes missing required value",
+        "stage_id": "054",
+        "criteria": [],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 L-033 row-policy preflight handles malformed condition candidates safely",
+        "stage_id": "054",
+        "criteria": [],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 L-033 update preflight denies UNKNOWN before condition authorization",
+        "stage_id": "054",
+        "criteria": [],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 L-033 update definite row allow reaches generic condition failure",
+        "stage_id": "054",
+        "criteria": [],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 L-033 create FALSE row denial precedes field-write denial",
+        "stage_id": "054",
+        "criteria": [],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 L-033 update UNKNOWN row denial precedes field-write denial",
+        "stage_id": "054",
+        "criteria": [],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 L-033 definite row allow precedes S043 supplied-field write denial",
+        "stage_id": "054",
+        "criteria": [],
+        "candidate_sha": "6507164577772439d93d2464bf313a2417f22662",
+        "new_or_materially_updated": true,
+        "source_commit": "6507164577772439d93d2464bf313a2417f22662",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart::S055-ALLOW02 metadata without actions preserves legacy shape",
+        "stage_id": "055",
+        "criteria": [
+          "S055-ALLOW02"
+        ],
+        "candidate_sha": "6214346893bc55796a7c4fdec545e7df2f69f1b8",
+        "new_or_materially_updated": true,
+        "source_commit": "6214346893bc55796a7c4fdec545e7df2f69f1b8",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6214346893bc55796a7c4fdec545e7df2f69f1b8"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart::S055-BUILD01 allowed placement and kind matrix has no executable inputs",
+        "stage_id": "055",
+        "criteria": [
+          "S055-BUILD01"
+        ],
+        "candidate_sha": "6214346893bc55796a7c4fdec545e7df2f69f1b8",
+        "new_or_materially_updated": true,
+        "source_commit": "6214346893bc55796a7c4fdec545e7df2f69f1b8",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6214346893bc55796a7c4fdec545e7df2f69f1b8"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart::S055-BUILD02 saves, reopens, exports and installs one same-app action",
+        "stage_id": "055",
+        "criteria": [
+          "S055-BUILD02"
+        ],
+        "candidate_sha": "6214346893bc55796a7c4fdec545e7df2f69f1b8",
+        "new_or_materially_updated": true,
+        "source_commit": "6214346893bc55796a7c4fdec545e7df2f69f1b8",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6214346893bc55796a7c4fdec545e7df2f69f1b8"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart::S055-ALLOW01 action metadata rejects executable or invalid declarations",
+        "stage_id": "055",
+        "criteria": [
+          "S055-ALLOW01"
+        ],
+        "candidate_sha": "6214346893bc55796a7c4fdec545e7df2f69f1b8",
+        "new_or_materially_updated": true,
+        "source_commit": "6214346893bc55796a7c4fdec545e7df2f69f1b8",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/6214346893bc55796a7c4fdec545e7df2f69f1b8"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage045_sensitive_classification_builder_test.dart::S045-CLASSIFICATION-01 imported sensitive DocType stays sensitive after Builder edit and reopen",
+        "stage_id": "045",
+        "criteria": [
+          "S045-A01"
+        ],
+        "candidate_sha": "d66c674e111331b537b5e3896275eaa03250eeda",
+        "new_or_materially_updated": true,
+        "source_commit": "d66c674e111331b537b5e3896275eaa03250eeda",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/d66c674e111331b537b5e3896275eaa03250eeda"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 L-033 create UNKNOWN row denial precedes field-write denial",
+        "stage_id": "054",
+        "criteria": [
+          "S054-VALID-01",
+          "S054-PERM-01"
+        ],
+        "candidate_sha": "5f1aa99afd2bf546a416e5630c43d9f9007f06d3",
+        "new_or_materially_updated": true,
+        "source_commit": "5f1aa99afd2bf546a416e5630c43d9f9007f06d3",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/5f1aa99afd2bf546a416e5630c43d9f9007f06d3"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage054_condition_authorization_refresh_test.dart::S054 L-033 update FALSE row denial precedes field-write denial",
+        "stage_id": "054",
+        "criteria": [
+          "S054-VALID-01",
+          "S054-PERM-01"
+        ],
+        "candidate_sha": "c9dc4dfa9c09712750333cd4e5cf6251e153ad51",
+        "new_or_materially_updated": true,
+        "source_commit": "c9dc4dfa9c09712750333cd4e5cf6251e153ad51",
+        "source_ref": "https://github.com/abedkilany/Ventio/commit/c9dc4dfa9c09712750333cd4e5cf6251e153ad51"
       }
     ]
   },
@@ -7856,10 +8425,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T20:52:48+02:00",
+    "as_of": "2026-12-02T21:19:56+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "متابعة مراجعة خريطة S054 وتقدم S034؛ مراجعة اختبارات Builder لـS055 وإبقاء مانع runtime موثقاً."
+      "task_ar": "مراجعة الإصلاح المصحح لحالة update-FALSE في S054 بالتوازي مع تنفيذ S034؛ اختبارات دون تشغيل."
     },
     "developers": [
       {
@@ -7868,34 +8437,34 @@
         "status": "ACTIVE",
         "stage": "034",
         "task_id": "W01-S034-L030-IMPLEMENTATION",
-        "task_ar": "تنفيذ L-030 بمالك منفرد على Core والمعاملة والخدمة مع اختبارات مصدرية.",
+        "task_ar": "تنفيذ L-030 على Core والخدمة والمعاملة مع اختبارات مصدرية فقط.",
         "started_at": "2026-12-02T20:47:09+02:00"
       },
       {
         "slot": 2,
-        "id": "/root/s052_tests",
+        "id": "/root/s045_security_integration",
         "status": "ACTIVE",
         "stage": "054",
-        "task_id": "W01-S054-INTEGRATED-MAP-REVIEW",
-        "task_ar": "مراجعة خريطة S054 للمرشح المتكامل محلياً مع 32 اختباراً NOT_RUN.",
+        "task_id": "W01-S054-L033-UPDATE-FALSE-REPAIR-REVIEW",
+        "task_ar": "مراجعة مستقلة لعينة update-FALSE بعد تصحيح persisted/candidate values.",
         "started_at": null
       },
       {
         "slot": 3,
-        "id": "/root/s044_report_implementation",
-        "status": "ACTIVE",
-        "stage": "055",
-        "task_id": "W01-S055-BUILDER-TEST-REVIEW",
-        "task_ar": "مراجعة اختبارات Builder المصدرية لـS055 مقابل L-031.",
-        "started_at": "2026-12-02T20:52:48+02:00"
+        "id": null,
+        "status": "WAITING",
+        "stage": null,
+        "task_id": null,
+        "task_ar": "لا يوجد مسار ثالث آمن؛ S055 الإنتاج ينتظر مسارات Core المملوكة لـS034.",
+        "started_at": null
       }
     ],
     "owner_attention": {
       "status": "NONE",
-      "message_ar": "ثلاثة مطورين نشطون على S034 ومراجعة خريطة S054 ومراجعة Builder لـS055. كل التحقق متوقف."
+      "message_ar": "مطوران يعملان على S034 وS054 بملفات منفصلة؛ تصحيح source وصل للمراجعة المستقلة."
     },
-    "current_summary_ar": "سُلّمت أربعة اختبارات مصدرية لبناء أزرار S055، بينما بقيت اختبارات runtime معلقة على وجود API إنتاج حقيقي؛ S034 جارٍ وS054 map review مستمرة.",
-    "next_step_ar": "مراجعة تسليم S055 وS054، متابعة تنفيذ S034، وعدم كتابة runtime tests على واجهة غير موجودة."
+    "current_summary_ar": "عُدّل اختبار update-FALSE كي يسمح للصف المحفوظ ويرفض المرشح فقط؛ مراجعة مستقلة قيد التنفيذ.",
+    "next_step_ar": "اعتماد مراجعة S054 ثم دمج مصدر الاختبارات وتحديث trace، والاستمرار في L-030."
   },
   "stage_times": {
     "037": {
@@ -7974,9 +8543,12 @@
     },
     "045": {
       "started_at": null,
-      "completed_at": "2026-12-02T19:13:52+02:00",
+      "completed_at": "2026-12-02T21:11:21+02:00",
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/commit/e7b5621d92a7804b06cbb130e81765f291496381"
+        "https://github.com/abedkilany/Ventio/commit/e7b5621d92a7804b06cbb130e81765f291496381",
+        "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662",
+        "https://github.com/abedkilany/Ventio/commit/d66c674e111331b537b5e3896275eaa03250eeda",
+        "https://github.com/abedkilany/Ventio/commit/e84eb177ede7063ed21c7af07439c27be53e724b"
       ]
     },
     "046": {
