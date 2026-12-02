@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T18:24:06+02:00",
+  "updated_at": "2026-12-02T18:29:54+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "46a2e63c6f9add1b1ce545aacf8b657f2741e88c",
@@ -9,14 +9,14 @@
   },
   "coverage": {
     "task_ledger": "partial",
-    "task_count_known": 176,
+    "task_count_known": 178,
     "task_total": null,
     "source_inventory": "partial",
     "known_executable_cases": 147,
     "source_inventory_total": null,
-    "case_results": "147 distinct known executable definitions integrated (S041 10, S042 9, S043 14, S044 28, S045 8, S046 8, S047 8, S048 17, S049 9, S050 7, S051 6, S052 9, S053 14); all remain NOT_RUN under D-005. S054 has thirteen additional authored definitions on unintegrated worker branches and is excluded. Full 20-stage inventory remains incomplete; no verification executed.",
+    "case_results": "147 distinct known executable definitions integrated (S041 10, S042 9, S043 14, S044 28, S045 8, S046 8, S047 8, S048 17, S049 9, S050 7, S051 6, S052 9, S053 14); all remain NOT_RUN under D-005. S054 has thirteen additional authored definitions plus two focused L-032 assertions pending on unintegrated branches and is excluded. S034 has eight Core metadata assertion groups authored unintegrated and excluded. Full 20-stage inventory remains incomplete; no verification executed.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
-    "task_attempts_known": 183
+    "task_attempts_known": 185
   },
   "tasks": [
     {
@@ -4543,13 +4543,17 @@
       "agent_id": "/root/s052_tests",
       "assignment_at": "2026-12-02T18:20:35+02:00",
       "start_at": "2026-12-02T18:20:35+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-02T18:29:54+02:00",
       "review_at": null,
       "integration_at": null,
-      "disposition": "Refresh source-grounded S034 acceptance map against frozen L-030 and exact current candidate; documentation only, no stage credit.",
-      "blockers": [],
+      "disposition": "Delivered map-only refresh under ratified L-030. Maps exact qualified-reference, shared-operation, trusted authorization, single-record CAS and exclusion boundaries; eight mapped metadata assertion groups. NOT_RUN/no stage credit; candidate integration review pending.",
+      "blockers": [
+        "Coordinator source review/integration pending."
+      ],
       "candidate_sha": "46a2e63c6f9add1b1ce545aacf8b657f2741e88c",
-      "evidence_refs": [],
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/09f3807758da5a5450bf29b95a49ebd461032817"
+      ],
       "branch": "worker/vads-wave-01-s034-l030-map",
       "worktree": "/workspace/vads-wave-01-s034-l030-map",
       "owned_paths": [
@@ -4566,15 +4570,17 @@
       "agent_id": "/root/s044_report_implementation",
       "assignment_at": "2026-12-02T18:22:00+02:00",
       "start_at": "2026-12-02T18:22:00+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-02T18:29:54+02:00",
       "review_at": null,
       "integration_at": null,
-      "disposition": "Author only the disjoint Core metadata mandatory tests from L-030; production Core files are sequenced behind S054 shared-file integration.",
+      "disposition": "Delivered eight Core metadata assertion groups in isolated source file against L-030. NOT_RUN and unintegrated; production metadata still owned by S054.",
       "blockers": [
-        "S054 owns packages/ventio_core/lib/src/metadata.dart and packages/ventio_core/lib/src/extension_bundle.dart until integration; tests may use only future L-030 APIs and remain NOT_RUN."
+        "S054 shared Core metadata/bundle production must integrate first; mandatory tests remain NOT_RUN."
       ],
       "candidate_sha": "46a2e63c6f9add1b1ce545aacf8b657f2741e88c",
-      "evidence_refs": [],
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/a4d34d62184fd47158da87349428c8a09a1a3181"
+      ],
       "branch": "worker/vads-wave-01-s034-cross-app-core",
       "worktree": "/workspace/vads-wave-01-s034-cross-app-core",
       "owned_paths": [
@@ -4605,6 +4611,52 @@
         "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_form_page.dart",
         "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
         "packages/ventio_native_client/test/application_runtime/stage054_condition_revocation_test.dart"
+      ],
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "effective_model_metadata": "UNVERIFIED"
+    },
+    {
+      "task_id": "W01-S055-L031-MAP-REFRESH",
+      "attempt": 1,
+      "stage_id": "055",
+      "agent_id": "/root/s052_tests",
+      "assignment_at": "2026-12-02T18:29:54+02:00",
+      "start_at": "2026-12-02T18:28:30+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "disposition": "Refresh S055 acceptance map for L-031 and exact candidate, documentation only.",
+      "blockers": [],
+      "candidate_sha": "46a2e63c6f9add1b1ce545aacf8b657f2741e88c",
+      "evidence_refs": [],
+      "branch": "worker/vads-wave-01-s055-l031-map",
+      "worktree": "/workspace/vads-wave-01-s055-l031-map",
+      "owned_paths": [
+        "docs/verification/STAGE055_CUSTOM_BUTTONS_ACTIONS_ACCEPTANCE.md"
+      ],
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "effective_model_metadata": "UNVERIFIED"
+    },
+    {
+      "task_id": "W01-S045-DELIVERY-REVIEW",
+      "attempt": 1,
+      "stage_id": "045",
+      "agent_id": "/root/s044_report_implementation",
+      "assignment_at": "2026-12-02T18:29:54+02:00",
+      "start_at": "2026-12-02T18:29:54+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "disposition": "Independent source-only review of integrated S045 delivery against L-017/A04, S044 output routing and security gates.",
+      "blockers": [],
+      "candidate_sha": "46a2e63c6f9add1b1ce545aacf8b657f2741e88c",
+      "evidence_refs": [],
+      "branch": "read-only candidate review",
+      "worktree": "/workspace/vads-wave-01-l015-candidate",
+      "owned_paths": [
+        "read-only source and trace review"
       ],
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
@@ -6529,7 +6581,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T18:24:06+02:00",
+    "as_of": "2026-12-02T18:29:54+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "نشر قرارات L-030/L-031، ومراجعة تسليمات S054 وتكاملها دون تحقق."
@@ -6538,37 +6590,37 @@
       {
         "slot": 1,
         "id": "/root/s045_security_integration",
-        "status": "ACTIVE",
+        "status": "WAITING",
         "stage": "054",
         "task_id": "W01-S054-RESUME-REVOCATION-REPAIR",
-        "task_ar": "إصلاح تحديث شروط الحقول عند استئناف التطبيق وإعادة البناء؛ كتابة الاختبارات دون تشغيلها.",
-        "started_at": "2026-12-02T18:24:06+02:00"
+        "task_ar": "بانتظار ظهور قرار L-032 في فرع التقرير قبل بدء إصلاح المصدر.",
+        "started_at": null
       },
       {
         "slot": 2,
-        "id": "/root/s044_report_implementation",
+        "id": "/root/s052_tests",
         "status": "ACTIVE",
-        "stage": "034",
-        "task_id": "W01-S034-METADATA-TEST-SOURCE",
-        "task_ar": "كتابة اختبارات بيانات S034 فقط؛ ملفات Core الإنتاجية مشتركة مع S054 وتنتظر ترتيب الدمج.",
-        "started_at": "2026-12-02T18:17:38+02:00"
+        "stage": "055",
+        "task_id": "W01-S055-L031-MAP-REFRESH",
+        "task_ar": "تحديث خريطة قبول S055 وفق L-031 على المسار المخصص؛ دون تحقق.",
+        "started_at": "2026-12-02T18:28:30+02:00"
       },
       {
         "slot": 3,
-        "id": "/root/s052_tests",
+        "id": "/root/s044_report_implementation",
         "status": "ACTIVE",
-        "stage": "034",
-        "task_id": "W01-S034-ACCEPTANCE-MAP-REFRESH",
-        "task_ar": "تحديث خريطة قبول S034 وفق العقد المجمد L-030 دون تشغيل اختبارات.",
-        "started_at": "2026-12-02T18:20:35+02:00"
+        "stage": "045",
+        "task_id": "W01-S045-DELIVERY-REVIEW",
+        "task_ar": "مراجعة تسليم S045 وS045-A04 ومسارات المخرجات دون تشغيل الاختبارات.",
+        "started_at": "2026-12-02T18:29:54+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "مهام المصدر مفوّضة؛ التحقق محظور حتى البوابة النهائية وفق D-005."
     },
-    "current_summary_ar": "ثلاثة مطورين على مسارات مستقلة: إصلاح S054 عند إبطال الصلاحية واستئناف التطبيق، كتابة اختبارات بيانات S034 فقط، وتحديث خريطة قبول S034. جميع الاختبارات NOT_RUN وفق D-005.",
-    "next_step_ar": "استكمال مراجعات وتسليمات المصدر، ثم دمج S054 بعد مراجعة مستقلة؛ تنفيذ Core لـ S034 يتبع بعد إزالة تعارض ملفات Core. لا تحقق قبل بوابة Lead النهائية."
+    "current_summary_ar": "تسليم خريطة S034 واختبارات بياناته موثق وغير مدمج؛ خريطة S055 ومراجعة S045 نشطتان، وإصلاح S054 ينتظر نشر L-032. مطوران نشطان فعلياً حالياً؛ D-005 يمنع كل تحقق.",
+    "next_step_ar": "نشر L-032 ثم استئناف إصلاح S054؛ مراجعة خريطة S034 ودمج المصدر والاختبارات بعد مراجعة S054، مع متابعة مراجعة S045 وخريطة S055."
   },
   "stage_times": {
     "037": {
@@ -6769,6 +6821,40 @@
       "basis": "REPORTED",
       "evidence_refs": [
         "https://github.com/abedkilany/Ventio/commit/42922da75719c13f05b027e4ee55b5074e29b9c3"
+      ]
+    },
+    {
+      "id": "S034-L030-CONTRACT-WAIT",
+      "scope": "STAGE",
+      "stage_ids": [
+        "034"
+      ],
+      "category": "DECISION",
+      "reason_ar": "انتظر بدء مصدر S034 تجميد عقد Lead محدد؛ استمر العمل الآمن المستقل في بقية الموجة.",
+      "prevention_ar": "إعداد خريطة مصدرية ومسح واضح لنقاط البيانات بالتوازي، ثم استئناف اختبارات/مصدر S034 فور تجميد L-030 دون انتظار روتيني إضافي.",
+      "started_at": "2026-12-02T17:49:40+02:00",
+      "ended_at": "2026-12-02T18:10:00+02:00",
+      "observed_at": "2026-12-02T18:29:54+02:00",
+      "basis": "CHECKPOINT_INTERVAL",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/a4370f5712384a9dfd06cad8df548705ed928d8b",
+        "https://github.com/abedkilany/Ventio/commit/3aee900a31310b1c7dc52165ebb6092c18b3c3f1"
+      ]
+    },
+    {
+      "id": "REPORTING-D012-NON-FF-RECONCILE-2026-12-02T1825",
+      "scope": "REPORTING",
+      "stage_ids": [],
+      "category": "REPORTING",
+      "reason_ar": "رُفض دفع نقطة التقرير بعد أن أضافت الجهة القائدة تصديق L-030 بالتوازي؛ جرى جلب الرأس الأحدث وإعادة تشغيل التحديثات المحلية فوقه دون دفع قسري.",
+      "prevention_ar": "قراءة مرجع التقرير البعيد صراحة قبل كل وحدة؛ الحفاظ على سجل Lead ratification ودمج تحديثات التقرير كأحفاد سريعة التقدم فقط.",
+      "started_at": null,
+      "ended_at": "2026-12-02T18:29:54+02:00",
+      "observed_at": "2026-12-02T18:29:54+02:00",
+      "basis": "REPORTED",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/1ae1be9b630c3b385bc4f258148ec0d3e97a8145",
+        "https://github.com/abedkilany/Ventio/commit/041c9e8f5f824c17074dd8b3c6fcfd7430ea81cd"
       ]
     }
   ]
