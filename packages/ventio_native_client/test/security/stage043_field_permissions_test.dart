@@ -16,6 +16,12 @@ import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 
 // S043 local field-policy source assertions. These cases are intentionally
 // NOT_RUN until the owner-authorized acceptance batch.
+// LOG01's real service-to-_observe denial case is blocked by the current
+// fixture API: LocalApplicationService accepts LocalExtensionStore, whose
+// public authentication surface is owner-only; authenticated member sign-in
+// exists only on an internal identity repository not exposed by that store.
+// Owner sessions bypass local field policy, so this file cannot safely drive
+// a member field denial through the service without a production seam change.
 const _module = 'com.example.s043_field_permissions';
 const _ownerPassword = 'S043-Local-Owner-Password-2026!';
 const _memberPassword = 'S043-Local-Member-Password-2026!';
@@ -114,6 +120,7 @@ void main() {
   late LocalRecordPermissionsRepository ownerRowPolicies;
   late LocalRecordFieldPermissionsRepository memberFieldPolicies;
   late LocalRecordRepository memberRecords;
+  late String memberUserId;
   late LocalRoleSummary memberRole;
   late LocalRoleSummary secondMemberRole;
   late LocalRoleSummary memberDenyRole;
@@ -177,6 +184,7 @@ void main() {
       displayName: 'S043 Member',
       password: _memberPassword,
     );
+    memberUserId = user.userId;
     memberRole = await seed.createLocalRole(name: 'S043 Member Role');
     await seed.assignLocalRole(userId: user.userId, roleId: memberRole.roleId);
     final secondUser = await seed.createLocalUser(
@@ -583,6 +591,7 @@ void main() {
 
   test('S043-FIELD-LIVE01 a second store revokes a live field grant', () async {
     await setFieldPolicy('title', 'read', 'ALLOW');
+    await setFieldPolicy('title', 'update', 'ALLOW');
     expect((await memberRecords.getRecord(
       moduleId: _module, docTypeName: 'Order', recordId: 'order-1', scope: _scope,
     ))!.values['title'], 'Visible order');
@@ -599,17 +608,55 @@ void main() {
     final secondPolicies = LocalRecordFieldPermissionsRepository(
       transactions: secondTransactions, identity: secondOwner, schema: secondSchema,
     );
-    await secondPolicies.removePolicy(
-      roleId: memberRole.roleId, moduleId: _module, docTypeName: 'Order',
-      fieldPath: 'title', operation: 'read',
-    );
+    for (final operation in ['read', 'update']) {
+      await secondPolicies.removePolicy(
+        roleId: memberRole.roleId,
+        moduleId: _module,
+        docTypeName: 'Order',
+        fieldPath: 'title',
+        operation: operation,
+      );
+    }
     secondOwner.signOutLocalOwner();
     await secondTransactions.close();
 
+    // Keep using the original authenticated identity/repository: a second
+    // store's policy change must affect direct reads, queries, and writes in
+    // the already-open member session.
+    expect(memberIdentity.authenticatedLocalSession?.userId, memberUserId);
     final afterRevoke = (await memberRecords.getRecord(
-      moduleId: _module, docTypeName: 'Order', recordId: 'order-1', scope: _scope,
+      moduleId: _module,
+      docTypeName: 'Order',
+      recordId: 'order-1',
+      scope: _scope,
     ))!;
     expect(afterRevoke.values, isNot(contains('title')));
+
+    final afterRevokeQuery = await memberRecords.listRecords(
+      moduleId: _module,
+      docTypeName: 'Order',
+      scope: _scope,
+    );
+    expect(afterRevokeQuery, hasLength(1));
+    expect(afterRevokeQuery.single.values, isNot(contains('title')));
+
+    final beforeDeniedUpdate = await rawRecord('order-1');
+    await expectLater(
+      memberRecords.updateRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: 'order-1',
+        scope: _scope,
+        expectedRevision: beforeDeniedUpdate['revision']! as int,
+        values: {'title': 'must remain protected'},
+      ),
+      throwsA(isA<ExtensionStoreException>().having(
+        (error) => error.code,
+        'code',
+        'LOCAL_FIELD_PERMISSION_DENIED',
+      )),
+    );
+    expect(await rawRecord('order-1'), beforeDeniedUpdate);
   });
 
   test('S043-FIELD-HOST01 Host masks do not grant local reads and owner writes', () async {
