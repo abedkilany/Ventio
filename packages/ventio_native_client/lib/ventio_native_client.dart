@@ -2,7 +2,8 @@ library;
 
 export 'src/platform/localization/app_localization.dart';
 export 'src/database/local_command_queue.dart';
-export 'src/application_manager/local_extension_store.dart';
+export 'src/application_manager/local_extension_store.dart'
+    hide LocalExtensionStoreInternalAuthentication;
 export 'src/application_manager/local_customization_package.dart';
 export 'src/application_manager/local_application_templates.dart';
 export 'src/application_manager/local_application_cloning.dart';
