@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T12:56:39+02:00",
+  "updated_at": "2026-12-02T13:11:51+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
-    "sha": "cd8bc6646952d6b1eaec2e0c3391079b453c5627",
-    "tree": "4a60ddf4a0a92c46845f9c40353da0cb149384cb"
+    "sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
+    "tree": "17db8de357c4e367f71387fd5b51d578aeec0cb8"
   },
   "coverage": {
     "task_ledger": "partial",
-    "task_count_known": 90,
+    "task_count_known": 96,
     "task_total": null,
     "source_inventory": "partial",
-    "known_executable_cases": 63,
+    "known_executable_cases": 72,
     "source_inventory_total": null,
-    "case_results": "No current-candidate case-level results. 63 known executable definitions (10 S041, 9 S042, 14 S043, 23 S044, 7 S045) remain NOT_RUN under D-005; full-wave inventory incomplete.",
+    "case_results": "No current-candidate case-level results. 72 known executable definitions (10 S041, 9 S042, 14 S043, 23 S044, 7 S045, 9 S048) remain NOT_RUN under D-005; full-wave inventory incomplete.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
-    "task_attempts_known": 95
+    "task_attempts_known": 101
   },
   "tasks": [
     {
@@ -2207,17 +2207,19 @@
       "agent_id": "/root/s044_report_implementation",
       "assignment_at": "2026-12-02T12:50:35+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-02T13:06:15+02:00",
       "review_at": null,
-      "integration_at": null,
-      "candidate_sha": "cd8bc6646952d6b1eaec2e0c3391079b453c5627",
+      "integration_at": "2026-12-02T13:06:15+02:00",
+      "candidate_sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE; implement L-018 internal catalog, local shell composition, and optional validated DocType target; source-ground route-id components to avoid delimiter ambiguity; no checks.",
-      "blockers": [],
-      "branch": "worker/vads-wave-01-l017-s048-nav-catalog",
-      "worktree": "/workspace/vads-wave-01-l017-s048-nav-catalog",
+      "disposition": "Delivered af27cbbff2e9c02f9de661856eefc7b65799c2b4, integrated as e99c9d7. Catalog-fed standalone app groups/pages use entryPoints, current permission/target checks, `ExtensionDetailsPage` initial target and app-resume/route-return refresh. Source review only; no checks.",
+      "blockers": [
+        "external same-store lifecycle changes while foreground refresh at next authenticated boundary or app resume; no polling/event stream under L-018"
+      ],
+      "branch": "worker/vads-wave-01-l018-s048-nav-catalog",
+      "worktree": "/workspace/vads-wave-01-l018-s048-nav-catalog",
       "base_tree": "f97257407397dd7bfef3d94b1235a42aa7b5be93",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/applications/local_application_navigation_catalog.dart",
@@ -2232,15 +2234,17 @@
       "agent_id": "/root/s044_report_tests",
       "assignment_at": "2026-12-02T12:50:35+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-02T13:00:00+02:00",
       "review_at": null,
-      "integration_at": null,
-      "candidate_sha": "cd8bc6646952d6b1eaec2e0c3391079b453c5627",
+      "integration_at": "2026-12-02T13:00:00+02:00",
+      "candidate_sha": "79ea9af5dbb58705e0ad61bd4f824668a3dfdc5b",
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE; author two dedicated S048 metadata/widget source test files aligned with internal catalog interface and observable behavior; no checks.",
-      "blockers": [],
+      "disposition": "Delivered nine source definitions in d2e3d7f and integrated as 5ae1cdf; S048 trace refresh c2ebaf4 integrated as 79ea9af. All NOT_RUN. Source review found production shell composition still absent on this candidate; follow-up assertion active.",
+      "blockers": [
+        "production shell composition assertion required after source delivery"
+      ],
       "branch": "worker/vads-wave-01-l018-s048-navigation-metadata-tests",
       "worktree": "/workspace/vads-wave-01-l018-s048-navigation-metadata-tests",
       "base_tree": "f97257407397dd7bfef3d94b1235a42aa7b5be93",
@@ -2249,13 +2253,152 @@
         "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart"
       ],
       "evidence_refs": []
+    },
+    {
+      "task_id": "W01-S048-TEST-SOURCE-REVIEW",
+      "stage_id": "048",
+      "agent_id": "/root/s045_security_integration",
+      "assignment_at": "2026-12-02T13:01:23+02:00",
+      "start_at": null,
+      "delivery_at": "2026-12-02T13:03:50+02:00",
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "Review on pre-implementation candidate 5ae1cdf found test module absent, no production BuilderStudioShell composition test, no direct stale/current route, and limited lifecycle/data-path coverage. Code now integrated on e99; source review follow-up active.",
+      "blockers": [
+        "new review needed against integrated production source"
+      ],
+      "branch": null,
+      "worktree": "/workspace/vads-wave-01-l015-candidate",
+      "base_tree": "9f6c6db175ddc8eadf6eaa2ae6b484fa2829580b",
+      "owned_paths": [],
+      "evidence_refs": []
+    },
+    {
+      "task_id": "W01-S048-TRACE-TEST-SOURCE-REFRESH",
+      "stage_id": "048",
+      "agent_id": "/root/s044_report_tests",
+      "assignment_at": "2026-12-02T13:01:23+02:00",
+      "start_at": null,
+      "delivery_at": "2026-12-02T13:03:26+02:00",
+      "review_at": null,
+      "integration_at": "2026-12-02T13:03:26+02:00",
+      "candidate_sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "Delivered c2ebaf4 and integrated as 79ea9af before production implementation landed; trace now records tests NOT_RUN but needs refresh for implementation integration and follow-up assertion.",
+      "blockers": [
+        "trace update pending for e99 code and integration test"
+      ],
+      "branch": "worker/vads-wave-01-l018-s048-navigation-metadata-tests",
+      "worktree": "/workspace/vads-wave-01-l018-s048-navigation-metadata-tests",
+      "base_tree": "9f6c6db175ddc8eadf6eaa2ae6b484fa2829580b",
+      "owned_paths": [
+        "docs/verification/STAGE048_NAVIGATION_CUSTOMIZATION_ACCEPTANCE.md"
+      ],
+      "evidence_refs": []
+    },
+    {
+      "task_id": "W01-S048-PRODUCTION-SHELL-TEST-PLAN",
+      "stage_id": "048",
+      "agent_id": "/root/s044_report_tests",
+      "assignment_at": "2026-12-02T13:05:01+02:00",
+      "start_at": null,
+      "delivery_at": "2026-12-02T13:06:00+02:00",
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "Read-only plan complete: use actual ExtensionStudioPage(store, queue, standaloneMode:true), expand generated application/page sections and assert selected entryPoint opens DynamicDocTypePage; verify undeclared item absent and no-records.read member cannot open. No checks.",
+      "blockers": [],
+      "branch": "worker/vads-wave-01-l018-s048-navigation-metadata-tests",
+      "worktree": "/workspace/vads-wave-01-l018-s048-navigation-metadata-tests",
+      "base_tree": "9f6c6db175ddc8eadf6eaa2ae6b484fa2829580b",
+      "owned_paths": [
+        "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart"
+      ],
+      "evidence_refs": []
+    },
+    {
+      "task_id": "W01-S048-PRODUCTION-SHELL-TEST",
+      "stage_id": "048",
+      "agent_id": "/root/s044_report_tests",
+      "assignment_at": "2026-12-02T13:08:49+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "ACTIVE; add real ExtensionStudioPage production composition assertion and fix target-constructor mismatch in the existing test file. No checks.",
+      "blockers": [],
+      "branch": null,
+      "worktree": null,
+      "base_tree": "17db8de357c4e367f71387fd5b51d578aeec0cb8",
+      "owned_paths": [
+        "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart"
+      ],
+      "evidence_refs": []
+    },
+    {
+      "task_id": "W01-S048-INTEGRATED-SOURCE-REVIEW",
+      "stage_id": "048",
+      "agent_id": "/root/s045_security_integration",
+      "assignment_at": "2026-12-02T13:08:49+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "ACTIVE; read-only review of integrated S048 catalog/builder/details source against L-018 security and lifecycle boundaries.",
+      "blockers": [],
+      "branch": null,
+      "worktree": "/workspace/vads-wave-01-l015-candidate",
+      "base_tree": "17db8de357c4e367f71387fd5b51d578aeec0cb8",
+      "owned_paths": [],
+      "evidence_refs": []
+    },
+    {
+      "task_id": "W01-S049-MAP-REFRESH",
+      "attempt": 1,
+      "stage_id": "049",
+      "agent_id": "/root/s045_security_integration",
+      "assignment_at": "2026-12-02T13:11:51+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "disposition": "ACTIVE; refresh S049 list-view acceptance map against integrated e99c9d7, L-017/L-018 and actual S041-S048 status; documentation only, no implementation or acceptance.",
+      "blockers": [],
+      "candidate_sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "branch": null,
+      "worktree": null,
+      "base_tree": "17db8de357c4e367f71387fd5b51d578aeec0cb8",
+      "owned_paths": [
+        "docs/verification/STAGE049_LIST_VIEW_ACCEPTANCE.md"
+      ],
+      "evidence_refs": []
     }
   ],
   "test_source_inventory": {
     "complete": false,
-    "known_subtotal": 63,
+    "known_subtotal": 72,
     "total": null,
-    "coverage_note": "63 distinct known executable definitions: S041 10, S042 9, S043 14, S044 23, S045 7. Full 20-stage source inventory incomplete; exact total unknown; all NOT_RUN.",
+    "coverage_note": "72 distinct known executable definitions: S041 10, S042 9, S043 14, S044 23, S045 7, S048 9. Full 20-stage source inventory incomplete; exact total unknown; all NOT_RUN.",
     "cases": [
       {
         "key": "packages/ventio_native_client/test/identity/local_operation_boundary_test.dart::CRUD service boundaries deny missing grants before side effects",
@@ -2991,10 +3134,122 @@
           "S043-LOG01",
           "S045-A04"
         ],
-        "candidate_sha": "cd8bc6646952d6b1eaec2e0c3391079b453c5627",
+        "candidate_sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
         "new_or_materially_updated": true,
         "source_commit": "ef5ad86908bb6e7ce8b278ff20830249c8bb0d4d",
         "source_ref": "https://github.com/abedkilany/Ventio/blob/ef5ad86908bb6e7ce8b278ff20830249c8bb0d4d/packages/ventio_native_client/test/security/stage045_log01_observe_redaction_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart::catalog uses only manifest roots and deterministic metadata ordering",
+        "stage_id": "048",
+        "criteria": [
+          "S048-CAT01",
+          "S048-CAT02",
+          "S048-META01",
+          "S048-META03",
+          "S048-ROUTE01"
+        ],
+        "candidate_sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
+        "new_or_materially_updated": true,
+        "source_commit": "d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd/packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart::route identity is stable across package versions",
+        "stage_id": "048",
+        "criteria": [
+          "S048-ROUTE02"
+        ],
+        "candidate_sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
+        "new_or_materially_updated": true,
+        "source_commit": "d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd/packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart::serialized unknown icon metadata is rejected at package parsing",
+        "stage_id": "048",
+        "criteria": [
+          "S048-META02"
+        ],
+        "candidate_sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
+        "new_or_materially_updated": true,
+        "source_commit": "d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd/packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart::member catalog and direct target require both existing read grants",
+        "stage_id": "048",
+        "criteria": [
+          "S048-PERM01",
+          "S048-PERM02"
+        ],
+        "candidate_sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
+        "new_or_materially_updated": true,
+        "source_commit": "d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd/packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart::disabled and uninstalled applications invalidate old route IDs",
+        "stage_id": "048",
+        "criteria": [
+          "S048-CAT01",
+          "S048-LIFE01",
+          "S048-LIFE03"
+        ],
+        "candidate_sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
+        "new_or_materially_updated": true,
+        "source_commit": "d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd/packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart::constructed unknown route icon uses the safe allowlisted fallback",
+        "stage_id": "048",
+        "criteria": [
+          "S048-META02"
+        ],
+        "candidate_sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
+        "new_or_materially_updated": true,
+        "source_commit": "d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd/packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart::owner and verified member can enter only current catalog routes",
+        "stage_id": "048",
+        "criteria": [
+          "S048-PERM01",
+          "S048-PERM02",
+          "S048-PERM03",
+          "S048-ROUTE03"
+        ],
+        "candidate_sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
+        "new_or_materially_updated": true,
+        "source_commit": "d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd/packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart::resume after access revocation clears a selected nested route",
+        "stage_id": "048",
+        "criteria": [
+          "S048-PERM03",
+          "S048-LIFE02"
+        ],
+        "candidate_sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
+        "new_or_materially_updated": true,
+        "source_commit": "d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd/packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart::disabled catalog target invalidates route on resume",
+        "stage_id": "048",
+        "criteria": [
+          "S048-LIFE01",
+          "S048-LIFE03",
+          "S048-ROUTE03"
+        ],
+        "candidate_sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
+        "new_or_materially_updated": true,
+        "source_commit": "d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd/packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart"
       }
     ]
   },
@@ -3069,28 +3324,28 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T12:56:39+02:00",
+    "as_of": "2026-12-02T13:11:51+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "تنفيذ S048 وفق L-018 ودمج خريطة S034، مع إبقاء بوابة الأمن والتحقق كما هي."
+      "task_ar": "تنسيق مراجعة مصدر S048 واختبار تركيبه في BuilderStudio بعد دمج التنفيذ."
     },
     "developers": [
       {
         "slot": 1,
-        "id": "/root/s044_report_implementation",
+        "id": "/root/s044_report_tests",
         "status": "ACTIVE",
         "stage": "048",
-        "task_id": "W01-S048-NAV-CATALOG-IMPLEMENTATION",
-        "task_ar": "تنفيذ كتالوج تنقل محلي وفق العقد المجمد L-018.",
+        "task_id": "W01-S048-PRODUCTION-SHELL-TEST",
+        "task_ar": "اختبار تركيب ExtensionStudioPage وفتح DocType المعلن في إنتاج الواجهة.",
         "started_at": null
       },
       {
         "slot": 2,
-        "id": "/root/s044_report_tests",
+        "id": "/root/s045_security_integration",
         "status": "ACTIVE",
-        "stage": "048",
-        "task_id": "W01-S048-NAV-CATALOG-TEST-SOURCE",
-        "task_ar": "كتابة اختبارات S048 في ملفات جديدة دون تشغيلها.",
+        "stage": "049",
+        "task_id": "W01-S049-MAP-REFRESH",
+        "task_ar": "تحديث خريطة قبول S049 على المرشح الحالي مع تتبع المتطلبات والتبعيات.",
         "started_at": null
       },
       {
@@ -3099,7 +3354,7 @@
         "status": "WAITING",
         "stage": null,
         "task_id": null,
-        "task_ar": "لا تتوفر مهمة ثالثة مستقلة حالياً؛ يعاد التقييم عند تسليم عقد التنفيذ أو اكتشاف وحدة أخرى غير متداخلة.",
+        "task_ar": "لا توجد مهمة تنفيذ ثالثة مستقلة عن وحدة تنقل S048 ومراجعة خريطة S049؛ يعاد التقييم عند التسليم.",
         "started_at": null
       }
     ],
@@ -3107,8 +3362,8 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب أو عائق يتطلب تدخل المالك في هذا checkpoint."
     },
-    "current_summary_ar": "دُمجت خريطة S034، وبدأ تنفيذ S048 وكتابة اختباراته بالتوازي وفق L-018؛ لا تعرض صلاحيات الأعضاء للعامة. 63 تعريفاً معروفاً حتى S045 جميعها NOT_RUN.",
-    "next_step_ar": "دمج تسليمات S048 بعد مراجعة المصدر وتحديث الجرد؛ إبقاء الاختبارات دون تشغيل حتى بوابة الموجة."
+    "current_summary_ar": "أُعيد تفعيل العمل من المرشح المدمج بموجب L-017؛ اختبار تركيب S048 الإنتاجي وخريطة S049 يعملان بالتوازي. 72 تعريف اختبار معروفة، كلها NOT_RUN وفق D-005.",
+    "next_step_ar": "استلام اختبار S048 ومراجعة خريطة S049، تحديث سجل WRMP ثم مواصلة الوحدات التابعة؛ لا تشغيل تحقق."
   },
   "stage_times": {
     "037": {
