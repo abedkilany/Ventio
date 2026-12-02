@@ -1386,3 +1386,33 @@ L-028 file-scope correction: review found `DynamicDocTypePage` delegates normal 
 No new candidate delivery has been confirmed; candidate remains `db420fded385fa4fbbdc2d2744a57f3fe82e06f7` / tree `91d374b9b94b1a0a0a6a430d4246c17b2211e3f0`. Three workers remain active on their published isolated assignments: `/root/s052_tests` (S053 internal query/repository/service/store and standalone grid implementation), `/root/s044_report_tests` (S053 dedicated repository/grid test sources and trace), and `/root/s045_security_integration` (S054 mandatory tests and trace only). Reported requested model is gpt-6-luna/High; effective metadata remains UNVERIFIED. Source files are being authored only; no tests, analyzers, formatters, builds, Actions, or verification ran. S053 test source is not yet integrated and does not increase the 131 known integrated definition inventory. L-028 now records the exact named constructor/service API and the added internal port/UI/localization paths. L-029 uses Core type `long_text`; no DB migration/dependency is needed.
 
 D-011 projection for prior report `f072894ad7dd54fecc412e6ec5f099724e1f622c` succeeded in run `46912166117`. Main commit `158b0d22e9447f09312cf935380890e19a18d958` changed only `tools/progress/progress-data.json`, which references report `f072894ad7dd54fecc412e6ec5f099724e1f622c` and snapshot `2026-12-02T17:14:10+02:00`. Pages build is `building`, last updated `2026-12-02T15:14:43Z`. No manual main write or workflow dispatch. This heartbeat report is the next automatic projection trigger.
+
+
+## S053 integrated delivery and active S054/S034 assignments — 2026-12-02T17:34:29+02:00
+
+S053 source, all fourteen mandatory definitions and the refreshed trace are reviewed/integrated at candidate `7ddfc33b7a913ea3d6da4b750e46ba3d6494e460` / tree `2b575df666c4f8c0d6ec559f86a1a37fa705dede`. Production commit `0c6dfb3`, test/trace commit `8153056`, and final trace refresh `7ddfc33` are recorded. `TESTING / IMPLEMENTATION_DELIVERED` is delivery bookkeeping only; assertions remain NOT_46914693244 and no stage acceptance is claimed.
+
+S054 service/metadata/runtime suite arrived as `38bfe8132c14eafff02babcb55693adea9e64ab2` / tree `1dedb7cd2b91081468209736f3cad1d5e96d8926` with eleven definitions and updated trace; it remains source-reviewed/unintegrated. S054 production is newly active on `7ddfc33` with separate ownership of Core metadata/conditions, Builder, form runtime and only required trusted validation paths. A separate Builder-source test has been assigned with stable `s054-condition-*` locators. S034’s read-only cross-app contract survey is independent and active; public cross-app access remains gated on S045. Actual concurrency: three developers; no concrete runtime limitation observed. All request gpt-6-luna/High and effective metadata is UNVERIFIED.
+
+D-011 projection of prior report `25da689dc6121e93e33e0ead4c5069d961b2c0bf` succeeded in run `46914693244`, main `ba060a318e477a22be16828f84ec92bd374e8435` changed exactly `tools/progress/progress-data.json`, and Pages status is `built` (updated `2026-12-02T15:27:44Z`). No manual write or dispatch. No tests/analyzers/formatters/builds/checks/Actions were executed.
+
+
+## L-017 resumed and S043 delivery finalized — 2026-12-02T17:40:53+02:00
+
+Acknowledged L-017 (`8f805ccbab6a80c3ac3ccee03bf33766889519c6`) through WRMP. S043 is now `IMPLEMENTATION_DELIVERED / TEST_PENDING` based on the bounded source trace; 14 assertions remain NOT_RUN. S045-A04 still requires real authenticated-member denial through `LocalApplicationService._observe`; public member admission remains closed pending the full security gate.
+
+S034's source-only survey completed on candidate `7ddfc33b7a913ea3d6da4b750e46ba3d6494e460`. It confirmed dependency declarations are compatibility metadata, not data grants; target reads/writes must compose live S041/S042/S043 policy; existing create/update transaction ports cannot be nested for cross-app atomicity. The survey recommends an explicit target tuple, same-module legacy default, per-use dependency/installation/version revalidation, and one transaction-scoped mutation seam. Unfrozen choices are the serialized qualifier, relationship scope, allowed local operations/effects, trusted source-app context, and multi-app write semantics. S034 implementation is isolated pending those freezes; no verification ran.
+
+Three developers are active: `/root/s052_tests` (S054 implementation), `/root/s045_security_integration` (S054 Builder source test), `/root/s044_report_tests` (S045-A04 source gap check/repair). All request gpt-6-luna/High, effective runtime metadata UNVERIFIED. No concrete runtime constraint is preventing this concurrency.
+
+
+## L-017 follow-through and adaptive assignments — 2026-12-02T17:44:20+02:00
+
+The S045-A04 source review found the required integrated test already present: `stage045_log01_observe_redaction_test.dart`, “S043-LOG01 internal member denial stays generic through production observe.” It authenticates a real member in the owner’s store, reaches the production `_observe` path through `listRecords`, and asserts generic errors plus sentinel absence in surfaced/persisted/reopened diagnostics and JSON export. No edits/checks; NOT_RUN.
+
+S054 Builder test source was delivered in commit `560c730812f94e1a0c0bd7357a0413081797fc4b`, tree `aecc0ed19a64c2793036be018f48d678f5042671`; one new assertion and trace, isolated and unintegrated, NOT_RUN.
+
+Safe S044 repair/test work now continues in two non-overlapping worktrees from candidate `7ddfc33b7a913ea3d6da4b750e46ba3d6494e460`: `/root/s045_security_integration` owns the report-service 1000-row truncation fix; `/root/s044_report_tests` owns only its boundary test source. Both read L-017/current D-005, no checks. Three active developers including `/root/s052_tests` on S054 production. Requested Luna High; runtime model metadata UNVERIFIED.
+
+
+S044 report-bound source review refined the assigned scope: `LocalSampleReportService` already requests 1000 rows and fails closed when exactly 1000 are returned, because there is no continuation token to prove completeness; 999 is the complete accepted boundary. The remaining gap is raw repository/query `ArgumentError` on >10,000 candidate overflow escaping the service’s uniform `LOCAL_REPORT_UNAVAILABLE` shape. Production owner will normalize that error at the report boundary only, retaining `ExtensionStoreException` authorization behavior. Test source will cover the existing 999/1000 semantics and generic overflow denial with no partial result.
