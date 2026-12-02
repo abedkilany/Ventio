@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T16:04:37+02:00",
+  "updated_at": "2026-12-02T16:12:16+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "1610111ca59ecc3c3aa0a57a8b1b8f77b20c7523",
@@ -3841,8 +3841,8 @@
       "task_id": "W01-S052-SEARCH-FILTER-TEST-SOURCE",
       "stage_id": "052",
       "agent_id": "/root/s052_tests",
-      "assignment_at": null,
-      "start_at": null,
+      "assignment_at": "2026-12-02T16:08:00+02:00",
+      "start_at": "2026-12-02T16:08:00+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
@@ -3850,10 +3850,10 @@
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "Accepted assignment after explicit gpt-6-luna/High launch; worker awaits publication of L-025 before isolated branch/worktree creation. Owns S052 source test and acceptance map only; no verification.",
+      "disposition": "Active source-test authoring and acceptance-map refresh after reading L-025; explicit API seam is frozen; no checks run.",
       "blockers": [],
-      "branch": null,
-      "worktree": null,
+      "branch": "worker/vads-wave-01-s052-search-filter-tests",
+      "worktree": "/workspace/vads-wave-01-s052-search-filter-tests",
       "base_tree": "1fe8b1fbf68a904f704fec12ae0c8428df6b2103",
       "owned_paths": [
         "packages/ventio_native_client/test/records/stage052_search_filters_test.dart",
@@ -5288,18 +5288,24 @@
     }
   },
   "dashboard_publication": {
-    "main_commit": "296191a3aeb4a259a0a3bb1a8f138117d022befc",
-    "based_on": "1e6914db2c89a15421083fa2ee863eb7df8b8dce",
-    "changed_paths": [
+    "status": "AUTO_SUCCESS_WITH_SOURCE_WARNINGS",
+    "report_commit": "861bfbb40114ca42c6c03add7fe7c09c6e47da5e",
+    "run_id": "46899106149",
+    "workflow_job": "sync",
+    "conclusion": "success",
+    "main_commit": "c63652cd092f8ddd5a24e8e4e8ff34005c6c71aa",
+    "main_changed_paths": [
       "tools/progress/progress-data.json"
     ],
-    "published_at": "2026-12-02T12:12:15+02:00",
-    "generator_exit": null,
-    "generator_scope": "not run; Owner-authorized JSON-only publication",
-    "push": "normal fast-forward; fresh SHA/path confirmed",
-    "pages_build_id": null,
-    "pages_status": "building",
-    "pages_updated_at": null
+    "main_report_commit": "861bfbb40114ca42c6c03add7fe7c09c6e47da5e",
+    "main_updated_at": "2026-12-02T16:11:04+02:00",
+    "manual_main_write": false,
+    "dispatch": false,
+    "warnings": [
+      "prior run 46899106149 succeeded and changed only main progress JSON",
+      "fixed S051/S052 status prefixes and added acceptance-map links for all 20 stage ledger rows in this checkpoint",
+      "pre-existing malformed/conflicting task records remain quarantined; historical reconciliation pending"
+    ]
   },
   "dashboard_publication_history": [
     {
@@ -5371,7 +5377,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T16:04:37+02:00",
+    "as_of": "2026-12-02T16:12:16+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "تطبيق L-025، مراجعة تسليمات الموجة ودمجها؛ لا تحقق وفق D-005."
@@ -5401,8 +5407,8 @@
         "status": "ACTIVE",
         "stage": "052",
         "task_id": "W01-S052-SEARCH-FILTER-TEST-SOURCE",
-        "task_ar": "كتابة اختبارات مصدر البحث والتصفية في S052 وفق L-025؛ إنشاء الفرع/مساحة العمل جارٍ بعد نشر القرار.",
-        "started_at": null
+        "task_ar": "كتابة اختبارات مصدر البحث والتصفية في S052 وفق L-025؛ الفرع المعزول جاهز.",
+        "started_at": "2026-12-02T16:08:00+02:00"
       }
     ],
     "owner_attention": {

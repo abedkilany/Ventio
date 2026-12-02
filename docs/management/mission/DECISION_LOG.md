@@ -142,3 +142,13 @@ This freezes source/test semantics for S052 against candidate `1610111ca59ecc3c3
 6. Preserve S049's 50-row page, one-row lookahead, offset behavior and `record_id ASC` stable tie-breaker; apply the full condition before page slicing. Preserve S011/S013 behavior and all existing references/lookups. Cap raw scoped local candidates at 10,000 before unbounded evaluation; overflow fails closed with one generic safe query error and no partial rows or count detail.
 
 Mandatory source assertions must cover text/decimal/date/datetime/null/missing/empty/reference behavior, AND/OR and full-tree preflight, typed invalid operators/values, injection-shaped literals, hidden-field denial before evaluation, row-policy-before-filtering, result/pagination bounds and stable S049 paging, query-scan overflow, legacy compatibility, and standalone Host independence. Exact internal symbol names may follow the existing modular architecture, but no public API or permission-contract expansion is allowed. Record all assertions NOT_RUN.
+
+
+### L-025 interface addendum — 2026-12-02T16:11:04+02:00
+
+Freeze the internal implementation seam to unblock isolated test authoring: introduce `LocalRecordCondition` in `packages/ventio_native_client/lib/src/records/local_record_condition.dart`, parsed by strict `LocalRecordCondition.parse(Object? source)`. Add optional `condition` only to `LocalRecordRepository.listRecords` and `LocalApplicationService.listRecords`, and only the internal local operation port as needed to connect them. Test via the trusted local repository/service path. Preserve the public `LocalExtensionStore.listRecords` signature and root barrel exports; do not add public API or Host behavior. This is a bounded symbol/path clarification under L-025, not a new permission or query semantic.
+
+
+### L-025 serialized tree and safe rejection clarification — 2026-12-02T16:12:16+02:00
+
+The internal JSON tree shape is `{op: 'and'|'or', children: [...]}` for groups and `{op, field, value}` for leaves. `isNull`/`notNull` leaves omit `value`; operands are native JSON scalars validated against the resolved field type. `LocalRecordCondition.parse(Object? source)` rejects malformed structure and unknown operators with a generic `ArgumentError`; repository/service type mismatches fail with the same safe invalid-query style before results. Error text must not echo caller values. Unreadable fields retain the existing generic field-denial behavior. This clarification preserves every L-025 semantic and bound.
