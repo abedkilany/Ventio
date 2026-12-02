@@ -16,8 +16,8 @@ boundary. This work builds on the S045 assignment base
 `7b909122fd8bf9b25afa7b4c4f1b010ba13dc9d1`; the coordinator's documentation-
 only S043 L-017 trace `0ddbe55947970c45920f7f3dd1a3f1eb086c6f0c` is included.
 The current integrated source/test candidate is
-`46a2e63c6f9add1b1ce545aacf8b657f2741e88c` / tree
-`27bf9f550600ce673880d1a2791d211700d09dac`. It includes `d30a2ca` for
+`149f8a7146301bcbcdad3854e0635134152b6735` / tree
+`6f5a13ae350e6813652a22e05504fc38413ec239`. It includes `d30a2ca` for
 current-projection-only initial detail rendering, LOG01 source definition
 `ef5ad86908bb6e7ce8b278ff20830249c8bb0d4d` integrated by `cd127a3`, and the
 S045 local report-result sensitivity source definition. S046's L-020 audit
