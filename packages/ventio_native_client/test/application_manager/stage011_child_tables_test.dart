@@ -2,9 +2,17 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
+import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
+import 'package:ventio_native_client/src/records/local_numbering_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_permissions_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_repository.dart';
+import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 
 const _module = 'com.example.child_identity';
 const _password = 'Child-table-owner-password-2026!';
@@ -227,6 +235,209 @@ void main() {
     expect(persisted.values['title'], 'Keep this');
     expect(persisted.values['lines'], before);
   });
+
+  test(
+    'field projection hides child identities and a denied nested patch is atomic',
+    () async {
+      await setup();
+      const memberPassword = 'S011-Child-Member-Password-2026!';
+      final memberUser = await store.createLocalUser(
+        username: 's011-child-member',
+        displayName: 'Child member',
+        password: memberPassword,
+      );
+      final memberRole = await store.createLocalRole(name: 'S011 Child Member');
+      await store.assignLocalRole(userId: memberUser.userId, roleId: memberRole.roleId);
+      for (final operation in ['read', 'update']) {
+        await store.setLocalRolePermission(
+          roleId: memberRole.roleId,
+          permission: 'platform.records.$operation',
+          effect: LocalPermissionEffect.allow,
+        );
+      }
+      final created = await store.createRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        scope: _scope,
+        recordId: 'field-projected-order',
+        values: {
+          'title': 'Original title',
+          'lines': [
+            {'item': 'Original item', 'quantity': 4},
+          ],
+        },
+      );
+      final originalLine = (created.values['lines'] as List).single as Map;
+      final originalIdentity = originalLine[childRowIdentityKey] as String;
+
+      final database = await databaseFactoryFfiNoIsolate.openDatabase(
+        path,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      final transactions = LocalStoreTransactionCoordinator(database, path);
+      final ownerIdentity = LocalIdentityRepository(
+        transactions: transactions,
+        enforceIdentity: true,
+      );
+      final memberIdentity = LocalIdentityRepository(
+        transactions: transactions,
+        enforceIdentity: true,
+      );
+      await ownerIdentity.authenticateLocalOwner(
+        username: 'child-owner',
+        password: _password,
+      );
+      await memberIdentity.authenticateLocalUser(
+        username: 's011-child-member',
+        password: memberPassword,
+      );
+      final ownerSchema = LocalSchemaRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+      );
+      final memberSchema = LocalSchemaRepository(
+        transactions: transactions,
+        identity: memberIdentity,
+      );
+      final rowPolicies = LocalRecordPermissionsRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+        schema: ownerSchema,
+      );
+      for (final operation in ['read', 'update']) {
+        await rowPolicies.setPolicy(
+          roleId: memberRole.roleId,
+          moduleId: _module,
+          docTypeName: 'Order',
+          operation: operation,
+          effect: 'ALLOW',
+          predicate: {'op': 'true'},
+        );
+      }
+      final fieldPolicies = LocalRecordFieldPermissionsRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+        schema: ownerSchema,
+      );
+      for (final (fieldPath, operation) in [
+        ('title', 'read'),
+        ('lines', 'read'),
+        ('lines.item', 'read'),
+        ('title', 'update'),
+        ('lines', 'update'),
+        ('lines.item', 'update'),
+      ]) {
+        await fieldPolicies.setPolicy(
+          roleId: memberRole.roleId,
+          moduleId: _module,
+          docTypeName: 'Order',
+          fieldPath: fieldPath,
+          operation: operation,
+          effect: 'ALLOW',
+        );
+      }
+      final memberRecords = LocalRecordRepository(
+        transactions: transactions,
+        identity: memberIdentity,
+        identityIds: memberIdentity,
+        schema: memberSchema,
+        permissions: LocalRecordPermissionsRepository(
+          transactions: transactions,
+          identity: memberIdentity,
+          schema: memberSchema,
+        ),
+        fieldPermissions: LocalRecordFieldPermissionsRepository(
+          transactions: transactions,
+          identity: memberIdentity,
+          schema: memberSchema,
+        ),
+        enforceLocalIdentity: true,
+        numbering: LocalNumberingRepository(
+          transactions: transactions,
+          identity: memberIdentity,
+          schema: memberSchema,
+          clock: DateTime.now,
+        ),
+        clock: DateTime.now,
+      );
+
+      final projected = await memberRecords.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: created.recordId,
+        scope: _scope,
+      );
+      expect(projected!.values, {
+        'title': 'Original title',
+        'lines': [
+          {'item': 'Original item'},
+        ],
+      });
+      expect(
+        (projected.values['lines'] as List).single,
+        isNot(contains(childRowIdentityKey)),
+        reason: 'Child row identities are store-owned metadata, not readable fields.',
+      );
+      final rawBefore = (await database.query(
+        'local_extension_records',
+        where: 'record_id = ?',
+        whereArgs: [created.recordId],
+      )).single;
+
+      await expectLater(
+        memberRecords.updateRecord(
+          moduleId: _module,
+          docTypeName: 'Order',
+          recordId: created.recordId,
+          scope: _scope,
+          expectedRevision: created.revision,
+          values: {
+            'title': 'Must roll back',
+            'lines': [
+              {'item': 'Forged child edit', 'quantity': 5},
+            ],
+          },
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_FIELD_PERMISSION_DENIED',
+        )),
+      );
+      final rawAfterDenied = (await database.query(
+        'local_extension_records',
+        where: 'record_id = ?',
+        whereArgs: [created.recordId],
+      )).single;
+      expect(rawAfterDenied, rawBefore);
+
+      final partial = await memberRecords.updateRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: created.recordId,
+        scope: _scope,
+        expectedRevision: created.revision,
+        values: {'title': 'Safe partial patch'},
+      );
+      expect(partial.values['title'], 'Safe partial patch');
+      expect(partial.values['lines'], [
+        {'item': 'Original item'},
+      ]);
+      final rawAfterPartial = (await database.query(
+        'local_extension_records',
+        where: 'record_id = ?',
+        whereArgs: [created.recordId],
+      )).single;
+      final persistedValues = jsonDecode(rawAfterPartial['data_json']! as String) as Map;
+      final persistedLine = (persistedValues['lines'] as List).single as Map;
+      expect(persistedLine['quantity'], 4);
+      expect(persistedLine[childRowIdentityKey], originalIdentity);
+
+      ownerIdentity.signOutLocalOwner();
+      memberIdentity.signOutLocalOwner();
+      await transactions.close();
+    },
+  );
 
   test('v19 local child rows receive stable IDs during upgrade', () async {
     await setup();

@@ -1,9 +1,17 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
+import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
+import 'package:ventio_native_client/src/records/local_numbering_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_permissions_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_repository.dart';
+import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 
 const _module = 'com.example.calculation';
 const _scope = RecordScope(
@@ -213,6 +221,173 @@ void main() {
         scope: _scope,
       );
       expect(reopened!.values, updated.values);
+    },
+  );
+
+  test(
+    'calculated child and parent values require every transitive read input',
+    () async {
+      const memberPassword = 'S013-Calculation-Member-Password-2026!';
+      final member = await store.createLocalUser(
+        username: 's013-calculation-member',
+        displayName: 'Calculation member',
+        password: memberPassword,
+      );
+      final role = await store.createLocalRole(name: 'S013 Calculation Reader');
+      await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+      await store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: 'platform.records.read',
+        effect: LocalPermissionEffect.allow,
+      );
+      final created = await store.createRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        scope: _scope,
+        recordId: 'order-field-calculation',
+        values: {
+          'title': 'Private calculation',
+          'lines': [
+            {'quantity': 2, 'unitPrice': 3.5},
+          ],
+        },
+      );
+
+      final database = await databaseFactoryFfiNoIsolate.openDatabase(
+        databasePath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      final transactions = LocalStoreTransactionCoordinator(database, databasePath);
+      final ownerIdentity = LocalIdentityRepository(
+        transactions: transactions,
+        enforceIdentity: true,
+      );
+      final memberIdentity = LocalIdentityRepository(
+        transactions: transactions,
+        enforceIdentity: true,
+      );
+      await ownerIdentity.authenticateLocalOwner(
+        username: 'calculation-owner',
+        password: _password,
+      );
+      await memberIdentity.authenticateLocalUser(
+        username: 's013-calculation-member',
+        password: memberPassword,
+      );
+      final ownerSchema = LocalSchemaRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+      );
+      final memberSchema = LocalSchemaRepository(
+        transactions: transactions,
+        identity: memberIdentity,
+      );
+      final rowPolicies = LocalRecordPermissionsRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+        schema: ownerSchema,
+      );
+      await rowPolicies.setPolicy(
+        roleId: role.roleId,
+        moduleId: _module,
+        docTypeName: 'Order',
+        operation: 'read',
+        effect: 'ALLOW',
+        predicate: {'op': 'true'},
+      );
+      final fieldPolicies = LocalRecordFieldPermissionsRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+        schema: ownerSchema,
+      );
+      for (final fieldPath in [
+        'title',
+        'lines',
+        'lines.quantity',
+        'lines.unitPrice',
+        'lines.lineTotal',
+        'total',
+      ]) {
+        await fieldPolicies.setPolicy(
+          roleId: role.roleId,
+          moduleId: _module,
+          docTypeName: 'Order',
+          fieldPath: fieldPath,
+          operation: 'read',
+          effect: 'ALLOW',
+        );
+      }
+      final memberRecords = LocalRecordRepository(
+        transactions: transactions,
+        identity: memberIdentity,
+        identityIds: memberIdentity,
+        schema: memberSchema,
+        permissions: LocalRecordPermissionsRepository(
+          transactions: transactions,
+          identity: memberIdentity,
+          schema: memberSchema,
+        ),
+        fieldPermissions: LocalRecordFieldPermissionsRepository(
+          transactions: transactions,
+          identity: memberIdentity,
+          schema: memberSchema,
+        ),
+        enforceLocalIdentity: true,
+        numbering: LocalNumberingRepository(
+          transactions: transactions,
+          identity: memberIdentity,
+          schema: memberSchema,
+          clock: DateTime.now,
+        ),
+        clock: DateTime.now,
+      );
+
+      final fullyReadable = (await memberRecords.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: created.recordId,
+        scope: _scope,
+      ))!;
+      expect(fullyReadable.values['total'], 7);
+      expect(
+        (fullyReadable.values['lines'] as List).single['lineTotal'],
+        7,
+      );
+
+      await fieldPolicies.setPolicy(
+        roleId: role.roleId,
+        moduleId: _module,
+        docTypeName: 'Order',
+        fieldPath: 'lines.unitPrice',
+        operation: 'read',
+        effect: 'DENY',
+      );
+      final inputDenied = (await memberRecords.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: created.recordId,
+        scope: _scope,
+      ))!;
+      expect(inputDenied.values['title'], 'Private calculation');
+      expect(inputDenied.values, isNot(contains('total')));
+      final projectedLine = (inputDenied.values['lines'] as List).single as Map;
+      expect(projectedLine['quantity'], 2);
+      expect(projectedLine, isNot(contains('unitPrice')));
+      expect(projectedLine, isNot(contains('lineTotal')));
+      expect(
+        (await store.getRecord(
+          moduleId: _module,
+          docTypeName: 'Order',
+          recordId: created.recordId,
+          scope: _scope,
+        ))!.values['total'],
+        7,
+        reason: 'Local projection must not mutate the owner-visible persisted calculation.',
+      );
+
+      ownerIdentity.signOutLocalOwner();
+      memberIdentity.signOutLocalOwner();
+      await transactions.close();
     },
   );
 
