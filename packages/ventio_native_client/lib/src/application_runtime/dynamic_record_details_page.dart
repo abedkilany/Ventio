@@ -104,6 +104,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
   bool _printingRecord = false;
   LocalRecordAttachmentService? _recordAttachments;
   String? _attachmentError;
+  int _recordLoadGeneration = 0;
+  bool _authorizationInvalidated = false;
 
   @override
   void initState() {
@@ -130,59 +132,77 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
   }
 
   Future<void> _loadRecord() async {
-    final latest = await _applications.getRecord(
-      moduleId: widget.moduleId,
-      docTypeName: widget.definition.name,
-      recordId: _record.recordId,
-      scope: widget.scope,
-    );
-    if (!mounted || latest == null) return;
-    final extension = await _applications.getExtension(widget.moduleId);
-    final typeDefinitions = (await _applications.listDocTypes(
-      widget.moduleId,
-    )).map(DocTypeDefinition.fromJson).toList(growable: false);
-    final formats =
-        extension?.printFormatDefinitions
-            .map(
-              (raw) => PrintFormatDefinition.fromJson(
-                raw,
-                moduleId: widget.moduleId,
-                docTypes: typeDefinitions,
-              ),
-            )
-            .where((format) => format.docType == widget.definition.name)
-            .toList(growable: false) ??
-        const <PrintFormatDefinition>[];
-    LocalRecordAttachmentService? attachments = _recordAttachments;
-    String? attachmentError = _attachmentError;
-    if (attachments == null &&
-        latest.hostRevision == null &&
-        latest.pendingCommandId == null &&
-        latest.authorityState == 'LOCAL_ONLY' &&
-        widget.store.authenticatedLocalSession != null) {
-      try {
-        attachments = await _openRecordAttachments();
-        attachmentError = null;
-      } on Object {
-        attachmentError = 'Local attachments could not be opened.';
+    final generation = ++_recordLoadGeneration;
+    try {
+      final latest = await _applications.getRecord(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+        recordId: _record.recordId,
+        scope: widget.scope,
+      );
+      if (!mounted || generation != _recordLoadGeneration) return;
+      if (latest == null) {
+        _clearAuthorizationProjection();
+        return;
       }
-    }
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _record = latest;
-      _printFormats = formats;
-      _recordAttachments = attachments;
-      _attachmentError = attachmentError;
-    });
-    await _loadRelationships();
-    if (latest.authorityState == 'CONFLICT' && latest.conflictValues == null) {
-      await _refreshConflictSnapshot();
+      final extension = await _applications.getExtension(widget.moduleId);
+      if (!mounted || generation != _recordLoadGeneration) return;
+      final typeDefinitions = (await _applications.listDocTypes(
+        widget.moduleId,
+      )).map(DocTypeDefinition.fromJson).toList(growable: false);
+      if (!mounted || generation != _recordLoadGeneration) return;
+      final formats =
+          extension?.printFormatDefinitions
+              .map(
+                (raw) => PrintFormatDefinition.fromJson(
+                  raw,
+                  moduleId: widget.moduleId,
+                  docTypes: typeDefinitions,
+                ),
+              )
+              .where((format) => format.docType == widget.definition.name)
+              .toList(growable: false) ??
+          const <PrintFormatDefinition>[];
+      LocalRecordAttachmentService? attachments = _recordAttachments;
+      String? attachmentError = _attachmentError;
+      if (attachments == null &&
+          latest.hostRevision == null &&
+          latest.pendingCommandId == null &&
+          latest.authorityState == 'LOCAL_ONLY' &&
+          widget.store.authenticatedLocalSession != null) {
+        try {
+          attachments = await _openRecordAttachments();
+          attachmentError = null;
+        } on Object {
+          attachmentError = 'Local attachments could not be opened.';
+        }
+      }
+      if (!mounted || generation != _recordLoadGeneration) return;
+      setState(() {
+        _record = latest;
+        _printFormats = formats;
+        _recordAttachments = attachments;
+        _attachmentError = attachmentError;
+        _authorizationInvalidated = false;
+      });
+      await _loadRelationships(generation);
+      if (generation != _recordLoadGeneration) return;
+      if (latest.authorityState == 'CONFLICT' &&
+          latest.conflictValues == null) {
+        await _refreshConflictSnapshot();
+      }
+    } on Object catch (error) {
+      if (!mounted || generation != _recordLoadGeneration) return;
+      if (_isLocalAuthorizationFailure(error)) {
+        _clearAuthorizationProjection();
+      }
     }
   }
 
-  Future<void> _loadRelationships() async {
+  Future<void> _loadRelationships(int generation) async {
+    if (_authorizationInvalidated || generation != _recordLoadGeneration) {
+      return;
+    }
     if (_record.authorityState != 'LOCAL_ONLY' || _record.isDeleted) return;
     setState(() => _relationshipsLoading = true);
     try {
@@ -190,6 +210,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         moduleId: widget.moduleId,
         sourceDocType: widget.definition.name,
       );
+      if (!mounted || generation != _recordLoadGeneration) return;
       final targets = <String, List<LocalExtensionRecord>>{};
       final choices = <String, List<LocalExtensionRecord>>{};
       for (final relationship in definitions) {
@@ -200,14 +221,16 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
           sourceRecordId: _record.recordId,
           scope: widget.scope,
         );
+        if (!mounted || generation != _recordLoadGeneration) return;
         choices[relationship.id] = await _applications.listRecords(
           moduleId: widget.moduleId,
           docTypeName: relationship.targetDocType,
           scope: widget.scope,
           limit: 500,
         );
+        if (!mounted || generation != _recordLoadGeneration) return;
       }
-      if (!mounted) return;
+      if (!mounted || generation != _recordLoadGeneration) return;
       setState(() {
         _relationships = definitions;
         _relationshipError = null;
@@ -218,16 +241,63 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
           ..clear()
           ..addAll(choices);
       });
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _relationships = const [];
-          _relationshipError = 'Related records could not be loaded.';
-        });
+    } on Object catch (error) {
+      if (!mounted || generation != _recordLoadGeneration) return;
+      if (_isLocalAuthorizationFailure(error)) {
+        _clearAuthorizationProjection();
+        return;
       }
+      setState(() {
+        _relationships = const [];
+        _relationshipError = 'Related records could not be loaded.';
+      });
     } finally {
-      if (mounted) setState(() => _relationshipsLoading = false);
+      if (mounted && generation == _recordLoadGeneration) {
+        setState(() => _relationshipsLoading = false);
+      }
     }
+  }
+
+  bool _isLocalAuthorizationFailure(Object error) =>
+      error is ExtensionStoreException &&
+      const {
+        'LOCAL_AUTH_REQUIRED',
+        'LOCAL_PERMISSION_DENIED',
+        'LOCAL_OWNER_REQUIRED',
+        'LOCAL_FIELD_PERMISSION_DENIED',
+      }.contains(error.code);
+
+  void _clearAuthorizationProjection() {
+    _recordLoadGeneration++;
+    final oldRecord = _record;
+    final attachments = _recordAttachments;
+    _recordAttachments = null;
+    if (attachments != null) unawaited(attachments.close());
+    setState(() {
+      _authorizationInvalidated = true;
+      _record = LocalExtensionRecord(
+        recordId: oldRecord.recordId,
+        moduleId: oldRecord.moduleId,
+        docTypeName: oldRecord.docTypeName,
+        scope: oldRecord.scope,
+        schemaVersion: oldRecord.schemaVersion,
+        revision: oldRecord.revision,
+        values: const {},
+        updatedAtUtc: oldRecord.updatedAtUtc,
+        authorityState: oldRecord.authorityState,
+        documentStatus: oldRecord.documentStatus,
+        isDeleted: oldRecord.isDeleted,
+        conflictRevision: oldRecord.conflictRevision,
+      );
+      _printFormats = const [];
+      _relationships = const [];
+      _relationshipTargets.clear();
+      _relationshipChoices.clear();
+      _relationshipsLoading = false;
+      _relationshipError = null;
+      _conflictRefreshError = null;
+      _attachmentError = null;
+    });
   }
 
   Future<void> _addRelationshipTarget(
@@ -270,7 +340,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         targetRecordId: selected.recordId,
         scope: widget.scope,
       );
-      await _loadRelationships();
+      await _loadRelationships(_recordLoadGeneration);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -295,7 +365,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         targetRecordId: target.recordId,
         scope: widget.scope,
       );
-      await _loadRelationships();
+      await _loadRelationships(_recordLoadGeneration);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -599,9 +669,11 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         ),
       ),
     );
-    if (!mounted || changed != true) return;
+    if (!mounted) return;
     await _loadRecord();
-    if (mounted) Navigator.pop(context, true);
+    if (changed == true && mounted && !_authorizationInvalidated) {
+      Navigator.pop(context, true);
+    }
   }
 
   Future<void> _deleteRecord() async {
@@ -837,6 +909,19 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_authorizationInvalidated) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const VentioText('native.ui.form_save_failed'),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(context.ventioText('native.ui.form_save_failed')),
+          ),
+        ),
+      );
+    }
     final record = _record;
     final conflicted = record.authorityState == 'CONFLICT';
     return Scaffold(
