@@ -369,6 +369,12 @@ void main() {
     );
   }
 
+  Future<List<Map<String, Object?>>> auditSnapshot() async =>
+      (await policyDatabase.query(
+        'local_audit_events',
+        orderBy: 'sequence ASC',
+      )).map(Map<String, Object?>.from).toList(growable: false);
+
   Future<void> holdDatabaseReaders() => policyDatabase.execute(
     'BEGIN EXCLUSIVE',
   );
@@ -1575,6 +1581,227 @@ void main() {
         ],
         protectedFields: ['status'],
       );
+    },
+  );
+
+  test(
+    'S054 L-033 update preflight denies UNKNOWN before condition authorization',
+    () async {
+      final calculatedCondition = _docTypeWithCalculatedCondition('ne');
+      await policyDatabase.update(
+        'local_extension_doctypes',
+        {'metadata_json': canonicalJson(calculatedCondition)},
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: const [_module, 'Case'],
+      );
+      definition = DocTypeDefinition.fromJson(calculatedCondition);
+      for (final field in ['amount', 'factor', 'computedTotal']) {
+        for (final operation in ['read', 'create', 'update']) {
+          await ownerFieldPolicies.setPolicy(
+            roleId: memberRoleId,
+            moduleId: _module,
+            docTypeName: 'Case',
+            fieldPath: field,
+            operation: operation,
+            effect: 'ALLOW',
+          );
+        }
+      }
+
+      const malformedAmount = 'S054-L033-UPDATE-UNKNOWN-AMOUNT-684B';
+      final malformed = await persistedValues()
+        ..['amount'] = malformedAmount
+        ..['factor'] = 2.0
+        ..['computedTotal'] = 25.0;
+      await policyDatabase.update(
+        'local_extension_records',
+        {'data_json': canonicalJson(malformed)},
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: const ['s054-condition-case-1', _module],
+      );
+      await setRowPolicy(
+        'update',
+        'ALLOW',
+        predicate: const {
+          'op': 'eq',
+          'field': 'computedTotal',
+          'value': 25.0,
+        },
+      );
+      final beforeValues = await persistedValues();
+      final beforeMetadata = (await policyDatabase.query(
+        'local_extension_records',
+        columns: const ['revision', 'updated_at_utc'],
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: const ['s054-condition-case-1', _module],
+        limit: 1,
+      )).single;
+      final beforeAudit = await auditSnapshot();
+      const deniedTitle = 'S054-L033-UNKNOWN-UPDATE-CANDIDATE';
+
+      await expectLater(
+        service.updateRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 's054-condition-case-1',
+          scope: _scope,
+          expectedRevision: 1,
+          values: const {'title': deniedTitle},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>()
+              .having(
+                (error) => error.code,
+                'UNKNOWN S042 update denial code',
+                'LOCAL_RECORD_PERMISSION_DENIED',
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits malformed source',
+                isNot(contains(malformedAmount)),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits condition source field',
+                isNot(contains('amount')),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits derived field',
+                isNot(contains('computedTotal')),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits candidate title',
+                isNot(contains(deniedTitle)),
+              ),
+        ),
+      );
+      expect(await persistedValues(), beforeValues);
+      expect(
+        (await policyDatabase.query(
+          'local_extension_records',
+          columns: const ['revision', 'updated_at_utc'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+          limit: 1,
+        )).single,
+        beforeMetadata,
+      );
+      expect(await auditSnapshot(), beforeAudit);
+    },
+  );
+
+  test(
+    'S054 L-033 update definite row allow reaches generic condition failure',
+    () async {
+      final calculatedCondition = _docTypeWithCalculatedCondition('ne');
+      await policyDatabase.update(
+        'local_extension_doctypes',
+        {'metadata_json': canonicalJson(calculatedCondition)},
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: const [_module, 'Case'],
+      );
+      definition = DocTypeDefinition.fromJson(calculatedCondition);
+      for (final field in ['amount', 'factor', 'computedTotal']) {
+        for (final operation in ['read', 'create', 'update']) {
+          await ownerFieldPolicies.setPolicy(
+            roleId: memberRoleId,
+            moduleId: _module,
+            docTypeName: 'Case',
+            fieldPath: field,
+            operation: operation,
+            effect: 'ALLOW',
+          );
+        }
+      }
+
+      const malformedAmount = 'S054-L033-UPDATE-TRUE-AMOUNT-C531';
+      final malformed = await persistedValues()
+        ..['amount'] = malformedAmount
+        ..['factor'] = 2.0
+        ..['computedTotal'] = 25.0;
+      await policyDatabase.update(
+        'local_extension_records',
+        {'data_json': canonicalJson(malformed)},
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: const ['s054-condition-case-1', _module],
+      );
+      const proposedTitle = 'S054-L033-TRUE-UPDATE-CANDIDATE-2271';
+      await setRowPolicy(
+        'update',
+        'ALLOW',
+        predicate: const {
+          'op': 'or',
+          'children': [
+            {
+              'op': 'eq',
+              'field': 'title',
+              'value': 'Visible case',
+            },
+            {
+              'op': 'eq',
+              'field': 'title',
+              'value': proposedTitle,
+            },
+          ],
+        },
+      );
+      final beforeValues = await persistedValues();
+      final beforeMetadata = (await policyDatabase.query(
+        'local_extension_records',
+        columns: const ['revision', 'updated_at_utc'],
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: const ['s054-condition-case-1', _module],
+        limit: 1,
+      )).single;
+      final beforeAudit = await auditSnapshot();
+
+      await expectLater(
+        service.updateRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 's054-condition-case-1',
+          scope: _scope,
+          expectedRevision: 1,
+          values: const {'title': proposedTitle},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>()
+              .having(
+                (error) => error.code,
+                'condition failure code after definite row allow',
+                'LOCAL_CONDITION_UNAVAILABLE',
+              )
+              .having(
+                (error) => error.message,
+                'generic condition failure omits malformed source',
+                isNot(contains(malformedAmount)),
+              )
+              .having(
+                (error) => error.message,
+                'generic condition failure omits dependency name',
+                isNot(contains('amount')),
+              )
+              .having(
+                (error) => error.message,
+                'generic condition failure omits candidate title',
+                isNot(contains(proposedTitle)),
+              ),
+        ),
+      );
+      expect(await persistedValues(), beforeValues);
+      expect(
+        (await policyDatabase.query(
+          'local_extension_records',
+          columns: const ['revision', 'updated_at_utc'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+          limit: 1,
+        )).single,
+        beforeMetadata,
+      );
+      expect(await auditSnapshot(), beforeAudit);
     },
   );
 }
