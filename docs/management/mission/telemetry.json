@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T13:20:43+02:00",
+  "updated_at": "2026-12-02T13:22:54+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
-    "sha": "2238c6f74af7cee99e4136bb134c4bd9647445ae",
-    "tree": "e45d708f615e410870af0df1e755789b07cdffd6"
+    "sha": "8355cf75637f84622ace92ecc131fbb453fb410a",
+    "tree": "0ec0bf59a09fe720636bad62ec57ee6d594c284a"
   },
   "coverage": {
     "task_ledger": "partial",
-    "task_count_known": 101,
+    "task_count_known": 102,
     "task_total": null,
     "source_inventory": "partial",
-    "known_executable_cases": 74,
+    "known_executable_cases": 76,
     "source_inventory_total": null,
-    "case_results": "No current-candidate case-level results. 74 known executable definitions (10 S041, 9 S042, 14 S043, 23 S044, 7 S045, 11 S048) remain NOT_RUN under D-005; full-wave inventory incomplete.",
+    "case_results": "No current-candidate case-level results. 76 known executable definitions (10 S041, 9 S042, 14 S043, 23 S044, 7 S045, 13 S048) remain NOT_RUN under D-005; full-wave inventory incomplete.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
-    "task_attempts_known": 106
+    "task_attempts_known": 107
   },
   "tasks": [
     {
@@ -2452,22 +2452,24 @@
       "agent_id": "/root/s044_report_tests",
       "assignment_at": "2026-12-02T13:19:13+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-02T13:21:56+02:00",
       "review_at": null,
-      "integration_at": null,
-      "candidate_sha": "2238c6f74af7cee99e4136bb134c4bd9647445ae",
+      "integration_at": "2026-12-02T13:22:54+02:00",
+      "candidate_sha": "8355cf75637f84622ace92ecc131fbb453fb410a",
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
       "blockers": [],
-      "branch": null,
-      "worktree": null,
+      "branch": "worker/vads-wave-01-l018-s048-target-tests",
+      "worktree": "/workspace/vads-wave-01-l018-s048-target-tests",
       "base_tree": "e45d708f615e410870af0df1e755789b07cdffd6",
       "owned_paths": [
         "packages/ventio_native_client/test/platform/stage048_navigation_target_security_test.dart"
       ],
-      "evidence_refs": [],
-      "disposition": "ACTIVE; author production direct initial-target/deep-link denial test source for a DocType that is not a manifest entry point. NOT_RUN."
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/16eb3cb68f86f4cdaabc5231be8c2c30661694d5"
+      ],
+      "disposition": "Delivered 16eb3cb; two production direct-initial-target denials added and integrated as 8355cf7. All NOT_RUN; source-only, no stage acceptance."
     },
     {
       "task_id": "W01-S048-NAVIGATION-LIFECYCLE-TEST-SOURCE",
@@ -2523,6 +2525,30 @@
       ],
       "evidence_refs": [],
       "disposition": "ACTIVE under L-019 and its narrow amendments; add local offset through internal operation port; author accessible previous/next/page-position English keys; source/tests/map only, NOT_RUN."
+    },
+    {
+      "task_id": "W01-S048-TRACE-TARGET-REFRESH",
+      "attempt": 1,
+      "stage_id": "048",
+      "agent_id": "/root/s044_report_tests",
+      "assignment_at": "2026-12-02T13:22:54+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "8355cf75637f84622ace92ecc131fbb453fb410a",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "ACTIVE; update S048 trace for 13 integrated assertions, add direct-target cases, and preserve lifecycle/nested-route gaps, NOT_RUN.",
+      "blockers": [],
+      "branch": null,
+      "worktree": null,
+      "base_tree": "0ec0bf59a09fe720636bad62ec57ee6d594c284a",
+      "owned_paths": [
+        "docs/verification/STAGE048_NAVIGATION_CUSTOMIZATION_ACCEPTANCE.md"
+      ],
+      "evidence_refs": []
     }
   ],
   "test_source_inventory": {
@@ -3455,7 +3481,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T13:20:43+02:00",
+    "as_of": "2026-12-02T13:22:54+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "تنسيق مراجعة مصدر S048 واختبار تركيبه في BuilderStudio بعد دمج التنفيذ."
@@ -3475,8 +3501,8 @@
         "id": "/root/s044_report_tests",
         "status": "ACTIVE",
         "stage": "048",
-        "task_id": "W01-S048-NAVIGATION-TARGET-TEST-SOURCE",
-        "task_ar": "إضافة اختبار مصدر لمسار DocType مخفي لا ينتمي إلى نقاط دخول التطبيق.",
+        "task_id": "W01-S048-TRACE-TARGET-REFRESH",
+        "task_ar": "تحديث أثر قبول S048 بإثباتات الهدف المباشر والإبقاء على NOT_RUN.",
         "started_at": null
       },
       {
@@ -3485,7 +3511,7 @@
         "status": "ACTIVE",
         "stage": "048",
         "task_id": "W01-S048-NAVIGATION-LIFECYCLE-TEST-SOURCE",
-        "task_ar": "إضافة اختبارات مصدر لتحديث التنقل الفعلي عند استئناف التطبيق وإزالة التطبيق.",
+        "task_ar": "إضافة اختبارات مصدر لتحديث التنقل الإنتاجي وإزالة التطبيق بعد الاستئناف.",
         "started_at": null
       }
     ],
@@ -3493,8 +3519,8 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب أو عائق يتطلب تدخل المالك في هذا checkpoint."
     },
-    "current_summary_ar": "اندماج اختبار وترجمة S048 الإنتاجيين؛ 11 تعريف اختبار S048 مدمج كلها NOT_RUN. بدأ تنفيذ S049 واختبارات دورة حياة S048 ومسار الهدف المباشر على مسارات مستقلة.",
-    "next_step_ar": "استلام مصادر S049 واختبارات S048 ومراجعتها ودمجها ثم مواصلة المراحل التابعة؛ لا تشغيل تحقق."
+    "current_summary_ar": "دُمج اختبارا S048 لمسار الهدف المباشر؛ 13 تعريفاً مدمجاً معروفة لـS048 وكلها NOT_RUN. يجري تحديث الأثر، واختبار دورة الحياة، وتنفيذ S049 محلياً.",
+    "next_step_ar": "استلام أثر واختبارات S048 وتنفيذ S049، ومراجعة كل تسليم مصدر قبل دمجه ثم مواصلة المراحل التالية؛ لا تشغيل تحقق."
   },
   "stage_times": {
     "037": {
