@@ -117,6 +117,11 @@ void main() {
         predicate: {'op': 'true'},
       );
     }
+    await store.setLocalRolePermission(
+      roleId: role.roleId,
+      permission: 'platform.extensions.read',
+      effect: LocalPermissionEffect.allow,
+    );
     await store.createRecord(
       moduleId: _module,
       docTypeName: 'Case',
@@ -196,8 +201,9 @@ void main() {
       ))!;
       expect(ownerRecord.values['sensitiveValue'], _sensitiveValue);
 
-      Widget details(LocalExtensionRecord record) => MaterialApp(
+      Widget details(LocalExtensionRecord record, {Key? pageKey}) => MaterialApp(
         home: DynamicRecordDetailsPage(
+          key: pageKey,
           store: store,
           applicationService: service,
           moduleId: _module,
@@ -252,6 +258,22 @@ void main() {
       // SelectableText is the existing local detail copy surface. Its values
       // are the trusted projected values; no caller mask is supplied here.
       expect(find.byType(SelectableText), findsWidgets);
+
+      // A newly-created member page must not briefly display an owner snapshot
+      // supplied as its route input while its current-session read is pending.
+      await tester.pumpWidget(
+        details(ownerRecord, pageKey: const ValueKey('fresh-member-details')),
+      );
+      expect(find.text(_sensitiveValue), findsNothing);
+      expect(find.byType(SelectableText), findsNothing);
+      await tester.pumpAndSettle();
+      final freshMemberText = tester
+          .widgetList<SelectableText>(find.byType(SelectableText))
+          .map((widget) => widget.data ?? '')
+          .toList();
+      expect(freshMemberText, contains('Visible title'));
+      expect(freshMemberText, isNot(contains(_sensitiveValue)));
+      expect(find.text(_sensitiveValue), findsNothing);
     },
   );
 

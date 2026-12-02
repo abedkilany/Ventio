@@ -107,12 +107,15 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
   LocalRecordAttachmentService? _recordAttachments;
   String? _attachmentError;
   int _recordLoadGeneration = 0;
+  bool _recordProjectionLoading = true;
   bool _authorizationInvalidated = false;
 
   @override
   void initState() {
     super.initState();
-    _record = widget.record;
+    // The route input may be a snapshot authorized under a previous session.
+    // Never render it before this store session supplies a fresh projection.
+    _record = _withoutValues(widget.record);
     _loadRecord();
   }
 
@@ -227,6 +230,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         _printFormats = formats;
         _recordAttachments = attachments;
         _attachmentError = attachmentError;
+        _recordProjectionLoading = false;
         _authorizationInvalidated = false;
       });
       await _loadRelationships(generation);
@@ -239,7 +243,9 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
       if (!mounted || generation != _recordLoadGeneration) return;
       if (_isLocalAuthorizationFailure(error)) {
         _clearAuthorizationProjection();
+        return;
       }
+      _clearAuthorizationProjection();
     }
   }
 
@@ -325,7 +331,23 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
     if (attachments != null) unawaited(attachments.close());
     setState(() {
       _authorizationInvalidated = authorizationInvalidated;
-      _record = LocalExtensionRecord(
+      _recordProjectionLoading = !authorizationInvalidated;
+      _record = _withoutValues(source);
+      _printFormats = const [];
+      _relationships = const [];
+      _relationshipTargets.clear();
+      _relationshipChoices.clear();
+      _relationshipsLoading = false;
+      _relationshipError = null;
+      _conflictRefreshError = null;
+      _attachmentError = null;
+      _refreshingConflict = false;
+      _printingRecord = false;
+    });
+  }
+
+  LocalExtensionRecord _withoutValues(LocalExtensionRecord source) =>
+      LocalExtensionRecord(
         recordId: source.recordId,
         moduleId: source.moduleId,
         docTypeName: source.docTypeName,
@@ -339,18 +361,6 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         isDeleted: source.isDeleted,
         conflictRevision: source.conflictRevision,
       );
-      _printFormats = const [];
-      _relationships = const [];
-      _relationshipTargets.clear();
-      _relationshipChoices.clear();
-      _relationshipsLoading = false;
-      _relationshipError = null;
-      _conflictRefreshError = null;
-      _attachmentError = null;
-      _refreshingConflict = false;
-      _printingRecord = false;
-    });
-  }
 
   Future<void> _addRelationshipTarget(
     LocalRelationshipDefinition relationship,
@@ -961,6 +971,11 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_recordProjectionLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
     if (_authorizationInvalidated) {
       return Scaffold(
         appBar: AppBar(
