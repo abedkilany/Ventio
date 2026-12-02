@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T11:55:00+02:00",
+  "updated_at": "2026-12-02T11:54:19+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
@@ -1277,15 +1277,15 @@
       "task_id": "W01-S045-SECRET-RESTORE-SOURCE",
       "stage_id": "045",
       "agent_id": "/root/s045_security_integration",
-      "disposition": "ACTIVE; inspect actual OS-backed secret and S020 backup/restore boundaries; author a dedicated source assertion for no backup leakage and secret continuity on supported restore; no verification",
+      "disposition": "ACTIVE; inspect existing OS-backed secure-store and S020 backup/restore source, write one dedicated regression assertion file only; no verification",
       "blockers": [
         "Must source-ground assertion in existing secure-store and supported S020 restore APIs; no new feature or test execution"
       ],
-      "branch": null,
-      "worktree": null,
+      "branch": "worker/vads-wave-01-l017-s045-secret-restore",
+      "worktree": "/workspace/vads-wave-01-l017-s045-secret-restore",
       "base_tree": "4b62b7362deb93f55c87a8c228ff696010951c4b",
       "owned_paths": [
-        "new dedicated test/security file only"
+        "new dedicated security test file only"
       ],
       "evidence_refs": []
     }
@@ -1869,18 +1869,18 @@
     }
   },
   "dashboard_publication": {
-    "main_commit": "ea0269d8f1fdf27794148181055d9b81378db58a",
-    "based_on": "5f489b7",
+    "main_commit": "4e6ecbea2934f24af4289d0d0aa011f8aded5c9c",
+    "based_on": "ea0269d8f1fdf27794148181055d9b81378db58a",
     "changed_paths": [
       "tools/progress/progress-data.json"
     ],
-    "published_at": "2026-12-02T11:52:30+02:00",
+    "published_at": "2026-12-02T11:54:19+02:00",
     "generator_exit": null,
     "generator_scope": "not run; Owner-authorized JSON-only main publication per D-006",
-    "push": "normal non-force fast-forward; fresh remote main readback and exact changed path confirmed",
+    "push": "normal non-force fast-forward; fresh remote main confirmed exact SHA and exact changed path",
     "pages_build_id": null,
     "pages_status": "building",
-    "pages_updated_at": "2026-12-02T09:50:40Z"
+    "pages_updated_at": "2026-12-02T09:54:07Z"
   },
   "dashboard_publication_history": [
     {
