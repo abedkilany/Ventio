@@ -177,6 +177,49 @@ def validate(data: dict) -> None:
         for number in metrics.get("workflow_runs", {}).values():
             if number is not None and (type(number) is not int or number < 0):
                 raise ValueError("Invalid owner workflow count")
+        telemetry = owner.get("telemetry")
+        if telemetry is not None:
+            if not isinstance(telemetry, dict) or telemetry.get("version") != 1:
+                raise ValueError("Unsupported telemetry envelope")
+            report_commit = telemetry.get("report_commit")
+            if not isinstance(report_commit, str) or not re.fullmatch(r"[0-9a-f]{40}", report_commit):
+                raise ValueError("Telemetry requires an immutable report commit")
+            expected_ref = "https://github.com/abedkilany/Ventio/blob/" + report_commit + "/docs/management/mission/telemetry.json"
+            if telemetry.get("source_ref") != expected_ref:
+                raise ValueError("Telemetry reference must match the report commit")
+            ledger = telemetry.get("ledger")
+            if not isinstance(ledger, dict) or ledger.get("schema_version") != 1 or ledger.get("wave_id") != owner.get("wave_id"):
+                raise ValueError("Invalid telemetry ledger or wave")
+            if stamp(ledger.get("updated_at")) is None:
+                raise ValueError("Telemetry requires a checkpoint timestamp")
+            task_keys = set()
+            for task in ledger["tasks"]:
+                if not isinstance(task.get("task_id"), str) or not task["task_id"].strip() or task.get("stage_id") not in wave_ids:
+                    raise ValueError("Invalid telemetry task identity")
+                attempt = task.get("attempt", 1)
+                if type(attempt) is not int or attempt < 1:
+                    raise ValueError("Invalid telemetry attempt")
+                key = (task["task_id"], attempt)
+                if key in task_keys:
+                    raise ValueError("Duplicate telemetry task attempt")
+                task_keys.add(key)
+                for field in ("assignment_at", "start_at", "delivery_at", "review_at", "integration_at"):
+                    stamp(task.get(field))
+            inventory = ledger["test_source_inventory"]
+            if type(inventory.get("complete")) is not bool:
+                raise ValueError("Inventory completeness must be explicit")
+            case_keys = set()
+            for case in inventory["cases"]:
+                key = case.get("key")
+                if not isinstance(key, str) or not key.strip() or key in case_keys or case.get("new_or_materially_updated") is not True:
+                    raise ValueError("Invalid or duplicate telemetry case")
+                if case.get("stage_id") not in wave_ids or not case.get("source_ref"):
+                    raise ValueError("Telemetry case missing scope or evidence")
+                case_keys.add(key)
+            if inventory.get("known_subtotal") != len(case_keys) or inventory.get("total") != (len(case_keys) if inventory["complete"] else None):
+                raise ValueError("Inconsistent telemetry inventory")
+            if not isinstance(ledger["result_ledger"].get("case_results"), list):
+                raise ValueError("Invalid telemetry result ledger")
         for stage_id, timing in owner.get("stage_times", {}).items():
             if stage_id not in local_ids or not isinstance(timing, dict):
                 raise ValueError("Invalid owner timing stage")
