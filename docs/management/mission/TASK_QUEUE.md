@@ -1031,3 +1031,8 @@ L-023 now freezes the internal `LocalGridPreferencesService(LocalExtensionStore 
 ## S050 API path and page constructor clarification — 2026-12-02T15:31:56+02:00
 
 L-023 now also freezes `src/platform/applications/local_grid_preferences_service.dart` for the internal service/models and `src/application_runtime/dynamic_record_grid_page.dart` for the page. The widget receives the real store and application service (optional), module, typed DocType definition and record scope; it constructs its preferences service from the store. The S050 test author reviewed the contract and requested these names before binding source tests. No test ran.
+
+
+## S050 widget locators and child edit flow — 2026-12-02T15:35:04+02:00
+
+L-023 now freezes internal grid cell/editor/page/limit/row-open ValueKeys for stable widget source assertions. Row open uses the existing trusted details/edit flow; child-row edits use the existing typed child table editor and commit through the parent aggregate transaction only. No new public route or non-owner exposure is authorized before S045 acceptance. No tests executed.

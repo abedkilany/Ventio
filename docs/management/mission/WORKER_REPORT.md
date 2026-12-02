@@ -1180,3 +1180,8 @@ To make independent source-test authoring concrete, L-023 now freezes `LocalGrid
 ## S050 source-test path clarification — 2026-12-02T15:31:56+02:00
 
 L-023 freezes `src/platform/applications/local_grid_preferences_service.dart` for the internal service/models and `src/application_runtime/dynamic_record_grid_page.dart` for `DynamicRecordGridPage`. Constructor inputs are the actual `LocalExtensionStore`, optional `LocalApplicationService`, module ID, typed DocType definition and scope; preferences are composed from the real store. No package barrel export or test seam is added. The S050 test author can now bind tests to concrete paths/signatures. D-005 remains absolute.
+
+
+## S050 widget locator and child transaction clarification — 2026-12-02T15:35:04+02:00
+
+L-023 now freezes internal S050 cell/editor/page/limit/row-open ValueKeys. Row actions use existing trusted record details/edit composition. Child-row editing remains in the typed child table editor and saves only through the owner parent aggregate transaction. No direct child write or public/non-owner route is added before the S037–S045 gate. All assertions remain NOT_RUN.
