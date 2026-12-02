@@ -371,9 +371,9 @@ final class LocalRecordRevisionHistoryRepository
     Map<String, dynamic> before,
     Map<String, dynamic> after,
     String prefix,
-    List<LocalRecordRevisionChange> output,
-    [List<String> rowIds = const []],
-  ) {
+    List<LocalRecordRevisionChange> output, [
+    List<String> rowIds = const [],
+  ]) {
     for (final field in fields) {
       if (field.name == childRowIdentityKey) continue;
       final path = prefix.isEmpty ? field.name : '$prefix.${field.name}';

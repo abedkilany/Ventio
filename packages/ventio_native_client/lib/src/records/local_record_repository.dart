@@ -7,6 +7,7 @@ import '../audit/local_audit_event_repository.dart';
 import '../identity/local_identity_repository.dart';
 import '../local_data/local_store_contracts.dart';
 import 'local_record_condition.dart';
+import 'local_record_field_permissions_repository.dart';
 import 'local_record_models.dart';
 import 'local_record_permissions_repository.dart';
 import 'local_record_revision_history_repository.dart';
@@ -3447,8 +3448,8 @@ LocalExtensionRecord _projectLegacyRecord(
     ..removeWhere((field, _) => !readableFields.contains(field));
   final conflict = record.conflictValues == null
       ? null
-      : Map<String, dynamic>.of(record.conflictValues!)
-        ..removeWhere((field, _) => !readableFields.contains(field));
+      : (Map<String, dynamic>.of(record.conflictValues!)
+          ..removeWhere((field, _) => !readableFields.contains(field)));
   return LocalExtensionRecord(
     recordId: record.recordId,
     moduleId: record.moduleId,

@@ -39,7 +39,7 @@ class LocalApplicationNavigationTarget {
 /// The private constructor prevents record callers from choosing a source
 /// module, page, or scope when they create an operation service.
 class LocalTrustedPageRouteContext {
-  const LocalTrustedPageRouteContext._({
+  LocalTrustedPageRouteContext._({
     required LocalExtensionStore store,
     required LocalApplicationNavigationTarget target,
     required RecordScope scope,

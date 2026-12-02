@@ -662,7 +662,7 @@ class LocalIdentityRepository
     }
     final row = rows.single;
     final userId = row['user_id']! as String;
-    final workspaceId = row['workspace_id']! as String;
+    if (row['workspace_id'] != workspaceId) return null;
     final verifier = row['password_verifier']! as String;
     final identityKey = (workspaceId, userId);
     _pendingAuthenticationIdentities.add(identityKey);

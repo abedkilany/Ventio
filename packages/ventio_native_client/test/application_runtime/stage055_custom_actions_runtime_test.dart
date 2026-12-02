@@ -142,9 +142,10 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
-      expect(bundle.englishCatalog[
-        'extension.com_example_s055_actions_runtime.order.actions.label_4f70656e20696e766f69636573',
-      ], 'Open invoices');
+      expect(
+        bundle.englishCatalog['extension.com_example_s055_actions_runtime.order.actions.label_4f70656e20696e766f69636573'],
+        'Open invoices',
+      );
       await tester.tap(find.byKey(const ValueKey('s055-action:open-invoices')));
       await tester.pumpAndSettle();
       expect(find.text('Invoice'), findsOneWidget);

@@ -1706,13 +1706,16 @@ class FormFieldConditionExpression {
       );
     }
     final declaredType = dependency.type;
+    final operand = value;
     final equal = switch (declaredType) {
-      'decimal' => current is num && value is num && current == value,
-      'datetime' => current is String && value is String &&
-          DateTime.parse(current).toUtc().isAtSameMomentAs(
-            DateTime.parse(value).toUtc(),
-          ),
-      _ => current == value,
+      'decimal' => current is num && operand is num && current == operand,
+      'datetime' =>
+        current is String &&
+            operand is String &&
+            DateTime.parse(current).toUtc().isAtSameMomentAs(
+              DateTime.parse(operand).toUtc(),
+            ),
+      _ => current == operand,
     };
     return op == 'eq' ? equal : !equal;
   }

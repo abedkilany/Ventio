@@ -2,6 +2,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../identity/local_identity_repository.dart';
+import '../local_data/local_store_contracts.dart';
 import '../local_data/local_store_transaction.dart';
 import '../schema/local_schema_repository.dart';
 
