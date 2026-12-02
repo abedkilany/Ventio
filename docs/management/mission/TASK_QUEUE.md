@@ -415,3 +415,11 @@ S041 configured reset delivery is integrated on candidate 433b734/tree 2b2deb3; 
 ## D-006/D-009 dashboard publication after S041 reset — 2026-12-02T03:08:16+02:00
 
 Published main `1e4f67541b69fa72c731bc6dffa81660ff6adcc6` from fresh base `01fce2bc44d76e9c9b8297eddcffc96427712d89`; only the authorized HTML/JSON pair changed. Main generator exited 0 for documentation rendering; non-force push and fresh fetch confirmed remote main and exact paths. It embeds ledger from report `68349510d42b52f37300f98410ff11adaf0a8f66`. Current candidate `433b7343d96b00e9116c373d32ca173f99b444bf` / tree `2b2deb304434f4fc3553529d86f6f4b2ef571988`, S041 IMPLEMENTING, seven known cases, total null, all NOT_RUN.
+
+## D-006 / S041 delivery and adaptive concurrency checkpoint — 2026-12-02T03:14:48+02:00
+
+Candidate `e0df4e1` (full SHA/tree in `telemetry.json`) contains confirmed S041 role-matrix test-source increment, integrated from worker commit `c6ff7680c6eb42582a1fd4ff0f70bc447cea54df`. Exact S041 test/trace paths reviewed; eight known distinct definitions in one S041 test file, inventory partial and total null. All NOT_RUN; no checks. S041 remains IMPLEMENTING; hierarchy variants, safe public member boundary, and write-race assertions remain open.
+
+Active developer count: 3, all explicit gpt-6-luna/High launches accepted (effective metadata UNVERIFIED): `/root/s042_row_policy_implementation` (W01-S042-ROW-POLICY-IMPLEMENTATION; frozen L-014 production files and acceptance map), `/root/s042_permissions_test_source` (W01-S042-ROW-POLICY-TEST-SOURCE; only `test/records/local_record_permissions_test.dart`), and `/root/s041_remaining_assertions` (W01-S041-REMAINING-ASSERTIONS; only S041 test file and trace). Work paths are disjoint. No runtime constraint. S042 uses an idempotent transactional policy-table install at schema v28 to preserve S020 restore compatibility; `countRecords(moduleId)` remains module-wide with row-policy filtering because existing signature has no RecordScope; both constraints are disclosed for acceptance. D-005 verification suspension active.
+
+D-006 acknowledged. Main dashboard publication after this confirmed delivery is pending; the exact publication commit will be recorded here after fresh-main publication. Telemetry is in `telemetry.json` and linked from WORKER_REPORT.
