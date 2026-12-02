@@ -16,8 +16,8 @@ boundary. This work builds on the S045 assignment base
 `7b909122fd8bf9b25afa7b4c4f1b010ba13dc9d1`; the coordinator's documentation-
 only S043 L-017 trace `0ddbe55947970c45920f7f3dd1a3f1eb086c6f0c` is included.
 The current integrated source/test candidate is
-`3806c0dac335edc0e8af6787b13ad0d307d05ed8` / tree
-`05bc96ad6abe734fb0fa32c446c45d2902fbce01`. It includes `d30a2ca` for
+`46a2e63c6f9add1b1ce545aacf8b657f2741e88c` / tree
+`27bf9f550600ce673880d1a2791d211700d09dac`. It includes `d30a2ca` for
 current-projection-only initial detail rendering, LOG01 source definition
 `ef5ad86908bb6e7ce8b278ff20830249c8bb0d4d` integrated by `cd127a3`, and the
 S045 local report-result sensitivity source definition. S046's L-020 audit
@@ -98,7 +98,7 @@ promoted to a pass.
   caller-selected mask, or member-session injection is added.
 - **S044:** local report execution, Extension Details entry, navigation gate,
   route-state clearing, and output-route inventory are implementation-authored;
-  nine focused suites (26 authored cases) are integrated and remain **NOT_RUN**.
+  ten focused suites (28 authored cases) are integrated and remain **NOT_RUN**.
   The S045 trace must retain local report-result obligations because they are
   real local routes, while keeping Host report/CSV/snapshot-print evidence
   distinct. The actual local report result remains in an in-memory dialog;
@@ -130,7 +130,7 @@ All paths below are mandatory source assertions and **NOT_RUN under D-005**:
 - `packages/ventio_native_client/test/security/stage045_log01_observe_redaction_test.dart` — one S043 LOG01 assertion integrated under S045. It covers only the real member unreadable-field filter denial through production `_observe` and the surfaced exception plus diagnostics recent/persisted/reopened/exported sinks; all assertions remain NOT_RUN and broader logging/runtime coverage remains open.
 - `packages/ventio_native_client/test/security/stage045_local_report_result_sensitivity_test.dart` — one S045-A02/A04 assertion. Same-store owner/member credential verification confirms exact owner report groups, generic member denial for a protected filter, exact authorized Extension Details summary aggregates, and a generic denied report action. It checks exception/UI text and diagnostics recent/exported/persisted sinks for sentinel absence. This source assertion is NOT_RUN and does not establish broader logging, clipboard, platform, or runtime coverage.
 
-S044's nine local report/navigation suites (26 authored cases), all **NOT_RUN**,
+S044's ten local report/navigation suites (28 authored cases), all **NOT_RUN**,
 are separately defined in:
 
 - `packages/ventio_native_client/test/security/stage044_local_report_permissions_test.dart`
@@ -138,6 +138,7 @@ are separately defined in:
 - `packages/ventio_native_client/test/security/stage044_local_report_edge_cases_test.dart`
 - `packages/ventio_native_client/test/security/stage044_local_report_filter_edge_test.dart`
 - `packages/ventio_native_client/test/security/stage044_local_report_999_boundary_test.dart`
+- `packages/ventio_native_client/test/security/stage044_local_report_bound_authorization_test.dart`
 - `packages/ventio_native_client/test/application_builder/stage044_local_report_availability_boundary_test.dart`
 - `packages/ventio_native_client/test/security/stage044_direct_navigation_permissions_test.dart`
 - `packages/ventio_native_client/test/security/stage044_navigation_report_role_matrix_test.dart`
@@ -169,6 +170,7 @@ gh workflow run windows-cloud-verification.yml --ref <immutable-reviewed-candida
 gh workflow run windows-cloud-verification.yml --ref <immutable-reviewed-candidate-ref> -f operation=test-file -f test_path=test/security/stage044_local_report_edge_cases_test.dart
 gh workflow run windows-cloud-verification.yml --ref <immutable-reviewed-candidate-ref> -f operation=test-file -f test_path=test/security/stage044_local_report_filter_edge_test.dart
 gh workflow run windows-cloud-verification.yml --ref <immutable-reviewed-candidate-ref> -f operation=test-file -f test_path=test/security/stage044_local_report_999_boundary_test.dart
+gh workflow run windows-cloud-verification.yml --ref <immutable-reviewed-candidate-ref> -f operation=test-file -f test_path=test/security/stage044_local_report_bound_authorization_test.dart
 gh workflow run windows-cloud-verification.yml --ref <immutable-reviewed-candidate-ref> -f operation=test-file -f test_path=test/application_builder/stage044_local_report_availability_boundary_test.dart
 gh workflow run windows-cloud-verification.yml --ref <immutable-reviewed-candidate-ref> -f operation=test-file -f test_path=test/security/stage044_direct_navigation_permissions_test.dart
 gh workflow run windows-cloud-verification.yml --ref <immutable-reviewed-candidate-ref> -f operation=test-file -f test_path=test/security/stage044_navigation_report_role_matrix_test.dart
