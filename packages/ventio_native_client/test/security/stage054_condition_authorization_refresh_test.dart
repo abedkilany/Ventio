@@ -492,4 +492,67 @@ void main() {
       }
     },
   );
+
+  test(
+    'S054 later malformed condition precedes missing required value',
+    () async {
+      final json = _docType();
+      (json['ui'] as Map<String, dynamic>)['formFieldConditions'] = [
+        {
+          'field': 'details',
+          'requiredWhen': {
+            'version': 1,
+            'op': 'eq',
+            'field': 'title',
+            'value': 'Visible case',
+          },
+        },
+        {
+          'field': 'title',
+          'enabledWhen': {
+            'version': 1,
+            'op': 'ne',
+            'field': 'status',
+            'value': 'approved',
+          },
+        },
+      ];
+      await policyDatabase.update(
+        'local_extension_doctypes',
+        {'metadata_json': canonicalJson(json)},
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: const [_module, 'Case'],
+      );
+
+      final malformed = await persistedValues();
+      malformed
+        ..remove('details')
+        ..['status'] = 23;
+      await policyDatabase.update(
+        'local_extension_records',
+        {'data_json': canonicalJson(malformed)},
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: const ['s054-condition-case-1', _module],
+      );
+
+      await expectLater(
+        service.updateRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 's054-condition-case-1',
+          scope: _scope,
+          expectedRevision: 1,
+          values: const {'details': ''},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'generic error code',
+            'LOCAL_CONDITION_UNAVAILABLE',
+          ),
+        ),
+      );
+      expect(await persistedValues(), malformed);
+    },
+  );
 }
