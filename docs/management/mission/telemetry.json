@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T13:36:26+02:00",
+  "updated_at": "2026-12-02T13:38:38+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "d119ba5a85351642ed01ba2609ae33944ec231a6",
@@ -3664,7 +3664,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T13:36:26+02:00",
+    "as_of": "2026-12-02T13:38:38+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "تنسيق مراجعة مصدر S048 واختبار تركيبه في BuilderStudio بعد دمج التنفيذ."
@@ -3705,15 +3705,27 @@
     "current_summary_ar": "تكامل خريطتي S050/S051 على المرشح. يعمل تنفيذ S049، مسح عقد مصدر S046، وتحديث خريطة S047 بالتوازي. 79 تعريف اختبار معروفة وكلها NOT_RUN.",
     "next_step_ar": "استلام مسح عقد S046 وخريطة S047 وتنفيذ S049، ثم متابعة المراحل التابعة؛ لا تشغيل تحقق.",
     "dashboard_sync": {
-      "status": "PROJECTOR_FAILED",
-      "report_commit": "d9fe3e015b201af6cdb29cf8181c5fe963ab8163",
-      "run_id": "46872378941",
-      "failed_step": "Reconcile report data only",
-      "logs": "HTTP 403 on prior retrievals",
-      "last_main_report_commit": "466c12b6f776b8e0a3cd98fd99f4c240b6ebebb1",
-      "last_main_updated_at": "2026-12-02T12:15:16+02:00",
+      "status": "AUTO_SUCCESS",
+      "report_commit": "748cc5704dc44cfb49d1e0d94a7be4b135fa58fc",
+      "run_id": "46873094639",
+      "workflow_job": "sync",
+      "conclusion": "success",
+      "main_commit": "1a1be4162b5c644c8394b583138b6acbf40a4464",
+      "main_changed_paths": [
+        "tools/progress/progress-data.json"
+      ],
+      "main_report_commit": "748cc5704dc44cfb49d1e0d94a7be4b135fa58fc",
+      "main_updated_at": "2026-12-02T13:36:26+02:00",
       "manual_main_write": false,
-      "dispatch": false
+      "dispatch": false,
+      "previous_failures": [
+        "46872378941",
+        "46872019594",
+        "46871416359",
+        "46871017291",
+        "46870729246"
+      ],
+      "historical_log_http_status": 403
     }
   },
   "stage_times": {
