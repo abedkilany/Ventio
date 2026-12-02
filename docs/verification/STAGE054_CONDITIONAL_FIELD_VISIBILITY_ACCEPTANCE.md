@@ -1,6 +1,6 @@
 # Stage 054 — Conditional field visibility acceptance map
 
-**Disposition:** source/test authoring only. S054 production implementation is absent on the assigned base. Eleven S054 test definitions have been authored; every assertion is **NOT_RUN** under D-005. No S054 implementation, verification, stage credit, or acceptance is claimed. **Repair base:** `38bfe8132c14eafff02babcb55693adea9e64ab2` / tree `1dedb7cd2b91081468209736f3cad1d5e96d8926`.
+**Disposition:** source/test authoring only. S054 production implementation is absent on the assigned base. Eleven S054 test definitions have been authored; every assertion is **NOT_RUN** under D-005. No S054 implementation, verification, stage credit, or acceptance is claimed. **Repair base:** `0e03bcff2c78fb32d49a585f45f30763b372a42a` / tree `c3aa917ea32868fadb09ee4f82144d029e7935eb`.
 
 ## Roadmap identity, prerequisites, and current boundary
 
@@ -35,7 +35,7 @@ All definitions below are authored test source only and **NOT_RUN**.
 | Test file | Definition | Source assertion |
 |---|---|---|
 | `packages/ventio_native_client/test/application_manager/stage054_conditional_visibility_test.dart` | `S054-DECL-01` | Parse and save the exact condition metadata, preserve S051 flat-field and section order, round-trip through `ExtensionBundle`, reject an invalid condition update atomically, close/reopen SQLite, and retain the metadata. |
-| Same | `S054-DECL-02` | Reject missing/extra keys, script-like extras, missing leaf operands, values on null operators, and mixed node versions. |
+| Same | `S054-DECL-02` | Reject missing/extra keys, script-like extras, missing leaf operands or node versions, values on null operators, unknown operators, empty groups, and mixed node versions. |
 | Same | `S054-DECL-03` | Accept type-matched `long_text`/decimal and valid `eq`/`ne` operands for date, datetime, boolean, integer, and enum dependencies; reject malformed or mismatched operands for both operators. |
 | Same | `S054-BOUND-01` | Accept depth 8 and 128 total nodes; reject depth 9 and 129 nodes. |
 | Same | `S054-REF-01` | Reject unknown/off-form targets, type mismatches, references, tables, child paths, calculated sources, duplicate targets, empty condition entries, self/cyclic dependencies, and conditional hiding of static-required fields. |
@@ -53,7 +53,7 @@ Both suites use disposable local SQLite workspaces and existing store/service co
 
 - S054 production work remains to implement typed metadata validation/serialization, Builder authoring if required by the final product scope, runtime reevaluation and stale-state handling, hidden-value preservation, and matching trusted create/update conditional-required validation.
 - Add Builder authoring and package/install coverage if the S054 implementation adds an authoring UI or changes bundle handling beyond the metadata round-trip source assertion above. Preserve S051’s six existing source definitions and legacy bundle behavior.
-- Review all eleven test definitions against the integrated implementation and update this trace to the exact integrated candidate. The member suite now compares distinct unreadable source/dependent sentinels; the schema suite covers both comparison operators across the remaining supported scalar types. These source assertions remain NOT_RUN. All S054 assertions, S013/S043/S051 prerequisite assertions, the S045 security gate, and required S020 Windows/post-S045 restore obligations remain open.
+- Review all eleven test definitions against the integrated implementation and update this trace to the exact integrated candidate. The member suite compares distinct unreadable source/dependent sentinels; the schema suite covers both comparison operators across the remaining supported scalar types; the grammar suite explicitly rejects an unknown operator, an empty group, and a node without `version`. These source assertions remain NOT_RUN. All S054 assertions, S013/S043/S051 prerequisite assertions, the S045 security gate, and required S020 Windows/post-S045 restore obligations remain open.
 - S020 still requires restored records/schema/packages/attachments and permissions, owner reauthentication, and preserved non-replayed Host-pending markers. Existing focused restore evidence does not complete Windows-specific replacement/rollback/startup checks or the post-S045 permission/pending-marker regression.
 
 No verification result, stage acceptance, or public non-owner exposure is claimed.

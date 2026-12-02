@@ -391,6 +391,26 @@ void main() {
       [
         _target(
           visibleWhen: {
+            'version': 1,
+            'op': 'xor',
+            'field': 'status',
+            'value': 'open',
+          },
+        ),
+      ],
+      [
+        _target(
+          visibleWhen: {'version': 1, 'op': 'and', 'children': []},
+        ),
+      ],
+      [
+        _target(
+          visibleWhen: {'op': 'eq', 'field': 'status', 'value': 'open'},
+        ),
+      ],
+      [
+        _target(
+          visibleWhen: {
             ..._group('or', [
               _leaf('eq', 'status', 'open'),
               _leaf('eq', 'status', 'closed'),
