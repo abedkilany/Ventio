@@ -25,6 +25,21 @@ const _scope = RecordScope(
   companyId: 'company-one',
   branchId: 'branch-one',
 );
+const _otherOrganizationScope = RecordScope(
+  organizationId: 'org-two',
+  companyId: 'company-one',
+  branchId: 'branch-one',
+);
+const _otherCompanyScope = RecordScope(
+  organizationId: 'org-one',
+  companyId: 'company-two',
+  branchId: 'branch-one',
+);
+const _otherBranchScope = RecordScope(
+  organizationId: 'org-one',
+  companyId: 'company-one',
+  branchId: 'branch-two',
+);
 
 Map<String, dynamic> _assetDocType() => {
   'name': 'Asset',
@@ -36,6 +51,13 @@ Map<String, dynamic> _assetDocType() => {
   'operations': ['read', 'create', 'update', 'delete'],
   'hierarchy': {'parentField': 'parentAsset', 'maxDepth': 4},
   'relationships': [
+    {
+      'id': 'cascadeAssets',
+      'name': 'Cascaded assets',
+      'targetDocType': 'Asset',
+      'cardinality': 'manyToMany',
+      'onDelete': 'cascade',
+    },
     {
       'id': 'relatedAssets',
       'name': 'Related assets',
@@ -75,6 +97,14 @@ Map<String, dynamic> _assetDocType() => {
       'labelKey': 'extension.com_example_s042_record_permissions.asset.amount',
     },
     {
+      'name': 'policyPayload',
+      'type': 'text',
+      'required': false,
+      'maxLength': 8192,
+      'label': 'Policy payload',
+      'labelKey': 'extension.com_example_s042_record_permissions.asset.policy_payload',
+    },
+    {
       'name': 'parentAsset',
       'type': 'reference',
       'referenceTo': 'Asset',
@@ -90,9 +120,9 @@ Map<String, dynamic> _assetDocType() => {
   },
 };
 
-Map<String, dynamic> _rowPredicate(String ownerKey) => {
+Map<String, dynamic> _rowPredicate(String ownerKey, {String field = 'ownerKey'}) => {
   'op': 'eq',
-  'field': 'ownerKey',
+  'field': field,
   'value': ownerKey,
 };
 
@@ -103,6 +133,70 @@ Map<String, dynamic> _sessionUserPredicate() => {
 };
 
 Map<String, dynamic> _truePredicate() => {'op': 'true'};
+
+Map<String, dynamic> _numberedAssetDocType() => {
+  'name': 'NumberedAsset',
+  'moduleId': _moduleId,
+  'schemaVersion': 1,
+  'kind': 'operational',
+  'label': 'Numbered asset',
+  'labelKey': 'extension.com_example_s042_record_permissions.numbered_asset.name',
+  'operations': ['read', 'create', 'update', 'delete'],
+  'naming': {
+    'seriesId': 'numbered-asset',
+    'field': 'documentNumber',
+    'prefix': 'S42-',
+    'padding': 4,
+    'resetPolicy': 'never',
+    'gapPolicy': 'preserve',
+    'scope': 'doctype',
+  },
+  'permissions': {
+    'read': 'extension.com_example_s042_record_permissions.numbered_asset.read',
+    'create': 'extension.com_example_s042_record_permissions.numbered_asset.create',
+    'update': 'extension.com_example_s042_record_permissions.numbered_asset.update',
+    'delete': 'extension.com_example_s042_record_permissions.numbered_asset.delete',
+  },
+  'fields': [
+    {
+      'name': 'name',
+      'type': 'text',
+      'required': true,
+      'maxLength': 120,
+      'label': 'Name',
+      'labelKey': 'extension.com_example_s042_record_permissions.numbered_asset.field.name',
+    },
+    {
+      'name': 'ownerKey',
+      'type': 'text',
+      'required': true,
+      'maxLength': 120,
+      'label': 'Owner key',
+      'labelKey': 'extension.com_example_s042_record_permissions.numbered_asset.field.owner',
+    },
+    {
+      'name': 'amount',
+      'type': 'integer',
+      'required': true,
+      'label': 'Amount',
+      'labelKey': 'extension.com_example_s042_record_permissions.numbered_asset.field.amount',
+    },
+    {
+      'name': 'documentNumber',
+      'type': 'text',
+      'required': false,
+      'readOnly': true,
+      'maxLength': 80,
+      'label': 'Document number',
+      'labelKey': 'extension.com_example_s042_record_permissions.numbered_asset.number',
+    },
+  ],
+  'ui': {
+    'listColumns': ['documentNumber', 'name'],
+    'formFields': ['name', 'ownerKey', 'amount'],
+    'detailFields': ['documentNumber', 'name', 'ownerKey', 'amount'],
+  },
+};
 
 void main() {
   setUpAll(sqfliteFfiInit);
@@ -135,11 +229,13 @@ void main() {
     LocalRoleSummary role,
     String operation,
     String effect,
-    Map<String, dynamic> predicate,
+    Map<String, dynamic> predicate, {
+    String docTypeName = 'Asset',
+  }
   ) => ownerPolicies.setPolicy(
     roleId: role.roleId,
     moduleId: _moduleId,
-    docTypeName: 'Asset',
+    docTypeName: docTypeName,
     operation: operation,
     effect: effect,
     predicate: predicate,
@@ -218,6 +314,7 @@ void main() {
         owner: 'member-a',
         amount: 10,
         parent: null,
+        scope: _scope,
       ),
       (
         id: 'asset-a-2',
@@ -225,6 +322,7 @@ void main() {
         owner: 'member-a',
         amount: 30,
         parent: 'asset-a-1',
+        scope: _scope,
       ),
       (
         id: 'asset-b-1',
@@ -232,6 +330,7 @@ void main() {
         owner: 'member-b',
         amount: 20,
         parent: null,
+        scope: _scope,
       ),
       (
         id: 'asset-b-child',
@@ -239,13 +338,38 @@ void main() {
         owner: 'member-b',
         amount: 40,
         parent: 'asset-a-1',
+        scope: _scope,
+      ),
+      (
+        id: 'asset-a-other-org',
+        name: 'Other organization A',
+        owner: 'member-a',
+        amount: 50,
+        parent: null,
+        scope: _otherOrganizationScope,
+      ),
+      (
+        id: 'asset-a-other-company',
+        name: 'Other company A',
+        owner: 'member-a',
+        amount: 60,
+        parent: null,
+        scope: _otherCompanyScope,
+      ),
+      (
+        id: 'asset-a-other-branch',
+        name: 'Other branch A',
+        owner: 'member-a',
+        amount: 70,
+        parent: null,
+        scope: _otherBranchScope,
       ),
     ]) {
       await seed.createRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
         recordId: record.id,
-        scope: _scope,
+        scope: record.scope,
         values: {
           'name': record.name,
           'ownerKey': record.owner,
@@ -254,6 +378,7 @@ void main() {
         },
       );
     }
+    await seed.saveDocType(_numberedAssetDocType());
     await seed.close();
 
     database = await databaseFactoryFfiNoIsolate.openDatabase(
@@ -335,6 +460,39 @@ void main() {
       isNull,
       reason: 'A direct-ID probe must not reveal another role’s row.',
     );
+    final missing = await memberA.records.getRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'asset-does-not-exist',
+      scope: _scope,
+    );
+    expect(missing, isNull, reason: 'Hidden and absent direct IDs have the same result.');
+
+    for (final outsideScope in [
+      ('asset-a-other-org', _otherOrganizationScope),
+      ('asset-a-other-company', _otherCompanyScope),
+      ('asset-a-other-branch', _otherBranchScope),
+    ]) {
+      expect(
+        await memberA.records.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: outsideScope.$1,
+          scope: _scope,
+        ),
+        isNull,
+        reason: 'A row-policy ALLOW must not broaden the organization/company/branch RecordScope.',
+      );
+      expect(
+        (await memberA.records.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: outsideScope.$1,
+          scope: outsideScope.$2,
+        ))?.recordId,
+        outsideScope.$1,
+      );
+    }
     expect(
       await memberA.records.hasActiveLocalRecordForAttachments(
         moduleId: _moduleId,
@@ -343,14 +501,22 @@ void main() {
       ),
       isTrue,
     );
-    await expectLater(
-      memberA.records.hasActiveLocalRecordForAttachments(
+    expect(
+      await memberA.records.hasActiveLocalRecordForAttachments(
         moduleId: _moduleId,
         docTypeName: 'Asset',
         recordId: 'asset-b-1',
       ),
-      throwsA(isA<ExtensionStoreException>()),
-      reason: 'Attachment existence must not disclose a row from another role.',
+      isFalse,
+    );
+    expect(
+      await memberA.records.hasActiveLocalRecordForAttachments(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-does-not-exist',
+      ),
+      isFalse,
+      reason: 'Hidden and absent attachment IDs have the same result.',
     );
 
     final rows = await memberA.records.listRecords(
@@ -382,8 +548,30 @@ void main() {
       )).map((record) => record.recordId),
       ['asset-a-2'],
     );
-    expect(await memberA.records.countRecords(_moduleId), 2);
+    expect(await memberA.records.countRecords(_moduleId), 5);
     expect(await memberB.records.countRecords(_moduleId), 2);
+    final legacyS041Fixture = _MemberAccess(
+      transactions,
+      memberAIdentity,
+      clock,
+      enforceLocalIdentity: false,
+      includeRowPolicy: false,
+    );
+    expect(
+      (await legacyS041Fixture.records.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-b-1',
+        scope: _scope,
+      ))?.recordId,
+      'asset-b-1',
+      reason: 'The explicit legacy S041 fixture omits S042 only when identity enforcement is disabled.',
+    );
+    expect(
+      (await memberA.records.listUnqueuedRecords(scope: _scope))
+          .map((record) => record.recordId),
+      ['asset-a-1', 'asset-a-2'],
+    );
     expect(
       (await memberA.records.listHierarchyParentCandidates(
         moduleId: _moduleId,
@@ -403,7 +591,7 @@ void main() {
       )).map((record) => record.recordId),
       ['asset-a-2'],
     );
-    expect(await rawRecordCount(), 4, reason: 'Authorization must not delete hidden rows.');
+    expect(await rawRecordCount(), 7, reason: 'Authorization must not delete hidden rows.');
   });
 
   test('S042-WRITE01 create checks proposed values and update checks old and new rows atomically', () async {
@@ -411,6 +599,43 @@ void main() {
     await allowOperation(memberARole, 'update');
     await setPolicy(memberARole, 'create', 'ALLOW', _sessionUserPredicate());
     await setPolicy(memberARole, 'update', 'ALLOW', _rowPredicate('member-a'));
+
+    await setPolicy(
+      memberARole,
+      'create',
+      'ALLOW',
+      _rowPredicate('member-a'),
+      docTypeName: 'NumberedAsset',
+    );
+    final counterRowsBefore = await database.query(
+      'local_numbering_counters',
+      where: 'module_id = ? AND doctype_name = ?',
+      whereArgs: [_moduleId, 'NumberedAsset'],
+    );
+    await expectLater(
+      memberA.records.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'NumberedAsset',
+        recordId: 'number-denied-by-row-policy',
+        scope: _scope,
+        values: {
+          'name': 'Denied numbered record',
+          'ownerKey': 'member-b',
+          'amount': 1,
+        },
+      ),
+      throwsA(isA<ExtensionStoreException>()),
+    );
+    expect(
+      await database.query(
+        'local_numbering_counters',
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: [_moduleId, 'NumberedAsset'],
+      ),
+      counterRowsBefore,
+      reason: 'A row denial rolls back numbering allocation in the same transaction.',
+    );
+    expect(await row('number-denied-by-row-policy'), isEmpty);
 
     await memberA.records.createRecord(
       moduleId: _moduleId,
@@ -481,6 +706,60 @@ void main() {
       memberA.records.updateRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
+        recordId: 'asset-b-1',
+        scope: _scope,
+        expectedRevision: 1,
+        values: {'name': 'Hidden update', 'ownerKey': 'member-b', 'amount': 20},
+      ),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_RECORD_PERMISSION_DENIED',
+        ),
+      ),
+    );
+    await expectLater(
+      memberA.records.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-does-not-exist',
+        scope: _scope,
+        expectedRevision: 1,
+        values: {'name': 'Missing update', 'ownerKey': 'member-a', 'amount': 20},
+      ),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_RECORD_PERMISSION_DENIED',
+        ),
+      ),
+      reason: 'Hidden and missing update IDs have the same denial code.',
+    );
+    await expectLater(
+      memberA.records.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-a-other-org',
+        scope: _scope,
+        expectedRevision: 1,
+        values: {'name': 'Out of scope update', 'ownerKey': 'member-a', 'amount': 20},
+      ),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_RECORD_PERMISSION_DENIED',
+        ),
+      ),
+      reason: 'An ALLOW in another organization cannot bypass RecordScope.',
+    );
+
+    await expectLater(
+      memberA.records.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
         recordId: 'asset-a-1',
         scope: _scope,
         expectedRevision: 1,
@@ -513,7 +792,7 @@ void main() {
       throwsA(isA<ExtensionStoreException>()),
     );
     expect((await row('asset-b-1')).single['is_deleted'], 0);
-    expect(await rawRecordCount(), 4);
+    expect(await rawRecordCount(), 7);
 
     await memberA.deletion.deleteLocalRecord(
       moduleId: _moduleId,
@@ -522,7 +801,7 @@ void main() {
       scope: _scope,
     );
     expect((await row('asset-a-2')).single['is_deleted'], 1);
-    expect(await rawRecordCount(), 4);
+    expect(await rawRecordCount(), 7);
   });
 
   test('S042-REL01 both relationship endpoints and reference targets require row access', () async {
@@ -532,8 +811,18 @@ void main() {
     await setPolicy(memberARole, 'read', 'ALLOW', _rowPredicate('member-a'));
     await setPolicy(memberARole, 'create', 'ALLOW', _rowPredicate('member-a'));
     await setPolicy(memberARole, 'update', 'ALLOW', _rowPredicate('member-a'));
+    await allowOperation(memberARole, 'delete');
+    await setPolicy(memberARole, 'delete', 'ALLOW', _rowPredicate('member-a'));
 
     final ownerAccess = _MemberAccess(transactions, ownerIdentity, clock);
+    await ownerAccess.relationships.addRelationshipLink(
+      moduleId: _moduleId,
+      sourceDocType: 'Asset',
+      relationshipId: 'cascadeAssets',
+      sourceRecordId: 'asset-a-1',
+      targetRecordId: 'asset-a-2',
+      scope: _scope,
+    );
     await ownerAccess.relationships.addRelationshipLink(
       moduleId: _moduleId,
       sourceDocType: 'Asset',
@@ -564,7 +853,7 @@ void main() {
 
     final linksBeforeDenied = await database.query(
       'local_relationship_links',
-      columns: const ['source_record_id', 'target_record_id'],
+      columns: const ['relationship_id', 'source_record_id', 'target_record_id'],
       where: 'module_id = ?',
       whereArgs: [_moduleId],
     );
@@ -578,6 +867,18 @@ void main() {
         scope: _scope,
       ),
       throwsA(isA<ExtensionStoreException>()),
+    );
+    await expectLater(
+      memberA.relationships.removeRelationshipLink(
+        moduleId: _moduleId,
+        sourceDocType: 'Asset',
+        relationshipId: 'relatedAssets',
+        sourceRecordId: 'asset-a-1',
+        targetRecordId: 'asset-b-1',
+        scope: _scope,
+      ),
+      throwsA(isA<ExtensionStoreException>()),
+      reason: 'A member cannot remove an edge whose target row is outside its update scope.',
     );
     await expectLater(
       memberA.relationships.addRelationshipLink(
@@ -602,11 +903,59 @@ void main() {
     );
     final linksAfterDenied = await database.query(
       'local_relationship_links',
-      columns: const ['source_record_id', 'target_record_id'],
+      columns: const ['relationship_id', 'source_record_id', 'target_record_id'],
       where: 'module_id = ?',
       whereArgs: [_moduleId],
     );
     expect(linksAfterDenied, linksBeforeDenied);
+
+    await expectLater(
+      memberA.deletion.deleteLocalRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-b-1',
+        scope: _scope,
+      ),
+      throwsA(isA<ExtensionStoreException>()),
+      reason: 'A linked row denial must happen before delete cascade or restrict side effects.',
+    );
+    expect((await row('asset-b-1')).single['is_deleted'], 0);
+    expect(
+      await database.query(
+        'local_relationship_links',
+        columns: const ['relationship_id', 'source_record_id', 'target_record_id'],
+        where: 'module_id = ?',
+        whereArgs: [_moduleId],
+      ),
+      linksBeforeDenied,
+    );
+
+    await expectLater(
+      memberA.deletion.deleteLocalRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-a-2',
+        scope: _scope,
+      ),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'RELATIONSHIP_IN_USE',
+        ),
+      ),
+      reason: 'A restrictive link rolls back the earlier cascade-edge deletion in the same transaction.',
+    );
+    expect((await row('asset-a-2')).single['is_deleted'], 0);
+    expect(
+      await database.query(
+        'local_relationship_links',
+        columns: const ['relationship_id', 'source_record_id', 'target_record_id'],
+        where: 'module_id = ?',
+        whereArgs: [_moduleId],
+      ),
+      linksBeforeDenied,
+    );
 
     await expectLater(
       memberA.records.createRecord(
@@ -686,12 +1035,91 @@ void main() {
     );
   });
 
+  test('S042-XSTORE01 live policy changes from a second store affect the next member operation', () async {
+    await allowOperation(memberARole, 'read');
+    await setPolicy(memberARole, 'read', 'ALLOW', _rowPredicate('member-a'));
+    final secondDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    final secondTransactions = LocalStoreTransactionCoordinator(
+      secondDatabase,
+      databasePath,
+    );
+    final secondOwnerIdentity = LocalIdentityRepository(
+      transactions: secondTransactions,
+      enforceIdentity: true,
+      clock: clock,
+    );
+    await secondOwnerIdentity.authenticateLocalOwner(
+      username: 'workspace-owner',
+      password: _ownerPassword,
+    );
+    final secondOwnerSchema = LocalSchemaRepository(
+      transactions: secondTransactions,
+      identity: secondOwnerIdentity,
+    );
+    final secondOwnerPolicies = LocalRecordPermissionsRepository(
+      transactions: secondTransactions,
+      identity: secondOwnerIdentity,
+      schema: secondOwnerSchema,
+    );
+    try {
+      expect(
+        (await memberA.records.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'asset-a-1',
+          scope: _scope,
+        ))?.recordId,
+        'asset-a-1',
+      );
+      await secondOwnerPolicies.removePolicy(
+        roleId: memberARole.roleId,
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        operation: 'read',
+      );
+      expect(
+        await memberA.records.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'asset-a-1',
+          scope: _scope,
+        ),
+        isNull,
+        reason: 'An already-open member store observes policy revocation from the other store.',
+      );
+      await secondOwnerPolicies.setPolicy(
+        roleId: memberARole.roleId,
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        operation: 'read',
+        effect: 'ALLOW',
+        predicate: _rowPredicate('member-a'),
+      );
+      expect(
+        (await memberA.records.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'asset-a-1',
+          scope: _scope,
+        ))?.recordId,
+        'asset-a-1',
+        reason: 'An already-open member store observes a subsequent grant from the other store.',
+      );
+    } finally {
+      secondOwnerIdentity.signOutLocalOwner();
+      await secondTransactions.close();
+    }
+  });
+
   test('S042-POLICY01 owner-only mutation, malformed policy denial and bounded AST validation', () async {
     await allowOperation(memberARole, 'read');
     await setPolicy(memberARole, 'read', 'ALLOW', _rowPredicate('member-a'));
 
     await expectLater(
-      memberA.permissions.setPolicy(
+      memberA.rowPermissions!.setPolicy(
         roleId: memberARole.roleId,
         moduleId: _moduleId,
         docTypeName: 'Asset',
@@ -740,13 +1168,18 @@ void main() {
       LocalRecordPermissionsRepository.maxStringLiteralUtf8Bytes,
       'x',
     ).join();
-    await setPolicy(memberARole, 'read', 'ALLOW', _rowPredicate(maxLiteral));
+    await setPolicy(
+      memberARole,
+      'read',
+      'ALLOW',
+      _rowPredicate(maxLiteral, field: 'policyPayload'),
+    );
     await expectLater(
       setPolicy(
         memberARole,
         'read',
         'ALLOW',
-        _rowPredicate('${maxLiteral}x'),
+        _rowPredicate('${maxLiteral}x', field: 'policyPayload'),
       ),
       throwsA(isA<ExtensionStoreException>()),
     );
@@ -867,15 +1300,15 @@ void main() {
       where: 'role_id = ? AND module_id = ? AND doctype_name = ? AND operation = ?',
       whereArgs: [memberARole.roleId, _moduleId, 'Asset', 'read'],
     );
-    await expectLater(
-      memberA.records.getRecord(
+    expect(
+      await memberA.records.getRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
         recordId: 'asset-a-1',
         scope: _scope,
       ),
-      throwsA(isA<ExtensionStoreException>()),
-      reason: 'Unknown stored policy versions must fail closed.',
+      isNull,
+      reason: 'Unknown stored policy versions must have the same unavailable result as a hidden or absent row.',
     );
     await database.update(
       'local_record_policies',
@@ -883,15 +1316,15 @@ void main() {
       where: 'role_id = ? AND module_id = ? AND doctype_name = ? AND operation = ?',
       whereArgs: [memberARole.roleId, _moduleId, 'Asset', 'read'],
     );
-    await expectLater(
-      memberA.records.getRecord(
+    expect(
+      await memberA.records.getRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
         recordId: 'asset-a-1',
         scope: _scope,
       ),
-      throwsA(isA<ExtensionStoreException>()),
-      reason: 'Malformed stored JSON must fail closed.',
+      isNull,
+      reason: 'Malformed stored JSON must not distinguish an existing hidden row.',
     );
   });
 
@@ -951,7 +1384,7 @@ void main() {
     expect(afterOwnerAttempt.single['authority_state'], before.single['authority_state']);
     expect(afterOwnerAttempt.single['pending_command_id'], before.single['pending_command_id']);
     expect(afterOwnerAttempt.single['data_json'], before.single['data_json']);
-    expect(await rawRecordCount(), 4);
+    expect(await rawRecordCount(), 7);
   });
 
   test('S042-MIG01 v28 reopen creates policy storage without changing user_version and keeps default deny', () async {
@@ -1088,7 +1521,7 @@ Map<String, dynamic> _predicateAtSerializedLimit(int bytes) {
   );
   final predicate = <String, dynamic>{
     'op': 'in',
-    'field': 'ownerKey',
+    'field': 'policyPayload',
     'value': [...values, ''],
   };
   final document = <String, dynamic>{
@@ -1109,17 +1542,22 @@ final class _MemberAccess {
   _MemberAccess(
     LocalStoreTransactionCoordinator transactions,
     LocalIdentityRepository identity,
-    DateTime Function() clock,
-  ) {
+    DateTime Function() clock, {
+    bool enforceLocalIdentity = true,
+    bool includeRowPolicy = true,
+  }) {
     final schema = LocalSchemaRepository(
       transactions: transactions,
       identity: identity,
     );
-    permissions = LocalRecordPermissionsRepository(
-      transactions: transactions,
-      identity: identity,
-      schema: schema,
-    );
+    final permissions = includeRowPolicy
+        ? LocalRecordPermissionsRepository(
+            transactions: transactions,
+            identity: identity,
+            schema: schema,
+          )
+        : null;
+    rowPermissions = permissions;
     final numbering = LocalNumberingRepository(
       transactions: transactions,
       identity: identity,
@@ -1132,7 +1570,7 @@ final class _MemberAccess {
       identityIds: identity,
       schema: schema,
       permissions: permissions,
-      enforceLocalIdentity: true,
+      enforceLocalIdentity: enforceLocalIdentity,
       numbering: numbering,
       clock: clock,
     );
@@ -1155,7 +1593,7 @@ final class _MemberAccess {
     );
   }
 
-  late final LocalRecordPermissionsRepository permissions;
+  late final LocalRecordPermissionsRepository? rowPermissions;
   late final LocalRecordRepository records;
   late final LocalRelationshipRepository relationships;
   late final LocalRecordDeletionRepository deletion;
