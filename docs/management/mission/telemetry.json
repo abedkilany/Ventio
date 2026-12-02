@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T14:08:19+02:00",
+  "updated_at": "2026-12-02T14:22:11+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "b861e648b172293afe41f0f047194b63533924aa",
@@ -9,14 +9,14 @@
   },
   "coverage": {
     "task_ledger": "partial",
-    "task_count_known": 119,
+    "task_count_known": 120,
     "task_total": null,
     "source_inventory": "partial",
     "known_executable_cases": 92,
     "source_inventory_total": null,
-    "case_results": "No current-candidate case-level results. 92 known executable definitions (S041 10, S042 9, S043 14, S044 26, S045 8, S048 16, S049 9) are integrated and remain NOT_RUN under D-005; full 20-stage inventory remains incomplete.",
+    "case_results": "No current-candidate case-level results. 92 known executable definitions (S041 10, S042 9, S043 14, S044 26, S045 8, S048 16, S049 9) are integrated and remain NOT_RUN under D-005. Six S046 cases are worker-delivered but pending review/integration and excluded from the integrated inventory; full 20-stage inventory remains incomplete.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
-    "task_attempts_known": 124
+    "task_attempts_known": 125
   },
   "tasks": [
     {
@@ -2934,13 +2934,14 @@
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE under L-021; local filter/sort choices will use current S043 read policy, with one focused widget assertion.",
+      "disposition": "ACTIVE under L-021 clarification; obtains current S043-readable field names through the S046-owned internal bridge; authors denied/allowed-choice assertion; no checks.",
       "blockers": [],
       "branch": "worker/vads-wave-01-s049-local-field-choice-repair",
       "worktree": "/workspace/vads-wave-01-s049-local-field-choice-repair",
       "base_tree": "a35faef7afef0be39e4c75bf4cdadead97044418",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/application_builder/doctype_builder_page.dart",
+        "packages/ventio_native_client/lib/src/platform/local_application_service.dart",
         "packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_page_test.dart"
       ],
       "evidence_refs": []
@@ -2959,7 +2960,7 @@
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE under frozen L-020, implementation-only on the nine disjoint production/schema paths confirmed in WORKER_REPORT.",
+      "disposition": "ACTIVE under L-020. Also owns the narrow L-021 internal readable-field-choice bridge in local_extension_store.dart; helper returns only current S043 read-policy fields, root-unexported.",
       "blockers": [],
       "branch": "worker/vads-wave-01-s046-audit-implementation",
       "worktree": "/workspace/vads-wave-01-s046-audit-implementation",
@@ -2984,6 +2985,35 @@
       "agent_id": "/root/s044_report_tests",
       "assignment_at": null,
       "start_at": null,
+      "delivery_at": "2026-12-02T14:17:40+02:00",
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "Worker-delivered commits ce48c64 and c54a295; six source cases including 10,000-count retention. Review/integration pending; all NOT_RUN and excluded from candidate inventory.",
+      "blockers": [
+        "Coordinator review and integration pending."
+      ],
+      "branch": "worker/vads-wave-01-l020-s046-audit-test-source",
+      "worktree": "/workspace/vads-wave-01-l020-s046-audit-test-source",
+      "base_tree": "a35faef7afef0be39e4c75bf4cdadead97044418",
+      "owned_paths": [
+        "packages/ventio_native_client/test/audit/local_audit_trail_test.dart"
+      ],
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/ce48c64cb8924441bb49ca431b23ea1050c7300b",
+        "https://github.com/abedkilany/Ventio/commit/c54a29552d9ba391f0c19ae245823bb49d30b33a"
+      ]
+    },
+    {
+      "task_id": "W01-S047-MAP-CURRENT-REFRESH",
+      "attempt": 1,
+      "stage_id": "047",
+      "agent_id": "/root/s044_report_tests",
+      "assignment_at": "2026-12-02T14:22:11+02:00",
+      "start_at": "2026-12-02T14:22:11+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
@@ -2991,13 +3021,13 @@
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE under frozen L-020; test-only new `test/audit/local_audit_trail_test.dart` against real store-composed internal service and production mutation paths.",
+      "disposition": "ACTIVE; refresh only the S047 acceptance map to current candidate and L-017/L-020/L-021 facts; pending S046 test source is noted as unintegrated.",
       "blockers": [],
-      "branch": "worker/vads-wave-01-l020-s046-audit-test-source",
-      "worktree": "/workspace/vads-wave-01-l020-s046-audit-test-source",
+      "branch": "worker/vads-wave-01-l017-s047-current-map-refresh",
+      "worktree": "/workspace/vads-wave-01-l017-s047-current-map-refresh",
       "base_tree": "a35faef7afef0be39e4c75bf4cdadead97044418",
       "owned_paths": [
-        "packages/ventio_native_client/test/audit/local_audit_trail_test.dart"
+        "docs/verification/STAGE047_RECORD_REVISION_HISTORY_ACCEPTANCE.md"
       ],
       "evidence_refs": []
     }
@@ -3006,7 +3036,7 @@
     "complete": false,
     "known_subtotal": 92,
     "total": null,
-    "coverage_note": "92 distinct known executable definitions: S041 10, S042 9, S043 14, S044 26, S045 8, S048 16, S049 9. Full 20-stage source inventory remains incomplete; total unknown; every integrated definition is NOT_RUN under D-005.",
+    "coverage_note": "92 distinct known executable definitions integrated: S041 10, S042 9, S043 14, S044 26, S045 8, S048 16, S049 9. Six S046 test cases are worker-delivered on a separate branch and pending review/integration, therefore excluded from this candidate count. Full 20-stage source inventory remains incomplete; all integrated definitions are NOT_RUN under D-005.",
     "cases": [
       {
         "key": "packages/ventio_native_client/test/identity/local_operation_boundary_test.dart::CRUD service boundaries deny missing grants before side effects",
@@ -4194,10 +4224,18 @@
       "pages_build_id": null,
       "pages_status": "building",
       "pages_updated_at": "2026-12-02T03:08:23Z"
+    },
+    {
+      "report_commit_pending": true,
+      "at": "2026-12-02T14:22:11+02:00",
+      "status": "AWAITING_AUTOMATIC_PROJECTOR",
+      "manual_main_write": false,
+      "dispatch": false,
+      "note": "Report checkpoint push requests automatic projection under D-011; record exact run and main JSON commit after read-only confirmation."
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T14:08:19+02:00",
+    "as_of": "2026-12-02T14:22:11+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "متابعة إصلاح قائمة S049 وتنفيذ عقد تدقيق S046 وكتابة اختباره بالتوازي، مع بقاء جميع نتائج التحقق مؤجلة."
@@ -4209,7 +4247,7 @@
         "status": "ACTIVE",
         "stage": "049",
         "task_id": "W01-S049-LOCAL-FIELD-CHOICE-REPAIR",
-        "task_ar": "إخفاء خيارات الفرز والتصفية المحلية التي يمنعها إذن الحقل الحي في S043.",
+        "task_ar": "إصلاح خيارات حقول قائمة S049 وفق سياسة القراءة الحية في S043.",
         "started_at": "2026-12-02T14:06:18+02:00"
       },
       {
@@ -4218,25 +4256,25 @@
         "status": "ACTIVE",
         "stage": "046",
         "task_id": "W01-S046-AUDIT-IMPLEMENTATION",
-        "task_ar": "تنفيذ سجل التدقيق المحلي وفق عقد L-020 وتكامل أحداث العمليات الذرية.",
+        "task_ar": "تنفيذ سجل S046 وجسر داخلي ضيق لخيارات S049 وفق عقود L-020 وL-021.",
         "started_at": "2026-12-02T13:55:00+02:00"
       },
       {
         "slot": 3,
         "id": "/root/s044_report_tests",
         "status": "ACTIVE",
-        "stage": "046",
-        "task_id": "W01-S046-AUDIT-TEST-SOURCE",
-        "task_ar": "كتابة اختبارات مصدرية مستقلة لسجل التدقيق والاستعادة ضمن عقد L-020.",
-        "started_at": null
+        "stage": "047",
+        "task_id": "W01-S047-MAP-CURRENT-REFRESH",
+        "task_ar": "تحديث خريطة قبول S047 فقط على المرشح المدمج الحالي.",
+        "started_at": "2026-12-02T14:22:11+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب للمالك؛ يستمر التنفيذ تحت L-017 وL-020 وL-021 مع حظر D-005."
     },
-    "current_summary_ar": "أُغلق عائق S043 على المصدر، ودُمج إصلاح S044 وتغطية S045 وS049؛ 92 تعريفاً معروفة مدمجة وكلها NOT_RUN. يعمل ثلاثة مطورين على S049 وS046.",
-    "next_step_ar": "استكمال إصلاح خيارات S049 وتنفيذ/اختبار S046، ثم مواصلة الترتيب المعتمد لبقية المراحل دون تشغيل تحقق.",
+    "current_summary_ar": "أُغلق عائق تسليم S043 وفق L-017؛ 92 تعريفاً مدمجاً ما زالت NOT_RUN. سُلّمت ستة اختبارات مصدرية لـS046 تنتظر المراجعة والدمج. يعمل ثلاثة مطورين على S049 وS046 وخريطة S047؛ D-005 يمنع تشغيل التحقق.",
+    "next_step_ar": "استكمال إصلاح خيارات S049 وتنفيذ واختبارات S046، تحديث خريطة S047، ثم مواصلة المراحل المستقلة في الموجة دون تشغيل التحقق.",
     "dashboard_sync": {
       "status": "AUTO_SUCCESS",
       "report_commit": "748cc5704dc44cfb49d1e0d94a7be4b135fa58fc",

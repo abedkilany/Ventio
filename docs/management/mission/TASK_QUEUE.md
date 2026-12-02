@@ -914,3 +914,19 @@ L-020 and its amendments freeze S046 event/target/action catalog, typed event fi
 **D-005 incident:** while refreshing the S044 trace, `/root/s044_report_tests` accidentally ran `git diff --check`; no output or exit was reported. It is not evidence or a pass. This additional incident is retained alongside earlier incidents. No tests, analyzers, formatters, builds or GitHub Actions ran.
 
 D-011 remains acknowledged. This report/telemetry commit will trigger the approved automatic projector; no manual main write or dashboard dispatch is made. Last confirmed projector success was run `46873094639`, report `748cc5704dc44cfb49d1e0d94a7be4b135fa58fc`, main data commit `1a1be4162b5c644c8394b583138b6acbf40a4464`.
+
+
+## L-017 continuation and S046/S049/S047 checkpoint — 2026-12-02T14:22:11+02:00
+
+| Item | Current status | Evidence / next action |
+|---|---|---|
+| S043 | IMPLEMENTATION_DELIVERED / TEST_PENDING | L-017 source blocker closed; 14 definitions NOT_RUN at b861e64. No public non-owner exposure or runtime acceptance. |
+| S046 | IMPLEMENTING / six test cases delivered, review pending | L-020 production implementation active; test source `c54a295` adds the 10,000-event count-retention case. Six cases are NOT_RUN and excluded from the integrated inventory until reviewed and integrated. |
+| S047 | MAP_REFRESH_ACTIVE | `/root/s044_report_tests` refreshes only `STAGE047_RECORD_REVISION_HISTORY_ACCEPTANCE.md` against b861e64, with S046 delivery explicitly pending integration. |
+| S049 | IMPLEMENTATION_DELIVERED / L-021 repair active | Current S043 read policy drives local filter/sort choices through the internal bridge; S049 owns only page/service/test paths. Trusted repository checks remain authoritative. |
+
+L-021 clarification: internal bridge `LocalExtensionStoreInternalFieldChoices.readableLocalFieldNames({required String moduleId, required String docTypeName}) -> Future<Set<String>>` returns only currently readable fields under the store-owned current identity, re-evaluated on each call and fail-closed. It is hidden from the root package export and does not alter Host choices, add permissions/persistence, or replace query authorization. S046 owns implementation in `local_extension_store.dart`; S049 consumes through `local_application_service.dart` and its page/test paths.
+
+L-020 implementation clarification: exact fixed audit table columns are recorded in DECISION_LOG; no workspace/owner column or foreign key. Owner read is newest-first with exclusive cursor and clamped limit 1..10,000. The S046 count test uses fixture-only SQL to seed rows and one real mutation; it does not call the internal writer directly.
+
+Three active Luna High developers plus coordinator, no shared file ownership: `/root/s045_security_integration` W01-S049-LOCAL-FIELD-CHOICE-REPAIR; `/root/s044_report_implementation` W01-S046-AUDIT-IMPLEMENTATION plus the L-021 bridge; `/root/s044_report_tests` W01-S047-MAP-CURRENT-REFRESH. Exact refs, paths, effective-model caveat and NOT_RUN status are in telemetry. D-005 forbids all verification execution; no checks/tests/builds/Actions ran.
