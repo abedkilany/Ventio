@@ -1,6 +1,5 @@
 import '../../application_manager/local_extension_store.dart';
 import '../../audit/local_audit_event_repository.dart';
-import '../../local_data/local_store_contracts.dart';
 
 /// Internal owner-only read boundary for the local S046 audit trail.
 ///
