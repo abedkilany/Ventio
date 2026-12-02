@@ -319,6 +319,26 @@ void main() {
       )),
     );
     await expectLater(
+      records.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+      ),
+      throwsA(isA<ExtensionStoreException>().having(
+        (error) => error.code,
+        'code',
+        'LOCAL_PERMISSION_DENIED',
+      )),
+    );
+    await expectLater(
+      records.countRecords(_moduleId),
+      throwsA(isA<ExtensionStoreException>().having(
+        (error) => error.code,
+        'code',
+        'LOCAL_PERMISSION_DENIED',
+      )),
+    );
+    await expectLater(
       records.createRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
@@ -366,16 +386,51 @@ void main() {
       scope: _scope,
     );
     expect(readable?.values['name'], 'Original');
+    expect(
+      await records.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+      ),
+      hasLength(initialCount),
+    );
+    expect(await records.countRecords(_moduleId), initialCount);
 
     await allow('platform.records.create');
     await records.createRecord(
       moduleId: _moduleId,
       docTypeName: 'Asset',
-      recordId: 'record-two',
+      recordId: 'record-created-by-grant',
       scope: _scope,
       values: const {'name': 'Created by grant'},
     );
     expect(await recordCount(), initialCount + 1);
+
+    await deny('platform.records.create');
+    await expectLater(
+      records.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'record-created-denied',
+        scope: _scope,
+        values: const {'name': 'DENY must override ALLOW'},
+      ),
+      throwsA(isA<ExtensionStoreException>().having(
+        (error) => error.code,
+        'code',
+        'LOCAL_PERMISSION_DENIED',
+      )),
+    );
+    expect(await recordCount(), initialCount + 1);
+    expect(
+      await database.query(
+        'local_extension_records',
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: ['record-created-denied', _moduleId],
+      ),
+      isEmpty,
+    );
+    await remove(denyRole.roleId, 'platform.records.create');
 
     await allow('platform.records.update');
     final updated = await records.updateRecord(
@@ -387,6 +442,33 @@ void main() {
       values: const {'name': 'Updated by grant'},
     );
     expect(updated.values['name'], 'Updated by grant');
+
+    await deny('platform.records.update');
+    await expectLater(
+      records.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'record-one',
+        scope: _scope,
+        expectedRevision: 2,
+        values: const {'name': 'DENY must preserve the granted update'},
+      ),
+      throwsA(isA<ExtensionStoreException>().having(
+        (error) => error.code,
+        'code',
+        'LOCAL_PERMISSION_DENIED',
+      )),
+    );
+    final afterDeniedUpdate = await database.query(
+      'local_extension_records',
+      columns: const ['data_json', 'revision'],
+      where: 'record_id = ? AND module_id = ?',
+      whereArgs: ['record-one', _moduleId],
+      limit: 1,
+    );
+    expect(afterDeniedUpdate.single['revision'], 2);
+    expect(afterDeniedUpdate.single['data_json'], contains('Updated by grant'));
+    await remove(denyRole.roleId, 'platform.records.update');
 
     await deny('platform.records.read');
     await expectLater(
@@ -412,6 +494,94 @@ void main() {
         scope: _scope,
       ),
       throwsA(isA<ExtensionStoreException>()),
+    );
+  });
+
+  test('owner session retains the complete direct repository CRUD matrix', () async {
+    final ownerSchema = LocalSchemaRepository(
+      transactions: transactions,
+      identity: ownerIdentity,
+    );
+    final ownerNumbering = LocalNumberingRepository(
+      transactions: transactions,
+      identity: ownerIdentity,
+      schema: ownerSchema,
+      clock: clock,
+    );
+    final ownerRecords = LocalRecordRepository(
+      transactions: transactions,
+      identity: ownerIdentity,
+      identityIds: ownerIdentity,
+      schema: ownerSchema,
+      enforceLocalIdentity: true,
+      numbering: ownerNumbering,
+      clock: clock,
+    );
+    final ownerRelationships = LocalRelationshipRepository(
+      transactions: transactions,
+      identity: ownerIdentity,
+      schema: ownerSchema,
+      records: ownerRecords,
+      clock: clock,
+    );
+    final ownerDeletion = LocalRecordDeletionRepository(
+      transactions: transactions,
+      identity: ownerIdentity,
+      schema: ownerSchema,
+      relationships: ownerRelationships,
+      numbering: ownerNumbering,
+      clock: clock,
+    );
+
+    expect(
+      (await ownerRecords.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'record-one',
+        scope: _scope,
+      ))?.values['name'],
+      'Original',
+    );
+    expect(
+      await ownerRecords.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+      ),
+      hasLength(2),
+    );
+    expect(await ownerRecords.countRecords(_moduleId), 2);
+
+    await ownerRecords.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'owner-created-record',
+      scope: _scope,
+      values: const {'name': 'Owner created'},
+    );
+    final updated = await ownerRecords.updateRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'owner-created-record',
+      scope: _scope,
+      expectedRevision: 1,
+      values: const {'name': 'Owner updated'},
+    );
+    expect(updated.values['name'], 'Owner updated');
+    await ownerDeletion.deleteLocalRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'owner-created-record',
+      scope: _scope,
+    );
+    expect(
+      (await database.query(
+        'local_extension_records',
+        columns: const ['is_deleted'],
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: ['owner-created-record', _moduleId],
+      )).single['is_deleted'],
+      1,
     );
   });
 
