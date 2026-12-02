@@ -1235,3 +1235,15 @@ Active roster: `/root/s044_report_tests` — S047 trace refresh (start/branch de
 The S047 trace delivery `e26d36b8ebed217f0d6526b8f18f392e02a53058` was reviewed and integrated as `1610111ca59ecc3c3aa0a57a8b1b8f77b20c7523` / tree `1fe8b1fbf68a904f704fec12ae0c8428df6b2103`. It reconciles S047 production, all eight integrated test definitions and the exact canonical child field path/row identity representation. Assertions remain NOT_RUN; S020 and S045 gate limits remain open.
 
 Three active assignments: `/root/s045_security_integration` S050 production; `/root/s044_report_implementation` S051 read-only contract survey; `/root/s044_report_tests` S052 read-only query-semantics survey. The third-slot task is independent and does not alter product code. Start/worktree details for the newly assigned S052 survey are pending confirmation. No concrete runtime constraint prevents three-way concurrency. D-005 remains absolute.
+
+
+## L-024 S051 source contract frozen — 2026-12-02T15:57:04+02:00
+
+The read-only S051 survey found flat `ui.formFields`, strict Core bundle allowlisting, English export-string normalization, and a current schema-migration path that treats UI edits as data schema changes. L-024 freezes optional ordered `ui.formSections` whose flattening must exactly equal legacy `formFields`; old bundles remain valid. Layout-only saves preserve schemaVersion and all record state, while true data-schema edits keep existing migration semantics. No executable controls, data migrations, permission keys or non-owner exposure are added.
+
+The survey also confirmed S013 remains `IMPLEMENTED_WINDOWS_PENDING` with broader scope open; S043/S048 source is present but NOT_RUN; S045 gate remains open. Source-test work will cover legacy/import/section validation, Builder/runtime round-trip, layout-only non-migration, hidden fields, children/calculations and invalid bundle preservation. D-005 remains absolute.
+
+
+## L-024 published for S051 source testing — 2026-12-02T15:57:04+02:00
+
+L-024 is now in DECISION_LOG.md and freezes S051 sections as backward-compatible presentation metadata. The assigned worker will write one focused source test file and separately refresh the S051 acceptance map on current candidate. S013 Windows/broader obligations and the S045 security gate remain open; source work does not claim acceptance.
