@@ -116,6 +116,13 @@ void main() {
   late String memberId;
   late String memberRoleId;
 
+  Future<void> authenticateOwner() async {
+    await store.internalAuthenticateLocalUser(
+      username: 'workspace-owner',
+      password: _ownerPassword,
+    );
+  }
+
   Future<void> authenticateMember() async {
     await store.internalAuthenticateLocalUser(
       username: 'Report.Dialog.Member',
