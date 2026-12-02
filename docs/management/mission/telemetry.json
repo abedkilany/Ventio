@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T17:09:09+02:00",
+  "updated_at": "2026-12-02T17:11:42+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "db420fded385fa4fbbdc2d2744a57f3fe82e06f7",
@@ -5730,7 +5730,7 @@
     "report_commit": "NEXT_NORMAL_REPORT_COMMIT",
     "manual_main_write": false,
     "dispatch": false,
-    "note": "Prior projection succeeded; this report push is the next automatic reporting trigger."
+    "note": "Projection of the preceding report succeeded; next report push is the automatic trigger."
   },
   "dashboard_publication_history": [
     {
@@ -5824,10 +5824,27 @@
       "manual_main_write": false,
       "dispatch": false,
       "log_access": "HTTP Forbidden; run metadata and published commit/payload confirmed"
+    },
+    {
+      "report_commit": "ca547f9942bf6e690b4a350239340738a2ea1777",
+      "status": "AUTO_SUCCESS",
+      "run_id": "46911604742",
+      "workflow_job": "sync",
+      "conclusion": "success",
+      "main_commit": "8128307268dc4b61acaf5de2c8013ea2da66912f",
+      "main_changed_paths": [
+        "tools/progress/progress-data.json"
+      ],
+      "main_report_commit": "ca547f9942bf6e690b4a350239340738a2ea1777",
+      "main_updated_at": "2026-12-02T17:09:09+02:00",
+      "pages_status": "building",
+      "pages_updated_at": "2026-12-02T15:11:54+02:00",
+      "manual_main_write": false,
+      "dispatch": false
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T17:09:09+02:00",
+    "as_of": "2026-12-02T17:11:42+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "دمج S052 داخلياً، وتثبيت عقد S053، ومواصلة موجة VADS دون تنفيذ تحقق."
