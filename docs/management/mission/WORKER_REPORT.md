@@ -866,3 +866,9 @@ Actual active count is 3/3: `/root/s044_report_tests` W01-S044-NAV-ROLE-MATRIX-S
 ## D-006 dashboard after S044/S045 repair assignments — 2026-12-02T12:05:26+02:00
 
 Published main commit `1e6914db2c89a15421083fa2ee863eb7df8b8dce`, parent `e3c4ff2dd64c5e07b74f178d07b20cfe86beb8ee`; only `tools/progress/progress-data.json` changed. A normal push and fresh fetch confirmed exact SHA/path. Pages status is `building` for this commit, updated `2026-12-02T10:05:26Z`. Dashboard points to report `8d3ff2d`, candidate `fd93971`, 52 known definitions all NOT_RUN and current S045 revocation state.
+
+## S044 report-dialog test delivery and 20-stage ledger reconciliation — 2026-12-02T12:06:25+02:00
+
+Integrated dialog test `42f3ba47e73604b0b465e415592b55074fca6e4e` as candidate `0ccf1e0` / tree `f7e1f93b08626f4a7bed195831400cdcf47b8552`. It covers owner and granted-member local result dialogs, excludes denied department/amount values, and generic-denies missing `platform.records.read` without presenting a result dialog. NOT_RUN. The stage ledger's 20 current candidate references/statuses are reconciled to this SHA/tree; no stage has verified or accepted status. Inventory is 53 known definitions (10/9/14/14/6) and incomplete, all NOT_RUN.
+
+The three active assignments are `/root/s044_report_tests` W01-S044-NAV-ROLE-MATRIX-SOURCE (one new dedicated test file), `/root/s044_report_implementation` W01-S044-TRACE-CURRENT (S044 trace only), and `/root/s045_security_integration` W01-S045-REVOCATION-UI-FIX (sensitive form/details next-boundary state clearing). Exact branch/worktree/base/paths are recorded in telemetry. D-005 remains absolute, no checks ran.
