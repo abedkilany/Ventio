@@ -848,3 +848,9 @@ S045 source review identified that a mounted sensitive form/details view lacks a
 ## D-006 dashboard update for S045 revocation gap — 2026-12-02T12:00:27+02:00
 
 Published dashboard JSON commit `e3c4ff2dd64c5e07b74f178d07b20cfe86beb8ee` on main (parent `3c766e3d5403709c8b00ad88e7949fff2365bc20`); only `tools/progress/progress-data.json` changed. Fresh fetch confirmed SHA/path after normal push. Pages status `building`, updated `2026-12-02T10:00:27Z`; no dispatch. Dashboard embeds report `09bbd0c`, candidate `b80ce8a`, 50 known source definitions all NOT_RUN, incomplete inventory, and the S045 revocation UI gap.
+
+## S044 report ID oracle source finding and repair assignment — 2026-12-02T12:01:16+02:00
+
+Read-only S044 review found a source-level information leak in `LocalSampleReportService.run`: saved report metadata/ID is looked up before enforcing `platform.records.read`, so an extensions.read-only caller gets different behavior for a known report vs an unknown ID. Existing guessed-ID test expects `LOCAL_PERMISSION_DENIED` while current lookup path returns `LOCAL_REPORT_UNAVAILABLE`. No test ran. This is a concrete implementation blocker to close, not grounds to suspend independent S045 work.
+
+Assigned W01-S044-REPORT-ORACLE-REPAIR to `/root/s044_report_tests`, isolated branch `worker/vads-wave-01-s044-report-oracle-repair`, worktree `/workspace/vads-wave-01-s044-report-oracle-repair`, base `b80ce8a7ed93491aca915fa9965ef30796646bdf` / tree `7a7946f565a8d5c6137db04f8f722912f636962b`. It will gate both existing read keys before report-ID lookup, retain downstream store rechecks, correct the guessed-ID assertion and add a known-vs-unknown generic-denial source case. No tests/checks run.

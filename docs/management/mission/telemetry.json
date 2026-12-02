@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T12:00:27+02:00",
+  "updated_at": "2026-12-02T12:01:16+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "b80ce8a7ed93491aca915fa9965ef30796646bdf",
@@ -9,14 +9,14 @@
   },
   "coverage": {
     "task_ledger": "partial",
-    "task_count_known": 58,
+    "task_count_known": 59,
     "task_total": null,
     "source_inventory": "partial",
     "known_executable_cases": 50,
     "source_inventory_total": null,
     "case_results": "No current-candidate case-level results. 50 known definitions (10 S041, 9 S042, 14 S043, 12 S044, 5 S045) remain NOT_RUN under D-005; full wave inventory incomplete and inaccessible historical payloads remain unknown.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
-    "task_attempts_known": 61
+    "task_attempts_known": 62
   },
   "tasks": [
     {
@@ -1325,16 +1325,16 @@
       "agent_id": "/root/s044_report_tests",
       "assignment_at": "2026-12-02T11:57:32+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-02T12:00:45+02:00",
       "review_at": null,
       "integration_at": null,
       "candidate_sha": "b80ce8a7ed93491aca915fa9965ef30796646bdf",
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE; read-only source review of S044 production/test/trace obligations; no execution",
+      "disposition": "Review found report ID existence oracle: report metadata is resolved before records.read authorization, so known/unknown IDs differ for ext.read-only caller; existing guessed-ID test expectation contradicts source. Review source-only complete; repair assigned in separate task.",
       "blockers": [
-        "review findings pending"
+        "report-ID oracle repair and stale trace inventory remain open; no verification"
       ],
       "branch": null,
       "worktree": null,
@@ -1364,6 +1364,33 @@
       "base_tree": "7a7946f565a8d5c6137db04f8f722912f636962b",
       "owned_paths": [
         "new dedicated security test file and a new acceptance note only"
+      ],
+      "evidence_refs": []
+    },
+    {
+      "assignment_at": "2026-12-02T12:01:16+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "b80ce8a7ed93491aca915fa9965ef30796646bdf",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "task_id": "W01-S044-REPORT-ORACLE-REPAIR",
+      "stage_id": "044",
+      "agent_id": "/root/s044_report_tests",
+      "disposition": "ACTIVE; authorize both existing read keys before report ID lookup; correct guessed-ID test and author known/unknown generic denial assertion; no verification",
+      "blockers": [
+        "current LocalSampleReportService resolves report metadata before records.read, causing known-vs-unknown report ID error oracle for ext.read-only caller"
+      ],
+      "branch": "worker/vads-wave-01-s044-report-oracle-repair",
+      "worktree": "/workspace/vads-wave-01-s044-report-oracle-repair",
+      "base_tree": "7a7946f565a8d5c6137db04f8f722912f636962b",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/platform/applications/local_sample_report_service.dart",
+        "packages/ventio_native_client/test/security/stage044_local_report_permissions_test.dart",
+        "directly necessary new test source only"
       ],
       "evidence_refs": []
     }
@@ -2003,7 +2030,7 @@
     "published_at": "2026-12-02T12:00:27+02:00",
     "generator_exit": null,
     "generator_scope": "not run; Owner-authorized JSON-only main publication per D-006",
-    "push": "normal non-force fast-forward; fresh SHA and exact path verified",
+    "push": "normal non-force fast-forward; fresh SHA/path confirmed",
     "pages_build_id": null,
     "pages_status": "building",
     "pages_updated_at": "2026-12-02T10:00:27Z"
