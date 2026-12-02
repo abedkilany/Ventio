@@ -1963,6 +1963,8 @@ void main() {
 
       const recordId = 's054-l033-create-false-write-denied';
       const malformedAmount = 'S054-L033-CREATE-WRITE-DENIED-9A31';
+      const candidateTitle = 'S054-L033-CREATE-ROW-FALSE-CANDIDATE';
+      const detailsSentinel = 'S054-L033-CREATE-WRITE-DENIAL-DETAIL';
       await setRowPolicy(
         'create',
         'ALLOW',
@@ -1980,9 +1982,9 @@ void main() {
           recordId: recordId,
           scope: _scope,
           values: {
-            'title': 'S054-L033-CREATE-ROW-FALSE-CANDIDATE',
+            'title': candidateTitle,
             'amount': malformedAmount,
-            'details': 'S054-L033-CREATE-WRITE-DENIAL-DETAIL',
+            'details': detailsSentinel,
           },
         ),
         throwsA(
@@ -2001,6 +2003,16 @@ void main() {
                 (error) => error.message,
                 'generic denial omits denied field',
                 isNot(contains('amount')),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits candidate title',
+                isNot(contains(candidateTitle)),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits details sentinel',
+                isNot(contains(detailsSentinel)),
               ),
         ),
       );
@@ -2009,8 +2021,8 @@ void main() {
         recordId: recordId,
         protectedValues: [
           malformedAmount,
-          'S054-L033-CREATE-ROW-FALSE-CANDIDATE',
-          'S054-L033-CREATE-WRITE-DENIAL-DETAIL',
+          candidateTitle,
+          detailsSentinel,
         ],
         protectedFields: ['amount'],
       );
