@@ -3,11 +3,11 @@
   "project": "Ventio",
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
-  "snapshot_label": "VADS-WAVE-01 — S041/S042 delivered (TESTING); S043 contract is the next hard gate; no verification",
-  "updated_at": "2026-12-02T04:00:51+02:00",
+  "snapshot_label": "VADS-WAVE-01 — S041/S042 delivered (TESTING); one S043 contract proposal active; verification suspended",
+  "updated_at": "2026-12-02T04:03:49+02:00",
   "active_stage": "043",
-  "active_task": "S041 and S042 implementation/test-source delivery is recorded TESTING/NOT_RUN; prepare the S043 field-policy contract proposal before assigning implementation.",
-  "next_action": "Close S043 field-right representation and mapping, create/patch semantics, derived/child behavior, cache/revocation and diagnostics/export boundaries; then assign disjoint implementation and test-source work.",
+  "active_task": "One read-only S043 field-policy contract proposal is active; no files changed and implementation/test assignments wait for a stable contract.",
+  "next_action": "Review the source-grounded S043 field-policy proposal and freeze the minimum typed contract before assigning disjoint implementation and test-source authors.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -2403,7 +2403,7 @@
         "wave_id": "VADS-WAVE-01",
         "candidate_sha": "8ee6121974e18966763bc0c69fc63284681bfc78",
         "candidate_tree": "b558669454b40617d77da08acb512e2a8809e1e4",
-        "report_commit": "35f4956485412d3eef9cec626ce63a9fa6726a81",
+        "report_commit": "3126ad212ce50a028b69e8a26942665ce396e321",
         "criteria_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/docs/verification/STAGE041_OPERATION_PERMISSIONS_ACCEPTANCE.md",
         "test_source_refs": [
           "https://github.com/abedkilany/Ventio/blob/3b99c2230a3b029ee9bfb1e04a09cff412a0475e/packages/ventio_native_client/test/identity/local_operation_boundary_test.dart",
@@ -2416,7 +2416,7 @@
           "https://github.com/abedkilany/Ventio/blob/3b99c2230a3b029ee9bfb1e04a09cff412a0475e/packages/ventio_native_client/test/application_manager/stage031_application_removal_test.dart"
         ],
         "unresolved_delivery_items": [],
-        "updated_at": "2026-12-02T04:00:51+02:00"
+        "updated_at": "2026-12-02T04:03:49+02:00"
       }
     },
     {
@@ -2453,7 +2453,7 @@
         "wave_id": "VADS-WAVE-01",
         "candidate_sha": "8ee6121974e18966763bc0c69fc63284681bfc78",
         "candidate_tree": "b558669454b40617d77da08acb512e2a8809e1e4",
-        "report_commit": "35f4956485412d3eef9cec626ce63a9fa6726a81",
+        "report_commit": "3126ad212ce50a028b69e8a26942665ce396e321",
         "criteria_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/docs/verification/STAGE042_RECORD_PERMISSIONS_ACCEPTANCE.md",
         "test_source_refs": [
           "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/records/local_record_permissions_test.dart",
@@ -2463,7 +2463,7 @@
           "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/platform/backup/local_workspace_restore_service_test.dart"
         ],
         "unresolved_delivery_items": [],
-        "updated_at": "2026-12-02T04:00:51+02:00"
+        "updated_at": "2026-12-02T04:03:49+02:00"
       }
     },
     {
@@ -9348,19 +9348,19 @@
       "status_label": "تطوير — الاختبارات مؤجلة لنهاية الدفعة",
       "stage": "043",
       "assignment": "VADS-WAVE-01: S037–S045 + S034 + S046–S055 (20)",
-      "current_task": "S041 and S042 source/test delivery integrated as TESTING/NOT_RUN. S043 implementation waits for a frozen field-right contract; no product verification under D-005.",
+      "current_task": "Review the source-grounded S043 field-policy contract proposal from one Luna/High developer; no implementation/test paths are assigned until contract freeze.",
       "branch": "worker/vads-wave-01",
       "commit": "8ee6121974e18966763bc0c69fc63284681bfc78",
       "last_activity": "2026-12-02T01:53:51+02:00",
       "mission_id": "VADS-WAVE-01",
       "report_branch": "reports/vads-wave-01",
-      "report_commit": "35f4956485412d3eef9cec626ce63a9fa6726a81",
-      "report_observed_at": "2026-12-02T04:00:51+02:00",
-      "report_worker_updated_at": "2026-12-02T04:00:51+02:00",
+      "report_commit": "3126ad212ce50a028b69e8a26942665ce396e321",
+      "report_observed_at": "2026-12-02T04:03:49+02:00",
+      "report_worker_updated_at": "2026-12-02T04:03:49+02:00",
       "directive_id": "D-006 / D-010 / L-015",
       "directive_ack": "ACKNOWLEDGED",
-      "report_status": "S042 integrated TESTING/NOT_RUN; preparing one source-grounded S043 contract proposal.",
-      "report_open_issues": "S043 local field permission representation and patch/projection/cache semantics need contract freeze.",
+      "report_status": "One S043 contract proposal active; S041/S042 are TESTING/IMPLEMENTATION_DELIVERED, all NOT_RUN.",
+      "report_open_issues": "S043 local read/create/update mapping, patch, derived/child, cache/revocation and diagnostics/export contract is open.",
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",
         "directives": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/LEAD_DIRECTIVES.md",
@@ -9368,7 +9368,7 @@
         "decisions": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/DECISION_LOG.md",
         "queue": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/TASK_QUEUE.md"
       },
-      "report_resolved_issues": "S041 and S042 source/test/trace deliveries are integrated under D-006; L-015 pre-S045 boundary applied."
+      "report_resolved_issues": "S041 L-015 and S042 L-014 source/test deliveries integrated; D-006 JSON-only publication applied."
     }
   },
   "pending_integrations": [],
@@ -9407,8 +9407,8 @@
   },
   "owner_view": {
     "version": 1,
-    "as_of": "2026-12-02T04:00:51+02:00",
-    "report_commit": "35f4956485412d3eef9cec626ce63a9fa6726a81",
+    "as_of": "2026-12-02T04:03:49+02:00",
+    "report_commit": "3126ad212ce50a028b69e8a26942665ce396e321",
     "wave_id": "VADS-WAVE-01",
     "stage_ids": [
       "037",
@@ -9456,19 +9456,19 @@
     },
     "goal_ar": "إنجاز النسخة المستقلة من Ventio: منصة لإنشاء التطبيقات وإدارة البيانات والصلاحيات محلياً، عبر استكمال 99 مرحلة وظيفية.",
     "current_stage": "043",
-    "current_summary_ar": "تم تسليم مصدري S041 وS042 واختباراتهما للمراجعة النهائية، وجميع النتائج ما زالت دون تشغيل. يلزم تحديد عقد صلاحيات الحقول في S043 قبل بدء تنفيذها.",
-    "next_step_ar": "تحديد تمثيل صلاحيات الحقول وعمليات الإنشاء والتعديل والإسقاط وإبطال الذاكرة المؤقتة، ثم توزيع التنفيذ والاختبارات على مسارين مستقلين.",
+    "current_summary_ar": "اكتمل تسليم مصدر S041 وS042 واختباراتهما، وجميع النتائج دون تشغيل. يعمل مطور واحد على مقترح عقد لصلاحيات الحقول قبل التنفيذ.",
+    "next_step_ar": "مراجعة مقترح صلاحيات الحقول وتثبيت قواعد القراءة والإنشاء والتعديل والإسقاط قبل توزيع التنفيذ والاختبارات.",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "إعداد مقترح موثق لعقد صلاحيات الحقول قبل تعيين التنفيذ والاختبارات"
+      "task_ar": "مراجعة مقترح صلاحيات الحقول وتحديد العقد قبل فتح التنفيذ"
     },
     "developers": [
       {
         "slot": 1,
-        "id": null,
-        "status": "WAITING",
-        "stage": null,
-        "task_ar": "اكتمل تسليم تصحيح تنفيذ S042؛ تنتظر مهمة مستقلة جاهزة بعد تثبيت عقد S043.",
+        "id": "/root/s042_row_policy_implementation",
+        "status": "ACTIVE",
+        "stage": "043",
+        "task_ar": "إعداد مقترح موثق لعقد صلاحيات الحقول",
         "started_at": null
       },
       {
@@ -9476,7 +9476,7 @@
         "id": null,
         "status": "WAITING",
         "stage": null,
-        "task_ar": "اكتمل تسليم تصحيح اختبارات S042؛ لا يمكن صياغة اختبارات S043 قبل تثبيت العقد.",
+        "task_ar": "تنتظر تثبيت عقد S043 قبل تكليف كتابة الاختبارات.",
         "started_at": null
       },
       {
@@ -9506,10 +9506,10 @@
         "active": 0
       },
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/35f4956485412d3eef9cec626ce63a9fa6726a81/docs/management/mission/WORKER_REPORT.md",
-        "https://github.com/abedkilany/Ventio/blob/35f4956485412d3eef9cec626ce63a9fa6726a81/docs/management/mission/telemetry.json"
+        "https://github.com/abedkilany/Ventio/blob/3126ad212ce50a028b69e8a26942665ce396e321/docs/management/mission/WORKER_REPORT.md",
+        "https://github.com/abedkilany/Ventio/blob/3126ad212ce50a028b69e8a26942665ce396e321/docs/management/mission/telemetry.json"
       ],
-      "counted_at": "2026-12-02T04:00:51+02:00",
+      "counted_at": "2026-12-02T04:03:49+02:00",
       "known_written_cases": 19,
       "inventory_complete": false
     },
@@ -10023,17 +10023,29 @@
           "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/records/local_record_permissions_test.dart",
           "https://github.com/abedkilany/Ventio/blob/35f4956485412d3eef9cec626ce63a9fa6726a81/docs/management/mission/WORKER_REPORT.md"
         ]
+      },
+      {
+        "task_id": "W01-S043-FIELD-CONTRACT-PROPOSAL",
+        "agent_id": "/root/s042_row_policy_implementation",
+        "stage": "043",
+        "started_at": null,
+        "completed_at": null,
+        "status": "ACTIVE — READ ONLY",
+        "evidence_refs": [
+          "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/docs/verification/STAGE043_FIELD_PERMISSIONS_ACCEPTANCE.md",
+          "https://github.com/abedkilany/Ventio/blob/3126ad212ce50a028b69e8a26942665ce396e321/docs/management/mission/TASK_QUEUE.md"
+        ]
       }
     ],
     "notes_ar": "المعروف عشر حالات اختبار مصدرية في ملف واحد؛ الجرد الكامل للموجة غير مكتمل، وكل النتائج لم تُشغّل وفق D-005.",
     "telemetry": {
       "version": 1,
-      "report_commit": "35f4956485412d3eef9cec626ce63a9fa6726a81",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/35f4956485412d3eef9cec626ce63a9fa6726a81/docs/management/mission/telemetry.json",
+      "report_commit": "3126ad212ce50a028b69e8a26942665ce396e321",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/3126ad212ce50a028b69e8a26942665ce396e321/docs/management/mission/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-01",
-        "updated_at": "2026-12-02T03:58:53+02:00",
+        "updated_at": "2026-12-02T04:03:05+02:00",
         "candidate": {
           "branch": "worker/vads-wave-01",
           "sha": "8ee6121974e18966763bc0c69fc63284681bfc78",
@@ -10041,14 +10053,14 @@
         },
         "coverage": {
           "task_ledger": "partial",
-          "task_count_known": 37,
+          "task_count_known": 38,
           "task_total": null,
           "source_inventory": "partial",
           "known_executable_cases": 19,
           "source_inventory_total": null,
           "case_results": "unavailable; D-005 verification suspension remains active",
           "historical_run_payloads": "unavailable in current WRMP evidence",
-          "task_attempts_known": 40
+          "task_attempts_known": 41
         },
         "tasks": [
           {
@@ -10863,6 +10875,29 @@
               "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/docs/verification/STAGE042_RECORD_PERMISSIONS_ACCEPTANCE.md",
               "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
             ]
+          },
+          {
+            "task_id": "W01-S043-FIELD-CONTRACT-PROPOSAL",
+            "stage_id": "043",
+            "agent_id": "/root/s042_row_policy_implementation",
+            "assignment_at": null,
+            "start_at": null,
+            "delivery_at": null,
+            "review_at": null,
+            "integration_at": null,
+            "disposition": "active read-only critical-path contract proposal; no files owned",
+            "blockers": [
+              "S043 field-right representation/mapping, create and partial-patch semantics, derived/child rules, cache/revocation and diagnostics/export boundaries are not frozen"
+            ],
+            "candidate_sha": "8ee6121974e18966763bc0c69fc63284681bfc78",
+            "tree": "b558669454b40617d77da08acb512e2a8809e1e4",
+            "branch": null,
+            "worktree": "/workspace/vads-wave-01-l015-candidate",
+            "owned_paths": [],
+            "evidence_refs": [
+              "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/docs/verification/STAGE043_FIELD_PERMISSIONS_ACCEPTANCE.md",
+              "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/docs/verification/STAGE042_RECORD_PERMISSIONS_ACCEPTANCE.md"
+            ]
           }
         ],
         "test_source_inventory": {
@@ -11124,17 +11159,17 @@
           }
         },
         "dashboard_publication": {
-          "main_commit": "26572f3eeb860c6413bab80f4c23fb9035b07a83",
-          "based_on": "1c5da68388a5c7933054a30366fdce437c9b6bfc",
+          "main_commit": "cd59c180b9983836ff88ec109fdfe946e38b7cec",
+          "based_on": "a689a863b3bcabc3fd3b77bbbd95216121c26332",
           "changed_paths": [
             "tools/progress/progress-data.json"
           ],
           "generator_exit": null,
           "generator_scope": "not run; Owner-approved live dashboard JSON-only publication override",
           "push": "normal non-force fast-forward; fresh-fetch confirmed exact remote SHA and path",
-          "pages_build_id": "1423033335",
+          "pages_build_id": "1423070518",
           "pages_status": "building",
-          "pages_updated_at": "2026-12-02T01:43:34Z"
+          "pages_updated_at": "2026-12-02T02:01:37Z"
         }
       }
     }
