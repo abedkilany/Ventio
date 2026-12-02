@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T21:38:03+02:00",
+  "updated_at": "2026-12-02T21:45:09+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "be6319c104bc431e19d359a3b232560af63af883",
@@ -14,7 +14,7 @@
     "source_inventory": "partial",
     "known_executable_cases": 205,
     "source_inventory_total": null,
-    "case_results": "205 known distinct definitions: 150 integrated on official remote be6319c (including nine S045); one added S045 definition and 34 S054 integrated locally in candidate 0134b7a; four S055 definitions local/unintegrated at 6214346; 16 S034 definitions delivered in f96247c pending review/integration. All NOT_RUN. No verification executed.",
+    "case_results": "205 known distinct definitions: 150 integrated on official remote be6319c including nine S045; one additional S045 Builder definition and 34 S054 definitions are integrated in local candidate d494b54; four S055 definitions remain local/unintegrated at 6214346; 16 S034 definitions delivered in f96247c and pending repair/review/integration. All NOT_RUN; no verification executed.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
     "task_attempts_known": 185
   },
@@ -5870,11 +5870,13 @@
       "agent_id": "/root/s044_l017_review",
       "assignment_at": "2026-12-02T21:35:19+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-02T21:39:57+02:00",
       "review_at": null,
       "integration_at": null,
-      "disposition": "active consolidated read-only review of integrated and worker S044 source/test deliveries under L-017",
-      "blockers": [],
+      "disposition": "review complete: candidate has 29 definitions in ten suites; residual role/missing-policy, removed-ID fallback, logout, expiry and workspace-transition assertions assigned as one two-file source bundle; all NOT_RUN",
+      "blockers": [
+        "Immediate foreground response to external policy edits has no frozen invalidation contract; Coordinator directed preserving service rechecks/app-resume clearing without new polling/stream mechanism"
+      ],
       "candidate_sha": "0134b7a6fa02b94f78f94280e6ab4200f1feae7f",
       "evidence_refs": [
         "https://github.com/abedkilany/Ventio/commit/8f805ccbab6a80c3ac3ccee03bf33766889519c6"
@@ -5886,11 +5888,13 @@
       "agent_id": "/root/s045_l017_review",
       "assignment_at": "2026-12-02T21:35:19+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-02T21:39:57+02:00",
       "review_at": null,
       "integration_at": null,
-      "disposition": "active read-only review separating S045 source delivery, internal proof and public gate; L-017 observer/output-route obligations",
-      "blockers": [],
+      "disposition": "review complete: no mandatory product-source gap; ten definitions across nine files, all NOT_RUN; two documentation inconsistencies assigned for correction",
+      "blockers": [
+        "Acceptance trace and threat-model candidate/source-count references are stale"
+      ],
       "candidate_sha": "0134b7a6fa02b94f78f94280e6ab4200f1feae7f",
       "evidence_refs": [
         "https://github.com/abedkilany/Ventio/commit/8f805ccbab6a80c3ac3ccee03bf33766889519c6"
@@ -5902,14 +5906,101 @@
       "agent_id": "/root/s034_l030_review",
       "assignment_at": "2026-12-02T21:35:19+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-02T21:39:57+02:00",
       "review_at": null,
       "integration_at": null,
-      "disposition": "active independent read-only review of local L-030 commit f96247c before integration",
-      "blockers": [],
+      "disposition": "review complete; found trusted route/scope provenance gap and missing revocation plus incompatible/disabled-target test sources; all repair bundled on S034 branch",
+      "blockers": [
+        "Trusted route capability must replace caller-selected route/scope args; mandatory revocation and target-upgrade assertions missing"
+      ],
       "candidate_sha": "f96247c75efb124aadd2d9d753ed556014e3d117",
       "evidence_refs": [
         "https://github.com/abedkilany/Ventio/commit/f96247c75efb124aadd2d9d753ed556014e3d117"
+      ]
+    },
+    {
+      "task_id": "W01-S044-L017-RESIDUAL-TEST-SOURCE",
+      "stage_id": "044",
+      "agent_id": "/root/s044_l017_review",
+      "assignment_at": "2026-12-02T21:39:57+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "disposition": "active two-file source bundle for residual role/policy, fallback and invalidation assertions",
+      "blockers": [
+        "No new immediate foreground external policy-change mechanism is authorized; preserve rechecks and app-resume behavior"
+      ],
+      "candidate_sha": "0134b7a6fa02b94f78f94280e6ab4200f1feae7f",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/8f805ccbab6a80c3ac3ccee03bf33766889519c6"
+      ]
+    },
+    {
+      "task_id": "W01-S045-L017-TRACE-RECONCILIATION",
+      "stage_id": "045",
+      "agent_id": "/root/s045_l017_review",
+      "assignment_at": "2026-12-02T21:39:57+02:00",
+      "start_at": null,
+      "delivery_at": "2026-12-02T21:42:09+02:00",
+      "review_at": "2026-12-02T21:42:14+02:00",
+      "integration_at": "2026-12-02T21:42:30+02:00",
+      "disposition": "doc-only reconciliation reviewed and integrated in local candidate d494b54; ten definitions/nine files and current references; all NOT_RUN",
+      "blockers": [],
+      "candidate_sha": "d494b544e3e4473c921e12ab770dc88114f0288e",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/8f805ccbab6a80c3ac3ccee03bf33766889519c6",
+        "https://github.com/abedkilany/Ventio/commit/d494b544e3e4473c921e12ab770dc88114f0288e"
+      ]
+    },
+    {
+      "task_id": "W01-S034-L030-TRUSTED-CONTEXT-AND-TEST-REPAIR",
+      "stage_id": "034",
+      "agent_id": "/root/s034_l030_review",
+      "assignment_at": "2026-12-02T21:39:57+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "disposition": "active production/test-source repair for trusted route/scope provenance, revocation, and target compatibility/disable lifecycle",
+      "blockers": [
+        "Candidate L-030 delivery is not integrated pending correction and independent review"
+      ],
+      "candidate_sha": "f96247c75efb124aadd2d9d753ed556014e3d117",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/f96247c75efb124aadd2d9d753ed556014e3d117"
+      ]
+    },
+    {
+      "task_id": "W01-S045-UPSTREAM-TRACE-COUNT-CORRECTION",
+      "stage_id": "045",
+      "agent_id": "/root/s045_l017_review",
+      "assignment_at": "2026-12-02T21:42:14+02:00",
+      "start_at": null,
+      "delivery_at": "2026-12-02T21:42:09+02:00",
+      "review_at": "2026-12-02T21:42:14+02:00",
+      "integration_at": "2026-12-02T21:42:30+02:00",
+      "disposition": "corrected both stale S044 case-count mentions to 29, reviewed and fast-forward integrated",
+      "blockers": [],
+      "candidate_sha": "d494b544e3e4473c921e12ab770dc88114f0288e",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/d494b544e3e4473c921e12ab770dc88114f0288e"
+      ]
+    },
+    {
+      "task_id": "W01-S042-L017-CONSOLIDATED-GAP-REVIEW",
+      "stage_id": "042",
+      "agent_id": "/root/s045_l017_review",
+      "assignment_at": "2026-12-02T21:43:09+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "disposition": "active read-only reconciliation of full S042 source/test contract and previously recorded limits",
+      "blockers": [],
+      "candidate_sha": "d494b544e3e4473c921e12ab770dc88114f0288e",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/blob/d494b544e3e4473c921e12ab770dc88114f0288e/docs/verification/STAGE042_RECORD_PERMISSIONS_ACCEPTANCE.md"
       ]
     }
   ],
@@ -5917,7 +6008,7 @@
     "complete": false,
     "known_subtotal": 205,
     "total": null,
-    "coverage_note": "Known lower bound 205 distinct definitions: 150 are integrated on official remote be6319c across S041-S053, including nine existing S045 definitions; one additional S045 Builder definition and 34 S054 definitions are integrated in local candidate 0134b7a; four S055 Builder definitions at 6214346 remain local/unintegrated; 16 S034 definitions delivered in f96247c and pending independent review/integration. All NOT_RUN; source inventory remains incomplete.",
+    "coverage_note": "Known lower bound 205 distinct definitions: 150 integrated on official remote be6319c across S041-S053, including nine existing S045 definitions; one additional S045 Builder definition and 34 S054 definitions are integrated in local candidate d494b54; four S055 Builder definitions at 6214346 remain local/unintegrated; 16 S034 definitions delivered in f96247c and pending repair/review/integration. All NOT_RUN; inventory remains incomplete.",
     "cases": [
       {
         "key": "packages/ventio_native_client/test/identity/local_operation_boundary_test.dart::CRUD service boundaries deny missing grants before side effects",
@@ -8284,20 +8375,20 @@
     }
   },
   "dashboard_publication": {
-    "report_commit": "ef81285f344e65663ccf800695a5a1ace46bf2db",
-    "run_id": "46953922543",
+    "report_commit": "7b2d577753770818778c6da783b853b13317a5e3",
+    "run_id": "46954223652",
     "status": "AUTO_SUCCESS",
-    "main_commit": "f4b288e9fec155adb4d3b8d73918d4d350d1f863",
+    "main_commit": "c459bcbd17539bed6d259a6e854a869e840e52fa",
     "main_changed_paths": [
       "tools/progress/progress-data.json"
     ],
-    "published_at": "2026-12-02T21:37:03+02:00",
+    "published_at": "2026-12-02T21:38:32+02:00",
     "manual_main_write": false,
     "dispatch": false,
     "warnings": [],
     "reporting_inconsistency": null,
-    "pages_deployment_status": "building",
-    "pages_observed_at": "2026-12-02T21:38:03+02:00"
+    "pages_deployment_status": "built",
+    "pages_observed_at": "2026-12-02T21:39:57+02:00"
   },
   "dashboard_publication_history": [
     {
@@ -8717,13 +8808,29 @@
       "reporting_inconsistency": null,
       "pages_deployment_status": "building",
       "pages_observed_at": "2026-12-02T21:38:03+02:00"
+    },
+    {
+      "report_commit": "7b2d577753770818778c6da783b853b13317a5e3",
+      "run_id": "46954223652",
+      "status": "AUTO_SUCCESS",
+      "main_commit": "c459bcbd17539bed6d259a6e854a869e840e52fa",
+      "main_changed_paths": [
+        "tools/progress/progress-data.json"
+      ],
+      "published_at": "2026-12-02T21:38:32+02:00",
+      "manual_main_write": false,
+      "dispatch": false,
+      "warnings": [],
+      "reporting_inconsistency": null,
+      "pages_deployment_status": "built",
+      "pages_observed_at": "2026-12-02T21:39:57+02:00"
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T21:38:03+02:00",
+    "as_of": "2026-12-02T21:45:09+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "استؤنف العمل تحت L-017؛ تُراجع حزم S044 وS045 كاملة، وتُراجع تسليمة L-030 في S034. لا تحقق أثناء التطوير."
+      "task_ar": "دمج مصدر S045 بعد مراجعة الوثائق، وتنسيق إصلاح S034 وحزمة S044 ومراجعة S042 المصدرية."
     },
     "developers": [
       {
@@ -8731,35 +8838,35 @@
         "id": "/root/s044_l017_review",
         "status": "ACTIVE",
         "stage": "044",
-        "task_id": "W01-S044-L017-CONSOLIDATED-GAP-REVIEW",
-        "task_ar": "مراجعة عقد S044 ومصادره الحالية وحصر الفجوات في حزمة واحدة.",
+        "task_id": "W01-S044-L017-RESIDUAL-TEST-SOURCE",
+        "task_ar": "تأليف اختبارات الدور والرجوع الآمن وإبطال الجلسة في مسارين.",
         "started_at": null
       },
       {
         "slot": 2,
-        "id": "/root/s045_l017_review",
+        "id": "/root/s034_l030_review",
         "status": "ACTIVE",
-        "stage": "045",
-        "task_id": "W01-S045-L017-CONSOLIDATED-SOURCE-REVIEW",
-        "task_ar": "مراجعة أمن S045 ومسار الرصد الفعلي والجرد الكامل لمخارج البيانات.",
+        "stage": "034",
+        "task_id": "W01-S034-L030-TRUSTED-CONTEXT-AND-TEST-REPAIR",
+        "task_ar": "تأليف سياق صفحة موثوق واختبارات الإبطال وتحديث الحزمة الهدف.",
         "started_at": null
       },
       {
         "slot": 3,
-        "id": "/root/s034_l030_review",
+        "id": "/root/s045_l017_review",
         "status": "ACTIVE",
-        "stage": "034",
-        "task_id": "W01-S034-L030-DELIVERY-REVIEW",
-        "task_ar": "مراجعة مستقلة لتسليم L-030 في S034 قبل دمجه في المرشح.",
+        "stage": "042",
+        "task_id": "W01-S042-L017-CONSOLIDATED-GAP-REVIEW",
+        "task_ar": "مراجعة عقد S042 ومصادره لتجميع الفجوات قبل أي تكليف إضافي.",
         "started_at": null
       }
     ],
     "owner_attention": {
       "status": "NONE",
-      "message_ar": "ثلاث مراجعات مستقلة بدأت على عقود ومصادر منفصلة؛ لا عائق runtime. جميع الاختبارات مؤجلة حتى بوابة التفويض النهائية."
+      "message_ar": "تسليم S045 المصدرّي والوثائقي دُمج؛ إصلاحات S034 وS044 ومراجعة S042 جارية بالتوازي."
     },
-    "current_summary_ar": "تأكيد تسليم S043 تحت L-017، واستؤنفت مراجعات S044 وS045؛ تسليم S034 قيد مراجعة مستقلة.",
-    "next_step_ar": "اعتماد فجوات S044 وS045 بعد المراجعة وإصلاحها على دفعة واحدة، ودمج S034 بعد إغلاق مراجعة L-030؛ إبقاء كل التحقق NOT_RUN."
+    "current_summary_ar": "S045: تسليم مصدر كامل وعشرة تعريفات NOT_RUN؛ S044: اختبارات مصدرية متبقية قيد التأليف؛ S034: إصلاح أمن السياق واختباراته؛ S042: مراجعة فجوات موحدة.",
+    "next_step_ar": "مراجعة كل تسليم ثم إدماجه في المرشح المحلي وتحديث الحالة؛ لا تحقق حتى إذن البوابة النهائية."
   },
   "stage_times": {
     "037": {
@@ -8840,14 +8947,15 @@
     },
     "045": {
       "started_at": null,
-      "completed_at": "2026-12-02T21:28:06+02:00",
+      "completed_at": "2026-12-02T21:42:30+02:00",
       "evidence_refs": [
         "https://github.com/abedkilany/Ventio/commit/e7b5621d92a7804b06cbb130e81765f291496381",
         "https://github.com/abedkilany/Ventio/commit/6507164577772439d93d2464bf313a2417f22662",
         "https://github.com/abedkilany/Ventio/commit/d66c674e111331b537b5e3896275eaa03250eeda",
         "https://github.com/abedkilany/Ventio/commit/e84eb177ede7063ed21c7af07439c27be53e724b",
         "https://github.com/abedkilany/Ventio/commit/319b7c52c68da262f1514c2d55bdb602d29b8fb0",
-        "https://github.com/abedkilany/Ventio/commit/0134b7a6fa02b94f78f94280e6ab4200f1feae7f"
+        "https://github.com/abedkilany/Ventio/commit/0134b7a6fa02b94f78f94280e6ab4200f1feae7f",
+        "https://github.com/abedkilany/Ventio/commit/d494b544e3e4473c921e12ab770dc88114f0288e"
       ]
     },
     "046": {
