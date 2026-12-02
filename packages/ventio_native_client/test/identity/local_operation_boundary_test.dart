@@ -800,6 +800,29 @@ void main() {
         everyElement(containsPair('row_count', 0)),
       );
 
+      await allow('platform.records.update');
+      await numbering.resetDocumentNumberSequence(
+        moduleId: _moduleId,
+        docTypeName: 'NumberedAsset',
+      );
+      expect(await recordCount(), 2);
+      expect(
+        await database.query(
+          'local_numbering_counters',
+          where: 'module_id = ? AND doctype_name = ? AND series_id = ?',
+          whereArgs: const [_moduleId, 'NumberedAsset', 'numbered-asset'],
+        ),
+        isEmpty,
+      );
+      expect(
+        await numbering.previewDocumentNumber(
+          moduleId: _moduleId,
+          docTypeName: 'NumberedAsset',
+          scope: _scope,
+        ),
+        'AST-0001',
+      );
+
       await allow('platform.records.create');
       final numbered = await records.createRecord(
         moduleId: _moduleId,
