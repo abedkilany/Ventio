@@ -4645,6 +4645,34 @@ extension LocalExtensionStoreInternalRecordPaging on LocalExtensionStore {
     readableFields: readableFields,
     condition: condition,
   );
+
+  Future<LocalRecordQueryResult> queryLocalRecordPage({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String search = '',
+    String? filterField,
+    String filterContains = '',
+    List<LocalRecordSortTerm> sortTerms = const [],
+    String? groupBy,
+    required int offset,
+    int limit = 200,
+    Set<String>? readableFields,
+    LocalRecordCondition? condition,
+  }) => _recordOperations.queryRecords(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    scope: scope,
+    search: search,
+    filterField: filterField,
+    filterContains: filterContains,
+    sortTerms: sortTerms,
+    groupBy: groupBy,
+    offset: offset,
+    limit: limit,
+    readableFields: readableFields,
+    condition: condition,
+  );
 }
 
 /// Internal-only composition access for authenticated member scenarios.

@@ -483,7 +483,71 @@ class LocalRecordRepository
     int limit = 200,
     Set<String>? readableFields,
     LocalRecordCondition? condition,
+  }) async =>
+      (await _queryRecords(
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        scope: scope,
+        search: search,
+        filterField: filterField,
+        filterContains: filterContains,
+        legacySortField: sortField,
+        legacyAscending: ascending,
+        offset: offset,
+        limit: limit,
+        readableFields: readableFields,
+        condition: condition,
+      )).records;
+
+  @override
+  Future<LocalRecordQueryResult> queryRecords({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String search = '',
+    String? filterField,
+    String filterContains = '',
+    List<LocalRecordSortTerm> sortTerms = const [],
+    String? groupBy,
+    int offset = 0,
+    int limit = 200,
+    Set<String>? readableFields,
+    LocalRecordCondition? condition,
+  }) =>
+      _queryRecords(
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        scope: scope,
+        search: search,
+        filterField: filterField,
+        filterContains: filterContains,
+        sortTerms: sortTerms,
+        groupBy: groupBy,
+        offset: offset,
+        limit: limit,
+        readableFields: readableFields,
+        condition: condition,
+      );
+
+  Future<LocalRecordQueryResult> _queryRecords({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String search = '',
+    String? filterField,
+    String filterContains = '',
+    List<LocalRecordSortTerm> sortTerms = const [],
+    String? groupBy,
+    String? legacySortField,
+    bool legacyAscending = true,
+    int offset = 0,
+    int limit = 200,
+    Set<String>? readableFields,
+    LocalRecordCondition? condition,
   }) async {
+    final effectiveSortTerms = List<LocalRecordSortTerm>.unmodifiable(
+      sortTerms,
+    );
     _transactions.ensureOpen();
     await _identity.requireLocalPermission('platform.records.read');
     scope.validate();
@@ -492,6 +556,12 @@ class LocalRecordRepository
     }
     if (offset < 0) {
       throw ArgumentError.value(offset, 'offset', 'Must not be negative');
+    }
+    if (effectiveSortTerms.length > 3 ||
+        effectiveSortTerms.map((term) => term.fieldName).toSet().length !=
+            effectiveSortTerms.length ||
+        (legacySortField != null && effectiveSortTerms.isNotEmpty)) {
+      throw ArgumentError('The record query is invalid.');
     }
     if (search.length > LocalRecordCondition.maxQueryTextCharacters ||
         filterContains.length > LocalRecordCondition.maxQueryTextCharacters) {
@@ -535,7 +605,8 @@ class LocalRecordRepository
             : declaredReadableFields.intersection(readableFields),
       );
     }
-    for (final queryField in [filterField, sortField].whereType<String>()) {
+    for (final queryField in [filterField, legacySortField]
+        .whereType<String>()) {
       final field = _fieldDefinitionAtPath(definition, queryField);
       final valid = field != null &&
           (fieldPermissionEnabled || accessibleFields.contains(queryField));
@@ -565,6 +636,53 @@ class LocalRecordRepository
           'The current Host field policy does not allow filtering or sorting by this field.',
         );
       }
+    }
+
+    final sortFieldDefinitions = <String, FieldDefinition>{};
+    final requestedTypedFields = <String>{
+      ...effectiveSortTerms.map((term) => term.fieldName),
+      if (groupBy != null) groupBy,
+    };
+    const scalarTypes = {
+      'text',
+      'long_text',
+      'integer',
+      'decimal',
+      'boolean',
+      'date',
+      'datetime',
+      'enum',
+      'reference',
+    };
+    for (final queryField in requestedTypedFields) {
+      final matches = definition.fields.where(
+        (field) => field.name == queryField,
+      );
+      if (matches.length != 1) {
+        throw ArgumentError('The record query is invalid.');
+      }
+      final field = matches.single;
+      if (fieldPermissionEnabled) {
+        await _transactions.withDatabaseExecutor(
+          (executor) => _requireQueryFieldReadable(
+            executor,
+            definition,
+            queryField,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+          ),
+        );
+        if (readableFields != null && !readableFields.contains(queryField)) {
+          throw _fieldPermissionDenied();
+        }
+      } else if (field.readPermission != null ||
+          (readableFields != null && !readableFields.contains(queryField))) {
+        throw _fieldPermissionDenied();
+      }
+      if (!scalarTypes.contains(field.type) || field.childDocType != null) {
+        throw ArgumentError('The record query is invalid.');
+      }
+      sortFieldDefinitions[queryField] = field;
     }
 
     // Resolve every condition field before looking at record rows. When S043
@@ -619,14 +737,16 @@ class LocalRecordRepository
     final query = search.trim().toLowerCase();
     final filterValue = filterContains.trim().toLowerCase();
 
-    final records = await _transactions.withDatabaseExecutor((executor) async {
+    final queryResult = await _transactions.withDatabaseExecutor((executor) async {
       final candidates = await executor.rawQuery('''SELECT * FROM $localRecordsTableName
-        WHERE ${conditions.join(' AND ')} LIMIT ?''', [
+        WHERE ${conditions.join(' AND ')} ORDER BY record_id ASC LIMIT ?''', [
         ...parameters,
         LocalRecordCondition.maxRawScopedCandidates + 1,
       ]);
       if (candidates.length > LocalRecordCondition.maxRawScopedCandidates) {
-        throw ArgumentError('The query exceeds the supported processing limit.');
+        throw ArgumentError(
+          'The query exceeds the supported processing limit.',
+        );
       }
       final visible = <(Map<String, Object?>, LocalExtensionRecord)>[];
       for (final row in candidates) {
@@ -658,7 +778,9 @@ class LocalRecordRepository
             record.authorityState != 'LOCAL_ONLY' &&
             record.readableFields != null) {
           for (final queryField in {
-            ...[filterField, sortField].whereType<String>(),
+            ...[filterField, legacySortField].whereType<String>(),
+            ...effectiveSortTerms.map((term) => term.fieldName),
+            if (groupBy != null) groupBy,
             ...referencedConditionFields,
           }) {
             if (!record.readableFields!.contains(
@@ -689,34 +811,47 @@ class LocalRecordRepository
         return true;
       }
       visible.removeWhere((entry) => !matches(entry.$2));
-      int compareValues(Object? left, Object? right) {
-        if (left == null) return right == null ? 0 : -1;
-        if (right == null) return 1;
-        if (left is num && right is num) return left.compareTo(right);
-        return left.toString().compareTo(right.toString());
-      }
+      final groupCounts = groupBy == null
+          ? const <LocalRecordGroupCount>[]
+          : _countGroups(
+              visible.map((entry) => entry.$2),
+              sortFieldDefinitions[groupBy]!,
+            );
       visible.sort((left, right) {
-        final leftValue = sortField == null
-            ? left.$1['updated_at_utc']
-            : _valueAtPath(left.$2.values, sortField);
-        final rightValue = sortField == null
-            ? right.$1['updated_at_utc']
-            : _valueAtPath(right.$2.values, sortField);
-        final comparison = compareValues(leftValue, rightValue);
-        final directed = ascending ? comparison : -comparison;
-        return directed != 0
-            ? directed
-            : (left.$1['record_id']! as String).compareTo(
-                right.$1['record_id']! as String,
-              );
+        if (effectiveSortTerms.isNotEmpty) {
+          for (final term in effectiveSortTerms) {
+            final field = sortFieldDefinitions[term.fieldName]!;
+            final leftValue = left.$2.values[term.fieldName];
+            final rightValue = right.$2.values[term.fieldName];
+            final comparison = _compareSortValue(field, leftValue, rightValue);
+            final directed = leftValue == null || rightValue == null
+                ? comparison
+                : term.ascending
+                ? comparison
+                : -comparison;
+            if (directed != 0) return directed;
+          }
+        } else {
+          final leftValue = legacySortField == null
+              ? left.$1['updated_at_utc']
+              : _valueAtPath(left.$2.values, legacySortField);
+          final rightValue = legacySortField == null
+              ? right.$1['updated_at_utc']
+              : _valueAtPath(right.$2.values, legacySortField);
+          final comparison = _compareLegacySortValue(leftValue, rightValue);
+          final directed = legacyAscending ? comparison : -comparison;
+          if (directed != 0) return directed;
+        }
+        return (left.$1['record_id']! as String).compareTo(
+          right.$1['record_id']! as String,
+        );
       });
-      return visible
-          .skip(offset)
-          .take(limit)
-          .map((entry) => entry.$2)
-          .toList(growable: false);
+      return LocalRecordQueryResult(
+        records: visible.skip(offset).take(limit).map((entry) => entry.$2),
+        groupCounts: groupCounts,
+      );
     });
-    return List.unmodifiable(records);
+    return queryResult;
   }
 
   @override
@@ -2619,6 +2754,218 @@ Iterable<String> _projectedValues(Map<String, dynamic> values) sync* {
     }
   }
 }
+
+int _compareLegacySortValue(Object? left, Object? right) {
+  if (left == null) return right == null ? 0 : -1;
+  if (right == null) return 1;
+  if (left is num && right is num) return left.compareTo(right);
+  return left.toString().compareTo(right.toString());
+}
+
+int _compareSortValue(FieldDefinition field, Object? left, Object? right) {
+  if (left == null) return right == null ? 0 : 1;
+  if (right == null) return -1;
+  if (field.validate(left) != null || field.validate(right) != null) {
+    throw _invalidRecordQuery();
+  }
+  switch (field.type) {
+    case 'integer':
+      return (left as int).compareTo(right as int);
+    case 'decimal':
+      return _compareExactDecimals(left as num, right as num, field.precision);
+    case 'boolean':
+      final leftBool = left as bool;
+      final rightBool = right as bool;
+      return leftBool == rightBool ? 0 : leftBool ? 1 : -1;
+    case 'date':
+      final leftDate = _parseRecordDate(left as String);
+      final rightDate = _parseRecordDate(right as String);
+      return leftDate.compareTo(rightDate);
+    case 'datetime':
+      return _parseRecordInstant(left as String).compareTo(
+        _parseRecordInstant(right as String),
+      );
+    case 'text':
+    case 'long_text':
+    case 'enum':
+    case 'reference':
+      return (left as String).compareTo(right as String);
+    default:
+      throw _invalidRecordQuery();
+  }
+}
+
+List<LocalRecordGroupCount> _countGroups(
+  Iterable<LocalExtensionRecord> records,
+  FieldDefinition field,
+) {
+  final byIdentity = <String, _RecordGroupAccumulator>{};
+  for (final record in records) {
+    final value = record.values[field.name];
+    if (value != null && field.validate(value) != null) {
+      throw _invalidRecordQuery();
+    }
+    final identity = _groupIdentity(field, value);
+    final accumulator = byIdentity[identity];
+    if (accumulator == null) {
+      byIdentity[identity] = _RecordGroupAccumulator(value);
+    } else {
+      accumulator.count++;
+    }
+  }
+  final groups = [
+    for (final accumulator in byIdentity.values)
+      LocalRecordGroupCount(
+        value: accumulator.value,
+        count: accumulator.count,
+      ),
+  ];
+  groups.sort(
+    (left, right) => _compareSortValue(field, left.value, right.value),
+  );
+  return List.unmodifiable(groups);
+}
+
+String _groupIdentity(FieldDefinition field, Object? value) {
+  if (value == null) return '${field.type}:null';
+  final canonical = switch (field.type) {
+    'decimal' => _canonicalDecimal(value as num),
+    'date' => _parseRecordDate(value as String).toIso8601String(),
+    'datetime' => _parseRecordInstant(value as String).canonical,
+    _ => jsonEncode(value),
+  };
+  return '${field.type}:$canonical';
+}
+
+String _canonicalDecimal(num value) {
+  final parts = _decimalParts(value);
+  return '${parts.$1}/${parts.$2}';
+}
+
+int _compareExactDecimals(num left, num right, int? precision) {
+  if (precision != null) {
+    try {
+      return ExactDecimal.toScaledInteger(left, precision).compareTo(
+        ExactDecimal.toScaledInteger(right, precision),
+      );
+    } on FormatException {
+      throw _invalidRecordQuery();
+    }
+  }
+  final leftParts = _decimalParts(left);
+  final rightParts = _decimalParts(right);
+  final commonScale = leftParts.$2 > rightParts.$2
+      ? leftParts.$2
+      : rightParts.$2;
+  final leftScaled =
+      leftParts.$1 * BigInt.from(10).pow(commonScale - leftParts.$2);
+  final rightScaled =
+      rightParts.$1 * BigInt.from(10).pow(commonScale - rightParts.$2);
+  return leftScaled.compareTo(rightScaled);
+}
+
+(BigInt, int) _decimalParts(num value) {
+  final source = value.toString().toLowerCase();
+  final match = RegExp(
+    r'^([+-]?)(\d+)(?:\.(\d*))?(?:e([+-]?\d+))?$',
+  ).firstMatch(source);
+  if (match == null) throw _invalidRecordQuery();
+  final fraction = match.group(3) ?? '';
+  final exponent = int.tryParse(match.group(4) ?? '0');
+  if (exponent == null) throw _invalidRecordQuery();
+  final digits = '${match.group(2)}$fraction';
+  var scale = fraction.length - exponent;
+  var coefficient = BigInt.parse(digits);
+  if (match.group(1) == '-') coefficient = -coefficient;
+  if (scale < 0) {
+    coefficient *= BigInt.from(10).pow(-scale);
+    scale = 0;
+  }
+  while (scale > 0 && coefficient.remainder(BigInt.from(10)) == BigInt.zero) {
+    coefficient ~/= BigInt.from(10);
+    scale--;
+  }
+  return (coefficient, scale);
+}
+
+DateTime _parseRecordDate(String value) {
+  if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)) {
+    throw _invalidRecordQuery();
+  }
+  final parsed = DateTime.tryParse(value);
+  if (parsed == null || parsed.toIso8601String().substring(0, 10) != value) {
+    throw _invalidRecordQuery();
+  }
+  return DateTime.utc(parsed.year, parsed.month, parsed.day);
+}
+
+final class _RecordInstant implements Comparable<_RecordInstant> {
+  const _RecordInstant(this.utcWholeSecond, this.fraction);
+
+  final DateTime utcWholeSecond;
+  final String fraction;
+
+  String get canonical =>
+      '${utcWholeSecond.toIso8601String()}|${fraction.replaceFirst(RegExp(r'0+$'), '')}';
+
+  @override
+  int compareTo(_RecordInstant other) {
+    final wholeSecondOrder = utcWholeSecond.compareTo(other.utcWholeSecond);
+    if (wholeSecondOrder != 0) return wholeSecondOrder;
+    final width = fraction.length > other.fraction.length
+        ? fraction.length
+        : other.fraction.length;
+    return fraction.padRight(width, '0').compareTo(
+      other.fraction.padRight(width, '0'),
+    );
+  }
+}
+
+_RecordInstant _parseRecordInstant(String value) {
+  final match = RegExp(
+    r'^(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?(Z|[+-]\d{2}:\d{2})$',
+  ).firstMatch(value);
+  if (match == null) throw _invalidRecordQuery();
+  final offset = match.group(6)!;
+  if (offset != 'Z') {
+    final offsetHour = int.tryParse(offset.substring(1, 3));
+    final offsetMinute = int.tryParse(offset.substring(4, 6));
+    if (offsetHour == null ||
+        offsetHour > 23 ||
+        offsetMinute == null ||
+        offsetMinute > 59) {
+      throw _invalidRecordQuery();
+    }
+  }
+  _parseRecordDate(match.group(1)!);
+  final hour = int.tryParse(match.group(2)!);
+  final minute = int.tryParse(match.group(3)!);
+  final second = int.tryParse(match.group(4) ?? '0');
+  if (hour == null ||
+      hour > 23 ||
+      minute == null ||
+      minute > 59 ||
+      second == null ||
+      second > 59) {
+    throw _invalidRecordQuery();
+  }
+  final seconds = match.group(4) ?? '00';
+  final wholeSecond = DateTime.tryParse(
+    '${match.group(1)}T${match.group(2)}:${match.group(3)}:$seconds$offset',
+  );
+  if (wholeSecond == null) throw _invalidRecordQuery();
+  return _RecordInstant(wholeSecond.toUtc(), match.group(5) ?? '');
+}
+
+final class _RecordGroupAccumulator {
+  _RecordGroupAccumulator(this.value);
+
+  final Object? value;
+  int count = 1;
+}
+
+ArgumentError _invalidRecordQuery() =>
+    ArgumentError('The record query is invalid.');
 
 /// A calculated value is only observable when every ordinary input it may
 /// reveal is readable under the effective per-record Host mask. Child row

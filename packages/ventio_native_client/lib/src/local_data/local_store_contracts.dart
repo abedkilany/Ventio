@@ -173,6 +173,21 @@ abstract interface class LocalRecordOperationsPort {
     Set<String>? readableFields,
     LocalRecordCondition? condition,
   });
+
+  Future<LocalRecordQueryResult> queryRecords({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String search = '',
+    String? filterField,
+    String filterContains = '',
+    List<LocalRecordSortTerm> sortTerms = const [],
+    String? groupBy,
+    int offset = 0,
+    int limit = 200,
+    Set<String>? readableFields,
+    LocalRecordCondition? condition,
+  });
 }
 
 /// Numbering operations that may run either inside a caller-owned transaction

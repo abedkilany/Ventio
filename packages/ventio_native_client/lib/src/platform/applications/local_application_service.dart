@@ -10,6 +10,7 @@ import '../../application_manager/local_application_cloning.dart';
 import '../../application_manager/local_extension_store.dart';
 import '../../database/app_database.dart';
 import '../../diagnostics/local_diagnostics.dart';
+import '../../records/local_record_models.dart';
 import '../attachments/local_record_attachment_service.dart';
 import '../backup/local_workspace_backup_service.dart';
 import '../backup/local_workspace_restore_service.dart';
@@ -554,6 +555,37 @@ class LocalApplicationService {
       filterContains: filterContains,
       sortField: sortField,
       ascending: ascending,
+      offset: offset,
+      limit: limit,
+      readableFields: readableFields,
+      condition: condition,
+    ),
+  );
+
+  Future<LocalRecordQueryResult> queryRecords({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String search = '',
+    String? filterField,
+    String filterContains = '',
+    List<LocalRecordSortTerm> sortTerms = const [],
+    String? groupBy,
+    int offset = 0,
+    int limit = 200,
+    Set<String>? readableFields,
+    LocalRecordCondition? condition,
+  }) => _observe(
+    LocalDiagnosticOperation.recordRead,
+    () => _repository.queryLocalRecordPage(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+      search: search,
+      filterField: filterField,
+      filterContains: filterContains,
+      sortTerms: sortTerms,
+      groupBy: groupBy,
       offset: offset,
       limit: limit,
       readableFields: readableFields,

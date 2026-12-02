@@ -148,3 +148,31 @@ class LocalRecordFieldPermissions {
   final Set<String> writableFields;
   final Set<String> creatableFields;
 }
+
+/// One requested sort key for the internal standalone local record query.
+class LocalRecordSortTerm {
+  const LocalRecordSortTerm({required this.fieldName, this.ascending = true});
+
+  final String fieldName;
+  final bool ascending;
+}
+
+/// Count for one typed key in an internal grouped local query result.
+class LocalRecordGroupCount {
+  const LocalRecordGroupCount({required this.value, required this.count});
+
+  final Object? value;
+  final int count;
+}
+
+/// The selected page and full-result group counts from a local record query.
+class LocalRecordQueryResult {
+  LocalRecordQueryResult({
+    required Iterable<LocalExtensionRecord> records,
+    required Iterable<LocalRecordGroupCount> groupCounts,
+  }) : records = List<LocalExtensionRecord>.unmodifiable(records),
+       groupCounts = List<LocalRecordGroupCount>.unmodifiable(groupCounts);
+
+  final List<LocalExtensionRecord> records;
+  final List<LocalRecordGroupCount> groupCounts;
+}

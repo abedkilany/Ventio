@@ -653,6 +653,8 @@ const ventioNativeEnglishMessages = <String, String>{
       'Enter a valid JSON array of non-empty row objects, with no nested values and no more than 500 rows.',
   'native.ui.add_child_row': 'Add row',
   'native.ui.child_row_count': '{count} rows',
+  'native.ui.local_record_group_count': '{count} records',
+  'native.ui.empty_text_value': 'Empty text value',
   'native.ui.no_child_rows': 'No rows yet.',
   'native.ui.row_number': '#',
   'native.ui.row_actions': 'Row actions',
