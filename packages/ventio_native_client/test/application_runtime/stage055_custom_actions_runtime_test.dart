@@ -148,6 +148,12 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('s055-action:open-invoices')));
       await tester.pumpAndSettle();
       expect(find.text('Invoice'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.runAsync(() => fixture.store.disable(_moduleId));
+      await tester.tap(find.byKey(const ValueKey('s055-action:open-invoices')));
+      await tester.pumpAndSettle();
+      expect(find.text('Action unavailable.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -249,12 +255,18 @@ void main() {
           labelText: 'Open invoices',
         ),
       );
+      final unknown = LocalUiActionDefinition.fromJson({
+        ...substituted.toJson(),
+        'id': 'unknown-action',
+        'targetDocType': 'Invoice',
+      });
+      for (final invalid in [substituted, unknown]) {
       await expectLater(
         LocalUiActionDispatcher(fixture.store, _scope).prepare(
           moduleId: _moduleId,
           sourceDocType: 'Order',
           placement: 'listToolbar',
-          action: substituted,
+          action: invalid,
         ),
         throwsA(isA<ExtensionStoreException>().having(
           (error) => error.code,
@@ -262,6 +274,7 @@ void main() {
           'LOCAL_ACTION_UNAVAILABLE',
         )),
       );
+      }
     },
   );
 
