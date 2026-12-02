@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T13:26:48+02:00",
+  "updated_at": "2026-12-02T13:30:13+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
-    "sha": "a8974bd84b84b3a1196d9884ea7f60ff3c8c83ba",
-    "tree": "10e81f2d984252dbb56a3dd76c35d6ccbc0ab3c6"
+    "sha": "3bbeef98cc82e3207f06fd43d4b08ed1362e76f4",
+    "tree": "db3b64e0e43829160a0b438ecedbaa6accbf8589"
   },
   "coverage": {
     "task_ledger": "partial",
-    "task_count_known": 104,
+    "task_count_known": 106,
     "task_total": null,
     "source_inventory": "partial",
-    "known_executable_cases": 78,
+    "known_executable_cases": 79,
     "source_inventory_total": null,
-    "case_results": "No current-candidate case-level results. 78 known executable definitions (10 S041, 9 S042, 14 S043, 23 S044, 7 S045, 15 S048) remain NOT_RUN under D-005; full-wave inventory incomplete.",
+    "case_results": "No current-candidate case-level results. 79 known executable definitions (10 S041, 9 S042, 14 S043, 23 S044, 7 S045, 16 S048) remain NOT_RUN under D-005; full-wave inventory incomplete.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
-    "task_attempts_known": 109
+    "task_attempts_known": 111
   },
   "tasks": [
     {
@@ -2559,22 +2559,24 @@
       "agent_id": "/root/s044_report_tests",
       "assignment_at": "2026-12-02T13:26:48+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-02T13:28:42+02:00",
       "review_at": null,
-      "integration_at": null,
-      "candidate_sha": "a8974bd84b84b3a1196d9884ea7f60ff3c8c83ba",
+      "integration_at": "2026-12-02T13:28:42+02:00",
+      "candidate_sha": "3ddf1b41ca68de015c3a3fc7583132df23a344ea",
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE; update S048 acceptance trace to 15 integrated definitions including lifecycle/grouping suite, all NOT_RUN.",
+      "disposition": "Delivered 4f4db80 and integrated as 3ddf1b4. Trace recorded 15 definitions; later nested-revocation assertion awaits next refresh.",
       "blockers": [],
-      "branch": null,
-      "worktree": null,
+      "branch": "worker/vads-wave-01-l018-s048-trace-lifecycle-refresh",
+      "worktree": "/workspace/vads-wave-01-l018-s048-trace-lifecycle-refresh",
       "base_tree": "10e81f2d984252dbb56a3dd76c35d6ccbc0ab3c6",
       "owned_paths": [
         "docs/verification/STAGE048_NAVIGATION_CUSTOMIZATION_ACCEPTANCE.md"
       ],
-      "evidence_refs": []
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/4f4db803b1da519c487b2121cb5ec95bd49d1343"
+      ]
     },
     {
       "task_id": "W01-S048-NESTED-REVOCATION-TEST-SOURCE",
@@ -2583,20 +2585,70 @@
       "agent_id": "/root/s044_report_implementation",
       "assignment_at": "2026-12-02T13:26:48+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-02T13:29:02+02:00",
       "review_at": null,
-      "integration_at": null,
-      "candidate_sha": "a8974bd84b84b3a1196d9884ea7f60ff3c8c83ba",
+      "integration_at": "2026-12-02T13:30:13+02:00",
+      "candidate_sha": "3bbeef98cc82e3207f06fd43d4b08ed1362e76f4",
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE; author only a new production-shell same-store member grant-revocation/app-resume test for clearing nested ExtensionDetails/DynamicDocType state. NOT_RUN.",
+      "disposition": "Delivered 9ac6550; one production same-store member grant revocation/app-resume assertion integrated as 3bbeef9. NOT_RUN.",
       "blockers": [],
       "branch": "worker/vads-wave-01-l018-s048-revocation-tests",
       "worktree": "/workspace/vads-wave-01-l018-s048-revocation-tests",
       "base_tree": "10e81f2d984252dbb56a3dd76c35d6ccbc0ab3c6",
       "owned_paths": [
         "packages/ventio_native_client/test/platform/stage048_navigation_revocation_test.dart"
+      ],
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/9ac6550047d80683751268de5cf1f181185200bf"
+      ]
+    },
+    {
+      "task_id": "W01-S048-TRACE-REVOCATION-REFRESH",
+      "attempt": 1,
+      "stage_id": "048",
+      "agent_id": "/root/s044_report_tests",
+      "assignment_at": "2026-12-02T13:30:13+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "3bbeef98cc82e3207f06fd43d4b08ed1362e76f4",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "ACTIVE; refresh S048 trace with nested-route revocation source, inventory 16 integrated definitions, all NOT_RUN.",
+      "blockers": [],
+      "branch": null,
+      "worktree": null,
+      "base_tree": "db3b64e0e43829160a0b438ecedbaa6accbf8589",
+      "owned_paths": [
+        "docs/verification/STAGE048_NAVIGATION_CUSTOMIZATION_ACCEPTANCE.md"
+      ],
+      "evidence_refs": []
+    },
+    {
+      "task_id": "W01-S050-MAP-REFRESH",
+      "attempt": 1,
+      "stage_id": "050",
+      "agent_id": "/root/s044_report_implementation",
+      "assignment_at": "2026-12-02T13:30:13+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "3bbeef98cc82e3207f06fd43d4b08ed1362e76f4",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "ACTIVE; refresh S050 map to delivered-but-NOT_RUN S042/S043 and L-019 S049 active source contract; map only, no S050 implementation/test source or credit.",
+      "blockers": [],
+      "branch": null,
+      "worktree": null,
+      "base_tree": "db3b64e0e43829160a0b438ecedbaa6accbf8589",
+      "owned_paths": [
+        "docs/verification/STAGE050_GRID_VIEW_ACCEPTANCE.md"
       ],
       "evidence_refs": []
     }
@@ -3531,7 +3583,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T13:26:48+02:00",
+    "as_of": "2026-12-02T13:30:13+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "تنسيق مراجعة مصدر S048 واختبار تركيبه في BuilderStudio بعد دمج التنفيذ."
@@ -3551,17 +3603,17 @@
         "id": "/root/s044_report_tests",
         "status": "ACTIVE",
         "stage": "048",
-        "task_id": "W01-S048-TRACE-LIFECYCLE-REFRESH",
-        "task_ar": "تحديث أثر قبول S048 بخمسة عشر اختباراً مصدرياً ونتائج لم تُشغل.",
+        "task_id": "W01-S048-TRACE-REVOCATION-REFRESH",
+        "task_ar": "تحديث أثر S048 بإضافة اختبار إبطال صلاحية المسار المتداخل مع إبقاء النتائج NOT_RUN.",
         "started_at": null
       },
       {
         "slot": 3,
         "id": "/root/s044_report_implementation",
         "status": "ACTIVE",
-        "stage": "048",
-        "task_id": "W01-S048-NESTED-REVOCATION-TEST-SOURCE",
-        "task_ar": "إضافة اختبار مصدر لمحو صفحة التنقل المتداخلة بعد سحب صلاحية العضو.",
+        "stage": "050",
+        "task_id": "W01-S050-MAP-REFRESH",
+        "task_ar": "تحديث خريطة قبول S050 على المرشح وقيود S049 الحالية.",
         "started_at": null
       }
     ],
@@ -3569,12 +3621,12 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب أو عائق يتطلب تدخل المالك في هذا checkpoint."
     },
-    "current_summary_ar": "تكامل S048 يشمل 15 تعريف اختبار مصدرية، كلها NOT_RUN. يجري تحديث أثر S048 واختبار سحب الصلاحية المتداخلة بالتوازي مع تنفيذ S049.",
-    "next_step_ar": "استلام تحديث الأثر واختبار سحب الصلاحية وتنفيذ S049، ثم الانتقال للمراحل التالية بحسب العقود؛ لا تشغيل تحقق.",
+    "current_summary_ar": "تكامل اختبار S048 لمسح البيانات بعد سحب الصلاحية؛ 16 تعريفاً مدمجاً لـS048 كلها NOT_RUN. يجري تحديث أثر S048 وخريطة S050 بالتوازي مع تنفيذ S049.",
+    "next_step_ar": "استلام أثر S048 وخريطة S050 ومصادر تنفيذ/اختبارات S049، ثم مواصلة المراحل التابعة؛ لا تشغيل تحقق.",
     "dashboard_sync": {
       "status": "PROJECTOR_FAILED",
-      "report_commit": "eb801ae6d79ca292760dcbd8e2d8344c134d8891",
-      "run_id": "46871017291",
+      "report_commit": "56a1ca7a2ea36ee5345a484ae65188ebd8e0df88",
+      "run_id": "46871416359",
       "failed_step": "Reconcile report data only",
       "logs": "HTTP 403",
       "last_main_report_commit": "466c12b6f776b8e0a3cd98fd99f4c240b6ebebb1",
