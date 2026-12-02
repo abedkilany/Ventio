@@ -350,7 +350,7 @@ class LocalRecordRepository
     required String recordId,
   }) async {
     _transactions.ensureOpen();
-    await _identity.requireLocalPermission('platform.records.read');
+    await _identity.requireLocalOwnerAuthority();
     return _transactions.withDatabaseExecutor((database) async {
       final rows = await database.query(
         _recordsTable,
@@ -741,15 +741,7 @@ class LocalRecordRepository
 
     final queryResult = await _transactions.withDatabaseExecutor((executor) async {
       final candidates = await executor.rawQuery('''SELECT * FROM $localRecordsTableName
-        WHERE ${conditions.join(' AND ')} ORDER BY record_id ASC LIMIT ?''', [
-        ...parameters,
-        LocalRecordCondition.maxRawScopedCandidates + 1,
-      ]);
-      if (candidates.length > LocalRecordCondition.maxRawScopedCandidates) {
-        throw ArgumentError(
-          'The query exceeds the supported processing limit.',
-        );
-      }
+        WHERE ${conditions.join(' AND ')} ORDER BY record_id ASC''', parameters);
       final visible = <(Map<String, Object?>, LocalExtensionRecord)>[];
       for (final row in candidates) {
         final record = decodeRecordRow(row);
@@ -1012,20 +1004,8 @@ class LocalRecordRepository
           'A conditional field could not be evaluated.',
         );
       }
-      await validateReferences(transaction, definition, storedValues, scope);
-      await _validateHierarchyCandidate(
-        transaction,
-        definition,
-        recordId: recordId,
-        scope: scope,
-        values: storedValues,
-      );
-      await _validateUniqueConstraints(
-        transaction,
-        definition,
-        storedValues,
-        scope,
-      );
+      // Authorize the normalized proposal before probes whose outcomes depend
+      // on other records (references, hierarchy, and uniqueness).
       await _requireRowAccess(
         transaction,
         moduleId: moduleId,
@@ -1058,6 +1038,20 @@ class LocalRecordRepository
         storedValues,
         moduleId: moduleId,
         docTypeName: docTypeName,
+      );
+      await validateReferences(transaction, definition, storedValues, scope);
+      await _validateHierarchyCandidate(
+        transaction,
+        definition,
+        recordId: recordId,
+        scope: scope,
+        values: storedValues,
+      );
+      await _validateUniqueConstraints(
+        transaction,
+        definition,
+        storedValues,
+        scope,
       );
       final knownFields = definition.fields.map((field) => field.name).toSet();
       final readMask = readableFields == null
@@ -1878,10 +1872,7 @@ class LocalRecordRepository
         if (reference.targetModuleId != null) {
           throw _sharedOperationUnavailable();
         }
-        throw ExtensionStoreException(
-          'INVALID_REFERENCE',
-          '${reference.fieldPath} must reference a record of ${reference.targetDocType} in the same organization, company and branch.',
-        );
+        throw _unavailableReference();
       }
       try {
         await _requireRowAccess(
@@ -1896,15 +1887,18 @@ class LocalRecordRepository
           if (reference.targetModuleId != null) {
             throw _sharedOperationUnavailable();
           }
-          throw ExtensionStoreException(
-            'INVALID_REFERENCE',
-            '${reference.fieldPath} must reference an available record of ${reference.targetDocType}.',
-          );
+          throw _unavailableReference();
         }
         rethrow;
       }
     }
   }
+
+  ExtensionStoreException _unavailableReference() =>
+      const ExtensionStoreException(
+        'INVALID_REFERENCE',
+        'The reference target is unavailable.',
+      );
 
   Future<Map<String, String?>> _loadHierarchyParents(
     DatabaseExecutor executor,

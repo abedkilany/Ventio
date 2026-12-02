@@ -6,6 +6,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/audit/local_audit_event_repository.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
 import 'package:ventio_native_client/src/records/local_numbering_repository.dart';
@@ -469,6 +470,19 @@ void main() {
     await allowOperation(memberBRole, 'read');
     await setPolicy(memberARole, 'read', 'ALLOW', _rowPredicate('member-a'));
     await setPolicy(memberBRole, 'read', 'ALLOW', _rowPredicate('member-b'));
+    final ownerAccess = _MemberAccess(transactions, ownerIdentity, clock);
+    await ownerAccess.records.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'asset-a-0',
+      scope: _scope,
+      values: {
+        'name': 'Hidden row sorts before authorized rows',
+        'ownerKey': 'unassigned',
+        'amount': 0,
+        'parentAsset': null,
+      },
+    );
 
     expect(
       (await memberA.records.getRecord(
@@ -522,30 +536,29 @@ void main() {
         outsideScope.$1,
       );
     }
+    await expectLater(
+      memberA.records.hasActiveLocalRecordForAttachments(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-a-1',
+      ),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_OWNER_REQUIRED',
+        ),
+      ),
+      reason: 'Scope-free attachment existence is restricted to the current owner.',
+    );
     expect(
-      await memberA.records.hasActiveLocalRecordForAttachments(
+      await ownerAccess.records.hasActiveLocalRecordForAttachments(
         moduleId: _moduleId,
         docTypeName: 'Asset',
         recordId: 'asset-a-1',
       ),
       isTrue,
-    );
-    expect(
-      await memberA.records.hasActiveLocalRecordForAttachments(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: 'asset-b-1',
-      ),
-      isFalse,
-    );
-    expect(
-      await memberA.records.hasActiveLocalRecordForAttachments(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: 'asset-does-not-exist',
-      ),
-      isFalse,
-      reason: 'Hidden and absent attachment IDs have the same result.',
+      reason: 'The owner attachment recovery path remains available.',
     );
 
     final rows = await memberA.records.listRecords(
@@ -556,7 +569,23 @@ void main() {
       ascending: true,
       limit: 2,
     );
-    expect(rows.map((record) => record.recordId), ['asset-a-1', 'asset-a-2']);
+    expect(
+      rows.map((record) => record.recordId),
+      ['asset-a-1', 'asset-a-2'],
+      reason: 'The hidden lowest-ID row is filtered before output limit is applied.',
+    );
+    expect(
+      (await memberA.records.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        sortField: 'amount',
+        ascending: true,
+        limit: 1,
+      )).map((record) => record.recordId),
+      ['asset-a-1'],
+      reason: 'The hidden lowest-sort-value row does not consume the visible page limit.',
+    );
     expect(
       await memberA.records.listRecords(
         moduleId: _moduleId,
@@ -620,7 +649,7 @@ void main() {
       )).map((record) => record.recordId),
       ['asset-a-2'],
     );
-    expect(await rawRecordCount(), 7, reason: 'Authorization must not delete hidden rows.');
+    expect(await rawRecordCount(), 8, reason: 'Authorization must not delete hidden rows.');
   });
 
   test('S042-WRITE01 create checks proposed values and update checks old and new rows atomically', () async {
@@ -805,6 +834,118 @@ void main() {
     expect(unchanged.single['revision'], 1);
     expect(unchanged.single['data_json'], contains('Alpha A one'));
     expect(unchanged.single['data_json'], contains('member-a'));
+  });
+
+  test('S042-WRITE02 proposed-row denial precedes reference probes and keeps audit redacted', () async {
+    await allowOperation(memberARole, 'create');
+    await setPolicy(memberARole, 'create', 'DENY', _rowPredicate('member-a'));
+    final deniedBefore = await database.query(
+      'local_audit_events',
+      columns: const ['sequence'],
+      where: 'action = ?',
+      whereArgs: ['authorization.denied'],
+    );
+
+    await expectLater(
+      memberA.records.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'denied-create-with-reference-sentinel',
+        scope: _scope,
+        values: {
+          'name': 'Denied before reference lookup',
+          'ownerKey': 'member-a',
+          'amount': 1,
+          'parentAsset': 'missing-reference-probe-sentinel',
+        },
+      ),
+      throwsA(
+        isA<ExtensionStoreException>()
+            .having(
+              (error) => error.code,
+              'code',
+              'LOCAL_RECORD_PERMISSION_DENIED',
+            )
+            .having(
+              (error) => error.message,
+              'message',
+              'The record is not available.',
+            ),
+      ),
+    );
+    expect(await row('denied-create-with-reference-sentinel'), isEmpty);
+
+    final deniedAfter = await database.query(
+      'local_audit_events',
+      columns: const ['target_id', 'reason_code'],
+      where: 'action = ?',
+      whereArgs: ['authorization.denied'],
+      orderBy: 'sequence DESC',
+      limit: 1,
+    );
+    expect(deniedAfter, hasLength(1));
+    expect(deniedAfter.length, deniedBefore.length + 1);
+    expect(deniedAfter.single['reason_code'], 'local_policy_unavailable');
+    expect(deniedAfter.single['target_id'], isNull);
+    expect(
+      canonicalJson(deniedAfter),
+      isNot(contains('missing-reference-probe-sentinel')),
+    );
+  });
+
+  test('S042-REF02 hidden, absent, and out-of-scope targets share one generic reference failure', () async {
+    await allowOperation(memberARole, 'create');
+    await allowOperation(memberARole, 'read');
+    await setPolicy(memberARole, 'create', 'ALLOW', _rowPredicate('member-a'));
+    await setPolicy(memberARole, 'read', 'ALLOW', _rowPredicate('member-a'));
+
+    Future<ExtensionStoreException> rejectedReference(
+      String recordId,
+      String targetId,
+    ) async {
+      try {
+        await memberA.records.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: recordId,
+          scope: _scope,
+          values: {
+            'name': 'Reference target unavailable',
+            'ownerKey': 'member-a',
+            'amount': 1,
+            'parentAsset': targetId,
+          },
+        );
+      } on ExtensionStoreException catch (error) {
+        return error;
+      }
+      fail('The unavailable reference target must be rejected.');
+    }
+
+    final hidden = await rejectedReference(
+      'reference-hidden-target',
+      'asset-b-1',
+    );
+    final absent = await rejectedReference(
+      'reference-absent-target',
+      'absent-reference-sentinel',
+    );
+    final outsideScope = await rejectedReference(
+      'reference-outside-scope-target',
+      'asset-a-other-org',
+    );
+
+    for (final error in [hidden, absent, outsideScope]) {
+      expect(error.code, 'INVALID_REFERENCE');
+      expect(error.message, 'The reference target is unavailable.');
+      expect(error.toString(), isNot(contains('asset-b-1')));
+      expect(error.toString(), isNot(contains('absent-reference-sentinel')));
+      expect(error.toString(), isNot(contains('asset-a-other-org')));
+    }
+    expect(absent.code, hidden.code);
+    expect(absent.message, hidden.message);
+    expect(outsideScope.code, hidden.code);
+    expect(outsideScope.message, hidden.message);
   });
 
   test('S042-DELETE01 delete checks the persisted row and preserves denied state', () async {
@@ -1600,6 +1741,12 @@ final class _MemberAccess {
       schema: schema,
       clock: clock,
     );
+    final auditEvents = LocalAuditEventRepository(
+      transactions: transactions,
+      identity: identity,
+      clock: clock,
+      newId: identity.newLocalIdentityId,
+    );
     records = LocalRecordRepository(
       transactions: transactions,
       identity: identity,
@@ -1610,6 +1757,7 @@ final class _MemberAccess {
       enforceLocalIdentity: enforceLocalIdentity,
       numbering: numbering,
       clock: clock,
+      auditEvents: auditEvents,
     );
     relationships = LocalRelationshipRepository(
       transactions: transactions,
