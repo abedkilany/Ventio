@@ -1756,3 +1756,7 @@ Integrated candidate: `ef4bd4f39f2146e6b2a18927100541e52ba27cfc` / tree `e0257f4
 ## D-017 dashboard runtime reconciliation — 2026-12-03T00:46:43+02:00
 
 Automatic dashboard run `46988109324` for report `eb2949a020f9924a059c3ada226e58df033054a4` completed successfully and published main commit `6d1b382142f80eb31c23b678c2eb25738ab8bd80`, JSON-only (`tools/progress/progress-data.json`). It had consumed the new report, but the owner-view runtime still reflected the prior D-016 HOLD/PAUSED roster because the D-017 cross-stage assignment had not yet been written to `telemetry.runtime`. No manual write or dispatch occurred. This checkpoint now records the Coordinator as ACTIVE and the three completed workers as DONE, with unknown coding-start timestamps and null stage IDs. No artificial roadmap stage is assigned. The next standard report push triggers the existing projector to publish the reconciled runtime.
+
+## D-017 automatic dashboard reconciliation confirmed — 2026-12-03T00:49:44+02:00
+
+Report `a11d5ada2e14fd0ccef3e515f9259c2971e8ee40` projected successfully via reporting-only automatic run `46988714436` to main commit `4ae77b18544df843391f01059755bc1fa0776e4d`; changed path: `tools/progress/progress-data.json`. Fetched owner_view confirms the current report SHA, Coordinator ACTIVE, all three workers DONE, null stage IDs, D-017 source summary and no changed acceptance/stage credit. No manual write/dispatch and no product verification occurred.

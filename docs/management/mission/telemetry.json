@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T00:46:43+02:00",
+  "updated_at": "2026-12-03T00:49:44+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
@@ -9099,18 +9099,32 @@
     }
   },
   "dashboard_publication": {
-    "report_commit": "eb2949a020f9924a059c3ada226e58df033054a4",
-    "run_id": "46988109324",
+    "report_commit": "a11d5ada2e14fd0ccef3e515f9259c2971e8ee40",
+    "run_id": "46988714436",
     "status": "AUTO_SUCCESS",
-    "main_commit": "6d1b382142f80eb31c23b678c2eb25738ab8bd80",
+    "main_commit": "4ae77b18544df843391f01059755bc1fa0776e4d",
     "main_changed_paths": [
       "tools/progress/progress-data.json"
     ],
-    "published_at": "2026-12-03T00:43:27+02:00",
+    "published_at": "2026-12-03T00:46:43+02:00",
     "manual_main_write": false,
     "dispatch": false,
     "warnings": [],
-    "reporting_inconsistency": "This successful projection preceded the D-017 telemetry.runtime reconciliation; owner_view still showed the preceding HOLD/PAUSED roster. The next report projection will publish the reconciled runtime.",
+    "reporting_inconsistency": null,
+    "owner_view_observation": {
+      "report_commit": "a11d5ada2e14fd0ccef3e515f9259c2971e8ee40",
+      "manager_status": "ACTIVE",
+      "developer_statuses": [
+        "DONE",
+        "DONE",
+        "DONE"
+      ],
+      "stage_ids": [
+        null,
+        null,
+        null
+      ]
+    },
     "pages_deployment_status": null,
     "pages_observed_at": null
   },
@@ -9593,6 +9607,19 @@
       "manual_main_write": false,
       "dispatch": false,
       "runtime_note": "D-017 runtime reconciliation was committed afterward; next automatic projection should show Coordinator ACTIVE and workers DONE."
+    },
+    {
+      "report_commit": "a11d5ada2e14fd0ccef3e515f9259c2971e8ee40",
+      "run_id": "46988714436",
+      "status": "AUTO_SUCCESS",
+      "main_commit": "4ae77b18544df843391f01059755bc1fa0776e4d",
+      "main_changed_paths": [
+        "tools/progress/progress-data.json"
+      ],
+      "published_at": "2026-12-03T00:46:43+02:00",
+      "manual_main_write": false,
+      "dispatch": false,
+      "owner_view_observation": "Coordinator ACTIVE; three D-017 workers DONE; no stage credit change."
     }
   ],
   "runtime": {
