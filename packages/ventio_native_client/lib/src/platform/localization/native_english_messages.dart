@@ -388,6 +388,22 @@ const ventioNativeEnglishMessages = <String, String>{
       'Add a DocType to define permission keys.',
   'native.ui.add_a_field_to_the_new_schema_first':
       'Add a field to the new schema first.',
+  'native.ui.form_sections': 'Form sections',
+  'native.ui.add_section': 'Add section',
+  'native.ui.section_id': 'Section ID',
+  'native.ui.section_label': 'Section label',
+  'native.ui.create_section': 'Create section',
+  'native.ui.move_section_up': 'Move section up',
+  'native.ui.move_section_down': 'Move section down',
+  'native.ui.remove_section': 'Remove section',
+  'native.ui.invalid_section_id_or_label':
+      'Enter a unique section ID and a label of 1 to 120 characters.',
+  'native.ui.choose_at_least_one_form_field':
+      'Choose at least one generated form field.',
+  'native.ui.every_form_section_needs_a_field':
+      'Every form section must contain at least one field.',
+  'native.ui.assign_each_form_field_to_a_section':
+      'Assign every generated form field to exactly one section.',
   'native.ui.add_default': 'Add default',
   'native.ui.add_doctype': 'Add DocType',
   'native.ui.add_field': 'Add field',

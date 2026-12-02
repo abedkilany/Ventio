@@ -635,7 +635,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         (_formSections.isEmpty &&
             _formFields.isNotEmpty &&
             id.toLowerCase() == 'general')) {
-      _message('Enter a unique section ID and a label of 1 to 120 characters.');
+      _message(
+        context.ventioText('native.ui.invalid_section_id_or_label'),
+      );
       return;
     }
     setState(() {
@@ -732,7 +734,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Form sections', style: Theme.of(context).textTheme.titleMedium),
+          VentioText(
+            'native.ui.form_sections',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -746,14 +751,16 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                   _newSectionLabelController.text = '';
                 }),
                 icon: const Icon(Icons.add),
-                label: const Text('Add section'),
+                label: const VentioText('native.ui.add_section'),
               ),
               SizedBox(
                 width: 150,
                 child: TextField(
                   key: const ValueKey('s051-section-new-id'),
                   controller: _newSectionIdController,
-                  decoration: const InputDecoration(labelText: 'Section ID'),
+                  decoration: const InputDecoration(
+                    label: VentioText('native.ui.section_id'),
+                  ),
                 ),
               ),
               SizedBox(
@@ -761,13 +768,15 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 child: TextField(
                   key: const ValueKey('s051-section-new-label'),
                   controller: _newSectionLabelController,
-                  decoration: const InputDecoration(labelText: 'Section label'),
+                  decoration: const InputDecoration(
+                    label: VentioText('native.ui.section_label'),
+                  ),
                 ),
               ),
               FilledButton(
                 key: const ValueKey('s051-section-create'),
                 onPressed: _createFormSection,
-                child: const Text('Create section'),
+                child: const VentioText('native.ui.create_section'),
               ),
             ],
           ),
@@ -783,7 +792,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 ),
                 IconButton(
                   key: ValueKey('s051-section-move-up:${section['id']}'),
-                  tooltip: 'Move section up',
+                  tooltip: context.ventioText('native.ui.move_section_up'),
                   onPressed: _formSections.indexOf(section) == 0
                       ? null
                       : () => _moveFormSection(section, -1),
@@ -791,14 +800,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 ),
                 IconButton(
                   key: ValueKey('s051-section-move-down:${section['id']}'),
-                  tooltip: 'Move section down',
+                  tooltip: context.ventioText('native.ui.move_section_down'),
                   onPressed: _formSections.indexOf(section) == _formSections.length - 1
                       ? null
                       : () => _moveFormSection(section, 1),
                   icon: const Icon(Icons.arrow_downward),
                 ),
                 IconButton(
-                  tooltip: 'Remove section',
+                  tooltip: context.ventioText('native.ui.remove_section'),
                   onPressed: () => _removeFormSection(section),
                   icon: const Icon(Icons.delete_outline),
                 ),
@@ -824,7 +833,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                                 key: ValueKey(
                                   's051-section-field-move-up:${section['id']}:$name',
                                 ),
-                                tooltip: 'Move field up',
+                                tooltip: context.ventioText(
+                                  'native.ui.move_field_up',
+                                  params: {'label': field['label']},
+                                ),
                                 onPressed: index == 0
                                     ? null
                                     : () => _moveSectionField(section, index, -1),
@@ -834,7 +846,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                                 key: ValueKey(
                                   's051-section-field-move-down:${section['id']}:$name',
                                 ),
-                                tooltip: 'Move field down',
+                                tooltip: context.ventioText(
+                                  'native.ui.move_field_down',
+                                  params: {'label': field['label']},
+                                ),
                                 onPressed: index == names.length - 1
                                     ? null
                                     : () => _moveSectionField(section, index, 1),
@@ -1030,19 +1045,25 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
               .expand((section) => section['fields'] as List<String>)
               .toList(growable: false);
     if (serializedFormFields.isEmpty) {
-      _message('Choose at least one generated form field.');
+      _message(
+        context.ventioText('native.ui.choose_at_least_one_form_field'),
+      );
       return;
     }
     if (_formSections.any((section) =>
         (section['fields'] as List<String>).isEmpty)) {
-      _message('Every form section must contain at least one field.');
+      _message(
+        context.ventioText('native.ui.every_form_section_needs_a_field'),
+      );
       return;
     }
     if (_formSections.isNotEmpty &&
         (serializedFormFields.toSet().length != serializedFormFields.length ||
             serializedFormFields.length != _formFields.length ||
             !_formFields.toSet().containsAll(serializedFormFields))) {
-      _message('Assign every generated form field to exactly one section.');
+      _message(
+        context.ventioText('native.ui.assign_each_form_field_to_a_section'),
+      );
       return;
     }
     if (_detailFields.isEmpty) {
