@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T15:23:06+02:00",
+  "updated_at": "2026-12-02T15:27:31+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "d07074781b874f0c1de7aca079b03866a4d271b8",
@@ -9,14 +9,14 @@
   },
   "coverage": {
     "task_ledger": "partial",
-    "task_count_known": 140,
+    "task_count_known": 141,
     "task_total": null,
     "source_inventory": "partial",
     "known_executable_cases": 101,
     "source_inventory_total": null,
     "case_results": "No current-candidate case-level results. 101 known executable definitions (S041 10, S042 9, S043 14, S044 26, S045 8, S046 8, S048 17, S049 9) are integrated and remain NOT_RUN under D-005. Full 20-stage inventory remains incomplete.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
-    "task_attempts_known": 152
+    "task_attempts_known": 153
   },
   "tasks": [
     {
@@ -3377,14 +3377,14 @@
       "agent_id": "/root/s045_security_integration",
       "assignment_at": "2026-12-02T15:23:06+02:00",
       "start_at": null,
-      "delivery_at": "2026-12-02T15:05:14+02:00",
-      "review_at": null,
+      "delivery_at": "2026-12-02T15:25:53+02:00",
+      "review_at": "2026-12-02T15:27:31+02:00",
       "integration_at": null,
       "candidate_sha": "d07074781b874f0c1de7aca079b03866a4d271b8",
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "COMPLETE read-only survey. Confirmed missing standalone local grid preference storage; 50-row S049 view does not bound repository scan; S050 source decisions and non-overlapping paths reported to coordinator. No files changed, no acceptance credit.",
+      "disposition": "Delivered read-only source survey; no edits. Found no standalone local grid/preferences; recommended verified per-user local preferences, current S043 reconciliation, S049 paging reuse, keyboard contract, and explicit workload bounds. Findings frozen in L-023.",
       "blockers": [
         "S050 grid implementation awaits explicit Lead-frozen preference/paging/keyboard contract."
       ],
@@ -3393,7 +3393,7 @@
       "base_tree": "05bc96ad6abe734fb0fa32c446c45d2902fbce01",
       "owned_paths": [],
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/commit/3806c0dac335edc0e8af6787b13ad0d307d05ed8"
+        "https://github.com/abedkilany/Ventio/commit/d07074781b874f0c1de7aca079b03866a4d271b8"
       ]
     },
     {
@@ -3595,7 +3595,7 @@
       "stage_id": "047",
       "agent_id": "/root/s044_report_implementation",
       "assignment_at": "2026-12-02T15:17:14+02:00",
-      "start_at": null,
+      "start_at": "2026-12-02T15:26:15+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
@@ -3626,7 +3626,7 @@
       "stage_id": "047",
       "agent_id": "/root/s044_report_tests",
       "assignment_at": "2026-12-02T15:17:14+02:00",
-      "start_at": null,
+      "start_at": "2026-12-02T15:26:03+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
@@ -3670,6 +3670,32 @@
       ],
       "evidence_refs": [
         "https://github.com/abedkilany/Ventio/commit/1001b04110a344e00b1f582939647e36ded2dfee",
+        "https://github.com/abedkilany/Ventio/commit/d07074781b874f0c1de7aca079b03866a4d271b8"
+      ]
+    },
+    {
+      "task_id": "W01-S050-TEST-SOURCE",
+      "stage_id": "050",
+      "agent_id": "/root/s045_security_integration",
+      "assignment_at": "2026-12-02T15:27:31+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "d07074781b874f0c1de7aca079b03866a4d271b8",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "Assigned source-only test authoring after L-023 publication; two disjoint S050 test files; all assertions NOT_RUN.",
+      "blockers": [],
+      "branch": null,
+      "worktree": null,
+      "base_tree": "f79d6db317127a7eec5f55e9f368ee07e16bf782",
+      "owned_paths": [
+        "packages/ventio_native_client/test/application_runtime/dynamic_record_grid_page_test.dart",
+        "packages/ventio_native_client/test/application_manager/stage050_grid_preferences_test.dart"
+      ],
+      "evidence_refs": [
         "https://github.com/abedkilany/Ventio/commit/d07074781b874f0c1de7aca079b03866a4d271b8"
       ]
     }
@@ -5005,7 +5031,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T15:23:06+02:00",
+    "as_of": "2026-12-02T15:27:31+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "إقرار L-017 وتحديث نقطة WRMP؛ دمج التسليمات المؤكدة، ومراجعة المسار الكامل للموجة مع حظر التحقق D-005."
@@ -5017,8 +5043,8 @@
         "status": "ACTIVE",
         "stage": "047",
         "task_id": "W01-S047-HISTORY-IMPLEMENTATION",
-        "task_ar": "تنفيذ سجل مراجعات محلي داخلي وفق L-022، مع معاملات الكتابة والتحقق من الصلاحيات دون أي تشغيل.",
-        "started_at": null
+        "task_ar": "تنفيذ سجل المراجعات المحلي الداخلي؛ دون تشغيل أي اختبار.",
+        "started_at": "2026-12-02T15:26:15+02:00"
       },
       {
         "slot": 2,
@@ -5026,16 +5052,16 @@
         "status": "ACTIVE",
         "stage": "047",
         "task_id": "W01-S047-HISTORY-TEST-SOURCE",
-        "task_ar": "كتابة اختبارات مصدر سجل المراجعات عبر مسارات المخزن الحقيقية؛ جميعها NOT_RUN.",
-        "started_at": null
+        "task_ar": "كتابة اختبارات مصدر S047 عبر التركيب الحقيقي؛ كلها NOT_RUN.",
+        "started_at": "2026-12-02T15:26:03+02:00"
       },
       {
         "slot": 3,
         "id": "/root/s045_security_integration",
         "status": "ACTIVE",
         "stage": "050",
-        "task_id": "W01-S050-SOURCE-CONTRACT-SURVEY",
-        "task_ar": "مسح معماري لمصادر الشبكة لاقتراح عقد S050 للملكية والتخطيط والأداء، دون تعديل المنتج أو التحقق.",
+        "task_id": "W01-S050-TEST-SOURCE",
+        "task_ar": "كتابة اختبارات مصدر S050 وفق عقد L-023؛ دون أي تنفيذ.",
         "started_at": null
       }
     ],
@@ -5043,8 +5069,8 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب روتيني للمالك؛ يستمر العمل ضمن L-017 وD-005 وD-011 وD-012."
     },
-    "current_summary_ar": "أُدمج أثر S046 المحدث وفق L-020 في المرشح الحالي، وأُقرّ L-022 لبدء تنفيذ واختبارات مصدر S047. يعمل ثلاثة مطورين على مسارات مستقلة؛ 101 تعريف اختبار ما زالت NOT_RUN وفق D-005.",
-    "next_step_ar": "متابعة تسليم S047 ومراجعة عقد S050، وتحديث المرشح ولوحة التقدم عند كل تسليم؛ لا تشغيل لأي اختبار أو تحقق.",
+    "current_summary_ar": "أُقرّ عقد S050 في L-023 بعد مسح المصادر، ويكتب ثلاثة مطورين تنفيذ S047 واختباراته واختبارات مصدر S050 على مسارات مستقلة. لا تحقق قيد التشغيل؛ 101 تعريف اختبار ما زالت NOT_RUN.",
+    "next_step_ar": "مراجعة تسليمات S047 وS050 وتنسيق أي مسارات تخزين مشتركة، ثم دمج ما يكتمل وتحديث لوحة التقدم؛ لا تشغيل للاختبارات.",
     "dashboard_sync": {
       "status": "AUTO_SUCCESS",
       "report_commit": "9021c581cd035c2be3322fa194bd2b05dc98d74d",
