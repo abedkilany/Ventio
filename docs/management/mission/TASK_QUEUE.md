@@ -307,3 +307,9 @@ W01-S044-MAP-CURRENT-REVIEW is assigned to `/root/s044_ui_report_permissions_map
 ## D-008 acknowledgment and telemetry coverage — 2026-12-02T02:15:09+02:00
 
 D-008 read from report commit `6b4178be1555cde99a65b125a958ee3711dee303` and acknowledged. Cumulative `telemetry.json` added to this report branch; see WORKER_REPORT.md. Initial known coverage: 9 task IDs, complete denominator unknown; 4 executable case definitions across one integrated S041 test file, total wave count null; current candidate case-result records absent/NOT_RUN by D-005; prior workflow aggregate (7 success/0 failed/4 cancelled/0 active) kept separate, historical run IDs/case artifacts unknown. D-007 timing/task history preserved; unavailable start/completion times remain null. Proposed versioned telemetry reference and offline generator aggregation recorded for Lead review; no main schema/generator change made. No checks.
+
+## D-008 current candidate, telemetry, and active task checkpoint — 2026-12-02T02:28:23+02:00
+
+Candidate `69ae3f421f2374fc600095f628b354783bdf41a5` / tree `0e30f58691ffdda23bc90585d49858230436d7bd` includes S041's five-case operation/lifecycle test source plus current S042/S044 map refreshes. S041 remains IMPLEMENTING with required gaps, no programming-delivery credit; S042/S044 remain map-only. See `telemetry.json` for cumulative, partial task/source/result ledgers.
+
+Current active concurrency is 3 with disjoint owners: `/root/s041_remaining_boundaries_v2` W01-S041-REMAINING-BOUNDARIES attempt 2, test/trace only; `/root/s045_sensitive_data_map` W01-S045-MAP-REFRESH, S045 map only; `/root/s040_acceptance_map` W01-S046-MAP-REFRESH, S046 map only. Exact assignment time is 02:25:24+02 for attempt 2 S041 and S045/S046 reviews; S045 map refresh at 02:27:40+02; S046 refresh at 02:28:23+02. Previous attempts without checkpoint remain distinguished in telemetry. Model request is gpt-6-luna/High; effective metadata UNVERIFIED. No verification.
