@@ -3847,12 +3847,15 @@ class DynamicDocTypePage extends StatefulWidget {
   State<DynamicDocTypePage> createState() => _DynamicDocTypePageState();
 }
 
+const _localRecordPageSize = 50;
+
 class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
   LocalApplicationService get _applications =>
       widget.applicationService ?? LocalApplicationService(widget.store);
 
   final _searchController = TextEditingController();
   final _filterController = TextEditingController();
+  final _pageScrollController = ScrollController();
   List<LocalExtensionRecord> _records = const [];
   bool _loading = false;
   String? _error;
@@ -3870,6 +3873,8 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
   Set<String>? _hostReadableFields;
   Set<String>? _hostWritableFields;
   Set<String>? _hostCreatableFields;
+  int _localPageIndex = 0;
+  bool _localHasNextPage = false;
 
   DocTypeDefinition get _definition =>
       DocTypeDefinition.fromJson(widget.metadata);
@@ -3916,11 +3921,18 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
   void dispose() {
     _searchController.dispose();
     _filterController.dispose();
+    _pageScrollController.dispose();
     super.dispose();
   }
 
-  Future<void> _loadRecords() async {
+  Future<void> _loadRecords({bool resetLocalPage = false}) async {
     if (!_definition.operations.contains('read')) return;
+    final profile = widget.hostProfile;
+    final localList = profile == null;
+    if (resetLocalPage && localList) {
+      _localPageIndex = 0;
+      if (_pageScrollController.hasClients) _pageScrollController.jumpTo(0);
+    }
     final generation = ++_loadGeneration;
     _hostOffset = 0;
     _hostCursor = null;
@@ -3930,9 +3942,9 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
       _error = null;
       _hostWarning = null;
       _hostQuerySucceeded = false;
+      if (localList) _localHasNextPage = false;
     });
     try {
-      final profile = widget.hostProfile;
       _hostAccessDenialCode =
           profile != null && profile.actorId != null && profile.deviceId != null
           ? await widget.store.hostRecordReadDenialCode(
@@ -3960,21 +3972,36 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         _hostWarning = error.toString();
         await _rememberHostRecordReadDenial(error, generation: generation);
       }
-      final records = await _applications.listRecords(
-        moduleId: widget.moduleId,
-        docTypeName: _definition.name,
-        scope: _recordScope,
-        search: _searchController.text,
-        filterField: _filterField,
-        filterContains: _filterController.text,
-        sortField: _sortField,
-        ascending: _ascending,
-        limit: 1000,
-        readableFields: _hostReadableFields,
-      );
+      var requestedPage = _localPageIndex;
+      List<LocalExtensionRecord> records;
+      while (true) {
+        records = await _applications.listRecords(
+          moduleId: widget.moduleId,
+          docTypeName: _definition.name,
+          scope: _recordScope,
+          search: _searchController.text,
+          filterField: _filterField,
+          filterContains: _filterController.text,
+          sortField: _sortField,
+          ascending: _ascending,
+          offset: localList ? requestedPage * _localRecordPageSize : 0,
+          limit: localList ? _localRecordPageSize + 1 : 1000,
+          readableFields: _hostReadableFields,
+        );
+        if (!localList || records.isNotEmpty || requestedPage == 0) break;
+        requestedPage--;
+      }
       if (!mounted || generation != _loadGeneration) return;
       setState(() {
-        _records = _hostAccessDenied ? const [] : records;
+        _localPageIndex = requestedPage;
+        _localHasNextPage =
+            localList && !_hostAccessDenied &&
+            records.length > _localRecordPageSize;
+        _records = _hostAccessDenied
+            ? const []
+            : localList
+            ? records.take(_localRecordPageSize).toList(growable: false)
+            : records;
         _loading = false;
       });
     } catch (error) {
@@ -4297,7 +4324,9 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         ),
       ),
     );
-    if (changed == true) await _loadRecords();
+    if (changed == true) {
+      await _loadRecords(resetLocalPage: record == null);
+    }
   }
 
   Future<void> _openDetails(LocalExtensionRecord record) async {
@@ -4323,6 +4352,20 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
       ),
     );
     if (changed == true) await _loadRecords();
+  }
+
+  Future<void> _showLocalPreviousPage() async {
+    if (widget.hostProfile != null || _loading || _localPageIndex == 0) return;
+    setState(() => _localPageIndex--);
+    if (_pageScrollController.hasClients) _pageScrollController.jumpTo(0);
+    await _loadRecords();
+  }
+
+  Future<void> _showLocalNextPage() async {
+    if (widget.hostProfile != null || _loading || !_localHasNextPage) return;
+    setState(() => _localPageIndex++);
+    if (_pageScrollController.hasClients) _pageScrollController.jumpTo(0);
+    await _loadRecords();
   }
 
   @override
@@ -4382,6 +4425,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1080),
           child: ListView(
+            controller: _pageScrollController,
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 96),
             children: [
               BuilderLocalOnlyNotice(
@@ -4468,13 +4512,13 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
                     suffixIcon: IconButton(
                       onPressed: () {
                         _searchController.clear();
-                        _loadRecords();
+                        _loadRecords(resetLocalPage: true);
                       },
                       icon: const Icon(Icons.clear),
                     ),
                     border: const OutlineInputBorder(),
                   ),
-                  onChanged: (_) => _loadRecords(),
+                  onChanged: (_) => _loadRecords(resetLocalPage: true),
                 ),
                 const SizedBox(height: 10),
                 Wrap(
@@ -4511,7 +4555,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
                         ],
                         onChanged: (value) {
                           setState(() => _filterField = value);
-                          _loadRecords();
+                          _loadRecords(resetLocalPage: true);
                         },
                       ),
                     ),
@@ -4524,7 +4568,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
                           labelText: context.ventioText('native.ui.contains'),
                           border: OutlineInputBorder(),
                         ),
-                        onChanged: (_) => _loadRecords(),
+                        onChanged: (_) => _loadRecords(resetLocalPage: true),
                       ),
                     ),
                     SizedBox(
@@ -4554,7 +4598,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
                         ],
                         onChanged: (value) {
                           setState(() => _sortField = value);
-                          _loadRecords();
+                          _loadRecords(resetLocalPage: true);
                         },
                       ),
                     ),
@@ -4566,7 +4610,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
                       ),
                       onPressed: () {
                         setState(() => _ascending = !_ascending);
-                        _loadRecords();
+                        _loadRecords(resetLocalPage: true);
                       },
                       icon: Icon(
                         _ascending ? Icons.arrow_upward : Icons.arrow_downward,
@@ -4604,6 +4648,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
                     ),
                     for (final record in _visibleRecords)
                       BuilderRecordCard(
+                        key: ValueKey(record.recordId),
                         record: record,
                         columns: _listColumns,
                         onTap: () => _openForm(record),
@@ -4658,6 +4703,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
               else
                 for (final record in _visibleRecords)
                   BuilderRecordCard(
+                    key: ValueKey(record.recordId),
                     record: record,
                     columns: _listColumns,
                     onTap: () => _openDetails(record),
@@ -4670,6 +4716,10 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
                     label: const VentioText('native.ui.load_more_host_records'),
                   ),
                 ),
+              if (!widget.previewOnly &&
+                  widget.hostProfile == null &&
+                  _visibleRecords.isNotEmpty)
+                _localPaginationControls(context),
             ],
           ),
         ),
@@ -4683,6 +4733,42 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         .map((name) => byName[name]!)
         .where(_canReadField)
         .toList(growable: false);
+  }
+
+  Widget _localPaginationControls(BuildContext context) {
+    final position = context.ventioText(
+      'native.wave2.record_list_page_s049',
+      params: {'v0': _localPageIndex + 1},
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          IconButton(
+            key: const ValueKey('record-list-previous-page'),
+            tooltip: context.ventioText('native.wave2.previous_page_s049'),
+            onPressed: _loading || _localPageIndex == 0
+                ? null
+                : _showLocalPreviousPage,
+            icon: const Icon(Icons.chevron_left),
+          ),
+          Semantics(
+            key: const ValueKey('record-list-page-position'),
+            label: position,
+            child: Text(position),
+          ),
+          IconButton(
+            key: const ValueKey('record-list-next-page'),
+            tooltip: context.ventioText('native.wave2.next_page_c08ac736'),
+            onPressed: _loading || !_localHasNextPage
+                ? null
+                : _showLocalNextPage,
+            icon: const Icon(Icons.chevron_right),
+          ),
+        ],
+      ),
+    );
   }
 }
 

@@ -4546,6 +4546,39 @@ class LocalExtensionStore implements
   }
 }
 
+/// Internal local-only page query for the application service.
+///
+/// Keep offset out of the public LocalExtensionStore package facade. The
+/// existing operation port remains responsible for current-session, row and
+/// field checks before it applies offset/limit.
+extension LocalExtensionStoreInternalRecordPaging on LocalExtensionStore {
+  Future<List<LocalExtensionRecord>> listLocalRecordPage({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String search = '',
+    String? filterField,
+    String filterContains = '',
+    String? sortField,
+    bool ascending = true,
+    required int offset,
+    int limit = 200,
+    Set<String>? readableFields,
+  }) => _recordOperations.listRecords(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    scope: scope,
+    search: search,
+    filterField: filterField,
+    filterContains: filterContains,
+    sortField: sortField,
+    ascending: ascending,
+    offset: offset,
+    limit: limit,
+    readableFields: readableFields,
+  );
+}
+
 /// Internal-only composition access for authenticated member scenarios.
 /// Credentials are verified by the store-owned identity repository; callers
 /// cannot provide an actor, session, role, grant, or field mask. The public

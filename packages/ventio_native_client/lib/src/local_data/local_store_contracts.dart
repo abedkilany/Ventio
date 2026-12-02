@@ -159,6 +159,7 @@ abstract interface class LocalRecordOperationsPort {
     String filterContains = '',
     String? sortField,
     bool ascending = true,
+    int offset = 0,
     int limit = 200,
     Set<String>? readableFields,
   });
