@@ -459,3 +459,9 @@ D-006 remains acknowledged and is now applied under the latest Owner-approved ov
 
 Two independent correction tasks are active, each on a fresh isolated branch from candidate `32f372c3a29e1c00dd831a5cde6c20eaf117f56d` / tree `e7dbef3b1af8555af8385d66ac3879023da20510`: `/root/s042_row_policy_implementation` owns production S042 paths and acceptance map for compatibility-store identity gating, hidden attachment-ID indistinguishability, and safe transaction side effects; `/root/s042_permissions_test_source` owns only `test/records/local_record_permissions_test.dart` for expectation/fixture corrections and missing scope, hidden/missing, link/delete, cross-store policy and numbering rollback cases where the existing seam permits. The assignments are disjoint. Both accepted follow-up work from their prior explicit Luna/High runtime-supported tasks; effective model metadata remains UNVERIFIED. No third task is ready because S043 has a hard dependency on S042 and S041's remaining public authenticated seam is unavailable. This is a concrete dependency constraint, not runtime capacity. Assignment/start times remain null until observed.
 
+
+
+## D-006 current JSON publication confirmation — 2026-12-02T03:43:46+02:00
+
+Published current owner/engineering snapshot to main at `26572f3eeb860c6413bab80f4c23fb9035b07a83`, based on fresh `1c5da68388a5c7933054a30366fdce437c9b6bfc`. Changed path is exactly `tools/progress/progress-data.json`; no generator or verification command was run. Normal non-force push succeeded and fetch confirms exact remote SHA/path. GitHub Pages build `1423033335` for that exact commit is `building` (API updated `2026-12-02T01:43:34Z` / `03:43:34+02:00`); no dispatch occurred.
+
