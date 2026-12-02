@@ -1,13 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
+import 'package:ventio_native_client/src/platform/applications/local_sample_report_service.dart';
 import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
 import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 
@@ -83,8 +82,8 @@ Map<String, dynamic> _report({
   'label': 'Asset summary',
   'labelKey': 'extension.com_example_s044_local_reports.report.$id',
   'filters': filters,
-  if (groupBy != null) 'groupBy': groupBy,
-  if (sortBy != null) 'sortBy': sortBy,
+  ...?groupBy == null ? null : {'groupBy': groupBy},
+  ...?sortBy == null ? null : {'sortBy': sortBy},
   'descending': false,
   'aggregates': [
     {
@@ -170,7 +169,8 @@ void main() {
 
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s044_reports_');
-    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: databasePath,
@@ -223,10 +223,7 @@ void main() {
     );
     await store.saveReportDefinition(
       moduleId: _moduleId,
-      metadata: _report(
-        id: 'amount_totals',
-        aggregateField: 'amount',
-      ),
+      metadata: _report(id: 'amount_totals', aggregateField: 'amount'),
     );
     await store.saveReportDefinition(
       moduleId: _moduleId,
@@ -267,6 +264,7 @@ void main() {
     fieldOwnerIdentity = LocalIdentityRepository(
       transactions: fieldTransactions,
       enforceIdentity: true,
+      clock: () => DateTime.utc(2026, 12, 2, 10),
     );
     final fieldSchema = LocalSchemaRepository(
       transactions: fieldTransactions,
@@ -354,26 +352,53 @@ void main() {
     },
   );
 
-  test('S044-MAT01 anonymous and missing operation grants fail closed', () async {
-    store.signOutLocalOwner();
-    await expectLater(
-      service.runLocalReport(
-        moduleId: _moduleId,
-        reportId: 'department_totals',
-        scope: _scope,
-      ),
-      throwsA(
-        isA<ExtensionStoreException>().having(
-          (failure) => failure.code,
-          'code',
-          'LOCAL_AUTH_REQUIRED',
+  test(
+    'S044-MAT01 anonymous and missing operation grants fail closed',
+    () async {
+      store.signOutLocalOwner();
+      await expectLater(
+        service.runLocalReport(
+          moduleId: _moduleId,
+          reportId: 'department_totals',
+          scope: _scope,
         ),
-      ),
-    );
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (failure) => failure.code,
+            'code',
+            'LOCAL_AUTH_REQUIRED',
+          ),
+        ),
+      );
 
+      await authenticateMember();
+      // A service call that bypasses any navigation still requires both frozen
+      // operation grants before it can read a saved report.
+      await expectLater(
+        service.runLocalReport(
+          moduleId: _moduleId,
+          reportId: 'department_totals',
+          scope: _scope,
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (failure) => failure.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+    },
+  );
+
+  test('S044-MAT01 records.read alone cannot look up a local report', () async {
+    await allowMember('platform.records.read');
+    await store.removeLocalRolePermission(
+      roleId: memberRoleId,
+      permission: 'platform.extensions.read',
+    );
     await authenticateMember();
-    // A service call that bypasses any navigation still requires both frozen
-    // operation grants before it can read a saved report.
+
     await expectLater(
       service.runLocalReport(
         moduleId: _moduleId,
@@ -391,12 +416,35 @@ void main() {
   });
 
   test(
-    'S044-MAT01 records.read alone cannot look up a local report',
+    'S044-REPORT01 ext.read without records.read cannot infer report IDs',
     () async {
+      await authenticateMember();
+
+      final savedReportFailure = await reportFailure('department_totals');
+      final guessedReportFailure = await reportFailure('guessed_report_id');
+
+      expect(savedReportFailure.code, 'LOCAL_PERMISSION_DENIED');
+      expect(guessedReportFailure.code, savedReportFailure.code);
+      expect(guessedReportFailure.message, savedReportFailure.message);
+      expect(savedReportFailure.message, isNot(contains('department_totals')));
+      expect(
+        guessedReportFailure.message,
+        isNot(contains('guessed_report_id')),
+      );
+    },
+  );
+
+  test(
+    'S044-REPORT01 operation revocation applies to an already-authenticated member',
+    () async {
+      await allowMember('platform.extensions.read');
       await allowMember('platform.records.read');
+      await authenticateMember();
+      await store.requireLocalPermission('platform.extensions.read');
+      await authenticateOwner();
       await store.removeLocalRolePermission(
         roleId: memberRoleId,
-        permission: 'platform.extensions.read',
+        permission: 'platform.records.read',
       );
       await authenticateMember();
 
@@ -418,96 +466,57 @@ void main() {
   );
 
   test(
-    'S044-REPORT01 ext.read without records.read cannot infer report IDs',
+    'S044-FILTER01 and S044-COLS01 use generic field denial with no field leakage',
     () async {
+      await allowMember('platform.extensions.read');
+      await allowMember('platform.records.read');
       await authenticateMember();
 
-      final savedReportFailure = await reportFailure('department_totals');
-      final guessedReportFailure = await reportFailure('guessed_report_id');
+      final failures = <ExtensionStoreException>[];
+      Future<void> capture(Future<LocalSampleReportResult> operation) async {
+        try {
+          await operation;
+          fail(
+            'A report source field without a member read grant was exposed.',
+          );
+        } on ExtensionStoreException catch (failure) {
+          failures.add(failure);
+        }
+      }
 
-      expect(savedReportFailure.code, 'LOCAL_PERMISSION_DENIED');
-      expect(guessedReportFailure.code, savedReportFailure.code);
-      expect(guessedReportFailure.message, savedReportFailure.message);
-      expect(savedReportFailure.message, isNot(contains('department_totals')));
-      expect(guessedReportFailure.message, isNot(contains('guessed_report_id')));
+      await capture(
+        service.runLocalReport(
+          moduleId: _moduleId,
+          reportId: 'department_totals',
+          scope: _scope,
+          filters: const {'department': 'S044-PRIVATE-DEPARTMENT-ONE'},
+        ),
+      );
+      await capture(
+        service.runLocalReport(
+          moduleId: _moduleId,
+          reportId: 'department_totals',
+          scope: _scope,
+        ),
+      );
+      await capture(
+        service.runLocalReport(
+          moduleId: _moduleId,
+          reportId: 'amount_totals',
+          scope: _scope,
+        ),
+      );
+
+      expect(failures, hasLength(3));
+      expect(failures.map((failure) => failure.code).toSet(), {
+        'LOCAL_FIELD_PERMISSION_DENIED',
+      });
+      expect(failures.map((failure) => failure.message).toSet(), hasLength(1));
+      for (final failure in failures) {
+        expect(failure.message, isNot(contains('department')));
+        expect(failure.message, isNot(contains('amount')));
+        expect(failure.message, isNot(contains('S044-PRIVATE-DEPARTMENT')));
+      }
     },
   );
-
-  test('S044-REPORT01 operation revocation applies to an already-authenticated member', () async {
-    await allowMember('platform.extensions.read');
-    await allowMember('platform.records.read');
-    await authenticateMember();
-    await store.requireLocalPermission('platform.extensions.read');
-    await authenticateOwner();
-    await store.removeLocalRolePermission(
-      roleId: memberRoleId,
-      permission: 'platform.records.read',
-    );
-    await authenticateMember();
-
-    await expectLater(
-      service.runLocalReport(
-        moduleId: _moduleId,
-        reportId: 'department_totals',
-        scope: _scope,
-      ),
-      throwsA(
-        isA<ExtensionStoreException>().having(
-          (failure) => failure.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
-        ),
-      ),
-    );
-  });
-
-  test('S044-FILTER01 and S044-COLS01 use generic field denial with no field leakage', () async {
-    await allowMember('platform.extensions.read');
-    await allowMember('platform.records.read');
-    await authenticateMember();
-
-    final failures = <ExtensionStoreException>[];
-    Future<void> capture(Future<LocalSampleReportResult> operation) async {
-      try {
-        await operation;
-        fail('A report source field without a member read grant was exposed.');
-      } on ExtensionStoreException catch (failure) {
-        failures.add(failure);
-      }
-    }
-
-    await capture(
-      service.runLocalReport(
-        moduleId: _moduleId,
-        reportId: 'department_totals',
-        scope: _scope,
-        filters: const {'department': 'S044-PRIVATE-DEPARTMENT-ONE'},
-      ),
-    );
-    await capture(
-      service.runLocalReport(
-        moduleId: _moduleId,
-        reportId: 'department_totals',
-        scope: _scope,
-      ),
-    );
-    await capture(
-      service.runLocalReport(
-        moduleId: _moduleId,
-        reportId: 'amount_totals',
-        scope: _scope,
-      ),
-    );
-
-    expect(failures, hasLength(3));
-    expect(failures.map((failure) => failure.code).toSet(), {
-      'LOCAL_FIELD_PERMISSION_DENIED',
-    });
-    expect(failures.map((failure) => failure.message).toSet(), hasLength(1));
-    for (final failure in failures) {
-      expect(failure.message, isNot(contains('department')));
-      expect(failure.message, isNot(contains('amount')));
-      expect(failure.message, isNot(contains('S044-PRIVATE-DEPARTMENT')));
-    }
-  });
 }

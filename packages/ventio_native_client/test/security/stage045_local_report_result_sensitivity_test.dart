@@ -2,9 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/extension_details_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/diagnostics/local_diagnostics.dart';
@@ -35,9 +33,7 @@ Map<String, dynamic> _caseDocType() => {
   'label': 'Case',
   'labelKey': 'extension.com_example_s045_report_result.case.name',
   'operations': ['read'],
-  'permissions': {
-    'read': 'extension.com_example_s045_report_result.case.read',
-  },
+  'permissions': {'read': 'extension.com_example_s045_report_result.case.read'},
   'fields': [
     {
       'name': 'category',
@@ -63,7 +59,10 @@ Map<String, dynamic> _caseDocType() => {
       'labelKey': 'extension.com_example_s045_report_result.case.secret_tag',
     },
   ],
-  'ui': {'listColumns': ['category'], 'formFields': ['category', 'amount']},
+  'ui': {
+    'listColumns': ['category'],
+    'formFields': ['category', 'amount'],
+  },
 };
 
 Map<String, dynamic> _report({
@@ -80,8 +79,8 @@ Map<String, dynamic> _report({
   'label': label,
   'labelKey': labelKey,
   'filters': filters,
-  if (groupBy != null) 'groupBy': groupBy,
-  if (sortBy != null) 'sortBy': sortBy,
+  ...?groupBy == null ? null : {'groupBy': groupBy},
+  ...?sortBy == null ? null : {'sortBy': sortBy},
   'descending': false,
   'aggregates': aggregates,
 };
@@ -241,22 +240,14 @@ void main() {
       docTypeName: 'Case',
       recordId: 's045-report-one',
       scope: _scope,
-      values: {
-        'category': 'North',
-        'amount': 31,
-        'secretTag': _sentinelOne,
-      },
+      values: {'category': 'North', 'amount': 31, 'secretTag': _sentinelOne},
     );
     await store.createRecord(
       moduleId: _moduleId,
       docTypeName: 'Case',
       recordId: 's045-report-two',
       scope: _scope,
-      values: {
-        'category': 'South',
-        'amount': 71,
-        'secretTag': _sentinelTwo,
-      },
+      values: {'category': 'South', 'amount': 71, 'secretTag': _sentinelTwo},
     );
 
     fieldDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
@@ -325,14 +316,14 @@ void main() {
         scope: _scope,
       );
       expect(ownerResult.rowCount, 2);
-      expect(
-        ownerResult.groups.map((group) => group.key),
-        [_sentinelOne, _sentinelTwo],
-      );
-      expect(
-        ownerResult.groups.map((group) => group.aggregates),
-        [const {'count': 1}, const {'count': 1}],
-      );
+      expect(ownerResult.groups.map((group) => group.key), [
+        _sentinelOne,
+        _sentinelTwo,
+      ]);
+      expect(ownerResult.groups.map((group) => group.aggregates), [
+        const {'count': 1},
+        const {'count': 1},
+      ]);
 
       await authenticateMember();
       Object? filterFailure;
@@ -348,7 +339,7 @@ void main() {
         filterFailure = failure;
       }
       expect(filterFailure, isA<ExtensionStoreException>());
-      final denied = filterFailure! as ExtensionStoreException;
+      final denied = filterFailure as ExtensionStoreException;
       expect(denied.code, 'LOCAL_FIELD_PERMISSION_DENIED');
       expect(
         denied.message,
@@ -378,10 +369,12 @@ void main() {
       expect(find.textContaining(_sentinelTwo), findsNothing);
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.byType(TextButton),
-      ));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextButton),
+        ),
+      );
       await tester.pumpAndSettle();
       await tapReport(tester, 'secret_breakdown');
       expect(find.byType(AlertDialog), findsNothing);
@@ -414,9 +407,7 @@ void main() {
           'local_diagnostic_events',
         );
         expect(persisted, hasLength(2));
-        final persistedText = persisted
-            .expand((row) => row.values)
-            .join(' ');
+        final persistedText = persisted.expand((row) => row.values).join(' ');
         expect(persistedText, isNot(contains(_sentinelOne)));
         expect(persistedText, isNot(contains(_sentinelTwo)));
       } finally {

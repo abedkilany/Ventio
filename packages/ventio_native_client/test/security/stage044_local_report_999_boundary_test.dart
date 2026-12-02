@@ -1,9 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
@@ -73,7 +71,10 @@ Map<String, dynamic> _docType() => {
           'extension.com_example.s044_report_999_boundary.asset.field.secret_tag',
     },
   ],
-  'ui': {'listColumns': ['category', 'amount'], 'formFields': ['category', 'amount']},
+  'ui': {
+    'listColumns': ['category', 'amount'],
+    'formFields': ['category', 'amount'],
+  },
 };
 
 Map<String, dynamic> _report() => {
@@ -141,7 +142,8 @@ void main() {
     temporary = await Directory.systemTemp.createTemp(
       'ventio_s044_report_999_',
     );
-    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: databasePath,
@@ -159,7 +161,9 @@ void main() {
       password: _memberPassword,
     );
     memberId = member.userId;
-    final role = await store.createLocalRole(name: 'S044 report boundary reader');
+    final role = await store.createLocalRole(
+      name: 'S044 report boundary reader',
+    );
     memberRoleId = role.roleId;
     await store.assignLocalRole(userId: memberId, roleId: memberRoleId);
     for (final permission in [
@@ -187,11 +191,7 @@ void main() {
       docTypeName: 'Asset',
       operation: 'read',
       effect: 'ALLOW',
-      predicate: const {
-        'op': 'eq',
-        'field': 'ownerKey',
-        'value': 'member-a',
-      },
+      predicate: const {'op': 'eq', 'field': 'ownerKey', 'value': 'member-a'},
     );
 
     fieldDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
@@ -205,6 +205,7 @@ void main() {
     fieldOwnerIdentity = LocalIdentityRepository(
       transactions: fieldTransactions,
       enforceIdentity: true,
+      clock: () => DateTime.utc(2026, 12, 2, 10),
     );
     final fieldSchema = LocalSchemaRepository(
       transactions: fieldTransactions,

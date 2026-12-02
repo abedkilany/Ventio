@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 
@@ -58,7 +57,10 @@ Map<String, dynamic> _docType() => {
           'extension.com_example.s044_filter_edge.asset.field.secret_tag',
     },
   ],
-  'ui': {'listColumns': ['category', 'amount'], 'formFields': ['category', 'amount']},
+  'ui': {
+    'listColumns': ['category', 'amount'],
+    'formFields': ['category', 'amount'],
+  },
 };
 
 Map<String, dynamic> _report() => {
@@ -172,17 +174,14 @@ void main() {
 
       expect(omittedFilters.rowCount, 2);
       expect(emptyFilters.rowCount, 2);
-      expect(
-        emptyFilters.groups.map((group) => group.key),
-        [null, _visibleCategorySentinel],
-      );
-      expect(
-        emptyFilters.groups.map((group) => group.aggregates),
-        [
-          {'count': 1, 'total': 11},
-          {'count': 1, 'total': 19},
-        ],
-      );
+      expect(emptyFilters.groups.map((group) => group.key), [
+        null,
+        _visibleCategorySentinel,
+      ]);
+      expect(emptyFilters.groups.map((group) => group.aggregates), [
+        {'count': 1, 'total': 11},
+        {'count': 1, 'total': 19},
+      ]);
       expect(
         omittedFilters.groups.map((group) => group.aggregates).toList(),
         emptyFilters.groups.map((group) => group.aggregates).toList(),

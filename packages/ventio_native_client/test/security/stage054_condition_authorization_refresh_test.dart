@@ -91,7 +91,8 @@ Map<String, dynamic> _docTypeWithCondition({
   final json = _docType();
   final fields = json['fields'] as List;
   (fields.singleWhere((field) => (field as Map)['name'] == 'details')
-      as Map<String, dynamic>)['required'] = targetRequired;
+          as Map<String, dynamic>)['required'] =
+      targetRequired;
   (json['ui'] as Map<String, dynamic>)['formFieldConditions'] = [
     {
       'field': 'details',
@@ -145,12 +146,7 @@ Map<String, dynamic> _docTypeWithCalculatedCondition(String op) {
   (json['ui'] as Map<String, dynamic>)['formFieldConditions'] = [
     {
       'field': 'details',
-      'visibleWhen': {
-        'version': 1,
-        'op': op,
-        'field': 'amount',
-        'value': 12.5,
-      },
+      'visibleWhen': {'version': 1, 'op': op, 'field': 'amount', 'value': 12.5},
     },
   ];
   return json;
@@ -169,7 +165,7 @@ void main() {
   late DocTypeDefinition definition;
   late String memberRoleId;
 
-  final clock = () => DateTime.utc(2026, 12, 2, 18);
+  DateTime clock() => DateTime.utc(2026, 12, 2, 18);
 
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s054_condition_');
@@ -316,13 +312,12 @@ void main() {
     ),
   );
 
-  Future<LocalExtensionRecord> memberRecord() async =>
-      (await service.getRecord(
-        moduleId: _module,
-        docTypeName: 'Case',
-        recordId: 's054-condition-case-1',
-        scope: _scope,
-      ))!;
+  Future<LocalExtensionRecord> memberRecord() async => (await service.getRecord(
+    moduleId: _module,
+    docTypeName: 'Case',
+    recordId: 's054-condition-case-1',
+    scope: _scope,
+  ))!;
 
   Future<void> revokeConditionDependency() => ownerFieldPolicies.setPolicy(
     roleId: memberRoleId,
@@ -346,15 +341,14 @@ void main() {
     String operation,
     String effect, {
     Map<String, dynamic> predicate = const {'op': 'true'},
-  }) =>
-      ownerRecordPolicies.setPolicy(
-        roleId: memberRoleId,
-        moduleId: _module,
-        docTypeName: 'Case',
-        operation: operation,
-        effect: effect,
-        predicate: predicate,
-      );
+  }) => ownerRecordPolicies.setPolicy(
+    roleId: memberRoleId,
+    moduleId: _module,
+    docTypeName: 'Case',
+    operation: operation,
+    effect: effect,
+    predicate: predicate,
+  );
 
   Future<Map<String, dynamic>> persistedValues() async {
     final row = (await policyDatabase.query(
@@ -377,13 +371,12 @@ void main() {
 
   Future<List<Map<String, Object?>>> businessHistorySnapshot(
     String recordId,
-  ) async =>
-      (await policyDatabase.query(
-        'local_record_revision_history',
-        where: 'record_id = ? AND module_id = ?',
-        whereArgs: [recordId, _module],
-        orderBy: 'sequence ASC',
-      )).map(Map<String, Object?>.from).toList(growable: false);
+  ) async => (await policyDatabase.query(
+    'local_record_revision_history',
+    where: 'record_id = ? AND module_id = ?',
+    whereArgs: [recordId, _module],
+    orderBy: 'sequence ASC',
+  )).map(Map<String, Object?>.from).toList(growable: false);
 
   Future<void> expectAuthorizationDenialAfter(
     List<Map<String, Object?>> before, {
@@ -391,9 +384,7 @@ void main() {
     required List<String> protectedValues,
     required List<String> protectedFields,
   }) async {
-    final previousEventIds = before
-        .map((event) => event['event_id'])
-        .toSet();
+    final previousEventIds = before.map((event) => event['event_id']).toSet();
     final newEvents = (await auditSnapshot())
         .where((event) => !previousEventIds.contains(event['event_id']))
         .toList(growable: false);
@@ -414,12 +405,8 @@ void main() {
     }
   }
 
-  Future<void> expectNoNewAuditEvents(
-    List<Map<String, Object?>> before,
-  ) async {
-    final previousEventIds = before
-        .map((event) => event['event_id'])
-        .toSet();
+  Future<void> expectNoNewAuditEvents(List<Map<String, Object?>> before) async {
+    final previousEventIds = before.map((event) => event['event_id']).toSet();
     expect(
       (await auditSnapshot()).where(
         (event) => !previousEventIds.contains(event['event_id']),
@@ -428,9 +415,8 @@ void main() {
     );
   }
 
-  Future<void> holdDatabaseReaders() => policyDatabase.execute(
-    'BEGIN EXCLUSIVE',
-  );
+  Future<void> holdDatabaseReaders() =>
+      policyDatabase.execute('BEGIN EXCLUSIVE');
 
   Future<void> releaseDatabaseReaders() => policyDatabase.execute('COMMIT');
 
@@ -443,7 +429,9 @@ void main() {
 
       final detailsField = find.widgetWithText(TextFormField, 'Details');
       expect(detailsField, findsOneWidget);
-      final staleController = tester.widget<TextFormField>(detailsField).controller!;
+      final staleController = tester
+          .widget<TextFormField>(detailsField)
+          .controller!;
       expect(staleController.text, _conditionValue);
 
       await revokeConditionDependency();
@@ -562,8 +550,8 @@ void main() {
         singleInstance: false,
         clock: clock,
       );
-      final secondPolicyDatabase =
-          await databaseFactoryFfiNoIsolate.openDatabase(
+      final secondPolicyDatabase = await databaseFactoryFfiNoIsolate
+          .openDatabase(
             secondPath,
             options: OpenDatabaseOptions(singleInstance: false),
           );
@@ -858,9 +846,9 @@ void main() {
     },
   );
 
-  test(
+  testWidgets(
     'S054 malformed stored eq and ne values fail generically at form and trusted write boundaries',
-    () async {
+    (tester) async {
       for (final op in ['eq', 'ne']) {
         final docType = _docTypeWithCondition(
           property: 'visibleWhen',
@@ -875,7 +863,8 @@ void main() {
         );
         definition = DocTypeDefinition.fromJson(docType);
 
-        final malformed = await persistedValues()..['status'] = 23;
+        final malformed = await persistedValues()
+          ..['status'] = 23;
         await policyDatabase.update(
           'local_extension_records',
           {'data_json': canonicalJson(malformed)},
@@ -1077,8 +1066,7 @@ void main() {
           isEmpty,
         );
 
-        final unrelatedInvalidId =
-            's054-calculated-unrelated-invalid-$op';
+        final unrelatedInvalidId = 's054-calculated-unrelated-invalid-$op';
         await expectLater(
           service.createRecord(
             moduleId: _module,
@@ -1249,11 +1237,7 @@ void main() {
         await setRowPolicy(
           'create',
           'ALLOW',
-          predicate: const {
-            'op': 'eq',
-            'field': 'amount',
-            'value': 12.5,
-          },
+          predicate: const {'op': 'eq', 'field': 'amount', 'value': 12.5},
         );
         final createValues = {
           'title': 'Authorized-shape candidate',
@@ -1358,11 +1342,7 @@ void main() {
         await setRowPolicy(
           'update',
           'ALLOW',
-          predicate: const {
-            'op': 'eq',
-            'field': 'amount',
-            'value': 12.5,
-          },
+          predicate: const {'op': 'eq', 'field': 'amount', 'value': 12.5},
         );
         await expectLater(
           service.updateRecord(
@@ -1371,10 +1351,7 @@ void main() {
             recordId: 's054-condition-case-1',
             scope: _scope,
             expectedRevision: 1,
-            values: const {
-              'title': 'Uncommitted title',
-              'amount': 13.5,
-            },
+            values: const {'title': 'Uncommitted title', 'amount': 13.5},
           ),
           throwsA(
             isA<ExtensionStoreException>()
@@ -1463,11 +1440,7 @@ void main() {
       // The outer S041 create/update grants remain present. Each request is
       // deliberately denied by both the candidate S042 predicate and the
       // S043 field-write policy; L-016 requires the row result to win.
-      await setRowPolicy(
-        'create',
-        'ALLOW',
-        predicate: candidateRowPolicy,
-      );
+      await setRowPolicy('create', 'ALLOW', predicate: candidateRowPolicy);
       await ownerFieldPolicies.setPolicy(
         roleId: memberRoleId,
         moduleId: _module,
@@ -1524,11 +1497,7 @@ void main() {
         isEmpty,
       );
 
-      await setRowPolicy(
-        'update',
-        'ALLOW',
-        predicate: candidateRowPolicy,
-      );
+      await setRowPolicy('update', 'ALLOW', predicate: candidateRowPolicy);
       await ownerFieldPolicies.setPolicy(
         roleId: memberRoleId,
         moduleId: _module,
@@ -1786,11 +1755,7 @@ void main() {
       await setRowPolicy(
         'create',
         'ALLOW',
-        predicate: const {
-          'op': 'eq',
-          'field': 'computedTotal',
-          'value': 25.0,
-        },
+        predicate: const {'op': 'eq', 'field': 'computedTotal', 'value': 25.0},
       );
       await expectCreateDenial(
         recordId: 's054-l033-unknown-derived',
@@ -1856,11 +1821,7 @@ void main() {
       await setRowPolicy(
         'create',
         'ALLOW',
-        predicate: const {
-          'op': 'eq',
-          'field': 'title',
-          'value': trueCandidate,
-        },
+        predicate: const {'op': 'eq', 'field': 'title', 'value': trueCandidate},
       );
       await expectCreateDenial(
         recordId: 's054-l033-definite-true',
@@ -1919,11 +1880,7 @@ void main() {
       await setRowPolicy(
         'update',
         'ALLOW',
-        predicate: const {
-          'op': 'eq',
-          'field': 'computedTotal',
-          'value': 25.0,
-        },
+        predicate: const {'op': 'eq', 'field': 'computedTotal', 'value': 25.0},
       );
       final beforeValues = await persistedValues();
       final beforeMetadata = (await policyDatabase.query(
@@ -2043,16 +2000,8 @@ void main() {
         predicate: const {
           'op': 'or',
           'children': [
-            {
-              'op': 'eq',
-              'field': 'title',
-              'value': 'Visible case',
-            },
-            {
-              'op': 'eq',
-              'field': 'title',
-              'value': proposedTitle,
-            },
+            {'op': 'eq', 'field': 'title', 'value': 'Visible case'},
+            {'op': 'eq', 'field': 'title', 'value': proposedTitle},
           ],
         },
       );
@@ -2216,11 +2165,7 @@ void main() {
       await expectAuthorizationDenialAfter(
         beforeAudit,
         recordId: recordId,
-        protectedValues: [
-          malformedAmount,
-          candidateTitle,
-          detailsSentinel,
-        ],
+        protectedValues: [malformedAmount, candidateTitle, detailsSentinel],
         protectedFields: ['amount'],
       );
       expect(
@@ -2276,11 +2221,7 @@ void main() {
       await setRowPolicy(
         'create',
         'ALLOW',
-        predicate: const {
-          'op': 'eq',
-          'field': 'computedTotal',
-          'value': 25.0,
-        },
+        predicate: const {'op': 'eq', 'field': 'computedTotal', 'value': 25.0},
       );
       final beforeAudit = await auditSnapshot();
       await expectLater(
@@ -2407,26 +2348,14 @@ void main() {
             {
               'op': 'and',
               'children': [
-                {
-                  'op': 'eq',
-                  'field': 'title',
-                  'value': 'Visible case',
-                },
+                {'op': 'eq', 'field': 'title', 'value': 'Visible case'},
               ],
             },
             {
               'op': 'and',
               'children': [
-                {
-                  'op': 'eq',
-                  'field': 'title',
-                  'value': candidateTitle,
-                },
-                {
-                  'op': 'eq',
-                  'field': 'computedTotal',
-                  'value': 25.0,
-                },
+                {'op': 'eq', 'field': 'title', 'value': candidateTitle},
+                {'op': 'eq', 'field': 'computedTotal', 'value': 25.0},
               ],
             },
           ],
@@ -2686,11 +2615,7 @@ void main() {
       await setRowPolicy(
         'create',
         'ALLOW',
-        predicate: const {
-          'op': 'eq',
-          'field': 'title',
-          'value': createTitle,
-        },
+        predicate: const {'op': 'eq', 'field': 'title', 'value': createTitle},
       );
       final beforeCreateAudit = await auditSnapshot();
       await expectLater(
