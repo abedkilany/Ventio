@@ -34,7 +34,7 @@ function renderOwner(){
  const clockStale=!!latest&&Number.isFinite(Date.parse(latest))&&Date.now()-Date.parse(latest)>30*60000;
  const fresh=same&&!old&&!clockStale;
  const s=data.stages.find(x=>x.id===data.active_stage);const title=id=>v.stage_labels?.[id]||ownerNames[id]||data.stages.find(x=>x.id===id)?.name||id;
- $('owner-updated').textContent='آخر تحديث: '+ownerTime(data.updated_at);
+ $('owner-updated').textContent='آخر تحديث للمالك: '+ownerTime(asof||data.updated_at);
  $('owner-goal-text').textContent=v.goal_ar||'إنجاز النسخة المستقلة من Ventio، عبر استكمال المراحل الوظيفية المحلية المعتمدة.';
  $('owner-stage').textContent=s?'S'+s.id+' — '+title(s.id):'غير محدد';
  $('owner-task').textContent=same&&v.current_summary_ar?v.current_summary_ar:(s&&ownerComplete(s)?'تم تسليم المرحلة برمجياً.':s&&s.status==='BLOCKED'?'العمل متوقف في هذه المرحلة.':'راجع آخر تحديث للمدير؛ الوصف المبسط غير مسجل بعد.');
