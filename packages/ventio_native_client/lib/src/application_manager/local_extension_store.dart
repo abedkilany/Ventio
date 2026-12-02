@@ -261,7 +261,12 @@ class LocalExtensionStore implements
       identity: _identity,
       identityIds: _identity,
       schema: _schemaReads,
-      permissions: _recordPermissions,
+      permissions: enforceLocalIdentity ? _recordPermissions : null,
+      // Preserve the explicit legacy/test compatibility mode. With identity
+      // enforcement disabled there is no authenticated local subject from
+      // which to resolve a row policy; applying S042 here would change the
+      // documented compatibility behavior. Production/default composition
+      // keeps identity enforcement enabled and always applies row policy.
       enforceLocalIdentity: enforceLocalIdentity,
       numbering: _numbering,
       clock: clock,
@@ -273,7 +278,7 @@ class LocalExtensionStore implements
       identity: _identity,
       schema: _schemaReads,
       records: _recordData,
-      permissions: _recordPermissions,
+      permissions: enforceLocalIdentity ? _recordPermissions : null,
       clock: clock,
     );
     _recordDeletion = LocalRecordDeletionRepository(
@@ -282,7 +287,7 @@ class LocalExtensionStore implements
       schema: _schemaReads,
       relationships: _relationships,
       numbering: _numbering,
-      permissions: _recordPermissions,
+      permissions: enforceLocalIdentity ? _recordPermissions : null,
       clock: clock,
     );
     _lifecycle = LocalApplicationLifecycleRepository(
