@@ -4,9 +4,11 @@
 workspace, its local diagnostics database, attachments and owner-created
 backups. This document describes the application boundary; it does not claim
 runtime acceptance of S045. Related assertions remain **NOT_RUN under D-005**.
-The integrated source/test candidate reconciled here is
-`fe5f577a69b3b2f23d4527618412b05e484b808e` / tree
-`a367cbb4cfcaec2b402e4ba8578187f0bafe4468`.
+The integrated review base reconciled here is
+`016706da6be222b02047747c5306fdc279d6a0ec` / tree
+`a41286b95289c6c71f88d37ebf41aa16dcc51fc1`. This source delivery adds one
+business-record copy assertion on its worker branch; that test and this
+reconciliation remain pending review/integration.
 
 ## Assets and security boundary
 
@@ -22,10 +24,12 @@ The application uses SQLite for the workspace and diagnostics. Account password
 and recovery values are represented by verifiers; the S040 backup contract
 removes the owner/recovery verifier and authentication-attempt material from
 backup snapshots, and restore requires owner reauthentication/reconfiguration.
-This is not whole-database encryption. Named system secrets handled by the
-settings secret store use the platform secure-storage integration where
-available; that mechanism does not cover arbitrary business fields or every
-local credential.
+This is not whole-database encryption. `FlutterSettingsSecretStore` delegates
+to `flutter_secure_storage`, but source review found no production caller or
+composition of `SettingsSecretStore` and no standalone local named-secret
+consumer in this candidate. Host credential storage uses a separate
+Host-specific path. Do not infer that the settings adapter protects any live
+standalone secret; Windows/plugin behavior remains unverified.
 
 ## Actors and assumptions
 
@@ -120,8 +124,15 @@ projection replaces them. Fix `d30a2ca` adds the existing
 and adds a fresh member page whose input is a stale owner snapshot, asserting
 that sensitive text stays absent before the current member projection loads.
 These assertions remain **NOT_RUN**. They demonstrate intended policy-driven
-omission, not a separate sensitivity-triggered visual mask, and the test does
-not interact with the OS clipboard for business-record text.
+omission, not a separate sensitivity-triggered visual mask.
+
+The new `stage045_sensitive_copy_boundary_test.dart` drives the existing
+`SelectableText` context-menu copy action on the real local detail page. The
+same-store verified owner copies the exact authorized sentinel; after switching
+to the verified member, the service projection omits it and copying writes
+only the readable title to the clipboard channel. This assertion is
+**NOT_RUN**. It covers values written by these operations; it does not erase a
+value copied earlier by an authorized user or prove OS clipboard behavior.
 
 Local plain-text attachment previews also use `SelectableText`, but
 `LocalRecordAttachmentService.open` requires the local owner authority, so they
@@ -129,17 +140,22 @@ are not an authenticated-member copy route. The first-run/recovery UI exposes
 owner recovery material through a purpose-specific one-time `SelectableText`;
 it is not a record field export. Selectable text can still be copied by its
 normal platform context menu, so protection depends on the value being
-authorized before it reaches the widget. The dedicated S045 clipboard test
-exercises the diagnostics page's local `Clipboard.setData` action only; it
-asserts denial diagnostics omit the record sentinel and is **NOT_RUN**. It does
-not test copying a detail/form field to the OS clipboard. No ordinary
-standalone local business-record export route was found. Local report execution
-and its in-memory dialog are real S044 output; all eight S044 suites remain
-NOT_RUN and do not establish S045 sensitivity classification across report
-filters, grouping, sorting, aggregates, or output.
-- **Named system secrets:** platform secure storage is used only for the named
-  settings secrets routed through that service. It is not a field-encryption
-  service and does not protect values already disclosed to the process.
+authorized before it reaches the widget. The diagnostics clipboard assertion
+separately exercises local `Clipboard.setData` and checks denial diagnostics
+omit the record sentinel; both clipboard assertions are **NOT_RUN**. No ordinary
+standalone local business-record export route was found. The details print
+action is gated to `HOST_ACCEPTED` and queries the Host; it is not a local
+standalone print route. Local report execution and its in-memory dialog are
+real S044 output; all ten S044 report/navigation/dialog suites (28 authored
+definitions) remain NOT_RUN and do not establish S045 sensitivity
+classification across report filters, grouping, sorting, aggregates, or
+output.
+- **Named system secrets:** `FlutterSettingsSecretStore` is an adapter to
+  platform secure storage, but no production `SettingsSecretStore` consumer or
+  standalone local named-secret flow was found in this candidate. Host
+  credential storage is a separate Host-specific route. The adapter is not a
+  field-encryption service and does not protect values already disclosed to the
+  process.
 
 ## Residual risk and exclusions
 
@@ -153,27 +169,28 @@ works correctly.
 
 ## S045 assertion reconciliation
 
-The S045 sources contain seven test definitions across six files and are
+The S045 sources contain nine authored test definitions across eight files and are
 **NOT_RUN**: the service/diagnostics test covers authorized exact access,
 member field projection, generic denial, and persistence/reopen/export
 (A02/A04); `stage045_log01_observe_redaction_test.dart` covers one additional
 real member unreadable-field-denial `_observe` path and its surfaced error plus
 recent, persisted, reopened, and JSON-exported diagnostics sinks only; the
 display test covers owner detail values, member omission, projection
-replacement and stale initial input clearing (A01); the diagnostics clipboard
-test covers diagnostics JSON rather than record-text copy (A03/A04); the
-revocation test covers controller/detail clearing at the next denied save
+replacement and stale initial input clearing (A01); the detail-copy assertion
+proves owner exact copy and member authorized-projection copy (A01/A03); the
+diagnostics clipboard test covers diagnostics JSON (A03/A04); the revocation
+test covers controller/detail clearing at the next denied save
 boundary (A06); and the backup/restore test checks an independent external
 in-memory sentinel and owner reconfiguration but does not integrate with the
 actual settings secure-storage plugin or simulate Windows DPAPI (A07). Test
 composition authenticates through a named internal extension hidden from the
 public package barrel; ordinary workspace navigation remains owner-only.
 
-No ordinary standalone local business-record export-to-clipboard route was
-identified. S044 does provide local report execution and report UI; all eight
+No ordinary standalone local business-record export route was identified.
+S044 provides local report execution and report UI; its ten
 report/navigation/dialog source suites remain NOT_RUN and do not establish
 sensitive-classification behavior across report filters/results. S045 has not
-established every ordinary business-text clipboard interaction, Windows
-secure-storage behavior, or the S020 backup/restore gate. These are open
-acceptance obligations. This document addresses A08's local administrator
-limit and is not a claim that any S045 or prerequisite assertion passed.
+established every business-text clipboard interaction, Windows secure-storage
+behavior, or the S020 backup/restore gate. These are open acceptance
+obligations. This document addresses A08's local administrator limit and is not
+a claim that any S045 or prerequisite assertion passed.
