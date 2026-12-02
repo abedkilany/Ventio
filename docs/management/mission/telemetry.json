@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T03:22:35+02:00",
+  "updated_at": "2026-12-02T03:35:31+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "32f372c3a29e1c00dd831a5cde6c20eaf117f56d",
@@ -12,7 +12,7 @@
     "task_count_known": 33,
     "task_total": null,
     "source_inventory": "partial",
-    "known_executable_cases": 10,
+    "known_executable_cases": 18,
     "source_inventory_total": null,
     "case_results": "unavailable; D-005 verification suspension remains active",
     "historical_run_payloads": "unavailable in current WRMP evidence",
@@ -649,16 +649,19 @@
       "assignment_at": null,
       "start_at": null,
       "delivery_at": null,
-      "review_at": null,
+      "review_at": "2026-12-02T03:35:31+02:00",
       "integration_at": null,
-      "disposition": "active; S020-compatible schema-v28 transactional table install source checkpoint reported; implementation in progress",
+      "disposition": "worker delivered; consolidated source review found compatibility and authorization-observation corrections before integration",
       "blockers": [
-        "S041 gate pending; non-owner exposure waits for S045; existing countRecords has no RecordScope and retains module-wide policy-filtered semantics"
+        "row-policy checks currently affect explicitly identity-disabled compatibility stores",
+        "hidden attachment record ID yields a distinguishable exception rather than unavailable false",
+        "countRecords retains module-wide semantics pending Lead review",
+        "S020 restore runtime and rollback evidence deferred to D-005 gate"
       ],
       "candidate_sha": "32f372c3a29e1c00dd831a5cde6c20eaf117f56d",
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/commit/a2714416c70ee6a380e314f75801fe1c93959492",
-        "https://github.com/abedkilany/Ventio/commit/e0df4e16080894ff5f2373f796923a06917282f6"
+        "https://github.com/abedkilany/Ventio/commit/254ac04fc90f0e5271d9b65f5da89cc652c9808e",
+        "https://github.com/abedkilany/Ventio/commit/32f372c3a29e1c00dd831a5cde6c20eaf117f56d"
       ]
     },
     {
@@ -690,16 +693,18 @@
       "assignment_at": null,
       "start_at": null,
       "delivery_at": null,
-      "review_at": null,
+      "review_at": "2026-12-02T03:35:31+02:00",
       "integration_at": null,
-      "disposition": "active; author only the dedicated S042 row-policy test-source file against frozen L-014 contract",
+      "disposition": "worker delivered; consolidated source review found two expectation/fixture mismatches and required coverage gaps before integration",
       "blockers": [
-        "source tests remain NOT_RUN; implementation and S045 security gate remain pending"
+        "malformed and unknown policy should return the same unavailable result as a missing/hidden direct ID",
+        "serialized-size boundary fixture exceeds its text field maxLength",
+        "scope-dimension, forbidden direct-ID update, remove-link/delete cascade, cross-store change and transactional side-effect cases remain open"
       ],
       "candidate_sha": "32f372c3a29e1c00dd831a5cde6c20eaf117f56d",
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/commit/433b7343d96b00e9116c373d32ca173f99b444bf",
-        "https://github.com/abedkilany/Ventio/commit/e0df4e16080894ff5f2373f796923a06917282f6"
+        "https://github.com/abedkilany/Ventio/commit/69c1a5dbfef0757e4fc1fd72505a2ba33115e93a",
+        "https://github.com/abedkilany/Ventio/commit/32f372c3a29e1c00dd831a5cde6c20eaf117f56d"
       ]
     },
     {
@@ -726,9 +731,9 @@
   ],
   "test_source_inventory": {
     "complete": false,
-    "known_subtotal": 10,
+    "known_subtotal": 18,
     "total": null,
-    "coverage_note": "Partial static inventory: ten distinct executable definitions in one integrated S041 operation-boundary test file. The latest increment adds hierarchy read-grant and deterministic transactional-recheck source assertions. Public authenticated Store/service coverage and true concurrent runtime behavior remain open; other wave stages are not fully inventoried, so exact total is unknown. All results remain NOT_RUN under D-005.",
+    "coverage_note": "Partial static inventory: ten integrated S041 definitions plus eight delivered (not yet integrated) S042 definitions, with S042 source pinned to worker commit 69c1a5d. The full wave inventory remains incomplete and total unknown. S042 integration is withheld pending correction of source-review defects/gaps. All cases remain NOT_RUN under D-005.",
     "cases": [
       {
         "key": "packages/ventio_native_client/test/identity/local_operation_boundary_test.dart::CRUD service boundaries deny missing grants before side effects",
@@ -857,6 +862,103 @@
         "new_or_materially_updated": true,
         "source_commit": "a4439a9a4102bd4703cd5e97e9fb16434fa4f09c",
         "source_ref": "https://github.com/abedkilany/Ventio/blob/32f372c3a29e1c00dd831a5cde6c20eaf117f56d/packages/ventio_native_client/test/identity/local_operation_boundary_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/local_record_permissions_test.dart::S042-ROW01 disjoint roles filter direct, list, search, sort and count reads",
+        "stage_id": "042",
+        "criteria": [
+          "S042-ROW-01",
+          "S042-ID-01",
+          "S042-QUERY-01"
+        ],
+        "candidate_sha": "433b7343d96b00e9116c373d32ca173f99b444bf",
+        "new_or_materially_updated": true,
+        "source_commit": "69c1a5dbfef0757e4fc1fd72505a2ba33115e93a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/69c1a5dbfef0757e4fc1fd72505a2ba33115e93a/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/local_record_permissions_test.dart::S042-WRITE01 create checks proposed values and update checks old and new rows atomically",
+        "stage_id": "042",
+        "criteria": [
+          "S042-CREATE-01",
+          "S042-WRITE-01",
+          "S042-TX-01"
+        ],
+        "candidate_sha": "433b7343d96b00e9116c373d32ca173f99b444bf",
+        "new_or_materially_updated": true,
+        "source_commit": "69c1a5dbfef0757e4fc1fd72505a2ba33115e93a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/69c1a5dbfef0757e4fc1fd72505a2ba33115e93a/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/local_record_permissions_test.dart::S042-DELETE01 delete checks the persisted row and preserves denied state",
+        "stage_id": "042",
+        "criteria": [
+          "S042-WRITE-01",
+          "S042-TX-01"
+        ],
+        "candidate_sha": "433b7343d96b00e9116c373d32ca173f99b444bf",
+        "new_or_materially_updated": true,
+        "source_commit": "69c1a5dbfef0757e4fc1fd72505a2ba33115e93a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/69c1a5dbfef0757e4fc1fd72505a2ba33115e93a/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/local_record_permissions_test.dart::S042-REL01 both relationship endpoints and reference targets require row access",
+        "stage_id": "042",
+        "criteria": [
+          "S042-REL-01",
+          "S042-REL-02",
+          "S042-QUERY-01"
+        ],
+        "candidate_sha": "433b7343d96b00e9116c373d32ca173f99b444bf",
+        "new_or_materially_updated": true,
+        "source_commit": "69c1a5dbfef0757e4fc1fd72505a2ba33115e93a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/69c1a5dbfef0757e4fc1fd72505a2ba33115e93a/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/local_record_permissions_test.dart::S042-ROLE01 deny overrides allow and live revocation applies across sessions",
+        "stage_id": "042",
+        "criteria": [
+          "S042-RULE-01",
+          "S042-ROW-01"
+        ],
+        "candidate_sha": "433b7343d96b00e9116c373d32ca173f99b444bf",
+        "new_or_materially_updated": true,
+        "source_commit": "69c1a5dbfef0757e4fc1fd72505a2ba33115e93a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/69c1a5dbfef0757e4fc1fd72505a2ba33115e93a/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/local_record_permissions_test.dart::S042-POLICY01 owner-only mutation, malformed policy denial and bounded AST validation",
+        "stage_id": "042",
+        "criteria": [
+          "S042-POLICY-01"
+        ],
+        "candidate_sha": "433b7343d96b00e9116c373d32ca173f99b444bf",
+        "new_or_materially_updated": true,
+        "source_commit": "69c1a5dbfef0757e4fc1fd72505a2ba33115e93a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/69c1a5dbfef0757e4fc1fd72505a2ba33115e93a/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/local_record_permissions_test.dart::S042-HOST01 denied row writes leave Host-pending state and markers untouched",
+        "stage_id": "042",
+        "criteria": [
+          "S042-HOST-01"
+        ],
+        "candidate_sha": "433b7343d96b00e9116c373d32ca173f99b444bf",
+        "new_or_materially_updated": true,
+        "source_commit": "69c1a5dbfef0757e4fc1fd72505a2ba33115e93a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/69c1a5dbfef0757e4fc1fd72505a2ba33115e93a/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/local_record_permissions_test.dart::S042-MIG01 v28 reopen creates policy storage without changing user_version and keeps default deny",
+        "stage_id": "042",
+        "criteria": [
+          "S042-MIG-01",
+          "S042-XFER-01"
+        ],
+        "candidate_sha": "433b7343d96b00e9116c373d32ca173f99b444bf",
+        "new_or_materially_updated": true,
+        "source_commit": "69c1a5dbfef0757e4fc1fd72505a2ba33115e93a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/69c1a5dbfef0757e4fc1fd72505a2ba33115e93a/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
       }
     ]
   },
