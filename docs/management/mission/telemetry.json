@@ -2489,10 +2489,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T11:43:30+02:00",
+    "as_of": "2026-12-02T12:15:16+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "تنسيق استكمال S044 وS045"
+      "task_ar": "تنسيق مراجعة وإصلاح S044 وS045"
     },
     "developers": [
       {
@@ -2500,8 +2500,8 @@
         "id": "/root/s044_report_implementation",
         "stage": "044",
         "status": "ACTIVE",
-        "task_id": "W01-S044-REPORT-UI-IMPLEMENTATION",
-        "task_ar": "تطوير صلاحيات التنقل والدخول المباشر",
+        "task_id": "W01-S044-TRACE-LATEST",
+        "task_ar": "تحديث توثيق صلاحيات الواجهات والتقارير",
         "started_at": null
       },
       {
@@ -2509,8 +2509,8 @@
         "id": "/root/s044_report_tests",
         "stage": "044",
         "status": "ACTIVE",
-        "task_id": "W01-S044-REPORT-TEST-SOURCE",
-        "task_ar": "كتابة اختبارات التنقل وإلغاء الصلاحيات",
+        "task_id": "W01-S044-999-BOUNDARY-SOURCE",
+        "task_ar": "كتابة اختبار نجاح التقرير عند 999 سجلًا",
         "started_at": null
       },
       {
@@ -2518,16 +2518,16 @@
         "id": "/root/s045_security_integration",
         "stage": "045",
         "status": "ACTIVE",
-        "task_id": "W01-S045-SECURITY-INTEGRATION-SOURCE",
-        "task_ar": "حماية عرض البيانات الحساسة والنسخ",
+        "task_id": "W01-S045-DETAILS-PROJECTION-FIX",
+        "task_ar": "إصلاح بقاء البيانات الحساسة عند تغيير صلاحيات المستخدم",
         "started_at": null
       }
     ],
     "owner_attention": {
-      "status": "NONE",
-      "message_ar": "لا يوجد طلب تدخل من المالك في آخر تقرير."
+      "status": "UNKNOWN",
+      "message_ar": "لم تُوثق حالة طلب تدخل المالك في هذا التقرير."
     },
-    "current_summary_ar": "تم دمج خدمة التقارير ومصادر اختبار أولية؛ يعمل الفريق على صلاحيات التنقل وحماية البيانات الحساسة.",
-    "next_step_ar": "استكمال S044 وS045 ثم S034 عند اكتمال الاعتماديات."
+    "current_summary_ar": "استكمال صلاحيات التقارير وإصلاح بقاء بيانات حساسة عند تبديل صلاحيات المستخدم.",
+    "next_step_ar": "مراجعة الإصلاحات وإغلاق S044 وS045 قبل الانتقال إلى المراحل التابعة."
   }
 }
