@@ -445,6 +445,7 @@ class LocalRecordRepository
     String filterContains = '',
     String? sortField,
     bool ascending = true,
+    int offset = 0,
     int limit = 200,
     Set<String>? readableFields,
   }) async {
@@ -453,6 +454,9 @@ class LocalRecordRepository
     scope.validate();
     if (limit < 1 || limit > 1000) {
       throw ArgumentError.value(limit, 'limit', 'Must be between 1 and 1000');
+    }
+    if (offset < 0) {
+      throw ArgumentError.value(offset, 'offset', 'Must not be negative');
     }
     if (search.length > 256 || filterContains.length > 256) {
       throw ArgumentError('Record search input exceeds the supported bound.');
@@ -622,7 +626,11 @@ class LocalRecordRepository
                 right.$1['record_id']! as String,
               );
       });
-      return visible.take(limit).map((entry) => entry.$2).toList(growable: false);
+      return visible
+          .skip(offset)
+          .take(limit)
+          .map((entry) => entry.$2)
+          .toList(growable: false);
     });
     return List.unmodifiable(records);
   }

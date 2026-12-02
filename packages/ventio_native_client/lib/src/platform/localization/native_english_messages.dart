@@ -1414,6 +1414,8 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.wave2.new_company_8bc7f6e6': 'New company',
   'native.wave2.new_provisional_record_f47a13fc': 'New provisional record',
   'native.wave2.next_page_c08ac736': 'Next page',
+  'native.wave2.previous_page_s049': 'Previous page',
+  'native.wave2.record_list_page_s049': 'Page {v0}',
   'native.wave2.no_manageable_organization_entities_1f26b28a':
       'No manageable organization entities.',
   'native.wave2.no_records_match_this_view_3bec7146':

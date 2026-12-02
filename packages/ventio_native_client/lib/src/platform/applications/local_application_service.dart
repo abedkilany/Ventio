@@ -538,11 +538,12 @@ class LocalApplicationService {
     String filterContains = '',
     String? sortField,
     bool ascending = true,
+    int offset = 0,
     int limit = 200,
     Set<String>? readableFields,
   }) => _observe(
     LocalDiagnosticOperation.recordRead,
-    () => _repository.listRecords(
+    () => _repository.listLocalRecordPage(
       moduleId: moduleId,
       docTypeName: docTypeName,
       scope: scope,
@@ -551,6 +552,7 @@ class LocalApplicationService {
       filterContains: filterContains,
       sortField: sortField,
       ascending: ascending,
+      offset: offset,
       limit: limit,
       readableFields: readableFields,
     ),
