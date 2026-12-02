@@ -1,8 +1,8 @@
 # Stage 045 — Sensitive-data protection acceptance trace
 
-**Status:** Candidate `0134b7a6fa02b94f78f94280e6ab4200f1feae7f` / tree
-`e7f14de4dc45088a93cc48076182efc276bba270` contains ten integrated S045 source
-definitions across nine files. All ten remain **NOT_RUN under D-005**. This is
+**Status:** Current integrated source candidate `9a2c449207f8a434bf87555548bdf3479c47ed67` / tree
+`632deeac3f06590c4fb85e7f4361a6321f7a2aee` contains ten integrated S045 source
+definitions across nine files. The historical source snapshot below records earlier candidate context. All ten remain **NOT_RUN under D-005**. This is
 source delivery: the candidate contains the implementation and all mandatory
 S045 test definitions, including the Builder classification assertion.
 Internal integration proof: the security cases use real local services, the
@@ -20,9 +20,7 @@ boundary. This work builds on the S045 assignment base
 `df7464320f268b024c93116e43b7825c99cb014d` / tree
 `7b909122fd8bf9b25afa7b4c4f1b010ba13dc9d1`; the coordinator's documentation-
 only S043 L-017 trace `0ddbe55947970c45920f7f3dd1a3f1eb086c6f0c` is included.
-The current integrated candidate reviewed by this source repair is
-`0134b7a6fa02b94f78f94280e6ab4200f1feae7f` / tree
-`e7f14de4dc45088a93cc48076182efc276bba270`. It includes `d30a2ca` for
+The source repair was reviewed against an earlier candidate; current integrated source is `9a2c449207f8a434bf87555548bdf3479c47ed67` / tree `632deeac3f06590c4fb85e7f4361a6321f7a2aee`. It includes `d30a2ca` for
 current-projection-only initial detail rendering, LOG01 source definition
 `ef5ad86908bb6e7ce8b278ff20830249c8bb0d4d` integrated by `cd127a3`, and the
 S045 local report-result sensitivity source definition. Commit `6d710dc`
@@ -105,7 +103,7 @@ promoted to a pass.
   caller-selected mask, or member-session injection is added.
 - **S044:** local report execution, Extension Details entry, navigation gate,
   route-state clearing, and output-route inventory are implementation-authored;
-  ten focused suites (29 authored cases) are integrated and remain **NOT_RUN**.
+  ten focused suites (36 authored cases) are integrated and remain **NOT_RUN**.
   The S045 trace must retain local report-result obligations because they are
   real local routes, while keeping Host report/CSV/snapshot-print evidence
   distinct. The actual local report result remains in an in-memory dialog;
@@ -139,7 +137,7 @@ All paths below are mandatory source assertions and **NOT_RUN under D-005**:
 - `packages/ventio_native_client/test/security/stage045_local_report_result_sensitivity_test.dart` — one S045-A02/A04 assertion. Same-store owner/member credential verification confirms exact owner report groups, generic member denial for a protected filter, exact authorized Extension Details summary aggregates, and a generic denied report action. It checks exception/UI text and diagnostics recent/exported/persisted sinks for sentinel absence. This source assertion is NOT_RUN and does not establish broader logging, clipboard, platform, or runtime coverage.
 - `packages/ventio_native_client/test/application_builder/stage045_sensitive_classification_builder_test.dart` — one integrated S045-A01 assertion. It exercises package import, editing, saving, and database close/reopen while checking that `kind: sensitive` is retained. This definition is NOT_RUN.
 
-S044's ten local report/navigation suites (29 authored cases), all **NOT_RUN**,
+S044's ten local report/navigation suites (36 authored cases), all **NOT_RUN**,
 are separately defined in:
 
 - `packages/ventio_native_client/test/security/stage044_local_report_permissions_test.dart`
