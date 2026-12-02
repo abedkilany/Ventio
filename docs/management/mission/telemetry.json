@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T20:20:48+02:00",
+  "updated_at": "2026-12-02T20:23:01+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "be6319c104bc431e19d359a3b232560af63af883",
@@ -5301,7 +5301,7 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "disposition": "active map refresh to e3cdaaa / 16 condition / 29 total; correct stale trace and list remaining source-test gaps until repaired",
+      "disposition": "active map correction: latest refs e3cdaaa/16 condition/29 total; trace refresh plus pending self-cycle, stale-completion and false/zero runtime assertions",
       "blockers": [],
       "candidate_sha": "e3cdaade246fa0a44e299f05287ce001fe9fbbb5",
       "evidence_refs": [
@@ -7252,15 +7252,15 @@
   },
   "dashboard_publication": {
     "status": "PENDING_AUTO_PROJECTOR",
-    "report_commit": "9598b8e0c9c641a7bd2e5f8a95be4eb036ab0507",
+    "report_commit": "NEXT_REPORT_COMMIT",
     "run_id": null,
-    "main_commit": "0cab2bf10d055f4feba0cca4cad6bf8dd8800242",
+    "main_commit": "a0544793ea26afc143ce6b760dd097cd45a1f3de",
     "main_changed_paths": [
       "tools/progress/progress-data.json"
     ],
     "manual_main_write": false,
     "dispatch": false,
-    "note": "Pushed to reports/vads-wave-01; waiting for D-011 automatic projector; no manual dispatch."
+    "note": "Run 46938902339 auto-projected report 9598b8e successfully but emitted roster and S054 evidence warnings; this report reconciles both. Waiting for automatic projection."
   },
   "dashboard_publication_history": [
     {
@@ -7563,13 +7563,30 @@
       "dispatch": false,
       "warnings": [],
       "reporting_inconsistency": "snapshot label remains stale on S043 LOG01"
+    },
+    {
+      "report_commit": "9598b8e0c9c641a7bd2e5f8a95be4eb036ab0507",
+      "run_id": "46938902339",
+      "status": "AUTO_SUCCESS",
+      "main_commit": "a0544793ea26afc143ce6b760dd097cd45a1f3de",
+      "main_changed_paths": [
+        "tools/progress/progress-data.json"
+      ],
+      "published_at": "2026-12-02T20:21:19+02:00",
+      "manual_main_write": false,
+      "dispatch": false,
+      "warnings": [
+        "runtime: no complete current roster; retain last evidenced observation",
+        "stage 054: delivered status lacks trace/test inventory; retaining previous evidence"
+      ],
+      "reporting_inconsistency": "Roster task mismatch and unintegrated stage 054 status corrected in next report checkpoint."
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T20:20:48+02:00",
+    "as_of": "2026-12-02T20:23:01+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "متابعة إصلاح فجوات اختبارات S054 ودمج المصادر؛ جميع الاختبارات والتحققات متوقفة وفق D-005."
+      "task_ar": "متابعة فجوات اختبارات S054، تحديث الخريطة، ودمج المصادر بعد اكتمال المراجعة؛ لا تحقق وفق D-005."
     },
     "developers": [
       {
@@ -7602,7 +7619,7 @@
     ],
     "owner_attention": {
       "status": "NONE",
-      "message_ar": "ثلاثة مطورين نشطون على ملفات مستقلة؛ لا قيد تشغيلي يمنع العمل. التحقق متوقف وفق D-005."
+      "message_ar": "ثلاثة مطورين نشطون على ملفات مستقلة. حُدثت حالة S054 إلى قيد التنفيذ لأن المصدر غير مدمج؛ كل التحقق متوقف وفق D-005."
     },
     "current_summary_ar": "مراجعة 29 اختباراً كشفت ثلاث فجوات مصدرية محددة؛ إضافات الاختبارات والخريطة تعمل بالتوازي.",
     "next_step_ar": "إغلاق فجوات التغطية، تحديث الخريطة، ثم دمج S054 يدوياً دون تشغيل التحقق."
