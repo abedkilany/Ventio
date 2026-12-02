@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T15:30:45+02:00",
+  "updated_at": "2026-12-02T15:31:56+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "d07074781b874f0c1de7aca079b03866a4d271b8",
@@ -3686,7 +3686,7 @@
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "Assigned source-only test authoring after L-023 publication; two disjoint S050 test files; all assertions NOT_RUN.",
+      "disposition": "ACTIVE; internal service/model paths and DynamicRecordGridPage constructor frozen in L-023; two source-test files only. Assertions NOT_RUN.",
       "blockers": [],
       "branch": "worker/vads-wave-01-s050-test-source",
       "worktree": "/workspace/vads-wave-01-s050-test-source",
@@ -5031,7 +5031,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T15:30:45+02:00",
+    "as_of": "2026-12-02T15:31:56+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "إقرار L-017 وتحديث نقطة WRMP؛ دمج التسليمات المؤكدة، ومراجعة المسار الكامل للموجة مع حظر التحقق D-005."
@@ -5061,7 +5061,7 @@
         "status": "ACTIVE",
         "stage": "050",
         "task_id": "W01-S050-TEST-SOURCE",
-        "task_ar": "كتابة اختبارات مصدر S050 وفق عقد L-023؛ دون أي تنفيذ.",
+        "task_ar": "كتابة اختبارات مصدر S050 حسب واجهات L-023 الداخلية؛ دون أي تنفيذ.",
         "started_at": "2026-12-02T15:27:31+02:00"
       }
     ],
@@ -5069,8 +5069,8 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب روتيني للمالك؛ يستمر العمل ضمن L-017 وD-005 وD-011 وD-012."
     },
-    "current_summary_ar": "نُشر عقد S050 وتوضيح واجهة التفضيلات الداخلية في L-023؛ ثلاثة مطورين يكتبون تنفيذ واختبارات مصدر S047 واختبارات S050 على فروع معزولة. 101 تعريفاً مدمجاً ما زال NOT_RUN.",
-    "next_step_ar": "مراجعة وتسليمات المصدر بالتتابع، ودمجها في المرشح مع حماية ملكية الملفات المشتركة؛ لا تشغيل لأي تحقق.",
+    "current_summary_ar": "ثُبتت مسارات وواجهات خدمة تفضيلات S050 والصفحة في L-023 لتستمر اختبارات المصدر المستقلة. يواصل ثلاثة مطورين S047 وS050 على مسارات منفصلة؛ لا تحقق تحت D-005.",
+    "next_step_ar": "استمرار كتابة المصدر والاختبارات، وتنسيق تركيبة التخزين المشتركة بين S047 وS050 قبل دمجها؛ جميع الاختبارات NOT_RUN.",
     "dashboard_sync": {
       "status": "AUTO_SUCCESS",
       "report_commit": "9021c581cd035c2be3322fa194bd2b05dc98d74d",

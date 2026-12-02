@@ -1175,3 +1175,8 @@ Active roster: `/root/s044_report_implementation` S047 production work (started 
 To make independent source-test authoring concrete, L-023 now freezes `LocalGridPreferencesService(LocalExtensionStore store)` with internal `read` and `save` methods keyed by module/DocType/optional child table, plus typed ordered `LocalGridPreferences.columns`. The service derives the authenticated user itself and returns only the current authorized/reconciled display projection; no caller identity or policy inputs are accepted.
 
 `/root/s045_security_integration` fetched the published L-023 contract, began S050 test-source authoring at 15:27:31+02 on isolated `worker/vads-wave-01-s050-test-source` / `/workspace/vads-wave-01-s050-test-source`, base d070747/tree f79d6db, owning the two assigned test files only. S047 implementation/test work continues on disjoint branches. All assertions remain NOT_RUN; no verification executed.
+
+
+## S050 source-test path clarification — 2026-12-02T15:31:56+02:00
+
+L-023 freezes `src/platform/applications/local_grid_preferences_service.dart` for the internal service/models and `src/application_runtime/dynamic_record_grid_page.dart` for `DynamicRecordGridPage`. Constructor inputs are the actual `LocalExtensionStore`, optional `LocalApplicationService`, module ID, typed DocType definition and scope; preferences are composed from the real store. No package barrel export or test seam is added. The S050 test author can now bind tests to concrete paths/signatures. D-005 remains absolute.

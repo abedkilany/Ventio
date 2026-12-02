@@ -105,7 +105,7 @@ Candidate remains `d07074781b874f0c1de7aca079b03866a4d271b8` / `f79d6db317127a7e
 | L-017 | 8f805ccbab6a80c3ac3ccee03bf33766889519c6 | 2026-12-02T13:54:14+02:00 | ACKNOWLEDGED | Closed S043 source-delivery blocker after the bounded LOG01/EXPORT01 trace; resumed from the integrated candidate without runtime acceptance or public non-owner exposure. Proceeding with independent S044/S045 source work and the complete authorized wave under D-005. |## Verification ledger
 | L-020 | 9f803ff48f5fa76e4a1be2fab1aef88778080575 | 2026-12-02T14:08:19+02:00 | ACKNOWLEDGED | Frozen S046 event schema, closed catalog, actor/target privacy, atomicity, owner-only access, retention, recovery, internal read service and source tests; source-only under D-005. |
 | L-022 | Decision recorded in DECISION_LOG.md | 2026-12-02T15:17:14+02:00 | ACKNOWLEDGED | Frozen internal S047 history source/test contract under D-005; no acceptance inferred. |
-| L-023 | Decision recorded in DECISION_LOG.md | 2026-12-02T15:27:31+02:00; API clarification 15:30:45+02:00 | ACKNOWLEDGED | Frozen source-only S050 grid layout, permission reconciliation, keyboard, paging, child transaction and test contract; all NOT_RUN under D-005. |
+| L-023 | Decision recorded in DECISION_LOG.md | 2026-12-02T15:27:31+02:00; API/path clarifications 15:30:45 and 15:31:56+02:00 | ACKNOWLEDGED | Frozen source-only S050 grid layout, permission reconciliation, keyboard, paging, child transaction and test contract; all NOT_RUN under D-005. |
 | L-021 | b861e648b172293afe41f0f047194b63533924aa | 2026-12-02T14:08:19+02:00 | ACKNOWLEDGED | S049 local filter/sort choices must honor live S043 read policy; query repository authorization remains authoritative. |
 | D-011 | 348d6be24c7309d3f9267d8cc35107d37a2a2142 | 2026-12-02T13:54:14+02:00 | ACKNOWLEDGED | WORKER_REPORT.md, TASK_QUEUE.md and telemetry.json are the authoritative checkpoint; the approved dashboard projector is the sole publisher, and D-005 remains absolute. |
 | D-012 | a97142e | 2026-12-02T14:32:45+02:00 | ACKNOWLEDGED | Record significant interruptions and prevention actions in normal telemetry; preserve current work and D-005/D-011. |
@@ -1026,3 +1026,8 @@ The wave source inventory is 101 known definitions (S041 10, S042 9, S043 14, S0
 ## S050 test-source API clarification — 2026-12-02T15:30:45+02:00
 
 L-023 now freezes the internal `LocalGridPreferencesService(LocalExtensionStore store)` `read`/`save` signatures and typed effective column projection for independent test authoring. The service accepts no caller identity or policy input. `/root/s045_security_integration` fetched the prior L-023 checkpoint and prepared isolated `worker/vads-wave-01-s050-test-source` / `/workspace/vads-wave-01-s050-test-source`, based on d070747/tree f79d6db; it owns exactly `dynamic_record_grid_page_test.dart` and `stage050_grid_preferences_test.dart`. The source survey is completed. D-005 remains absolute.
+
+
+## S050 API path and page constructor clarification — 2026-12-02T15:31:56+02:00
+
+L-023 now also freezes `src/platform/applications/local_grid_preferences_service.dart` for the internal service/models and `src/application_runtime/dynamic_record_grid_page.dart` for the page. The widget receives the real store and application service (optional), module, typed DocType definition and record scope; it constructs its preferences service from the store. The S050 test author reviewed the contract and requested these names before binding source tests. No test ran.
