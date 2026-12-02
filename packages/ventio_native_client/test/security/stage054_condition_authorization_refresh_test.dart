@@ -12,6 +12,7 @@ import 'package:ventio_native_client/src/identity/local_identity_repository.dart
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_permissions_repository.dart';
 import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 
 // S054 source assertions. All cases remain NOT_RUN under D-005.
@@ -105,6 +106,56 @@ Map<String, dynamic> _docTypeWithCondition({
   return json;
 }
 
+Map<String, dynamic> _docTypeWithCalculatedCondition(String op) {
+  final json = _docType();
+  (json['fields'] as List).addAll([
+    {
+      'name': 'amount',
+      'type': 'decimal',
+      'required': false,
+      'precision': 2,
+      'label': 'Amount',
+      'labelKey': 'extension.com_example_s054_condition_refresh.case.amount',
+    },
+    {
+      'name': 'factor',
+      'type': 'decimal',
+      'required': true,
+      'default': 2.0,
+      'precision': 2,
+      'label': 'Factor',
+      'labelKey': 'extension.com_example_s054_condition_refresh.case.factor',
+    },
+    {
+      'name': 'computedTotal',
+      'type': 'decimal',
+      'required': false,
+      'readOnly': true,
+      'precision': 2,
+      'calculation': {
+        'type': 'multiply',
+        'leftField': 'amount',
+        'rightField': 'factor',
+      },
+      'label': 'Computed total',
+      'labelKey':
+          'extension.com_example_s054_condition_refresh.case.computed_total',
+    },
+  ]);
+  (json['ui'] as Map<String, dynamic>)['formFieldConditions'] = [
+    {
+      'field': 'details',
+      'visibleWhen': {
+        'version': 1,
+        'op': op,
+        'field': 'amount',
+        'value': 12.5,
+      },
+    },
+  ];
+  return json;
+}
+
 void main() {
   setUpAll(sqfliteFfiInit);
 
@@ -113,6 +164,7 @@ void main() {
   late LocalExtensionStore memberStore;
   late Database policyDatabase;
   late LocalRecordFieldPermissionsRepository ownerFieldPolicies;
+  late LocalRecordPermissionsRepository ownerRecordPolicies;
   late LocalApplicationService service;
   late DocTypeDefinition definition;
   late String memberRoleId;
@@ -205,13 +257,19 @@ void main() {
       username: 's054-condition-owner',
       password: _ownerPassword,
     );
+    final ownerSchema = LocalSchemaRepository(
+      transactions: transactions,
+      identity: ownerIdentity,
+    );
     ownerFieldPolicies = LocalRecordFieldPermissionsRepository(
       transactions: transactions,
       identity: ownerIdentity,
-      schema: LocalSchemaRepository(
-        transactions: transactions,
-        identity: ownerIdentity,
-      ),
+      schema: ownerSchema,
+    );
+    ownerRecordPolicies = LocalRecordPermissionsRepository(
+      transactions: transactions,
+      identity: ownerIdentity,
+      schema: ownerSchema,
     );
     for (final field in ['title', 'status', 'details']) {
       for (final operation in ['read', 'create', 'update']) {
@@ -284,6 +342,20 @@ void main() {
     effect: 'ALLOW',
   );
 
+  Future<void> setRowPolicy(
+    String operation,
+    String effect, {
+    Map<String, dynamic> predicate = const {'op': 'true'},
+  }) =>
+      ownerRecordPolicies.setPolicy(
+        roleId: memberRoleId,
+        moduleId: _module,
+        docTypeName: 'Case',
+        operation: operation,
+        effect: effect,
+        predicate: predicate,
+      );
+
   Future<Map<String, dynamic>> persistedValues() async {
     final row = (await policyDatabase.query(
       'local_extension_records',
@@ -296,6 +368,71 @@ void main() {
       jsonDecode(row['data_json']! as String) as Map,
     );
   }
+
+  Future<List<Map<String, Object?>>> auditSnapshot() async =>
+      (await policyDatabase.query(
+        'local_audit_events',
+        orderBy: 'sequence ASC',
+      )).map(Map<String, Object?>.from).toList(growable: false);
+
+  Future<List<Map<String, Object?>>> businessHistorySnapshot(
+    String recordId,
+  ) async =>
+      (await policyDatabase.query(
+        'local_record_revision_history',
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: [recordId, _module],
+        orderBy: 'sequence ASC',
+      )).map(Map<String, Object?>.from).toList(growable: false);
+
+  Future<void> expectAuthorizationDenialAfter(
+    List<Map<String, Object?>> before, {
+    required String recordId,
+    required List<String> protectedValues,
+    required List<String> protectedFields,
+  }) async {
+    final previousEventIds = before
+        .map((event) => event['event_id'])
+        .toSet();
+    final newEvents = (await auditSnapshot())
+        .where((event) => !previousEventIds.contains(event['event_id']))
+        .toList(growable: false);
+    expect(newEvents, hasLength(1));
+    final event = newEvents.single;
+    expect(event['action'], 'authorization.denied');
+    expect(event['target_kind'], 'record');
+    expect(event['outcome'], 'denied');
+    expect(event['reason_code'], 'local_policy_unavailable');
+    expect(event['target_id'], isNull);
+    final serializedEvent = jsonEncode(event);
+    expect(serializedEvent, isNot(contains(recordId)));
+    for (final value in protectedValues) {
+      expect(serializedEvent, isNot(contains(value)));
+    }
+    for (final field in protectedFields) {
+      expect(serializedEvent, isNot(contains(field)));
+    }
+  }
+
+  Future<void> expectNoNewAuditEvents(
+    List<Map<String, Object?>> before,
+  ) async {
+    final previousEventIds = before
+        .map((event) => event['event_id'])
+        .toSet();
+    expect(
+      (await auditSnapshot()).where(
+        (event) => !previousEventIds.contains(event['event_id']),
+      ),
+      isEmpty,
+    );
+  }
+
+  Future<void> holdDatabaseReaders() => policyDatabase.execute(
+    'BEGIN EXCLUSIVE',
+  );
+
+  Future<void> releaseDatabaseReaders() => policyDatabase.execute('COMMIT');
 
   testWidgets(
     'S054 resume hides revoked conditions and restores only after reauthorization',
@@ -312,7 +449,25 @@ void main() {
       await revokeConditionDependency();
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       await tester.pump();
+      await holdDatabaseReaders();
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+
+      // The resumed form has discarded its old authorization snapshot before
+      // the fresh S043 read can complete. The persisted business values remain
+      // untouched while projection is unavailable.
+      expect(find.text(_conditionValue), findsNothing);
+      expect(find.text('Status'), findsNothing);
+      expect(find.text('Details'), findsNothing);
+      expect(find.widgetWithText(TextFormField, 'Title'), findsOneWidget);
+      expect(staleController.text, _conditionValue);
+      expect(await persistedValues(), {
+        'title': 'Visible case',
+        'status': 'approved',
+        'details': _conditionValue,
+      });
+
+      await releaseDatabaseReaders();
       await tester.pumpAndSettle();
 
       expect(staleController.text, _conditionValue);
@@ -320,6 +475,10 @@ void main() {
       expect(find.text('Status'), findsNothing);
       expect(find.text('Details'), findsNothing);
       expect(find.byType(TextFormField), findsNothing);
+      expect(
+        find.text('The record could not be saved. Try again.'),
+        findsOneWidget,
+      );
       expect(find.byType(DynamicRecordFormPage), findsOneWidget);
       expect(await persistedValues(), {
         'title': 'Visible case',
@@ -354,12 +513,26 @@ void main() {
       expect(find.widgetWithText(TextFormField, 'Details'), findsOneWidget);
 
       await revokeConditionDependency();
+      await holdDatabaseReaders();
       await tester.pumpWidget(form(record));
-      await tester.pumpAndSettle();
+      await tester.pump();
 
       expect(find.text(_conditionValue), findsNothing);
       expect(find.text('Status'), findsNothing);
       expect(find.text('Details'), findsNothing);
+      expect(find.widgetWithText(TextFormField, 'Title'), findsOneWidget);
+      expect(await persistedValues(), {
+        'title': 'Visible case',
+        'status': 'approved',
+        'details': _conditionValue,
+      });
+      await releaseDatabaseReaders();
+      await tester.pumpAndSettle();
+      expect(find.text('Details'), findsNothing);
+      expect(
+        find.text('The record could not be saved. Try again.'),
+        findsOneWidget,
+      );
 
       await grantConditionDependency();
       await tester.pumpWidget(form(record));
@@ -374,6 +547,198 @@ void main() {
             .text,
         _conditionValue,
       );
+    },
+  );
+
+  testWidgets(
+    'S054 stale condition refresh cannot overwrite a newer store projection',
+    (tester) async {
+      final secondPath =
+          '${temporary.path}${Platform.pathSeparator}second-workspace.sqlite3';
+      final secondStore = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: secondPath,
+        enforceLocalIdentity: true,
+        singleInstance: false,
+        clock: clock,
+      );
+      final secondPolicyDatabase =
+          await databaseFactoryFfiNoIsolate.openDatabase(
+            secondPath,
+            options: OpenDatabaseOptions(singleInstance: false),
+          );
+      final secondTransactions = LocalStoreTransactionCoordinator(
+        secondPolicyDatabase,
+        secondPath,
+      );
+      try {
+        await secondStore.createLocalWorkspace(
+          workspaceName: 'S054 Condition Refresh Second Workspace',
+          ownerDisplayName: 'Second Workspace Owner',
+          username: 's054-condition-owner-second',
+          password: _ownerPassword,
+        );
+        await secondStore.createExtension(
+          moduleId: _module,
+          displayName: 'S054 Condition Refresh Second Fixture',
+          description: 'Synthetic second workspace for stale refresh ordering.',
+        );
+        await secondStore.saveDocType(_docType());
+        await secondStore.activate(_module);
+        await secondStore.createRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 's054-condition-second-case',
+          scope: _scope,
+          values: {
+            'title': 'Second workspace case',
+            'status': 'approved',
+            'details': 'S054-SECOND-WORKSPACE-DETAIL',
+          },
+        );
+        final secondMember = await secondStore.createLocalUser(
+          username: 's054-condition-member-second',
+          displayName: 'Second Workspace Member',
+          password: _memberPassword,
+        );
+        final secondRole = await secondStore.createLocalRole(
+          name: 'S054 Second Workspace Reader',
+        );
+        await secondStore.assignLocalRole(
+          userId: secondMember.userId,
+          roleId: secondRole.roleId,
+        );
+        final secondOwnerIdentity = LocalIdentityRepository(
+          transactions: secondTransactions,
+          enforceIdentity: true,
+          clock: clock,
+        );
+        await secondOwnerIdentity.authenticateLocalOwner(
+          username: 's054-condition-owner-second',
+          password: _ownerPassword,
+        );
+        final secondOwnerSchema = LocalSchemaRepository(
+          transactions: secondTransactions,
+          identity: secondOwnerIdentity,
+        );
+        final secondFieldPermissions = LocalRecordFieldPermissionsRepository(
+          transactions: secondTransactions,
+          identity: secondOwnerIdentity,
+          schema: secondOwnerSchema,
+        );
+        for (final permission in [
+          'platform.records.read',
+          'platform.records.update',
+        ]) {
+          await secondStore.setLocalRolePermission(
+            roleId: secondRole.roleId,
+            permission: permission,
+            effect: LocalPermissionEffect.allow,
+          );
+        }
+        await secondStore.setLocalRecordPolicy(
+          roleId: secondRole.roleId,
+          moduleId: _module,
+          docTypeName: 'Case',
+          operation: 'read',
+          effect: 'ALLOW',
+          predicate: {'op': 'true'},
+        );
+        await secondStore.setLocalRecordPolicy(
+          roleId: secondRole.roleId,
+          moduleId: _module,
+          docTypeName: 'Case',
+          operation: 'update',
+          effect: 'ALLOW',
+          predicate: {'op': 'true'},
+        );
+        for (final field in ['title', 'status', 'details']) {
+          for (final operation in ['read', 'update']) {
+            await secondFieldPermissions.setPolicy(
+              roleId: secondRole.roleId,
+              moduleId: _module,
+              docTypeName: 'Case',
+              fieldPath: field,
+              operation: operation,
+              effect: 'ALLOW',
+            );
+          }
+        }
+        await secondStore.internalAuthenticateLocalUser(
+          username: 's054-condition-member-second',
+          password: _memberPassword,
+        );
+        final secondRecord = (await LocalApplicationService(secondStore)
+            .getRecord(
+              moduleId: _module,
+              docTypeName: 'Case',
+              recordId: 's054-condition-second-case',
+              scope: _scope,
+            ))!;
+
+        final firstRecord = await memberRecord();
+        await revokeConditionDependency();
+        await holdDatabaseReaders();
+        try {
+          // The first, denied-readable-fields refresh stays pending on the
+          // first workspace while the widget moves to a separately
+          // authenticated member projection in the second one.
+          await tester.pumpWidget(form(firstRecord));
+          await tester.pump();
+          await tester.pumpWidget(
+            MaterialApp(
+              home: DynamicRecordFormPage(
+                store: secondStore,
+                applicationService: LocalApplicationService(secondStore),
+                moduleId: _module,
+                definition: DocTypeDefinition.fromJson(_docType()),
+                scope: _scope,
+                record: secondRecord,
+                readableFields: secondRecord.readableFields,
+                writableFields: secondRecord.writableFields,
+                creatableFields: secondRecord.creatableFields,
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(find.widgetWithText(TextFormField, 'Details'), findsOneWidget);
+          expect(find.text('S054-SECOND-WORKSPACE-DETAIL'), findsOneWidget);
+        } finally {
+          await releaseDatabaseReaders();
+        }
+
+        await tester.pumpAndSettle();
+        expect(find.widgetWithText(TextFormField, 'Details'), findsOneWidget);
+        expect(find.text('S054-SECOND-WORKSPACE-DETAIL'), findsOneWidget);
+        expect(
+          find.text('The record could not be saved. Try again.'),
+          findsNothing,
+        );
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await secondStore.close();
+        await secondTransactions.close();
+      }
+    },
+  );
+
+  testWidgets(
+    'S054 disposed form ignores a pending condition refresh completion',
+    (tester) async {
+      final record = await memberRecord();
+      await holdDatabaseReaders();
+      try {
+        await tester.pumpWidget(form(record));
+        await tester.pump();
+        await tester.pumpWidget(const SizedBox.shrink());
+      } finally {
+        await releaseDatabaseReaders();
+      }
+
+      await tester.pumpAndSettle();
+      expect(find.byType(DynamicRecordFormPage), findsNothing);
+      expect(find.text(_conditionValue), findsNothing);
+      expect(tester.takeException(), isNull);
     },
   );
 
@@ -494,6 +859,740 @@ void main() {
   );
 
   test(
+    'S054 malformed stored eq and ne values fail generically at form and trusted write boundaries',
+    () async {
+      for (final op in ['eq', 'ne']) {
+        final docType = _docTypeWithCondition(
+          property: 'visibleWhen',
+          op: op,
+          targetRequired: false,
+        );
+        await policyDatabase.update(
+          'local_extension_doctypes',
+          {'metadata_json': canonicalJson(docType)},
+          where: 'module_id = ? AND doctype_name = ?',
+          whereArgs: const [_module, 'Case'],
+        );
+        definition = DocTypeDefinition.fromJson(docType);
+
+        final malformed = await persistedValues()..['status'] = 23;
+        await policyDatabase.update(
+          'local_extension_records',
+          {'data_json': canonicalJson(malformed)},
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+        );
+        final persistedMalformed = await persistedValues();
+        final record = await memberRecord();
+
+        await tester.pumpWidget(form(record));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('The record could not be saved. Try again.'),
+          findsOneWidget,
+        );
+        expect(find.text('Status'), findsNothing);
+        expect(find.text('Details'), findsNothing);
+        expect(find.text(_conditionValue), findsNothing);
+        expect(find.text('23'), findsNothing);
+        expect(await persistedValues(), persistedMalformed);
+
+        await expectLater(
+          service.updateRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: 's054-condition-case-1',
+            scope: _scope,
+            expectedRevision: record.revision,
+            values: const {'title': 'Updated title'},
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'generic error code',
+                  'LOCAL_CONDITION_UNAVAILABLE',
+                )
+                .having(
+                  (error) => error.message,
+                  'generic message',
+                  isNot(contains('status')),
+                )
+                .having(
+                  (error) => error.message,
+                  'generic message',
+                  isNot(contains('23')),
+                ),
+          ),
+        );
+        expect(await persistedValues(), persistedMalformed);
+
+        final createdId = 's054-condition-malformed-create-$op';
+        // Creation validates a new candidate, not the malformed persisted
+        // record used above. The schema payload validator precedes conditional
+        // preflight; malformed conditional dependencies are normalized after
+        // trusted row/S043 checks. Unrelated schema errors retain their normal
+        // INVALID_RECORD behavior. This result must not echo the dependency or
+        // malformed value.
+        await expectLater(
+          service.createRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: createdId,
+            scope: _scope,
+            values: const {
+              'title': 'Malformed candidate',
+              'status': 23,
+              'details': _conditionValue,
+            },
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'generic condition error code',
+                  'LOCAL_CONDITION_UNAVAILABLE',
+                )
+                .having(
+                  (error) => error.message,
+                  'generic condition error message',
+                  'A conditional field could not be evaluated.',
+                )
+                .having(
+                  (error) => error.message,
+                  'generic condition error message',
+                  isNot(contains('status')),
+                )
+                .having(
+                  (error) => error.message,
+                  'generic condition error message',
+                  isNot(contains('23')),
+                ),
+          ),
+        );
+        expect(
+          await policyDatabase.query(
+            'local_extension_records',
+            columns: const ['record_id'],
+            where: 'record_id = ? AND module_id = ?',
+            whereArgs: [createdId, _module],
+            limit: 1,
+          ),
+          isEmpty,
+        );
+        expect(await persistedValues(), persistedMalformed);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    },
+  );
+
+  test(
+    'S054 numeric eq and ne dependencies fail before calculated create and update values',
+    () async {
+      const malformedNumericSentinel =
+          'S054-CALCULATION-DEPENDENCY-SENTINEL-6E2B';
+      for (final op in ['eq', 'ne']) {
+        final docType = _docTypeWithCalculatedCondition(op);
+        await policyDatabase.update(
+          'local_extension_doctypes',
+          {'metadata_json': canonicalJson(docType)},
+          where: 'module_id = ? AND doctype_name = ?',
+          whereArgs: const [_module, 'Case'],
+        );
+        definition = DocTypeDefinition.fromJson(docType);
+
+        for (final field in ['amount', 'factor', 'computedTotal']) {
+          for (final operation in ['read', 'create', 'update']) {
+            await ownerFieldPolicies.setPolicy(
+              roleId: memberRoleId,
+              moduleId: _module,
+              docTypeName: 'Case',
+              fieldPath: field,
+              operation: operation,
+              effect: 'ALLOW',
+            );
+          }
+        }
+        await ownerFieldPolicies.setPolicy(
+          roleId: memberRoleId,
+          moduleId: _module,
+          docTypeName: 'Case',
+          fieldPath: 'amount',
+          operation: 'read',
+          effect: 'DENY',
+        );
+
+        final createdId = 's054-calculated-malformed-create-$op';
+        await expectLater(
+          service.createRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: createdId,
+            scope: _scope,
+            // `factor` is omitted so its schema default feeds the calculated
+            // total while `amount` is an unreadable malformed condition source.
+            values: {
+              'title': 'Malformed calculation candidate',
+              'amount': malformedNumericSentinel,
+              'details': _conditionValue,
+            },
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'generic S043 denial code',
+                  'LOCAL_FIELD_PERMISSION_DENIED',
+                )
+                .having(
+                  (error) => error.message,
+                  'generic S043 denial message',
+                  'The requested local field operation is unavailable.',
+                )
+                .having(
+                  (error) => error.message,
+                  'generic S043 denial message',
+                  isNot(contains('amount')),
+                )
+                .having(
+                  (error) => error.message,
+                  'generic S043 denial message',
+                  isNot(contains(malformedNumericSentinel)),
+                )
+                .having(
+                  (error) => error.message,
+                  'generic S043 denial message',
+                  isNot(contains('Calculation input is missing')),
+                ),
+          ),
+        );
+        expect(
+          await policyDatabase.query(
+            'local_extension_records',
+            columns: const ['record_id'],
+            where: 'record_id = ? AND module_id = ?',
+            whereArgs: [createdId, _module],
+            limit: 1,
+          ),
+          isEmpty,
+        );
+
+        final unrelatedInvalidId =
+            's054-calculated-unrelated-invalid-$op';
+        await expectLater(
+          service.createRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: unrelatedInvalidId,
+            scope: _scope,
+            values: const {
+              'title': 23,
+              'amount': 12.5,
+              'details': _conditionValue,
+            },
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'ordinary validation error code',
+                  'INVALID_RECORD',
+                )
+                .having(
+                  (error) => error.message,
+                  'ordinary validation message',
+                  'title:INVALID_TEXT',
+                )
+                .having(
+                  (error) => error.message,
+                  'ordinary validation message',
+                  isNot(contains('amount')),
+                )
+                .having(
+                  (error) => error.message,
+                  'ordinary validation message',
+                  isNot(contains(malformedNumericSentinel)),
+                )
+                .having(
+                  (error) => error.message,
+                  'ordinary validation message',
+                  isNot(contains('Calculation input is missing')),
+                ),
+          ),
+        );
+        expect(
+          await policyDatabase.query(
+            'local_extension_records',
+            columns: const ['record_id'],
+            where: 'record_id = ? AND module_id = ?',
+            whereArgs: [unrelatedInvalidId, _module],
+            limit: 1,
+          ),
+          isEmpty,
+        );
+
+        await ownerFieldPolicies.setPolicy(
+          roleId: memberRoleId,
+          moduleId: _module,
+          docTypeName: 'Case',
+          fieldPath: 'amount',
+          operation: 'read',
+          effect: 'ALLOW',
+        );
+        final malformedPersisted = await persistedValues()
+          ..['amount'] = malformedNumericSentinel
+          ..['factor'] = 2.0
+          ..['computedTotal'] = 25.0;
+        await policyDatabase.update(
+          'local_extension_records',
+          {'data_json': canonicalJson(malformedPersisted)},
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+        );
+        final storedMalformedNumeric = await persistedValues();
+        final beforeUpdateState = (await policyDatabase.query(
+          'local_extension_records',
+          columns: const ['revision', 'updated_at_utc'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+          limit: 1,
+        )).single;
+
+        await expectLater(
+          service.updateRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: 's054-condition-case-1',
+            scope: _scope,
+            expectedRevision: 1,
+            values: const {'title': 'Uncommitted title'},
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'generic condition failure code',
+                  'LOCAL_CONDITION_UNAVAILABLE',
+                )
+                .having(
+                  (error) => error.message,
+                  'generic condition failure message',
+                  'A conditional field could not be evaluated.',
+                )
+                .having(
+                  (error) => error.message,
+                  'generic condition failure message',
+                  isNot(contains('amount')),
+                )
+                .having(
+                  (error) => error.message,
+                  'generic condition failure message',
+                  isNot(contains(malformedNumericSentinel)),
+                )
+                .having(
+                  (error) => error.message,
+                  'generic condition failure message',
+                  isNot(contains('Calculation input is missing')),
+                ),
+          ),
+        );
+        expect(await persistedValues(), storedMalformedNumeric);
+        expect(
+          (await policyDatabase.query(
+            'local_extension_records',
+            columns: const ['revision', 'updated_at_utc'],
+            where: 'record_id = ? AND module_id = ?',
+            whereArgs: const ['s054-condition-case-1', _module],
+            limit: 1,
+          )).single,
+          beforeUpdateState,
+        );
+      }
+    },
+  );
+
+  test(
+    'S054 row denial precedes condition-field denial on create and update',
+    () async {
+      const conditionSentinel = 'S054-ROW-CONDITION-SENTINEL-294F';
+      for (final op in ['eq', 'ne']) {
+        final docType = _docTypeWithCalculatedCondition(op);
+        await policyDatabase.update(
+          'local_extension_doctypes',
+          {'metadata_json': canonicalJson(docType)},
+          where: 'module_id = ? AND doctype_name = ?',
+          whereArgs: const [_module, 'Case'],
+        );
+        definition = DocTypeDefinition.fromJson(docType);
+        for (final field in ['amount', 'factor', 'computedTotal']) {
+          for (final operation in ['read', 'create', 'update']) {
+            await ownerFieldPolicies.setPolicy(
+              roleId: memberRoleId,
+              moduleId: _module,
+              docTypeName: 'Case',
+              fieldPath: field,
+              operation: operation,
+              effect: 'ALLOW',
+            );
+          }
+        }
+        await ownerFieldPolicies.setPolicy(
+          roleId: memberRoleId,
+          moduleId: _module,
+          docTypeName: 'Case',
+          fieldPath: 'amount',
+          operation: 'read',
+          effect: 'DENY',
+        );
+
+        final createId = 's054-row-denied-create-$op';
+        await setRowPolicy(
+          'create',
+          'ALLOW',
+          predicate: const {
+            'op': 'eq',
+            'field': 'amount',
+            'value': 12.5,
+          },
+        );
+        final createValues = {
+          'title': 'Authorized-shape candidate',
+          'amount': 13.5,
+          'details': conditionSentinel,
+        };
+        await expectLater(
+          service.createRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: createId,
+            scope: _scope,
+            values: createValues,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'S042 row denial code',
+                  'LOCAL_RECORD_PERMISSION_DENIED',
+                )
+                .having(
+                  (error) => error.message,
+                  'S042 row denial message',
+                  'The record is not available.',
+                )
+                .having(
+                  (error) => error.message,
+                  'S042 row denial message',
+                  isNot(contains('amount')),
+                )
+                .having(
+                  (error) => error.message,
+                  'S042 row denial message',
+                  isNot(contains(conditionSentinel)),
+                ),
+          ),
+        );
+        await setRowPolicy('create', 'ALLOW');
+        await expectLater(
+          service.createRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: createId,
+            scope: _scope,
+            values: createValues,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'S043 field denial code',
+                  'LOCAL_FIELD_PERMISSION_DENIED',
+                )
+                .having(
+                  (error) => error.message,
+                  'S043 field denial message',
+                  'The requested local field operation is unavailable.',
+                )
+                .having(
+                  (error) => error.message,
+                  'S043 field denial message',
+                  isNot(contains('amount')),
+                )
+                .having(
+                  (error) => error.message,
+                  'S043 field denial message',
+                  isNot(contains(conditionSentinel)),
+                ),
+          ),
+        );
+        expect(
+          await policyDatabase.query(
+            'local_extension_records',
+            columns: const ['record_id'],
+            where: 'record_id = ? AND module_id = ?',
+            whereArgs: [createId, _module],
+            limit: 1,
+          ),
+          isEmpty,
+        );
+
+        final updateValues = await persistedValues()
+          ..['amount'] = 12.5
+          ..['factor'] = 2.0
+          ..['computedTotal'] = 25.0;
+        await policyDatabase.update(
+          'local_extension_records',
+          {'data_json': canonicalJson(updateValues)},
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+        );
+        final beforeUpdate = await persistedValues();
+        final beforeUpdateMetadata = (await policyDatabase.query(
+          'local_extension_records',
+          columns: const ['revision', 'updated_at_utc'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+          limit: 1,
+        )).single;
+
+        await setRowPolicy(
+          'update',
+          'ALLOW',
+          predicate: const {
+            'op': 'eq',
+            'field': 'amount',
+            'value': 12.5,
+          },
+        );
+        await expectLater(
+          service.updateRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: 's054-condition-case-1',
+            scope: _scope,
+            expectedRevision: 1,
+            values: const {
+              'title': 'Uncommitted title',
+              'amount': 13.5,
+            },
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'S042 row denial code',
+                  'LOCAL_RECORD_PERMISSION_DENIED',
+                )
+                .having(
+                  (error) => error.message,
+                  'S042 row denial message',
+                  'The record is not available.',
+                )
+                .having(
+                  (error) => error.message,
+                  'S042 row denial message',
+                  isNot(contains('amount')),
+                )
+                .having(
+                  (error) => error.message,
+                  'S042 row denial message',
+                  isNot(contains(conditionSentinel)),
+                ),
+          ),
+        );
+
+        await setRowPolicy('update', 'ALLOW');
+        await expectLater(
+          service.updateRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: 's054-condition-case-1',
+            scope: _scope,
+            expectedRevision: 1,
+            values: const {'title': 'Uncommitted title'},
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'S043 field denial code',
+                  'LOCAL_FIELD_PERMISSION_DENIED',
+                )
+                .having(
+                  (error) => error.message,
+                  'S043 field denial message',
+                  'The requested local field operation is unavailable.',
+                )
+                .having(
+                  (error) => error.message,
+                  'S043 field denial message',
+                  isNot(contains('amount')),
+                )
+                .having(
+                  (error) => error.message,
+                  'S043 field denial message',
+                  isNot(contains(conditionSentinel)),
+                ),
+          ),
+        );
+        expect(await persistedValues(), beforeUpdate);
+        expect(
+          (await policyDatabase.query(
+            'local_extension_records',
+            columns: const ['revision', 'updated_at_utc'],
+            where: 'record_id = ? AND module_id = ?',
+            whereArgs: const ['s054-condition-case-1', _module],
+            limit: 1,
+          )).single,
+          beforeUpdateMetadata,
+        );
+      }
+    },
+  );
+
+  test(
+    'S054 candidate row denial precedes field-write denial on create and update',
+    () async {
+      const protectedValue = 'S054-POLICY-ORDER-PROTECTED-8B61';
+      const candidateRowPolicy = <String, dynamic>{
+        'op': 'eq',
+        'field': 'status',
+        'value': 'approved',
+      };
+
+      // The outer S041 create/update grants remain present. Each request is
+      // deliberately denied by both the candidate S042 predicate and the
+      // S043 field-write policy; L-016 requires the row result to win.
+      await setRowPolicy(
+        'create',
+        'ALLOW',
+        predicate: candidateRowPolicy,
+      );
+      await ownerFieldPolicies.setPolicy(
+        roleId: memberRoleId,
+        moduleId: _module,
+        docTypeName: 'Case',
+        fieldPath: 'status',
+        operation: 'create',
+        effect: 'DENY',
+      );
+      final createId = 's054-l016-create-row-before-field-write';
+      await expectLater(
+        service.createRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: createId,
+          scope: _scope,
+          values: {
+            'title': 'Candidate denied by row policy',
+            'status': protectedValue,
+            'details': 'No row or field detail may escape.',
+          },
+        ),
+        throwsA(
+          isA<ExtensionStoreException>()
+              .having(
+                (error) => error.code,
+                'S042 candidate row denial code',
+                'LOCAL_RECORD_PERMISSION_DENIED',
+              )
+              .having(
+                (error) => error.message,
+                'S042 candidate row denial message',
+                'The record is not available.',
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits protected field',
+                isNot(contains('status')),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits protected value',
+                isNot(contains(protectedValue)),
+              ),
+        ),
+      );
+      expect(
+        await policyDatabase.query(
+          'local_extension_records',
+          columns: const ['record_id'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: [createId, _module],
+          limit: 1,
+        ),
+        isEmpty,
+      );
+
+      await setRowPolicy(
+        'update',
+        'ALLOW',
+        predicate: candidateRowPolicy,
+      );
+      await ownerFieldPolicies.setPolicy(
+        roleId: memberRoleId,
+        moduleId: _module,
+        docTypeName: 'Case',
+        fieldPath: 'status',
+        operation: 'update',
+        effect: 'DENY',
+      );
+      final beforeValues = await persistedValues();
+      final beforeMetadata = (await policyDatabase.query(
+        'local_extension_records',
+        columns: const ['revision', 'updated_at_utc'],
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: const ['s054-condition-case-1', _module],
+        limit: 1,
+      )).single;
+      await expectLater(
+        service.updateRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 's054-condition-case-1',
+          scope: _scope,
+          expectedRevision: 1,
+          values: {'status': protectedValue},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>()
+              .having(
+                (error) => error.code,
+                'S042 candidate row denial code',
+                'LOCAL_RECORD_PERMISSION_DENIED',
+              )
+              .having(
+                (error) => error.message,
+                'S042 candidate row denial message',
+                'The record is not available.',
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits protected field',
+                isNot(contains('status')),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits protected value',
+                isNot(contains(protectedValue)),
+              ),
+        ),
+      );
+      expect(await persistedValues(), beforeValues);
+      expect(
+        (await policyDatabase.query(
+          'local_extension_records',
+          columns: const ['revision', 'updated_at_utc'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+          limit: 1,
+        )).single,
+        beforeMetadata,
+      );
+    },
+  );
+
+  test(
     'S054 later malformed condition precedes missing required value',
     () async {
       final json = _docType();
@@ -553,6 +1652,942 @@ void main() {
         ),
       );
       expect(await persistedValues(), malformed);
+    },
+  );
+
+  test(
+    'S054 L-033 row-policy preflight handles malformed condition candidates safely',
+    () async {
+      Future<void> expectCreateDenial({
+        required String recordId,
+        required Map<String, dynamic> values,
+        required String expectedCode,
+        required List<String> protectedValues,
+        required List<String> protectedFields,
+        required bool expectsAuthorizationDenial,
+      }) async {
+        final beforeAudit = await auditSnapshot();
+        await expectLater(
+          service.createRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: recordId,
+            scope: _scope,
+            values: values,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'generic failure code',
+                  expectedCode,
+                )
+                .having(
+                  (error) => protectedValues.every(
+                    (value) => !error.message.contains(value),
+                  ),
+                  'generic failure omits protected values',
+                  isTrue,
+                )
+                .having(
+                  (error) => protectedFields.every(
+                    (field) => !error.message.contains(field),
+                  ),
+                  'generic failure omits protected fields',
+                  isTrue,
+                ),
+          ),
+        );
+        if (expectsAuthorizationDenial) {
+          await expectAuthorizationDenialAfter(
+            beforeAudit,
+            recordId: recordId,
+            protectedValues: protectedValues,
+            protectedFields: protectedFields,
+          );
+        } else {
+          await expectNoNewAuditEvents(beforeAudit);
+        }
+        expect(
+          await policyDatabase.query(
+            'local_extension_records',
+            columns: const ['record_id'],
+            where: 'record_id = ? AND module_id = ?',
+            whereArgs: [recordId, _module],
+            limit: 1,
+          ),
+          isEmpty,
+        );
+        expect(await businessHistorySnapshot(recordId), isEmpty);
+      }
+
+      final typedCondition = _docTypeWithCondition(
+        property: 'visibleWhen',
+        op: 'ne',
+        targetRequired: false,
+      );
+      await policyDatabase.update(
+        'local_extension_doctypes',
+        {'metadata_json': canonicalJson(typedCondition)},
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: const [_module, 'Case'],
+      );
+      definition = DocTypeDefinition.fromJson(typedCondition);
+
+      const malformedStatus = 230042;
+      const falseCandidate = 'S054-L033-DEFINITE-FALSE-41E7';
+      await setRowPolicy(
+        'create',
+        'ALLOW',
+        predicate: const {
+          'op': 'eq',
+          'field': 'title',
+          'value': 'S054-L033-DIFFERENT-TITLE',
+        },
+      );
+      await expectCreateDenial(
+        recordId: 's054-l033-definite-false',
+        values: {
+          'title': falseCandidate,
+          'status': malformedStatus,
+          'details': 'Protected false candidate detail.',
+        },
+        expectedCode: 'LOCAL_RECORD_PERMISSION_DENIED',
+        expectsAuthorizationDenial: true,
+        protectedValues: [
+          '$malformedStatus',
+          falseCandidate,
+          'Protected false candidate detail.',
+        ],
+        protectedFields: ['status'],
+      );
+
+      final calculatedCondition = _docTypeWithCalculatedCondition('ne');
+      await policyDatabase.update(
+        'local_extension_doctypes',
+        {'metadata_json': canonicalJson(calculatedCondition)},
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: const [_module, 'Case'],
+      );
+      definition = DocTypeDefinition.fromJson(calculatedCondition);
+      for (final field in ['amount', 'factor', 'computedTotal']) {
+        for (final operation in ['read', 'create', 'update']) {
+          await ownerFieldPolicies.setPolicy(
+            roleId: memberRoleId,
+            moduleId: _module,
+            docTypeName: 'Case',
+            fieldPath: field,
+            operation: operation,
+            effect: 'ALLOW',
+          );
+        }
+      }
+      const malformedAmount = 'S054-L033-MALFORMED-AMOUNT-91C2';
+      await setRowPolicy(
+        'create',
+        'ALLOW',
+        predicate: const {
+          'op': 'eq',
+          'field': 'computedTotal',
+          'value': 25.0,
+        },
+      );
+      await expectCreateDenial(
+        recordId: 's054-l033-unknown-derived',
+        values: {
+          'title': 'Derived predicate candidate',
+          'amount': malformedAmount,
+          'details': 'Protected derived candidate detail.',
+        },
+        expectedCode: 'LOCAL_RECORD_PERMISSION_DENIED',
+        expectsAuthorizationDenial: true,
+        protectedValues: [
+          malformedAmount,
+          'Derived predicate candidate',
+          'Protected derived candidate detail.',
+        ],
+        protectedFields: ['amount', 'computedTotal'],
+      );
+
+      await policyDatabase.update(
+        'local_extension_doctypes',
+        {'metadata_json': canonicalJson(typedCondition)},
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: const [_module, 'Case'],
+      );
+      definition = DocTypeDefinition.fromJson(typedCondition);
+      const s043DeniedTitle = 'S054-L033-S043-DENIED-137B';
+      await ownerFieldPolicies.setPolicy(
+        roleId: memberRoleId,
+        moduleId: _module,
+        docTypeName: 'Case',
+        fieldPath: 'status',
+        operation: 'read',
+        effect: 'DENY',
+      );
+      await setRowPolicy(
+        'create',
+        'ALLOW',
+        predicate: const {
+          'op': 'eq',
+          'field': 'title',
+          'value': s043DeniedTitle,
+        },
+      );
+      await expectCreateDenial(
+        recordId: 's054-l033-s043-denied',
+        values: {
+          'title': s043DeniedTitle,
+          'status': malformedStatus,
+          'details': 'Protected S043 denial detail.',
+        },
+        expectedCode: 'LOCAL_FIELD_PERMISSION_DENIED',
+        expectsAuthorizationDenial: true,
+        protectedValues: [
+          '$malformedStatus',
+          s043DeniedTitle,
+          'Protected S043 denial detail.',
+        ],
+        protectedFields: ['status'],
+      );
+
+      await grantConditionDependency();
+      const trueCandidate = 'S054-L033-DEFINITE-TRUE-5A60';
+      await setRowPolicy(
+        'create',
+        'ALLOW',
+        predicate: const {
+          'op': 'eq',
+          'field': 'title',
+          'value': trueCandidate,
+        },
+      );
+      await expectCreateDenial(
+        recordId: 's054-l033-definite-true',
+        values: {
+          'title': trueCandidate,
+          'status': malformedStatus,
+          'details': 'Protected true candidate detail.',
+        },
+        expectedCode: 'LOCAL_CONDITION_UNAVAILABLE',
+        expectsAuthorizationDenial: false,
+        protectedValues: [
+          '$malformedStatus',
+          trueCandidate,
+          'Protected true candidate detail.',
+        ],
+        protectedFields: ['status'],
+      );
+    },
+  );
+
+  test(
+    'S054 L-033 update preflight denies UNKNOWN before condition authorization',
+    () async {
+      final calculatedCondition = _docTypeWithCalculatedCondition('ne');
+      await policyDatabase.update(
+        'local_extension_doctypes',
+        {'metadata_json': canonicalJson(calculatedCondition)},
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: const [_module, 'Case'],
+      );
+      definition = DocTypeDefinition.fromJson(calculatedCondition);
+      for (final field in ['amount', 'factor', 'computedTotal']) {
+        for (final operation in ['read', 'create', 'update']) {
+          await ownerFieldPolicies.setPolicy(
+            roleId: memberRoleId,
+            moduleId: _module,
+            docTypeName: 'Case',
+            fieldPath: field,
+            operation: operation,
+            effect: 'ALLOW',
+          );
+        }
+      }
+
+      const malformedAmount = 'S054-L033-UPDATE-UNKNOWN-AMOUNT-684B';
+      final malformed = await persistedValues()
+        ..['amount'] = malformedAmount
+        ..['factor'] = 2.0
+        ..['computedTotal'] = 25.0;
+      await policyDatabase.update(
+        'local_extension_records',
+        {'data_json': canonicalJson(malformed)},
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: const ['s054-condition-case-1', _module],
+      );
+      await setRowPolicy(
+        'update',
+        'ALLOW',
+        predicate: const {
+          'op': 'eq',
+          'field': 'computedTotal',
+          'value': 25.0,
+        },
+      );
+      final beforeValues = await persistedValues();
+      final beforeMetadata = (await policyDatabase.query(
+        'local_extension_records',
+        columns: const ['revision', 'updated_at_utc'],
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: const ['s054-condition-case-1', _module],
+        limit: 1,
+      )).single;
+      final beforeAudit = await auditSnapshot();
+      final beforeHistory = await businessHistorySnapshot(
+        's054-condition-case-1',
+      );
+      const deniedTitle = 'S054-L033-UNKNOWN-UPDATE-CANDIDATE';
+
+      await expectLater(
+        service.updateRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 's054-condition-case-1',
+          scope: _scope,
+          expectedRevision: 1,
+          values: const {'title': deniedTitle},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>()
+              .having(
+                (error) => error.code,
+                'UNKNOWN S042 update denial code',
+                'LOCAL_RECORD_PERMISSION_DENIED',
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits malformed source',
+                isNot(contains(malformedAmount)),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits condition source field',
+                isNot(contains('amount')),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits derived field',
+                isNot(contains('computedTotal')),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits candidate title',
+                isNot(contains(deniedTitle)),
+              ),
+        ),
+      );
+      await expectAuthorizationDenialAfter(
+        beforeAudit,
+        recordId: 's054-condition-case-1',
+        protectedValues: [malformedAmount, deniedTitle],
+        protectedFields: ['amount', 'computedTotal'],
+      );
+      expect(await persistedValues(), beforeValues);
+      expect(
+        (await policyDatabase.query(
+          'local_extension_records',
+          columns: const ['revision', 'updated_at_utc'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+          limit: 1,
+        )).single,
+        beforeMetadata,
+      );
+      expect(
+        await businessHistorySnapshot('s054-condition-case-1'),
+        beforeHistory,
+      );
+    },
+  );
+
+  test(
+    'S054 L-033 update definite row allow reaches generic condition failure',
+    () async {
+      final calculatedCondition = _docTypeWithCalculatedCondition('ne');
+      await policyDatabase.update(
+        'local_extension_doctypes',
+        {'metadata_json': canonicalJson(calculatedCondition)},
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: const [_module, 'Case'],
+      );
+      definition = DocTypeDefinition.fromJson(calculatedCondition);
+      for (final field in ['amount', 'factor', 'computedTotal']) {
+        for (final operation in ['read', 'create', 'update']) {
+          await ownerFieldPolicies.setPolicy(
+            roleId: memberRoleId,
+            moduleId: _module,
+            docTypeName: 'Case',
+            fieldPath: field,
+            operation: operation,
+            effect: 'ALLOW',
+          );
+        }
+      }
+
+      const malformedAmount = 'S054-L033-UPDATE-TRUE-AMOUNT-C531';
+      final malformed = await persistedValues()
+        ..['amount'] = malformedAmount
+        ..['factor'] = 2.0
+        ..['computedTotal'] = 25.0;
+      await policyDatabase.update(
+        'local_extension_records',
+        {'data_json': canonicalJson(malformed)},
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: const ['s054-condition-case-1', _module],
+      );
+      const proposedTitle = 'S054-L033-TRUE-UPDATE-CANDIDATE-2271';
+      await setRowPolicy(
+        'update',
+        'ALLOW',
+        predicate: const {
+          'op': 'or',
+          'children': [
+            {
+              'op': 'eq',
+              'field': 'title',
+              'value': 'Visible case',
+            },
+            {
+              'op': 'eq',
+              'field': 'title',
+              'value': proposedTitle,
+            },
+          ],
+        },
+      );
+      final beforeValues = await persistedValues();
+      final beforeMetadata = (await policyDatabase.query(
+        'local_extension_records',
+        columns: const ['revision', 'updated_at_utc'],
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: const ['s054-condition-case-1', _module],
+        limit: 1,
+      )).single;
+      final beforeAudit = await auditSnapshot();
+      final beforeHistory = await businessHistorySnapshot(
+        's054-condition-case-1',
+      );
+
+      await expectLater(
+        service.updateRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 's054-condition-case-1',
+          scope: _scope,
+          expectedRevision: 1,
+          values: const {'title': proposedTitle},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>()
+              .having(
+                (error) => error.code,
+                'condition failure code after definite row allow',
+                'LOCAL_CONDITION_UNAVAILABLE',
+              )
+              .having(
+                (error) => error.message,
+                'generic condition failure omits malformed source',
+                isNot(contains(malformedAmount)),
+              )
+              .having(
+                (error) => error.message,
+                'generic condition failure omits dependency name',
+                isNot(contains('amount')),
+              )
+              .having(
+                (error) => error.message,
+                'generic condition failure omits candidate title',
+                isNot(contains(proposedTitle)),
+              ),
+        ),
+      );
+      await expectNoNewAuditEvents(beforeAudit);
+      expect(await persistedValues(), beforeValues);
+      expect(
+        (await policyDatabase.query(
+          'local_extension_records',
+          columns: const ['revision', 'updated_at_utc'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+          limit: 1,
+        )).single,
+        beforeMetadata,
+      );
+      expect(
+        await businessHistorySnapshot('s054-condition-case-1'),
+        beforeHistory,
+      );
+    },
+  );
+
+  test(
+    'S054 L-033 create FALSE row denial precedes field-write denial',
+    () async {
+      final calculatedCondition = _docTypeWithCalculatedCondition('ne');
+      await policyDatabase.update(
+        'local_extension_doctypes',
+        {'metadata_json': canonicalJson(calculatedCondition)},
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: const [_module, 'Case'],
+      );
+      definition = DocTypeDefinition.fromJson(calculatedCondition);
+      for (final field in ['amount', 'factor', 'computedTotal']) {
+        for (final operation in ['read', 'create', 'update']) {
+          await ownerFieldPolicies.setPolicy(
+            roleId: memberRoleId,
+            moduleId: _module,
+            docTypeName: 'Case',
+            fieldPath: field,
+            operation: operation,
+            effect: 'ALLOW',
+          );
+        }
+      }
+      await ownerFieldPolicies.setPolicy(
+        roleId: memberRoleId,
+        moduleId: _module,
+        docTypeName: 'Case',
+        fieldPath: 'amount',
+        operation: 'create',
+        effect: 'DENY',
+      );
+
+      const recordId = 's054-l033-create-false-write-denied';
+      const malformedAmount = 'S054-L033-CREATE-WRITE-DENIED-9A31';
+      const candidateTitle = 'S054-L033-CREATE-ROW-FALSE-CANDIDATE';
+      const detailsSentinel = 'S054-L033-CREATE-WRITE-DENIAL-DETAIL';
+      await setRowPolicy(
+        'create',
+        'ALLOW',
+        predicate: const {
+          'op': 'eq',
+          'field': 'title',
+          'value': 'S054-L033-CREATE-ROW-ALLOW-DIFFERENT',
+        },
+      );
+      final beforeAudit = await auditSnapshot();
+      await expectLater(
+        service.createRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: recordId,
+          scope: _scope,
+          values: {
+            'title': candidateTitle,
+            'amount': malformedAmount,
+            'details': detailsSentinel,
+          },
+        ),
+        throwsA(
+          isA<ExtensionStoreException>()
+              .having(
+                (error) => error.code,
+                'S042 FALSE denial precedes S043 write denial',
+                'LOCAL_RECORD_PERMISSION_DENIED',
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits malformed value',
+                isNot(contains(malformedAmount)),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits denied field',
+                isNot(contains('amount')),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits candidate title',
+                isNot(contains(candidateTitle)),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits details sentinel',
+                isNot(contains(detailsSentinel)),
+              ),
+        ),
+      );
+      await expectAuthorizationDenialAfter(
+        beforeAudit,
+        recordId: recordId,
+        protectedValues: [
+          malformedAmount,
+          candidateTitle,
+          detailsSentinel,
+        ],
+        protectedFields: ['amount'],
+      );
+      expect(
+        await policyDatabase.query(
+          'local_extension_records',
+          columns: const ['record_id'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: [recordId, _module],
+          limit: 1,
+        ),
+        isEmpty,
+      );
+      expect(await businessHistorySnapshot(recordId), isEmpty);
+    },
+  );
+
+  test(
+    'S054 L-033 update UNKNOWN row denial precedes field-write denial',
+    () async {
+      final calculatedCondition = _docTypeWithCalculatedCondition('ne');
+      await policyDatabase.update(
+        'local_extension_doctypes',
+        {'metadata_json': canonicalJson(calculatedCondition)},
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: const [_module, 'Case'],
+      );
+      definition = DocTypeDefinition.fromJson(calculatedCondition);
+      for (final field in ['amount', 'factor', 'computedTotal']) {
+        for (final operation in ['read', 'create', 'update']) {
+          await ownerFieldPolicies.setPolicy(
+            roleId: memberRoleId,
+            moduleId: _module,
+            docTypeName: 'Case',
+            fieldPath: field,
+            operation: operation,
+            effect: 'ALLOW',
+          );
+        }
+      }
+      await ownerFieldPolicies.setPolicy(
+        roleId: memberRoleId,
+        moduleId: _module,
+        docTypeName: 'Case',
+        fieldPath: 'title',
+        operation: 'update',
+        effect: 'DENY',
+      );
+
+      const malformedAmount = 'S054-L033-UPDATE-WRITE-DENIED-1BE7';
+      final malformed = await persistedValues()
+        ..['amount'] = malformedAmount
+        ..['factor'] = 2.0
+        ..['computedTotal'] = 25.0;
+      await policyDatabase.update(
+        'local_extension_records',
+        {'data_json': canonicalJson(malformed)},
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: const ['s054-condition-case-1', _module],
+      );
+      const candidateTitle = 'S054-L033-UPDATE-UNKNOWN-WRITE-CANDIDATE';
+      await setRowPolicy(
+        'update',
+        'ALLOW',
+        predicate: const {
+          'op': 'or',
+          'children': [
+            {
+              'op': 'and',
+              'children': [
+                {
+                  'op': 'eq',
+                  'field': 'title',
+                  'value': 'Visible case',
+                },
+              ],
+            },
+            {
+              'op': 'and',
+              'children': [
+                {
+                  'op': 'eq',
+                  'field': 'title',
+                  'value': candidateTitle,
+                },
+                {
+                  'op': 'eq',
+                  'field': 'computedTotal',
+                  'value': 25.0,
+                },
+              ],
+            },
+          ],
+        },
+      );
+      final beforeValues = await persistedValues();
+      final beforeMetadata = (await policyDatabase.query(
+        'local_extension_records',
+        columns: const ['revision', 'updated_at_utc'],
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: const ['s054-condition-case-1', _module],
+        limit: 1,
+      )).single;
+      final beforeHistory = await businessHistorySnapshot(
+        's054-condition-case-1',
+      );
+      final beforeAudit = await auditSnapshot();
+
+      await expectLater(
+        service.updateRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 's054-condition-case-1',
+          scope: _scope,
+          expectedRevision: 1,
+          values: const {'title': candidateTitle},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>()
+              .having(
+                (error) => error.code,
+                'S042 UNKNOWN denial precedes S043 write denial',
+                'LOCAL_RECORD_PERMISSION_DENIED',
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits malformed value',
+                isNot(contains(malformedAmount)),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits affected derived field',
+                isNot(contains('computedTotal')),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits denied field',
+                isNot(contains('title')),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits candidate title',
+                isNot(contains(candidateTitle)),
+              ),
+        ),
+      );
+      await expectAuthorizationDenialAfter(
+        beforeAudit,
+        recordId: 's054-condition-case-1',
+        protectedValues: [malformedAmount, candidateTitle],
+        protectedFields: ['amount', 'computedTotal', 'title'],
+      );
+      expect(await persistedValues(), beforeValues);
+      expect(
+        (await policyDatabase.query(
+          'local_extension_records',
+          columns: const ['revision', 'updated_at_utc'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+          limit: 1,
+        )).single,
+        beforeMetadata,
+      );
+      expect(
+        await businessHistorySnapshot('s054-condition-case-1'),
+        beforeHistory,
+      );
+    },
+  );
+
+  test(
+    'S054 L-033 definite row allow precedes S043 supplied-field write denial',
+    () async {
+      final calculatedCondition = _docTypeWithCalculatedCondition('ne');
+      await policyDatabase.update(
+        'local_extension_doctypes',
+        {'metadata_json': canonicalJson(calculatedCondition)},
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: const [_module, 'Case'],
+      );
+      definition = DocTypeDefinition.fromJson(calculatedCondition);
+      for (final field in ['amount', 'factor', 'computedTotal']) {
+        for (final operation in ['read', 'create', 'update']) {
+          await ownerFieldPolicies.setPolicy(
+            roleId: memberRoleId,
+            moduleId: _module,
+            docTypeName: 'Case',
+            fieldPath: field,
+            operation: operation,
+            effect: 'ALLOW',
+          );
+        }
+      }
+
+      const malformedAmount = 'S054-L033-ALLOW-WRITE-DENIED-AMOUNT-6F54';
+      const createTitle = 'S054-L033-CREATE-ROW-DEFINITE-ALLOW-6F54';
+      const createId = 's054-l033-definite-row-allow-create';
+      await ownerFieldPolicies.setPolicy(
+        roleId: memberRoleId,
+        moduleId: _module,
+        docTypeName: 'Case',
+        fieldPath: 'details',
+        operation: 'create',
+        effect: 'DENY',
+      );
+      await setRowPolicy(
+        'create',
+        'ALLOW',
+        predicate: const {
+          'op': 'eq',
+          'field': 'title',
+          'value': createTitle,
+        },
+      );
+      final beforeCreateAudit = await auditSnapshot();
+      await expectLater(
+        service.createRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: createId,
+          scope: _scope,
+          values: {
+            'title': createTitle,
+            'amount': malformedAmount,
+            'details': 'S054-L033-CREATE-DENIED-DETAIL-6F54',
+          },
+        ),
+        throwsA(
+          isA<ExtensionStoreException>()
+              .having(
+                (error) => error.code,
+                'S043 write denial after definite S042 allow',
+                'LOCAL_FIELD_PERMISSION_DENIED',
+              )
+              .having(
+                (error) => error.message,
+                'fixed generic field denial',
+                'The requested local field operation is unavailable.',
+              )
+              .having(
+                (error) => error.message,
+                'generic field denial omits protected field',
+                isNot(contains('details')),
+              )
+              .having(
+                (error) => error.message,
+                'generic field denial omits malformed source',
+                isNot(contains(malformedAmount)),
+              ),
+        ),
+      );
+      await expectAuthorizationDenialAfter(
+        beforeCreateAudit,
+        recordId: createId,
+        protectedValues: [
+          createTitle,
+          malformedAmount,
+          'S054-L033-CREATE-DENIED-DETAIL-6F54',
+        ],
+        protectedFields: ['amount', 'details'],
+      );
+      expect(
+        await policyDatabase.query(
+          'local_extension_records',
+          columns: const ['record_id'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: [createId, _module],
+          limit: 1,
+        ),
+        isEmpty,
+      );
+      expect(await businessHistorySnapshot(createId), isEmpty);
+
+      await ownerFieldPolicies.setPolicy(
+        roleId: memberRoleId,
+        moduleId: _module,
+        docTypeName: 'Case',
+        fieldPath: 'details',
+        operation: 'update',
+        effect: 'DENY',
+      );
+      final malformed = await persistedValues()
+        ..['amount'] = malformedAmount
+        ..['factor'] = 2.0
+        ..['computedTotal'] = 25.0;
+      await policyDatabase.update(
+        'local_extension_records',
+        {'data_json': canonicalJson(malformed)},
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: const ['s054-condition-case-1', _module],
+      );
+      await setRowPolicy(
+        'update',
+        'ALLOW',
+        predicate: const {
+          'op': 'eq',
+          'field': 'title',
+          'value': 'Visible case',
+        },
+      );
+      final beforeValues = await persistedValues();
+      final beforeMetadata = (await policyDatabase.query(
+        'local_extension_records',
+        columns: const ['revision', 'updated_at_utc'],
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: const ['s054-condition-case-1', _module],
+        limit: 1,
+      )).single;
+      final beforeHistory = await businessHistorySnapshot(
+        's054-condition-case-1',
+      );
+      final beforeUpdateAudit = await auditSnapshot();
+      const deniedDetails = 'S054-L033-UPDATE-DENIED-DETAIL-6F54';
+
+      await expectLater(
+        service.updateRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 's054-condition-case-1',
+          scope: _scope,
+          expectedRevision: 1,
+          values: const {'details': deniedDetails},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>()
+              .having(
+                (error) => error.code,
+                'S043 write denial after definite S042 allow',
+                'LOCAL_FIELD_PERMISSION_DENIED',
+              )
+              .having(
+                (error) => error.message,
+                'fixed generic field denial',
+                'The requested local field operation is unavailable.',
+              )
+              .having(
+                (error) => error.message,
+                'generic field denial omits protected field',
+                isNot(contains('details')),
+              )
+              .having(
+                (error) => error.message,
+                'generic field denial omits malformed source',
+                isNot(contains(malformedAmount)),
+              )
+              .having(
+                (error) => error.message,
+                'generic field denial omits supplied value',
+                isNot(contains(deniedDetails)),
+              ),
+        ),
+      );
+      await expectAuthorizationDenialAfter(
+        beforeUpdateAudit,
+        recordId: 's054-condition-case-1',
+        protectedValues: [malformedAmount, deniedDetails],
+        protectedFields: ['amount', 'details'],
+      );
+      expect(await persistedValues(), beforeValues);
+      expect(
+        (await policyDatabase.query(
+          'local_extension_records',
+          columns: const ['revision', 'updated_at_utc'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+          limit: 1,
+        )).single,
+        beforeMetadata,
+      );
+      expect(
+        await businessHistorySnapshot('s054-condition-case-1'),
+        beforeHistory,
+      );
     },
   );
 }
