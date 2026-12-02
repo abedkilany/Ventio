@@ -19,12 +19,12 @@
 .owner-decision-content p{margin:4px 0;font-size:13px;overflow-wrap:anywhere}
 .owner-decision-meta{font-size:11px;color:var(--muted);display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}
 .owner-decision-meta a{color:var(--blue)}
-.owner-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
-.owner-overview-item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
-.owner-overview-item small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
-.owner-overview-item strong{font-size:16px;line-height:1.45;overflow-wrap:anywhere}
-.owner-overview-item.good strong{color:var(--accent)}.owner-overview-item.warn strong{color:var(--amber)}
-.owner-overview-item.unknown strong{color:var(--muted)}
+
+
+
+
+
+
 .owner-goal{padding:15px 18px;margin-bottom:12px;background:#142331}
 .owner-goal-line{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;font-size:12px;color:var(--muted)}
 .owner-goal-line b{color:var(--text);font-size:13px}
@@ -40,15 +40,24 @@
 .owner-metric-secondary{margin-top:10px}.owner-metric-secondary .owner-grid{margin-top:8px}
 .owner-duration-row{grid-template-columns:48px minmax(0,1fr) minmax(92px,130px)}
 .owner-duration-value{line-height:1.55}.owner-advanced>summary{max-width:1116px}
-@media(max-width:700px){.owner-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.owner-overview-item{padding:10px}.owner-overview-item strong{font-size:14px}}
+@media(max-width:700px){}
 @media(max-width:480px){.owner-shell{padding-top:12px}.owner-attention{padding:11px;gap:9px}.owner-decision-content b{font-size:15px}.owner-decision-icon{width:28px;height:28px}.owner-goal,.owner-section{padding:12px}.owner-duration-row{grid-template-columns:40px minmax(0,1fr) 85px}.owner-kpi{padding:12px}.owner-kpi .big{font-size:29px}}
+
+/* Compact team status: color describes the reported state, not live presence. */
+.owner-state{display:inline-flex;align-items:center;gap:6px;flex:none;border:1px solid currentColor;border-radius:9px;padding:5px 9px;white-space:normal;line-height:1.45;font-size:12px}
+.owner-state.active{color:var(--accent);background:#51d4bb10}
+.owner-state.blocked{color:var(--red);background:#fb929710}
+.owner-state.waiting{color:var(--amber);background:#f5c66b10}
+.owner-state.unknown{color:var(--muted);background:#9aafc510}
+.owner-state-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.owner-state small{display:block;font-size:10px;font-weight:400;color:var(--muted)}
+@media(max-width:480px){.owner-state{font-size:11px;padding:4px 6px;gap:4px;max-width:100px}.owner-team-row{gap:8px}.owner-state small{font-size:9px}}
 </style></head><body>
 <main class="owner-shell" aria-label="لوحة مالك المشروع">
 <header class="owner-header"><div class="owner-brand"><div class="logo">V</div><div><div class="owner-eyebrow">VENTIO · OWNER DASHBOARD</div><h1>حالة المشروع</h1><div class="owner-time" id="owner-updated">آخر تحديث: 2026-12-02T14:22:11+02:00</div></div></div><button id="owner-refresh" type="button">تحديث ↻</button></header>
 <noscript><p class="error">يرجى تفعيل JavaScript لعرض البيانات.</p></noscript><div id="owner-error" class="error hidden" role="alert"></div>
 <section class="owner-attention uncertain" id="owner-attention" aria-live="polite" aria-atomic="true"><div class="owner-decision-icon">?</div><div class="owner-decision-content"><b>بانتظار تقرير المدير</b></div></section>
 <p id="live-status" class="owner-status-line" role="status">جارٍ الاتصال بمصدر البيانات…</p>
-<section class="owner-overview" id="owner-overview" aria-label="ملخص حالة المشروع"></section>
 <section class="owner-goal"><div class="owner-goal-line">هدف المشروع: <b id="owner-goal">النسخة المستقلة من Ventio</b><span id="owner-goal-text">99 مرحلة وظيفية</span></div><div class="owner-now"><div><div class="small muted">المرحلة الحالية حسب السجل</div><h3 id="owner-stage">—</h3><p id="owner-task">—</p><div class="owner-next" id="owner-next"></div></div><span id="owner-stage-status" class="status">—</span></div></section>
 <section class="owner-kpis" id="owner-kpis" aria-label="نسب الإنجاز"></section><section class="owner-wave" id="owner-wave"></section>
 <div class="owner-lower"><section class="owner-section"><div class="row"><h2>فريق العمل</h2><span class="small muted" id="owner-team-count"></span></div><div id="owner-team"></div><p class="owner-note">حسب آخر تقرير موثق، وليس اتصالاً مباشراً بالعمال.</p></section>
@@ -132,14 +141,16 @@ function renderOwner(){
  $('owner-wave').innerHTML=wave.length?`<div class="row"><b>الدفعة الحالية</b><b dir="ltr">${n} / ${wave.length}</b></div>${bar(n,wave.length)}<div class="small muted">${esc(v.wave_id)} · ${wave.length-n} مراحل متبقية برمجياً</div>`:'<b>الدفعة الحالية</b><div class="small muted">نطاق الدفعة غير مسجل.</div>';
  const decision=renderDecision(v,fresh);
  const dev=Array.isArray(v.developers)?v.developers:[];const people=[{label:'المدير السحابي',symbol:'M',status:v.manager?.status||'UNKNOWN',task_ar:v.manager?.task_ar},...[1,2,3].map(i=>{const p=dev.find(x=>x.slot===i)||{};return {...p,label:'العامل '+['الأول','الثاني','الثالث'][i-1],symbol:String(i),status:p.status||'UNKNOWN'}})];
- const activeCount=dev.filter(x=>x.status==='ACTIVE').length,reportedManager=decision.current?decision.manager:v.manager?.status||'UNKNOWN';
- const managerLabel=decision.required&&decision.current&&['WAITING','BLOCKED'].includes(reportedManager)?'بانتظار قرارك':ownerState[reportedManager]||'غير مؤكد';
- const projectBlocked=v.interruptions?.events?.some(e=>e.scope==='PROJECT'&&e.status==='OPEN');
- const projectLabel=!fresh?'غير مؤكد':projectBlocked?'تعطّل مُبلّغ عنه':done===local.length?'التطوير مكتمل':v.manager?.status==='ACTIVE'||activeCount>0?'قيد العمل':'راجع حالة الفريق';
- const overview=[['المشروع',projectLabel,!fresh?'unknown':projectBlocked?'warn':projectLabel==='قيد العمل'?'good':''],['المدير',(decision.current||fresh?'':'آخر حالة: ')+managerLabel,decision.required?'warn':decision.current||fresh?reportedManager==='ACTIVE'?'good':'':'unknown'],['العمال',fresh?activeCount+' / 3 نشطين':'آخر تقرير: '+activeCount+' / 3',fresh?'':'unknown'],['قرار المالك',decision.required?(decision.current?'مطلوب':'طلب سابق غير مؤكد الإغلاق'):decision.clear?'غير مطلوب':'غير مؤكد',decision.required?'warn':decision.clear?'good':'unknown']];
- $('owner-overview').innerHTML=overview.map(([label,val,style])=>`<div class="owner-overview-item ${style}"><small>${esc(label)}</small><strong>${esc(val)}</strong></div>`).join('');
- $('owner-team-count').textContent=(fresh?'':'آخر تقرير: ')+dev.filter(x=>x.status==='ACTIVE').length+' / 3 عمال نشطين'+(fresh?'':' · '+ownerTime(teamAt));
- $('owner-team').innerHTML=people.map(p=>`<div class="owner-team-row"><div class="owner-avatar">${esc(p.symbol)}</div><div class="owner-person"><b>${esc(p.label)}</b><div class="small muted">${esc((p.stage?'S'+p.stage+' · ':'')+(p.task_ar||'—'))}${fresh?'':' · آخر حالة مسجلة'}</div></div><span class="owner-state ${fresh&&p.status==='ACTIVE'?'active':fresh&&p.status==='BLOCKED'?'blocked':'waiting'}">${esc(p.symbol==='M'&&decision.required&&decision.current&&['WAITING','BLOCKED'].includes(decision.manager)?'بانتظار قرارك':(fresh?'':'آخر حالة: ')+(ownerState[p.status]||ownerState.UNKNOWN))}</span></div>`).join('');
+ const activeCount=dev.filter(x=>x.status==='ACTIVE').length;
+ $('owner-team-count').textContent=activeCount+' / 3 نشطين'+(fresh?'':' · آخر تقرير: '+ownerTime(teamAt));
+ $('owner-team').innerHTML=people.map(p=>{
+  const managerDecision=p.symbol==='M'&&decision.required&&decision.current&&['WAITING','BLOCKED'].includes(decision.manager);
+  const status=managerDecision?'WAITING':p.status;
+  const color=status==='ACTIVE'||status==='DONE'?'active':status==='BLOCKED'?'blocked':status==='WAITING'?'waiting':'unknown';
+  const current=managerDecision||fresh;
+  const label=managerDecision?'بانتظار قرارك':ownerState[status]||ownerState.UNKNOWN;
+  return `<div class="owner-team-row"><div class="owner-avatar">${esc(p.symbol)}</div><div class="owner-person"><b>${esc(p.label)}</b><div class="small muted">${esc((p.stage?'S'+p.stage+' · ':'')+(p.task_ar||'—'))}</div></div><span class="owner-state ${color}" title="${esc(current?'حسب التقرير الحالي':'آخر حالة مسجلة؛ النشاط الحالي غير مؤكد')}"><span class="owner-state-dot" aria-hidden="true"></span><span>${esc(label)}${!current&&status!=='UNKNOWN'?'<small>آخر حالة</small>':''}</span></span></div>`;
+ }).join('');
  const times=v.stage_times||{},durations=wave.map(x=>{const tm=times[x.id]||{},start=Date.parse(tm.started_at),finish=Date.parse(tm.completed_at);return {s:x,start,finish,ms:ownerComplete(x)&&Number.isFinite(start)&&Number.isFinite(finish)&&finish>=start?finish-start:null}});
  const known=durations.filter(x=>x.ms!==null),avg=known.length?known.reduce((a,x)=>a+x.ms,0)/known.length:null,max=Math.max(1,...known.map(x=>x.ms));
  const m=v.metrics||{},run=m.workflow_runs||{},history=Array.isArray(v.task_history)?v.task_history:[],confirmedToday=wave.filter(x=>ownerComplete(x)&&times[x.id]?.completed_at&&ownerTime(times[x.id].completed_at).split('،')[0]===ownerTime(data.updated_at).split('،')[0]).length;

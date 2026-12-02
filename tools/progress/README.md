@@ -77,3 +77,6 @@ The dashboard derives an independent, partial interruption register. The S043 LO
 
 ### Owner-first visual layout
 Decision alert is first, independent of roster validity: reads explicit owner_attention from the normal telemetry checkpoint (including direct source when projection lags), retains a last known REQUIRED in the open page when status becomes unknown, clears only on a newer explicit NONE, and labels stale observations. Optional stage_id/request_ar/requested_at are displayed only if provided; no waiting duration is invented. Compact status overview, progress, team, interruptions, durations and core test counts precede folded secondary metrics. Same automatic projection and 30-second refresh; no product changes.
+
+### Owner layout refinement
+Removed the duplicate four-card executive overview; the top decision alert remains. Team badges use green for ACTIVE/DONE, amber for WAITING, red for BLOCKED and neutral for UNKNOWN. Historical observations retain the reported-state color but explicitly show 'آخر حالة'; they are not live presence indicators. No change to reporting sources or automatic projection.
