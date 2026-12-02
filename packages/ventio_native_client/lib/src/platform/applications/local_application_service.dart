@@ -13,6 +13,7 @@ import '../../diagnostics/local_diagnostics.dart';
 import '../attachments/local_record_attachment_service.dart';
 import '../backup/local_workspace_backup_service.dart';
 import '../backup/local_workspace_restore_service.dart';
+import 'local_sample_report_service.dart';
 
 class LocalApplicationRemovalPreview {
   const LocalApplicationRemovalPreview({
@@ -552,6 +553,21 @@ class LocalApplicationService {
       ascending: ascending,
       limit: limit,
       readableFields: readableFields,
+    ),
+  );
+
+  Future<LocalSampleReportResult> runLocalReport({
+    required String moduleId,
+    required String reportId,
+    required RecordScope scope,
+    Map<String, Object?> filters = const {},
+  }) => _observe(
+    LocalDiagnosticOperation.recordRead,
+    () => LocalSampleReportService(_repository).run(
+      moduleId: moduleId,
+      reportId: reportId,
+      scope: scope,
+      filters: filters,
     ),
   );
 
