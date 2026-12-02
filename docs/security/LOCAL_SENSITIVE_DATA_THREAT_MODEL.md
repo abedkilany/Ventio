@@ -5,12 +5,14 @@ workspace, its local diagnostics database, attachments and owner-created
 backups. This document describes the application boundary; it does not claim
 runtime acceptance of S045. Related assertions remain **NOT_RUN under D-005**.
 The exact integrated candidate reconciled here is
-`e84eb177ede7063ed21c7af07439c27be53e724b` / tree
-`260420d482cabc76aba42de13dbb723d7ec547bf`. It contains ten S045 source
-definitions across nine files, including the sensitive Builder classification
-assertion. The candidate is local and not present in the fetched origin branch
-refs at this checkpoint. All ten definitions remain **NOT_RUN**; no runtime,
-platform, or stage acceptance is claimed.
+`0134b7a6fa02b94f78f94280e6ab4200f1feae7f` / tree
+`e7f14de4dc45088a93cc48076182efc276bba270`. It contains ten S045 source
+definitions across nine files, including the integrated sensitive Builder
+classification assertion. All ten definitions remain **NOT_RUN**; no runtime,
+platform, or stage acceptance is claimed. This source delivery and internal
+integration-proof source do not authorize public member navigation or release;
+ordinary workspace navigation remains owner-only until the S037–S045 gate is
+accepted.
 
 ## Assets and security boundary
 

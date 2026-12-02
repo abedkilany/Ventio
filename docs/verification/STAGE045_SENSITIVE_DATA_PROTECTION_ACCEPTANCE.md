@@ -1,14 +1,18 @@
 # Stage 045 — Sensitive-data protection acceptance trace
 
-**Status:** The reviewed integrated S045 source baseline is candidate
-`6507164577772439d93d2464bf313a2417f22662` / tree
-`c87f521cc0565cfea901348abeb5b4909ae3bfca`. Its nine S045 assertions remain
-**NOT_RUN under D-005**; no S045 or prerequisite runtime acceptance is claimed.
-This worker source delivery adds one focused Builder classification assertion,
-also **NOT_RUN** and pending integration. This trace reflects the S040–S045
-implementation/test-source deliveries and L-017. The existing sensitive-copy
-test covers the actual detail-page copy surface, but does not prove
-platform/OS clipboard behavior. Remaining limits are listed per criterion.
+**Status:** Candidate `0134b7a6fa02b94f78f94280e6ab4200f1feae7f` / tree
+`e7f14de4dc45088a93cc48076182efc276bba270` contains ten integrated S045 source
+definitions across nine files. All ten remain **NOT_RUN under D-005**. This is
+source delivery: the candidate contains the implementation and all mandatory
+S045 test definitions, including the Builder classification assertion.
+Internal integration proof: the security cases use real local services, the
+same workspace, and verified credentials, but remain authored source and have
+not been executed; no runtime proof is claimed. Public release acceptance:
+not granted; the candidate keeps ordinary member navigation owner-only, and no
+public member exposure is authorized before the S037–S045 gate. The
+sensitive-copy assertion covers the actual detail-page copy surface, but does
+not prove platform/OS clipboard behavior. Remaining limits are listed per
+criterion.
 
 **Roadmap identity:** S045, Reference ID 123, Essential, LOCAL.
 **Prerequisites:** S040, S042, S043, S044. S041 is also a required security
@@ -17,8 +21,8 @@ boundary. This work builds on the S045 assignment base
 `7b909122fd8bf9b25afa7b4c4f1b010ba13dc9d1`; the coordinator's documentation-
 only S043 L-017 trace `0ddbe55947970c45920f7f3dd1a3f1eb086c6f0c` is included.
 The current integrated candidate reviewed by this source repair is
-`6507164577772439d93d2464bf313a2417f22662` / tree
-`c87f521cc0565cfea901348abeb5b4909ae3bfca`. It includes `d30a2ca` for
+`0134b7a6fa02b94f78f94280e6ab4200f1feae7f` / tree
+`e7f14de4dc45088a93cc48076182efc276bba270`. It includes `d30a2ca` for
 current-projection-only initial detail rendering, LOG01 source definition
 `ef5ad86908bb6e7ce8b278ff20830249c8bb0d4d` integrated by `cd127a3`, and the
 S045 local report-result sensitivity source definition. Commit `6d710dc`
@@ -64,7 +68,7 @@ promoted to a pass.
 
 | ID | Roadmap requirement / criterion | Current source/test evidence | Remaining obligation |
 |---|---|---|---|
-| S045-A01 | Define sensitivity classification and masking in local UI | `DocTypeDefinition.kind` accepts `sensitive`. Source review found `DocTypeBuilderPage._save` hardcoded every edited DocType to `operational`, silently demoting sensitive metadata. This repair preserves the existing kind on edit while new DocTypes retain the operational default. New `stage045_sensitive_classification_builder_test.dart` imports a sensitive DocType package, edits and saves its metadata, then closes/reopens the store and asserts the classification remains `sensitive`. `stage045_sensitive_display_test.dart` exercises owner exact detail display, member field omission, replacement of an existing owner projection with a member projection, and fresh-page construction using a stale owner snapshot after member authentication. Fix `d30a2ca` adds the existing `platform.extensions.read` grant needed by `listDocTypes`, and `DynamicRecordDetailsPage` clears input values and shows a loading state until current-session projection arrives. `stage045_sensitive_copy_boundary_test.dart` exercises the existing detail `SelectableText` copy surface against owner and member projections. | All assertions remain NOT_RUN. The new classification round-trip source assertion is authored on this worker branch and is pending integration. The display cases establish intended authorized display and policy-driven omission, not a sensitivity-triggered visual mask or caller-supplied mask. The fresh-page assertion checks no sensitive SelectableText/value is exposed before the member projection loads. Ordinary navigation remains owner-only. Authorized owner copy is exact; a member can copy only the readable projection. |
+| S045-A01 | Define sensitivity classification and masking in local UI | `DocTypeDefinition.kind` accepts `sensitive`. Source review found `DocTypeBuilderPage._save` hardcoded every edited DocType to `operational`, silently demoting sensitive metadata. The integrated repair preserves the existing kind on edit while new DocTypes retain the operational default. Integrated `stage045_sensitive_classification_builder_test.dart` imports a sensitive DocType package, edits and saves its metadata, then closes/reopens the store and asserts the classification remains `sensitive`. `stage045_sensitive_display_test.dart` exercises owner exact detail display, member field omission, replacement of an existing owner projection with a member projection, and fresh-page construction using a stale owner snapshot after member authentication. Fix `d30a2ca` adds the existing `platform.extensions.read` grant needed by `listDocTypes`, and `DynamicRecordDetailsPage` clears input values and shows a loading state until current-session projection arrives. `stage045_sensitive_copy_boundary_test.dart` exercises the existing detail `SelectableText` copy surface against owner and member projections. | All assertions remain NOT_RUN. The classification round-trip source assertion is integrated in this candidate. The display cases establish intended authorized display and policy-driven omission, not a sensitivity-triggered visual mask or caller-supplied mask. The fresh-page assertion checks no sensitive SelectableText/value is exposed before the member projection loads. Ordinary navigation remains owner-only. Authorized owner copy is exact; a member can copy only the readable projection. |
 | S045-A02 | Unauthorized users never receive original sensitive values; masking cannot reverse ordinary UI/API denial | `stage045_sensitive_data_protection_test.dart` seeds a unique sentinel, proves owner exact read and member projection, then exercises unreadable-field filter denial through real `LocalApplicationService`. New `stage045_local_report_result_sensitivity_test.dart` proves owner report results retain exact protected group values; a same-store member's protected filter is denied generically, and the actual Extension Details saved-report action returns only the authorized summary projection. | All source assertions remain NOT_RUN. The new case covers this saved local report path and direct filter input; it does not replace direct-ID, list, child, conflict, revision, update, or broader error-route reconciliation to S042/S043 contracts and the authorized integrated gate. No public caller-selected identity/session seam is added. |
 | S045-A03 | Protect original values in local export and clipboard | `stage045_sensitive_copy_boundary_test.dart` uses the actual `DynamicRecordDetailsPage` `SelectableText` toolbar and captures the platform `Clipboard.setData` call. The verified owner copies the exact sensitive sentinel. After authentication switches to the real member, the record service returns only the allowed title, the protected sentinel is absent from selectable widgets, and copying the visible title writes only that authorized value. `stage045_local_clipboard_boundary_test.dart` separately invokes the real diagnostics JSON clipboard action after a member field-filter denial and confirms the copied event omits the sentinel. | Both source assertions remain NOT_RUN. The test validates only values copied by these actions; Ventio cannot retract data previously copied by an authorized user or external process. Source review found no ordinary standalone local business-record export route. The local report result is an in-memory S044 dialog, not a business-record export endpoint. The details print action is gated to `HOST_ACCEPTED` records and queries the Host, so it is Host-backed evidence, not a local print route. Host workspace CSV is also outside local evidence. Do not invent a route or claim copied external values can be recalled. |
 | S045-A04 | Do not leak through logs, diagnostics, or errors | `stage045_sensitive_data_protection_test.dart` covers its member field denial and diagnostics path. Integrated `stage045_log01_observe_redaction_test.dart` adds one source definition using a real member's denied unreadable-field filter through `LocalApplicationService._observe`; it asserts generic `LOCAL_FIELD_PERMISSION_DENIED`, no sentinel in the surfaced exception, `LocalDiagnosticsStore.recent()`, the persisted diagnostic row, reopen, and diagnostics JSON export. The new report-result source assertion checks protected-filter exception text and the Extension Details generic unavailable message, plus recent, persisted, and exported diagnostics. The clipboard test separately covers diagnostics JSON copy. | All source definitions remain NOT_RUN. These cases cover their named member denial/report paths and diagnostics sinks; they do not establish redaction across every operation, error category, logger, crash/event sink, UI surface, or runtime/platform path. Retain existing diagnostics and backup regressions at the authorized gate. |
@@ -121,7 +125,7 @@ promoted to a pass.
   opaque IDs do not supply a general S045 sensitivity, display, export,
   logging, or diagnostics policy, and do not close S020 restore obligations.
 
-## Integrated S045 source assertions (9 authored across 8 files)
+## Integrated S045 source assertions (10 authored across 9 files)
 
 All paths below are mandatory source assertions and **NOT_RUN under D-005**:
 
@@ -133,13 +137,7 @@ All paths below are mandatory source assertions and **NOT_RUN under D-005**:
 - `packages/ventio_native_client/test/security/stage045_secret_restore_boundary_test.dart` — S045-A07 workspace backup/restore boundary and external in-memory secret sentinel; not Windows secure-storage proof.
 - `packages/ventio_native_client/test/security/stage045_log01_observe_redaction_test.dart` — one S043 LOG01 assertion integrated under S045. It covers only the real member unreadable-field filter denial through production `_observe` and the surfaced exception plus diagnostics recent/persisted/reopened/exported sinks; all assertions remain NOT_RUN and broader logging/runtime coverage remains open.
 - `packages/ventio_native_client/test/security/stage045_local_report_result_sensitivity_test.dart` — one S045-A02/A04 assertion. Same-store owner/member credential verification confirms exact owner report groups, generic member denial for a protected filter, exact authorized Extension Details summary aggregates, and a generic denied report action. It checks exception/UI text and diagnostics recent/exported/persisted sinks for sentinel absence. This source assertion is NOT_RUN and does not establish broader logging, clipboard, platform, or runtime coverage.
-
-The active classification-repair branch adds
-`packages/ventio_native_client/test/application_builder/stage045_sensitive_classification_builder_test.dart`
-as one additional A01 source assertion. It exercises package import, editing,
-saving, and database close/reopen while checking that `kind: sensitive` is
-retained. This new definition is NOT_RUN and is not part of the integrated
-nine-assertion count until its worker branch is reviewed and integrated.
+- `packages/ventio_native_client/test/application_builder/stage045_sensitive_classification_builder_test.dart` — one integrated S045-A01 assertion. It exercises package import, editing, saving, and database close/reopen while checking that `kind: sensitive` is retained. This definition is NOT_RUN.
 
 S044's ten local report/navigation suites (28 authored cases), all **NOT_RUN**,
 are separately defined in:
