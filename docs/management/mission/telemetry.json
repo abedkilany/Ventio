@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T15:57:04+02:00",
+  "updated_at": "2026-12-02T16:04:37+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "1610111ca59ecc3c3aa0a57a8b1b8f77b20c7523",
@@ -9,14 +9,14 @@
   },
   "coverage": {
     "task_ledger": "partial",
-    "task_count_known": 147,
+    "task_count_known": 148,
     "task_total": null,
     "source_inventory": "partial",
     "known_executable_cases": 116,
     "source_inventory_total": null,
     "case_results": "No current-candidate case-level results. 116 known executable definitions (S041 10, S042 9, S043 14, S044 26, S045 8, S046 8, S047 8, S048 17, S049 9, S050 7) remain NOT_RUN under D-005. Full 20-stage inventory remains incomplete.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
-    "task_attempts_known": 159
+    "task_attempts_known": 160
   },
   "tasks": [
     {
@@ -3748,16 +3748,18 @@
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE production implementation under L-023; source test files are already integrated; owns the grid/preferences implementation and composition paths only.",
+      "disposition": "ACTIVE production implementation under L-023; worker confirms preferences repository/service, grid widget and local route integration are in progress. Narrow root-barrel export hide added to preserve the internal API boundary; no checks run.",
       "blockers": [],
       "branch": "worker/vads-wave-01-s050-grid-implementation",
       "worktree": "/workspace/vads-wave-01-s050-grid-implementation",
       "base_tree": "015e720a2fbb33bbbb1702dc243439a82dd193b3",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/platform/applications/local_grid_preferences_service.dart",
+        "packages/ventio_native_client/lib/src/records/local_grid_preferences_repository.dart",
         "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_grid_page.dart",
         "packages/ventio_native_client/lib/src/application_builder/doctype_builder_page.dart",
-        "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart"
+        "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
+        "packages/ventio_native_client/lib/ventio_native_client.dart"
       ],
       "evidence_refs": [
         "https://github.com/abedkilany/Ventio/commit/e0ae10d7ea4d0252058b98624b1ab544e1bfffed"
@@ -3799,7 +3801,7 @@
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE read-only source/roadmap survey for S052 typed operators, text/date/time/null/missing/reference semantics, AND/OR composition, safe bounds and consumer compatibility; no edits or verification.",
+      "disposition": "Completed read-only source survey; findings and proposed bounded semantics reviewed and frozen as L-025. No files changed and no verification run. Exact delivery timestamp unavailable.",
       "blockers": [],
       "branch": null,
       "worktree": null,
@@ -3813,8 +3815,8 @@
       "task_id": "W01-S051-FORM-SECTIONS-TEST-SOURCE",
       "stage_id": "051",
       "agent_id": "/root/s044_report_implementation",
-      "assignment_at": "2026-12-02T15:57:04+02:00",
-      "start_at": null,
+      "assignment_at": "2026-12-02T16:00:39+02:00",
+      "start_at": "2026-12-02T16:00:39+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
@@ -3824,12 +3826,38 @@
       "requested_reasoning_effort": "high",
       "disposition": "Assigned source-only mandatory tests for L-024 form sections and current S051 acceptance-map reconciliation; no execution.",
       "blockers": [],
-      "branch": null,
-      "worktree": null,
+      "branch": "worker/vads-wave-01-s051-form-sections-test-source",
+      "worktree": "/workspace/vads-wave-01-s051-form-sections-test-source",
       "base_tree": "1fe8b1fbf68a904f704fec12ae0c8428df6b2103",
       "owned_paths": [
         "packages/ventio_native_client/test/application_builder/stage051_form_sections_test.dart",
         "docs/verification/STAGE051_FORM_BUILDER_ACCEPTANCE.md"
+      ],
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/1610111ca59ecc3c3aa0a57a8b1b8f77b20c7523"
+      ]
+    },
+    {
+      "task_id": "W01-S052-SEARCH-FILTER-TEST-SOURCE",
+      "stage_id": "052",
+      "agent_id": "/root/s052_tests",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "1610111ca59ecc3c3aa0a57a8b1b8f77b20c7523",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "Accepted assignment after explicit gpt-6-luna/High launch; worker awaits publication of L-025 before isolated branch/worktree creation. Owns S052 source test and acceptance map only; no verification.",
+      "blockers": [],
+      "branch": null,
+      "worktree": null,
+      "base_tree": "1fe8b1fbf68a904f704fec12ae0c8428df6b2103",
+      "owned_paths": [
+        "packages/ventio_native_client/test/records/stage052_search_filters_test.dart",
+        "docs/verification/STAGE052_SEARCH_FILTERS_ACCEPTANCE.md"
       ],
       "evidence_refs": [
         "https://github.com/abedkilany/Ventio/commit/1610111ca59ecc3c3aa0a57a8b1b8f77b20c7523"
@@ -5343,10 +5371,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T15:57:04+02:00",
+    "as_of": "2026-12-02T16:04:37+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "L-024 लागू; مراجعة المرشح ودمج تسليمات الموجة، مع منع التحقق وفق D-005."
+      "task_ar": "تطبيق L-025، مراجعة تسليمات الموجة ودمجها؛ لا تحقق وفق D-005."
     },
     "developers": [
       {
@@ -5355,7 +5383,7 @@
         "status": "ACTIVE",
         "stage": "050",
         "task_id": "W01-S050-GRID-IMPLEMENTATION",
-        "task_ar": "تنفيذ شبكة وتفضيلات S050 وفق L-023 على مسارات المنتج المعينة؛ الاختبارات مدمجة لكنها NOT_RUN.",
+        "task_ar": "تنفيذ شبكة S050 وتفضيلاتها وربطها بالمسارات المحلية؛ لا تحقق.",
         "started_at": null
       },
       {
@@ -5364,25 +5392,25 @@
         "status": "ACTIVE",
         "stage": "051",
         "task_id": "W01-S051-FORM-SECTIONS-TEST-SOURCE",
-        "task_ar": "كتابة اختبارات مصدر أقسام S051 وتحديث خريطته وفق L-024؛ دون أي تنفيذ أو تحقق.",
-        "started_at": null
+        "task_ar": "كتابة اختبارات مصدر أقسام S051 وتحديث خريطة القبول وفق L-024؛ لا تنفيذ للتحقق.",
+        "started_at": "2026-12-02T16:00:39+02:00"
       },
       {
         "slot": 3,
-        "id": null,
-        "status": "WAITING",
-        "stage": null,
-        "task_id": null,
-        "task_ar": "لا توجد مهمة تطوير ثالثة جاهزة حتى اكتمال مسح S052 وتحديد عقده؛ يُعاد التقييم عند نقطة التسليم التالية.",
+        "id": "/root/s052_tests",
+        "status": "ACTIVE",
+        "stage": "052",
+        "task_id": "W01-S052-SEARCH-FILTER-TEST-SOURCE",
+        "task_ar": "كتابة اختبارات مصدر البحث والتصفية في S052 وفق L-025؛ إنشاء الفرع/مساحة العمل جارٍ بعد نشر القرار.",
         "started_at": null
       }
     ],
     "owner_attention": {
       "status": "NONE",
-      "message_ar": "لا يوجد طلب روتيني للمالك؛ تستمر الأعمال المصرح بها وفق L-017 وD-005 وD-011 وD-012 وL-024."
+      "message_ar": "لا يلزم تدخل المالك الآن؛ يستمر العمل المصرح به وفق L-017 وL-025 وD-005 وD-011 وD-012."
     },
-    "current_summary_ar": "جُمّد L-024 لعقد أقسام النماذج: حفظ formFields القديمة، عدم ترحيل البيانات عند تغيير العرض فقط، مع اختبارات مصدر. يعمل مطوران على S050 وS051، والثالث ينتظر عقد S052 الجاهز.",
-    "next_step_ar": "بدء اختبارات S051 بعد قراءة L-024، استكمال تنفيذ S050، ثم إعادة تقييم عمل S052 بعد المسح؛ لا تشغيل لأي تحقق.",
+    "current_summary_ar": "جُمّد L-025 لعقد البحث والتصفية typed في S052؛ يعمل ثلاثة مطورين على تنفيذ شبكة S050 واختبارات S051 واختبارات S052، مع بقاء جميع التحققات NOT_RUN.",
+    "next_step_ar": "استكمال تسليمات S050 وS051 وS052 ومراجعتها ودمجها؛ إعادة تقييم المهام المستقلة التالية، دون تشغيل أي تحقق.",
     "dashboard_sync": {
       "status": "AUTO_SUCCESS",
       "report_commit": "9021c581cd035c2be3322fa194bd2b05dc98d74d",
