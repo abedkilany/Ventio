@@ -321,7 +321,7 @@ void main() {
   ) async {
     final directory = await Directory.systemTemp.createTemp('s054_hidden_');
     final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
-    final store = await _createOwnerStore(path);
+    var store = await _createOwnerStore(path);
     addTearDown(() async {
       await store.close();
       await directory.delete(recursive: true);
@@ -381,19 +381,42 @@ void main() {
     expect(saved.values['details'], 'Existing readable value');
     expect(saved.revision, original.revision + 1);
 
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await store.close();
+    store = await LocalExtensionStore.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: path,
+      enforceLocalIdentity: true,
+      singleInstance: false,
+    );
+    await store.authenticateLocalOwner(
+      username: 's054-form-owner',
+      password: _ownerPassword,
+    );
+    final reopenedDefinition = DocTypeDefinition.fromJson(
+      (await store.getDocType(_module, 'Order'))!,
+    );
+    final reopenedRecord = (await store.getRecord(
+      moduleId: _module,
+      docTypeName: 'Order',
+      recordId: original.recordId,
+      scope: _scope,
+    ))!;
+    expect(reopenedRecord.values['status'], 'closed');
+    expect(reopenedRecord.values['details'], 'Existing readable value');
+
     await tester.pumpWidget(
       MaterialApp(
         home: DynamicRecordFormPage(
           store: store,
           moduleId: _module,
-          definition: DocTypeDefinition.fromJson(
-            (await store.getDocType(_module, 'Order'))!,
-          ),
+          definition: reopenedDefinition,
           scope: _scope,
-          record: saved,
-          readableFields: saved.readableFields,
-          writableFields: saved.writableFields,
-          creatableFields: saved.creatableFields,
+          record: reopenedRecord,
+          readableFields: reopenedRecord.readableFields,
+          writableFields: reopenedRecord.writableFields,
+          creatableFields: reopenedRecord.creatableFields,
         ),
       ),
     );
@@ -404,14 +427,30 @@ void main() {
       'open',
     );
     await tester.pumpAndSettle();
+    final reopenedDetailsField = tester.widget<TextFormField>(
+      find.widgetWithText(TextFormField, 'Details'),
+    );
+    expect(reopenedDetailsField.enabled, isTrue);
     expect(
-      tester
-          .widget<TextFormField>(find.widgetWithText(TextFormField, 'Details'))
-          .controller!
-          .text,
+      reopenedDetailsField.controller!.text,
       'Existing readable value',
       reason: 'Reopening and reevaluating visibility must retain stored data.',
     );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Details'),
+      '',
+    );
+    await tester.tap(find.byIcon(Icons.save_outlined));
+    await tester.pumpAndSettle();
+    final afterConditionalRequiredBlock = (await store.getRecord(
+      moduleId: _module,
+      docTypeName: 'Order',
+      recordId: original.recordId,
+      scope: _scope,
+    ))!;
+    expect(afterConditionalRequiredBlock.revision, reopenedRecord.revision);
+    expect(afterConditionalRequiredBlock.values['status'], 'closed');
+    expect(afterConditionalRequiredBlock.values['details'], 'Existing readable value');
   });
 
   testWidgets('S054-REQ-01 requiredWhileVisible blocks UI save only while visible', (
