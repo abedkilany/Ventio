@@ -22,6 +22,11 @@ Future<void> _openNavigation(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+// These shell-only widget regressions cover layout and route-stack mechanics.
+// Authorization assertions use the real LocalExtensionStore boundary in the
+// dedicated S044 security suite.
+Future<void> _allowShellFixtureSection(String sectionId) async {}
+
 Widget _app({
   bool admin = true,
   VoidCallback? onSignOut,
@@ -29,6 +34,7 @@ Widget _app({
   VentioSidebarPreferences? preferences,
 }) => MaterialApp(
   home: VentioWorkspaceShell(
+    authorizeSection: _allowShellFixtureSection,
     sidebarPreferenceScope: scope,
     sidebarPreferences: preferences ?? _MemoryPreferences(),
     connectionLabel: 'Last session verified',
@@ -132,6 +138,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: VentioWorkspaceShell(
+          authorizeSection: _allowShellFixtureSection,
           connectionLabel: 'Local workspace',
           connectionIcon: Icons.home_outlined,
           onRefresh: () {},
@@ -182,6 +189,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: VentioWorkspaceShell(
+            authorizeSection: _allowShellFixtureSection,
             navigatorKey: navigator,
             connectionLabel: 'Online · last check',
             connectionIcon: Icons.cloud_done_outlined,
@@ -246,6 +254,7 @@ void main() {
     final navigator = GlobalKey<NavigatorState>();
     Widget app(bool allowed) => MaterialApp(
       home: VentioWorkspaceShell(
+        authorizeSection: _allowShellFixtureSection,
         navigatorKey: navigator,
         connectionLabel: 'Online · last check',
         connectionIcon: Icons.cloud_done_outlined,
@@ -301,6 +310,7 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: VentioWorkspaceShell(
+              authorizeSection: _allowShellFixtureSection,
               navigatorKey: navigator,
               connectionLabel: 'Online · last check',
               connectionIcon: Icons.cloud_done_outlined,
