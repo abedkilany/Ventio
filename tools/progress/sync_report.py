@@ -6,6 +6,8 @@ import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
+from urllib.request import Request, urlopen
+import os
 from build_dashboard import validate, write_atomically
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -32,6 +34,21 @@ def read_report(commit, name):
     return subprocess.check_output(
         ["git", "show", commit + ":" + REPORT + name], cwd=ROOT,
         text=True, encoding="utf-8")
+
+
+
+def expand_report_commit(value):
+    if isinstance(value, str) and SHA.fullmatch(value):
+        return value
+    require(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{7,39}", value), "Invalid historical report identity")
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "Ventio-Dashboard-Sync"}
+    if os.environ.get("GITHUB_TOKEN"):
+        headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+    request = Request("https://api.github.com/repos/abedkilany/Ventio/commits/" + value, headers=headers)
+    with urlopen(request, timeout=15) as response:
+        full = json.load(response)["sha"]
+    require(SHA.fullmatch(full) and full.startswith(value), "Historical report identity mismatch")
+    return full
 
 
 def stage_rows(queue, wave, wave_ids):
@@ -123,6 +140,9 @@ def project(data, ledger, queue, report):
         row = rows[sid]
         old_delivery = s.get("implementation_delivery")
         old_internal = s.get("internal_acceptance")
+        for record in (old_delivery, old_internal):
+            if record is not None:
+                record["report_commit"] = expand_report_commit(record.get("report_commit"))
         if row["delivered"]:
             if old_delivery is None:
                 refs = sorted({c["source_ref"] for c in inventory["cases"]
