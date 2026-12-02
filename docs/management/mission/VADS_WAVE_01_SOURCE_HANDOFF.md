@@ -137,3 +137,7 @@ The following 71 paths combine named mandatory source suites and directly affect
 
 ## Session handoff
 Start a fresh Coordinator session for final verification only after Lead releases the gate. Read this file, the current directives and frozen contracts as needed; use telemetry/trace references on demand, not the full historical report in the working prompt. Retain old histories as immutable evidence. No new development wave until the current acceptance decision.
+
+## D-017 superseding repair assignment — 2026-12-03T00:29:36+02:00
+
+D-017: Owner authorized parallel repair of remaining analyzer findings from 3911dea68fca4bfd711da6b215222daad1f3169e; exclusive ownership and branches are defined in VADS_WAVE_01_PARALLEL_REPAIR.md, exact diagnostic baseline in VADS_WAVE_01_ANALYZER_BASELINE.md. Lead owns 54 errors, Coordinator 40. Coordinator source-only repair now authorized on coordinator/vads-wave-01-repair; canonical branch frozen; old session remains HOLD. No verification dispatch by Coordinator. Fresh Coordinator not yet launched/acknowledged. GitHub Core operation run 46982581835 on 3911dea68fca4bfd711da6b215222daad1f3169e: SUCCESS; actual Windows job log 143827480671 confirms 91 Core unit + 31 Wave2 + 8 S034 Core = 130 passed, 0 failed, 0 skipped. https://github.com/abedkilany/Ventio/actions/runs/46982581835. Do not duplicate unchanged Core verification. This is harness evidence, not 130 matched wave-case ledger entries or stage acceptance.

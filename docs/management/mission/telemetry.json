@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T00:08:52+02:00",
+  "updated_at": "2026-12-03T00:29:36+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
@@ -14,7 +14,7 @@
     "source_inventory": "partial",
     "known_executable_cases": 253,
     "source_inventory_total": null,
-    "case_results": "First gate on prior candidate failed compilation/load. 15 actual passes and 128 aggregate failure entries (127 load/build and one synthetic parser failure); not matched to the 253 named wave cases. No current successor verification or acceptance.",
+    "case_results": "Core targeted gate PASS: 130 harness passes including eight S034; no Native runtime verification on repaired candidate. Owner local analyzer 94 test-only errors, 37 warnings, 184 infos. Parallel source repair authorized, no new stage acceptance.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
     "task_attempts_known": 185
   },
@@ -9024,7 +9024,7 @@
   },
   "result_ledger": {
     "case_results": [],
-    "coverage": "First gate on prior candidate failed compilation/load. 15 actual passes and 128 aggregate failure entries (127 load/build and one synthetic parser failure); not matched to the 253 named wave cases. No current successor verification or acceptance.",
+    "coverage": "Core targeted gate PASS: 130 harness passes including eight S034; no Native runtime verification on repaired candidate. Owner local analyzer 94 test-only errors, 37 warnings, 184 infos. Parallel source repair authorized, no new stage acceptance.",
     "workflow_totals_last_recorded": {
       "success": 7,
       "failed": 1,
@@ -9056,6 +9056,46 @@
       },
       "successor_sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
       "successor_status": "NOT_RUN"
+    },
+    "core_gate": {
+      "run_id": 46982581835,
+      "job_id": 143827480671,
+      "url": "https://github.com/abedkilany/Ventio/actions/runs/46982581835",
+      "tested_sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
+      "tested_tree": "f92f7153fd28e0b7e2f25f15640fbea25dbfe7cc",
+      "status": "PASS",
+      "counts": {
+        "passed": 130,
+        "failed": 0,
+        "skipped": 0
+      },
+      "harnesses": {
+        "core": 91,
+        "wave2": 31,
+        "s034": 8
+      }
+    },
+    "local_analyzer": {
+      "candidate_sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
+      "environment": "Owner Windows; Flutter 3.44.1/Dart 3.12.1",
+      "diagnostic_only": true,
+      "errors": 94,
+      "warnings": 37,
+      "infos": 184,
+      "elapsed_seconds": 136.9,
+      "production_errors": 0,
+      "repair_allocation": {
+        "Lead": {
+          "error": 54,
+          "warning": 15,
+          "info": 118
+        },
+        "Coordinator": {
+          "error": 40,
+          "warning": 22,
+          "info": 66
+        }
+      }
     }
   },
   "dashboard_publication": {
@@ -9543,10 +9583,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T00:08:52+02:00",
+    "as_of": "2026-12-03T00:29:36+02:00",
     "manager": {
       "status": "HOLD",
-      "task_ar": "المدير السابق متوقف؛ لا إطلاق لمدير جديد قبل اكتمال تشخيص Lead وتحديد الإصلاحات."
+      "task_ar": "المدير السابق متوقف؛ تفويض D-017 لمهمة إصلاح محددة لمدير جديد، لم يُطلق بعد."
     },
     "developers": [
       {
@@ -9579,11 +9619,11 @@
     ],
     "owner_attention": {
       "status": "REQUIRED",
-      "message_ar": "فشل التحقق الأول بسبب الترجمة؛ أصلح Lead العوائق المشتركة. الخطوة المقترحة إعادة اختبار Core فقط على المرشح الجديد.",
-      "requested_at": "2026-12-03T00:08:52+02:00"
+      "message_ar": "إطلاق جلسة المدير الجديدة وإرسال أمر D-017؛ لا تشغيل للاختبارات من المدير.",
+      "requested_at": "2026-12-03T00:29:36+02:00"
     },
-    "current_summary_ar": "20/20 مرحلة مسلّمة برمجياً؛ التحقق الأول فشل في الترجمة والتحميل. أصلح Lead الأخطاء المشتركة؛ النسخة المصححة لم تُختبر بعد.",
-    "next_step_ar": "اختبار Core موضعياً ثم تحديد إصلاحات ملفات الاختبار المتبقية؛ لا تشغيل للمدير ولا دمج قبل قرار Lead."
+    "current_summary_ar": "20/20 مرحلة مسلّمة برمجياً؛ Core نجح 130/130؛ التحليل المحلي كشف 94 خطأ في الاختبارات فقط. تم تقسيم الإصلاح بين Lead والمدير.",
+    "next_step_ar": "إطلاق المدير الجديد على فرع مستقل؛ Lead يتولى الإصلاحات الأخرى والتحقق. لا دمج أو اعتماد قبل التحقق."
   },
   "stage_times": {
     "037": {
