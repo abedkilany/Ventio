@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T13:24:19+02:00",
+  "updated_at": "2026-12-02T13:26:48+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
-    "sha": "8355cf75637f84622ace92ecc131fbb453fb410a",
-    "tree": "0ec0bf59a09fe720636bad62ec57ee6d594c284a"
+    "sha": "a8974bd84b84b3a1196d9884ea7f60ff3c8c83ba",
+    "tree": "10e81f2d984252dbb56a3dd76c35d6ccbc0ab3c6"
   },
   "coverage": {
     "task_ledger": "partial",
-    "task_count_known": 102,
+    "task_count_known": 104,
     "task_total": null,
     "source_inventory": "partial",
-    "known_executable_cases": 76,
+    "known_executable_cases": 78,
     "source_inventory_total": null,
-    "case_results": "No current-candidate case-level results. 76 known executable definitions (10 S041, 9 S042, 14 S043, 23 S044, 7 S045, 13 S048) remain NOT_RUN under D-005; full-wave inventory incomplete.",
+    "case_results": "No current-candidate case-level results. 78 known executable definitions (10 S041, 9 S042, 14 S043, 23 S044, 7 S045, 15 S048) remain NOT_RUN under D-005; full-wave inventory incomplete.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
-    "task_attempts_known": 107
+    "task_attempts_known": 109
   },
   "tasks": [
     {
@@ -2478,10 +2478,10 @@
       "agent_id": "/root/s044_report_implementation",
       "assignment_at": "2026-12-02T13:19:13+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-02T13:24:16+02:00",
       "review_at": null,
-      "integration_at": null,
-      "candidate_sha": "2238c6f74af7cee99e4136bb134c4bd9647445ae",
+      "integration_at": "2026-12-02T13:26:48+02:00",
+      "candidate_sha": "a8974bd84b84b3a1196d9884ea7f60ff3c8c83ba",
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
@@ -2492,8 +2492,10 @@
       "owned_paths": [
         "packages/ventio_native_client/test/platform/stage048_navigation_lifecycle_test.dart"
       ],
-      "evidence_refs": [],
-      "disposition": "ACTIVE; author real production shell multi-app grouping/order and lifecycle refresh/removal test source. NOT_RUN."
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/7f23e1445d7ffe4ec8357087386f2c51707d93ae"
+      ],
+      "disposition": "Delivered 7f23e14; two production lifecycle/multi-app assertions integrated as a8974bd after source review. NOT_RUN."
     },
     {
       "task_id": "W01-S049-LIST-IMPLEMENTATION",
@@ -2547,6 +2549,54 @@
       "base_tree": "0ec0bf59a09fe720636bad62ec57ee6d594c284a",
       "owned_paths": [
         "docs/verification/STAGE048_NAVIGATION_CUSTOMIZATION_ACCEPTANCE.md"
+      ],
+      "evidence_refs": []
+    },
+    {
+      "task_id": "W01-S048-TRACE-LIFECYCLE-REFRESH",
+      "attempt": 1,
+      "stage_id": "048",
+      "agent_id": "/root/s044_report_tests",
+      "assignment_at": "2026-12-02T13:26:48+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "a8974bd84b84b3a1196d9884ea7f60ff3c8c83ba",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "ACTIVE; update S048 acceptance trace to 15 integrated definitions including lifecycle/grouping suite, all NOT_RUN.",
+      "blockers": [],
+      "branch": null,
+      "worktree": null,
+      "base_tree": "10e81f2d984252dbb56a3dd76c35d6ccbc0ab3c6",
+      "owned_paths": [
+        "docs/verification/STAGE048_NAVIGATION_CUSTOMIZATION_ACCEPTANCE.md"
+      ],
+      "evidence_refs": []
+    },
+    {
+      "task_id": "W01-S048-NESTED-REVOCATION-TEST-SOURCE",
+      "attempt": 1,
+      "stage_id": "048",
+      "agent_id": "/root/s044_report_implementation",
+      "assignment_at": "2026-12-02T13:26:48+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "a8974bd84b84b3a1196d9884ea7f60ff3c8c83ba",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "ACTIVE; author only a new production-shell same-store member grant-revocation/app-resume test for clearing nested ExtensionDetails/DynamicDocType state. NOT_RUN.",
+      "blockers": [],
+      "branch": "worker/vads-wave-01-l018-s048-revocation-tests",
+      "worktree": "/workspace/vads-wave-01-l018-s048-revocation-tests",
+      "base_tree": "10e81f2d984252dbb56a3dd76c35d6ccbc0ab3c6",
+      "owned_paths": [
+        "packages/ventio_native_client/test/platform/stage048_navigation_revocation_test.dart"
       ],
       "evidence_refs": []
     }
@@ -3481,7 +3531,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T13:24:19+02:00",
+    "as_of": "2026-12-02T13:26:48+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "تنسيق مراجعة مصدر S048 واختبار تركيبه في BuilderStudio بعد دمج التنفيذ."
@@ -3501,8 +3551,8 @@
         "id": "/root/s044_report_tests",
         "status": "ACTIVE",
         "stage": "048",
-        "task_id": "W01-S048-TRACE-TARGET-REFRESH",
-        "task_ar": "تحديث أثر قبول S048 بإثباتات الهدف المباشر والإبقاء على NOT_RUN.",
+        "task_id": "W01-S048-TRACE-LIFECYCLE-REFRESH",
+        "task_ar": "تحديث أثر قبول S048 بخمسة عشر اختباراً مصدرياً ونتائج لم تُشغل.",
         "started_at": null
       },
       {
@@ -3510,8 +3560,8 @@
         "id": "/root/s044_report_implementation",
         "status": "ACTIVE",
         "stage": "048",
-        "task_id": "W01-S048-NAVIGATION-LIFECYCLE-TEST-SOURCE",
-        "task_ar": "إضافة اختبارات مصدر لتحديث التنقل الإنتاجي وإزالة التطبيق بعد الاستئناف.",
+        "task_id": "W01-S048-NESTED-REVOCATION-TEST-SOURCE",
+        "task_ar": "إضافة اختبار مصدر لمحو صفحة التنقل المتداخلة بعد سحب صلاحية العضو.",
         "started_at": null
       }
     ],
@@ -3519,12 +3569,12 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب أو عائق يتطلب تدخل المالك في هذا checkpoint."
     },
-    "current_summary_ar": "دُمج اختبارا S048 لمسار الهدف المباشر؛ 13 تعريفاً مدمجاً معروفة لـS048 وكلها NOT_RUN. يجري تحديث الأثر، واختبار دورة الحياة، وتنفيذ S049 محلياً.",
-    "next_step_ar": "استلام أثر واختبارات S048 وتنفيذ S049، ومراجعة كل تسليم مصدر قبل دمجه ثم مواصلة المراحل التالية؛ لا تشغيل تحقق.",
+    "current_summary_ar": "تكامل S048 يشمل 15 تعريف اختبار مصدرية، كلها NOT_RUN. يجري تحديث أثر S048 واختبار سحب الصلاحية المتداخلة بالتوازي مع تنفيذ S049.",
+    "next_step_ar": "استلام تحديث الأثر واختبار سحب الصلاحية وتنفيذ S049، ثم الانتقال للمراحل التالية بحسب العقود؛ لا تشغيل تحقق.",
     "dashboard_sync": {
       "status": "PROJECTOR_FAILED",
-      "report_commit": "8b9426a7692edab27ae6c5b445e9fa858172b38d",
-      "run_id": "46870729246",
+      "report_commit": "eb801ae6d79ca292760dcbd8e2d8344c134d8891",
+      "run_id": "46871017291",
       "failed_step": "Reconcile report data only",
       "logs": "HTTP 403",
       "last_main_report_commit": "466c12b6f776b8e0a3cd98fd99f4c240b6ebebb1",
