@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T04:26:13+02:00",
+  "updated_at": "2026-12-02T04:29:11+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "4e88eae1b9c6e4b97da817746b0556f72694f9ba",
@@ -9,14 +9,14 @@
   },
   "coverage": {
     "task_ledger": "partial",
-    "task_count_known": 43,
+    "task_count_known": 44,
     "task_total": null,
     "source_inventory": "partial",
-    "known_executable_cases": 29,
+    "known_executable_cases": 31,
     "source_inventory_total": null,
-    "case_results": "No current-candidate case results; all 29 known authored definitions remain NOT_RUN under D-005.",
+    "case_results": "No current-candidate case results; all 31 known authored definitions remain NOT_RUN under D-005.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
-    "task_attempts_known": 46
+    "task_attempts_known": 47
   },
   "tasks": [
     {
@@ -948,14 +948,16 @@
       "agent_id": "/root/s042_permissions_test_source",
       "assignment_at": "2026-12-02T04:23:28+02:00",
       "start_at": null,
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-02T04:29:11+02:00",
+      "review_at": "2026-12-02T04:29:11+02:00",
       "integration_at": null,
-      "disposition": "active; add child identity/atomicity and calculated transitive-input privacy source assertions",
-      "blockers": [],
-      "candidate_sha": "7cb6b51f505d50cc4c2758abe84ba89195084649",
+      "disposition": "two child/calculation definitions source-reviewed; identity hiding, nested atomic rejection, protected-child preservation and transitive-calculation revocation authored",
+      "blockers": [
+        "production field-policy interface is not yet integrated into candidate"
+      ],
+      "candidate_sha": "4e88eae1b9c6e4b97da817746b0556f72694f9ba",
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/commit/7cb6b51f505d50cc4c2758abe84ba89195084649",
+        "https://github.com/abedkilany/Ventio/commit/9ad6b4b2af3f03794e66e944c1950c93a450bc08",
         "https://github.com/abedkilany/Ventio/blob/4e88eae1b9c6e4b97da817746b0556f72694f9ba/docs/verification/STAGE043_FIELD_PERMISSIONS_ACCEPTANCE.md"
       ]
     },
@@ -968,22 +970,38 @@
       "delivery_at": "2026-12-02T04:26:13+02:00",
       "review_at": "2026-12-02T04:26:13+02:00",
       "integration_at": null,
-      "disposition": "focused identity-source correction delivered and reviewed; member/race field repositories derive from their own current identities",
+      "disposition": "focused identity-source correction source-reviewed; member/owner/race collaborators now resolve their respective identities",
       "blockers": [
-        "S043 repository implementation is not yet integrated into candidate"
+        "production field-policy interface is not yet integrated into candidate"
       ],
       "candidate_sha": "23b5fd25637b3691d28b13b2d2687f69ab1f6567",
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/commit/23b5fd25637b3691d28b13b2d2687f69ab1f6567",
         "https://github.com/abedkilany/Ventio/commit/a5aa58b1fc2e8ddd15b77f3ccad911903b2ba23c"
+      ]
+    },
+    {
+      "task_id": "W01-S043-MULTI-PRINCIPAL-MATRIX-TEST",
+      "stage_id": "043",
+      "agent_id": "/root/s042_permissions_test_source",
+      "assignment_at": "2026-12-02T04:29:11+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "disposition": "active; add second non-owner principal with disjoint field grants and deny-wins role matrix",
+      "blockers": [],
+      "candidate_sha": "9ad6b4b2af3f03794e66e944c1950c93a450bc08",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/9ad6b4b2af3f03794e66e944c1950c93a450bc08",
+        "https://github.com/abedkilany/Ventio/blob/4e88eae1b9c6e4b97da817746b0556f72694f9ba/docs/verification/STAGE043_FIELD_PERMISSIONS_ACCEPTANCE.md"
       ]
     }
   ],
   "test_source_inventory": {
     "complete": false,
-    "known_subtotal": 29,
+    "known_subtotal": 31,
     "total": null,
-    "coverage_note": "Partial source-only inventory: 29 distinct executable definitions are known (10 S041, 9 S042, and 10 S043 across reviewed worker source commits); wave-wide inventory is incomplete and exact total unknown. All remain NOT_RUN under D-005.",
+    "coverage_note": "Partial source-only inventory: 31 distinct executable definitions are known (10 S041, 9 S042, and 12 S043 across reviewed worker source commits); wave-wide inventory is incomplete and exact total unknown. All remain NOT_RUN under D-005.",
     "cases": [
       {
         "key": "packages/ventio_native_client/test/identity/local_operation_boundary_test.dart::CRUD service boundaries deny missing grants before side effects",
@@ -1338,12 +1356,36 @@
         "new_or_materially_updated": true,
         "source_commit": "23b5fd25637b3691d28b13b2d2687f69ab1f6567",
         "source_ref": "https://github.com/abedkilany/Ventio/blob/23b5fd25637b3691d28b13b2d2687f69ab1f6567/packages/ventio_native_client/test/diagnostics/local_operation_diagnostics_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_manager/stage011_child_tables_test.dart::field projection hides child identities and a denied nested patch is atomic",
+        "stage_id": "043",
+        "criteria": [
+          "S043-CHILD01",
+          "S043-PATCH01"
+        ],
+        "candidate_sha": "4e88eae1b9c6e4b97da817746b0556f72694f9ba",
+        "new_or_materially_updated": true,
+        "source_commit": "9ad6b4b2af3f03794e66e944c1950c93a450bc08",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9ad6b4b2af3f03794e66e944c1950c93a450bc08/packages/ventio_native_client/test/application_manager/stage011_child_tables_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart::calculated child and parent values require every transitive read input",
+        "stage_id": "043",
+        "criteria": [
+          "S043-CALC01",
+          "S043-READ01"
+        ],
+        "candidate_sha": "4e88eae1b9c6e4b97da817746b0556f72694f9ba",
+        "new_or_materially_updated": true,
+        "source_commit": "9ad6b4b2af3f03794e66e944c1950c93a450bc08",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9ad6b4b2af3f03794e66e944c1950c93a450bc08/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart"
       }
     ]
   },
   "result_ledger": {
     "case_results": [],
-    "coverage": "No current-candidate case-level result records. 29 known definitions (10 S041, 9 S042, 10 S043) remain NOT_RUN under D-005; inaccessible historical logs/artifacts remain unknown.",
+    "coverage": "No current-candidate case-level result records. 31 known definitions (10 S041, 9 S042, 12 S043) remain NOT_RUN under D-005; inaccessible historical logs/artifacts remain unknown.",
     "workflow_totals_last_recorded": {
       "success": 7,
       "failed": 0,
