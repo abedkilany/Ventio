@@ -89,44 +89,56 @@ class _StoreShellHarness extends StatelessWidget {
   final GlobalKey<NavigatorState> navigatorKey;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    home: VentioWorkspaceShell(
-      navigatorKey: navigatorKey,
-      authorizationRevision:
-          store.authenticatedLocalSession?.userId ?? 'anonymous',
-      authorizeSection: (sectionId) async {
-        if (sectionId == 'studio' || sectionId == 'applications') {
-          await store.requireLocalPermission('platform.extensions.read');
-        }
-      },
-      connectionLabel: 'Local workspace',
-      connectionIcon: Icons.home_outlined,
-      onRefresh: () {},
-      sections: [
-        VentioWorkspaceSection(
-          id: 'home',
-          label: 'Home',
-          icon: Icons.home_outlined,
-          builder: (context) => Column(
-            children: [
-              const Text('Safe workspace home'),
-              TextButton(
-                onPressed: () =>
-                    VentioWorkspaceShell.selectSection(context, 'studio'),
-                child: const Text('Open protected section directly'),
-              ),
-            ],
+  Widget build(BuildContext context) {
+    final session = store.authenticatedLocalSession;
+    final authorizationRevision = session == null
+        ? 'anonymous'
+        : '${session.workspaceId}:${session.userId}';
+    return MaterialApp(
+      home: VentioWorkspaceShell(
+        navigatorKey: navigatorKey,
+        authorizationRevision: authorizationRevision,
+        authorizeSection: (sectionId) async {
+          if (sectionId == 'studio' || sectionId == 'applications') {
+            await store.requireLocalPermission('platform.extensions.read');
+          }
+        },
+        connectionLabel: 'Local workspace',
+        connectionIcon: Icons.home_outlined,
+        onRefresh: () {},
+        sections: [
+          VentioWorkspaceSection(
+            id: 'home',
+            label: 'Home',
+            icon: Icons.home_outlined,
+            builder: (context) => Column(
+              children: [
+                const Text('Safe workspace home'),
+                TextButton(
+                  onPressed: () =>
+                      VentioWorkspaceShell.selectSection(context, 'studio'),
+                  child: const Text('Open protected section directly'),
+                ),
+                TextButton(
+                  onPressed: () => VentioWorkspaceShell.selectSection(
+                    context,
+                    'removed-studio',
+                  ),
+                  child: const Text('Open removed section directly'),
+                ),
+              ],
+            ),
           ),
-        ),
-        VentioWorkspaceSection(
-          id: 'studio',
-          label: 'Extension Studio',
-          icon: Icons.extension_outlined,
-          builder: (_) => const Text('Protected studio section'),
-        ),
-      ],
-    ),
-  );
+          VentioWorkspaceSection(
+            id: 'studio',
+            label: 'Extension Studio',
+            icon: Icons.extension_outlined,
+            builder: (_) => const Text('Protected studio section'),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 void main() {
@@ -135,6 +147,8 @@ void main() {
   late Directory temporary;
   late String databasePath;
   late LocalExtensionStore store;
+  late DateTime now;
+  late List<LocalExtensionStore> additionalStores;
   late String memberUsername;
   late String memberUserId;
   late GlobalKey<NavigatorState> navigatorKey;
@@ -146,8 +160,8 @@ void main() {
     );
   }
 
-  Widget app() => _StoreShellHarness(
-    store: store,
+  Widget app([LocalExtensionStore? activeStore]) => _StoreShellHarness(
+    store: activeStore ?? store,
     navigatorKey: navigatorKey,
   );
 
@@ -167,10 +181,13 @@ void main() {
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s044_nav_');
     databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    now = DateTime.utc(2026, 12, 2, 10);
+    additionalStores = [];
     navigatorKey = GlobalKey<NavigatorState>();
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: databasePath,
+      clock: () => now,
     );
     await store.createLocalWorkspace(
       workspaceName: 'S044 navigation workspace',
@@ -204,6 +221,10 @@ void main() {
 
   tearDown(() async {
     store.signOutLocalOwner();
+    for (final additionalStore in additionalStores) {
+      additionalStore.signOutLocalOwner();
+      await additionalStore.close();
+    }
     await store.close();
     await temporary.delete(recursive: true);
   });
@@ -380,6 +401,121 @@ void main() {
       expect(find.byType(ExtensionDetailsPage), findsNothing);
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
       expect(find.text('S044 Protected Application'), findsNothing);
+      expect(find.text('S044-PROTECTED-DESCRIPTION'), findsNothing);
+      expect(navigatorKey.currentState!.canPop(), isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'S044-NAV01 unknown or removed section IDs keep the safe route selected',
+    (tester) async {
+      // Authored as source only; D-005 keeps this definition NOT_RUN.
+      await tester.pumpWidget(app());
+      expect(find.text('Safe workspace home'), findsOneWidget);
+
+      // The target is deliberately absent from the shell's section catalog.
+      // This exercises the existing selector's removed-target fallback; it
+      // does not add a route or deep-link mechanism.
+      await tester.tap(find.text('Open removed section directly'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Safe workspace home'), findsOneWidget);
+      expect(find.text('Protected studio section'), findsNothing);
+      expect(navigatorKey.currentState!.canPop(), isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'S044-CACHE01 and S044-REVOKE01 logout clears an open report and page',
+    (tester) async {
+      // Authored as source only; D-005 keeps this definition NOT_RUN.
+      await tester.pumpWidget(app());
+      await pushProtectedPage(tester);
+      await tester.tap(find.byTooltip('Run local report'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsOneWidget);
+
+      store.signOutLocalOwner();
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Safe workspace home'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(ExtensionDetailsPage), findsNothing);
+      expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
+      expect(find.text('S044-PROTECTED-DESCRIPTION'), findsNothing);
+      expect(navigatorKey.currentState!.canPop(), isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'S044-CACHE01 and S044-REVOKE01 expiry clears an open report and page',
+    (tester) async {
+      // Authored as source only; D-005 keeps this definition NOT_RUN.
+      await tester.pumpWidget(app());
+      await pushProtectedPage(tester);
+      await tester.tap(find.byTooltip('Run local report'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsOneWidget);
+
+      // The real store clock is frozen by the test fixture. Crossing the
+      // existing absolute session timeout makes the next authenticated read
+      // invalidate the store-owned session and the shell revision.
+      now = now.add(const Duration(hours: 13));
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+
+      expect(store.authenticatedLocalSession, isNull);
+      expect(find.text('Safe workspace home'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(ExtensionDetailsPage), findsNothing);
+      expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
+      expect(find.text('S044-PROTECTED-DESCRIPTION'), findsNothing);
+      expect(navigatorKey.currentState!.canPop(), isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'S044-CACHE01 and S044-REVOKE01 workspace transition clears prior state',
+    (tester) async {
+      // Authored as source only; D-005 keeps this definition NOT_RUN.
+      await tester.pumpWidget(app());
+      await pushProtectedPage(tester);
+      await tester.tap(find.byTooltip('Run local report'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsOneWidget);
+
+      final nextWorkspaceStore = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: '${temporary.path}${Platform.pathSeparator}next-workspace.sqlite3',
+        clock: () => now,
+      );
+      additionalStores.add(nextWorkspaceStore);
+      await nextWorkspaceStore.createLocalWorkspace(
+        workspaceName: 'S044 next workspace',
+        ownerDisplayName: 'Next Workspace Owner',
+        username: 'next-workspace-owner',
+        password: _ownerPassword,
+      );
+      expect(
+        nextWorkspaceStore.authenticatedLocalSession?.workspaceId,
+        isNot(store.authenticatedLocalSession?.workspaceId),
+      );
+
+      // Recompose the real shell with a separately authenticated workspace.
+      // The changed workspace identity must discard the old nested route and
+      // report result rather than carrying them into the new workspace.
+      await tester.pumpWidget(app(nextWorkspaceStore));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Safe workspace home'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(ExtensionDetailsPage), findsNothing);
+      expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
       expect(find.text('S044-PROTECTED-DESCRIPTION'), findsNothing);
       expect(navigatorKey.currentState!.canPop(), isFalse);
       expect(tester.takeException(), isNull);
