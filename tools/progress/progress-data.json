@@ -9407,7 +9407,7 @@
       "last_activity": "2026-12-02T12:13:40+02:00",
       "mission_id": "VADS-WAVE-01",
       "report_branch": "reports/vads-wave-01",
-      "report_commit": "447d7e5306bc6f41bef08d6374763e0f7febb69c",
+      "report_commit": "9ff2aba183254daa59bbc1cb1fb4f196641dd483",
       "report_observed_at": "2026-12-02T12:13:40+02:00",
       "report_worker_updated_at": "2026-12-02T12:13:40+02:00",
       "directive_id": null,
@@ -9417,9 +9417,9 @@
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",
         "directives": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/LEAD_DIRECTIVES.md",
-        "report": "https://github.com/abedkilany/Ventio/blob/447d7e5306bc6f41bef08d6374763e0f7febb69c/docs/management/mission/WORKER_REPORT.md",
-        "decisions": "https://github.com/abedkilany/Ventio/blob/447d7e5306bc6f41bef08d6374763e0f7febb69c/docs/management/mission/DECISION_LOG.md",
-        "queue": "https://github.com/abedkilany/Ventio/blob/447d7e5306bc6f41bef08d6374763e0f7febb69c/docs/management/mission/TASK_QUEUE.md"
+        "report": "https://github.com/abedkilany/Ventio/blob/9ff2aba183254daa59bbc1cb1fb4f196641dd483/docs/management/mission/WORKER_REPORT.md",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/9ff2aba183254daa59bbc1cb1fb4f196641dd483/docs/management/mission/DECISION_LOG.md",
+        "queue": "https://github.com/abedkilany/Ventio/blob/9ff2aba183254daa59bbc1cb1fb4f196641dd483/docs/management/mission/TASK_QUEUE.md"
       },
       "report_resolved_issues": "See current report"
     }
@@ -9461,7 +9461,7 @@
   "owner_view": {
     "version": 1,
     "as_of": "2026-12-02T12:13:40+02:00",
-    "report_commit": "447d7e5306bc6f41bef08d6374763e0f7febb69c",
+    "report_commit": "9ff2aba183254daa59bbc1cb1fb4f196641dd483",
     "wave_id": "VADS-WAVE-01",
     "stage_ids": [
       "037",
@@ -9559,8 +9559,8 @@
         "active": 0
       },
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/447d7e5306bc6f41bef08d6374763e0f7febb69c/docs/management/mission/telemetry.json",
-        "https://github.com/abedkilany/Ventio/blob/447d7e5306bc6f41bef08d6374763e0f7febb69c/docs/management/mission/TASK_QUEUE.md"
+        "https://github.com/abedkilany/Ventio/blob/9ff2aba183254daa59bbc1cb1fb4f196641dd483/docs/management/mission/telemetry.json",
+        "https://github.com/abedkilany/Ventio/blob/9ff2aba183254daa59bbc1cb1fb4f196641dd483/docs/management/mission/TASK_QUEUE.md"
       ],
       "counted_at": "2026-12-02T12:13:40+02:00",
       "known_written_cases": 59,
@@ -10191,8 +10191,8 @@
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "447d7e5306bc6f41bef08d6374763e0f7febb69c",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/447d7e5306bc6f41bef08d6374763e0f7febb69c/docs/management/mission/telemetry.json",
+      "report_commit": "9ff2aba183254daa59bbc1cb1fb4f196641dd483",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/9ff2aba183254daa59bbc1cb1fb4f196641dd483/docs/management/mission/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-01",
@@ -12652,7 +12652,7 @@
   },
   "dashboard_sync": {
     "version": 1,
-    "source_report": "447d7e5306bc6f41bef08d6374763e0f7febb69c",
+    "source_report": "9ff2aba183254daa59bbc1cb1fb4f196641dd483",
     "source_at": "2026-12-02T12:13:40+02:00",
     "mode": "automatic",
     "historical_advanced_fields": true
