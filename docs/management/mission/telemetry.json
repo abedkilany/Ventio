@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T15:42:20+02:00",
+  "updated_at": "2026-12-02T15:45:45+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "98ef68354f5d7d8379d0bf37796f3150053a47a7",
@@ -3603,8 +3603,10 @@
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE; untracked repository source now contains typed history/change models, additive table/index creation, append/read paths, typed diff and pruning. Worker is integrating mutation hooks, composition, service and page; no delivery/verification yet.",
-      "blockers": [],
+      "disposition": "ACTIVE, uncommitted: additive history table/open wiring, atomic create/update/delete hooks, internal service/page/detail action authored; store-owned owner-only UI gate repair pending under L-022. No delivery yet.",
+      "blockers": [
+        "History action must remain hidden from non-owner UI until S037–S045 security gate; worker is adding trusted owner check."
+      ],
       "branch": null,
       "worktree": null,
       "base_tree": "aaf8c615d3887c061dabccac5ddb09f3f5bc6af8",
@@ -5155,7 +5157,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T15:42:20+02:00",
+    "as_of": "2026-12-02T15:45:45+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "إقرار L-017 وتحديث نقطة WRMP؛ دمج التسليمات المؤكدة، ومراجعة المسار الكامل للموجة مع حظر التحقق D-005."
@@ -5193,8 +5195,8 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب روتيني للمالك؛ يستمر العمل ضمن L-017 وD-005 وD-011 وD-012."
     },
-    "current_summary_ar": "أُضيف اختبار تزامن S047 إلى المصدر المدمج؛ أصبح لديه ثمانية تعريفات NOT_RUN، ويُحدّث أثره بالتوازي مع تنفيذ المنتج. تستمر اختبارات مصدر S050.",
-    "next_step_ar": "مراجعة تسليم تنفيذ S047 وأثره، ومواصلة اختبارات S050؛ لا تنفيذ لأي تحقق.",
+    "current_summary_ar": "تقدّم مصدر S047 ليشمل الجدول وخطافات المعاملات والخدمة والواجهة، لكنه غير ملتزم بعد. تُعالج ملاحظة معزولة لإبقاء سجل التاريخ مخفياً عن غير المالكين حتى قبول بوابة S045؛ يستمر العمل الآخر.",
+    "next_step_ar": "مراجعة إصلاح قيد المالك ثم تسليم S047؛ بالتوازي استكمال اختبار S050 وتحديث أثر S047، دون أي تشغيل.",
     "dashboard_sync": {
       "status": "AUTO_SUCCESS",
       "report_commit": "9021c581cd035c2be3322fa194bd2b05dc98d74d",

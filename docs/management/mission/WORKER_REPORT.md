@@ -1207,3 +1207,8 @@ Three developers are active: S047 production implementation (`/root/s044_report_
 ## S047 concurrent-write assertion integrated — 2026-12-02T15:42:20+02:00
 
 Commit `4e39f46f125cde06c7c4f7ea69af7fb57266cefb` adds a real two-store concurrent stale-write source assertion. Review confirmed one winner, one `REVISION_CONFLICT`, one new history revision, and state matching the winner are the asserted outcomes; no verification was run. Integrated as candidate `98ef68354f5d7d8379d0bf37796f3150053a47a7` / tree `b21022836cba8775bf237285605e8662fb126a39`. S047 now has eight definitions, all NOT_RUN. `/root/s044_report_tests` continues only the S047 trace refresh on a separate branch.
+
+
+## S047 mutation wiring progress and isolated UI gate repair — 2026-12-02T15:45:45+02:00
+
+The implementation worker reports transactionally placed create/update/delete hooks, table creation at successful workspace open, the internal history service/page, and details-route source authored in its isolated worktree. Source review found history read applies live row policy and field policy to each changed path and ancestor table. The details history action was initially visible for all eligible local-only records; I directed the worker to keep it unavailable to non-owners until the S037–S045 security gate using only store-owned current identity. This is isolated to S047 UI; other wave work continues. No source was committed/integrated yet, and no verification ran.
