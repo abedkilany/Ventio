@@ -232,6 +232,14 @@ void main() {
       ))!;
       expect(memberRecord.values, {'title': 'Visible title'});
       await tester.pumpWidget(details(memberRecord));
+      await tester.pump();
+      expect(
+        tester
+            .widgetList<SelectableText>(find.byType(SelectableText))
+            .map((widget) => widget.data),
+        isNot(contains(_sensitiveValue)),
+      );
+      expect(find.text(_sensitiveValue), findsNothing);
       await tester.pumpAndSettle();
 
       final selectableText = tester
