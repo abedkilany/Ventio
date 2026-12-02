@@ -1692,9 +1692,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     final previousPageTitle =
         previousUi?['pageTitle'] as String? ??
         widget.existing?['label'] as String?;
+    final previousPageTitleKey = previousUi?['pageTitleKey'] as String?;
     final pageTitleKey =
         widget.existing != null && pageTitle == previousPageTitle
-        ? previousUi?['pageTitleKey'] as String? ?? labelKey
+        ? (previousPageTitleKey ?? labelKey)
         : '$namespace.${name.toLowerCase()}.page_title';
     final priorBusinessOperations =
         (widget.existing?['businessOperations'] as List? ?? const [])
