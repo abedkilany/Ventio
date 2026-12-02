@@ -289,3 +289,9 @@ Active assignments at this checkpoint (actual concurrency 3, each with disjoint 
 - W01-S043-MAP-REVIEW, `/root/s043_map_current_review`, assigned `2026-12-02T02:08:48+02:00`, same base/tree; read-only review of existing S043 map commit 1668e62a649026987fa7df0645c4c16ded176c26; no files owned.
 
 S042/S043 maps were already delivered on older candidate baselines by `/root/s042_record_permissions_map` (c67b7fce033cb549a740dd3a2775b45c999fbb24) and `/root/s043_field_permissions_map` (1668e62a649026987fa7df0645c4c16ded176c26); these are preserved, not repeated or credited as stages. Current review assignments determine whether their requirements/tests remain accurate on f7fa261 before integration. All requested model/effort selections were gpt-6-luna/High; effective metadata UNVERIFIED. No verification ran. Wave-wide case results unknown/null; workflows remain separately reported.
+
+## S042/S043 current-candidate reviews and refreshes — 2026-12-02T02:10:34+02:00
+
+Independent map reviews against f7fa261 / tree 61eef21 completed by `/root/s042_map_current_review` and `/root/s043_map_current_review`. Both maps need baseline/S041-boundary refresh; no checks or file mutations in review tasks. S042 also needs accurate delete-delegation path, count inference boundary, metadata-vs-business data export distinction, and S041 operation test regression scope clarified. S043 needs L-011 frozen operation-policy citation while keeping field grants/models open.
+
+Three active developers now have disjoint paths: `/root/s041_lifecycle_test_source` (S041 test file + S041 trace), `/root/s042_record_permissions_map` (S042 map only), `/root/s043_field_permissions_map` (S043 map only); all base f7fa2618fd39d017213c112ffbb85cc61b69cf5f / tree 61eef21ea6ab05d36a8d6d595866f248862b6ac0. Effective model metadata UNVERIFIED. No verification. No runtime limitation.
