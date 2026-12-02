@@ -465,6 +465,64 @@ void main() {
   });
 
   test(
+    'one real append retains exactly the newest 10,000 events in sequence order',
+    () async {
+      const firstSeedSequence = 100000;
+      const seedCount = 10000;
+      final fixtureDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
+        databasePath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      try {
+        await fixtureDatabase.transaction((transaction) async {
+          for (var offset = 0; offset < seedCount; offset++) {
+            final sequence = firstSeedSequence + offset;
+            await transaction.insert('local_audit_events', {
+              'sequence': sequence,
+              'event_id': 's046-fixture-event-$sequence',
+              'occurred_at_utc': now.toIso8601String(),
+              'actor_user_id': ownerUserId,
+              'action': 'record.create',
+              'target_kind': 'record',
+              'target_id': 's046-fixture-record-$sequence',
+              'outcome': 'success',
+              'reason_code': null,
+              'correlation_id': 's046-fixture-correlation-$sequence',
+            });
+          }
+        });
+      } finally {
+        await fixtureDatabase.close();
+      }
+
+      final newRole = await store.createLocalRole(
+        name: 'S046 count-retention trigger',
+      );
+      final retained = await audit.readRecent(limit: 10000);
+      final sequences = retained.map((event) => event.sequence).toList();
+
+      expect(retained, hasLength(10000));
+      expect(sequences.first, firstSeedSequence + seedCount);
+      expect(sequences.last, firstSeedSequence + 1);
+      expect(
+        sequences,
+        orderedEquals(
+          List<int>.generate(
+            seedCount,
+            (index) => firstSeedSequence + seedCount - index,
+          ),
+        ),
+      );
+      expect(retained.first.action, 'role.create');
+      expect(retained.first.targetId, newRole.roleId);
+      expect(
+        retained.any((event) => event.eventId == 's046-fixture-event-$firstSeedSequence'),
+        isFalse,
+      );
+    },
+  );
+
+  test(
     'backup restore preserves audit identity and Host-pending metadata behind owner reauthentication',
     () async {
       await store.close();
