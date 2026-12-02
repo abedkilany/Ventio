@@ -6,8 +6,8 @@
   "snapshot_label": "VADS-WAVE-01 — S041/S042 delivered (TESTING); S043 source integrated with LOG01 decision pending; verification suspended",
   "updated_at": "2026-12-02T12:12:15+02:00",
   "active_stage": "044",
-  "active_task": "المرحلة الحالية: صلاحيات الواجهات والتقارير — IMPLEMENTING / 17 known assertions NOT_RUN; source delivered, final trace/review active, no stage acceptance",
-  "next_action": "متابعة المتطلبات المسجلة في تقرير المرحلة.",
+  "active_task": "S044 report edge tests; S045 review; S046 documentation map refresh; verification paused under D-005",
+  "next_action": "Finish source delivery and review for current security chain, then proceed into dependency-ready downstream stages; no tests until explicit Lead authorization.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -2494,7 +2494,7 @@
       ],
       "next_action": "TESTING / IMPLEMENTATION_DELIVERED; 14 known S043 test definitions NOT_RUN, no INTERNAL_PASS",
       "result_ref": "",
-      "updated_at": "2026-12-02T11:31:03+02:00",
+      "updated_at": "2026-12-02T12:12:15+02:00",
       "implementation_delivery": {
         "status": "IMPLEMENTATION_DELIVERED",
         "wave_id": "VADS-WAVE-01",
@@ -2521,7 +2521,7 @@
       "group": 3,
       "order": 43,
       "status": "IMPLEMENTING",
-      "evidence": "Two disjoint Luna/High workers active: production page/report gate plus local report service; independent role-matrix/direct-route/report tests. Internal member session only; no public route until S037–S045 gate. Current 1000-row repository query cap is a known implementation boundary to fail closed or safely address; no tests/checks",
+      "evidence": "S044 service, direct navigation/page gates, report oracle source fix, role/projection/dialog test sources and acceptance trace integrated on affb67d3e88480545f926839d595ad7c09bc1680. Seventeen S044 definitions are known and NOT_RUN; edge-case source and review remain active.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -2540,9 +2540,9 @@
         "Reconcile output route acceptance trace and preserve S084–S092 regression obligations.",
         "No verification until Lead-authorized full-wave batch."
       ],
-      "next_action": "IMPLEMENTING / 17 known assertions NOT_RUN; source delivered, final trace/review active, no stage acceptance",
+      "next_action": "Complete 1,000-row and authorized-missing-report edge sources, then review; preserve print/dashboard/export and S084–S092 obligations.",
       "result_ref": "",
-      "updated_at": "2026-12-02T11:31:03+02:00"
+      "updated_at": "2026-12-02T12:12:15+02:00"
     },
     {
       "id": "045",
@@ -2553,7 +2553,7 @@
       "group": 3,
       "order": 44,
       "status": "IMPLEMENTING",
-      "evidence": "One independent Luna/High worker owns the narrow same-store internal verified-member authentication seam, S043 _observe diagnostic sentinel integration test, and local-admin threat model; no public package export or ordinary navigation exposure. S040/S020 and actual local output obligations remain carried",
+      "evidence": "S045 internal auth, diagnostics/clipboard, secure restore, sensitive display and revocation UI source fix integrated on affb67d3e88480545f926839d595ad7c09bc1680. Six definitions remain NOT_RUN; source review active.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -2563,18 +2563,18 @@
       ],
       "checks": [],
       "limitations": [
-        "Mounted sensitive form/details retain state absent a session invalidation hook; repair is active.",
-        "In-memory secret-store test does not prove OS/Windows secure storage.",
-        "No local business-record clipboard/export route; actual local clipboard is diagnostics JSON."
+        "No local business-record clipboard/export route; diagnostics JSON is actual clipboard surface.",
+        "In-memory secure-store test does not prove Windows OS secure-storage behavior.",
+        "External foreground permission changes have no event stream; UI clears on supported denial/navigation boundary."
       ],
       "obligations": [
         "Complete form/detail state clearing on the next supported authorization boundary.",
         "Complete authorized Windows secure storage and S020 restore runtime assertions.",
         "Keep public member admission gated until combined acceptance."
       ],
-      "next_action": "IMPLEMENTING / 6 known assertions NOT_RUN; revocation UI repair active, no stage acceptance",
+      "next_action": "Complete S045 source review; retain Windows/S020 evidence for the authorized consolidated gate.",
       "result_ref": "",
-      "updated_at": "2026-12-02T11:31:03+02:00"
+      "updated_at": "2026-12-02T12:12:15+02:00"
     },
     {
       "id": "046",
@@ -2584,8 +2584,8 @@
       "classification": "Essential",
       "group": 3,
       "order": 46,
-      "status": "NOT-STARTED",
-      "evidence": "Acceptance map delivered only; implementation, test source and mandatory assertions outstanding; no stage credit",
+      "status": "NOT_STARTED",
+      "evidence": "Existing acceptance map is being refreshed against current S039/S041/S045 source. Documentation only; implementation remains gated and no stage credit is claimed.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
@@ -2597,7 +2597,7 @@
       "obligations": [],
       "next_action": "NOT_STARTED",
       "result_ref": "",
-      "updated_at": "2026-12-02T04:55:54+02:00"
+      "updated_at": "2026-12-02T12:12:15+02:00"
     },
     {
       "id": "047",
@@ -9461,7 +9461,7 @@
   "owner_view": {
     "version": 1,
     "as_of": "2026-12-02T12:12:15+02:00",
-    "report_commit": "e63b70ec9ef8c33891487b56eafc85bcfbaa8861",
+    "report_commit": "e63b70e",
     "wave_id": "VADS-WAVE-01",
     "stage_ids": [
       "037",
@@ -9509,8 +9509,8 @@
     },
     "goal_ar": "إنجاز النسخة المستقلة من Ventio: منصة لإنشاء التطبيقات وإدارة البيانات والصلاحيات محلياً، عبر استكمال 99 مرحلة وظيفية.",
     "current_stage": "044",
-    "current_summary_ar": "المرحلة الحالية: صلاحيات الواجهات والتقارير — IMPLEMENTING / 17 known assertions NOT_RUN; source delivered, final trace/review active, no stage acceptance",
-    "next_step_ar": "متابعة المتطلبات المسجلة في تقرير المرحلة.",
+    "current_summary_ar": "دُمج إصلاح مسح الحالة الحساسة في S045، وحُدث أثر S044. جميع 56 تأكيداً المصدرية المعروفة غير منفذة؛ يعمل مطوران على اختبارات S044 ومراجعة S045، والثالث يحدث خريطة S046.",
+    "next_step_ar": "استكمال حدود التقارير في S044 ومراجعة S045 وتحديث خريطة التدقيق، ثم مواصلة التنفيذ حسب الاعتماديات.",
     "manager": {
       "status": "UNKNOWN",
       "task_ar": "حالة المدير غير موثقة في آخر تقرير."
@@ -9518,26 +9518,26 @@
     "developers": [
       {
         "slot": 1,
-        "id": null,
-        "status": "UNKNOWN",
-        "stage": null,
-        "task_ar": "حالة العامل غير موثقة.",
+        "id": "/root/s044_report_tests",
+        "status": "ACTIVE",
+        "stage": "044",
+        "task_ar": "إضافة تأكيدات حدود عدد الصفوف والتقارير غير الموجودة.",
         "started_at": null
       },
       {
         "slot": 2,
-        "id": null,
-        "status": "UNKNOWN",
-        "stage": null,
-        "task_ar": "حالة العامل غير موثقة.",
+        "id": "/root/s045_security_integration",
+        "status": "ACTIVE",
+        "stage": "045",
+        "task_ar": "مراجعة مصدر S045 بعد إصلاح الإلغاء والتحقق من القيود المتبقية.",
         "started_at": null
       },
       {
         "slot": 3,
-        "id": null,
-        "status": "UNKNOWN",
-        "stage": null,
-        "task_ar": "حالة العامل غير موثقة.",
+        "id": "/root/s044_report_implementation",
+        "status": "ACTIVE",
+        "stage": "046",
+        "task_ar": "تحديث خريطة قبول سجل التدقيق فقط، دون تنفيذ المرحلة أو اعتمادها.",
         "started_at": null
       }
     ],
@@ -9559,8 +9559,8 @@
         "active": 0
       },
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/e63b70ec9ef8c33891487b56eafc85bcfbaa8861/docs/management/mission/telemetry.json",
-        "https://github.com/abedkilany/Ventio/blob/e63b70ec9ef8c33891487b56eafc85bcfbaa8861/docs/management/mission/TASK_QUEUE.md"
+        "https://github.com/abedkilany/Ventio/blob/e63b70e/docs/management/mission/WORKER_REPORT.md",
+        "https://github.com/abedkilany/Ventio/blob/e63b70e/docs/management/mission/telemetry.json"
       ],
       "counted_at": "2026-12-02T12:12:15+02:00",
       "known_written_cases": 56,
@@ -10191,8 +10191,8 @@
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "e63b70ec9ef8c33891487b56eafc85bcfbaa8861",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/e63b70ec9ef8c33891487b56eafc85bcfbaa8861/docs/management/mission/telemetry.json",
+      "report_commit": "e63b70e",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/e63b70e/docs/management/mission/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-01",
