@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T12:52:13+02:00",
+  "updated_at": "2026-12-02T12:56:39+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "cd8bc6646952d6b1eaec2e0c3391079b453c5627",
@@ -2214,10 +2214,10 @@
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE; implement only L-018 internal catalog and authorized composition paths; no public member exposure, tests source owned separately.",
+      "disposition": "ACTIVE; implement L-018 internal catalog, local shell composition, and optional validated DocType target; source-ground route-id components to avoid delimiter ambiguity; no checks.",
       "blockers": [],
-      "branch": "worker/vads-wave-01-l017-s048-navigation-implementation",
-      "worktree": "/workspace/vads-wave-01-l017-s048-navigation-implementation",
+      "branch": "worker/vads-wave-01-l017-s048-nav-catalog",
+      "worktree": "/workspace/vads-wave-01-l017-s048-nav-catalog",
       "base_tree": "f97257407397dd7bfef3d94b1235a42aa7b5be93",
       "owned_paths": [
         "packages/ventio_native_client/lib/src/applications/local_application_navigation_catalog.dart",
@@ -2239,10 +2239,10 @@
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE; author two dedicated S048 source test files under L-018, no tests/checks run.",
+      "disposition": "ACTIVE; author two dedicated S048 metadata/widget source test files aligned with internal catalog interface and observable behavior; no checks.",
       "blockers": [],
-      "branch": "worker/vads-wave-01-l017-s048-navigation-tests",
-      "worktree": "/workspace/vads-wave-01-l017-s048-navigation-tests",
+      "branch": "worker/vads-wave-01-l018-s048-navigation-metadata-tests",
+      "worktree": "/workspace/vads-wave-01-l018-s048-navigation-metadata-tests",
       "base_tree": "f97257407397dd7bfef3d94b1235a42aa7b5be93",
       "owned_paths": [
         "packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart",
@@ -3069,7 +3069,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T12:52:13+02:00",
+    "as_of": "2026-12-02T12:56:39+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "تنفيذ S048 وفق L-018 ودمج خريطة S034، مع إبقاء بوابة الأمن والتحقق كما هي."

@@ -927,3 +927,8 @@ L-018 is recorded in the Lead decision log and candidate acceptance trace, autho
 Integrated S034 acceptance map `3d9b0db` as `cd8bc66`; S034 remains map-only and all assertions NOT_RUN. Current candidate is `cd8bc6646952d6b1eaec2e0c3391079b453c5627` / tree `4a60ddf4a0a92c46845f9c40353da0cb149384cb`. Three-stage testing inventory remains at 63 known definitions through S045, incomplete; all NOT_RUN. S048 implementation and test source are active in parallel; slot three is WAITING because no separate ready task is currently available.
 
 D-005 incident record remains open: two workers accidentally ran `git diff --check` during documentation work; the first reported exit 0, the second reported no output and supplied no exit code. Neither was test/runtime evidence. No tests, analyzers, builds, or Actions ran. D-011 remains in force; this WRMP report branch push is the data source for the automated dashboard projector, with no manual main dashboard write or dispatch.
+
+
+## S048 internal interface pinned for independent test authoring — 2026-12-02T12:56:39+02:00
+
+The implementation worker confirmed an internal `LocalApplicationNavigationCatalog(LocalExtensionStore)` with `loadEntries()` and fresh `resolveTarget(routeId)` methods, returning module/version/title/order/icon/route metadata. The semantic route identity is `(moduleId, docTypeName)`, independent of package version; source review confirmed both module IDs and DocType names exclude `::`, making `$moduleId::$docTypeName` unambiguous; structured fields are retained for authorization. The test worker has the API and is preparing metadata/catalog and widget route cases in its own two new files. Actual worktree/branch refs are recorded in telemetry. No tests/checks were run.
