@@ -63,6 +63,7 @@ class VentioWorkspaceSection {
 class VentioWorkspaceShell extends StatefulWidget {
   const VentioWorkspaceShell({
     required this.sections,
+    required this.authorizeSection,
     required this.connectionLabel,
     required this.connectionIcon,
     required this.onRefresh,
@@ -76,6 +77,7 @@ class VentioWorkspaceShell extends StatefulWidget {
   }) : assert(sections.length > 0);
 
   final List<VentioWorkspaceSection> sections;
+  final Future<void> Function(String sectionId) authorizeSection;
   final String connectionLabel;
   final IconData connectionIcon;
   final VoidCallback onRefresh;
@@ -94,7 +96,8 @@ class VentioWorkspaceShell extends StatefulWidget {
   State<VentioWorkspaceShell> createState() => _VentioWorkspaceShellState();
 }
 
-class _VentioWorkspaceShellState extends State<VentioWorkspaceShell> {
+class _VentioWorkspaceShellState extends State<VentioWorkspaceShell>
+    with WidgetsBindingObserver {
   String _selected = 'home';
   static const double _headerHeight = 60;
   static const double _sidebarWidth = 244;
@@ -113,7 +116,45 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadSidebarPreference();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_recheckCurrentSection());
+    }
+  }
+
+  Future<void> _recheckCurrentSection() async {
+    final sectionId = _current.id;
+    try {
+      await widget.authorizeSection(sectionId);
+    } on Object {
+      if (mounted && _section(sectionId) != null) {
+        _clearNavigationState();
+      }
+    }
+  }
+
+  Future<void> _refreshWorkspace() async {
+    try {
+      await widget.authorizeSection(_current.id);
+    } on Object {
+      _clearNavigationState();
+      return;
+    }
+    widget.onRefresh();
+  }
+
+  void _clearNavigationState() {
+    if (!mounted) return;
+    setState(() => _selected = widget.sections.first.id);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+    });
   }
 
   Future<void> _loadSidebarPreference() async {
@@ -218,6 +259,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell> {
   @override
   void dispose() {
     _hideTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     _navigationFocus.dispose();
     _menuFocus.dispose();
     super.dispose();
@@ -250,16 +292,24 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell> {
     if (destination == null || _section(destination) == null) {
       return;
     }
-    if (destination == _current.id && requested.onOpen == null) {
-      _closeSidebar();
-      return;
-    }
     _switching = true;
     try {
+      try {
+        await widget.authorizeSection(id);
+      } on Object {
+        await _recheckCurrentSection();
+        return;
+      }
+      if (!mounted) return;
+      if (destination == _current.id && requested.onOpen == null) {
+        _closeSidebar();
+        return;
+      }
       final navigator = _navigatorKey.currentState;
       if (navigator?.canPop() == true) {
         final leave = await showDialog<bool>(
           context: context,
+          useRootNavigator: false,
           builder: (context) => AlertDialog(
             title: const VentioText('native.ui.navigation_leave_page_title'),
             content: const VentioText(
@@ -285,6 +335,13 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell> {
       if (!mounted || currentRequest == null || _section(destination) == null) {
         return;
       }
+      try {
+        await widget.authorizeSection(id);
+      } on Object {
+        _clearNavigationState();
+        return;
+      }
+      if (!mounted) return;
       setState(() {
         _selected = destination;
         if (currentRequest.parentId != null) {
@@ -313,11 +370,10 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell> {
       _loadSidebarPreference();
     }
     final removed = _section(_selected) == null;
-    final adminChanged =
-        _selected == 'administration' &&
+    final authorizationChanged =
         oldWidget.authorizationRevision != widget.authorizationRevision;
-    if (removed) _selected = widget.sections.first.id;
-    if (removed || adminChanged) {
+    if (removed || authorizationChanged) {
+      _selected = widget.sections.first.id;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         _navigatorKey.currentState?.popUntil((route) => route.isFirst);
@@ -593,7 +649,7 @@ class _VentioWorkspaceShellState extends State<VentioWorkspaceShell> {
               const SizedBox(width: 4),
               IconButton(
                 tooltip: context.ventioText('native.ui.refresh_workspace'),
-                onPressed: widget.onRefresh,
+                onPressed: _refreshWorkspace,
                 icon: const Icon(Icons.refresh, size: 21),
               ),
               if (widget.onSignOut != null || _section('account') != null)
