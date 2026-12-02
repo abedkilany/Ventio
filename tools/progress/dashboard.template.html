@@ -28,10 +28,11 @@ const ownerState={ACTIVE:'نشط',WAITING:'بانتظار مهمة',BLOCKED:'م�
 function ownerDurationText(ms){const m=Math.floor(ms/60000),h=Math.floor(m/60),d=Math.floor(h/24);return d?d+' يوم '+h%24+' س':h?h+' س '+m%60+' د':m?m+' د':'أقل من دقيقة'}
 function renderOwner(){
  const v=data.owner_view||{},local=data.stages.filter(s=>s.scope==='Local'),accepted=local.filter(verified).length,done=local.filter(ownerComplete).length;
- const manager=data.workers?.wave01_coordinator,latest=manager?.report_worker_updated_at||data.updated_at,asof=v.as_of||null;
- const same=!!asof&&!!latest&&Date.parse(asof)>=Date.parse(latest)&&v.current_stage===data.active_stage;
- const old=!asof||!data.updated_at||!Number.isFinite(Date.parse(asof))||Date.parse(data.updated_at)-Date.parse(asof)>30*60000;
- const clockStale=!!latest&&Number.isFinite(Date.parse(latest))&&Date.now()-Date.parse(latest)>30*60000;
+ // The owner snapshot is authoritative for the owner team; legacy Advanced worker timestamps are not.
+ const asof=v.as_of||null,stamp=Date.parse(asof),published=Date.parse(data.updated_at),age=Date.now()-stamp;
+ const same=Number.isFinite(stamp)&&typeof v.report_commit==='string'&&/^[0-9a-f]{40}$/.test(v.report_commit)&&v.current_stage===data.active_stage;
+ const old=!Number.isFinite(published)||published-stamp>30*60000;
+ const clockStale=!Number.isFinite(age)||age>30*60000||age< -5*60000;
  const fresh=same&&!old&&!clockStale;
  const s=data.stages.find(x=>x.id===data.active_stage);const title=id=>v.stage_labels?.[id]||ownerNames[id]||data.stages.find(x=>x.id===id)?.name||id;
  $('owner-updated').textContent='آخر تحديث للمالك: '+ownerTime(asof||data.updated_at);
