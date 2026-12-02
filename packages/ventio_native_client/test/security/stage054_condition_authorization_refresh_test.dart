@@ -297,6 +297,12 @@ void main() {
     );
   }
 
+  Future<void> holdDatabaseReaders() => policyDatabase.execute(
+    'BEGIN EXCLUSIVE',
+  );
+
+  Future<void> releaseDatabaseReaders() => policyDatabase.execute('COMMIT');
+
   testWidgets(
     'S054 resume hides revoked conditions and restores only after reauthorization',
     (tester) async {
@@ -312,7 +318,25 @@ void main() {
       await revokeConditionDependency();
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       await tester.pump();
+      await holdDatabaseReaders();
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+
+      // The resumed form has discarded its old authorization snapshot before
+      // the fresh S043 read can complete. The persisted business values remain
+      // untouched while projection is unavailable.
+      expect(find.text(_conditionValue), findsNothing);
+      expect(find.text('Status'), findsNothing);
+      expect(find.text('Details'), findsNothing);
+      expect(find.byType(TextFormField), findsNothing);
+      expect(staleController.text, _conditionValue);
+      expect(await persistedValues(), {
+        'title': 'Visible case',
+        'status': 'approved',
+        'details': _conditionValue,
+      });
+
+      await releaseDatabaseReaders();
       await tester.pumpAndSettle();
 
       expect(staleController.text, _conditionValue);
@@ -354,11 +378,21 @@ void main() {
       expect(find.widgetWithText(TextFormField, 'Details'), findsOneWidget);
 
       await revokeConditionDependency();
+      await holdDatabaseReaders();
       await tester.pumpWidget(form(record));
-      await tester.pumpAndSettle();
+      await tester.pump();
 
       expect(find.text(_conditionValue), findsNothing);
       expect(find.text('Status'), findsNothing);
+      expect(find.text('Details'), findsNothing);
+      expect(find.byType(TextFormField), findsNothing);
+      expect(await persistedValues(), {
+        'title': 'Visible case',
+        'status': 'approved',
+        'details': _conditionValue,
+      });
+      await releaseDatabaseReaders();
+      await tester.pumpAndSettle();
       expect(find.text('Details'), findsNothing);
 
       await grantConditionDependency();
@@ -489,6 +523,106 @@ void main() {
           ),
         );
         expect(await persistedValues(), malformed);
+      }
+    },
+  );
+
+  test(
+    'S054 malformed stored eq and ne values fail generically at form and trusted write boundaries',
+    () async {
+      for (final op in ['eq', 'ne']) {
+        final docType = _docTypeWithCondition(
+          property: 'visibleWhen',
+          op: op,
+          targetRequired: false,
+        );
+        await policyDatabase.update(
+          'local_extension_doctypes',
+          {'metadata_json': canonicalJson(docType)},
+          where: 'module_id = ? AND doctype_name = ?',
+          whereArgs: const [_module, 'Case'],
+        );
+        definition = DocTypeDefinition.fromJson(docType);
+
+        final malformed = await persistedValues()..['status'] = 23;
+        await policyDatabase.update(
+          'local_extension_records',
+          {'data_json': canonicalJson(malformed)},
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+        );
+        final persistedMalformed = await persistedValues();
+        final record = await memberRecord();
+
+        await tester.pumpWidget(form(record));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('The record could not be saved. Try again.'),
+          findsOneWidget,
+        );
+        expect(find.text('Status'), findsNothing);
+        expect(find.text('Details'), findsNothing);
+        expect(find.text(_conditionValue), findsNothing);
+        expect(find.text('23'), findsNothing);
+        expect(await persistedValues(), persistedMalformed);
+
+        await expectLater(
+          service.updateRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: 's054-condition-case-1',
+            scope: _scope,
+            expectedRevision: record.revision,
+            values: const {'title': 'Updated title'},
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'generic error code',
+                  'LOCAL_CONDITION_UNAVAILABLE',
+                )
+                .having(
+                  (error) => error.message,
+                  'generic message',
+                  isNot(contains('status')),
+                )
+                .having(
+                  (error) => error.message,
+                  'generic message',
+                  isNot(contains('23')),
+                ),
+          ),
+        );
+        expect(await persistedValues(), persistedMalformed);
+
+        final createdId = 's054-condition-malformed-create-$op';
+        await expectLater(
+          service.createRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: createdId,
+            scope: _scope,
+            values: const {
+              'title': 'Malformed candidate',
+              'status': 23,
+              'details': _conditionValue,
+            },
+          ),
+          throwsA(isA<ExtensionStoreException>()),
+        );
+        expect(
+          await policyDatabase.query(
+            'local_extension_records',
+            columns: const ['record_id'],
+            where: 'record_id = ? AND module_id = ?',
+            whereArgs: [createdId, _module],
+            limit: 1,
+          ),
+          isEmpty,
+        );
+        expect(await persistedValues(), persistedMalformed);
+        await tester.pumpWidget(const SizedBox.shrink());
       }
     },
   );
