@@ -560,3 +560,8 @@ Actual active developers: **0** after the two accepted Luna/High assignments com
 - Published candidate `df7464320f268b024c93116e43b7825c99cb014d` / tree `7b909122fd8bf9b25afa7b4c4f1b010ba13dc9d1`; source report snapshot `1b6fda042d1fca4deb861f801de6dc8d07c99941`. 33 known authored test definitions, incomplete inventory, all NOT_RUN.
 - Active developers: 0. Last assignments `/root/s043_security_closure` and `/root/s043_calc_write_source` are delivered. No safe independent task remains: S043 service/member diagnostic integration is blocked on Lead decision at LOG01; downstream stages are hard-gated. This is an engineering constraint, not a runtime limitation.
 - D-005: no verification execution.
+
+
+## D-006 latest report-reference publication — 2026-12-02T05:08:23+02:00
+
+Main commit `25930f7a5c97a2445af7f4c3c5a8d316a815c7a3` (parent `4bc8b53a30232ba53806bab79b3e19d42bf7f4a4`), `2026-12-02T05:08:23+02:00`; changed only `tools/progress/progress-data.json`; fetched remote SHA and path confirmed after a normal non-force push. It references report/telemetry snapshot `c2459ec48c4ed018724a4d8bdb860f20b3c68128`. Pages build status for this exact commit: `building`, updated `2026-12-02T03:08:23Z`. No dispatch. Candidate `df7464320f268b024c93116e43b7825c99cb014d`; active developers 0; 33 known source definitions, inventory incomplete, all NOT_RUN. S043-LOG01 blocks safe remaining work; downstream hard dependencies remain. D-005 no-execution rule unchanged.
