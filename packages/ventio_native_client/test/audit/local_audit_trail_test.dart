@@ -1,0 +1,572 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqflite_common/sqlite_api.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:ventio_core/ventio_core.dart';
+import 'package:ventio_native_client/src/audit/local_audit_event_repository.dart';
+import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/platform/attachments/local_record_attachment_service.dart';
+import 'package:ventio_native_client/src/platform/audit/local_audit_trail_service.dart';
+import 'package:ventio_native_client/src/platform/backup/local_workspace_backup_service.dart';
+import 'package:ventio_native_client/src/platform/backup/local_workspace_restore_service.dart';
+
+const _ownerPassword = 'S046-owner-fixture-password-2026!';
+const _memberPassword = 'S046-member-fixture-password-2026!';
+const _moduleId = 'com.example.s046_audit_fixture';
+const _scope = RecordScope(
+  organizationId: 's046-audit-org',
+  companyId: 's046-audit-company',
+  branchId: 's046-audit-branch',
+);
+const _ownerUsername = 's046-owner';
+const _memberUsername = 's046-member';
+const _secretSentinel = 'S046-DO-NOT-AUDIT-secret-field-value';
+const _passwordSentinel = 'S046-DO-NOT-AUDIT-password-value';
+
+Map<String, dynamic> _docType() => {
+  'name': 'Asset',
+  'moduleId': _moduleId,
+  'schemaVersion': 1,
+  'kind': 'operational',
+  'label': 'Asset',
+  'labelKey': 'extension.com_example_s046_audit_fixture.asset.name',
+  'operations': ['read', 'create', 'update'],
+  'permissions': {
+    'read': 'extension.com_example_s046_audit_fixture.asset.read',
+    'create': 'extension.com_example_s046_audit_fixture.asset.create',
+    'update': 'extension.com_example_s046_audit_fixture.asset.update',
+  },
+  'fields': [
+    {
+      'name': 'label',
+      'type': 'text',
+      'required': true,
+      'maxLength': 120,
+      'label': 'Label',
+      'labelKey': 'extension.com_example_s046_audit_fixture.asset.label',
+    },
+    {
+      'name': 'private_note',
+      'type': 'text',
+      'required': false,
+      'maxLength': 120,
+      'label': 'Private note',
+      'labelKey':
+          'extension.com_example_s046_audit_fixture.asset.private_note',
+    },
+  ],
+  'ui': {
+    'listColumns': ['label'],
+    'formFields': ['label', 'private_note'],
+    'detailFields': ['label'],
+  },
+};
+
+Map<String, dynamic> _seal(Map<String, dynamic> package) {
+  final payload = Map<String, dynamic>.from(package)..remove('packageSha256');
+  return {
+    ...payload,
+    'packageSha256': sha256
+        .convert(utf8.encode(canonicalJson(payload)))
+        .toString(),
+  };
+}
+
+Map<String, Object?> _eventJson(LocalAuditEvent event) => {
+  'sequence': event.sequence,
+  'eventId': event.eventId,
+  'occurredAtUtc': event.occurredAtUtc.toIso8601String(),
+  'actorUserId': event.actorUserId,
+  'action': event.action,
+  'targetKind': event.targetKind,
+  'targetId': event.targetId,
+  'outcome': event.outcome,
+  'reasonCode': event.reasonCode,
+  'correlationId': event.correlationId,
+};
+
+void main() {
+  setUpAll(sqfliteFfiInit);
+
+  late Directory temporary;
+  late String databasePath;
+  late LocalExtensionStore store;
+  late LocalAuditTrailService audit;
+  late DateTime now;
+  late String ownerUserId;
+
+  Future<void> authenticateOwner() async {
+    final session = await store.authenticateLocalOwner(
+      username: _ownerUsername,
+      password: _ownerPassword,
+    );
+    expect(session, isNotNull);
+    ownerUserId = session!.userId;
+  }
+
+  Future<void> installFixturePackage() async {
+    await store.createExtension(
+      moduleId: _moduleId,
+      displayName: 'S046 synthetic audit package',
+      description: 'Disposable local audit fixture.',
+    );
+    await store.saveDocType(_docType());
+    final package = await store.exportLocalPackage(_moduleId);
+    await store.remove(_moduleId);
+    await store.installLocalPackage(package);
+    await store.activate(_moduleId);
+  }
+
+  Future<void> openFixtureStore({bool enforceLocalIdentity = true}) async {
+    store = await LocalExtensionStore.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: databasePath,
+      clock: () => now,
+      enforceLocalIdentity: enforceLocalIdentity,
+    );
+    audit = LocalAuditTrailService(store);
+  }
+
+  setUp(() async {
+    temporary = await Directory.systemTemp.createTemp('ventio_s046_audit_');
+    final databaseRoot = Directory(p.join(temporary.path, 'source'));
+    await databaseRoot.create();
+    databasePath = p.join(databaseRoot.path, 'ventio_extensions.sqlite3');
+    now = DateTime.utc(2026, 12, 2, 12);
+    await openFixtureStore();
+    final owner = await store.createLocalWorkspace(
+      workspaceName: 'S046 synthetic audit workspace',
+      ownerDisplayName: 'Audit Fixture Owner',
+      username: _ownerUsername,
+      password: _ownerPassword,
+    );
+    ownerUserId = owner.userId;
+    await installFixturePackage();
+  });
+
+  tearDown(() async {
+    await store.close();
+    await temporary.delete(recursive: true);
+  });
+
+  test(
+    'real record, identity, role, permission, and package mutations append durable correlated events',
+    () async {
+      final member = await store.createLocalUser(
+        username: _memberUsername,
+        displayName: 'S046 Member Label',
+        password: _passwordSentinel,
+      );
+      final role = await store.createLocalRole(name: 'S046 synthetic role');
+      await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+      await store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: 'platform.records.read',
+        effect: LocalPermissionEffect.allow,
+      );
+      await store.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: 'platform.records.update',
+        effect: LocalPermissionEffect.deny,
+      );
+      await store.removeLocalRolePermission(
+        roleId: role.roleId,
+        permission: 'platform.records.read',
+      );
+      await store.renameLocalRole(roleId: role.roleId, name: 'S046 renamed role');
+
+      final created = await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: 's046-record-opaque-01',
+        values: {'label': 'Visible label', 'private_note': _secretSentinel},
+      );
+      final updated = await store.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: created.recordId,
+        scope: _scope,
+        expectedRevision: created.revision,
+        values: {'label': 'Updated visible label'},
+      );
+
+      final packageUpdate = Map<String, dynamic>.from(
+        jsonDecode(jsonEncode(await store.exportLocalPackage(_moduleId))) as Map,
+      );
+      (packageUpdate['manifest'] as Map<String, dynamic>)['version'] = '0.2.0';
+      await store.disable(_moduleId);
+      await store.installLocalPackage(_seal(packageUpdate));
+      await store.deleteLocalRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: updated.recordId,
+        scope: _scope,
+      );
+      await store.revokeLocalRole(userId: member.userId, roleId: role.roleId);
+      await store.deleteLocalRole(roleId: role.roleId);
+      await store.setLocalUserEnabled(userId: member.userId, enabled: false);
+
+      final events = await audit.readRecent(limit: 100);
+      final chronological = events.toList()
+        ..sort((left, right) => left.sequence.compareTo(right.sequence));
+      final actions = chronological.map((event) => event.action).toList();
+
+      expect(actions, containsAll([
+        'record.create',
+        'record.update',
+        'record.delete',
+        'user.create',
+        'user.disable',
+        'role.create',
+        'role.update',
+        'role.delete',
+        'role.assign',
+        'role.revoke',
+        'permission.grant',
+        'permission.deny',
+        'permission.remove',
+        'package.install',
+        'package.activate',
+        'package.disable',
+        'package.update',
+      ]));
+      expect(chronological.map((event) => event.actorUserId),
+          everyElement(ownerUserId));
+      expect(chronological.every((event) => event.occurredAtUtc.isUtc), isTrue);
+      expect(chronological.map((event) => event.occurredAtUtc), everyElement(now));
+      expect(
+        chronological.map((event) => event.sequence).toSet(),
+        hasLength(chronological.length),
+      );
+      for (var index = 1; index < chronological.length; index++) {
+        expect(
+          chronological[index].sequence,
+          greaterThan(chronological[index - 1].sequence),
+        );
+      }
+      expect(chronological.every((event) => event.eventId.isNotEmpty), isTrue);
+      expect(
+        chronological.every((event) => event.correlationId.isNotEmpty),
+        isTrue,
+      );
+      expect(
+        chronological.map((event) => event.correlationId).toSet(),
+        isNotEmpty,
+      );
+      final reread = await audit.readRecent(limit: 100);
+      final correlationByEventId = {
+        for (final event in chronological) event.eventId: event.correlationId,
+      };
+      expect(
+        {
+          for (final event in reread) event.eventId: event.correlationId,
+        },
+        equals(correlationByEventId),
+      );
+      expect(chronological.every((event) => event.sequence > 0), isTrue);
+
+      final serialized = jsonEncode(chronological.map(_eventJson).toList());
+      expect(serialized, isNot(contains(_secretSentinel)));
+      expect(serialized, isNot(contains(_passwordSentinel)));
+      expect(serialized, isNot(contains('S046 Member Label')));
+      final recordEvents = chronological.where(
+        (event) => event.action.startsWith('record.'),
+      );
+      expect(recordEvents, hasLength(3));
+      expect(recordEvents.map((event) => event.targetKind),
+          everyElement('record'));
+      expect(recordEvents.map((event) => event.targetId),
+          everyElement(created.recordId));
+
+      await store.close();
+      await openFixtureStore();
+      await authenticateOwner();
+      final reopenedEvents = await audit.readRecent(limit: 100);
+      expect(
+        reopenedEvents.map((event) => event.eventId).toSet(),
+        containsAll(chronological.map((event) => event.eventId)),
+      );
+      expect(
+        reopenedEvents.map((event) => event.sequence).toSet(),
+        containsAll(chronological.map((event) => event.sequence)),
+      );
+    },
+  );
+
+  test(
+    'audit reads require the live owner and denied mutations record only safe metadata',
+    () async {
+      final member = await store.createLocalUser(
+        username: _memberUsername,
+        displayName: 'Audit member sentinel label',
+        password: _passwordSentinel,
+      );
+
+      final memberSession = await store.internalAuthenticateLocalUser(
+        username: _memberUsername,
+        password: _passwordSentinel,
+      );
+      expect(memberSession, isNotNull);
+      expect(memberSession!.userId, member.userId);
+      await expectLater(
+        audit.readRecent(),
+        throwsA(isA<ExtensionStoreException>()),
+      );
+      // The internal service surface used here exposes the owner read only;
+      // the production mutation writer is never called by a test fixture.
+      await expectLater(
+        store.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+          recordId: 's046-denied-record-opaque',
+          values: {
+            'label': 'Denied request label sentinel',
+            'private_note': _secretSentinel,
+          },
+        ),
+        throwsA(isA<ExtensionStoreException>()),
+      );
+
+      await authenticateOwner();
+      final events = await audit.readRecent(limit: 100);
+      final denied = events.where((event) => event.outcome == 'denied');
+      expect(denied, isNotEmpty);
+      expect(
+        denied.every((event) => event.action == 'authorization.denied'),
+        isTrue,
+      );
+      const safeReasons = {
+        'local_permission_denied',
+        'local_identity_required',
+        'local_owner_required',
+        'local_policy_unavailable',
+      };
+      expect(
+        denied.every((event) => safeReasons.contains(event.reasonCode)),
+        isTrue,
+      );
+      expect(
+        denied.map((event) => event.actorUserId),
+        contains(member.userId),
+      );
+      final serialized = jsonEncode(events.map(_eventJson).toList());
+      expect(serialized, isNot(contains(_secretSentinel)));
+      expect(serialized, isNot(contains(_passwordSentinel)));
+      expect(serialized, isNot(contains('Denied request label sentinel')));
+      expect(serialized, isNot(contains('Audit member sentinel label')));
+
+      store.signOutLocalOwner();
+      await expectLater(
+        audit.readRecent(),
+        throwsA(isA<ExtensionStoreException>()),
+      );
+      await authenticateOwner();
+    },
+  );
+
+  test(
+    'audit insert failure rolls back the protected record write and no-op creates no event',
+    () async {
+      final member = await store.createLocalUser(
+        username: _memberUsername,
+        displayName: 'No-op member',
+        password: _memberPassword,
+      );
+      final record = await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: 's046-atomic-record-opaque',
+        values: {'label': 'Before audit failure'},
+      );
+      final injector = await databaseFactoryFfiNoIsolate.openDatabase(
+        databasePath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      try {
+        await injector.execute('''
+          CREATE TRIGGER s046_abort_audit_insert
+          BEFORE INSERT ON local_audit_events
+          BEGIN
+            SELECT RAISE(ABORT, 's046-fixture-audit-insert-failure');
+          END
+        ''');
+        await expectLater(
+          store.updateRecord(
+            moduleId: _moduleId,
+            docTypeName: 'Asset',
+            recordId: record.recordId,
+            scope: _scope,
+            expectedRevision: record.revision,
+            values: {'label': 'Must roll back with audit'},
+          ),
+          throwsA(anything),
+        );
+        await injector.execute('DROP TRIGGER s046_abort_audit_insert');
+      } finally {
+        await injector.close();
+      }
+
+      final unchanged = await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: record.recordId,
+        scope: _scope,
+      );
+      expect(unchanged!.values['label'], 'Before audit failure');
+      expect(unchanged.revision, record.revision);
+      expect(
+        (await audit.readRecent(limit: 100))
+            .where((event) =>
+                event.action == 'record.update' &&
+                event.targetId == record.recordId),
+        isEmpty,
+      );
+
+      final beforeNoOp = await audit.readRecent(limit: 100);
+      await store.setLocalUserEnabled(userId: member.userId, enabled: true);
+      final afterNoOp = await audit.readRecent(limit: 100);
+      expect(afterNoOp.map((event) => event.eventId),
+          orderedEquals(beforeNoOp.map((event) => event.eventId)));
+    },
+  );
+
+  test('retention prunes events older than the frozen UTC age limit', () async {
+    await store.createLocalRole(name: 'S046 retained old role');
+    final original = await audit.readRecent(limit: 100);
+    expect(original, isNotEmpty);
+
+    now = now.add(const Duration(days: 366));
+    await authenticateOwner();
+    final recentRole = await store.createLocalRole(name: 'S046 retained new role');
+    final retained = await audit.readRecent(limit: 100);
+
+    expect(retained, isNotEmpty);
+    expect(retained.map((event) => event.action), contains('role.create'));
+    expect(retained.map((event) => event.targetId), contains(recentRole.roleId));
+    expect(
+      retained.every((event) =>
+          event.occurredAtUtc.isAfter(now.subtract(const Duration(days: 365))) ||
+          event.occurredAtUtc.isAtSameMomentAs(
+            now.subtract(const Duration(days: 365)),
+          )),
+      isTrue,
+    );
+    expect(
+      retained.map((event) => event.eventId),
+      isNot(contains(original.first.eventId)),
+    );
+  });
+
+  test(
+    'backup restore preserves audit identity and Host-pending metadata behind owner reauthentication',
+    () async {
+      await store.close();
+      await openFixtureStore(enforceLocalIdentity: false);
+      await authenticateOwner();
+      final record = await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: 's046-restore-record-opaque',
+        values: {'label': 'S020 pending record'},
+      );
+      await store.markRecordPending(
+        recordId: record.recordId,
+        scope: _scope,
+        commandId: 's020-s046-pending-marker',
+      );
+      final sourceEvents = await audit.readRecent(limit: 100);
+
+      final sourceRoot = Directory(p.join(temporary.path, 'source'));
+      final backupParent = Directory(p.join(temporary.path, 'backups'));
+      final targetRoot = Directory(p.join(temporary.path, 'target'));
+      final attachmentRoot = Directory(
+        p.join(sourceRoot.path, 'ventio_attachments'),
+      );
+      await backupParent.create();
+      await targetRoot.create();
+      final attachments = await LocalRecordAttachmentService.open(
+        records: store,
+        factory: databaseFactoryFfiNoIsolate,
+        root: attachmentRoot,
+      );
+      final backup = await LocalWorkspaceBackupService(
+        factory: databaseFactoryFfiNoIsolate,
+      ).create(
+        records: store,
+        attachments: attachments,
+        destinationParent: backupParent,
+        clock: () => now,
+      );
+      await attachments.close();
+      await store.close();
+
+      final restore = LocalWorkspaceRestoreService(
+        factory: databaseFactoryFfiNoIsolate,
+        spaceProbe: (_, __) async => true,
+      );
+      await restore.preflight(
+        backup: backup.directory,
+        supportDirectory: targetRoot,
+      );
+      await restore.restore(
+        backup: backup.directory,
+        supportDirectory: targetRoot,
+      );
+      final restoredPath = p.join(targetRoot.path, 'ventio_extensions.sqlite3');
+      store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: restoredPath,
+        clock: () => now,
+      );
+      audit = LocalAuditTrailService(store);
+      expect(await store.requiresLocalOwnerReauthentication(), isTrue);
+      await expectLater(
+        audit.readRecent(),
+        throwsA(isA<ExtensionStoreException>()),
+      );
+      await store.reconfigureRestoredLocalOwner(
+        ownerDisplayName: 'S046 Restored Owner',
+        username: 's046-restored-owner',
+        password: 'S046-restored-owner-password-2026!',
+      );
+      await store.close();
+
+      store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: restoredPath,
+        clock: () => now,
+      );
+      await store.authenticateLocalOwner(
+        username: 's046-restored-owner',
+        password: 'S046-restored-owner-password-2026!',
+      );
+      audit = LocalAuditTrailService(store);
+      expect(await store.requiresLocalOwnerReauthentication(), isFalse);
+      final restoredEvents = await audit.readRecent(limit: 100);
+      expect(
+        restoredEvents.map((event) => event.eventId).toSet(),
+        containsAll(sourceEvents.map((event) => event.eventId)),
+      );
+      expect(
+        restoredEvents.map((event) => event.sequence).toSet(),
+        containsAll(sourceEvents.map((event) => event.sequence)),
+      );
+      final pending = await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: record.recordId,
+        scope: _scope,
+      );
+      expect(pending!.pendingCommandId, 's020-s046-pending-marker');
+      expect(pending.authorityState, 'PENDING');
+    },
+  );
+}
