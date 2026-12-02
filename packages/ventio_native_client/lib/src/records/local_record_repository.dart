@@ -886,25 +886,6 @@ class LocalRecordRepository
       );
       final definition = DocTypeDefinition.fromJson(metadata);
       _schema.requireOperation(definition, 'create');
-      if (fieldPermissions != null) {
-        await _requireSuppliedFieldRights(
-          transaction,
-          definition,
-          values,
-          operation: 'create',
-          moduleId: moduleId,
-          docTypeName: docTypeName,
-        );
-        await _requireOmittedRequiredFieldRights(
-          transaction,
-          definition,
-          values,
-          operation: 'create',
-          moduleId: moduleId,
-          docTypeName: docTypeName,
-          prefix: '',
-        );
-      }
       final creationTime = _clock();
       final malformedConditionSources =
           _malformedConditionalDependencyNames(definition, values);
@@ -941,6 +922,25 @@ class LocalRecordRepository
           values: rowCandidate,
           unknownFields: unknownFields,
         );
+        if (fieldPermissions != null) {
+          await _requireSuppliedFieldRights(
+            transaction,
+            definition,
+            values,
+            operation: 'create',
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+          );
+          await _requireOmittedRequiredFieldRights(
+            transaction,
+            definition,
+            values,
+            operation: 'create',
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            prefix: '',
+          );
+        }
         await _requireReadableConditionDependencies(
           transaction,
           definition,
@@ -1031,6 +1031,25 @@ class LocalRecordRepository
         operation: 'create',
         values: storedValues,
       );
+      if (fieldPermissions != null) {
+        await _requireSuppliedFieldRights(
+          transaction,
+          definition,
+          values,
+          operation: 'create',
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+        );
+        await _requireOmittedRequiredFieldRights(
+          transaction,
+          definition,
+          values,
+          operation: 'create',
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          prefix: '',
+        );
+      }
       await _validateConditionalRequiredFields(
         transaction,
         definition,
@@ -1225,16 +1244,6 @@ class LocalRecordRepository
           'The record is at revision ${current.revision}; reload before saving.',
         );
       }
-      if (fieldPermissions != null) {
-        await _requireSuppliedFieldRights(
-          transaction,
-          definition,
-          values,
-          operation: 'update',
-          moduleId: moduleId,
-          docTypeName: docTypeName,
-        );
-      }
       if (_enforceLocalIdentity) {
         values = assignChildRowIdentities(
           definition,
@@ -1306,6 +1315,16 @@ class LocalRecordRepository
           values: rowCandidate,
           unknownFields: unknownFields,
         );
+        if (fieldPermissions != null) {
+          await _requireSuppliedFieldRights(
+            transaction,
+            definition,
+            values,
+            operation: 'update',
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+          );
+        }
         await _requireReadableConditionDependencies(
           transaction,
           definition,
@@ -1329,6 +1348,16 @@ class LocalRecordRepository
         operation: 'update',
         values: completeCandidate,
       );
+      if (fieldPermissions != null) {
+        await _requireSuppliedFieldRights(
+          transaction,
+          definition,
+          values,
+          operation: 'update',
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+        );
+      }
       await _validateConditionalRequiredFields(
         transaction,
         definition,
