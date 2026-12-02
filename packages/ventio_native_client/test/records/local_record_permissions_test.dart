@@ -10,6 +10,7 @@ import 'package:ventio_native_client/src/identity/local_identity_repository.dart
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
 import 'package:ventio_native_client/src/records/local_numbering_repository.dart';
 import 'package:ventio_native_client/src/records/local_record_deletion_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
 import 'package:ventio_native_client/src/records/local_record_permissions_repository.dart';
 import 'package:ventio_native_client/src/records/local_record_repository.dart';
 import 'package:ventio_native_client/src/records/local_relationship_repository.dart';
@@ -211,6 +212,7 @@ void main() {
   late _MemberAccess memberA;
   late _MemberAccess memberB;
   late LocalRecordPermissionsRepository ownerPolicies;
+  late LocalRecordFieldPermissionsRepository ownerFieldPolicies;
   late LocalRoleSummary memberARole;
   late LocalRoleSummary memberBRole;
   late LocalUserSummary memberAUser;
@@ -423,6 +425,33 @@ void main() {
       identity: ownerIdentity,
       schema: ownerSchema,
     );
+    ownerFieldPolicies = LocalRecordFieldPermissionsRepository(
+      transactions: transactions,
+      identity: ownerIdentity,
+      schema: ownerSchema,
+    );
+    // S042 assertions exercise row policy and operation scope. Give both
+    // fixture roles explicit field grants so the new S043 default-deny field
+    // layer does not silently change those earlier assertions.
+    for (final role in [memberARole, memberBRole]) {
+      for (final (docTypeName, fields) in [
+        ('Asset', ['name', 'ownerKey', 'amount', 'policyPayload', 'parentAsset']),
+        ('NumberedAsset', ['name', 'ownerKey', 'amount', 'documentNumber']),
+      ]) {
+        for (final fieldPath in fields) {
+          for (final operation in ['read', 'create', 'update']) {
+            await ownerFieldPolicies.setPolicy(
+              roleId: role.roleId,
+              moduleId: _moduleId,
+              docTypeName: docTypeName,
+              fieldPath: fieldPath,
+              operation: operation,
+              effect: 'ALLOW',
+            );
+          }
+        }
+      }
+    }
     memberA = _MemberAccess(transactions, memberAIdentity, clock);
     memberB = _MemberAccess(transactions, memberBIdentity, clock);
   });
@@ -1557,6 +1586,13 @@ final class _MemberAccess {
             schema: schema,
           )
         : null;
+    final fieldPermissions = enforceLocalIdentity
+        ? LocalRecordFieldPermissionsRepository(
+            transactions: transactions,
+            identity: identity,
+            schema: schema,
+          )
+        : null;
     rowPermissions = permissions;
     final numbering = LocalNumberingRepository(
       transactions: transactions,
@@ -1570,6 +1606,7 @@ final class _MemberAccess {
       identityIds: identity,
       schema: schema,
       permissions: permissions,
+      fieldPermissions: fieldPermissions,
       enforceLocalIdentity: enforceLocalIdentity,
       numbering: numbering,
       clock: clock,
