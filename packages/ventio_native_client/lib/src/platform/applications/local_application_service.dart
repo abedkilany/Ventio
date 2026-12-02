@@ -8,6 +8,7 @@ import '../../application_manager/local_application_templates.dart';
 import '../../application_manager/local_application_cloning.dart';
 
 import '../../application_manager/local_extension_store.dart';
+import '../../applications/local_application_navigation_catalog.dart';
 import '../../database/app_database.dart';
 import '../../diagnostics/local_diagnostics.dart';
 import '../../records/local_record_models.dart';
@@ -55,27 +56,21 @@ class LocalApplicationService {
 
   LocalApplicationService.forTrustedLocalPageRoute(
     LocalExtensionStore repository, {
-    required String moduleId,
-    required String docTypeName,
-    required RecordScope scope,
+    required LocalTrustedPageRouteContext pageContext,
     DiagnosticEventSource? diagnosticEventSource,
   }) : _repository = repository,
        diagnosticEventSource = diagnosticEventSource,
        databaseFactory = null,
        attachmentRoot = null,
        supportDirectory = null,
-       _trustedPageRoute = _TrustedLocalPageRoute(
-         moduleId: moduleId,
-         docTypeName: docTypeName,
-         scope: scope,
-       );
+       _trustedPageRoute = pageContext;
 
   final LocalExtensionStore _repository;
   final DiagnosticEventSource? diagnosticEventSource;
   final DatabaseFactory? databaseFactory;
   final Directory? attachmentRoot;
   final Directory? supportDirectory;
-  final _TrustedLocalPageRoute? _trustedPageRoute;
+  final LocalTrustedPageRouteContext? _trustedPageRoute;
 
   Future<LocalRecordAttachmentService> _openAttachmentService() {
     final factory = databaseFactory;
@@ -765,9 +760,10 @@ class LocalApplicationService {
     Map<String, dynamic> values = const {},
   }) {
     final route = _trustedPageRoute;
-    if (route == null) {
-      throw StateError(
-        'Shared operations require a trusted local page route context.',
+    if (route == null || !route.belongsTo(_repository)) {
+      throw const ExtensionStoreException(
+        'SHARED_OPERATION_UNAVAILABLE',
+        'The local operation is unavailable for the current workspace policy.',
       );
     }
     return _observe(
@@ -789,16 +785,4 @@ class LocalApplicationService {
       ),
     );
   }
-}
-
-class _TrustedLocalPageRoute {
-  const _TrustedLocalPageRoute({
-    required this.moduleId,
-    required this.docTypeName,
-    required this.scope,
-  });
-
-  final String moduleId;
-  final String docTypeName;
-  final RecordScope scope;
 }

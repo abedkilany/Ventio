@@ -33,6 +33,29 @@ class LocalApplicationNavigationTarget {
       '$moduleId::$docTypeName';
 }
 
+/// Unexported capability that binds a validated active navigation target to
+/// the workspace scope supplied by the trusted application shell.
+///
+/// The private constructor prevents record callers from choosing a source
+/// module, page, or scope when they create an operation service.
+class LocalTrustedPageRouteContext {
+  const LocalTrustedPageRouteContext._({
+    required LocalExtensionStore store,
+    required LocalApplicationNavigationTarget target,
+    required RecordScope scope,
+  }) : _store = store,
+       moduleId = target.moduleId,
+       docTypeName = target.docTypeName,
+       scope = scope;
+
+  final LocalExtensionStore _store;
+  final String moduleId;
+  final String docTypeName;
+  final RecordScope scope;
+
+  bool belongsTo(LocalExtensionStore store) => identical(_store, store);
+}
+
 /// Resolves the bounded package entry points against the current local store.
 /// Each read derives its results from the current session and verifies the
 /// installed package snapshot through [LocalExtensionStore.readInstalledBundle].
@@ -100,6 +123,21 @@ class LocalApplicationNavigationCatalog {
       if (entry.routeId == routeId) return entry;
     }
     return null;
+  }
+
+  /// Mints the internal page capability only after resolving the current
+  /// active navigation target from the authenticated local catalog.
+  Future<LocalTrustedPageRouteContext?> resolveTrustedPageRouteContext(
+    String routeId, {
+    required RecordScope scope,
+  }) async {
+    final target = await resolveTarget(routeId);
+    if (target == null) return null;
+    return LocalTrustedPageRouteContext._(
+      store: _store,
+      target: target,
+      scope: scope,
+    );
   }
 
   Future<void> _authorizePageNavigation() async {

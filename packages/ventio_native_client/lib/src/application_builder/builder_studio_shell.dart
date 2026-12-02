@@ -1686,12 +1686,14 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
 
   Future<void> _openLocalApplicationEntry(String routeId) async {
     try {
-      final target = await _navigationCatalog.resolveTarget(routeId);
-      if (target == null) throw _unavailableApplicationTarget();
+      final pageContext = await _navigationCatalog
+          .resolveTrustedPageRouteContext(routeId, scope: widget.scope);
+      if (pageContext == null) throw _unavailableApplicationTarget();
       await _openExtension(
-        target.moduleId,
-        initialDocTypeName: target.docTypeName,
-        routeId: target.routeId,
+        pageContext.moduleId,
+        initialDocTypeName: pageContext.docTypeName,
+        routeId: routeId,
+        trustedPageContext: pageContext,
       );
     } on Object {
       if (mounted) {
@@ -1705,6 +1707,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
     String moduleId, {
     String? initialDocTypeName,
     String? routeId,
+    LocalTrustedPageRouteContext? trustedPageContext,
   }) async {
     try {
       await widget.store.requireLocalPermission('platform.extensions.read');
@@ -1721,6 +1724,11 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
             target.docTypeName != initialDocTypeName) {
           throw _unavailableApplicationTarget();
         }
+        if (trustedPageContext == null ||
+            trustedPageContext.moduleId != target.moduleId ||
+            trustedPageContext.docTypeName != target.docTypeName) {
+          throw _unavailableApplicationTarget();
+        }
       }
       await _pageNavigator.push<void>(
         MaterialPageRoute<void>(
@@ -1728,6 +1736,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
           builder: (context) => ExtensionDetailsPage(
             store: widget.store,
             applicationService: _applications,
+            trustedPageContext: trustedPageContext,
             queue: widget.queue,
             moduleId: moduleId,
             initialDocTypeName: initialDocTypeName,

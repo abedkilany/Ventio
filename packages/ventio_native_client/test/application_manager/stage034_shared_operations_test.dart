@@ -1,11 +1,13 @@
 // Source-only S034 local operation assertions. NOT_RUN under D-005.
 import 'dart:io';
+import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/applications/local_application_navigation_catalog.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
 import 'package:ventio_native_client/src/local_data/local_store_contracts.dart';
@@ -140,7 +142,31 @@ void main() {
     await store.activate(moduleId);
   }
 
-  Future<(LocalExtensionStore, LocalApplicationService)> openMemberRoute({
+  Future<LocalApplicationService> trustedRouteService(
+    LocalExtensionStore targetStore, {
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+  }) async {
+    final context = await LocalApplicationNavigationCatalog(targetStore)
+        .resolveTrustedPageRouteContext(
+          LocalApplicationNavigationTarget.routeIdFor(moduleId, docTypeName),
+          scope: scope,
+        );
+    if (context == null) {
+      throw StateError('The fixture route was not an active navigation target.');
+    }
+    return LocalApplicationService.forTrustedLocalPageRoute(
+      targetStore,
+      pageContext: context,
+    );
+  }
+
+  Future<(
+    LocalExtensionStore,
+    LocalApplicationService,
+    Future<void> Function(),
+  )> openMemberRoute({
     required String updateEffect,
     String readPermissionEffect = 'allow',
     String rowReadEffect = 'ALLOW',
@@ -156,31 +182,41 @@ void main() {
       name: 'S034 operation role $memberNumber',
     );
     await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
+    await store.setLocalRolePermission(
+      roleId: role.roleId,
+      permission: 'platform.extensions.read',
+      effect: LocalPermissionEffect.allow,
+    );
     for (final operation in ['read', 'update']) {
       await store.setLocalRolePermission(
         roleId: role.roleId,
         permission: 'platform.records.$operation',
-        effect: operation == 'read' && readPermissionEffect == 'deny'
-            ? LocalPermissionEffect.deny
-            : LocalPermissionEffect.allow,
+        effect: LocalPermissionEffect.allow,
       );
     }
-    final adminDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
-      databasePath,
-      options: OpenDatabaseOptions(singleInstance: false),
-    );
-    final adminTransactions = LocalStoreTransactionCoordinator(
-      adminDatabase,
-      databasePath,
-    );
-    final adminIdentity = LocalIdentityRepository(
-      transactions: adminTransactions,
-      enforceIdentity: true,
-    );
-    await adminIdentity.authenticateLocalOwner(
-      username: 'workspace-owner',
-      password: _ownerPassword,
-    );
+    Future<(LocalIdentityRepository, LocalStoreTransactionCoordinator)>
+    openOwnerPolicyEditor() async {
+      final adminDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
+        databasePath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      final adminTransactions = LocalStoreTransactionCoordinator(
+        adminDatabase,
+        databasePath,
+      );
+      final adminIdentity = LocalIdentityRepository(
+        transactions: adminTransactions,
+        enforceIdentity: true,
+        clock: DateTime.now,
+      );
+      await adminIdentity.authenticateLocalOwner(
+        username: 'workspace-owner',
+        password: _ownerPassword,
+      );
+      return (adminIdentity, adminTransactions);
+    }
+
+    final (adminIdentity, adminTransactions) = await openOwnerPolicyEditor();
     final adminSchema = LocalSchemaRepository(
       transactions: adminTransactions,
       identity: adminIdentity,
@@ -240,15 +276,24 @@ void main() {
       username: username,
       password: _memberPassword,
     );
-    return (
-      memberStore,
-      LocalApplicationService.forTrustedLocalPageRoute(
+    Future<void> revokeReadPermission() async {
+      final (owner, ownerTransactions) = await openOwnerPolicyEditor();
+      await owner.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: 'platform.records.read',
+        effect: LocalPermissionEffect.deny,
+      );
+      await ownerTransactions.close();
+    }
+
+    final route = await trustedRouteService(
         memberStore,
         moduleId: _sourceModule,
         docTypeName: 'Invoice',
         scope: _scope,
-      ),
-    );
+      );
+    if (readPermissionEffect == 'deny') await revokeReadPermission();
+    return (memberStore, route, revokeReadPermission);
   }
 
   setUp(() async {
@@ -289,7 +334,7 @@ void main() {
       scope: _scope,
       values: {'name': 'Original name', 'secret': 'target-secret-sentinel'},
     );
-    sourceRoute = LocalApplicationService.forTrustedLocalPageRoute(
+    sourceRoute = await trustedRouteService(
       store,
       moduleId: _sourceModule,
       docTypeName: 'Invoice',
@@ -509,15 +554,9 @@ void main() {
           recordId: 'opaque-target-01',
         ),
       );
-      final staleSourceRoute =
-          LocalApplicationService.forTrustedLocalPageRoute(
-            store,
-            moduleId: 'com.example.s034_removed_source',
-            docTypeName: 'Invoice',
-            scope: _scope,
-          );
+      await store.disable(_sourceModule);
       await expectUnavailable(
-        staleSourceRoute.invokeSharedOperation(
+        sourceRoute.invokeSharedOperation(
           targetModuleId: _targetModule,
           targetDocTypeName: 'Asset',
           operationId: 'asset.lookup',
@@ -551,7 +590,7 @@ void main() {
   test(
     'S034-AUTH-01 verified member lookup is S042/S043 scoped and update rechecks field rights',
     () async {
-      final (memberStore, memberRoute) = await openMemberRoute(
+      final (memberStore, memberRoute, _) = await openMemberRoute(
         updateEffect: 'DENY',
       );
       try {
@@ -597,20 +636,53 @@ void main() {
   );
 
   test(
-    'S034-SCOPE-01 bound source scope cannot be widened by a lookup request',
+    'S034-AUTH-03 live S041 role permission revocation denies the same route without target data',
     () async {
-      final foreignRoute = LocalApplicationService.forTrustedLocalPageRoute(
-        store,
-        moduleId: _sourceModule,
-        docTypeName: 'Invoice',
-        scope: const RecordScope(
-          organizationId: 'other-org',
-          companyId: 'other-company',
-          branchId: 'other-branch',
-        ),
+      final (memberStore, memberRoute, revokeRead) = await openMemberRoute(
+        updateEffect: 'ALLOW',
       );
+      try {
+        final beforeRevocation = await memberRoute.invokeSharedOperation(
+          targetModuleId: _targetModule,
+          targetDocTypeName: 'Asset',
+          operationId: 'asset.lookup',
+          operationVersion: 1,
+          recordId: 'opaque-target-01',
+        );
+        expect(beforeRevocation.values, {'name': 'Original name'});
+
+        await revokeRead();
+        await expectLater(
+          memberRoute.invokeSharedOperation(
+            targetModuleId: _targetModule,
+            targetDocTypeName: 'Asset',
+            operationId: 'asset.lookup',
+            operationVersion: 1,
+            recordId: 'opaque-target-01',
+          ),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.toString(),
+              'sanitized failure',
+              allOf(
+                isNot(contains('target-secret-sentinel')),
+                isNot(contains('Original name')),
+              ),
+            ),
+          ),
+        );
+      } finally {
+        await memberStore.close();
+      }
+    },
+  );
+
+  test(
+    'S034-SCOPE-01 shared-operation request cannot select source route or scope',
+    () async {
+      final unavailableService = LocalApplicationService(store);
       await expectLater(
-        foreignRoute.invokeSharedOperation(
+        unavailableService.invokeSharedOperation(
           targetModuleId: _targetModule,
           targetDocTypeName: 'Asset',
           operationId: 'asset.lookup',
@@ -625,6 +697,16 @@ void main() {
           ),
         ),
       );
+      expect(sourceRoute, isNotNull);
+      final result = await sourceRoute.invokeSharedOperation(
+        targetModuleId: _targetModule,
+        targetDocTypeName: 'Asset',
+        operationId: 'asset.lookup',
+        operationVersion: 1,
+        recordId: 'opaque-target-01',
+      );
+      expect(result.recordId, 'opaque-target-01');
+      expect(result.values, {'name': 'Original name', 'secret': 'target-secret-sentinel'});
     },
   );
 
@@ -663,9 +745,143 @@ void main() {
   );
 
   test(
+    'S034-UPGRADE-01 incompatible, disabled, and uninstalled targets fail generically after install',
+    () async {
+      final setup = await databaseFactoryFfiNoIsolate.openDatabase(
+        databasePath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      final extensionRows = await setup.query(
+        'local_extensions',
+        where: 'module_id = ?',
+        whereArgs: [_targetModule],
+        limit: 1,
+      );
+      final original = extensionRows.single;
+      final originalState = original['state']! as String;
+      final originalInstallationState =
+          original['installation_state']! as String;
+      final originalVersion = original['version']! as String;
+      final originalBundle = original['installed_bundle_json']! as String;
+
+      Future<void> expectUnavailable(String message) async {
+        await expectLater(
+          sourceRoute.invokeSharedOperation(
+            targetModuleId: _targetModule,
+            targetDocTypeName: 'Asset',
+            operationId: 'asset.rename',
+            operationVersion: 1,
+            recordId: 'opaque-target-01',
+            expectedRevision: 1,
+            values: {'name': message},
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'code',
+                  'SHARED_OPERATION_UNAVAILABLE',
+                )
+                .having(
+                  (error) => error.message,
+                  'message',
+                  'The local operation is unavailable for the current workspace policy.',
+                ),
+          ),
+        );
+      }
+
+      Future<(String, int)> readTargetSnapshot() async {
+        final rows = await setup.query(
+          'local_records',
+          columns: const ['data_json', 'revision'],
+          where: 'record_id = ? AND module_id = ? AND doctype_name = ?',
+          whereArgs: ['opaque-target-01', _targetModule, 'Asset'],
+          limit: 1,
+        );
+        return (
+          rows.single['data_json']! as String,
+          rows.single['revision']! as int,
+        );
+      }
+
+      final before = await readTargetSnapshot();
+      final unavailableStates = <String>[
+        'INCOMPATIBLE_VERSION',
+        'DISABLED',
+        'UNINSTALLED',
+      ];
+      try {
+        for (final state in unavailableStates) {
+          // Synthetic catalog drift keeps the dependent source app active so
+          // the invocation revalidation boundary is exercised directly.
+          if (state == 'INCOMPATIBLE_VERSION') {
+            final package = jsonDecode(originalBundle) as Map<String, dynamic>;
+            final manifest = package['manifest'] as Map<String, dynamic>;
+            manifest['version'] = '2.0.0';
+            await setup.update(
+              'local_extensions',
+              {
+                'version': '2.0.0',
+                'installed_bundle_json': canonicalJson(package),
+              },
+              where: 'module_id = ?',
+              whereArgs: [_targetModule],
+            );
+          } else if (state == 'DISABLED') {
+            await setup.update(
+              'local_extensions',
+              {'state': ExtensionState.disabled.databaseValue},
+              where: 'module_id = ?',
+              whereArgs: [_targetModule],
+            );
+          } else {
+            await setup.update(
+              'local_extensions',
+              {
+                'state': ExtensionState.disabled.databaseValue,
+                'installation_state': 'UNINSTALLED',
+              },
+              where: 'module_id = ?',
+              whereArgs: [_targetModule],
+            );
+          }
+
+          await expectUnavailable('Must remain unchanged after $state');
+          expect(await readTargetSnapshot(), before);
+          await setup.update(
+            'local_extensions',
+            {
+              'state': originalState,
+              'installation_state': originalInstallationState,
+              'version': originalVersion,
+              'installed_bundle_json': originalBundle,
+            },
+            where: 'module_id = ?',
+            whereArgs: [_targetModule],
+          );
+        }
+      } finally {
+        await setup.update(
+          'local_extensions',
+          {
+            'state': originalState,
+            'installation_state': originalInstallationState,
+            'version': originalVersion,
+            'installed_bundle_json': originalBundle,
+          },
+          where: 'module_id = ?',
+          whereArgs: [_targetModule],
+        );
+        await setup.close();
+      }
+    },
+  );
+
+  test(
     'S034-AUTH-02 S041 and S042 denial do not reveal target row sentinels',
     () async {
-      final (permissionDeniedStore, permissionDeniedRoute) =
+      final (permissionDeniedStore, permissionDeniedRoute, _) =
           await openMemberRoute(
             updateEffect: 'ALLOW',
             readPermissionEffect: 'deny',
@@ -691,7 +907,7 @@ void main() {
         await permissionDeniedStore.close();
       }
 
-      final (rowDeniedStore, rowDeniedRoute) = await openMemberRoute(
+      final (rowDeniedStore, rowDeniedRoute, _) = await openMemberRoute(
         updateEffect: 'ALLOW',
         rowReadEffect: 'DENY',
       );

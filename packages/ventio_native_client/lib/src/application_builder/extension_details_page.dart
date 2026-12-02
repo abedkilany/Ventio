@@ -8,6 +8,7 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/host_extension_packages.dart';
 import '../application_manager/local_extension_store.dart';
+import '../applications/local_application_navigation_catalog.dart';
 import '../database/local_command_queue.dart';
 import '../host/host_credentials.dart';
 import '../platform/applications/local_application_service.dart';
@@ -190,6 +191,7 @@ class ExtensionDetailsPage extends StatefulWidget {
     required this.moduleId,
     required this.scope,
     this.initialDocTypeName,
+    this.trustedPageContext,
     this.hostProfile,
     this.credentialVault,
     this.hostPackageClientFactory,
@@ -204,6 +206,7 @@ class ExtensionDetailsPage extends StatefulWidget {
   final LocalApplicationService? applicationService;
   final String moduleId;
   final String? initialDocTypeName;
+  final LocalTrustedPageRouteContext? trustedPageContext;
   final RecordScope scope;
   final HostConnectionProfile? hostProfile;
   final HostCredentialVault? credentialVault;
@@ -529,11 +532,20 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     Map<String, dynamic> metadata, {
     bool previewOnly = true,
   }) async {
+    final pageContext = widget.trustedPageContext;
+    final activeRouteService = !previewOnly &&
+            widget.initialDocTypeName == metadata['name'] &&
+            pageContext != null
+        ? LocalApplicationService.forTrustedLocalPageRoute(
+            widget.store,
+            pageContext: pageContext,
+          )
+        : _applications;
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (context) => DynamicDocTypePage(
           store: widget.store,
-          applicationService: _applications,
+          applicationService: activeRouteService,
           queue: widget.queue,
           moduleId: widget.moduleId,
           metadata: metadata,
