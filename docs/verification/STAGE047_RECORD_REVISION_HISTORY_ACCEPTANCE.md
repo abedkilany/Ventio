@@ -1,6 +1,6 @@
 # Stage 047 — Record Revision History Acceptance Map
 
-**Status:** S047 implementation, eight source test definitions, and expanded `S047-PERM01` nested-field, tombstone-scope and generic-denial assertions are integrated in the current candidate. Every assertion remains **NOT_RUN under D-005**. No runtime evidence, internal pass, stage completion, or roadmap credit is claimed. **Reviewed candidate:** `3c9f4f77c11a04181cf5bc288f85181a4160e9bc` / tree `85f7039579b55de8c093e9cc53d995138a46d7f8`.
+**Status:** S047 implementation, eight source test definitions, and expanded `S047-PERM01` nested-field, tombstone-scope and generic-denial assertions are integrated in the current candidate. Every assertion remains **NOT_RUN under D-005**. No runtime evidence, internal pass, stage completion, or roadmap credit is claimed. **Reviewed candidate:** `7f13de3162c10a5c2ad2a1a5a0015df983c92cf8` / tree `22d665bb74ba0891e224d3adcc199aae3cb2ce60`.
 
 ## Current dependency dispositions
 
