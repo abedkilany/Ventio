@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T04:13:31+02:00",
+  "updated_at": "2026-12-02T04:17:19+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "4e88eae1b9c6e4b97da817746b0556f72694f9ba",
