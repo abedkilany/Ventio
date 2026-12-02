@@ -4,7 +4,7 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "VADS-WAVE-01 — S041/S042 delivered (TESTING); S043 source integrated with LOG01 decision pending; verification suspended",
-  "updated_at": "2026-12-02T05:01:49+02:00",
+  "updated_at": "2026-12-02T05:08:10+02:00",
   "active_stage": "043",
   "active_task": "S043 closure: resolve the member-denial diagnostics service boundary; no verification",
   "next_action": "Await Lead direction on the narrow LOG01 member-service boundary, then resume the next dependency-ready wave task.",
@@ -9427,8 +9427,8 @@
   },
   "owner_view": {
     "version": 1,
-    "as_of": "2026-12-02T05:01:49+02:00",
-    "report_commit": "1b6fda042d1fca4deb861f801de6dc8d07c99941",
+    "as_of": "2026-12-02T05:08:10+02:00",
+    "report_commit": "c2459ec48c4ed018724a4d8bdb860f20b3c68128",
     "wave_id": "VADS-WAVE-01",
     "stage_ids": [
       "037",
@@ -9526,10 +9526,10 @@
         "active": 0
       },
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/1b6fda042d1fca4deb861f801de6dc8d07c99941/docs/management/mission/WORKER_REPORT.md",
-        "https://github.com/abedkilany/Ventio/blob/1b6fda042d1fca4deb861f801de6dc8d07c99941/docs/management/mission/telemetry.json"
+        "https://github.com/abedkilany/Ventio/blob/c2459ec48c4ed018724a4d8bdb860f20b3c68128/docs/management/mission/WORKER_REPORT.md",
+        "https://github.com/abedkilany/Ventio/blob/c2459ec48c4ed018724a4d8bdb860f20b3c68128/docs/management/mission/telemetry.json"
       ],
-      "counted_at": "2026-12-02T05:01:49+02:00",
+      "counted_at": "2026-12-02T05:08:10+02:00",
       "known_written_cases": 33,
       "inventory_complete": false
     },
@@ -10093,12 +10093,12 @@
     "notes_ar": "المعروف عشر حالات اختبار مصدرية في ملف واحد؛ الجرد الكامل للموجة غير مكتمل، وكل النتائج لم تُشغّل وفق D-005.",
     "telemetry": {
       "version": 1,
-      "report_commit": "1b6fda042d1fca4deb861f801de6dc8d07c99941",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/1b6fda042d1fca4deb861f801de6dc8d07c99941/docs/management/mission/telemetry.json",
+      "report_commit": "c2459ec48c4ed018724a4d8bdb860f20b3c68128",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/c2459ec48c4ed018724a4d8bdb860f20b3c68128/docs/management/mission/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-01",
-        "updated_at": "2026-12-02T04:59:08+02:00",
+        "updated_at": "2026-12-02T05:06:55+02:00",
         "candidate": {
           "branch": "worker/vads-wave-01",
           "sha": "df7464320f268b024c93116e43b7825c99cb014d",
@@ -11564,7 +11564,7 @@
         },
         "result_ledger": {
           "case_results": [],
-          "coverage": "No current-candidate case-level result records. 32 known definitions (10 S041, 9 S042, 13 S043) remain NOT_RUN under D-005; inaccessible historical logs/artifacts remain unknown.",
+          "coverage": "No current-candidate case-level result records. 33 known definitions (10 S041, 9 S042, 14 S043) remain NOT_RUN under D-005; inaccessible historical logs/artifacts remain unknown.",
           "workflow_totals_last_recorded": {
             "success": 7,
             "failed": 0,
@@ -11576,18 +11576,48 @@
           }
         },
         "dashboard_publication": {
-          "main_commit": "d5629fd008fcea317debd79aa3e59ddc753fa2ec",
-          "based_on": "cd59c180b9983836ff88ec109fdfe946e38b7cec",
+          "main_commit": "4bc8b53a30232ba53806bab79b3e19d42bf7f4a4",
+          "based_on": "d5629fd008fcea317debd79aa3e59ddc753fa2ec",
           "changed_paths": [
             "tools/progress/progress-data.json"
           ],
+          "published_at": "2026-12-02T05:05:14+02:00",
           "generator_exit": null,
           "generator_scope": "not run; Owner-approved live dashboard JSON-only publication override",
           "push": "normal non-force fast-forward; fresh-fetch confirmed exact remote SHA and path",
           "pages_build_id": "1423076369",
-          "pages_status": "building",
-          "pages_updated_at": "2026-12-02T02:04:14Z"
-        }
+          "pages_status": "built",
+          "pages_updated_at": "2026-12-02T03:06:04Z"
+        },
+        "dashboard_publication_history": [
+          {
+            "main_commit": "d5629fd008fcea317debd79aa3e59ddc753fa2ec",
+            "based_on": "cd59c180b9983836ff88ec109fdfe946e38b7cec",
+            "changed_paths": [
+              "tools/progress/progress-data.json"
+            ],
+            "generator_exit": null,
+            "generator_scope": "not run; Owner-approved live dashboard JSON-only publication override",
+            "push": "normal non-force fast-forward; fresh-fetch confirmed exact remote SHA and path",
+            "pages_build_id": "1423076369",
+            "pages_status": "building",
+            "pages_updated_at": "2026-12-02T02:04:14Z"
+          },
+          {
+            "main_commit": "4bc8b53a30232ba53806bab79b3e19d42bf7f4a4",
+            "based_on": "d5629fd008fcea317debd79aa3e59ddc753fa2ec",
+            "changed_paths": [
+              "tools/progress/progress-data.json"
+            ],
+            "published_at": "2026-12-02T05:05:14+02:00",
+            "generator_exit": null,
+            "generator_scope": "not run; Owner-approved live dashboard JSON-only publication override",
+            "push": "normal non-force fast-forward; fresh-fetch confirmed exact remote SHA and path",
+            "pages_build_id": "1423076369",
+            "pages_status": "built",
+            "pages_updated_at": "2026-12-02T03:06:04Z"
+          }
+        ]
       }
     }
   }
