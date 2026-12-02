@@ -68,6 +68,7 @@ void main() {
   late LocalRecordRepository records;
   late LocalRecordDeletionRepository recordDeletion;
   late ExtensionBundle operationBundle;
+  late LocalNumberingRepository numbering;
   late LocalRelationshipRepository relationships;
   late LocalRoleSummary operatorRole;
   late LocalRoleSummary denyRole;
@@ -184,7 +185,7 @@ void main() {
       transactions: transactions,
       identity: memberIdentity,
     );
-    final numbering = LocalNumberingRepository(
+    numbering = LocalNumberingRepository(
       transactions: transactions,
       identity: memberIdentity,
       schema: schema,
@@ -598,8 +599,91 @@ void main() {
         whereArgs: [_moduleId],
         limit: 1,
       );
-        expect(afterGrantedEdit.single['display_name'], 'Edited through catalog');
-        expect(afterGrantedEdit.single['version'], '0.2.0');    },
+      expect(afterGrantedEdit.single['display_name'], 'Edited through catalog');
+      expect(afterGrantedEdit.single['version'], '0.2.0');
+    },
+  );
+
+  test(
+    'relationship and numbering variants deny missing grants before writes',
+    () async {
+      await expectLater(
+        relationships.listLocalRelationships(
+          moduleId: _moduleId,
+          sourceDocType: 'Asset',
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        )),
+      );
+      await expectLater(
+        relationships.addRelationshipLink(
+          moduleId: _moduleId,
+          sourceDocType: 'Asset',
+          relationshipId: 'related-assets',
+          sourceRecordId: 'record-one',
+          targetRecordId: 'record-two',
+          scope: _scope,
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        )),
+      );
+      await expectLater(
+        relationships.removeRelationshipLink(
+          moduleId: _moduleId,
+          sourceDocType: 'Asset',
+          relationshipId: 'related-assets',
+          sourceRecordId: 'record-one',
+          targetRecordId: 'record-two',
+          scope: _scope,
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        )),
+      );
+      await expectLater(
+        numbering.resetDocumentNumberSequence(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        )),
+      );
+      await expectLater(
+        numbering.previewDocumentNumber(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        )),
+      );
+      expect(
+        await database.rawQuery(
+          'SELECT COUNT(*) AS row_count FROM local_relationship_links',
+        ),
+        everyElement(containsPair('row_count', 0)),
+      );
+      expect(
+        await database.rawQuery(
+          'SELECT COUNT(*) AS row_count FROM local_numbering_counters',
+        ),
+        everyElement(containsPair('row_count', 0)),
+      );
+    },
   );
 
   test('records delete direct store call denies anonymous actor without mutation', () async {
