@@ -13,6 +13,7 @@ import '../../diagnostics/local_diagnostics.dart';
 import '../attachments/local_record_attachment_service.dart';
 import '../backup/local_workspace_backup_service.dart';
 import '../backup/local_workspace_restore_service.dart';
+import '../../records/local_record_condition.dart';
 import 'local_sample_report_service.dart';
 
 class LocalApplicationRemovalPreview {
@@ -541,6 +542,7 @@ class LocalApplicationService {
     int offset = 0,
     int limit = 200,
     Set<String>? readableFields,
+    LocalRecordCondition? condition,
   }) => _observe(
     LocalDiagnosticOperation.recordRead,
     () => _repository.listLocalRecordPage(
@@ -555,6 +557,7 @@ class LocalApplicationService {
       offset: offset,
       limit: limit,
       readableFields: readableFields,
+      condition: condition,
     ),
   );
 

@@ -23,6 +23,7 @@ import '../schema/schema_models.dart';
 import '../schema/local_schema_repository.dart';
 import '../schema/local_schema_operations_repository.dart';
 import '../records/local_record_models.dart';
+import '../records/local_record_condition.dart';
 import '../records/local_record_repository.dart';
 import '../records/local_numbering_repository.dart';
 import '../records/local_record_deletion_repository.dart';
@@ -4629,6 +4630,7 @@ extension LocalExtensionStoreInternalRecordPaging on LocalExtensionStore {
     required int offset,
     int limit = 200,
     Set<String>? readableFields,
+    LocalRecordCondition? condition,
   }) => _recordOperations.listRecords(
     moduleId: moduleId,
     docTypeName: docTypeName,
@@ -4641,6 +4643,7 @@ extension LocalExtensionStoreInternalRecordPaging on LocalExtensionStore {
     offset: offset,
     limit: limit,
     readableFields: readableFields,
+    condition: condition,
   );
 }
 
