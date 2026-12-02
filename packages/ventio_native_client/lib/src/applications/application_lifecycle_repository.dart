@@ -99,6 +99,10 @@ class LocalApplicationLifecycleRepository {
         transaction,
         extension.dependencies,
       );
+      await _catalog.validateQualifiedReferenceTargets(
+        transaction,
+        moduleId,
+      );
       final definitions = await transaction.query(
         localDocTypesTableName,
         columns: const ['metadata_json'],
@@ -548,6 +552,7 @@ class LocalApplicationLifecycleRepository {
         if (definition.allFields.any(
           (field) =>
               field.type == 'reference' &&
+              field.referenceModuleId == null &&
               !knownNames.contains(field.referenceTo),
         )) {
           throw ExtensionStoreException(

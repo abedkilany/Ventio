@@ -165,7 +165,7 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
           ..add(definition.name);
     _relationships.validateRelationshipDeclarations(input, knownNames);
     for (final field in definition.allFields.where(
-      (item) => item.type == 'reference',
+      (item) => item.type == 'reference' && item.referenceModuleId == null,
     )) {
       if (!knownNames.contains(field.referenceTo)) {
         throw ExtensionStoreException(

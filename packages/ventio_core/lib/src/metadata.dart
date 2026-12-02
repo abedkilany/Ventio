@@ -41,6 +41,7 @@ class FieldDefinition {
   final Map<String, String> enumLabels;
   final Map<String, String> enumLabelKeys;
   final String? referenceTo;
+  final String? referenceModuleId;
   final ChildDocTypeDefinition? childDocType;
   final FieldCalculationDefinition? calculation;
 
@@ -68,6 +69,7 @@ class FieldDefinition {
     this.enumLabels = const {},
     this.enumLabelKeys = const {},
     required this.referenceTo,
+    this.referenceModuleId,
     this.childDocType,
     this.calculation,
   }) : _compiledPattern = compiledPattern;
@@ -253,6 +255,7 @@ class FieldDefinition {
     final enumLabels = <String, String>{};
     final enumLabelKeys = <String, String>{};
     final referenceTo = optionalString(json, 'referenceTo');
+    final referenceModuleId = optionalString(json, 'referenceModuleId');
     if (type == 'enum') {
       if (options.isEmpty)
         throw const ContractError('INVALID_FIELD', 'Enum needs options');
@@ -286,6 +289,26 @@ class FieldDefinition {
       throw const ContractError(
         'INVALID_FIELD',
         'Reference requires referenceTo',
+      );
+    }
+    if (referenceModuleId != null &&
+        (type != 'reference' ||
+            childField ||
+            !isValidModuleId(referenceModuleId) ||
+            isReservedModuleId(referenceModuleId) ||
+            referenceModuleId.length > 128)) {
+      throw const ContractError(
+        'INVALID_FIELD',
+        'A reference module is valid only on a top-level scalar reference field.',
+      );
+    }
+    if (type == 'reference' &&
+        (referenceTo == null ||
+            !_docTypeIdentifier.hasMatch(referenceTo) ||
+            referenceTo.length > 80)) {
+      throw const ContractError(
+        'INVALID_FIELD',
+        'Reference target DocType is invalid.',
       );
     }
     final labelKey = requireString(json, 'labelKey');
@@ -368,6 +391,7 @@ class FieldDefinition {
       enumLabels: Map.unmodifiable(enumLabels),
       enumLabelKeys: Map.unmodifiable(enumLabelKeys),
       referenceTo: referenceTo,
+      referenceModuleId: referenceModuleId,
       childDocType: childDocType,
       calculation: calculation,
     );
@@ -897,11 +921,77 @@ class DocTypeReferenceValue {
     required this.fieldPath,
     required this.targetDocType,
     required this.recordId,
+    this.targetModuleId,
   });
 
   final String fieldPath;
   final String targetDocType;
   final String recordId;
+  final String? targetModuleId;
+}
+
+/// A target-owned, declarative local operation contract. This is separate
+/// from [BusinessOperationDefinition], which remains Host-authoritative.
+class SharedOperationDefinition {
+  const SharedOperationDefinition({
+    required this.id,
+    required this.version,
+    required this.kind,
+    required this.fields,
+  });
+
+  static final _idPattern =
+      RegExp(r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$');
+
+  final String id;
+  final int version;
+  final String kind;
+  final List<String> fields;
+
+  factory SharedOperationDefinition.fromJson(Map<String, dynamic> json) {
+    final kind = requireString(json, 'kind');
+    final keys = kind == 'record.lookup'
+        ? const {'id', 'version', 'kind'}
+        : kind == 'record.updateFields'
+        ? const {'id', 'version', 'kind', 'fields'}
+        : const <String>{};
+    final id = requireString(json, 'id');
+    final version = requireInt(json, 'version', min: 1);
+    if (keys.isEmpty ||
+        json.keys.toSet().difference(keys).isNotEmpty ||
+        keys.difference(json.keys.toSet()).isNotEmpty ||
+        !_idPattern.hasMatch(id) ||
+        id.length > 128 ||
+        version > 255) {
+      throw const ContractError(
+        'INVALID_SHARED_OPERATION',
+        'Shared operation metadata is invalid.',
+      );
+    }
+    final fields = kind == 'record.lookup'
+        ? const <String>[]
+        : strings(requireList(json, 'fields'), 'sharedOperations.fields');
+    if (kind == 'record.updateFields' &&
+        (fields.isEmpty || fields.length > 32)) {
+      throw const ContractError(
+        'INVALID_SHARED_OPERATION',
+        'Shared operation metadata is invalid.',
+      );
+    }
+    return SharedOperationDefinition(
+      id: id,
+      version: version,
+      kind: kind,
+      fields: List.unmodifiable(fields),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'version': version,
+    'kind': kind,
+    if (kind == 'record.updateFields') 'fields': fields,
+  };
 }
 
 final RegExp _messageKey = RegExp(r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$');
@@ -1600,6 +1690,7 @@ class DocTypeDefinition {
   final List<DocTypeMigration> migrations;
   final DocumentNamingSeries? namingSeries;
   final List<BusinessOperationDefinition> businessOperations;
+  final List<SharedOperationDefinition> sharedOperations;
   final List<CrossFieldValidationRule> crossFieldValidations;
   final List<UniqueConstraintDefinition> uniqueConstraints;
   final HierarchyDefinition? hierarchy;
@@ -1626,6 +1717,7 @@ class DocTypeDefinition {
     this.migrations = const [],
     this.namingSeries,
     this.businessOperations = const [],
+    this.sharedOperations = const [],
     this.crossFieldValidations = const [],
     this.uniqueConstraints = const [],
     this.hierarchy,
@@ -1670,6 +1762,15 @@ class DocTypeDefinition {
           'The hierarchy parent field must be one optional self-reference in the same DocType.',
         );
       }
+    }
+    if (fields.any(
+      (field) => field.referenceModuleId != null &&
+          field.referenceModuleId == moduleId,
+    )) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'A qualified reference must target a different module.',
+      );
     }
     final rawCrossFieldRules = json['crossFieldValidations'];
     if (json.containsKey('crossFieldValidations') &&
@@ -1798,6 +1899,48 @@ class DocTypeDefinition {
         'INVALID_OPERATION',
         'Number allocation effects must target the declared naming series field.',
       );
+    }
+    final sharedOperations = json['sharedOperations'] == null
+        ? const <SharedOperationDefinition>[]
+        : requireList(json, 'sharedOperations')
+            .map(
+              (operation) => SharedOperationDefinition.fromJson(
+                requireMap(operation, 'sharedOperations[]'),
+              ),
+            )
+            .toList(growable: false);
+    if (sharedOperations.length > 32 ||
+        sharedOperations.map((item) => item.id).toSet().length !=
+            sharedOperations.length) {
+      throw const ContractError(
+        'INVALID_SHARED_OPERATION',
+        'Shared operation IDs must be unique and at most 32 may be declared.',
+      );
+    }
+    for (final operation in sharedOperations) {
+      if (operation.kind != 'record.updateFields') continue;
+      for (final name in operation.fields) {
+        final field = fieldsByName[name];
+        if (field == null ||
+            field.readOnly ||
+            field.calculation != null ||
+            field.childDocType != null ||
+            !const {
+              'text',
+              'long_text',
+              'integer',
+              'decimal',
+              'boolean',
+              'date',
+              'datetime',
+              'enum',
+            }.contains(field.type)) {
+          throw const ContractError(
+            'INVALID_SHARED_OPERATION',
+            'Shared update fields must be declared writable stored scalars.',
+          );
+        }
+      }
     }
     final rawMigrations = json['migrations'];
     final migrations = rawMigrations == null
@@ -2035,6 +2178,7 @@ class DocTypeDefinition {
       migrations: List.unmodifiable(migrations),
       namingSeries: namingSeries,
       businessOperations: List.unmodifiable(businessOperations),
+      sharedOperations: List.unmodifiable(sharedOperations),
       crossFieldValidations: List.unmodifiable(crossFieldValidations),
       uniqueConstraints: List.unmodifiable(uniqueConstraints),
       hierarchy: hierarchy,
@@ -2501,6 +2645,7 @@ class DocTypeDefinition {
           fieldPath: field.name,
           targetDocType: field.referenceTo!,
           recordId: value,
+          targetModuleId: field.referenceModuleId,
         );
       }
       final child = field.childDocType;

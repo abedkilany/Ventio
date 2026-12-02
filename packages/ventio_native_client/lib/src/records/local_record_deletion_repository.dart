@@ -245,7 +245,9 @@ class LocalRecordDeletionRepository {
       );
       if (!definition.allFields.any(
         (field) =>
-            field.type == 'reference' && field.referenceTo == docTypeName,
+            field.type == 'reference' &&
+            field.referenceModuleId == null &&
+            field.referenceTo == docTypeName,
       )) {
         continue;
       }

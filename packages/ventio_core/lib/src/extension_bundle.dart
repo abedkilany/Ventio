@@ -151,6 +151,7 @@ class ExtensionBundle {
             'fields',
             'naming',
             'businessOperations',
+            'sharedOperations',
             'crossFieldValidations',
             'uniqueConstraints',
             'relationships',
@@ -210,6 +211,7 @@ class ExtensionBundle {
               'enumValues',
               'enumLabels',
               'referenceTo',
+              'referenceModuleId',
               'description',
               'descriptionKey',
               'readPermission',
@@ -441,6 +443,7 @@ class ExtensionBundle {
     for (final type in docTypes) {
       for (final field in type.allFields) {
         if (field.type == 'reference' &&
+            field.referenceModuleId == null &&
             !doctypeNames.contains(field.referenceTo)) {
           throw ContractError(
             'UNKNOWN_RELATION_TARGET',
@@ -607,7 +610,8 @@ class ExtensionBundle {
       final minimum = entry.value as String;
       if (!_moduleId.hasMatch(id) ||
           id.length > 128 ||
-          id == manifest.moduleId) {
+          id == manifest.moduleId ||
+          isReservedModuleId(id)) {
         throw const ContractError(
           'INVALID_DEPENDENCY',
           'Invalid dependency ID.',
@@ -628,6 +632,20 @@ class ExtensionBundle {
         'INVALID_DEPENDENCY',
         'Every dependency needs one minimum compatible version.',
       );
+    }
+    for (final type in docTypes) {
+      for (final field in type.fields) {
+        final targetModule = field.referenceModuleId;
+        if (targetModule == null) continue;
+        if (targetModule == manifest.moduleId ||
+            isReservedModuleId(targetModule) ||
+            !dependencyVersions.containsKey(targetModule)) {
+          throw const ContractError(
+            'INVALID_DEPENDENCY',
+            'A qualified reference must target a declared compatible dependency.',
+          );
+        }
+      }
     }
 
     final rawCatalog = requireMap(source['englishCatalog'], 'englishCatalog');

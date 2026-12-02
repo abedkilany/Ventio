@@ -51,13 +51,31 @@ class LocalApplicationService {
     this.databaseFactory,
     this.attachmentRoot,
     this.supportDirectory,
-  });
+  }) : _trustedPageRoute = null;
+
+  LocalApplicationService.forTrustedLocalPageRoute(
+    LocalExtensionStore repository, {
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    DiagnosticEventSource? diagnosticEventSource,
+  }) : _repository = repository,
+       diagnosticEventSource = diagnosticEventSource,
+       databaseFactory = null,
+       attachmentRoot = null,
+       supportDirectory = null,
+       _trustedPageRoute = _TrustedLocalPageRoute(
+         moduleId: moduleId,
+         docTypeName: docTypeName,
+         scope: scope,
+       );
 
   final LocalExtensionStore _repository;
   final DiagnosticEventSource? diagnosticEventSource;
   final DatabaseFactory? databaseFactory;
   final Directory? attachmentRoot;
   final Directory? supportDirectory;
+  final _TrustedLocalPageRoute? _trustedPageRoute;
 
   Future<LocalRecordAttachmentService> _openAttachmentService() {
     final factory = databaseFactory;
@@ -733,4 +751,54 @@ class LocalApplicationService {
       scope: scope,
     ),
   );
+
+  /// Invokes a target-owned operation using only the source page context
+  /// captured when this internal service was composed. Scope and identity
+  /// cannot be selected by an individual invocation.
+  Future<LocalSharedOperationResult> invokeSharedOperation({
+    required String targetModuleId,
+    required String targetDocTypeName,
+    required String operationId,
+    required int operationVersion,
+    required String recordId,
+    int? expectedRevision,
+    Map<String, dynamic> values = const {},
+  }) {
+    final route = _trustedPageRoute;
+    if (route == null) {
+      throw StateError(
+        'Shared operations require a trusted local page route context.',
+      );
+    }
+    return _observe(
+      expectedRevision == null
+          ? LocalDiagnosticOperation.recordRead
+          : LocalDiagnosticOperation.recordWrite,
+      () => invokeLocalSharedOperationForTrustedPage(
+        store: _repository,
+        sourceModuleId: route.moduleId,
+        sourceDocTypeName: route.docTypeName,
+        targetModuleId: targetModuleId,
+        targetDocTypeName: targetDocTypeName,
+        operationId: operationId,
+        operationVersion: operationVersion,
+        recordId: recordId,
+        scope: route.scope,
+        expectedRevision: expectedRevision,
+        values: Map<String, dynamic>.unmodifiable(values),
+      ),
+    );
+  }
+}
+
+class _TrustedLocalPageRoute {
+  const _TrustedLocalPageRoute({
+    required this.moduleId,
+    required this.docTypeName,
+    required this.scope,
+  });
+
+  final String moduleId;
+  final String docTypeName;
+  final RecordScope scope;
 }

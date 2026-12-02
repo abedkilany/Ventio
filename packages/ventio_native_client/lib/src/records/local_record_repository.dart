@@ -37,6 +37,7 @@ class LocalRecordRepository
     required this._clock,
     this.auditEvents,
     this.revisionHistory,
+    this.sharedOperationPolicy,
   });
 
   final LocalStoreTransactionBoundary _transactions;
@@ -53,6 +54,7 @@ class LocalRecordRepository
   final DateTime Function() _clock;
   final LocalAuditEventPort? auditEvents;
   final LocalRecordRevisionHistoryPort? revisionHistory;
+  final LocalSharedOperationPolicyPort? sharedOperationPolicy;
   final bool _enforceLocalIdentity;
 
   Future<T> _captureAuthorizationDenial<T>(
@@ -1516,6 +1518,323 @@ class LocalRecordRepository
   }
 
   @override
+  Future<LocalSharedOperationResult> invokeSharedOperation({
+    required String sourceModuleId,
+    required String sourceDocTypeName,
+    required String targetModuleId,
+    required String targetDocTypeName,
+    required String operationId,
+    required int operationVersion,
+    required String recordId,
+    required RecordScope scope,
+    int? expectedRevision,
+    Map<String, dynamic> values = const {},
+  }) async {
+    _transactions.ensureOpen();
+    scope.validate();
+    if (!_enforceLocalIdentity) throw _sharedOperationUnavailable();
+    final isUpdate = expectedRevision != null;
+    final requestedKind = isUpdate ? 'record.updateFields' : 'record.lookup';
+    if (recordId.trim().isEmpty ||
+        recordId.length > 128 ||
+        operationId.trim().isEmpty ||
+        operationId.length > 128 ||
+        operationVersion < 1 ||
+        operationVersion > 255 ||
+        (isUpdate && (expectedRevision! < 1 || values.isEmpty)) ||
+        (!isUpdate && values.isNotEmpty)) {
+      throw _sharedOperationUnavailable();
+    }
+    final permission = isUpdate
+        ? 'platform.records.update'
+        : 'platform.records.read';
+    final correlationId = _identityIds.newLocalIdentityId();
+    await _captureAuthorizationDenial(
+      () => _identity.requireLocalPermission(permission),
+      correlationId: correlationId,
+      targetId: recordId,
+    );
+    Future<LocalSharedOperationResult> execute(
+      DatabaseExecutor transaction,
+    ) async {
+        await _identity.requireLocalPermissionWithin(transaction, permission);
+        final policy = sharedOperationPolicy;
+        if (policy == null) throw _sharedOperationUnavailable();
+        final packageDefinition = await policy.requireSharedOperation(
+          executor: transaction,
+          sourceModuleId: sourceModuleId,
+          sourceDocTypeName: sourceDocTypeName,
+          targetModuleId: targetModuleId,
+          targetDocTypeName: targetDocTypeName,
+          operationId: operationId,
+          operationVersion: operationVersion,
+          operationKind: requestedKind,
+        );
+        late final DocTypeDefinition definition;
+        try {
+          definition = DocTypeDefinition.fromJson(
+            await _schema.loadActiveDocType(
+              transaction,
+              targetModuleId,
+              targetDocTypeName,
+            ),
+          );
+        } on Object {
+          throw _sharedOperationUnavailable();
+        }
+        if (canonicalJson(
+              definition.sharedOperations.map((item) => item.toJson()).toList(),
+            ) !=
+            canonicalJson(
+              packageDefinition.sharedOperations
+                  .map((item) => item.toJson())
+                  .toList(),
+            )) {
+          throw _sharedOperationUnavailable();
+        }
+        try {
+          _schema.requireOperation(definition, isUpdate ? 'update' : 'read');
+        } on Object {
+          throw _sharedOperationUnavailable();
+        }
+        final operation = definition.sharedOperations.firstWhere(
+          (item) =>
+              item.id == operationId &&
+              item.version == operationVersion &&
+              item.kind == requestedKind,
+        );
+        if (isUpdate) {
+          final allowed = operation.fields.toSet();
+          if (values.length > 32 ||
+              values.keys.any((field) => !allowed.contains(field))) {
+            throw _sharedOperationUnavailable();
+          }
+          try {
+            if (utf8.encode(canonicalJson(values)).length > 64 * 1024) {
+              throw _sharedOperationUnavailable();
+            }
+          } on ExtensionStoreException {
+            rethrow;
+          } on Object {
+            throw _sharedOperationUnavailable();
+          }
+        }
+        final rows = await transaction.query(
+          _recordsTable,
+          where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+            AND organization_id = ? AND company_id = ?
+            AND branch_id = ? AND is_deleted = 0
+            ${_enforceLocalIdentity ? "AND authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL" : ''}''',
+          whereArgs: [
+            recordId,
+            targetModuleId,
+            targetDocTypeName,
+            scope.organizationId,
+            scope.companyId,
+            scope.branchId,
+          ],
+          limit: 1,
+        );
+        if (rows.isEmpty) throw _sharedOperationUnavailable();
+        final current = decodeRecordRow(rows.single);
+        await _requireRowAccess(
+          transaction,
+          moduleId: targetModuleId,
+          docTypeName: targetDocTypeName,
+          operation: isUpdate ? 'update' : 'read',
+          values: current.values,
+        );
+        if (isUpdate) _validateSharedPayload(definition, values);
+        if (!isUpdate) {
+          final projected = await _projectRecord(
+            transaction,
+            current,
+            definition,
+          );
+          return LocalSharedOperationResult(
+            recordId: projected.recordId,
+            revision: projected.revision,
+            values: Map.unmodifiable(projected.values),
+          );
+        }
+        if (transaction is! Transaction) {
+          throw _sharedOperationUnavailable();
+        }
+        final writeTransaction = transaction;
+        if (current.pendingCommandId != null ||
+            current.documentStatus != 0 ||
+            (current.authorityState == 'CONFLICT' &&
+                (current.conflictValues == null ||
+                    current.conflictRevision == null ||
+                    current.conflictRevision != current.hostRevision))) {
+          throw _sharedOperationUnavailable();
+        }
+        if (current.revision != expectedRevision) {
+          throw const ExtensionStoreException(
+            'REVISION_CONFLICT',
+            'The target record changed; reload before applying the operation.',
+          );
+        }
+        final priorValues = Map<String, dynamic>.of(current.values);
+        final merged = fieldPermissions == null
+            ? (Map<String, dynamic>.of(priorValues)..addAll(values))
+            : await _mergeFieldPolicyPatch(
+                writeTransaction,
+                definition,
+                priorValues,
+                values,
+                moduleId: targetModuleId,
+                docTypeName: targetDocTypeName,
+                prefix: '',
+              );
+        late final Map<String, dynamic> candidate;
+        try {
+          candidate = definition.calculateValues(
+            merged,
+            applyDefaults: false,
+          );
+        } on Object {
+          throw _sharedOperationUnavailable();
+        }
+        await _requireRowAccess(
+          writeTransaction,
+          moduleId: targetModuleId,
+          docTypeName: targetDocTypeName,
+          operation: 'update',
+          values: candidate,
+        );
+        if (fieldPermissions != null) {
+          await _requireSuppliedFieldRights(
+            writeTransaction,
+            definition,
+            values,
+            operation: 'update',
+            moduleId: targetModuleId,
+            docTypeName: targetDocTypeName,
+          );
+        }
+        try {
+          await _validateConditionalRequiredFields(
+            writeTransaction,
+            definition,
+            candidate,
+            moduleId: targetModuleId,
+            docTypeName: targetDocTypeName,
+          );
+        } on ExtensionStoreException catch (error) {
+          if (error.code == 'LOCAL_FIELD_PERMISSION_DENIED') rethrow;
+          throw _sharedOperationUnavailable();
+        }
+        _validateSharedPayload(definition, candidate);
+        await validateReferences(
+          writeTransaction,
+          definition,
+          values,
+          scope,
+        );
+        try {
+          await _validateUniqueConstraints(
+            writeTransaction,
+            definition,
+            candidate,
+            scope,
+            excludingRecordId: recordId,
+          );
+        } on ExtensionStoreException {
+          throw _sharedOperationUnavailable();
+        }
+        if (canonicalJson(current.values) == canonicalJson(candidate)) {
+          return LocalSharedOperationResult(
+            recordId: current.recordId,
+            revision: current.revision,
+          );
+        }
+        final nextRevision = current.revision + 1;
+        final now = _clock().toUtc().toIso8601String();
+        final changed = await writeTransaction.update(
+          _recordsTable,
+          {
+            'data_json': canonicalJson(candidate),
+            'schema_version': definition.schemaVersion,
+            'revision': nextRevision,
+            'pending_command_id': null,
+            'authority_state': 'LOCAL_ONLY',
+            'conflict_revision': null,
+            'conflict_data_json': null,
+            'updated_at_utc': now,
+          },
+          where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+            AND organization_id = ? AND company_id = ? AND branch_id = ?
+            AND revision = ? AND is_deleted = 0''',
+          whereArgs: [
+            recordId,
+            targetModuleId,
+            targetDocTypeName,
+            scope.organizationId,
+            scope.companyId,
+            scope.branchId,
+            expectedRevision,
+          ],
+        );
+        if (changed != 1) {
+          throw const ExtensionStoreException(
+            'REVISION_CONFLICT',
+            'The target record changed while the operation was being applied.',
+          );
+        }
+        await auditEvents?.appendSuccess(
+          writeTransaction,
+          action: 'record.update',
+          targetKind: 'record',
+          targetId: recordId,
+          correlationId: correlationId,
+        );
+        await revisionHistory?.appendRevision(
+          writeTransaction,
+          moduleId: targetModuleId,
+          docTypeName: targetDocTypeName,
+          recordId: recordId,
+          reason: 'record.update',
+          previousRevision: current.revision,
+          currentRevision: nextRevision,
+          beforeValues: current.values,
+          afterValues: candidate,
+          definition: definition,
+          revisionId: _identityIds.newLocalIdentityId(),
+          occurredAtUtc: DateTime.parse(now).toUtc(),
+        );
+        return LocalSharedOperationResult(
+          recordId: current.recordId,
+          revision: nextRevision,
+        );
+    };
+    return _captureAuthorizationDenial(
+      () => isUpdate
+          ? _transactions.runRetryingWrite(execute)
+          : _transactions.runReadTransaction(execute),
+      correlationId: correlationId,
+      targetId: recordId,
+    );
+  }
+
+  ExtensionStoreException _sharedOperationUnavailable() =>
+      const ExtensionStoreException(
+        'SHARED_OPERATION_UNAVAILABLE',
+        'The local operation is unavailable for the current workspace policy.',
+      );
+
+  void _validateSharedPayload(
+    DocTypeDefinition definition,
+    Map<String, dynamic> values,
+  ) {
+    try {
+      _schema.validatePayload(definition, values, partial: true);
+    } on Object {
+      throw _sharedOperationUnavailable();
+    }
+  }
+
+  @override
   Future<void> validateReferences(
     DatabaseExecutor transaction,
     DocTypeDefinition definition,
@@ -1523,14 +1842,31 @@ class LocalRecordRepository
     RecordScope scope,
   ) async {
     for (final reference in definition.referencesIn(values)) {
+      final targetModuleId = reference.targetModuleId ?? definition.moduleId;
+      if (reference.targetModuleId != null) {
+        await _identity.requireLocalPermissionWithin(
+          transaction,
+          'platform.records.read',
+        );
+        final policy = sharedOperationPolicy;
+        if (policy == null) throw _sharedOperationUnavailable();
+        await policy.resolveQualifiedReferenceTarget(
+          executor: transaction,
+          sourceModuleId: definition.moduleId,
+          sourceDocTypeName: definition.name,
+          targetModuleId: targetModuleId,
+          targetDocTypeName: reference.targetDocType,
+        );
+      }
       final targets = await transaction.query(
         _recordsTable,
         where: '''record_id = ? AND module_id = ? AND doctype_name = ?
           AND organization_id = ? AND company_id = ? AND branch_id = ?
-          AND is_deleted = 0''',
+          AND is_deleted = 0
+          ${_enforceLocalIdentity ? "AND authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL" : ''}''',
         whereArgs: [
           reference.recordId,
-          definition.moduleId,
+          targetModuleId,
           reference.targetDocType,
           scope.organizationId,
           scope.companyId,
@@ -1539,6 +1875,9 @@ class LocalRecordRepository
         limit: 1,
       );
       if (targets.isEmpty) {
+        if (reference.targetModuleId != null) {
+          throw _sharedOperationUnavailable();
+        }
         throw ExtensionStoreException(
           'INVALID_REFERENCE',
           '${reference.fieldPath} must reference a record of ${reference.targetDocType} in the same organization, company and branch.',
@@ -1547,13 +1886,16 @@ class LocalRecordRepository
       try {
         await _requireRowAccess(
           transaction,
-          moduleId: definition.moduleId,
+          moduleId: targetModuleId,
           docTypeName: reference.targetDocType,
           operation: 'read',
           values: decodeRecordRow(targets.single).values,
         );
       } on ExtensionStoreException catch (error) {
         if (error.code == 'LOCAL_RECORD_PERMISSION_DENIED') {
+          if (reference.targetModuleId != null) {
+            throw _sharedOperationUnavailable();
+          }
           throw ExtensionStoreException(
             'INVALID_REFERENCE',
             '${reference.fieldPath} must reference an available record of ${reference.targetDocType}.',

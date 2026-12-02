@@ -313,6 +313,7 @@ class LocalExtensionStore implements
       clock: clock,
       auditEvents: _auditEvents,
       revisionHistory: _recordRevisionHistory,
+      sharedOperationPolicy: _catalog,
     );
     _recordData = recordRepository;
     _recordOperations = recordRepository;
@@ -4674,6 +4675,34 @@ extension LocalExtensionStoreInternalRecordPaging on LocalExtensionStore {
     condition: condition,
   );
 }
+
+/// Private package-internal bridge used only by LocalApplicationService.
+/// The package barrel hides this function; application callers cannot select
+/// the source route or invoke record operations through LocalExtensionStore.
+Future<LocalSharedOperationResult> invokeLocalSharedOperationForTrustedPage({
+  required LocalExtensionStore store,
+  required String sourceModuleId,
+  required String sourceDocTypeName,
+  required String targetModuleId,
+  required String targetDocTypeName,
+  required String operationId,
+  required int operationVersion,
+  required String recordId,
+  required RecordScope scope,
+  int? expectedRevision,
+  Map<String, dynamic> values = const {},
+}) => store._recordOperations.invokeSharedOperation(
+  sourceModuleId: sourceModuleId,
+  sourceDocTypeName: sourceDocTypeName,
+  targetModuleId: targetModuleId,
+  targetDocTypeName: targetDocTypeName,
+  operationId: operationId,
+  operationVersion: operationVersion,
+  recordId: recordId,
+  scope: scope,
+  expectedRevision: expectedRevision,
+  values: values,
+);
 
 /// Internal-only composition access for authenticated member scenarios.
 /// Credentials are verified by the store-owned identity repository; callers

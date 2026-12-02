@@ -176,3 +176,18 @@ class LocalRecordQueryResult {
   final List<LocalExtensionRecord> records;
   final List<LocalRecordGroupCount> groupCounts;
 }
+
+/// Bounded result from a locally declared cross-package operation. Lookup
+/// results contain only the target record's current S043 projection; writes
+/// return only the target revision and never an unfiltered row.
+class LocalSharedOperationResult {
+  const LocalSharedOperationResult({
+    required this.recordId,
+    required this.revision,
+    this.values = const {},
+  });
+
+  final String recordId;
+  final int revision;
+  final Map<String, dynamic> values;
+}
