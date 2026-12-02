@@ -1718,3 +1718,15 @@ Production `4d55aa29f32e6450dfebff26c74cb565cd828005` was independently source-r
 S054 map `1f854d938ca82b3763ce2be874a9ab2351ca1c3d` / tree `646991d996206ba0a91f582784a86a024590045b` changes only the acceptance-map document. It inventories 11 roadmap IDs and 26 test definitions across four files, marks all NOT_RUN/unintegrated, cites current production/test refs, and preserves open S013/S043/S051/S045/S020 obligations. Independent map review and source/test integration graph review are in progress.
 
 Actual active developer count is two: `/root/s052_tests` read-only map review; `/root/s044_report_tests` read-only S054 branch ancestry/integration graph. No runtime constraint. Integrated candidate remains `be6319c104bc431e19d359a3b232560af63af883`; S054 deliveries are not integrated or accepted. D-005 still prohibits all verification.
+
+
+## Projector duplicate-record warning reconciled — 2026-12-02T20:08:25+02:00
+
+Run `46935773783` completed successfully for report `9ec395dcebf41715b39a62f9c41a80ef7afd29f6`; main `d8e59428ee44d3d41b0ef22568e5f0c060994ec7` changed only `tools/progress/progress-data.json`. The projector warning identified duplicate telemetry records for the single L-034 test review task. The records are reconciled into one task entry with merged evidence references. This was a report-data issue; no verification ran, and no manual main write or workflow dispatch occurred.
+
+
+## S054 acceptance-map corrections and remaining source-test gap — 2026-12-02T20:09:26+02:00
+
+Independent map review confirms the map carries the roadmap identity, hard prerequisites, L-029/L-032/L-033/L-034, 26 authored tests, all NOT_RUN/unintegrated state and the S013/S043/S051/S045/S020 obligations. It identified the manager test ref `42922da` is stale versus `832d7fe`, and the map traces 12 assertion IDs rather than 11; both will be corrected.
+
+The same review found one remaining mandatory test-source gap: malformed S054 create/update with both candidate S042 FALSE/UNKNOWN and S043 write denial should prove S042 generic denial precedence, including sanitized S046 event and no mutation. `/root/s052_tests` owns the test-only addition; `/root/s044_report_implementation` owns the map-only correction and will finalize after test delivery; `/root/s044_report_tests` owns the independent source/test branch ancestry inventory. Actual concurrency is **3**, requested GPT-6 Luna High and effective metadata UNVERIFIED.
