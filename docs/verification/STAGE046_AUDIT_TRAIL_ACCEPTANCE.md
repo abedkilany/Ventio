@@ -1,6 +1,6 @@
 # Stage 046 — Audit trail
 
-**Status:** The current integrated S046 source/test candidate is `d4daf60f1c55f08930be3ca4756ec621549026f5` / tree `53250e809006caad0317f584ad7963d01e636003`. Focused corrections and additions are integrated in `41ba405` and `9299792`; the two focused files contain nine authored definitions. Every S046 assertion remains **NOT_RUN under D-005**; no runtime acceptance, stage completion, or roadmap credit is claimed. S039/S041/S045 prerequisite assertions also remain **NOT_RUN**, and their outstanding acceptance obligations are not waived by this delivery.
+**Status:** The current integrated S046 source/test candidate is `91afe0a1d1940b9ed1f6c3bf3c5f099e4cdea851` / tree `7fb2a6f000a6fef44248523e299a31744e94420e`. Focused corrections and additions are integrated in `41ba405` and `9299792`; the two focused files contain nine authored definitions. Every S046 assertion remains **NOT_RUN under D-005**; no runtime acceptance, stage completion, or roadmap credit is claimed. S039/S041/S045 prerequisite assertions also remain **NOT_RUN**, and their outstanding acceptance obligations are not waived by this delivery.
 
 ## Roadmap trace
 
