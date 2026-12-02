@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T15:27:31+02:00",
+  "updated_at": "2026-12-02T15:30:45+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "d07074781b874f0c1de7aca079b03866a4d271b8",
@@ -3388,9 +3388,9 @@
       "blockers": [
         "S050 grid implementation awaits explicit Lead-frozen preference/paging/keyboard contract."
       ],
-      "branch": null,
-      "worktree": null,
-      "base_tree": "05bc96ad6abe734fb0fa32c446c45d2902fbce01",
+      "branch": "worker/vads-wave-01-s050-source-contract-survey",
+      "worktree": "/workspace/vads-wave-01-s050-source-contract-survey",
+      "base_tree": "f79d6db317127a7eec5f55e9f368ee07e16bf782",
       "owned_paths": [],
       "evidence_refs": [
         "https://github.com/abedkilany/Ventio/commit/d07074781b874f0c1de7aca079b03866a4d271b8"
@@ -3678,7 +3678,7 @@
       "stage_id": "050",
       "agent_id": "/root/s045_security_integration",
       "assignment_at": "2026-12-02T15:27:31+02:00",
-      "start_at": null,
+      "start_at": "2026-12-02T15:27:31+02:00",
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
@@ -3688,8 +3688,8 @@
       "requested_reasoning_effort": "high",
       "disposition": "Assigned source-only test authoring after L-023 publication; two disjoint S050 test files; all assertions NOT_RUN.",
       "blockers": [],
-      "branch": null,
-      "worktree": null,
+      "branch": "worker/vads-wave-01-s050-test-source",
+      "worktree": "/workspace/vads-wave-01-s050-test-source",
       "base_tree": "f79d6db317127a7eec5f55e9f368ee07e16bf782",
       "owned_paths": [
         "packages/ventio_native_client/test/application_runtime/dynamic_record_grid_page_test.dart",
@@ -5031,7 +5031,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T15:27:31+02:00",
+    "as_of": "2026-12-02T15:30:45+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "إقرار L-017 وتحديث نقطة WRMP؛ دمج التسليمات المؤكدة، ومراجعة المسار الكامل للموجة مع حظر التحقق D-005."
@@ -5062,15 +5062,15 @@
         "stage": "050",
         "task_id": "W01-S050-TEST-SOURCE",
         "task_ar": "كتابة اختبارات مصدر S050 وفق عقد L-023؛ دون أي تنفيذ.",
-        "started_at": null
+        "started_at": "2026-12-02T15:27:31+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب روتيني للمالك؛ يستمر العمل ضمن L-017 وD-005 وD-011 وD-012."
     },
-    "current_summary_ar": "أُقرّ عقد S050 في L-023 بعد مسح المصادر، ويكتب ثلاثة مطورين تنفيذ S047 واختباراته واختبارات مصدر S050 على مسارات مستقلة. لا تحقق قيد التشغيل؛ 101 تعريف اختبار ما زالت NOT_RUN.",
-    "next_step_ar": "مراجعة تسليمات S047 وS050 وتنسيق أي مسارات تخزين مشتركة، ثم دمج ما يكتمل وتحديث لوحة التقدم؛ لا تشغيل للاختبارات.",
+    "current_summary_ar": "نُشر عقد S050 وتوضيح واجهة التفضيلات الداخلية في L-023؛ ثلاثة مطورين يكتبون تنفيذ واختبارات مصدر S047 واختبارات S050 على فروع معزولة. 101 تعريفاً مدمجاً ما زال NOT_RUN.",
+    "next_step_ar": "مراجعة وتسليمات المصدر بالتتابع، ودمجها في المرشح مع حماية ملكية الملفات المشتركة؛ لا تشغيل لأي تحقق.",
     "dashboard_sync": {
       "status": "AUTO_SUCCESS",
       "report_commit": "9021c581cd035c2be3322fa194bd2b05dc98d74d",
