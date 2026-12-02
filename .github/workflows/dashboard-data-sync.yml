@@ -33,7 +33,7 @@ jobs:
           git config user.name "Ventio Dashboard Sync"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2 3; do
-            git fetch --no-tags --depth=1 origin refs/heads/main:refs/remotes/origin/main refs/heads/reports/vads-wave-01:refs/remotes/origin/reports/vads-wave-01
+            git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main +refs/heads/reports/vads-wave-01:refs/remotes/origin/reports/vads-wave-01
             git reset --hard origin/main
             report=$(git rev-parse origin/reports/vads-wave-01)
             python3 tools/progress/sync_report.py "$report"
