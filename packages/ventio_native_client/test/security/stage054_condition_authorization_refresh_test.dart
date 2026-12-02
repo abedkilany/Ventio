@@ -1403,4 +1403,158 @@ void main() {
       expect(await persistedValues(), malformed);
     },
   );
+
+  test(
+    'S054 L-033 row-policy preflight handles malformed condition candidates safely',
+    () async {
+      Future<void> expectCreateDenial({
+        required String recordId,
+        required Map<String, dynamic> values,
+        required String expectedCode,
+        required String protectedValue,
+      }) async {
+        await expectLater(
+          service.createRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: recordId,
+            scope: _scope,
+            values: values,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'generic failure code',
+                  expectedCode,
+                )
+                .having(
+                  (error) => error.message,
+                  'generic failure omits protected value',
+                  isNot(contains(protectedValue)),
+                )
+                .having(
+                  (error) => error.message,
+                  'generic failure omits condition field',
+                  isNot(contains('status')),
+                ),
+          ),
+        );
+        expect(
+          await policyDatabase.query(
+            'local_extension_records',
+            columns: const ['record_id'],
+            where: 'record_id = ? AND module_id = ?',
+            whereArgs: [recordId, _module],
+            limit: 1,
+          ),
+          isEmpty,
+        );
+      }
+
+      final typedCondition = _docTypeWithCondition(
+        property: 'visibleWhen',
+        op: 'ne',
+        targetRequired: false,
+      );
+      await policyDatabase.update(
+        'local_extension_doctypes',
+        {'metadata_json': canonicalJson(typedCondition)},
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: const [_module, 'Case'],
+      );
+      definition = DocTypeDefinition.fromJson(typedCondition);
+
+      const malformedStatus = 230042;
+      const falseCandidate = 'S054-L033-DEFINITE-FALSE-41E7';
+      await setRowPolicy(
+        'create',
+        'ALLOW',
+        predicate: const {
+          'op': 'eq',
+          'field': 'title',
+          'value': 'S054-L033-DIFFERENT-TITLE',
+        },
+      );
+      await expectCreateDenial(
+        recordId: 's054-l033-definite-false',
+        values: {
+          'title': falseCandidate,
+          'status': malformedStatus,
+          'details': 'Protected false candidate detail.',
+        },
+        expectedCode: 'LOCAL_RECORD_PERMISSION_DENIED',
+        protectedValue: '$malformedStatus',
+      );
+
+      final calculatedCondition = _docTypeWithCalculatedCondition('ne');
+      await policyDatabase.update(
+        'local_extension_doctypes',
+        {'metadata_json': canonicalJson(calculatedCondition)},
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: const [_module, 'Case'],
+      );
+      definition = DocTypeDefinition.fromJson(calculatedCondition);
+      for (final field in ['amount', 'factor', 'computedTotal']) {
+        for (final operation in ['read', 'create', 'update']) {
+          await ownerFieldPolicies.setPolicy(
+            roleId: memberRoleId,
+            moduleId: _module,
+            docTypeName: 'Case',
+            fieldPath: field,
+            operation: operation,
+            effect: 'ALLOW',
+          );
+        }
+      }
+      const malformedAmount = 'S054-L033-MALFORMED-AMOUNT-91C2';
+      await setRowPolicy(
+        'create',
+        'ALLOW',
+        predicate: const {
+          'op': 'eq',
+          'field': 'computedTotal',
+          'value': 25.0,
+        },
+      );
+      await expectCreateDenial(
+        recordId: 's054-l033-unknown-derived',
+        values: {
+          'title': 'Derived predicate candidate',
+          'amount': malformedAmount,
+          'details': 'Protected derived candidate detail.',
+        },
+        expectedCode: 'LOCAL_RECORD_PERMISSION_DENIED',
+        protectedValue: malformedAmount,
+      );
+
+      await policyDatabase.update(
+        'local_extension_doctypes',
+        {'metadata_json': canonicalJson(typedCondition)},
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: const [_module, 'Case'],
+      );
+      definition = DocTypeDefinition.fromJson(typedCondition);
+      const trueCandidate = 'S054-L033-DEFINITE-TRUE-5A60';
+      await setRowPolicy(
+        'create',
+        'ALLOW',
+        predicate: const {
+          'op': 'eq',
+          'field': 'title',
+          'value': trueCandidate,
+        },
+      );
+      await expectCreateDenial(
+        recordId: 's054-l033-definite-true',
+        values: {
+          'title': trueCandidate,
+          'status': malformedStatus,
+          'details': 'Protected true candidate detail.',
+        },
+        expectedCode: 'LOCAL_CONDITION_UNAVAILABLE',
+        protectedValue: '$malformedStatus',
+      );
+    },
+  );
 }
