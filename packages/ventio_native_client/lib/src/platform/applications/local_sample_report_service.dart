@@ -57,7 +57,13 @@ class LocalSampleReportService {
         extension.state != ExtensionState.active) {
       throw _denied();
     }
-    final bundle = await _store.readInstalledBundle(moduleId);
+    final ExtensionBundle bundle;
+    try {
+      bundle = await _store.readInstalledBundle(moduleId);
+    } on ExtensionStoreException catch (error) {
+      if (error.code == 'LOCAL_PACKAGE_INTEGRITY_FAILED') throw _denied();
+      rethrow;
+    }
     if (bundle.moduleId != moduleId || bundle.version != extension.version) {
       throw _denied();
     }
