@@ -95,12 +95,16 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   final List<Map<String, dynamic>> _migrationSteps = [];
   final List<Map<String, dynamic>> _priorMigrations = [];
   bool _saving = false;
+  String _docTypeKind = 'operational';
 
   @override
   void initState() {
     super.initState();
     final metadata = widget.existing;
     if (metadata != null) {
+      // Preserve the existing classification when the Builder edits a
+      // DocType. New DocTypes retain the ordinary operational default.
+      _docTypeKind = metadata['kind'] as String;
       _nameController.text = metadata['name'] as String;
       _labelController.text = metadata['label'] as String;
       _descriptionController.text = (metadata['description'] as String?) ?? '';
@@ -1481,7 +1485,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       'name': name,
       'moduleId': widget.moduleId,
       'schemaVersion': (previousVersion ?? 0) + 1,
-      'kind': 'operational',
+      'kind': _docTypeKind,
       'fields': fields,
       if (_crossFieldRules.isNotEmpty)
         'crossFieldValidations': _crossFieldRules
