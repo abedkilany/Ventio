@@ -186,7 +186,8 @@ void main() {
   late Map<String, dynamic> operationPackage;
   late LocalNumberingRepository numbering;
   late LocalRelationshipRepository relationships;
-  late LocalRecordFieldPermissionsRepository fieldPermissions;
+  late LocalRecordFieldPermissionsRepository ownerFieldPermissions;
+  late LocalRecordFieldPermissionsRepository memberFieldPermissions;
   late LocalRoleSummary operatorRole;
   late LocalRoleSummary denyRole;
   _RevokingOperationIdentity? revocationIdentity;
@@ -214,7 +215,7 @@ void main() {
     required String docTypeName,
     required String fieldPath,
     required String operation,
-  }) => fieldPermissions.setPolicy(
+  }) => ownerFieldPermissions.setPolicy(
     roleId: operatorRole.roleId,
     moduleId: moduleId,
     docTypeName: docTypeName,
@@ -348,7 +349,7 @@ void main() {
       transactions: transactions,
       identity: ownerIdentity,
     );
-    fieldPermissions = LocalRecordFieldPermissionsRepository(
+    ownerFieldPermissions = LocalRecordFieldPermissionsRepository(
       transactions: transactions,
       identity: ownerIdentity,
       schema: ownerSchema,
@@ -380,6 +381,11 @@ void main() {
       transactions: transactions,
       identity: memberIdentity,
     );
+    memberFieldPermissions = LocalRecordFieldPermissionsRepository(
+      transactions: transactions,
+      identity: memberIdentity,
+      schema: schema,
+    );
     numbering = LocalNumberingRepository(
       transactions: transactions,
       identity: memberIdentity,
@@ -391,7 +397,7 @@ void main() {
       identity: memberIdentity,
       identityIds: memberIdentity,
       schema: schema,
-      fieldPermissions: fieldPermissions,
+      fieldPermissions: memberFieldPermissions,
       enforceLocalIdentity: true,
       numbering: numbering,
       clock: clock,
@@ -648,7 +654,7 @@ void main() {
       identity: ownerIdentity,
       identityIds: ownerIdentity,
       schema: ownerSchema,
-      fieldPermissions: fieldPermissions,
+      fieldPermissions: ownerFieldPermissions,
       enforceLocalIdentity: true,
       numbering: ownerNumbering,
       clock: clock,
@@ -787,6 +793,11 @@ void main() {
         transactions: transactions,
         identity: raceIdentity,
       );
+      final raceFieldPermissions = LocalRecordFieldPermissionsRepository(
+        transactions: transactions,
+        identity: raceIdentity,
+        schema: raceSchema,
+      );
       final raceNumbering = LocalNumberingRepository(
         transactions: transactions,
         identity: raceIdentity,
@@ -798,7 +809,7 @@ void main() {
         identity: raceIdentity,
         identityIds: raceIdentity,
         schema: raceSchema,
-        fieldPermissions: fieldPermissions,
+        fieldPermissions: raceFieldPermissions,
         enforceLocalIdentity: true,
         numbering: raceNumbering,
         clock: clock,
