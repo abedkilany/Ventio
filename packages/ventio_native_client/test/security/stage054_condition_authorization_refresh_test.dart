@@ -1928,4 +1928,256 @@ void main() {
       );
     },
   );
+
+  test(
+    'S054 L-033 create FALSE row denial precedes field-write denial',
+    () async {
+      final calculatedCondition = _docTypeWithCalculatedCondition('ne');
+      await policyDatabase.update(
+        'local_extension_doctypes',
+        {'metadata_json': canonicalJson(calculatedCondition)},
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: const [_module, 'Case'],
+      );
+      definition = DocTypeDefinition.fromJson(calculatedCondition);
+      for (final field in ['amount', 'factor', 'computedTotal']) {
+        for (final operation in ['read', 'create', 'update']) {
+          await ownerFieldPolicies.setPolicy(
+            roleId: memberRoleId,
+            moduleId: _module,
+            docTypeName: 'Case',
+            fieldPath: field,
+            operation: operation,
+            effect: 'ALLOW',
+          );
+        }
+      }
+      await ownerFieldPolicies.setPolicy(
+        roleId: memberRoleId,
+        moduleId: _module,
+        docTypeName: 'Case',
+        fieldPath: 'amount',
+        operation: 'create',
+        effect: 'DENY',
+      );
+
+      const recordId = 's054-l033-create-false-write-denied';
+      const malformedAmount = 'S054-L033-CREATE-WRITE-DENIED-9A31';
+      await setRowPolicy(
+        'create',
+        'ALLOW',
+        predicate: const {
+          'op': 'eq',
+          'field': 'title',
+          'value': 'S054-L033-CREATE-ROW-ALLOW-DIFFERENT',
+        },
+      );
+      final beforeAudit = await auditSnapshot();
+      await expectLater(
+        service.createRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: recordId,
+          scope: _scope,
+          values: {
+            'title': 'S054-L033-CREATE-ROW-FALSE-CANDIDATE',
+            'amount': malformedAmount,
+            'details': 'S054-L033-CREATE-WRITE-DENIAL-DETAIL',
+          },
+        ),
+        throwsA(
+          isA<ExtensionStoreException>()
+              .having(
+                (error) => error.code,
+                'S042 FALSE denial precedes S043 write denial',
+                'LOCAL_RECORD_PERMISSION_DENIED',
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits malformed value',
+                isNot(contains(malformedAmount)),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits denied field',
+                isNot(contains('amount')),
+              ),
+        ),
+      );
+      await expectAuthorizationDenialAfter(
+        beforeAudit,
+        recordId: recordId,
+        protectedValues: [
+          malformedAmount,
+          'S054-L033-CREATE-ROW-FALSE-CANDIDATE',
+          'S054-L033-CREATE-WRITE-DENIAL-DETAIL',
+        ],
+        protectedFields: ['amount'],
+      );
+      expect(
+        await policyDatabase.query(
+          'local_extension_records',
+          columns: const ['record_id'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: [recordId, _module],
+          limit: 1,
+        ),
+        isEmpty,
+      );
+      expect(await businessHistorySnapshot(recordId), isEmpty);
+    },
+  );
+
+  test(
+    'S054 L-033 update UNKNOWN row denial precedes field-write denial',
+    () async {
+      final calculatedCondition = _docTypeWithCalculatedCondition('ne');
+      await policyDatabase.update(
+        'local_extension_doctypes',
+        {'metadata_json': canonicalJson(calculatedCondition)},
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: const [_module, 'Case'],
+      );
+      definition = DocTypeDefinition.fromJson(calculatedCondition);
+      for (final field in ['amount', 'factor', 'computedTotal']) {
+        for (final operation in ['read', 'create', 'update']) {
+          await ownerFieldPolicies.setPolicy(
+            roleId: memberRoleId,
+            moduleId: _module,
+            docTypeName: 'Case',
+            fieldPath: field,
+            operation: operation,
+            effect: 'ALLOW',
+          );
+        }
+      }
+      await ownerFieldPolicies.setPolicy(
+        roleId: memberRoleId,
+        moduleId: _module,
+        docTypeName: 'Case',
+        fieldPath: 'title',
+        operation: 'update',
+        effect: 'DENY',
+      );
+
+      const malformedAmount = 'S054-L033-UPDATE-WRITE-DENIED-1BE7';
+      final malformed = await persistedValues()
+        ..['amount'] = malformedAmount
+        ..['factor'] = 2.0
+        ..['computedTotal'] = 25.0;
+      await policyDatabase.update(
+        'local_extension_records',
+        {'data_json': canonicalJson(malformed)},
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: const ['s054-condition-case-1', _module],
+      );
+      const candidateTitle = 'S054-L033-UPDATE-UNKNOWN-WRITE-CANDIDATE';
+      await setRowPolicy(
+        'update',
+        'ALLOW',
+        predicate: const {
+          'op': 'or',
+          'children': [
+            {
+              'op': 'and',
+              'children': [
+                {
+                  'op': 'eq',
+                  'field': 'title',
+                  'value': 'Visible case',
+                },
+              ],
+            },
+            {
+              'op': 'and',
+              'children': [
+                {
+                  'op': 'eq',
+                  'field': 'title',
+                  'value': candidateTitle,
+                },
+                {
+                  'op': 'eq',
+                  'field': 'computedTotal',
+                  'value': 25.0,
+                },
+              ],
+            },
+          ],
+        },
+      );
+      final beforeValues = await persistedValues();
+      final beforeMetadata = (await policyDatabase.query(
+        'local_extension_records',
+        columns: const ['revision', 'updated_at_utc'],
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: const ['s054-condition-case-1', _module],
+        limit: 1,
+      )).single;
+      final beforeHistory = await businessHistorySnapshot(
+        's054-condition-case-1',
+      );
+      final beforeAudit = await auditSnapshot();
+
+      await expectLater(
+        service.updateRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 's054-condition-case-1',
+          scope: _scope,
+          expectedRevision: 1,
+          values: const {'title': candidateTitle},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>()
+              .having(
+                (error) => error.code,
+                'S042 UNKNOWN denial precedes S043 write denial',
+                'LOCAL_RECORD_PERMISSION_DENIED',
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits malformed value',
+                isNot(contains(malformedAmount)),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits affected derived field',
+                isNot(contains('computedTotal')),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits denied field',
+                isNot(contains('title')),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits candidate title',
+                isNot(contains(candidateTitle)),
+              ),
+        ),
+      );
+      await expectAuthorizationDenialAfter(
+        beforeAudit,
+        recordId: 's054-condition-case-1',
+        protectedValues: [malformedAmount, candidateTitle],
+        protectedFields: ['amount', 'computedTotal', 'title'],
+      );
+      expect(await persistedValues(), beforeValues);
+      expect(
+        (await policyDatabase.query(
+          'local_extension_records',
+          columns: const ['revision', 'updated_at_utc'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+          limit: 1,
+        )).single,
+        beforeMetadata,
+      );
+      expect(
+        await businessHistorySnapshot('s054-condition-case-1'),
+        beforeHistory,
+      );
+    },
+  );
 }
