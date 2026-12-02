@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T13:30:13+02:00",
+  "updated_at": "2026-12-02T13:33:01+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "3bbeef98cc82e3207f06fd43d4b08ed1362e76f4",
@@ -2523,10 +2523,11 @@
         "packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_page_test.dart",
         "docs/verification/STAGE049_LIST_VIEW_ACCEPTANCE.md",
         "packages/ventio_native_client/lib/src/local_data/local_store_contracts.dart",
-        "packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart"
+        "packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart",
+        "packages/ventio_native_client/lib/ventio_native_client.dart"
       ],
       "evidence_refs": [],
-      "disposition": "ACTIVE under L-019 and its narrow amendments; add local offset through internal operation port; author accessible previous/next/page-position English keys; source/tests/map only, NOT_RUN."
+      "disposition": "ACTIVE under L-019 amendments; use only hidden internal paging extension to preserve public API; local offset through trusted port; English accessibility labels; author source/tests/map, NOT_RUN."
     },
     {
       "task_id": "W01-S048-TRACE-TARGET-REFRESH",
@@ -3583,7 +3584,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T13:30:13+02:00",
+    "as_of": "2026-12-02T13:33:01+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "تنسيق مراجعة مصدر S048 واختبار تركيبه في BuilderStudio بعد دمج التنفيذ."
@@ -3625,10 +3626,10 @@
     "next_step_ar": "استلام أثر S048 وخريطة S050 ومصادر تنفيذ/اختبارات S049، ثم مواصلة المراحل التابعة؛ لا تشغيل تحقق.",
     "dashboard_sync": {
       "status": "PROJECTOR_FAILED",
-      "report_commit": "56a1ca7a2ea36ee5345a484ae65188ebd8e0df88",
-      "run_id": "46871416359",
+      "report_commit": "6d01ec9a13afbda7326b527aa6dae7c5085f2afe",
+      "run_id": "46872019594",
       "failed_step": "Reconcile report data only",
-      "logs": "HTTP 403",
+      "logs": "HTTP 403 on earlier runs",
       "last_main_report_commit": "466c12b6f776b8e0a3cd98fd99f4c240b6ebebb1",
       "last_main_updated_at": "2026-12-02T12:15:16+02:00",
       "manual_main_write": false,

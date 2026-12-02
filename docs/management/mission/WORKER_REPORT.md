@@ -972,3 +972,8 @@ Integrated `/root/s044_report_implementation` source delivery `9ac6550047d806837
 Three independent active assignments continue: `/root/s045_security_integration` W01-S049-LIST-IMPLEMENTATION; `/root/s044_report_tests` W01-S048-TRACE-REVOCATION-REFRESH; `/root/s044_report_implementation` W01-S050-MAP-REFRESH (documentation-only; no S050 implementation). Model requests are gpt-6-luna High, effective metadata UNVERIFIED; no runtime constraint observed. All verification remains prohibited by D-005.
 
 D-011 projector run `46871416359` for report `56a1ca7a2ea36ee5345a484ae65188ebd8e0df88` completed with failure at `Reconcile report data only`. Prior log fetch was HTTP 403 and the latest main dashboard remains at report `466c12b6f776b8e0a3cd98fd99f4c240b6ebebb1`, timestamp `2026-12-02T12:15:16+02:00`. The automated projector remains sole writer; no manual dashboard write/dispatch.
+
+
+## L-019 public-store API preservation amendment — 2026-12-02T13:33:01+02:00
+
+To preserve the public local store/package API while paging through the existing trusted service chain, authorized an internal `LocalStoreInternalRecordPaging` extension in `src/application_manager/local_extension_store.dart`, hidden from the package root export in `lib/ventio_native_client.dart` and used only by internal `LocalApplicationService`. No new public method/signature is allowed. This is the third narrow L-019 source amendment; all Host pagination, permission, schema, public actor, and D-005 restrictions remain unchanged. Candidate remains `48490f96027d5eec4aa2ef9e9f28573926b8e82f` / tree `552d9044a61c415414c35428d97e09d4deefc405`.
