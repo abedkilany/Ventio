@@ -4,10 +4,10 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "D-006 — S041 integration withheld pending mandatory service-boundary tests",
-  "updated_at": "2026-12-02T02:01:17+02:00",
+  "updated_at": "2026-12-02T02:10:34+02:00",
   "active_stage": "041",
-  "active_task": "W01-S041-OPERATION-TESTS: complete actual operation-boundary test source and trace under L-012; no verification.",
-  "next_action": "Review and checkpoint the four authorized S041 paths; integrate after review, then reassess S042/S043 dependencies.",
+  "active_task": "S041 lifecycle test-source completion; current-candidate reviews/refreshes of S042 and S043 acceptance maps. No verification.",
+  "next_action": "Complete the S041 roadmap test-source matrix and refresh S042/S043 maps to candidate f7fa261; then review and integrate their docs.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -2379,24 +2379,26 @@
       "classification": "Essential",
       "group": 3,
       "order": 40,
-      "status": "NOT-STARTED",
-      "evidence": "S041 worker source commit 5e5ad9 was reviewed against L-011; implementation is not integrated. Authored tests cover identity-policy resolution and anonymous default-store denial, but independent review found mandatory actual member CRUD/package lifecycle and denied-write unchanged-state test source missing. Follow-up test source is active. No stage credit.",
+      "status": "IMPLEMENTING",
+      "evidence": "S041 source and operation-boundary test follow-up are integrated on candidate f7fa2618fd39d017213c112ffbb85cc61b69cf5f / tree 61eef21ea6ab05d36a8d6d595866f248862b6ac0. Manual review confirms direct member read/create/update/delete, catalog/lifecycle read/create/disable/activate, deny precedence, missing-grant denial, and denied-write unchanged-state assertions. Roadmap minimum still needs lifecycle and regression test-source completion; all runtime verification remains NOT_RUN under D-005.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [
-        "Documentation-only acceptance map delivered at candidate 0099277aa413480d1413d3068b1de1fab3639861; implementation remains outstanding."
+        "Integrated S041 local operation-permission implementation and the L-012 internal record-deletion repository extraction on candidate f7fa2618fd39d017213c112ffbb85cc61b69cf5f.",
+        "Added direct operation-boundary test source and trace; focused lifecycle test-source completion remains active."
       ],
       "checks": [],
       "limitations": [
-        "S041-MAT01/MAT02/AUTHZ02 require actual protected service/repository operation tests and denied-write no-side-effect assertions; current worker test source does not provide this matrix."
+        "Mandatory S041 role-matrix coverage remains incomplete for import/install/update/uninstall/remove, relationship/numbering variants and race behavior; forged-session and S004/S021/S025/S031 regression source still needs reconciliation.",
+        "No tests or other verification have run under D-005."
       ],
       "obligations": [
-        "Complete and review W01-S041-OPERATION-TESTS before integration/implementation-delivery credit; all checks remain NOT_RUN under D-005."
+        "Complete and review the assigned S041 lifecycle/regression test-source matrix; preserve NOT_RUN until the final authorized wave batch."
       ],
-      "next_action": "Author actual operation-boundary tests for frozen permission keys and update the trace; no verification.",
-      "result_ref": "",
-      "updated_at": "2026-12-02T01:50:21+02:00"
+      "next_action": "Complete and review the remaining mandatory S041 test source without running verification.",
+      "result_ref": "Candidate f7fa2618fd39d017213c112ffbb85cc61b69cf5f; docs/verification/STAGE041_OPERATION_PERMISSIONS_ACCEPTANCE.md; WORKER_REPORT.md at 78934f5758f4949d4be0b370899fab7f57c2d30f.",
+      "updated_at": "2026-12-02T02:10:34+02:00"
     },
     {
       "id": "042",
@@ -9356,8 +9358,8 @@
   },
   "owner_view": {
     "version": 1,
-    "as_of": "2026-12-02T02:01:17+02:00",
-    "report_commit": "65788a8b3964c3da166bafe558b1e8b74f170737",
+    "as_of": "2026-12-02T02:10:34+02:00",
+    "report_commit": "78934f5758f4949d4be0b370899fab7f57c2d30f",
     "wave_id": "VADS-WAVE-01",
     "stage_ids": [
       "037",
@@ -9405,36 +9407,36 @@
     },
     "goal_ar": "إنجاز النسخة المستقلة من Ventio: منصة لإنشاء التطبيقات وإدارة البيانات والصلاحيات محلياً، عبر استكمال 99 مرحلة وظيفية.",
     "current_stage": "041",
-    "current_summary_ar": "استكمال اختبارات حدود الصلاحيات على العمليات الفعلية، مع الحفاظ على أمان حذف السجلات.",
-    "next_step_ar": "مراجعة الملفات الأربعة المخصصة لـ S041 ثم دمجها بعد اكتمال المراجعة.",
+    "current_summary_ar": "استكمال اختبارات صلاحيات العمليات ومراجعة خرائط صلاحيات السجلات والحقول.",
+    "next_step_ar": "إكمال اختبارات دورة الحياة المطلوبة وتحديث خرائط S042 وS043 وفق النسخة الحالية.",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "مراجعة التسليم وتحديث لوحة التقدم"
+      "task_ar": "مراجعة العمل ودمج التسليمات وتحديث لوحة التقدم"
     },
     "developers": [
       {
         "slot": 1,
-        "id": "/root/s051_form_builder_map",
+        "id": "/root/s041_lifecycle_test_source",
         "status": "ACTIVE",
         "stage": "041",
-        "task_ar": "إكمال اختبارات صلاحيات العمليات والملفات المرتبطة",
-        "started_at": "2026-12-02T01:47:09+02:00"
+        "task_ar": "استكمال اختبارات دورة حياة التطبيقات",
+        "started_at": "2026-12-02T02:06:37+02:00"
       },
       {
         "slot": 2,
-        "id": null,
-        "status": "WAITING",
-        "stage": null,
-        "task_ar": "بانتظار تثبيت حدود صلاحيات السجلات المشتركة مع S041",
-        "started_at": null
+        "id": "/root/s042_record_permissions_map",
+        "status": "ACTIVE",
+        "stage": "042",
+        "task_ar": "تحديث خريطة صلاحيات السجلات",
+        "started_at": "2026-12-02T02:10:34+02:00"
       },
       {
         "slot": 3,
-        "id": null,
-        "status": "WAITING",
-        "stage": null,
-        "task_ar": "لا توجد مهمة مستقلة ثالثة جاهزة بعد",
-        "started_at": null
+        "id": "/root/s043_field_permissions_map",
+        "status": "ACTIVE",
+        "stage": "043",
+        "task_ar": "تحديث خريطة صلاحيات الحقول",
+        "started_at": "2026-12-02T02:10:34+02:00"
       }
     ],
     "owner_attention": {
@@ -9455,9 +9457,9 @@
         "active": 0
       },
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/65788a8b3964c3da166bafe558b1e8b74f170737/docs/management/mission/WORKER_REPORT.md"
+        "https://github.com/abedkilany/Ventio/blob/78934f5758f4949d4be0b370899fab7f57c2d30f/docs/management/mission/WORKER_REPORT.md"
       ],
-      "counted_at": "2026-12-02T02:01:17+02:00"
+      "counted_at": "2026-12-02T02:10:34+02:00"
     },
     "stage_times": {
       "037": {
@@ -9492,7 +9494,8 @@
         "started_at": "2026-12-02T01:19:08+02:00",
         "completed_at": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/65788a8b3964c3da166bafe558b1e8b74f170737/docs/management/mission/WORKER_REPORT.md"
+          "https://github.com/abedkilany/Ventio/blob/78934f5758f4949d4be0b370899fab7f57c2d30f/docs/management/mission/WORKER_REPORT.md",
+          "https://github.com/abedkilany/Ventio/commit/f7fa2618fd39d017213c112ffbb85cc61b69cf5f"
         ]
       }
     },
@@ -9502,10 +9505,88 @@
         "agent_id": "/root/s051_form_builder_map",
         "stage": "041",
         "started_at": "2026-12-02T01:47:09+02:00",
+        "completed_at": "2026-12-02T02:04:51+02:00",
+        "status": "DELIVERED",
+        "evidence_refs": [
+          "https://github.com/abedkilany/Ventio/blob/78934f5758f4949d4be0b370899fab7f57c2d30f/docs/management/mission/WORKER_REPORT.md",
+          "https://github.com/abedkilany/Ventio/commit/f7fa2618fd39d017213c112ffbb85cc61b69cf5f"
+        ]
+      },
+      {
+        "task_id": "W01-S042-MAP",
+        "agent_id": "/root/s042_record_permissions_map",
+        "stage": "042",
+        "started_at": null,
+        "completed_at": "2026-12-02T00:39:36+02:00",
+        "status": "DELIVERED",
+        "evidence_refs": [
+          "https://github.com/abedkilany/Ventio/commit/c67b7fce033cb549a740dd3a2775b45c999fbb24"
+        ]
+      },
+      {
+        "task_id": "W01-S043-MAP",
+        "agent_id": "/root/s043_field_permissions_map",
+        "stage": "043",
+        "started_at": null,
+        "completed_at": "2026-12-02T00:39:51+02:00",
+        "status": "DELIVERED",
+        "evidence_refs": [
+          "https://github.com/abedkilany/Ventio/commit/1668e62a649026987fa7df0645c4c16ded176c26"
+        ]
+      },
+      {
+        "task_id": "W01-S042-MAP-REVIEW",
+        "agent_id": "/root/s042_map_current_review",
+        "stage": "042",
+        "started_at": "2026-12-02T02:08:48+02:00",
+        "completed_at": "2026-12-02T02:10:34+02:00",
+        "status": "REVIEWED",
+        "evidence_refs": [
+          "https://github.com/abedkilany/Ventio/blob/78934f5758f4949d4be0b370899fab7f57c2d30f/docs/management/mission/WORKER_REPORT.md"
+        ]
+      },
+      {
+        "task_id": "W01-S043-MAP-REVIEW",
+        "agent_id": "/root/s043_map_current_review",
+        "stage": "043",
+        "started_at": "2026-12-02T02:08:48+02:00",
+        "completed_at": "2026-12-02T02:10:34+02:00",
+        "status": "REVIEWED",
+        "evidence_refs": [
+          "https://github.com/abedkilany/Ventio/blob/78934f5758f4949d4be0b370899fab7f57c2d30f/docs/management/mission/WORKER_REPORT.md"
+        ]
+      },
+      {
+        "task_id": "W01-S041-LIFECYCLE-TEST-SOURCE",
+        "agent_id": "/root/s041_lifecycle_test_source",
+        "stage": "041",
+        "started_at": "2026-12-02T02:06:37+02:00",
         "completed_at": null,
         "status": "ACTIVE",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/65788a8b3964c3da166bafe558b1e8b74f170737/docs/management/mission/WORKER_REPORT.md"
+          "https://github.com/abedkilany/Ventio/blob/78934f5758f4949d4be0b370899fab7f57c2d30f/docs/management/mission/WORKER_REPORT.md"
+        ]
+      },
+      {
+        "task_id": "W01-S042-MAP-REFRESH",
+        "agent_id": "/root/s042_record_permissions_map",
+        "stage": "042",
+        "started_at": "2026-12-02T02:10:34+02:00",
+        "completed_at": null,
+        "status": "ACTIVE",
+        "evidence_refs": [
+          "https://github.com/abedkilany/Ventio/blob/78934f5758f4949d4be0b370899fab7f57c2d30f/docs/management/mission/WORKER_REPORT.md"
+        ]
+      },
+      {
+        "task_id": "W01-S043-MAP-REFRESH",
+        "agent_id": "/root/s043_field_permissions_map",
+        "stage": "043",
+        "started_at": "2026-12-02T02:10:34+02:00",
+        "completed_at": null,
+        "status": "ACTIVE",
+        "evidence_refs": [
+          "https://github.com/abedkilany/Ventio/blob/78934f5758f4949d4be0b370899fab7f57c2d30f/docs/management/mission/WORKER_REPORT.md"
         ]
       }
     ],
