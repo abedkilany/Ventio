@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T02:32:37+02:00",
+  "updated_at": "2026-12-02T02:36:44+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "c369a6dddc6be941d03e1533bdd9d9a7a058e630",
@@ -484,5 +484,15 @@
       "run_ids": null,
       "case_payloads": null
     }
+  },
+  "dashboard_publication": {
+    "main_commit": "44e4a9bd2b5af6c862413f33dda7d7ffce3be0cd",
+    "based_on": "8494f50",
+    "changed_paths": [
+      "Progress.html",
+      "tools/progress/progress-data.json"
+    ],
+    "generator_exit": 0,
+    "generator_scope": "documentation rendering only"
   }
 }
