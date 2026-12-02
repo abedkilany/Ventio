@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T12:45:51+02:00",
+  "updated_at": "2026-12-02T12:52:13+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
-    "sha": "a73c4aac2fe27036c3f04d57e13d40b3ef3d8249",
-    "tree": "460633af6bd8feb15cbbee5ca1af585b9991afab"
+    "sha": "cd8bc6646952d6b1eaec2e0c3391079b453c5627",
+    "tree": "4a60ddf4a0a92c46845f9c40353da0cb149384cb"
   },
   "coverage": {
     "task_ledger": "partial",
-    "task_count_known": 88,
+    "task_count_known": 90,
     "task_total": null,
     "source_inventory": "partial",
     "known_executable_cases": 63,
     "source_inventory_total": null,
     "case_results": "No current-candidate case-level results. 63 known executable definitions (10 S041, 9 S042, 14 S043, 23 S044, 7 S045) remain NOT_RUN under D-005; full-wave inventory incomplete.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
-    "task_attempts_known": 93
+    "task_attempts_known": 95
   },
   "tasks": [
     {
@@ -2109,13 +2109,13 @@
       "delivery_at": "2026-12-02T12:45:04+02:00",
       "review_at": null,
       "integration_at": "2026-12-02T12:45:04+02:00",
-      "candidate_sha": "a73c4aac2fe27036c3f04d57e13d40b3ef3d8249",
+      "candidate_sha": "eb45d604f65a7b33f0bb88b43cde926e4e350567",
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "Delivered `ebfd3a5d5ede9f652cef5054f25f89699f513c1b`, integrated as `a73c4aa`. S046 map now separates L-017 source-development permission from runtime acceptance and retains actual source contract gaps; tests remain NOT_RUN.",
+      "disposition": "Delivered ebfd3a5d5ede9f652cef5054f25f89699f513c1b and integrated as a73c4aa. Map updated per L-017 and current S045 evidence; no S046 implementation or acceptance.",
       "blockers": [
-        "S046 feature implementation still waits for Lead contract freeze"
+        "Lead decisions remain for S046 event catalog/schema, actors, safe target, correlation, atomicity/failure, read authority, retention and S020 restore"
       ],
       "branch": "worker/vads-wave-01-l017-s046-l017-map-reconcile",
       "worktree": "/workspace/vads-wave-01-l017-s046-l017-map-reconcile",
@@ -2131,14 +2131,14 @@
       "agent_id": "/root/s044_report_implementation",
       "assignment_at": null,
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-02T12:49:12+02:00",
       "review_at": null,
       "integration_at": null,
-      "candidate_sha": "a73c4aac2fe27036c3f04d57e13d40b3ef3d8249",
+      "candidate_sha": "eb45d604f65a7b33f0bb88b43cde926e4e350567",
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE; read-only source-grounded implementation contract proposal for S048 with disjoint implementation/test boundaries and no member exposure before the security gate.",
+      "disposition": "Read-only survey complete; recommended existing entryPoints/page metadata, per-app groups, stable module+DocType routes, existing checks and no new schema. Lead froze L-018 for implementation/test authoring.",
       "blockers": [],
       "branch": null,
       "worktree": "/workspace/vads-wave-01-l015-candidate",
@@ -2182,20 +2182,71 @@
       "agent_id": "/root/s045_security_integration",
       "assignment_at": null,
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-02T12:51:28+02:00",
       "review_at": null,
-      "integration_at": null,
-      "candidate_sha": "a73c4aac2fe27036c3f04d57e13d40b3ef3d8249",
+      "integration_at": "2026-12-02T12:51:28+02:00",
+      "candidate_sha": "cd8bc6646952d6b1eaec2e0c3391079b453c5627",
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE; update existing S034 map against current local/Host boundaries and source deliveries under L-017; docs only and no stage credit.",
-      "blockers": [],
+      "disposition": "Delivered S034 map 3d9b0db and integrated as cd8bc66. Documents current S010/S023/S033 source status and local/Host boundaries under L-017, leaves S034 assertions NOT_RUN and non-owner/cross-app use behind security gate. Worker disclosed accidental git diff --check with no output; exit not provided.",
+      "blockers": [
+        "D-005 incident: git diff --check was accidentally invoked; no runtime tests/checks reported"
+      ],
       "branch": "worker/vads-wave-01-l017-s034-current-candidate-map",
       "worktree": "/workspace/vads-wave-01-l017-s034-current-candidate-map",
       "base_tree": "460633af6bd8feb15cbbee5ca1af585b9991afab",
       "owned_paths": [
         "docs/verification/STAGE034_CROSS_APPLICATION_INTEGRATION_ACCEPTANCE.md"
+      ],
+      "evidence_refs": []
+    },
+    {
+      "task_id": "W01-S048-NAV-CATALOG-IMPLEMENTATION",
+      "stage_id": "048",
+      "agent_id": "/root/s044_report_implementation",
+      "assignment_at": "2026-12-02T12:50:35+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "cd8bc6646952d6b1eaec2e0c3391079b453c5627",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "ACTIVE; implement only L-018 internal catalog and authorized composition paths; no public member exposure, tests source owned separately.",
+      "blockers": [],
+      "branch": "worker/vads-wave-01-l017-s048-navigation-implementation",
+      "worktree": "/workspace/vads-wave-01-l017-s048-navigation-implementation",
+      "base_tree": "f97257407397dd7bfef3d94b1235a42aa7b5be93",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/applications/local_application_navigation_catalog.dart",
+        "packages/ventio_native_client/lib/src/application_builder/builder_studio_shell.dart",
+        "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart (optional initial DocType target only)"
+      ],
+      "evidence_refs": []
+    },
+    {
+      "task_id": "W01-S048-NAV-CATALOG-TEST-SOURCE",
+      "stage_id": "048",
+      "agent_id": "/root/s044_report_tests",
+      "assignment_at": "2026-12-02T12:50:35+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "cd8bc6646952d6b1eaec2e0c3391079b453c5627",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "ACTIVE; author two dedicated S048 source test files under L-018, no tests/checks run.",
+      "blockers": [],
+      "branch": "worker/vads-wave-01-l017-s048-navigation-tests",
+      "worktree": "/workspace/vads-wave-01-l017-s048-navigation-tests",
+      "base_tree": "f97257407397dd7bfef3d94b1235a42aa7b5be93",
+      "owned_paths": [
+        "packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart",
+        "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart"
       ],
       "evidence_refs": []
     }
@@ -2940,7 +2991,7 @@
           "S043-LOG01",
           "S045-A04"
         ],
-        "candidate_sha": "a73c4aac2fe27036c3f04d57e13d40b3ef3d8249",
+        "candidate_sha": "cd8bc6646952d6b1eaec2e0c3391079b453c5627",
         "new_or_materially_updated": true,
         "source_commit": "ef5ad86908bb6e7ce8b278ff20830249c8bb0d4d",
         "source_ref": "https://github.com/abedkilany/Ventio/blob/ef5ad86908bb6e7ce8b278ff20830249c8bb0d4d/packages/ventio_native_client/test/security/stage045_log01_observe_redaction_test.dart"
@@ -3018,10 +3069,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T12:45:51+02:00",
+    "as_of": "2026-12-02T12:52:13+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "تنسيق مراجعة عقد S048 وتحديث خرائط S034، مع مواصلة التطوير المصدرّي وD-005."
+      "task_ar": "تنفيذ S048 وفق L-018 ودمج خريطة S034، مع إبقاء بوابة الأمن والتحقق كما هي."
     },
     "developers": [
       {
@@ -3029,17 +3080,17 @@
         "id": "/root/s044_report_implementation",
         "status": "ACTIVE",
         "stage": "048",
-        "task_id": "W01-S048-IMPLEMENTATION-CONTRACT-OPTIONS",
-        "task_ar": "اقتراح عقد تنفيذ S048 وحدود الملكية من المصدر الحالي.",
+        "task_id": "W01-S048-NAV-CATALOG-IMPLEMENTATION",
+        "task_ar": "تنفيذ كتالوج تنقل محلي وفق العقد المجمد L-018.",
         "started_at": null
       },
       {
         "slot": 2,
-        "id": "/root/s045_security_integration",
+        "id": "/root/s044_report_tests",
         "status": "ACTIVE",
-        "stage": "034",
-        "task_id": "W01-S034-CURRENT-CANDIDATE-MAP",
-        "task_ar": "تحديث خريطة S034 وفق L-017 وفصل المحلي عن Host.",
+        "stage": "048",
+        "task_id": "W01-S048-NAV-CATALOG-TEST-SOURCE",
+        "task_ar": "كتابة اختبارات S048 في ملفات جديدة دون تشغيلها.",
         "started_at": null
       },
       {
@@ -3048,7 +3099,7 @@
         "status": "WAITING",
         "stage": null,
         "task_id": null,
-        "task_ar": "لا توجد حالياً مهمة ثالثة مستقلة جاهزة بعد تحديث خريطة S046؛ يعاد التقييم عند تسليم العقد أو خريطة S034.",
+        "task_ar": "لا تتوفر مهمة ثالثة مستقلة حالياً؛ يعاد التقييم عند تسليم عقد التنفيذ أو اكتشاف وحدة أخرى غير متداخلة.",
         "started_at": null
       }
     ],
@@ -3056,8 +3107,8 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب أو عائق يتطلب تدخل المالك في هذا checkpoint."
     },
-    "current_summary_ar": "دُمجت مواءمة خريطة S046 مع L-017؛ ما زالت 63 تعريفاً مصدرياً معروفة حتى S045 وجميعها NOT_RUN. يعمل مطوران على عقد S048 وخريطة S034، والبوابة العامة للأمن ما زالت مغلقة.",
-    "next_step_ar": "استلام عقد S048 وخريطة S034، ثم تحويل الوحدات المستقلة إلى تنفيذ واختبارات مكتوبة فقط؛ لا تشغيل تحقق."
+    "current_summary_ar": "دُمجت خريطة S034، وبدأ تنفيذ S048 وكتابة اختباراته بالتوازي وفق L-018؛ لا تعرض صلاحيات الأعضاء للعامة. 63 تعريفاً معروفاً حتى S045 جميعها NOT_RUN.",
+    "next_step_ar": "دمج تسليمات S048 بعد مراجعة المصدر وتحديث الجرد؛ إبقاء الاختبارات دون تشغيل حتى بوابة الموجة."
   },
   "stage_times": {
     "037": {
