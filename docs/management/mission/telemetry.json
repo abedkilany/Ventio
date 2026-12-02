@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T17:11:42+02:00",
+  "updated_at": "2026-12-02T17:14:10+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "db420fded385fa4fbbdc2d2744a57f3fe82e06f7",
@@ -4034,7 +4034,7 @@
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "Active production implementation; exact LocalApplicationService.queryRecords signature confirmed and shared with test author. Internal port extension only; D-005 no-execution.",
+      "disposition": "Active S053 source implementation, including standalone S050 DynamicRecordGridPage. Live readable fields are UI choices only; trusted query/S043 checks remain authoritative.",
       "blockers": [],
       "branch": "worker/vads-wave-01-s053-sort-group-implementation",
       "worktree": "/workspace/vads-wave-01-s053-sort-group-implementation",
@@ -4045,7 +4045,8 @@
         "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
         "packages/ventio_native_client/lib/src/local_data/local_store_contracts.dart",
         "packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart",
-        "packages/ventio_native_client/lib/src/application_builder/doctype_builder_page.dart"
+        "packages/ventio_native_client/lib/src/application_builder/doctype_builder_page.dart",
+        "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_grid_page.dart"
       ],
       "evidence_refs": [
         "https://github.com/abedkilany/Ventio/commit/db420fded385fa4fbbdc2d2744a57f3fe82e06f7"
@@ -4065,14 +4066,15 @@
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "Active dedicated S053 mandatory test authoring and trace update under L-027/L-028; preparing fixtures while awaiting exact production method signatures. All assertions NOT_RUN; D-005 no-execution.",
+      "disposition": "Active S053 mandatory repository/service and standalone grid test source plus trace; exact query API shared; all assertions NOT_RUN.",
       "blockers": [],
       "branch": "worker/vads-wave-01-s053-sort-group-tests",
       "worktree": "/workspace/vads-wave-01-s053-sort-group-tests",
       "base_tree": "91d374b9b94b1a0a0a6a430d4246c17b2211e3f0",
       "owned_paths": [
         "packages/ventio_native_client/test/records/stage053_sorting_grouping_test.dart",
-        "docs/verification/STAGE053_SORTING_GROUPING_ACCEPTANCE.md"
+        "docs/verification/STAGE053_SORTING_GROUPING_ACCEPTANCE.md",
+        "packages/ventio_native_client/test/application_runtime/stage053_sorting_grouping_grid_test.dart"
       ],
       "evidence_refs": [
         "https://github.com/abedkilany/Ventio/commit/db420fded385fa4fbbdc2d2744a57f3fe82e06f7"
@@ -5844,7 +5846,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T17:11:42+02:00",
+    "as_of": "2026-12-02T17:14:10+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "دمج S052 داخلياً، وتثبيت عقد S053، ومواصلة موجة VADS دون تنفيذ تحقق."

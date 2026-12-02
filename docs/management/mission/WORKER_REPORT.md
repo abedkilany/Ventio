@@ -1377,3 +1377,5 @@ D-005 remains absolute: no test/check/analyzer/formatter/build/Actions were exec
 S054 test-source worker confirmed the grammar details; L-029 now specifies exact versioned node keys and group/leaf shapes, including required/omitted leaf values and rejection of extra/mixed-version keys.
 
 D-011 projection of report `ca547f9942bf6e690b4a350239340738a2ea1777` completed successfully in run `46911604742`. Main commit `8128307268dc4b61acaf5de2c8013ea2da66912f` changed only `tools/progress/progress-data.json`, which identifies that report and its `2026-12-02T17:09:09+02:00` snapshot. Pages build status is `building` (updated `2026-12-02T15:11:54Z`). No manual main write or dispatch.
+
+L-028 file-scope correction: review found `DynamicDocTypePage` delegates normal standalone local work to S050 `DynamicRecordGridPage`. The implementation now owns the actual local grid path too, with live readable fields used only as UI choices, trusted query calls for every submitted key, and page reset on sort/group changes. Its dedicated test source now includes a standalone grid interaction file. S050 preferences/security behavior remains preserved.
