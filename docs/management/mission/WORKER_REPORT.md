@@ -1416,3 +1416,10 @@ Safe S044 repair/test work now continues in two non-overlapping worktrees from c
 
 
 S044 report-bound source review refined the assigned scope: `LocalSampleReportService` already requests 1000 rows and fails closed when exactly 1000 are returned, because there is no continuation token to prove completeness; 999 is the complete accepted boundary. The remaining gap is raw repository/query `ArgumentError` on >10,000 candidate overflow escaping the service’s uniform `LOCAL_REPORT_UNAVAILABLE` shape. Production owner will normalize that error at the report boundary only, retaining `ExtensionStoreException` authorization behavior. Test source will cover the existing 999/1000 semantics and generic overflow denial with no partial result.
+
+
+## S034 isolated contract blocker — 2026-12-02T17:49:40+02:00
+
+The S034 survey is complete and no developer is claimed active on it. The stage ledger now uses the supported `BLOCKED` status because implementation semantics require five specific Lead freezes: target-reference serialization; whether cross-app relationships are included; the bounded shared-operation kinds/effects; authenticity of source-app context; and multi-app write/side-effect atomicity. Other S044/S054 work continues. There is no public cross-app access before S045 acceptance.
+
+The automatic D-011 projection of report `3744e800b511ddc84908cd0fc806f3a650c29d64` succeeded in run `46918524223`; main commit `d7b2292b42f6d5662e2d98aea017bc9e9754be7c` changed only `tools/progress/progress-data.json`. Published snapshot is `2026-12-02T17:47:10+02:00`; Pages build status was `building` at `2026-12-02T15:45:54Z`. The projection recorded that S034’s custom status was unrecognized, so this report corrects it to supported `BLOCKED` with the explicit contract decisions. No manual dashboard write or dispatch.
