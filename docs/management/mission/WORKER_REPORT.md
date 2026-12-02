@@ -1423,3 +1423,54 @@ S044 report-bound source review refined the assigned scope: `LocalSampleReportSe
 The S034 survey is complete and no developer is claimed active on it. The stage ledger now uses the supported `BLOCKED` status because implementation semantics require five specific Lead freezes: target-reference serialization; whether cross-app relationships are included; the bounded shared-operation kinds/effects; authenticity of source-app context; and multi-app write/side-effect atomicity. Other S044/S054 work continues. There is no public cross-app access before S045 acceptance.
 
 The automatic D-011 projection of report `3744e800b511ddc84908cd0fc806f3a650c29d64` succeeded in run `46918524223`; main commit `d7b2292b42f6d5662e2d98aea017bc9e9754be7c` changed only `tools/progress/progress-data.json`. Published snapshot is `2026-12-02T17:47:10+02:00`; Pages build status was `building` at `2026-12-02T15:45:54Z`. The projection recorded that S034’s custom status was unrecognized, so this report corrects it to supported `BLOCKED` with the explicit contract decisions. No manual dashboard write or dispatch.
+
+
+## S044 boundary integrated; S054 review/repair and S055 survey — 2026-12-02T17:56:27+02:00
+
+S044 report-bound production/test source and trace were integrated into `46a2e63c6f9add1b1ce545aacf8b657f2741e88c` / `27bf9f550600ce673880d1a2791d211700d09dac`. The service returns a full 999-row result, fails closed at 1,000, and normalizes only the repository’s raw candidate-overflow argument error to generic unavailable; authorization exceptions remain unchanged. Two dedicated assertions were added. Ten S044 suites/28 definitions are integrated, all NOT_RUN.
+
+A source-only S054 review found an extra brace in the page test plus gaps in typed date/datetime and boolean/integer/enum equality/inequality operands, workspace-close/reopen reevaluation, and value-independent denial outcome. Repair is active on a fresh test-only branch. The implementation worker added only the exact optional condition key to Core bundle UI allowlisting under L-029.
+
+Three developers are active: `/root/s052_tests` (S054 implementation), `/root/s044_report_tests` (S054 test repair), `/root/s045_security_integration` (S055 read-only survey). No S055 code begins before S054 delivery. Requested gpt-6-luna/High, effective runtime metadata UNVERIFIED. No tests/checks/analyzers/formatters/builds/Actions ran.
+
+D-011 projection for preceding report `a4370f5712384a9dfd06cad8df548705ed928d8b` succeeded (run `46919093924`, main `050be721f5d9e22279c1d8cb755a5badfaa7ecdf`, JSON-only; Pages building at `2026-12-02T15:48:37Z`).
+
+
+## S044 integrated and S054 source delivery checkpoint — 2026-12-02T18:00:50+02:00
+
+Candidate remains `46a2e63c6f9add1b1ce545aacf8b657f2741e88c` / `27bf9f550600ce673880d1a2791d211700d09dac` after S044’s service repair, two source definitions and trace were reviewed/integrated. S054 production (`03a24384a654784f54eb01d67b89cb102528d2d5`) and test-source repair (`42922da75719c13f05b027e4ee55b5074e29b9c3`) are delivered on isolated branches and remain review/integration pending. Builder test `560c730` remains separate. All assertions NOT_RUN.
+
+**D-005 deviation:** the S054 test-source worker inadvertently ran `git diff --check` once; output was empty, exact timestamp/exit unknown. This was prohibited and provides no verification evidence. No product tests, analyzers, formatters, builds or Actions ran. Recorded in telemetry; no further checks during development.
+
+Three active developers: `/root/s044_report_tests` S054 implementation review; `/root/s045_security_integration` S034 Lead contract proposal; `/root/s052_tests` S055 action proposal. All requested Luna High, effective metadata UNVERIFIED. S034/S055 implementation remains blocked only on the individual contract decisions noted in TASK_QUEUE; other work continues.
+
+
+## S054 source-review finding and targeted repair — 2026-12-02T18:03:02+02:00
+
+Independent source review found S054 `_values()` changed empty/whitespace payload normalization for all forms, risking existing condition-free S013/S051 behavior. Production owner is restoring prior submitted-value normalization and separating raw predicate inputs. S054 will not be integrated until reviewed. Builder one-leaf authoring vs full group authoring is being evaluated under L-029. The test repair’s runtime reopen assertion remains outstanding and is separately assigned; other new type and distinct-sentinel source assertions remain NOT_RUN.
+
+D-005 deviation: one accidental `git diff --check` was reported by the test-repair worker; empty output, exact timestamp/exit unknown. It provides no verification evidence; no tests/analyzers/formatters/builds/Actions ran. The exact facts are recorded in telemetry.
+
+Three active developers: `/root/s052_tests` S054 implementation repair; `/root/s044_report_tests` S054 workspace-reopen test source; `/root/s045_security_integration` S034 contract proposal. S055 proposal is paused pending S054 source correction.
+
+
+## S054 source repair/test deliveries and Lead contracts — 2026-12-02T18:12:20+02:00
+
+Candidate remains `46a2e63c6f9add1b1ce545aacf8b657f2741e88c` / `27bf9f550600ce673880d1a2791d211700d09dac`. S054 correction `81a14c7` restores baseline normalization and limits raw text to the private predicate map; Lead source review confirms it addresses the regression, not runtime evidence. Test sources `42922da`, `0e03bcf`, `560c730`, `6f7c38b`, `832d7fe` are isolated and delivered (13 definitions), all NOT_RUN. The workspace close/reopen and strict unknown-op/empty-group/missing-version source cases are included.
+
+L-029 now explicitly freezes leaf authoring with exact nested-group preservation. L-030 freezes internal scalar cross-app references and target-owned lookup/CAS-update operations with S041/S042/S043 and one-transaction rules. L-031 freezes local declarative actions and strict placement/action matrix. S034 metadata tests may proceed; S034 Core production waits for integration of S054 shared Core files. S055 waits for S054 integration.
+
+D-005 deviation: one accidental `git diff --check` was disclosed, no output, timestamp/exit unknown, and no verification evidence; no tests/checks/analyzers/formatters/builds/Actions otherwise ran. The worker is not to run further checks.
+
+
+## L-017 re-acknowledgment and adaptive continuation — 2026-12-02T18:18:00+02:00
+
+Acknowledged and applied Lead Decision L-017 (`8f805ccbab6a80c3ac3ccee03bf33766889519c6`) from the latest integrated candidate `46a2e63c6f9add1b1ce545aacf8b657f2741e88c` / tree `27bf9f550600ce673880d1a2791d211700d09dac`, without restarting the mission. S043 source delivery remains finalized with 14 assertions NOT_RUN; S045-A04 and actual output-route obligations remain carried, no public member exposure or acceptance inferred.
+
+D-012 and D-011 are acknowledged: isolate blockers, keep safe independent work moving, and use the automatic projector as the sole dashboard publisher. L-030/L-031 are now in the decision log. Three developers are active: `/root/s045_security_integration` reviews corrected S054 production; `/root/s044_report_implementation` implements S034 Core metadata and authors its mandatory tests on `worker/vads-wave-01-s034-cross-app-core`; `/root/s052_tests` independently reviews S054 test source. Requested model is GPT-6 Luna High for all; actual effective runtime model metadata remains UNVERIFIED. No reported runtime limit prevents three-way concurrency. S034 service integration is sequenced behind review/integration of overlapping S054 Core files; S055 remains hard-blocked on S054.
+
+D-005 remains absolute: mandatory tests are being authored/reviewed but no verification may run. The previously disclosed accidental `git diff --check` during S054 test repair remains a procedural deviation in WRMP with empty output and unknown timestamp/exit; it is not verification evidence. No new verification command was run in this checkpoint.
+
+## S054 independent test-source review and S034 map assignment — 2026-12-02T18:20:35+02:00
+
+`/root/s052_tests` completed the expanded review of all six delivered S054 test-source commits: it found no remaining concrete L-029 assertion gap; the three grammar rejections are present in `832d7fe`. It identified that the S054 acceptance map needs a source-current refresh after the corrected production branch is integrated. This review ran no checks. The same developer is now assigned the disjoint S034 acceptance-map refresh against L-030. Active count remains three: `/root/s045_security_integration` reviews corrected S054 production; `/root/s044_report_implementation` owns S034 Core metadata and mandatory test source; `/root/s052_tests` owns the S034 acceptance map. The latter two have different worktrees and owned paths. Requested GPT-6 Luna High; effective runtime metadata UNVERIFIED.
