@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T03:43:46+02:00",
+  "updated_at": "2026-12-02T03:45:30+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "32f372c3a29e1c00dd831a5cde6c20eaf117f56d",
@@ -754,7 +754,11 @@
       ],
       "evidence_refs": [
         "https://github.com/abedkilany/Ventio/blob/fc86037a612853b9079c7a8ada91846cde110f5a/docs/management/mission/WORKER_REPORT.md"
-      ]
+      ],
+      "branch": "worker/vads-wave-01-s042-row-policy-correction-2",
+      "worktree": "/workspace/vads-wave-01-s042-row-policy-correction-2",
+      "prior_commit": "6396508",
+      "status_note": "Worker acknowledged D-005/D-006 override/D-010; correction work in progress, not yet delivered."
     },
     {
       "task_id": "W01-S042-ROW-POLICY-TEST-CORRECTION",
