@@ -948,6 +948,39 @@ void main() {
     expect(outsideScope.message, hidden.message);
   });
 
+  test('S042-REF03 create and row ALLOW cannot replace S041 reference read authority', () async {
+    await allowOperation(memberARole, 'create');
+    await ownerIdentity.setLocalRolePermission(
+      roleId: memberARole.roleId,
+      permission: 'platform.records.read',
+      effect: LocalPermissionEffect.deny,
+    );
+    await setPolicy(memberARole, 'create', 'ALLOW', _rowPredicate('member-a'));
+
+    await expectLater(
+      memberA.records.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'reference-without-read-authority',
+        scope: _scope,
+        values: {
+          'name': 'Reference without S041 read authority',
+          'ownerKey': 'member-a',
+          'amount': 1,
+          'parentAsset': 'asset-a-1',
+        },
+      ),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        ),
+      ),
+    );
+    expect(await row('reference-without-read-authority'), isEmpty);
+  });
+
   test('S042-DELETE01 delete checks the persisted row and preserves denied state', () async {
     await allowOperation(memberARole, 'delete');
     await setPolicy(memberARole, 'delete', 'ALLOW', _rowPredicate('member-a'));

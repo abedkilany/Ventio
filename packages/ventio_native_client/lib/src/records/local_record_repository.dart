@@ -1851,6 +1851,11 @@ class LocalRecordRepository
           targetModuleId: targetModuleId,
           targetDocTypeName: reference.targetDocType,
         );
+      } else {
+        await _identity.requireLocalPermissionWithin(
+          transaction,
+          'platform.records.read',
+        );
       }
       final targets = await transaction.query(
         _recordsTable,
