@@ -1807,3 +1807,12 @@ D-011 projector run `46941048264` completed successfully for report `f025791d9fb
 Three active developers: `/root/s052_tests` independently reviews map `1f5278f`; `/root/s044_report_tests` prepares ordered integration of all production/test/map chains against official candidate `be6319c`; `/root/s045_security_integration` surveys safe remaining wave work and hard dependencies, especially S034 and S055. No concrete runtime or engineering constraint prevents parallel work. Requested GPT-6 Luna High; effective runtime model metadata UNVERIFIED.
 
 S054 remains `IMPLEMENTING`; no S054 code or tests are integrated into official candidate. D-005 remains absolute. Dashboard publication follows normal report push and D-011 automatic projector only.
+
+
+## S054 acceptance-map wording and reference correction — 2026-12-02T20:36:44+02:00
+
+`/root/s044_report_implementation` delivered the map-only correction `b5d11f5692631bdae2d0e89dd08779cfceeb4f74` / tree `cd73f1b5e9dce6434141a8b03dd3279f8591cd5a` on the S054 map branch. It corrects `S054-NULL-01` wording: false/zero applies to compatible Boolean/numeric/text/long_text/enum values; date/datetime cases use valid typed equality scalars. It now distinguishes `23e5203` (present on remote worker branch) from `e7fb3dd` and `f3272ac` (local commits not pushed), pins official candidate `be6319c`, and records all 12 IDs / 32 definitions as unintegrated and NOT_RUN. Independent review by `/root/s052_tests` is active.
+
+The wave dependency reviewer `/root/s045_security_integration` is also checking the S054 L-033 tri-valued production chain and identifying safe work after integration; `/root/s044_report_tests` prepares the ordered integration plan. Three developers active, no concrete runtime limit.
+
+D-011 run `46941802983` successfully projected report `7432a5082d2caffa57876e96f5390f7401e42492` to main `5a41f39bcdbca5c036f9ca10141f30242d499304`, JSON-only with no warnings. The main snapshot label is still stale and remains reported. No manual dashboard write or projector dispatch; no product verification.
