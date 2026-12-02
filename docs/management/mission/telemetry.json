@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T04:04:25+02:00",
+  "updated_at": "2026-12-02T04:13:31+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
-    "sha": "8ee6121974e18966763bc0c69fc63284681bfc78",
-    "tree": "b558669454b40617d77da08acb512e2a8809e1e4"
+    "sha": "4e88eae1b9c6e4b97da817746b0556f72694f9ba",
+    "tree": "85777fc1938fa00ab9aa0bb4efbc818b04c74bb6"
   },
   "coverage": {
     "task_ledger": "partial",
-    "task_count_known": 38,
+    "task_count_known": 41,
     "task_total": null,
     "source_inventory": "partial",
     "known_executable_cases": 19,
     "source_inventory_total": null,
     "case_results": "unavailable; D-005 verification suspension remains active",
     "historical_run_payloads": "unavailable in current WRMP evidence",
-    "task_attempts_known": 41
+    "task_attempts_known": 44
   },
   "tasks": [
     {
@@ -838,21 +838,107 @@
       "agent_id": "/root/s042_row_policy_implementation",
       "assignment_at": null,
       "start_at": null,
-      "delivery_at": null,
-      "review_at": null,
+      "delivery_at": "2026-12-02T04:13:31+02:00",
+      "review_at": "2026-12-02T04:13:31+02:00",
       "integration_at": null,
-      "disposition": "active read-only critical-path contract proposal; no files owned",
+      "disposition": "source-grounded S043 proposal reviewed and frozen by Lead decision L-016; typed internal repository interface published",
       "blockers": [
         "S043 field-right representation/mapping, create and partial-patch semantics, derived/child rules, cache/revocation and diagnostics/export boundaries are not frozen"
       ],
-      "candidate_sha": "8ee6121974e18966763bc0c69fc63284681bfc78",
-      "tree": "b558669454b40617d77da08acb512e2a8809e1e4",
+      "candidate_sha": "4e88eae1b9c6e4b97da817746b0556f72694f9ba",
+      "tree": "85777fc1938fa00ab9aa0bb4efbc818b04c74bb6",
       "branch": null,
       "worktree": "/workspace/vads-wave-01-l015-candidate",
       "owned_paths": [],
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/docs/verification/STAGE043_FIELD_PERMISSIONS_ACCEPTANCE.md",
-        "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/docs/verification/STAGE042_RECORD_PERMISSIONS_ACCEPTANCE.md"
+        "https://github.com/abedkilany/Ventio/commit/c9857f6881d6bc3ae95b1398a770bd303f0db98f",
+        "https://github.com/abedkilany/Ventio/commit/da8c386793cf5b3d3638e753f9967c43ad870b40",
+        "https://github.com/abedkilany/Ventio/blob/4e88eae1b9c6e4b97da817746b0556f72694f9ba/docs/verification/STAGE043_FIELD_PERMISSIONS_ACCEPTANCE.md"
+      ],
+      "status": "CLOSED SOURCE PREPARATION"
+    },
+    {
+      "task_id": "W01-S043-CORE-IMPLEMENTATION",
+      "stage_id": "043",
+      "agent_id": "/root/s042_row_policy_implementation",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "disposition": "active; disjoint source/test ownership on frozen L-016 interface",
+      "blockers": [
+        "D-005: source/tests must remain unexecuted until explicit whole-wave gate"
+      ],
+      "candidate_sha": "4e88eae1b9c6e4b97da817746b0556f72694f9ba",
+      "tree": "85777fc1938fa00ab9aa0bb4efbc818b04c74bb6",
+      "branch": "worker/vads-wave-01-s043-field-implementation",
+      "worktree": "/workspace/vads-wave-01-s043-field-implementation",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/records/local_record_field_permissions_repository.dart",
+        "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
+        "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart"
+      ],
+      "description": "S043 L-016 field policy storage, live resolver, secure composition and trusted projection/mutation enforcement.",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/4e88eae1b9c6e4b97da817746b0556f72694f9ba",
+        "https://github.com/abedkilany/Ventio/blob/da8c386793cf5b3d3638e753f9967c43ad870b40/docs/management/mission/DECISION_LOG.md"
+      ]
+    },
+    {
+      "task_id": "W01-S043-CORE-TESTS",
+      "stage_id": "043",
+      "agent_id": "/root/s042_permissions_test_source",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "disposition": "active; disjoint source/test ownership on frozen L-016 interface",
+      "blockers": [
+        "D-005: source/tests must remain unexecuted until explicit whole-wave gate"
+      ],
+      "candidate_sha": "4e88eae1b9c6e4b97da817746b0556f72694f9ba",
+      "tree": "85777fc1938fa00ab9aa0bb4efbc818b04c74bb6",
+      "branch": "worker/vads-wave-01-s043-field-tests",
+      "worktree": "/workspace/vads-wave-01-s043-field-tests",
+      "owned_paths": [
+        "packages/ventio_native_client/test/security/stage043_field_permissions_test.dart",
+        "packages/ventio_native_client/test/records/local_record_permissions_test.dart"
+      ],
+      "description": "New S043 repository/security cases plus S042 fixture grants to preserve its accepted row-policy assertions.",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/4e88eae1b9c6e4b97da817746b0556f72694f9ba",
+        "https://github.com/abedkilany/Ventio/blob/da8c386793cf5b3d3638e753f9967c43ad870b40/docs/management/mission/DECISION_LOG.md"
+      ]
+    },
+    {
+      "task_id": "W01-S043-CONSUMER-TESTS",
+      "stage_id": "043",
+      "agent_id": "/root/s041_role_matrix_test_source",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "disposition": "active; disjoint source/test ownership on frozen L-016 interface",
+      "blockers": [
+        "D-005: source/tests must remain unexecuted until explicit whole-wave gate"
+      ],
+      "candidate_sha": "4e88eae1b9c6e4b97da817746b0556f72694f9ba",
+      "tree": "85777fc1938fa00ab9aa0bb4efbc818b04c74bb6",
+      "branch": "worker/vads-wave-01-s043-consumer-tests",
+      "worktree": "/workspace/vads-wave-01-s043-consumer-tests",
+      "owned_paths": [
+        "packages/ventio_native_client/test/identity/local_operation_boundary_test.dart",
+        "packages/ventio_native_client/test/application_runtime/dynamic_record_form_page_test.dart",
+        "packages/ventio_native_client/test/diagnostics/local_diagnostics_test.dart",
+        "packages/ventio_native_client/test/diagnostics/local_operation_diagnostics_test.dart"
+      ],
+      "description": "S041 fixture grants, authorized projected-field UI behavior, and sentinel-free diagnostics; no public member entry.",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/4e88eae1b9c6e4b97da817746b0556f72694f9ba",
+        "https://github.com/abedkilany/Ventio/blob/da8c386793cf5b3d3638e753f9967c43ad870b40/docs/management/mission/DECISION_LOG.md"
       ]
     }
   ],
