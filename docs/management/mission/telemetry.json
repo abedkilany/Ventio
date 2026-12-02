@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T23:03:28+02:00",
+  "updated_at": "2026-12-02T23:16:28+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
-    "sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
-    "tree": "09da63f2995f79bbc7f59b7592092d1e9d77f3b4"
+    "sha": "2b4dd3ac763e702ab446f6fd6402088c7f780fee",
+    "tree": "589284bb355a4f78ffa2826e9ec419cdd204ef2a"
   },
   "coverage": {
     "task_ledger": "partial",
@@ -14,7 +14,7 @@
     "source_inventory": "partial",
     "known_executable_cases": 253,
     "source_inventory_total": null,
-    "case_results": "253 distinct known source definitions inventoried; no current candidate execution or acceptance. All 20 stage source deliveries integrated; verification pending explicit Lead authorization.",
+    "case_results": "253 distinct known source definitions inventoried; no current candidate execution or acceptance. Lead repaired S034 Core verification routing without changing assertions. Final gate authorized by D-014/D-015; fresh Coordinator not launched.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
     "task_attempts_known": 185
   },
@@ -9024,7 +9024,7 @@
   },
   "result_ledger": {
     "case_results": [],
-    "coverage": "253 distinct known source definitions inventoried; no current candidate execution or acceptance. All 20 stage source deliveries integrated; verification pending explicit Lead authorization.",
+    "coverage": "253 distinct known source definitions inventoried; no current candidate execution or acceptance. Lead repaired S034 Core verification routing without changing assertions. Final gate authorized by D-014/D-015; fresh Coordinator not launched.",
     "workflow_totals_last_recorded": {
       "success": 7,
       "failed": 0,
@@ -9520,10 +9520,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T23:03:28+02:00",
+    "as_of": "2026-12-02T23:16:28+02:00",
     "manager": {
       "status": "HOLD",
-      "task_ar": "جلسة المدير السابقة متوقفة؛ أنهى Lead دمج S055 وتسليم الموجة برمجياً."
+      "task_ar": "المدير السابق متوقف؛ Lead أصلح تغطية اختبارات S034 وأصدر تفويض الإغلاق D-014/D-015. الجلسة الجديدة لم تُطلق."
     },
     "developers": [
       {
@@ -9556,11 +9556,11 @@
     ],
     "owner_attention": {
       "status": "REQUIRED",
-      "message_ar": "اكتمل التسليم البرمجي للمراحل العشرين؛ مطلوب قرار الانتقال إلى التحقق النهائي فقط.",
-      "requested_at": "2026-12-02T23:03:28+02:00"
+      "message_ar": "تفويض الإغلاق جاهز؛ المطلوب إطلاق جلسة المدير الجديدة وإرسال D-014 وD-015.",
+      "requested_at": "2026-12-02T23:16:28+02:00"
     },
-    "current_summary_ar": "20/20 مرحلة مسلّمة برمجياً؛ المرشح الموحد منشور على GitHub. الاختبارات لم تُشغّل.",
-    "next_step_ar": "مراجعة حزمة التسليم وإصدار تفويض صريح للتحقق المجمع؛ لا دمج مع main قبل القبول."
+    "current_summary_ar": "20/20 مرحلة مسلّمة برمجياً؛ أُصلح مسار اختبارات S034 في المرشح النهائي؛ لم يُنفّذ أي اختبار.",
+    "next_step_ar": "إطلاق مدير جديد للتحقق النهائي المجمع على المرشح المثبّت؛ لا إعادة تطوير أو دمج مع main قبل الاعتماد."
   },
   "stage_times": {
     "037": {

@@ -4,11 +4,19 @@
 
 ## Immutable candidate
 - Branch: `worker/vads-wave-01`
-- SHA: `adace1dd39fb8ead3242f79cb75b5cac2fee5fe9`
-- Tree: `09da63f2995f79bbc7f59b7592092d1e9d77f3b4`
+- SHA: `2b4dd3ac763e702ab446f6fd6402088c7f780fee`
+- Tree: `589284bb355a4f78ffa2826e9ec419cdd204ef2a`
 - Reviewed hold baseline: `33903c90969b33d314a21c8c8ecaefa91b3dbb7a`.
 - Preserved S055 input: `739ec8e8a27cc1b757f049b61cb29c1def444de5`; integration `f0963f936be647ff0aa615bf0b7be82d8c3c671f`.
 - Scope: S034 plus S037–S055. No active development task remains in the frozen source scope. The 19 earlier stage deliveries are inherited from the Manager's reviewed publication, not re-reviewed from scratch. Lead performed source inspection and corrections for S055; no new independent agent review or execution was performed.
+
+- Original immutable source-only candidate: `adace1dd39fb8ead3242f79cb75b5cac2fee5fe9` / tree `09da63f2995f79bbc7f59b7592092d1e9d77f3b4` (unchanged functional/test assertions; retained historical source review anchors).
+
+## Lead verification-routing correction (D-015)
+
+Lead repaired the S034 independent Core harness coverage before Coordinator handoff. Current frozen candidate 2b4dd3ac763e702ab446f6fd6402088c7f780fee / tree 589284bb355a4f78ffa2826e9ec419cdd204ef2a; normal fast-forward from adace1dd39fb8ead3242f79cb75b5cac2fee5fe9. Exactly three verification paths changed: existing Windows workflow exposes core-s034; existing PowerShell runner executes the S034 harness within full-regression and core, with a dedicated core-s034 selector, exact case ID accounting (four REF and four OP), missing/duplicate/unexpected ID rejection, and normal dependency/exit-code failure handling; existing Dart test file changes its misleading final NOT_RUN print to an accurate passed-count message only. Assertions and product source are unchanged. Eight existing definitions already belong to the 253 inventory; no count increase. Source inspection only; no runtime execution or stage acceptance. Evidence: https://github.com/abedkilany/Ventio/commit/2b4dd3ac763e702ab446f6fd6402088c7f780fee.
+
+The original source inventory below remains valid. Exact eight S034 Core case results must appear once each in the dedicated log; an incomplete, unexpected, duplicate or failed result cannot satisfy the gate. Run full-regression once; use core-s034 only for a necessary focused retest. All evidence still NOT_RUN.
 
 ## Stage inventory
 
