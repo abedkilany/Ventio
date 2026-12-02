@@ -4,9 +4,9 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "VADS-WAVE-01 — S041/S042 delivered (TESTING); S043 source integrated with LOG01 decision pending; verification suspended",
-  "updated_at": "2026-12-02T11:50:00+02:00",
+  "updated_at": "2026-12-02T11:55:00+02:00",
   "active_stage": "044",
-  "active_task": "S044 navigation/direct entry and report authorization; S045 clipboard/sensitive data source; verification paused by D-005",
+  "active_task": "S044 route authorization and report source; S045 secret/restore boundary; no verification under D-005",
   "next_action": "Complete all assigned stage implementations and mandatory test sources; do not execute verification until explicit Lead authorization after full-wave delivery.",
   "groups": [
     "بوابة التأسيس",
@@ -2552,27 +2552,27 @@
       "group": 3,
       "order": 44,
       "status": "IMPLEMENTING",
-      "evidence": "Internal same-store verified-credential seam, S043 member _observe sentinel integration assertion, threat model, and sensitive display test source are integrated on candidate 8229e0f073a763be4f75df244c7bf33c04cb72d6. Three known S045 test definitions remain NOT_RUN. Clipboard/output, permission revocation/cache, and platform/S020 obligations remain open.",
+      "evidence": "Internal same-store verified-credential seam, real member _observe sentinel integration source, sensitive display tests, and actual Diagnostics Center clipboard boundary test are integrated on candidate 6b411723b8d87a1f73d67cbff0d567df3631870a. Four S045 definitions remain NOT_RUN; OS secure-store/S020 backup-restore boundary source is active.",
       "score": null,
       "baseline_score": null,
       "prerequisites": [],
       "changes": [
-        "Integrated internal member-auth seam and _observe diagnostics test source, plus owner/member sensitive display and stale-state test source, on 8229e0f073a763be4f75df244c7bf33c04cb72d6.",
-        "S045 clipboard/output-route inventory and source assertions remain active."
+        "Integrated member-denial→safe diagnostics→actual Clipboard.setData test and updated actual local output-route inventory on 6b411723b8d87a1f73d67cbff0d567df3631870a.",
+        "One clipboard test definition authored; OS secret and S020 restore source obligations remain open."
       ],
       "checks": [],
       "limitations": [
-        "Public member admission/navigation remains gated until the combined authorized security acceptance.",
-        "Clipboard invocation, route-specific output, revocation/cache, platform and S020 test-source obligations remain open."
+        "No standalone local business-record clipboard/export route exists; the actual local clipboard path copies safe diagnostics JSON.",
+        "Public member admission remains gated until combined acceptance."
       ],
       "obligations": [
-        "Inventory actual local clipboard, report, print/export paths and test data boundaries.",
-        "Complete revocation/cache, secure-store/platform and S020 backup/restore obligations.",
-        "Run no verification before the explicit full-wave gate."
+        "Complete OS secure-store and S020 backup/restore source assertions.",
+        "Complete revocation/cache and sensitive display/output obligations.",
+        "No verification before full-wave delivery and Lead authorization."
       ],
-      "next_action": "Continue sensitive-data and actual clipboard-boundary source work while preserving no-public-exposure gate.",
+      "next_action": "Continue source-only S045 secret/restore work and preserve the internal-only member-auth seam.",
       "result_ref": "",
-      "updated_at": "2026-12-02T11:50:00+02:00"
+      "updated_at": "2026-12-02T11:55:00+02:00"
     },
     {
       "id": "046",
@@ -9449,17 +9449,17 @@
   },
   "git_checkpoint": {
     "stage": "036",
-    "local_branch": "worker/s036-targeted-acceptance",
-    "local_commit": "5170b844b209bfb087921c03a39fc4aaa86a2baf",
-    "remote_checkpoint_commit": "5170b844b209bfb087921c03a39fc4aaa86a2baf",
-    "status": "LEAD_ACCEPTED_MERGED",
+    "local_branch": "worker/vads-wave-01",
+    "local_commit": "6b411723b8d87a1f73d67cbff0d567df3631870a",
+    "remote_checkpoint_commit": "6b411723b8d87a1f73d67cbff0d567df3631870a",
+    "status": "IMPLEMENTATION_IN_PROGRESS",
     "remote_main_commit": "d8964bde436617e161a990cf7da7bbe1ddfb957d",
     "pushed_at": "2026-12-01T19:57:53Z"
   },
   "owner_view": {
     "version": 1,
-    "as_of": "2026-12-02T11:50:00+02:00",
-    "report_commit": "8ebbacc",
+    "as_of": "2026-12-02T11:55:00+02:00",
+    "report_commit": "a85da71",
     "wave_id": "VADS-WAVE-01",
     "stage_ids": [
       "037",
@@ -9507,8 +9507,8 @@
     },
     "goal_ar": "إنجاز النسخة المستقلة من Ventio: منصة لإنشاء التطبيقات وإدارة البيانات والصلاحيات محلياً، عبر استكمال 99 مرحلة وظيفية.",
     "current_stage": "044",
-    "current_summary_ar": "تم توثيق تسليم S043 وفق L-017 ودمج مصادر S044 وS045. يعمل ثلاثة مطورين على تفويض التنقل واختبارات التقارير وحدود البيانات الحساسة؛ ولم تُشغّل الاختبارات.",
-    "next_step_ar": "استكمال مسارات S044 المباشرة واختبارات التقارير، ومراجعة حدود النسخ والإخراج في S045، ثم مواصلة بقية مراحل الموجة.",
+    "current_summary_ar": "دُمج اختبار النسخ الفعلي للتشخيص بعد رفض حقل حساس في S045. يحتوي المرشح على 46 تأكيداً مصدرية معروفة، وجميعها لم تُشغّل؛ يواصل ثلاثة مطورين تنفيذ المهام المستقلة.",
+    "next_step_ar": "إنهاء تفويض مسارات S044 ومراجعة حدود مخزن الأسرار والاستعادة في S045، ثم استكمال المراحل المتبقية دون تشغيل التحقق.",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "مراجعة ودمج التسليمات وتوزيع العمل المستقل ومتابعة الموجة؛ التحقق محظور حتى إذن القائد الصريح بعد اكتمالها."
@@ -9535,7 +9535,7 @@
         "id": "/root/s045_security_integration",
         "status": "ACTIVE",
         "stage": "045",
-        "task_ar": "جرد مسارات النسخ والإخراج المحلية وكتابة تأكيدات منع كشف القيم الحساسة.",
+        "task_ar": "كتابة تأكيدات مصدرية مستقلة لمخزن الأسرار واستعادة S020 من دون تشغيلها.",
         "started_at": null
       }
     ],
@@ -9557,11 +9557,11 @@
         "active": 0
       },
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/8ebbacc/docs/management/mission/WORKER_REPORT.md",
-        "https://github.com/abedkilany/Ventio/blob/8ebbacc/docs/management/mission/telemetry.json"
+        "https://github.com/abedkilany/Ventio/blob/a85da71/docs/management/mission/WORKER_REPORT.md",
+        "https://github.com/abedkilany/Ventio/blob/a85da71/docs/management/mission/telemetry.json"
       ],
-      "counted_at": "2026-12-02T11:50:00+02:00",
-      "known_written_cases": 45,
+      "counted_at": "2026-12-02T11:55:00+02:00",
+      "known_written_cases": 46,
       "inventory_complete": false
     },
     "stage_times": {
@@ -10124,27 +10124,27 @@
     "notes_ar": "المعروف عشر حالات اختبار مصدرية في ملف واحد؛ الجرد الكامل للموجة غير مكتمل، وكل النتائج لم تُشغّل وفق D-005.",
     "telemetry": {
       "version": 1,
-      "report_commit": "8ebbacc",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/8ebbacc/docs/management/mission/telemetry.json",
+      "report_commit": "a85da71",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/a85da71/docs/management/mission/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-01",
-        "updated_at": "2026-12-02T11:50:00+02:00",
+        "updated_at": "2026-12-02T11:55:00+02:00",
         "candidate": {
           "branch": "worker/vads-wave-01",
-          "sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
-          "tree": "23ff116e2184f7258d16293170e27bf243b5208d"
+          "sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
+          "tree": "4b62b7362deb93f55c87a8c228ff696010951c4b"
         },
         "coverage": {
           "task_ledger": "partial",
-          "task_count_known": 50,
+          "task_count_known": 55,
           "task_total": null,
           "source_inventory": "partial",
-          "known_executable_cases": 45,
+          "known_executable_cases": 46,
           "source_inventory_total": null,
-          "case_results": "No current-candidate case-level result records. 45 known definitions (10 S041, 9 S042, 14 S043, 9 S044, 3 S045) remain NOT_RUN under D-005; full 20-stage source inventory is incomplete and inaccessible historical logs/artifacts remain unknown.",
+          "case_results": "No current-candidate case-level result records. 46 known definitions (10 S041, 9 S042, 14 S043, 9 S044, 4 S045) remain NOT_RUN under D-005; full 20-stage source inventory is incomplete and inaccessible historical logs/artifacts remain unknown.",
           "historical_run_payloads": "unavailable in current WRMP evidence",
-          "task_attempts_known": 53
+          "task_attempts_known": 58
         },
         "tasks": [
           {
@@ -10217,7 +10217,7 @@
             "blockers": [
               "map baseline and S041 boundary references required refresh"
             ],
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "evidence_refs": [
               "https://github.com/abedkilany/Ventio/commit/1668e62a649026987fa7df0645c4c16ded176c26"
             ]
@@ -10253,7 +10253,7 @@
             "blockers": [
               "S043 map needed current L-011 baseline and operation-contract wording"
             ],
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "evidence_refs": [
               "https://github.com/abedkilany/Ventio/blob/78934f5758f4949d4be0b370899fab7f57c2d30f/docs/management/mission/WORKER_REPORT.md"
             ]
@@ -10269,7 +10269,7 @@
             "integration_at": null,
             "disposition": "integrated map-only update; no stage credit",
             "blockers": [],
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "evidence_refs": [
               "https://github.com/abedkilany/Ventio/commit/396e24e53a3df95aa1116c605dec4bf7d3edad82",
               "https://github.com/abedkilany/Ventio/commit/764d43f7e4408ba015c2e7fb229eba051f89b702"
@@ -10308,7 +10308,7 @@
             "blockers": [
               "S044 map currency updates required against candidate 764d43f"
             ],
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "evidence_refs": [
               "https://github.com/abedkilany/Ventio/blob/78934f5758f4949d4be0b370899fab7f57c2d30f/docs/management/mission/WORKER_REPORT.md"
             ]
@@ -10324,7 +10324,7 @@
             "integration_at": null,
             "disposition": "integrated map-only update; no stage credit",
             "blockers": [],
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "evidence_refs": [
               "https://github.com/abedkilany/Ventio/blob/764d43f7e4408ba015c2e7fb229eba051f89b702/docs/verification/STAGE044_UI_REPORT_PERMISSIONS_ACCEPTANCE.md"
             ],
@@ -10381,7 +10381,7 @@
             "blockers": [
               "no review result before environment restart"
             ],
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "evidence_refs": []
           },
           {
@@ -10398,7 +10398,7 @@
             "blockers": [
               "baseline and source-path corrections required"
             ],
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "evidence_refs": [
               "https://github.com/abedkilany/Ventio/blob/f42dba8a66b6f872ac17ccde08ae5419abe7ec0c/docs/management/mission/WORKER_REPORT.md"
             ]
@@ -10451,7 +10451,7 @@
             "integration_at": null,
             "disposition": "reviewed and integrated map-only update; no stage credit",
             "blockers": [],
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "evidence_refs": [
               "https://github.com/abedkilany/Ventio/blob/69ae3f421f2374fc600095f628b354783bdf41a5/docs/verification/STAGE045_SENSITIVE_DATA_PROTECTION_ACCEPTANCE.md"
             ],
@@ -10531,7 +10531,7 @@
             "blockers": [
               "S042 contract remains unfrozen; no S043 implementation authorization"
             ],
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "evidence_refs": [
               "https://github.com/abedkilany/Ventio/commit/fb82b19187504eb8a19ebca18e13093b379ae861",
               "https://github.com/abedkilany/Ventio/commit/b4c7dc53dca67bd1a017d97c67525bd1c95b2d5c"
@@ -10973,7 +10973,7 @@
             "blockers": [
               "S043 field-right representation/mapping, create and partial-patch semantics, derived/child rules, cache/revocation and diagnostics/export boundaries are not frozen"
             ],
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "tree": "85777fc1938fa00ab9aa0bb4efbc818b04c74bb6",
             "branch": null,
             "worktree": "/workspace/vads-wave-01-l015-candidate",
@@ -10998,7 +10998,7 @@
             "blockers": [
               "D-005: source/tests must remain unexecuted until explicit whole-wave gate"
             ],
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "tree": "85777fc1938fa00ab9aa0bb4efbc818b04c74bb6",
             "branch": "worker/vads-wave-01-s043-field-implementation",
             "worktree": "/workspace/vads-wave-01-s043-field-implementation",
@@ -11026,7 +11026,7 @@
             "blockers": [
               "S043 repository and LocalRecordRepository field port are not yet integrated into candidate"
             ],
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "tree": "85777fc1938fa00ab9aa0bb4efbc818b04c74bb6",
             "branch": "worker/vads-wave-01-s043-field-tests",
             "worktree": "/workspace/vads-wave-01-s043-field-tests",
@@ -11053,7 +11053,7 @@
             "blockers": [
               "S043 repository implementation is not yet integrated into candidate"
             ],
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "tree": "85777fc1938fa00ab9aa0bb4efbc818b04c74bb6",
             "branch": "worker/vads-wave-01-s043-consumer-tests",
             "worktree": "/workspace/vads-wave-01-s043-consumer-tests",
@@ -11083,7 +11083,7 @@
             "blockers": [
               "production field-policy interface is not yet integrated into candidate"
             ],
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "evidence_refs": [
               "https://github.com/abedkilany/Ventio/commit/9ad6b4b2af3f03794e66e944c1950c93a450bc08",
               "https://github.com/abedkilany/Ventio/blob/4e88eae1b9c6e4b97da817746b0556f72694f9ba/docs/verification/STAGE043_FIELD_PERMISSIONS_ACCEPTANCE.md"
@@ -11102,7 +11102,7 @@
             "blockers": [
               "production field-policy interface is not yet integrated into candidate"
             ],
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "evidence_refs": [
               "https://github.com/abedkilany/Ventio/commit/a5aa58b1fc2e8ddd15b77f3ccad911903b2ba23c"
             ]
@@ -11120,7 +11120,7 @@
             "blockers": [
               "production field-policy implementation is not integrated into candidate"
             ],
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "evidence_refs": [
               "https://github.com/abedkilany/Ventio/commit/50d2fcb26fd22a27a9747b8f19645d65c9648b56",
               "https://github.com/abedkilany/Ventio/blob/4e88eae1b9c6e4b97da817746b0556f72694f9ba/docs/verification/STAGE043_FIELD_PERMISSIONS_ACCEPTANCE.md"
@@ -11139,7 +11139,7 @@
             "blockers": [
               "session revocation cannot be assumed unless this component has an existing observable boundary"
             ],
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "evidence_refs": [
               "https://github.com/abedkilany/Ventio/commit/a5aa58b1fc2e8ddd15b77f3ccad911903b2ba23c",
               "https://github.com/abedkilany/Ventio/blob/4e88eae1b9c6e4b97da817746b0556f72694f9ba/docs/verification/STAGE043_FIELD_PERMISSIONS_ACCEPTANCE.md"
@@ -11158,7 +11158,7 @@
             "blockers": [
               "S043-LOG01 needs Lead direction: defer until S045 member service path or authorize a narrow internal session-derived composition seam"
             ],
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "evidence_refs": [
               "https://github.com/abedkilany/Ventio/commit/631202a708346ad974c0a6128c338914f8675ad0",
               "https://github.com/abedkilany/Ventio/commit/e7be6cf20fe1da516e04c271745e71e983363881"
@@ -11176,7 +11176,7 @@
             "integration_at": null,
             "disposition": "calculated parent/child forged-write rejection source delivered, reviewed and integrated; create/update persistence and revision remain unchanged",
             "blockers": [],
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "evidence_refs": [
               "https://github.com/abedkilany/Ventio/commit/a50be9e080a2b2c8c312af46774e0f88ca47297a",
               "https://github.com/abedkilany/Ventio/commit/ba16b464785ae6ce09e520d0c9e4f2295756dde9"
@@ -11189,24 +11189,21 @@
             "delivery_at": null,
             "review_at": null,
             "integration_at": null,
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "effective_model_metadata": "UNVERIFIED",
             "requested_model": "gpt-6-luna",
             "requested_reasoning_effort": "high",
             "task_id": "W01-S044-REPORT-UI-IMPLEMENTATION",
             "stage_id": "044",
             "agent_id": "/root/s044_report_implementation",
-            "disposition": "DELIVERED and coordinator-integrated in dc1c707, then S044 test-source integration advanced candidate to ae92; route/direct-page/navigation authorization remains active follow-up; no verification",
+            "disposition": "Original report service integrated in dc1c707; active follow-up W01-S044-NAV-DIRECT-ENTRY is implementing navigation, page, direct-route and revision clearing source after fast-forward to ae92; no verification",
             "blockers": [
-              "local navigation/direct-entry authorization coverage and downstream UI exposure gaps remain open",
-              "all authored checks NOT_RUN under D-005"
+              "authorization change stream unavailable; periodic auth polling would refresh S039 idle activity; live checks are being placed at navigation, refresh, resume, direct page and service calls"
             ],
-            "branch": "worker/vads-wave-01-l017-s044-implementation",
-            "worktree": "/workspace/vads-wave-01-l017-s044-implementation",
-            "base_tree": "7b909122fd8bf9b25afa7b4c4f1b010ba13dc9d1",
+            "branch": "worker/vads-wave-01-l017-s044-navigation",
+            "worktree": "/workspace/vads-wave-01-l017-s044-navigation",
+            "base_tree": "8a81376b848024f45531af7355b92f6d0f17418d",
             "owned_paths": [
-              "packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart",
-              "packages/ventio_native_client/lib/src/platform/applications/local_sample_report_service.dart",
               "packages/ventio_native_client/lib/src/platform/navigation/unified_workspace_shell.dart",
               "packages/ventio_native_client/lib/src/application_builder/builder_studio_shell.dart",
               "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
@@ -11223,7 +11220,7 @@
             "delivery_at": null,
             "review_at": null,
             "integration_at": null,
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "effective_model_metadata": "UNVERIFIED",
             "requested_model": "gpt-6-luna",
             "requested_reasoning_effort": "high",
@@ -11256,7 +11253,7 @@
             "delivery_at": null,
             "review_at": null,
             "integration_at": null,
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "effective_model_metadata": "UNVERIFIED",
             "requested_model": "gpt-6-luna",
             "requested_reasoning_effort": "high",
@@ -11289,7 +11286,7 @@
             "delivery_at": "2026-12-02T11:45:46+02:00",
             "review_at": null,
             "integration_at": "2026-12-02T11:46:05+02:00",
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "effective_model_metadata": "UNVERIFIED",
             "requested_model": "gpt-6-luna",
             "requested_reasoning_effort": "high",
@@ -11317,7 +11314,7 @@
             "delivery_at": "2026-12-02T11:48:00+02:00",
             "review_at": null,
             "integration_at": "2026-12-02T11:49:00+02:00",
-            "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
             "effective_model_metadata": "UNVERIFIED",
             "requested_model": "gpt-6-luna",
             "requested_reasoning_effort": "high",
@@ -11340,13 +11337,92 @@
               "https://github.com/abedkilany/Ventio/commit/eca1c9b79575a2a1a28958ae34b9a584795d359c"
             ],
             "integration_commit": "8229e0f"
+          },
+          {
+            "assignment_at": "2026-12-02T11:50:00+02:00",
+            "start_at": null,
+            "delivery_at": null,
+            "review_at": null,
+            "integration_at": null,
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
+            "effective_model_metadata": "UNVERIFIED",
+            "requested_model": "gpt-6-luna",
+            "requested_reasoning_effort": "high",
+            "task_id": "W01-S044-REPORT-COVERAGE",
+            "stage_id": "044",
+            "agent_id": "/root/s044_report_tests",
+            "disposition": "ACTIVE; source-only follow-up to add missing projection/scoped aggregation/pagination assertions after source review found records.read denial already covered; no verification",
+            "blockers": [
+              "full projection/order/filter/group/count/sum/sort/pagination source assertions remain to be written; D-005 prohibits execution"
+            ],
+            "branch": "worker/vads-wave-01-s044-report-coverage",
+            "worktree": "/workspace/vads-wave-01-s044-report-coverage",
+            "base_tree": "23ff116e2184f7258d16293170e27bf243b5208d",
+            "owned_paths": [
+              "new dedicated file under packages/ventio_native_client/test/security/"
+            ],
+            "evidence_refs": []
+          },
+          {
+            "assignment_at": "2026-12-02T11:50:00+02:00",
+            "start_at": null,
+            "delivery_at": "2026-12-02T11:51:57+02:00",
+            "review_at": null,
+            "integration_at": "2026-12-02T11:53:30+02:00",
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
+            "effective_model_metadata": "UNVERIFIED",
+            "requested_model": "gpt-6-luna",
+            "requested_reasoning_effort": "high",
+            "task_id": "W01-S045-CLIPBOARD-BOUNDARY",
+            "stage_id": "045",
+            "agent_id": "/root/s045_security_integration",
+            "disposition": "Delivered and integrated one test source assertion for real member field denial→_observe sanitized diagnostics→DiagnosticsCenterPage Clipboard.setData; source inventory confirms no local business-record clipboard route. NOT_RUN.",
+            "blockers": [
+              "No standalone local business-record export-to-clipboard route exists; tests cover actual diagnostics clipboard surface"
+            ],
+            "branch": "worker/vads-wave-01-l017-s045-clipboard",
+            "worktree": "/workspace/vads-wave-01-l017-s045-clipboard",
+            "base_tree": "fefb719506ad52cc3e2fe3a6302a39c1e1b564e8",
+            "owned_paths": [
+              "new packages/ventio_native_client/test/security/stage045_local_clipboard_boundary_test.dart",
+              "docs/security/LOCAL_SENSITIVE_DATA_THREAT_MODEL.md"
+            ],
+            "evidence_refs": [
+              "https://github.com/abedkilany/Ventio/commit/28d7eac312bc9a0edef795fdb1fbf0b8a969a17a"
+            ],
+            "integration_commit": "6b41172"
+          },
+          {
+            "assignment_at": "2026-12-02T11:55:00+02:00",
+            "start_at": null,
+            "delivery_at": null,
+            "review_at": null,
+            "integration_at": null,
+            "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
+            "effective_model_metadata": "UNVERIFIED",
+            "requested_model": "gpt-6-luna",
+            "requested_reasoning_effort": "high",
+            "task_id": "W01-S045-SECRET-RESTORE-SOURCE",
+            "stage_id": "045",
+            "agent_id": "/root/s045_security_integration",
+            "disposition": "ACTIVE; inspect actual OS-backed secret and S020 backup/restore boundaries; author a dedicated source assertion for no backup leakage and secret continuity on supported restore; no verification",
+            "blockers": [
+              "Must source-ground assertion in existing secure-store and supported S020 restore APIs; no new feature or test execution"
+            ],
+            "branch": null,
+            "worktree": null,
+            "base_tree": "4b62b7362deb93f55c87a8c228ff696010951c4b",
+            "owned_paths": [
+              "new dedicated test/security file only"
+            ],
+            "evidence_refs": []
           }
         ],
         "test_source_inventory": {
           "complete": false,
-          "known_subtotal": 45,
+          "known_subtotal": 46,
           "total": null,
-          "coverage_note": "45 distinct executable definitions are known from source reading (10 S041, 9 S042, 14 S043, 9 S044, 3 S045); full 20-stage inventory is incomplete, exact total null, all cases NOT_RUN under D-005.",
+          "coverage_note": "46 distinct executable definitions are known from source reading (10 S041, 9 S042, 14 S043, 9 S044, 4 S045); full 20-stage inventory is incomplete, exact total null, all cases NOT_RUN under D-005.",
           "cases": [
             {
               "key": "packages/ventio_native_client/test/identity/local_operation_boundary_test.dart::CRUD service boundaries deny missing grants before side effects",
@@ -11356,7 +11432,7 @@
                 "S041-AUTHZ02",
                 "S041-MAT01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "c6ff7680c6eb42582a1fd4ff0f70bc447cea54df",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/identity/local_operation_boundary_test.dart"
@@ -11369,7 +11445,7 @@
                 "S041-AUTHZ02",
                 "S041-RECHECK01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "2cd5d07ff2db28f7c25b442e21dffb0aa76b4f7d",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/identity/local_operation_boundary_test.dart"
@@ -11381,7 +11457,7 @@
                 "S041-IDENTITY01",
                 "S041-AUTHZ02"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "2cd5d07ff2db28f7c25b442e21dffb0aa76b4f7d",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/identity/local_operation_boundary_test.dart"
@@ -11394,7 +11470,7 @@
                 "S041-AUTHZ02-DELETE",
                 "S041-ROLE01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "2cd5d07ff2db28f7c25b442e21dffb0aa76b4f7d",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/identity/local_operation_boundary_test.dart"
@@ -11408,7 +11484,7 @@
                 "S041-ROLE01",
                 "S041-RECHECK01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "619ce78",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/identity/local_operation_boundary_test.dart"
@@ -11421,7 +11497,7 @@
                 "S041-AUTHZ02",
                 "S041-MAT01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "a87288b0270711095ecadd0b9f8cab8e9639b7a9",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/identity/local_operation_boundary_test.dart"
@@ -11435,7 +11511,7 @@
                 "S041-MAT02",
                 "S041-PRIV01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "83ecabff934158845119e40b87c475b4e6424782",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/identity/local_operation_boundary_test.dart"
@@ -11447,7 +11523,7 @@
                 "S041-MAT01",
                 "S041-AUTHZ02"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "c6ff7680c6eb42582a1fd4ff0f70bc447cea54df",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/identity/local_operation_boundary_test.dart"
@@ -11459,7 +11535,7 @@
                 "S041-MAT01",
                 "S041-AUTHZ01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "a4439a9a4102bd4703cd5e97e9fb16434fa4f09c",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/identity/local_operation_boundary_test.dart"
@@ -11471,7 +11547,7 @@
                 "S041-RECHECK02",
                 "S041-AUTHZ02"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "a4439a9a4102bd4703cd5e97e9fb16434fa4f09c",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/identity/local_operation_boundary_test.dart"
@@ -11484,7 +11560,7 @@
                 "S042-ID-01",
                 "S042-QUERY-01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "95c945cb6f2f99dcb7788d33df1b720d4f174ed5",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
@@ -11497,7 +11573,7 @@
                 "S042-WRITE-01",
                 "S042-TX-01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "95c945cb6f2f99dcb7788d33df1b720d4f174ed5",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
@@ -11509,7 +11585,7 @@
                 "S042-WRITE-01",
                 "S042-TX-01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "95c945cb6f2f99dcb7788d33df1b720d4f174ed5",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
@@ -11522,7 +11598,7 @@
                 "S042-REL-02",
                 "S042-QUERY-01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "95c945cb6f2f99dcb7788d33df1b720d4f174ed5",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
@@ -11534,7 +11610,7 @@
                 "S042-RULE-01",
                 "S042-ROW-01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "95c945cb6f2f99dcb7788d33df1b720d4f174ed5",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
@@ -11545,7 +11621,7 @@
               "criteria": [
                 "S042-POLICY-01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "95c945cb6f2f99dcb7788d33df1b720d4f174ed5",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
@@ -11556,7 +11632,7 @@
               "criteria": [
                 "S042-HOST-01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "95c945cb6f2f99dcb7788d33df1b720d4f174ed5",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
@@ -11568,7 +11644,7 @@
                 "S042-MIG-01",
                 "S042-XFER-01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "95c945cb6f2f99dcb7788d33df1b720d4f174ed5",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
@@ -11580,7 +11656,7 @@
                 "S042-RULE-01",
                 "S042-TX-01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "95c945cb6f2f99dcb7788d33df1b720d4f174ed5",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8ee6121974e18966763bc0c69fc63284681bfc78/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
@@ -11592,7 +11668,7 @@
                 "S043-READ01",
                 "S043-MAT01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "7cb6b51f505d50cc4c2758abe84ba89195084649",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/7cb6b51f505d50cc4c2758abe84ba89195084649/packages/ventio_native_client/test/security/stage043_field_permissions_test.dart"
@@ -11604,7 +11680,7 @@
                 "S043-CALC01",
                 "S043-READ01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "7cb6b51f505d50cc4c2758abe84ba89195084649",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/7cb6b51f505d50cc4c2758abe84ba89195084649/packages/ventio_native_client/test/security/stage043_field_permissions_test.dart"
@@ -11616,7 +11692,7 @@
                 "S043-CREATE01",
                 "S043-PATCH01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "7cb6b51f505d50cc4c2758abe84ba89195084649",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/7cb6b51f505d50cc4c2758abe84ba89195084649/packages/ventio_native_client/test/security/stage043_field_permissions_test.dart"
@@ -11627,7 +11703,7 @@
               "criteria": [
                 "S043-CREATE01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "7cb6b51f505d50cc4c2758abe84ba89195084649",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/7cb6b51f505d50cc4c2758abe84ba89195084649/packages/ventio_native_client/test/security/stage043_field_permissions_test.dart"
@@ -11638,7 +11714,7 @@
               "criteria": [
                 "S043-LEAK01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "7cb6b51f505d50cc4c2758abe84ba89195084649",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/7cb6b51f505d50cc4c2758abe84ba89195084649/packages/ventio_native_client/test/security/stage043_field_permissions_test.dart"
@@ -11650,7 +11726,7 @@
                 "S043-CACHE01",
                 "S043-REVOKE01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "631202a708346ad974c0a6128c338914f8675ad0",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/631202a708346ad974c0a6128c338914f8675ad0/packages/ventio_native_client/test/security/stage043_field_permissions_test.dart"
@@ -11662,7 +11738,7 @@
                 "S043-READ01",
                 "S043-MAT01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "7cb6b51f505d50cc4c2758abe84ba89195084649",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/7cb6b51f505d50cc4c2758abe84ba89195084649/packages/ventio_native_client/test/security/stage043_field_permissions_test.dart"
@@ -11674,7 +11750,7 @@
                 "S043-READ01",
                 "S043-PATCH01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "23b5fd25637b3691d28b13b2d2687f69ab1f6567",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/23b5fd25637b3691d28b13b2d2687f69ab1f6567/packages/ventio_native_client/test/application_runtime/dynamic_record_form_page_test.dart"
@@ -11686,7 +11762,7 @@
                 "S043-LOG01",
                 "S043-EXPORT01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "23b5fd25637b3691d28b13b2d2687f69ab1f6567",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/23b5fd25637b3691d28b13b2d2687f69ab1f6567/packages/ventio_native_client/test/diagnostics/local_diagnostics_test.dart"
@@ -11697,7 +11773,7 @@
               "criteria": [
                 "S043-LOG01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "23b5fd25637b3691d28b13b2d2687f69ab1f6567",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/23b5fd25637b3691d28b13b2d2687f69ab1f6567/packages/ventio_native_client/test/diagnostics/local_operation_diagnostics_test.dart"
@@ -11709,7 +11785,7 @@
                 "S043-CHILD01",
                 "S043-PATCH01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "9ad6b4b2af3f03794e66e944c1950c93a450bc08",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/9ad6b4b2af3f03794e66e944c1950c93a450bc08/packages/ventio_native_client/test/application_manager/stage011_child_tables_test.dart"
@@ -11721,7 +11797,7 @@
                 "S043-CALC01",
                 "S043-READ01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "9ad6b4b2af3f03794e66e944c1950c93a450bc08",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/9ad6b4b2af3f03794e66e944c1950c93a450bc08/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart"
@@ -11733,7 +11809,7 @@
                 "S043-MAT01",
                 "S043-READ01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "50d2fcb26fd22a27a9747b8f19645d65c9648b56",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/50d2fcb26fd22a27a9747b8f19645d65c9648b56/packages/ventio_native_client/test/security/stage043_field_permissions_test.dart"
@@ -11744,7 +11820,7 @@
               "criteria": [
                 "S043-CALC01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "a50be9e080a2b2c8c312af46774e0f88ca47297a",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/a50be9e080a2b2c8c312af46774e0f88ca47297a/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart"
@@ -11756,7 +11832,7 @@
                 "S044-REPORT01",
                 "S044-FIELD01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "c96abd1b5f93d58719a13bbed1509d88ce49d5b5",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/ae92ca5089f5eef4a3e8ca42389226ddb3299815/packages/ventio_native_client/test/security/stage044_local_report_permissions_test.dart"
@@ -11768,7 +11844,7 @@
                 "S044-REPORT01",
                 "S044-AUTHZ01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "6120cdd3e2b5e937e9bd4938083a9fb8daf7eb42",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/ae92ca5089f5eef4a3e8ca42389226ddb3299815/packages/ventio_native_client/test/security/stage044_local_report_permissions_test.dart"
@@ -11780,7 +11856,7 @@
                 "S044-AUTHZ01",
                 "S044-DENY01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "0446cc3cdb3e678a1e2a23dc74599eef5f93d8b9",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/ae92ca5089f5eef4a3e8ca42389226ddb3299815/packages/ventio_native_client/test/security/stage044_local_report_permissions_test.dart"
@@ -11792,7 +11868,7 @@
                 "S044-AUTHZ01",
                 "S044-DENY01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "321414addc2a460bbf050807a849b5168c034f12",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/ae92ca5089f5eef4a3e8ca42389226ddb3299815/packages/ventio_native_client/test/security/stage044_local_report_permissions_test.dart"
@@ -11804,7 +11880,7 @@
                 "S044-FIELD01",
                 "S044-REPORT02"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "0446cc3cdb3e678a1e2a23dc74599eef5f93d8b9",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/ae92ca5089f5eef4a3e8ca42389226ddb3299815/packages/ventio_native_client/test/security/stage044_local_report_permissions_test.dart"
@@ -11815,7 +11891,7 @@
               "criteria": [
                 "S044-REPORT03"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "0446cc3cdb3e678a1e2a23dc74599eef5f93d8b9",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/ae92ca5089f5eef4a3e8ca42389226ddb3299815/packages/ventio_native_client/test/security/stage044_local_report_permissions_test.dart"
@@ -11826,7 +11902,7 @@
               "criteria": [
                 "S044-REPORT04"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "0446cc3cdb3e678a1e2a23dc74599eef5f93d8b9",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/ae92ca5089f5eef4a3e8ca42389226ddb3299815/packages/ventio_native_client/test/security/stage044_local_report_permissions_test.dart"
@@ -11839,7 +11915,7 @@
                 "S045-A04",
                 "S043-LOG01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "d2467dc3e674fd25cc133b6989f60115c1415fbc",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/ae92ca5089f5eef4a3e8ca42389226ddb3299815/packages/ventio_native_client/test/security/stage045_sensitive_data_protection_test.dart"
@@ -11851,7 +11927,7 @@
                 "S045-A01",
                 "S045-A02"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "10203a94937b22aec4d0bda5abe8e8cf211370cf",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/91ce534/packages/ventio_native_client/test/security/stage045_sensitive_display_test.dart"
@@ -11863,7 +11939,7 @@
                 "S045-A01",
                 "S045-A06"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "10203a94937b22aec4d0bda5abe8e8cf211370cf",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/91ce534/packages/ventio_native_client/test/security/stage045_sensitive_display_test.dart"
@@ -11875,7 +11951,7 @@
                 "S044-NAV01",
                 "S044-DEEP01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "eca1c9b79575a2a1a28958ae34b9a584795d359c",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8229e0f073a763be4f75df244c7bf33c04cb72d6/packages/ventio_native_client/test/security/stage044_direct_navigation_permissions_test.dart"
@@ -11887,10 +11963,23 @@
                 "S044-CACHE01",
                 "S044-REVOKE01"
               ],
-              "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
               "new_or_materially_updated": true,
               "source_commit": "eca1c9b79575a2a1a28958ae34b9a584795d359c",
               "source_ref": "https://github.com/abedkilany/Ventio/blob/8229e0f073a763be4f75df244c7bf33c04cb72d6/packages/ventio_native_client/test/security/stage044_direct_navigation_permissions_test.dart"
+            },
+            {
+              "key": "packages/ventio_native_client/test/security/stage045_local_clipboard_boundary_test.dart::member field denial diagnostics clipboard omits sentinel from actual copied JSON",
+              "stage_id": "045",
+              "criteria": [
+                "S045-A03",
+                "S045-A04",
+                "S043-LOG01"
+              ],
+              "candidate_sha": "6b411723b8d87a1f73d67cbff0d567df3631870a",
+              "new_or_materially_updated": true,
+              "source_commit": "28d7eac312bc9a0edef795fdb1fbf0b8a969a17a",
+              "source_ref": "https://github.com/abedkilany/Ventio/blob/6b411723b8d87a1f73d67cbff0d567df3631870a/packages/ventio_native_client/test/security/stage045_local_clipboard_boundary_test.dart"
             }
           ]
         },
@@ -11908,18 +11997,18 @@
           }
         },
         "dashboard_publication": {
-          "main_commit": "25930f7a5c97a2445af7f4c3c5a8d316a815c7a3",
-          "based_on": "4bc8b53a30232ba53806bab79b3e19d42bf7f4a4",
+          "main_commit": "ea0269d8f1fdf27794148181055d9b81378db58a",
+          "based_on": "5f489b7",
           "changed_paths": [
             "tools/progress/progress-data.json"
           ],
-          "published_at": "2026-12-02T05:08:23+02:00",
+          "published_at": "2026-12-02T11:52:30+02:00",
           "generator_exit": null,
-          "generator_scope": "not run; Owner-approved live dashboard JSON-only publication override",
-          "push": "normal non-force fast-forward; fresh-fetch confirmed exact remote SHA and path",
+          "generator_scope": "not run; Owner-authorized JSON-only main publication per D-006",
+          "push": "normal non-force fast-forward; fresh remote main readback and exact changed path confirmed",
           "pages_build_id": null,
           "pages_status": "building",
-          "pages_updated_at": "2026-12-02T03:08:23Z"
+          "pages_updated_at": "2026-12-02T09:50:40Z"
         },
         "dashboard_publication_history": [
           {
