@@ -3873,6 +3873,9 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
   Set<String>? _hostReadableFields;
   Set<String>? _hostWritableFields;
   Set<String>? _hostCreatableFields;
+  Set<String> _localReadableFields = const {};
+  String? _localAuthorizationRevision;
+  bool _localSortInitialized = false;
   int _localPageIndex = 0;
   bool _localHasNextPage = false;
 
@@ -3893,12 +3896,18 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
   @override
   void initState() {
     super.initState();
-    final defaultSortFields = _definition.fields
-        .where((field) => field.readPermission == null)
-        .toList(growable: false);
-    _sortField = defaultSortFields.isEmpty
-        ? null
-        : defaultSortFields.first.name;
+    if (widget.hostProfile == null && !widget.previewOnly) {
+      // Local field rights are resolved by the trusted record service below;
+      // static metadata must not seed an optimistic local sort choice.
+      _sortField = null;
+    } else {
+      final defaultSortFields = _definition.fields
+          .where((field) => field.readPermission == null)
+          .toList(growable: false);
+      _sortField = defaultSortFields.isEmpty
+          ? null
+          : defaultSortFields.first.name;
+    }
     if (!widget.previewOnly && _definition.operations.contains('read')) {
       _loadRecords();
     } else if (widget.previewOnly) {
@@ -3972,6 +3981,56 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         _hostWarning = error.toString();
         await _rememberHostRecordReadDenial(error, generation: generation);
       }
+      if (localList) {
+        final localReadableFields = await _applications
+            .listReadableLocalFields(
+              moduleId: widget.moduleId,
+              docTypeName: _definition.name,
+            );
+        if (!mounted || generation != _loadGeneration) return;
+        final authorizationRevision = _localAuthorizationRevisionFor(
+          localReadableFields,
+        );
+        final authorizationChanged =
+            authorizationRevision != _localAuthorizationRevision;
+        String? nextFilterField = _filterField;
+        String? nextSortField = _sortField;
+        if (nextFilterField != null &&
+            !localReadableFields.contains(nextFilterField)) {
+          nextFilterField = null;
+        }
+        if (nextSortField != null &&
+            !localReadableFields.contains(nextSortField)) {
+          nextSortField = null;
+        }
+        if (!_localSortInitialized) {
+          for (final field in _definition.fields) {
+            if (localReadableFields.contains(field.name)) {
+              nextSortField = field.name;
+              break;
+            }
+          }
+        }
+        final selectorChanged =
+            nextFilterField != _filterField || nextSortField != _sortField;
+        final resetForAuthorizationChange =
+            authorizationChanged && _localPageIndex > 0;
+        setState(() {
+          _localReadableFields = localReadableFields;
+          _localAuthorizationRevision = authorizationRevision;
+          _localSortInitialized = true;
+          _filterField = nextFilterField;
+          _sortField = nextSortField;
+          if (resetForAuthorizationChange || selectorChanged) {
+            _localPageIndex = 0;
+          }
+        });
+        if (resetForAuthorizationChange || selectorChanged) {
+          if (_pageScrollController.hasClients) {
+            _pageScrollController.jumpTo(0);
+          }
+        }
+      }
       var requestedPage = _localPageIndex;
       List<LocalExtensionRecord> records;
       while (true) {
@@ -4007,6 +4066,13 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
     } catch (error) {
       if (!mounted || generation != _loadGeneration) return;
       setState(() {
+        if (localList) {
+          _localReadableFields = const {};
+          _localAuthorizationRevision = null;
+          _filterField = null;
+          _sortField = null;
+          _localSortInitialized = true;
+        }
         _loading = false;
         _error = error.toString();
       });
@@ -4276,8 +4342,28 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
 
   List<LocalExtensionRecord> get _visibleRecords => _records;
 
+  String _localAuthorizationRevisionFor(Set<String> readableFields) {
+    final session = widget.store.authenticatedLocalSession;
+    final permissions = session?.permissions.toList() ?? <String>[];
+    permissions.sort();
+    final fields = readableFields.toList()..sort();
+    return jsonEncode([
+      session?.workspaceId,
+      session?.userId,
+      permissions,
+      fields,
+    ]);
+  }
+
   bool _canReadField(FieldDefinition field) =>
-      _hostReadableFields?.contains(field.name) ?? field.readPermission == null;
+      widget.hostProfile == null && !widget.previewOnly
+      ? _localReadableFields.contains(field.name)
+      : _hostReadableFields?.contains(field.name) ??
+            field.readPermission == null;
+
+  List<FieldDefinition> get _readableFields => _definition.fields
+      .where(_canReadField)
+      .toList(growable: false);
 
   bool _canCreateField(FieldDefinition field) =>
       _hostCreatableFields?.contains(field.name) ??
@@ -4381,9 +4467,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         _definition.fields
             .where((field) => field.required && field.calculation == null)
             .every(_canCreateField);
-    final readableFields = _definition.fields
-        .where(_canReadField)
-        .toList(growable: false);
+    final readableFields = _readableFields;
     return Scaffold(
       appBar: AppBar(
         title: Text(title),

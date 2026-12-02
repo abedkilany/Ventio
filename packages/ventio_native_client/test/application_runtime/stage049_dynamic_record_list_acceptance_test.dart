@@ -89,6 +89,7 @@ void main() {
   late String databasePath;
   late LocalExtensionStore store;
   late Map<String, dynamic> definitionJson;
+  late String memberRoleId;
   var storeOpen = false;
 
   final clock = () => DateTime.utc(2026, 12, 2, 11);
@@ -116,6 +117,7 @@ void main() {
       password: _memberPassword,
     );
     final role = await store.createLocalRole(name: 'S049 List Reader');
+    memberRoleId = role.roleId;
     await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
     await store.setLocalRolePermission(
       roleId: role.roleId,
@@ -179,6 +181,58 @@ void main() {
     await ownerIdentity.signOutLocalOwner();
     await policyTransactions.close();
 
+    await store.internalAuthenticateLocalUser(
+      username: 's049-list-member',
+      password: _memberPassword,
+    );
+  }
+
+  Future<void> setMemberSecretReadPolicy(String? effect) async {
+    final policyDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    final policyTransactions = LocalStoreTransactionCoordinator(
+      policyDatabase,
+      databasePath,
+    );
+    final ownerIdentity = LocalIdentityRepository(
+      transactions: policyTransactions,
+      enforceIdentity: true,
+      clock: clock,
+    );
+    await ownerIdentity.authenticateLocalOwner(
+      username: 'workspace-owner',
+      password: _ownerPassword,
+    );
+    final fieldPolicies = LocalRecordFieldPermissionsRepository(
+      transactions: policyTransactions,
+      identity: ownerIdentity,
+      schema: LocalSchemaRepository(
+        transactions: policyTransactions,
+        identity: ownerIdentity,
+      ),
+    );
+    if (effect == null) {
+      await fieldPolicies.removePolicy(
+        roleId: memberRoleId,
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        fieldPath: 'secret',
+        operation: 'read',
+      );
+    } else {
+      await fieldPolicies.setPolicy(
+        roleId: memberRoleId,
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        fieldPath: 'secret',
+        operation: 'read',
+        effect: effect,
+      );
+    }
+    await ownerIdentity.signOutLocalOwner();
+    await policyTransactions.close();
     await store.internalAuthenticateLocalUser(
       username: 's049-list-member',
       password: _memberPassword,
@@ -269,6 +323,16 @@ void main() {
     return tester.getSemantics(finder).label;
   }
 
+  List<String> dropdownFieldLabels(WidgetTester tester, Finder dropdown) {
+    final widget = tester.widget<DropdownButtonFormField<String?>>(dropdown);
+    return (widget.items ?? const <DropdownMenuItem<String?>>[])
+        .where((item) => item.value != null)
+        .map((item) => item.child)
+        .whereType<Text>()
+        .map((text) => text.data!)
+        .toList(growable: false);
+  }
+
   Future<void> pressFocusedButton(
     WidgetTester tester,
     Finder button,
@@ -326,7 +390,7 @@ void main() {
 
       expect(find.text('Allowed item 000'), findsOneWidget);
       expect(find.text(_hiddenRowSentinel), findsNothing);
-      expect(find.text(_protectedFieldSentinel), findsNothing);
+      expect(find.textContaining(_protectedFieldSentinel), findsNothing);
       expect(
         find.bySemanticsLabel(RegExp(RegExp.escape(_hiddenRowSentinel))),
         findsNothing,
@@ -347,6 +411,69 @@ void main() {
           (text) => text.data?.contains(_protectedFieldSentinel) ?? false,
         ),
         isFalse,
+      );
+
+      final dropdowns = find.byType(DropdownButtonFormField<String?>);
+      final filterDropdown = dropdowns.at(0);
+      final sortDropdown = dropdowns.at(1);
+      for (final dropdown in [filterDropdown, sortDropdown]) {
+        final labels = dropdownFieldLabels(tester, dropdown);
+        expect(labels, contains('Name'));
+        expect(labels, isNot(contains('Secret')));
+      }
+      await expectLater(
+        LocalApplicationService(store).listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Item',
+          scope: _scope,
+          filterField: 'secret',
+          filterContains: _protectedFieldSentinel,
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_FIELD_PERMISSION_DENIED',
+          ),
+        ),
+      );
+
+      await setMemberSecretReadPolicy('ALLOW');
+      await tester.tap(find.byIcon(Icons.refresh).first);
+      await tester.pumpAndSettle();
+      for (final dropdown in [filterDropdown, sortDropdown]) {
+        expect(
+          dropdownFieldLabels(tester, dropdown),
+          contains('Secret'),
+        );
+      }
+      expect(find.textContaining(_protectedFieldSentinel), findsOneWidget);
+
+      await setMemberSecretReadPolicy(null);
+      await tester.tap(find.byIcon(Icons.refresh).first);
+      await tester.pumpAndSettle();
+      for (final dropdown in [filterDropdown, sortDropdown]) {
+        expect(
+          dropdownFieldLabels(tester, dropdown),
+          isNot(contains('Secret')),
+        );
+      }
+      expect(find.textContaining(_protectedFieldSentinel), findsNothing);
+      await expectLater(
+        LocalApplicationService(store).listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Item',
+          scope: _scope,
+          filterField: 'secret',
+          filterContains: _protectedFieldSentinel,
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_FIELD_PERMISSION_DENIED',
+          ),
+        ),
       );
     },
   );

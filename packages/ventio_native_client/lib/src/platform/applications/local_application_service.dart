@@ -558,6 +558,22 @@ class LocalApplicationService {
     ),
   );
 
+  /// Returns the current local S043 read policy's readable top-level fields.
+  ///
+  /// The policy is evaluated by the store using its authenticated identity;
+  /// callers cannot provide an actor or a caller-computed mask. An unknown
+  /// policy is omitted by the internal store bridge.
+  Future<Set<String>> listReadableLocalFields({
+    required String moduleId,
+    required String docTypeName,
+  }) => _observe(
+    LocalDiagnosticOperation.recordRead,
+    () => _repository.readableLocalFieldNames(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+    ),
+  );
+
   Future<LocalSampleReportResult> runLocalReport({
     required String moduleId,
     required String reportId,
