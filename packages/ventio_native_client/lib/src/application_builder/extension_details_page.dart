@@ -347,6 +347,58 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     });
   }
 
+  Future<void> _runLocalReport(Map<String, dynamic> metadata) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final result = await _applications.runLocalReport(
+        moduleId: widget.moduleId,
+        reportId: metadata['id'] as String,
+        scope: widget.scope,
+      );
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          scrollable: true,
+          title: Text(
+            context.extensionMetadataText(
+              metadata['labelKey'] as String,
+              metadata['label'] as String,
+            ),
+          ),
+          content: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('${result.rowCount} rows · ${result.packageVersion}'),
+              const SizedBox(height: 12),
+              for (final group in result.groups) ...[
+                if (result.groups.length > 1 || group.key != null)
+                  Text('Group: ${group.key ?? '—'}'),
+                for (final aggregate in group.aggregates.entries)
+                  Text('${aggregate.key}: ${aggregate.value}'),
+                const SizedBox(height: 8),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const VentioText('native.ui.close'),
+            ),
+          ],
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        _message('The local report is unavailable under the current policy.');
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _addPrintFormat() async {
     if (_docTypes.isEmpty) return;
     final metadata = await showDialog<Map<String, dynamic>>(
@@ -1243,6 +1295,13 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                             ),
                             subtitle: Text(
                               '${report['id']} · ${report['docType']}',
+                            ),
+                            trailing: IconButton(
+                              tooltip: 'Run local report',
+                              onPressed: _busy
+                                  ? null
+                                  : () => _runLocalReport(report),
+                              icon: const Icon(Icons.play_arrow),
                             ),
                           ),
                         ),
