@@ -297,3 +297,9 @@ Independent map reviews against f7fa261 / tree 61eef21 completed by `/root/s042_
 Three active developers now have disjoint paths: `/root/s041_lifecycle_test_source` (S041 test file + S041 trace), `/root/s042_record_permissions_map` (S042 map only), `/root/s043_field_permissions_map` (S043 map only); all base f7fa2618fd39d017213c112ffbb85cc61b69cf5f / tree 61eef21ea6ab05d36a8d6d595866f248862b6ac0. Effective model metadata UNVERIFIED. No verification. No runtime limitation.
 
 D-006/D-007 main dashboard publication `59beaf5c497001e65293177abe22d07d3dcc406c`, based on fresh main `d60e6b37481840b4d0efd7cd80aef4830c12b71c`, changed only `Progress.html` and `tools/progress/progress-data.json`. Current main generator exited 0 (documentation rendering); normal FF push/fresh-fetch path confirmation succeeded. Owner view reflects report snapshot `78934f5758f4949d4be0b370899fab7f57c2d30f`, candidate f7fa261/tree 61eef21, S041 IMPLEMENTING/no delivery credit, and three active disjoint assignments. No verification.
+
+## S043 map refresh delivery and next independent task — 2026-12-02T02:13:53+02:00
+
+Confirmed map-only commit `396e24e53a3df95aa1116c605dec4bf7d3edad82` / tree `190b356a95adb156305cbbea8a10c290b57e42f9`; integrated into candidate `764d43f7e4408ba015c2e7fb229eba051f89b702` / same tree. Reviewed against S043 roadmap and L-011; map is current, field-policy decisions remain open, assertions NOT_RUN, no stage credit. S043 refresh assigned 02:10:34+02, completed 02:12:23+02.
+
+W01-S044-MAP-CURRENT-REVIEW is assigned to `/root/s044_ui_report_permissions_map` at 02:13:53+02, read-only on the existing S044 map and exact candidate 764d43f/tree 190b356; no paths owned. Active developers are now `/root/s041_lifecycle_test_source` (S041 test source), `/root/s042_record_permissions_map` (S042 map refresh), and `/root/s044_ui_report_permissions_map` (S044 map review), each with disjoint ownership. D-005 remains absolute; no verification.
