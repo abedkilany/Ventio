@@ -83,10 +83,12 @@ class _StoreShellHarness extends StatelessWidget {
   const _StoreShellHarness({
     required this.store,
     required this.navigatorKey,
+    this.includeStudio = true,
   });
 
   final LocalExtensionStore store;
   final GlobalKey<NavigatorState> navigatorKey;
+  final bool includeStudio;
 
   @override
   Widget build(BuildContext context) {
@@ -129,12 +131,13 @@ class _StoreShellHarness extends StatelessWidget {
               ],
             ),
           ),
-          VentioWorkspaceSection(
-            id: 'studio',
-            label: 'Extension Studio',
-            icon: Icons.extension_outlined,
-            builder: (_) => const Text('Protected studio section'),
-          ),
+          if (includeStudio)
+            VentioWorkspaceSection(
+              id: 'studio',
+              label: 'Extension Studio',
+              icon: Icons.extension_outlined,
+              builder: (_) => const Text('Protected studio section'),
+            ),
         ],
       ),
     );
@@ -160,9 +163,13 @@ void main() {
     );
   }
 
-  Widget app([LocalExtensionStore? activeStore]) => _StoreShellHarness(
+  Widget app({
+    LocalExtensionStore? activeStore,
+    bool includeStudio = true,
+  }) => _StoreShellHarness(
     store: activeStore ?? store,
     navigatorKey: navigatorKey,
+    includeStudio: includeStudio,
   );
 
   Future<void> pushProtectedPage(WidgetTester tester) async {
@@ -428,6 +435,37 @@ void main() {
   );
 
   testWidgets(
+    'S044-CACHE01 removing the selected section clears nested report state',
+    (tester) async {
+      // Authored as source only; D-005 keeps this definition NOT_RUN.
+      await tester.pumpWidget(app());
+      await tester.tap(find.text('Open protected section directly'));
+      await tester.pumpAndSettle();
+      expect(find.text('Protected studio section'), findsOneWidget);
+
+      await pushProtectedPage(tester);
+      await tester.tap(find.byTooltip('Run local report'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsOneWidget);
+
+      // The selected section now disappears from the live shell catalog. The
+      // shell must fall back to Home and clear the nested page/result stack.
+      await tester.pumpWidget(app(includeStudio: false));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Safe workspace home'), findsOneWidget);
+      expect(find.text('Protected studio section'), findsNothing);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(ExtensionDetailsPage), findsNothing);
+      expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
+      expect(find.text('S044-PROTECTED-DESCRIPTION'), findsNothing);
+      expect(navigatorKey.currentState!.canPop(), isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'S044-CACHE01 and S044-REVOKE01 logout clears an open report and page',
     (tester) async {
       // Authored as source only; D-005 keeps this definition NOT_RUN.
@@ -452,7 +490,7 @@ void main() {
   );
 
   testWidgets(
-    'S044-CACHE01 and S044-REVOKE01 expiry clears an open report and page',
+    'S044-CACHE01 and S044-REVOKE01 idle expiry clears an open report and page',
     (tester) async {
       // Authored as source only; D-005 keeps this definition NOT_RUN.
       await tester.pumpWidget(app());
@@ -462,9 +500,42 @@ void main() {
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsOneWidget);
 
       // The real store clock is frozen by the test fixture. Crossing the
-      // existing absolute session timeout makes the next authenticated read
+      // existing 30-minute idle timeout makes the next authenticated read
       // invalidate the store-owned session and the shell revision.
-      now = now.add(const Duration(hours: 13));
+      now = now.add(const Duration(minutes: 31));
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+
+      expect(store.authenticatedLocalSession, isNull);
+      expect(find.text('Safe workspace home'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(ExtensionDetailsPage), findsNothing);
+      expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
+      expect(find.text('S044-PROTECTED-DESCRIPTION'), findsNothing);
+      expect(navigatorKey.currentState!.canPop(), isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'S044-CACHE01 and S044-REVOKE01 absolute expiry clears an open report and page',
+    (tester) async {
+      // Authored as source only; D-005 keeps this definition NOT_RUN.
+      await tester.pumpWidget(app());
+      await pushProtectedPage(tester);
+      await tester.tap(find.byTooltip('Run local report'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsOneWidget);
+
+      // Every 20-minute authenticated-session read refreshes the existing idle
+      // timeout. At 11h40 the session is still live; expiry at 12h therefore
+      // demonstrates the separate absolute timeout, not idle inactivity.
+      final startedAt = now;
+      for (var minute = 20; minute < 12 * 60; minute += 20) {
+        now = startedAt.add(Duration(minutes: minute));
+        expect(store.authenticatedLocalSession, isNotNull);
+      }
+      now = startedAt.add(const Duration(hours: 12));
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
 
@@ -509,7 +580,7 @@ void main() {
       // Recompose the real shell with a separately authenticated workspace.
       // The changed workspace identity must discard the old nested route and
       // report result rather than carrying them into the new workspace.
-      await tester.pumpWidget(app(nextWorkspaceStore));
+      await tester.pumpWidget(app(activeStore: nextWorkspaceStore));
       await tester.pumpAndSettle();
 
       expect(find.text('Safe workspace home'), findsOneWidget);
