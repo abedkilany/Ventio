@@ -935,7 +935,35 @@ class LocalRecordRepository
               )
             : namingSeries.provisionalName(recordId);
       }
-      _schema.validatePayload(definition, storedValues);
+      try {
+        _schema.validatePayload(definition, storedValues);
+      } on ExtensionStoreException catch (error) {
+        if (error.code != 'INVALID_RECORD' ||
+            !_hasMalformedConditionalDependency(definition, storedValues)) {
+          rethrow;
+        }
+        // Preserve the normal schema-error path for unrelated invalid fields.
+        // When a conditional source itself is malformed, re-establish the
+        // trusted row and S043 dependency gates before returning a generic
+        // unavailable result instead of the field-specific schema issue.
+        await _requireRowAccess(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          operation: 'create',
+          values: storedValues,
+        );
+        await _requireReadableConditionDependencies(
+          transaction,
+          definition,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+        );
+        throw const ExtensionStoreException(
+          'LOCAL_CONDITION_UNAVAILABLE',
+          'A conditional field could not be evaluated.',
+        );
+      }
       await validateReferences(transaction, definition, storedValues, scope);
       await _validateHierarchyCandidate(
         transaction,
@@ -1917,23 +1945,12 @@ class LocalRecordRepository
     required String docTypeName,
   }) async {
     if (definition.formFieldConditions.isEmpty) return;
-    final dependencies = <String>{};
-    for (final condition in definition.formFieldConditions) {
-      for (final expression in condition.expressions) {
-        dependencies.addAll(expression.referencedFields);
-      }
-    }
-    for (final dependency in dependencies) {
-      if (!await _allowsField(
-        executor,
-        moduleId: moduleId,
-        docTypeName: docTypeName,
-        fieldPath: dependency,
-        operation: 'read',
-      )) {
-        throw _fieldPermissionDenied();
-      }
-    }
+    await _requireReadableConditionDependencies(
+      executor,
+      definition,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+    );
     final fields = {for (final field in definition.fields) field.name: field};
     void preflightConditionExpression(
       FormFieldConditionExpression expression,
@@ -1983,6 +2000,70 @@ class LocalRecordRepository
           'A required field is missing.',
         );
       }
+    }
+  }
+
+  Future<void> _requireReadableConditionDependencies(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition, {
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    for (final dependency in _conditionDependencyNames(definition)) {
+      if (!await _allowsField(
+        executor,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        fieldPath: dependency,
+        operation: 'read',
+      )) {
+        throw _fieldPermissionDenied();
+      }
+    }
+  }
+
+  Set<String> _conditionDependencyNames(DocTypeDefinition definition) => {
+    for (final condition in definition.formFieldConditions)
+      for (final expression in condition.expressions)
+        ...expression.referencedFields,
+  };
+
+  bool _hasMalformedConditionalDependency(
+    DocTypeDefinition definition,
+    Map<String, dynamic> values,
+  ) {
+    if (definition.formFieldConditions.isEmpty) return false;
+    final fields = {for (final field in definition.fields) field.name: field};
+    for (final dependency in _conditionDependencyNames(definition)) {
+      final field = fields[dependency];
+      final value = values[dependency];
+      if (field == null || value == null) continue;
+      if (!_isTypedConditionalDependency(field, value)) return true;
+    }
+    return false;
+  }
+
+  bool _isTypedConditionalDependency(FieldDefinition field, Object value) {
+    // Keep the malformed-input check aligned with
+    // FormFieldConditionExpression's typed source validation. Empty text is a
+    // distinct, valid condition value even when ordinary schema validation
+    // rejects it for a required field.
+    switch (field.type) {
+      case 'text':
+      case 'long_text':
+        return value is String &&
+            (value.isEmpty || field.validate(value) == null);
+      case 'integer':
+        return value is int && field.validate(value) == null;
+      case 'decimal':
+        return value is num && value.isFinite && field.validate(value) == null;
+      case 'date':
+      case 'datetime':
+      case 'boolean':
+      case 'enum':
+        return field.validate(value) == null;
+      default:
+        return false;
     }
   }
 
