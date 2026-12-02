@@ -275,9 +275,11 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
         );
     final nextBaseJson = sameSchema
         ? <String, dynamic>{
-            ...baseMetadata,
+            for (final entry in baseMetadata.entries)
+              if (entry.key != 'migrations') entry.key: entry.value,
             'schemaVersion': previousBaseJson['schemaVersion'],
-            'migrations': previousBaseJson['migrations'] ?? const [],
+            if (previousBaseJson.containsKey('migrations'))
+              'migrations': previousBaseJson['migrations'],
           }
         : baseMetadata;
     final nextBase = DocTypeDefinition.fromJson(nextBaseJson);

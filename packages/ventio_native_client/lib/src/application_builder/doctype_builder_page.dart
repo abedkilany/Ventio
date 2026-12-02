@@ -1654,9 +1654,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     final labelKey =
         widget.existing?['labelKey'] as String? ??
         '$namespace.doctype.${name.toLowerCase()}.label';
+    final previousPermissions = widget.existing?['permissions'] as Map?;
     final permissions = <String, String>{
       for (final operation in _operations)
-        operation: permissionKey(widget.moduleId, name, operation),
+        operation: previousPermissions?[operation] as String? ??
+            permissionKey(widget.moduleId, name, operation),
     };
     if (_governedLifecycleEnabled) {
       final amendedFromIndex = fields.indexWhere(
@@ -1686,6 +1688,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         }
       }
     }
+    final previousUi = widget.existing?['ui'] as Map?;
+    final previousPageTitle =
+        previousUi?['pageTitle'] as String? ??
+        widget.existing?['label'] as String?;
+    final pageTitleKey =
+        widget.existing != null && pageTitle == previousPageTitle
+        ? previousUi?['pageTitleKey'] as String? ?? labelKey
+        : '$namespace.${name.toLowerCase()}.page_title';
     final priorBusinessOperations =
         (widget.existing?['businessOperations'] as List? ?? const [])
             .whereType<Map>()
@@ -1806,7 +1816,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
               .toList(growable: false),
         'detailFields': List<String>.of(_detailFields),
         'pageTitle': pageTitle,
-        'pageTitleKey': '$namespace.${name.toLowerCase()}.page_title',
+        'pageTitleKey': pageTitleKey,
         'pageIcon': _pageIcon,
         'pageOrder': pageOrder,
       },
