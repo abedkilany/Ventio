@@ -426,13 +426,16 @@ void main() {
       expect(nameChange.beforeValue, 'Before update');
       expect(nameChange.afterValue, 'After update');
       final childChange = updateEntry.changes.singleWhere(
-        (change) =>
-            change.fieldPath.contains('lines') &&
-            change.fieldPath.contains(childId) &&
-            change.fieldPath.endsWith('quantity'),
+        (change) => change.fieldPath == 'lines.quantity',
       );
-      expect(childChange.beforeValue, 1);
-      expect(childChange.afterValue, 2);
+      expect(childChange.beforeValue, {
+        'rowIds': [childId],
+        'value': 1,
+      });
+      expect(childChange.afterValue, {
+        'rowIds': [childId],
+        'value': 2,
+      });
     },
   );
 
