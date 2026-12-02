@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T18:20:35+02:00",
+  "updated_at": "2026-12-02T18:24:06+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "46a2e63c6f9add1b1ce545aacf8b657f2741e88c",
@@ -9,14 +9,14 @@
   },
   "coverage": {
     "task_ledger": "partial",
-    "task_count_known": 174,
+    "task_count_known": 176,
     "task_total": null,
     "source_inventory": "partial",
     "known_executable_cases": 147,
     "source_inventory_total": null,
     "case_results": "147 distinct known executable definitions integrated (S041 10, S042 9, S043 14, S044 28, S045 8, S046 8, S047 8, S048 17, S049 9, S050 7, S051 6, S052 9, S053 14); all remain NOT_RUN under D-005. S054 has thirteen additional authored definitions on unintegrated worker branches and is excluded. Full 20-stage inventory remains incomplete; no verification executed.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
-    "task_attempts_known": 181
+    "task_attempts_known": 183
   },
   "tasks": [
     {
@@ -4460,13 +4460,17 @@
       "agent_id": "/root/s045_security_integration",
       "assignment_at": "2026-12-02T18:18:00+02:00",
       "start_at": "2026-12-02T18:18:00+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-02T18:24:06+02:00",
       "review_at": null,
       "integration_at": null,
-      "disposition": "Independent source-only review of corrected S054 production against L-029 and baseline preservation; no verification.",
-      "blockers": [],
+      "disposition": "Independent review completed: core L-029 behavior is aligned, but L-032 records two focused gaps: live S043 revocation while an open form is not refreshed on unchanged rebuild/app resume, and malformed non-null persisted types can select ne. No checks ran.",
+      "blockers": [
+        "Focused L-032 repairs required before S054 source review can close."
+      ],
       "candidate_sha": "46a2e63c6f9add1b1ce545aacf8b657f2741e88c",
-      "evidence_refs": [],
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/81a14c7e5c14c10d8108055dcdf9994e6f482fb6"
+      ],
       "branch": "worker/vads-wave-01-s054-conditional-implementation",
       "worktree": "/workspace/vads-wave-01-s054-conditional-implementation",
       "owned_paths": [
@@ -4487,12 +4491,12 @@
       "agent_id": "/root/s044_report_implementation",
       "assignment_at": "2026-12-02T18:18:00+02:00",
       "start_at": "2026-12-02T18:18:00+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-02T18:22:00+02:00",
       "review_at": null,
       "integration_at": null,
-      "disposition": "Implement L-030 Core metadata contracts and author dedicated tests in isolated candidate worktree; no test execution.",
+      "disposition": "Scope amended before production edits: S054 owns overlapping Core metadata/bundle files under sequential shared-file ownership. Worker reassigned to disjoint mandatory S034 Core test source only; no production changes delivered.",
       "blockers": [
-        "S054 shared-Core changes must be reviewed/integrated before production integration; coordinate exact type ownership."
+        "Shared Core metadata.dart and extension_bundle.dart are owned by S054 until review/integration."
       ],
       "candidate_sha": "46a2e63c6f9add1b1ce545aacf8b657f2741e88c",
       "evidence_refs": [],
@@ -4550,6 +4554,57 @@
       "worktree": "/workspace/vads-wave-01-s034-l030-map",
       "owned_paths": [
         "docs/verification/STAGE034_CROSS_APPLICATION_INTEGRATION_ACCEPTANCE.md"
+      ],
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "effective_model_metadata": "UNVERIFIED"
+    },
+    {
+      "task_id": "W01-S034-METADATA-TEST-SOURCE",
+      "attempt": 1,
+      "stage_id": "034",
+      "agent_id": "/root/s044_report_implementation",
+      "assignment_at": "2026-12-02T18:22:00+02:00",
+      "start_at": "2026-12-02T18:22:00+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "disposition": "Author only the disjoint Core metadata mandatory tests from L-030; production Core files are sequenced behind S054 shared-file integration.",
+      "blockers": [
+        "S054 owns packages/ventio_core/lib/src/metadata.dart and packages/ventio_core/lib/src/extension_bundle.dart until integration; tests may use only future L-030 APIs and remain NOT_RUN."
+      ],
+      "candidate_sha": "46a2e63c6f9add1b1ce545aacf8b657f2741e88c",
+      "evidence_refs": [],
+      "branch": "worker/vads-wave-01-s034-cross-app-core",
+      "worktree": "/workspace/vads-wave-01-s034-cross-app-core",
+      "owned_paths": [
+        "packages/ventio_core/test/stage034_cross_application_metadata_test.dart"
+      ],
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "effective_model_metadata": "UNVERIFIED"
+    },
+    {
+      "task_id": "W01-S054-RESUME-REVOCATION-REPAIR",
+      "attempt": 1,
+      "stage_id": "054",
+      "agent_id": "/root/s045_security_integration",
+      "assignment_at": "2026-12-02T18:24:06+02:00",
+      "start_at": "2026-12-02T18:24:06+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "disposition": "Repair L-032 live revocation/rebuild refresh and malformed persisted type behavior; author focused source tests only.",
+      "blockers": [],
+      "candidate_sha": "81a14c7e5c14c10d8108055dcdf9994e6f482fb6",
+      "evidence_refs": [],
+      "branch": "worker/vads-wave-01-s054-conditional-implementation",
+      "worktree": "/workspace/vads-wave-01-s054-conditional-implementation",
+      "owned_paths": [
+        "packages/ventio_core/lib/src/metadata.dart",
+        "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_form_page.dart",
+        "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
+        "packages/ventio_native_client/test/application_runtime/stage054_condition_revocation_test.dart"
       ],
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
@@ -6474,7 +6529,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T18:20:35+02:00",
+    "as_of": "2026-12-02T18:24:06+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "نشر قرارات L-030/L-031، ومراجعة تسليمات S054 وتكاملها دون تحقق."
@@ -6485,17 +6540,17 @@
         "id": "/root/s045_security_integration",
         "status": "ACTIVE",
         "stage": "054",
-        "task_id": "W01-S054-PRODUCTION-REVIEW",
-        "task_ar": "مراجعة مصدر S054 المصحح مقابل L-029 وحفظ سلوك ما قبل التغيير؛ دون تحقق.",
-        "started_at": "2026-12-02T18:17:38+02:00"
+        "task_id": "W01-S054-RESUME-REVOCATION-REPAIR",
+        "task_ar": "إصلاح تحديث شروط الحقول عند استئناف التطبيق وإعادة البناء؛ كتابة الاختبارات دون تشغيلها.",
+        "started_at": "2026-12-02T18:24:06+02:00"
       },
       {
         "slot": 2,
         "id": "/root/s044_report_implementation",
         "status": "ACTIVE",
         "stage": "034",
-        "task_id": "W01-S034-CORE-METADATA-TESTS",
-        "task_ar": "تنفيذ عقد بيانات Core لـ S034 وكتابة الاختبارات وفق L-030؛ تنفيذها محظور.",
+        "task_id": "W01-S034-METADATA-TEST-SOURCE",
+        "task_ar": "كتابة اختبارات بيانات S034 فقط؛ ملفات Core الإنتاجية مشتركة مع S054 وتنتظر ترتيب الدمج.",
         "started_at": "2026-12-02T18:17:38+02:00"
       },
       {
@@ -6512,7 +6567,7 @@
       "status": "NONE",
       "message_ar": "مهام المصدر مفوّضة؛ التحقق محظور حتى البوابة النهائية وفق D-005."
     },
-    "current_summary_ar": "ثلاثة مطورين يعملون بالتوازي على مسارات مستقلة: مراجعة تنفيذ S054، بيانات واختبارات Core لـ S034، وخريطة قبول S034. جميع الاختبارات NOT_RUN وفق D-005.",
+    "current_summary_ar": "ثلاثة مطورين على مسارات مستقلة: إصلاح S054 عند إبطال الصلاحية واستئناف التطبيق، كتابة اختبارات بيانات S034 فقط، وتحديث خريطة قبول S034. جميع الاختبارات NOT_RUN وفق D-005.",
     "next_step_ar": "استكمال مراجعات وتسليمات المصدر، ثم دمج S054 بعد مراجعة مستقلة؛ تنفيذ Core لـ S034 يتبع بعد إزالة تعارض ملفات Core. لا تحقق قبل بوابة Lead النهائية."
   },
   "stage_times": {
