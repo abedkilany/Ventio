@@ -174,6 +174,7 @@ class ExtensionBundle {
             'listColumns',
             'formFields',
             'formSections',
+            'formFieldConditions',
             'detailFields',
             'pageTitle',
             'pageTitleKey',

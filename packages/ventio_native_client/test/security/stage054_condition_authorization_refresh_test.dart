@@ -1,0 +1,558 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common/sqlite_api.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:ventio_core/ventio_core.dart';
+import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/application_runtime/dynamic_record_form_page.dart';
+import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
+import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
+import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
+import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
+import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
+
+// S054 source assertions. All cases remain NOT_RUN under D-005.
+const _module = 'com.example.s054_condition_refresh';
+const _ownerPassword = 'S054-Condition-Owner-Password-2026!';
+const _memberPassword = 'S054-Condition-Member-Password-2026!';
+const _conditionValue = 'S054-CONDITION-DEPENDENT-SENTINEL-41C8';
+const _scope = RecordScope(
+  organizationId: 's054-condition-org',
+  companyId: 's054-condition-company',
+  branchId: 's054-condition-branch',
+);
+
+Map<String, dynamic> _docType() => {
+  'name': 'Case',
+  'moduleId': _module,
+  'schemaVersion': 1,
+  'kind': 'sensitive',
+  'label': 'Case',
+  'labelKey': 'extension.com_example_s054_condition_refresh.case.name',
+  'operations': ['read', 'create', 'update'],
+  'permissions': {
+    'read': 'extension.com_example_s054_condition_refresh.case.read',
+    'create': 'extension.com_example_s054_condition_refresh.case.create',
+    'update': 'extension.com_example_s054_condition_refresh.case.update',
+  },
+  'fields': [
+    {
+      'name': 'title',
+      'type': 'text',
+      'required': true,
+      'maxLength': 80,
+      'label': 'Title',
+      'labelKey': 'extension.com_example_s054_condition_refresh.case.title',
+    },
+    {
+      'name': 'status',
+      'type': 'text',
+      'required': false,
+      'maxLength': 40,
+      'label': 'Status',
+      'labelKey': 'extension.com_example_s054_condition_refresh.case.status',
+    },
+    {
+      'name': 'details',
+      'type': 'text',
+      'required': false,
+      'maxLength': 120,
+      'label': 'Details',
+      'labelKey': 'extension.com_example_s054_condition_refresh.case.details',
+    },
+  ],
+  'ui': {
+    'listColumns': ['title'],
+    'formFields': ['title', 'status', 'details'],
+    'detailFields': ['title', 'status', 'details'],
+    'formFieldConditions': [
+      {
+        'field': 'details',
+        'visibleWhen': {
+          'version': 1,
+          'op': 'eq',
+          'field': 'status',
+          'value': 'approved',
+        },
+      },
+    ],
+  },
+};
+
+Map<String, dynamic> _docTypeWithCondition({
+  required String property,
+  required String op,
+  required bool targetRequired,
+}) {
+  final json = _docType();
+  final fields = json['fields'] as List;
+  (fields.singleWhere((field) => (field as Map)['name'] == 'details')
+      as Map<String, dynamic>)['required'] = targetRequired;
+  (json['ui'] as Map<String, dynamic>)['formFieldConditions'] = [
+    {
+      'field': 'details',
+      property: {
+        'version': 1,
+        'op': op,
+        'field': 'status',
+        'value': 'approved',
+      },
+    },
+  ];
+  return json;
+}
+
+void main() {
+  setUpAll(sqfliteFfiInit);
+
+  late Directory temporary;
+  late String databasePath;
+  late LocalExtensionStore memberStore;
+  late Database policyDatabase;
+  late LocalRecordFieldPermissionsRepository ownerFieldPolicies;
+  late LocalApplicationService service;
+  late DocTypeDefinition definition;
+  late String memberRoleId;
+
+  final clock = () => DateTime.utc(2026, 12, 2, 18);
+
+  setUp(() async {
+    temporary = await Directory.systemTemp.createTemp('ventio_s054_condition_');
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    definition = DocTypeDefinition.fromJson(_docType());
+
+    final seed = await LocalExtensionStore.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: databasePath,
+      enforceLocalIdentity: true,
+      singleInstance: false,
+      clock: clock,
+    );
+    await seed.createLocalWorkspace(
+      workspaceName: 'S054 Condition Refresh Workspace',
+      ownerDisplayName: 'Workspace Owner',
+      username: 's054-condition-owner',
+      password: _ownerPassword,
+    );
+    await seed.createExtension(
+      moduleId: _module,
+      displayName: 'S054 Condition Refresh Fixture',
+      description: 'Synthetic live condition dependency fixture.',
+    );
+    await seed.saveDocType(_docType());
+    await seed.activate(_module);
+    final member = await seed.createLocalUser(
+      username: 's054-condition-member',
+      displayName: 'S054 Condition Member',
+      password: _memberPassword,
+    );
+    final role = await seed.createLocalRole(name: 'S054 Condition Reader');
+    memberRoleId = role.roleId;
+    await seed.assignLocalRole(userId: member.userId, roleId: role.roleId);
+    for (final permission in [
+      'platform.records.read',
+      'platform.records.create',
+      'platform.records.update',
+      'platform.extensions.read',
+    ]) {
+      await seed.setLocalRolePermission(
+        roleId: role.roleId,
+        permission: permission,
+        effect: LocalPermissionEffect.allow,
+      );
+    }
+    for (final operation in ['read', 'create', 'update']) {
+      await seed.setLocalRecordPolicy(
+        roleId: role.roleId,
+        moduleId: _module,
+        docTypeName: 'Case',
+        operation: operation,
+        effect: 'ALLOW',
+        predicate: {'op': 'true'},
+      );
+    }
+    await seed.createRecord(
+      moduleId: _module,
+      docTypeName: 'Case',
+      recordId: 's054-condition-case-1',
+      scope: _scope,
+      values: {
+        'title': 'Visible case',
+        'status': 'approved',
+        'details': _conditionValue,
+      },
+    );
+    await seed.close();
+
+    policyDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    final transactions = LocalStoreTransactionCoordinator(
+      policyDatabase,
+      databasePath,
+    );
+    final ownerIdentity = LocalIdentityRepository(
+      transactions: transactions,
+      enforceIdentity: true,
+      clock: clock,
+    );
+    await ownerIdentity.authenticateLocalOwner(
+      username: 's054-condition-owner',
+      password: _ownerPassword,
+    );
+    ownerFieldPolicies = LocalRecordFieldPermissionsRepository(
+      transactions: transactions,
+      identity: ownerIdentity,
+      schema: LocalSchemaRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+      ),
+    );
+    for (final field in ['title', 'status', 'details']) {
+      for (final operation in ['read', 'create', 'update']) {
+        await ownerFieldPolicies.setPolicy(
+          roleId: role.roleId,
+          moduleId: _module,
+          docTypeName: 'Case',
+          fieldPath: field,
+          operation: operation,
+          effect: 'ALLOW',
+        );
+      }
+    }
+
+    memberStore = await LocalExtensionStore.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: databasePath,
+      enforceLocalIdentity: true,
+      singleInstance: false,
+      clock: clock,
+    );
+    await memberStore.internalAuthenticateLocalUser(
+      username: 's054-condition-member',
+      password: _memberPassword,
+    );
+    service = LocalApplicationService(memberStore);
+  });
+
+  tearDown(() async {
+    await memberStore.close();
+    await policyDatabase.close();
+    await temporary.delete(recursive: true);
+  });
+
+  Widget form(LocalExtensionRecord record) => MaterialApp(
+    home: DynamicRecordFormPage(
+      key: const ValueKey('s054-condition-form'),
+      store: memberStore,
+      applicationService: service,
+      moduleId: _module,
+      definition: definition,
+      scope: _scope,
+      record: record,
+    ),
+  );
+
+  Future<LocalExtensionRecord> memberRecord() async =>
+      (await service.getRecord(
+        moduleId: _module,
+        docTypeName: 'Case',
+        recordId: 's054-condition-case-1',
+        scope: _scope,
+      ))!;
+
+  Future<void> revokeConditionDependency() => ownerFieldPolicies.setPolicy(
+    roleId: memberRoleId,
+    moduleId: _module,
+    docTypeName: 'Case',
+    fieldPath: 'status',
+    operation: 'read',
+    effect: 'DENY',
+  );
+
+  Future<void> grantConditionDependency() => ownerFieldPolicies.setPolicy(
+    roleId: memberRoleId,
+    moduleId: _module,
+    docTypeName: 'Case',
+    fieldPath: 'status',
+    operation: 'read',
+    effect: 'ALLOW',
+  );
+
+  Future<Map<String, dynamic>> persistedValues() async {
+    final row = (await policyDatabase.query(
+      'local_extension_records',
+      columns: const ['data_json'],
+      where: 'record_id = ? AND module_id = ?',
+      whereArgs: const ['s054-condition-case-1', _module],
+      limit: 1,
+    )).single;
+    return Map<String, dynamic>.from(
+      jsonDecode(row['data_json']! as String) as Map,
+    );
+  }
+
+  testWidgets(
+    'S054 resume hides revoked conditions and restores only after reauthorization',
+    (tester) async {
+      final record = await memberRecord();
+      await tester.pumpWidget(form(record));
+      await tester.pumpAndSettle();
+
+      final detailsField = find.widgetWithText(TextFormField, 'Details');
+      expect(detailsField, findsOneWidget);
+      final staleController = tester.widget<TextFormField>(detailsField).controller!;
+      expect(staleController.text, _conditionValue);
+
+      await revokeConditionDependency();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(staleController.text, _conditionValue);
+      expect(find.text(_conditionValue), findsNothing);
+      expect(find.text('Status'), findsNothing);
+      expect(find.text('Details'), findsNothing);
+      expect(find.byType(TextFormField), findsNothing);
+      expect(find.byType(DynamicRecordFormPage), findsOneWidget);
+      expect(await persistedValues(), {
+        'title': 'Visible case',
+        'status': 'approved',
+        'details': _conditionValue,
+      });
+
+      await grantConditionDependency();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextFormField, 'Details'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextFormField>(
+              find.widgetWithText(TextFormField, 'Details'),
+            )
+            .controller!
+            .text,
+        _conditionValue,
+      );
+    },
+  );
+
+  testWidgets(
+    'S054 unchanged widget rebuild revalidates live condition dependencies',
+    (tester) async {
+      final record = await memberRecord();
+      await tester.pumpWidget(form(record));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextFormField, 'Details'), findsOneWidget);
+
+      await revokeConditionDependency();
+      await tester.pumpWidget(form(record));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_conditionValue), findsNothing);
+      expect(find.text('Status'), findsNothing);
+      expect(find.text('Details'), findsNothing);
+
+      await grantConditionDependency();
+      await tester.pumpWidget(form(record));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextFormField, 'Details'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextFormField>(
+              find.widgetWithText(TextFormField, 'Details'),
+            )
+            .controller!
+            .text,
+        _conditionValue,
+      );
+    },
+  );
+
+  test(
+    'S054 malformed non-null stored values fail generically for eq and ne',
+    () {
+      for (final op in ['eq', 'ne']) {
+        final json = _docType();
+        (json['ui'] as Map<String, dynamic>)['formFieldConditions'] = [
+          {
+            'field': 'details',
+            'visibleWhen': {
+              'version': 1,
+              'op': op,
+              'field': 'status',
+              'value': 'approved',
+            },
+          },
+        ];
+        final parsed = DocTypeDefinition.fromJson(json);
+        final condition = parsed.formFieldConditions.single.visibleWhen!;
+        final fields = {for (final field in parsed.fields) field.name: field};
+
+        expect(
+          () => condition.evaluate({'status': 23}, fields),
+          throwsA(
+            isA<ContractError>()
+                .having((error) => error.code, 'code', 'CONDITION_UNAVAILABLE')
+                .having(
+                  (error) => error.details,
+                  'generic message',
+                  isNot(contains('status')),
+                )
+                .having(
+                  (error) => error.details,
+                  'generic message',
+                  isNot(contains('23')),
+                ),
+          ),
+        );
+        expect(condition.evaluate({'status': null}, fields), op == 'ne');
+        expect(condition.evaluate(const {}, fields), op == 'ne');
+      }
+    },
+  );
+
+  test('S054 static-required fields cannot declare conditional visibility', () {
+    expect(
+      () => DocTypeDefinition.fromJson(
+        _docTypeWithCondition(
+          property: 'visibleWhen',
+          op: 'ne',
+          targetRequired: true,
+        ),
+      ),
+      throwsA(
+        isA<ContractError>().having(
+          (error) => error.code,
+          'invalid contract code',
+          'INVALID_DOCTYPE',
+        ),
+      ),
+    );
+  });
+
+  test(
+    'S054 trusted update preflights every condition expression generically',
+    () async {
+      final malformed = await persistedValues();
+      malformed['status'] = 23;
+      await policyDatabase.update(
+        'local_extension_records',
+        {'data_json': canonicalJson(malformed)},
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: const ['s054-condition-case-1', _module],
+      );
+
+      final variants = [
+        ('visibleWhen', false),
+        ('enabledWhen', false),
+        ('requiredWhen', true),
+      ];
+      for (final (property, targetRequired) in variants) {
+        await policyDatabase.update(
+          'local_extension_doctypes',
+          {
+            'metadata_json': canonicalJson(
+              _docTypeWithCondition(
+                property: property,
+                op: 'ne',
+                targetRequired: targetRequired,
+              ),
+            ),
+          },
+          where: 'module_id = ? AND doctype_name = ?',
+          whereArgs: const [_module, 'Case'],
+        );
+        await expectLater(
+          service.updateRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: 's054-condition-case-1',
+            scope: _scope,
+            expectedRevision: 1,
+            values: const {'title': 'Updated title'},
+          ),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'generic error code',
+              'LOCAL_CONDITION_UNAVAILABLE',
+            ),
+          ),
+        );
+        expect(await persistedValues(), malformed);
+      }
+    },
+  );
+
+  test(
+    'S054 later malformed condition precedes missing required value',
+    () async {
+      final json = _docType();
+      (json['ui'] as Map<String, dynamic>)['formFieldConditions'] = [
+        {
+          'field': 'details',
+          'requiredWhen': {
+            'version': 1,
+            'op': 'eq',
+            'field': 'title',
+            'value': 'Visible case',
+          },
+        },
+        {
+          'field': 'title',
+          'enabledWhen': {
+            'version': 1,
+            'op': 'ne',
+            'field': 'status',
+            'value': 'approved',
+          },
+        },
+      ];
+      await policyDatabase.update(
+        'local_extension_doctypes',
+        {'metadata_json': canonicalJson(json)},
+        where: 'module_id = ? AND doctype_name = ?',
+        whereArgs: const [_module, 'Case'],
+      );
+
+      final malformed = await persistedValues();
+      malformed
+        ..remove('details')
+        ..['status'] = 23;
+      await policyDatabase.update(
+        'local_extension_records',
+        {'data_json': canonicalJson(malformed)},
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: const ['s054-condition-case-1', _module],
+      );
+
+      await expectLater(
+        service.updateRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 's054-condition-case-1',
+          scope: _scope,
+          expectedRevision: 1,
+          values: const {'details': ''},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'generic error code',
+            'LOCAL_CONDITION_UNAVAILABLE',
+          ),
+        ),
+      );
+      expect(await persistedValues(), malformed);
+    },
+  );
+}

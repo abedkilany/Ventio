@@ -886,26 +886,72 @@ class LocalRecordRepository
       );
       final definition = DocTypeDefinition.fromJson(metadata);
       _schema.requireOperation(definition, 'create');
-      if (fieldPermissions != null) {
-        await _requireSuppliedFieldRights(
-          transaction,
+      final creationTime = _clock();
+      final malformedConditionSources =
+          _malformedConditionalDependencyNames(definition, values);
+      if (malformedConditionSources.isNotEmpty) {
+        final unknownFields = _conditionAuthorizationUnknownFields(
+          definition,
+          malformedConditionSources,
+        );
+        final rowCandidate = _buildUnknownConditionRowCandidate(
           definition,
           values,
+          unknownFields,
+          applyDefaults: true,
+          now: creationTime,
+        );
+        final namingSeries = definition.namingSeries;
+        if (namingSeries != null) {
+          rowCandidate[namingSeries.field] = _enforceLocalIdentity
+              ? await _numbering.allocateNumber(
+                  transaction,
+                  series: namingSeries,
+                  moduleId: moduleId,
+                  docTypeName: docTypeName,
+                  scope: scope,
+                  at: creationTime,
+                )
+              : namingSeries.provisionalName(recordId);
+        }
+        await _requireRowAccessWithUnknownFields(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
           operation: 'create',
+          values: rowCandidate,
+          unknownFields: unknownFields,
+        );
+        if (fieldPermissions != null) {
+          await _requireSuppliedFieldRights(
+            transaction,
+            definition,
+            values,
+            operation: 'create',
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+          );
+          await _requireOmittedRequiredFieldRights(
+            transaction,
+            definition,
+            values,
+            operation: 'create',
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            prefix: '',
+          );
+        }
+        await _requireReadableConditionDependencies(
+          transaction,
+          definition,
           moduleId: moduleId,
           docTypeName: docTypeName,
         );
-        await _requireOmittedRequiredFieldRights(
-          transaction,
-          definition,
-          values,
-          operation: 'create',
-          moduleId: moduleId,
-          docTypeName: docTypeName,
-          prefix: '',
+        throw const ExtensionStoreException(
+          'LOCAL_CONDITION_UNAVAILABLE',
+          'A conditional field could not be evaluated.',
         );
       }
-      final creationTime = _clock();
       var storedValues = definition.applyDefaults(values, now: creationTime);
       if (_enforceLocalIdentity) {
         storedValues = assignChildRowIdentities(definition, storedValues);
@@ -935,7 +981,35 @@ class LocalRecordRepository
               )
             : namingSeries.provisionalName(recordId);
       }
-      _schema.validatePayload(definition, storedValues);
+      try {
+        _schema.validatePayload(definition, storedValues);
+      } on ExtensionStoreException catch (error) {
+        if (error.code != 'INVALID_RECORD' ||
+            !_hasMalformedConditionalDependency(definition, storedValues)) {
+          rethrow;
+        }
+        // Preserve the normal schema-error path for unrelated invalid fields.
+        // When a conditional source itself is malformed, re-establish the
+        // trusted row and S043 dependency gates before returning a generic
+        // unavailable result instead of the field-specific schema issue.
+        await _requireRowAccess(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          operation: 'create',
+          values: storedValues,
+        );
+        await _requireReadableConditionDependencies(
+          transaction,
+          definition,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+        );
+        throw const ExtensionStoreException(
+          'LOCAL_CONDITION_UNAVAILABLE',
+          'A conditional field could not be evaluated.',
+        );
+      }
       await validateReferences(transaction, definition, storedValues, scope);
       await _validateHierarchyCandidate(
         transaction,
@@ -956,6 +1030,32 @@ class LocalRecordRepository
         docTypeName: docTypeName,
         operation: 'create',
         values: storedValues,
+      );
+      if (fieldPermissions != null) {
+        await _requireSuppliedFieldRights(
+          transaction,
+          definition,
+          values,
+          operation: 'create',
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+        );
+        await _requireOmittedRequiredFieldRights(
+          transaction,
+          definition,
+          values,
+          operation: 'create',
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          prefix: '',
+        );
+      }
+      await _validateConditionalRequiredFields(
+        transaction,
+        definition,
+        storedValues,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
       );
       final knownFields = definition.fields.map((field) => field.name).toSet();
       final readMask = readableFields == null
@@ -1144,16 +1244,6 @@ class LocalRecordRepository
           'The record is at revision ${current.revision}; reload before saving.',
         );
       }
-      if (fieldPermissions != null) {
-        await _requireSuppliedFieldRights(
-          transaction,
-          definition,
-          values,
-          operation: 'update',
-          moduleId: moduleId,
-          docTypeName: docTypeName,
-        );
-      }
       if (_enforceLocalIdentity) {
         values = assignChildRowIdentities(
           definition,
@@ -1193,7 +1283,6 @@ class LocalRecordRepository
           );
         }
       }
-      _schema.validatePayload(definition, values, partial: true);
       final mergedValues = fieldPermissions == null
           ? (Map<String, dynamic>.of(current.values)..addAll(values))
           : await _mergeFieldPolicyPatch(
@@ -1205,13 +1294,53 @@ class LocalRecordRepository
               docTypeName: docTypeName,
               prefix: '',
             );
+      final malformedConditionSources =
+          _malformedConditionalDependencyNames(definition, mergedValues);
+      if (malformedConditionSources.isNotEmpty) {
+        final unknownFields = _conditionAuthorizationUnknownFields(
+          definition,
+          malformedConditionSources,
+        );
+        final rowCandidate = _buildUnknownConditionRowCandidate(
+          definition,
+          mergedValues,
+          unknownFields,
+          applyDefaults: false,
+        );
+        await _requireRowAccessWithUnknownFields(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          operation: 'update',
+          values: rowCandidate,
+          unknownFields: unknownFields,
+        );
+        if (fieldPermissions != null) {
+          await _requireSuppliedFieldRights(
+            transaction,
+            definition,
+            values,
+            operation: 'update',
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+          );
+        }
+        await _requireReadableConditionDependencies(
+          transaction,
+          definition,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+        );
+        throw const ExtensionStoreException(
+          'LOCAL_CONDITION_UNAVAILABLE',
+          'A conditional field could not be evaluated.',
+        );
+      }
+      _schema.validatePayload(definition, values, partial: true);
       final completeCandidate = definition.calculateValues(
         mergedValues,
         applyDefaults: false,
       );
-      // Cross-field rules must see the full persisted record before a read
-      // mask removes values the caller is not allowed to inspect.
-      _schema.validatePayload(definition, completeCandidate, partial: true);
       await _requireRowAccess(
         transaction,
         moduleId: moduleId,
@@ -1219,6 +1348,26 @@ class LocalRecordRepository
         operation: 'update',
         values: completeCandidate,
       );
+      if (fieldPermissions != null) {
+        await _requireSuppliedFieldRights(
+          transaction,
+          definition,
+          values,
+          operation: 'update',
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+        );
+      }
+      await _validateConditionalRequiredFields(
+        transaction,
+        definition,
+        completeCandidate,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+      );
+      // Cross-field rules must see the full persisted record before a read
+      // mask removes values the caller is not allowed to inspect.
+      _schema.validatePayload(definition, completeCandidate, partial: true);
       await _validateHierarchyCandidate(
         transaction,
         definition,
@@ -1821,6 +1970,22 @@ class LocalRecordRepository
     values: values,
   ) ?? Future<void>.value();
 
+  Future<void> _requireRowAccessWithUnknownFields(
+    DatabaseExecutor executor, {
+    required String moduleId,
+    required String docTypeName,
+    required String operation,
+    required Map<String, dynamic> values,
+    required Set<String> unknownFields,
+  }) => _permissions?.requireRowAccessWithUnknownFields(
+    executor,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    operation: operation,
+    values: values,
+    unknownFields: unknownFields,
+  ) ?? Future<void>.value();
+
   Future<bool> _allowsField(
     DatabaseExecutor? executor, {
     required String moduleId,
@@ -1892,6 +2057,254 @@ class LocalRecordRepository
           );
         }
       }
+    }
+  }
+
+  Future<void> _validateConditionalRequiredFields(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+    Map<String, dynamic> values, {
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    if (definition.formFieldConditions.isEmpty) return;
+    await _requireReadableConditionDependencies(
+      executor,
+      definition,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+    );
+    final fields = {for (final field in definition.fields) field.name: field};
+    void preflightConditionExpression(
+      FormFieldConditionExpression expression,
+    ) {
+      if (expression.op == 'and' || expression.op == 'or') {
+        for (final child in expression.children) {
+          preflightConditionExpression(child);
+        }
+        return;
+      }
+      expression.evaluate(values, fields);
+    }
+
+    try {
+      // Validate every expression and every leaf across the complete
+      // DocType before any missing-required result can short-circuit later
+      // conditions. This includes enabledWhen and static-required targets.
+      for (final condition in definition.formFieldConditions) {
+        for (final expression in condition.expressions) {
+          preflightConditionExpression(expression);
+        }
+      }
+    } on ContractError {
+      throw const ExtensionStoreException(
+        'LOCAL_CONDITION_UNAVAILABLE',
+        'A conditional field could not be evaluated.',
+      );
+    }
+
+    for (final condition in definition.formFieldConditions) {
+      late final bool conditionRequiresValue;
+      try {
+        conditionRequiresValue = condition.isRequired(values, fields);
+      } on ContractError {
+        throw const ExtensionStoreException(
+          'LOCAL_CONDITION_UNAVAILABLE',
+          'A conditional field could not be evaluated.',
+        );
+      }
+      if (!conditionRequiresValue) continue;
+      final value = values[condition.field];
+      if (value == null ||
+          (value is String && value.trim().isEmpty) ||
+          (value is List && value.isEmpty)) {
+        throw const ExtensionStoreException(
+          'REQUIRED_FIELD_MISSING',
+          'A required field is missing.',
+        );
+      }
+    }
+  }
+
+  Future<void> _requireReadableConditionDependencies(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition, {
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    for (final dependency in _conditionDependencyNames(definition)) {
+      if (!await _allowsField(
+        executor,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        fieldPath: dependency,
+        operation: 'read',
+      )) {
+        throw _fieldPermissionDenied();
+      }
+    }
+  }
+
+  Set<String> _conditionDependencyNames(DocTypeDefinition definition) => {
+    for (final condition in definition.formFieldConditions)
+      for (final expression in condition.expressions)
+        ...expression.referencedFields,
+  };
+
+  bool _hasMalformedConditionalDependency(
+    DocTypeDefinition definition,
+    Map<String, dynamic> values,
+  ) => _malformedConditionalDependencyNames(definition, values).isNotEmpty;
+
+  Set<String> _malformedConditionalDependencyNames(
+    DocTypeDefinition definition,
+    Map<String, dynamic> values,
+  ) {
+    if (definition.formFieldConditions.isEmpty) return const {};
+    final fields = {for (final field in definition.fields) field.name: field};
+    final malformed = <String>{};
+    for (final dependency in _conditionDependencyNames(definition)) {
+      final field = fields[dependency];
+      final value = values[dependency];
+      if (field == null || value == null) continue;
+      if (!_isTypedConditionalDependency(field, value)) malformed.add(dependency);
+    }
+    return malformed;
+  }
+
+  Set<String> _conditionAuthorizationUnknownFields(
+    DocTypeDefinition definition,
+    Set<String> malformedSources,
+  ) {
+    final affected = <String>{...malformedSources};
+    var changed = true;
+    while (changed) {
+      changed = false;
+      for (final field in definition.fields) {
+        final calculation = field.calculation;
+        if (calculation == null || affected.contains(field.name)) continue;
+        final dependencies = _calculationDependencies(calculation);
+        if (dependencies.any((dependency) =>
+            affected.any((source) =>
+                dependency == source || dependency.startsWith('$source.')))) {
+          changed = affected.add(field.name) || changed;
+        }
+      }
+    }
+    return affected;
+  }
+
+  Map<String, dynamic> _buildUnknownConditionRowCandidate(
+    DocTypeDefinition definition,
+    Map<String, dynamic> rawValues,
+    Set<String> unknownFields, {
+    required bool applyDefaults,
+    DateTime? now,
+  }) {
+    final unknownCalculations = definition.fields
+        .where(
+          (field) =>
+              field.calculation != null && unknownFields.contains(field.name),
+        )
+        .map((field) => field.name)
+        .toSet();
+    // Keep defaults and calculations independent of malformed condition
+    // sources exact for S042, while excluding only calculations that consume
+    // those sources (directly or through another calculated field).
+    final safeDefinition = _definitionWithoutCalculations(
+      definition,
+      unknownCalculations,
+    );
+    final values = Map<String, dynamic>.of(rawValues)
+      ..removeWhere((name, _) => unknownCalculations.contains(name));
+    return safeDefinition.calculateValues(
+      values,
+      applyDefaults: applyDefaults,
+      now: now,
+    );
+  }
+
+  DocTypeDefinition _definitionWithoutCalculations(
+    DocTypeDefinition definition,
+    Set<String> omittedCalculations,
+  ) => DocTypeDefinition(
+    name: definition.name,
+    moduleId: definition.moduleId,
+    schemaVersion: definition.schemaVersion,
+    kind: definition.kind,
+    label: definition.label,
+    labelKey: definition.labelKey,
+    operations: definition.operations,
+    permissions: definition.permissions,
+    fields: [
+      for (final field in definition.fields)
+        FieldDefinition(
+          name: field.name,
+          type: field.type,
+          required: field.required,
+          label: field.label,
+          labelKey: field.labelKey,
+          readPermission: field.readPermission,
+          writePermission: field.writePermission,
+          minLength: field.minLength,
+          maxLength: field.maxLength,
+          minValue: field.minValue,
+          maxValue: field.maxValue,
+          precision: field.precision,
+          pattern: field.pattern,
+          defaultValue: field.defaultValue,
+          defaultContext: field.defaultContext,
+          readOnly: field.readOnly,
+          description: field.description,
+          descriptionKey: field.descriptionKey,
+          enumValues: field.enumValues,
+          enumLabels: field.enumLabels,
+          enumLabelKeys: field.enumLabelKeys,
+          referenceTo: field.referenceTo,
+          childDocType: field.childDocType,
+          calculation: omittedCalculations.contains(field.name)
+              ? null
+              : field.calculation,
+        ),
+    ],
+    listColumns: definition.listColumns,
+    formFields: definition.formFields,
+    formSections: definition.formSections,
+    formFieldConditions: definition.formFieldConditions,
+    detailFields: definition.detailFields,
+    pageTitle: definition.pageTitle,
+    pageTitleKey: definition.pageTitleKey,
+    pageIcon: definition.pageIcon,
+    pageOrder: definition.pageOrder,
+    migrations: definition.migrations,
+    namingSeries: definition.namingSeries,
+    businessOperations: definition.businessOperations,
+    crossFieldValidations: definition.crossFieldValidations,
+    uniqueConstraints: definition.uniqueConstraints,
+    hierarchy: definition.hierarchy,
+  );
+
+  bool _isTypedConditionalDependency(FieldDefinition field, Object value) {
+    // Keep the malformed-input check aligned with
+    // FormFieldConditionExpression's typed source validation. Empty text is a
+    // distinct, valid condition value even when ordinary schema validation
+    // rejects it for a required field.
+    switch (field.type) {
+      case 'text':
+      case 'long_text':
+        return value is String &&
+            (value.isEmpty || field.validate(value) == null);
+      case 'integer':
+        return value is int && field.validate(value) == null;
+      case 'decimal':
+        return value is num && value.isFinite && field.validate(value) == null;
+      case 'date':
+      case 'datetime':
+      case 'boolean':
+      case 'enum':
+        return field.validate(value) == null;
+      default:
+        return false;
     }
   }
 

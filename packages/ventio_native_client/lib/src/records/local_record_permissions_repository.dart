@@ -135,6 +135,26 @@ class LocalRecordPermissionsRepository {
     required String docTypeName,
     required String operation,
     required Map<String, dynamic> values,
+  }) => requireRowAccessWithUnknownFields(
+    executor,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    operation: operation,
+    values: values,
+    unknownFields: const {},
+  );
+
+  /// Evaluates a prospective row when a malformed condition source prevents
+  /// some defaulted or calculated values from being safely computed. Unknown
+  /// fields use three-valued policy evaluation; only a definite true decision
+  /// can authorize the operation.
+  Future<void> requireRowAccessWithUnknownFields(
+    DatabaseExecutor executor, {
+    required String moduleId,
+    required String docTypeName,
+    required String operation,
+    required Map<String, dynamic> values,
+    required Set<String> unknownFields,
   }) async {
     if (!operations.contains(operation)) throw _denied();
     final session = _identity.authenticatedLocalSession;
@@ -172,16 +192,39 @@ class LocalRecordPermissionsRepository {
     final definition = DocTypeDefinition.fromJson(
       await _schema.loadActiveDocType(executor, moduleId, docTypeName),
     );
+    final fields = {for (final field in definition.fields) field.name: field};
+    if (unknownFields.any(
+      (name) =>
+          fields[name] == null ||
+          fields[name]!.childDocType != null ||
+          fields[name]!.type == 'table',
+    )) {
+      throw _denied();
+    }
     var allowed = false;
     for (final row in policies) {
       final roleId = row['role_id'];
       if (roleId is! String || !roleIds.contains(roleId)) continue;
       try {
         final policy = _decodePolicy(row['policy_json'], definition);
-        if (_evaluate(policy.predicate, values, session, roleIds, definition)) {
-          if (policy.effect == 'DENY') throw _denied();
-          if (policy.effect == 'ALLOW') allowed = true;
-          else throw _denied();
+        final decision = unknownFields.isEmpty
+            ? (_evaluate(policy.predicate, values, session, roleIds, definition)
+                  ? _RowPolicyTruth.trueValue
+                  : _RowPolicyTruth.falseValue)
+            : _evaluateWithUnknownFields(
+                policy.predicate,
+                values,
+                unknownFields,
+                session,
+                roleIds,
+                definition,
+              );
+        if (policy.effect == 'DENY') {
+          if (decision != _RowPolicyTruth.falseValue) throw _denied();
+        } else if (policy.effect == 'ALLOW') {
+          if (decision == _RowPolicyTruth.trueValue) allowed = true;
+        } else {
+          throw _denied();
         }
       } on ExtensionStoreException {
         // Runtime policy corruption and unsupported versions are a generic
@@ -440,6 +483,82 @@ class LocalRecordPermissionsRepository {
     throw _invalidPolicy();
   }
 
+  static _RowPolicyTruth _evaluateWithUnknownFields(
+    Map<String, dynamic> node,
+    Map<String, dynamic> values,
+    Set<String> unknownFields,
+    LocalWorkspaceSession session,
+    Set<String> roleIds,
+    DocTypeDefinition definition,
+  ) {
+    final op = node['op'];
+    if (op == 'true') return _RowPolicyTruth.trueValue;
+    if (op == 'and' || op == 'or') {
+      var sawUnknown = false;
+      for (final child in node['children'] as List) {
+        final childResult = _evaluateWithUnknownFields(
+          Map<String, dynamic>.from(child as Map),
+          values,
+          unknownFields,
+          session,
+          roleIds,
+          definition,
+        );
+        if (op == 'and' && childResult == _RowPolicyTruth.falseValue) {
+          return _RowPolicyTruth.falseValue;
+        }
+        if (op == 'or' && childResult == _RowPolicyTruth.trueValue) {
+          return _RowPolicyTruth.trueValue;
+        }
+        if (childResult == _RowPolicyTruth.unknown) sawUnknown = true;
+      }
+      if (sawUnknown) return _RowPolicyTruth.unknown;
+      return op == 'and'
+          ? _RowPolicyTruth.trueValue
+          : _RowPolicyTruth.falseValue;
+    }
+
+    final field = node['field'] as String;
+    if (unknownFields.contains(field)) return _RowPolicyTruth.unknown;
+    if (!values.containsKey(field)) throw _invalidPolicy();
+    final fieldDefinition = definition.fields.firstWhere(
+      (candidate) => candidate.name == field,
+      orElse: () => throw _invalidPolicy(),
+    );
+    final actual = values[field];
+    if (!_storedValueMatches(fieldDefinition, actual)) {
+      throw _invalidPolicy();
+    }
+    if (op == 'isNull') {
+      return actual == null
+          ? _RowPolicyTruth.trueValue
+          : _RowPolicyTruth.falseValue;
+    }
+    if (op == 'notNull') {
+      return actual != null
+          ? _RowPolicyTruth.trueValue
+          : _RowPolicyTruth.falseValue;
+    }
+    Object? expected = node['value'];
+    if (expected is Map) {
+      expected = switch (expected['context']) {
+        'session.userId' when op == 'in' => {session.userId},
+        'session.userId' => session.userId,
+        'session.roleIds' => roleIds,
+        _ => throw _invalidPolicy(),
+      };
+    }
+    final matches = switch (op) {
+      'in' => (expected is Set ? expected : expected as List).contains(actual),
+      'eq' => actual == expected,
+      'ne' => actual != expected,
+      _ => throw _invalidPolicy(),
+    };
+    return matches
+        ? _RowPolicyTruth.trueValue
+        : _RowPolicyTruth.falseValue;
+  }
+
   static ExtensionStoreException _denied() =>
       const ExtensionStoreException('LOCAL_RECORD_PERMISSION_DENIED', 'The record is not available.');
 
@@ -452,3 +571,5 @@ final class _DecodedPolicy {
   final String effect;
   final Map<String, dynamic> predicate;
 }
+
+enum _RowPolicyTruth { trueValue, falseValue, unknown }
