@@ -214,6 +214,21 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         }
       }
     }
+    // Form submission keeps its established normalization (blank text becomes
+    // null). Conditions also need to distinguish an explicitly empty text
+    // value from null, so overlay raw text only in this private evaluation map.
+    for (final field in _formFields) {
+      if (!_conditionDependencies.contains(field.name) ||
+          (field.type != 'text' && field.type != 'long_text') ||
+          !_controllers.containsKey(field.name)) {
+        continue;
+      }
+      if (widget.record != null &&
+          !_changedConditionInputs.contains(field.name)) {
+        continue;
+      }
+      values[field.name] = _controllers[field.name]!.text;
+    }
     if (_hasLocalFieldConditions) {
       values.removeWhere(
         (field, _) => !_liveReadableConditionFields.contains(field),
@@ -695,11 +710,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       } else if (field.type == 'enum' || field.type == 'reference') {
         values[field.name] = _selections[field.name];
       } else {
-        final entered = _controllers[field.name]!.text;
-        final raw = entered.trim();
-        if (field.type == 'text' || field.type == 'long_text') {
-          values[field.name] = entered;
-        } else if (raw.isEmpty) {
+        final raw = _controllers[field.name]!.text.trim();
+        if (raw.isEmpty) {
           values[field.name] = null;
         } else if (field.type == 'table') {
           try {
@@ -1730,7 +1742,6 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         border: const OutlineInputBorder(),
       ),
       validator: (value) {
-        final entered = value ?? '';
         final raw = value?.trim() ?? '';
         if (editable && requiredNow && raw.isEmpty) {
           return context.ventioText(
@@ -1742,9 +1753,9 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
             },
           );
         }
-        if (entered.isEmpty) return _crossFieldValidationMessage(field);
+        if (raw.isEmpty) return _crossFieldValidationMessage(field);
         if (field.type == 'text') {
-          final issue = field.validate(entered);
+          final issue = field.validate(raw);
           if (issue == 'TOO_SHORT') {
             return context.ventioText(
               'native.ui.too_short',
