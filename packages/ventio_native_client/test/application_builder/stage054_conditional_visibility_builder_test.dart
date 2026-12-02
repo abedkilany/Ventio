@@ -171,4 +171,98 @@ void main() {
       expect(await store.getDocType(_moduleId, 'Order'), saved);
     },
   );
+
+  testWidgets(
+    'S054-BUILDER-02 preserves untouched nested condition groups on save',
+    (tester) async {
+      final temporary = await Directory.systemTemp.createTemp(
+        's054_builder_ast_',
+      );
+      final store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
+        enforceLocalIdentity: false,
+      );
+      addTearDown(() async {
+        await store.close();
+        await temporary.delete(recursive: true);
+      });
+      tester.view.physicalSize = const Size(1200, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await store.createExtension(
+        moduleId: _moduleId,
+        displayName: 'S054 Conditions',
+        description: 'Synthetic nested condition round-trip fixture.',
+      );
+      final nestedConditions = [
+        {
+          'field': 'details',
+          'visibleWhen': {
+            'version': 1,
+            'op': 'and',
+            'children': [
+              {
+                'version': 1,
+                'op': 'eq',
+                'field': 'status',
+                'value': 'open',
+              },
+              {
+                'version': 1,
+                'op': 'or',
+                'children': [
+                  {
+                    'version': 1,
+                    'op': 'eq',
+                    'field': 'active',
+                    'value': true,
+                  },
+                  {
+                    'version': 1,
+                    'op': 'isNull',
+                    'field': 'active',
+                  },
+                ],
+              },
+            ],
+          },
+          'enabledWhen': {
+            'version': 1,
+            'op': 'notNull',
+            'field': 'status',
+          },
+        },
+      ];
+      final original = _docType();
+      (original['ui'] as Map<String, dynamic>)['formFieldConditions'] =
+          nestedConditions;
+      await store.saveDocType(original);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DocTypeBuilderPage(
+            store: store,
+            moduleId: _moduleId,
+            existing: original,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final save = find.text('Save DocType');
+      await tester.scrollUntilVisible(
+        save,
+        260,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+
+      final saved = (await store.getDocType(_moduleId, 'Order'))!;
+      expect(saved['ui']['formFieldConditions'], nestedConditions);
+    },
+  );
 }

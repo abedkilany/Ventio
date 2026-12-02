@@ -36,16 +36,18 @@ Visibility defaults true and enabled defaults true, subject to static `readOnly`
 | Runtime form | `packages/ventio_native_client/lib/src/application_runtime/dynamic_record_form_page.dart` renders projected fields and S051 sections and runs existing validation. At this candidate it has no S054 reevaluation path. Hidden state must preserve values and must not bypass trusted validation or S043. |
 | Trusted local operations | `packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart`, `packages/ventio_native_client/lib/src/records/local_record_repository.dart`, and `packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart` provide trusted local operation boundaries. Conditional requiredness and permission checks must be enforced here, independent of widget behavior. |
 | S054 metadata/runtime source tests | A separate source delivery, commit `38bfe8132c14eafff02babcb55693adea9e64ab2`, authored 11 store/metadata and runtime definitions. It is not an ancestor of the candidate above and is therefore recorded as delivered test source, not integrated evidence. All 11 definitions are **NOT_RUN**. |
-| S054 Builder source test | `packages/ventio_native_client/test/application_builder/stage054_conditional_visibility_builder_test.dart` adds one definition for typed no-code authoring, serialized condition metadata, null-operator operand omission, and rejection of an injected script key. This file is authored on the current worker branch; it is not present in the integrated base and remains **NOT_RUN**. |
+| S054 Builder source test | `packages/ventio_native_client/test/application_builder/stage054_conditional_visibility_builder_test.dart` adds two definitions: `S054-BUILDER-01` covers typed leaf authoring, exact saved metadata, null-operator operand omission, and script rejection; `S054-BUILDER-02` seeds nested `and`/`or` AST metadata and checks exact persistence after an untouched Builder save. These assertions do not claim that the Builder exposes a group editor. The file is authored on a separate worker branch, is not present in the integrated base, and remains **NOT_RUN**. |
 | Adjacent contracts | S051's six form-section definitions and S052's nine query-filter definitions are independent coverage. S052's `LocalRecordCondition` is a record query AST and does not define S054 form conditions. S053 local sort/group behavior is separate. |
 
-The Builder assertion uses the internal `DocTypeBuilderPage` and a disposable synthetic SQLite store. It selects target `details`, `visibleWhen` from `status == "open"`, and `enabledWhen` from `active isNull`; the null operator disables its operand and serialization omits `value`. After save, it checks exact L-029 metadata and that strict Core/store validation rejects an added `script` key without replacing the prior definition. No test was executed.
+The Builder assertions use the internal `DocTypeBuilderPage` and disposable synthetic SQLite stores. `S054-BUILDER-01` selects target `details`, `visibleWhen` from `status == "open"`, and `enabledWhen` from `active isNull`; the null operator disables its operand and serialization omits `value`. It checks exact L-029 metadata and that strict Core/store validation rejects an added `script` key without replacing the prior definition. `S054-BUILDER-02` seeds an existing `and` root with a nested `or`, makes no condition edits, saves through the Builder, and compares the exact persisted `formFieldConditions` AST. This defines leaf authoring and untouched-tree preservation; it does not require arbitrary group editing. Both assertions remain NOT_RUN.
 
 ## Acceptance assertions
 
 | ID | Required source assertion |
 |---|---|
-| `S054-DECL-01` | Builder authors only L-029 declarative data; schema/package save, export/import, and reopen preserve valid metadata; scripts, callbacks, arbitrary widgets/classes, unknown keys, and malformed nodes are rejected before activation. |
+| `S054-DECL-01` | Schema/package save, export/import, and workspace reopen preserve valid L-029 metadata; scripts, callbacks, arbitrary widgets/classes, unknown keys, and malformed nodes are rejected before activation. |
+| `S054-BUILDER-01` | Builder authors typed leaf conditions for target/property/source/operator/literal; null operators omit operands, and injected script keys fail strict Core/store validation without replacing the prior definition. |
+| `S054-BUILDER-02` | Untouched existing nested `and`/`or` condition trees survive Builder load/save exactly; group-authoring controls are not part of this source assertion. |
 | `S054-TOGGLE-01` | Visibility, enabled, and required state reevaluate on controlling-value changes and after rebuild/reopen, with no stale widget or validator state. |
 | `S054-NULL-01` | Null/missing, empty string, false, and zero follow declared type semantics through initial load, edits, save, and reopen. |
 | `S054-CYCLE-01` | Self-reference and multi-field cycles across condition kinds reject before replacing active metadata; valid acyclic graphs remain bounded. |
@@ -58,7 +60,7 @@ The Builder assertion uses the internal `DocTypeBuilderPage` and a disposable sy
 | `S054-RESTART-01` | Valid metadata survives workspace close/reopen and reevaluates from current values; invalid edits do not replace metadata or corrupt records. |
 | `S054-LOCAL-01` | The standalone path uses the local store/service and does not depend on Host permissions/network or alter Host pending/sync data. |
 
-All assertions are **NOT_RUN**. The Builder definition covers only `S054-DECL-01`'s authoring/strict-input slice; it does not claim package export/reimport, runtime evaluation, permission, persistence-reopen, or trusted-operation acceptance.
+All assertions are **NOT_RUN**. The Builder definitions cover leaf authoring, strict-input rejection, and exact round-trip preservation of an untouched nested tree; they do not claim group-editor controls, package export/reimport, runtime evaluation, permission, workspace persistence-reopen, or trusted-operation acceptance.
 
 ## Future acceptance scope and limits
 
