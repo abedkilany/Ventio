@@ -1,7 +1,7 @@
 # Stage 045 — Sensitive-data protection acceptance trace
 
-**Status:** Current integrated source candidate `9a2c449207f8a434bf87555548bdf3479c47ed67` / tree
-`632deeac3f06590c4fb85e7f4361a6321f7a2aee` contains ten integrated S045 source
+**Status:** Current integrated source candidate `ba92930ccee8d0b8867ff22cd750f350cc6ff22c` / tree
+`b9cd1d1cd7e17bd8ab962d29a67d595e32fa136b` contains ten integrated S045 source
 definitions across nine files. The historical source snapshot below records earlier candidate context. All ten remain **NOT_RUN under D-005**. This is
 source delivery: the candidate contains the implementation and all mandatory
 S045 test definitions, including the Builder classification assertion.
