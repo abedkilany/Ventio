@@ -2,9 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/extension_details_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
@@ -55,7 +53,10 @@ Map<String, dynamic> _assetDocType() => {
       'labelKey': 'extension.com_example_s044_navigation.asset.field.amount',
     },
   ],
-  'ui': {'listColumns': ['name'], 'formFields': ['name', 'amount']},
+  'ui': {
+    'listColumns': ['name'],
+    'formFields': ['name', 'amount'],
+  },
 };
 
 Map<String, dynamic> _report() => {
@@ -163,14 +164,12 @@ void main() {
     );
   }
 
-  Widget app({
-    LocalExtensionStore? activeStore,
-    bool includeStudio = true,
-  }) => _StoreShellHarness(
-    store: activeStore ?? store,
-    navigatorKey: navigatorKey,
-    includeStudio: includeStudio,
-  );
+  Widget app({LocalExtensionStore? activeStore, bool includeStudio = true}) =>
+      _StoreShellHarness(
+        store: activeStore ?? store,
+        navigatorKey: navigatorKey,
+        includeStudio: includeStudio,
+      );
 
   Future<void> pushProtectedPage(WidgetTester tester) async {
     navigatorKey.currentState!.push<void>(
@@ -187,7 +186,8 @@ void main() {
 
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s044_nav_');
-    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     now = DateTime.utc(2026, 12, 2, 10);
     additionalStores = [];
     navigatorKey = GlobalKey<NavigatorState>();
@@ -255,10 +255,7 @@ void main() {
       await pushProtectedPage(tester);
       expect(find.text('S044 Protected Application'), findsNothing);
       expect(find.text('S044-PROTECTED-DESCRIPTION'), findsNothing);
-      expect(
-        find.textContaining('S044-PRIVATE-REPORT-RESULT'),
-        findsNothing,
-      );
+      expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -272,10 +269,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Run local report'));
       await tester.pumpAndSettle();
-      expect(
-        find.textContaining('S044-PRIVATE-REPORT-RESULT'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsOneWidget);
 
       // The same store-owned identity authenticates a real member session with
       // no report/page grant. A changed revision must clear the nested dialog
@@ -287,10 +281,7 @@ void main() {
       expect(find.text('Safe workspace home'), findsOneWidget);
       expect(find.text('S044 Protected Application'), findsNothing);
       expect(find.text('S044-PROTECTED-DESCRIPTION'), findsNothing);
-      expect(
-        find.textContaining('S044-PRIVATE-REPORT-RESULT'),
-        findsNothing,
-      );
+      expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
       expect(navigatorKey.currentState!.canPop(), isFalse);
       expect(tester.takeException(), isNull);
     },
@@ -300,9 +291,7 @@ void main() {
     'S044-REVOKE01 clears an open saved report after same-member records.read revocation on resume',
     (tester) async {
       // Source assertion authored for the deferred batch; NOT_RUN under D-005.
-      final role = await store.createLocalRole(
-        name: 'S044 Live Report Reader',
-      );
+      final role = await store.createLocalRole(name: 'S044 Live Report Reader');
       await store.assignLocalRole(userId: memberUserId, roleId: role.roleId);
       for (final permission in [
         'platform.extensions.read',
@@ -363,7 +352,7 @@ void main() {
           );
         }
       } finally {
-        await policyOwnerIdentity.signOutLocalOwner();
+        policyOwnerIdentity.signOutLocalOwner();
         await policyTransactions.close();
       }
 
@@ -562,7 +551,8 @@ void main() {
 
       final nextWorkspaceStore = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
-        path: '${temporary.path}${Platform.pathSeparator}next-workspace.sqlite3',
+        path:
+            '${temporary.path}${Platform.pathSeparator}next-workspace.sqlite3',
         clock: () => now,
       );
       additionalStores.add(nextWorkspaceStore);

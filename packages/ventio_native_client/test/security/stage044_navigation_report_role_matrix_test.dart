@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/extension_studio_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/database/local_command_queue.dart';
@@ -51,15 +50,17 @@ Map<String, dynamic> _docType() => {
           'extension.com_example_s044_navigation_matrix.asset.field.name',
     },
   ],
-  'ui': {'listColumns': ['name'], 'formFields': ['name']},
+  'ui': {
+    'listColumns': ['name'],
+    'formFields': ['name'],
+  },
 };
 
 Map<String, dynamic> _report() => {
   'id': 'asset_count',
   'docType': 'Asset',
   'label': 'Matrix saved report',
-  'labelKey':
-      'extension.com_example_s044_navigation_matrix.report.asset_count',
+  'labelKey': 'extension.com_example_s044_navigation_matrix.report.asset_count',
   'filters': const <String>[],
   'descending': false,
   'aggregates': [
@@ -115,20 +116,18 @@ void main() {
     ),
   );
 
-  Future<void> _openExtensionDetails(WidgetTester tester) async {
+  Future<void> openExtensionDetails(WidgetTester tester) async {
     await tester.tap(find.text('Matrix Report Fixture'));
     await tester.pumpAndSettle();
   }
 
-  Future<void> _runSavedReport(WidgetTester tester) async {
+  Future<void> runSavedReport(WidgetTester tester) async {
     await tester.tap(find.byTooltip('Run local report'));
     await tester.pumpAndSettle();
   }
 
   setUp(() async {
-    temporary = await Directory.systemTemp.createTemp(
-      'ventio_s044_matrix_',
-    );
+    temporary = await Directory.systemTemp.createTemp('ventio_s044_matrix_');
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
@@ -164,19 +163,10 @@ void main() {
     );
     allowedRoleId = allowedRole.roleId;
     denyRoleId = denialRole.roleId;
-    await store.assignLocalRole(
-      userId: allowedMemberId,
-      roleId: allowedRoleId,
-    );
-    await store.assignLocalRole(
-      userId: deniedMemberId,
-      roleId: allowedRoleId,
-    );
+    await store.assignLocalRole(userId: allowedMemberId, roleId: allowedRoleId);
+    await store.assignLocalRole(userId: deniedMemberId, roleId: allowedRoleId);
     await store.assignLocalRole(userId: deniedMemberId, roleId: denyRoleId);
-    for (final key in [
-      'platform.extensions.read',
-      'platform.records.read',
-    ]) {
+    for (final key in ['platform.extensions.read', 'platform.records.read']) {
       await store.setLocalRolePermission(
         roleId: allowedRoleId,
         permission: key,
@@ -241,9 +231,9 @@ void main() {
       await tester.pumpAndSettle();
 
       await _openStudio(tester);
-      await _openExtensionDetails(tester);
+      await openExtensionDetails(tester);
       expect(find.text('Matrix saved report'), findsOneWidget);
-      await _runSavedReport(tester);
+      await runSavedReport(tester);
 
       expect(find.textContaining('1 rows'), findsOneWidget);
       expect(find.text('count: 1'), findsOneWidget);
@@ -273,9 +263,9 @@ void main() {
       await tester.pumpAndSettle();
 
       await _openStudio(tester);
-      await _openExtensionDetails(tester);
+      await openExtensionDetails(tester);
       expect(find.text('Matrix saved report'), findsOneWidget);
-      await _runSavedReport(tester);
+      await runSavedReport(tester);
 
       expect(find.textContaining('1 rows'), findsOneWidget);
       expect(find.text('count: 1'), findsOneWidget);
@@ -433,7 +423,7 @@ void main() {
       );
 
       // records.read alone cannot reveal application/report availability.
-      await store.signOutLocalOwner();
+      store.signOutLocalOwner();
       await store.internalAuthenticateLocalUser(
         username: recordsOnly.username,
         password: _recordsOnlyPassword,
@@ -460,7 +450,7 @@ void main() {
       // An explicit records.read DENY overrides the same key's ALLOW while
       // extensions.read still permits the page. The report API returns only
       // a generic denial and no report ID or row-value sentinel.
-      await store.signOutLocalOwner();
+      store.signOutLocalOwner();
       await store.internalAuthenticateLocalUser(
         username: recordsDenied.username,
         password: _recordsDeniedPassword,
@@ -495,7 +485,7 @@ void main() {
 
       // The default member role has no operation grants. Missing policy stays
       // denied at both presentation and service boundaries.
-      await store.signOutLocalOwner();
+      store.signOutLocalOwner();
       await store.internalAuthenticateLocalUser(
         username: noGrants.username,
         password: _noGrantsPassword,

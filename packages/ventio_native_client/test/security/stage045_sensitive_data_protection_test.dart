@@ -1,9 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/diagnostics/local_diagnostics.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
@@ -39,13 +37,19 @@ Map<String, dynamic> _sensitiveDocType() => {
   },
   'fields': [
     {
-      'name': 'title', 'type': 'text', 'required': true, 'maxLength': 80,
+      'name': 'title',
+      'type': 'text',
+      'required': true,
+      'maxLength': 80,
       'label': 'Title',
       'labelKey': 'extension.com_example_s045_sensitive_records.case.title',
     },
     {
-      'name': 'sensitiveValue', 'type': 'text', 'required': true,
-      'maxLength': 120, 'label': 'Sensitive value',
+      'name': 'sensitiveValue',
+      'type': 'text',
+      'required': true,
+      'maxLength': 120,
+      'label': 'Sensitive value',
       'labelKey': 'extension.com_example_s045_sensitive_records.case.secret',
     },
   ],
@@ -62,7 +66,8 @@ void main() {
 
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s045_sensitive_');
-    workspacePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    workspacePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     diagnosticsPath =
         '${temporary.path}${Platform.pathSeparator}diagnostics.sqlite3';
 
@@ -225,12 +230,15 @@ void main() {
         surfacedFailure = failure;
       }
       expect(surfacedFailure, isA<ExtensionStoreException>());
-      expect((surfacedFailure as ExtensionStoreException).code,
-          'LOCAL_FIELD_PERMISSION_DENIED');
+      expect(
+        (surfacedFailure as ExtensionStoreException).code,
+        'LOCAL_FIELD_PERMISSION_DENIED',
+      );
       expect(surfacedFailure.toString(), isNot(contains(_sensitiveValue)));
-      expect(surfacedFailure.toString(), contains(
-        'The requested local field operation is unavailable.',
-      ));
+      expect(
+        surfacedFailure.toString(),
+        contains('The requested local field operation is unavailable.'),
+      );
 
       final events = await diagnostics.recent();
       expect(events, hasLength(1));
@@ -249,7 +257,10 @@ void main() {
           'local_diagnostic_events',
         );
         expect(persisted, hasLength(1));
-        expect(persisted.single.values.join(' '), isNot(contains(_sensitiveValue)));
+        expect(
+          persisted.single.values.join(' '),
+          isNot(contains(_sensitiveValue)),
+        );
       } finally {
         await diagnosticsDatabase.close();
       }

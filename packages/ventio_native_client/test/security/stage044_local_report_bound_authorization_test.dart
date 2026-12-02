@@ -2,9 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
-import 'package:sqflite_common/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/diagnostics/local_diagnostics.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
@@ -140,7 +138,8 @@ Future<void> _seedRawOverflowRows(String databasePath) async {
     await database.transaction((transaction) async {
       final batch = transaction.batch();
       for (var index = 0; index < 9002; index++) {
-        final recordId = 's044-bound-overflow-${index.toString().padLeft(5, '0')}';
+        final recordId =
+            's044-bound-overflow-${index.toString().padLeft(5, '0')}';
         batch.insert(localRecordsTableName, {
           'record_id': recordId,
           'module_id': _moduleId,
@@ -204,8 +203,10 @@ void main() {
     temporary = await Directory.systemTemp.createTemp(
       'ventio_s044_report_bound_',
     );
-    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
-    diagnosticsPath = '${temporary.path}${Platform.pathSeparator}diagnostics.sqlite3';
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    diagnosticsPath =
+        '${temporary.path}${Platform.pathSeparator}diagnostics.sqlite3';
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: databasePath,
@@ -252,11 +253,7 @@ void main() {
       docTypeName: 'Asset',
       operation: 'read',
       effect: 'ALLOW',
-      predicate: const {
-        'op': 'eq',
-        'field': 'ownerKey',
-        'value': 'member-a',
-      },
+      predicate: const {'op': 'eq', 'field': 'ownerKey', 'value': 'member-a'},
     );
 
     fieldDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
@@ -326,8 +323,8 @@ void main() {
   });
 
   tearDown(() async {
-    await store.signOutLocalOwner();
-    await fieldOwnerIdentity.signOutLocalOwner();
+    store.signOutLocalOwner();
+    fieldOwnerIdentity.signOutLocalOwner();
     await fieldTransactions.close();
     await diagnostics.close();
     await store.close();
@@ -389,7 +386,10 @@ void main() {
       expect(recent.single.safeExplanation, isNot(contains(_memberSecret)));
       expect(recent.single.recommendedAction, isNot(contains(_memberSecret)));
       expect(await diagnostics.exportJson(), isNot(contains(_memberSecret)));
-      expect(await diagnostics.exportJson(), isNot(contains(_otherOwnerSecret)));
+      expect(
+        await diagnostics.exportJson(),
+        isNot(contains(_otherOwnerSecret)),
+      );
     },
   );
 
