@@ -1,13 +1,14 @@
 # Stage 045 — Sensitive-data protection acceptance trace
 
-**Status:** S045 implementation and eight existing source assertions are
-integrated; this delivery adds one sensitive-copy assertion on its worker
-branch. Every assertion remains **NOT_RUN under D-005**. No S045 or prerequisite
-runtime acceptance is claimed. This trace reflects the S040–S045
-implementation/test-source deliveries and L-017. After this source delivery,
-the S045 inventory is nine authored assertions across eight security test
-files; the new test and trace remain pending review/integration. Remaining
-limits are listed per criterion below.
+**Status:** S045 implementation and nine source assertions are integrated at
+candidate `e7b5621d92a7804b06cbb130e81765f291496381` / tree
+`1bf57fe801faffa1ba78d048997a4cf065e503ec`. All assertions remain
+**NOT_RUN under D-005**; no S045 or prerequisite runtime acceptance is claimed.
+This trace reflects the S040–S045 implementation/test-source deliveries and
+L-017. The nine S045 assertions span eight security test files. The newly
+integrated sensitive-copy test covers the actual detail-page copy surface, but
+does not prove platform/OS clipboard behavior. Remaining limits are listed per
+criterion below.
 
 **Roadmap identity:** S045, Reference ID 123, Essential, LOCAL.
 **Prerequisites:** S040, S042, S043, S044. S041 is also a required security
@@ -15,15 +16,16 @@ boundary. This work builds on the S045 assignment base
 `df7464320f268b024c93116e43b7825c99cb014d` / tree
 `7b909122fd8bf9b25afa7b4c4f1b010ba13dc9d1`; the coordinator's documentation-
 only S043 L-017 trace `0ddbe55947970c45920f7f3dd1a3f1eb086c6f0c` is included.
-The current integrated review base is
-`016706da6be222b02047747c5306fdc279d6a0ec` / tree
-`a41286b95289c6c71f88d37ebf41aa16dcc51fc1`. It includes `d30a2ca` for
+The current integrated candidate is
+`e7b5621d92a7804b06cbb130e81765f291496381` / tree
+`1bf57fe801faffa1ba78d048997a4cf065e503ec`. It includes `d30a2ca` for
 current-projection-only initial detail rendering, LOG01 source definition
 `ef5ad86908bb6e7ce8b278ff20830249c8bb0d4d` integrated by `cd127a3`, and the
-S045 local report-result sensitivity source definition. S046's L-020 audit
-implementation and eight source test definitions are also integrated in this
-candidate; all remain **NOT_RUN**. This source delivery adds one clipboard
-assertion and no runtime evidence or S045/S046 acceptance.
+S045 local report-result sensitivity source definition. Commit `6d710dc`
+integrates the verified owner/member business-record copy assertion. S046's
+L-020 audit implementation and nine source test definitions are also
+integrated in this candidate; all remain **NOT_RUN**. No runtime evidence or
+S045/S046 acceptance is claimed.
 
 ## Scope and claim boundary
 
