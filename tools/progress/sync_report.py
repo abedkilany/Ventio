@@ -109,8 +109,9 @@ def runtime_view(ledger, wave_ids, rows):
         require(worker.get("status") in TEAM, "Invalid worker state")
         if worker["status"] == "ACTIVE":
             sid = worker.get("stage")
-            require(worker.get("id") and sid in wave_ids and rows[sid]["status"] in {"IMPLEMENTING","AUDITING","TESTING"}, "Active assignment contradicts stage ledger")
-            require(any(t.get("task_id") == worker.get("task_id") and t.get("agent_id") == worker["id"] and t.get("stage_id") == sid for t in ledger["tasks"]), "Unknown active assignment")
+            # An active assignment may be a map/review for a NOT_STARTED stage; roster is not stage delivery.
+            require(worker.get("id") and sid in wave_ids, "Active assignment outside wave")
+            require(any(t.get("task_id") == worker.get("task_id") and t.get("agent_id") == worker["id"] and t.get("stage_id") == sid and t.get("delivery_at") is None and t.get("integration_at") is None for t in ledger["tasks"]), "Unknown or completed active assignment")
             active.append(worker["id"])
         if worker.get("started_at") is not None:
             stamp(worker["started_at"])
