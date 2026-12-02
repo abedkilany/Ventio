@@ -1036,3 +1036,8 @@ L-023 now also freezes `src/platform/applications/local_grid_preferences_service
 ## S050 widget locators and child edit flow — 2026-12-02T15:35:04+02:00
 
 L-023 now freezes internal grid cell/editor/page/limit/row-open ValueKeys for stable widget source assertions. Row open uses the existing trusted details/edit flow; child-row edits use the existing typed child table editor and commit through the parent aggregate transaction only. No new public route or non-owner exposure is authorized before S045 acceptance. No tests executed.
+
+
+## S047 repository source progress — 2026-12-02T15:35:49+02:00
+
+The S047 implementation worker reports the first substantive source now exists in its isolated, uncommitted branch: typed history/change models, idempotent table/index creation, append/read paths, typed schema diff, and retention pruning. Mutation hooks, shared store composition, internal service and page remain in progress. This is not a delivery; nothing was integrated and no checks ran. Coordinator source review requested deterministic retention ordering by UTC then sequence and continued per-path current-policy protection for child changes.

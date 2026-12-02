@@ -1185,3 +1185,8 @@ L-023 freezes `src/platform/applications/local_grid_preferences_service.dart` fo
 ## S050 widget locator and child transaction clarification — 2026-12-02T15:35:04+02:00
 
 L-023 now freezes internal S050 cell/editor/page/limit/row-open ValueKeys. Row actions use existing trusted record details/edit composition. Child-row editing remains in the typed child table editor and saves only through the owner parent aggregate transaction. No direct child write or public/non-owner route is added before the S037–S045 gate. All assertions remain NOT_RUN.
+
+
+## S047 repository source progress, not yet delivered — 2026-12-02T15:35:49+02:00
+
+The implementation worker reports and the coordinator read-only inspected the first S047 repository source in its isolated worktree. It defines typed history/change models, additive idempotent history table/indexes, transactional append/read primitives, schema-driven scalar/child diff, and retention pruning. The worker is still adding mutation hooks, composition, service and page; the file is untracked and no commit/delivery has occurred. I asked that per-record/workspace retention use the frozen UTC occurrence then sequence order and that child-path diffs remain subject to current field policy. No tests or verification ran.

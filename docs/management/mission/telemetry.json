@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T15:35:04+02:00",
+  "updated_at": "2026-12-02T15:35:49+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "d07074781b874f0c1de7aca079b03866a4d271b8",
@@ -3599,11 +3599,11 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "candidate_sha": "d07074781b874f0c1de7aca079b03866a4d271b8",
+      "candidate_sha": "2a9562222be50ab6f60c0d513030c697d1265119",
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE under L-022; internal revision-history repository/service, real mutation transaction hooks, additive table and guarded local history page; production paths only.",
+      "disposition": "ACTIVE; untracked repository source now contains typed history/change models, additive table/index creation, append/read paths, typed diff and pruning. Worker is integrating mutation hooks, composition, service and page; no delivery/verification yet.",
       "blockers": [],
       "branch": null,
       "worktree": null,
@@ -5031,7 +5031,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T15:35:04+02:00",
+    "as_of": "2026-12-02T15:35:49+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "إقرار L-017 وتحديث نقطة WRMP؛ دمج التسليمات المؤكدة، ومراجعة المسار الكامل للموجة مع حظر التحقق D-005."
@@ -5069,8 +5069,8 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب روتيني للمالك؛ يستمر العمل ضمن L-017 وD-005 وD-011 وD-012."
     },
-    "current_summary_ar": "اكتملت توضيحات L-023 لمفاتيح تفاعل شبكة S050 ومسار تحرير الصفوف التابعة الذري؛ تستمر اختبارات المصدر بالتوازي مع تنفيذ S047. لا تحقق تنفيذي وفق D-005.",
-    "next_step_ar": "متابعة كتابة المصدر والاختبارات، والتأكد من حفظ صفوف S050 التابعة عبر معاملة الأب فقط؛ دمج التسليمات عند مراجعتها دون تشغيلها.",
+    "current_summary_ar": "بدأ تنفيذ مستودع سجل مراجعات S047 بمسار معزول؛ ما زالت تكاملات الكتابة والتركيب والواجهة جارية ولم يُسلّم أي دمج بعد. اختبارات المصدر مستمرة منفصلة وكلها NOT_RUN.",
+    "next_step_ar": "مراجعة مصدر سجل S047 عند التسليم، والتحقق من توافق الحذف والاحتفاظ والسياسات؛ مواصلة اختبارات S047 وS050 دون تنفيذ.",
     "dashboard_sync": {
       "status": "AUTO_SUCCESS",
       "report_commit": "9021c581cd035c2be3322fa194bd2b05dc98d74d",
