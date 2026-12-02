@@ -4,6 +4,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../identity/local_identity_repository.dart';
+import '../audit/local_audit_event_repository.dart';
 import '../local_data/local_store_contracts.dart';
 import 'local_extension.dart';
 

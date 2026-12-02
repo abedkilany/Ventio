@@ -5,6 +5,7 @@ import 'package:ventio_core/ventio_core.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
 import '../identity/local_identity_repository.dart';
+import '../audit/local_audit_event_repository.dart';
 import '../local_data/local_store_contracts.dart';
 import 'application_catalog_repository.dart';
 import 'local_extension.dart';
@@ -280,6 +281,8 @@ class LocalApplicationLifecycleRepository {
         whereArgs: [moduleId],
         limit: 1,
       );
+      final wasUninstalled =
+          modules.isNotEmpty && modules.single['installation_state'] == 'UNINSTALLED';
       if (requireNewApplication && modules.isNotEmpty) {
         throw const ExtensionStoreException(
           'APPLICATION_ID_COLLISION',
@@ -429,6 +432,14 @@ class LocalApplicationLifecycleRepository {
                 },
                 where: 'module_id = ?',
                 whereArgs: [moduleId],
+              );
+            }
+            if (wasUninstalled) {
+              await auditEvents?.appendSuccess(
+                transaction,
+                action: 'package.install',
+                targetKind: 'package',
+                correlationId: correlationId,
               );
             }
             return;
@@ -650,7 +661,9 @@ class LocalApplicationLifecycleRepository {
       }
       await auditEvents?.appendSuccess(
         transaction,
-        action: modules.isEmpty ? 'package.install' : 'package.update',
+        action: modules.isEmpty || wasUninstalled
+            ? 'package.install'
+            : 'package.update',
         targetKind: 'package',
         correlationId: correlationId,
       );

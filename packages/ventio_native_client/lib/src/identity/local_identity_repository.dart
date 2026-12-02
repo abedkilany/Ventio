@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
+import '../audit/local_audit_event_repository.dart';
 import '../local_data/local_store_contracts.dart';
 
 const localWorkspaceTableName = 'local_workspace';
