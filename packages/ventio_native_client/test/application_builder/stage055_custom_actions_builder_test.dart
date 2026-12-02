@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/doctype_builder_page.dart';
@@ -201,7 +200,9 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('s055-action-add')));
       await tester.tap(find.byKey(const ValueKey('s055-action-add')));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(const ValueKey('s055-action-save')));
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('s055-action-save')),
+      );
       await tester.tap(find.byKey(const ValueKey('s055-action-save')));
       await tester.pumpAndSettle();
 
@@ -237,27 +238,30 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('s055-action-remove:open-invoices')),
-          findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('s055-action-remove:open-invoices')),
+        findsOneWidget,
+      );
 
       final exported = await source.store.exportLocalPackage(_moduleId);
       final bundle = source.store.parseLocalPackage(exported);
       expect(bundle.englishCatalog[labelKey], 'Open invoices');
-      final decoded = jsonDecode(jsonEncode(bundle.toJson()))
-          as Map<String, dynamic>;
-      final missingActionLabel = jsonDecode(jsonEncode(decoded))
-          as Map<String, dynamic>;
-      (missingActionLabel['englishCatalog'] as Map<String, dynamic>)
-          .remove(labelKey);
+      final decoded =
+          jsonDecode(jsonEncode(bundle.toJson())) as Map<String, dynamic>;
+      final missingActionLabel =
+          jsonDecode(jsonEncode(decoded)) as Map<String, dynamic>;
+      (missingActionLabel['englishCatalog'] as Map<String, dynamic>).remove(
+        labelKey,
+      );
       expect(
         () => ExtensionBundle.fromJson(missingActionLabel),
         throwsA(isA<ContractError>()),
       );
-      final unknownTarget = jsonDecode(jsonEncode(decoded))
-          as Map<String, dynamic>;
-      final targetDocType =
-          (unknownTarget['docTypes'] as List).cast<Map<String, dynamic>>()
-              .singleWhere((type) => type['name'] == 'Order');
+      final unknownTarget =
+          jsonDecode(jsonEncode(decoded)) as Map<String, dynamic>;
+      final targetDocType = (unknownTarget['docTypes'] as List)
+          .cast<Map<String, dynamic>>()
+          .singleWhere((type) => type['name'] == 'Order');
       final targetUi = targetDocType['ui'] as Map<String, dynamic>;
       final targetActions = targetUi['actions'] as Map<String, dynamic>;
       final targetItems = (targetActions['items'] as List)
@@ -279,86 +283,101 @@ void main() {
     },
   );
 
-  test('S055-ALLOW01 action metadata rejects executable or invalid declarations', () {
-    final base = _docType('Order');
-    Map<String, dynamic> action({
-      String id = 'open-invoices',
-      String kind = 'openList',
-      String placement = 'listToolbar',
-    }) => {
-      'id': id,
-      'labelKey': '$_namespace.open_invoices',
-      'placement': placement,
-      'kind': kind,
-      'targetDocType': 'Invoice',
-    };
-    final invalid = <Map<String, dynamic>>[
-      action(id: 'bad-action', kind: 'deleteRecord'),
-      action(id: 'unknown-action-kind', kind: 'runCustomCode'),
-      {
-        ...action(id: 'bad-action'),
-        'script': 'delete everything',
-      },
-      {
-        ...action(id: 'bad-action'),
-        'targetDocType': '../Invoice',
-        'callback': 'arbitrary-handler',
-      },
-      action(id: 'open invoices'),
-      action(id: 'οpen-invoices'),
-    ];
-    for (final item in invalid) {
-      final candidate = jsonDecode(jsonEncode(base)) as Map<String, dynamic>;
-      (candidate['ui'] as Map<String, dynamic>)['actions'] = {
+  test(
+    'S055-ALLOW01 action metadata rejects executable or invalid declarations',
+    () {
+      final base = _docType('Order');
+      Map<String, dynamic> action({
+        String id = 'open-invoices',
+        String kind = 'openList',
+        String placement = 'listToolbar',
+      }) => {
+        'id': id,
+        'labelKey': '$_namespace.open_invoices',
+        'placement': placement,
+        'kind': kind,
+        'targetDocType': 'Invoice',
+      };
+      final invalid = <Map<String, dynamic>>[
+        action(id: 'bad-action', kind: 'deleteRecord'),
+        action(id: 'unknown-action-kind', kind: 'runCustomCode'),
+        {...action(id: 'bad-action'), 'script': 'delete everything'},
+        {
+          ...action(id: 'bad-action'),
+          'targetDocType': '../Invoice',
+          'callback': 'arbitrary-handler',
+        },
+        action(id: 'open invoices'),
+        action(id: 'οpen-invoices'),
+      ];
+      for (final item in invalid) {
+        final candidate = jsonDecode(jsonEncode(base)) as Map<String, dynamic>;
+        (candidate['ui'] as Map<String, dynamic>)['actions'] = {
+          'version': 1,
+          'items': [item],
+        };
+        expect(
+          () => DocTypeDefinition.fromJson(candidate),
+          throwsA(isA<ContractError>()),
+        );
+      }
+
+      final nullWrapper = jsonDecode(jsonEncode(base)) as Map<String, dynamic>;
+      (nullWrapper['ui'] as Map<String, dynamic>)['actions'] = null;
+      expect(
+        () => DocTypeDefinition.fromJson(nullWrapper),
+        throwsA(isA<ContractError>()),
+      );
+
+      final invalidWrappers = <Map<String, dynamic>>[
+        // The ui.actions wrapper must declare both version and items.
+        {
+          'items': [action()],
+        },
+        {
+          'version': 2,
+          'items': [action()],
+        },
+        {'version': 1},
+        {
+          'version': 1,
+          'items': [action()],
+          'script': 'not metadata',
+        },
+      ];
+      for (final wrapper in invalidWrappers) {
+        final candidate = jsonDecode(jsonEncode(base)) as Map<String, dynamic>;
+        (candidate['ui'] as Map<String, dynamic>)['actions'] = wrapper;
+        expect(
+          () => DocTypeDefinition.fromJson(candidate),
+          throwsA(isA<ContractError>()),
+        );
+      }
+
+      final duplicateIds = jsonDecode(jsonEncode(base)) as Map<String, dynamic>;
+      (duplicateIds['ui'] as Map<String, dynamic>)['actions'] = {
         'version': 1,
-        'items': [item],
+        'items': [
+          action(),
+          action(placement: 'recordDetails', kind: 'editRecord'),
+        ],
       };
       expect(
-        () => DocTypeDefinition.fromJson(candidate),
+        () => DocTypeDefinition.fromJson(duplicateIds),
         throwsA(isA<ContractError>()),
       );
-    }
 
-    final nullWrapper = jsonDecode(jsonEncode(base)) as Map<String, dynamic>;
-    (nullWrapper['ui'] as Map<String, dynamic>)['actions'] = null;
-    expect(() => DocTypeDefinition.fromJson(nullWrapper), throwsA(isA<ContractError>()));
-
-    final invalidWrappers = <Map<String, dynamic>>[
-      // The ui.actions wrapper must declare both version and items.
-      {'items': [action()]},
-      {'version': 2, 'items': [action()]},
-      {'version': 1},
-      {'version': 1, 'items': [action()], 'script': 'not metadata'},
-    ];
-    for (final wrapper in invalidWrappers) {
-      final candidate = jsonDecode(jsonEncode(base)) as Map<String, dynamic>;
-      (candidate['ui'] as Map<String, dynamic>)['actions'] = wrapper;
+      final tooMany = jsonDecode(jsonEncode(base)) as Map<String, dynamic>;
+      (tooMany['ui'] as Map<String, dynamic>)['actions'] = {
+        'version': 1,
+        'items': [
+          for (var index = 0; index < 17; index++) action(id: 'action-$index'),
+        ],
+      };
       expect(
-        () => DocTypeDefinition.fromJson(candidate),
+        () => DocTypeDefinition.fromJson(tooMany),
         throwsA(isA<ContractError>()),
       );
-    }
-
-    final duplicateIds = jsonDecode(jsonEncode(base)) as Map<String, dynamic>;
-    (duplicateIds['ui'] as Map<String, dynamic>)['actions'] = {
-      'version': 1,
-      'items': [action(), action(placement: 'recordDetails', kind: 'editRecord')],
-    };
-    expect(
-      () => DocTypeDefinition.fromJson(duplicateIds),
-      throwsA(isA<ContractError>()),
-    );
-
-    final tooMany = jsonDecode(jsonEncode(base)) as Map<String, dynamic>;
-    (tooMany['ui'] as Map<String, dynamic>)['actions'] = {
-      'version': 1,
-      'items': [
-        for (var index = 0; index < 17; index++) action(id: 'action-$index'),
-      ],
-    };
-    expect(
-      () => DocTypeDefinition.fromJson(tooMany),
-      throwsA(isA<ContractError>()),
-    );
-  });
+    },
+  );
 }

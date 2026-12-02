@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -11,7 +10,6 @@ import 'package:ventio_native_client/src/application_runtime/dynamic_record_form
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
-import 'package:ventio_native_client/src/platform/attachments/local_record_attachment_service.dart';
 import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
 import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 
@@ -41,15 +39,20 @@ Map<String, dynamic> _sensitiveDocType() => {
   },
   'fields': [
     {
-      'name': 'title', 'type': 'text', 'required': true, 'maxLength': 80,
+      'name': 'title',
+      'type': 'text',
+      'required': true,
+      'maxLength': 80,
       'label': 'Title',
       'labelKey': 'extension.com_example_s045_revocation_ui.case.title',
     },
     {
-      'name': 'sensitiveValue', 'type': 'text', 'required': true,
-      'maxLength': 120, 'label': 'Sensitive value',
-      'labelKey':
-          'extension.com_example_s045_revocation_ui.case.secret',
+      'name': 'sensitiveValue',
+      'type': 'text',
+      'required': true,
+      'maxLength': 120,
+      'label': 'Sensitive value',
+      'labelKey': 'extension.com_example_s045_revocation_ui.case.secret',
     },
   ],
   'ui': {
@@ -74,7 +77,8 @@ void main() {
     temporary = await Directory.systemTemp.createTemp(
       'ventio_s045_revocation_ui_',
     );
-    workspacePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    workspacePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     definition = DocTypeDefinition.fromJson(_sensitiveDocType());
 
     final seed = await LocalExtensionStore.open(
@@ -249,18 +253,21 @@ void main() {
       ))!;
       expect(authorizedRecord.values['sensitiveValue'], _protectedValue);
 
-      await tester.pumpWidget(MaterialApp(
-        home: DynamicRecordDetailsPage(
-          store: memberStore,
-          applicationService: service,
-          moduleId: _module,
-          definition: definition,
-          scope: _scope,
-          record: authorizedRecord,
-          attachmentServiceFactory: (_) async =>
-              throw StateError('Attachment storage is outside this assertion.'),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DynamicRecordDetailsPage(
+            store: memberStore,
+            applicationService: service,
+            moduleId: _module,
+            definition: definition,
+            scope: _scope,
+            record: authorizedRecord,
+            attachmentServiceFactory: (_) async => throw StateError(
+              'Attachment storage is outside this assertion.',
+            ),
+          ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
       expect(find.text(_protectedValue), findsOneWidget);
       await tester.tap(find.byType(FloatingActionButton));
@@ -281,8 +288,9 @@ void main() {
       await tester.tap(find.byIcon(Icons.save_outlined));
       await tester.pumpAndSettle();
 
-      final retainedEditors =
-          tester.widgetList<EditableText>(find.byType(EditableText)).toList();
+      final retainedEditors = tester
+          .widgetList<EditableText>(find.byType(EditableText))
+          .toList();
       expect(
         retainedEditors.every(
           (editor) => !editor.controller.text.contains(_protectedValue),

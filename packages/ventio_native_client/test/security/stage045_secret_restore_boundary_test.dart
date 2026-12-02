@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/platform/attachments/local_record_attachment_service.dart';
@@ -103,19 +102,17 @@ void main() {
       await platformSecrets.write('named-test-secret', _platformSecret);
       final secretWriteCount = platformSecrets.writes;
       final secretDeleteCount = platformSecrets.deletes;
-      expect(
-        await platformSecrets.read('named-test-secret'),
-        _platformSecret,
-      );
+      expect(await platformSecrets.read('named-test-secret'), _platformSecret);
 
-      final result = await LocalWorkspaceBackupService(
-        factory: databaseFactoryFfiNoIsolate,
-      ).create(
-        records: source,
-        attachments: attachments,
-        destinationParent: backupRoot,
-        clock: () => DateTime.utc(2026, 12, 2),
-      );
+      final result =
+          await LocalWorkspaceBackupService(
+            factory: databaseFactoryFfiNoIsolate,
+          ).create(
+            records: source,
+            attachments: attachments,
+            destinationParent: backupRoot,
+            clock: () => DateTime.utc(2026, 12, 2),
+          );
       final manifest = await LocalWorkspaceBackupService(
         factory: databaseFactoryFfiNoIsolate,
       ).verify(result.directory);
@@ -178,10 +175,7 @@ void main() {
       expect(restoredSession.userId, isNotEmpty);
       expect(await restored!.requiresLocalOwnerReauthentication(), isFalse);
 
-      expect(
-        await platformSecrets.read('named-test-secret'),
-        _platformSecret,
-      );
+      expect(await platformSecrets.read('named-test-secret'), _platformSecret);
       expect(platformSecrets.writes, secretWriteCount);
       expect(platformSecrets.deletes, secretDeleteCount);
       await _expectNoSecretInTree(restoreRoot, _platformSecret);

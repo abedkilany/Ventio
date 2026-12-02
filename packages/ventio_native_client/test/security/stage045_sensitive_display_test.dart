@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -42,13 +41,19 @@ Map<String, dynamic> _sensitiveDocType() => {
   },
   'fields': [
     {
-      'name': 'title', 'type': 'text', 'required': true, 'maxLength': 80,
+      'name': 'title',
+      'type': 'text',
+      'required': true,
+      'maxLength': 80,
       'label': 'Title',
       'labelKey': 'extension.com_example_s045_sensitive_display.case.title',
     },
     {
-      'name': 'sensitiveValue', 'type': 'text', 'required': false,
-      'maxLength': 120, 'label': 'Sensitive value',
+      'name': 'sensitiveValue',
+      'type': 'text',
+      'required': false,
+      'maxLength': 120,
+      'label': 'Sensitive value',
       'labelKey':
           'extension.com_example_s045_sensitive_display.case.sensitive_value',
     },
@@ -71,7 +76,8 @@ void main() {
 
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s045_display_');
-    workspacePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    workspacePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     definition = DocTypeDefinition.fromJson(_sensitiveDocType());
 
     store = await LocalExtensionStore.open(
@@ -201,21 +207,22 @@ void main() {
       ))!;
       expect(ownerRecord.values['sensitiveValue'], _sensitiveValue);
 
-      Widget details(LocalExtensionRecord record, {Key? pageKey}) => MaterialApp(
-        home: DynamicRecordDetailsPage(
-          key: pageKey,
-          store: store,
-          applicationService: service,
-          moduleId: _module,
-          definition: definition,
-          scope: _scope,
-          record: record,
-          attachmentServiceFactory: (_) =>
-              Future<LocalRecordAttachmentService>.error(
-                StateError('Attachments are outside this display fixture.'),
-              ),
-        ),
-      );
+      Widget details(LocalExtensionRecord record, {Key? pageKey}) =>
+          MaterialApp(
+            home: DynamicRecordDetailsPage(
+              key: pageKey,
+              store: store,
+              applicationService: service,
+              moduleId: _module,
+              definition: definition,
+              scope: _scope,
+              record: record,
+              attachmentServiceFactory: (_) =>
+                  Future<LocalRecordAttachmentService>.error(
+                    StateError('Attachments are outside this display fixture.'),
+                  ),
+            ),
+          );
 
       await tester.pumpWidget(details(ownerRecord));
       await tester.pumpAndSettle();
@@ -347,12 +354,14 @@ void main() {
       expect(find.text(_sensitiveValue), findsNothing);
       expect(find.text(_ownerUnsavedEdit), findsNothing);
       expect(
-        tester.widget<EditableText>(
-          find.descendant(
-            of: titleField,
-            matching: find.byType(EditableText),
-          ),
-        ).readOnly,
+        tester
+            .widget<EditableText>(
+              find.descendant(
+                of: titleField,
+                matching: find.byType(EditableText),
+              ),
+            )
+            .readOnly,
         isFalse,
       );
     },

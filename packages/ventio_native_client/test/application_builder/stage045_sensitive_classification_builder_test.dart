@@ -98,13 +98,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final description = find.byWidgetPredicate(
-        (widget) =>
-            widget is TextFormField &&
-            widget.decoration?.labelText == 'Description',
-      );
+      final description = find.widgetWithText(TextFormField, 'Description');
       await tester.ensureVisible(description);
-      await tester.enterText(description, 'Edited while retaining classification.');
+      await tester.enterText(
+        description,
+        'Edited while retaining classification.',
+      );
 
       final save = find.text('Save DocType');
       await tester.scrollUntilVisible(

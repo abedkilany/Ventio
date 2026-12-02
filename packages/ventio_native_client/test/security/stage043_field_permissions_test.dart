@@ -2,9 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
@@ -42,56 +40,86 @@ Map<String, dynamic> _orderDocType() => {
   },
   'fields': [
     {
-      'name': 'title', 'type': 'text', 'required': true, 'maxLength': 80,
+      'name': 'title',
+      'type': 'text',
+      'required': true,
+      'maxLength': 80,
       'label': 'Title',
       'labelKey': 'extension.com_example_s043_field_permissions.order.title',
     },
     {
-      'name': 'secret', 'type': 'text', 'required': false, 'maxLength': 80,
+      'name': 'secret',
+      'type': 'text',
+      'required': false,
+      'maxLength': 80,
       'label': 'Secret',
       'labelKey': 'extension.com_example_s043_field_permissions.order.secret',
     },
     {
-      'name': 'status', 'type': 'text', 'required': false,
-      'default': 'draft', 'maxLength': 40,
+      'name': 'status',
+      'type': 'text',
+      'required': false,
+      'default': 'draft',
+      'maxLength': 40,
       'label': 'Status',
       'labelKey': 'extension.com_example_s043_field_permissions.order.status',
     },
     {
-      'name': 'lines', 'type': 'table', 'required': true,
+      'name': 'lines',
+      'type': 'table',
+      'required': true,
       'label': 'Lines',
       'labelKey': 'extension.com_example_s043_field_permissions.order.lines',
       'childDocType': {
-        'name': 'OrderLine', 'label': 'Order line',
+        'name': 'OrderLine',
+        'label': 'Order line',
         'labelKey': 'extension.com_example_s043_field_permissions.order.line',
         'fields': [
           {
-            'name': 'quantity', 'type': 'integer', 'required': true,
-            'minValue': 1, 'label': 'Quantity',
-            'labelKey': 'extension.com_example_s043_field_permissions.order.quantity',
+            'name': 'quantity',
+            'type': 'integer',
+            'required': true,
+            'minValue': 1,
+            'label': 'Quantity',
+            'labelKey':
+                'extension.com_example_s043_field_permissions.order.quantity',
           },
           {
-            'name': 'unitPrice', 'type': 'decimal', 'required': true,
-            'precision': 2, 'label': 'Unit price',
-            'labelKey': 'extension.com_example_s043_field_permissions.order.unit_price',
+            'name': 'unitPrice',
+            'type': 'decimal',
+            'required': true,
+            'precision': 2,
+            'label': 'Unit price',
+            'labelKey':
+                'extension.com_example_s043_field_permissions.order.unit_price',
           },
           {
-            'name': 'lineTotal', 'type': 'decimal', 'required': true,
+            'name': 'lineTotal',
+            'type': 'decimal',
+            'required': true,
             'precision': 2,
             'calculation': {
-              'type': 'multiply', 'leftField': 'quantity', 'rightField': 'unitPrice',
+              'type': 'multiply',
+              'leftField': 'quantity',
+              'rightField': 'unitPrice',
             },
             'label': 'Line total',
-            'labelKey': 'extension.com_example_s043_field_permissions.order.line_total',
+            'labelKey':
+                'extension.com_example_s043_field_permissions.order.line_total',
           },
         ],
       },
     },
     {
-      'name': 'total', 'type': 'decimal', 'required': true,
-      'precision': 2, 'readOnly': true,
+      'name': 'total',
+      'type': 'decimal',
+      'required': true,
+      'precision': 2,
+      'readOnly': true,
       'calculation': {
-        'type': 'sum', 'rowsField': 'lines', 'valueField': 'lineTotal',
+        'type': 'sum',
+        'rowsField': 'lines',
+        'valueField': 'lineTotal',
       },
       'label': 'Total',
       'labelKey': 'extension.com_example_s043_field_permissions.order.total',
@@ -120,7 +148,7 @@ void main() {
   late LocalRoleSummary memberDenyRole;
   late LocalRecordRepository secondMemberRecords;
 
-  final clock = () => DateTime.utc(2026, 12, 2, 4);
+  DateTime clock() => DateTime.utc(2026, 12, 2, 4);
 
   Future<void> setRoleFieldPolicy(
     LocalRoleSummary role,
@@ -152,7 +180,8 @@ void main() {
 
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s043_fields_');
-    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     final seed = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: databasePath,
@@ -187,9 +216,17 @@ void main() {
       password: _secondMemberPassword,
     );
     secondMemberRole = await seed.createLocalRole(name: 'S043 Member B Role');
-    await seed.assignLocalRole(userId: secondUser.userId, roleId: secondMemberRole.roleId);
-    memberDenyRole = await seed.createLocalRole(name: 'S043 Member A Deny Role');
-    await seed.assignLocalRole(userId: user.userId, roleId: memberDenyRole.roleId);
+    await seed.assignLocalRole(
+      userId: secondUser.userId,
+      roleId: secondMemberRole.roleId,
+    );
+    memberDenyRole = await seed.createLocalRole(
+      name: 'S043 Member A Deny Role',
+    );
+    await seed.assignLocalRole(
+      userId: user.userId,
+      roleId: memberDenyRole.roleId,
+    );
     await seed.createRecord(
       moduleId: _module,
       docTypeName: 'Order',
@@ -222,31 +259,45 @@ void main() {
     );
     transactions = LocalStoreTransactionCoordinator(database, databasePath);
     ownerIdentity = LocalIdentityRepository(
-      transactions: transactions, enforceIdentity: true, clock: clock,
+      transactions: transactions,
+      enforceIdentity: true,
+      clock: clock,
     );
     memberIdentity = LocalIdentityRepository(
-      transactions: transactions, enforceIdentity: true, clock: clock,
+      transactions: transactions,
+      enforceIdentity: true,
+      clock: clock,
     );
     secondMemberIdentity = LocalIdentityRepository(
-      transactions: transactions, enforceIdentity: true, clock: clock,
+      transactions: transactions,
+      enforceIdentity: true,
+      clock: clock,
     );
     await ownerIdentity.authenticateLocalOwner(
-      username: 'workspace-owner', password: _ownerPassword,
+      username: 'workspace-owner',
+      password: _ownerPassword,
     );
     await memberIdentity.authenticateLocalUser(
-      username: 's043-member', password: _memberPassword,
+      username: 's043-member',
+      password: _memberPassword,
     );
     await secondMemberIdentity.authenticateLocalUser(
-      username: 's043-member-b', password: _secondMemberPassword,
+      username: 's043-member-b',
+      password: _secondMemberPassword,
     );
     ownerSchema = LocalSchemaRepository(
-      transactions: transactions, identity: ownerIdentity,
+      transactions: transactions,
+      identity: ownerIdentity,
     );
     ownerFieldPolicies = LocalRecordFieldPermissionsRepository(
-      transactions: transactions, identity: ownerIdentity, schema: ownerSchema,
+      transactions: transactions,
+      identity: ownerIdentity,
+      schema: ownerSchema,
     );
     ownerRowPolicies = LocalRecordPermissionsRepository(
-      transactions: transactions, identity: ownerIdentity, schema: ownerSchema,
+      transactions: transactions,
+      identity: ownerIdentity,
+      schema: ownerSchema,
     );
     for (final role in [memberRole, secondMemberRole]) {
       for (final operation in ['read', 'create', 'update']) {
@@ -266,10 +317,13 @@ void main() {
       }
     }
     final memberSchema = LocalSchemaRepository(
-      transactions: transactions, identity: memberIdentity,
+      transactions: transactions,
+      identity: memberIdentity,
     );
     memberFieldPolicies = LocalRecordFieldPermissionsRepository(
-      transactions: transactions, identity: memberIdentity, schema: memberSchema,
+      transactions: transactions,
+      identity: memberIdentity,
+      schema: memberSchema,
     );
     memberRecords = LocalRecordRepository(
       transactions: transactions,
@@ -277,7 +331,9 @@ void main() {
       identityIds: memberIdentity,
       schema: memberSchema,
       permissions: LocalRecordPermissionsRepository(
-        transactions: transactions, identity: memberIdentity, schema: memberSchema,
+        transactions: transactions,
+        identity: memberIdentity,
+        schema: memberSchema,
       ),
       fieldPermissions: memberFieldPolicies,
       enforceLocalIdentity: true,
@@ -290,7 +346,8 @@ void main() {
       clock: clock,
     );
     final secondMemberSchema = LocalSchemaRepository(
-      transactions: transactions, identity: secondMemberIdentity,
+      transactions: transactions,
+      identity: secondMemberIdentity,
     );
     secondMemberRecords = LocalRecordRepository(
       transactions: transactions,
@@ -334,7 +391,10 @@ void main() {
     await setFieldPolicy('lines.quantity', 'read', 'ALLOW');
 
     final record = await memberRecords.getRecord(
-      moduleId: _module, docTypeName: 'Order', recordId: 'order-1', scope: _scope,
+      moduleId: _module,
+      docTypeName: 'Order',
+      recordId: 'order-1',
+      scope: _scope,
     );
     expect(record, isNotNull);
     expect(record!.values.keys, containsAll(['title', 'lines']));
@@ -347,260 +407,371 @@ void main() {
     expect(line, isNot(contains('lineTotal')));
   });
 
-  test('S043-MAT01 active principals retain disjoint field grants and deny wins across roles', () async {
-    for (final fieldPath in ['title', 'lines', 'lines.quantity']) {
-      await setRoleFieldPolicy(memberRole, fieldPath, 'read', 'ALLOW');
-    }
-    for (final fieldPath in ['secret', 'lines', 'lines.unitPrice']) {
-      await setRoleFieldPolicy(secondMemberRole, fieldPath, 'read', 'ALLOW');
-    }
-    await setRoleFieldPolicy(memberDenyRole, 'title', 'read', 'DENY');
+  test(
+    'S043-MAT01 active principals retain disjoint field grants and deny wins across roles',
+    () async {
+      for (final fieldPath in ['title', 'lines', 'lines.quantity']) {
+        await setRoleFieldPolicy(memberRole, fieldPath, 'read', 'ALLOW');
+      }
+      for (final fieldPath in ['secret', 'lines', 'lines.unitPrice']) {
+        await setRoleFieldPolicy(secondMemberRole, fieldPath, 'read', 'ALLOW');
+      }
+      await setRoleFieldPolicy(memberDenyRole, 'title', 'read', 'DENY');
 
-    final memberA = (await memberRecords.getRecord(
-      moduleId: _module,
-      docTypeName: 'Order',
-      recordId: 'order-1',
-      scope: _scope,
-    ))!;
-    expect(memberA.values, {
-      'lines': [
-        {'quantity': 2},
-      ],
-    });
-    final memberAList = await memberRecords.listRecords(
-      moduleId: _module,
-      docTypeName: 'Order',
-      scope: _scope,
-    );
-    expect(memberAList.single.values, memberA.values);
+      final memberA = (await memberRecords.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: 'order-1',
+        scope: _scope,
+      ))!;
+      expect(memberA.values, {
+        'lines': [
+          {'quantity': 2},
+        ],
+      });
+      final memberAList = await memberRecords.listRecords(
+        moduleId: _module,
+        docTypeName: 'Order',
+        scope: _scope,
+      );
+      expect(memberAList.single.values, memberA.values);
 
-    final memberB = (await secondMemberRecords.getRecord(
-      moduleId: _module,
-      docTypeName: 'Order',
-      recordId: 'order-1',
-      scope: _scope,
-    ))!;
-    expect(memberB.values, {
-      'secret': 'classified',
-      'lines': [
-        {'unitPrice': 3.5},
-      ],
-    });
-    final memberBList = await secondMemberRecords.listRecords(
-      moduleId: _module,
-      docTypeName: 'Order',
-      scope: _scope,
-    );
-    expect(memberBList.single.values, memberB.values);
+      final memberB = (await secondMemberRecords.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: 'order-1',
+        scope: _scope,
+      ))!;
+      expect(memberB.values, {
+        'secret': 'classified',
+        'lines': [
+          {'unitPrice': 3.5},
+        ],
+      });
+      final memberBList = await secondMemberRecords.listRecords(
+        moduleId: _module,
+        docTypeName: 'Order',
+        scope: _scope,
+      );
+      expect(memberBList.single.values, memberB.values);
 
-    final ownerRecords = LocalRecordRepository(
-      transactions: transactions,
-      identity: ownerIdentity,
-      identityIds: ownerIdentity,
-      schema: ownerSchema,
-      permissions: ownerRowPolicies,
-      fieldPermissions: LocalRecordFieldPermissionsRepository(
+      final ownerRecords = LocalRecordRepository(
         transactions: transactions,
         identity: ownerIdentity,
+        identityIds: ownerIdentity,
         schema: ownerSchema,
-      ),
-      enforceLocalIdentity: true,
-      numbering: LocalNumberingRepository(
-        transactions: transactions,
-        identity: ownerIdentity,
-        schema: ownerSchema,
+        permissions: ownerRowPolicies,
+        fieldPermissions: LocalRecordFieldPermissionsRepository(
+          transactions: transactions,
+          identity: ownerIdentity,
+          schema: ownerSchema,
+        ),
+        enforceLocalIdentity: true,
+        numbering: LocalNumberingRepository(
+          transactions: transactions,
+          identity: ownerIdentity,
+          schema: ownerSchema,
+          clock: clock,
+        ),
         clock: clock,
-      ),
-      clock: clock,
-    );
-    final ownerRecord = (await ownerRecords.getRecord(
-      moduleId: _module,
-      docTypeName: 'Order',
-      recordId: 'order-1',
-      scope: _scope,
-    ))!;
-    expect(ownerRecord.values['title'], 'Visible order');
-    expect(ownerRecord.values['secret'], 'classified');
-    expect(ownerRecord.values['status'], 'approved');
-    expect(ownerRecord.values['total'], 7);
-    final ownerUpdate = await ownerRecords.updateRecord(
-      moduleId: _module,
-      docTypeName: 'Order',
-      recordId: 'order-1',
-      scope: _scope,
-      expectedRevision: ownerRecord.revision,
-      values: {'secret': 'owner field-policy bypass'},
-    );
-    expect(ownerUpdate.values['secret'], 'owner field-policy bypass');
-  });
+      );
+      final ownerRecord = (await ownerRecords.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: 'order-1',
+        scope: _scope,
+      ))!;
+      expect(ownerRecord.values['title'], 'Visible order');
+      expect(ownerRecord.values['secret'], 'classified');
+      expect(ownerRecord.values['status'], 'approved');
+      expect(ownerRecord.values['total'], 7);
+      final ownerUpdate = await ownerRecords.updateRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: 'order-1',
+        scope: _scope,
+        expectedRevision: ownerRecord.revision,
+        values: {'secret': 'owner field-policy bypass'},
+      );
+      expect(ownerUpdate.values['secret'], 'owner field-policy bypass');
+    },
+  );
 
-  test('S043-FIELD-CALC01 calculated output requires readable transitive inputs', () async {
-    for (final field in ['title', 'lines', 'lines.quantity', 'lines.unitPrice', 'lines.lineTotal', 'total']) {
-      await setFieldPolicy(field, 'read', 'ALLOW');
-    }
-    final readable = (await memberRecords.getRecord(
-      moduleId: _module, docTypeName: 'Order', recordId: 'order-1', scope: _scope,
-    ))!;
-    expect(readable.values['total'], 7);
-    expect((readable.values['lines'] as List).single['lineTotal'], 7);
+  test(
+    'S043-FIELD-CALC01 calculated output requires readable transitive inputs',
+    () async {
+      for (final field in [
+        'title',
+        'lines',
+        'lines.quantity',
+        'lines.unitPrice',
+        'lines.lineTotal',
+        'total',
+      ]) {
+        await setFieldPolicy(field, 'read', 'ALLOW');
+      }
+      final readable = (await memberRecords.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: 'order-1',
+        scope: _scope,
+      ))!;
+      expect(readable.values['total'], 7);
+      expect((readable.values['lines'] as List).single['lineTotal'], 7);
 
-    await setFieldPolicy('lines.unitPrice', 'read', 'DENY');
-    final inputDenied = (await memberRecords.getRecord(
-      moduleId: _module, docTypeName: 'Order', recordId: 'order-1', scope: _scope,
-    ))!;
-    expect(inputDenied.values, isNot(contains('total')));
-    expect((inputDenied.values['lines'] as List).single, isNot(contains('lineTotal')));
-  });
+      await setFieldPolicy('lines.unitPrice', 'read', 'DENY');
+      final inputDenied = (await memberRecords.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: 'order-1',
+        scope: _scope,
+      ))!;
+      expect(inputDenied.values, isNot(contains('total')));
+      expect(
+        (inputDenied.values['lines'] as List).single,
+        isNot(contains('lineTotal')),
+      );
+    },
+  );
 
-  test('S043-FIELD-WRITE01 rejects denied supplied fields atomically and preserves omitted values', () async {
-    await setFieldPolicy('title', 'read', 'ALLOW');
-    await setFieldPolicy('title', 'create', 'ALLOW');
-    await setFieldPolicy('title', 'update', 'ALLOW');
-    await setFieldPolicy('lines', 'create', 'ALLOW');
-    await setFieldPolicy('lines.quantity', 'create', 'ALLOW');
-    await setFieldPolicy('lines.unitPrice', 'create', 'ALLOW');
-    await setFieldPolicy('secret', 'create', 'DENY');
-    await setFieldPolicy('lines', 'update', 'ALLOW');
-    await setFieldPolicy('lines.quantity', 'update', 'ALLOW');
-    await setFieldPolicy('secret', 'update', 'DENY');
+  test(
+    'S043-FIELD-WRITE01 rejects denied supplied fields atomically and preserves omitted values',
+    () async {
+      await setFieldPolicy('title', 'read', 'ALLOW');
+      await setFieldPolicy('title', 'create', 'ALLOW');
+      await setFieldPolicy('title', 'update', 'ALLOW');
+      await setFieldPolicy('lines', 'create', 'ALLOW');
+      await setFieldPolicy('lines.quantity', 'create', 'ALLOW');
+      await setFieldPolicy('lines.unitPrice', 'create', 'ALLOW');
+      await setFieldPolicy('secret', 'create', 'DENY');
+      await setFieldPolicy('lines', 'update', 'ALLOW');
+      await setFieldPolicy('lines.quantity', 'update', 'ALLOW');
+      await setFieldPolicy('secret', 'update', 'DENY');
 
-    await expectLater(
-      memberRecords.createRecord(
-        moduleId: _module, docTypeName: 'Order', recordId: 'order-denied-create',
+      await expectLater(
+        memberRecords.createRecord(
+          moduleId: _module,
+          docTypeName: 'Order',
+          recordId: 'order-denied-create',
+          scope: _scope,
+          values: {
+            'title': 'Rejected',
+            'secret': 'injected',
+            'lines': [
+              {'quantity': 1, 'unitPrice': 1},
+            ],
+          },
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_FIELD_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      expect(
+        await database.query(
+          'local_extension_records',
+          where: 'record_id = ?',
+          whereArgs: ['order-denied-create'],
+        ),
+        isEmpty,
+      );
+
+      final created = await memberRecords.createRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: 'order-defaulted',
         scope: _scope,
         values: {
-          'title': 'Rejected', 'secret': 'injected',
-          'lines': [{'quantity': 1, 'unitPrice': 1}],
+          'title': 'Defaulted order',
+          'lines': [
+            {'quantity': 1, 'unitPrice': 2},
+          ],
         },
-      ),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code, 'code', 'LOCAL_FIELD_PERMISSION_DENIED',
-      )),
-    );
-    expect(
-      await database.query('local_extension_records', where: 'record_id = ?', whereArgs: ['order-denied-create']),
-      isEmpty,
-    );
+      );
+      expect(created.values, {'title': 'Defaulted order'});
+      final createdRaw =
+          jsonDecode(
+                (await rawRecord('order-defaulted'))['data_json']! as String,
+              )
+              as Map;
+      expect(createdRaw['status'], 'draft');
+      expect(created.values, isNot(contains('status')));
 
-    final created = await memberRecords.createRecord(
-      moduleId: _module, docTypeName: 'Order', recordId: 'order-defaulted',
-      scope: _scope,
-      values: {
-        'title': 'Defaulted order',
-        'lines': [{'quantity': 1, 'unitPrice': 2}],
-      },
-    );
-    expect(created.values, {'title': 'Defaulted order'});
-    final createdRaw = jsonDecode(
-      (await rawRecord('order-defaulted'))['data_json']! as String,
-    ) as Map;
-    expect(createdRaw['status'], 'draft');
-    expect(created.values, isNot(contains('status')));
+      final original = await rawRecord('order-1');
+      final originalData = jsonDecode(original['data_json']! as String);
+      await expectLater(
+        memberRecords.updateRecord(
+          moduleId: _module,
+          docTypeName: 'Order',
+          recordId: 'order-1',
+          scope: _scope,
+          expectedRevision: original['revision']! as int,
+          values: {'title': 'Changed and rejected', 'secret': 'overwrite'},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_FIELD_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      expect(await rawRecord('order-1'), original);
 
-    final original = await rawRecord('order-1');
-    final originalData = jsonDecode(original['data_json']! as String);
-    await expectLater(
-      memberRecords.updateRecord(
-        moduleId: _module, docTypeName: 'Order', recordId: 'order-1', scope: _scope,
+      final updated = await memberRecords.updateRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: 'order-1',
+        scope: _scope,
         expectedRevision: original['revision']! as int,
-        values: {'title': 'Changed and rejected', 'secret': 'overwrite'},
-      ),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code, 'code', 'LOCAL_FIELD_PERMISSION_DENIED',
-      )),
-    );
-    expect(await rawRecord('order-1'), original);
+        values: {'title': 'Updated safely'},
+      );
+      expect(updated.values, {'title': 'Updated safely'});
+      final persisted =
+          jsonDecode((await rawRecord('order-1'))['data_json']! as String)
+              as Map;
+      expect(persisted['secret'], 'classified');
+      expect(persisted['status'], 'approved');
+      expect(persisted['lines'], originalData['lines']);
+    },
+  );
 
-    final updated = await memberRecords.updateRecord(
-      moduleId: _module, docTypeName: 'Order', recordId: 'order-1', scope: _scope,
-      expectedRevision: original['revision']! as int,
-      values: {'title': 'Updated safely'},
-    );
-    expect(updated.values, {'title': 'Updated safely'});
-    final persisted = jsonDecode((await rawRecord('order-1'))['data_json']! as String) as Map;
-    expect(persisted['secret'], 'classified');
-    expect(persisted['status'], 'approved');
-    expect(persisted['lines'], originalData['lines']);
-  });
+  test(
+    'S043-FIELD-REQUIRED01 required caller values still need explicit field grants',
+    () async {
+      await setFieldPolicy('title', 'create', 'DENY');
+      await setFieldPolicy('lines', 'create', 'ALLOW');
+      await setFieldPolicy('lines.quantity', 'create', 'ALLOW');
+      await setFieldPolicy('lines.unitPrice', 'create', 'ALLOW');
+      await expectLater(
+        memberRecords.createRecord(
+          moduleId: _module,
+          docTypeName: 'Order',
+          recordId: 'order-required-denied',
+          scope: _scope,
+          values: {
+            'title': 'Required but not granted',
+            'lines': [
+              {'quantity': 1, 'unitPrice': 2},
+            ],
+          },
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_FIELD_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      expect(
+        await database.query(
+          'local_extension_records',
+          where: 'record_id = ?',
+          whereArgs: ['order-required-denied'],
+        ),
+        isEmpty,
+      );
+    },
+  );
 
-  test('S043-FIELD-REQUIRED01 required caller values still need explicit field grants', () async {
-    await setFieldPolicy('title', 'create', 'DENY');
-    await setFieldPolicy('lines', 'create', 'ALLOW');
-    await setFieldPolicy('lines.quantity', 'create', 'ALLOW');
-    await setFieldPolicy('lines.unitPrice', 'create', 'ALLOW');
-    await expectLater(
-      memberRecords.createRecord(
-        moduleId: _module, docTypeName: 'Order', recordId: 'order-required-denied',
-        scope: _scope,
-        values: {
-          'title': 'Required but not granted',
-          'lines': [{'quantity': 1, 'unitPrice': 2}],
-        },
-      ),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code, 'code', 'LOCAL_FIELD_PERMISSION_DENIED',
-      )),
-    );
-    expect(
-      await database.query(
-        'local_extension_records', where: 'record_id = ?', whereArgs: ['order-required-denied'],
-      ),
-      isEmpty,
-    );
-  });
-
-  test('S043-FIELD-QUERY01 search filter and sort reject unreadable-field inference', () async {
-    await setFieldPolicy('title', 'read', 'ALLOW');
-    await setFieldPolicy('title', 'create', 'ALLOW');
-    await setFieldPolicy('title', 'update', 'ALLOW');
-    await expectLater(
-      memberRecords.listRecords(
-        moduleId: _module, docTypeName: 'Order', scope: _scope,
-        search: 'classified',
-      ),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code, 'code', 'LOCAL_FIELD_PERMISSION_DENIED',
-      )),
-    );
-    await expectLater(
-      memberRecords.listRecords(
-        moduleId: _module, docTypeName: 'Order', scope: _scope,
-        filterField: 'secret', filterContains: 'class',
-      ),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code, 'code', 'LOCAL_FIELD_PERMISSION_DENIED',
-      )),
-    );
-    await expectLater(
-      memberRecords.listRecords(
-        moduleId: _module, docTypeName: 'Order', scope: _scope,
-        sortField: 'secret',
-      ),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code, 'code', 'LOCAL_FIELD_PERMISSION_DENIED',
-      )),
-    );
-    expect(await memberRecords.countRecords(_module), 1);
-  });
+  test(
+    'S043-FIELD-QUERY01 search filter and sort reject unreadable-field inference',
+    () async {
+      await setFieldPolicy('title', 'read', 'ALLOW');
+      await setFieldPolicy('title', 'create', 'ALLOW');
+      await setFieldPolicy('title', 'update', 'ALLOW');
+      await expectLater(
+        memberRecords.listRecords(
+          moduleId: _module,
+          docTypeName: 'Order',
+          scope: _scope,
+          search: 'classified',
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_FIELD_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      await expectLater(
+        memberRecords.listRecords(
+          moduleId: _module,
+          docTypeName: 'Order',
+          scope: _scope,
+          filterField: 'secret',
+          filterContains: 'class',
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_FIELD_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      await expectLater(
+        memberRecords.listRecords(
+          moduleId: _module,
+          docTypeName: 'Order',
+          scope: _scope,
+          sortField: 'secret',
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_FIELD_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      expect(await memberRecords.countRecords(_module), 1);
+    },
+  );
 
   test('S043-FIELD-LIVE01 a second store revokes a live field grant', () async {
     await setFieldPolicy('title', 'read', 'ALLOW');
     await setFieldPolicy('title', 'update', 'ALLOW');
-    expect((await memberRecords.getRecord(
-      moduleId: _module, docTypeName: 'Order', recordId: 'order-1', scope: _scope,
-    ))!.values['title'], 'Visible order');
+    expect(
+      (await memberRecords.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: 'order-1',
+        scope: _scope,
+      ))!.values['title'],
+      'Visible order',
+    );
 
     final secondDb = await databaseFactoryFfiNoIsolate.openDatabase(
-      databasePath, options: OpenDatabaseOptions(singleInstance: false),
+      databasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
     );
-    final secondTransactions = LocalStoreTransactionCoordinator(secondDb, databasePath);
+    final secondTransactions = LocalStoreTransactionCoordinator(
+      secondDb,
+      databasePath,
+    );
     final secondOwner = LocalIdentityRepository(
-      transactions: secondTransactions, enforceIdentity: true, clock: clock,
+      transactions: secondTransactions,
+      enforceIdentity: true,
+      clock: clock,
     );
-    await secondOwner.authenticateLocalOwner(username: 'workspace-owner', password: _ownerPassword);
-    final secondSchema = LocalSchemaRepository(transactions: secondTransactions, identity: secondOwner);
+    await secondOwner.authenticateLocalOwner(
+      username: 'workspace-owner',
+      password: _ownerPassword,
+    );
+    final secondSchema = LocalSchemaRepository(
+      transactions: secondTransactions,
+      identity: secondOwner,
+    );
     final secondPolicies = LocalRecordFieldPermissionsRepository(
-      transactions: secondTransactions, identity: secondOwner, schema: secondSchema,
+      transactions: secondTransactions,
+      identity: secondOwner,
+      schema: secondSchema,
     );
     for (final operation in ['read', 'update']) {
       await secondPolicies.removePolicy(
@@ -644,50 +815,70 @@ void main() {
         expectedRevision: beforeDeniedUpdate['revision']! as int,
         values: {'title': 'must remain protected'},
       ),
-      throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code,
-        'code',
-        'LOCAL_FIELD_PERMISSION_DENIED',
-      )),
+      throwsA(
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_FIELD_PERMISSION_DENIED',
+        ),
+      ),
     );
     expect(await rawRecord('order-1'), beforeDeniedUpdate);
   });
 
-  test('S043-FIELD-HOST01 Host masks do not grant local reads and owner writes', () async {
-    await setFieldPolicy('title', 'read', 'ALLOW');
-    final projected = (await memberRecords.getRecord(
-      moduleId: _module, docTypeName: 'Order', recordId: 'order-1', scope: _scope,
-    ))!;
-    expect(projected.values, {'title': 'Visible order'});
+  test(
+    'S043-FIELD-HOST01 Host masks do not grant local reads and owner writes',
+    () async {
+      await setFieldPolicy('title', 'read', 'ALLOW');
+      final projected = (await memberRecords.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: 'order-1',
+        scope: _scope,
+      ))!;
+      expect(projected.values, {'title': 'Visible order'});
 
-    await expectLater(
-      memberFieldPolicies.setPolicy(
-        roleId: memberRole.roleId, moduleId: _module, docTypeName: 'Order',
-        fieldPath: 'secret', operation: 'read', effect: 'ALLOW',
-      ),
-      throwsA(isA<ExtensionStoreException>()),
-    );
-    await setFieldPolicy('secret', 'read', 'ALLOW');
-    await setFieldPolicy('secret', 'create', 'ALLOW');
-    await setFieldPolicy('secret', 'update', 'ALLOW');
-    final ownerAccess = LocalRecordRepository(
-      transactions: transactions,
-      identity: ownerIdentity,
-      identityIds: ownerIdentity,
-      schema: ownerSchema,
-      permissions: ownerRowPolicies,
-      fieldPermissions: LocalRecordFieldPermissionsRepository(
-        transactions: transactions, identity: ownerIdentity, schema: ownerSchema,
-      ),
-      enforceLocalIdentity: true,
-      numbering: LocalNumberingRepository(
-        transactions: transactions, identity: ownerIdentity, schema: ownerSchema, clock: clock,
-      ),
-      clock: clock,
-    );
-    final ownerRecord = await ownerAccess.getRecord(
-      moduleId: _module, docTypeName: 'Order', recordId: 'order-1', scope: _scope,
-    );
-    expect(ownerRecord!.values['secret'], 'classified');
-  });
+      await expectLater(
+        memberFieldPolicies.setPolicy(
+          roleId: memberRole.roleId,
+          moduleId: _module,
+          docTypeName: 'Order',
+          fieldPath: 'secret',
+          operation: 'read',
+          effect: 'ALLOW',
+        ),
+        throwsA(isA<ExtensionStoreException>()),
+      );
+      await setFieldPolicy('secret', 'read', 'ALLOW');
+      await setFieldPolicy('secret', 'create', 'ALLOW');
+      await setFieldPolicy('secret', 'update', 'ALLOW');
+      final ownerAccess = LocalRecordRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+        identityIds: ownerIdentity,
+        schema: ownerSchema,
+        permissions: ownerRowPolicies,
+        fieldPermissions: LocalRecordFieldPermissionsRepository(
+          transactions: transactions,
+          identity: ownerIdentity,
+          schema: ownerSchema,
+        ),
+        enforceLocalIdentity: true,
+        numbering: LocalNumberingRepository(
+          transactions: transactions,
+          identity: ownerIdentity,
+          schema: ownerSchema,
+          clock: clock,
+        ),
+        clock: clock,
+      );
+      final ownerRecord = await ownerAccess.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: 'order-1',
+        scope: _scope,
+      );
+      expect(ownerRecord!.values['secret'], 'classified');
+    },
+  );
 }

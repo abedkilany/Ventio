@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
@@ -45,7 +44,8 @@ void main() {
 
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s039_auth_');
-    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     now = DateTime.utc(2026, 12, 1);
     identities = [];
     database = await databaseFactoryFfiNoIsolate.openDatabase(
@@ -119,284 +119,329 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
-  test('owner sign-in is preserved and internal member sign-in is least privilege', () async {
-    final ownerSession = await identity.authenticateLocalOwner(
-      username: 'WORKSPACE-OWNER',
-      password: _ownerPassword,
-    );
-    expect(ownerSession?.userId, _ownerId);
-    expect(ownerSession?.workspaceId, _workspaceId);
-    expect(ownerSession?.permissions, contains('*'));
+  test(
+    'owner sign-in is preserved and internal member sign-in is least privilege',
+    () async {
+      final ownerSession = await identity.authenticateLocalOwner(
+        username: 'WORKSPACE-OWNER',
+        password: _ownerPassword,
+      );
+      expect(ownerSession?.userId, _ownerId);
+      expect(ownerSession?.workspaceId, _workspaceId);
+      expect(ownerSession?.permissions, contains('*'));
 
-    // The public owner-only operation does not turn member credentials into
-    // local account switching before S037–S045 pass.
-    expect(
+      // The public owner-only operation does not turn member credentials into
+      // local account switching before S037–S045 pass.
+      expect(
+        await identity.authenticateLocalOwner(
+          username: 'LOCAL.MEMBER',
+          password: _memberPassword,
+        ),
+        isNull,
+      );
+      expect(
+        await identity.authenticateLocalUser(
+          username: 'missing-user',
+          password: _ownerPassword,
+        ),
+        isNull,
+      );
+      expect(
+        identical(identity.authenticatedLocalSession, ownerSession),
+        isTrue,
+      );
+
+      final memberSession = await identity.authenticateLocalUser(
+        username: ' local.member ',
+        password: _memberPassword,
+      );
+      expect(memberSession?.userId, _memberId);
+      expect(memberSession?.workspaceId, _workspaceId);
+      expect(memberSession?.permissions, isEmpty);
+      expect(
+        identical(identity.authenticatedLocalSession, memberSession),
+        isTrue,
+      );
+      expect(identical(memberSession, ownerSession), isFalse);
+    },
+  );
+
+  test(
+    'operation grants are live, deny wins, and unknown keys fail closed',
+    () async {
+      await expectLater(
+        identity.requireLocalPermission('platform.records.read'),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_AUTH_REQUIRED',
+          ),
+        ),
+      );
+
       await identity.authenticateLocalOwner(
-        username: 'LOCAL.MEMBER',
-        password: _memberPassword,
-      ),
-      isNull,
-    );
-    expect(
-      await identity.authenticateLocalUser(
-        username: 'missing-user',
+        username: 'workspace-owner',
         password: _ownerPassword,
-      ),
-      isNull,
-    );
-    expect(identical(identity.authenticatedLocalSession, ownerSession), isTrue);
-
-    final memberSession = await identity.authenticateLocalUser(
-      username: ' local.member ',
-      password: _memberPassword,
-    );
-    expect(memberSession?.userId, _memberId);
-    expect(memberSession?.workspaceId, _workspaceId);
-    expect(memberSession?.permissions, isEmpty);
-    expect(identical(identity.authenticatedLocalSession, memberSession), isTrue);
-    expect(identical(memberSession, ownerSession), isFalse);
-  });
-
-  test('operation grants are live, deny wins, and unknown keys fail closed', () async {
-    await expectLater(
-      identity.requireLocalPermission('platform.records.read'),
-      throwsA(
-        isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_AUTH_REQUIRED',
+      );
+      final reader = await identity.createLocalRole(name: 'Record Reader');
+      final deny = await identity.createLocalRole(name: 'Reader Denial');
+      await identity.assignLocalRole(userId: _memberId, roleId: reader.roleId);
+      final memberIdentity = newIdentity();
+      await memberIdentity.authenticateLocalUser(
+        username: 'Local.Member',
+        password: _memberPassword,
+      );
+      await expectLater(
+        memberIdentity.requireLocalPermission('platform.records.read'),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
         ),
-      ),
-    );
-
-    await identity.authenticateLocalOwner(
-      username: 'workspace-owner',
-      password: _ownerPassword,
-    );
-    final reader = await identity.createLocalRole(name: 'Record Reader');
-    final deny = await identity.createLocalRole(name: 'Reader Denial');
-    await identity.assignLocalRole(userId: _memberId, roleId: reader.roleId);
-    final memberIdentity = newIdentity();
-    await memberIdentity.authenticateLocalUser(
-      username: 'Local.Member',
-      password: _memberPassword,
-    );
-    await expectLater(
-      memberIdentity.requireLocalPermission('platform.records.read'),
-      throwsA(
-        isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
-        ),
-      ),
-    );
-    await identity.setLocalRolePermission(
-      roleId: reader.roleId,
-      permission: 'platform.records.read',
-      effect: LocalPermissionEffect.allow,
-    );
-    await identity.setLocalRolePermission(
-      roleId: reader.roleId,
-      permission: 'platform.extensions.manage',
-      effect: LocalPermissionEffect.allow,
-    );
-    await expectLater(
-      identity.setLocalRolePermission(
+      );
+      await identity.setLocalRolePermission(
         roleId: reader.roleId,
-        permission: 'platform.records.export',
+        permission: 'platform.records.read',
         effect: LocalPermissionEffect.allow,
-      ),
-      throwsArgumentError,
-    );
-
-    await memberIdentity.requireLocalPermission('platform.records.read');
-    await expectLater(
-      memberIdentity.createLocalRole(name: 'Member Cannot Administer Roles'),
-      throwsA(
-        isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_OWNER_REQUIRED',
+      );
+      await identity.setLocalRolePermission(
+        roleId: reader.roleId,
+        permission: 'platform.extensions.manage',
+        effect: LocalPermissionEffect.allow,
+      );
+      await expectLater(
+        identity.setLocalRolePermission(
+          roleId: reader.roleId,
+          permission: 'platform.records.export',
+          effect: LocalPermissionEffect.allow,
         ),
-      ),
-    );
+        throwsArgumentError,
+      );
 
-    // A second store sees policy updates at the next operation without a
-    // session refresh or a role-resolution cache.
-    await identity.removeLocalRolePermission(
-      roleId: reader.roleId,
-      permission: 'platform.records.read',
-    );
-    await expectLater(
-      memberIdentity.requireLocalPermission('platform.records.read'),
-      throwsA(
-        isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
+      await memberIdentity.requireLocalPermission('platform.records.read');
+      await expectLater(
+        memberIdentity.createLocalRole(name: 'Member Cannot Administer Roles'),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_OWNER_REQUIRED',
+          ),
         ),
-      ),
-    );
+      );
 
-    await identity.setLocalRolePermission(
-      roleId: reader.roleId,
-      permission: 'platform.records.read',
-      effect: LocalPermissionEffect.allow,
-    );
-    await identity.assignLocalRole(userId: _memberId, roleId: deny.roleId);
-    await identity.setLocalRolePermission(
-      roleId: deny.roleId,
-      permission: 'platform.records.read',
-      effect: LocalPermissionEffect.deny,
-    );
-    await expectLater(
-      memberIdentity.requireLocalPermission('platform.records.read'),
-      throwsA(
-        isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_PERMISSION_DENIED',
+      // A second store sees policy updates at the next operation without a
+      // session refresh or a role-resolution cache.
+      await identity.removeLocalRolePermission(
+        roleId: reader.roleId,
+        permission: 'platform.records.read',
+      );
+      await expectLater(
+        memberIdentity.requireLocalPermission('platform.records.read'),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
         ),
-      ),
-    );
-    await expectLater(
-      memberIdentity.requireLocalPermission('platform.records.export'),
-      throwsA(isA<ExtensionStoreException>()),
-    );
-  });
+      );
 
-  test('wrong credentials preserve the existing session without extending it', () async {
-    final ownerSession = await identity.authenticateLocalOwner(
-      username: 'workspace-owner',
-      password: _ownerPassword,
-    );
-    expect(
-      await identity.authenticateLocalUser(
+      await identity.setLocalRolePermission(
+        roleId: reader.roleId,
+        permission: 'platform.records.read',
+        effect: LocalPermissionEffect.allow,
+      );
+      await identity.assignLocalRole(userId: _memberId, roleId: deny.roleId);
+      await identity.setLocalRolePermission(
+        roleId: deny.roleId,
+        permission: 'platform.records.read',
+        effect: LocalPermissionEffect.deny,
+      );
+      await expectLater(
+        memberIdentity.requireLocalPermission('platform.records.read'),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      await expectLater(
+        memberIdentity.requireLocalPermission('platform.records.export'),
+        throwsA(isA<ExtensionStoreException>()),
+      );
+    },
+  );
+
+  test(
+    'wrong credentials preserve the existing session without extending it',
+    () async {
+      final ownerSession = await identity.authenticateLocalOwner(
         username: 'workspace-owner',
-        password: _memberPassword,
-      ),
-      isNull,
-    );
-    expect(identical(identity.authenticatedLocalSession, ownerSession), isTrue);
-
-    now = now.add(const Duration(minutes: 29));
-    expect(
-      await identity.authenticateLocalUser(
-        username: 'workspace-owner',
-        password: _memberPassword,
-      ),
-      isNull,
-    );
-
-    // Failed attempts did not refresh idle time: the exact 30-minute boundary
-    // from the successful sign-in has expired the original session.
-    now = now.add(const Duration(minutes: 1));
-    expect(identity.authenticatedLocalSession, isNull);
-    expect(ownerSession?.userId, _ownerId);
-  });
-
-  test('verified sign-in replaces the active session and binds identity to credentials', () async {
-    final ownerSession = await identity.authenticateLocalOwner(
-      username: 'workspace-owner',
-      password: _ownerPassword,
-    );
-    final memberSession = await identity.authenticateLocalUser(
-      username: 'Local.Member',
-      password: _memberPassword,
-    );
-
-    expect(memberSession?.userId, _memberId);
-    expect(identical(identity.authenticatedLocalSession, memberSession), isTrue);
-    expect(identical(identity.authenticatedLocalSession, ownerSession), isFalse);
-    expect(
-      await identity.authenticateLocalUser(
-        username: 'Local.Member',
         password: _ownerPassword,
-      ),
-      isNull,
-    );
-    expect(identical(identity.authenticatedLocalSession, memberSession), isTrue);
-  });
-
-  test('disabled users cannot sign in after owner disables the account', () async {
-    final memberIdentity = newIdentity();
-    final activeMemberSession = await memberIdentity.authenticateLocalUser(
-      username: 'Local.Member',
-      password: _memberPassword,
-    );
-    expect(activeMemberSession?.userId, _memberId);
-
-    await identity.authenticateLocalOwner(
-      username: 'workspace-owner',
-      password: _ownerPassword,
-    );
-    expect(
-      identical(memberIdentity.authenticatedLocalSession, activeMemberSession),
-      isTrue,
-    );
-    await identity.setLocalUserEnabled(userId: _memberId, enabled: false);
-
-    expect(memberIdentity.authenticatedLocalSession, isNull);
-    await expectLater(
-      memberIdentity.requireLocalPermission('platform.records.read'),
-      throwsA(
-        isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_AUTH_REQUIRED',
+      );
+      expect(
+        await identity.authenticateLocalUser(
+          username: 'workspace-owner',
+          password: _memberPassword,
         ),
-      ),
-    );
-    expect(
-      await identity.authenticateLocalUser(
+        isNull,
+      );
+      expect(
+        identical(identity.authenticatedLocalSession, ownerSession),
+        isTrue,
+      );
+
+      now = now.add(const Duration(minutes: 29));
+      expect(
+        await identity.authenticateLocalUser(
+          username: 'workspace-owner',
+          password: _memberPassword,
+        ),
+        isNull,
+      );
+
+      // Failed attempts did not refresh idle time: the exact 30-minute boundary
+      // from the successful sign-in has expired the original session.
+      now = now.add(const Duration(minutes: 1));
+      expect(identity.authenticatedLocalSession, isNull);
+      expect(ownerSession?.userId, _ownerId);
+    },
+  );
+
+  test(
+    'verified sign-in replaces the active session and binds identity to credentials',
+    () async {
+      final ownerSession = await identity.authenticateLocalOwner(
+        username: 'workspace-owner',
+        password: _ownerPassword,
+      );
+      final memberSession = await identity.authenticateLocalUser(
         username: 'Local.Member',
         password: _memberPassword,
-      ),
-      isNull,
-    );
-    expect((await _userRow(database, _memberId))['state'], 'DISABLED');
-  });
+      );
 
-  test('account revocation cancels pending sign-in without clearing another account', () async {
-    final memberIdentity = newIdentity();
-    testTransactions.blockNextExecutorCall(afterCalls: 1);
-    final pendingMemberSignIn = memberIdentity.authenticateLocalUser(
-      username: 'Local.Member',
-      password: _memberPassword,
-    );
-    await testTransactions.executorCallBlocked;
+      expect(memberSession?.userId, _memberId);
+      expect(
+        identical(identity.authenticatedLocalSession, memberSession),
+        isTrue,
+      );
+      expect(
+        identical(identity.authenticatedLocalSession, ownerSession),
+        isFalse,
+      );
+      expect(
+        await identity.authenticateLocalUser(
+          username: 'Local.Member',
+          password: _ownerPassword,
+        ),
+        isNull,
+      );
+      expect(
+        identical(identity.authenticatedLocalSession, memberSession),
+        isTrue,
+      );
+    },
+  );
 
-    final ownerSession = await identity.authenticateLocalOwner(
-      username: 'workspace-owner',
-      password: _ownerPassword,
-    );
-    await identity.setLocalUserEnabled(userId: _memberId, enabled: false);
-    testTransactions.releaseBlockedExecutorCall();
+  test(
+    'disabled users cannot sign in after owner disables the account',
+    () async {
+      final memberIdentity = newIdentity();
+      final activeMemberSession = await memberIdentity.authenticateLocalUser(
+        username: 'Local.Member',
+        password: _memberPassword,
+      );
+      expect(activeMemberSession?.userId, _memberId);
 
-    expect(await pendingMemberSignIn, isNull);
-    expect(identical(identity.authenticatedLocalSession, ownerSession), isTrue);
-    expect(memberIdentity.authenticatedLocalSession, isNull);
-  });
+      await identity.authenticateLocalOwner(
+        username: 'workspace-owner',
+        password: _ownerPassword,
+      );
+      expect(
+        identical(
+          memberIdentity.authenticatedLocalSession,
+          activeMemberSession,
+        ),
+        isTrue,
+      );
+      await identity.setLocalUserEnabled(userId: _memberId, enabled: false);
 
-  test('logout during verifier work cannot be undone by late authentication', () async {
-    await identity.authenticateLocalOwner(
-      username: 'workspace-owner',
-      password: _ownerPassword,
-    );
-    testTransactions.blockNextExecutorCall();
-    final pendingSignIn = identity.authenticateLocalUser(
-      username: 'Local.Member',
-      password: _memberPassword,
-    );
-    await testTransactions.executorCallBlocked;
+      expect(memberIdentity.authenticatedLocalSession, isNull);
+      await expectLater(
+        memberIdentity.requireLocalPermission('platform.records.read'),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_AUTH_REQUIRED',
+          ),
+        ),
+      );
+      expect(
+        await identity.authenticateLocalUser(
+          username: 'Local.Member',
+          password: _memberPassword,
+        ),
+        isNull,
+      );
+      expect((await _userRow(database, _memberId))['state'], 'DISABLED');
+    },
+  );
 
-    identity.signOutLocalOwner();
-    testTransactions.releaseBlockedExecutorCall();
+  test(
+    'account revocation cancels pending sign-in without clearing another account',
+    () async {
+      final memberIdentity = newIdentity();
+      testTransactions.blockNextExecutorCall(afterCalls: 1);
+      final pendingMemberSignIn = memberIdentity.authenticateLocalUser(
+        username: 'Local.Member',
+        password: _memberPassword,
+      );
+      await testTransactions.executorCallBlocked;
 
-    expect(await pendingSignIn, isNull);
-    expect(identity.authenticatedLocalSession, isNull);
-  });
+      final ownerSession = await identity.authenticateLocalOwner(
+        username: 'workspace-owner',
+        password: _ownerPassword,
+      );
+      await identity.setLocalUserEnabled(userId: _memberId, enabled: false);
+      testTransactions.releaseBlockedExecutorCall();
+
+      expect(await pendingMemberSignIn, isNull);
+      expect(
+        identical(identity.authenticatedLocalSession, ownerSession),
+        isTrue,
+      );
+      expect(memberIdentity.authenticatedLocalSession, isNull);
+    },
+  );
+
+  test(
+    'logout during verifier work cannot be undone by late authentication',
+    () async {
+      await identity.authenticateLocalOwner(
+        username: 'workspace-owner',
+        password: _ownerPassword,
+      );
+      testTransactions.blockNextExecutorCall();
+      final pendingSignIn = identity.authenticateLocalUser(
+        username: 'Local.Member',
+        password: _memberPassword,
+      );
+      await testTransactions.executorCallBlocked;
+
+      identity.signOutLocalOwner();
+      testTransactions.releaseBlockedExecutorCall();
+
+      expect(await pendingSignIn, isNull);
+      expect(identity.authenticatedLocalSession, isNull);
+    },
+  );
 
   test('idle expiry is enforced at the exact 30-minute boundary', () async {
     await identity.authenticateLocalOwner(
@@ -410,26 +455,29 @@ void main() {
     expect(identity.authenticatedLocalSession, isNull);
   });
 
-  test('absolute expiry wins despite activity and clock reversal expires', () async {
-    await identity.authenticateLocalOwner(
-      username: 'workspace-owner',
-      password: _ownerPassword,
-    );
-    for (var interval = 0; interval < 24; interval++) {
-      now = now.add(const Duration(minutes: 29));
-      expect(identity.authenticatedLocalSession, isNotNull);
-    }
-    now = now.add(const Duration(minutes: 24));
-    expect(identity.authenticatedLocalSession, isNull);
+  test(
+    'absolute expiry wins despite activity and clock reversal expires',
+    () async {
+      await identity.authenticateLocalOwner(
+        username: 'workspace-owner',
+        password: _ownerPassword,
+      );
+      for (var interval = 0; interval < 24; interval++) {
+        now = now.add(const Duration(minutes: 29));
+        expect(identity.authenticatedLocalSession, isNotNull);
+      }
+      now = now.add(const Duration(minutes: 24));
+      expect(identity.authenticatedLocalSession, isNull);
 
-    final reauthenticated = await identity.authenticateLocalOwner(
-      username: 'workspace-owner',
-      password: _ownerPassword,
-    );
-    expect(reauthenticated, isNotNull);
-    now = now.subtract(const Duration(seconds: 1));
-    expect(identity.authenticatedLocalSession, isNull);
-  });
+      final reauthenticated = await identity.authenticateLocalOwner(
+        username: 'workspace-owner',
+        password: _ownerPassword,
+      );
+      expect(reauthenticated, isNotNull);
+      now = now.subtract(const Duration(seconds: 1));
+      expect(identity.authenticatedLocalSession, isNull);
+    },
+  );
 
   test('session state is lost when its repository is reopened', () async {
     await identity.authenticateLocalOwner(
@@ -605,13 +653,20 @@ class _TestTransactions implements LocalStoreTransactionBoundary {
   }
 
   @override
+  Future<T> runReadTransaction<T>(
+    Future<T> Function(Transaction transaction) action,
+  ) => _delegate.runReadTransaction(action);
+
+  @override
   Future<T> runRetryingWrite<T>(
     Future<T> Function(Transaction transaction) action,
   ) => _delegate.runRetryingWrite(action);
 
   @override
-  Future<T> withWriteQueue<T>(String databaseKey, Future<T> Function() action) =>
-      _delegate.withWriteQueue(databaseKey, action);
+  Future<T> withWriteQueue<T>(
+    String databaseKey,
+    Future<T> Function() action,
+  ) => _delegate.withWriteQueue(databaseKey, action);
 
   @override
   String get databasePath => _delegate.databasePath;

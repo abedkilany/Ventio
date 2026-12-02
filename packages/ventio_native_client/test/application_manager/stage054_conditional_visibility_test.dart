@@ -15,21 +15,18 @@ const _scope = RecordScope(
 );
 const _ownerPassword = 'S054-Conditional-Owner-2026!';
 
-Map<String, dynamic> _leaf(
-  String op,
-  String field, [
-  Object? value,
-]) => {
+Map<String, dynamic> _leaf(String op, String field, [Object? value]) => {
   'version': 1,
   'op': op,
   'field': field,
   if (op == 'eq' || op == 'ne') 'value': value,
 };
 
-Map<String, dynamic> _group(
-  String op,
-  List<Map<String, dynamic>> children,
-) => {'version': 1, 'op': op, 'children': children};
+Map<String, dynamic> _group(String op, List<Map<String, dynamic>> children) => {
+  'version': 1,
+  'op': op,
+  'children': children,
+};
 
 Map<String, dynamic> _target({
   String field = 'details',
@@ -38,9 +35,10 @@ Map<String, dynamic> _target({
   Map<String, dynamic>? requiredWhen,
 }) => {
   'field': field,
-  if (visibleWhen != null) 'visibleWhen': visibleWhen,
-  if (enabledWhen != null) 'enabledWhen': enabledWhen,
-  if (requiredWhen != null) 'requiredWhen': requiredWhen,
+  if (visibleWhen case final visibleCondition?) 'visibleWhen': visibleCondition,
+  if (enabledWhen case final enabledCondition?) 'enabledWhen': enabledCondition,
+  if (requiredWhen case final requiredCondition?)
+    'requiredWhen': requiredCondition,
 };
 
 Map<String, dynamic> _docType({
@@ -88,27 +86,25 @@ Map<String, dynamic> _docType({
   ],
   'ui': {
     'listColumns': ['status'],
-    'formFields': [
-      'status',
-      'details',
-      if (includeSecretInForm) 'secret',
-    ],
+    'formFields': ['status', 'details', if (includeSecretInForm) 'secret'],
     'formSections': [
       {
         'id': 'overview',
         'label': 'Overview',
-        'labelKey': 'extension.com_example_s054_conditions.order.section.overview',
+        'labelKey':
+            'extension.com_example_s054_conditions.order.section.overview',
         'fields': ['status'],
       },
       {
         'id': 'additional',
         'label': 'Additional details',
-        'labelKey': 'extension.com_example_s054_conditions.order.section.additional',
+        'labelKey':
+            'extension.com_example_s054_conditions.order.section.additional',
         'fields': ['details', if (includeSecretInForm) 'secret'],
       },
     ],
     'detailFields': ['status', 'details', 'secret'],
-    if (conditions != null) 'formFieldConditions': conditions,
+    if (conditions case final value?) 'formFieldConditions': value,
   },
 };
 
@@ -157,7 +153,9 @@ Map<String, dynamic> _withReference(Map<String, dynamic> source) {
   final ui = json['ui'] as Map<String, dynamic>;
   (ui['formFields'] as List).add('reference');
   (ui['detailFields'] as List).add('reference');
-  (((ui['formSections'] as List).last as Map)['fields'] as List).add('reference');
+  (((ui['formSections'] as List).last as Map)['fields'] as List).add(
+    'reference',
+  );
   return json;
 }
 
@@ -174,13 +172,13 @@ Map<String, dynamic> _withLongText(Map<String, dynamic> source) {
   final ui = json['ui'] as Map<String, dynamic>;
   (ui['formFields'] as List).add('longValue');
   (ui['detailFields'] as List).add('longValue');
-  (((ui['formSections'] as List).last as Map)['fields'] as List).add('longValue');
+  (((ui['formSections'] as List).last as Map)['fields'] as List).add(
+    'longValue',
+  );
   return json;
 }
 
-Map<String, dynamic> _withConditionScalarFields(
-  Map<String, dynamic> source,
-) {
+Map<String, dynamic> _withConditionScalarFields(Map<String, dynamic> source) {
   final json = Map<String, dynamic>.from(source);
   final additions = <Map<String, dynamic>>[
     {
@@ -219,11 +217,13 @@ Map<String, dynamic> _withConditionScalarFields(
       'enumLabels': {
         'low': {
           'label': 'Low',
-          'labelKey': 'extension.com_example_s054_conditions.order.priority.low',
+          'labelKey':
+              'extension.com_example_s054_conditions.order.priority.low',
         },
         'high': {
           'label': 'High',
-          'labelKey': 'extension.com_example_s054_conditions.order.priority.high',
+          'labelKey':
+              'extension.com_example_s054_conditions.order.priority.high',
         },
       },
       'label': 'Priority',
@@ -233,12 +233,11 @@ Map<String, dynamic> _withConditionScalarFields(
   (json['fields'] as List).addAll(additions);
   final ui = json['ui'] as Map<String, dynamic>;
   for (final key in ['formFields', 'detailFields']) {
-    (ui[key] as List).addAll(
-      additions.map((field) => field['name']),
-    );
+    (ui[key] as List).addAll(additions.map((field) => field['name']));
   }
-  (((ui['formSections'] as List).last as Map)['fields'] as List)
-      .addAll(additions.map((field) => field['name']));
+  (((ui['formSections'] as List).last as Map)['fields'] as List).addAll(
+    additions.map((field) => field['name']),
+  );
   return json;
 }
 
@@ -271,8 +270,10 @@ Map<String, dynamic> _withCalculatedField(Map<String, dynamic> source) {
   final ui = json['ui'] as Map<String, dynamic>;
   (ui['formFields'] as List).addAll(['amount', 'calculated']);
   (ui['detailFields'] as List).addAll(['amount', 'calculated']);
-  (((ui['formSections'] as List).last as Map)['fields'] as List)
-      .addAll(['amount', 'calculated']);
+  (((ui['formSections'] as List).last as Map)['fields'] as List).addAll([
+    'amount',
+    'calculated',
+  ]);
   return json;
 }
 
@@ -294,83 +295,89 @@ void _expectInvalid(Map<String, dynamic> json) {
 void main() {
   setUpAll(sqfliteFfiInit);
 
-  test('S054-DECL-01 exact v1 grammar saves, round-trips, and reopens', () async {
-    final source = _docType(conditions: _standardConditions());
-    expect(() => DocTypeDefinition.fromJson(source), returnsNormally);
+  test(
+    'S054-DECL-01 exact v1 grammar saves, round-trips, and reopens',
+    () async {
+      final source = _docType(conditions: _standardConditions());
+      expect(() => DocTypeDefinition.fromJson(source), returnsNormally);
 
-    final directory = await Directory.systemTemp.createTemp('s054_metadata_');
-    final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
-    var store = await LocalExtensionStore.open(
-      factory: databaseFactoryFfiNoIsolate,
-      path: path,
-      enforceLocalIdentity: true,
-      singleInstance: false,
-    );
-    addTearDown(() async {
+      final directory = await Directory.systemTemp.createTemp('s054_metadata_');
+      final path =
+          '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
+      var store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: path,
+        enforceLocalIdentity: true,
+        singleInstance: false,
+      );
+      addTearDown(() async {
+        await store.close();
+        await directory.delete(recursive: true);
+      });
+      await store.createLocalWorkspace(
+        workspaceName: 'S054 conditions',
+        ownerDisplayName: 'Workspace Owner',
+        username: 's054-owner',
+        password: _ownerPassword,
+      );
+      await store.createExtension(
+        moduleId: _module,
+        displayName: 'S054 Conditions',
+        description: 'Synthetic conditional-form metadata.',
+      );
+      await store.saveDocType(source);
+      final first = await store.getDocType(_module, 'Order');
+      expect(first?['ui']['formFieldConditions'], _standardConditions());
+      expect(first?['ui']['formFields'], ['status', 'details', 'secret']);
+      expect(
+        (first?['ui']['formSections'] as List)
+            .map((section) => section['id'])
+            .toList(),
+        ['overview', 'additional'],
+      );
+      final exportedRoundTrip = ExtensionBundle.fromJson(
+        (await store.exportBundle(_module)).toJson(),
+      );
+      expect(
+        exportedRoundTrip.docTypeJson.single['ui']['formFieldConditions'],
+        _standardConditions(),
+      );
+      expect(exportedRoundTrip.docTypeJson.single['ui']['formFields'], [
+        'status',
+        'details',
+        'secret',
+      ]);
+
+      final invalid = _docType(
+        conditions: [
+          _target(
+            visibleWhen: _group('or', [
+              _leaf('eq', 'status', 'open'),
+              _leaf('eq', 'unknown', 'unreachable branch'),
+            ]),
+          ),
+        ],
+      );
+      await expectLater(
+        store.saveDocType(invalid),
+        throwsA(isA<ContractError>()),
+      );
+      expect(await store.getDocType(_module, 'Order'), first);
+
       await store.close();
-      await directory.delete(recursive: true);
-    });
-    await store.createLocalWorkspace(
-      workspaceName: 'S054 conditions',
-      ownerDisplayName: 'Workspace Owner',
-      username: 's054-owner',
-      password: _ownerPassword,
-    );
-    await store.createExtension(
-      moduleId: _module,
-      displayName: 'S054 Conditions',
-      description: 'Synthetic conditional-form metadata.',
-    );
-    await store.saveDocType(source);
-    final first = await store.getDocType(_module, 'Order');
-    expect(first?['ui']['formFieldConditions'], _standardConditions());
-    expect(first?['ui']['formFields'], ['status', 'details', 'secret']);
-    expect(
-      (first?['ui']['formSections'] as List)
-          .map((section) => section['id'])
-          .toList(),
-      ['overview', 'additional'],
-    );
-    final exportedRoundTrip = ExtensionBundle.fromJson(
-      (await store.exportBundle(_module)).toJson(),
-    );
-    expect(
-      exportedRoundTrip.docTypeJson.single['ui']['formFieldConditions'],
-      _standardConditions(),
-    );
-    expect(exportedRoundTrip.docTypeJson.single['ui']['formFields'], [
-      'status',
-      'details',
-      'secret',
-    ]);
-
-    final invalid = _docType(conditions: [
-      _target(
-        visibleWhen: _group('or', [
-          _leaf('eq', 'status', 'open'),
-          _leaf('eq', 'unknown', 'unreachable branch'),
-        ]),
-      ),
-    ]);
-    await expectLater(
-      store.saveDocType(invalid),
-      throwsA(isA<ContractError>()),
-    );
-    expect(await store.getDocType(_module, 'Order'), first);
-
-    await store.close();
-    store = await LocalExtensionStore.open(
-      factory: databaseFactoryFfiNoIsolate,
-      path: path,
-      enforceLocalIdentity: true,
-      singleInstance: false,
-    );
-    await store.authenticateLocalOwner(
-      username: 's054-owner',
-      password: _ownerPassword,
-    );
-    expect((await store.getDocType(_module, 'Order'))?['ui'], first?['ui']);
-  });
+      store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: path,
+        enforceLocalIdentity: true,
+        singleInstance: false,
+      );
+      await store.authenticateLocalOwner(
+        username: 's054-owner',
+        password: _ownerPassword,
+      );
+      expect((await store.getDocType(_module, 'Order'))?['ui'], first?['ui']);
+    },
+  );
 
   test('S054-DECL-02 rejects malformed, extra, and mixed-version nodes', () {
     final invalid = <List<Map<String, dynamic>>>[
@@ -399,14 +406,10 @@ void main() {
         ),
       ],
       [
-        _target(
-          visibleWhen: {'version': 1, 'op': 'and', 'children': []},
-        ),
+        _target(visibleWhen: {'version': 1, 'op': 'and', 'children': []}),
       ],
       [
-        _target(
-          visibleWhen: {'op': 'eq', 'field': 'status', 'value': 'open'},
-        ),
+        _target(visibleWhen: {'op': 'eq', 'field': 'status', 'value': 'open'}),
       ],
       [
         _target(
@@ -437,17 +440,25 @@ void main() {
   });
 
   test('S054-DECL-03 enforces exact scalar operand types', () {
-    final definition = _withLongText(_docType(conditions: [
-      _target(visibleWhen: _leaf('eq', 'longValue', 'multi-line text')),
-    ]));
+    final definition = _withLongText(
+      _docType(
+        conditions: [
+          _target(visibleWhen: _leaf('eq', 'longValue', 'multi-line text')),
+        ],
+      ),
+    );
     expect(() => DocTypeDefinition.fromJson(definition), returnsNormally);
-    final decimal = _withCalculatedField(_docType(conditions: [
-      _target(visibleWhen: _leaf('eq', 'amount', 1.25)),
-    ]));
+    final decimal = _withCalculatedField(
+      _docType(conditions: [_target(visibleWhen: _leaf('eq', 'amount', 1.25))]),
+    );
     expect(() => DocTypeDefinition.fromJson(decimal), returnsNormally);
-    _expectInvalid(_withCalculatedField(_docType(conditions: [
-      _target(visibleWhen: _leaf('eq', 'amount', '1.25')),
-    ])));
+    _expectInvalid(
+      _withCalculatedField(
+        _docType(
+          conditions: [_target(visibleWhen: _leaf('eq', 'amount', '1.25'))],
+        ),
+      ),
+    );
 
     const validOperands = <String, Object>{
       'occurredOn': '2026-12-02',
@@ -468,9 +479,11 @@ void main() {
         expect(
           () => DocTypeDefinition.fromJson(
             _withConditionScalarFields(
-              _docType(conditions: [
-                _target(visibleWhen: _leaf(op, entry.key, entry.value)),
-              ]),
+              _docType(
+                conditions: [
+                  _target(visibleWhen: _leaf(op, entry.key, entry.value)),
+                ],
+              ),
             ),
           ),
           returnsNormally,
@@ -482,9 +495,11 @@ void main() {
       for (final op in ['eq', 'ne']) {
         _expectInvalid(
           _withConditionScalarFields(
-            _docType(conditions: [
-              _target(visibleWhen: _leaf(op, entry.key, entry.value)),
-            ]),
+            _docType(
+              conditions: [
+                _target(visibleWhen: _leaf(op, entry.key, entry.value)),
+              ],
+            ),
           ),
         );
       }
@@ -529,144 +544,189 @@ void main() {
     _expectInvalid(_docType(conditions: [_target(visibleWhen: overNodes)]));
   });
 
-  test('S054-REF-01 preflights all typed scalar references and dependency graph', () {
-    _expectInvalid(_docType(conditions: [
-      _target(visibleWhen: _leaf('eq', 'missing', 'x')),
-    ]));
-    _expectInvalid(_docType(
-      conditions: [
-        _target(visibleWhen: _leaf('eq', 'secret', 'x')),
-      ],
-      includeSecretInForm: false,
-    ));
-    _expectInvalid(_docType(conditions: [
-      _target(visibleWhen: _leaf('eq', 'status', true)),
-    ]));
-    _expectInvalid(_withReference(_docType(conditions: [
-      _target(visibleWhen: _leaf('eq', 'reference', 'record-id')),
-    ])));
-    _expectInvalid(_withTable(_docType(conditions: [
-      _target(visibleWhen: _leaf('eq', 'lines', 'x')),
-    ])));
-    _expectInvalid(_withTable(_docType(conditions: [
-      _target(visibleWhen: _leaf('eq', 'lines.lineValue', 'x')),
-    ])));
-    _expectInvalid(_withCalculatedField(_docType(conditions: [
-      _target(visibleWhen: _leaf('eq', 'calculated', 1.0)),
-    ])));
-    _expectInvalid(_docType(
-      conditions: [
-        _target(visibleWhen: _leaf('eq', 'status', 'open')),
-        _target(requiredWhen: _leaf('eq', 'status', 'closed')),
-      ],
-    ));
-    _expectInvalid(_docType(conditions: [
-      _target(visibleWhen: _leaf('eq', 'details', 'x')),
-    ]));
-    _expectInvalid(_docType(conditions: [
-      _target(field: 'details', visibleWhen: _leaf('eq', 'details', 'x')),
-    ]));
-    _expectInvalid(_docType(conditions: [
-      _target(field: 'details', visibleWhen: _leaf('eq', 'secret', 'x')),
-      _target(field: 'secret', enabledWhen: _leaf('eq', 'details', 'x')),
-    ]));
-    _expectInvalid(_docType(
-      conditions: [
-        _target(visibleWhen: _leaf('eq', 'status', 'open')),
-      ],
-      detailsStaticallyRequired: true,
-    ));
-  });
+  test(
+    'S054-REF-01 preflights all typed scalar references and dependency graph',
+    () {
+      _expectInvalid(
+        _docType(
+          conditions: [_target(visibleWhen: _leaf('eq', 'missing', 'x'))],
+        ),
+      );
+      _expectInvalid(
+        _docType(
+          conditions: [_target(visibleWhen: _leaf('eq', 'secret', 'x'))],
+          includeSecretInForm: false,
+        ),
+      );
+      _expectInvalid(
+        _docType(
+          conditions: [_target(visibleWhen: _leaf('eq', 'status', true))],
+        ),
+      );
+      _expectInvalid(
+        _withReference(
+          _docType(
+            conditions: [
+              _target(visibleWhen: _leaf('eq', 'reference', 'record-id')),
+            ],
+          ),
+        ),
+      );
+      _expectInvalid(
+        _withTable(
+          _docType(
+            conditions: [_target(visibleWhen: _leaf('eq', 'lines', 'x'))],
+          ),
+        ),
+      );
+      _expectInvalid(
+        _withTable(
+          _docType(
+            conditions: [
+              _target(visibleWhen: _leaf('eq', 'lines.lineValue', 'x')),
+            ],
+          ),
+        ),
+      );
+      _expectInvalid(
+        _withCalculatedField(
+          _docType(
+            conditions: [_target(visibleWhen: _leaf('eq', 'calculated', 1.0))],
+          ),
+        ),
+      );
+      _expectInvalid(
+        _docType(
+          conditions: [
+            _target(visibleWhen: _leaf('eq', 'status', 'open')),
+            _target(requiredWhen: _leaf('eq', 'status', 'closed')),
+          ],
+        ),
+      );
+      _expectInvalid(
+        _docType(
+          conditions: [_target(visibleWhen: _leaf('eq', 'details', 'x'))],
+        ),
+      );
+      _expectInvalid(
+        _docType(
+          conditions: [
+            _target(field: 'details', visibleWhen: _leaf('eq', 'details', 'x')),
+          ],
+        ),
+      );
+      _expectInvalid(
+        _docType(
+          conditions: [
+            _target(field: 'details', visibleWhen: _leaf('eq', 'secret', 'x')),
+            _target(field: 'secret', enabledWhen: _leaf('eq', 'details', 'x')),
+          ],
+        ),
+      );
+      _expectInvalid(
+        _docType(
+          conditions: [_target(visibleWhen: _leaf('eq', 'status', 'open'))],
+          detailsStaticallyRequired: true,
+        ),
+      );
+    },
+  );
 
-  test('S054-VALID-01 service enforces conditional requiredness atomically', () async {
-    final directory = await Directory.systemTemp.createTemp('s054_validation_');
-    final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
-    final store = await LocalExtensionStore.open(
-      factory: databaseFactoryFfiNoIsolate,
-      path: path,
-      enforceLocalIdentity: true,
-      singleInstance: false,
-    );
-    addTearDown(() async {
-      await store.close();
-      await directory.delete(recursive: true);
-    });
-    await store.createLocalWorkspace(
-      workspaceName: 'S054 validation',
-      ownerDisplayName: 'Workspace Owner',
-      username: 's054-validation-owner',
-      password: _ownerPassword,
-    );
-    await store.createExtension(
-      moduleId: _module,
-      displayName: 'S054 Validation',
-      description: '',
-    );
-    await store.saveDocType(_docType(conditions: _standardConditions()));
-    await store.activate(_module);
+  test(
+    'S054-VALID-01 service enforces conditional requiredness atomically',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        's054_validation_',
+      );
+      final path =
+          '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
+      final store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: path,
+        enforceLocalIdentity: true,
+        singleInstance: false,
+      );
+      addTearDown(() async {
+        await store.close();
+        await directory.delete(recursive: true);
+      });
+      await store.createLocalWorkspace(
+        workspaceName: 'S054 validation',
+        ownerDisplayName: 'Workspace Owner',
+        username: 's054-validation-owner',
+        password: _ownerPassword,
+      );
+      await store.createExtension(
+        moduleId: _module,
+        displayName: 'S054 Validation',
+        description: '',
+      );
+      await store.saveDocType(_docType(conditions: _standardConditions()));
+      await store.activate(_module);
 
-    await expectLater(
-      store.createRecord(
+      await expectLater(
+        store.createRecord(
+          moduleId: _module,
+          docTypeName: 'Order',
+          recordId: 's054-invalid-create',
+          scope: _scope,
+          values: {'status': 'open'},
+        ),
+        throwsA(isA<ContractError>()),
+      );
+      expect(
+        await store.getRecord(
+          moduleId: _module,
+          docTypeName: 'Order',
+          recordId: 's054-invalid-create',
+          scope: _scope,
+        ),
+        isNull,
+      );
+
+      final created = await store.createRecord(
         moduleId: _module,
         docTypeName: 'Order',
-        recordId: 's054-invalid-create',
+        recordId: 's054-update-record',
         scope: _scope,
-        values: {'status': 'open'},
-      ),
-      throwsA(isA<ContractError>()),
-    );
-    expect(
-      await store.getRecord(
+        values: {'status': 'closed'},
+      );
+      final before = await store.getRecord(
         moduleId: _module,
         docTypeName: 'Order',
-        recordId: 's054-invalid-create',
+        recordId: created.recordId,
         scope: _scope,
-      ),
-      isNull,
-    );
+      );
+      await expectLater(
+        store.updateRecord(
+          moduleId: _module,
+          docTypeName: 'Order',
+          recordId: created.recordId,
+          scope: _scope,
+          expectedRevision: created.revision,
+          values: {'status': 'open'},
+        ),
+        throwsA(isA<ContractError>()),
+      );
+      final after = await store.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: created.recordId,
+        scope: _scope,
+      );
+      expect(after?.values, before?.values);
+      expect(after?.revision, before?.revision);
+      expect(after?.updatedAtUtc, before?.updatedAtUtc);
 
-    final created = await store.createRecord(
-      moduleId: _module,
-      docTypeName: 'Order',
-      recordId: 's054-update-record',
-      scope: _scope,
-      values: {'status': 'closed'},
-    );
-    final before = await store.getRecord(
-      moduleId: _module,
-      docTypeName: 'Order',
-      recordId: created.recordId,
-      scope: _scope,
-    );
-    await expectLater(
-      store.updateRecord(
+      final valid = await store.updateRecord(
         moduleId: _module,
         docTypeName: 'Order',
         recordId: created.recordId,
         scope: _scope,
         expectedRevision: created.revision,
-        values: {'status': 'open'},
-      ),
-      throwsA(isA<ContractError>()),
-    );
-    final after = await store.getRecord(
-      moduleId: _module,
-      docTypeName: 'Order',
-      recordId: created.recordId,
-      scope: _scope,
-    );
-    expect(after?.values, before?.values);
-    expect(after?.revision, before?.revision);
-    expect(after?.updatedAtUtc, before?.updatedAtUtc);
-
-    final valid = await store.updateRecord(
-      moduleId: _module,
-      docTypeName: 'Order',
-      recordId: created.recordId,
-      scope: _scope,
-      expectedRevision: created.revision,
-      values: {'status': 'open', 'details': 'Required value'},
-    );
-    expect(valid.values['details'], 'Required value');
-  });
+        values: {'status': 'open', 'details': 'Required value'},
+      );
+      expect(valid.values['details'], 'Required value');
+    },
+  );
 }

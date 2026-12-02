@@ -7,10 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/builder_support.dart';
-import 'package:ventio_native_client/src/application_builder/extension_details_page.dart';
 import 'package:ventio_native_client/src/application_builder/extension_studio_page.dart';
-import 'package:ventio_native_client/src/application_builder/doctype_builder_page.dart'
-    show DynamicDocTypePage;
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/applications/local_application_navigation_catalog.dart';
 import 'package:ventio_native_client/src/database/local_command_queue.dart';
@@ -143,7 +140,7 @@ void main() {
     if (target == null) throw StateError('Navigation target is unavailable');
   }
 
-  var _currentEntries = <LocalApplicationNavigationTarget>[];
+  var currentEntries = <LocalApplicationNavigationTarget>[];
 
   List<VentioWorkspaceSection> sections() => [
     VentioWorkspaceSection(
@@ -162,7 +159,7 @@ void main() {
         ],
       ),
     ),
-    ..._currentEntries.map(
+    ...currentEntries.map(
       (entry) => VentioWorkspaceSection(
         id: entry.routeId,
         label: entry.pageTitle,
@@ -275,7 +272,7 @@ void main() {
     await store.installLocalPackage(_seal({...source, 'manifest': manifest}));
     await store.activate(_moduleId);
     catalog = LocalApplicationNavigationCatalog(store);
-    _currentEntries = await catalog.loadEntries();
+    currentEntries = await catalog.loadEntries();
     nestedNavigator = GlobalKey<NavigatorState>();
   });
 
@@ -284,7 +281,7 @@ void main() {
     await queue.close();
     await store.close();
     await temporary.delete(recursive: true);
-    _currentEntries = <LocalApplicationNavigationTarget>[];
+    currentEntries = <LocalApplicationNavigationTarget>[];
   });
 
   test('constructed unknown route icon uses the safe allowlisted fallback', () {
@@ -305,26 +302,27 @@ void main() {
     );
   });
 
-  testWidgets('owner and verified member can enter only current catalog routes', (
-    tester,
-  ) async {
-    await tester.pumpWidget(app());
-    await openRoute(tester);
-    expect(find.text('S048 page $_routeId'), findsOneWidget);
+  testWidgets(
+    'owner and verified member can enter only current catalog routes',
+    (tester) async {
+      await tester.pumpWidget(app());
+      await openRoute(tester);
+      expect(find.text('S048 page $_routeId'), findsOneWidget);
 
-    await openHome(tester);
-    await authenticateMember();
-    await tester.pumpWidget(app());
-    await openRoute(tester);
-    expect(find.text('S048 page $_routeId'), findsOneWidget);
+      await openHome(tester);
+      await authenticateMember();
+      await tester.pumpWidget(app());
+      await openRoute(tester);
+      expect(find.text('S048 page $_routeId'), findsOneWidget);
 
-    await openHome(tester);
-    await tester.tap(find.byKey(const ValueKey('s048-direct-hidden-route')));
-    await tester.pumpAndSettle();
-    expect(find.text('S048 safe Home route'), findsOneWidget);
-    expect(find.text('S048 page hidden-route'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+      await openHome(tester);
+      await tester.tap(find.byKey(const ValueKey('s048-direct-hidden-route')));
+      await tester.pumpAndSettle();
+      expect(find.text('S048 safe Home route'), findsOneWidget);
+      expect(find.text('S048 page hidden-route'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('resume after access revocation clears a selected nested route', (
     tester,
@@ -388,9 +386,7 @@ void main() {
 
       await tester.pumpWidget(productionStudioApp());
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const ValueKey('workspace-open-navigation')),
-      );
+      await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
       await tester.pumpAndSettle();
       expect(
         find.byKey(
@@ -412,7 +408,9 @@ void main() {
       );
       expect(
         find.byKey(
-          const ValueKey('workspace-nav-local-application-page:$_hiddenRouteId'),
+          const ValueKey(
+            'workspace-nav-local-application-page:$_hiddenRouteId',
+          ),
         ),
         findsNothing,
       );
@@ -441,9 +439,7 @@ void main() {
 
       await tester.pumpWidget(productionStudioApp());
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const ValueKey('workspace-open-navigation')),
-      );
+      await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
       await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(

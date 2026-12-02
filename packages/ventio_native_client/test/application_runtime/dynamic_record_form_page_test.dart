@@ -6,7 +6,6 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/application_runtime/dynamic_record_form_page.dart';
-import 'package:ventio_native_client/src/records/local_record_models.dart';
 
 const _moduleId = 'com.example.runtime_calculation_form';
 const _scope = RecordScope(
@@ -247,9 +246,9 @@ void main() {
     expect(find.text('protectedNote'), findsNothing);
     expect(find.text(protectedValue), findsNothing);
     expect(
-      tester.widgetList<EditableText>(find.byType(EditableText)).every(
-        (editor) => !editor.controller.text.contains(protectedValue),
-      ),
+      tester
+          .widgetList<EditableText>(find.byType(EditableText))
+          .every((editor) => !editor.controller.text.contains(protectedValue)),
       isTrue,
     );
   });
@@ -334,11 +333,13 @@ void main() {
     expect(find.text(protectedValue), findsNothing);
     expect(find.text('protectedNote'), findsNothing);
     expect(
-      tester.widgetList<EditableText>(find.byType(EditableText)).every(
-        (editor) =>
-            !editor.controller.text.contains(unsavedEdit) &&
-            !editor.controller.text.contains(protectedValue),
-      ),
+      tester
+          .widgetList<EditableText>(find.byType(EditableText))
+          .every(
+            (editor) =>
+                !editor.controller.text.contains(unsavedEdit) &&
+                !editor.controller.text.contains(protectedValue),
+          ),
       isTrue,
     );
   });

@@ -3,9 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/administration/diagnostics_center_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/diagnostics/local_diagnostics.dart';
@@ -40,15 +38,20 @@ Map<String, dynamic> _sensitiveDocType() => {
   },
   'fields': [
     {
-      'name': 'title', 'type': 'text', 'required': true, 'maxLength': 80,
+      'name': 'title',
+      'type': 'text',
+      'required': true,
+      'maxLength': 80,
       'label': 'Title',
       'labelKey': 'extension.com_example_s045_clipboard_boundary.case.title',
     },
     {
-      'name': 'sensitiveValue', 'type': 'text', 'required': false,
-      'maxLength': 120, 'label': 'Sensitive value',
-      'labelKey':
-          'extension.com_example_s045_clipboard_boundary.case.secret',
+      'name': 'sensitiveValue',
+      'type': 'text',
+      'required': false,
+      'maxLength': 120,
+      'label': 'Sensitive value',
+      'labelKey': 'extension.com_example_s045_clipboard_boundary.case.secret',
     },
   ],
 };
@@ -64,10 +67,9 @@ void main() {
   late LocalApplicationService service;
 
   setUp(() async {
-    temporary = await Directory.systemTemp.createTemp(
-      'ventio_s045_clipboard_',
-    );
-    workspacePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    temporary = await Directory.systemTemp.createTemp('ventio_s045_clipboard_');
+    workspacePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     diagnosticsPath =
         '${temporary.path}${Platform.pathSeparator}diagnostics.sqlite3';
 
@@ -215,8 +217,10 @@ void main() {
         denial = error;
       }
       expect(denial, isA<ExtensionStoreException>());
-      expect((denial as ExtensionStoreException).code,
-          'LOCAL_FIELD_PERMISSION_DENIED');
+      expect(
+        (denial as ExtensionStoreException).code,
+        'LOCAL_FIELD_PERMISSION_DENIED',
+      );
       expect(denial.toString(), isNot(contains(_sensitiveValue)));
       expect(await diagnostics.recent(), hasLength(1));
       expect(await diagnostics.exportJson(), isNot(contains(_sensitiveValue)));

@@ -1,9 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 
 const _ownerPassword = 'Local-owner-password-2026!';
@@ -21,7 +19,8 @@ void main() {
 
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s037_users_');
-    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     clockNow = DateTime.utc(2026, 12, 1);
     store = await _openStore(databasePath, clock: nextTime);
   });
@@ -31,167 +30,195 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
-  test('owner identity survives reopen and blocks a second workspace', () async {
-    final ownerSession = await _createOwner(store);
-    final before = (await store.listLocalUsers()).single;
-    expect(before.userId, ownerSession.userId);
-    expect(before.role, 'OWNER');
-    expect(before.state, 'ACTIVE');
+  test(
+    'owner identity survives reopen and blocks a second workspace',
+    () async {
+      final ownerSession = await _createOwner(store);
+      final before = (await store.listLocalUsers()).single;
+      expect(before.userId, ownerSession.userId);
+      expect(before.role, 'OWNER');
+      expect(before.state, 'ACTIVE');
 
-    await store.close();
-    store = await _openStore(databasePath, clock: nextTime);
-    final workspace = await store.getLocalWorkspaceInfo();
-    expect(workspace?.ownerUserId, before.userId);
-    expect(workspace?.ownerUsername, 'workspace-owner');
-    expect(await store.authenticateLocalOwner(
-      username: 'WORKSPACE-OWNER',
-      password: _ownerPassword,
-    ), isNotNull);
-    expect((await store.listLocalUsers()).single.userId, before.userId);
+      await store.close();
+      store = await _openStore(databasePath, clock: nextTime);
+      final workspace = await store.getLocalWorkspaceInfo();
+      expect(workspace?.ownerUserId, before.userId);
+      expect(workspace?.ownerUsername, 'workspace-owner');
+      expect(
+        await store.authenticateLocalOwner(
+          username: 'WORKSPACE-OWNER',
+          password: _ownerPassword,
+        ),
+        isNotNull,
+      );
+      expect((await store.listLocalUsers()).single.userId, before.userId);
 
-    await expectLater(
-      store.createLocalWorkspace(
-        workspaceName: 'Second workspace',
-        ownerDisplayName: 'Second owner',
-        username: 'second-owner',
-        password: _ownerPassword,
-      ),
-      throwsA(isA<StateError>()),
-    );
-    expect((await store.getLocalWorkspaceInfo())?.ownerUserId, before.userId);
-  });
+      await expectLater(
+        store.createLocalWorkspace(
+          workspaceName: 'Second workspace',
+          ownerDisplayName: 'Second owner',
+          username: 'second-owner',
+          password: _ownerPassword,
+        ),
+        throwsA(isA<StateError>()),
+      );
+      expect((await store.getLocalWorkspaceInfo())?.ownerUserId, before.userId);
+    },
+  );
 
   test(
     'owner can add, disable and reopen a member without enabling sign-in',
     () async {
-    await _createOwner(store);
-    final member = await store.createLocalUser(
-      username: 'Local.Member',
-      displayName: 'Local Member',
-      password: _memberPassword,
-    );
-    expect(member.role, 'MEMBER');
-    expect(member.isEnabled, isTrue);
-    expect(member.userId, isNotEmpty);
-
-    await expectLater(
-      store.createLocalUser(
-        username: ' local.member ',
-        displayName: 'Duplicate Member',
+      await _createOwner(store);
+      final member = await store.createLocalUser(
+        username: 'Local.Member',
+        displayName: 'Local Member',
         password: _memberPassword,
-      ),
-      throwsA(isA<StateError>()),
-    );
+      );
+      expect(member.role, 'MEMBER');
+      expect(member.isEnabled, isTrue);
+      expect(member.userId, isNotEmpty);
 
-    final disabled = await store.setLocalUserEnabled(
-      userId: member.userId,
-      enabled: false,
-    );
-    expect(disabled.state, 'DISABLED');
-    expect(disabled.updatedAtUtc.isAfter(member.updatedAtUtc), isTrue);
-    expect(await store.authenticateLocalOwner(
-      username: 'Local.Member',
-      password: _memberPassword,
-    ), isNull);
-    final reenabled = await store.setLocalUserEnabled(
-      userId: member.userId,
-      enabled: true,
-    );
-    expect(reenabled.state, 'ACTIVE');
-    final disabledAgain = await store.setLocalUserEnabled(
-      userId: member.userId,
-      enabled: false,
-    );
-    expect(disabledAgain.state, 'DISABLED');
+      await expectLater(
+        store.createLocalUser(
+          username: ' local.member ',
+          displayName: 'Duplicate Member',
+          password: _memberPassword,
+        ),
+        throwsA(isA<StateError>()),
+      );
 
-    await store.close();
-    store = await _openStore(databasePath, clock: nextTime);
-    expect(await store.authenticateLocalOwner(
-      username: 'workspace-owner',
-      password: _ownerPassword,
-    ), isNotNull);
-    final reopened = await store.listLocalUsers();
-    expect(reopened.map((user) => user.userId), contains(member.userId));
-    expect(
-      reopened.singleWhere((user) => user.userId == member.userId).state,
-      'DISABLED',
-    );
-    expect(await store.authenticateLocalOwner(
-      username: 'Local.Member',
-      password: _memberPassword,
-    ), isNull);
-  });
+      final disabled = await store.setLocalUserEnabled(
+        userId: member.userId,
+        enabled: false,
+      );
+      expect(disabled.state, 'DISABLED');
+      expect(disabled.updatedAtUtc.isAfter(member.updatedAtUtc), isTrue);
+      expect(
+        await store.authenticateLocalOwner(
+          username: 'Local.Member',
+          password: _memberPassword,
+        ),
+        isNull,
+      );
+      final reenabled = await store.setLocalUserEnabled(
+        userId: member.userId,
+        enabled: true,
+      );
+      expect(reenabled.state, 'ACTIVE');
+      final disabledAgain = await store.setLocalUserEnabled(
+        userId: member.userId,
+        enabled: false,
+      );
+      expect(disabledAgain.state, 'DISABLED');
+
+      await store.close();
+      store = await _openStore(databasePath, clock: nextTime);
+      expect(
+        await store.authenticateLocalOwner(
+          username: 'workspace-owner',
+          password: _ownerPassword,
+        ),
+        isNotNull,
+      );
+      final reopened = await store.listLocalUsers();
+      expect(reopened.map((user) => user.userId), contains(member.userId));
+      expect(
+        reopened.singleWhere((user) => user.userId == member.userId).state,
+        'DISABLED',
+      );
+      expect(
+        await store.authenticateLocalOwner(
+          username: 'Local.Member',
+          password: _memberPassword,
+        ),
+        isNull,
+      );
+    },
+  );
 
   test(
     'user administration requires an active owner and preserves owner floor',
     () async {
-    final owner = await _createOwner(store);
-    final member = await store.createLocalUser(
-      username: 'member-one',
-      displayName: 'Member One',
-      password: _memberPassword,
-    );
-
-    await expectLater(
-      store.setLocalUserEnabled(userId: owner.userId, enabled: false),
-      throwsA(isA<StateError>()),
-    );
-    expect(
-      (await store.listLocalUsers()).singleWhere(
-        (user) => user.userId == owner.userId,
-      ).state,
-      'ACTIVE',
-    );
-    expect((await store.listLocalUsers()).singleWhere(
-      (user) => user.userId == member.userId,
-    ).isEnabled, isTrue);
-
-    store.signOutLocalOwner();
-    await expectLater(
-      store.listLocalUsers(),
-      throwsA(
-        isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_AUTH_REQUIRED',
-        ),
-      ),
-    );
-    await expectLater(
-      store.createLocalUser(
-        username: 'member-two',
-        displayName: 'Member Two',
+      final owner = await _createOwner(store);
+      final member = await store.createLocalUser(
+        username: 'member-one',
+        displayName: 'Member One',
         password: _memberPassword,
-      ),
-      throwsA(
-        isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_AUTH_REQUIRED',
+      );
+
+      await expectLater(
+        store.setLocalUserEnabled(userId: owner.userId, enabled: false),
+        throwsA(isA<StateError>()),
+      );
+      expect(
+        (await store.listLocalUsers())
+            .singleWhere((user) => user.userId == owner.userId)
+            .state,
+        'ACTIVE',
+      );
+      expect(
+        (await store.listLocalUsers())
+            .singleWhere((user) => user.userId == member.userId)
+            .isEnabled,
+        isTrue,
+      );
+
+      store.signOutLocalOwner();
+      await expectLater(
+        store.listLocalUsers(),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_AUTH_REQUIRED',
+          ),
         ),
-      ),
-    );
-  });
+      );
+      await expectLater(
+        store.createLocalUser(
+          username: 'member-two',
+          displayName: 'Member Two',
+          password: _memberPassword,
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_AUTH_REQUIRED',
+          ),
+        ),
+      );
+    },
+  );
 
-  test('v25 upgrade preserves owner credentials and unrelated Host data', () async {
-    await _createOwner(store);
-    await store.close();
-    final originalOwner = await _readOwnerRow(databasePath);
-    await _installV25Schema(databasePath);
+  test(
+    'v25 upgrade preserves owner credentials and unrelated Host data',
+    () async {
+      await _createOwner(store);
+      await store.close();
+      final originalOwner = await _readOwnerRow(databasePath);
+      await _installV25Schema(databasePath);
 
-    store = await _openStore(databasePath, clock: nextTime);
-    final upgradedOwner = await _readOwnerRow(databasePath);
-    expect(upgradedOwner, originalOwner);
-    expect((await _readUserVersion(databasePath)), 27);
-    expect(await _readHostFixture(databasePath), 'Synthetic Branch');
-    expect((await store.getLocalWorkspaceInfo())?.ownerUserId,
-        originalOwner['user_id']);
-    expect(await store.authenticateLocalOwner(
-      username: 'workspace-owner',
-      password: _ownerPassword,
-    ), isNotNull);
-    expect((await store.listLocalUsers()).single.role, 'OWNER');
-  });
+      store = await _openStore(databasePath, clock: nextTime);
+      final upgradedOwner = await _readOwnerRow(databasePath);
+      expect(upgradedOwner, originalOwner);
+      expect((await _readUserVersion(databasePath)), 27);
+      expect(await _readHostFixture(databasePath), 'Synthetic Branch');
+      expect(
+        (await store.getLocalWorkspaceInfo())?.ownerUserId,
+        originalOwner['user_id'],
+      );
+      expect(
+        await store.authenticateLocalOwner(
+          username: 'workspace-owner',
+          password: _ownerPassword,
+        ),
+        isNotNull,
+      );
+      expect((await store.listLocalUsers()).single.role, 'OWNER');
+    },
+  );
 
   test('failed v25 migration rolls back before a successful retry', () async {
     await _createOwner(store);
@@ -224,21 +251,22 @@ void main() {
     store = await _openStore(databasePath, clock: nextTime);
     expect(await _readUserVersion(databasePath), 27);
     expect(await _readOwnerRow(databasePath), originalOwner);
-    expect((await store.getLocalWorkspaceInfo())?.ownerUserId,
-        originalOwner['user_id']);
+    expect(
+      (await store.getLocalWorkspaceInfo())?.ownerUserId,
+      originalOwner['user_id'],
+    );
   });
 }
 
 Future<LocalExtensionStore> _openStore(
   String path, {
   DateTime Function()? clock,
-}) =>
-    LocalExtensionStore.open(
-      factory: databaseFactoryFfiNoIsolate,
-      path: path,
-      clock: clock,
-      enforceLocalIdentity: true,
-    );
+}) => LocalExtensionStore.open(
+  factory: databaseFactoryFfiNoIsolate,
+  path: path,
+  clock: clock,
+  enforceLocalIdentity: true,
+);
 
 Future<LocalWorkspaceSession> _createOwner(LocalExtensionStore store) =>
     store.createLocalWorkspace(
@@ -327,9 +355,9 @@ Future<int> _readUserVersion(String path) async {
     options: OpenDatabaseOptions(singleInstance: false),
   );
   try {
-    return (await database.rawQuery('PRAGMA user_version')).single[
-          'user_version'
-        ]!
+    return (await database.rawQuery(
+          'PRAGMA user_version',
+        )).single['user_version']!
         as int;
   } finally {
     await database.close();
