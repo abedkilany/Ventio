@@ -4,10 +4,10 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "VADS-WAVE-01 — S041/S042 delivered (TESTING); S043 source integrated with LOG01 decision pending; verification suspended",
-  "updated_at": "2026-12-03T00:08:52+02:00",
+  "updated_at": "2026-12-03T00:29:36+02:00",
   "active_stage": "055",
-  "active_task": "20/20 مرحلة مسلّمة برمجياً؛ التحقق الأول فشل في الترجمة والتحميل. أصلح Lead الأخطاء المشتركة؛ النسخة المصححة لم تُختبر بعد.",
-  "next_action": "اختبار Core موضعياً ثم تحديد إصلاحات ملفات الاختبار المتبقية؛ لا تشغيل للمدير ولا دمج قبل قرار Lead.",
+  "active_task": "20/20 مرحلة مسلّمة برمجياً؛ Core نجح 130/130؛ التحليل المحلي كشف 94 خطأ في الاختبارات فقط. تم تقسيم الإصلاح بين Lead والمدير.",
+  "next_action": "إطلاق المدير الجديد على فرع مستقل؛ Lead يتولى الإصلاحات الأخرى والتحقق. لا دمج أو اعتماد قبل التحقق.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -9607,25 +9607,25 @@
       "status_label": "بانتظار قرار هندسي لمسار التشخيص",
       "stage": "055",
       "assignment": "VADS-WAVE-01: S037–S045 + S034 + S046–S055 (20)",
-      "current_task": "20/20 مرحلة مسلّمة برمجياً؛ التحقق الأول فشل في الترجمة والتحميل. أصلح Lead الأخطاء المشتركة؛ النسخة المصححة لم تُختبر بعد.",
+      "current_task": "20/20 مرحلة مسلّمة برمجياً؛ Core نجح 130/130؛ التحليل المحلي كشف 94 خطأ في الاختبارات فقط. تم تقسيم الإصلاح بين Lead والمدير.",
       "branch": "worker/vads-wave-01",
       "commit": "3911dea68fca4bfd711da6b215222daad1f3169e",
-      "last_activity": "2026-12-03T00:08:52+02:00",
+      "last_activity": "2026-12-03T00:29:36+02:00",
       "mission_id": "VADS-WAVE-01",
       "report_branch": "reports/vads-wave-01",
-      "report_commit": "a57246964cbe40ef1fda2e1d44a0f949e9c62ed7",
-      "report_observed_at": "2026-12-03T00:08:52+02:00",
-      "report_worker_updated_at": "2026-12-03T00:08:52+02:00",
+      "report_commit": "9e5b2ebccd654833dff340fdd56c4c0d897c65fb",
+      "report_observed_at": "2026-12-03T00:29:36+02:00",
+      "report_worker_updated_at": "2026-12-03T00:29:36+02:00",
       "directive_id": null,
       "directive_ack": "See current report",
-      "report_status": "20/20 مرحلة مسلّمة برمجياً؛ التحقق الأول فشل في الترجمة والتحميل. أصلح Lead الأخطاء المشتركة؛ النسخة المصححة لم تُختبر بعد.",
+      "report_status": "20/20 مرحلة مسلّمة برمجياً؛ Core نجح 130/130؛ التحليل المحلي كشف 94 خطأ في الاختبارات فقط. تم تقسيم الإصلاح بين Lead والمدير.",
       "report_open_issues": "See current stage ledger",
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",
         "directives": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/LEAD_DIRECTIVES.md",
-        "report": "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/WORKER_REPORT.md",
-        "decisions": "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/DECISION_LOG.md",
-        "queue": "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/TASK_QUEUE.md"
+        "report": "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/WORKER_REPORT.md",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/DECISION_LOG.md",
+        "queue": "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/TASK_QUEUE.md"
       },
       "report_resolved_issues": "See current report"
     }
@@ -9666,8 +9666,8 @@
   },
   "owner_view": {
     "version": 1,
-    "as_of": "2026-12-03T00:08:52+02:00",
-    "report_commit": "a57246964cbe40ef1fda2e1d44a0f949e9c62ed7",
+    "as_of": "2026-12-03T00:29:36+02:00",
+    "report_commit": "9e5b2ebccd654833dff340fdd56c4c0d897c65fb",
     "wave_id": "VADS-WAVE-01",
     "stage_ids": [
       "037",
@@ -9715,11 +9715,11 @@
     },
     "goal_ar": "إنجاز النسخة المستقلة من Ventio: منصة لإنشاء التطبيقات وإدارة البيانات والصلاحيات محلياً، عبر استكمال 99 مرحلة وظيفية.",
     "current_stage": "055",
-    "current_summary_ar": "20/20 مرحلة مسلّمة برمجياً؛ التحقق الأول فشل في الترجمة والتحميل. أصلح Lead الأخطاء المشتركة؛ النسخة المصححة لم تُختبر بعد.",
-    "next_step_ar": "اختبار Core موضعياً ثم تحديد إصلاحات ملفات الاختبار المتبقية؛ لا تشغيل للمدير ولا دمج قبل قرار Lead.",
+    "current_summary_ar": "20/20 مرحلة مسلّمة برمجياً؛ Core نجح 130/130؛ التحليل المحلي كشف 94 خطأ في الاختبارات فقط. تم تقسيم الإصلاح بين Lead والمدير.",
+    "next_step_ar": "إطلاق المدير الجديد على فرع مستقل؛ Lead يتولى الإصلاحات الأخرى والتحقق. لا دمج أو اعتماد قبل التحقق.",
     "manager": {
       "status": "HOLD",
-      "task_ar": "المدير السابق متوقف؛ لا إطلاق لمدير جديد قبل اكتمال تشخيص Lead وتحديد الإصلاحات."
+      "task_ar": "المدير السابق متوقف؛ تفويض D-017 لمهمة إصلاح محددة لمدير جديد، لم يُطلق بعد."
     },
     "developers": [
       {
@@ -9752,8 +9752,8 @@
     ],
     "owner_attention": {
       "status": "REQUIRED",
-      "message_ar": "فشل التحقق الأول بسبب الترجمة؛ أصلح Lead العوائق المشتركة. الخطوة المقترحة إعادة اختبار Core فقط على المرشح الجديد.",
-      "requested_at": "2026-12-03T00:08:52+02:00"
+      "message_ar": "إطلاق جلسة المدير الجديدة وإرسال أمر D-017؛ لا تشغيل للاختبارات من المدير.",
+      "requested_at": "2026-12-03T00:29:36+02:00"
     },
     "metrics": {
       "scope": "VADS-WAVE-01",
@@ -9769,10 +9769,10 @@
         "active": 0
       },
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json",
-        "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/TASK_QUEUE.md"
+        "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json",
+        "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/TASK_QUEUE.md"
       ],
-      "counted_at": "2026-12-03T00:08:52+02:00",
+      "counted_at": "2026-12-03T00:29:36+02:00",
       "known_written_cases": 253,
       "inventory_complete": false
     },
@@ -9781,35 +9781,35 @@
         "started_at": null,
         "completed_at": "2026-12-02T05:01:49+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ]
       },
       "038": {
         "started_at": null,
         "completed_at": "2026-12-02T05:01:49+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ]
       },
       "039": {
         "started_at": "2026-12-01T23:47:50+02:00",
         "completed_at": "2026-12-02T00:26:27+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ]
       },
       "040": {
         "started_at": null,
         "completed_at": "2026-12-02T01:34:11+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ]
       },
       "041": {
         "started_at": "2026-12-02T01:19:08+02:00",
         "completed_at": "2026-12-02T03:53:03+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ],
         "elapsed_seconds": 9235
       },
@@ -9818,105 +9818,105 @@
         "completed_at": "2026-12-02T03:58:53+02:00",
         "elapsed_seconds": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ]
       },
       "043": {
         "started_at": "2026-12-02T04:13:31+02:00",
         "completed_at": "2026-12-02T04:55:49+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ]
       },
       "034": {
         "started_at": "2026-12-02T20:47:09+02:00",
         "completed_at": "2026-12-02T23:03:28+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ]
       },
       "044": {
         "started_at": null,
         "completed_at": "2026-12-02T19:18:18+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ]
       },
       "045": {
         "started_at": null,
         "completed_at": "2026-12-02T21:42:30+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ]
       },
       "046": {
         "started_at": "2026-12-02T13:55:00+02:00",
         "completed_at": "2026-12-02T19:23:13+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ]
       },
       "047": {
         "started_at": null,
         "completed_at": "2026-12-02T16:11:04+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ]
       },
       "048": {
         "started_at": null,
         "completed_at": "2026-12-02T16:11:04+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ]
       },
       "049": {
         "started_at": null,
         "completed_at": "2026-12-02T16:11:04+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ]
       },
       "050": {
         "started_at": null,
         "completed_at": "2026-12-02T16:34:14+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ]
       },
       "051": {
         "started_at": "2026-12-02T16:28:15+02:00",
         "completed_at": "2026-12-02T16:56:18+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ]
       },
       "052": {
         "started_at": "2026-12-02T16:36:33+02:00",
         "completed_at": "2026-12-02T16:59:29+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ]
       },
       "053": {
         "started_at": "2026-12-02T17:02:48+02:00",
         "completed_at": "2026-12-02T17:30:17+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ]
       },
       "054": {
         "started_at": "2026-12-02T17:31:43+02:00",
         "completed_at": "2026-12-02T21:23:18+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ]
       },
       "055": {
         "started_at": null,
         "completed_at": "2026-12-02T23:03:28+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json"
         ]
       }
     },
@@ -10422,12 +10422,12 @@
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "a57246964cbe40ef1fda2e1d44a0f949e9c62ed7",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/a57246964cbe40ef1fda2e1d44a0f949e9c62ed7/docs/management/mission/telemetry.json",
+      "report_commit": "9e5b2ebccd654833dff340fdd56c4c0d897c65fb",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/9e5b2ebccd654833dff340fdd56c4c0d897c65fb/docs/management/mission/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-01",
-        "updated_at": "2026-12-03T00:08:52+02:00",
+        "updated_at": "2026-12-03T00:29:36+02:00",
         "candidate": {
           "branch": "worker/vads-wave-01",
           "sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
@@ -10440,7 +10440,7 @@
           "source_inventory": "partial",
           "known_executable_cases": 253,
           "source_inventory_total": null,
-          "case_results": "First gate on prior candidate failed compilation/load. 15 actual passes and 128 aggregate failure entries (127 load/build and one synthetic parser failure); not matched to the 253 named wave cases. No current successor verification or acceptance.",
+          "case_results": "Core targeted gate PASS: 130 harness passes including eight S034; no Native runtime verification on repaired candidate. Owner local analyzer 94 test-only errors, 37 warnings, 184 infos. Parallel source repair authorized, no new stage acceptance.",
           "historical_run_payloads": "unavailable in current WRMP evidence",
           "task_attempts_known": 185
         },
@@ -19450,7 +19450,7 @@
         },
         "result_ledger": {
           "case_results": [],
-          "coverage": "First gate on prior candidate failed compilation/load. 15 actual passes and 128 aggregate failure entries (127 load/build and one synthetic parser failure); not matched to the 253 named wave cases. No current successor verification or acceptance.",
+          "coverage": "Core targeted gate PASS: 130 harness passes including eight S034; no Native runtime verification on repaired candidate. Owner local analyzer 94 test-only errors, 37 warnings, 184 infos. Parallel source repair authorized, no new stage acceptance.",
           "workflow_totals_last_recorded": {
             "success": 7,
             "failed": 1,
@@ -19482,6 +19482,46 @@
             },
             "successor_sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
             "successor_status": "NOT_RUN"
+          },
+          "core_gate": {
+            "run_id": 46982581835,
+            "job_id": 143827480671,
+            "url": "https://github.com/abedkilany/Ventio/actions/runs/46982581835",
+            "tested_sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
+            "tested_tree": "f92f7153fd28e0b7e2f25f15640fbea25dbfe7cc",
+            "status": "PASS",
+            "counts": {
+              "passed": 130,
+              "failed": 0,
+              "skipped": 0
+            },
+            "harnesses": {
+              "core": 91,
+              "wave2": 31,
+              "s034": 8
+            }
+          },
+          "local_analyzer": {
+            "candidate_sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
+            "environment": "Owner Windows; Flutter 3.44.1/Dart 3.12.1",
+            "diagnostic_only": true,
+            "errors": 94,
+            "warnings": 37,
+            "infos": 184,
+            "elapsed_seconds": 136.9,
+            "production_errors": 0,
+            "repair_allocation": {
+              "Lead": {
+                "error": 54,
+                "warning": 15,
+                "info": 118
+              },
+              "Coordinator": {
+                "error": 40,
+                "warning": 22,
+                "info": 66
+              }
+            }
           }
         },
         "dashboard_publication": {
@@ -19969,10 +20009,10 @@
           }
         ],
         "runtime": {
-          "as_of": "2026-12-03T00:08:52+02:00",
+          "as_of": "2026-12-03T00:29:36+02:00",
           "manager": {
             "status": "HOLD",
-            "task_ar": "المدير السابق متوقف؛ لا إطلاق لمدير جديد قبل اكتمال تشخيص Lead وتحديد الإصلاحات."
+            "task_ar": "المدير السابق متوقف؛ تفويض D-017 لمهمة إصلاح محددة لمدير جديد، لم يُطلق بعد."
           },
           "developers": [
             {
@@ -20005,11 +20045,11 @@
           ],
           "owner_attention": {
             "status": "REQUIRED",
-            "message_ar": "فشل التحقق الأول بسبب الترجمة؛ أصلح Lead العوائق المشتركة. الخطوة المقترحة إعادة اختبار Core فقط على المرشح الجديد.",
-            "requested_at": "2026-12-03T00:08:52+02:00"
+            "message_ar": "إطلاق جلسة المدير الجديدة وإرسال أمر D-017؛ لا تشغيل للاختبارات من المدير.",
+            "requested_at": "2026-12-03T00:29:36+02:00"
           },
-          "current_summary_ar": "20/20 مرحلة مسلّمة برمجياً؛ التحقق الأول فشل في الترجمة والتحميل. أصلح Lead الأخطاء المشتركة؛ النسخة المصححة لم تُختبر بعد.",
-          "next_step_ar": "اختبار Core موضعياً ثم تحديد إصلاحات ملفات الاختبار المتبقية؛ لا تشغيل للمدير ولا دمج قبل قرار Lead."
+          "current_summary_ar": "20/20 مرحلة مسلّمة برمجياً؛ Core نجح 130/130؛ التحليل المحلي كشف 94 خطأ في الاختبارات فقط. تم تقسيم الإصلاح بين Lead والمدير.",
+          "next_step_ar": "إطلاق المدير الجديد على فرع مستقل؛ Lead يتولى الإصلاحات الأخرى والتحقق. لا دمج أو اعتماد قبل التحقق."
         },
         "stage_times": {
           "037": {
@@ -20411,13 +20451,13 @@
       },
       "projection": "validated normalized view; immutable raw source linked"
     },
-    "runtime_as_of": "2026-12-03T00:08:52+02:00",
+    "runtime_as_of": "2026-12-03T00:29:36+02:00",
     "runtime_source": "telemetry",
     "runtime_current": true,
     "interruptions": {
       "version": 1,
       "wave_id": "VADS-WAVE-01",
-      "as_of": "2026-12-03T00:08:52+02:00",
+      "as_of": "2026-12-03T00:29:36+02:00",
       "coverage": "PARTIAL",
       "count": 14,
       "open_count": 2,
@@ -20786,17 +20826,17 @@
   },
   "dashboard_sync": {
     "version": 6,
-    "source_report": "a57246964cbe40ef1fda2e1d44a0f949e9c62ed7",
-    "source_at": "2026-12-03T00:08:52+02:00",
-    "telemetry_at": "2026-12-03T00:08:52+02:00",
-    "worker_report_at": "2026-12-03T00:08:52+02:00",
+    "source_report": "9e5b2ebccd654833dff340fdd56c4c0d897c65fb",
+    "source_at": "2026-12-03T00:29:36+02:00",
+    "telemetry_at": "2026-12-03T00:29:36+02:00",
+    "worker_report_at": "2026-12-03T00:29:36+02:00",
     "warnings": [],
     "mode": "automatic",
     "historical_advanced_fields": true,
     "source_hashes": {
-      "telemetry.json": "ebfc5d35aca718a3680c15a2e374067a20a9a58cb9494a7d766b6c014f4eeeee",
-      "TASK_QUEUE.md": "b78816869700ac8e97e692315b4bf3f311178da80a5f88999cf92886ea334c6b",
-      "WORKER_REPORT.md": "6f5e14b55932e04e2b33e461e275279ba1b8bd735bc845fc2b20aeb57c0e0bcb"
+      "telemetry.json": "9c990972ed5e28483e3096fddd9321246d722b962c46139bc4ba0de6ed47f8e5",
+      "TASK_QUEUE.md": "1886e150172df9ce53db4672ae4eca06c28031fad6d3dfd4bd0ede8160a98f41",
+      "WORKER_REPORT.md": "43a4c7a0707823d9f342ee36999f6a33ebe03f8b5eeebd1e04e14df47b66fae2"
     }
   }
 }
