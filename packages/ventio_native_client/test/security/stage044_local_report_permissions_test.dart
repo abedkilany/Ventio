@@ -155,6 +155,19 @@ void main() {
     );
   }
 
+  Future<ExtensionStoreException> reportFailure(String reportId) async {
+    try {
+      await service.runLocalReport(
+        moduleId: _moduleId,
+        reportId: reportId,
+        scope: _scope,
+      );
+    } on ExtensionStoreException catch (failure) {
+      return failure;
+    }
+    throw StateError('Expected report $reportId to be denied.');
+  }
+
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s044_reports_');
     databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
@@ -360,11 +373,11 @@ void main() {
 
     await authenticateMember();
     // A service call that bypasses any navigation still requires both frozen
-    // operation grants before it can distinguish a saved report from a miss.
+    // operation grants before it can read a saved report.
     await expectLater(
       service.runLocalReport(
         moduleId: _moduleId,
-        reportId: 'guessed_report_id',
+        reportId: 'department_totals',
         scope: _scope,
       ),
       throwsA(
@@ -401,6 +414,22 @@ void main() {
           ),
         ),
       );
+    },
+  );
+
+  test(
+    'S044-REPORT01 ext.read without records.read cannot infer report IDs',
+    () async {
+      await authenticateMember();
+
+      final savedReportFailure = await reportFailure('department_totals');
+      final guessedReportFailure = await reportFailure('guessed_report_id');
+
+      expect(savedReportFailure.code, 'LOCAL_PERMISSION_DENIED');
+      expect(guessedReportFailure.code, savedReportFailure.code);
+      expect(guessedReportFailure.message, savedReportFailure.message);
+      expect(savedReportFailure.message, isNot(contains('department_totals')));
+      expect(guessedReportFailure.message, isNot(contains('guessed_report_id')));
     },
   );
 
