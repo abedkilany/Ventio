@@ -514,6 +514,123 @@ void main() {
     expect(updated.revision, created.revision + 1);
   });
 
+  test(
+    'concurrent stale updates yield one winner and one history revision',
+    () async {
+      final created = await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: _recordId,
+        values: {'name': 'Before concurrent edits', 'ownerKey': 'member-a'},
+      );
+      final beforeHistory = await readHistory();
+      final beforeAudit = await audit.readRecent(limit: 10000);
+      final contender = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: databasePath,
+        clock: () => now,
+        singleInstance: false,
+      );
+      try {
+        await contender.authenticateLocalOwner(
+          username: _ownerUsername,
+          password: _ownerPassword,
+        );
+
+        Future<Object> attempt(Future<LocalExtensionRecord> update) async {
+          try {
+            return await update;
+          } on Object catch (error) {
+            return error;
+          }
+        }
+
+        final outcomes = await Future.wait<Object>([
+          attempt(
+            store.updateRecord(
+              moduleId: _moduleId,
+              docTypeName: 'Asset',
+              recordId: _recordId,
+              scope: _scope,
+              expectedRevision: created.revision,
+              values: {
+                'name': 'Concurrent writer A',
+                'ownerKey': 'member-a',
+              },
+            ),
+          ),
+          attempt(
+            contender.updateRecord(
+              moduleId: _moduleId,
+              docTypeName: 'Asset',
+              recordId: _recordId,
+              scope: _scope,
+              expectedRevision: created.revision,
+              values: {
+                'name': 'Concurrent writer B',
+                'ownerKey': 'member-a',
+              },
+            ),
+          ),
+        ]);
+        final winners = outcomes.whereType<LocalExtensionRecord>().toList();
+        final conflicts = outcomes
+            .whereType<ExtensionStoreException>()
+            .toList();
+        expect(winners, hasLength(1));
+        expect(conflicts, hasLength(1));
+        expect(conflicts.single.code, 'REVISION_CONFLICT');
+
+        final current = await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: _recordId,
+          scope: _scope,
+        );
+        expect(current, isNotNull);
+        expect(current!.revision, created.revision + 1);
+        expect(current.values['name'], winners.single.values['name']);
+        expect(
+          current.values['name'],
+          anyOf('Concurrent writer A', 'Concurrent writer B'),
+        );
+
+        final afterHistory = await readHistory();
+        final priorRevisionIds = beforeHistory
+            .map((entry) => entry.revisionId)
+            .toSet();
+        final newHistory = afterHistory
+            .where((entry) => !priorRevisionIds.contains(entry.revisionId))
+            .toList(growable: false);
+        expect(newHistory, hasLength(1));
+        expect(newHistory.single.reason, 'record.update');
+        expect(newHistory.single.currentRevision, current.revision);
+        final afterAudit = await audit.readRecent(limit: 10000);
+        expect(
+          afterAudit
+              .where(
+                (event) =>
+                    event.action == 'record.update' &&
+                    event.targetId == _recordId,
+              )
+              .length,
+          beforeAudit
+                  .where(
+                    (event) =>
+                        event.action == 'record.update' &&
+                        event.targetId == _recordId,
+                  )
+                  .length +
+              1,
+        );
+      } finally {
+        contender.signOutLocalOwner();
+        await contender.close();
+      }
+    },
+  );
+
   test('member history uses live row and field policy with redaction and revocation', () async {
     final created = await store.createRecord(
       moduleId: _moduleId,
