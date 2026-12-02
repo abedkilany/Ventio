@@ -6,7 +6,7 @@ on:
       operation:
         description: Select verification scope
         type: choice
-        options: [preflight, single-test, test-file, test-directory, unit-widget, sqlite-integration, builder-integration, core, analyze, format-check, full-regression]
+        options: [preflight, single-test, test-file, test-directory, unit-widget, sqlite-integration, builder-integration, core, core-s034, analyze, format-check, full-regression]
         default: preflight
       test_path:
         description: Relative Native Client test path

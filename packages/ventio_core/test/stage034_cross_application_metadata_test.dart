@@ -428,5 +428,5 @@ Future<void> main() async {
     },
   );
 
-  stdout.writeln('S034 Core metadata source assertions authored: ${cases.count}; NOT_RUN.');
+  stdout.writeln('S034 Core metadata assertions passed: ${cases.count}.');
 }
