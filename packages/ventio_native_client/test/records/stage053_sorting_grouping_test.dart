@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common/sqlite_api.dart';
-import 'package:sqflite_common/sqflite_ffi.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
@@ -157,8 +157,7 @@ Future<void> _seedInScopeRows(
   LocalStoreTransactionCoordinator transactions, {
   required int count,
   required String prefix,
-}) => transactions.withDatabaseExecutor((executor) async {
-  await executor.transaction((transaction) async {
+}) => transactions.runRetryingWrite((transaction) async {
     final batch = transaction.batch();
     for (var index = 0; index < count; index++) {
       final id = '$prefix-${index.toString().padLeft(5, '0')}';
@@ -181,7 +180,6 @@ Future<void> _seedInScopeRows(
       });
     }
     await batch.commit(noResult: true);
-  });
 });
 
 void main() {
@@ -377,14 +375,14 @@ void main() {
         effect: 'ALLOW',
       );
     }
-    await policyOwnerIdentity.signOutLocalOwner();
+    policyOwnerIdentity.signOutLocalOwner();
     await transactions.close();
 
     service = LocalApplicationService(store);
   });
 
   tearDown(() async {
-    await store.signOutLocalOwner();
+    store.signOutLocalOwner();
     await store.close();
     await temporary.delete(recursive: true);
   });

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show SemanticsFlag, SemanticsAction;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -178,7 +179,7 @@ void main() {
       operation: 'read',
       effect: 'DENY',
     );
-    await ownerIdentity.signOutLocalOwner();
+    ownerIdentity.signOutLocalOwner();
     await policyTransactions.close();
 
     await store.internalAuthenticateLocalUser(
@@ -231,7 +232,7 @@ void main() {
         effect: effect,
       );
     }
-    await ownerIdentity.signOutLocalOwner();
+    ownerIdentity.signOutLocalOwner();
     await policyTransactions.close();
     await store.internalAuthenticateLocalUser(
       username: 's049-list-member',
@@ -291,7 +292,7 @@ void main() {
 
   tearDown(() async {
     if (storeOpen) {
-      await store.signOutLocalOwner();
+      store.signOutLocalOwner();
       await store.close();
       storeOpen = false;
     }
@@ -324,7 +325,12 @@ void main() {
   }
 
   List<String> dropdownFieldLabels(WidgetTester tester, Finder dropdown) {
-    final widget = tester.widget<DropdownButtonFormField<String?>>(dropdown);
+    final widget = tester.widget<DropdownButton<String?>>(
+      find.descendant(
+        of: dropdown,
+        matching: find.byType(DropdownButton<String?>),
+      ),
+    );
     return (widget.items ?? const <DropdownMenuItem<String?>>[])
         .where((item) => item.value != null)
         .map((item) => item.child)
@@ -518,7 +524,7 @@ void main() {
     );
     expect(previousData.hasFlag(SemanticsFlag.isEnabled), isFalse);
     expect(nextData.hasFlag(SemanticsFlag.isEnabled), isTrue);
-    expect(nextData.hasAction(SemanticsAction.tap), isTrue);
+    expect(nextData.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
 
     final firstPage = await pagePosition(tester);
     await pressFocusedButton(tester, next, LogicalKeyboardKey.enter);

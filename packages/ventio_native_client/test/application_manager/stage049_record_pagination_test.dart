@@ -1,9 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
@@ -79,7 +77,6 @@ void main() {
   late Directory temporary;
   late String databasePath;
   late LocalExtensionStore store;
-  late String memberRoleId;
   late LocalIdentityRepository policyOwnerIdentity;
   late LocalStoreTransactionCoordinator policyTransactions;
 
@@ -115,7 +112,6 @@ void main() {
       password: _memberPassword,
     );
     final role = await store.createLocalRole(name: 'S049 Record Reader');
-    memberRoleId = role.roleId;
     await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
     await store.setLocalRolePermission(
       roleId: role.roleId,
@@ -185,7 +181,7 @@ void main() {
       operation: 'read',
       effect: 'ALLOW',
     );
-    await policyOwnerIdentity.signOutLocalOwner();
+    policyOwnerIdentity.signOutLocalOwner();
     await policyTransactions.close();
 
     await store.internalAuthenticateLocalUser(
@@ -195,7 +191,7 @@ void main() {
   });
 
   tearDown(() async {
-    await store.signOutLocalOwner();
+    store.signOutLocalOwner();
     await store.close();
     await temporary.delete(recursive: true);
   });

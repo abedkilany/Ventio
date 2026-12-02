@@ -2,9 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
@@ -335,14 +333,14 @@ void main() {
       operation: 'read',
       effect: 'ALLOW',
     );
-    await policyOwnerIdentity.signOutLocalOwner();
+    policyOwnerIdentity.signOutLocalOwner();
     await transactions.close();
 
     service = LocalApplicationService(store);
   });
 
   tearDown(() async {
-    await store.signOutLocalOwner();
+    store.signOutLocalOwner();
     await store.close();
     await temporary.delete(recursive: true);
   });
@@ -496,7 +494,7 @@ void main() {
   });
 
   test('S052-FIELD-01 and S052-ROW-01 deny before filter or search evaluation', () async {
-    await store.signOutLocalOwner();
+    store.signOutLocalOwner();
     await store.internalAuthenticateLocalUser(
       username: 's052-record-member',
       password: _memberPassword,

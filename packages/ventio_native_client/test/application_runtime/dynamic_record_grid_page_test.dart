@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show SemanticsFlag;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -115,7 +116,6 @@ void main() {
   late String databasePath;
   late LocalExtensionStore store;
   late Map<String, dynamic> definitionJson;
-  late String memberRoleId;
 
   Future<void> openStore({bool authenticateOwner = true}) async {
     store = await LocalExtensionStore.open(
@@ -160,7 +160,6 @@ void main() {
       password: _memberPassword,
     );
     final role = await store.createLocalRole(name: 'S050 Grid Reader');
-    memberRoleId = role.roleId;
     await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
     await store.setLocalRolePermission(
       roleId: role.roleId,
@@ -200,6 +199,7 @@ void main() {
     final ownerIdentity = LocalIdentityRepository(
       transactions: transactions,
       enforceIdentity: true,
+      clock: () => DateTime.utc(2026, 12, 2, 10),
     );
     await ownerIdentity.authenticateLocalOwner(
       username: _ownerUsername,
@@ -247,7 +247,7 @@ void main() {
       operation: 'update',
       effect: 'DENY',
     );
-    await ownerIdentity.signOutLocalOwner();
+    ownerIdentity.signOutLocalOwner();
     await transactions.close();
   }
 
@@ -292,7 +292,7 @@ void main() {
   });
 
   tearDown(() async {
-    await store.signOutLocalOwner();
+    store.signOutLocalOwner();
     await store.close();
     await temporary.delete(recursive: true);
   });
@@ -568,7 +568,7 @@ void main() {
       isFalse,
     );
     await tester.pumpWidget(const SizedBox.shrink());
-    await store.signOutLocalOwner();
+    store.signOutLocalOwner();
     await store.authenticateLocalOwner(
       username: _ownerUsername,
       password: _ownerPassword,
