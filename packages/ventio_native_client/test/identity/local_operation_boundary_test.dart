@@ -10,6 +10,7 @@ import 'package:ventio_native_client/src/applications/application_lifecycle_repo
 import 'package:ventio_native_client/src/applications/local_extension.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
+import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 import 'package:ventio_native_client/src/records/local_numbering_repository.dart';
 import 'package:ventio_native_client/src/records/local_record_deletion_repository.dart';
 import 'package:ventio_native_client/src/records/local_record_repository.dart';
@@ -33,6 +34,15 @@ Map<String, dynamic> _docType() => {
   'label': 'Asset',
   'labelKey': 'extension.com_example_s041_operations.asset.name',
   'operations': ['read', 'create', 'update', 'delete'],
+  'relationships': [
+    {
+      'id': 'relatedAssets',
+      'name': 'Related assets',
+      'targetDocType': 'Asset',
+      'cardinality': 'manyToMany',
+      'onDelete': 'restrict',
+    },
+  ],
   'permissions': {
     'read': 'extension.com_example_s041_operations.asset.read',
     'create': 'extension.com_example_s041_operations.asset.create',
@@ -68,6 +78,7 @@ void main() {
   late LocalRecordRepository records;
   late LocalRecordDeletionRepository recordDeletion;
   late ExtensionBundle operationBundle;
+  late Map<String, dynamic> operationPackage;
   late LocalNumberingRepository numbering;
   late LocalRelationshipRepository relationships;
   late LocalRoleSummary operatorRole;
@@ -142,7 +153,15 @@ void main() {
       scope: _scope,
       values: const {'name': 'Original'},
     );
+    await setup.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'record-two',
+      scope: _scope,
+      values: const {'name': 'Related target'},
+    );
     operationBundle = await setup.exportBundle(_moduleId);
+    operationPackage = await setup.exportLocalPackage(_moduleId);
     final member = await setup.createLocalUser(
       username: 'operation-member',
       displayName: 'Operation Member',
@@ -683,6 +702,202 @@ void main() {
         ),
         everyElement(containsPair('row_count', 0)),
       );
+
+      await allow('platform.records.read');
+      expect(
+        await relationships.listLocalRelationships(
+          moduleId: _moduleId,
+          sourceDocType: 'Asset',
+        ),
+        hasLength(1),
+      );
+      await allow('platform.records.update');
+      await relationships.addRelationshipLink(
+        moduleId: _moduleId,
+        sourceDocType: 'Asset',
+        relationshipId: 'relatedAssets',
+        sourceRecordId: 'record-one',
+        targetRecordId: 'record-two',
+        scope: _scope,
+      );
+      expect(
+        await database.rawQuery(
+          'SELECT COUNT(*) AS row_count FROM local_relationship_links',
+        ),
+        everyElement(containsPair('row_count', 1)),
+      );
+      expect(
+        await relationships.getRelationshipTargets(
+          moduleId: _moduleId,
+          sourceDocType: 'Asset',
+          relationshipId: 'relatedAssets',
+          sourceRecordId: 'record-one',
+          scope: _scope,
+        ),
+        hasLength(1),
+      );
+      await relationships.removeRelationshipLink(
+        moduleId: _moduleId,
+        sourceDocType: 'Asset',
+        relationshipId: 'relatedAssets',
+        sourceRecordId: 'record-one',
+        targetRecordId: 'record-two',
+        scope: _scope,
+      );
+      expect(
+        await database.rawQuery(
+          'SELECT COUNT(*) AS row_count FROM local_relationship_links',
+        ),
+        everyElement(containsPair('row_count', 0)),
+      );
+
+      await allow('platform.extensions.read');
+      expect(
+        await numbering.previewDocumentNumber(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+        ),
+        isNull,
+      );
+      await numbering.resetDocumentNumberSequence(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+      );
+      expect(
+        await database.rawQuery(
+          'SELECT COUNT(*) AS row_count FROM local_numbering_counters',
+        ),
+        everyElement(containsPair('row_count', 0)),
+      );
+    },
+  );
+
+  test(
+    'application service write boundaries deny anonymous actor without mutation',
+    () async {
+      final securedStore = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: databasePath,
+        singleInstance: false,
+        enforceLocalIdentity: true,
+      );
+      final service = LocalApplicationService(
+        securedStore,
+        databaseFactory: databaseFactoryFfiNoIsolate,
+        supportDirectory: temporary,
+      );
+      final archiveParent = Directory(
+        '${temporary.path}${Platform.pathSeparator}purge-archives',
+      );
+      await archiveParent.create();
+      final extensionBefore = await database.query(
+        localExtensionsTableName,
+        columns: const [
+          'display_name',
+          'version',
+          'reports_json',
+          'print_formats_json',
+          'state',
+          'installation_state',
+        ],
+        where: 'module_id = ?',
+        whereArgs: [_moduleId],
+        limit: 1,
+      );
+      final versionCountBefore = await database.rawQuery(
+        'SELECT COUNT(*) AS row_count FROM local_extension_versions',
+      );
+      final customizationCountBefore = await database.rawQuery(
+        'SELECT COUNT(*) AS row_count FROM local_extension_customizations',
+      );
+      final recordsBefore = await recordCount();
+
+      Future<void> expectAuthenticationRequired(
+        Future<void> Function() action,
+      ) async {
+        await expectLater(
+          action(),
+          throwsA(isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_AUTH_REQUIRED',
+          )),
+        );
+      }
+
+      try {
+        await expectAuthenticationRequired(() => service.remove(_moduleId));
+        await expectAuthenticationRequired(
+          () => service.installLocalPackage(operationPackage),
+        );
+        await expectAuthenticationRequired(
+          () => service.releaseExtensionVersion(_moduleId).then((_) {}),
+        );
+        await expectAuthenticationRequired(
+          () => service.importCustomization(const {}).then((_) {}),
+        );
+        await expectAuthenticationRequired(
+          () => service.setCustomizationEnabled(
+            moduleId: _moduleId,
+            customizationId: 'not-installed',
+            enabled: false,
+          ),
+        );
+        await expectAuthenticationRequired(
+          () => service.saveReportDefinition(
+            moduleId: _moduleId,
+            metadata: const {},
+          ),
+        );
+        await expectAuthenticationRequired(
+          () => service.savePrintFormatDefinition(
+            moduleId: _moduleId,
+            metadata: const {},
+          ),
+        );
+        await expectAuthenticationRequired(() async {
+          await service.purgeExtensionRecords(
+            moduleId: _moduleId,
+            archiveParent: archiveParent,
+            confirmed: true,
+          );
+        });
+
+        expect(
+          await database.query(
+            localExtensionsTableName,
+            columns: const [
+              'display_name',
+              'version',
+              'reports_json',
+              'print_formats_json',
+              'state',
+              'installation_state',
+            ],
+            where: 'module_id = ?',
+            whereArgs: [_moduleId],
+            limit: 1,
+          ),
+          extensionBefore,
+        );
+        expect(
+          await database.rawQuery(
+            'SELECT COUNT(*) AS row_count FROM local_extension_versions',
+          ),
+          versionCountBefore,
+        );
+        expect(
+          await database.rawQuery(
+            'SELECT COUNT(*) AS row_count FROM local_extension_customizations',
+          ),
+          customizationCountBefore,
+        );
+        expect(await recordCount(), recordsBefore);
+        expect(await archiveParent.list().toList(), isEmpty);
+      } finally {
+        await securedStore.close();
+      }
     },
   );
 
