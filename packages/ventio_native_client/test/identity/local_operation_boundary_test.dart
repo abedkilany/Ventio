@@ -1,0 +1,534 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common/sqlite_api.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:ventio_core/ventio_core.dart';
+import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/applications/application_catalog_repository.dart';
+import 'package:ventio_native_client/src/applications/application_lifecycle_repository.dart';
+import 'package:ventio_native_client/src/applications/local_extension.dart';
+import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
+import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
+import 'package:ventio_native_client/src/records/local_numbering_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_deletion_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_repository.dart';
+import 'package:ventio_native_client/src/records/local_relationship_repository.dart';
+import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
+
+const _moduleId = 'com.example.s041_operations';
+const _ownerPassword = 'S041-Local-Owner-Password-2026!';
+const _memberPassword = 'S041-Local-Member-Password-2026!';
+const _scope = RecordScope(
+  organizationId: 'org-one',
+  companyId: 'company-one',
+  branchId: 'branch-one',
+);
+
+Map<String, dynamic> _docType() => {
+  'name': 'Asset',
+  'moduleId': _moduleId,
+  'schemaVersion': 1,
+  'kind': 'operational',
+  'label': 'Asset',
+  'labelKey': 'extension.com_example_s041_operations.asset.name',
+  'operations': ['read', 'create', 'update', 'delete'],
+  'permissions': {
+    'read': 'extension.com_example_s041_operations.asset.read',
+    'create': 'extension.com_example_s041_operations.asset.create',
+    'update': 'extension.com_example_s041_operations.asset.update',
+    'delete': 'extension.com_example_s041_operations.asset.delete',
+  },
+  'fields': [
+    {
+      'name': 'name',
+      'type': 'text',
+      'required': true,
+      'maxLength': 120,
+      'label': 'Name',
+      'labelKey': 'extension.com_example_s041_operations.asset.field.name',
+    },
+  ],
+  'ui': {
+    'listColumns': ['name'],
+    'formFields': ['name'],
+    'detailFields': ['name'],
+  },
+};
+
+void main() {
+  late Directory temporary;
+  late String databasePath;
+  late Database database;
+  late LocalStoreTransactionCoordinator transactions;
+  late LocalIdentityRepository ownerIdentity;
+  late LocalIdentityRepository memberIdentity;
+  late LocalApplicationCatalogRepository catalog;
+  late LocalApplicationLifecycleRepository lifecycle;
+  late LocalRecordRepository records;
+  late LocalRecordDeletionRepository recordDeletion;
+  late LocalRelationshipRepository relationships;
+  late LocalRoleSummary operatorRole;
+  late LocalRoleSummary denyRole;
+
+  final clock = () => DateTime.utc(2026, 12, 1, 12);
+
+  Future<void> allow(String key) => ownerIdentity.setLocalRolePermission(
+    roleId: operatorRole.roleId,
+    permission: key,
+    effect: LocalPermissionEffect.allow,
+  ).then((_) {});
+
+  Future<void> deny(String key) => ownerIdentity.setLocalRolePermission(
+    roleId: denyRole.roleId,
+    permission: key,
+    effect: LocalPermissionEffect.deny,
+  ).then((_) {});
+
+  Future<void> remove(String roleId, String key) => ownerIdentity
+      .removeLocalRolePermission(roleId: roleId, permission: key)
+      .then((_) {});
+
+  Future<int> recordCount() async => (await database.rawQuery(
+    'SELECT COUNT(*) AS row_count FROM local_extension_records WHERE module_id = ?',
+    [_moduleId],
+  )).single['row_count']! as int;
+
+  Future<int> recordDeletedFlag() async => (await database.query(
+    'local_extension_records',
+    columns: const ['is_deleted'],
+    where: 'record_id = ? AND module_id = ?',
+    whereArgs: ['record-one', _moduleId],
+    limit: 1,
+  )).single['is_deleted']! as int;
+
+  Future<String> extensionState() async => (await database.query(
+    localExtensionsTableName,
+    columns: const ['state'],
+    where: 'module_id = ?',
+    whereArgs: [_moduleId],
+    limit: 1,
+  )).single['state']! as String;
+
+  setUpAll(sqfliteFfiInit);
+
+  setUp(() async {
+    temporary = await Directory.systemTemp.createTemp('ventio_s041_ops_');
+    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    final setup = await LocalExtensionStore.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: databasePath,
+      enforceLocalIdentity: false,
+    );
+    await setup.createLocalWorkspace(
+      workspaceName: 'S041 Operation Workspace',
+      ownerDisplayName: 'Workspace Owner',
+      username: 'workspace-owner',
+      password: _ownerPassword,
+    );
+    await setup.createExtension(
+      moduleId: _moduleId,
+      displayName: 'Operation Fixture',
+      description: 'A local service boundary fixture.',
+    );
+    await setup.saveDocType(_docType());
+    await setup.activate(_moduleId);
+    await setup.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'record-one',
+      scope: _scope,
+      values: const {'name': 'Original'},
+    );
+    final member = await setup.createLocalUser(
+      username: 'operation-member',
+      displayName: 'Operation Member',
+      password: _memberPassword,
+    );
+    operatorRole = await setup.createLocalRole(name: 'S041 Operator');
+    denyRole = await setup.createLocalRole(name: 'S041 Denials');
+    await setup.assignLocalRole(
+      userId: member.userId,
+      roleId: operatorRole.roleId,
+    );
+    await setup.assignLocalRole(userId: member.userId, roleId: denyRole.roleId);
+    await setup.close();
+
+    database = await databaseFactoryFfiNoIsolate.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    transactions = LocalStoreTransactionCoordinator(database, databasePath);
+    ownerIdentity = LocalIdentityRepository(
+      transactions: transactions,
+      enforceIdentity: true,
+      clock: clock,
+    );
+    memberIdentity = LocalIdentityRepository(
+      transactions: transactions,
+      enforceIdentity: true,
+      clock: clock,
+    );
+    await ownerIdentity.authenticateLocalOwner(
+      username: 'workspace-owner',
+      password: _ownerPassword,
+    );
+    await memberIdentity.authenticateLocalUser(
+      username: 'operation-member',
+      password: _memberPassword,
+    );
+
+    final schema = LocalSchemaRepository(
+      transactions: transactions,
+      identity: memberIdentity,
+    );
+    final numbering = LocalNumberingRepository(
+      transactions: transactions,
+      identity: memberIdentity,
+      schema: schema,
+      clock: clock,
+    );
+    records = LocalRecordRepository(
+      transactions: transactions,
+      identity: memberIdentity,
+      identityIds: memberIdentity,
+      schema: schema,
+      enforceLocalIdentity: true,
+      numbering: numbering,
+      clock: clock,
+    );
+    relationships = LocalRelationshipRepository(
+      transactions: transactions,
+      identity: memberIdentity,
+      schema: schema,
+      records: records,
+      clock: clock,
+    );
+    recordDeletion = LocalRecordDeletionRepository(
+      transactions: transactions,
+      identity: memberIdentity,
+      schema: schema,
+      relationships: relationships,
+      numbering: numbering,
+      clock: clock,
+    );
+    catalog = LocalApplicationCatalogRepository(
+      transactions: transactions,
+      identity: memberIdentity,
+      clock: clock,
+    );
+    lifecycle = LocalApplicationLifecycleRepository(
+      transactions: transactions,
+      identity: memberIdentity,
+      catalog: catalog,
+      records: records,
+      identityIds: memberIdentity,
+      relationships: relationships,
+      schema: schema,
+      platformApiVersion: currentPlatformApiVersion,
+      numbering: numbering,
+      clock: clock,
+    );
+  });
+
+  tearDown(() async {
+    ownerIdentity.signOutLocalOwner();
+    memberIdentity.signOutLocalOwner();
+    await transactions.close();
+    await temporary.delete(recursive: true);
+  });
+
+  test('CRUD service boundaries deny missing grants before side effects', () async {
+    final initialCount = await recordCount();
+    await expectLater(
+      records.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'record-one',
+        scope: _scope,
+      ),
+      throwsA(isA<ExtensionStoreException>().having(
+        (error) => error.code,
+        'code',
+        'LOCAL_PERMISSION_DENIED',
+      )),
+    );
+    await expectLater(
+      records.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'record-denied',
+        scope: _scope,
+        values: const {'name': 'Must not appear'},
+      ),
+      throwsA(isA<ExtensionStoreException>().having(
+        (error) => error.code,
+        'code',
+        'LOCAL_PERMISSION_DENIED',
+      )),
+    );
+    await expectLater(
+      records.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'record-one',
+        scope: _scope,
+        expectedRevision: 1,
+        values: const {'name': 'Must not replace'},
+      ),
+      throwsA(isA<ExtensionStoreException>().having(
+        (error) => error.code,
+        'code',
+        'LOCAL_PERMISSION_DENIED',
+      )),
+    );
+    expect(await recordCount(), initialCount);
+    final unchanged = await database.query(
+      'local_extension_records',
+      columns: const ['data_json', 'revision'],
+      where: 'record_id = ?',
+      whereArgs: ['record-one'],
+      limit: 1,
+    );
+    expect(unchanged.single['revision'], 1);
+    expect(unchanged.single['data_json'], contains('Original'));
+
+    await allow('platform.records.read');
+    final readable = await records.getRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'record-one',
+      scope: _scope,
+    );
+    expect(readable?.values['name'], 'Original');
+
+    await allow('platform.records.create');
+    await records.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'record-two',
+      scope: _scope,
+      values: const {'name': 'Created by grant'},
+    );
+    expect(await recordCount(), initialCount + 1);
+
+    await allow('platform.records.update');
+    final updated = await records.updateRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'record-one',
+      scope: _scope,
+      expectedRevision: 1,
+      values: const {'name': 'Updated by grant'},
+    );
+    expect(updated.values['name'], 'Updated by grant');
+
+    await deny('platform.records.read');
+    await expectLater(
+      records.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'record-one',
+        scope: _scope,
+      ),
+      throwsA(isA<ExtensionStoreException>().having(
+        (error) => error.code,
+        'code',
+        'LOCAL_PERMISSION_DENIED',
+      )),
+    );
+    await remove(denyRole.roleId, 'platform.records.read');
+    await remove(operatorRole.roleId, 'platform.records.read');
+    await expectLater(
+      records.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'record-one',
+        scope: _scope,
+      ),
+      throwsA(isA<ExtensionStoreException>()),
+    );
+  });
+
+  test('catalog and lifecycle entry points enforce extensions keys directly', () async {
+    await expectLater(
+      catalog.listExtensions(),
+      throwsA(isA<ExtensionStoreException>().having(
+        (error) => error.code,
+        'code',
+        'LOCAL_PERMISSION_DENIED',
+      )),
+    );
+    await expectLater(
+      catalog.createExtension(
+        moduleId: 'com.example.denied_package',
+        displayName: 'Denied package',
+        description: 'Must not persist without manage.',
+      ),
+      throwsA(isA<ExtensionStoreException>().having(
+        (error) => error.code,
+        'code',
+        'LOCAL_PERMISSION_DENIED',
+      )),
+    );
+    expect(
+      await database.query(
+        localExtensionsTableName,
+        where: 'module_id = ?',
+        whereArgs: ['com.example.denied_package'],
+      ),
+      isEmpty,
+    );
+    await expectLater(
+      lifecycle.disable(_moduleId),
+      throwsA(isA<ExtensionStoreException>().having(
+        (error) => error.code,
+        'code',
+        'LOCAL_PERMISSION_DENIED',
+      )),
+    );
+    expect(await extensionState(), ExtensionState.active.databaseValue);
+
+    await allow('platform.extensions.read');
+    expect((await catalog.listExtensions()).single.moduleId, _moduleId);
+    await allow('platform.extensions.manage');
+    await catalog.createExtension(
+      moduleId: 'com.example.granted_package',
+      displayName: 'Granted package',
+      description: 'Created through the local catalog service.',
+    );
+    expect(
+      await database.query(
+        localExtensionsTableName,
+        where: 'module_id = ?',
+        whereArgs: ['com.example.granted_package'],
+      ),
+      hasLength(1),
+    );
+
+    await lifecycle.disable(_moduleId);
+    expect(await extensionState(), ExtensionState.disabled.databaseValue);
+    await remove(operatorRole.roleId, 'platform.extensions.manage');
+    await expectLater(
+      lifecycle.activate(_moduleId),
+      throwsA(isA<ExtensionStoreException>().having(
+        (error) => error.code,
+        'code',
+        'LOCAL_PERMISSION_DENIED',
+      )),
+    );
+    expect(await extensionState(), ExtensionState.disabled.databaseValue);
+    await allow('platform.extensions.manage');
+    await lifecycle.activate(_moduleId);
+    expect(await extensionState(), ExtensionState.active.databaseValue);
+  });
+
+  test('records delete direct store call denies anonymous actor without mutation', () async {
+    final securedStore = await LocalExtensionStore.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: databasePath,
+      singleInstance: false,
+      enforceLocalIdentity: true,
+    );
+    try {
+      await expectLater(
+        securedStore.deleteLocalRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'record-one',
+          scope: _scope,
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_AUTH_REQUIRED',
+        )),
+      );
+      expect(await recordDeletedFlag(), 0);
+    } finally {
+      await securedStore.close();
+    }
+
+    final ownerStore = await LocalExtensionStore.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: databasePath,
+      singleInstance: false,
+      enforceLocalIdentity: true,
+    );
+    try {
+      await ownerStore.authenticateLocalOwner(
+        username: 'workspace-owner',
+        password: _ownerPassword,
+      );
+      await ownerStore.deleteLocalRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'record-one',
+        scope: _scope,
+      );
+      expect(await recordDeletedFlag(), 1);
+    } finally {
+      await ownerStore.close();
+    }
+  });
+
+  test('member delete boundary denies missing and explicit DENY grants atomically', () async {
+    final original = await database.query(
+      'local_extension_records',
+      columns: const ['data_json', 'revision', 'updated_at_utc'],
+      where: 'record_id = ? AND module_id = ?',
+      whereArgs: ['record-one', _moduleId],
+      limit: 1,
+    );
+    await expectLater(
+      recordDeletion.deleteLocalRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'record-one',
+        scope: _scope,
+      ),
+      throwsA(isA<ExtensionStoreException>().having(
+        (error) => error.code,
+        'code',
+        'LOCAL_PERMISSION_DENIED',
+      )),
+    );
+    expect(await recordDeletedFlag(), 0);
+
+    await allow('platform.records.delete');
+    await deny('platform.records.delete');
+    await expectLater(
+      recordDeletion.deleteLocalRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'record-one',
+        scope: _scope,
+      ),
+      throwsA(isA<ExtensionStoreException>().having(
+        (error) => error.code,
+        'code',
+        'LOCAL_PERMISSION_DENIED',
+      )),
+    );
+    expect(await recordDeletedFlag(), 0);
+    final unchanged = await database.query(
+      'local_extension_records',
+      columns: const ['data_json', 'revision', 'updated_at_utc'],
+      where: 'record_id = ? AND module_id = ?',
+      whereArgs: ['record-one', _moduleId],
+      limit: 1,
+    );
+    expect(unchanged.single['data_json'], original.single['data_json']);
+    expect(unchanged.single['updated_at_utc'], original.single['updated_at_utc']);
+    expect(unchanged.single['revision'], 1);
+
+    await remove(denyRole.roleId, 'platform.records.delete');
+    await recordDeletion.deleteLocalRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'record-one',
+      scope: _scope,
+    );
+    expect(await recordDeletedFlag(), 1);
+  });
+}
