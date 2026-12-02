@@ -3,14 +3,12 @@ import 'dart:io';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/applications/local_application_navigation_catalog.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
-import 'package:ventio_native_client/src/local_data/local_store_contracts.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 import 'package:ventio_native_client/src/platform/audit/local_audit_trail_service.dart';
 import 'package:ventio_native_client/src/platform/records/local_record_revision_history_service.dart';
@@ -82,35 +80,35 @@ Map<String, dynamic> _sourceDocType({
 }) {
   final namespace = moduleId.replaceAll('.', '_');
   return {
-  'name': 'Invoice',
-  'moduleId': moduleId,
-  'schemaVersion': 1,
-  'kind': 'operational',
-  'label': 'Invoice',
-  'labelKey': 'extension.$namespace.invoice.label',
-  'operations': ['read', 'create', 'update', 'delete'],
-  'permissions': {
-    'read': 'extension.$namespace.invoice.read',
-    'create': 'extension.$namespace.invoice.create',
-    'update': 'extension.$namespace.invoice.update',
-    'delete': 'extension.$namespace.invoice.delete',
-  },
-  'fields': [
-    {
-      'name': 'asset_ref',
-      'type': 'reference',
-      'referenceTo': targetDocType,
-      'referenceModuleId': _targetModule,
-      'required': false,
-      'label': 'Asset',
-      'labelKey': 'extension.$namespace.invoice.asset',
+    'name': 'Invoice',
+    'moduleId': moduleId,
+    'schemaVersion': 1,
+    'kind': 'operational',
+    'label': 'Invoice',
+    'labelKey': 'extension.$namespace.invoice.label',
+    'operations': ['read', 'create', 'update', 'delete'],
+    'permissions': {
+      'read': 'extension.$namespace.invoice.read',
+      'create': 'extension.$namespace.invoice.create',
+      'update': 'extension.$namespace.invoice.update',
+      'delete': 'extension.$namespace.invoice.delete',
     },
-  ],
-  'ui': {
-    'listColumns': ['asset_ref'],
-    'formFields': ['asset_ref'],
-    'detailFields': ['asset_ref'],
-  },
+    'fields': [
+      {
+        'name': 'asset_ref',
+        'type': 'reference',
+        'referenceTo': targetDocType,
+        'referenceModuleId': _targetModule,
+        'required': false,
+        'label': 'Asset',
+        'labelKey': 'extension.$namespace.invoice.asset',
+      },
+    ],
+    'ui': {
+      'listColumns': ['asset_ref'],
+      'formFields': ['asset_ref'],
+      'detailFields': ['asset_ref'],
+    },
   };
 }
 
@@ -154,7 +152,9 @@ void main() {
           scope: scope,
         );
     if (context == null) {
-      throw StateError('The fixture route was not an active navigation target.');
+      throw StateError(
+        'The fixture route was not an active navigation target.',
+      );
     }
     return LocalApplicationService.forTrustedLocalPageRoute(
       targetStore,
@@ -162,11 +162,10 @@ void main() {
     );
   }
 
-  Future<(
-    LocalExtensionStore,
-    LocalApplicationService,
-    Future<void> Function(),
-  )> openMemberRoute({
+  Future<
+    (LocalExtensionStore, LocalApplicationService, Future<void> Function())
+  >
+  openMemberRoute({
     required String updateEffect,
     String readPermissionEffect = 'allow',
     String rowReadEffect = 'ALLOW',
@@ -287,11 +286,11 @@ void main() {
     }
 
     final route = await trustedRouteService(
-        memberStore,
-        moduleId: _sourceModule,
-        docTypeName: 'Invoice',
-        scope: _scope,
-      );
+      memberStore,
+      moduleId: _sourceModule,
+      docTypeName: 'Invoice',
+      scope: _scope,
+    );
     if (readPermissionEffect == 'deny') await revokeReadPermission();
     return (memberStore, route, revokeReadPermission);
   }
@@ -358,9 +357,9 @@ void main() {
         values: const {'asset_ref': 'opaque-target-01'},
       );
       expect(invoice.values['asset_ref'], 'opaque-target-01');
-      final auditBeforeLookup = await LocalAuditTrailService(store).readRecent(
-        limit: 100,
-      );
+      final auditBeforeLookup = await LocalAuditTrailService(
+        store,
+      ).readRecent(limit: 100);
       final result = await sourceRoute.invokeSharedOperation(
         targetModuleId: _targetModule,
         targetDocTypeName: 'Asset',
@@ -462,12 +461,13 @@ void main() {
         ),
         hasLength(1),
       );
-      final history = await LocalRecordRevisionHistoryService(store).readHistory(
-        moduleId: _targetModule,
-        docTypeName: 'Asset',
-        recordId: 'opaque-target-01',
-        limit: 100,
-      );
+      final history = await LocalRecordRevisionHistoryService(store)
+          .readHistory(
+            moduleId: _targetModule,
+            docTypeName: 'Asset',
+            recordId: 'opaque-target-01',
+            limit: 100,
+          );
       expect(history, hasLength(2));
 
       await expectLater(
@@ -514,7 +514,11 @@ void main() {
         action,
         throwsA(
           isA<ExtensionStoreException>()
-              .having((error) => error.code, 'code', 'SHARED_OPERATION_UNAVAILABLE')
+              .having(
+                (error) => error.code,
+                'code',
+                'SHARED_OPERATION_UNAVAILABLE',
+              )
               .having(
                 (error) => error.message,
                 'message',
@@ -602,7 +606,10 @@ void main() {
           recordId: 'opaque-target-01',
         );
         expect(projected.values, {'name': 'Original name'});
-        expect(projected.values.values, isNot(contains('target-secret-sentinel')));
+        expect(
+          projected.values.values,
+          isNot(contains('target-secret-sentinel')),
+        );
         await expectLater(
           memberRoute.invokeSharedOperation(
             targetModuleId: _targetModule,
@@ -706,7 +713,10 @@ void main() {
         recordId: 'opaque-target-01',
       );
       expect(result.recordId, 'opaque-target-01');
-      expect(result.values, {'name': 'Original name', 'secret': 'target-secret-sentinel'});
+      expect(result.values, {
+        'name': 'Original name',
+        'secret': 'target-secret-sentinel',
+      });
     },
   );
 
@@ -881,11 +891,14 @@ void main() {
   test(
     'S034-AUTH-02 S041 and S042 denial do not reveal target row sentinels',
     () async {
-      final (permissionDeniedStore, permissionDeniedRoute, _) =
-          await openMemberRoute(
-            updateEffect: 'ALLOW',
-            readPermissionEffect: 'deny',
-          );
+      final (
+        permissionDeniedStore,
+        permissionDeniedRoute,
+        _,
+      ) = await openMemberRoute(
+        updateEffect: 'ALLOW',
+        readPermissionEffect: 'deny',
+      );
       try {
         await expectLater(
           permissionDeniedRoute.invokeSharedOperation(
@@ -937,9 +950,9 @@ void main() {
   test(
     'S034-TX-01 history append failure rolls back target values revision and audit',
     () async {
-      final auditBefore = await LocalAuditTrailService(store).readRecent(
-        limit: 100,
-      );
+      final auditBefore = await LocalAuditTrailService(
+        store,
+      ).readRecent(limit: 100);
       final historyBefore = await LocalRecordRevisionHistoryService(store)
           .readHistory(
             moduleId: _targetModule,
@@ -988,9 +1001,9 @@ void main() {
         recordId: 'opaque-target-01',
         scope: _scope,
       );
-      final auditAfter = await LocalAuditTrailService(store).readRecent(
-        limit: 100,
-      );
+      final auditAfter = await LocalAuditTrailService(
+        store,
+      ).readRecent(limit: 100);
       final historyAfter = await LocalRecordRevisionHistoryService(store)
           .readHistory(
             moduleId: _targetModule,

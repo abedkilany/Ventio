@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -247,7 +246,10 @@ void main() {
         password: memberPassword,
       );
       final memberRole = await store.createLocalRole(name: 'S011 Child Member');
-      await store.assignLocalRole(userId: memberUser.userId, roleId: memberRole.roleId);
+      await store.assignLocalRole(
+        userId: memberUser.userId,
+        roleId: memberRole.roleId,
+      );
       for (final operation in ['read', 'update']) {
         await store.setLocalRolePermission(
           roleId: memberRole.roleId,
@@ -278,10 +280,12 @@ void main() {
       final ownerIdentity = LocalIdentityRepository(
         transactions: transactions,
         enforceIdentity: true,
+        clock: DateTime.now,
       );
       final memberIdentity = LocalIdentityRepository(
         transactions: transactions,
         enforceIdentity: true,
+        clock: DateTime.now,
       );
       await ownerIdentity.authenticateLocalOwner(
         username: 'child-owner',
@@ -376,7 +380,8 @@ void main() {
       expect(
         (projected.values['lines'] as List).single,
         isNot(contains(childRowIdentityKey)),
-        reason: 'Child row identities are store-owned metadata, not readable fields.',
+        reason:
+            'Child row identities are store-owned metadata, not readable fields.',
       );
       final rawBefore = (await database.query(
         'local_extension_records',
@@ -398,11 +403,13 @@ void main() {
             ],
           },
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_FIELD_PERMISSION_DENIED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_FIELD_PERMISSION_DENIED',
+          ),
+        ),
       );
       final rawAfterDenied = (await database.query(
         'local_extension_records',
@@ -428,7 +435,8 @@ void main() {
         where: 'record_id = ?',
         whereArgs: [created.recordId],
       )).single;
-      final persistedValues = jsonDecode(rawAfterPartial['data_json']! as String) as Map;
+      final persistedValues =
+          jsonDecode(rawAfterPartial['data_json']! as String) as Map;
       final persistedLine = (persistedValues['lines'] as List).single as Map;
       expect(persistedLine['quantity'], 4);
       expect(persistedLine[childRowIdentityKey], originalIdentity);

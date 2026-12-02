@@ -7,8 +7,8 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/extension_details_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
-import 'package:ventio_native_client/src/database/local_store_transaction.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
+import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
 import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
 import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 
@@ -96,7 +96,7 @@ Map<String, dynamic> _report({
     {
       'id': aggregateId,
       'operation': aggregateOperation,
-      if (aggregateField != null) 'field': aggregateField,
+      if (aggregateField case final field?) 'field': field,
       'label': aggregateId,
       'labelKey': '$labelKey.$aggregateId',
     },
@@ -115,13 +115,6 @@ void main() {
   late LocalRecordFieldPermissionsRepository fieldPermissions;
   late String memberId;
   late String memberRoleId;
-
-  Future<void> authenticateOwner() async {
-    await store.internalAuthenticateLocalUser(
-      username: 'workspace-owner',
-      password: _ownerPassword,
-    );
-  }
 
   Future<void> authenticateMember() async {
     await store.internalAuthenticateLocalUser(
@@ -161,7 +154,8 @@ void main() {
     temporary = await Directory.systemTemp.createTemp(
       'ventio_s044_report_dialog_',
     );
-    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: databasePath,
@@ -247,6 +241,7 @@ void main() {
     fieldOwnerIdentity = LocalIdentityRepository(
       transactions: fieldTransactions,
       enforceIdentity: true,
+      clock: DateTime.now,
     );
     final schema = LocalSchemaRepository(
       transactions: fieldTransactions,
@@ -279,7 +274,9 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
-  testWidgets('owner sees the saved local report result dialog', (tester) async {
+  testWidgets('owner sees the saved local report result dialog', (
+    tester,
+  ) async {
     await authenticateOwner();
     await openReport(tester, 'department_totals');
 

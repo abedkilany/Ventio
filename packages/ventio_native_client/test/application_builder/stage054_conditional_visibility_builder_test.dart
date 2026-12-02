@@ -127,7 +127,10 @@ void main() {
 
       // Authoring is a typed selector plus a scalar operand. There is no
       // arbitrary condition/script editor or executable-input control.
-      expect(find.byKey(const ValueKey('s054-condition-expression')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('s054-condition-expression')),
+        findsNothing,
+      );
       expect(find.byKey(const ValueKey('s054-condition-script')), findsNothing);
 
       final save = find.text('Save DocType');
@@ -149,11 +152,7 @@ void main() {
             'field': 'status',
             'value': 'open',
           },
-          'enabledWhen': {
-            'version': 1,
-            'op': 'isNull',
-            'field': 'active',
-          },
+          'enabledWhen': {'version': 1, 'op': 'isNull', 'field': 'active'},
         },
       ]);
 
@@ -204,36 +203,18 @@ void main() {
             'version': 1,
             'op': 'and',
             'children': [
-              {
-                'version': 1,
-                'op': 'eq',
-                'field': 'status',
-                'value': 'open',
-              },
+              {'version': 1, 'op': 'eq', 'field': 'status', 'value': 'open'},
               {
                 'version': 1,
                 'op': 'or',
                 'children': [
-                  {
-                    'version': 1,
-                    'op': 'eq',
-                    'field': 'active',
-                    'value': true,
-                  },
-                  {
-                    'version': 1,
-                    'op': 'isNull',
-                    'field': 'active',
-                  },
+                  {'version': 1, 'op': 'eq', 'field': 'active', 'value': true},
+                  {'version': 1, 'op': 'isNull', 'field': 'active'},
                 ],
               },
             ],
           },
-          'enabledWhen': {
-            'version': 1,
-            'op': 'notNull',
-            'field': 'status',
-          },
+          'enabledWhen': {'version': 1, 'op': 'notNull', 'field': 'status'},
         },
       ];
       final original = _docType();
