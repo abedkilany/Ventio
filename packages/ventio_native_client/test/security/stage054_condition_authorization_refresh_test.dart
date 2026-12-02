@@ -328,7 +328,7 @@ void main() {
       expect(find.text(_conditionValue), findsNothing);
       expect(find.text('Status'), findsNothing);
       expect(find.text('Details'), findsNothing);
-      expect(find.byType(TextFormField), findsNothing);
+      expect(find.widgetWithText(TextFormField, 'Title'), findsOneWidget);
       expect(staleController.text, _conditionValue);
       expect(await persistedValues(), {
         'title': 'Visible case',
@@ -344,6 +344,10 @@ void main() {
       expect(find.text('Status'), findsNothing);
       expect(find.text('Details'), findsNothing);
       expect(find.byType(TextFormField), findsNothing);
+      expect(
+        find.text('The record could not be saved. Try again.'),
+        findsOneWidget,
+      );
       expect(find.byType(DynamicRecordFormPage), findsOneWidget);
       expect(await persistedValues(), {
         'title': 'Visible case',
@@ -385,7 +389,7 @@ void main() {
       expect(find.text(_conditionValue), findsNothing);
       expect(find.text('Status'), findsNothing);
       expect(find.text('Details'), findsNothing);
-      expect(find.byType(TextFormField), findsNothing);
+      expect(find.widgetWithText(TextFormField, 'Title'), findsOneWidget);
       expect(await persistedValues(), {
         'title': 'Visible case',
         'status': 'approved',
@@ -394,6 +398,10 @@ void main() {
       await releaseDatabaseReaders();
       await tester.pumpAndSettle();
       expect(find.text('Details'), findsNothing);
+      expect(
+        find.text('The record could not be saved. Try again.'),
+        findsOneWidget,
+      );
 
       await grantConditionDependency();
       await tester.pumpWidget(form(record));
@@ -597,6 +605,10 @@ void main() {
         expect(await persistedValues(), persistedMalformed);
 
         final createdId = 's054-condition-malformed-create-$op';
+        // Creation validates a new candidate, not the malformed persisted
+        // record used above. The schema payload validator precedes conditional
+        // preflight, so this boundary must reject generically without echoing
+        // the conditional dependency name or its malformed value.
         await expectLater(
           service.createRecord(
             moduleId: _module,
@@ -609,7 +621,24 @@ void main() {
               'details': _conditionValue,
             },
           ),
-          throwsA(isA<ExtensionStoreException>()),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'schema validation error code',
+                  'INVALID_RECORD',
+                )
+                .having(
+                  (error) => error.message,
+                  'generic schema validation message',
+                  isNot(contains('status')),
+                )
+                .having(
+                  (error) => error.message,
+                  'generic schema validation message',
+                  isNot(contains('23')),
+                ),
+          ),
         );
         expect(
           await policyDatabase.query(
