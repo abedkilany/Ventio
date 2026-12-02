@@ -33,6 +33,8 @@ const _scope = RecordScope(
 );
 const _hiddenBefore = 'S047-HIDDEN-BEFORE-DO-NOT-LEAK';
 const _hiddenAfter = 'S047-HIDDEN-AFTER-DO-NOT-LEAK';
+const _hiddenQuantityBefore = 981723;
+const _hiddenQuantityAfter = 981724;
 
 Map<String, dynamic> _docType() => {
   'name': 'Asset',
@@ -644,15 +646,29 @@ void main() {
         'name': 'Visible before',
         'ownerKey': 'member-a',
         'secret': _hiddenBefore,
+        'lines': [
+          {'item': 'part-a', 'quantity': _hiddenQuantityBefore},
+        ],
       },
     );
+    final childRow = (created.values['lines'] as List).single as Map;
+    final childId = childRow[childRowIdentityKey] as String;
     await store.updateRecord(
       moduleId: _moduleId,
       docTypeName: 'Asset',
       recordId: _recordId,
       scope: _scope,
       expectedRevision: created.revision,
-      values: {'name': 'Visible after', 'secret': _hiddenAfter},
+      values: {
+        'name': 'Visible after',
+        'secret': _hiddenAfter,
+        'lines': [
+          {
+            ...Map<String, dynamic>.from(childRow),
+            'quantity': _hiddenQuantityAfter,
+          },
+        ],
+      },
     );
 
     await authenticateMember();
@@ -670,8 +686,13 @@ void main() {
     expect(memberProjection, contains('Visible after'));
     expect(memberProjection, isNot(contains(_hiddenBefore)));
     expect(memberProjection, isNot(contains(_hiddenAfter)));
+    expect(memberProjection, isNot(contains('lines.quantity')));
+    expect(memberProjection, isNot(contains('$_hiddenQuantityBefore')));
+    expect(memberProjection, isNot(contains('$_hiddenQuantityAfter')));
 
     await setMemberFieldPolicy('secret', 'ALLOW');
+    await setMemberFieldPolicy('lines', 'ALLOW');
+    await setMemberFieldPolicy('lines.quantity', 'ALLOW');
     memberHistory = await readHistory();
     final visibleSecretProjection = jsonEncode([
       for (final entry in memberHistory)
@@ -683,7 +704,20 @@ void main() {
           },
     ]);
     expect(visibleSecretProjection, contains(_hiddenAfter));
+    final visibleQuantity = memberHistory
+        .singleWhere((entry) => entry.reason == 'record.update')
+        .changes
+        .singleWhere((change) => change.fieldPath == 'lines.quantity');
+    expect(visibleQuantity.beforeValue, {
+      'rowIds': [childId],
+      'value': _hiddenQuantityBefore,
+    });
+    expect(visibleQuantity.afterValue, {
+      'rowIds': [childId],
+      'value': _hiddenQuantityAfter,
+    });
     await setMemberFieldPolicy('secret', 'DENY');
+    await setMemberFieldPolicy('lines.quantity', 'DENY');
     memberHistory = await readHistory();
     final afterFieldRevocation = jsonEncode([
       for (final entry in memberHistory)
@@ -696,12 +730,58 @@ void main() {
     ]);
     expect(afterFieldRevocation, isNot(contains(_hiddenBefore)));
     expect(afterFieldRevocation, isNot(contains(_hiddenAfter)));
+    expect(afterFieldRevocation, isNot(contains('lines.quantity')));
+    expect(afterFieldRevocation, isNot(contains('$_hiddenQuantityBefore')));
+    expect(afterFieldRevocation, isNot(contains('$_hiddenQuantityAfter')));
+
+    Future<ExtensionStoreException> unavailableFor(String recordId) async {
+      try {
+        await readHistory(recordId: recordId);
+      } on ExtensionStoreException catch (error) {
+        return error;
+      }
+      throw StateError('Expected a generic unavailable history result.');
+    }
+
+    final absentRecord = await unavailableFor('s047-absent-record');
+    expect(absentRecord.code, 'LOCAL_RECORD_PERMISSION_DENIED');
+    expect(absentRecord.message, 'The record is not available.');
 
     await setMemberRowPolicy('DENY');
-    await expectLater(
-      readHistory(),
-      throwsA(isA<ExtensionStoreException>()),
+    final deniedActiveRecord = await unavailableFor(_recordId);
+    expect(deniedActiveRecord.code, absentRecord.code);
+    expect(deniedActiveRecord.message, absentRecord.message);
+
+    // Keep the member session active while a second owner-authenticated store
+    // creates the tombstone. The history read must apply the current row policy
+    // to that deleted record too.
+    await setMemberRowPolicy('ALLOW');
+    final deleter = await LocalExtensionStore.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: databasePath,
+      clock: () => now,
+      singleInstance: false,
     );
+    try {
+      await deleter.authenticateLocalOwner(
+        username: _ownerUsername,
+        password: _ownerPassword,
+      );
+      await deleter.deleteLocalRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: _recordId,
+        scope: _scope,
+      );
+    } finally {
+      deleter.signOutLocalOwner();
+      await deleter.close();
+    }
+    expect((await readHistory()).first.reason, 'record.delete');
+    await setMemberRowPolicy('DENY');
+    final deniedTombstone = await unavailableFor(_recordId);
+    expect(deniedTombstone.code, absentRecord.code);
+    expect(deniedTombstone.message, absentRecord.message);
   });
 
   test('history retention enforces per-record cap and age from the store clock', () async {
