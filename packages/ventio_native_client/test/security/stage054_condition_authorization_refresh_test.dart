@@ -342,14 +342,18 @@ void main() {
     effect: 'ALLOW',
   );
 
-  Future<void> setRowPolicy(String operation, String effect) =>
+  Future<void> setRowPolicy(
+    String operation,
+    String effect, {
+    Map<String, dynamic> predicate = const {'op': 'true'},
+  }) =>
       ownerRecordPolicies.setPolicy(
         roleId: memberRoleId,
         moduleId: _module,
         docTypeName: 'Case',
         operation: operation,
         effect: effect,
-        predicate: const {'op': 'true'},
+        predicate: predicate,
       );
 
   Future<Map<String, dynamic>> persistedValues() async {
@@ -991,10 +995,18 @@ void main() {
         );
 
         final createId = 's054-row-denied-create-$op';
-        await setRowPolicy('create', 'DENY');
+        await setRowPolicy(
+          'create',
+          'ALLOW',
+          predicate: const {
+            'op': 'eq',
+            'field': 'amount',
+            'value': 12.5,
+          },
+        );
         final createValues = {
           'title': 'Authorized-shape candidate',
-          'amount': 12.5,
+          'amount': 13.5,
           'details': conditionSentinel,
         };
         await expectLater(
@@ -1092,7 +1104,15 @@ void main() {
           limit: 1,
         )).single;
 
-        await setRowPolicy('update', 'DENY');
+        await setRowPolicy(
+          'update',
+          'ALLOW',
+          predicate: const {
+            'op': 'eq',
+            'field': 'amount',
+            'value': 12.5,
+          },
+        );
         await expectLater(
           service.updateRecord(
             moduleId: _module,
@@ -1100,7 +1120,10 @@ void main() {
             recordId: 's054-condition-case-1',
             scope: _scope,
             expectedRevision: 1,
-            values: const {'title': 'Uncommitted title'},
+            values: const {
+              'title': 'Uncommitted title',
+              'amount': 13.5,
+            },
           ),
           throwsA(
             isA<ExtensionStoreException>()
@@ -1173,6 +1196,148 @@ void main() {
           beforeUpdateMetadata,
         );
       }
+    },
+  );
+
+  test(
+    'S054 candidate row denial precedes field-write denial on create and update',
+    () async {
+      const protectedValue = 'S054-POLICY-ORDER-PROTECTED-8B61';
+      const candidateRowPolicy = <String, dynamic>{
+        'op': 'eq',
+        'field': 'status',
+        'value': 'approved',
+      };
+
+      // The outer S041 create/update grants remain present. Each request is
+      // deliberately denied by both the candidate S042 predicate and the
+      // S043 field-write policy; L-016 requires the row result to win.
+      await setRowPolicy(
+        'create',
+        'ALLOW',
+        predicate: candidateRowPolicy,
+      );
+      await ownerFieldPolicies.setPolicy(
+        roleId: memberRoleId,
+        moduleId: _module,
+        docTypeName: 'Case',
+        fieldPath: 'status',
+        operation: 'create',
+        effect: 'DENY',
+      );
+      final createId = 's054-l016-create-row-before-field-write';
+      await expectLater(
+        service.createRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: createId,
+          scope: _scope,
+          values: {
+            'title': 'Candidate denied by row policy',
+            'status': protectedValue,
+            'details': 'No row or field detail may escape.',
+          },
+        ),
+        throwsA(
+          isA<ExtensionStoreException>()
+              .having(
+                (error) => error.code,
+                'S042 candidate row denial code',
+                'LOCAL_RECORD_PERMISSION_DENIED',
+              )
+              .having(
+                (error) => error.message,
+                'S042 candidate row denial message',
+                'The record is not available.',
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits protected field',
+                isNot(contains('status')),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits protected value',
+                isNot(contains(protectedValue)),
+              ),
+        ),
+      );
+      expect(
+        await policyDatabase.query(
+          'local_extension_records',
+          columns: const ['record_id'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: [createId, _module],
+          limit: 1,
+        ),
+        isEmpty,
+      );
+
+      await setRowPolicy(
+        'update',
+        'ALLOW',
+        predicate: candidateRowPolicy,
+      );
+      await ownerFieldPolicies.setPolicy(
+        roleId: memberRoleId,
+        moduleId: _module,
+        docTypeName: 'Case',
+        fieldPath: 'status',
+        operation: 'update',
+        effect: 'DENY',
+      );
+      final beforeValues = await persistedValues();
+      final beforeMetadata = (await policyDatabase.query(
+        'local_extension_records',
+        columns: const ['revision', 'updated_at_utc'],
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: const ['s054-condition-case-1', _module],
+        limit: 1,
+      )).single;
+      await expectLater(
+        service.updateRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 's054-condition-case-1',
+          scope: _scope,
+          expectedRevision: 1,
+          values: {'status': protectedValue},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>()
+              .having(
+                (error) => error.code,
+                'S042 candidate row denial code',
+                'LOCAL_RECORD_PERMISSION_DENIED',
+              )
+              .having(
+                (error) => error.message,
+                'S042 candidate row denial message',
+                'The record is not available.',
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits protected field',
+                isNot(contains('status')),
+              )
+              .having(
+                (error) => error.message,
+                'generic denial omits protected value',
+                isNot(contains(protectedValue)),
+              ),
+        ),
+      );
+      expect(await persistedValues(), beforeValues);
+      expect(
+        (await policyDatabase.query(
+          'local_extension_records',
+          columns: const ['revision', 'updated_at_utc'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+          limit: 1,
+        )).single,
+        beforeMetadata,
+      );
     },
   );
 
