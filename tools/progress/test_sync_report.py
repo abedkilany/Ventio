@@ -1,6 +1,6 @@
 """Only dashboard data projection; no product imports, builds, or tests."""
 import unittest
-from sync_report import runtime_view, stage_rows
+from sync_report import runtime_view, stage_rows, normalize_ledger
 
 AT="2026-12-02T12:15:16+02:00"
 OLD="2026-12-02T11:43:30+02:00"
@@ -48,6 +48,31 @@ class DashboardProjectionTests(unittest.TestCase):
         warnings=[]
         self.assertFalse(stage_rows(good+"\n"+good,"WAVE",["044"],warnings))
         self.assertTrue(warnings)
+
+    def test_duplicate_tasks_and_inconsistent_inventory_do_not_block(self):
+        ledger=fixture()
+        duplicate=dict(ledger["tasks"][0],disposition="different prose, same attempt")
+        ledger["tasks"].append(duplicate)
+        ledger["test_source_inventory"]={"complete":False,"known_subtotal":4,"total":None,"cases":[{"key":"case A","stage_id":"044","new_or_materially_updated":True,"source_ref":"source"}]}
+        ledger["result_ledger"]={"case_results":[]}
+        warnings=[]
+        result=normalize_ledger(ledger,IDS,warnings)
+        self.assertEqual(len(result["tasks"]),3)
+        self.assertEqual(result["test_source_inventory"]["known_subtotal"],1)
+        self.assertFalse(result["test_source_inventory"]["complete"])
+        self.assertTrue(any("duplicate" in w for w in warnings))
+        self.assertTrue(any("subtotal" in w for w in warnings))
+        self.assertEqual(len(ledger["tasks"]),4)
+
+    def test_conflicting_duplicate_does_not_invent_attempt(self):
+        ledger=fixture()
+        ledger["tasks"].append(dict(ledger["tasks"][0],agent_id="/root/other"))
+        ledger["test_source_inventory"]={"complete":True,"known_subtotal":0,"total":0,"cases":[]}
+        ledger["result_ledger"]={"case_results":[]}
+        warnings=[]
+        result=normalize_ledger(ledger,IDS,warnings)
+        self.assertEqual(len(result["tasks"]),2)
+        self.assertTrue(any("conflicting" in w for w in warnings))
 
 if __name__=="__main__":
     unittest.main()

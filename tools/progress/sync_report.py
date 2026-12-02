@@ -18,7 +18,7 @@ URL = "https://github.com/abedkilany/Ventio/blob/"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 CENTRAL = {"AUTO-VERIFIED", "HUMAN-ACCEPTED"}
 TEAM = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN"}
-PROJECTION_VERSION = 3
+PROJECTION_VERSION = 4
 
 
 def require(condition, message):
@@ -193,6 +193,86 @@ def runtime_view(ledger, wave_ids, markdown, previous, warnings):
                 owner_attention=unknown,runtime_as_of=None,runtime_source="unavailable",runtime_current=False)
 
 
+def normalize_ledger(raw, wave_ids, warnings):
+    """Project usable evidence; immutable source remains linked and fingerprinted."""
+    ledger=copy.deepcopy(raw)
+    timestamps=("assignment_at","start_at","delivery_at","review_at","integration_at")
+    def text_id(x):
+        return isinstance(x,str) and bool(x.strip())
+    def timestamp_ok(x):
+        try:
+            return x is None or bool(stamp(x))
+        except (ValueError,TypeError,AttributeError):
+            return False
+    def group_valid(records, key, valid, signature, name):
+        groups={}
+        if not isinstance(records,list):
+            warnings.append(name+": source is not a list")
+            return []
+        for r in records:
+            if not isinstance(r,dict) or not valid(r):
+                warnings.append(name+": malformed record excluded")
+                continue
+            groups.setdefault(key(r),[]).append(r)
+        out=[]
+        for k, group in groups.items():
+            if len(group)>1:
+                if any(signature(x)!=signature(group[0]) for x in group[1:]):
+                    warnings.append(name+" "+str(k)+": conflicting duplicate excluded")
+                    continue
+                warnings.append(name+" "+str(k)+": equivalent duplicate counted once")
+            out.append(group[0])
+        return out
+    before=len(warnings)
+    ledger["tasks"]=group_valid(ledger.get("tasks"),
+        lambda t:(t["task_id"],t.get("attempt",1)),
+        lambda t:text_id(t.get("task_id")) and t.get("stage_id") in wave_ids
+            and type(t.get("attempt",1)) is int and t.get("attempt",1)>=1
+            and all(timestamp_ok(t.get(f)) for f in timestamps),
+        lambda t:(t.get("stage_id"),t.get("agent_id"),*(t.get(f) for f in timestamps),t.get("candidate_sha"),t.get("integration_commit")),
+        "task")
+    if len(warnings)>before:
+        coverage=ledger.get("coverage")
+        if not isinstance(coverage,dict): coverage={}
+        coverage.update(task_ledger="partial; normalized source with quarantined records",
+                        task_count_known=len({t["task_id"] for t in ledger["tasks"]}),
+                        task_attempts_known=len(ledger["tasks"]),task_total=None)
+        ledger["coverage"]=coverage
+    inv=ledger.get("test_source_inventory")
+    if not isinstance(inv,dict): inv={}
+    reported=inv.get("known_subtotal")
+    before=len(warnings)
+    cases=group_valid(inv.get("cases"),
+        lambda c:c["key"],
+        lambda c:text_id(c.get("key")) and c.get("stage_id") in wave_ids
+            and c.get("new_or_materially_updated") is True and text_id(c.get("source_ref")),
+        lambda c:(c.get("stage_id"),c.get("source_ref")),
+        "test case")
+    n=len(cases)
+    consistent=(type(reported) is int and reported==n and type(inv.get("complete")) is bool
+                and inv.get("total")== (n if inv.get("complete") is True else None))
+    if not consistent:
+        warnings.append("test inventory: reported subtotal "+str(reported)+" differs from or cannot validate against "+str(n)+" evidenced definitions")
+    complete=inv.get("complete") is True and consistent and len(warnings)==before
+    if len(warnings)>before:
+        inv["coverage_note"]="Partial normalized inventory: "+str(n)+" evidenced unique definitions; source claims "+str(reported)+"."
+    inv.update(cases=cases,known_subtotal=n,total=n if complete else None,complete=complete)
+    ledger["test_source_inventory"]=inv
+    results=ledger.get("result_ledger")
+    if not isinstance(results,dict): results={}
+    if not isinstance(results.get("case_results"),list):
+        warnings.append("result ledger: invalid case list; no outcomes inferred")
+        results["case_results"]=[]
+    runs=results.get("workflow_totals_last_recorded")
+    if not isinstance(runs,dict): runs={}
+    for k in ("success","failed","cancelled","active"):
+        if runs.get(k) is not None and (type(runs[k]) is not int or runs[k]<0):
+            warnings.append("workflow totals: invalid "+k)
+            runs[k]=None
+    results["workflow_totals_last_recorded"]=runs
+    ledger["result_ledger"]=results
+    return ledger
+
 def project(data, ledger, queue, report, markdown):
     before = copy.deepcopy(data)
     owner = data["owner_view"]
@@ -203,6 +283,7 @@ def project(data, ledger, queue, report, markdown):
     at = max((x for x in (ledger_at, report_at) if x), key=stamp)
     require(stamp(at) >= stamp(owner["as_of"]), "Refusing older report")
     warnings = []
+    ledger = normalize_ledger(ledger, ids, warnings)
     require(SHA.fullmatch(report), "Invalid immutable report identity")
     candidate = ledger["candidate"]
     require(SHA.fullmatch(candidate["sha"]) and SHA.fullmatch(candidate["tree"]), "Invalid candidate")
@@ -277,7 +358,7 @@ def project(data, ledger, queue, report, markdown):
                  next_step_ar=next_step or "متابعة المتطلبات المسجلة في تقرير المرحلة.",
                  **team)
     owner["notes_ar"] = "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار."
-    owner["telemetry"] = dict(version=1,report_commit=report,source_ref=evidence+"telemetry.json",ledger=ledger)
+    owner["telemetry"] = dict(version=1,report_commit=report,source_ref=evidence+"telemetry.json",ledger=ledger,projection="validated normalized view; immutable raw source linked")
     metrics = owner["metrics"]
     runs = ledger["result_ledger"].get("workflow_totals_last_recorded", {})
     metrics.update(written_cases=inventory["total"],known_written_cases=inventory["known_subtotal"],

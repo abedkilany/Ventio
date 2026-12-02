@@ -68,3 +68,6 @@ The sole automated writer projects normal manager commits to telemetry.json, TAS
 
 ### v3 resilience
 A missing, duplicate or malformed current stage row is quarantined individually with a visible warning; the previous validated evidence for that row remains and other valid data continues to update. All three report source texts are fingerprinted from the same immutable commit and checked by the browser separately from published-data loading. The workflow runs only small dashboard projection unit checks (stale roster fallback, historical observation, independent stage parsing), never product verification. Missing source evidence is explicitly unknown; invalid global telemetry cannot be accepted as valid.
+
+### v4 source normalization
+The telemetry envelope is now a validated derived view, not an exact copy of the raw ledger. The original immutable report remains untouched and linked; source hashes are calculated over original text. Equivalent duplicate task attempts count once; conflicting duplicate identities are excluded and flagged, never renumbered. Unique evidenced case definitions determine the displayed known subtotal; contradictory totals remain unknown. The validator still rejects invalid published data and preserves central stage acceptance. These discrepancies no longer stop publication of unrelated valid reporting data.
