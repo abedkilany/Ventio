@@ -46,42 +46,50 @@ Map<String, dynamic> _sensitiveDocType() => {
 void main() {
   setUpAll(sqfliteFfiInit);
 
+  late LocalExtensionStore target;
+  late String targetPath;
+  late Map<String, dynamic> imported;
+
+  setUp(() async {
+    final temporary = await Directory.systemTemp.createTemp(
+      's045_sensitive_classification_',
+    );
+    addTearDown(() async {
+      await temporary.delete(recursive: true);
+    });
+    final sourcePath =
+        '${temporary.path}${Platform.pathSeparator}source.sqlite3';
+    targetPath =
+        '${temporary.path}${Platform.pathSeparator}target.sqlite3';
+    final source = await LocalExtensionStore.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: sourcePath,
+      enforceLocalIdentity: false,
+    );
+    addTearDown(source.close);
+    target = await LocalExtensionStore.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: targetPath,
+      enforceLocalIdentity: false,
+    );
+    addTearDown(() async {
+      await target.close();
+    });
+
+    await source.createExtension(
+      moduleId: _moduleId,
+      displayName: 'Sensitive classification fixture',
+      description: 'Synthetic package source.',
+    );
+    await source.saveDocType(_sensitiveDocType());
+    final package = await source.exportLocalPackage(_moduleId);
+    await target.installLocalPackage(package);
+    imported = (await target.getDocType(_moduleId, 'Asset'))!;
+  });
+
   testWidgets(
     'S045-CLASSIFICATION-01 imported sensitive DocType stays sensitive after Builder edit and reopen',
     (tester) async {
-      final temporary = await Directory.systemTemp.createTemp(
-        's045_sensitive_classification_',
-      );
-      final sourcePath =
-          '${temporary.path}${Platform.pathSeparator}source.sqlite3';
-      final targetPath =
-          '${temporary.path}${Platform.pathSeparator}target.sqlite3';
-      var source = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: sourcePath,
-        enforceLocalIdentity: false,
-      );
-      var target = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: targetPath,
-        enforceLocalIdentity: false,
-      );
-      addTearDown(() async {
-        await source.close();
-        await target.close();
-        await temporary.delete(recursive: true);
-      });
-
-      await source.createExtension(
-        moduleId: _moduleId,
-        displayName: 'Sensitive classification fixture',
-        description: 'Synthetic package source.',
-      );
-      await source.saveDocType(_sensitiveDocType());
-      final package = await source.exportLocalPackage(_moduleId);
-      await target.installLocalPackage(package);
-
-      final imported = (await target.getDocType(_moduleId, 'Asset'))!;
       expect(imported['kind'], 'sensitive');
       tester.view.physicalSize = const Size(1200, 1600);
       tester.view.devicePixelRatio = 1;
@@ -111,20 +119,26 @@ void main() {
         260,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.tap(save);
+      await tester.runAsync(() async {
+        await tester.tap(save);
+      });
       await tester.pumpAndSettle();
 
-      final saved = (await target.getDocType(_moduleId, 'Asset'))!;
+      final saved = (await tester.runAsync(
+        () => target.getDocType(_moduleId, 'Asset'),
+      ))!;
       expect(saved['description'], 'Edited while retaining classification.');
       expect(saved['kind'], 'sensitive');
 
-      await target.close();
-      target = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: targetPath,
-        enforceLocalIdentity: false,
-      );
-      final reopened = (await target.getDocType(_moduleId, 'Asset'))!;
+      final reopened = (await tester.runAsync(() async {
+        await target.close();
+        target = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: targetPath,
+          enforceLocalIdentity: false,
+        );
+        return target.getDocType(_moduleId, 'Asset');
+      }))!;
       expect(reopened['kind'], 'sensitive');
       expect(reopened['description'], 'Edited while retaining classification.');
     },

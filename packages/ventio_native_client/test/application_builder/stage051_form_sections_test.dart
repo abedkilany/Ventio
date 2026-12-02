@@ -242,16 +242,19 @@ void main() {
   testWidgets('S051-FORM02 legacy flat metadata renders without migration', (
     tester,
   ) async {
-    final temporary = await Directory.systemTemp.createTemp('s051_legacy_');
-    final store = await LocalExtensionStore.open(
-      factory: databaseFactoryFfiNoIsolate,
-      path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
-      enforceLocalIdentity: false,
-    );
-    addTearDown(() async {
-      await store.close();
-      await temporary.delete(recursive: true);
-    });
+    final store = (await tester.runAsync(() async {
+      final temporary = await Directory.systemTemp.createTemp('s051_legacy_');
+      addTearDown(() async {
+        await temporary.delete(recursive: true);
+      });
+      final opened = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
+        enforceLocalIdentity: false,
+      );
+      addTearDown(opened.close);
+      return opened;
+    }))!;
     final metadata = _docType(sections: false);
     await tester.pumpWidget(
       MaterialApp(
