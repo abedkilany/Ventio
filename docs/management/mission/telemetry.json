@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T11:50:00+02:00",
+  "updated_at": "2026-12-02T11:52:30+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
@@ -9,14 +9,14 @@
   },
   "coverage": {
     "task_ledger": "partial",
-    "task_count_known": 50,
+    "task_count_known": 54,
     "task_total": null,
     "source_inventory": "partial",
     "known_executable_cases": 45,
     "source_inventory_total": null,
     "case_results": "No current-candidate case-level result records. 45 known definitions (10 S041, 9 S042, 14 S043, 9 S044, 3 S045) remain NOT_RUN under D-005; full 20-stage source inventory is incomplete and inaccessible historical logs/artifacts remain unknown.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
-    "task_attempts_known": 53
+    "task_attempts_known": 57
   },
   "tasks": [
     {
@@ -1068,17 +1068,14 @@
       "task_id": "W01-S044-REPORT-UI-IMPLEMENTATION",
       "stage_id": "044",
       "agent_id": "/root/s044_report_implementation",
-      "disposition": "DELIVERED and coordinator-integrated in dc1c707, then S044 test-source integration advanced candidate to ae92; route/direct-page/navigation authorization remains active follow-up; no verification",
+      "disposition": "Original report service integrated in dc1c707; active follow-up W01-S044-NAV-DIRECT-ENTRY is implementing navigation, page, direct-route and revision clearing source after fast-forward to ae92; no verification",
       "blockers": [
-        "local navigation/direct-entry authorization coverage and downstream UI exposure gaps remain open",
-        "all authored checks NOT_RUN under D-005"
+        "authorization change stream unavailable; periodic auth polling would refresh S039 idle activity; live checks are being placed at navigation, refresh, resume, direct page and service calls"
       ],
-      "branch": "worker/vads-wave-01-l017-s044-implementation",
-      "worktree": "/workspace/vads-wave-01-l017-s044-implementation",
-      "base_tree": "7b909122fd8bf9b25afa7b4c4f1b010ba13dc9d1",
+      "branch": "worker/vads-wave-01-l017-s044-navigation",
+      "worktree": "/workspace/vads-wave-01-l017-s044-navigation",
+      "base_tree": "8a81376b848024f45531af7355b92f6d0f17418d",
       "owned_paths": [
-        "packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart",
-        "packages/ventio_native_client/lib/src/platform/applications/local_sample_report_service.dart",
         "packages/ventio_native_client/lib/src/platform/navigation/unified_workspace_shell.dart",
         "packages/ventio_native_client/lib/src/application_builder/builder_studio_shell.dart",
         "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
@@ -1212,6 +1209,57 @@
         "https://github.com/abedkilany/Ventio/commit/eca1c9b79575a2a1a28958ae34b9a584795d359c"
       ],
       "integration_commit": "8229e0f"
+    },
+    {
+      "assignment_at": "2026-12-02T11:50:00+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "task_id": "W01-S044-REPORT-COVERAGE",
+      "stage_id": "044",
+      "agent_id": "/root/s044_report_tests",
+      "disposition": "ACTIVE; source-only follow-up to add missing projection/scoped aggregation/pagination assertions after source review found records.read denial already covered; no verification",
+      "blockers": [
+        "full projection/order/filter/group/count/sum/sort/pagination source assertions remain to be written; D-005 prohibits execution"
+      ],
+      "branch": "worker/vads-wave-01-s044-report-coverage",
+      "worktree": "/workspace/vads-wave-01-s044-report-coverage",
+      "base_tree": "23ff116e2184f7258d16293170e27bf243b5208d",
+      "owned_paths": [
+        "new dedicated file under packages/ventio_native_client/test/security/"
+      ],
+      "evidence_refs": []
+    },
+    {
+      "assignment_at": "2026-12-02T11:50:00+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "8229e0f073a763be4f75df244c7bf33c04cb72d6",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "task_id": "W01-S045-CLIPBOARD-BOUNDARY",
+      "stage_id": "045",
+      "agent_id": "/root/s045_security_integration",
+      "disposition": "ACTIVE; source inventory found local DiagnosticsCenterPage clipboard copy of diagnostics JSON, no local business-record clipboard export; author real denial-to-diagnostics clipboard source assertion",
+      "blockers": [
+        "clipboard is for diagnostics export, not business records; no local record export endpoint; all assertions NOT_RUN under D-005"
+      ],
+      "branch": "worker/vads-wave-01-l017-s045-clipboard",
+      "worktree": "/workspace/vads-wave-01-l017-s045-clipboard",
+      "base_tree": "fefb719506ad52cc3e2fe3a6302a39c1e1b564e8",
+      "owned_paths": [
+        "new packages/ventio_native_client/test/security/stage045_local_clipboard_boundary_test.dart",
+        "docs/security/LOCAL_SENSITIVE_DATA_THREAT_MODEL.md"
+      ],
+      "evidence_refs": []
     }
   ],
   "test_source_inventory": {
@@ -1780,18 +1828,18 @@
     }
   },
   "dashboard_publication": {
-    "main_commit": "25930f7a5c97a2445af7f4c3c5a8d316a815c7a3",
-    "based_on": "4bc8b53a30232ba53806bab79b3e19d42bf7f4a4",
+    "main_commit": "ea0269d8f1fdf27794148181055d9b81378db58a",
+    "based_on": "5f489b7",
     "changed_paths": [
       "tools/progress/progress-data.json"
     ],
-    "published_at": "2026-12-02T05:08:23+02:00",
+    "published_at": "2026-12-02T11:52:30+02:00",
     "generator_exit": null,
-    "generator_scope": "not run; Owner-approved live dashboard JSON-only publication override",
-    "push": "normal non-force fast-forward; fresh-fetch confirmed exact remote SHA and path",
+    "generator_scope": "not run; Owner-authorized JSON-only main publication per D-006",
+    "push": "normal non-force fast-forward; freshly fetched remote main exactly matched publication SHA and exact changed path",
     "pages_build_id": null,
     "pages_status": "building",
-    "pages_updated_at": "2026-12-02T03:08:23Z"
+    "pages_updated_at": "2026-12-02T09:50:40Z"
   },
   "dashboard_publication_history": [
     {
