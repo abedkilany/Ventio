@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/local_extension_store.dart';
+import '../records/local_record_models.dart';
 import '../platform/applications/local_application_service.dart';
 import '../platform/applications/local_grid_preferences_service.dart';
+import '../platform/localization/app_localization.dart';
 import 'dynamic_record_details_page.dart';
 import 'dynamic_record_form_page.dart';
 
@@ -45,9 +47,11 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   List<LocalGridColumnPreference> _columns = const [];
   Set<String> _readableFields = const {};
   Set<String> _writableFields = const {};
-  String? _sortField;
+  List<String?> _sortFieldSelections = const [];
+  List<bool> _sortAscending = const [];
+  String? _groupBy;
+  List<LocalRecordGroupCount> _groupCounts = const [];
   String? _filterField;
-  bool _ascending = true;
   bool _loading = true;
   bool _saving = false;
   bool _hasNextPage = false;
@@ -80,6 +84,24 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
           (record.recordId, column.fieldName),
   ];
 
+  List<FieldDefinition> get _readableScalarFields => [
+    for (final field in widget.definition.fields)
+      if (_readableFields.contains(field.name) &&
+          field.childDocType == null &&
+          const {
+            'text',
+            'long_text',
+            'integer',
+            'decimal',
+            'boolean',
+            'date',
+            'datetime',
+            'enum',
+            'reference',
+          }.contains(field.type))
+        field,
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -94,6 +116,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         oldWidget.definition.name != widget.definition.name ||
         oldWidget.scope != widget.scope) {
       _pageIndex = 0;
+      _sortFieldSelections = const [];
+      _sortAscending = const [];
+      _groupBy = null;
+      _groupCounts = const [];
       _clearEditor();
       _loadPage(reset: true);
     }
@@ -114,12 +140,106 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     (field) => field.name == name,
   );
 
+  void _setSortField(int index, String? fieldName) {
+    final nextFields = List<String?>.of(_sortFieldSelections);
+    final nextDirections = List<bool>.of(_sortAscending);
+    if (fieldName == null) {
+      if (index < nextFields.length) {
+        nextFields.removeAt(index);
+        nextDirections.removeAt(index);
+      }
+    } else {
+      if (nextFields
+          .asMap()
+          .entries
+          .any((entry) => entry.key != index && entry.value == fieldName)) {
+        return;
+      }
+      if (index < nextFields.length) {
+        nextFields[index] = fieldName;
+      } else {
+        nextFields.add(fieldName);
+        nextDirections.add(true);
+      }
+    }
+    setState(() {
+      _sortFieldSelections = List.unmodifiable(nextFields);
+      _sortAscending = List.unmodifiable(nextDirections);
+      _pageIndex = 0;
+    });
+    _loadPage(reset: true);
+  }
+
+  void _addSortField() {
+    if (_sortFieldSelections.length >= 3) return;
+    setState(() {
+      _sortFieldSelections = List.unmodifiable([
+        ..._sortFieldSelections,
+        null,
+      ]);
+      _sortAscending = List.unmodifiable([..._sortAscending, true]);
+    });
+  }
+
+  void _toggleSortDirection(int index) {
+    if (index >= _sortFieldSelections.length ||
+        _sortFieldSelections[index] == null) {
+      return;
+    }
+    final nextDirections = List<bool>.of(_sortAscending);
+    nextDirections[index] = !nextDirections[index];
+    setState(() {
+      _sortAscending = List.unmodifiable(nextDirections);
+      _pageIndex = 0;
+    });
+    _loadPage(reset: true);
+  }
+
+  void _toggleHeaderSort(String fieldName) {
+    if (!_readableScalarFields.any((field) => field.name == fieldName)) return;
+    final existing = _sortFieldSelections.indexOf(fieldName);
+    if (existing >= 0) {
+      _toggleSortDirection(existing);
+      return;
+    }
+    final nextFields = List<String?>.of(_sortFieldSelections);
+    final nextDirections = List<bool>.of(_sortAscending);
+    final emptySlot = nextFields.indexOf(null);
+    if (emptySlot >= 0) {
+      nextFields[emptySlot] = fieldName;
+      nextDirections[emptySlot] = true;
+    } else if (nextFields.length >= 3) {
+      nextFields[0] = fieldName;
+      nextDirections[0] = true;
+    } else {
+      nextFields.add(fieldName);
+      nextDirections.add(true);
+    }
+    final uniqueFields = <String?>[];
+    final uniqueDirections = <bool>[];
+    final seen = <String>{};
+    for (var index = 0; index < nextFields.length; index++) {
+      final selected = nextFields[index];
+      if (selected == null || seen.add(selected)) {
+        uniqueFields.add(selected);
+        uniqueDirections.add(nextDirections[index]);
+      }
+    }
+    setState(() {
+      _sortFieldSelections = List.unmodifiable(uniqueFields);
+      _sortAscending = List.unmodifiable(uniqueDirections);
+      _pageIndex = 0;
+    });
+    _loadPage(reset: true);
+  }
+
   Future<void> _loadPage({bool reset = false}) async {
     if (!widget.definition.operations.contains('read')) {
       _records = const [];
       _columns = const [];
       _readableFields = const {};
       _writableFields = const {};
+      _groupCounts = const [];
       _loading = false;
       return;
     }
@@ -148,26 +268,75 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         moduleId: widget.moduleId,
         docTypeName: widget.definition.name,
       );
-      final sort = _sortField != null && readable.contains(_sortField)
-          ? _sortField
-          : null;
-      if (sort == null) _sortField = null;
+      final scalarFieldNames = widget.definition.fields
+          .where(
+            (field) =>
+                readable.contains(field.name) &&
+                field.childDocType == null &&
+                const {
+                  'text',
+                  'long_text',
+                  'integer',
+                  'decimal',
+                  'boolean',
+                  'date',
+                  'datetime',
+                  'enum',
+                  'reference',
+                }.contains(field.type),
+          )
+          .map((field) => field.name)
+          .toSet();
+      final effectiveSelections = <String?>[];
+      final effectiveDirections = <bool>[];
+      final seenSortFields = <String>{};
+      for (var index = 0; index < _sortFieldSelections.length; index++) {
+        final fieldName = _sortFieldSelections[index];
+        if (fieldName != null &&
+            scalarFieldNames.contains(fieldName) &&
+            seenSortFields.add(fieldName)) {
+          effectiveSelections.add(fieldName);
+          effectiveDirections.add(
+            index < _sortAscending.length ? _sortAscending[index] : true,
+          );
+        } else if (fieldName == null) {
+          effectiveSelections.add(null);
+          effectiveDirections.add(
+            index < _sortAscending.length ? _sortAscending[index] : true,
+          );
+        }
+      }
       final filter = _filterField != null && readable.contains(_filterField)
           ? _filterField
           : null;
       if (filter == null) _filterField = null;
-      final loaded = await _applications.listRecords(
+      final group = _groupBy != null && scalarFieldNames.contains(_groupBy)
+          ? _groupBy
+          : null;
+      final sortTerms = <LocalRecordSortTerm>[
+        for (var index = 0; index < effectiveSelections.length; index++)
+          if (effectiveSelections[index] case final fieldName?)
+            LocalRecordSortTerm(
+              fieldName: fieldName,
+              ascending: effectiveDirections[index],
+            ),
+      ];
+      final queryTermsChanged =
+          !_sameSortSelections(effectiveSelections, _sortFieldSelections) ||
+          group != _groupBy;
+      final result = await _applications.queryRecords(
         moduleId: widget.moduleId,
         docTypeName: widget.definition.name,
         scope: widget.scope,
         search: _searchController.text,
         filterField: filter,
         filterContains: _filterController.text,
-        sortField: sort,
-        ascending: _ascending,
-        offset: _pageIndex * _gridPageSize,
+        sortTerms: sortTerms,
+        groupBy: group,
+        offset: queryTermsChanged ? 0 : _pageIndex * _gridPageSize,
         limit: _gridPageSize + 1,
       );
+      final loaded = result.records;
       if (!mounted || generation != _generation) return;
       final hasMore = loaded.length > _gridPageSize;
       final visible = loaded.take(_gridPageSize).toList(growable: false);
@@ -176,6 +345,11 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       setState(() {
         _readableFields = readable;
         _writableFields = writable.intersection(readable);
+        _sortFieldSelections = List.unmodifiable(effectiveSelections);
+        _sortAscending = List.unmodifiable(effectiveDirections);
+        _groupBy = group;
+        _groupCounts = result.groupCounts;
+        if (queryTermsChanged) _pageIndex = 0;
         _columns = preferences.columns;
         _records = visible;
         _hasNextPage = hasMore && canLookAhead;
@@ -199,7 +373,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         _readableFields = const {};
         _writableFields = const {};
         _filterField = null;
-        _sortField = null;
+        _sortFieldSelections = const [];
+        _sortAscending = const [];
+        _groupBy = null;
+        _groupCounts = const [];
         _selectedField = null;
         _selectedRecordId = null;
         _loading = false;
@@ -207,6 +384,14 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       });
       _clearEditor();
     }
+  }
+
+  bool _sameSortSelections(List<String?> left, List<String?> right) {
+    if (left.length != right.length) return false;
+    for (var index = 0; index < left.length; index++) {
+      if (left[index] != right[index]) return false;
+    }
+    return true;
   }
 
   void _reconcileSelection() {
@@ -606,6 +791,14 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     _ => value.toString(),
   };
 
+  String _displayGroupValue(BuildContext context, Object? value) {
+    if (value == null) return context.ventioText('native.ui.none');
+    if (value is String && value.isEmpty) {
+      return context.ventioText('native.ui.empty_text_value');
+    }
+    return value.toString();
+  }
+
   @override
   Widget build(BuildContext context) {
     final columns = _visibleColumns;
@@ -678,6 +871,111 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                     ),
                   ],
                 ),
+              if (!_loading && _readableScalarFields.isNotEmpty)
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    for (var index = 0;
+                        index <
+                            (_sortFieldSelections.isEmpty
+                                ? 1
+                                : _sortFieldSelections.length);
+                        index++) ...[
+                      DropdownButton<String?>(
+                        key: ValueKey('s053-sort-field:$index'),
+                        value: index < _sortFieldSelections.length
+                            ? _sortFieldSelections[index]
+                            : null,
+                        hint: Text(context.ventioText('native.ui.sort_by')),
+                        items: [
+                          DropdownMenuItem<String?>(
+                            value: null,
+                            child: Text(context.ventioText('native.ui.none')),
+                          ),
+                          for (final field in _readableScalarFields)
+                            if (!_sortFieldSelections.asMap().entries.any(
+                              (entry) =>
+                                  entry.key != index &&
+                                  entry.value == field.name,
+                            ))
+                              DropdownMenuItem<String?>(
+                                value: field.name,
+                                child: Text(field.name),
+                              ),
+                        ],
+                        onChanged: (value) => _setSortField(index, value),
+                      ),
+                      if (index < _sortFieldSelections.length &&
+                          _sortFieldSelections[index] != null)
+                        IconButton(
+                          key: ValueKey('s053-sort-direction:$index'),
+                          tooltip: context.ventioText(
+                            _sortAscending[index]
+                                ? 'native.ui.ascending'
+                                : 'native.ui.descending',
+                          ),
+                          onPressed: () => _toggleSortDirection(index),
+                          icon: Icon(
+                            _sortAscending[index]
+                                ? Icons.arrow_upward
+                                : Icons.arrow_downward,
+                          ),
+                        ),
+                    ],
+                    if (_sortFieldSelections.length < 3)
+                      IconButton(
+                        key: const ValueKey('s053-sort-add'),
+                        tooltip: context.ventioText('native.ui.sort_by'),
+                        onPressed: _addSortField,
+                        icon: const Icon(Icons.add),
+                      ),
+                    DropdownButton<String?>(
+                      key: const ValueKey('s053-group-field'),
+                      value: _groupBy,
+                      hint: Text(
+                        context.ventioText('native.ui.group_by_field'),
+                      ),
+                      items: [
+                        DropdownMenuItem<String?>(
+                          value: null,
+                          child: Text(context.ventioText('native.ui.none')),
+                        ),
+                        for (final field in _readableScalarFields)
+                          DropdownMenuItem<String?>(
+                            value: field.name,
+                            child: Text(field.name),
+                          ),
+                      ],
+                      onChanged: (value) {
+                        setState(() {
+                          _groupBy = value;
+                          _pageIndex = 0;
+                        });
+                        _loadPage(reset: true);
+                      },
+                    ),
+                  ],
+                ),
+              if (!_loading && _groupBy != null)
+                SizedBox(
+                  height: 48,
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    key: const ValueKey('s053-group-counts'),
+                    itemCount: _groupCounts.length,
+                    itemBuilder: (context, index) => Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Chip(
+                        key: ValueKey('s053-group-count:$index'),
+                        label: Text(
+                          '${_displayGroupValue(context, _groupCounts[index].value)} · ${context.ventioText('native.ui.local_record_group_count', params: {'count': _groupCounts[index].count})}',
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               const SizedBox(height: 12),
               if (_error != null)
                 Text(_error!, key: const ValueKey('s050-grid-error')),
@@ -708,23 +1006,29 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                                               children: [
                                                 Expanded(
                                                   child: InkWell(
-                                                    onTap: () {
-                                                      setState(() {
-                                                        if (_sortField == column.fieldName) {
-                                                          _ascending = !_ascending;
-                                                        } else {
-                                                          _sortField = column.fieldName;
-                                                          _ascending = true;
-                                                        }
-                                                      });
-                                                      _loadPage(reset: true);
-                                                    },
+                                                    onTap: () =>
+                                                        _toggleHeaderSort(
+                                                          column.fieldName,
+                                                        ),
                                                     child: Padding(
                                                       padding: const EdgeInsets.all(8),
-                                                      child: Text(
-                                                        column.fieldName,
-                                                        overflow: TextOverflow.ellipsis,
+                                                      child: Row(
+                                                        children: [
+                                                          Expanded(
+                                                            child: Text(
+                                                              column.fieldName,
+                                                              overflow: TextOverflow.ellipsis,
+                                                            ),
+                                                          ),
+                                                          if (_sortFieldSelections.contains(
+                                                            column.fieldName,
+                                                          ))
+                                                            Text(
+                                                              '${_sortFieldSelections.indexOf(column.fieldName) + 1}${_sortAscending[_sortFieldSelections.indexOf(column.fieldName)] ? '↑' : '↓'}',
+                                                            ),
+                                                        ],
                                                       ),
+                                                    ),
                                                   ),
                                                 ),
                                                 PopupMenuButton<String>(
