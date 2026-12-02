@@ -7,8 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/builder_support.dart';
+import 'package:ventio_native_client/src/application_builder/extension_details_page.dart';
+import 'package:ventio_native_client/src/application_builder/extension_studio_page.dart';
+import 'package:ventio_native_client/src/application_builder/doctype_builder_page.dart'
+    show DynamicDocTypePage;
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/applications/local_application_navigation_catalog.dart';
+import 'package:ventio_native_client/src/database/local_command_queue.dart';
 import 'package:ventio_native_client/src/platform/navigation/unified_workspace_shell.dart';
 
 // S048-PERM01-03, LIFE01-03. Exercises the native shell with current catalog
@@ -19,7 +24,14 @@ import 'package:ventio_native_client/src/platform/navigation/unified_workspace_s
 const _moduleId = 'com.example.s048_shell_route';
 const _ownerPassword = 'S048-Shell-Owner-Password-2026!';
 const _memberPassword = 'S048-Shell-Member-Password-2026!';
+const _deniedMemberPassword = 'S048-Shell-Denied-Member-Password-2026!';
 const _routeId = 'com.example.s048_shell_route::Dashboard';
+const _hiddenRouteId = 'com.example.s048_shell_route::HiddenPage';
+const _scope = RecordScope(
+  organizationId: 's048-org',
+  companyId: 's048-company',
+  branchId: 's048-branch',
+);
 
 Map<String, dynamic> _docType() => {
   'name': 'Dashboard',
@@ -48,10 +60,46 @@ Map<String, dynamic> _docType() => {
     'listColumns': ['title'],
     'formFields': ['title'],
     'detailFields': ['title'],
-    'pageTitle': 'Dashboard',
-    'pageTitleKey': 'extension.com_example_s048_shell_route.dashboard.title',
+    'pageTitle': 'Dashboard Route Page',
+    'pageTitleKey':
+        'extension.com_example_s048_shell_route.dashboard.page_title',
     'pageIcon': 'grid',
     'pageOrder': 0,
+  },
+};
+
+Map<String, dynamic> _hiddenDocType() => {
+  'name': 'HiddenPage',
+  'moduleId': _moduleId,
+  'schemaVersion': 1,
+  'kind': 'operational',
+  'label': 'Hidden Page',
+  'labelKey': 'extension.com_example_s048_shell_route.hidden_page.label',
+  'operations': ['read', 'create', 'update'],
+  'permissions': {
+    'read': 'extension.com_example_s048_shell_route.hidden_page.read',
+    'create': 'extension.com_example_s048_shell_route.hidden_page.create',
+    'update': 'extension.com_example_s048_shell_route.hidden_page.update',
+  },
+  'fields': [
+    {
+      'name': 'title',
+      'type': 'text',
+      'required': true,
+      'maxLength': 120,
+      'label': 'Title',
+      'labelKey': 'extension.com_example_s048_shell_route.hidden_page.title',
+    },
+  ],
+  'ui': {
+    'listColumns': ['title'],
+    'formFields': ['title'],
+    'detailFields': ['title'],
+    'pageTitle': 'Hidden Type Route Page',
+    'pageTitleKey':
+        'extension.com_example_s048_shell_route.hidden_page.page_title',
+    'pageIcon': 'article',
+    'pageOrder': 1,
   },
 };
 
@@ -71,14 +119,23 @@ void main() {
   late Directory temporary;
   late LocalExtensionStore store;
   late LocalApplicationNavigationCatalog catalog;
+  late LocalCommandQueue queue;
   late String memberId;
   late String memberRoleId;
+  late String deniedMemberId;
+  late String deniedMemberRoleId;
   late GlobalKey<NavigatorState> nestedNavigator;
 
   Future<void> authenticateMember() => store.internalAuthenticateLocalUser(
     username: 'Local.S048.Shell.Member',
     password: _memberPassword,
   );
+
+  Future<void> authenticateDeniedMember() =>
+      store.internalAuthenticateLocalUser(
+        username: 'Local.S048.Shell.DeniedMember',
+        password: _deniedMemberPassword,
+      );
 
   Future<void> authorizeRoute(String sectionId) async {
     if (sectionId == 'home') return;
@@ -141,11 +198,24 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Widget productionStudioApp() => MaterialApp(
+    home: ExtensionStudioPage(
+      store: store,
+      queue: queue,
+      standaloneMode: true,
+      scope: _scope,
+    ),
+  );
+
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s048_shell_');
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
+    );
+    queue = await LocalCommandQueue.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: '${temporary.path}${Platform.pathSeparator}commands.sqlite3',
     );
     await store.createLocalWorkspace(
       workspaceName: 'S048 navigation shell workspace',
@@ -172,12 +242,32 @@ void main() {
         effect: LocalPermissionEffect.allow,
       );
     }
+    final deniedMember = await store.createLocalUser(
+      username: 'Local.S048.Shell.DeniedMember',
+      displayName: 'Shell Member Without Record Read',
+      password: _deniedMemberPassword,
+    );
+    deniedMemberId = deniedMember.userId;
+    final deniedRole = await store.createLocalRole(
+      name: 'S048 Shell Extension Reader',
+    );
+    deniedMemberRoleId = deniedRole.roleId;
+    await store.assignLocalRole(
+      userId: deniedMemberId,
+      roleId: deniedMemberRoleId,
+    );
+    await store.setLocalRolePermission(
+      roleId: deniedMemberRoleId,
+      permission: 'platform.extensions.read',
+      effect: LocalPermissionEffect.allow,
+    );
     await store.createExtension(
       moduleId: _moduleId,
       displayName: 'S048 Shell Application',
       description: 'Synthetic route-state fixture.',
     );
     await store.saveDocType(_docType());
+    await store.saveDocType(_hiddenDocType());
     final source = await store.exportLocalPackage(_moduleId);
     final manifest = Map<String, dynamic>.from(source['manifest'] as Map)
       ..['entryPoints'] = const ['Dashboard'];
@@ -191,6 +281,7 @@ void main() {
 
   tearDown(() async {
     store.signOutLocalOwner();
+    await queue.close();
     await store.close();
     await temporary.delete(recursive: true);
     _currentEntries = <LocalApplicationNavigationTarget>[];
@@ -206,7 +297,6 @@ void main() {
       pageTitleKey: 'extension.com_example_s048_shell_route.dashboard.title',
       pageOrder: 0,
       pageIcon: 'custom://arbitrary',
-      routeId: _routeId,
     );
 
     expect(
@@ -287,4 +377,102 @@ void main() {
     expect(find.text('S048 page $_routeId'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'production Extension Studio opens only a manifest entry point DocType',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 1500);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(productionStudioApp());
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('workspace-open-navigation')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(
+          const ValueKey('workspace-nav-local-application:$_moduleId'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(
+          const ValueKey('workspace-group-local-application:$_moduleId'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(
+          const ValueKey('workspace-nav-local-application-page:$_routeId'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          const ValueKey('workspace-nav-local-application-page:$_hiddenRouteId'),
+        ),
+        findsNothing,
+      );
+
+      await tester.tap(
+        find.byKey(
+          const ValueKey('workspace-nav-local-application-page:$_routeId'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DynamicDocTypePage), findsOneWidget);
+      expect(find.text('Dashboard Route Page'), findsWidgets);
+      expect(find.text('Hidden Type Route Page'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'production direct route rechecks current member records permission',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 1500);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(productionStudioApp());
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('workspace-open-navigation')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(
+          const ValueKey('workspace-group-local-application:$_moduleId'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final declaredPage = find.byKey(
+        const ValueKey('workspace-nav-local-application-page:$_routeId'),
+      );
+      expect(declaredPage, findsOneWidget);
+
+      // Keep the owner-rendered entry visible for a direct-entry attempt, but
+      // change the real same-store identity to a member without records.read.
+      await authenticateDeniedMember();
+      await tester.tap(declaredPage);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ExtensionDetailsPage), findsNothing);
+      expect(find.byType(DynamicDocTypePage), findsNothing);
+      expect(find.text('Dashboard Route Page'), findsNothing);
+      expect(
+        find.byKey(
+          const ValueKey('workspace-nav-local-application-page:$_routeId'),
+        ),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('workspace-nav-home')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
