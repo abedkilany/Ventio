@@ -68,7 +68,8 @@ class DynamicRecordFormPage extends StatefulWidget {
   State<DynamicRecordFormPage> createState() => _DynamicRecordFormPageState();
 }
 
-class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
+class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
+    with WidgetsBindingObserver {
   LocalApplicationService get _applications =>
       widget.applicationService ?? LocalApplicationService(widget.store);
 
@@ -91,6 +92,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
   bool _authorizationInvalidated = false;
   bool _conditionAuthorizationLoading = false;
   bool _conditionAuthorizationFailed = false;
+  bool _conditionEvaluationFailed = false;
   Set<String> _liveReadableConditionFields = const {};
   Map<String, dynamic> _authorizedConditionRecordValues = const {};
   int _conditionAuthorizationGeneration = 0;
@@ -193,6 +195,27 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           .where((condition) => condition.field == fieldName)
           .firstOrNull;
 
+  bool _isConditionFieldVisible(FieldDefinition field) {
+    if (_hasLocalFieldConditions &&
+        (_conditionAuthorizationLoading ||
+            _conditionAuthorizationFailed ||
+            _conditionEvaluationFailed) &&
+        _conditionDependencies.contains(field.name)) {
+      return false;
+    }
+    return _conditionState(field).visible;
+  }
+
+  void _markConditionEvaluationUnavailable() {
+    if (_conditionEvaluationFailed) return;
+    _conditionEvaluationFailed = true;
+    _liveReadableConditionFields = const {};
+    _authorizedConditionRecordValues = const {};
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
   Map<String, dynamic> _conditionValues() {
     final values = <String, dynamic>{
       if (widget.record != null) ...widget.record!.values,
@@ -244,44 +267,63 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
     if (condition == null) {
       return (visible: true, enabled: true, required: field.required);
     }
-    if (_conditionAuthorizationLoading || _conditionAuthorizationFailed ||
+    if (_conditionAuthorizationLoading ||
+        _conditionAuthorizationFailed ||
+        _conditionEvaluationFailed ||
         !_liveReadableConditionFields.containsAll(_conditionDependencies)) {
       return (visible: false, enabled: false, required: false);
     }
     final values = _conditionValues();
-    final visible = condition.isVisible(values, _fieldsByName);
-    return (
-      visible: visible,
-      enabled: visible && condition.isEnabled(values, _fieldsByName),
-      required: field.required ||
-          (visible &&
-              (condition.requiredWhen?.evaluate(values, _fieldsByName) ?? false)),
-    );
+    try {
+      final visible = condition.isVisible(values, _fieldsByName);
+      return (
+        visible: visible,
+        enabled: visible && condition.isEnabled(values, _fieldsByName),
+        required: field.required ||
+            (visible &&
+                (condition.requiredWhen?.evaluate(values, _fieldsByName) ??
+                    false)),
+      );
+    } on ContractError {
+      _markConditionEvaluationUnavailable();
+      return (visible: false, enabled: false, required: false);
+    }
   }
 
   bool _isConditionRequired(FieldDefinition field, Map<String, dynamic> values) {
     final condition = _conditionFor(field.name);
     if (condition == null || field.required) return field.required;
-    if (_conditionAuthorizationLoading || _conditionAuthorizationFailed ||
+    if (_conditionAuthorizationLoading ||
+        _conditionAuthorizationFailed ||
+        _conditionEvaluationFailed ||
         !_liveReadableConditionFields.containsAll(_conditionDependencies)) {
       return false;
     }
-    return condition.isRequired(values, _fieldsByName);
+    try {
+      return condition.isRequired(values, _fieldsByName);
+    } on ContractError {
+      _markConditionEvaluationUnavailable();
+      return false;
+    }
   }
 
   void _refreshConditionAuthorization() {
+    final generation = ++_conditionAuthorizationGeneration;
     if (!_hasLocalFieldConditions || widget.previewOnly) {
       _conditionAuthorizationLoading = false;
       _conditionAuthorizationFailed = false;
+      _conditionEvaluationFailed = false;
       _liveReadableConditionFields = widget.definition.fields
           .map((field) => field.name)
           .toSet();
       _authorizedConditionRecordValues = const {};
       return;
     }
-    final generation = ++_conditionAuthorizationGeneration;
     _conditionAuthorizationLoading = true;
     _conditionAuthorizationFailed = false;
+    _conditionEvaluationFailed = false;
+    _liveReadableConditionFields = const {};
+    _authorizedConditionRecordValues = const {};
     Future<void>.microtask(() async {
       try {
         final readable = await _applications.listReadableLocalFields(
@@ -322,6 +364,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _initializeProjectionState();
     _loadNumberPreview();
     _loadReferences();
@@ -329,9 +372,21 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !_hasLocalFieldConditions) {
+      return;
+    }
+    _refreshConditionAuthorization();
+    if (mounted) setState(() {});
+  }
+
+  @override
   void didUpdateWidget(covariant DynamicRecordFormPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_sameAuthorizedProjectionInputs(oldWidget, widget)) return;
+    if (_sameAuthorizedProjectionInputs(oldWidget, widget)) {
+      _refreshConditionAuthorization();
+      return;
+    }
     _resetProjectionState();
     _refreshConditionAuthorization();
   }
@@ -600,6 +655,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _conditionAuthorizationGeneration++;
     for (final controller in _controllers.values) {
       controller.dispose();
     }
@@ -885,7 +942,16 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         ),
       );
     }
-    if (_conditionAuthorizationFailed) {
+    if (_hasLocalFieldConditions &&
+        !_conditionAuthorizationLoading &&
+        !_conditionAuthorizationFailed &&
+        !_conditionEvaluationFailed) {
+      for (final condition in widget.definition.formFieldConditions) {
+        final field = _fieldsByName[condition.field];
+        if (field != null) _conditionState(field);
+      }
+    }
+    if (_conditionAuthorizationFailed || _conditionEvaluationFailed) {
       return Scaffold(
         body: Center(
           child: Padding(
@@ -958,7 +1024,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
                 const SizedBox(height: 20),
                 if (widget.definition.formSections.isEmpty)
                   for (final field in _formFields.where(
-                    (field) => _conditionState(field).visible,
+                    _isConditionFieldVisible,
                   )) ...[
                     _protectedFieldInput(field),
                     const SizedBox(height: 14),
@@ -968,7 +1034,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
                     if (_formFields.any(
                       (field) =>
                           section.fields.contains(field.name) &&
-                          _conditionState(field).visible,
+                          _isConditionFieldVisible(field),
                     )) ...[
                       Padding(
                         padding: const EdgeInsets.only(top: 8, bottom: 4),
@@ -983,7 +1049,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
                       for (final field in _formFields.where(
                         (field) =>
                             section.fields.contains(field.name) &&
-                            _conditionState(field).visible,
+                            _isConditionFieldVisible(field),
                       )) ...[
                         _protectedFieldInput(field),
                         const SizedBox(height: 14),

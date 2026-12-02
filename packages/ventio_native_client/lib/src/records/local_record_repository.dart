@@ -1216,9 +1216,6 @@ class LocalRecordRepository
         mergedValues,
         applyDefaults: false,
       );
-      // Cross-field rules must see the full persisted record before a read
-      // mask removes values the caller is not allowed to inspect.
-      _schema.validatePayload(definition, completeCandidate, partial: true);
       await _requireRowAccess(
         transaction,
         moduleId: moduleId,
@@ -1233,6 +1230,9 @@ class LocalRecordRepository
         moduleId: moduleId,
         docTypeName: docTypeName,
       );
+      // Cross-field rules must see the full persisted record before a read
+      // mask removes values the caller is not allowed to inspect.
+      _schema.validatePayload(definition, completeCandidate, partial: true);
       await _validateHierarchyCandidate(
         transaction,
         definition,
@@ -1936,7 +1936,17 @@ class LocalRecordRepository
     }
     final fields = {for (final field in definition.fields) field.name: field};
     for (final condition in definition.formFieldConditions) {
-      if (!condition.isRequired(values, fields)) continue;
+      final conditionRequiresValue = (() {
+        try {
+          return condition.isRequired(values, fields);
+        } on ContractError {
+          throw const ExtensionStoreException(
+            'LOCAL_CONDITION_UNAVAILABLE',
+            'A conditional field could not be evaluated.',
+          );
+        }
+      })();
+      if (!conditionRequiresValue) continue;
       final value = values[condition.field];
       if (value == null ||
           (value is String && value.trim().isEmpty) ||

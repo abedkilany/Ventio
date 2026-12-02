@@ -1503,8 +1503,17 @@ class FormFieldConditionExpression {
     if (op == 'isNull') return current == null;
     if (op == 'notNull') return current != null;
     final dependency = fields[field]!;
-    if (current == null || !_isTypedOperand(dependency, current)) {
+    if (current == null) {
       return op == 'ne';
+    }
+    // A malformed stored value is not a valid unequal operand. Returning
+    // false keeps it from selecting a condition branch without exposing the
+    // field value or a type-specific diagnostic.
+    if (!_isTypedOperand(dependency, current)) {
+      throw const ContractError(
+        'CONDITION_UNAVAILABLE',
+        'A conditional field could not be evaluated.',
+      );
     }
     final declaredType = dependency.type;
     final equal = switch (declaredType) {
