@@ -267,7 +267,8 @@ class LocalIdentityRepository
         LocalIdentityGenerationPort,
         LocalUserAdministrationPort,
         LocalRoleAdministrationPort,
-        LocalOwnerSecurityPort {
+        LocalOwnerSecurityPort,
+        LocalAuditIdentityPort {
   LocalIdentityRepository({
     required LocalStoreTransactionBoundary transactions,
     required bool enforceIdentity,
@@ -279,6 +280,7 @@ class LocalIdentityRepository
   final DateTime Function() _clock;
   final LocalStoreTransactionBoundary _transactions;
   final bool _enforceIdentity;
+  LocalAuditEventPort? _auditEvents;
   static const _idleTimeout = Duration(minutes: 30);
   static const _absoluteTimeout = Duration(hours: 12);
   static const _authenticationFailureLimit = 5;
@@ -292,6 +294,33 @@ class LocalIdentityRepository
   LocalWorkspaceSession? _localSession;
   DateTime? _sessionStartedAtUtc;
   DateTime? _sessionLastActivityAtUtc;
+
+  void attachAuditEventPort(LocalAuditEventPort events) {
+    _auditEvents = events;
+  }
+
+  Future<T> _recordDeniedAuthorization<T>(
+    Future<T> Function() action, {
+    required String targetKind,
+    String? targetId,
+    required String correlationId,
+  }) async {
+    try {
+      return await action();
+    } on Object catch (error) {
+      final reason = localAuditDenialReason(error);
+      if (reason != null) {
+        await recordLocalAuditDenialBestEffort(
+          _auditEvents,
+          targetKind: targetKind,
+          targetId: targetId,
+          reasonCode: reason,
+          correlationId: correlationId,
+        );
+      }
+      rethrow;
+    }
+  }
 
   @override
   String newLocalIdentityId() => generateLocalIdentityId();
@@ -373,6 +402,7 @@ class LocalIdentityRepository
     final recoveryVerifier = await AccountPassword.hash(recoveryCode);
     final workspaceId = generateLocalIdentityId();
     final ownerId = generateLocalIdentityId();
+    final correlationId = generateLocalIdentityId();
     final now = _clock().toUtc().toIso8601String();
     try {
       await _transactions.runRetryingWrite((transaction) async {
@@ -417,6 +447,33 @@ class LocalIdentityRepository
           ownerUserId: ownerId,
           ownerRoleId: builtIns['OWNER']!,
           timestamp: now,
+        );
+        await _auditEvents?.appendSuccess(
+          transaction,
+          action: 'user.create',
+          targetKind: 'user',
+          targetId: ownerId,
+          correlationId: correlationId,
+        );
+        await _auditEvents?.appendSuccess(
+          transaction,
+          action: 'role.create',
+          targetKind: 'role',
+          targetId: builtIns['OWNER'],
+          correlationId: correlationId,
+        );
+        await _auditEvents?.appendSuccess(
+          transaction,
+          action: 'role.create',
+          targetKind: 'role',
+          targetId: builtIns['MEMBER'],
+          correlationId: correlationId,
+        );
+        await _auditEvents?.appendSuccess(
+          transaction,
+          action: 'role.assign',
+          targetKind: 'role_assignment',
+          correlationId: correlationId,
         );
       });
     } on DatabaseException catch (error) {
@@ -941,7 +998,12 @@ class LocalIdentityRepository
     required String password,
   }) async {
     _transactions.ensureOpen();
-    await _transactions.withDatabaseExecutor(_requireCurrentOwner);
+    final correlationId = generateLocalIdentityId();
+    await _recordDeniedAuthorization(
+      () => _transactions.withDatabaseExecutor(_requireCurrentOwner),
+      targetKind: 'user',
+      correlationId: correlationId,
+    );
     final normalizedUsername = username.trim();
     final usernameKey = normalizedUsername.toLowerCase();
     final normalizedDisplayName = displayName.trim();
@@ -962,7 +1024,8 @@ class LocalIdentityRepository
     final userId = generateLocalIdentityId();
     final now = _clock().toUtc().toIso8601String();
     try {
-      return await _transactions.runRetryingWrite((transaction) async {
+      return await _recordDeniedAuthorization(
+        () => _transactions.runRetryingWrite((transaction) async {
         final owner = await _requireCurrentOwner(transaction);
         await transaction.insert(localUsersTableName, {
           'user_id': userId,
@@ -983,10 +1046,27 @@ class LocalIdentityRepository
           'role_id': memberRole['role_id'],
           'assigned_at_utc': now,
         });
+        await _auditEvents?.appendSuccess(
+          transaction,
+          action: 'user.create',
+          targetKind: 'user',
+          targetId: userId,
+          correlationId: correlationId,
+        );
+        await _auditEvents?.appendSuccess(
+          transaction,
+          action: 'role.assign',
+          targetKind: 'role_assignment',
+          correlationId: correlationId,
+        );
         return (await _listUserSummaries(transaction,
           owner['workspace_id']! as String,
           owner['owner_user_id']! as String)).singleWhere((u) => u.userId == userId);
-      });
+        }),
+        targetKind: 'user',
+        targetId: userId,
+        correlationId: correlationId,
+      );
     } on DatabaseException catch (error) {
       if (error.isUniqueConstraintError()) {
         throw StateError('A local user with this username already exists.');
@@ -1010,9 +1090,11 @@ class LocalIdentityRepository
   Future<LocalRoleSummary> createLocalRole({required String name}) async {
     final normalized = _normalizeRoleName(name);
     final roleId = generateLocalIdentityId();
+    final correlationId = generateLocalIdentityId();
     final now = _clock().toUtc().toIso8601String();
     try {
-      return await _transactions.runRetryingWrite((database) async {
+      return await _recordDeniedAuthorization(
+        () => _transactions.runRetryingWrite((database) async {
         final owner = await _requireCurrentOwner(database);
         await database.insert(localRolesTableName, {
           'role_id': roleId,
@@ -1024,9 +1106,20 @@ class LocalIdentityRepository
           'created_at_utc': now,
           'updated_at_utc': now,
         });
+        await _auditEvents?.appendSuccess(
+          database,
+          action: 'role.create',
+          targetKind: 'role',
+          targetId: roleId,
+          correlationId: correlationId,
+        );
         return (await _listRoleSummaries(database,
           owner['workspace_id']! as String)).singleWhere((r) => r.roleId == roleId);
-      });
+        }),
+        targetKind: 'role',
+        targetId: roleId,
+        correlationId: correlationId,
+      );
     } on DatabaseException catch (error) {
       if (error.isUniqueConstraintError()) {
         throw StateError('A local role with this name already exists.');
@@ -1042,12 +1135,18 @@ class LocalIdentityRepository
   }) async {
     final normalized = _normalizeRoleName(name);
     final now = _clock().toUtc().toIso8601String();
+    final correlationId = generateLocalIdentityId();
     try {
-      return await _transactions.runRetryingWrite((database) async {
+      return await _recordDeniedAuthorization(
+        () => _transactions.runRetryingWrite((database) async {
         final owner = await _requireCurrentOwner(database);
         final role = await _requireRole(database, owner['workspace_id']!, roleId);
         if (role['is_reserved'] == 1 || role['role_kind'] == 'MEMBER') {
           throw StateError('A built-in local role cannot be renamed.');
+        }
+        if (role['name_key'] == normalized.$2) {
+          return (await _listRoleSummaries(database,
+            owner['workspace_id']! as String)).singleWhere((r) => r.roleId == roleId);
         }
         await database.update(localRolesTableName, {
           'name': normalized.$1,
@@ -1055,9 +1154,20 @@ class LocalIdentityRepository
           'updated_at_utc': now,
         }, where: 'workspace_id = ? AND role_id = ?',
           whereArgs: [owner['workspace_id'], roleId]);
+        await _auditEvents?.appendSuccess(
+          database,
+          action: 'role.update',
+          targetKind: 'role',
+          targetId: roleId,
+          correlationId: correlationId,
+        );
         return (await _listRoleSummaries(database,
           owner['workspace_id']! as String)).singleWhere((r) => r.roleId == roleId);
-      });
+        }),
+        targetKind: 'role',
+        targetId: roleId,
+        correlationId: correlationId,
+      );
     } on DatabaseException catch (error) {
       if (error.isUniqueConstraintError()) {
         throw StateError('A local role with this name already exists.');
@@ -1068,7 +1178,9 @@ class LocalIdentityRepository
 
   @override
   Future<void> deleteLocalRole({required String roleId}) async {
-    await _transactions.runRetryingWrite((database) async {
+    final correlationId = generateLocalIdentityId();
+    await _recordDeniedAuthorization(
+      () => _transactions.runRetryingWrite((database) async {
       final owner = await _requireCurrentOwner(database);
       final role = await _requireRole(database, owner['workspace_id']!, roleId);
       if (role['is_reserved'] == 1 || role['role_kind'] == 'MEMBER') {
@@ -1083,7 +1195,18 @@ class LocalIdentityRepository
       await database.delete(localRolesTableName,
         where: 'workspace_id = ? AND role_id = ?',
         whereArgs: [owner['workspace_id'], roleId]);
-    });
+      await _auditEvents?.appendSuccess(
+        database,
+        action: 'role.delete',
+        targetKind: 'role',
+        targetId: roleId,
+        correlationId: correlationId,
+      );
+      }),
+      targetKind: 'role',
+      targetId: roleId,
+      correlationId: correlationId,
+    );
   }
 
   @override
@@ -1091,7 +1214,9 @@ class LocalIdentityRepository
     required String userId,
     required String roleId,
   }) async {
-    await _transactions.runRetryingWrite((database) async {
+    final correlationId = generateLocalIdentityId();
+    await _recordDeniedAuthorization(
+      () => _transactions.runRetryingWrite((database) async {
       final owner = await _requireCurrentOwner(database);
       final workspaceId = owner['workspace_id']! as String;
       final session = authenticatedLocalSession!;
@@ -1112,7 +1237,16 @@ class LocalIdentityRepository
         'role_id': roleId,
         'assigned_at_utc': _clock().toUtc().toIso8601String(),
       });
-    });
+      await _auditEvents?.appendSuccess(
+        database,
+        action: 'role.assign',
+        targetKind: 'role_assignment',
+        correlationId: correlationId,
+      );
+      }),
+      targetKind: 'role_assignment',
+      correlationId: correlationId,
+    );
   }
 
   @override
@@ -1120,17 +1254,30 @@ class LocalIdentityRepository
     required String userId,
     required String roleId,
   }) async {
-    await _transactions.runRetryingWrite((database) async {
+    final correlationId = generateLocalIdentityId();
+    await _recordDeniedAuthorization(
+      () => _transactions.runRetryingWrite((database) async {
       final owner = await _requireCurrentOwner(database);
       final role = await _requireRole(database, owner['workspace_id']!, roleId);
       if (role['role_kind'] == 'OWNER' &&
           userId == owner['owner_user_id']) {
         throw StateError('The workspace owner role cannot be revoked.');
       }
-      await database.delete(localRoleAssignmentsTableName,
+      final changed = await database.delete(localRoleAssignmentsTableName,
         where: 'workspace_id = ? AND user_id = ? AND role_id = ?',
         whereArgs: [owner['workspace_id'], userId, roleId]);
-    });
+      if (changed > 0) {
+        await _auditEvents?.appendSuccess(
+          database,
+          action: 'role.revoke',
+          targetKind: 'role_assignment',
+          correlationId: correlationId,
+        );
+      }
+      }),
+      targetKind: 'role_assignment',
+      correlationId: correlationId,
+    );
   }
 
   @override
@@ -1141,23 +1288,48 @@ class LocalIdentityRepository
   }) async {
     final key = _normalizePermission(permission);
     final now = _clock().toUtc().toIso8601String();
-    return _transactions.runRetryingWrite((database) async {
+    final correlationId = generateLocalIdentityId();
+    return _recordDeniedAuthorization(
+      () => _transactions.runRetryingWrite((database) async {
       final owner = await _requireCurrentOwner(database);
       final role = await _requireRole(database, owner['workspace_id']!, roleId);
       if (role['is_reserved'] == 1) {
         throw StateError('The reserved owner role permissions cannot be edited.');
       }
+      final prior = await database.query(
+        localRolePermissionsTableName,
+        columns: const ['effect'],
+        where: 'workspace_id = ? AND role_id = ? AND permission_key = ?',
+        whereArgs: [owner['workspace_id'], roleId, key],
+        limit: 1,
+      );
+      final effectName = effect == LocalPermissionEffect.allow ? 'ALLOW' : 'DENY';
+      if (prior.isNotEmpty && prior.single['effect'] == effectName) {
+        return (await _listRoleSummaries(database,
+          owner['workspace_id']! as String)).singleWhere((r) => r.roleId == roleId);
+      }
       await database.insert(localRolePermissionsTableName, {
         'workspace_id': owner['workspace_id'],
         'role_id': roleId,
         'permission_key': key,
-        'effect': effect == LocalPermissionEffect.allow ? 'ALLOW' : 'DENY',
+        'effect': effectName,
         'created_at_utc': now,
         'updated_at_utc': now,
       }, conflictAlgorithm: ConflictAlgorithm.replace);
+      await _auditEvents?.appendSuccess(
+        database,
+        action: effect == LocalPermissionEffect.allow
+            ? 'permission.grant'
+            : 'permission.deny',
+        targetKind: 'permission',
+        correlationId: correlationId,
+      );
       return (await _listRoleSummaries(database,
         owner['workspace_id']! as String)).singleWhere((r) => r.roleId == roleId);
-    });
+      }),
+      targetKind: 'permission',
+      correlationId: correlationId,
+    );
   }
 
   @override
@@ -1166,18 +1338,31 @@ class LocalIdentityRepository
     required String permission,
   }) async {
     final key = _normalizePermissionForRemoval(permission);
-    return _transactions.runRetryingWrite((database) async {
+    final correlationId = generateLocalIdentityId();
+    return _recordDeniedAuthorization(
+      () => _transactions.runRetryingWrite((database) async {
       final owner = await _requireCurrentOwner(database);
       final role = await _requireRole(database, owner['workspace_id']!, roleId);
       if (role['is_reserved'] == 1) {
         throw StateError('The reserved owner role permissions cannot be edited.');
       }
-      await database.delete(localRolePermissionsTableName,
+      final changed = await database.delete(localRolePermissionsTableName,
         where: 'workspace_id = ? AND role_id = ? AND permission_key = ?',
         whereArgs: [owner['workspace_id'], roleId, key]);
+      if (changed > 0) {
+        await _auditEvents?.appendSuccess(
+          database,
+          action: 'permission.remove',
+          targetKind: 'permission',
+          correlationId: correlationId,
+        );
+      }
       return (await _listRoleSummaries(database,
         owner['workspace_id']! as String)).singleWhere((r) => r.roleId == roleId);
-    });
+      }),
+      targetKind: 'permission',
+      correlationId: correlationId,
+    );
   }
 
   @override
@@ -1323,7 +1508,10 @@ class LocalIdentityRepository
   Future<LocalUserSummary> setLocalUserEnabled({
     required String userId,
     required bool enabled,
-  }) => _serializeSessionTransition((_) async {
+  }) {
+    final correlationId = generateLocalIdentityId();
+    return _recordDeniedAuthorization(
+      () => _serializeSessionTransition((_) async {
     _transactions.ensureOpen();
     String? targetWorkspaceId;
     try {
@@ -1358,6 +1546,13 @@ class LocalIdentityRepository
           where: 'user_id = ? AND workspace_id = ?',
           whereArgs: [userId, owner['workspace_id']],
         );
+        await _auditEvents?.appendSuccess(
+          transaction,
+          action: enabled ? 'user.enable' : 'user.disable',
+          targetKind: 'user',
+          targetId: userId,
+          correlationId: correlationId,
+        );
         return (await _listUserSummaries(transaction,
           owner['workspace_id']! as String,
           owner['owner_user_id']! as String)).singleWhere((u) => u.userId == userId);
@@ -1372,7 +1567,12 @@ class LocalIdentityRepository
       }
       rethrow;
     }
-  });
+      }),
+      targetKind: 'user',
+      targetId: userId,
+      correlationId: correlationId,
+    );
+  }
 
   Future<Map<String, Object?>> _requireCurrentOwner(
     DatabaseExecutor database,
@@ -1572,6 +1772,9 @@ class LocalIdentityRepository
     _sessionLastActivityAtUtc = now;
     return session;
   }
+
+  @override
+  String? get localAuditActorUserId => authenticatedLocalSession?.userId;
 
   @override
   LocalWorkspaceSession requireAuthenticatedLocalOwner() {

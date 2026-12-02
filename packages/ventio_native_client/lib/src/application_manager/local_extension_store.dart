@@ -8,6 +8,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import 'local_customization_package.dart';
+import '../audit/local_audit_event_repository.dart';
 import '../local_data/local_store_transaction.dart';
 import '../local_data/local_store_contracts.dart';
 import '../identity/local_identity_repository.dart';
@@ -236,10 +237,19 @@ class LocalExtensionStore implements
       enforceIdentity: enforceLocalIdentity,
       clock: clock,
     );
+    _auditEvents = LocalAuditEventRepository(
+      transactions: _transactions,
+      identity: _identity,
+      clock: clock,
+      newId: generateLocalIdentityId,
+    );
+    _identity.attachAuditEventPort(_auditEvents);
+    LocalAuditEventRepository.registerForStore(this, _auditEvents);
     _catalog = LocalApplicationCatalogRepository(
       transactions: _transactions,
       identity: _identity,
       clock: clock,
+      auditEvents: _auditEvents,
     );
     _schema = LocalSchemaRepository(
       transactions: _transactions,
@@ -279,6 +289,7 @@ class LocalExtensionStore implements
       enforceLocalIdentity: enforceLocalIdentity,
       numbering: _numbering,
       clock: clock,
+      auditEvents: _auditEvents,
     );
     _recordData = recordRepository;
     _recordOperations = recordRepository;
@@ -298,6 +309,7 @@ class LocalExtensionStore implements
       numbering: _numbering,
       permissions: enforceLocalIdentity ? _recordPermissions : null,
       clock: clock,
+      auditEvents: _auditEvents,
     );
     _lifecycle = LocalApplicationLifecycleRepository(
       transactions: _transactions,
@@ -310,6 +322,7 @@ class LocalExtensionStore implements
       platformApiVersion: platformApiVersion,
       numbering: _numbering,
       clock: clock,
+      auditEvents: _auditEvents,
     );
     _schemaOperations = LocalSchemaOperationsRepository(
       transactions: _transactions,
@@ -329,6 +342,7 @@ class LocalExtensionStore implements
   final String platformApiVersion;
   final bool enforceLocalIdentity;
   late final LocalIdentityRepository _identity;
+  late final LocalAuditEventRepository _auditEvents;
   late final LocalApplicationCatalogRepository _catalog;
   late final LocalApplicationLifecycleRepository _lifecycle;
   late final LocalSchemaOperationsRepository _schemaOperations;
@@ -1254,6 +1268,7 @@ class LocalExtensionStore implements
     await database.transaction((transaction) async {
       await _createLocalRecordPoliciesTable(transaction);
       await _createLocalRecordFieldPoliciesTable(transaction);
+      await LocalAuditEventRepository.createTable(transaction);
     });
     return LocalExtensionStore._(
       database,
@@ -4591,4 +4606,41 @@ extension LocalExtensionStoreInternalAuthentication on LocalExtensionStore {
     username: username,
     password: password,
   );
+}
+
+/// Returns only fields the current local identity may read, for local query
+/// choice lists. Each call resolves active metadata and current S043 policy;
+/// the result is never cached or accepted as an authorization substitute.
+extension LocalExtensionStoreInternalFieldChoices on LocalExtensionStore {
+  Future<Set<String>> readableLocalFieldNames({
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    _transactions.ensureOpen();
+    await _identity.requireLocalPermission('platform.records.read');
+    final definition = await _transactions.withDatabaseExecutor(
+      (executor) async => DocTypeDefinition.fromJson(
+        await _schema.loadActiveDocType(executor, moduleId, docTypeName),
+      ),
+    );
+    final readable = <String>{};
+    for (final field in definition.fields) {
+      if (field.childDocType != null) continue;
+      try {
+        if (await _recordFieldPermissions.allowsField(
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          fieldPath: field.name,
+          operation: 'read',
+        )) {
+          readable.add(field.name);
+        }
+      } on Object {
+        // A permission/session failure must not leave an enabled choice.
+        readable.clear();
+        break;
+      }
+    }
+    return Set.unmodifiable(readable);
+  }
 }

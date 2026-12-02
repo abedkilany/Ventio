@@ -31,6 +31,7 @@ class LocalApplicationLifecycleRepository {
     required this._platformApiVersion,
     required this._numbering,
     required this._clock,
+    this.auditEvents,
   });
 
   final LocalStoreTransactionBoundary _transactions;
@@ -43,11 +44,37 @@ class LocalApplicationLifecycleRepository {
   final String _platformApiVersion;
   final LocalNumberingPort _numbering;
   final DateTime Function() _clock;
+  final LocalAuditEventPort? auditEvents;
+
+  Future<T> _captureAuthorizationDenial<T>(
+    Future<T> Function() action, {
+    required String correlationId,
+  }) async {
+    try {
+      return await action();
+    } on Object catch (error) {
+      final reason = localAuditDenialReason(error);
+      if (reason != null) {
+        await recordLocalAuditDenialBestEffort(
+          auditEvents,
+          targetKind: 'package',
+          reasonCode: reason,
+          correlationId: correlationId,
+        );
+      }
+      rethrow;
+    }
+  }
 
   Future<void> activate(String moduleId) async {
     _transactions.ensureOpen();
-    await _identity.requireLocalPermission('platform.extensions.manage');
-    await _transactions.runRetryingWrite((transaction) async {
+    final correlationId = generateLocalIdentityId();
+    await _captureAuthorizationDenial(
+      () => _identity.requireLocalPermission('platform.extensions.manage'),
+      correlationId: correlationId,
+    );
+    await _captureAuthorizationDenial(
+      () => _transactions.runRetryingWrite((transaction) async {
       await _identity.requireLocalPermissionWithin(
         transaction,
         'platform.extensions.manage',
@@ -60,6 +87,7 @@ class LocalApplicationLifecycleRepository {
       );
       if (module.isEmpty) throw StateError('Unknown extension: $moduleId');
       final extension = LocalExtension.fromRow(module.single);
+      if (extension.state == ExtensionState.active) return;
       if (!extension.isInstalled) {
         throw const ExtensionStoreException(
           'APPLICATION_UNINSTALLED',
@@ -113,13 +141,26 @@ class LocalApplicationLifecycleRepository {
         where: 'module_id = ?',
         whereArgs: [moduleId],
       );
-    });
+      await auditEvents?.appendSuccess(
+        transaction,
+        action: 'package.activate',
+        targetKind: 'package',
+        correlationId: correlationId,
+      );
+      }),
+      correlationId: correlationId,
+    );
   }
 
   Future<void> disable(String moduleId) async {
     _transactions.ensureOpen();
-    await _identity.requireLocalPermission('platform.extensions.manage');
-    await _transactions.runRetryingWrite((transaction) async {
+    final correlationId = generateLocalIdentityId();
+    await _captureAuthorizationDenial(
+      () => _identity.requireLocalPermission('platform.extensions.manage'),
+      correlationId: correlationId,
+    );
+    await _captureAuthorizationDenial(
+      () => _transactions.runRetryingWrite((transaction) async {
       await _identity.requireLocalPermissionWithin(
         transaction,
         'platform.extensions.manage',
@@ -131,6 +172,9 @@ class LocalApplicationLifecycleRepository {
         limit: 1,
       );
       if (modules.isEmpty) throw StateError('Unknown extension: $moduleId');
+      if (modules.single['state'] == ExtensionState.disabled.databaseValue) {
+        return;
+      }
       await _catalog.ensureNoActiveDependents(transaction, moduleId);
       await transaction.update(
         localExtensionsTableName,
@@ -141,13 +185,26 @@ class LocalApplicationLifecycleRepository {
         where: 'module_id = ?',
         whereArgs: [moduleId],
       );
-    });
+      await auditEvents?.appendSuccess(
+        transaction,
+        action: 'package.disable',
+        targetKind: 'package',
+        correlationId: correlationId,
+      );
+      }),
+      correlationId: correlationId,
+    );
   }
 
   Future<void> uninstall(String moduleId) async {
     _transactions.ensureOpen();
-    await _identity.requireLocalPermission('platform.extensions.manage');
-    await _transactions.runRetryingWrite((transaction) async {
+    final correlationId = generateLocalIdentityId();
+    await _captureAuthorizationDenial(
+      () => _identity.requireLocalPermission('platform.extensions.manage'),
+      correlationId: correlationId,
+    );
+    await _captureAuthorizationDenial(
+      () => _transactions.runRetryingWrite((transaction) async {
       await _identity.requireLocalPermissionWithin(
         transaction,
         'platform.extensions.manage',
@@ -171,7 +228,15 @@ class LocalApplicationLifecycleRepository {
         where: 'module_id = ?',
         whereArgs: [moduleId],
       );
-    });
+      await auditEvents?.appendSuccess(
+        transaction,
+        action: 'package.remove',
+        targetKind: 'package',
+        correlationId: correlationId,
+      );
+      }),
+      correlationId: correlationId,
+    );
   }
 
   Future<void> installBundle(
@@ -179,7 +244,11 @@ class LocalApplicationLifecycleRepository {
     bool requireNewApplication = false,
   }) async {
     _transactions.ensureOpen();
-    await _identity.requireLocalPermission('platform.extensions.manage');
+    final correlationId = generateLocalIdentityId();
+    await _captureAuthorizationDenial(
+      () => _identity.requireLocalPermission('platform.extensions.manage'),
+      correlationId: correlationId,
+    );
     if (compareSemver(_platformApiVersion, bundle.manifest.minPlatformApi) <
         0) {
       throw const ExtensionStoreException(
@@ -199,7 +268,8 @@ class LocalApplicationLifecycleRepository {
     final now = _clock().toUtc().toIso8601String();
     String? updateRecoveryId;
 
-    await _transactions.runRetryingWrite((transaction) async {
+    await _captureAuthorizationDenial(
+      () => _transactions.runRetryingWrite((transaction) async {
       await _identity.requireLocalPermissionWithin(
         transaction,
         'platform.extensions.manage',
@@ -578,7 +648,15 @@ class LocalApplicationLifecycleRepository {
           whereArgs: [updateRecoveryId],
         );
       }
-    });
+      await auditEvents?.appendSuccess(
+        transaction,
+        action: modules.isEmpty ? 'package.install' : 'package.update',
+        targetKind: 'package',
+        correlationId: correlationId,
+      );
+      }),
+      correlationId: correlationId,
+    );
   }
 
   Future<void> rollbackLocalExtensionUpdate(
@@ -586,8 +664,13 @@ class LocalApplicationLifecycleRepository {
     required String recoveryId,
   }) async {
     _transactions.ensureOpen();
-    await _identity.requireLocalPermission('platform.extensions.manage');
-    await _transactions.runRetryingWrite((transaction) async {
+    final correlationId = generateLocalIdentityId();
+    await _captureAuthorizationDenial(
+      () => _identity.requireLocalPermission('platform.extensions.manage'),
+      correlationId: correlationId,
+    );
+    await _captureAuthorizationDenial(
+      () => _transactions.runRetryingWrite((transaction) async {
       await _identity.requireLocalPermissionWithin(
         transaction,
         'platform.extensions.manage',
@@ -708,7 +791,15 @@ class LocalApplicationLifecycleRepository {
         where: 'recovery_id = ?',
         whereArgs: [recoveryId],
       );
-    });
+      await auditEvents?.appendSuccess(
+        transaction,
+        action: 'package.update',
+        targetKind: 'package',
+        correlationId: correlationId,
+      );
+      }),
+      correlationId: correlationId,
+    );
   }
 
   Future<LocalExtensionUpdateRecoveryPoint?> getLatestUpdateRecoveryPoint(

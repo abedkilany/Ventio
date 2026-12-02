@@ -80,11 +80,33 @@ class LocalApplicationCatalogRepository {
     required this._transactions,
     required this._identity,
     required this._clock,
+    this.auditEvents,
   });
 
   final LocalStoreTransactionBoundary _transactions;
   final LocalOperationAuthorizationPort _identity;
   final DateTime Function() _clock;
+  final LocalAuditEventPort? auditEvents;
+
+  Future<T> _captureAuthorizationDenial<T>(
+    Future<T> Function() action, {
+    required String correlationId,
+  }) async {
+    try {
+      return await action();
+    } on Object catch (error) {
+      final reason = localAuditDenialReason(error);
+      if (reason != null) {
+        await recordLocalAuditDenialBestEffort(
+          auditEvents,
+          targetKind: 'package',
+          reasonCode: reason,
+          correlationId: correlationId,
+        );
+      }
+      rethrow;
+    }
+  }
 
   Future<void> createExtension({
     required String moduleId,
@@ -94,7 +116,11 @@ class LocalApplicationCatalogRepository {
     Map<String, String> dependencies = const {},
   }) async {
     _transactions.ensureOpen();
-    await _identity.requireLocalPermission('platform.extensions.manage');
+    final correlationId = generateLocalIdentityId();
+    await _captureAuthorizationDenial(
+      () => _identity.requireLocalPermission('platform.extensions.manage'),
+      correlationId: correlationId,
+    );
     final id = moduleId.trim();
     final name = displayName.trim();
     final summary = description.trim();
@@ -122,7 +148,8 @@ class LocalApplicationCatalogRepository {
     final normalizedDependencies = normalizeLocalDependencies(id, dependencies);
     final now = _clock().toUtc().toIso8601String();
     try {
-      await _transactions.runRetryingWrite((transaction) async {
+      await _captureAuthorizationDenial(
+        () => _transactions.runRetryingWrite((transaction) async {
         await _identity.requireLocalPermissionWithin(
           transaction,
           'platform.extensions.manage',
@@ -145,7 +172,9 @@ class LocalApplicationCatalogRepository {
           'created_at_utc': now,
           'updated_at_utc': now,
         }, conflictAlgorithm: ConflictAlgorithm.abort);
-      });
+        }),
+        correlationId: correlationId,
+      );
     } on DatabaseException catch (error) {
       if (error.isUniqueConstraintError()) {
         throw const ExtensionStoreException(
@@ -204,8 +233,12 @@ class LocalApplicationCatalogRepository {
     required String version,
     Map<String, String>? dependencies,
   }) async {
+    final correlationId = generateLocalIdentityId();
     _transactions.ensureOpen();
-    await _identity.requireLocalPermission('platform.extensions.manage');
+    await _captureAuthorizationDenial(
+      () => _identity.requireLocalPermission('platform.extensions.manage'),
+      correlationId: correlationId,
+    );
     final name = displayName.trim();
     final summary = description.trim();
     semverParts(version);
@@ -215,7 +248,8 @@ class LocalApplicationCatalogRepository {
         'Enter a name up to 120 characters and a description up to 2,000 characters.',
       );
     }
-    await _transactions.runRetryingWrite((transaction) async {
+    await _captureAuthorizationDenial(
+      () => _transactions.runRetryingWrite((transaction) async {
       await _identity.requireLocalPermissionWithin(
         transaction,
         'platform.extensions.manage',
@@ -238,6 +272,12 @@ class LocalApplicationCatalogRepository {
         moduleId,
         dependencies ?? existing.dependencies,
       );
+      if (existing.displayName == name &&
+          existing.description == summary &&
+          existing.version == version &&
+          sameLocalDependencies(existing.dependencies, nextDependencies)) {
+        return;
+      }
       if (existing.state == ExtensionState.active &&
           !sameLocalDependencies(existing.dependencies, nextDependencies)) {
         throw const ExtensionStoreException(
@@ -264,7 +304,15 @@ class LocalApplicationCatalogRepository {
         where: 'module_id = ?',
         whereArgs: [moduleId],
       );
-    });
+      await auditEvents?.appendSuccess(
+        transaction,
+        action: 'package.update',
+        targetKind: 'package',
+        correlationId: correlationId,
+      );
+      }),
+      correlationId: correlationId,
+    );
   }
 
   Future<void> validateDependencyTargets(

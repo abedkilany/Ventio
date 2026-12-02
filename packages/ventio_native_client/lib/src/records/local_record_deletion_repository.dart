@@ -23,6 +23,7 @@ class LocalRecordDeletionRepository {
     required LocalNumberingPort numbering,
     LocalRecordPermissionsRepository? permissions,
     required DateTime Function() clock,
+    this.auditEvents,
   }) : _transactions = transactions,
        _identity = identity,
        _schema = schema,
@@ -43,6 +44,29 @@ class LocalRecordDeletionRepository {
   /// LocalExtensionStore production composition always provides this gate.
   final LocalRecordPermissionsRepository? _permissions;
   final DateTime Function() _clock;
+  final LocalAuditEventPort? auditEvents;
+
+  Future<T> _captureAuthorizationDenial<T>(
+    Future<T> Function() action, {
+    required String correlationId,
+    required String targetId,
+  }) async {
+    try {
+      return await action();
+    } on Object catch (error) {
+      final reason = localAuditDenialReason(error);
+      if (reason != null) {
+        await recordLocalAuditDenialBestEffort(
+          auditEvents,
+          targetKind: 'record',
+          targetId: targetId,
+          reasonCode: reason,
+          correlationId: correlationId,
+        );
+      }
+      rethrow;
+    }
+  }
 
   Future<void> deleteLocalRecord({
     required String moduleId,
@@ -51,9 +75,15 @@ class LocalRecordDeletionRepository {
     required RecordScope scope,
   }) async {
     _transactions.ensureOpen();
-    await _identity.requireLocalPermission('platform.records.delete');
+    final correlationId = generateLocalIdentityId();
+    await _captureAuthorizationDenial(
+      () => _identity.requireLocalPermission('platform.records.delete'),
+      correlationId: correlationId,
+      targetId: recordId,
+    );
     scope.validate();
-    await _transactions.runRetryingWrite((transaction) async {
+    await _captureAuthorizationDenial(
+      () => _transactions.runRetryingWrite((transaction) async {
       await _identity.requireLocalPermissionWithin(
         transaction,
         'platform.records.delete',
@@ -161,7 +191,17 @@ class LocalRecordDeletionRepository {
           'Only an unshared local record with no pending command can be removed locally.',
         );
       }
-    });
+      await auditEvents?.appendSuccess(
+        transaction,
+        action: 'record.delete',
+        targetKind: 'record',
+        targetId: recordId,
+        correlationId: correlationId,
+      );
+      }),
+      correlationId: correlationId,
+      targetId: recordId,
+    );
   }
 
   Future<void> _ensureNoReferencingRecords(
