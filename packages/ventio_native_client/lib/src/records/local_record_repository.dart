@@ -905,17 +905,41 @@ class LocalRecordRepository
           prefix: '',
         );
       }
-      // Check source types without evaluating conditions or exposing S043
-      // field-policy results. A malformed source cannot safely flow through
-      // defaults/calculations, so authorize the raw candidate row first and
-      // only then resolve the dependency read gate and generic failure.
-      if (_hasMalformedConditionalDependency(definition, values)) {
-        await _requireRowAccess(
+      final creationTime = _clock();
+      final malformedConditionSources =
+          _malformedConditionalDependencyNames(definition, values);
+      if (malformedConditionSources.isNotEmpty) {
+        final unknownFields = _conditionAuthorizationUnknownFields(
+          definition,
+          malformedConditionSources,
+        );
+        final rowCandidate = _buildUnknownConditionRowCandidate(
+          definition,
+          values,
+          unknownFields,
+          applyDefaults: true,
+          now: creationTime,
+        );
+        final namingSeries = definition.namingSeries;
+        if (namingSeries != null) {
+          rowCandidate[namingSeries.field] = _enforceLocalIdentity
+              ? await _numbering.allocateNumber(
+                  transaction,
+                  series: namingSeries,
+                  moduleId: moduleId,
+                  docTypeName: docTypeName,
+                  scope: scope,
+                  at: creationTime,
+                )
+              : namingSeries.provisionalName(recordId);
+        }
+        await _requireRowAccessWithUnknownFields(
           transaction,
           moduleId: moduleId,
           docTypeName: docTypeName,
           operation: 'create',
-          values: values,
+          values: rowCandidate,
+          unknownFields: unknownFields,
         );
         await _requireReadableConditionDependencies(
           transaction,
@@ -928,7 +952,6 @@ class LocalRecordRepository
           'A conditional field could not be evaluated.',
         );
       }
-      final creationTime = _clock();
       var storedValues = definition.applyDefaults(values, now: creationTime);
       if (_enforceLocalIdentity) {
         storedValues = assignChildRowIdentities(definition, storedValues);
@@ -1262,17 +1285,26 @@ class LocalRecordRepository
               docTypeName: docTypeName,
               prefix: '',
             );
-      // The current row has passed S042 above. A malformed prospective
-      // condition source must not be fed into calculations. Check its
-      // candidate row policy against the uncalculated values before checking
-      // S043, so a row denial takes precedence over a field denial.
-      if (_hasMalformedConditionalDependency(definition, mergedValues)) {
-        await _requireRowAccess(
+      final malformedConditionSources =
+          _malformedConditionalDependencyNames(definition, mergedValues);
+      if (malformedConditionSources.isNotEmpty) {
+        final unknownFields = _conditionAuthorizationUnknownFields(
+          definition,
+          malformedConditionSources,
+        );
+        final rowCandidate = _buildUnknownConditionRowCandidate(
+          definition,
+          mergedValues,
+          unknownFields,
+          applyDefaults: false,
+        );
+        await _requireRowAccessWithUnknownFields(
           transaction,
           moduleId: moduleId,
           docTypeName: docTypeName,
           operation: 'update',
-          values: mergedValues,
+          values: rowCandidate,
+          unknownFields: unknownFields,
         );
         await _requireReadableConditionDependencies(
           transaction,
@@ -1296,12 +1328,6 @@ class LocalRecordRepository
         docTypeName: docTypeName,
         operation: 'update',
         values: completeCandidate,
-      );
-      await _requireReadableConditionDependencies(
-        transaction,
-        definition,
-        moduleId: moduleId,
-        docTypeName: docTypeName,
       );
       await _validateConditionalRequiredFields(
         transaction,
@@ -1915,6 +1941,22 @@ class LocalRecordRepository
     values: values,
   ) ?? Future<void>.value();
 
+  Future<void> _requireRowAccessWithUnknownFields(
+    DatabaseExecutor executor, {
+    required String moduleId,
+    required String docTypeName,
+    required String operation,
+    required Map<String, dynamic> values,
+    required Set<String> unknownFields,
+  }) => _permissions?.requireRowAccessWithUnknownFields(
+    executor,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    operation: operation,
+    values: values,
+    unknownFields: unknownFields,
+  ) ?? Future<void>.value();
+
   Future<bool> _allowsField(
     DatabaseExecutor? executor, {
     required String moduleId,
@@ -2083,17 +2125,135 @@ class LocalRecordRepository
   bool _hasMalformedConditionalDependency(
     DocTypeDefinition definition,
     Map<String, dynamic> values,
+  ) => _malformedConditionalDependencyNames(definition, values).isNotEmpty;
+
+  Set<String> _malformedConditionalDependencyNames(
+    DocTypeDefinition definition,
+    Map<String, dynamic> values,
   ) {
-    if (definition.formFieldConditions.isEmpty) return false;
+    if (definition.formFieldConditions.isEmpty) return const {};
     final fields = {for (final field in definition.fields) field.name: field};
+    final malformed = <String>{};
     for (final dependency in _conditionDependencyNames(definition)) {
       final field = fields[dependency];
       final value = values[dependency];
       if (field == null || value == null) continue;
-      if (!_isTypedConditionalDependency(field, value)) return true;
+      if (!_isTypedConditionalDependency(field, value)) malformed.add(dependency);
     }
-    return false;
+    return malformed;
   }
+
+  Set<String> _conditionAuthorizationUnknownFields(
+    DocTypeDefinition definition,
+    Set<String> malformedSources,
+  ) {
+    final affected = <String>{...malformedSources};
+    var changed = true;
+    while (changed) {
+      changed = false;
+      for (final field in definition.fields) {
+        final calculation = field.calculation;
+        if (calculation == null || affected.contains(field.name)) continue;
+        final dependencies = _calculationDependencies(calculation);
+        if (dependencies.any((dependency) =>
+            affected.any((source) =>
+                dependency == source || dependency.startsWith('$source.')))) {
+          changed = affected.add(field.name) || changed;
+        }
+      }
+    }
+    return affected;
+  }
+
+  Map<String, dynamic> _buildUnknownConditionRowCandidate(
+    DocTypeDefinition definition,
+    Map<String, dynamic> rawValues,
+    Set<String> unknownFields, {
+    required bool applyDefaults,
+    DateTime? now,
+  }) {
+    final unknownCalculations = definition.fields
+        .where(
+          (field) =>
+              field.calculation != null && unknownFields.contains(field.name),
+        )
+        .map((field) => field.name)
+        .toSet();
+    // Keep defaults and calculations independent of malformed condition
+    // sources exact for S042, while excluding only calculations that consume
+    // those sources (directly or through another calculated field).
+    final safeDefinition = _definitionWithoutCalculations(
+      definition,
+      unknownCalculations,
+    );
+    final values = Map<String, dynamic>.of(rawValues)
+      ..removeWhere((name, _) => unknownCalculations.contains(name));
+    return safeDefinition.calculateValues(
+      values,
+      applyDefaults: applyDefaults,
+      now: now,
+    );
+  }
+
+  DocTypeDefinition _definitionWithoutCalculations(
+    DocTypeDefinition definition,
+    Set<String> omittedCalculations,
+  ) => DocTypeDefinition(
+    name: definition.name,
+    moduleId: definition.moduleId,
+    schemaVersion: definition.schemaVersion,
+    kind: definition.kind,
+    label: definition.label,
+    labelKey: definition.labelKey,
+    operations: definition.operations,
+    permissions: definition.permissions,
+    fields: [
+      for (final field in definition.fields)
+        FieldDefinition(
+          name: field.name,
+          type: field.type,
+          required: field.required,
+          label: field.label,
+          labelKey: field.labelKey,
+          readPermission: field.readPermission,
+          writePermission: field.writePermission,
+          minLength: field.minLength,
+          maxLength: field.maxLength,
+          minValue: field.minValue,
+          maxValue: field.maxValue,
+          precision: field.precision,
+          pattern: field.pattern,
+          defaultValue: field.defaultValue,
+          defaultContext: field.defaultContext,
+          readOnly: field.readOnly,
+          description: field.description,
+          descriptionKey: field.descriptionKey,
+          enumValues: field.enumValues,
+          enumLabels: field.enumLabels,
+          enumLabelKeys: field.enumLabelKeys,
+          referenceTo: field.referenceTo,
+          childDocType: field.childDocType,
+          calculation: omittedCalculations.contains(field.name)
+              ? null
+              : field.calculation,
+        ),
+    ],
+    listColumns: definition.listColumns,
+    formFields: definition.formFields,
+    formSections: definition.formSections,
+    formFieldConditions: definition.formFieldConditions,
+    detailFields: definition.detailFields,
+    pageTitle: definition.pageTitle,
+    pageTitleKey: definition.pageTitleKey,
+    pageIcon: definition.pageIcon,
+    pageOrder: definition.pageOrder,
+    migrations: definition.migrations,
+    namingSeries: definition.namingSeries,
+    businessOperations: definition.businessOperations,
+    crossFieldValidations: definition.crossFieldValidations,
+    uniqueConstraints: definition.uniqueConstraints,
+    hierarchy: definition.hierarchy,
+  );
 
   bool _isTypedConditionalDependency(FieldDefinition field, Object value) {
     // Keep the malformed-input check aligned with
