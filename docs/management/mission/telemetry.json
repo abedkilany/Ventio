@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T13:38:38+02:00",
+  "updated_at": "2026-12-02T14:08:19+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
-    "sha": "d119ba5a85351642ed01ba2609ae33944ec231a6",
-    "tree": "68e5ae77786a1da87019e12f4c105d9e7ef719d7"
+    "sha": "b861e648b172293afe41f0f047194b63533924aa",
+    "tree": "a35faef7afef0be39e4c75bf4cdadead97044418"
   },
   "coverage": {
     "task_ledger": "partial",
-    "task_count_known": 109,
+    "task_count_known": 119,
     "task_total": null,
     "source_inventory": "partial",
-    "known_executable_cases": 79,
+    "known_executable_cases": 92,
     "source_inventory_total": null,
-    "case_results": "No current-candidate case-level results. 79 known executable definitions (10 S041, 9 S042, 14 S043, 23 S044, 7 S045, 16 S048) remain NOT_RUN under D-005; full-wave inventory incomplete.",
+    "case_results": "No current-candidate case-level results. 92 known executable definitions (S041 10, S042 9, S043 14, S044 26, S045 8, S048 16, S049 9) are integrated and remain NOT_RUN under D-005; full 20-stage inventory remains incomplete.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
-    "task_attempts_known": 114
+    "task_attempts_known": 124
   },
   "tasks": [
     {
@@ -2697,9 +2697,9 @@
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE, read-only/no file edits. Source-grounded contract options for S046 event catalog, actor/target/correlation, transaction/failure, read authority, retention and S020 restore; no implementation or verification.",
+      "disposition": "DELIVERED; source survey findings recorded. S046 implementation remains contract-blocked pending Lead freeze.",
       "blockers": [
-        "S046 source contracts must be frozen before implementation"
+        "Lead must freeze S046 event, retention, access, failure, and restore semantics before implementation."
       ],
       "branch": null,
       "worktree": null,
@@ -2721,24 +2721,292 @@
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE; refresh S047 map to actual S042/S043/S045 source delivered-but-NOT_RUN and S046 contract survey; map only.",
-      "blockers": [
-        "S046 source contract and S042/S043 runtime acceptance remain open"
-      ],
+      "disposition": "DELIVERED; refreshed S047 acceptance map is integrated as 1b31092; map-only, no implementation credit.",
+      "blockers": [],
       "branch": "worker/vads-wave-01-s047-map-refresh",
       "worktree": "/workspace/vads-wave-01-s047-map-refresh",
       "base_tree": "68e5ae77786a1da87019e12f4c105d9e7ef719d7",
       "owned_paths": [
         "docs/verification/STAGE047_RECORD_REVISION_HISTORY_ACCEPTANCE.md"
       ],
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/1b31092d383e3710648b934b9a806f01cdcb3eef"
+      ]
+    },
+    {
+      "task_id": "W01-S049-MANDATORY-TEST-COVERAGE",
+      "attempt": 1,
+      "stage_id": "049",
+      "agent_id": "/root/s045_security_integration",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": "2026-12-02T13:51:15+02:00",
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "ed3487699b3db2c35bb0402616e3a2c242e4ddc6",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "Worker delivery 11fb03a is pending coordinator source review and integration; adds five focused widget assertions in one new file. All NOT_RUN under D-005.",
+      "blockers": [
+        "Coordinator source review/integration pending; no verification authorized."
+      ],
+      "branch": "worker/vads-wave-01-s049-test-completion",
+      "worktree": "/workspace/vads-wave-01-s049-test-completion",
+      "base_tree": "0535f302c7c48af2e69bca7d893f722e53fb0462",
+      "owned_paths": [
+        "packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart"
+      ],
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/11fb03a93c635d6dc03c0ab2b299074cf4f4fa3e"
+      ]
+    },
+    {
+      "task_id": "W01-S044-REPORT-BOUNDARY-TEST-SOURCE",
+      "attempt": 1,
+      "stage_id": "044",
+      "agent_id": "/root/s044_report_tests",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": "2026-12-02T13:56:10+02:00",
+      "review_at": "2026-12-02T13:57:05+02:00",
+      "integration_at": "2026-12-02T13:57:05+02:00",
+      "candidate_sha": "f13d8f0f516afd15f72d24fea8d2cd0013f80290",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "Reviewed and integrated as 89553de; generic-unavailable normalization and three S044 boundary assertions. All NOT_RUN.",
+      "blockers": [],
+      "branch": "worker/vads-wave-01-l017-s044-report-boundary-tests",
+      "worktree": "/workspace/vads-wave-01-l017-s044-report-boundary-tests",
+      "base_tree": "f0240d4c9caa73d172c0c055a5f84990d2be1456",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/platform/applications/local_sample_report_service.dart",
+        "packages/ventio_native_client/test/application_builder/stage044_local_report_availability_boundary_test.dart"
+      ],
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/53e9c7b88b7260e7daec1b9f37d1584202f57557"
+      ]
+    },
+    {
+      "task_id": "W01-S045-REPORT-RESULT-SENSITIVITY-TEST-SOURCE",
+      "attempt": 1,
+      "stage_id": "045",
+      "agent_id": "/root/s044_report_implementation",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": "2026-12-02T13:56:07+02:00",
+      "review_at": "2026-12-02T13:57:05+02:00",
+      "integration_at": "2026-12-02T13:57:05+02:00",
+      "candidate_sha": "f13d8f0f516afd15f72d24fea8d2cd0013f80290",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "Reviewed and integrated as f13d8f0; one S045 report-result sensitivity source assertion. All NOT_RUN.",
+      "blockers": [],
+      "branch": "worker/vads-wave-01-s045-report-result-sensitivity",
+      "worktree": "/workspace/vads-wave-01-s045-report-result-sensitivity",
+      "base_tree": "f0240d4c9caa73d172c0c055a5f84990d2be1456",
+      "owned_paths": [
+        "packages/ventio_native_client/test/security/stage045_local_report_result_sensitivity_test.dart"
+      ],
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/5148e4f9346443dd61a7e490e344813be3f3334e"
+      ]
+    },
+    {
+      "task_id": "W01-S043-L017-DELIVERY-CLOSURE",
+      "attempt": 1,
+      "stage_id": "043",
+      "agent_id": "/root",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": "2026-12-02T04:55:49+02:00",
+      "review_at": "2026-12-02T14:08:19+02:00",
+      "integration_at": "2026-12-02T04:55:49+02:00",
+      "candidate_sha": "df7464320f268b024c93116e43b7825c99cb014d",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "coordinator",
+      "requested_reasoning_effort": "high",
+      "disposition": "L-017 bounded source trace closes the S043 LOG01 source-delivery blocker; 14 mandatory definitions remain NOT_RUN; no central acceptance or public non-owner exposure.",
+      "blockers": [],
+      "branch": "worker/vads-wave-01",
+      "worktree": null,
+      "base_tree": "7b909122fd8bf9b25afa7b4c4f1b010ba13dc9d1",
+      "owned_paths": [
+        "docs/verification/STAGE043_FIELD_PERMISSIONS_ACCEPTANCE.md"
+      ],
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/8f805ccbab6a80c3ac3ccee03bf33766889519c6",
+        "https://github.com/abedkilany/Ventio/blob/df7464320f268b024c93116e43b7825c99cb014d/docs/verification/STAGE043_FIELD_PERMISSIONS_ACCEPTANCE.md"
+      ]
+    },
+    {
+      "task_id": "W01-S044-TRACE-REFRESH",
+      "attempt": 1,
+      "stage_id": "044",
+      "agent_id": "/root/s044_report_tests",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": "2026-12-02T13:59:04+02:00",
+      "review_at": "2026-12-02T13:59:26+02:00",
+      "integration_at": "2026-12-02T13:59:26+02:00",
+      "candidate_sha": "29fff4c1c07a2d29f7f639c28604358b57369595",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "Delivered/integrated trace now lists 9 suites and 26 definitions, all NOT_RUN; D-005 incident: accidental git diff --check during trace review, output/exit unknown, not evidence.",
+      "blockers": [],
+      "branch": "worker/vads-wave-01-l017-s044-trace-refresh",
+      "worktree": "/workspace/vads-wave-01-l017-s044-trace-refresh",
+      "base_tree": "0a34572a417027948f3d63828cbdaeb04b2f3194",
+      "owned_paths": [
+        "docs/verification/STAGE044_UI_REPORT_PERMISSIONS_ACCEPTANCE.md"
+      ],
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/ccee87f10acde98f97977b79b3b3e294e889f1ed"
+      ]
+    },
+    {
+      "task_id": "W01-S045-TRACE-REFRESH",
+      "attempt": 1,
+      "stage_id": "045",
+      "agent_id": "/root/s044_report_implementation",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": "2026-12-02T14:00:25+02:00",
+      "review_at": "2026-12-02T14:00:25+02:00",
+      "integration_at": "2026-12-02T14:00:25+02:00",
+      "candidate_sha": "9f803ff48f5fa76e4a1be2fab1aef88778080575",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "Delivered/integrated trace lists 8 known S045 definitions across 7 files, all NOT_RUN; report-result sensitivity assertion and remaining limits recorded.",
+      "blockers": [],
+      "branch": "worker/vads-wave-01-s045-trace-refresh",
+      "worktree": "/workspace/vads-wave-01-s045-trace-refresh",
+      "base_tree": "0a34572a417027948f3d63828cbdaeb04b2f3194",
+      "owned_paths": [
+        "docs/verification/STAGE045_SENSITIVE_DATA_PROTECTION_ACCEPTANCE.md"
+      ],
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/23570d53987b3e81c2fb6becd3f5e28177da3388"
+      ]
+    },
+    {
+      "task_id": "W01-S049-SOURCE-REVIEW",
+      "attempt": 1,
+      "stage_id": "049",
+      "agent_id": "/root/s045_security_integration",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": "2026-12-02T14:08:19+02:00",
+      "integration_at": null,
+      "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "Read-only review complete. Source can integrate; found one S049 UI-choice gap: denied local S043 field remains selectable although trusted repository denies the request. L-021 repair assigned; all source assertions NOT_RUN.",
+      "blockers": [
+        "S049 filter/sort choice list must honor current local S043 read policy."
+      ],
+      "branch": null,
+      "worktree": null,
+      "base_tree": "a35faef7afef0be39e4c75bf4cdadead97044418",
+      "owned_paths": [],
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/6b1fa14a17dfe8481f4bec47b673ae1b834cc014",
+        "https://github.com/abedkilany/Ventio/commit/11fb03a93c635d6dc03c0ab2b299074cf4f4fa3e"
+      ]
+    },
+    {
+      "task_id": "W01-S049-LOCAL-FIELD-CHOICE-REPAIR",
+      "attempt": 1,
+      "stage_id": "049",
+      "agent_id": "/root/s045_security_integration",
+      "assignment_at": null,
+      "start_at": "2026-12-02T14:06:18+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "ACTIVE under L-021; local filter/sort choices will use current S043 read policy, with one focused widget assertion.",
+      "blockers": [],
+      "branch": "worker/vads-wave-01-s049-local-field-choice-repair",
+      "worktree": "/workspace/vads-wave-01-s049-local-field-choice-repair",
+      "base_tree": "a35faef7afef0be39e4c75bf4cdadead97044418",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/application_builder/doctype_builder_page.dart",
+        "packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_page_test.dart"
+      ],
+      "evidence_refs": []
+    },
+    {
+      "task_id": "W01-S046-AUDIT-IMPLEMENTATION",
+      "attempt": 1,
+      "stage_id": "046",
+      "agent_id": "/root/s044_report_implementation",
+      "assignment_at": null,
+      "start_at": "2026-12-02T13:55:00+02:00",
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "ACTIVE under frozen L-020, implementation-only on the nine disjoint production/schema paths confirmed in WORKER_REPORT.",
+      "blockers": [],
+      "branch": "worker/vads-wave-01-s046-audit-implementation",
+      "worktree": "/workspace/vads-wave-01-s046-audit-implementation",
+      "base_tree": "a35faef7afef0be39e4c75bf4cdadead97044418",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/audit/local_audit_event_repository.dart",
+        "packages/ventio_native_client/lib/src/platform/audit/local_audit_trail_service.dart",
+        "packages/ventio_native_client/lib/src/local_data/local_store_contracts.dart",
+        "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
+        "packages/ventio_native_client/lib/src/identity/local_identity_repository.dart",
+        "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
+        "packages/ventio_native_client/lib/src/records/local_record_deletion_repository.dart",
+        "packages/ventio_native_client/lib/src/applications/application_catalog_repository.dart",
+        "packages/ventio_native_client/lib/src/applications/application_lifecycle_repository.dart"
+      ],
+      "evidence_refs": []
+    },
+    {
+      "task_id": "W01-S046-AUDIT-TEST-SOURCE",
+      "attempt": 1,
+      "stage_id": "046",
+      "agent_id": "/root/s044_report_tests",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "ACTIVE under frozen L-020; test-only new `test/audit/local_audit_trail_test.dart` against real store-composed internal service and production mutation paths.",
+      "blockers": [],
+      "branch": "worker/vads-wave-01-l020-s046-audit-test-source",
+      "worktree": "/workspace/vads-wave-01-l020-s046-audit-test-source",
+      "base_tree": "a35faef7afef0be39e4c75bf4cdadead97044418",
+      "owned_paths": [
+        "packages/ventio_native_client/test/audit/local_audit_trail_test.dart"
+      ],
       "evidence_refs": []
     }
   ],
   "test_source_inventory": {
     "complete": false,
-    "known_subtotal": 72,
+    "known_subtotal": 92,
     "total": null,
-    "coverage_note": "72 distinct known executable definitions: S041 10, S042 9, S043 14, S044 23, S045 7, S048 9. Full 20-stage source inventory incomplete; exact total unknown; all NOT_RUN.",
+    "coverage_note": "92 distinct known executable definitions: S041 10, S042 9, S043 14, S044 26, S045 8, S048 16, S049 9. Full 20-stage source inventory remains incomplete; total unknown; every integrated definition is NOT_RUN under D-005.",
     "cases": [
       {
         "key": "packages/ventio_native_client/test/identity/local_operation_boundary_test.dart::CRUD service boundaries deny missing grants before side effects",
@@ -3178,18 +3446,6 @@
         "source_ref": "https://github.com/abedkilany/Ventio/blob/ae92ca5089f5eef4a3e8ca42389226ddb3299815/packages/ventio_native_client/test/security/stage044_local_report_permissions_test.dart"
       },
       {
-        "key": "packages/ventio_native_client/test/security/stage044_local_report_permissions_test.dart::missing extensions read grant denies report before data access",
-        "stage_id": "044",
-        "criteria": [
-          "S044-AUTHZ01",
-          "S044-DENY01"
-        ],
-        "candidate_sha": "3bdcabc6cbd47e09364e7e623fef94d024375c8b",
-        "new_or_materially_updated": true,
-        "source_commit": "321414addc2a460bbf050807a849b5168c034f12",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/ae92ca5089f5eef4a3e8ca42389226ddb3299815/packages/ventio_native_client/test/security/stage044_local_report_permissions_test.dart"
-      },
-      {
         "key": "packages/ventio_native_client/test/security/stage044_local_report_permissions_test.dart::field projection precedes report filtering and aggregation",
         "stage_id": "044",
         "criteria": [
@@ -3368,19 +3624,6 @@
         "new_or_materially_updated": true,
         "source_commit": "2678ca2162d8575ba69564572fbe6c3c95a0e764",
         "source_ref": "https://github.com/abedkilany/Ventio/blob/fd939715d3c25939f28605da134db2f60d8754f5/packages/ventio_native_client/test/security/stage045_revocation_ui_boundary_test.dart"
-      },
-      {
-        "key": "packages/ventio_native_client/test/application_builder/stage044_local_report_dialog_test.dart::owner/member local report dialog excludes denied fields and generic-denies missing records read",
-        "stage_id": "044",
-        "criteria": [
-          "S044-REPORT01",
-          "S044-COLS01",
-          "S044-DENY01"
-        ],
-        "candidate_sha": "3bdcabc6cbd47e09364e7e623fef94d024375c8b",
-        "new_or_materially_updated": true,
-        "source_commit": "42f3ba47e73604b0b465e415592b55074fca6e4e",
-        "source_ref": "https://github.com/abedkilany/Ventio/blob/0ccf1e08888ca609ff49c06fee8429ac0f9bdc9d/packages/ventio_native_client/test/application_builder/stage044_local_report_dialog_test.dart"
       },
       {
         "key": "packages/ventio_native_client/test/security/stage044_navigation_report_role_matrix_test.dart::owner reaches Extension Studio and runs saved report",
@@ -3590,12 +3833,302 @@
         "new_or_materially_updated": true,
         "source_commit": "d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd",
         "source_ref": "https://github.com/abedkilany/Ventio/blob/d2e3d7fb53fd3104e72c28efd47bf78bf2cc84cd/packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart::production Extension Studio opens only a manifest entry point DocType",
+        "stage_id": "048",
+        "criteria": [
+          "S048-CAT01",
+          "S048-ROUTE03"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "6b1fa14",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart::production direct route rechecks current member records permission",
+        "stage_id": "048",
+        "criteria": [
+          "S048-PERM02",
+          "S048-ROUTE03"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "16eb3cb68f86f4cdaabc5231be8c2c30661694d5",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/stage048_navigation_lifecycle_test.dart::production navigation groups two apps and orders declared pages from metadata",
+        "stage_id": "048",
+        "criteria": [
+          "S048-CAT01",
+          "S048-META01"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "7f23e1445d7ffe4ec8357087386f2c51707d93ae",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/platform/stage048_navigation_lifecycle_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/stage048_navigation_lifecycle_test.dart::disabled selected application clears nested page and survives store reopen",
+        "stage_id": "048",
+        "criteria": [
+          "S048-LIFE01",
+          "S048-LIFE03"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "7f23e1445d7ffe4ec8357087386f2c51707d93ae",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/platform/stage048_navigation_lifecycle_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/stage048_navigation_target_security_test.dart::direct initial target to a non-entryPoint DocType is rejected",
+        "stage_id": "048",
+        "criteria": [
+          "S048-CAT01",
+          "S048-ROUTE03"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "16eb3cb68f86f4cdaabc5231be8c2c30661694d5",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/platform/stage048_navigation_target_security_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/stage048_navigation_target_security_test.dart::declared direct target still requires current records-read permission",
+        "stage_id": "048",
+        "criteria": [
+          "S048-PERM02",
+          "S048-ROUTE03"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "16eb3cb68f86f4cdaabc5231be8c2c30661694d5",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/platform/stage048_navigation_target_security_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/stage048_navigation_revocation_test.dart::production member route clears nested protected state after grant revocation and resume",
+        "stage_id": "048",
+        "criteria": [
+          "S048-PERM03",
+          "S048-LIFE02"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "9ac6550047d80683751268de5cf1f181185200bf",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/platform/stage048_navigation_revocation_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage044_local_report_availability_boundary_test.dart::removed saved report and unknown ID have the same generic authorized denial",
+        "stage_id": "044",
+        "criteria": [
+          "S044-REPORT01",
+          "S044-ORACLE01"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "53e9c7b88b7260e7daec1b9f37d1584202f57557",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/application_builder/stage044_local_report_availability_boundary_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage044_local_report_availability_boundary_test.dart::current package-version mismatch has the same generic denial as an unknown report",
+        "stage_id": "044",
+        "criteria": [
+          "S044-REPORT01",
+          "S044-ORACLE01"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "53e9c7b88b7260e7daec1b9f37d1584202f57557",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/application_builder/stage044_local_report_availability_boundary_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage044_local_report_availability_boundary_test.dart::records.read without extensions.read cannot infer report ID existence",
+        "stage_id": "044",
+        "criteria": [
+          "S044-REPORT01",
+          "S044-AUTHZ01"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "53e9c7b88b7260e7daec1b9f37d1584202f57557",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/application_builder/stage044_local_report_availability_boundary_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage045_local_report_result_sensitivity_test.dart::S045-A02/A04 local report results disclose only authorized projections",
+        "stage_id": "045",
+        "criteria": [
+          "S045-A02",
+          "S045-A04"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "5148e4f9346443dd61a7e490e344813be3f3334e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/security/stage045_local_report_result_sensitivity_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_manager/stage049_record_pagination_test.dart::S049 offset follows row filtering, safe projection and stable tie order",
+        "stage_id": "049",
+        "criteria": [
+          "S049-PAGE-01",
+          "S049-ROW-01",
+          "S049-FIELD-01"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "6b1fa14a17dfe8481f4bec47b673ae1b834cc014",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/application_manager/stage049_record_pagination_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_manager/stage049_record_pagination_test.dart::S049 search and query fields cannot observe denied values",
+        "stage_id": "049",
+        "criteria": [
+          "S049-FIELD-01",
+          "S049-ROW-01"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "6b1fa14a17dfe8481f4bec47b673ae1b834cc014",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/application_manager/stage049_record_pagination_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_page_test.dart::S049 local pages are bounded, deterministic and accessible",
+        "stage_id": "049",
+        "criteria": [
+          "S049-PAGE-01",
+          "S049-PAGE-02",
+          "S049-A11Y-01"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "6b1fa14a17dfe8481f4bec47b673ae1b834cc014",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_page_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_page_test.dart::S049 detail return keeps page and refresh reconciles delete",
+        "stage_id": "049",
+        "criteria": [
+          "S049-DETAIL-01",
+          "S049-REFRESH-01"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "6b1fa14a17dfe8481f4bec47b673ae1b834cc014",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_page_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart::S049 persisted rows reload into the reopened local list",
+        "stage_id": "049",
+        "criteria": [
+          "S049-RESTART-01",
+          "S049-STATE-01"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "11fb03a93c635d6dc03c0ab2b299074cf4f4fa3e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart::S049 member list omits denied rows and fields in rendered semantics",
+        "stage_id": "049",
+        "criteria": [
+          "S049-ROW-01",
+          "S049-FIELD-01"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "11fb03a93c635d6dc03c0ab2b299074cf4f4fa3e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart::S049 empty and failed queries present safe states",
+        "stage_id": "049",
+        "criteria": [
+          "S049-STATE-01",
+          "S049-ASYNC-01"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "11fb03a93c635d6dc03c0ab2b299074cf4f4fa3e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart::S049 pagination semantics and keyboard actions work both ways",
+        "stage_id": "049",
+        "criteria": [
+          "S049-A11Y-01",
+          "S049-PAGE-02"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "11fb03a93c635d6dc03c0ab2b299074cf4f4fa3e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart::S049 detail edit returns changed and reloads the retained page",
+        "stage_id": "049",
+        "criteria": [
+          "S049-DETAIL-01",
+          "S049-REFRESH-01"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "11fb03a93c635d6dc03c0ab2b299074cf4f4fa3e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/security/stage044_local_report_filter_edge_test.dart::S044-FILTER01 omitted and empty maps include all rows while null selects only null-valued projected rows",
+        "stage_id": "044",
+        "criteria": [
+          "S044-FILTER01",
+          "S044-COLS01"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "b861e648b172293afe41f0f047194b63533924aa",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/security/stage044_local_report_filter_edge_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage044_local_report_dialog_test.dart::owner sees the saved local report result dialog",
+        "stage_id": "044",
+        "criteria": [
+          "S044-REPORT01",
+          "S044-OUTPUT01"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "b861e648b172293afe41f0f047194b63533924aa",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/application_builder/stage044_local_report_dialog_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage044_local_report_dialog_test.dart::granted member dialog contains no unreadable field values",
+        "stage_id": "044",
+        "criteria": [
+          "S044-OUTPUT01",
+          "S044-COLS01"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "b861e648b172293afe41f0f047194b63533924aa",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/application_builder/stage044_local_report_dialog_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage044_local_report_dialog_test.dart::missing records.read shows generic denial without report data",
+        "stage_id": "044",
+        "criteria": [
+          "S044-AUTHZ01",
+          "S044-OUTPUT01"
+        ],
+        "candidate_sha": "b861e648b172293afe41f0f047194b63533924aa",
+        "new_or_materially_updated": true,
+        "source_commit": "b861e648b172293afe41f0f047194b63533924aa",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b861e648b172293afe41f0f047194b63533924aa/packages/ventio_native_client/test/application_builder/stage044_local_report_dialog_test.dart"
       }
     ]
   },
   "result_ledger": {
     "case_results": [],
-    "coverage": "No current-candidate case-level results. 61 known executable definitions (10 S041, 9 S042, 14 S043, 22 S044, 6 S045) remain NOT_RUN under D-005; full wave inventory incomplete.",
+    "coverage": "No current-candidate case-level results. 92 known executable definitions (S041 10, S042 9, S043 14, S044 26, S045 8, S048 16, S049 9) remain NOT_RUN under D-005; full-wave inventory incomplete.",
     "workflow_totals_last_recorded": {
       "success": 7,
       "failed": 0,
@@ -3664,10 +4197,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T13:38:38+02:00",
+    "as_of": "2026-12-02T14:08:19+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "تنسيق مراجعة مصدر S048 واختبار تركيبه في BuilderStudio بعد دمج التنفيذ."
+      "task_ar": "متابعة إصلاح قائمة S049 وتنفيذ عقد تدقيق S046 وكتابة اختباره بالتوازي، مع بقاء جميع نتائج التحقق مؤجلة."
     },
     "developers": [
       {
@@ -3675,35 +4208,35 @@
         "id": "/root/s045_security_integration",
         "status": "ACTIVE",
         "stage": "049",
-        "task_id": "W01-S049-LIST-IMPLEMENTATION",
-        "task_ar": "تنفيذ ترقيم الصفحات المحلي لقائمة السجلات وكتابة اختباراته المصدرية.",
-        "started_at": null
+        "task_id": "W01-S049-LOCAL-FIELD-CHOICE-REPAIR",
+        "task_ar": "إخفاء خيارات الفرز والتصفية المحلية التي يمنعها إذن الحقل الحي في S043.",
+        "started_at": "2026-12-02T14:06:18+02:00"
       },
       {
         "slot": 2,
         "id": "/root/s044_report_implementation",
         "status": "ACTIVE",
         "stage": "046",
-        "task_id": "W01-S046-SOURCE-CONTRACT-SURVEY",
-        "task_ar": "مسح حدود مصدر سجل التدقيق واقتراح عقد بيانات وتخزين آمن.",
-        "started_at": null
+        "task_id": "W01-S046-AUDIT-IMPLEMENTATION",
+        "task_ar": "تنفيذ سجل التدقيق المحلي وفق عقد L-020 وتكامل أحداث العمليات الذرية.",
+        "started_at": "2026-12-02T13:55:00+02:00"
       },
       {
         "slot": 3,
         "id": "/root/s044_report_tests",
         "status": "ACTIVE",
-        "stage": "047",
-        "task_id": "W01-S047-MAP-REFRESH",
-        "task_ar": "تحديث خريطة قبول S047 وفق مصدر الصلاحيات والتدقيق الحالي.",
+        "stage": "046",
+        "task_id": "W01-S046-AUDIT-TEST-SOURCE",
+        "task_ar": "كتابة اختبارات مصدرية مستقلة لسجل التدقيق والاستعادة ضمن عقد L-020.",
         "started_at": null
       }
     ],
     "owner_attention": {
       "status": "NONE",
-      "message_ar": "لا يوجد طلب أو عائق يتطلب تدخل المالك في هذا checkpoint."
+      "message_ar": "لا يوجد طلب للمالك؛ يستمر التنفيذ تحت L-017 وL-020 وL-021 مع حظر D-005."
     },
-    "current_summary_ar": "تكامل خريطتي S050/S051 على المرشح. يعمل تنفيذ S049، مسح عقد مصدر S046، وتحديث خريطة S047 بالتوازي. 79 تعريف اختبار معروفة وكلها NOT_RUN.",
-    "next_step_ar": "استلام مسح عقد S046 وخريطة S047 وتنفيذ S049، ثم متابعة المراحل التابعة؛ لا تشغيل تحقق.",
+    "current_summary_ar": "أُغلق عائق S043 على المصدر، ودُمج إصلاح S044 وتغطية S045 وS049؛ 92 تعريفاً معروفة مدمجة وكلها NOT_RUN. يعمل ثلاثة مطورين على S049 وS046.",
+    "next_step_ar": "استكمال إصلاح خيارات S049 وتنفيذ/اختبار S046، ثم مواصلة الترتيب المعتمد لبقية المراحل دون تشغيل تحقق.",
     "dashboard_sync": {
       "status": "AUTO_SUCCESS",
       "report_commit": "748cc5704dc44cfb49d1e0d94a7be4b135fa58fc",
@@ -3779,10 +4312,11 @@
     },
     "043": {
       "started_at": "2026-12-02T04:13:31+02:00",
-      "completed_at": null,
+      "completed_at": "2026-12-02T04:55:49+02:00",
       "evidence_refs": [
         "https://github.com/abedkilany/Ventio/blob/1b6fda042d1fca4deb861f801de6dc8d07c99941/docs/management/mission/WORKER_REPORT.md#s043-field-contract-frozen-and-adaptive-three-way-launch",
-        "https://github.com/abedkilany/Ventio/blob/df7464320f268b024c93116e43b7825c99cb014d/docs/verification/STAGE043_FIELD_PERMISSIONS_ACCEPTANCE.md"
+        "https://github.com/abedkilany/Ventio/blob/df7464320f268b024c93116e43b7825c99cb014d/docs/verification/STAGE043_FIELD_PERMISSIONS_ACCEPTANCE.md",
+        "https://github.com/abedkilany/Ventio/commit/8f805ccbab6a80c3ac3ccee03bf33766889519c6"
       ]
     },
     "034": {
