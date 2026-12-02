@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T23:16:28+02:00",
+  "updated_at": "2026-12-03T00:08:52+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
-    "sha": "2b4dd3ac763e702ab446f6fd6402088c7f780fee",
-    "tree": "589284bb355a4f78ffa2826e9ec419cdd204ef2a"
+    "sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
+    "tree": "f92f7153fd28e0b7e2f25f15640fbea25dbfe7cc"
   },
   "coverage": {
     "task_ledger": "partial",
@@ -14,7 +14,7 @@
     "source_inventory": "partial",
     "known_executable_cases": 253,
     "source_inventory_total": null,
-    "case_results": "253 distinct known source definitions inventoried; no current candidate execution or acceptance. Lead repaired S034 Core verification routing without changing assertions. Final gate authorized by D-014/D-015; fresh Coordinator not launched.",
+    "case_results": "First gate on prior candidate failed compilation/load. 15 actual passes and 128 aggregate failure entries (127 load/build and one synthetic parser failure); not matched to the 253 named wave cases. No current successor verification or acceptance.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
     "task_attempts_known": 185
   },
@@ -9024,15 +9024,38 @@
   },
   "result_ledger": {
     "case_results": [],
-    "coverage": "253 distinct known source definitions inventoried; no current candidate execution or acceptance. Lead repaired S034 Core verification routing without changing assertions. Final gate authorized by D-014/D-015; fresh Coordinator not launched.",
+    "coverage": "First gate on prior candidate failed compilation/load. 15 actual passes and 128 aggregate failure entries (127 load/build and one synthetic parser failure); not matched to the 253 named wave cases. No current successor verification or acceptance.",
     "workflow_totals_last_recorded": {
       "success": 7,
-      "failed": 0,
+      "failed": 1,
       "cancelled": 4,
       "active": 0,
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/59beaf5c497001e65293177abe22d07d3dcc406c/tools/progress/progress-data.json",
+      "source_ref": "https://github.com/abedkilany/Ventio/actions/runs/46974632343",
       "run_ids": null,
       "case_payloads": null
+    },
+    "last_gate": {
+      "run_id": 46974632343,
+      "url": "https://github.com/abedkilany/Ventio/actions/runs/46974632343",
+      "tested_sha": "2b4dd3ac763e702ab446f6fd6402088c7f780fee",
+      "tested_tree": "589284bb355a4f78ffa2826e9ec419cdd204ef2a",
+      "status": "FAILED",
+      "reported_totals": {
+        "passed": 15,
+        "failed": 128,
+        "skipped": 0
+      },
+      "actual_native_behavioral_passes": 15,
+      "native_load_failures": 125,
+      "windows_build_load_failures": 2,
+      "synthetic_core_parser_failures": 1,
+      "analyzer": {
+        "errors": 104,
+        "warnings": 38,
+        "infos": 184
+      },
+      "successor_sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
+      "successor_status": "NOT_RUN"
     }
   },
   "dashboard_publication": {
@@ -9520,10 +9543,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T23:16:28+02:00",
+    "as_of": "2026-12-03T00:08:52+02:00",
     "manager": {
       "status": "HOLD",
-      "task_ar": "المدير السابق متوقف؛ Lead أصلح تغطية اختبارات S034 وأصدر تفويض الإغلاق D-014/D-015. الجلسة الجديدة لم تُطلق."
+      "task_ar": "المدير السابق متوقف؛ لا إطلاق لمدير جديد قبل اكتمال تشخيص Lead وتحديد الإصلاحات."
     },
     "developers": [
       {
@@ -9556,11 +9579,11 @@
     ],
     "owner_attention": {
       "status": "REQUIRED",
-      "message_ar": "تفويض الإغلاق جاهز؛ المطلوب إطلاق جلسة المدير الجديدة وإرسال D-014 وD-015.",
-      "requested_at": "2026-12-02T23:16:28+02:00"
+      "message_ar": "فشل التحقق الأول بسبب الترجمة؛ أصلح Lead العوائق المشتركة. الخطوة المقترحة إعادة اختبار Core فقط على المرشح الجديد.",
+      "requested_at": "2026-12-03T00:08:52+02:00"
     },
-    "current_summary_ar": "20/20 مرحلة مسلّمة برمجياً؛ أُصلح مسار اختبارات S034 في المرشح النهائي؛ لم يُنفّذ أي اختبار.",
-    "next_step_ar": "إطلاق مدير جديد للتحقق النهائي المجمع على المرشح المثبّت؛ لا إعادة تطوير أو دمج مع main قبل الاعتماد."
+    "current_summary_ar": "20/20 مرحلة مسلّمة برمجياً؛ التحقق الأول فشل في الترجمة والتحميل. أصلح Lead الأخطاء المشتركة؛ النسخة المصححة لم تُختبر بعد.",
+    "next_step_ar": "اختبار Core موضعياً ثم تحديد إصلاحات ملفات الاختبار المتبقية؛ لا تشغيل للمدير ولا دمج قبل قرار Lead."
   },
   "stage_times": {
     "037": {

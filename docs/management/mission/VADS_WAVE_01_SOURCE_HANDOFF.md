@@ -1,11 +1,11 @@
 # VADS-WAVE-01 — Lead source-delivery handoff
 
-**State:** SOURCE_DELIVERED (20/20); **verification NOT_RUN; central acceptance and release NOT_GRANTED.** Old Coordinator session and all workers remain paused. Owner authorized Lead source closure, not runtime verification. No product changes merged into main.
+**State:** SOURCE_DELIVERED (20/20); **First gate FAILED (compilation/load); repaired successor NOT_RUN; central acceptance and release NOT_GRANTED.** Old Coordinator session and all workers remain paused. Owner authorized the first final verification, then Lead-managed triage and common-source repair. No product changes merged into main.
 
 ## Immutable candidate
 - Branch: `worker/vads-wave-01`
-- SHA: `2b4dd3ac763e702ab446f6fd6402088c7f780fee`
-- Tree: `589284bb355a4f78ffa2826e9ec419cdd204ef2a`
+- SHA: `3911dea68fca4bfd711da6b215222daad1f3169e`
+- Tree: `f92f7153fd28e0b7e2f25f15640fbea25dbfe7cc`
 - Reviewed hold baseline: `33903c90969b33d314a21c8c8ecaefa91b3dbb7a`.
 - Preserved S055 input: `739ec8e8a27cc1b757f049b61cb29c1def444de5`; integration `f0963f936be647ff0aa615bf0b7be82d8c3c671f`.
 - Scope: S034 plus S037–S055. No active development task remains in the frozen source scope. The 19 earlier stage deliveries are inherited from the Manager's reviewed publication, not re-reviewed from scratch. Lead performed source inspection and corrections for S055; no new independent agent review or execution was performed.
@@ -17,6 +17,12 @@
 Lead repaired the S034 independent Core harness coverage before Coordinator handoff. Current frozen candidate 2b4dd3ac763e702ab446f6fd6402088c7f780fee / tree 589284bb355a4f78ffa2826e9ec419cdd204ef2a; normal fast-forward from adace1dd39fb8ead3242f79cb75b5cac2fee5fe9. Exactly three verification paths changed: existing Windows workflow exposes core-s034; existing PowerShell runner executes the S034 harness within full-regression and core, with a dedicated core-s034 selector, exact case ID accounting (four REF and four OP), missing/duplicate/unexpected ID rejection, and normal dependency/exit-code failure handling; existing Dart test file changes its misleading final NOT_RUN print to an accurate passed-count message only. Assertions and product source are unchanged. Eight existing definitions already belong to the 253 inventory; no count increase. Source inspection only; no runtime execution or stage acceptance. Evidence: https://github.com/abedkilany/Ventio/commit/2b4dd3ac763e702ab446f6fd6402088c7f780fee.
 
 The original source inventory below remains valid. Exact eight S034 Core case results must appear once each in the dedicated log; an incomplete, unexpected, duplicate or failed result cannot satisfy the gate. Run full-regression once; use core-s034 only for a necessary focused retest. All evidence still NOT_RUN.
+
+## First final gate and Lead repair (D-016)
+
+First final gate: manual full-regression run 46974632343, https://github.com/abedkilany/Ventio/actions/runs/46974632343, tested 2b4dd3ac763e702ab446f6fd6402088c7f780fee / 589284bb355a4f78ffa2826e9ec419cdd204ef2a; completed failure on 2026-12-02T21:43:05Z. Owner-supplied complete job log archive inspected. Runner/toolchain and dependency preparation succeeded. Native formatter: 269 files, 82 would change, two parse errors, exit 65. Core formatter: 29 files, 4 would change, exit 1. Native analysis: 104 errors (9 in 5 production files, 95 in 25 test files), 38 warnings, 184 infos. Core three harnesses exit 254 before case execution due to metadata.dart:1713 Object? argument to DateTime.parse(String). Native test reporter: 15 actual passes, 125 load errors, zero executed failing behavioral assertions; Windows SQLite and Builder: one build/load failure each, no behavioral proof. Overall runner totals 15 pass/128 fail/0 skip include one synthetic Core parser failure and 127 load/build errors; they are NOT 128 failed behavioral tests, NOT the 253 named wave-case ledger. All 20 stages remain source delivered, not accepted. Lead source repair https://github.com/abedkilany/Ventio/commit/3911dea68fca4bfd711da6b215222daad1f3169e (successor 3911dea68fca4bfd711da6b215222daad1f3169e / f92f7153fd28e0b7e2f25f15640fbea25dbfe7cc) addresses all nine observed Native production compiler diagnostics plus the shared Core type-promotion error and the S055 test syntax error; no assertions weakened. Six production files and one test file changed. Workspace identity mismatch now fails closed instead of shadowing canonical workspace identity; no weakening of security. Remaining original test diagnostics (94 after removing the one S055 syntax diagnostic by source inspection only, not a measured post-repair total), formatter differences and analyzer warnings/infos must be resolved, then runtime assertions verified. No verification on successor yet; no main merge.
+
+D-016 supersedes any instruction below to launch or dispatch through a fresh Coordinator now. Historical D-015 coverage correction is retained; current frozen successor is NOT_RUN.
 
 ## Stage inventory
 
