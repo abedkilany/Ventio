@@ -4545,3 +4545,17 @@ class LocalExtensionStore implements
     _transactions.ensureOpen();
   }
 }
+
+/// Internal-only composition access for authenticated member scenarios.
+/// Credentials are verified by the store-owned identity repository; callers
+/// cannot provide an actor, session, role, grant, or field mask. The public
+/// package barrel explicitly hides this extension.
+extension LocalExtensionStoreInternalAuthentication on LocalExtensionStore {
+  Future<LocalWorkspaceSession?> internalAuthenticateLocalUser({
+    required String username,
+    required String password,
+  }) => _identity.authenticateLocalUser(
+    username: username,
+    password: password,
+  );
+}
