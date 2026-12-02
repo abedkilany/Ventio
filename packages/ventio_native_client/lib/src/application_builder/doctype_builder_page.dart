@@ -82,8 +82,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   final List<String> _listColumns = [];
   final List<String> _formFields = [];
   final List<Map<String, dynamic>> _formSections = [];
+  final List<Map<String, dynamic>> _formFieldConditions = [];
   final _newSectionIdController = TextEditingController();
   final _newSectionLabelController = TextEditingController();
+  final _conditionValueController = TextEditingController();
+  String? _conditionTarget;
+  String? _conditionProperty;
+  String? _conditionSource;
+  String _conditionOperator = 'eq';
   final List<String> _detailFields = [];
   final List<String> _operations = [];
   final List<Map<String, dynamic>> _migrationSteps = [];
@@ -194,6 +200,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       final rawListColumns = ui is Map ? ui['listColumns'] : null;
       final rawFormFields = ui is Map ? ui['formFields'] : null;
       final rawFormSections = ui is Map ? ui['formSections'] : null;
+      final rawFormFieldConditions = ui is Map
+          ? ui['formFieldConditions']
+          : null;
       final rawDetailFields = ui is Map ? ui['detailFields'] : null;
       _listColumns.addAll(
         rawListColumns is List
@@ -216,6 +225,13 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 ),
               },
             ));
+      }
+      if (rawFormFieldConditions is List) {
+        _formFieldConditions.addAll(
+          rawFormFieldConditions.whereType<Map>().map(
+            (condition) => Map<String, dynamic>.from(condition),
+          ),
+        );
       }
       _detailFields.addAll(
         rawDetailFields is List
@@ -241,6 +257,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     _pageOrderController.dispose();
     _newSectionIdController.dispose();
     _newSectionLabelController.dispose();
+    _conditionValueController.dispose();
     _seriesIdController.dispose();
     _seriesPrefixController.dispose();
     _seriesPaddingController.dispose();
@@ -546,6 +563,11 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         _listColumns.remove(name);
         _formFields.remove(name);
         _detailFields.remove(name);
+        _formFieldConditions.removeWhere(
+          (condition) =>
+              condition['field'] == name ||
+              _conditionReferences(condition, name),
+        );
         _crossFieldRules.removeWhere(
           (rule) => rule['field'] == name || rule['otherField'] == name,
         );
@@ -726,6 +748,280 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         ..clear()
         ..addAll(_formSections.expand((item) => item['fields'] as List<String>));
     });
+  }
+
+  bool _conditionReferences(Object? node, String fieldName) {
+    if (node is List) {
+      return node.any((item) => _conditionReferences(item, fieldName));
+    }
+    if (node is! Map) return false;
+    if (node['field'] == fieldName) return true;
+    return node.entries.any(
+      (entry) =>
+          entry.key != 'field' &&
+          _conditionReferences(entry.value, fieldName),
+    );
+  }
+
+  List<Map<String, dynamic>> get _conditionSourceFields => _fields
+      .where(
+        (field) =>
+            const {
+              'text', 'long_text', 'integer', 'decimal', 'date', 'datetime',
+              'boolean', 'enum',
+            }.contains(field['type']) &&
+            field['calculation'] == null,
+      )
+      .toList(growable: false);
+
+  List<String> get _conditionTargets => _formFields
+      .where((name) => _fields.any((field) => field['name'] == name))
+      .toList(growable: false);
+
+  Map<String, dynamic>? get _selectedConditionSource => _fields
+      .where((field) => field['name'] == _conditionSource)
+      .firstOrNull;
+
+  Object? _parseConditionLiteral() {
+    final source = _selectedConditionSource;
+    if (source == null) return null;
+    final raw = _conditionValueController.text;
+    final type = source['type'];
+    return switch (type) {
+      'integer' => int.tryParse(raw),
+      'decimal' => num.tryParse(raw),
+      'boolean' => raw == 'true'
+          ? true
+          : raw == 'false'
+          ? false
+          : null,
+      _ => raw,
+    };
+  }
+
+  void _addFormFieldCondition() {
+    final target = _conditionTarget;
+    final property = _conditionProperty;
+    final source = _conditionSource;
+    final targetField = _fields
+        .where((field) => field['name'] == target)
+        .firstOrNull;
+    final sourceField = _selectedConditionSource;
+    if (target == null ||
+        property == null ||
+        source == null ||
+        targetField == null ||
+        sourceField == null ||
+        !_formFields.contains(target) ||
+        source == target ||
+        (property == 'visibleWhen' && targetField['required'] == true)) {
+      return;
+    }
+    final expression = <String, dynamic>{
+      'version': 1,
+      'op': _conditionOperator,
+      'field': source,
+      if (_conditionOperator == 'eq' || _conditionOperator == 'ne')
+        'value': _parseConditionLiteral(),
+    };
+    final existingIndex = _formFieldConditions.indexWhere(
+      (condition) => condition['field'] == target,
+    );
+    setState(() {
+      if (existingIndex == -1) {
+        _formFieldConditions.add({'field': target, property: expression});
+      } else {
+        _formFieldConditions[existingIndex][property] = expression;
+      }
+      _conditionValueController.clear();
+    });
+  }
+
+  void _removeFormFieldCondition(String target, String property) {
+    setState(() {
+      final index = _formFieldConditions.indexWhere(
+        (condition) => condition['field'] == target,
+      );
+      if (index == -1) return;
+      _formFieldConditions[index].remove(property);
+      if (_formFieldConditions[index].length == 1) {
+        _formFieldConditions.removeAt(index);
+      }
+    });
+  }
+
+  Widget _formFieldConditionEditor() {
+    final source = _selectedConditionSource;
+    final nullOperator =
+        _conditionOperator == 'isNull' || _conditionOperator == 'notNull';
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Conditional form fields', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 6),
+            const Text('Control visibility, editing, or requiredness from another field.'),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String?>(
+              key: const ValueKey('s054-condition-target'),
+              initialValue: _conditionTargets.contains(_conditionTarget)
+                  ? _conditionTarget
+                  : null,
+              decoration: const InputDecoration(labelText: 'Target field'),
+              items: [
+                for (final name in _conditionTargets)
+                  DropdownMenuItem<String?>(value: name, child: Text(name)),
+              ],
+              onChanged: (value) => setState(() => _conditionTarget = value),
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String?>(
+              key: const ValueKey('s054-condition-property'),
+              initialValue: _conditionProperty,
+              decoration: const InputDecoration(labelText: 'Behavior'),
+              items: const [
+                DropdownMenuItem(value: 'visibleWhen', child: Text('Visible when')),
+                DropdownMenuItem(value: 'enabledWhen', child: Text('Enabled when')),
+                DropdownMenuItem(value: 'requiredWhen', child: Text('Required when')),
+              ],
+              onChanged: (value) => setState(() => _conditionProperty = value),
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String?>(
+              key: const ValueKey('s054-condition-source'),
+              initialValue: _conditionSourceFields.any(
+                (field) => field['name'] == _conditionSource,
+              )
+                  ? _conditionSource
+                  : null,
+              decoration: const InputDecoration(labelText: 'When this field'),
+              items: [
+                for (final field in _conditionSourceFields)
+                  DropdownMenuItem<String?>(
+                    value: field['name'] as String,
+                    child: Text(field['name'] as String),
+                  ),
+              ],
+              onChanged: (value) => setState(() => _conditionSource = value),
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              key: const ValueKey('s054-condition-operator'),
+              initialValue: _conditionOperator,
+              decoration: const InputDecoration(labelText: 'Comparison'),
+              items: const [
+                DropdownMenuItem(value: 'eq', child: Text('Equals')),
+                DropdownMenuItem(value: 'ne', child: Text('Does not equal')),
+                DropdownMenuItem(value: 'isNull', child: Text('Is null')),
+                DropdownMenuItem(value: 'notNull', child: Text('Is not null')),
+              ],
+              onChanged: (value) => setState(
+                () => _conditionOperator = value ?? 'eq',
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextFormField(
+              key: const ValueKey('s054-condition-value'),
+              controller: _conditionValueController,
+              enabled: !nullOperator && source != null,
+              decoration: InputDecoration(
+                labelText: 'Comparison value${source == null ? '' : ' (${source['type']})'}',
+              ),
+            ),
+            const SizedBox(height: 8),
+            FilledButton(
+              key: const ValueKey('s054-condition-add'),
+              onPressed: _targetFieldCanAcceptCondition(
+                _conditionTarget,
+                _conditionProperty,
+                source,
+                nullOperator,
+              )
+                  ? _addFormFieldCondition
+                  : null,
+              child: const Text('Add condition'),
+            ),
+            for (final condition in _formFieldConditions)
+              for (final property in const [
+                'visibleWhen', 'enabledWhen', 'requiredWhen',
+              ])
+                if (condition[property] case final Map<dynamic, dynamic> node)
+                  ListTile(
+                    dense: true,
+                    title: Text('${condition['field']} · $property'),
+                    subtitle: Text('${node['field']} ${node['op']}'),
+                    trailing: IconButton(
+                      key: ValueKey(
+                        's054-condition-remove:${condition['field']}:$property',
+                      ),
+                      tooltip: 'Remove condition',
+                      onPressed: () => _removeFormFieldCondition(
+                        condition['field'] as String,
+                        property,
+                      ),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  bool _targetFieldCanAcceptCondition(
+    String? target,
+    String? property,
+    Map<String, dynamic>? source,
+    bool nullOperator,
+  ) {
+    if (target == null ||
+        property == null ||
+        source == null ||
+        !_conditionTargets.contains(target) ||
+        source['name'] == target) {
+      return false;
+    }
+    if (property == 'visibleWhen' &&
+        _fields.any(
+          (field) => field['name'] == target && field['required'] == true,
+        )) {
+      return false;
+    }
+    if (nullOperator) return true;
+    final value = _parseConditionLiteral();
+    if (value == null) return false;
+    final type = source['type'];
+    return switch (type) {
+      'integer' => value is int,
+      'decimal' => value is num &&
+          value.isFinite &&
+          (source['precision'] is! int ||
+              _decimalHasPrecision(value, source['precision'] as int)) &&
+          (source['minValue'] == null || value >= source['minValue']) &&
+          (source['maxValue'] == null || value <= source['maxValue']),
+      'boolean' => value is bool,
+      'enum' => value is String &&
+          (source['enumValues'] as List? ?? const []).contains(value),
+      'date' => value is String &&
+          RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value) &&
+          DateTime.tryParse(value) != null &&
+          DateTime.tryParse(value)!.toIso8601String().startsWith(value),
+      'datetime' => value is String &&
+          RegExp(r'(Z|[+-]\d\d:\d\d)$').hasMatch(value) &&
+          DateTime.tryParse(value) != null,
+      _ => value is String,
+    };
+  }
+
+  bool _decimalHasPrecision(num value, int precision) {
+    try {
+      ExactDecimal.toScaledInteger(value, precision);
+      return true;
+    } on FormatException {
+      return false;
+    }
   }
 
   Widget _formSectionEditor() => Card(
@@ -1044,6 +1340,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         : _formSections
               .expand((section) => section['fields'] as List<String>)
               .toList(growable: false);
+    final serializedFormFieldConditions = _formFieldConditions
+        .where((condition) => serializedFormFields.contains(condition['field']))
+        .toList(growable: false);
     if (serializedFormFields.isEmpty) {
       _message(
         context.ventioText('native.ui.choose_at_least_one_form_field'),
@@ -1216,6 +1515,10 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                     'labelKey': section['labelKey'],
                     'fields': List<String>.of(section['fields'] as List<String>),
                   })
+              .toList(growable: false),
+        if (serializedFormFieldConditions.isNotEmpty)
+          'formFieldConditions': serializedFormFieldConditions
+              .map((condition) => Map<String, dynamic>.from(condition))
               .toList(growable: false),
         'detailFields': List<String>.of(_detailFields),
         'pageTitle': pageTitle,
@@ -1893,6 +2196,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 ),
                 const SizedBox(height: 12),
                 _formSectionEditor(),
+                const SizedBox(height: 12),
+                _formFieldConditionEditor(),
                 if (_formSections.isEmpty)
                   _layoutCard(
                     title: context.ventioText('native.ui.generated_form_fields'),

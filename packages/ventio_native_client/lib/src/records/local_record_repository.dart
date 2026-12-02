@@ -957,6 +957,13 @@ class LocalRecordRepository
         operation: 'create',
         values: storedValues,
       );
+      await _validateConditionalRequiredFields(
+        transaction,
+        definition,
+        storedValues,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+      );
       final knownFields = definition.fields.map((field) => field.name).toSet();
       final readMask = readableFields == null
           ? null
@@ -1218,6 +1225,13 @@ class LocalRecordRepository
         docTypeName: docTypeName,
         operation: 'update',
         values: completeCandidate,
+      );
+      await _validateConditionalRequiredFields(
+        transaction,
+        definition,
+        completeCandidate,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
       );
       await _validateHierarchyCandidate(
         transaction,
@@ -1891,6 +1905,46 @@ class LocalRecordRepository
             docTypeName: docTypeName,
           );
         }
+      }
+    }
+  }
+
+  Future<void> _validateConditionalRequiredFields(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+    Map<String, dynamic> values, {
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    if (definition.formFieldConditions.isEmpty) return;
+    final dependencies = <String>{};
+    for (final condition in definition.formFieldConditions) {
+      for (final expression in condition.expressions) {
+        dependencies.addAll(expression.referencedFields);
+      }
+    }
+    for (final dependency in dependencies) {
+      if (!await _allowsField(
+        executor,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        fieldPath: dependency,
+        operation: 'read',
+      )) {
+        throw _fieldPermissionDenied();
+      }
+    }
+    final fields = {for (final field in definition.fields) field.name: field};
+    for (final condition in definition.formFieldConditions) {
+      if (!condition.isRequired(values, fields)) continue;
+      final value = values[condition.field];
+      if (value == null ||
+          (value is String && value.trim().isEmpty) ||
+          (value is List && value.isEmpty)) {
+        throw const ExtensionStoreException(
+          'REQUIRED_FIELD_MISSING',
+          'A required field is missing.',
+        );
       }
     }
   }

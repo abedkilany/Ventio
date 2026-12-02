@@ -1256,6 +1256,319 @@ class FormSectionDefinition {
   }
 }
 
+/// A bounded, non-executable predicate used by generated local record forms.
+/// The JSON grammar is versioned and deliberately closed to prevent stored
+/// metadata from becoming executable behavior.
+class FormFieldConditionExpression {
+  const FormFieldConditionExpression._({
+    required this.op,
+    this.field,
+    this.value,
+    this.children = const [],
+  });
+
+  final String op;
+  final String? field;
+  final Object? value;
+  final List<FormFieldConditionExpression> children;
+
+  static const int maxDepth = 8;
+  static const int maxNodes = 128;
+
+  static List<FormFieldConditionDefinition> parseDefinitions(
+    Object? source, {
+    required List<FieldDefinition> fields,
+    required List<String> formFields,
+  }) {
+    if (source == null) return const [];
+    if (source is! List || source.length > maxNodes) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.formFieldConditions is invalid.',
+      );
+    }
+    final byName = {for (final field in fields) field.name: field};
+    var nodes = 0;
+    final definitions = <FormFieldConditionDefinition>[];
+    for (final raw in source) {
+      if (raw is! Map || raw.keys.any((key) => key is! String)) {
+        throw const ContractError(
+          'INVALID_DOCTYPE',
+          'ui.formFieldConditions is invalid.',
+        );
+      }
+      final map = Map<String, dynamic>.from(raw);
+      final target = map['field'];
+      const conditionKeys = {'visibleWhen', 'enabledWhen', 'requiredWhen'};
+      if (target is! String ||
+          !formFields.contains(target) ||
+          definitions.any((item) => item.field == target) ||
+          map.keys.any((key) => key != 'field' && !conditionKeys.contains(key)) ||
+          !conditionKeys.any(map.containsKey)) {
+        throw const ContractError(
+          'INVALID_DOCTYPE',
+          'ui.formFieldConditions is invalid.',
+        );
+      }
+      final targetField = byName[target];
+      if (targetField == null ||
+          (targetField.required && map.containsKey('visibleWhen'))) {
+        throw const ContractError(
+          'INVALID_DOCTYPE',
+          'ui.formFieldConditions is invalid.',
+        );
+      }
+      FormFieldConditionExpression? parse(String key) {
+        if (!map.containsKey(key)) return null;
+        return _parseFormFieldConditionNode(
+          map[key],
+          depth: 1,
+          nodes: () => ++nodes,
+        );
+      }
+
+      final definition = FormFieldConditionDefinition(
+        field: target,
+        visibleWhen: parse('visibleWhen'),
+        enabledWhen: parse('enabledWhen'),
+        requiredWhen: parse('requiredWhen'),
+      );
+      for (final expression in definition.expressions) {
+        expression.validateForFields(byName);
+      }
+      definitions.add(definition);
+      if (nodes > maxNodes) {
+        throw const ContractError(
+          'INVALID_DOCTYPE',
+          'ui.formFieldConditions exceeds the supported size.',
+        );
+      }
+    }
+    final dependencies = <String, Set<String>>{
+      for (final definition in definitions)
+        definition.field: definition.expressions
+            .expand((expression) => expression.referencedFields)
+            .toSet(),
+    };
+    final visiting = <String>{};
+    final visited = <String>{};
+    void visit(String name) {
+      if (visiting.contains(name)) {
+        throw const ContractError(
+          'INVALID_DOCTYPE',
+          'ui.formFieldConditions contains a dependency cycle.',
+        );
+      }
+      if (!visited.add(name)) return;
+      visiting.add(name);
+      for (final dependency in dependencies[name] ?? const <String>{}) {
+        if (dependency == name) {
+          throw const ContractError(
+            'INVALID_DOCTYPE',
+            'ui.formFieldConditions contains a dependency cycle.',
+          );
+        }
+        if (dependencies.containsKey(dependency)) visit(dependency);
+      }
+      visiting.remove(name);
+    }
+
+    for (final name in dependencies.keys) {
+      visit(name);
+    }
+    return List.unmodifiable(definitions);
+  }
+
+  static FormFieldConditionExpression _parseFormFieldConditionNode(
+    Object? source, {
+    required int depth,
+    required int Function() nodes,
+  }) {
+    if (depth > maxDepth || nodes() > maxNodes ||
+        source is! Map || source.keys.any((key) => key is! String)) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.formFieldConditions contains an invalid condition.',
+      );
+    }
+    final map = Map<String, dynamic>.from(source);
+    if (map['version'] != 1 || map['version'] is! int) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.formFieldConditions contains an unsupported condition version.',
+      );
+    }
+    final op = map['op'];
+    if (op == 'and' || op == 'or') {
+      if (map.keys.toSet().difference({'version', 'op', 'children'}).isNotEmpty ||
+          map.keys.toSet().length != 3 ||
+          map['children'] is! List ||
+          (map['children'] as List).isEmpty) {
+        throw const ContractError(
+          'INVALID_DOCTYPE',
+          'ui.formFieldConditions contains an invalid group.',
+        );
+      }
+      final children = (map['children'] as List)
+          .map((child) => _parseFormFieldConditionNode(
+                child,
+                depth: depth + 1,
+                nodes: nodes,
+              ))
+          .toList(growable: false);
+      return FormFieldConditionExpression._(
+        op: op as String,
+        children: List.unmodifiable(children),
+      );
+    }
+    if (!const {'eq', 'ne', 'isNull', 'notNull'}.contains(op)) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.formFieldConditions contains an unsupported operator.',
+      );
+    }
+    final hasValue = op == 'eq' || op == 'ne';
+    final expectedKeys = {'version', 'op', 'field', if (hasValue) 'value'};
+    final field = map['field'];
+    if (map.keys.toSet().length != expectedKeys.length ||
+        map.keys.toSet().difference(expectedKeys).isNotEmpty ||
+        expectedKeys.difference(map.keys.toSet()).isNotEmpty ||
+        field is! String ||
+        (hasValue && (map['value'] == null || !_isConditionScalar(map['value'])))) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.formFieldConditions contains an invalid comparison.',
+      );
+    }
+    return FormFieldConditionExpression._(
+      op: op as String,
+      field: field,
+      value: map['value'],
+    );
+  }
+
+  static bool _isConditionScalar(Object? value) =>
+      value is String || value is bool || (value is num && value.isFinite);
+
+  static bool _isTypedOperand(FieldDefinition field, Object? value) {
+    switch (field.type) {
+      case 'text':
+      case 'long_text':
+        return value is String &&
+            (value.isEmpty || field.validate(value) == null);
+      case 'integer':
+        return value is int && field.validate(value) == null;
+      case 'decimal':
+        return value is num && value.isFinite && field.validate(value) == null;
+      case 'date':
+      case 'datetime':
+      case 'boolean':
+      case 'enum':
+        return field.validate(value) == null;
+      default:
+        return false;
+    }
+  }
+
+  Set<String> get referencedFields => op == 'and' || op == 'or'
+      ? children.expand((child) => child.referencedFields).toSet()
+      : {field!};
+
+  void validateForFields(Map<String, FieldDefinition> fields) {
+    if (op == 'and' || op == 'or') {
+      for (final child in children) {
+        child.validateForFields(fields);
+      }
+      return;
+    }
+    final dependency = fields[field];
+    if (dependency == null ||
+        !const {
+          'text', 'long_text', 'integer', 'decimal', 'date', 'datetime',
+          'boolean', 'enum',
+        }.contains(dependency.type) ||
+        dependency.calculation != null ||
+        ((op == 'eq' || op == 'ne') && !_isTypedOperand(dependency, value))) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.formFieldConditions contains an incompatible field.',
+      );
+    }
+  }
+
+  bool evaluate(Map<String, dynamic> values, Map<String, FieldDefinition> fields) {
+    if (op == 'and') return children.every((child) => child.evaluate(values, fields));
+    if (op == 'or') return children.any((child) => child.evaluate(values, fields));
+    final current = values[field];
+    if (op == 'isNull') return current == null;
+    if (op == 'notNull') return current != null;
+    final dependency = fields[field]!;
+    if (current == null || !_isTypedOperand(dependency, current)) {
+      return op == 'ne';
+    }
+    final declaredType = dependency.type;
+    final equal = switch (declaredType) {
+      'decimal' => current is num && value is num && current == value,
+      'datetime' => current is String && value is String &&
+          DateTime.parse(current).toUtc().isAtSameMomentAs(
+            DateTime.parse(value).toUtc(),
+          ),
+      _ => current == value,
+    };
+    return op == 'eq' ? equal : !equal;
+  }
+
+  Map<String, dynamic> toJson() => switch (op) {
+    'and' || 'or' => {
+      'version': 1,
+      'op': op,
+      'children': children.map((child) => child.toJson()).toList(growable: false),
+    },
+    'isNull' || 'notNull' => {'version': 1, 'op': op, 'field': field},
+    _ => {'version': 1, 'op': op, 'field': field, 'value': value},
+  };
+}
+
+class FormFieldConditionDefinition {
+  const FormFieldConditionDefinition({
+    required this.field,
+    this.visibleWhen,
+    this.enabledWhen,
+    this.requiredWhen,
+  });
+
+  final String field;
+  final FormFieldConditionExpression? visibleWhen;
+  final FormFieldConditionExpression? enabledWhen;
+  final FormFieldConditionExpression? requiredWhen;
+
+  List<FormFieldConditionExpression> get expressions => [
+    if (visibleWhen != null) visibleWhen!,
+    if (enabledWhen != null) enabledWhen!,
+    if (requiredWhen != null) requiredWhen!,
+  ];
+
+  bool isVisible(Map<String, dynamic> values, Map<String, FieldDefinition> fields) =>
+      visibleWhen?.evaluate(values, fields) ?? true;
+
+  bool isEnabled(Map<String, dynamic> values, Map<String, FieldDefinition> fields) =>
+      enabledWhen?.evaluate(values, fields) ?? true;
+
+  bool isRequired(
+    Map<String, dynamic> values,
+    Map<String, FieldDefinition> fields,
+  ) => fields[field]!.required ||
+      (isVisible(values, fields) &&
+          (requiredWhen?.evaluate(values, fields) ?? false));
+
+  Map<String, dynamic> toJson() => {
+    'field': field,
+    if (visibleWhen != null) 'visibleWhen': visibleWhen!.toJson(),
+    if (enabledWhen != null) 'enabledWhen': enabledWhen!.toJson(),
+    if (requiredWhen != null) 'requiredWhen': requiredWhen!.toJson(),
+  };
+}
+
 class DocTypeDefinition {
   final String name;
   final String moduleId;
@@ -1269,6 +1582,7 @@ class DocTypeDefinition {
   final List<String> listColumns;
   final List<String> formFields;
   final List<FormSectionDefinition> formSections;
+  final List<FormFieldConditionDefinition> formFieldConditions;
   final List<String> detailFields;
   final String pageTitle;
   final String pageTitleKey;
@@ -1294,6 +1608,7 @@ class DocTypeDefinition {
     required this.listColumns,
     required this.formFields,
     this.formSections = const [],
+    this.formFieldConditions = const [],
     required this.detailFields,
     String? pageTitle,
     String? pageTitleKey,
@@ -1578,6 +1893,18 @@ class DocTypeDefinition {
     final formFields = ui == null
         ? fields.map((field) => field.name).toList()
         : strings(requireList(ui, 'formFields'), 'ui.formFields');
+    if ((ui?.containsKey('formFieldConditions') ?? false) &&
+        ui!['formFieldConditions'] is! List) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.formFieldConditions must be a list.',
+      );
+    }
+    final formFieldConditions = FormFieldConditionExpression.parseDefinitions(
+      ui?['formFieldConditions'],
+      fields: fields,
+      formFields: formFields,
+    );
     final hasFormSections = ui?.containsKey('formSections') ?? false;
     final rawFormSections = hasFormSections
         ? requireList(ui!, 'formSections')
@@ -1690,6 +2017,7 @@ class DocTypeDefinition {
       listColumns: List.unmodifiable(listColumns),
       formFields: List.unmodifiable(formFields),
       formSections: List.unmodifiable(formSections),
+      formFieldConditions: formFieldConditions,
       detailFields: List.unmodifiable(detailFields),
       pageTitle: pageTitle,
       pageTitleKey: pageTitleKey,
