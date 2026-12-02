@@ -1677,3 +1677,44 @@ Three active Luna/High developers: `/root/s044_report_tests` reviews production 
 ## L-034 dashboard projection verified — 2026-12-02T19:57:55+02:00
 
 Automatic run `46935136541` projected report `6fb91f55a9be32143faaf76de9a0fd4ed821eefe` to main `8964268d5c98a081dbaf4880a46cb91daa70a2cb`, changing only `tools/progress/progress-data.json`. Projector warnings are empty. No manual main write or workflow dispatch. The older S043 LOG01 snapshot label remains documented as an inconsistency.
+
+
+## L-034 denial-evidence assertion correction delivered — 2026-12-02T20:00:16+02:00
+
+Test commit `6c97b105378a7d86034fceff9266f68d61ea8212`, based on `68ffccb7af93db49338ff29fb9c77c21adc9747b`, changes only the S054 condition-authorization test file. S042/S043 permission-denied paths assert one sanitized `authorization.denied` event with no protected field/value/record identifier; the condition-unavailable validation path after definite permission allow asserts no denial event. Business values, revision, timestamp and revision-history remain unchanged. The file has 13 definitions; total S054 source inventory is 26 across four unintegrated files, all NOT_RUN. No checks.
+
+Two developers are active: `/root/s044_report_tests` independently reviews L-033 production `03eb83e`; `/root/s044_report_implementation` updates the S054 acceptance map to the latest production/test refs and L-034. `/root/s052_tests` completed the 26-definition static inventory and L-034 test-source change and is WAITING for map handoff before independent review.
+
+Automatic projection of report `3b67262397ec057f63ec1cc692e8f852d5b02c03` succeeded in run `46935257220`; main `afb265c08bc14d0313937e0c079f1be451c67e94` changed only dashboard JSON, no warnings.
+
+
+## S054 S043 field-right precedence defect isolated — 2026-12-02T20:01:44+02:00
+
+Independent review of production `03eb83e2fa7b6f4818a10033aa120cf14766bcf3` found `_requireSuppliedFieldRights` and create omitted-required-field S043 checks run before tri-valued candidate S042 on create/update. A malformed candidate whose row policy is FALSE/UNKNOWN may thus see field denial before the required generic record denial. The subsequent condition-read checks are ordered correctly; persisted-row S042 and S046 sanitized denial audit remain intact. No checks ran. S054 production remains unintegrated pending focused reordering.
+
+Three active independent tasks: `/root/s045_security_integration` production-only W01-S054-L033-S043-ORDER-REPAIR from `03eb83e`; `/root/s052_tests` test-only W01-S054-L033-S043-ORDER-TEST-SOURCE from `6c97b10`; `/root/s044_report_tests` read-only W01-S054-L034-TEST-REVIEW of `6c97b10`. `/root/s044_report_implementation` holds the map update until the defect and tests stabilize. All requested GPT-6 Luna High; effective metadata UNVERIFIED.
+
+
+## S054 L-034 test review and L-016 repair — 2026-12-02T20:03:12+02:00
+
+Independent review of test commit `6c97b105378a7d86034fceff9266f68d61ea8212` confirms the L-034 event assertions are meaningful: one sanitized authorization.denied event on S042/S043 denial, none for condition-unavailable, and unchanged business values/revision/timestamp/history. It identified an ordering mismatch: the test expects S042 candidate denial before S043 write denial, but production `03eb83e` checks supplied field rights first. No checks ran. Production/test repair is active; map author is waiting to avoid publishing a stale trace.
+
+Actual active developers: **2**. `/root/s045_security_integration` owns W01-S054-L033-S043-ORDER-REPAIR on the isolated single production path, branch/worktree/base/start exact above; `/root/s052_tests` owns the corresponding source-only test follow-up on the existing condition test file, base `6c97b10`. `/root/s044_report_implementation` waits on the same map path. `/root/s044_report_tests` completed independent read-only review at 20:02:50+02. All requested GPT-6 Luna High; effective metadata UNVERIFIED.
+
+
+## S054 L-016 ordering repair reviewed; test review pending — 2026-12-02T20:05:01+02:00
+
+Production commit `4d55aa29f32e6450dfebff26c74cb565cd828005` / tree `31d0d3d0abc5b0f79b4a29af9462b979180c046b` is source-reviewed with no concrete gap. Candidate S042 now precedes supplied/omitted field-right S043 checks on create and supplied-field S043 on update; update still checks persisted-row S042 first. L-033 affected-field UNKNOWN evaluation and L-034 sanitized S046 denial remain intact. No tests/checks ran; assertions NOT_RUN. Test commit `6c97b10` now aligns with the production order and is under independent review.
+
+S054 authored source inventory is 26 across four isolated files (6 manager, 5 runtime page, 2 Builder, 13 condition/security), all NOT_RUN and unintegrated. Acceptance map is being updated to latest production/test refs and L-033/L-034; no stage acceptance.
+
+Two developers are active: `/root/s044_report_tests` reviews the test source independently; `/root/s044_report_implementation` updates the S054 map. Production/test authors are complete. The third slot is idle because no independent source task is ready before these review boundaries; this is an engineering dependency, not a runtime constraint.
+
+
+## S054 source/map deliveries ready for integrated review — 2026-12-02T20:06:33+02:00
+
+Production `4d55aa29f32e6450dfebff26c74cb565cd828005` was independently source-reviewed with no concrete gap. The test source `6c97b105378a7d86034fceff9266f68d61ea8212` was independently reviewed: S042/S043 permission denials expect one sanitized S046 event, condition-unavailable expects none, and failed create/update preserve business state. Both remain unintegrated and NOT_RUN.
+
+S054 map `1f854d938ca82b3763ce2be874a9ab2351ca1c3d` / tree `646991d996206ba0a91f582784a86a024590045b` changes only the acceptance-map document. It inventories 11 roadmap IDs and 26 test definitions across four files, marks all NOT_RUN/unintegrated, cites current production/test refs, and preserves open S013/S043/S051/S045/S020 obligations. Independent map review and source/test integration graph review are in progress.
+
+Actual active developer count is two: `/root/s052_tests` read-only map review; `/root/s044_report_tests` read-only S054 branch ancestry/integration graph. No runtime constraint. Integrated candidate remains `be6319c104bc431e19d359a3b232560af63af883`; S054 deliveries are not integrated or accepted. D-005 still prohibits all verification.
