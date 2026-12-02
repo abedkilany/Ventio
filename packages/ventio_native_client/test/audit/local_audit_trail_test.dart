@@ -299,6 +299,79 @@ void main() {
   );
 
   test(
+    'real package install and update transactions append once while failed and no-op imports append none',
+    () async {
+      final before = await audit.readRecent(limit: 10000);
+      final initialInstalls = before
+          .where((event) => event.action == 'package.install')
+          .toList();
+      expect(initialInstalls, hasLength(1));
+      expect(initialInstalls.single.outcome, 'success');
+      expect(initialInstalls.single.targetKind, 'package');
+      expect(initialInstalls.single.reasonCode, isNull);
+
+      final updatedPackage = Map<String, dynamic>.from(
+        jsonDecode(jsonEncode(await store.exportLocalPackage(_moduleId))) as Map,
+      );
+      (updatedPackage['manifest'] as Map<String, dynamic>)['version'] = '0.2.0';
+      final sealedUpdate = _seal(updatedPackage);
+
+      await store.disable(_moduleId);
+      final beforeUpdate = await audit.readRecent(limit: 10000);
+      final beforeUpdateIds = beforeUpdate.map((event) => event.eventId).toSet();
+      await store.installLocalPackage(sealedUpdate);
+      final afterUpdate = await audit.readRecent(limit: 10000);
+      final updateEvents = afterUpdate
+          .where((event) => event.action == 'package.update')
+          .toList();
+      expect(updateEvents, hasLength(1));
+      final updateAppend = afterUpdate
+          .where((event) => !beforeUpdateIds.contains(event.eventId))
+          .toList();
+      expect(updateAppend, hasLength(1));
+      expect(updateAppend.single.action, 'package.update');
+      expect(updateAppend.single.outcome, 'success');
+      expect(updateAppend.single.targetKind, 'package');
+      expect(updateAppend.single.reasonCode, isNull);
+
+      final beforeNoOpIds = afterUpdate.map((event) => event.eventId).toSet();
+      await store.installLocalPackage(sealedUpdate);
+      final afterNoOp = await audit.readRecent(limit: 10000);
+      expect(
+        afterNoOp.map((event) => event.eventId).toSet(),
+        equals(beforeNoOpIds),
+      );
+
+      final invalidPackage = Map<String, dynamic>.from(sealedUpdate)
+        ..['description'] = 'checksum does not cover this mutation';
+      await expectLater(
+        store.installLocalPackage(invalidPackage),
+        throwsA(anything),
+      );
+      final afterFailure = await audit.readRecent(limit: 10000);
+      expect(
+        afterFailure.map((event) => event.eventId).toSet(),
+        equals(beforeNoOpIds),
+      );
+
+      await store.uninstall(_moduleId);
+      final beforeReinstallIds = (await audit.readRecent(limit: 10000))
+          .map((event) => event.eventId)
+          .toSet();
+      await store.installLocalPackage(sealedUpdate);
+      final afterReinstall = await audit.readRecent(limit: 10000);
+      final reinstallAppend = afterReinstall
+          .where((event) => !beforeReinstallIds.contains(event.eventId))
+          .toList();
+      expect(reinstallAppend, hasLength(1));
+      expect(reinstallAppend.single.action, 'package.install');
+      expect(reinstallAppend.single.outcome, 'success');
+      expect(reinstallAppend.single.targetKind, 'package');
+      expect(reinstallAppend.single.reasonCode, isNull);
+    },
+  );
+
+  test(
     'audit reads require the live owner and denied mutations record only safe metadata',
     () async {
       final member = await store.createLocalUser(
@@ -518,6 +591,17 @@ void main() {
       expect(
         retained.any((event) => event.eventId == 's046-fixture-event-$firstSeedSequence'),
         isFalse,
+      );
+
+      final lowerClamped = await audit.readRecent(limit: 0);
+      expect(lowerClamped, hasLength(1));
+      expect(lowerClamped.single.sequence, firstSeedSequence + seedCount);
+
+      final upperClamped = await audit.readRecent(limit: 10001);
+      expect(upperClamped, hasLength(10000));
+      expect(
+        upperClamped.map((event) => event.sequence),
+        orderedEquals(sequences),
       );
     },
   );
