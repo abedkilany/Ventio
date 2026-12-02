@@ -4,7 +4,7 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "VADS-WAVE-01 — S041/S042 delivered (TESTING); S043 source integrated with LOG01 decision pending; verification suspended",
-  "updated_at": "2026-12-02T12:13:40+02:00",
+  "updated_at": "2026-12-02T12:15:16+02:00",
   "active_stage": "044",
   "active_task": "المرحلة الحالية: صلاحيات الواجهات والتقارير — IMPLEMENTING / 20 known assertions NOT_RUN; source delivered, final trace/review active, no stage acceptance",
   "next_action": "متابعة المتطلبات المسجلة في تقرير المرحلة.",
@@ -9404,12 +9404,12 @@
       "current_task": "المرحلة الحالية: صلاحيات الواجهات والتقارير — IMPLEMENTING / 20 known assertions NOT_RUN; source delivered, final trace/review active, no stage acceptance",
       "branch": "worker/vads-wave-01",
       "commit": "c656a93d80a1499a79c6ce17fd8f1f1c3dd2abe4",
-      "last_activity": "2026-12-02T12:13:40+02:00",
+      "last_activity": "2026-12-02T12:15:16+02:00",
       "mission_id": "VADS-WAVE-01",
       "report_branch": "reports/vads-wave-01",
-      "report_commit": "9ff2aba183254daa59bbc1cb1fb4f196641dd483",
-      "report_observed_at": "2026-12-02T12:13:40+02:00",
-      "report_worker_updated_at": "2026-12-02T12:13:40+02:00",
+      "report_commit": "b88c3fc35471071567ccf1942eda8cd79db56797",
+      "report_observed_at": "2026-12-02T12:15:16+02:00",
+      "report_worker_updated_at": "2026-12-02T12:15:16+02:00",
       "directive_id": null,
       "directive_ack": "See current report",
       "report_status": "المرحلة الحالية: صلاحيات الواجهات والتقارير — IMPLEMENTING / 20 known assertions NOT_RUN; source delivered, final trace/review active, no stage acceptance",
@@ -9417,9 +9417,9 @@
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",
         "directives": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/LEAD_DIRECTIVES.md",
-        "report": "https://github.com/abedkilany/Ventio/blob/9ff2aba183254daa59bbc1cb1fb4f196641dd483/docs/management/mission/WORKER_REPORT.md",
-        "decisions": "https://github.com/abedkilany/Ventio/blob/9ff2aba183254daa59bbc1cb1fb4f196641dd483/docs/management/mission/DECISION_LOG.md",
-        "queue": "https://github.com/abedkilany/Ventio/blob/9ff2aba183254daa59bbc1cb1fb4f196641dd483/docs/management/mission/TASK_QUEUE.md"
+        "report": "https://github.com/abedkilany/Ventio/blob/b88c3fc35471071567ccf1942eda8cd79db56797/docs/management/mission/WORKER_REPORT.md",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/b88c3fc35471071567ccf1942eda8cd79db56797/docs/management/mission/DECISION_LOG.md",
+        "queue": "https://github.com/abedkilany/Ventio/blob/b88c3fc35471071567ccf1942eda8cd79db56797/docs/management/mission/TASK_QUEUE.md"
       },
       "report_resolved_issues": "See current report"
     }
@@ -9460,8 +9460,8 @@
   },
   "owner_view": {
     "version": 1,
-    "as_of": "2026-12-02T12:13:40+02:00",
-    "report_commit": "9ff2aba183254daa59bbc1cb1fb4f196641dd483",
+    "as_of": "2026-12-02T12:15:16+02:00",
+    "report_commit": "b88c3fc35471071567ccf1942eda8cd79db56797",
     "wave_id": "VADS-WAVE-01",
     "stage_ids": [
       "037",
@@ -9559,10 +9559,10 @@
         "active": 0
       },
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/9ff2aba183254daa59bbc1cb1fb4f196641dd483/docs/management/mission/telemetry.json",
-        "https://github.com/abedkilany/Ventio/blob/9ff2aba183254daa59bbc1cb1fb4f196641dd483/docs/management/mission/TASK_QUEUE.md"
+        "https://github.com/abedkilany/Ventio/blob/b88c3fc35471071567ccf1942eda8cd79db56797/docs/management/mission/telemetry.json",
+        "https://github.com/abedkilany/Ventio/blob/b88c3fc35471071567ccf1942eda8cd79db56797/docs/management/mission/TASK_QUEUE.md"
       ],
-      "counted_at": "2026-12-02T12:13:40+02:00",
+      "counted_at": "2026-12-02T12:15:16+02:00",
       "known_written_cases": 59,
       "inventory_complete": false
     },
@@ -10191,12 +10191,12 @@
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "9ff2aba183254daa59bbc1cb1fb4f196641dd483",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/9ff2aba183254daa59bbc1cb1fb4f196641dd483/docs/management/mission/telemetry.json",
+      "report_commit": "b88c3fc35471071567ccf1942eda8cd79db56797",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/b88c3fc35471071567ccf1942eda8cd79db56797/docs/management/mission/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-01",
-        "updated_at": "2026-12-02T12:13:40+02:00",
+        "updated_at": "2026-12-02T12:15:16+02:00",
         "candidate": {
           "branch": "worker/vads-wave-01",
           "sha": "c656a93d80a1499a79c6ce17fd8f1f1c3dd2abe4",
@@ -10204,14 +10204,14 @@
         },
         "coverage": {
           "task_ledger": "partial",
-          "task_count_known": 67,
+          "task_count_known": 70,
           "task_total": null,
           "source_inventory": "partial",
           "known_executable_cases": 59,
           "source_inventory_total": null,
           "case_results": "No current-candidate results. 59 known definitions (10 S041, 9 S042, 14 S043, 20 S044, 6 S045) remain NOT_RUN under D-005; full inventory incomplete.",
           "historical_run_payloads": "unavailable in current WRMP evidence",
-          "task_attempts_known": 70
+          "task_attempts_known": 73
         },
         "tasks": [
           {
@@ -11792,7 +11792,7 @@
           {
             "assignment_at": "2026-12-02T12:13:40+02:00",
             "start_at": null,
-            "delivery_at": null,
+            "delivery_at": "2026-12-02T12:13:55+02:00",
             "review_at": null,
             "integration_at": null,
             "candidate_sha": "c656a93d80a1499a79c6ce17fd8f1f1c3dd2abe4",
@@ -11802,14 +11802,92 @@
             "task_id": "W01-S044-EDGE-TEST-REVIEW",
             "stage_id": "044",
             "agent_id": "/root/s044_report_tests",
-            "disposition": "ACTIVE; read-only source review of new boundary tests and source contract; no execution",
+            "disposition": "Read-only review complete: exact 1,000 boundary, authorized unknown ID and generic filter denials source-align; no source flaw. Missing 999-success, removed definition API absent, >1000 case not included. No checks.",
             "blockers": [
-              "review result pending"
+              "999 success case assigned separately; removed-definition API absent; >1000 remains outside known behavior"
             ],
             "branch": null,
             "worktree": null,
             "base_tree": "9a16bb949e4360ecaf4d9b6a4a2cbbf4d34834db",
             "owned_paths": [],
+            "evidence_refs": []
+          },
+          {
+            "task_id": "W01-S044-999-BOUNDARY-SOURCE",
+            "stage_id": "044",
+            "agent_id": "/root/s044_report_tests",
+            "assignment_at": "2026-12-02T12:15:16+02:00",
+            "start_at": null,
+            "delivery_at": null,
+            "review_at": null,
+            "integration_at": null,
+            "candidate_sha": "c656a93d80a1499a79c6ce17fd8f1f1c3dd2abe4",
+            "effective_model_metadata": "UNVERIFIED",
+            "requested_model": "gpt-6-luna",
+            "requested_reasoning_effort": "high",
+            "disposition": "ACTIVE; dedicated test source for successful projected report at 999 rows just under 1000 fail-closed limit; no execution",
+            "blockers": [
+              "must source-ground fixture in existing report API"
+            ],
+            "branch": null,
+            "worktree": null,
+            "base_tree": "9a16bb949e4360ecaf4d9b6a4a2cbbf4d34834db",
+            "owned_paths": [
+              "new dedicated S044 test file only"
+            ],
+            "evidence_refs": []
+          },
+          {
+            "task_id": "W01-S044-TRACE-LATEST",
+            "stage_id": "044",
+            "agent_id": "/root/s044_report_implementation",
+            "assignment_at": "2026-12-02T12:15:16+02:00",
+            "start_at": null,
+            "delivery_at": null,
+            "review_at": null,
+            "integration_at": null,
+            "candidate_sha": "c656a93d80a1499a79c6ce17fd8f1f1c3dd2abe4",
+            "effective_model_metadata": "UNVERIFIED",
+            "requested_model": "gpt-6-luna",
+            "requested_reasoning_effort": "high",
+            "disposition": "ACTIVE; reconcile current source/test list and source-only limits in S044 acceptance trace; no verification",
+            "blockers": [
+              "trace must match candidate c656 and include all six suites"
+            ],
+            "branch": "worker/vads-wave-01-l017-s044-navigation",
+            "worktree": "/workspace/vads-wave-01-l017-s044-navigation",
+            "base_tree": "9a16bb949e4360ecaf4d9b6a4a2cbbf4d34834db",
+            "owned_paths": [
+              "docs/verification/STAGE044_UI_REPORT_PERMISSIONS_ACCEPTANCE.md"
+            ],
+            "evidence_refs": []
+          },
+          {
+            "task_id": "W01-S045-DETAILS-PROJECTION-FIX",
+            "stage_id": "045",
+            "agent_id": "/root/s045_security_integration",
+            "assignment_at": "2026-12-02T12:15:16+02:00",
+            "start_at": null,
+            "delivery_at": null,
+            "review_at": null,
+            "integration_at": null,
+            "candidate_sha": "c656a93d80a1499a79c6ce17fd8f1f1c3dd2abe4",
+            "effective_model_metadata": "UNVERIFIED",
+            "requested_model": "gpt-6-luna",
+            "requested_reasoning_effort": "high",
+            "disposition": "ACTIVE; repair same-widget details projection update leak, correct sensitive display assertion, reconcile S045 acceptance scope",
+            "blockers": [
+              "DynamicRecordDetailsPage lacks didUpdateWidget; owner record/sentinel may remain after member projection update"
+            ],
+            "branch": "worker/vads-wave-01-l017-s045-details-projection-fix",
+            "worktree": "/workspace/vads-wave-01-l017-s045-details-projection-fix",
+            "base_tree": "9a16bb949e4360ecaf4d9b6a4a2cbbf4d34834db",
+            "owned_paths": [
+              "dynamic_record_details_page.dart",
+              "stage045_sensitive_display_test.dart",
+              "STAGE045_SENSITIVE_DATA_PROTECTION_ACCEPTANCE.md",
+              "STAGE045_REVOCATION_UI_GAP.md"
+            ],
             "evidence_refs": []
           }
         ],
@@ -12556,8 +12634,8 @@
           ],
           "published_at": "2026-12-02T12:12:15+02:00",
           "generator_exit": null,
-          "generator_scope": "not run; Owner-authorized JSON-only D-006 publication",
-          "push": "normal non-force fast-forward; fresh SHA/path confirmed",
+          "generator_scope": "not run; Owner-authorized JSON-only publication",
+          "push": "normal fast-forward; fresh SHA/path confirmed",
           "pages_build_id": null,
           "pages_status": "building",
           "pages_updated_at": null
@@ -12652,8 +12730,8 @@
   },
   "dashboard_sync": {
     "version": 1,
-    "source_report": "9ff2aba183254daa59bbc1cb1fb4f196641dd483",
-    "source_at": "2026-12-02T12:13:40+02:00",
+    "source_report": "b88c3fc35471071567ccf1942eda8cd79db56797",
+    "source_at": "2026-12-02T12:15:16+02:00",
     "mode": "automatic",
     "historical_advanced_fields": true
   }
