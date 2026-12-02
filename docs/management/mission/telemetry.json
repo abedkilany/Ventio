@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T00:49:44+02:00",
+  "updated_at": "2026-12-03T00:50:27+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
@@ -9099,20 +9099,20 @@
     }
   },
   "dashboard_publication": {
-    "report_commit": "a11d5ada2e14fd0ccef3e515f9259c2971e8ee40",
-    "run_id": "46988714436",
+    "report_commit": "edbbf5642fc2187cfa85c599378c52915b194663",
+    "run_id": "46988921036",
     "status": "AUTO_SUCCESS",
-    "main_commit": "4ae77b18544df843391f01059755bc1fa0776e4d",
+    "main_commit": "12b3a54f473246036016d6683b52fa7910c6e45f",
     "main_changed_paths": [
       "tools/progress/progress-data.json"
     ],
-    "published_at": "2026-12-03T00:46:43+02:00",
+    "published_at": "2026-12-03T00:50:19+02:00",
     "manual_main_write": false,
     "dispatch": false,
     "warnings": [],
-    "reporting_inconsistency": null,
+    "reporting_inconsistency": "Owner runtime roster was current, but current_summary_ar remained historical because runtime.as_of lagged updated_at. Both timestamps were corrected in the next checkpoint.",
     "owner_view_observation": {
-      "report_commit": "a11d5ada2e14fd0ccef3e515f9259c2971e8ee40",
+      "report_commit": "edbbf5642fc2187cfa85c599378c52915b194663",
       "manager_status": "ACTIVE",
       "developer_statuses": [
         "DONE",
@@ -9123,7 +9123,8 @@
         null,
         null,
         null
-      ]
+      ],
+      "current_summary_ar": "Historical; awaiting corrected timestamp projection."
     },
     "pages_deployment_status": null,
     "pages_observed_at": null
@@ -9620,10 +9621,23 @@
       "manual_main_write": false,
       "dispatch": false,
       "owner_view_observation": "Coordinator ACTIVE; three D-017 workers DONE; no stage credit change."
+    },
+    {
+      "report_commit": "edbbf5642fc2187cfa85c599378c52915b194663",
+      "run_id": "46988921036",
+      "status": "AUTO_SUCCESS",
+      "main_commit": "12b3a54f473246036016d6683b52fa7910c6e45f",
+      "main_changed_paths": [
+        "tools/progress/progress-data.json"
+      ],
+      "published_at": "2026-12-03T00:50:19+02:00",
+      "manual_main_write": false,
+      "dispatch": false,
+      "reporting_inconsistency": "The roster was current; concise summary was stale because runtime.as_of did not match updated_at. Corrected on the next report checkpoint."
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T00:46:43+02:00",
+    "as_of": "2026-12-03T00:50:27+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "تمت مراجعة وإدماج إصلاحات D-017؛ يجري المنسق تحديث التقرير وتسليم الفرع إلى القائد. لم تُشغّل اختبارات أو تحققات."

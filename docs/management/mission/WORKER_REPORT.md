@@ -2136,3 +2136,7 @@ The automatic projector for report `eb2949a020f9924a059c3ada226e58df033054a4` co
 ## D-017 automatic dashboard reconciliation confirmed — 2026-12-03T00:49:44+02:00
 
 The automatic projection for report `a11d5ada2e14fd0ccef3e515f9259c2971e8ee40` completed successfully as reporting-only run `46988714436`. It published main commit `4ae77b18544df843391f01059755bc1fa0776e4d`, changing only `tools/progress/progress-data.json`. The fetched owner view now shows the Coordinator ACTIVE, all three workers DONE, null stage IDs, and the D-017 source-repair summary; `owner_view.report_commit` matches the report input. No acceptance, test result, or stage credit changed. No manual dashboard write or workflow dispatch occurred. The automatic sync was reporting only and did not execute product verification.
+
+## D-017 dashboard timestamp correction — 2026-12-03T00:50:27+02:00
+
+The automatic run `46988921036` projected report `edbbf5642fc2187cfa85c599378c52915b194663` successfully to main commit `12b3a54f473246036016d6683b52fa7910c6e45f`, JSON-only. Source inspection showed the owner-view roster correctly reflected the Coordinator ACTIVE and three workers DONE, but its concise summary stayed historical because `telemetry.runtime.as_of` lagged top-level `updated_at` by one checkpoint. I am correcting both runtime/as_of and updated_at to this observed checkpoint and retaining the earlier publication as history; the next automatic projection will refresh the summary. No product checks or manual dashboard operation occurred.
