@@ -607,8 +607,10 @@ void main() {
         final createdId = 's054-condition-malformed-create-$op';
         // Creation validates a new candidate, not the malformed persisted
         // record used above. The schema payload validator precedes conditional
-        // preflight, so this boundary must reject generically without echoing
-        // the conditional dependency name or its malformed value.
+        // preflight; malformed conditional dependencies are normalized after
+        // trusted row/S043 checks. Unrelated schema errors retain their normal
+        // INVALID_RECORD behavior. This result must not echo the dependency or
+        // malformed value.
         await expectLater(
           service.createRecord(
             moduleId: _module,
@@ -625,17 +627,22 @@ void main() {
             isA<ExtensionStoreException>()
                 .having(
                   (error) => error.code,
-                  'schema validation error code',
-                  'INVALID_RECORD',
+                  'generic condition error code',
+                  'LOCAL_CONDITION_UNAVAILABLE',
                 )
                 .having(
                   (error) => error.message,
-                  'generic schema validation message',
+                  'generic condition error message',
+                  'A conditional field could not be evaluated.',
+                )
+                .having(
+                  (error) => error.message,
+                  'generic condition error message',
                   isNot(contains('status')),
                 )
                 .having(
                   (error) => error.message,
-                  'generic schema validation message',
+                  'generic condition error message',
                   isNot(contains('23')),
                 ),
           ),
