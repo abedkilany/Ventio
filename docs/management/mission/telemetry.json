@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T21:35:19+02:00",
+  "updated_at": "2026-12-02T21:38:03+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "be6319c104bc431e19d359a3b232560af63af883",
@@ -8284,18 +8284,20 @@
     }
   },
   "dashboard_publication": {
-    "report_commit": "ef248f87866ea55418a80830d8240838145a07ff",
-    "run_id": "46950795047",
+    "report_commit": "ef81285f344e65663ccf800695a5a1ace46bf2db",
+    "run_id": "46953922543",
     "status": "AUTO_SUCCESS",
-    "main_commit": "4d47b35ae7b6bbe210c8a8971c410d18b5e9fdfc",
+    "main_commit": "f4b288e9fec155adb4d3b8d73918d4d350d1f863",
     "main_changed_paths": [
       "tools/progress/progress-data.json"
     ],
-    "published_at": "2026-12-02T21:21:14+02:00",
+    "published_at": "2026-12-02T21:37:03+02:00",
     "manual_main_write": false,
     "dispatch": false,
     "warnings": [],
-    "reporting_inconsistency": null
+    "reporting_inconsistency": null,
+    "pages_deployment_status": "building",
+    "pages_observed_at": "2026-12-02T21:38:03+02:00"
   },
   "dashboard_publication_history": [
     {
@@ -8699,10 +8701,26 @@
       "dispatch": false,
       "warnings": [],
       "reporting_inconsistency": null
+    },
+    {
+      "report_commit": "ef81285f344e65663ccf800695a5a1ace46bf2db",
+      "run_id": "46953922543",
+      "status": "AUTO_SUCCESS",
+      "main_commit": "f4b288e9fec155adb4d3b8d73918d4d350d1f863",
+      "main_changed_paths": [
+        "tools/progress/progress-data.json"
+      ],
+      "published_at": "2026-12-02T21:37:03+02:00",
+      "manual_main_write": false,
+      "dispatch": false,
+      "warnings": [],
+      "reporting_inconsistency": null,
+      "pages_deployment_status": "building",
+      "pages_observed_at": "2026-12-02T21:38:03+02:00"
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T21:35:19+02:00",
+    "as_of": "2026-12-02T21:38:03+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "استؤنف العمل تحت L-017؛ تُراجع حزم S044 وS045 كاملة، وتُراجع تسليمة L-030 في S034. لا تحقق أثناء التطوير."
