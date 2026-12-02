@@ -12,6 +12,7 @@ import 'package:ventio_native_client/src/identity/local_identity_repository.dart
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
 import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_permissions_repository.dart';
 import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 
 // S054 source assertions. All cases remain NOT_RUN under D-005.
@@ -163,6 +164,7 @@ void main() {
   late LocalExtensionStore memberStore;
   late Database policyDatabase;
   late LocalRecordFieldPermissionsRepository ownerFieldPolicies;
+  late LocalRecordPermissionsRepository ownerRecordPolicies;
   late LocalApplicationService service;
   late DocTypeDefinition definition;
   late String memberRoleId;
@@ -255,13 +257,19 @@ void main() {
       username: 's054-condition-owner',
       password: _ownerPassword,
     );
+    final ownerSchema = LocalSchemaRepository(
+      transactions: transactions,
+      identity: ownerIdentity,
+    );
     ownerFieldPolicies = LocalRecordFieldPermissionsRepository(
       transactions: transactions,
       identity: ownerIdentity,
-      schema: LocalSchemaRepository(
-        transactions: transactions,
-        identity: ownerIdentity,
-      ),
+      schema: ownerSchema,
+    );
+    ownerRecordPolicies = LocalRecordPermissionsRepository(
+      transactions: transactions,
+      identity: ownerIdentity,
+      schema: ownerSchema,
     );
     for (final field in ['title', 'status', 'details']) {
       for (final operation in ['read', 'create', 'update']) {
@@ -333,6 +341,16 @@ void main() {
     operation: 'read',
     effect: 'ALLOW',
   );
+
+  Future<void> setRowPolicy(String operation, String effect) =>
+      ownerRecordPolicies.setPolicy(
+        roleId: memberRoleId,
+        moduleId: _module,
+        docTypeName: 'Case',
+        operation: operation,
+        effect: effect,
+        predicate: const {'op': 'true'},
+      );
 
   Future<Map<String, dynamic>> persistedValues() async {
     final row = (await policyDatabase.query(
@@ -933,6 +951,226 @@ void main() {
             limit: 1,
           )).single,
           beforeUpdateState,
+        );
+      }
+    },
+  );
+
+  test(
+    'S054 row denial precedes condition-field denial on create and update',
+    () async {
+      const conditionSentinel = 'S054-ROW-CONDITION-SENTINEL-294F';
+      for (final op in ['eq', 'ne']) {
+        final docType = _docTypeWithCalculatedCondition(op);
+        await policyDatabase.update(
+          'local_extension_doctypes',
+          {'metadata_json': canonicalJson(docType)},
+          where: 'module_id = ? AND doctype_name = ?',
+          whereArgs: const [_module, 'Case'],
+        );
+        definition = DocTypeDefinition.fromJson(docType);
+        for (final field in ['amount', 'factor', 'computedTotal']) {
+          for (final operation in ['read', 'create', 'update']) {
+            await ownerFieldPolicies.setPolicy(
+              roleId: memberRoleId,
+              moduleId: _module,
+              docTypeName: 'Case',
+              fieldPath: field,
+              operation: operation,
+              effect: 'ALLOW',
+            );
+          }
+        }
+        await ownerFieldPolicies.setPolicy(
+          roleId: memberRoleId,
+          moduleId: _module,
+          docTypeName: 'Case',
+          fieldPath: 'amount',
+          operation: 'read',
+          effect: 'DENY',
+        );
+
+        final createId = 's054-row-denied-create-$op';
+        await setRowPolicy('create', 'DENY');
+        final createValues = {
+          'title': 'Authorized-shape candidate',
+          'amount': 12.5,
+          'details': conditionSentinel,
+        };
+        await expectLater(
+          service.createRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: createId,
+            scope: _scope,
+            values: createValues,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'S042 row denial code',
+                  'LOCAL_RECORD_PERMISSION_DENIED',
+                )
+                .having(
+                  (error) => error.message,
+                  'S042 row denial message',
+                  'The record is not available.',
+                )
+                .having(
+                  (error) => error.message,
+                  'S042 row denial message',
+                  isNot(contains('amount')),
+                )
+                .having(
+                  (error) => error.message,
+                  'S042 row denial message',
+                  isNot(contains(conditionSentinel)),
+                ),
+          ),
+        );
+        await setRowPolicy('create', 'ALLOW');
+        await expectLater(
+          service.createRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: createId,
+            scope: _scope,
+            values: createValues,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'S043 field denial code',
+                  'LOCAL_FIELD_PERMISSION_DENIED',
+                )
+                .having(
+                  (error) => error.message,
+                  'S043 field denial message',
+                  'The requested local field operation is unavailable.',
+                )
+                .having(
+                  (error) => error.message,
+                  'S043 field denial message',
+                  isNot(contains('amount')),
+                )
+                .having(
+                  (error) => error.message,
+                  'S043 field denial message',
+                  isNot(contains(conditionSentinel)),
+                ),
+          ),
+        );
+        expect(
+          await policyDatabase.query(
+            'local_extension_records',
+            columns: const ['record_id'],
+            where: 'record_id = ? AND module_id = ?',
+            whereArgs: [createId, _module],
+            limit: 1,
+          ),
+          isEmpty,
+        );
+
+        final updateValues = await persistedValues()
+          ..['amount'] = 12.5
+          ..['factor'] = 2.0
+          ..['computedTotal'] = 25.0;
+        await policyDatabase.update(
+          'local_extension_records',
+          {'data_json': canonicalJson(updateValues)},
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+        );
+        final beforeUpdate = await persistedValues();
+        final beforeUpdateMetadata = (await policyDatabase.query(
+          'local_extension_records',
+          columns: const ['revision', 'updated_at_utc'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+          limit: 1,
+        )).single;
+
+        await setRowPolicy('update', 'DENY');
+        await expectLater(
+          service.updateRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: 's054-condition-case-1',
+            scope: _scope,
+            expectedRevision: 1,
+            values: const {'title': 'Uncommitted title'},
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'S042 row denial code',
+                  'LOCAL_RECORD_PERMISSION_DENIED',
+                )
+                .having(
+                  (error) => error.message,
+                  'S042 row denial message',
+                  'The record is not available.',
+                )
+                .having(
+                  (error) => error.message,
+                  'S042 row denial message',
+                  isNot(contains('amount')),
+                )
+                .having(
+                  (error) => error.message,
+                  'S042 row denial message',
+                  isNot(contains(conditionSentinel)),
+                ),
+          ),
+        );
+
+        await setRowPolicy('update', 'ALLOW');
+        await expectLater(
+          service.updateRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: 's054-condition-case-1',
+            scope: _scope,
+            expectedRevision: 1,
+            values: const {'title': 'Uncommitted title'},
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'S043 field denial code',
+                  'LOCAL_FIELD_PERMISSION_DENIED',
+                )
+                .having(
+                  (error) => error.message,
+                  'S043 field denial message',
+                  'The requested local field operation is unavailable.',
+                )
+                .having(
+                  (error) => error.message,
+                  'S043 field denial message',
+                  isNot(contains('amount')),
+                )
+                .having(
+                  (error) => error.message,
+                  'S043 field denial message',
+                  isNot(contains(conditionSentinel)),
+                ),
+          ),
+        );
+        expect(await persistedValues(), beforeUpdate);
+        expect(
+          (await policyDatabase.query(
+            'local_extension_records',
+            columns: const ['revision', 'updated_at_utc'],
+            where: 'record_id = ? AND module_id = ?',
+            whereArgs: const ['s054-condition-case-1', _module],
+            limit: 1,
+          )).single,
+          beforeUpdateMetadata,
         );
       }
     },
