@@ -6,6 +6,7 @@ import 'package:ventio_core/ventio_core.dart';
 import '../identity/local_identity_repository.dart';
 import '../local_data/local_store_contracts.dart';
 import 'local_record_models.dart';
+import 'local_record_permissions_repository.dart';
 import '../schema/schema_models.dart';
 
 const _recordsTable = localRecordsTableName;
@@ -21,6 +22,7 @@ class LocalRecordRepository
     required this._identity,
     required this._identityIds,
     required this._schema,
+    this._permissions,
     required this._enforceLocalIdentity,
     required this._numbering,
     required this._clock,
@@ -30,6 +32,9 @@ class LocalRecordRepository
   final LocalOperationAuthorizationPort _identity;
   final LocalIdentityGenerationPort _identityIds;
   final LocalSchemaReadPort _schema;
+  /// Direct repository fixtures used by earlier S041 operation-boundary tests
+  /// may omit this collaborator. Production composition always supplies it.
+  final LocalRecordPermissionsRepository? _permissions;
   final LocalNumberingPort _numbering;
   final DateTime Function() _clock;
   final bool _enforceLocalIdentity;
@@ -70,7 +75,20 @@ class LocalRecordRepository
         limit: 1,
       );
       if (rows.isEmpty) return null;
-      return decodeRecordRow(rows.single);
+      final record = decodeRecordRow(rows.single);
+      try {
+        await _requireRowAccess(
+          database,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          operation: 'read',
+          values: record.values,
+        );
+      } on ExtensionStoreException catch (error) {
+        if (error.code == 'LOCAL_RECORD_PERMISSION_DENIED') return null;
+        rethrow;
+      }
+      return record;
     });
   }
 
@@ -293,18 +311,26 @@ class LocalRecordRepository
   }) async {
     _transactions.ensureOpen();
     await _identity.requireLocalPermission('platform.records.read');
-    final rows = await _transactions.withDatabaseExecutor(
-      (database) => database.query(
+    return _transactions.withDatabaseExecutor((database) async {
+      final rows = await database.query(
         _recordsTable,
-        columns: const ['record_id'],
         where: '''record_id = ? AND module_id = ? AND doctype_name = ?
           AND host_revision IS NULL AND pending_command_id IS NULL
           AND authority_state = 'LOCAL_ONLY' AND is_deleted = 0''',
         whereArgs: [recordId, moduleId, docTypeName],
         limit: 1,
-      ),
-    );
-    return rows.isNotEmpty;
+      );
+      if (rows.isEmpty) return false;
+      final record = decodeRecordRow(rows.single);
+      await _requireRowAccess(
+        database,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        operation: 'read',
+        values: record.values,
+      );
+      return true;
+    });
   }
 
   @override
@@ -318,27 +344,65 @@ class LocalRecordRepository
     if (limit < 1 || limit > 1000) {
       throw ArgumentError.value(limit, 'limit', 'Must be between 1 and 1000');
     }
-    final rows = await _transactions.withDatabaseExecutor(
-      (database) => database.query(
+    final rows = await _transactions.withDatabaseExecutor((database) async {
+      final candidates = await database.query(
         _recordsTable,
         where: '''organization_id = ? AND company_id = ? AND branch_id = ?
           AND authority_state = 'LOCAL_ONLY' AND pending_command_id IS NULL
           AND is_deleted = 0''',
         whereArgs: [scope.organizationId, scope.companyId, scope.branchId],
         orderBy: 'updated_at_utc ASC, record_id ASC',
-        limit: limit,
-      ),
-    );
-    return List.unmodifiable(rows.map(decodeRecordRow));
+      );
+      final visible = <LocalExtensionRecord>[];
+      for (final row in candidates) {
+        final record = decodeRecordRow(row);
+        try {
+          await _requireRowAccess(
+            database,
+            moduleId: record.moduleId,
+            docTypeName: record.docTypeName,
+            operation: 'read',
+            values: record.values,
+          );
+          visible.add(record);
+        } on ExtensionStoreException catch (error) {
+          if (error.code != 'LOCAL_RECORD_PERMISSION_DENIED') rethrow;
+        }
+      }
+      return visible;
+    });
+    return List.unmodifiable(rows.take(limit));
   }
 
   @override
   Future<int> countRecords(String moduleId) async {
     _transactions.ensureOpen();
     await _identity.requireLocalPermission('platform.records.read');
-    return _transactions.withDatabaseExecutor(
-      (executor) => countUsingExecutor(executor, moduleId),
-    );
+    return _transactions.withDatabaseExecutor((executor) async {
+      final rows = await executor.query(
+        _recordsTable,
+        columns: const ['module_id', 'doctype_name', 'data_json'],
+        where: 'module_id = ?',
+        whereArgs: [moduleId],
+      );
+      var count = 0;
+      for (final row in rows) {
+        final values = decodeStoredMap(row['data_json']);
+        try {
+          await _requireRowAccess(
+            executor,
+            moduleId: moduleId,
+            docTypeName: row['doctype_name']! as String,
+            operation: 'read',
+            values: values,
+          );
+          count++;
+        } on ExtensionStoreException catch (error) {
+          if (error.code != 'LOCAL_RECORD_PERMISSION_DENIED') rethrow;
+        }
+      }
+      return count;
+    });
   }
 
   static Future<int> countUsingExecutor(
@@ -418,49 +482,61 @@ class LocalRecordRepository
       scope.companyId,
       scope.branchId,
     ];
-    String jsonPath(String fieldName) => r'$."' + fieldName + r'"';
-    String likePattern(String value) =>
-        '%${value.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_')}%';
-
     final query = search.trim().toLowerCase();
-    if (query.isNotEmpty) {
-      final searchableFields = definition.fields
-          .where((field) => accessibleFields.contains(field.name))
-          .toList(growable: false);
-      if (searchableFields.isEmpty) {
-        conditions.add('0');
-      } else {
-        conditions.add(
-          '(${searchableFields.map((_) => "lower(CAST(json_extract(data_json, ?) AS TEXT)) LIKE ? ESCAPE '\\'").join(' OR ')})',
-        );
-        for (final field in searchableFields) {
-          parameters
-            ..add(jsonPath(field.name))
-            ..add(likePattern(query));
+    final filterValue = filterContains.trim().toLowerCase();
+
+    final rows = await _transactions.withDatabaseExecutor((executor) async {
+      final candidates = await executor.rawQuery('''SELECT * FROM $localRecordsTableName
+        WHERE ${conditions.join(' AND ')}''', parameters);
+      final visible = <Map<String, Object?>>[];
+      for (final row in candidates) {
+        final record = decodeRecordRow(row);
+        try {
+          await _requireRowAccess(
+            executor,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            operation: 'read',
+            values: record.values,
+          );
+          visible.add(row);
+        } on ExtensionStoreException catch (error) {
+          if (error.code != 'LOCAL_RECORD_PERMISSION_DENIED') rethrow;
         }
       }
-    }
-    final filterValue = filterContains.trim().toLowerCase();
-    if (filterField != null && filterValue.isNotEmpty) {
-      conditions.add(
-        "lower(CAST(json_extract(data_json, ?) AS TEXT)) LIKE ? ESCAPE '\\'",
-      );
-      parameters
-        ..add(jsonPath(filterField))
-        ..add(likePattern(filterValue));
-    }
-
-    final orderExpression = sortField == null
-        ? 'updated_at_utc'
-        : 'json_extract(data_json, ?)';
-    if (sortField != null) parameters.add(jsonPath(sortField));
-    parameters.add(limit);
-    final rows = await _transactions.withDatabaseExecutor(
-      (executor) => executor.rawQuery('''SELECT * FROM $localRecordsTableName
-        WHERE ${conditions.join(' AND ')}
-        ORDER BY $orderExpression ${ascending ? 'ASC' : 'DESC'}, record_id ASC
-        LIMIT ?''', parameters),
-    );
+      bool matches(Map<String, Object?> row) {
+        final values = decodeStoredMap(row['data_json']);
+        if (query.isNotEmpty && !definition.fields
+            .where((field) => accessibleFields.contains(field.name))
+            .any((field) => (values[field.name]?.toString().toLowerCase() ?? '').contains(query))) {
+          return false;
+        }
+        if (filterField != null && filterValue.isNotEmpty &&
+            !(values[filterField]?.toString().toLowerCase() ?? '').contains(filterValue)) {
+          return false;
+        }
+        return true;
+      }
+      visible.removeWhere((row) => !matches(row));
+      int compareValues(Object? left, Object? right) {
+        if (left == null) return right == null ? 0 : -1;
+        if (right == null) return 1;
+        if (left is num && right is num) return left.compareTo(right);
+        return left.toString().compareTo(right.toString());
+      }
+      visible.sort((left, right) {
+        final leftValue = sortField == null
+            ? left['updated_at_utc']
+            : decodeStoredMap(left['data_json'])[sortField];
+        final rightValue = sortField == null
+            ? right['updated_at_utc']
+            : decodeStoredMap(right['data_json'])[sortField];
+        final comparison = compareValues(leftValue, rightValue);
+        final directed = ascending ? comparison : -comparison;
+        return directed != 0 ? directed : (left['record_id'] as String).compareTo(right['record_id'] as String);
+      });
+      return visible.take(limit).toList(growable: false);
+    });
     final records = rows
         .map((row) {
           final record = decodeRecordRow(row);
@@ -566,6 +642,13 @@ class LocalRecordRepository
         definition,
         storedValues,
         scope,
+      );
+      await _requireRowAccess(
+        transaction,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        operation: 'create',
+        values: storedValues,
       );
       final knownFields = definition.fields.map((field) => field.name).toSet();
       final readMask = readableFields == null
@@ -675,9 +758,22 @@ class LocalRecordRepository
         limit: 1,
       );
       if (rows.isEmpty) {
+        if (_permissions != null) {
+          throw const ExtensionStoreException(
+            'LOCAL_RECORD_PERMISSION_DENIED',
+            'The record is not available.',
+          );
+        }
         throw StateError('Record is not available in this scope.');
       }
       final current = decodeRecordRow(rows.single);
+      await _requireRowAccess(
+        transaction,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        operation: 'update',
+        values: current.values,
+      );
       if (current.pendingCommandId != null) {
         throw const ExtensionStoreException(
           'RECORD_COMMAND_PENDING',
@@ -752,6 +848,13 @@ class LocalRecordRepository
       // Cross-field rules must see the full persisted record before a read
       // mask removes values the caller is not allowed to inspect.
       _schema.validatePayload(definition, completeCandidate, partial: true);
+      await _requireRowAccess(
+        transaction,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        operation: 'update',
+        values: completeCandidate,
+      );
       await _validateHierarchyCandidate(
         transaction,
         definition,
@@ -849,7 +952,6 @@ class LocalRecordRepository
     for (final reference in definition.referencesIn(values)) {
       final targets = await transaction.query(
         _recordsTable,
-        columns: const ['record_id'],
         where: '''record_id = ? AND module_id = ? AND doctype_name = ?
           AND organization_id = ? AND company_id = ? AND branch_id = ?
           AND is_deleted = 0''',
@@ -868,6 +970,23 @@ class LocalRecordRepository
           'INVALID_REFERENCE',
           '${reference.fieldPath} must reference a record of ${reference.targetDocType} in the same organization, company and branch.',
         );
+      }
+      try {
+        await _requireRowAccess(
+          transaction,
+          moduleId: definition.moduleId,
+          docTypeName: reference.targetDocType,
+          operation: 'read',
+          values: decodeRecordRow(targets.single).values,
+        );
+      } on ExtensionStoreException catch (error) {
+        if (error.code == 'LOCAL_RECORD_PERMISSION_DENIED') {
+          throw ExtensionStoreException(
+            'INVALID_REFERENCE',
+            '${reference.fieldPath} must reference an available record of ${reference.targetDocType}.',
+          );
+        }
+        rethrow;
       }
     }
   }
@@ -888,7 +1007,7 @@ class LocalRecordRepository
     }
     final rows = await executor.query(
       _recordsTable,
-      columns: const ['record_id', 'data_json'],
+      columns: const ['record_id', 'data_json', 'module_id', 'doctype_name'],
       where: conditions.join(' AND '),
       whereArgs: [
         definition.moduleId,
@@ -897,18 +1016,29 @@ class LocalRecordRepository
         scope.companyId,
         scope.branchId,
       ],
-      limit: _maxHierarchyNodes + 1,
     );
-    if (rows.length > _maxHierarchyNodes) {
-      throw const ExtensionStoreException(
-        'HIERARCHY_NODE_LIMIT',
-        'This hierarchy exceeds the supported traversal limit.',
-      );
-    }
     final hierarchy = definition.hierarchy!;
     final parents = <String, String?>{};
     for (final row in rows) {
+      try {
+        await _requireRowAccess(
+          executor,
+          moduleId: row['module_id']! as String,
+          docTypeName: row['doctype_name']! as String,
+          operation: 'read',
+          values: decodeStoredMap(row['data_json']),
+        );
+      } on ExtensionStoreException catch (error) {
+        if (error.code == 'LOCAL_RECORD_PERMISSION_DENIED') continue;
+        rethrow;
+      }
       final recordId = row['record_id']! as String;
+      if (parents.length >= _maxHierarchyNodes) {
+        throw const ExtensionStoreException(
+          'HIERARCHY_NODE_LIMIT',
+          'This hierarchy exceeds the supported traversal limit.',
+        );
+      }
       final values = decodeStoredMap(row['data_json']);
       final parent = values[hierarchy.parentField];
       if (parent != null && parent is! String) {
@@ -918,6 +1048,14 @@ class LocalRecordRepository
         );
       }
       parents[recordId] = parent as String?;
+    }
+    if (_permissions != null) {
+      // A hierarchy edge to an excluded row is treated as an opaque root for
+      // this view; never reveal the excluded parent through a traversal error.
+      for (final id in parents.keys.toList(growable: false)) {
+        final parent = parents[id];
+        if (parent != null && !parents.containsKey(parent)) parents[id] = null;
+      }
     }
     return parents;
   }
@@ -1130,15 +1268,8 @@ class LocalRecordRepository
           scope.companyId,
           scope.branchId,
         ],
-        limit: _maxHierarchyNodes + 1,
       ),
     );
-    if (rows.length > _maxHierarchyNodes) {
-      throw const ExtensionStoreException(
-        'HIERARCHY_NODE_LIMIT',
-        'This hierarchy exceeds the supported traversal limit.',
-      );
-    }
     final scopedRows = {
       for (final row in rows) row['record_id'] as String: row,
     };
@@ -1217,6 +1348,20 @@ class LocalRecordRepository
     }
     return List.unmodifiable(result);
   }
+
+  Future<void> _requireRowAccess(
+    DatabaseExecutor executor, {
+    required String moduleId,
+    required String docTypeName,
+    required String operation,
+    required Map<String, dynamic> values,
+  }) => _permissions?.requireRowAccess(
+    executor,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    operation: operation,
+    values: values,
+  ) ?? Future<void>.value();
 
   LocalExtensionRecord _projectHierarchyRecord(
     LocalExtensionRecord record,

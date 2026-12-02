@@ -7,6 +7,7 @@ import '../identity/local_identity_repository.dart';
 import '../local_data/local_store_contracts.dart';
 import '../schema/schema_models.dart';
 import 'local_record_models.dart';
+import 'local_record_permissions_repository.dart';
 
 /// Performs the existing atomic local-record deletion operation.
 ///
@@ -20,12 +21,14 @@ class LocalRecordDeletionRepository {
     required LocalSchemaReadPort schema,
     required LocalRelationshipPort relationships,
     required LocalNumberingPort numbering,
+    LocalRecordPermissionsRepository? permissions,
     required DateTime Function() clock,
   }) : _transactions = transactions,
        _identity = identity,
        _schema = schema,
        _relationships = relationships,
        _numbering = numbering,
+       _permissions = permissions,
        _clock = clock;
 
   static const _recordsTable = localRecordsTableName;
@@ -36,6 +39,9 @@ class LocalRecordDeletionRepository {
   final LocalSchemaReadPort _schema;
   final LocalRelationshipPort _relationships;
   final LocalNumberingPort _numbering;
+  /// Null is reserved for the focused S041 repository-only test harness;
+  /// LocalExtensionStore production composition always provides this gate.
+  final LocalRecordPermissionsRepository? _permissions;
   final DateTime Function() _clock;
 
   Future<void> deleteLocalRecord({
@@ -52,6 +58,36 @@ class LocalRecordDeletionRepository {
         transaction,
         'platform.records.delete',
       );
+      final targetRows = await transaction.query(
+        _recordsTable,
+        where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+          AND organization_id = ? AND company_id = ? AND branch_id = ?
+          AND is_deleted = 0''',
+        whereArgs: [
+          recordId,
+          moduleId,
+          docTypeName,
+          scope.organizationId,
+          scope.companyId,
+          scope.branchId,
+        ],
+        limit: 1,
+      );
+      if (targetRows.isEmpty && _permissions != null) {
+        throw const ExtensionStoreException(
+          'LOCAL_RECORD_PERMISSION_DENIED',
+          'The record is not available.',
+        );
+      }
+      if (targetRows.isNotEmpty) {
+        await _permissions?.requireRowAccess(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          operation: 'delete',
+          values: LocalExtensionRecord.fromRow(targetRows.single).values,
+        );
+      }
       final definition = DocTypeDefinition.fromJson(
         await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
       );
@@ -153,7 +189,7 @@ class LocalRecordDeletionRepository {
       }
       final records = await transaction.query(
         _recordsTable,
-        columns: const ['data_json'],
+        columns: const ['record_id', 'data_json'],
         where: '''module_id=? AND doctype_name=? AND organization_id=?
           AND company_id=? AND branch_id=? AND is_deleted=0''',
         whereArgs: [
@@ -164,16 +200,21 @@ class LocalRecordDeletionRepository {
           scope.branchId,
         ],
       );
-      if (records.any((candidate) {
+      for (final candidate in records) {
         final data = _decodeConstraintRecord(candidate['data_json']);
-        return definition
-            .referencesIn(data)
-            .any(
-              (reference) =>
-                  reference.targetDocType == docTypeName &&
-                  reference.recordId == recordId,
-            );
-      })) {
+        final referencesTarget = definition.referencesIn(data).any(
+          (reference) =>
+              reference.targetDocType == docTypeName &&
+              reference.recordId == recordId,
+        );
+        if (!referencesTarget) continue;
+        await _permissions?.requireRowAccess(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: definition.name,
+          operation: 'read',
+          values: data,
+        );
         throw const ExtensionStoreException(
           'REFERENCE_IN_USE',
           'The record is referenced by another local record and cannot be deleted.',
