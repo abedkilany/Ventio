@@ -281,7 +281,9 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         action: action,
         record: _record,
         perform: (invocation) async {
-          if (!mounted || _authorizationInvalidated) throw LocalUiActionDispatcher.unavailable;
+          if (!mounted || _authorizationInvalidated) {
+            throw LocalUiActionDispatcher.unavailable;
+          }
           switch (action.kind) {
             case 'openList':
               await Navigator.of(context).push<void>(
@@ -298,7 +300,9 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
               return;
             case 'editRecord':
               final targetRecord = invocation.record;
-              if (targetRecord == null) throw LocalUiActionDispatcher.unavailable;
+              if (targetRecord == null) {
+                throw LocalUiActionDispatcher.unavailable;
+              }
               final changed = await Navigator.of(context).push<bool>(
                 MaterialPageRoute<bool>(
                   builder: (context) => DynamicRecordFormPage(
@@ -320,7 +324,9 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
               return;
             case 'deleteRecord':
               final targetRecord = invocation.record;
-              if (targetRecord == null) throw LocalUiActionDispatcher.unavailable;
+              if (targetRecord == null) {
+                throw LocalUiActionDispatcher.unavailable;
+              }
               final confirmed = await showDialog<bool>(
                 context: context,
                 builder: (context) => AlertDialog(
@@ -350,7 +356,11 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
               } on AttachmentCleanupPendingException {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: VentioText('native.ui.local_the_record_was_deleted')),
+                    const SnackBar(
+                      content: VentioText(
+                        'native.ui.local_the_record_was_deleted',
+                      ),
+                    ),
                   );
                 }
               }
@@ -1126,15 +1136,11 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
   @override
   Widget build(BuildContext context) {
     if (_recordProjectionLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (_authorizationInvalidated) {
       return Scaffold(
-        appBar: AppBar(
-          title: const VentioText('native.ui.form_save_failed'),
-        ),
+        appBar: AppBar(title: const VentioText('native.ui.form_save_failed')),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -1195,8 +1201,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
               IconButton(
                 key: ValueKey('s055-action:${action.id}'),
                 tooltip: label,
-                onPressed: _recordProjectionLoading ||
-                        _authorizationInvalidated
+                onPressed: _recordProjectionLoading || _authorizationInvalidated
                     ? null
                     : () => _invokeLocalAction(action),
                 icon: Icon(switch (action.kind) {

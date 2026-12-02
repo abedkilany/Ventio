@@ -940,8 +940,7 @@ class SharedOperationDefinition {
     required this.fields,
   });
 
-  static final _idPattern =
-      RegExp(r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$');
+  static final _idPattern = RegExp(r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$');
 
   final String id;
   final int version;
@@ -953,8 +952,8 @@ class SharedOperationDefinition {
     final keys = kind == 'record.lookup'
         ? const {'id', 'version', 'kind'}
         : kind == 'record.updateFields'
-        ? const {'id', 'version', 'kind', 'fields'}
-        : const <String>{};
+            ? const {'id', 'version', 'kind', 'fields'}
+            : const <String>{};
     final id = requireString(json, 'id');
     final version = requireInt(json, 'version', min: 1);
     if (keys.isEmpty ||
@@ -987,11 +986,11 @@ class SharedOperationDefinition {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'version': version,
-    'kind': kind,
-    if (kind == 'record.updateFields') 'fields': fields,
-  };
+        'id': id,
+        'version': version,
+        'kind': kind,
+        if (kind == 'record.updateFields') 'fields': fields,
+      };
 }
 
 final RegExp _messageKey = RegExp(r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$');
@@ -1065,7 +1064,9 @@ class LocalUiActionDefinition {
       throw const ContractError('INVALID_DOCTYPE', 'ui.actions is invalid.');
     }
     final wrapper = Map<String, dynamic>.from(raw);
-    if (wrapper.keys.toSet().difference(const {'version', 'items'}).isNotEmpty ||
+    if (wrapper.keys
+            .toSet()
+            .difference(const {'version', 'items'}).isNotEmpty ||
         wrapper.keys.toSet().length != 2 ||
         wrapper['version'] != 1 ||
         wrapper['version'] is! int ||
@@ -1493,7 +1494,8 @@ class FormFieldConditionExpression {
       if (target is! String ||
           !formFields.contains(target) ||
           definitions.any((item) => item.field == target) ||
-          map.keys.any((key) => key != 'field' && !conditionKeys.contains(key)) ||
+          map.keys
+              .any((key) => key != 'field' && !conditionKeys.contains(key)) ||
           !conditionKeys.any(map.containsKey)) {
         throw const ContractError(
           'INVALID_DOCTYPE',
@@ -1574,8 +1576,10 @@ class FormFieldConditionExpression {
     required int depth,
     required int Function() nodes,
   }) {
-    if (depth > maxDepth || nodes() > maxNodes ||
-        source is! Map || source.keys.any((key) => key is! String)) {
+    if (depth > maxDepth ||
+        nodes() > maxNodes ||
+        source is! Map ||
+        source.keys.any((key) => key is! String)) {
       throw const ContractError(
         'INVALID_DOCTYPE',
         'ui.formFieldConditions contains an invalid condition.',
@@ -1590,7 +1594,9 @@ class FormFieldConditionExpression {
     }
     final op = map['op'];
     if (op == 'and' || op == 'or') {
-      if (map.keys.toSet().difference({'version', 'op', 'children'}).isNotEmpty ||
+      if (map.keys
+              .toSet()
+              .difference({'version', 'op', 'children'}).isNotEmpty ||
           map.keys.toSet().length != 3 ||
           map['children'] is! List ||
           (map['children'] as List).isEmpty) {
@@ -1624,7 +1630,8 @@ class FormFieldConditionExpression {
         map.keys.toSet().difference(expectedKeys).isNotEmpty ||
         expectedKeys.difference(map.keys.toSet()).isNotEmpty ||
         field is! String ||
-        (hasValue && (map['value'] == null || !_isConditionScalar(map['value'])))) {
+        (hasValue &&
+            (map['value'] == null || !_isConditionScalar(map['value'])))) {
       throw const ContractError(
         'INVALID_DOCTYPE',
         'ui.formFieldConditions contains an invalid comparison.',
@@ -1674,8 +1681,14 @@ class FormFieldConditionExpression {
     final dependency = fields[field];
     if (dependency == null ||
         !const {
-          'text', 'long_text', 'integer', 'decimal', 'date', 'datetime',
-          'boolean', 'enum',
+          'text',
+          'long_text',
+          'integer',
+          'decimal',
+          'date',
+          'datetime',
+          'boolean',
+          'enum',
         }.contains(dependency.type) ||
         dependency.calculation != null ||
         ((op == 'eq' || op == 'ne') && !_isTypedOperand(dependency, value))) {
@@ -1686,9 +1699,12 @@ class FormFieldConditionExpression {
     }
   }
 
-  bool evaluate(Map<String, dynamic> values, Map<String, FieldDefinition> fields) {
-    if (op == 'and') return children.every((child) => child.evaluate(values, fields));
-    if (op == 'or') return children.any((child) => child.evaluate(values, fields));
+  bool evaluate(
+      Map<String, dynamic> values, Map<String, FieldDefinition> fields) {
+    if (op == 'and')
+      return children.every((child) => child.evaluate(values, fields));
+    if (op == 'or')
+      return children.any((child) => child.evaluate(values, fields));
     final current = values[field];
     if (op == 'isNull') return current == null;
     if (op == 'notNull') return current != null;
@@ -1709,26 +1725,26 @@ class FormFieldConditionExpression {
     final operand = value;
     final equal = switch (declaredType) {
       'decimal' => current is num && operand is num && current == operand,
-      'datetime' =>
-        current is String &&
-            operand is String &&
-            DateTime.parse(current).toUtc().isAtSameMomentAs(
-              DateTime.parse(operand).toUtc(),
-            ),
+      'datetime' => current is String &&
+          operand is String &&
+          DateTime.parse(current).toUtc().isAtSameMomentAs(
+                DateTime.parse(operand).toUtc(),
+              ),
       _ => current == operand,
     };
     return op == 'eq' ? equal : !equal;
   }
 
   Map<String, dynamic> toJson() => switch (op) {
-    'and' || 'or' => {
-      'version': 1,
-      'op': op,
-      'children': children.map((child) => child.toJson()).toList(growable: false),
-    },
-    'isNull' || 'notNull' => {'version': 1, 'op': op, 'field': field},
-    _ => {'version': 1, 'op': op, 'field': field, 'value': value},
-  };
+        'and' || 'or' => {
+            'version': 1,
+            'op': op,
+            'children':
+                children.map((child) => child.toJson()).toList(growable: false),
+          },
+        'isNull' || 'notNull' => {'version': 1, 'op': op, 'field': field},
+        _ => {'version': 1, 'op': op, 'field': field, 'value': value},
+      };
 }
 
 class FormFieldConditionDefinition {
@@ -1745,30 +1761,33 @@ class FormFieldConditionDefinition {
   final FormFieldConditionExpression? requiredWhen;
 
   List<FormFieldConditionExpression> get expressions => [
-    if (visibleWhen != null) visibleWhen!,
-    if (enabledWhen != null) enabledWhen!,
-    if (requiredWhen != null) requiredWhen!,
-  ];
+        if (visibleWhen != null) visibleWhen!,
+        if (enabledWhen != null) enabledWhen!,
+        if (requiredWhen != null) requiredWhen!,
+      ];
 
-  bool isVisible(Map<String, dynamic> values, Map<String, FieldDefinition> fields) =>
+  bool isVisible(
+          Map<String, dynamic> values, Map<String, FieldDefinition> fields) =>
       visibleWhen?.evaluate(values, fields) ?? true;
 
-  bool isEnabled(Map<String, dynamic> values, Map<String, FieldDefinition> fields) =>
+  bool isEnabled(
+          Map<String, dynamic> values, Map<String, FieldDefinition> fields) =>
       enabledWhen?.evaluate(values, fields) ?? true;
 
   bool isRequired(
     Map<String, dynamic> values,
     Map<String, FieldDefinition> fields,
-  ) => fields[field]!.required ||
+  ) =>
+      fields[field]!.required ||
       (isVisible(values, fields) &&
           (requiredWhen?.evaluate(values, fields) ?? false));
 
   Map<String, dynamic> toJson() => {
-    'field': field,
-    if (visibleWhen != null) 'visibleWhen': visibleWhen!.toJson(),
-    if (enabledWhen != null) 'enabledWhen': enabledWhen!.toJson(),
-    if (requiredWhen != null) 'requiredWhen': requiredWhen!.toJson(),
-  };
+        'field': field,
+        if (visibleWhen != null) 'visibleWhen': visibleWhen!.toJson(),
+        if (enabledWhen != null) 'enabledWhen': enabledWhen!.toJson(),
+        if (requiredWhen != null) 'requiredWhen': requiredWhen!.toJson(),
+      };
 }
 
 class DocTypeDefinition {
@@ -1869,7 +1888,8 @@ class DocTypeDefinition {
       }
     }
     if (fields.any(
-      (field) => field.referenceModuleId != null &&
+      (field) =>
+          field.referenceModuleId != null &&
           field.referenceModuleId == moduleId,
     )) {
       throw const ContractError(
@@ -2163,9 +2183,8 @@ class DocTypeDefinition {
       formFields: formFields,
     );
     final hasFormSections = ui?.containsKey('formSections') ?? false;
-    final rawFormSections = hasFormSections
-        ? requireList(ui!, 'formSections')
-        : null;
+    final rawFormSections =
+        hasFormSections ? requireList(ui!, 'formSections') : null;
     final formSections = rawFormSections == null
         ? const <FormSectionDefinition>[]
         : rawFormSections
@@ -2254,7 +2273,8 @@ class DocTypeDefinition {
     }
     if (formSections.isNotEmpty) {
       final ids = formSections.map((section) => section.id).toSet();
-      final flattened = formSections.expand((section) => section.fields).toList();
+      final flattened =
+          formSections.expand((section) => section.fields).toList();
       if (ids.length != formSections.length ||
           flattened.toSet().length != flattened.length ||
           canonicalJson(flattened) != canonicalJson(formFields) ||

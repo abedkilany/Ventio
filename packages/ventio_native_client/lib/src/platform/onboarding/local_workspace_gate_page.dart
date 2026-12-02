@@ -109,7 +109,8 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
       }
       var recoveryCode = session.takeOwnerRecoveryCode();
       if (recoveryCode == null && !_isSetup && !_isReauthentication) {
-        recoveryCode = await widget.service.provisionOwnerRecoveryCodeIfMissing();
+        recoveryCode = await widget.service
+            .provisionOwnerRecoveryCodeIfMissing();
       }
       if (recoveryCode != null && mounted) {
         await _showRecoveryCode(recoveryCode);
@@ -173,10 +174,14 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('Enter the saved recovery code and choose a new password.'),
+                  const Text(
+                    'Enter the saved recovery code and choose a new password.',
+                  ),
                   TextFormField(
                     controller: recoveryController,
-                    decoration: const InputDecoration(labelText: 'Recovery code'),
+                    decoration: const InputDecoration(
+                      labelText: 'Recovery code',
+                    ),
                     validator: (value) => value == null || value.isEmpty
                         ? 'Enter the recovery code.'
                         : null,
@@ -184,27 +189,36 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                   TextFormField(
                     controller: passwordController,
                     obscureText: true,
-                    decoration: const InputDecoration(labelText: 'New password'),
-                    validator: (value) => value == null || value.runes.length < 15
+                    decoration: const InputDecoration(
+                      labelText: 'New password',
+                    ),
+                    validator: (value) =>
+                        value == null || value.runes.length < 15
                         ? 'Use at least 15 characters.'
                         : null,
                   ),
                   TextFormField(
                     controller: confirmController,
                     obscureText: true,
-                    decoration: const InputDecoration(labelText: 'Confirm new password'),
+                    decoration: const InputDecoration(
+                      labelText: 'Confirm new password',
+                    ),
                     validator: (value) => value != passwordController.text
                         ? 'The passwords do not match.'
                         : null,
                   ),
                   if (failed)
-                    const Text('Recovery failed. Check the code and try again.'),
+                    const Text(
+                      'Recovery failed. Check the code and try again.',
+                    ),
                 ],
               ),
             ),
             actions: [
               TextButton(
-                onPressed: submitting ? null : () => Navigator.of(dialogContext).pop(),
+                onPressed: submitting
+                    ? null
+                    : () => Navigator.of(dialogContext).pop(),
                 child: const Text('Cancel'),
               ),
               TextButton(
@@ -212,7 +226,10 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                     ? null
                     : () async {
                         if (!formKey.currentState!.validate()) return;
-                        setDialogState(() { submitting = true; failed = false; });
+                        setDialogState(() {
+                          submitting = true;
+                          failed = false;
+                        });
                         try {
                           result = await widget.service.recoverOwner(
                             username: _username.text,
@@ -220,12 +237,20 @@ class _LocalWorkspaceGatePageState extends State<LocalWorkspaceGatePage> {
                             newPassword: passwordController.text,
                           );
                           if (result == null) {
-                            setDialogState(() { submitting = false; failed = true; });
+                            setDialogState(() {
+                              submitting = false;
+                              failed = true;
+                            });
                             return;
                           }
-                          if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+                          if (dialogContext.mounted) {
+                            Navigator.of(dialogContext).pop();
+                          }
                         } catch (_) {
-                          setDialogState(() { submitting = false; failed = true; });
+                          setDialogState(() {
+                            submitting = false;
+                            failed = true;
+                          });
                         }
                       },
                 child: const Text('Reset password'),

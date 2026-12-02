@@ -80,7 +80,7 @@ void main() {
   late LocalIdentityRepository policyOwnerIdentity;
   late LocalStoreTransactionCoordinator policyTransactions;
 
-  final ownerClock = () => DateTime.utc(2026, 12, 2, 10);
+  DateTime ownerClock() => DateTime.utc(2026, 12, 2, 10);
 
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s049_pages_');
@@ -124,11 +124,7 @@ void main() {
       docTypeName: 'Item',
       operation: 'read',
       effect: 'ALLOW',
-      predicate: {
-        'op': 'eq',
-        'field': 'visibility',
-        'value': 'visible',
-      },
+      predicate: {'op': 'eq', 'field': 'visibility', 'value': 'visible'},
     );
 
     for (var index = 0; index < 8; index++) {
@@ -196,47 +192,50 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
-  test('S049 offset follows row filtering, safe projection and stable tie order', () async {
-    final rows = await LocalApplicationService(store).listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      sortField: 'name',
-      ascending: true,
-      offset: 1,
-      limit: 2,
-    );
-
-    expect(rows.map((row) => row.recordId), ['visible-04', 'visible-02']);
-    expect(rows, hasLength(2));
-    for (final row in rows) {
-      expect(row.values.keys.toSet(), {'name'});
-      expect(row.values.toString(), isNot(contains('S049-PRIVATE-SENTINEL')));
-      expect(row.values['name'], startsWith('Group '));
-    }
-    final descendingRows = await LocalApplicationService(store).listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      sortField: 'name',
-      ascending: false,
-      offset: 1,
-      limit: 2,
-    );
-    expect(
-      descendingRows.map((row) => row.recordId),
-      ['visible-06', 'visible-00'],
-    );
-    await expectLater(
-      LocalApplicationService(store).listRecords(
+  test(
+    'S049 offset follows row filtering, safe projection and stable tie order',
+    () async {
+      final rows = await LocalApplicationService(store).listRecords(
         moduleId: _moduleId,
         docTypeName: 'Item',
         scope: _scope,
-        offset: -1,
-      ),
-      throwsArgumentError,
-    );
-  });
+        sortField: 'name',
+        ascending: true,
+        offset: 1,
+        limit: 2,
+      );
+
+      expect(rows.map((row) => row.recordId), ['visible-04', 'visible-02']);
+      expect(rows, hasLength(2));
+      for (final row in rows) {
+        expect(row.values.keys.toSet(), {'name'});
+        expect(row.values.toString(), isNot(contains('S049-PRIVATE-SENTINEL')));
+        expect(row.values['name'], startsWith('Group '));
+      }
+      final descendingRows = await LocalApplicationService(store).listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        sortField: 'name',
+        ascending: false,
+        offset: 1,
+        limit: 2,
+      );
+      expect(descendingRows.map((row) => row.recordId), [
+        'visible-06',
+        'visible-00',
+      ]);
+      await expectLater(
+        LocalApplicationService(store).listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Item',
+          scope: _scope,
+          offset: -1,
+        ),
+        throwsArgumentError,
+      );
+    },
+  );
 
   test('S049 search and query fields cannot observe denied values', () async {
     final service = LocalApplicationService(store);

@@ -59,7 +59,6 @@ import '../platform/backup/local_workspace_backup_service.dart';
 
 part 'parts/extension_store_models.part.dart';
 part 'parts/extension_store_validation.part.dart';
-part 'parts/extension_store_constraints.part.dart';
 part 'local_data/extension_store_relationships.part.dart';
 
 const _extensionsTable = localExtensionsTableName;
@@ -221,11 +220,12 @@ Future<T> _withLocalDatabaseWriteQueue<T>(
   action,
 );
 
-class LocalExtensionStore implements
-    LocalIdentityStorePort,
-    LocalUserAdministrationPort,
-    LocalRoleAdministrationPort,
-    LocalOwnerSecurityPort {
+class LocalExtensionStore
+    implements
+        LocalIdentityStorePort,
+        LocalUserAdministrationPort,
+        LocalRoleAdministrationPort,
+        LocalOwnerSecurityPort {
   LocalExtensionStore._(
     this._database,
     this._transactions,
@@ -300,9 +300,7 @@ class LocalExtensionStore implements
       identityIds: _identity,
       schema: _schemaReads,
       permissions: enforceLocalIdentity ? _recordPermissions : null,
-      fieldPermissions: enforceLocalIdentity
-          ? _recordFieldPermissions
-          : null,
+      fieldPermissions: enforceLocalIdentity ? _recordFieldPermissions : null,
       // Preserve the explicit legacy/test compatibility mode. With identity
       // enforcement disabled there is no authenticated local subject from
       // which to resolve a row policy; applying S042 here would change the
@@ -462,8 +460,7 @@ class LocalExtensionStore implements
       _identity.authenticateLocalOwner(username: username, password: password);
 
   @override
-  Future<List<LocalUserSummary>> listLocalUsers() =>
-      _identity.listLocalUsers();
+  Future<List<LocalUserSummary>> listLocalUsers() => _identity.listLocalUsers();
 
   @override
   Future<LocalUserSummary> createLocalUser({
@@ -483,8 +480,7 @@ class LocalExtensionStore implements
   }) => _identity.setLocalUserEnabled(userId: userId, enabled: enabled);
 
   @override
-  Future<List<LocalRoleSummary>> listLocalRoles() =>
-      _identity.listLocalRoles();
+  Future<List<LocalRoleSummary>> listLocalRoles() => _identity.listLocalRoles();
 
   @override
   Future<LocalRoleSummary> createLocalRole({required String name}) =>
@@ -1399,15 +1395,21 @@ class LocalExtensionStore implements
   static Future<void> _ensureLocalIdentityTables(
     DatabaseExecutor database,
   ) async {
-    final workspace = await database.rawQuery('''
+    final workspace = await database.rawQuery(
+      '''
       SELECT name FROM sqlite_master
       WHERE type = 'table' AND name = ?
-    ''', [_localWorkspaceTable]);
+    ''',
+      [_localWorkspaceTable],
+    );
     if (workspace.isEmpty) await _createLocalWorkspaceTable(database);
-    final users = await database.rawQuery('''
+    final users = await database.rawQuery(
+      '''
       SELECT name FROM sqlite_master
       WHERE type = 'table' AND name = ?
-    ''', [_localUsersTable]);
+    ''',
+      [_localUsersTable],
+    );
     if (users.isEmpty) await _createLocalUsersTable(database);
   }
 
@@ -1425,9 +1427,7 @@ class LocalExtensionStore implements
     ''');
   }
 
-  static Future<void> _createLocalUsersTable(
-    DatabaseExecutor database,
-  ) async {
+  static Future<void> _createLocalUsersTable(DatabaseExecutor database) async {
     await database.execute('''
       CREATE TABLE $_localUsersTable (
         user_id TEXT PRIMARY KEY NOT NULL,
@@ -1504,10 +1504,9 @@ class LocalExtensionStore implements
   static Future<bool> _localUsersHasColumn(
     DatabaseExecutor database,
     String column,
-  ) async =>
-      (await database.rawQuery('PRAGMA table_info($_localUsersTable)')).any(
-        (row) => row['name'] == column,
-      );
+  ) async => (await database.rawQuery(
+    'PRAGMA table_info($_localUsersTable)',
+  )).any((row) => row['name'] == column);
 
   /// Replaces the transitional account discriminator with durable role
   /// assignments while retaining the workspace pointer as owner authority.
@@ -1596,9 +1595,7 @@ class LocalExtensionStore implements
 
   /// Adds the transitional MEMBER role without changing the S000 owner row
   /// or its singleton workspace pointer. SQLite runs onUpgrade transactionally.
-  static Future<void> _migrateLocalUsersToV26(
-    DatabaseExecutor database,
-  ) async {
+  static Future<void> _migrateLocalUsersToV26(DatabaseExecutor database) async {
     await database.execute('''
       CREATE TABLE local_users_migration_v26 (
         user_id TEXT PRIMARY KEY NOT NULL,
@@ -4812,10 +4809,7 @@ extension LocalExtensionStoreInternalAuthentication on LocalExtensionStore {
   Future<LocalWorkspaceSession?> internalAuthenticateLocalUser({
     required String username,
     required String password,
-  }) => _identity.authenticateLocalUser(
-    username: username,
-    password: password,
-  );
+  }) => _identity.authenticateLocalUser(username: username, password: password);
 }
 
 /// Returns only fields the current local identity may read, for local query

@@ -99,20 +99,18 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
     }
     _schema.validateDefinition(definition);
     final now = _clock().toUtc().toIso8601String();
-    await _transactions.runRetryingWrite(
-      (transaction) async {
-        await _identity.requireLocalPermissionWithin(
-          transaction,
-          'platform.extensions.manage',
-        );
-        await _saveDocTypeInTransaction(
-          transaction,
-          input: input,
-          definition: definition,
-          now: now,
-        );
-      },
-    );
+    await _transactions.runRetryingWrite((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
+      await _saveDocTypeInTransaction(
+        transaction,
+        input: input,
+        definition: definition,
+        now: now,
+      );
+    });
   }
 
   Future<void> _saveDocTypeInTransaction(
@@ -278,8 +276,8 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
     final nextBaseJson = sameSchema
         ? <String, dynamic>{
             ...baseMetadata,
-            'schemaVersion': previousBaseJson!['schemaVersion'],
-            'migrations': previousBaseJson!['migrations'] ?? const [],
+            'schemaVersion': previousBaseJson['schemaVersion'],
+            'migrations': previousBaseJson['migrations'] ?? const [],
           }
         : baseMetadata;
     final nextBase = DocTypeDefinition.fromJson(nextBaseJson);
@@ -342,8 +340,9 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
                 .where((field) => customNames.contains(field['name']))
                 .toList(growable: false),
           );
-          final previousForUpgrade =
-              DocTypeDefinition.fromJson(retainedPrevious);
+          final previousForUpgrade = DocTypeDefinition.fromJson(
+            retainedPrevious,
+          );
           _schema.validateNonDestructiveUpgrade(
             previousForUpgrade,
             nextDefinition,

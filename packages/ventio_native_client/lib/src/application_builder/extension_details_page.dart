@@ -372,9 +372,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       }
     } catch (error) {
       if (error is ExtensionStoreException &&
-          const {'LOCAL_AUTH_REQUIRED', 'LOCAL_PERMISSION_DENIED'}.contains(
-            error.code,
-          )) {
+          const {
+            'LOCAL_AUTH_REQUIRED',
+            'LOCAL_PERMISSION_DENIED',
+          }.contains(error.code)) {
         _clearProtectedState();
         return;
       }
@@ -533,7 +534,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     bool previewOnly = true,
   }) async {
     final pageContext = widget.trustedPageContext;
-    final activeRouteService = !previewOnly &&
+    final activeRouteService =
+        !previewOnly &&
             widget.initialDocTypeName == metadata['name'] &&
             pageContext != null
         ? LocalApplicationService.forTrustedLocalPageRoute(

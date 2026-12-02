@@ -181,9 +181,10 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
   };
 
   Set<String> get _conditionDependencies => {
-    for (final condition in _hasLocalFieldConditions
-        ? widget.definition.formFieldConditions
-        : const <FormFieldConditionDefinition>[])
+    for (final condition
+        in _hasLocalFieldConditions
+            ? widget.definition.formFieldConditions
+            : const <FormFieldConditionDefinition>[])
       for (final expression in condition.expressions)
         ...expression.referencedFields,
   };
@@ -279,7 +280,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
       return (
         visible: visible,
         enabled: visible && condition.isEnabled(values, _fieldsByName),
-        required: field.required ||
+        required:
+            field.required ||
             (visible &&
                 (condition.requiredWhen?.evaluate(values, _fieldsByName) ??
                     false)),
@@ -290,7 +292,10 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     }
   }
 
-  bool _isConditionRequired(FieldDefinition field, Map<String, dynamic> values) {
+  bool _isConditionRequired(
+    FieldDefinition field,
+    Map<String, dynamic> values,
+  ) {
     final condition = _conditionFor(field.name);
     if (condition == null || field.required) return field.required;
     if (_conditionAuthorizationLoading ||
@@ -330,7 +335,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
           moduleId: widget.moduleId,
           docTypeName: widget.definition.name,
         );
-        final currentRecord = widget.record == null ||
+        final currentRecord =
+            widget.record == null ||
                 widget.record!.authorityState != 'LOCAL_ONLY'
             ? null
             : await _applications.getRecord(
@@ -344,7 +350,9 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
           _liveReadableConditionFields = readable;
           _authorizedConditionRecordValues = currentRecord?.values ?? const {};
           _conditionAuthorizationFailed =
-              !_liveReadableConditionFields.containsAll(_conditionDependencies) ||
+              !_liveReadableConditionFields.containsAll(
+                _conditionDependencies,
+              ) ||
               (widget.record?.authorityState == 'LOCAL_ONLY' &&
                   currentRecord == null);
           _conditionAuthorizationLoading = false;
@@ -583,7 +591,9 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     return canonicalJson(sorted);
   }
 
-  Map<String, dynamic> _definitionProjectionData(DocTypeDefinition definition) => {
+  Map<String, dynamic> _definitionProjectionData(
+    DocTypeDefinition definition,
+  ) => {
     'name': definition.name,
     'moduleId': definition.moduleId,
     'schemaVersion': definition.schemaVersion,
@@ -639,9 +649,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
         docTypeName: widget.definition.name,
         scope: widget.scope,
       );
-      if (!mounted ||
-          generation != _projectionGeneration ||
-          preview == null) {
+      if (!mounted || generation != _projectionGeneration || preview == null) {
         return;
       }
       _controllers[series.field]?.text = preview;
@@ -694,19 +702,16 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
           if (!mounted || generation != _projectionGeneration) return;
           _references[reference.key] = records;
         } else if (widget.referenceLoader != null) {
-          final records = await widget.referenceLoader!(
-            reference.docType,
-          );
+          final records = await widget.referenceLoader!(reference.docType);
           if (!mounted || generation != _projectionGeneration) return;
           _references[reference.key] = records;
         } else if (widget.definition.hierarchy?.parentField == reference.key) {
-          final records = await _applications
-              .listHierarchyParentCandidates(
-                moduleId: widget.moduleId,
-                docTypeName: widget.definition.name,
-                scope: widget.scope,
-                currentRecordId: widget.record?.recordId ?? _newRecordId,
-              );
+          final records = await _applications.listHierarchyParentCandidates(
+            moduleId: widget.moduleId,
+            docTypeName: widget.definition.name,
+            scope: widget.scope,
+            currentRecordId: widget.record?.recordId ?? _newRecordId,
+          );
           if (!mounted || generation != _projectionGeneration) return;
           _references[reference.key] = records;
         } else {

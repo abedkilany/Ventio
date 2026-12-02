@@ -191,33 +191,26 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
   Widget _localApplicationGroupPage(
     BuildContext context,
     LocalApplicationNavigationTarget target,
-  ) =>
-      _workspaceContent(
-        context,
-        id: _applicationGroupId(target.moduleId),
-        title: target.moduleName,
-        description: 'Choose a page from this installed local application.',
-        children: const [],
-      );
+  ) => _workspaceContent(
+    context,
+    id: _applicationGroupId(target.moduleId),
+    title: target.moduleName,
+    description: 'Choose a page from this installed local application.',
+    children: const [],
+  );
 
   Widget _localApplicationTargetPage(
     BuildContext context,
     LocalApplicationNavigationTarget target,
-  ) =>
-      _workspaceContent(
-        context,
-        id: _applicationPageId(target.routeId),
-        title: context.extensionMetadataText(
-          target.pageTitleKey,
-          target.pageTitle,
-        ),
-        description: target.moduleName,
-        children: const [],
-      );
+  ) => _workspaceContent(
+    context,
+    id: _applicationPageId(target.routeId),
+    title: context.extensionMetadataText(target.pageTitleKey, target.pageTitle),
+    description: target.moduleName,
+    children: const [],
+  );
 
-  List<VentioWorkspaceSection> _localApplicationSections(
-    BuildContext context,
-  ) {
+  List<VentioWorkspaceSection> _localApplicationSections(BuildContext context) {
     if (!widget.standaloneMode) return const [];
     final grouped = <String, List<LocalApplicationNavigationTarget>>{};
     for (final entry in _applicationNavigationEntries) {
@@ -1697,7 +1690,9 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage>
       );
     } on Object {
       if (mounted) {
-        _message('The application page is unavailable under the current policy.');
+        _message(
+          'The application page is unavailable under the current policy.',
+        );
         await _load();
       }
     }

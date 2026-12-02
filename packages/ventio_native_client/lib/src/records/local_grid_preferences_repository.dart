@@ -8,7 +8,6 @@ import '../local_data/local_store_contracts.dart';
 import '../local_data/local_store_transaction.dart';
 import '../schema/local_schema_repository.dart';
 import 'local_record_field_permissions_repository.dart';
-import 'local_record_models.dart';
 
 const localGridPreferencesTableName = 'local_grid_preferences';
 
@@ -33,16 +32,12 @@ final class LocalGridPreferences {
 /// resolved from the active session and live S043 policy on every operation.
 final class LocalGridPreferencesRepository {
   LocalGridPreferencesRepository({
-    required LocalStoreTransactionCoordinator transactions,
-    required LocalIdentityRepository identity,
-    required LocalSchemaRepository schema,
-    required LocalRecordFieldTransactionPermissionPort fieldPermissions,
-    required bool enforceLocalIdentity,
-  }) : _transactions = transactions,
-       _identity = identity,
-       _schema = schema,
-       _fieldPermissions = fieldPermissions,
-       _enforceLocalIdentity = enforceLocalIdentity;
+    required this._transactions,
+    required this._identity,
+    required this._schema,
+    required this._fieldPermissions,
+    required this._enforceLocalIdentity,
+  });
 
   static final Expando<LocalGridPreferencesRepository> _byStore =
       Expando<LocalGridPreferencesRepository>('local-grid-preferences');
@@ -54,7 +49,9 @@ final class LocalGridPreferencesRepository {
 
   static LocalGridPreferencesRepository forStore(Object store) {
     final repository = _byStore[store];
-    if (repository == null) throw StateError('Local grid preferences unavailable.');
+    if (repository == null) {
+      throw StateError('Local grid preferences unavailable.');
+    }
     return repository;
   }
 
@@ -149,14 +146,21 @@ final class LocalGridPreferencesRepository {
           columns: const ['columns_json'],
           where: '''user_id = ? AND module_id = ? AND doctype_name = ?
             AND child_table_field_name = ?''',
-          whereArgs: [session.userId, moduleId, docTypeName, childTableFieldName ?? ''],
+          whereArgs: [
+            session.userId,
+            moduleId,
+            docTypeName,
+            childTableFieldName ?? '',
+          ],
           limit: 1,
         );
         List<Map<String, Object?>> candidateRows;
         if (persist) {
           candidateRows = savedColumns ?? const [];
         } else if (storedRows.isNotEmpty) {
-          candidateRows = _decodeRows(storedRows.single['columns_json'] as String);
+          candidateRows = _decodeRows(
+            storedRows.single['columns_json'] as String,
+          );
         } else {
           candidateRows = [
             for (final field in fields)
@@ -276,8 +280,7 @@ final class LocalGridPreferencesRepository {
       if (decoded is! List) return const [];
       return [
         for (final item in decoded)
-          if (item is Map)
-            Map<String, Object?>.from(item),
+          if (item is Map) Map<String, Object?>.from(item),
       ];
     } on Object {
       return const [];

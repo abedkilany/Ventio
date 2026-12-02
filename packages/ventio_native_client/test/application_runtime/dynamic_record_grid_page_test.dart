@@ -1,10 +1,9 @@
 import 'dart:io';
-import 'dart:ui' show SemanticsFlag;
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -147,7 +146,7 @@ void main() {
       values: {
         'name': name,
         'quantity': quantity,
-        if (secret != null) 'secret': secret,
+        'secret': ?secret,
         'lines': lines,
       },
     );
@@ -273,7 +272,8 @@ void main() {
 
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s050_grid_ui_');
-    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     definitionJson = _assetDocType();
     await openStore(authenticateOwner: false);
     await store.createLocalWorkspace(
@@ -312,156 +312,167 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('S050 validates text and numeric edits at the trusted write boundary', (
-    tester,
-  ) async {
-    await seedAsset(
-      recordId: 'asset-edit-001',
-      name: 'Before edit',
-      quantity: 2,
-    );
-    await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
-    expect(find.text('Before edit'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
+  testWidgets(
+    'S050 validates text and numeric edits at the trusted write boundary',
+    (tester) async {
+      await seedAsset(
+        recordId: 'asset-edit-001',
+        name: 'Before edit',
+        quantity: 2,
+      );
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      expect(find.text('Before edit'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
 
-    final nameCell = find.byKey(
-      const ValueKey('s050-grid-cell:asset-edit-001:name'),
-    );
-    await tester.tap(nameCell);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-    final nameEditor = find.byKey(
-      const ValueKey('s050-grid-editor:asset-edit-001:name'),
-    );
-    expect(nameEditor, findsOneWidget);
-    await tester.enterText(nameEditor, 'Updated from grid');
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-    var persisted = (await store.getRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: 'asset-edit-001',
-      scope: _scope,
-    ))!;
-    expect(persisted.values['name'], 'Updated from grid');
-
-    final quantityCell = find.byKey(
-      const ValueKey('s050-grid-cell:asset-edit-001:quantity'),
-    );
-    await tester.tap(quantityCell);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-    final quantityEditor = find.byKey(
-      const ValueKey('s050-grid-editor:asset-edit-001:quantity'),
-    );
-    await tester.enterText(quantityEditor, 'not-an-integer');
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-    persisted = (await store.getRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: 'asset-edit-001',
-      scope: _scope,
-    ))!;
-    expect(persisted.values['quantity'], 2);
-    expect(quantityEditor, findsOneWidget, reason: 'failed validation retains editor');
-    expect(
-      tester.getSemantics(quantityEditor).hasFlag(SemanticsFlag.isFocused),
-      isTrue,
-      reason: 'failed validation retains the editor focus',
-    );
-
-    await tester.enterText(quantityEditor, '7');
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-    persisted = (await store.getRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: 'asset-edit-001',
-      scope: _scope,
-    ))!;
-    expect(persisted.values['quantity'], 7);
-  });
-
-  testWidgets('S050 keyboard focus traverses cells and Escape cancels editing', (
-    tester,
-  ) async {
-    await seedAsset(
-      recordId: 'asset-keyboard-001',
-      name: 'Keyboard row',
-      quantity: 3,
-    );
-    await seedAsset(
-      recordId: 'asset-keyboard-002',
-      name: 'Second keyboard row',
-      quantity: 6,
-    );
-    final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
-    await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
-    final firstCell = find.byKey(
-      const ValueKey('s050-grid-cell:asset-keyboard-001:name'),
-    );
-    final nextCell = find.byKey(
-      const ValueKey('s050-grid-cell:asset-keyboard-001:quantity'),
-    );
-    await tester.tap(firstCell);
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.pumpAndSettle();
-    expect(
-      tester.getSemantics(nextCell).hasFlag(SemanticsFlag.isFocused),
-      isTrue,
-      reason: 'Tab advances row-major to the next visible editable cell',
-    );
-    await tester.sendKeyEvent(LogicalKeyboardKey.f2);
-    await tester.pumpAndSettle();
-    final editor = find.byKey(
-      const ValueKey('s050-grid-editor:asset-keyboard-001:quantity'),
-    );
-    expect(editor, findsOneWidget);
-    await tester.enterText(editor, '99');
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
-    expect(editor, findsNothing);
-    expect(
-      (await store.getRecord(
+      final nameCell = find.byKey(
+        const ValueKey('s050-grid-cell:asset-edit-001:name'),
+      );
+      await tester.tap(nameCell);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      final nameEditor = find.byKey(
+        const ValueKey('s050-grid-editor:asset-edit-001:name'),
+      );
+      expect(nameEditor, findsOneWidget);
+      await tester.enterText(nameEditor, 'Updated from grid');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      var persisted = (await store.getRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
-        recordId: 'asset-keyboard-001',
+        recordId: 'asset-edit-001',
         scope: _scope,
-      ))!.values['quantity'],
-      3,
-      reason: 'Escape restores the previously persisted value',
-    );
+      ))!;
+      expect(persisted.values['name'], 'Updated from grid');
 
-    final previousCell = find.byKey(
-      const ValueKey('s050-grid-cell:asset-keyboard-001:name'),
-    );
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-    await tester.pumpAndSettle();
-    expect(
-      tester.getSemantics(previousCell).hasFlag(SemanticsFlag.isFocused),
-      isTrue,
-      reason: 'Shift+Tab traverses backward in row-major visible order',
-    );
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .getSemantics(
-            find.byKey(
-              const ValueKey('s050-grid-cell:asset-keyboard-002:name'),
-            ),
-          )
-          .hasFlag(SemanticsFlag.isFocused),
-      isTrue,
-      reason: 'arrows navigate cells when no text editor is active',
-    );
-  });
+      final quantityCell = find.byKey(
+        const ValueKey('s050-grid-cell:asset-edit-001:quantity'),
+      );
+      await tester.tap(quantityCell);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      final quantityEditor = find.byKey(
+        const ValueKey('s050-grid-editor:asset-edit-001:quantity'),
+      );
+      await tester.enterText(quantityEditor, 'not-an-integer');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      persisted = (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-edit-001',
+        scope: _scope,
+      ))!;
+      expect(persisted.values['quantity'], 2);
+      expect(
+        quantityEditor,
+        findsOneWidget,
+        reason: 'failed validation retains editor',
+      );
+      expect(
+        tester.getSemantics(quantityEditor).flagsCollection.isFocused ==
+            Tristate.isTrue,
+        isTrue,
+        reason: 'failed validation retains the editor focus',
+      );
+
+      await tester.enterText(quantityEditor, '7');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      persisted = (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-edit-001',
+        scope: _scope,
+      ))!;
+      expect(persisted.values['quantity'], 7);
+    },
+  );
+
+  testWidgets(
+    'S050 keyboard focus traverses cells and Escape cancels editing',
+    (tester) async {
+      await seedAsset(
+        recordId: 'asset-keyboard-001',
+        name: 'Keyboard row',
+        quantity: 3,
+      );
+      await seedAsset(
+        recordId: 'asset-keyboard-002',
+        name: 'Second keyboard row',
+        quantity: 6,
+      );
+      final semantics = tester.ensureSemantics();
+      addTearDown(semantics.dispose);
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      final firstCell = find.byKey(
+        const ValueKey('s050-grid-cell:asset-keyboard-001:name'),
+      );
+      final nextCell = find.byKey(
+        const ValueKey('s050-grid-cell:asset-keyboard-001:quantity'),
+      );
+      await tester.tap(firstCell);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSemantics(nextCell).flagsCollection.isFocused ==
+            Tristate.isTrue,
+        isTrue,
+        reason: 'Tab advances row-major to the next visible editable cell',
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.f2);
+      await tester.pumpAndSettle();
+      final editor = find.byKey(
+        const ValueKey('s050-grid-editor:asset-keyboard-001:quantity'),
+      );
+      expect(editor, findsOneWidget);
+      await tester.enterText(editor, '99');
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(editor, findsNothing);
+      expect(
+        (await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'asset-keyboard-001',
+          scope: _scope,
+        ))!.values['quantity'],
+        3,
+        reason: 'Escape restores the previously persisted value',
+      );
+
+      final previousCell = find.byKey(
+        const ValueKey('s050-grid-cell:asset-keyboard-001:name'),
+      );
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSemantics(previousCell).flagsCollection.isFocused ==
+            Tristate.isTrue,
+        isTrue,
+        reason: 'Shift+Tab traverses backward in row-major visible order',
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+                .getSemantics(
+                  find.byKey(
+                    const ValueKey('s050-grid-cell:asset-keyboard-002:name'),
+                  ),
+                )
+                .flagsCollection
+                .isFocused ==
+            Tristate.isTrue,
+        isTrue,
+        reason: 'arrows navigate cells when no text editor is active',
+      );
+    },
+  );
 
   testWidgets('S050 member grid omits S043-denied field names and values', (
     tester,
@@ -518,9 +529,11 @@ void main() {
       findsNothing,
     );
     expect(
-      tester.widgetList<EditableText>(find.byType(EditableText)).every(
-        (editor) => !editor.controller.text.contains(_protectedSentinel),
-      ),
+      tester
+          .widgetList<EditableText>(find.byType(EditableText))
+          .every(
+            (editor) => !editor.controller.text.contains(_protectedSentinel),
+          ),
       isTrue,
     );
     final semantics = tester.ensureSemantics();
@@ -538,25 +551,25 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
     expect(
-      tester.getSemantics(firstQuantityCell).hasFlag(SemanticsFlag.isFocused),
+      tester.getSemantics(firstQuantityCell).flagsCollection.isFocused ==
+          Tristate.isTrue,
       isTrue,
     );
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
     expect(
-      tester.getSemantics(nextRowNameCell).hasFlag(SemanticsFlag.isFocused),
+      tester.getSemantics(nextRowNameCell).flagsCollection.isFocused ==
+          Tristate.isTrue,
       isTrue,
       reason: 'Tab skips the denied secret field and continues row-major',
     );
-    final authorized = await LocalApplicationService(store).listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      scope: _scope,
-    );
-    expect(
-      authorized.map((record) => record.values['name']),
-      ['Visible asset', 'Second visible asset'],
-    );
+    final authorized = await LocalApplicationService(
+      store,
+    ).listRecords(moduleId: _moduleId, docTypeName: 'Asset', scope: _scope);
+    expect(authorized.map((record) => record.values['name']), [
+      'Visible asset',
+      'Second visible asset',
+    ]);
     expect(
       authorized.every((record) => !record.values.containsKey('secret')),
       isTrue,
@@ -586,212 +599,214 @@ void main() {
     );
   });
 
-  testWidgets('S050 child reorder and edits save once through parent aggregate', (
-    tester,
-  ) async {
-    await seedAsset(
-      recordId: 'asset-child-001',
-      name: 'Parent asset',
-      quantity: 2,
-      lines: const [
-        {'sku': 'SKU-A', 'lineQuantity': 1},
-        {'sku': 'SKU-B', 'lineQuantity': 2},
-      ],
-    );
-    await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const ValueKey('s050-grid-open-record:asset-child-001')),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(FloatingActionButton));
-    await tester.pumpAndSettle();
-
-    final before = (await store.getRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: 'asset-child-001',
-      scope: _scope,
-    ))!;
-    final oldLines = (before.values['lines'] as List).cast<Map>();
-    final firstId = oldLines[0][childRowIdentityKey] as String;
-    final secondId = oldLines[1][childRowIdentityKey] as String;
-
-    final moveUp = find.byIcon(Icons.arrow_upward);
-    expect(moveUp, findsNWidgets(2));
-    await tester.tap(moveUp.at(1));
-    final skuEditor = find.byKey(
-      ValueKey<String>('${secondId.hashCode}:sku:text'),
-    );
-    final lineQuantityEditor = find.byKey(
-      ValueKey<String>('${secondId.hashCode}:lineQuantity:text'),
-    );
-    await tester.enterText(skuEditor, 'SKU-B-UPDATED');
-    await tester.enterText(lineQuantityEditor, '0');
-    await tester.ensureVisible(find.byIcon(Icons.save_outlined).last);
-    await tester.tap(find.byIcon(Icons.save_outlined).last);
-    await tester.pumpAndSettle();
-
-    final rejected = (await store.getRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: 'asset-child-001',
-      scope: _scope,
-    ))!;
-    expect(rejected.revision, before.revision);
-    expect(
-      canonicalJson(rejected.values['lines']),
-      canonicalJson(before.values['lines']),
-      reason: 'invalid mixed parent/child edits persist no partial child changes',
-    );
-
-    await tester.enterText(lineQuantityEditor, '3');
-    await setParentWriteFailureTrigger(enabled: true);
-    await tester.ensureVisible(find.byIcon(Icons.save_outlined).last);
-    await tester.tap(find.byIcon(Icons.save_outlined).last);
-    await tester.pumpAndSettle();
-
-    final failedWrite = (await store.getRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: 'asset-child-001',
-      scope: _scope,
-    ))!;
-    expect(failedWrite.revision, before.revision);
-    expect(
-      canonicalJson(failedWrite.values['lines']),
-      canonicalJson(before.values['lines']),
-      reason: 'failed parent transaction rolls back mixed child changes',
-    );
-    await setParentWriteFailureTrigger(enabled: false);
-
-    await tester.ensureVisible(find.byIcon(Icons.save_outlined).last);
-    await tester.tap(find.byIcon(Icons.save_outlined).last);
-    await tester.pumpAndSettle();
-
-    final saved = (await store.getRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: 'asset-child-001',
-      scope: _scope,
-    ))!;
-    final savedLines = (saved.values['lines'] as List).cast<Map>();
-    expect(saved.revision, before.revision + 1);
-    expect(savedLines[0][childRowIdentityKey], secondId);
-    expect(savedLines[1][childRowIdentityKey], firstId);
-    expect(savedLines[0]['sku'], 'SKU-B-UPDATED');
-    expect(savedLines[1]['sku'], 'SKU-A');
-  });
-
-  testWidgets('S050 uses stable ties and stops at 1,000 with generic lookahead', (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
-    tester.view.physicalSize = const Size(1200, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    for (var index = 0; index < 1001; index++) {
-      final recordSuffix = index.toString().padLeft(4, '0');
+  testWidgets(
+    'S050 child reorder and edits save once through parent aggregate',
+    (tester) async {
       await seedAsset(
-        recordId: 'asset-$recordSuffix',
-        name: 'Same sort key',
-        quantity: index + 1,
+        recordId: 'asset-child-001',
+        name: 'Parent asset',
+        quantity: 2,
+        lines: const [
+          {'sku': 'SKU-A', 'lineQuantity': 1},
+          {'sku': 'SKU-B', 'lineQuantity': 2},
+        ],
       );
-    }
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('s050-grid-open-record:asset-child-001')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
 
-    await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
-    final firstAction = find.byKey(
-      const ValueKey('s050-grid-open-record:asset-0000'),
-    );
-    final secondAction = find.byKey(
-      const ValueKey('s050-grid-open-record:asset-0001'),
-    );
-    expect(firstAction, findsOneWidget);
-    expect(secondAction, findsOneWidget);
-    expect(
-      tester.getTopLeft(firstAction).dy,
-      lessThan(tester.getTopLeft(secondAction).dy),
-    );
-    expect(
-      find.byKey(const ValueKey('s050-grid-open-record:asset-0050')),
-      findsNothing,
-    );
-    await reveal(
-      tester,
-      find.byKey(const ValueKey('s050-grid-open-record:asset-0049')),
-    );
-    expect(
-      find.byKey(const ValueKey('s050-grid-open-record:asset-0049')),
-      findsOneWidget,
-    );
+      final before = (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-child-001',
+        scope: _scope,
+      ))!;
+      final oldLines = (before.values['lines'] as List).cast<Map>();
+      final firstId = oldLines[0][childRowIdentityKey] as String;
+      final secondId = oldLines[1][childRowIdentityKey] as String;
 
-    final nextPage = find.byKey(const ValueKey('s050-grid-page-next'));
-    final previousPage = find.byKey(
-      const ValueKey('s050-grid-page-previous'),
-    );
-    await reveal(tester, previousPage);
-    expect(
-      tester.getSemantics(previousPage).hasFlag(SemanticsFlag.isEnabled),
-      isFalse,
-      reason: 'previous page is disabled at the first local page',
-    );
-    await reveal(tester, nextPage);
-    await tester.tap(nextPage);
-    await tester.pumpAndSettle();
-    await reveal(
-      tester,
-      find.byKey(const ValueKey('s050-grid-open-record:asset-0050')),
-    );
-    expect(
-      find.byKey(const ValueKey('s050-grid-open-record:asset-0050')),
-      findsOneWidget,
-    );
-    await reveal(tester, previousPage);
-    await tester.tap(previousPage);
-    await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey('s050-grid-open-record:asset-0000')),
-      findsOneWidget,
-      reason: 'previous-page navigation returns to the prior stable row set',
-    );
-    for (var pageIndex = 1; pageIndex < 20; pageIndex++) {
+      final moveUp = find.byIcon(Icons.arrow_upward);
+      expect(moveUp, findsNWidgets(2));
+      await tester.tap(moveUp.at(1));
+      final skuEditor = find.byKey(
+        ValueKey<String>('${secondId.hashCode}:sku:text'),
+      );
+      final lineQuantityEditor = find.byKey(
+        ValueKey<String>('${secondId.hashCode}:lineQuantity:text'),
+      );
+      await tester.enterText(skuEditor, 'SKU-B-UPDATED');
+      await tester.enterText(lineQuantityEditor, '0');
+      await tester.ensureVisible(find.byIcon(Icons.save_outlined).last);
+      await tester.tap(find.byIcon(Icons.save_outlined).last);
+      await tester.pumpAndSettle();
+
+      final rejected = (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-child-001',
+        scope: _scope,
+      ))!;
+      expect(rejected.revision, before.revision);
+      expect(
+        canonicalJson(rejected.values['lines']),
+        canonicalJson(before.values['lines']),
+        reason:
+            'invalid mixed parent/child edits persist no partial child changes',
+      );
+
+      await tester.enterText(lineQuantityEditor, '3');
+      await setParentWriteFailureTrigger(enabled: true);
+      await tester.ensureVisible(find.byIcon(Icons.save_outlined).last);
+      await tester.tap(find.byIcon(Icons.save_outlined).last);
+      await tester.pumpAndSettle();
+
+      final failedWrite = (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-child-001',
+        scope: _scope,
+      ))!;
+      expect(failedWrite.revision, before.revision);
+      expect(
+        canonicalJson(failedWrite.values['lines']),
+        canonicalJson(before.values['lines']),
+        reason: 'failed parent transaction rolls back mixed child changes',
+      );
+      await setParentWriteFailureTrigger(enabled: false);
+
+      await tester.ensureVisible(find.byIcon(Icons.save_outlined).last);
+      await tester.tap(find.byIcon(Icons.save_outlined).last);
+      await tester.pumpAndSettle();
+
+      final saved = (await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-child-001',
+        scope: _scope,
+      ))!;
+      final savedLines = (saved.values['lines'] as List).cast<Map>();
+      expect(saved.revision, before.revision + 1);
+      expect(savedLines[0][childRowIdentityKey], secondId);
+      expect(savedLines[1][childRowIdentityKey], firstId);
+      expect(savedLines[0]['sku'], 'SKU-B-UPDATED');
+      expect(savedLines[1]['sku'], 'SKU-A');
+    },
+  );
+
+  testWidgets(
+    'S050 uses stable ties and stops at 1,000 with generic lookahead',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      addTearDown(semantics.dispose);
+      tester.view.physicalSize = const Size(1200, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      for (var index = 0; index < 1001; index++) {
+        final recordSuffix = index.toString().padLeft(4, '0');
+        await seedAsset(
+          recordId: 'asset-$recordSuffix',
+          name: 'Same sort key',
+          quantity: index + 1,
+        );
+      }
+
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      final firstAction = find.byKey(
+        const ValueKey('s050-grid-open-record:asset-0000'),
+      );
+      final secondAction = find.byKey(
+        const ValueKey('s050-grid-open-record:asset-0001'),
+      );
+      expect(firstAction, findsOneWidget);
+      expect(secondAction, findsOneWidget);
+      expect(
+        tester.getTopLeft(firstAction).dy,
+        lessThan(tester.getTopLeft(secondAction).dy),
+      );
+      expect(
+        find.byKey(const ValueKey('s050-grid-open-record:asset-0050')),
+        findsNothing,
+      );
+      await reveal(
+        tester,
+        find.byKey(const ValueKey('s050-grid-open-record:asset-0049')),
+      );
+      expect(
+        find.byKey(const ValueKey('s050-grid-open-record:asset-0049')),
+        findsOneWidget,
+      );
+
+      final nextPage = find.byKey(const ValueKey('s050-grid-page-next'));
+      final previousPage = find.byKey(
+        const ValueKey('s050-grid-page-previous'),
+      );
+      await reveal(tester, previousPage);
+      expect(
+        tester.getSemantics(previousPage).flagsCollection.isEnabled ==
+            Tristate.isTrue,
+        isFalse,
+        reason: 'previous page is disabled at the first local page',
+      );
       await reveal(tester, nextPage);
       await tester.tap(nextPage);
       await tester.pumpAndSettle();
-    }
-    final firstPageTwentyAction = find.byKey(
-      const ValueKey('s050-grid-open-record:asset-0950'),
-    );
-    await reveal(tester, firstPageTwentyAction);
-    expect(firstPageTwentyAction, findsOneWidget);
-    final lastAction = find.byKey(
-      const ValueKey('s050-grid-open-record:asset-0999'),
-    );
-    await reveal(tester, lastAction);
-    expect(
-      lastAction,
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const ValueKey('s050-grid-open-record:asset-1000')),
-      findsNothing,
-    );
-    final limitState = find.byKey(const ValueKey('s050-grid-limit-reached'));
-    await reveal(tester, limitState);
-    expect(limitState, findsOneWidget);
-    final limitLabel = tester.getSemantics(limitState).label;
-    expect(limitLabel, isNot(contains('1000')));
-    expect(limitLabel, isNot(contains('1001')));
-    await reveal(tester, nextPage);
-    expect(
-      tester.getSemantics(nextPage).hasFlag(SemanticsFlag.isEnabled),
-      isFalse,
-      reason: 'the 1,000-record session ceiling disables further paging',
-    );
-    expect(find.text('asset-1000'), findsNothing);
-    expect(find.text('1001'), findsNothing);
-  });
+      await reveal(
+        tester,
+        find.byKey(const ValueKey('s050-grid-open-record:asset-0050')),
+      );
+      expect(
+        find.byKey(const ValueKey('s050-grid-open-record:asset-0050')),
+        findsOneWidget,
+      );
+      await reveal(tester, previousPage);
+      await tester.tap(previousPage);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('s050-grid-open-record:asset-0000')),
+        findsOneWidget,
+        reason: 'previous-page navigation returns to the prior stable row set',
+      );
+      for (var pageIndex = 1; pageIndex < 20; pageIndex++) {
+        await reveal(tester, nextPage);
+        await tester.tap(nextPage);
+        await tester.pumpAndSettle();
+      }
+      final firstPageTwentyAction = find.byKey(
+        const ValueKey('s050-grid-open-record:asset-0950'),
+      );
+      await reveal(tester, firstPageTwentyAction);
+      expect(firstPageTwentyAction, findsOneWidget);
+      final lastAction = find.byKey(
+        const ValueKey('s050-grid-open-record:asset-0999'),
+      );
+      await reveal(tester, lastAction);
+      expect(lastAction, findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('s050-grid-open-record:asset-1000')),
+        findsNothing,
+      );
+      final limitState = find.byKey(const ValueKey('s050-grid-limit-reached'));
+      await reveal(tester, limitState);
+      expect(limitState, findsOneWidget);
+      final limitLabel = tester.getSemantics(limitState).label;
+      expect(limitLabel, isNot(contains('1000')));
+      expect(limitLabel, isNot(contains('1001')));
+      await reveal(tester, nextPage);
+      expect(
+        tester.getSemantics(nextPage).flagsCollection.isEnabled ==
+            Tristate.isTrue,
+        isFalse,
+        reason: 'the 1,000-record session ceiling disables further paging',
+      );
+      expect(find.text('asset-1000'), findsNothing);
+      expect(find.text('1001'), findsNothing);
+    },
+  );
 }

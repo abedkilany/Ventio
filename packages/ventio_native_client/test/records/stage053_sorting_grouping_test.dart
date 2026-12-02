@@ -2,9 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
@@ -40,10 +38,10 @@ Map<String, dynamic> _field(
   'required': required,
   'label': name,
   'labelKey': 'extension.com_example_s053_sort_group.item.$name',
-  if (precision != null) 'precision': precision,
-  if (enumValues != null) 'enumValues': enumValues,
-  if (enumLabels != null) 'enumLabels': enumLabels,
-  if (referenceTo != null) 'referenceTo': referenceTo,
+  'precision': ?precision,
+  'enumValues': ?enumValues,
+  'enumLabels': ?enumLabels,
+  'referenceTo': ?referenceTo,
 };
 
 Map<String, dynamic> _itemDocType() => {
@@ -109,7 +107,11 @@ Map<String, dynamic> _targetDocType() => {
     'delete': 'extension.com_example_s053_sort_group.target.delete',
   },
   'fields': [_field('name', 'text', required: true)],
-  'ui': {'listColumns': ['name'], 'formFields': ['name'], 'detailFields': ['name']},
+  'ui': {
+    'listColumns': ['name'],
+    'formFields': ['name'],
+    'detailFields': ['name'],
+  },
 };
 
 Future<void> _insertItem(
@@ -135,15 +137,15 @@ Future<void> _insertItem(
     'title': title,
     'visibility': visibility,
     if (amount != null || id == 'item-null') 'amount': amount,
-    if (quantity != null) 'quantity': quantity,
-    if (enabled != null) 'enabled': enabled,
-    if (serviceDate != null) 'serviceDate': serviceDate,
-    if (createdAt != null) 'createdAt': createdAt,
-    if (state != null) 'state': state,
-    if (target != null) 'target': target,
+    'quantity': ?quantity,
+    'enabled': ?enabled,
+    'serviceDate': ?serviceDate,
+    'createdAt': ?createdAt,
+    'state': ?state,
+    'target': ?target,
     if (bucket != null || id == 'item-null' || id == 'item-empty')
       'bucket': bucket,
-    if (secret != null) 'secret': secret,
+    'secret': ?secret,
   },
 );
 
@@ -158,28 +160,28 @@ Future<void> _seedInScopeRows(
   required int count,
   required String prefix,
 }) => transactions.runRetryingWrite((transaction) async {
-    final batch = transaction.batch();
-    for (var index = 0; index < count; index++) {
-      final id = '$prefix-${index.toString().padLeft(5, '0')}';
-      batch.insert(localRecordsTableName, {
-        'record_id': id,
-        'module_id': _moduleId,
-        'doctype_name': 'Item',
-        'organization_id': _scope.organizationId,
-        'company_id': _scope.companyId,
-        'branch_id': _scope.branchId,
-        'data_json': jsonEncode({'title': id, 'visibility': 'visible'}),
-        'schema_version': 1,
-        'revision': 1,
-        'sync_state': 'LOCAL_ONLY',
-        'authority_state': 'LOCAL_ONLY',
-        'document_status': 0,
-        'is_deleted': 0,
-        'created_at_utc': '2026-12-02T10:00:00.000Z',
-        'updated_at_utc': '2026-12-02T10:00:00.000Z',
-      });
-    }
-    await batch.commit(noResult: true);
+  final batch = transaction.batch();
+  for (var index = 0; index < count; index++) {
+    final id = '$prefix-${index.toString().padLeft(5, '0')}';
+    batch.insert(localRecordsTableName, {
+      'record_id': id,
+      'module_id': _moduleId,
+      'doctype_name': 'Item',
+      'organization_id': _scope.organizationId,
+      'company_id': _scope.companyId,
+      'branch_id': _scope.branchId,
+      'data_json': jsonEncode({'title': id, 'visibility': 'visible'}),
+      'schema_version': 1,
+      'revision': 1,
+      'sync_state': 'LOCAL_ONLY',
+      'authority_state': 'LOCAL_ONLY',
+      'document_status': 0,
+      'is_deleted': 0,
+      'created_at_utc': '2026-12-02T10:00:00.000Z',
+      'updated_at_utc': '2026-12-02T10:00:00.000Z',
+    });
+  }
+  await batch.commit(noResult: true);
 });
 
 void main() {
@@ -191,11 +193,14 @@ void main() {
   late LocalApplicationService service;
   late String memberRoleId;
 
-  final fixtureClock = () => DateTime.utc(2026, 12, 2, 10);
+  DateTime fixtureClock() => DateTime.utc(2026, 12, 2, 10);
 
   setUp(() async {
-    temporary = await Directory.systemTemp.createTemp('ventio_s053_sort_group_');
-    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    temporary = await Directory.systemTemp.createTemp(
+      'ventio_s053_sort_group_',
+    );
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: databasePath,
@@ -243,7 +248,7 @@ void main() {
       state: 'ready',
       target: 'target-b',
       bucket: 'zeta',
-      secret: '${_privateSentinel}-A',
+      secret: '$_privateSentinel-A',
     );
     await _insertItem(
       store,
@@ -258,7 +263,7 @@ void main() {
       state: 'draft',
       target: 'target-a',
       bucket: '',
-      secret: '${_privateSentinel}-B',
+      secret: '$_privateSentinel-B',
     );
     await _insertItem(
       store,
@@ -273,7 +278,7 @@ void main() {
       state: 'ready',
       target: 'target-a',
       bucket: 'zeta',
-      secret: '${_privateSentinel}-C',
+      secret: '$_privateSentinel-C',
     );
     await _insertItem(
       store,
@@ -288,7 +293,7 @@ void main() {
       state: 'draft',
       target: 'target-b',
       bucket: '',
-      secret: '${_privateSentinel}-EMPTY',
+      secret: '$_privateSentinel-EMPTY',
     );
     await _insertItem(
       store,
@@ -301,7 +306,7 @@ void main() {
       createdAt: '2026-12-05T00:00:00Z',
       target: 'target-b',
       bucket: null,
-      secret: '${_privateSentinel}-NULL',
+      secret: '$_privateSentinel-NULL',
     );
     await _insertItem(
       store,
@@ -314,7 +319,7 @@ void main() {
       createdAt: '2026-12-06T00:00:00Z',
       state: 'ready',
       target: 'target-a',
-      secret: '${_privateSentinel}-HIDDEN',
+      secret: '$_privateSentinel-HIDDEN',
     );
 
     final member = await store.createLocalUser(
@@ -346,7 +351,10 @@ void main() {
       databasePath,
       options: OpenDatabaseOptions(singleInstance: false),
     );
-    final transactions = LocalStoreTransactionCoordinator(database, databasePath);
+    final transactions = LocalStoreTransactionCoordinator(
+      database,
+      databasePath,
+    );
     final policyOwnerIdentity = LocalIdentityRepository(
       transactions: transactions,
       enforceIdentity: true,
@@ -387,200 +395,335 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
-  test('S053-SORT01 declared scalar fields use typed ascending and descending order', () async {
-    final decimals = await service.queryRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      sortTerms: const [LocalRecordSortTerm(fieldName: 'amount', ascending: true)],
-    );
-    expect(decimals.records.map((record) => record.recordId), [
-      'item-b', 'item-c', 'item-a', 'item-empty', 'item-missing', 'item-null',
-    ]);
-
-    final integers = await service.queryRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      sortTerms: const [LocalRecordSortTerm(fieldName: 'quantity', ascending: false)],
-    );
-    expect(integers.records.map((record) => record.recordId), [
-      'item-a', 'item-c', 'item-missing', 'item-null', 'item-b', 'item-empty',
-    ]);
-
-    for (final (field, ascending, expected) in [
-      ('title', true, ['item-b', 'item-c', 'item-a', 'item-empty', 'item-missing', 'item-null']),
-      ('enabled', true, ['item-b', 'item-empty', 'item-missing', 'item-a', 'item-c', 'item-null']),
-      ('serviceDate', false, ['item-missing', 'item-null', 'item-empty', 'item-c', 'item-a', 'item-b']),
-      ('createdAt', true, ['item-a', 'item-b', 'item-c', 'item-empty', 'item-null', 'item-missing']),
-      ('state', true, ['item-b', 'item-empty', 'item-a', 'item-c', 'item-missing', 'item-null']),
-      ('target', true, ['item-b', 'item-c', 'item-missing', 'item-a', 'item-empty', 'item-null']),
-    ]) {
-      final page = await service.queryRecords(
-        moduleId: _moduleId,
-        docTypeName: 'Item',
-        scope: _scope,
-        sortTerms: [LocalRecordSortTerm(fieldName: field, ascending: ascending)],
-      );
-      expect(page.records.map((record) => record.recordId), expected, reason: field);
-    }
-  });
-
-  test('S053-NULL01 null and missing sort last both ways; empty stays distinct', () async {
-    for (final ascending in [true, false]) {
-      final page = await service.queryRecords(
-        moduleId: _moduleId,
-        docTypeName: 'Item',
-        scope: _scope,
-        sortTerms: [LocalRecordSortTerm(fieldName: 'amount', ascending: ascending)],
-      );
-      final ids = page.records.map((record) => record.recordId).toList();
-      expect(ids.sublist(ids.length - 2), ['item-missing', 'item-null']);
-      expect(ids, contains('item-empty'));
-    }
-    final emptyFirst = await service.queryRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      sortTerms: const [LocalRecordSortTerm(fieldName: 'bucket', ascending: true)],
-    );
-    expect(emptyFirst.records.take(2).map((record) => record.recordId), [
-      'item-b', 'item-empty',
-    ]);
-  });
-
-  test('S053-TIE01 up to three sort keys have a stable record ID tie break', () async {
-    final terms = const [
-      LocalRecordSortTerm(fieldName: 'amount', ascending: true),
-      LocalRecordSortTerm(fieldName: 'title', ascending: false),
-      LocalRecordSortTerm(fieldName: 'bucket', ascending: true),
-    ];
-    final first = await service.queryRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      sortTerms: terms,
-    );
-    final second = await service.queryRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      sortTerms: terms,
-    );
-    expect(first.records.map((record) => record.recordId), [
-      'item-b', 'item-c', 'item-a', 'item-empty', 'item-missing', 'item-null',
-    ]);
-    expect(
-      second.records.map((record) => record.recordId),
-      first.records.map((record) => record.recordId),
-    );
-  });
-
-  test('S053-PAGE01 concatenated sorted pages have no duplicates or omissions', () async {
-    final seen = <String>[];
-    for (var offset = 0; offset < 6; offset += 2) {
-      final page = await service.queryRecords(
+  test(
+    'S053-SORT01 declared scalar fields use typed ascending and descending order',
+    () async {
+      final decimals = await service.queryRecords(
         moduleId: _moduleId,
         docTypeName: 'Item',
         scope: _scope,
         sortTerms: const [
           LocalRecordSortTerm(fieldName: 'amount', ascending: true),
-          LocalRecordSortTerm(fieldName: 'title', ascending: false),
         ],
-        offset: offset,
-        limit: 2,
       );
-      seen.addAll(page.records.map((record) => record.recordId));
-    }
-    expect(seen, ['item-b', 'item-c', 'item-a', 'item-empty', 'item-missing', 'item-null']);
-    expect(seen.toSet(), hasLength(seen.length));
-  });
+      expect(decimals.records.map((record) => record.recordId), [
+        'item-b',
+        'item-c',
+        'item-a',
+        'item-empty',
+        'item-missing',
+        'item-null',
+      ]);
 
-  test('S053-GROUP01 counts the full authorized filtered set before page slicing', () async {
-    final page = await service.queryRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      condition: LocalRecordCondition.parse(_condition('visibility', 'visible')),
-      groupBy: 'bucket',
-      offset: 0,
-      limit: 1,
-    );
-    expect(page.records, hasLength(1));
-    expect(page.groupCounts.map((group) => (group.value, group.count)), [
-      ('', 2),
-      ('zeta', 2),
-      (null, 1),
-    ]);
-    expect(page.groupCounts.fold<int>(0, (sum, group) => sum + group.count), 5);
-  });
+      final integers = await service.queryRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        sortTerms: const [
+          LocalRecordSortTerm(fieldName: 'quantity', ascending: false),
+        ],
+      );
+      expect(integers.records.map((record) => record.recordId), [
+        'item-a',
+        'item-c',
+        'item-missing',
+        'item-null',
+        'item-b',
+        'item-empty',
+      ]);
 
-  test('S053-GROUP02 null and missing share a group while empty is separate', () async {
-    final result = await service.queryRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      groupBy: 'bucket',
-    );
-    expect(result.groupCounts.map((group) => (group.value, group.count)), [
-      ('', 2),
-      ('zeta', 2),
-      (null, 2),
-    ]);
-  });
+      for (final (field, ascending, expected) in [
+        (
+          'title',
+          true,
+          [
+            'item-b',
+            'item-c',
+            'item-a',
+            'item-empty',
+            'item-missing',
+            'item-null',
+          ],
+        ),
+        (
+          'enabled',
+          true,
+          [
+            'item-b',
+            'item-empty',
+            'item-missing',
+            'item-a',
+            'item-c',
+            'item-null',
+          ],
+        ),
+        (
+          'serviceDate',
+          false,
+          [
+            'item-missing',
+            'item-null',
+            'item-empty',
+            'item-c',
+            'item-a',
+            'item-b',
+          ],
+        ),
+        (
+          'createdAt',
+          true,
+          [
+            'item-a',
+            'item-b',
+            'item-c',
+            'item-empty',
+            'item-null',
+            'item-missing',
+          ],
+        ),
+        (
+          'state',
+          true,
+          [
+            'item-b',
+            'item-empty',
+            'item-a',
+            'item-c',
+            'item-missing',
+            'item-null',
+          ],
+        ),
+        (
+          'target',
+          true,
+          [
+            'item-b',
+            'item-c',
+            'item-missing',
+            'item-a',
+            'item-empty',
+            'item-null',
+          ],
+        ),
+      ]) {
+        final page = await service.queryRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Item',
+          scope: _scope,
+          sortTerms: [
+            LocalRecordSortTerm(fieldName: field, ascending: ascending),
+          ],
+        );
+        expect(
+          page.records.map((record) => record.recordId),
+          expected,
+          reason: field,
+        );
+      }
+    },
+  );
 
-  test('S053-PERM01 hidden sort and group keys deny before exposing order or counts', () async {
-    await store.internalAuthenticateLocalUser(
-      username: 's053-record-member',
-      password: _memberPassword,
-    );
-    final attempts = <Future<void> Function()>[
-      () async {
-        await service.queryRecords(
+  test(
+    'S053-NULL01 null and missing sort last both ways; empty stays distinct',
+    () async {
+      for (final ascending in [true, false]) {
+        final page = await service.queryRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Item',
+          scope: _scope,
+          sortTerms: [
+            LocalRecordSortTerm(fieldName: 'amount', ascending: ascending),
+          ],
+        );
+        final ids = page.records.map((record) => record.recordId).toList();
+        expect(ids.sublist(ids.length - 2), ['item-missing', 'item-null']);
+        expect(ids, contains('item-empty'));
+      }
+      final emptyFirst = await service.queryRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        sortTerms: const [
+          LocalRecordSortTerm(fieldName: 'bucket', ascending: true),
+        ],
+      );
+      expect(emptyFirst.records.take(2).map((record) => record.recordId), [
+        'item-b',
+        'item-empty',
+      ]);
+    },
+  );
+
+  test(
+    'S053-TIE01 up to three sort keys have a stable record ID tie break',
+    () async {
+      final terms = const [
+        LocalRecordSortTerm(fieldName: 'amount', ascending: true),
+        LocalRecordSortTerm(fieldName: 'title', ascending: false),
+        LocalRecordSortTerm(fieldName: 'bucket', ascending: true),
+      ];
+      final first = await service.queryRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        sortTerms: terms,
+      );
+      final second = await service.queryRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        sortTerms: terms,
+      );
+      expect(first.records.map((record) => record.recordId), [
+        'item-b',
+        'item-c',
+        'item-a',
+        'item-empty',
+        'item-missing',
+        'item-null',
+      ]);
+      expect(
+        second.records.map((record) => record.recordId),
+        first.records.map((record) => record.recordId),
+      );
+    },
+  );
+
+  test(
+    'S053-PAGE01 concatenated sorted pages have no duplicates or omissions',
+    () async {
+      final seen = <String>[];
+      for (var offset = 0; offset < 6; offset += 2) {
+        final page = await service.queryRecords(
           moduleId: _moduleId,
           docTypeName: 'Item',
           scope: _scope,
           sortTerms: const [
-            LocalRecordSortTerm(fieldName: 'secret', ascending: true),
+            LocalRecordSortTerm(fieldName: 'amount', ascending: true),
+            LocalRecordSortTerm(fieldName: 'title', ascending: false),
           ],
+          offset: offset,
+          limit: 2,
         );
-      },
-      () async {
-        await service.queryRecords(
-          moduleId: _moduleId,
-          docTypeName: 'Item',
-          scope: _scope,
-          groupBy: 'secret',
-        );
-      },
-    ];
-    for (final attempt in attempts) {
-      try {
-        await attempt();
-        fail('A hidden field must not be used as a sort or group key.');
-      } on ExtensionStoreException catch (error) {
-        expect(error.code, 'LOCAL_FIELD_PERMISSION_DENIED');
-        expect(error.toString(), isNot(contains(_privateSentinel)));
+        seen.addAll(page.records.map((record) => record.recordId));
       }
-    }
-  });
+      expect(seen, [
+        'item-b',
+        'item-c',
+        'item-a',
+        'item-empty',
+        'item-missing',
+        'item-null',
+      ]);
+      expect(seen.toSet(), hasLength(seen.length));
+    },
+  );
 
-  test('S053-PERM02 group totals exclude S042-denied rows for the current member', () async {
-    await store.internalAuthenticateLocalUser(
-      username: 's053-record-member',
-      password: _memberPassword,
-    );
-    final result = await service.queryRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      groupBy: 'visibility',
-    );
-    expect(result.groupCounts.map((group) => (group.value, group.count)), [
-      ('visible', 5),
-    ]);
-    expect(result.groupCounts.fold<int>(0, (sum, group) => sum + group.count), 5);
-  });
+  test(
+    'S053-GROUP01 counts the full authorized filtered set before page slicing',
+    () async {
+      final page = await service.queryRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        condition: LocalRecordCondition.parse(
+          _condition('visibility', 'visible'),
+        ),
+        groupBy: 'bucket',
+        offset: 0,
+        limit: 1,
+      );
+      expect(page.records, hasLength(1));
+      expect(page.groupCounts.map((group) => (group.value, group.count)), [
+        ('', 2),
+        ('zeta', 2),
+        (null, 1),
+      ]);
+      expect(
+        page.groupCounts.fold<int>(0, (sum, group) => sum + group.count),
+        5,
+      );
+    },
+  );
+
+  test(
+    'S053-GROUP02 null and missing share a group while empty is separate',
+    () async {
+      final result = await service.queryRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        groupBy: 'bucket',
+      );
+      expect(result.groupCounts.map((group) => (group.value, group.count)), [
+        ('', 2),
+        ('zeta', 2),
+        (null, 2),
+      ]);
+    },
+  );
+
+  test(
+    'S053-PERM01 hidden sort and group keys deny before exposing order or counts',
+    () async {
+      await store.internalAuthenticateLocalUser(
+        username: 's053-record-member',
+        password: _memberPassword,
+      );
+      final attempts = <Future<void> Function()>[
+        () async {
+          await service.queryRecords(
+            moduleId: _moduleId,
+            docTypeName: 'Item',
+            scope: _scope,
+            sortTerms: const [
+              LocalRecordSortTerm(fieldName: 'secret', ascending: true),
+            ],
+          );
+        },
+        () async {
+          await service.queryRecords(
+            moduleId: _moduleId,
+            docTypeName: 'Item',
+            scope: _scope,
+            groupBy: 'secret',
+          );
+        },
+      ];
+      for (final attempt in attempts) {
+        try {
+          await attempt();
+          fail('A hidden field must not be used as a sort or group key.');
+        } on ExtensionStoreException catch (error) {
+          expect(error.code, 'LOCAL_FIELD_PERMISSION_DENIED');
+          expect(error.toString(), isNot(contains(_privateSentinel)));
+        }
+      }
+    },
+  );
+
+  test(
+    'S053-PERM02 group totals exclude S042-denied rows for the current member',
+    () async {
+      await store.internalAuthenticateLocalUser(
+        username: 's053-record-member',
+        password: _memberPassword,
+      );
+      final result = await service.queryRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        groupBy: 'visibility',
+      );
+      expect(result.groupCounts.map((group) => (group.value, group.count)), [
+        ('visible', 5),
+      ]);
+      expect(
+        result.groupCounts.fold<int>(0, (sum, group) => sum + group.count),
+        5,
+      );
+    },
+  );
 
   test('S053-PERM03 S041 record-read denial returns no query result', () async {
     await store.setLocalRolePermission(
@@ -603,86 +746,108 @@ void main() {
     );
   });
 
-  test('S053-QUERY01 undeclared keys and more than three sort terms fail closed', () async {
-    for (final query in [
-      service.queryRecords(
+  test(
+    'S053-QUERY01 undeclared keys and more than three sort terms fail closed',
+    () async {
+      for (final query in [
+        service.queryRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Item',
+          scope: _scope,
+          sortTerms: const [
+            LocalRecordSortTerm(fieldName: 'undeclared', ascending: true),
+          ],
+        ),
+        service.queryRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Item',
+          scope: _scope,
+          groupBy: 'undeclared',
+        ),
+        service.queryRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Item',
+          scope: _scope,
+          sortTerms: const [
+            LocalRecordSortTerm(fieldName: 'title', ascending: true),
+            LocalRecordSortTerm(fieldName: 'amount', ascending: true),
+            LocalRecordSortTerm(fieldName: 'quantity', ascending: true),
+            LocalRecordSortTerm(fieldName: 'enabled', ascending: true),
+          ],
+        ),
+      ]) {
+        await expectLater(query, throwsA(anything));
+      }
+    },
+  );
+
+  test(
+    'S053-BOUND01 exactly 10,000 in-scope rows return complete group counts',
+    () async {
+      final database = await databaseFactoryFfiNoIsolate.openDatabase(
+        databasePath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      final transactions = LocalStoreTransactionCoordinator(
+        database,
+        databasePath,
+      );
+      await _seedInScopeRows(
+        transactions,
+        count: 9994,
+        prefix: 's053-bound-exact',
+      );
+      await transactions.close();
+
+      final result = await service.queryRecords(
         moduleId: _moduleId,
         docTypeName: 'Item',
         scope: _scope,
-        sortTerms: const [LocalRecordSortTerm(fieldName: 'undeclared', ascending: true)],
-      ),
-      service.queryRecords(
-        moduleId: _moduleId,
-        docTypeName: 'Item',
-        scope: _scope,
-        groupBy: 'undeclared',
-      ),
-      service.queryRecords(
-        moduleId: _moduleId,
-        docTypeName: 'Item',
-        scope: _scope,
-        sortTerms: const [
-          LocalRecordSortTerm(fieldName: 'title', ascending: true),
-          LocalRecordSortTerm(fieldName: 'amount', ascending: true),
-          LocalRecordSortTerm(fieldName: 'quantity', ascending: true),
-          LocalRecordSortTerm(fieldName: 'enabled', ascending: true),
-        ],
-      ),
-    ]) {
-      await expectLater(query, throwsA(anything));
-    }
-  });
-
-  test('S053-BOUND01 exactly 10,000 in-scope rows return complete group counts', () async {
-    final database = await databaseFactoryFfiNoIsolate.openDatabase(
-      databasePath,
-      options: OpenDatabaseOptions(singleInstance: false),
-    );
-    final transactions = LocalStoreTransactionCoordinator(database, databasePath);
-    await _seedInScopeRows(
-      transactions,
-      count: 9994,
-      prefix: 's053-bound-exact',
-    );
-    await transactions.close();
-
-    final result = await service.queryRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      groupBy: 'visibility',
-      limit: 1,
-    );
-    expect(result.records, hasLength(1));
-    expect(result.groupCounts.map((group) => (group.value, group.count)), [
-      ('hidden', 1),
-      ('visible', 9999),
-    ]);
-    expect(result.groupCounts.fold<int>(0, (sum, group) => sum + group.count), 10000);
-  });
-
-  test('S053-BOUND02 more than 10,000 in-scope candidates fail closed', () async {
-    final database = await databaseFactoryFfiNoIsolate.openDatabase(
-      databasePath,
-      options: OpenDatabaseOptions(singleInstance: false),
-    );
-    final transactions = LocalStoreTransactionCoordinator(database, databasePath);
-    await _seedInScopeRows(
-      transactions,
-      count: 10001,
-      prefix: 's053-bound-over',
-    );
-    await transactions.close();
-
-    await expectLater(
-      service.queryRecords(
-        moduleId: _moduleId,
-        docTypeName: 'Item',
-        scope: _scope,
-        sortTerms: const [LocalRecordSortTerm(fieldName: 'title', ascending: true)],
         groupBy: 'visibility',
-      ),
-      throwsA(anything),
-    );
-  });
+        limit: 1,
+      );
+      expect(result.records, hasLength(1));
+      expect(result.groupCounts.map((group) => (group.value, group.count)), [
+        ('hidden', 1),
+        ('visible', 9999),
+      ]);
+      expect(
+        result.groupCounts.fold<int>(0, (sum, group) => sum + group.count),
+        10000,
+      );
+    },
+  );
+
+  test(
+    'S053-BOUND02 more than 10,000 in-scope candidates fail closed',
+    () async {
+      final database = await databaseFactoryFfiNoIsolate.openDatabase(
+        databasePath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      final transactions = LocalStoreTransactionCoordinator(
+        database,
+        databasePath,
+      );
+      await _seedInScopeRows(
+        transactions,
+        count: 10001,
+        prefix: 's053-bound-over',
+      );
+      await transactions.close();
+
+      await expectLater(
+        service.queryRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Item',
+          scope: _scope,
+          sortTerms: const [
+            LocalRecordSortTerm(fieldName: 'title', ascending: true),
+          ],
+          groupBy: 'visibility',
+        ),
+        throwsA(anything),
+      );
+    },
+  );
 }

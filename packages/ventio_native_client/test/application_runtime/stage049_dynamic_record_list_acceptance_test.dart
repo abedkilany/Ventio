@@ -1,12 +1,10 @@
 import 'dart:io';
-import 'dart:ui' show SemanticsFlag, SemanticsAction;
+import 'dart:ui' show Tristate, SemanticsAction;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/doctype_builder_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
@@ -59,8 +57,7 @@ Map<String, dynamic> _itemDocType() => {
       'required': true,
       'maxLength': 16,
       'label': 'Visibility',
-      'labelKey':
-          'extension.com_example_s049_list_acceptance.item.visibility',
+      'labelKey': 'extension.com_example_s049_list_acceptance.item.visibility',
     },
     {
       'name': 'secret',
@@ -93,7 +90,7 @@ void main() {
   late String memberRoleId;
   var storeOpen = false;
 
-  final clock = () => DateTime.utc(2026, 12, 2, 11);
+  DateTime clock() => DateTime.utc(2026, 12, 2, 11);
 
   Future<void> openStore({required bool authenticateOwner}) async {
     store = await LocalExtensionStore.open(
@@ -131,11 +128,7 @@ void main() {
       docTypeName: 'Item',
       operation: 'read',
       effect: 'ALLOW',
-      predicate: {
-        'op': 'eq',
-        'field': 'visibility',
-        'value': 'visible',
-      },
+      predicate: {'op': 'eq', 'field': 'visibility', 'value': 'visible'},
     );
 
     final policyDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
@@ -448,10 +441,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.refresh).first);
       await tester.pumpAndSettle();
       for (final dropdown in [filterDropdown, sortDropdown]) {
-        expect(
-          dropdownFieldLabels(tester, dropdown),
-          contains('Secret'),
-        );
+        expect(dropdownFieldLabels(tester, dropdown), contains('Secret'));
       }
       expect(find.textContaining(_protectedFieldSentinel), findsOneWidget);
 
@@ -518,12 +508,9 @@ void main() {
     final nextData = tester.getSemantics(next);
     expect(previousData.label, isNotEmpty);
     expect(nextData.label, isNotEmpty);
-    expect(
-      tester.widget<IconButton>(previous).tooltip,
-      isNotEmpty,
-    );
-    expect(previousData.hasFlag(SemanticsFlag.isEnabled), isFalse);
-    expect(nextData.hasFlag(SemanticsFlag.isEnabled), isTrue);
+    expect(tester.widget<IconButton>(previous).tooltip, isNotEmpty);
+    expect(previousData.flagsCollection.isEnabled == Tristate.isTrue, isFalse);
+    expect(nextData.flagsCollection.isEnabled == Tristate.isTrue, isTrue);
     expect(nextData.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
 
     final firstPage = await pagePosition(tester);
@@ -532,7 +519,8 @@ void main() {
     expect(secondPage, isNot(firstPage));
     expect(find.text('Allowed item 050'), findsOneWidget);
     expect(
-      tester.getSemantics(previous).hasFlag(SemanticsFlag.isEnabled),
+      tester.getSemantics(previous).flagsCollection.isEnabled ==
+          Tristate.isTrue,
       isTrue,
     );
 
@@ -548,38 +536,43 @@ void main() {
     await tester.pumpAndSettle();
     await revealPageControls(tester);
     expect(
-      tester.getSemantics(next).hasFlag(SemanticsFlag.isEnabled),
+      tester.getSemantics(next).flagsCollection.isEnabled == Tristate.isTrue,
       isFalse,
     );
     expect(
-      tester.getSemantics(previous).hasFlag(SemanticsFlag.isEnabled),
+      tester.getSemantics(previous).flagsCollection.isEnabled ==
+          Tristate.isTrue,
       isTrue,
     );
   });
 
-  testWidgets('S049 detail edit returns changed and reloads the retained page', (
-    tester,
-  ) async {
-    await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
-    await revealPageControls(tester);
-    await tester.tap(find.byKey(const ValueKey('record-list-next-page')));
-    await tester.pumpAndSettle();
-    final pageTwo = await pagePosition(tester);
+  testWidgets(
+    'S049 detail edit returns changed and reloads the retained page',
+    (tester) async {
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      await revealPageControls(tester);
+      await tester.tap(find.byKey(const ValueKey('record-list-next-page')));
+      await tester.pumpAndSettle();
+      final pageTwo = await pagePosition(tester);
 
-    await tester.drag(find.byType(ListView).first, const Offset(0, 10000));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('item-050')));
-    await tester.pumpAndSettle();
-    expect(find.text('Allowed item 050'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.edit_outlined));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'Edited in detail UI');
-    await tester.tap(find.byIcon(Icons.save_outlined));
-    await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView).first, const Offset(0, 10000));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('item-050')));
+      await tester.pumpAndSettle();
+      expect(find.text('Allowed item 050'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.edit_outlined));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextField).first,
+        'Edited in detail UI',
+      );
+      await tester.tap(find.byIcon(Icons.save_outlined));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Allowed item 050'), findsNothing);
-    expect(find.text('Edited in detail UI'), findsOneWidget);
-    expect(await pagePosition(tester), pageTwo);
-  });
+      expect(find.text('Allowed item 050'), findsNothing);
+      expect(find.text('Edited in detail UI'), findsOneWidget);
+      expect(await pagePosition(tester), pageTwo);
+    },
+  );
 }

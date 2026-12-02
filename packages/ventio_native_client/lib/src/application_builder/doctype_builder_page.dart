@@ -120,9 +120,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       final rawActions = ui is Map ? ui['actions'] : null;
       if (rawActions is Map && rawActions['items'] is List) {
         _localActions.addAll(
-          (rawActions['items'] as List)
-              .whereType<Map>()
-              .map((action) => Map<String, dynamic>.from(action)),
+          (rawActions['items'] as List).whereType<Map>().map(
+            (action) => Map<String, dynamic>.from(action),
+          ),
         );
       }
       _pageTitleController.text = ui is Map && ui['pageTitle'] is String
@@ -235,16 +235,18 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             : names,
       );
       if (rawFormSections is List) {
-        _formSections.addAll(rawFormSections.whereType<Map>().map(
-              (section) => <String, dynamic>{
-                'id': section['id'],
-                'label': section['label'],
-                'labelKey': section['labelKey'],
-                'fields': List<String>.of(
-                  (section['fields'] as List? ?? const []).whereType<String>(),
-                ),
-              },
-            ));
+        _formSections.addAll(
+          rawFormSections.whereType<Map>().map(
+            (section) => <String, dynamic>{
+              'id': section['id'],
+              'label': section['label'],
+              'labelKey': section['labelKey'],
+              'fields': List<String>.of(
+                (section['fields'] as List? ?? const []).whereType<String>(),
+              ),
+            },
+          ),
+        );
       }
       if (rawFormFieldConditions is List) {
         _formFieldConditions.addAll(
@@ -280,7 +282,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       }.toList()..sort();
       setState(() {
         _actionTargetDocTypes = List.unmodifiable(names);
-        if (_actionTargetDocType == null || !names.contains(_actionTargetDocType)) {
+        if (_actionTargetDocType == null ||
+            !names.contains(_actionTargetDocType)) {
           _actionTargetDocType = names.firstOrNull;
         }
       });
@@ -688,21 +691,18 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   void _createFormSection() {
     final id = _newSectionIdController.text.trim();
     final label = _newSectionLabelController.text.trim();
-    final labelSlug = id.toLowerCase().replaceAll(
-      RegExp(r'[^a-z0-9]+'),
-      '_',
-    );
+    final labelSlug = id.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_');
     if (!RegExp(r'^[A-Za-z][A-Za-z0-9_-]{0,63}$').hasMatch(id) ||
         label.isEmpty ||
         label.length > 120 ||
-        _formSections.any((section) =>
-            (section['id'] as String).toLowerCase() == id.toLowerCase()) ||
+        _formSections.any(
+          (section) =>
+              (section['id'] as String).toLowerCase() == id.toLowerCase(),
+        ) ||
         (_formSections.isEmpty &&
             _formFields.isNotEmpty &&
             id.toLowerCase() == 'general')) {
-      _message(
-        context.ventioText('native.ui.invalid_section_id_or_label'),
-      );
+      _message(context.ventioText('native.ui.invalid_section_id_or_label'));
       return;
     }
     setState(() {
@@ -738,7 +738,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       }
       _formFields
         ..clear()
-        ..addAll(_formSections.expand((item) => item['fields'] as List<String>));
+        ..addAll(
+          _formSections.expand((item) => item['fields'] as List<String>),
+        );
     });
   }
 
@@ -751,7 +753,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       _formSections.insert(destination, section);
       _formFields
         ..clear()
-        ..addAll(_formSections.expand((item) => item['fields'] as List<String>));
+        ..addAll(
+          _formSections.expand((item) => item['fields'] as List<String>),
+        );
     });
   }
 
@@ -765,22 +769,19 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
           ..clear()
           ..addAll(fields);
       } else {
-        final destination = _formSections[index == _formSections.length
-            ? index - 1
-            : index];
+        final destination =
+            _formSections[index == _formSections.length ? index - 1 : index];
         (destination['fields'] as List<String>).insertAll(0, fields);
         _formFields
           ..clear()
-          ..addAll(_formSections.expand((item) => item['fields'] as List<String>));
+          ..addAll(
+            _formSections.expand((item) => item['fields'] as List<String>),
+          );
       }
     });
   }
 
-  void _moveSectionField(
-    Map<String, dynamic> section,
-    int index,
-    int delta,
-  ) {
+  void _moveSectionField(Map<String, dynamic> section, int index, int delta) {
     final fields = section['fields'] as List<String>;
     final destination = index + delta;
     if (destination < 0 || destination >= fields.length) return;
@@ -789,7 +790,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       fields.insert(destination, field);
       _formFields
         ..clear()
-        ..addAll(_formSections.expand((item) => item['fields'] as List<String>));
+        ..addAll(
+          _formSections.expand((item) => item['fields'] as List<String>),
+        );
     });
   }
 
@@ -801,8 +804,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     if (node['field'] == fieldName) return true;
     return node.entries.any(
       (entry) =>
-          entry.key != 'field' &&
-          _conditionReferences(entry.value, fieldName),
+          entry.key != 'field' && _conditionReferences(entry.value, fieldName),
     );
   }
 
@@ -810,8 +812,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       .where(
         (field) =>
             const {
-              'text', 'long_text', 'integer', 'decimal', 'date', 'datetime',
-              'boolean', 'enum',
+              'text',
+              'long_text',
+              'integer',
+              'decimal',
+              'date',
+              'datetime',
+              'boolean',
+              'enum',
             }.contains(field['type']) &&
             field['calculation'] == null,
       )
@@ -821,9 +829,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       .where((name) => _fields.any((field) => field['name'] == name))
       .toList(growable: false);
 
-  Map<String, dynamic>? get _selectedConditionSource => _fields
-      .where((field) => field['name'] == _conditionSource)
-      .firstOrNull;
+  Map<String, dynamic>? get _selectedConditionSource =>
+      _fields.where((field) => field['name'] == _conditionSource).firstOrNull;
 
   Object? _parseConditionLiteral() {
     final source = _selectedConditionSource;
@@ -833,11 +840,12 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     return switch (type) {
       'integer' => int.tryParse(raw),
       'decimal' => num.tryParse(raw),
-      'boolean' => raw == 'true'
-          ? true
-          : raw == 'false'
-          ? false
-          : null,
+      'boolean' =>
+        raw == 'true'
+            ? true
+            : raw == 'false'
+            ? false
+            : null,
       _ => raw,
     };
   }
@@ -903,9 +911,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Conditional form fields', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'Conditional form fields',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 6),
-            const Text('Control visibility, editing, or requiredness from another field.'),
+            const Text(
+              'Control visibility, editing, or requiredness from another field.',
+            ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String?>(
               key: const ValueKey('s054-condition-target'),
@@ -925,18 +938,28 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
               initialValue: _conditionProperty,
               decoration: const InputDecoration(labelText: 'Behavior'),
               items: const [
-                DropdownMenuItem(value: 'visibleWhen', child: Text('Visible when')),
-                DropdownMenuItem(value: 'enabledWhen', child: Text('Enabled when')),
-                DropdownMenuItem(value: 'requiredWhen', child: Text('Required when')),
+                DropdownMenuItem(
+                  value: 'visibleWhen',
+                  child: Text('Visible when'),
+                ),
+                DropdownMenuItem(
+                  value: 'enabledWhen',
+                  child: Text('Enabled when'),
+                ),
+                DropdownMenuItem(
+                  value: 'requiredWhen',
+                  child: Text('Required when'),
+                ),
               ],
               onChanged: (value) => setState(() => _conditionProperty = value),
             ),
             const SizedBox(height: 8),
             DropdownButtonFormField<String?>(
               key: const ValueKey('s054-condition-source'),
-              initialValue: _conditionSourceFields.any(
-                (field) => field['name'] == _conditionSource,
-              )
+              initialValue:
+                  _conditionSourceFields.any(
+                    (field) => field['name'] == _conditionSource,
+                  )
                   ? _conditionSource
                   : null,
               decoration: const InputDecoration(labelText: 'When this field'),
@@ -960,9 +983,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 DropdownMenuItem(value: 'isNull', child: Text('Is null')),
                 DropdownMenuItem(value: 'notNull', child: Text('Is not null')),
               ],
-              onChanged: (value) => setState(
-                () => _conditionOperator = value ?? 'eq',
-              ),
+              onChanged: (value) =>
+                  setState(() => _conditionOperator = value ?? 'eq'),
             ),
             const SizedBox(height: 8),
             TextFormField(
@@ -970,25 +992,29 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
               controller: _conditionValueController,
               enabled: !nullOperator && source != null,
               decoration: InputDecoration(
-                labelText: 'Comparison value${source == null ? '' : ' (${source['type']})'}',
+                labelText:
+                    'Comparison value${source == null ? '' : ' (${source['type']})'}',
               ),
             ),
             const SizedBox(height: 8),
             FilledButton(
               key: const ValueKey('s054-condition-add'),
-              onPressed: _targetFieldCanAcceptCondition(
-                _conditionTarget,
-                _conditionProperty,
-                source,
-                nullOperator,
-              )
+              onPressed:
+                  _targetFieldCanAcceptCondition(
+                    _conditionTarget,
+                    _conditionProperty,
+                    source,
+                    nullOperator,
+                  )
                   ? _addFormFieldCondition
                   : null,
               child: const Text('Add condition'),
             ),
             for (final condition in _formFieldConditions)
               for (final property in const [
-                'visibleWhen', 'enabledWhen', 'requiredWhen',
+                'visibleWhen',
+                'enabledWhen',
+                'requiredWhen',
               ])
                 if (condition[property] case final Map<dynamic, dynamic> node)
                   ListTile(
@@ -1038,22 +1064,26 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     final type = source['type'];
     return switch (type) {
       'integer' => value is int,
-      'decimal' => value is num &&
-          value.isFinite &&
-          (source['precision'] is! int ||
-              _decimalHasPrecision(value, source['precision'] as int)) &&
-          (source['minValue'] == null || value >= source['minValue']) &&
-          (source['maxValue'] == null || value <= source['maxValue']),
+      'decimal' =>
+        value is num &&
+            value.isFinite &&
+            (source['precision'] is! int ||
+                _decimalHasPrecision(value, source['precision'] as int)) &&
+            (source['minValue'] == null || value >= source['minValue']) &&
+            (source['maxValue'] == null || value <= source['maxValue']),
       'boolean' => value is bool,
-      'enum' => value is String &&
-          (source['enumValues'] as List? ?? const []).contains(value),
-      'date' => value is String &&
-          RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value) &&
-          DateTime.tryParse(value) != null &&
-          DateTime.tryParse(value)!.toIso8601String().startsWith(value),
-      'datetime' => value is String &&
-          RegExp(r'(Z|[+-]\d\d:\d\d)$').hasMatch(value) &&
-          DateTime.tryParse(value) != null,
+      'enum' =>
+        value is String &&
+            (source['enumValues'] as List? ?? const []).contains(value),
+      'date' =>
+        value is String &&
+            RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value) &&
+            DateTime.tryParse(value) != null &&
+            DateTime.tryParse(value)!.toIso8601String().startsWith(value),
+      'datetime' =>
+        value is String &&
+            RegExp(r'(Z|[+-]\d\d:\d\d)$').hasMatch(value) &&
+            DateTime.tryParse(value) != null,
       _ => value is String,
     };
   }
@@ -1103,11 +1133,17 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         !isAsciiLabel ||
         labelToken.length > 246 ||
         !_availableActionTargets.contains(target) ||
-        (const {'openRecord', 'editRecord', 'deleteRecord'}.contains(_actionKind) &&
+        (const {
+              'openRecord',
+              'editRecord',
+              'deleteRecord',
+            }.contains(_actionKind) &&
             target != _nameController.text.trim()) ||
         !_allowedLocalActionKinds.contains(_actionKind) ||
         _localActions.length >= LocalUiActionDefinition.maxActions) {
-      _message('Enter a valid action ID, English label, placement, kind, and same-app target.');
+      _message(
+        'Enter a valid action ID, English label, placement, kind, and same-app target.',
+      );
       return;
     }
     final typeSlug = _nameController.text.trim().toLowerCase();
@@ -1180,15 +1216,23 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             TextFormField(
               key: const ValueKey('s055-action-label'),
               controller: _actionLabelController,
-              decoration: const InputDecoration(labelText: 'English button label'),
+              decoration: const InputDecoration(
+                labelText: 'English button label',
+              ),
             ),
             DropdownButtonFormField<String>(
               key: const ValueKey('s055-action-placement'),
               initialValue: _actionPlacement,
               items: const [
-                DropdownMenuItem(value: 'listToolbar', child: Text('List toolbar')),
+                DropdownMenuItem(
+                  value: 'listToolbar',
+                  child: Text('List toolbar'),
+                ),
                 DropdownMenuItem(value: 'listRow', child: Text('List row')),
-                DropdownMenuItem(value: 'recordDetails', child: Text('Record details')),
+                DropdownMenuItem(
+                  value: 'recordDetails',
+                  child: Text('Record details'),
+                ),
               ],
               onChanged: (value) => setState(() {
                 _actionPlacement = value ?? 'listToolbar';
@@ -1206,11 +1250,13 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 for (final kind in _allowedLocalActionKinds)
                   DropdownMenuItem(value: kind, child: Text(kind)),
               ],
-              onChanged: (value) => setState(() => _actionKind = value ?? _actionKind),
+              onChanged: (value) =>
+                  setState(() => _actionKind = value ?? _actionKind),
             ),
             DropdownButtonFormField<String>(
               key: const ValueKey('s055-action-target-doctype'),
-              initialValue: _availableActionTargets.contains(_actionTargetDocType)
+              initialValue:
+                  _availableActionTargets.contains(_actionTargetDocType)
                   ? _actionTargetDocType
                   : _availableActionTargets.firstOrNull,
               items: [
@@ -1225,9 +1271,13 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
           const SizedBox(height: 8),
           OutlinedButton.icon(
             key: const ValueKey('s055-action-add'),
-            onPressed: _actionEditorVisible ? _addLocalAction : _toggleLocalActionEditor,
+            onPressed: _actionEditorVisible
+                ? _addLocalAction
+                : _toggleLocalActionEditor,
             icon: const Icon(Icons.add),
-            label: Text(_actionEditorVisible ? 'Add action' : 'Configure action'),
+            label: Text(
+              _actionEditorVisible ? 'Add action' : 'Configure action',
+            ),
           ),
         ],
       ),
@@ -1307,7 +1357,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 IconButton(
                   key: ValueKey('s051-section-move-down:${section['id']}'),
                   tooltip: context.ventioText('native.ui.move_section_down'),
-                  onPressed: _formSections.indexOf(section) == _formSections.length - 1
+                  onPressed:
+                      _formSections.indexOf(section) == _formSections.length - 1
                       ? null
                       : () => _moveFormSection(section, 1),
                   icon: const Icon(Icons.arrow_downward),
@@ -1345,7 +1396,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                                 ),
                                 onPressed: index == 0
                                     ? null
-                                    : () => _moveSectionField(section, index, -1),
+                                    : () =>
+                                          _moveSectionField(section, index, -1),
                                 icon: const Icon(Icons.arrow_upward),
                               ),
                               IconButton(
@@ -1358,7 +1410,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                                 ),
                                 onPressed: index == names.length - 1
                                     ? null
-                                    : () => _moveSectionField(section, index, 1),
+                                    : () =>
+                                          _moveSectionField(section, index, 1),
                                 icon: const Icon(Icons.arrow_downward),
                               ),
                             ],
@@ -1554,13 +1607,12 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         .where((condition) => serializedFormFields.contains(condition['field']))
         .toList(growable: false);
     if (serializedFormFields.isEmpty) {
-      _message(
-        context.ventioText('native.ui.choose_at_least_one_form_field'),
-      );
+      _message(context.ventioText('native.ui.choose_at_least_one_form_field'));
       return;
     }
-    if (_formSections.any((section) =>
-        (section['fields'] as List<String>).isEmpty)) {
+    if (_formSections.any(
+      (section) => (section['fields'] as List<String>).isEmpty,
+    )) {
       _message(
         context.ventioText('native.ui.every_form_section_needs_a_field'),
       );
@@ -1580,8 +1632,13 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       return;
     }
     if (_localActions.any(
-      (action) => !_availableActionTargets.contains(action['targetDocType']) ||
-          (const {'openRecord', 'editRecord', 'deleteRecord'}.contains(action['kind']) &&
+      (action) =>
+          !_availableActionTargets.contains(action['targetDocType']) ||
+          (const {
+                'openRecord',
+                'editRecord',
+                'deleteRecord',
+              }.contains(action['kind']) &&
               action['targetDocType'] != _nameController.text.trim()),
     )) {
       _message('A local action target is no longer available in this app.');
@@ -1734,12 +1791,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
           },
         if (_formSections.isNotEmpty)
           'formSections': _formSections
-              .map((section) => <String, dynamic>{
-                    'id': section['id'],
-                    'label': section['label'],
-                    'labelKey': section['labelKey'],
-                    'fields': List<String>.of(section['fields'] as List<String>),
-                  })
+              .map(
+                (section) => <String, dynamic>{
+                  'id': section['id'],
+                  'label': section['label'],
+                  'labelKey': section['labelKey'],
+                  'fields': List<String>.of(section['fields'] as List<String>),
+                },
+              )
               .toList(growable: false),
         if (serializedFormFieldConditions.isNotEmpty)
           'formFieldConditions': serializedFormFieldConditions
@@ -2428,7 +2487,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 _formFieldConditionEditor(),
                 if (_formSections.isEmpty)
                   _layoutCard(
-                    title: context.ventioText('native.ui.generated_form_fields'),
+                    title: context.ventioText(
+                      'native.ui.generated_form_fields',
+                    ),
                     description: context.ventioText(
                       'native.ui.choose_and_order_fields_shown_on_create_and_edit_forms_required_fields_s',
                     ),
@@ -4821,11 +4882,10 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         await _rememberHostRecordReadDenial(error, generation: generation);
       }
       if (localList) {
-        final localReadableFields = await _applications
-            .listReadableLocalFields(
-              moduleId: widget.moduleId,
-              docTypeName: _definition.name,
-            );
+        final localReadableFields = await _applications.listReadableLocalFields(
+          moduleId: widget.moduleId,
+          docTypeName: _definition.name,
+        );
         if (!mounted || generation != _loadGeneration) return;
         final authorizationRevision = _localAuthorizationRevisionFor(
           localReadableFields,
@@ -4893,7 +4953,8 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
       setState(() {
         _localPageIndex = requestedPage;
         _localHasNextPage =
-            localList && !_hostAccessDenied &&
+            localList &&
+            !_hostAccessDenied &&
             records.length > _localRecordPageSize;
         _records = _hostAccessDenied
             ? const []
@@ -5200,9 +5261,8 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
       : _hostReadableFields?.contains(field.name) ??
             field.readPermission == null;
 
-  List<FieldDefinition> get _readableFields => _definition.fields
-      .where(_canReadField)
-      .toList(growable: false);
+  List<FieldDefinition> get _readableFields =>
+      _definition.fields.where(_canReadField).toList(growable: false);
 
   bool _canCreateField(FieldDefinition field) =>
       _hostCreatableFields?.contains(field.name) ??

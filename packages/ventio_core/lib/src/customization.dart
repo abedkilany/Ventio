@@ -278,14 +278,18 @@ class MetadataCustomization {
         requireList(ui, 'formFields'),
         'ui.formFields',
       ).toSet();
-      final sections = rawSections.whereType<Map>().map((raw) {
-        final section = Map<String, dynamic>.from(raw);
-        section['fields'] = (section['fields'] as List)
-            .whereType<String>()
-            .where(requested.contains)
-            .toList();
-        return section;
-      }).where((section) => (section['fields'] as List).isNotEmpty).toList();
+      final sections = rawSections
+          .whereType<Map>()
+          .map((raw) {
+            final section = Map<String, dynamic>.from(raw);
+            section['fields'] = (section['fields'] as List)
+                .whereType<String>()
+                .where(requested.contains)
+                .toList();
+            return section;
+          })
+          .where((section) => (section['fields'] as List).isNotEmpty)
+          .toList();
       final assigned = sections
           .expand((section) => (section['fields'] as List).cast<String>())
           .toSet();
@@ -298,7 +302,9 @@ class MetadataCustomization {
       }
       if (missing.isNotEmpty) {
         (sections.last['fields'] as List).addAll(
-          (ui['formFields'] as List).whereType<String>().where(missing.contains),
+          (ui['formFields'] as List)
+              .whereType<String>()
+              .where(missing.contains),
         );
       }
       ui['formSections'] = sections;

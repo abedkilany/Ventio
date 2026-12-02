@@ -42,9 +42,8 @@ Map<String, dynamic> _withQualifiedReference({
   final ui = _docType(bundle)['ui'] as Map<String, dynamic>;
   (ui['formFields'] as List).add('linked_record');
   (ui['detailFields'] as List).add('linked_record');
-  (bundle['englishCatalog'] as Map<String, dynamic>)[
-    '$w2Label.linked_record'
-  ] = 'Linked record';
+  (bundle['englishCatalog'] as Map<String, dynamic>)['$w2Label.linked_record'] =
+      'Linked record';
   return bundle;
 }
 
@@ -53,7 +52,8 @@ Map<String, dynamic> _fieldJson({
   required String type,
   String? referenceModuleId,
   String? referenceTo,
-}) => {
+}) =>
+    {
       'name': name,
       'type': type,
       'required': false,
@@ -96,10 +96,10 @@ Future<void> main() async {
         'Omitted sharedOperations did not preserve legacy metadata',
       );
       final reference = bundle.docTypes.single
-          .referencesIn({'linked_record': 'opaque-record-id'})
-          .single;
+          .referencesIn({'linked_record': 'opaque-record-id'}).single;
       w2Expect(reference.targetModuleId == null, 'Legacy target changed');
-      w2Equal(reference.recordId, 'opaque-record-id', 'Record ID was rewritten');
+      w2Equal(
+          reference.recordId, 'opaque-record-id', 'Record ID was rewritten');
       w2Equal(
         ExtensionBundle.fromJson(bundleJson).toJson()['docTypes'],
         bundleJson['docTypes'],
@@ -120,11 +120,13 @@ Future<void> main() async {
       );
       w2Equal(field.referenceModuleId, _targetModule, 'Target module was lost');
       final reference = bundle.docTypes.single
-          .referencesIn({'linked_record': 'opaque-record-id'})
-          .single;
-      w2Equal(reference.targetModuleId, _targetModule, 'Target identity was lost');
-      w2Equal(reference.targetDocType, 'TargetRecord', 'Target DocType changed');
-      w2Equal(reference.recordId, 'opaque-record-id', 'Record ID was rewritten');
+          .referencesIn({'linked_record': 'opaque-record-id'}).single;
+      w2Equal(
+          reference.targetModuleId, _targetModule, 'Target identity was lost');
+      w2Equal(
+          reference.targetDocType, 'TargetRecord', 'Target DocType changed');
+      w2Equal(
+          reference.recordId, 'opaque-record-id', 'Record ID was rewritten');
       w2Equal(
         ExtensionBundle.fromJson(bundleJson).toJson()['docTypes'],
         bundleJson['docTypes'],
@@ -254,8 +256,12 @@ Future<void> main() async {
         'Update field allowlist changed',
       );
       w2Equal(
-        ExtensionBundle.fromJson(bundle.toJson()).docTypes.single.sharedOperations
-            .map((item) => item.id).toList(),
+        ExtensionBundle.fromJson(bundle.toJson())
+            .docTypes
+            .single
+            .sharedOperations
+            .map((item) => item.id)
+            .toList(),
         ['asset.lookup', 'asset.update'],
         'Shared operations did not survive package round-trip',
       );
@@ -316,7 +322,8 @@ Future<void> main() async {
           },
         ],
       ]) {
-        w2Contract(() => ExtensionBundle.fromJson(_withSharedOperations(malformed)));
+        w2Contract(
+            () => ExtensionBundle.fromJson(_withSharedOperations(malformed)));
       }
       w2Contract(() => ExtensionBundle.fromJson(_withSharedOperations([
             {
@@ -360,9 +367,9 @@ Future<void> main() async {
           type: 'reference',
           referenceTo: 'Asset',
         ));
-        (bundle['englishCatalog'] as Map<String, dynamic>)[
-          '$w2Label.linked_record'
-        ] = 'Linked record';
+        (bundle['englishCatalog']
+                as Map<String, dynamic>)['$w2Label.linked_record'] =
+            'Linked record';
       });
       w2Contract(() => ExtensionBundle.fromJson(referenceField));
 
@@ -380,14 +387,13 @@ Future<void> main() async {
           ..['precision'] = 2
           ..['readOnly'] = false;
         (_docType(bundle)['fields'] as List).addAll([amount, field]);
-        (bundle['englishCatalog'] as Map<String, dynamic>)[
-          '$w2Label.computed_amount'
-        ] = 'Computed amount';
-        (bundle['englishCatalog'] as Map<String, dynamic>)[
-          '$w2Label.amount'
-        ] = 'Amount';
-        final operation = (_docType(bundle)['sharedOperations'] as List)
-            .single as Map<String, dynamic>;
+        (bundle['englishCatalog']
+                as Map<String, dynamic>)['$w2Label.computed_amount'] =
+            'Computed amount';
+        (bundle['englishCatalog'] as Map<String, dynamic>)['$w2Label.amount'] =
+            'Amount';
+        final operation = (_docType(bundle)['sharedOperations'] as List).single
+            as Map<String, dynamic>;
         operation['fields'] = ['computed_amount'];
         field['calculation'] = {
           'type': 'multiply',

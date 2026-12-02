@@ -142,9 +142,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     super.dispose();
   }
 
-  FieldDefinition _field(String name) => widget.definition.fields.firstWhere(
-    (field) => field.name == name,
-  );
+  FieldDefinition _field(String name) =>
+      widget.definition.fields.firstWhere((field) => field.name == name);
 
   Future<void> _loadActionLabels() async {
     if (widget.definition.actions.isEmpty) return;
@@ -202,7 +201,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               return;
             case 'openRecord':
               final targetRecord = invocation.record;
-              if (targetRecord == null) throw LocalUiActionDispatcher.unavailable;
+              if (targetRecord == null) {
+                throw LocalUiActionDispatcher.unavailable;
+              }
               await Navigator.of(context).push<void>(
                 MaterialPageRoute<void>(
                   builder: (context) => DynamicRecordDetailsPage(
@@ -219,7 +220,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               return;
             case 'editRecord':
               final targetRecord = invocation.record;
-              if (targetRecord == null) throw LocalUiActionDispatcher.unavailable;
+              if (targetRecord == null) {
+                throw LocalUiActionDispatcher.unavailable;
+              }
               final changed = await Navigator.of(context).push<bool>(
                 MaterialPageRoute<bool>(
                   builder: (context) => DynamicRecordFormPage(
@@ -270,7 +273,11 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
               } on AttachmentCleanupPendingException {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: VentioText('native.ui.local_the_record_was_deleted')),
+                    const SnackBar(
+                      content: VentioText(
+                        'native.ui.local_the_record_was_deleted',
+                      ),
+                    ),
                   );
                 }
               }
@@ -297,10 +304,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         nextDirections.removeAt(index);
       }
     } else {
-      if (nextFields
-          .asMap()
-          .entries
-          .any((entry) => entry.key != index && entry.value == fieldName)) {
+      if (nextFields.asMap().entries.any(
+        (entry) => entry.key != index && entry.value == fieldName,
+      )) {
         return;
       }
       if (index < nextFields.length) {
@@ -321,10 +327,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   void _addSortField() {
     if (_sortFieldSelections.length >= 3) return;
     setState(() {
-      _sortFieldSelections = List.unmodifiable([
-        ..._sortFieldSelections,
-        null,
-      ]);
+      _sortFieldSelections = List.unmodifiable([..._sortFieldSelections, null]);
       _sortAscending = List.unmodifiable([..._sortAscending, true]);
     });
   }
@@ -488,8 +491,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       if (!mounted || generation != _generation) return;
       final hasMore = loaded.length > _gridPageSize;
       final visible = loaded.take(_gridPageSize).toList(growable: false);
-      final canLookAhead = (_pageIndex + 1) * _gridPageSize <
-          _gridMaximumRecords;
+      final canLookAhead =
+          (_pageIndex + 1) * _gridPageSize < _gridMaximumRecords;
       setState(() {
         _readableFields = readable;
         _writableFields = writable.intersection(readable);
@@ -551,8 +554,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       return;
     }
     if (cells.any(
-      (cell) =>
-          cell.$1 == _selectedRecordId && cell.$2 == _selectedField,
+      (cell) => cell.$1 == _selectedRecordId && cell.$2 == _selectedField,
     )) {
       _focusSelected();
       return;
@@ -583,8 +585,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     _focusNodes.clear();
   }
 
-  String _cellKey(String recordId, String fieldName) =>
-      '$recordId:$fieldName';
+  String _cellKey(String recordId, String fieldName) => '$recordId:$fieldName';
 
   FocusNode _focusNode(String recordId, String fieldName) =>
       _focusNodes.putIfAbsent(
@@ -614,8 +615,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     final cells = _editableCells;
     if (cells.isEmpty) return;
     final index = cells.indexWhere(
-      (cell) =>
-          cell.$1 == _selectedRecordId && cell.$2 == _selectedField,
+      (cell) => cell.$1 == _selectedRecordId && cell.$2 == _selectedField,
     );
     final next = backwards
         ? (index <= 0 ? cells.length - 1 : index - 1)
@@ -647,12 +647,12 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         key == LogicalKeyboardKey.arrowUp) {
       final cells = _editableCells;
       final rowIndex = _records.indexWhere((row) => row.recordId == recordId);
-      final targetRow = rowIndex + (key == LogicalKeyboardKey.arrowDown ? 1 : -1);
+      final targetRow =
+          rowIndex + (key == LogicalKeyboardKey.arrowDown ? 1 : -1);
       if (targetRow >= 0 && targetRow < _records.length) {
         final match = cells.where(
           (cell) =>
-              cell.$1 == _records[targetRow].recordId &&
-              cell.$2 == fieldName,
+              cell.$1 == _records[targetRow].recordId && cell.$2 == fieldName,
         );
         if (match.isNotEmpty) _select(match.first.$1, match.first.$2);
       }
@@ -665,8 +665,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
         (cell) => cell.$1 == recordId && cell.$2 == fieldName,
       );
       if (index >= 0 && cells.isNotEmpty) {
-        final next = index +
-            (key == LogicalKeyboardKey.arrowRight ? 1 : -1);
+        final next = index + (key == LogicalKeyboardKey.arrowRight ? 1 : -1);
         if (next >= 0 && next < cells.length) {
           _select(cells[next].$1, cells[next].$2);
         }
@@ -677,7 +676,9 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   }
 
   void _beginEdit(String recordId, String fieldName) {
-    final record = _records.where((row) => row.recordId == recordId).firstOrNull;
+    final record = _records
+        .where((row) => row.recordId == recordId)
+        .firstOrNull;
     if (record == null || !_writableFields.contains(fieldName)) return;
     final value = record.values[fieldName];
     setState(() {
@@ -709,11 +710,12 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     return switch (field.type) {
       'integer' => int.tryParse(value),
       'decimal' => num.tryParse(value),
-      'boolean' => value == 'true'
-          ? true
-          : value == 'false'
-          ? false
-          : null,
+      'boolean' =>
+        value == 'true'
+            ? true
+            : value == 'false'
+            ? false
+            : null,
       _ => raw,
     };
   }
@@ -722,10 +724,15 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     final recordId = _editingRecordId;
     final fieldName = _editingField;
     final controller = _editController;
-    if (recordId == null || fieldName == null || controller == null || _saving) {
+    if (recordId == null ||
+        fieldName == null ||
+        controller == null ||
+        _saving) {
       return;
     }
-    final record = _records.where((row) => row.recordId == recordId).firstOrNull;
+    final record = _records
+        .where((row) => row.recordId == recordId)
+        .firstOrNull;
     if (record == null || !_readableFields.contains(fieldName)) {
       _cancelEdit();
       return;
@@ -808,10 +815,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       final old = current[index];
       current[index] = LocalGridColumnPreference(
         fieldName: name,
-        widthLogicalPixels: (old.widthLogicalPixels +
-                (action == 'wider' ? 20 : -20))
-            .clamp(80, 600)
-            .toInt(),
+        widthLogicalPixels:
+            (old.widthLogicalPixels + (action == 'wider' ? 20 : -20))
+                .clamp(80, 600)
+                .toInt(),
       );
     }
     await _saveColumnOrder(current);
@@ -857,10 +864,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   Widget _cell(LocalExtensionRecord record, LocalGridColumnPreference column) {
     final fieldName = column.fieldName;
     final field = _field(fieldName);
-    final isEditing = _editingRecordId == record.recordId &&
-        _editingField == fieldName;
-    final selected = _selectedRecordId == record.recordId &&
-        _selectedField == fieldName;
+    final isEditing =
+        _editingRecordId == record.recordId && _editingField == fieldName;
+    final selected =
+        _selectedRecordId == record.recordId && _selectedField == fieldName;
     final writable = _writableFields.contains(fieldName);
     final key = ValueKey<String>(
       's050-grid-cell:${record.recordId}:$fieldName',
@@ -908,8 +915,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                       controller: _editController,
                       autofocus: true,
                       enabled: !_saving,
-                      keyboardType: field.type == 'integer' ||
-                              field.type == 'decimal'
+                      keyboardType:
+                          field.type == 'integer' || field.type == 'decimal'
                           ? const TextInputType.numberWithOptions(decimal: true)
                           : TextInputType.text,
                       textInputAction: TextInputAction.done,
@@ -1040,12 +1047,14 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                   runSpacing: 8,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    for (var index = 0;
-                        index <
-                            (_sortFieldSelections.isEmpty
-                                ? 1
-                                : _sortFieldSelections.length);
-                        index++) ...[
+                    for (
+                      var index = 0;
+                      index <
+                          (_sortFieldSelections.isEmpty
+                              ? 1
+                              : _sortFieldSelections.length);
+                      index++
+                    ) ...[
                       DropdownButton<String?>(
                         key: ValueKey('s053-sort-field:$index'),
                         value: index < _sortFieldSelections.length
@@ -1153,120 +1162,165 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                         thumbVisibility: true,
                         child: SingleChildScrollView(
                           child: SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(minWidth: 640),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        const SizedBox(width: 128),
-                                        for (final column in columns)
-                                          SizedBox(
-                                            width: column.widthLogicalPixels.toDouble(),
-                                            child: Row(
-                                              children: [
-                                                Expanded(
-                                                  child: InkWell(
-                                                    onTap: () =>
-                                                        _toggleHeaderSort(
-                                                          column.fieldName,
-                                                        ),
-                                                    child: Padding(
-                                                      padding: const EdgeInsets.all(8),
-                                                      child: Row(
-                                                        children: [
-                                                          Expanded(
-                                                            child: Text(
-                                                              column.fieldName,
-                                                              overflow: TextOverflow.ellipsis,
-                                                            ),
-                                                          ),
-                                                          if (_sortFieldSelections.contains(
-                                                            column.fieldName,
-                                                          ))
-                                                            Text(
-                                                              '${_sortFieldSelections.indexOf(column.fieldName) + 1}${_sortAscending[_sortFieldSelections.indexOf(column.fieldName)] ? '↑' : '↓'}',
-                                                            ),
-                                                        ],
+                            scrollDirection: Axis.horizontal,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minWidth: 640),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      const SizedBox(width: 128),
+                                      for (final column in columns)
+                                        SizedBox(
+                                          width: column.widthLogicalPixels
+                                              .toDouble(),
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                child: InkWell(
+                                                  onTap: () =>
+                                                      _toggleHeaderSort(
+                                                        column.fieldName,
                                                       ),
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.all(8),
+                                                    child: Row(
+                                                      children: [
+                                                        Expanded(
+                                                          child: Text(
+                                                            column.fieldName,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                          ),
+                                                        ),
+                                                        if (_sortFieldSelections
+                                                            .contains(
+                                                              column.fieldName,
+                                                            ))
+                                                          Text(
+                                                            '${_sortFieldSelections.indexOf(column.fieldName) + 1}${_sortAscending[_sortFieldSelections.indexOf(column.fieldName)] ? '↑' : '↓'}',
+                                                          ),
+                                                      ],
                                                     ),
                                                   ),
                                                 ),
+                                              ),
+                                              PopupMenuButton<String>(
+                                                tooltip: 'Column options',
+                                                onSelected: (action) =>
+                                                    _adjustColumn(
+                                                      column.fieldName,
+                                                      action,
+                                                    ),
+                                                itemBuilder: (context) =>
+                                                    const [
+                                                      PopupMenuItem(
+                                                        value: 'left',
+                                                        child: Text(
+                                                          'Move left',
+                                                        ),
+                                                      ),
+                                                      PopupMenuItem(
+                                                        value: 'right',
+                                                        child: Text(
+                                                          'Move right',
+                                                        ),
+                                                      ),
+                                                      PopupMenuItem(
+                                                        value: 'wider',
+                                                        child: Text('Widen'),
+                                                      ),
+                                                      PopupMenuItem(
+                                                        value: 'narrower',
+                                                        child: Text('Narrow'),
+                                                      ),
+                                                    ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  for (final record in _records)
+                                    Row(
+                                      children: [
+                                        SizedBox(
+                                          width: 128,
+                                          child: Row(
+                                            children: [
+                                              IconButton(
+                                                key: ValueKey<String>(
+                                                  's050-grid-open-record:${record.recordId}',
+                                                ),
+                                                tooltip: 'Open record',
+                                                onPressed: () =>
+                                                    _openRecord(record),
+                                                icon: const Icon(
+                                                  Icons.open_in_new,
+                                                ),
+                                              ),
+                                              if (widget.definition.actions.any(
+                                                (item) =>
+                                                    item.placement == 'listRow',
+                                              ))
                                                 PopupMenuButton<String>(
-                                                  tooltip: 'Column options',
-                                                  onSelected: (action) =>
-                                                      _adjustColumn(column.fieldName, action),
-                                                  itemBuilder: (context) => const [
-                                                    PopupMenuItem(value: 'left', child: Text('Move left')),
-                                                    PopupMenuItem(value: 'right', child: Text('Move right')),
-                                                    PopupMenuItem(value: 'wider', child: Text('Widen')),
-                                                    PopupMenuItem(value: 'narrower', child: Text('Narrow')),
+                                                  key: ValueKey(
+                                                    's055-action-menu:${record.recordId}',
+                                                  ),
+                                                  tooltip: 'Record actions',
+                                                  onSelected: (id) {
+                                                    final action = widget
+                                                        .definition
+                                                        .actions
+                                                        .where(
+                                                          (item) =>
+                                                              item.id == id,
+                                                        )
+                                                        .firstOrNull;
+                                                    if (action != null) {
+                                                      _invokeLocalAction(
+                                                        action,
+                                                        'listRow',
+                                                        record: record,
+                                                      );
+                                                    }
+                                                  },
+                                                  itemBuilder: (context) => [
+                                                    for (final action
+                                                        in widget.definition.actions.where(
+                                                          (item) =>
+                                                              item.placement ==
+                                                                  'listRow' &&
+                                                              _actionLabels
+                                                                  .containsKey(
+                                                                    item.labelKey,
+                                                                  ),
+                                                        ))
+                                                      PopupMenuItem<String>(
+                                                        value: action.id,
+                                                        child: Text(
+                                                          _actionLabels[action
+                                                              .labelKey]!,
+                                                        ),
+                                                      ),
                                                   ],
                                                 ),
-                                              ],
-                                            ),
+                                            ],
                                           ),
+                                        ),
+                                        for (final column in columns)
+                                          _cell(record, column),
                                       ],
                                     ),
-                                    for (final record in _records)
-                                      Row(
-                                    children: [
-                                      SizedBox(
-                                        width: 128,
-                                        child: Row(
-                                          children: [
-                                            IconButton(
-                                              key: ValueKey<String>(
-                                                's050-grid-open-record:${record.recordId}',
-                                              ),
-                                              tooltip: 'Open record',
-                                              onPressed: () => _openRecord(record),
-                                              icon: const Icon(Icons.open_in_new),
-                                            ),
-                                            if (widget.definition.actions.any(
-                                              (item) => item.placement == 'listRow',
-                                            ))
-                                              PopupMenuButton<String>(
-                                                key: ValueKey('s055-action-menu:${record.recordId}'),
-                                                tooltip: 'Record actions',
-                                                onSelected: (id) {
-                                                  final action = widget.definition.actions
-                                                      .where((item) => item.id == id)
-                                                      .firstOrNull;
-                                                  if (action != null) {
-                                                    _invokeLocalAction(
-                                                      action,
-                                                      'listRow',
-                                                      record: record,
-                                                    );
-                                                  }
-                                                },
-                                                itemBuilder: (context) => [
-                                                  for (final action in widget.definition.actions.where(
-                                                    (item) => item.placement == 'listRow' &&
-                                                        _actionLabels.containsKey(item.labelKey),
-                                                  ))
-                                                    PopupMenuItem<String>(
-                                                      value: action.id,
-                                                      child: Text(_actionLabels[action.labelKey]!),
-                                                    ),
-                                                ],
-                                              ),
-                                          ],
-                                        ),
-                                      ),
-                                      for (final column in columns)
-                                        _cell(record, column),
-                                    ],
-                                      ),
-                                  ],
-                                ),
+                                ],
                               ),
                             ),
                           ),
                         ),
+                      ),
               ),
               if (_limitReached)
                 const Padding(

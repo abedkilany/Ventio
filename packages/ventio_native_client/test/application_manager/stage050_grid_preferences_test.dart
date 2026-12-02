@@ -95,12 +95,7 @@ Map<String, dynamic> _docType({bool includeQuantity = true}) => {
   ],
   'ui': {
     'listColumns': ['name'],
-    'formFields': [
-      'name',
-      if (includeQuantity) 'quantity',
-      'secret',
-      'lines',
-    ],
+    'formFields': ['name', if (includeQuantity) 'quantity', 'secret', 'lines'],
     'detailFields': ['name'],
   },
 };
@@ -241,8 +236,11 @@ void main() {
   }
 
   setUp(() async {
-    temporary = await Directory.systemTemp.createTemp('ventio_s050_grid_prefs_');
-    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    temporary = await Directory.systemTemp.createTemp(
+      'ventio_s050_grid_prefs_',
+    );
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     await openStore(authenticateOwner: false);
     await store.createLocalWorkspace(
       workspaceName: 'S050 grid preferences workspace',
@@ -271,181 +269,170 @@ void main() {
       (column.fieldName, column.widthLogicalPixels),
   ];
 
-  test('S050 preferences clamp widths, retain order, and isolate local users', () async {
-    final ownerPreferences = LocalGridPreferencesService(store);
-    final ownerSaved = await ownerPreferences.save(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      orderedFieldNames: const ['secret', 'name', 'secret', 'quantity'],
-      widthsByFieldName: const {
-        'secret': 20,
-        'name': 245,
-        'quantity': 900,
-      },
-    );
-    expect(columns(ownerSaved), [
-      ('secret', 80),
-      ('name', 245),
-      ('quantity', 600),
-    ]);
-    final ownerChildSaved = await ownerPreferences.save(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      childTableFieldName: 'lines',
-      orderedFieldNames: const ['lineQuantity', 'sku'],
-      widthsByFieldName: const {'lineQuantity': 300, 'sku': 220},
-    );
-    expect(columns(ownerChildSaved), [
-      ('lineQuantity', 300),
-      ('sku', 220),
-    ]);
+  test(
+    'S050 preferences clamp widths, retain order, and isolate local users',
+    () async {
+      final ownerPreferences = LocalGridPreferencesService(store);
+      final ownerSaved = await ownerPreferences.save(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        orderedFieldNames: const ['secret', 'name', 'secret', 'quantity'],
+        widthsByFieldName: const {'secret': 20, 'name': 245, 'quantity': 900},
+      );
+      expect(columns(ownerSaved), [
+        ('secret', 80),
+        ('name', 245),
+        ('quantity', 600),
+      ]);
+      final ownerChildSaved = await ownerPreferences.save(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        childTableFieldName: 'lines',
+        orderedFieldNames: const ['lineQuantity', 'sku'],
+        widthsByFieldName: const {'lineQuantity': 300, 'sku': 220},
+      );
+      expect(columns(ownerChildSaved), [('lineQuantity', 300), ('sku', 220)]);
 
-    await store.internalAuthenticateLocalUser(
-      username: _memberUsername,
-      password: _memberPassword,
-    );
-    final memberPreferences = LocalGridPreferencesService(store);
-    final memberSaved = await memberPreferences.save(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      orderedFieldNames: const ['quantity', 'secret', 'name'],
-      widthsByFieldName: const {
-        'quantity': 190,
-        'secret': 320,
-        'name': 260,
-      },
-    );
-    expect(columns(memberSaved), [
-      ('quantity', 190),
-      ('name', 260),
-    ]);
+      await store.internalAuthenticateLocalUser(
+        username: _memberUsername,
+        password: _memberPassword,
+      );
+      final memberPreferences = LocalGridPreferencesService(store);
+      final memberSaved = await memberPreferences.save(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        orderedFieldNames: const ['quantity', 'secret', 'name'],
+        widthsByFieldName: const {'quantity': 190, 'secret': 320, 'name': 260},
+      );
+      expect(columns(memberSaved), [('quantity', 190), ('name', 260)]);
 
-    store.signOutLocalOwner();
-    await store.close();
-    await openStore(authenticateOwner: false);
-    await store.internalAuthenticateLocalUser(
-      username: _memberUsername,
-      password: _memberPassword,
-    );
-    expect(
-      columns(
-        await LocalGridPreferencesService(store).read(
-          moduleId: _moduleId,
-          docTypeName: 'Asset',
+      store.signOutLocalOwner();
+      await store.close();
+      await openStore(authenticateOwner: false);
+      await store.internalAuthenticateLocalUser(
+        username: _memberUsername,
+        password: _memberPassword,
+      );
+      expect(
+        columns(
+          await LocalGridPreferencesService(
+            store,
+          ).read(moduleId: _moduleId, docTypeName: 'Asset'),
         ),
-      ),
-      [('quantity', 190), ('name', 260)],
-      reason: 'member display order survives SQLite close/reopen',
-    );
+        [('quantity', 190), ('name', 260)],
+        reason: 'member display order survives SQLite close/reopen',
+      );
 
-    store.signOutLocalOwner();
-    await store.close();
-    await openStore();
-    expect(
-      columns(
-        await LocalGridPreferencesService(store).read(
-          moduleId: _moduleId,
-          docTypeName: 'Asset',
+      store.signOutLocalOwner();
+      await store.close();
+      await openStore();
+      expect(
+        columns(
+          await LocalGridPreferencesService(
+            store,
+          ).read(moduleId: _moduleId, docTypeName: 'Asset'),
         ),
-      ),
-      [('secret', 80), ('name', 245), ('quantity', 600)],
-      reason: 'preferences are keyed by the store-verified local user',
-    );
-    expect(
-      columns(
-        await LocalGridPreferencesService(store).read(
-          moduleId: _moduleId,
-          docTypeName: 'Asset',
-          childTableFieldName: 'lines',
+        [('secret', 80), ('name', 245), ('quantity', 600)],
+        reason: 'preferences are keyed by the store-verified local user',
+      );
+      expect(
+        columns(
+          await LocalGridPreferencesService(store).read(
+            moduleId: _moduleId,
+            docTypeName: 'Asset',
+            childTableFieldName: 'lines',
+          ),
         ),
-      ),
-      [('lineQuantity', 300), ('sku', 220)],
-      reason: 'child-table layout has its own stable preference identity',
-    );
-  });
+        [('lineQuantity', 300), ('sku', 220)],
+        reason: 'child-table layout has its own stable preference identity',
+      );
+    },
+  );
 
-  test('S050 read reprojects preferences after live S043 revocation and schema change', () async {
-    await store.internalAuthenticateLocalUser(
-      username: _memberUsername,
-      password: _memberPassword,
-    );
-    final memberPreferences = LocalGridPreferencesService(store);
-    final saved = await memberPreferences.save(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      orderedFieldNames: const ['quantity', 'secret', 'name', 'removedField'],
-      widthsByFieldName: const {
-        'quantity': 200,
-        'secret': 300,
-        'name': 220,
-        'removedField': 180,
-      },
-    );
-    expect(columns(saved), [('quantity', 200), ('name', 220)]);
+  test(
+    'S050 read reprojects preferences after live S043 revocation and schema change',
+    () async {
+      await store.internalAuthenticateLocalUser(
+        username: _memberUsername,
+        password: _memberPassword,
+      );
+      final memberPreferences = LocalGridPreferencesService(store);
+      final saved = await memberPreferences.save(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        orderedFieldNames: const ['quantity', 'secret', 'name', 'removedField'],
+        widthsByFieldName: const {
+          'quantity': 200,
+          'secret': 300,
+          'name': 220,
+          'removedField': 180,
+        },
+      );
+      expect(columns(saved), [('quantity', 200), ('name', 220)]);
 
-    store.signOutLocalOwner();
-    await changeMemberReadPolicy(fieldPath: 'secret', effect: 'ALLOW');
-    await store.internalAuthenticateLocalUser(
-      username: _memberUsername,
-      password: _memberPassword,
-    );
-    expect(
-      columns(
-        await LocalGridPreferencesService(store).read(
-          moduleId: _moduleId,
-          docTypeName: 'Asset',
+      store.signOutLocalOwner();
+      await changeMemberReadPolicy(fieldPath: 'secret', effect: 'ALLOW');
+      await store.internalAuthenticateLocalUser(
+        username: _memberUsername,
+        password: _memberPassword,
+      );
+      expect(
+        columns(
+          await LocalGridPreferencesService(
+            store,
+          ).read(moduleId: _moduleId, docTypeName: 'Asset'),
         ),
-      ),
-      [('quantity', 200), ('name', 220)],
-      reason: 'a denied field dropped on save is not restored by a later grant',
-    );
+        [('quantity', 200), ('name', 220)],
+        reason:
+            'a denied field dropped on save is not restored by a later grant',
+      );
 
-    store.signOutLocalOwner();
-    await changeMemberReadPolicy(fieldPath: 'quantity', effect: null);
-    await store.internalAuthenticateLocalUser(
-      username: _memberUsername,
-      password: _memberPassword,
-    );
-    final afterRevocation = await LocalGridPreferencesService(store).read(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-    );
-    expect(columns(afterRevocation), [('name', 220)]);
+      store.signOutLocalOwner();
+      await changeMemberReadPolicy(fieldPath: 'quantity', effect: null);
+      await store.internalAuthenticateLocalUser(
+        username: _memberUsername,
+        password: _memberPassword,
+      );
+      final afterRevocation = await LocalGridPreferencesService(
+        store,
+      ).read(moduleId: _moduleId, docTypeName: 'Asset');
+      expect(columns(afterRevocation), [('name', 220)]);
 
-    store.signOutLocalOwner();
-    await changeMemberReadPolicy(fieldPath: 'quantity', effect: 'ALLOW');
-    await store.internalAuthenticateLocalUser(
-      username: _memberUsername,
-      password: _memberPassword,
-    );
-    final afterRegrant = await LocalGridPreferencesService(store).save(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      orderedFieldNames: const ['quantity', 'name'],
-      widthsByFieldName: const {'quantity': 200, 'name': 220},
-    );
-    expect(columns(afterRegrant), [('quantity', 200), ('name', 220)]);
+      store.signOutLocalOwner();
+      await changeMemberReadPolicy(fieldPath: 'quantity', effect: 'ALLOW');
+      await store.internalAuthenticateLocalUser(
+        username: _memberUsername,
+        password: _memberPassword,
+      );
+      final afterRegrant = await LocalGridPreferencesService(store).save(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        orderedFieldNames: const ['quantity', 'name'],
+        widthsByFieldName: const {'quantity': 200, 'name': 220},
+      );
+      expect(columns(afterRegrant), [('quantity', 200), ('name', 220)]);
 
-    store.signOutLocalOwner();
-    await store.authenticateLocalOwner(
-      username: _ownerUsername,
-      password: _ownerPassword,
-    );
-    await store.saveDocType(_docType(includeQuantity: false));
-    store.signOutLocalOwner();
-    await store.internalAuthenticateLocalUser(
-      username: _memberUsername,
-      password: _memberPassword,
-    );
-    expect(
-      columns(
-        await LocalGridPreferencesService(store).read(
-          moduleId: _moduleId,
-          docTypeName: 'Asset',
+      store.signOutLocalOwner();
+      await store.authenticateLocalOwner(
+        username: _ownerUsername,
+        password: _ownerPassword,
+      );
+      await store.saveDocType(_docType(includeQuantity: false));
+      store.signOutLocalOwner();
+      await store.internalAuthenticateLocalUser(
+        username: _memberUsername,
+        password: _memberPassword,
+      );
+      expect(
+        columns(
+          await LocalGridPreferencesService(
+            store,
+          ).read(moduleId: _moduleId, docTypeName: 'Asset'),
         ),
-      ),
-      [('name', 220)],
-      reason: 'removed schema fields are dropped before preference projection',
-    );
-  });
+        [('name', 220)],
+        reason:
+            'removed schema fields are dropped before preference projection',
+      );
+    },
+  );
 }

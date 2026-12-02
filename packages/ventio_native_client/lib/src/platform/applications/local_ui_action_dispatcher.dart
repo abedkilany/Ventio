@@ -1,9 +1,7 @@
 import 'package:ventio_core/ventio_core.dart';
 
 import '../../application_manager/local_extension_store.dart';
-import '../../applications/local_extension.dart';
 import '../../applications/local_application_navigation_catalog.dart';
-import '../../records/local_record_models.dart';
 import '../attachments/local_record_attachment_service.dart';
 import 'local_application_service.dart';
 
@@ -30,8 +28,9 @@ class LocalUiActionDispatcher {
   final LocalExtensionStore _store;
   final RecordScope _scope;
 
-  static final Expando<Set<String>> _inFlightByStore =
-      Expando<Set<String>>('s055LocalUiActions');
+  static final Expando<Set<String>> _inFlightByStore = Expando<Set<String>>(
+    's055LocalUiActions',
+  );
 
   static const unavailable = ExtensionStoreException(
     'LOCAL_ACTION_UNAVAILABLE',
@@ -106,7 +105,8 @@ class LocalUiActionDispatcher {
       if (!target.operations.contains(operation)) throw unavailable;
       await _store.requireLocalPermission('platform.records.$operation');
 
-      final needsRecord = action.kind == 'openRecord' ||
+      final needsRecord =
+          action.kind == 'openRecord' ||
           action.kind == 'editRecord' ||
           action.kind == 'deleteRecord';
       LocalExtensionRecord? currentRecord;
@@ -186,7 +186,9 @@ class LocalUiActionDispatcher {
     final current = invocation.record;
     if (action.kind != 'deleteRecord' || current == null) throw unavailable;
     if (_store.authenticatedLocalSession != null) {
-      final attachments = await LocalRecordAttachmentService.openDefault(records: _store);
+      final attachments = await LocalRecordAttachmentService.openDefault(
+        records: _store,
+      );
       try {
         await attachments.deleteLocalRecord(record: current, scope: _scope);
       } finally {
@@ -214,7 +216,8 @@ class LocalUiActionDispatcher {
     required Future<T> Function(LocalUiActionInvocation invocation) perform,
   }) async {
     final recordId = record?.recordId ?? '';
-    final key = '$moduleId::$sourceDocType::${_scope.organizationId}::'
+    final key =
+        '$moduleId::$sourceDocType::${_scope.organizationId}::'
         '${_scope.companyId}::${_scope.branchId}::$placement::${action.id}::$recordId';
     final active = _inFlightByStore[_store] ??= <String>{};
     if (!active.add(key)) return null;

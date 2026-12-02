@@ -346,8 +346,10 @@ class ExtensionBundle {
         docTypeJson.map(DocTypeDefinition.fromJson).toList(growable: false);
     if (docTypes.any(
       (type) => type.actions.any(
-        (action) => !docTypeNames.contains(action.targetDocType) ||
-            (const {'openRecord', 'editRecord', 'deleteRecord'}.contains(action.kind) &&
+        (action) =>
+            !docTypeNames.contains(action.targetDocType) ||
+            (const {'openRecord', 'editRecord', 'deleteRecord'}
+                    .contains(action.kind) &&
                 action.targetDocType != type.name),
       ),
     )) {

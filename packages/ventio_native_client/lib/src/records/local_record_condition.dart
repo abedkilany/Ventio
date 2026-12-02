@@ -85,9 +85,7 @@ sealed class LocalRecordCondition {
               rawValue.length > maxInValues) {
             throw _invalidCondition();
           }
-          value = List<Object?>.unmodifiable(
-            rawValue.map(_parseScalarLiteral),
-          );
+          value = List<Object?>.unmodifiable(rawValue.map(_parseScalarLiteral));
         } else {
           value = _parseScalarLiteral(rawValue);
         }
@@ -160,13 +158,9 @@ sealed class LocalRecordCondition {
           'isNull',
           'notNull',
         },
-        'boolean' || 'enum' || 'reference' => const {
-          'eq',
-          'ne',
-          'in',
-          'isNull',
-          'notNull',
-        },
+        'boolean' ||
+        'enum' ||
+        'reference' => const {'eq', 'ne', 'in', 'isNull', 'notNull'},
         _ => const <String>{},
       };
       if (!allowed.contains(leaf.operator)) throw _invalidCondition();
@@ -196,9 +190,7 @@ sealed class LocalRecordCondition {
           (child) => child.matches(values, definition),
         );
       }
-      return group.children.any(
-        (child) => child.matches(values, definition),
-      );
+      return group.children.any((child) => child.matches(values, definition));
     }
 
     final leaf = this as _ConditionLeaf;
@@ -212,9 +204,8 @@ sealed class LocalRecordCondition {
     if (field.validate(value) != null) return false;
     if (leaf.operator == 'in') {
       final choices = leaf.value as List<Object?>;
-      return value != null && choices.any(
-        (choice) => _valuesEqual(field, value, choice),
-      );
+      return value != null &&
+          choices.any((choice) => _valuesEqual(field, value, choice));
     }
     if (value == null) return false;
 
@@ -283,7 +274,7 @@ Object _parseScalarLiteral(Object? value) {
   if (value is String) {
     if (value.length > LocalRecordCondition.maxStringLiteralUtf8Bytes ||
         utf8.encode(value).length >
-        LocalRecordCondition.maxStringLiteralUtf8Bytes) {
+            LocalRecordCondition.maxStringLiteralUtf8Bytes) {
       throw _invalidCondition();
     }
     return value;
@@ -367,17 +358,18 @@ int? _compare(FieldDefinition field, Object left, Object right) {
 int _compareDecimals(num left, num right, FieldDefinition field) {
   final scale = field.precision;
   if (scale != null) {
-    return ExactDecimal.toScaledInteger(left, scale).compareTo(
-      ExactDecimal.toScaledInteger(right, scale),
-    );
+    return ExactDecimal.toScaledInteger(
+      left,
+      scale,
+    ).compareTo(ExactDecimal.toScaledInteger(right, scale));
   }
   final leftParts = _decimalParts(left);
   final rightParts = _decimalParts(right);
   final commonScale = leftParts.$2 > rightParts.$2
       ? leftParts.$2
       : rightParts.$2;
-  final leftScaled = leftParts.$1 *
-      BigInt.from(10).pow(commonScale - leftParts.$2);
+  final leftScaled =
+      leftParts.$1 * BigInt.from(10).pow(commonScale - leftParts.$2);
   final rightScaled =
       rightParts.$1 * BigInt.from(10).pow(commonScale - rightParts.$2);
   return leftScaled.compareTo(rightScaled);
@@ -428,9 +420,9 @@ final class _Instant implements Comparable<_Instant> {
     final width = fraction.length > other.fraction.length
         ? fraction.length
         : other.fraction.length;
-    return fraction.padRight(width, '0').compareTo(
-      other.fraction.padRight(width, '0'),
-    );
+    return fraction
+        .padRight(width, '0')
+        .compareTo(other.fraction.padRight(width, '0'));
   }
 }
 

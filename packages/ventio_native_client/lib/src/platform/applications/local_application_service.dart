@@ -57,9 +57,8 @@ class LocalApplicationService {
   LocalApplicationService.forTrustedLocalPageRoute(
     LocalExtensionStore repository, {
     required LocalTrustedPageRouteContext pageContext,
-    DiagnosticEventSource? diagnosticEventSource,
+    this.diagnosticEventSource,
   }) : _repository = repository,
-       diagnosticEventSource = diagnosticEventSource,
        databaseFactory = null,
        attachmentRoot = null,
        supportDirectory = null,

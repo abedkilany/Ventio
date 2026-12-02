@@ -47,7 +47,8 @@ Map<String, dynamic> _itemDocType() => {
     'formFields': ['name'],
     'detailFields': ['name'],
     'pageTitle': 'Items',
-    'pageTitleKey': 'extension.com_example_s049_local_list_page.item.page_title',
+    'pageTitleKey':
+        'extension.com_example_s049_local_list_page.item.page_title',
     'pageIcon': 'list',
     'pageOrder': 0,
   },
@@ -138,15 +139,17 @@ void main() {
     final firstPageLabel = await pagePosition(tester);
     expect(firstPageLabel, isNotEmpty);
     expect(
-      tester.getSemantics(
-        find.byKey(const ValueKey('record-list-next-page')),
-      ).label,
+      tester
+          .getSemantics(find.byKey(const ValueKey('record-list-next-page')))
+          .label,
       isNotEmpty,
     );
     expect(
-      tester.widget<IconButton>(
-        find.byKey(const ValueKey('record-list-previous-page')),
-      ).onPressed,
+      tester
+          .widget<IconButton>(
+            find.byKey(const ValueKey('record-list-previous-page')),
+          )
+          .onPressed,
       isNull,
     );
 
@@ -165,15 +168,19 @@ void main() {
     expect(find.text('Item 100'), findsOneWidget);
     await revealPageControls(tester);
     expect(
-      tester.widget<IconButton>(
-        find.byKey(const ValueKey('record-list-next-page')),
-      ).onPressed,
+      tester
+          .widget<IconButton>(
+            find.byKey(const ValueKey('record-list-next-page')),
+          )
+          .onPressed,
       isNull,
     );
     expect(
-      tester.widget<IconButton>(
-        find.byKey(const ValueKey('record-list-previous-page')),
-      ).onPressed,
+      tester
+          .widget<IconButton>(
+            find.byKey(const ValueKey('record-list-previous-page')),
+          )
+          .onPressed,
       isNotNull,
     );
 
@@ -184,9 +191,11 @@ void main() {
     expect(find.text('Item 000'), findsOneWidget);
     await revealPageControls(tester);
     expect(
-      tester.widget<IconButton>(
-        find.byKey(const ValueKey('record-list-previous-page')),
-      ).onPressed,
+      tester
+          .widget<IconButton>(
+            find.byKey(const ValueKey('record-list-previous-page')),
+          )
+          .onPressed,
       isNull,
       reason: 'changing the query resets the local page to the first page',
     );
@@ -257,9 +266,11 @@ void main() {
     expect(fallbackPageLabel, isNotEmpty);
     expect(fallbackPageLabel, pageTwoLabel);
     expect(
-      tester.widget<IconButton>(
-        find.byKey(const ValueKey('record-list-next-page')),
-      ).onPressed,
+      tester
+          .widget<IconButton>(
+            find.byKey(const ValueKey('record-list-next-page')),
+          )
+          .onPressed,
       isNull,
     );
   });
