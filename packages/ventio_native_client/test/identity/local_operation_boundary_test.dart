@@ -18,6 +18,7 @@ import 'package:ventio_native_client/src/records/local_relationship_repository.d
 import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 
 const _moduleId = 'com.example.s041_operations';
+const _hierarchyModuleId = 'com.example.s041_operation_hierarchy';
 const _ownerPassword = 'S041-Local-Owner-Password-2026!';
 const _memberPassword = 'S041-Local-Member-Password-2026!';
 const _scope = RecordScope(
@@ -108,6 +109,67 @@ Map<String, dynamic> _numberedDocType() => {
   },
 };
 
+Map<String, dynamic> _hierarchyDocType() => {
+  'name': 'Category',
+  'moduleId': _hierarchyModuleId,
+  'schemaVersion': 1,
+  'kind': 'operational',
+  'label': 'Category',
+  'labelKey': 'extension.com_example_s041_operation_hierarchy.category.name',
+  'hierarchy': {'parentField': 'parent', 'maxDepth': 8},
+  'operations': ['read', 'create', 'update', 'delete'],
+  'permissions': {
+    'read': 'extension.com_example_s041_operation_hierarchy.category.read',
+    'create': 'extension.com_example_s041_operation_hierarchy.category.create',
+    'update': 'extension.com_example_s041_operation_hierarchy.category.update',
+    'delete': 'extension.com_example_s041_operation_hierarchy.category.delete',
+  },
+  'fields': [
+    {
+      'name': 'title',
+      'type': 'text',
+      'required': true,
+      'maxLength': 80,
+      'label': 'Title',
+      'labelKey': 'extension.com_example_s041_operation_hierarchy.category.title',
+    },
+    {
+      'name': 'parent',
+      'type': 'reference',
+      'referenceTo': 'Category',
+      'required': false,
+      'label': 'Parent',
+      'labelKey': 'extension.com_example_s041_operation_hierarchy.category.parent',
+    },
+  ],
+  'ui': {
+    'listColumns': ['title'],
+    'formFields': ['title', 'parent'],
+    'detailFields': ['title', 'parent'],
+  },
+};
+
+class _RevokingOperationIdentity extends LocalIdentityRepository {
+  _RevokingOperationIdentity({
+    required LocalStoreTransactionBoundary transactions,
+    required DateTime Function() clock,
+  }) : super(
+         transactions: transactions,
+         enforceIdentity: true,
+         clock: clock,
+       );
+
+  Future<void> Function()? revokeAfterOuterCheck;
+
+  @override
+  Future<void> requireLocalPermission(String permission) async {
+    await super.requireLocalPermission(permission);
+    final revoke = revokeAfterOuterCheck;
+    revokeAfterOuterCheck = null;
+    await revoke?.call();
+  }
+}
+
 void main() {
   late Directory temporary;
   late String databasePath;
@@ -125,6 +187,7 @@ void main() {
   late LocalRelationshipRepository relationships;
   late LocalRoleSummary operatorRole;
   late LocalRoleSummary denyRole;
+  _RevokingOperationIdentity? revocationIdentity;
 
   final clock = () => DateTime.utc(2026, 12, 1, 12);
 
@@ -168,6 +231,7 @@ void main() {
   setUpAll(sqfliteFfiInit);
 
   setUp(() async {
+    revocationIdentity = null;
     temporary = await Directory.systemTemp.createTemp('ventio_s041_ops_');
     databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     final setup = await LocalExtensionStore.open(
@@ -188,6 +252,13 @@ void main() {
     );
     await setup.saveDocType(_docType());
     await setup.activate(_moduleId);
+    await setup.createExtension(
+      moduleId: _hierarchyModuleId,
+      displayName: 'Hierarchy Operation Fixture',
+      description: 'A separate local hierarchy read boundary fixture.',
+    );
+    await setup.saveDocType(_hierarchyDocType());
+    await setup.activate(_hierarchyModuleId);
     await setup.createRecord(
       moduleId: _moduleId,
       docTypeName: 'Asset',
@@ -205,6 +276,20 @@ void main() {
     operationBundle = await setup.exportBundle(_moduleId);
     operationPackage = await setup.exportLocalPackage(_moduleId);
     await setup.saveDocType(_numberedDocType());
+    await setup.createRecord(
+      moduleId: _hierarchyModuleId,
+      docTypeName: 'Category',
+      recordId: 'category-root',
+      scope: _scope,
+      values: const {'title': 'Root', 'parent': null},
+    );
+    await setup.createRecord(
+      moduleId: _hierarchyModuleId,
+      docTypeName: 'Category',
+      recordId: 'category-child',
+      scope: _scope,
+      values: const {'title': 'Child', 'parent': 'category-root'},
+    );
     final member = await setup.createLocalUser(
       username: 'operation-member',
       displayName: 'Operation Member',
@@ -299,6 +384,7 @@ void main() {
   tearDown(() async {
     ownerIdentity.signOutLocalOwner();
     memberIdentity.signOutLocalOwner();
+    revocationIdentity?.signOutLocalOwner();
     await transactions.close();
     await temporary.delete(recursive: true);
   });
@@ -584,6 +670,149 @@ void main() {
       1,
     );
   });
+
+  test(
+    'hierarchy and list queries require the records read grant',
+    () async {
+      await expectLater(
+        records.getHierarchyDescendants(
+          moduleId: _hierarchyModuleId,
+          docTypeName: 'Category',
+          recordId: 'category-root',
+          scope: _scope,
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        )),
+      );
+      await expectLater(
+        records.listHierarchyParentCandidates(
+          moduleId: _hierarchyModuleId,
+          docTypeName: 'Category',
+          scope: _scope,
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        )),
+      );
+
+      await allow('platform.records.read');
+      expect(
+        (await records.getHierarchyDescendants(
+          moduleId: _hierarchyModuleId,
+          docTypeName: 'Category',
+          recordId: 'category-root',
+          scope: _scope,
+        )).map((record) => record.recordId),
+        ['category-child'],
+      );
+      expect(
+        await records.listHierarchyParentCandidates(
+          moduleId: _hierarchyModuleId,
+          docTypeName: 'Category',
+          scope: _scope,
+        ),
+        hasLength(2),
+      );
+    },
+  );
+
+  test(
+    'write transactions recheck revocation before record or link effects',
+    () async {
+      final raceIdentity = _RevokingOperationIdentity(
+        transactions: transactions,
+        clock: clock,
+      );
+      revocationIdentity = raceIdentity;
+      await raceIdentity.authenticateLocalUser(
+        username: 'operation-member',
+        password: _memberPassword,
+      );
+      final raceSchema = LocalSchemaRepository(
+        transactions: transactions,
+        identity: raceIdentity,
+      );
+      final raceNumbering = LocalNumberingRepository(
+        transactions: transactions,
+        identity: raceIdentity,
+        schema: raceSchema,
+        clock: clock,
+      );
+      final raceRecords = LocalRecordRepository(
+        transactions: transactions,
+        identity: raceIdentity,
+        identityIds: raceIdentity,
+        schema: raceSchema,
+        enforceLocalIdentity: true,
+        numbering: raceNumbering,
+        clock: clock,
+      );
+      final raceRelationships = LocalRelationshipRepository(
+        transactions: transactions,
+        identity: raceIdentity,
+        schema: raceSchema,
+        records: raceRecords,
+        clock: clock,
+      );
+
+      await allow('platform.records.create');
+      final originalRecordCount = await recordCount();
+      raceIdentity.revokeAfterOuterCheck = () => remove(
+        operatorRole.roleId,
+        'platform.records.create',
+      );
+      await expectLater(
+        raceRecords.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'NumberedAsset',
+          recordId: 'numbered-revoked-before-write',
+          scope: _scope,
+          values: const {},
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        )),
+      );
+      expect(await recordCount(), originalRecordCount);
+      expect(
+        await database.query(
+          'local_numbering_counters',
+          where: 'module_id = ? AND doctype_name = ? AND series_id = ?',
+          whereArgs: const [_moduleId, 'NumberedAsset', 'numbered-asset'],
+        ),
+        isEmpty,
+      );
+
+      await allow('platform.records.update');
+      raceIdentity.revokeAfterOuterCheck = () => remove(
+        operatorRole.roleId,
+        'platform.records.update',
+      );
+      await expectLater(
+        raceRelationships.addRelationshipLink(
+          moduleId: _moduleId,
+          sourceDocType: 'Asset',
+          relationshipId: 'related-assets',
+          sourceRecordId: 'record-one',
+          targetRecordId: 'record-two',
+          scope: _scope,
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        )),
+      );
+      expect(await database.query('local_relationship_links'), isEmpty);
+    },
+  );
 
   test('catalog and lifecycle entry points enforce extensions keys directly', () async {
     await expectLater(
