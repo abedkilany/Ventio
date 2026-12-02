@@ -87,6 +87,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
   final Map<String, List<Object>> _childRowKeys = {};
   bool _loadingReferences = false;
   bool _saving = false;
+  bool _authorizationInvalidated = false;
 
   Set<String> get _effectiveReadableFields =>
       widget.readableFields ??
@@ -235,6 +236,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
 
   void _resetProjectionState() {
     _projectionGeneration++;
+    _authorizationInvalidated = false;
     for (final controller in _controllers.values) {
       controller.dispose();
     }
@@ -258,6 +260,34 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       _loadReferences();
     });
   }
+
+  void _clearAuthorizationProjection() {
+    _projectionGeneration++;
+    _authorizationInvalidated = true;
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
+    _controllers.clear();
+    _booleans.clear();
+    _selections.clear();
+    _references.clear();
+    _childRows.clear();
+    _childRowKeys.clear();
+    _replaceProtected.clear();
+    _initialControlValues = {};
+    _loadingReferences = false;
+    _saving = false;
+    _formKey = GlobalKey<FormState>();
+  }
+
+  bool _isLocalAuthorizationFailure(Object error) =>
+      error is ExtensionStoreException &&
+      const {
+        'LOCAL_AUTH_REQUIRED',
+        'LOCAL_PERMISSION_DENIED',
+        'LOCAL_OWNER_REQUIRED',
+        'LOCAL_FIELD_PERMISSION_DENIED',
+      }.contains(error.code);
 
   bool _sameAuthorizedProjectionInputs(
     DynamicRecordFormPage previous,
@@ -623,8 +653,17 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       }
       if (!mounted || generation != _projectionGeneration) return;
       if (mounted) Navigator.pop(context, true);
-    } catch (_) {
+    } catch (error) {
       if (!mounted || generation != _projectionGeneration) return;
+      if (_isLocalAuthorizationFailure(error)) {
+        _clearAuthorizationProjection();
+        if (Navigator.of(context).canPop()) {
+          Navigator.of(context).pop(false);
+        } else {
+          setState(() {});
+        }
+        return;
+      }
       _message('native.ui.form_save_failed');
     } finally {
       if (mounted && generation == _projectionGeneration) {
@@ -641,6 +680,16 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_authorizationInvalidated) {
+      return Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(context.ventioText('native.ui.form_save_failed')),
+          ),
+        ),
+      );
+    }
     final editing = widget.record != null;
     final canSave = _canSaveOperation;
     return Scaffold(
