@@ -16,12 +16,6 @@ import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 
 // S043 local field-policy source assertions. These cases are intentionally
 // NOT_RUN until the owner-authorized acceptance batch.
-// LOG01's real service-to-_observe denial case is blocked by the current
-// fixture API: LocalApplicationService accepts LocalExtensionStore, whose
-// public authentication surface is owner-only; authenticated member sign-in
-// exists only on an internal identity repository not exposed by that store.
-// Owner sessions bypass local field policy, so this file cannot safely drive
-// a member field denial through the service without a production seam change.
 const _module = 'com.example.s043_field_permissions';
 const _ownerPassword = 'S043-Local-Owner-Password-2026!';
 const _memberPassword = 'S043-Local-Member-Password-2026!';
