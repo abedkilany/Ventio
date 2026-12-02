@@ -1728,3 +1728,15 @@ D-017: Owner authorized parallel repair of remaining analyzer findings from 3911
 |---|---|---:|---:|---:|---|
 | Lead | lead/vads-wave-01-repair | 54 | 15 | 118 | Authorized; not started |
 | Fresh Coordinator | coordinator/vads-wave-01-repair | 40 | 22 | 66 | Authorized; awaiting launch/WRMP acknowledgement |
+
+## D-017 parallel analyzer repair — 2026-12-03T00:36:58+02:00
+
+Mission-level source repair active on `coordinator/vads-wave-01-repair`, base `3911dea68fca4bfd711da6b215222daad1f3169e` / `f92f7153fd28e0b7e2f25f15640fbea25dbfe7cc`. No roadmap stage is assigned to this cross-stage diagnostics task. Coordinator launched three fresh GPT-6 Luna/High workers; effective model metadata UNVERIFIED. Actual assignment/start and ownership:
+
+| Task | Agent | Branch / worktree | Exclusive ownership | Baseline errors | Assignment | Start |
+|---|---|---|---|---:|---|---|
+| D017-BUILDER-MANAGER | `/root/d017_builder_manager` | `worker/vads-wave-01-d017-builder-manager` / `/workspace/Ventio-d017-builder-manager` | Native `test/application_builder/**`; `test/application_manager/**` excluding Lead stage049/stage050 files | 12 | 2026-12-03T00:36:58+02:00 | null |
+| D017-RUNTIME-IDENTITY | `/root/d017_runtime_identity` | `worker/vads-wave-01-d017-runtime-identity` / `/workspace/Ventio-d017-runtime-identity` | Native `test/application_runtime/**` excluding Lead dynamic grid/stage049/stage053 files; `test/audit/**`, `test/diagnostics/**`, `test/identity/**`, `test/platform/**`; `test/records/**` excluding Lead stage052/stage053 files | 9 | 2026-12-03T00:36:58+02:00 | null |
+| D017-SECURITY | `/root/d017_security` | `worker/vads-wave-01-d017-security` / `/workspace/Ventio-d017-security` | Native `test/security/**` | 19 | 2026-12-03T00:36:58+02:00 | null |
+
+Total assigned: 40 errors. Workers also address the baseline warnings/infos and formatting in their owned files. Coordinator retains all remaining Coordinator-owned test/integration-test paths and cross-boundary review/integration. Tests, analyzers, verification formatting checks, builds and Actions remain prohibited; `dart format` is allowed only as an editing operation on assigned files. All source changes must preserve assertions, denial cases and coverage. No source delivery or review has yet been observed.

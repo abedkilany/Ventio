@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T00:29:36+02:00",
+  "updated_at": "2026-12-03T00:36:58+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
@@ -10021,5 +10021,63 @@
         "https://github.com/abedkilany/Ventio/commit/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9"
       ]
     }
-  ]
+  ],
+  "mission_activity": {
+    "mission_id": "VADS-WAVE-01-D017-PARALLEL-SOURCE-REPAIR",
+    "disposition": "ACTIVE",
+    "roadmap_stage_id": null,
+    "base_sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
+    "base_tree": "f92f7153fd28e0b7e2f25f15640fbea25dbfe7cc",
+    "coordinator_branch": "coordinator/vads-wave-01-repair",
+    "report_branch": "reports/vads-wave-01",
+    "effective_model_metadata": "UNVERIFIED",
+    "assignments": [
+      {
+        "task_id": "D017-BUILDER-MANAGER",
+        "agent_id": "/root/d017_builder_manager",
+        "branch": "worker/vads-wave-01-d017-builder-manager",
+        "worktree": "/workspace/Ventio-d017-builder-manager",
+        "assignment_at": "2026-12-03T00:36:58+02:00",
+        "start_at": null,
+        "delivery_at": null,
+        "errors_owned": 12,
+        "paths": [
+          "packages/ventio_native_client/test/application_builder/**",
+          "packages/ventio_native_client/test/application_manager/** except stage049_record_pagination_test.dart and stage050_grid_preferences_test.dart"
+        ]
+      },
+      {
+        "task_id": "D017-RUNTIME-IDENTITY",
+        "agent_id": "/root/d017_runtime_identity",
+        "branch": "worker/vads-wave-01-d017-runtime-identity",
+        "worktree": "/workspace/Ventio-d017-runtime-identity",
+        "assignment_at": "2026-12-03T00:36:58+02:00",
+        "start_at": null,
+        "delivery_at": null,
+        "errors_owned": 9,
+        "paths": [
+          "packages/ventio_native_client/test/application_runtime/** except Lead-owned dynamic grid, stage049 and stage053 files",
+          "packages/ventio_native_client/test/audit/**",
+          "packages/ventio_native_client/test/diagnostics/**",
+          "packages/ventio_native_client/test/identity/**",
+          "packages/ventio_native_client/test/platform/**",
+          "packages/ventio_native_client/test/records/** except stage052_search_filters_test.dart and stage053_sorting_grouping_test.dart"
+        ]
+      },
+      {
+        "task_id": "D017-SECURITY",
+        "agent_id": "/root/d017_security",
+        "branch": "worker/vads-wave-01-d017-security",
+        "worktree": "/workspace/Ventio-d017-security",
+        "assignment_at": "2026-12-03T00:36:58+02:00",
+        "start_at": null,
+        "delivery_at": null,
+        "errors_owned": 19,
+        "paths": [
+          "packages/ventio_native_client/test/security/**"
+        ]
+      }
+    ],
+    "verification": "NOT_RUN; no tests, analyzers, builds, verification format checks or Actions by Coordinator or workers"
+  }
 }

@@ -2100,3 +2100,15 @@ D-017: Owner authorized parallel repair of remaining analyzer findings from 3911
 ## D-017 acknowledgement and launch — 2026-12-03T00:34:01+02:00
 
 Fetched and read the latest `reports/vads-wave-01` head `9e5b2ebccd654833dff340fdd56c4c0d897c65fb`; D-017 is the latest directive. ACKNOWLEDGED and applying: source-only repair on `coordinator/vads-wave-01-repair` from `3911dea68fca4bfd711da6b215222daad1f3169e` / `f92f7153fd28e0b7e2f25f15640fbea25dbfe7cc`; no production, Lead-owned, canonical-branch, verification, or Actions changes. `reports/vads-wave-01` remains the isolated report branch. Worktree `worker/vads-wave-01-d017-coordinator-report` is report-only. Current source candidate branch is clean at the assigned baseline. Independent workers have not yet started; assignments will be published with exact disjoint paths and actual IDs after successful launch. No checks, analyzers, formatters, builds, tests or workflows were run by this Coordinator.
+
+## D-017 task assignments — 2026-12-03T00:36:58+02:00
+
+Three fresh workers were launched with explicit GPT-6 Luna / High requests and separate worktrees/branches, all from exact base `3911dea68fca4bfd711da6b215222daad1f3169e` / tree `f92f7153fd28e0b7e2f25f15640fbea25dbfe7cc`. Effective model metadata is UNVERIFIED. Actual worker IDs and disjoint owned paths:
+
+| Worker | Task | Branch / worktree | Exclusive paths | Baseline errors |
+|---|---|---|---|---:|
+| `/root/d017_builder_manager` | D017-BUILDER-MANAGER | `worker/vads-wave-01-d017-builder-manager` / `/workspace/Ventio-d017-builder-manager` | `packages/ventio_native_client/test/application_builder/**`; `test/application_manager/**` except Lead-owned `stage049_record_pagination_test.dart` and `stage050_grid_preferences_test.dart` | 12 |
+| `/root/d017_runtime_identity` | D017-RUNTIME-IDENTITY | `worker/vads-wave-01-d017-runtime-identity` / `/workspace/Ventio-d017-runtime-identity` | `test/application_runtime/**` except the four Lead-owned dynamic grid / stage049 / stage053 files; all `test/audit/**`, `test/diagnostics/**`, `test/identity/**`, `test/platform/**`; `test/records/**` except Lead-owned stage052/stage053 files | 9 |
+| `/root/d017_security` | D017-SECURITY | `worker/vads-wave-01-d017-security` / `/workspace/Ventio-d017-security` | `test/security/**` | 19 |
+
+Each worker is authorized to repair diagnostics and formatting only within those paths. Worker initialization has been observed from successful launch responses; actual coding start times remain unknown. Coordinator owns review/integration and the remaining coordinator-owned test files outside these allocations. No worktree includes Lead-owned or production paths. The mission has no single roadmap-stage ID; I have recorded this in `mission_activity` and have not assigned an artificial stage. The automatic report projection will be used; its stage-roster projection may retain the prior roster because D-017 is a cross-stage diagnostic task.
