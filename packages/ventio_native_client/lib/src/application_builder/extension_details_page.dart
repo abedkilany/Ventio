@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -213,7 +214,8 @@ class ExtensionDetailsPage extends StatefulWidget {
   State<ExtensionDetailsPage> createState() => _ExtensionDetailsPageState();
 }
 
-class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
+class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
+    with WidgetsBindingObserver {
   LocalApplicationService get _applications =>
       widget.applicationService ?? LocalApplicationService(widget.store);
 
@@ -225,16 +227,53 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
   LocalExtensionRollbackPreview? _rollbackPreview;
   bool _loading = true;
   bool _busy = false;
+  bool _reportDialogOpen = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_reauthorizeVisibleState());
+    }
+  }
+
+  Future<void> _reauthorizeVisibleState() async {
+    try {
+      await widget.store.requireLocalPermission('platform.extensions.read');
+      if (_reportDialogOpen) {
+        await widget.store.requireLocalPermission('platform.records.read');
+      }
+    } on Object {
+      _clearProtectedState();
+    }
+  }
+
+  void _clearProtectedState() {
+    if (!mounted) return;
+    setState(() {
+      _extension = null;
+      _docTypes = const [];
+      _versions = const [];
+      _customizations = const [];
+      _dependencyPreview = null;
+      _rollbackPreview = null;
+      _loading = false;
+      _error = 'The extension is unavailable under the current policy.';
+      _reportDialogOpen = false;
+    });
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   Future<void> _load() async {
     try {
+      await widget.store.requireLocalPermission('platform.extensions.read');
       final values = await Future.wait<Object?>([
         _applications.getExtension(widget.moduleId),
         _applications.listDocTypes(widget.moduleId),
@@ -283,12 +322,25 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
         _error = null;
       });
     } catch (error) {
+      if (error is ExtensionStoreException &&
+          const {'LOCAL_AUTH_REQUIRED', 'LOCAL_PERMISSION_DENIED'}.contains(
+            error.code,
+          )) {
+        _clearProtectedState();
+        return;
+      }
       if (!mounted) return;
       setState(() {
         _loading = false;
         _error = error.toString();
       });
     }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   Future<void> _editExtension() async {
@@ -357,8 +409,10 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
         scope: widget.scope,
       );
       if (!mounted) return;
+      _reportDialogOpen = true;
       await showDialog<void>(
         context: context,
+        useRootNavigator: false,
         builder: (context) => AlertDialog(
           scrollable: true,
           title: Text(
@@ -390,7 +444,15 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
           ],
         ),
       );
+      _reportDialogOpen = false;
     } catch (_) {
+      _reportDialogOpen = false;
+      try {
+        await widget.store.requireLocalPermission('platform.extensions.read');
+      } on Object {
+        _clearProtectedState();
+        return;
+      }
       if (mounted) {
         _message('The local report is unavailable under the current policy.');
       }

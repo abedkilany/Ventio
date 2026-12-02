@@ -113,6 +113,7 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
   List<LocalExtension> _extensions = const [];
   HostConnectionProfile? _hostProfile;
   HostSessionIdentity? _hostIdentity;
+  String _localAuthorizationRevision = 'uninitialized';
   String? _loadError;
   String? _queueRecoveryWarning;
   String? _attachmentCleanupWarning;
@@ -246,9 +247,11 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
   Future<void> _load() async {
     _hostSetupCapability = null;
     try {
+      final localSession = widget.store.authenticatedLocalSession;
+      _localAuthorizationRevision = _localSessionFingerprint(localSession);
       if (widget.standaloneMode) {
         String? attachmentCleanupWarning;
-        if (widget.store.authenticatedLocalSession != null) {
+        if (localSession != null) {
           try {
             await _recoverAttachmentDeletions();
           } on Object {
@@ -306,6 +309,34 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
         _loadError = error.toString();
       });
     }
+  }
+
+  String _localSessionFingerprint(LocalWorkspaceSession? session) {
+    if (session == null) return 'no-current-local-session';
+    final permissions = session.permissions.toList()..sort();
+    return jsonEncode([session.workspaceId, session.userId, permissions]);
+  }
+
+  Future<void> _authorizeSection(String sectionId) async {
+    try {
+      if (sectionId == 'studio' ||
+          (widget.standaloneMode && sectionId == 'applications')) {
+        await widget.store.requireLocalPermission('platform.extensions.read');
+      }
+    } finally {
+      final revision = _localSessionFingerprint(
+        widget.store.authenticatedLocalSession,
+      );
+      if (revision != _localAuthorizationRevision) {
+        _localAuthorizationRevision = revision;
+        if (mounted) setState(() {});
+      }
+    }
+  }
+
+  void _signOutWorkspace() {
+    _workspaceNavigator.currentState?.popUntil((route) => route.isFirst);
+    widget.onSignOut?.call();
   }
 
   Future<int> _recoverAttachmentDeletions() async {
@@ -1479,20 +1510,27 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
   }
 
   Future<void> _openExtension(String moduleId) async {
-    await _pageNavigator.push<void>(
-      MaterialPageRoute<void>(
-        builder: (context) => ExtensionDetailsPage(
-          store: widget.store,
-          applicationService: _applications,
-          queue: widget.queue,
-          moduleId: moduleId,
-          scope: widget.scope,
-          hostProfile: _hostProfile,
-          credentialVault: widget.credentialVault,
-          hostPackageClientFactory: widget.hostPackageClientFactory,
+    try {
+      await widget.store.requireLocalPermission('platform.extensions.read');
+      await _pageNavigator.push<void>(
+        MaterialPageRoute<void>(
+          builder: (context) => ExtensionDetailsPage(
+            store: widget.store,
+            applicationService: _applications,
+            queue: widget.queue,
+            moduleId: moduleId,
+            scope: widget.scope,
+            hostProfile: _hostProfile,
+            credentialVault: widget.credentialVault,
+            hostPackageClientFactory: widget.hostPackageClientFactory,
+          ),
         ),
-      ),
-    );
+      );
+    } on Object {
+      if (mounted) {
+        _message('The extension is unavailable under the current policy.');
+      }
+    }
     await _load();
   }
 
@@ -2160,7 +2198,10 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
       sidebarPreferenceScope: _hostProfile?.actorId == null
           ? null
           : jsonEncode([_hostProfile!.tenantId, _hostProfile!.actorId]),
-      authorizationRevision: _identityFingerprint(_hostIdentity),
+      authorizationRevision: jsonEncode([
+        _identityFingerprint(_hostIdentity),
+        _localAuthorizationRevision,
+      ]),
       connectionLabel: connectionLabel,
       connectionIcon: _hostProfile == null
           ? Icons.devices_outlined
@@ -2168,7 +2209,8 @@ class _ExtensionStudioPageState extends State<ExtensionStudioPage> {
           ? Icons.cloud_off_outlined
           : Icons.cloud_done_outlined,
       onRefresh: _load,
-      onSignOut: widget.onSignOut,
+      onSignOut: widget.onSignOut == null ? null : _signOutWorkspace,
+      authorizeSection: _authorizeSection,
       sections: [
         VentioWorkspaceSection(
           id: 'home',
