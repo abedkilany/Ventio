@@ -1,0 +1,332 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:ventio_core/ventio_core.dart';
+import 'package:ventio_native_client/src/application_builder/extension_studio_page.dart';
+import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/database/local_command_queue.dart';
+import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
+
+// S044-MAT01, S044-NAV01 and S044-REPORT01. The production ExtensionStudioPage
+// composition and store-owned identity are used throughout. Member sessions
+// exist only through the internal test seam; no public member admission path is
+// introduced by this test.
+const _moduleId = 'com.example.s044_navigation_matrix';
+const _ownerPassword = 'S044-Matrix-Owner-Password-2026!';
+const _allowedMemberPassword = 'S044-Matrix-Allowed-Member-2026!';
+const _deniedMemberPassword = 'S044-Matrix-Denied-Member-2026!';
+const _scope = RecordScope(
+  organizationId: 'org-one',
+  companyId: 'company-one',
+  branchId: 'branch-one',
+);
+
+Map<String, dynamic> _docType() => {
+  'name': 'Asset',
+  'moduleId': _moduleId,
+  'schemaVersion': 1,
+  'kind': 'operational',
+  'label': 'Asset',
+  'labelKey': 'extension.com_example_s044_navigation_matrix.asset.name',
+  'operations': ['read', 'create', 'update'],
+  'permissions': {
+    'read': 'extension.com_example_s044_navigation_matrix.asset.read',
+    'create': 'extension.com_example_s044_navigation_matrix.asset.create',
+    'update': 'extension.com_example_s044_navigation_matrix.asset.update',
+  },
+  'fields': [
+    {
+      'name': 'name',
+      'type': 'text',
+      'required': true,
+      'maxLength': 80,
+      'label': 'Name',
+      'labelKey':
+          'extension.com_example_s044_navigation_matrix.asset.field.name',
+    },
+  ],
+  'ui': {'listColumns': ['name'], 'formFields': ['name']},
+};
+
+Map<String, dynamic> _report() => {
+  'id': 'asset_count',
+  'docType': 'Asset',
+  'label': 'Matrix saved report',
+  'labelKey':
+      'extension.com_example_s044_navigation_matrix.report.asset_count',
+  'filters': const <String>[],
+  'descending': false,
+  'aggregates': [
+    {
+      'id': 'count',
+      'operation': 'count',
+      'label': 'Count',
+      'labelKey':
+          'extension.com_example_s044_navigation_matrix.report.asset_count.count',
+    },
+  ],
+};
+
+Future<void> _openStudio(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const ValueKey('workspace-nav-studio')));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUpAll(sqfliteFfiInit);
+
+  late Directory temporary;
+  late LocalExtensionStore store;
+  late LocalCommandQueue queue;
+  late LocalApplicationService service;
+  late String allowedMemberId;
+  late String deniedMemberId;
+  late String allowedRoleId;
+  late String denyRoleId;
+
+  Future<void> authenticateAllowedMember() async {
+    await store.internalAuthenticateLocalUser(
+      username: 'Local.Matrix.Allowed',
+      password: _allowedMemberPassword,
+    );
+  }
+
+  Future<void> authenticateDeniedMember() async {
+    await store.internalAuthenticateLocalUser(
+      username: 'Local.Matrix.Denied',
+      password: _deniedMemberPassword,
+    );
+  }
+
+  Widget app() => MaterialApp(
+    home: ExtensionStudioPage(
+      store: store,
+      queue: queue,
+      standaloneMode: true,
+      scope: _scope,
+    ),
+  );
+
+  Future<void> _openExtensionDetails(WidgetTester tester) async {
+    await tester.tap(find.text('Matrix Report Fixture'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> _runSavedReport(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Run local report'));
+    await tester.pumpAndSettle();
+  }
+
+  setUp(() async {
+    temporary = await Directory.systemTemp.createTemp(
+      'ventio_s044_matrix_',
+    );
+    store = await LocalExtensionStore.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
+    );
+    queue = await LocalCommandQueue.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: '${temporary.path}${Platform.pathSeparator}commands.sqlite3',
+    );
+    service = LocalApplicationService(store);
+    await store.createLocalWorkspace(
+      workspaceName: 'S044 navigation matrix workspace',
+      ownerDisplayName: 'Workspace Owner',
+      username: 'workspace-owner',
+      password: _ownerPassword,
+    );
+    final allowed = await store.createLocalUser(
+      username: 'Local.Matrix.Allowed',
+      displayName: 'Allowed Report Member',
+      password: _allowedMemberPassword,
+    );
+    final denied = await store.createLocalUser(
+      username: 'Local.Matrix.Denied',
+      displayName: 'Denied Report Member',
+      password: _deniedMemberPassword,
+    );
+    allowedMemberId = allowed.userId;
+    deniedMemberId = denied.userId;
+    final allowedRole = await store.createLocalRole(
+      name: 'S044 Local Report Reader',
+    );
+    final denialRole = await store.createLocalRole(
+      name: 'S044 Local Report Denial',
+    );
+    allowedRoleId = allowedRole.roleId;
+    denyRoleId = denialRole.roleId;
+    await store.assignLocalRole(
+      userId: allowedMemberId,
+      roleId: allowedRoleId,
+    );
+    await store.assignLocalRole(
+      userId: deniedMemberId,
+      roleId: allowedRoleId,
+    );
+    await store.assignLocalRole(userId: deniedMemberId, roleId: denyRoleId);
+    for (final key in [
+      'platform.extensions.read',
+      'platform.records.read',
+    ]) {
+      await store.setLocalRolePermission(
+        roleId: allowedRoleId,
+        permission: key,
+        effect: LocalPermissionEffect.allow,
+      );
+    }
+    await store.setLocalRolePermission(
+      roleId: denyRoleId,
+      permission: 'platform.extensions.read',
+      effect: LocalPermissionEffect.deny,
+    );
+
+    await store.createExtension(
+      moduleId: _moduleId,
+      displayName: 'Matrix Report Fixture',
+      description: 'Synthetic role-matrix fixture.',
+    );
+    await store.saveDocType(_docType());
+    await store.saveReportDefinition(moduleId: _moduleId, metadata: _report());
+    await store.activate(_moduleId);
+    await store.setLocalRecordPolicy(
+      roleId: allowedRoleId,
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      operation: 'read',
+      effect: 'ALLOW',
+      predicate: const {'op': 'true'},
+    );
+    await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Asset',
+      recordId: 'asset-one',
+      scope: _scope,
+      values: const {'name': 'Asset one'},
+    );
+  });
+
+  tearDown(() async {
+    store.signOutLocalOwner();
+    await queue.close();
+    await store.close();
+    await temporary.delete(recursive: true);
+  });
+
+  testWidgets(
+    'S044-MAT01 owner reaches Extension Studio and runs the saved report',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ExtensionStudioPage(
+            store: store,
+            queue: queue,
+            standaloneMode: true,
+            scope: _scope,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _openStudio(tester);
+      await _openExtensionDetails(tester);
+      expect(find.text('Matrix saved report'), findsOneWidget);
+      await _runSavedReport(tester);
+
+      expect(find.textContaining('1 rows'), findsOneWidget);
+      expect(find.text('count: 1'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'S044-MAT01 explicitly granted member reaches Studio and saved report',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      // This test-only seam does not add a public member login or route.
+      await authenticateAllowedMember();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ExtensionStudioPage(
+            store: store,
+            queue: queue,
+            standaloneMode: true,
+            scope: _scope,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _openStudio(tester);
+      await _openExtensionDetails(tester);
+      expect(find.text('Matrix saved report'), findsOneWidget);
+      await _runSavedReport(tester);
+
+      expect(find.textContaining('1 rows'), findsOneWidget);
+      expect(find.text('count: 1'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'S044-MAT01 anonymous and explicit DENY cannot reach Studio or saved report',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      store.signOutLocalOwner();
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      await _openStudio(tester);
+      expect(find.text('Matrix Report Fixture'), findsNothing);
+      await expectLater(
+        service.runLocalReport(
+          moduleId: _moduleId,
+          reportId: 'asset_count',
+          scope: _scope,
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (failure) => failure.code,
+            'code',
+            'LOCAL_AUTH_REQUIRED',
+          ),
+        ),
+      );
+
+      await authenticateDeniedMember();
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      await _openStudio(tester);
+      expect(find.text('Matrix Report Fixture'), findsNothing);
+      await expectLater(
+        service.runLocalReport(
+          moduleId: _moduleId,
+          reportId: 'asset_count',
+          scope: _scope,
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (failure) => failure.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+}
