@@ -1,6 +1,6 @@
 # Stage 044 — UI and report permissions acceptance trace
 
-**Status:** local report execution, Extension Details entry point, navigation gate, and route-state clearing implementation authored; acceptance assertions remain **NOT_RUN under D-005**. This document records implementation scope and remaining proof obligations; it is not runtime evidence, stage completion, or acceptance credit. **Navigation worktree base:** `72ead7bd3d5070777461ee4b8030553a84abb966` / tree `8a81376b848024f45531af7355b92f6d0f17418d`; reviewed navigation integration candidate before this trace update: `19d91c2a3da69e61bd4afa01ea719b9ed0fce007` / tree `d458041872a72b35c42c88d657fa3e66383fdedd`.
+**Status:** local report execution, Extension Details entry point, navigation gate, and route-state clearing implementation authored; acceptance assertions remain **NOT_RUN under D-005**. This document records implementation scope and remaining proof obligations; it is not runtime evidence, stage completion, or acceptance credit. **Navigation worktree base:** `72ead7bd3d5070777461ee4b8030553a84abb966` / tree `8a81376b848024f45531af7355b92f6d0f17418d`. **Coordinator candidate at source integration:** `05e21bcd92b85ffb9657ed08553eacb8f2579266` / tree `3aca064e590f29253ae999711741209d949b6a57`; it includes the direct-route test-source API from `8229e0f073a763be4f75df244c7bf33c04cb72d6`.
 
 ## Roadmap identity and prerequisites
 
