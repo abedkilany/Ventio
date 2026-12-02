@@ -322,13 +322,21 @@ class LocalRecordRepository
       );
       if (rows.isEmpty) return false;
       final record = decodeRecordRow(rows.single);
-      await _requireRowAccess(
-        database,
-        moduleId: moduleId,
-        docTypeName: docTypeName,
-        operation: 'read',
-        values: record.values,
-      );
+      try {
+        await _requireRowAccess(
+          database,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          operation: 'read',
+          values: record.values,
+        );
+      } on ExtensionStoreException catch (error) {
+        // Match the false result for an absent or otherwise unavailable row.
+        // Attachment callers must not learn whether this ID exists outside
+        // their row policy.
+        if (error.code == 'LOCAL_RECORD_PERMISSION_DENIED') return false;
+        rethrow;
+      }
       return true;
     });
   }
