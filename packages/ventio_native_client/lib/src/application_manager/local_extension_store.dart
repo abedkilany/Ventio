@@ -29,6 +29,7 @@ import '../records/local_record_deletion_repository.dart';
 import '../records/local_record_permissions_repository.dart';
 import '../records/local_record_field_permissions_repository.dart';
 import '../records/local_record_revision_history_repository.dart';
+import '../records/local_grid_preferences_repository.dart';
 import '../records/local_relationship_repository.dart';
 import '../records/local_relationship_models.dart';
 export '../records/local_relationship_models.dart'
@@ -278,6 +279,14 @@ class LocalExtensionStore implements
       this,
       _recordRevisionHistory,
     );
+    _gridPreferences = LocalGridPreferencesRepository(
+      transactions: _transactions,
+      identity: _identity,
+      schema: _schema,
+      fieldPermissions: _recordFieldPermissions,
+      enforceLocalIdentity: enforceLocalIdentity,
+    );
+    LocalGridPreferencesRepository.registerForStore(this, _gridPreferences);
     _numbering = LocalNumberingRepository(
       transactions: _transactions,
       identity: _identity,
@@ -364,6 +373,7 @@ class LocalExtensionStore implements
   late final LocalRecordPermissionsRepository _recordPermissions;
   late final LocalRecordFieldPermissionsRepository _recordFieldPermissions;
   late final LocalRecordRevisionHistoryRepository _recordRevisionHistory;
+  late final LocalGridPreferencesRepository _gridPreferences;
   late final LocalSchemaReadPort _schemaReads;
   late final LocalNumberingPort _numbering;
   late final LocalRecordDataPort _recordData;
@@ -1286,6 +1296,7 @@ class LocalExtensionStore implements
       await _createLocalRecordFieldPoliciesTable(transaction);
       await LocalAuditEventRepository.createTable(transaction);
       await LocalRecordRevisionHistoryRepository.createTable(transaction);
+      await LocalGridPreferencesRepository.createTable(transaction);
     });
     return LocalExtensionStore._(
       database,
@@ -4659,5 +4670,45 @@ extension LocalExtensionStoreInternalFieldChoices on LocalExtensionStore {
       }
     }
     return Set.unmodifiable(readable);
+  }
+}
+
+/// Current-session update projection used to make only writable local grid
+/// cells interactive. Record writes still pass through the trusted service.
+extension LocalExtensionStoreInternalGridFieldChoices on LocalExtensionStore {
+  Future<Set<String>> writableLocalGridFieldNames({
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    _transactions.ensureOpen();
+    try {
+      await _identity.requireLocalPermission('platform.records.update');
+      final definition = await _transactions.withDatabaseExecutor(
+        (executor) async => DocTypeDefinition.fromJson(
+          await _schema.loadActiveDocType(executor, moduleId, docTypeName),
+        ),
+      );
+      if (!definition.operations.contains('update')) return const <String>{};
+      final writable = <String>{};
+      for (final field in definition.fields) {
+        if (field.type == 'table' ||
+            field.childDocType != null ||
+            field.readOnly ||
+            field.calculation != null) {
+          continue;
+        }
+        if (await _recordFieldPermissions.allowsField(
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          fieldPath: field.name,
+          operation: 'update',
+        )) {
+          writable.add(field.name);
+        }
+      }
+      return Set.unmodifiable(writable);
+    } on Object {
+      return const <String>{};
+    }
   }
 }

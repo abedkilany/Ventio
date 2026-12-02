@@ -9,6 +9,7 @@ import '../application_manager/host_extension_packages.dart';
 import '../application_manager/local_extension_store.dart';
 import '../application_runtime/dynamic_record_details_page.dart';
 import '../application_runtime/dynamic_record_form_page.dart';
+import '../application_runtime/dynamic_record_grid_page.dart';
 import '../database/local_command_queue.dart';
 import '../database/queued_record_reconciliation.dart';
 import '../host/host_credentials.dart';
@@ -3908,7 +3909,9 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
           ? null
           : defaultSortFields.first.name;
     }
-    if (!widget.previewOnly && _definition.operations.contains('read')) {
+    if (!widget.previewOnly &&
+        widget.hostProfile != null &&
+        _definition.operations.contains('read')) {
       _loadRecords();
     } else if (widget.previewOnly) {
       _records = [
@@ -4456,6 +4459,15 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.hostProfile == null && !widget.previewOnly) {
+      return DynamicRecordGridPage(
+        store: widget.store,
+        applicationService: _applications,
+        moduleId: widget.moduleId,
+        definition: _definition,
+        scope: widget.scope,
+      );
+    }
     final metadata = widget.metadata;
     final title = context.extensionMetadataText(
       _definition.pageTitleKey,
