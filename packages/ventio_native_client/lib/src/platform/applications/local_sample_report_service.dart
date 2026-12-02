@@ -42,10 +42,15 @@ class LocalSampleReportService {
     required RecordScope scope,
     Map<String, Object?> filters = const {},
   }) async {
+    // Gate both frozen read operations before looking up the extension or
+    // report ID so an extensions-only caller cannot probe saved report IDs.
+    // The record repository still rechecks records.read on every query below.
+    await _store.requireLocalPermission('platform.extensions.read');
+    await _store.requireLocalPermission('platform.records.read');
     scope.validate();
-    // These independent store boundaries re-resolve the current session and
-    // coarse permission on every call; no caller subject or permission result
-    // is accepted or retained by this service.
+
+    // These store boundaries also re-resolve the current session; no caller
+    // subject or permission result is accepted or retained by this service.
     final extension = await _store.getExtension(moduleId);
     if (extension == null ||
         !extension.isInstalled ||
