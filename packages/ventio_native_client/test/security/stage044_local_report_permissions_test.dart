@@ -377,6 +377,33 @@ void main() {
     );
   });
 
+  test(
+    'S044-MAT01 records.read alone cannot look up a local report',
+    () async {
+      await allowMember('platform.records.read');
+      await store.removeLocalRolePermission(
+        roleId: memberRoleId,
+        permission: 'platform.extensions.read',
+      );
+      await authenticateMember();
+
+      await expectLater(
+        service.runLocalReport(
+          moduleId: _moduleId,
+          reportId: 'department_totals',
+          scope: _scope,
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (failure) => failure.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+    },
+  );
+
   test('S044-REPORT01 operation revocation applies to an already-authenticated member', () async {
     await allowMember('platform.extensions.read');
     await allowMember('platform.records.read');
