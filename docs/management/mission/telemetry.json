@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T13:33:01+02:00",
+  "updated_at": "2026-12-02T13:34:15+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
-    "sha": "3bbeef98cc82e3207f06fd43d4b08ed1362e76f4",
-    "tree": "db3b64e0e43829160a0b438ecedbaa6accbf8589"
+    "sha": "48490f96027d5eec4aa2ef9e9f28573926b8e82f",
+    "tree": "552d9044a61c415414c35428d97e09d4deefc405"
   },
   "coverage": {
     "task_ledger": "partial",
-    "task_count_known": 106,
+    "task_count_known": 107,
     "task_total": null,
     "source_inventory": "partial",
     "known_executable_cases": 79,
     "source_inventory_total": null,
     "case_results": "No current-candidate case-level results. 79 known executable definitions (10 S041, 9 S042, 14 S043, 23 S044, 7 S045, 16 S048) remain NOT_RUN under D-005; full-wave inventory incomplete.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
-    "task_attempts_known": 111
+    "task_attempts_known": 112
   },
   "tasks": [
     {
@@ -2612,22 +2612,24 @@
       "agent_id": "/root/s044_report_tests",
       "assignment_at": "2026-12-02T13:30:13+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-02T13:30:47+02:00",
       "review_at": null,
-      "integration_at": null,
-      "candidate_sha": "3bbeef98cc82e3207f06fd43d4b08ed1362e76f4",
+      "integration_at": "2026-12-02T13:34:15+02:00",
+      "candidate_sha": "48490f96027d5eec4aa2ef9e9f28573926b8e82f",
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE; refresh S048 trace with nested-route revocation source, inventory 16 integrated definitions, all NOT_RUN.",
+      "disposition": "Delivered c540301 and integrated as 48490; S048 trace now lists 16 integrated source definitions across five suites, all NOT_RUN.",
       "blockers": [],
-      "branch": null,
-      "worktree": null,
+      "branch": "worker/vads-wave-01-l018-s048-trace-revocation-refresh",
+      "worktree": "/workspace/vads-wave-01-l018-s048-trace-revocation-refresh",
       "base_tree": "db3b64e0e43829160a0b438ecedbaa6accbf8589",
       "owned_paths": [
         "docs/verification/STAGE048_NAVIGATION_CUSTOMIZATION_ACCEPTANCE.md"
       ],
-      "evidence_refs": []
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/c540301c2555b1fef0da8848595fc2739caa7ceb"
+      ]
     },
     {
       "task_id": "W01-S050-MAP-REFRESH",
@@ -2645,11 +2647,35 @@
       "requested_reasoning_effort": "high",
       "disposition": "ACTIVE; refresh S050 map to delivered-but-NOT_RUN S042/S043 and L-019 S049 active source contract; map only, no S050 implementation/test source or credit.",
       "blockers": [],
-      "branch": null,
-      "worktree": null,
+      "branch": "worker/vads-wave-01-s050-map-refresh",
+      "worktree": "/workspace/vads-wave-01-s050-map-refresh",
       "base_tree": "db3b64e0e43829160a0b438ecedbaa6accbf8589",
       "owned_paths": [
         "docs/verification/STAGE050_GRID_VIEW_ACCEPTANCE.md"
+      ],
+      "evidence_refs": []
+    },
+    {
+      "task_id": "W01-S051-MAP-REFRESH",
+      "attempt": 1,
+      "stage_id": "051",
+      "agent_id": "/root/s044_report_tests",
+      "assignment_at": "2026-12-02T13:34:15+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "candidate_sha": "48490f96027d5eec4aa2ef9e9f28573926b8e82f",
+      "effective_model_metadata": "UNVERIFIED",
+      "requested_model": "gpt-6-luna",
+      "requested_reasoning_effort": "high",
+      "disposition": "ACTIVE; refresh S051 map to actual S043/S048 source delivered but NOT_RUN, L-017 source boundary and S020 restore; docs only, no S051 implementation/test source or credit.",
+      "blockers": [],
+      "branch": "worker/vads-wave-01-s051-map-refresh",
+      "worktree": "/workspace/vads-wave-01-s051-map-refresh",
+      "base_tree": "552d9044a61c415414c35428d97e09d4deefc405",
+      "owned_paths": [
+        "docs/verification/STAGE051_FORM_BUILDER_ACCEPTANCE.md"
       ],
       "evidence_refs": []
     }
@@ -3584,7 +3610,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T13:33:01+02:00",
+    "as_of": "2026-12-02T13:34:15+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "تنسيق مراجعة مصدر S048 واختبار تركيبه في BuilderStudio بعد دمج التنفيذ."
@@ -3601,20 +3627,20 @@
       },
       {
         "slot": 2,
-        "id": "/root/s044_report_tests",
-        "status": "ACTIVE",
-        "stage": "048",
-        "task_id": "W01-S048-TRACE-REVOCATION-REFRESH",
-        "task_ar": "تحديث أثر S048 بإضافة اختبار إبطال صلاحية المسار المتداخل مع إبقاء النتائج NOT_RUN.",
-        "started_at": null
-      },
-      {
-        "slot": 3,
         "id": "/root/s044_report_implementation",
         "status": "ACTIVE",
         "stage": "050",
         "task_id": "W01-S050-MAP-REFRESH",
-        "task_ar": "تحديث خريطة قبول S050 على المرشح وقيود S049 الحالية.",
+        "task_ar": "تحديث خريطة قبول S050 على الحالة الحالية وتبعياتها.",
+        "started_at": null
+      },
+      {
+        "slot": 3,
+        "id": "/root/s044_report_tests",
+        "status": "ACTIVE",
+        "stage": "051",
+        "task_id": "W01-S051-MAP-REFRESH",
+        "task_ar": "تحديث خريطة قبول S051 وتبعيات الصلاحيات والتنقل الحالية.",
         "started_at": null
       }
     ],
@@ -3622,14 +3648,14 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب أو عائق يتطلب تدخل المالك في هذا checkpoint."
     },
-    "current_summary_ar": "تكامل اختبار S048 لمسح البيانات بعد سحب الصلاحية؛ 16 تعريفاً مدمجاً لـS048 كلها NOT_RUN. يجري تحديث أثر S048 وخريطة S050 بالتوازي مع تنفيذ S049.",
-    "next_step_ar": "استلام أثر S048 وخريطة S050 ومصادر تنفيذ/اختبارات S049، ثم مواصلة المراحل التابعة؛ لا تشغيل تحقق.",
+    "current_summary_ar": "اكتمل أثر S048 عند 16 تعريف اختبار مصدري مدمج، كلها NOT_RUN. تنفذ ثلاث مهام مستقلة: تنفيذ مصدر S049، وتحديث خريطتي S050 وS051.",
+    "next_step_ar": "استلام خريطتي S050/S051 ومصدر S049، ومراجعة ودمج التسليمات الآمنة، ثم مواصلة المراحل اللاحقة؛ لا تشغيل تحقق.",
     "dashboard_sync": {
       "status": "PROJECTOR_FAILED",
       "report_commit": "6d01ec9a13afbda7326b527aa6dae7c5085f2afe",
       "run_id": "46872019594",
       "failed_step": "Reconcile report data only",
-      "logs": "HTTP 403 on earlier runs",
+      "logs": "HTTP 403 on prior retrievals",
       "last_main_report_commit": "466c12b6f776b8e0a3cd98fd99f4c240b6ebebb1",
       "last_main_updated_at": "2026-12-02T12:15:16+02:00",
       "manual_main_write": false,
