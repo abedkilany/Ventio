@@ -6919,11 +6919,16 @@
     }
   },
   "dashboard_publication": {
-    "status": "PENDING_REPORT_COMMIT_PROJECTION",
-    "report_commit": "NEXT_NORMAL_REPORT_COMMIT",
+    "status": "AUTO_SUCCESS",
+    "report_commit": "1bf4994253789c1252256b776d812b6da3c1c5e6",
+    "run_id": "46934885605",
+    "main_commit": "9c2576c2b15426965109756c36517147d8b52a15",
+    "main_changed_paths": [
+      "tools/progress/progress-data.json"
+    ],
     "manual_main_write": false,
     "dispatch": false,
-    "note": "D-011 projector sole-writes main JSON; exact three ACTIVE telemetry workers each have matching open task ledger entries."
+    "note": "Projection succeeded without warnings; no manual main write."
   },
   "dashboard_publication_history": [
     {
@@ -7140,6 +7145,20 @@
       "dispatch": false,
       "warnings": [],
       "reporting_inconsistency": "snapshot_label still carries stale S043 LOG01 pending text"
+    },
+    {
+      "report_commit": "1bf4994253789c1252256b776d812b6da3c1c5e6",
+      "run_id": "46934885605",
+      "status": "AUTO_SUCCESS",
+      "main_commit": "9c2576c2b15426965109756c36517147d8b52a15",
+      "main_changed_paths": [
+        "tools/progress/progress-data.json"
+      ],
+      "published_at": "2026-12-02T19:52:24+02:00",
+      "manual_main_write": false,
+      "dispatch": false,
+      "warnings": [],
+      "reporting_inconsistency": "snapshot_label still says S043 LOG01 decision pending"
     }
   ],
   "runtime": {
