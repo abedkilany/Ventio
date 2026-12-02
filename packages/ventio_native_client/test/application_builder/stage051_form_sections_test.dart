@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -142,6 +143,81 @@ Map<String, dynamic> _sealLocalPackage(Map<String, dynamic> source) {
         .convert(utf8.encode(canonicalJson(payload)))
         .toString(),
   };
+}
+
+Future<void> _revealBuilderControl(WidgetTester tester, Finder finder) async {
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      finder,
+      260,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+  await tester.pumpAndSettle();
+  expect(finder.hitTestable(), findsOneWidget);
+}
+
+Future<Completer<bool?>> _openBuilder(
+  WidgetTester tester,
+  LocalExtensionStore store,
+  Map<String, dynamic> metadata,
+) async {
+  final result = Completer<bool?>();
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () async {
+              result.complete(
+                await Navigator.of(context).push<bool>(
+                  MaterialPageRoute<bool>(
+                    builder: (_) => DocTypeBuilderPage(
+                      store: store,
+                      moduleId: _moduleId,
+                      existing: metadata,
+                    ),
+                  ),
+                ),
+              );
+            },
+            child: const Text('Open S051 Builder'),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('Open S051 Builder'));
+  await tester.pumpAndSettle();
+  return result;
+}
+
+Future<void> _saveBuilder(
+  WidgetTester tester,
+  Completer<bool?> result,
+) async {
+  final save = find.text('Save DocType');
+  await _revealBuilderControl(tester, save);
+  await tester.runAsync(() => tester.tap(save.hitTestable()));
+  final deadline = Stopwatch()..start();
+  while (!result.isCompleted && deadline.elapsed < const Duration(seconds: 8)) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+    final snackbars = find.byType(SnackBar).evaluate().toList();
+    if (snackbars.isNotEmpty) {
+      final message = (snackbars.first.widget as SnackBar).content;
+      fail('Builder rejected save: $message');
+    }
+    if (find.byType(AlertDialog).evaluate().isNotEmpty) {
+      fail('Unexpected schema review dialog during presentation-only save.');
+    }
+  }
+  expect(result.isCompleted, isTrue, reason: 'Builder did not finish saving.');
+  expect(await result.future, isTrue, reason: 'Builder did not confirm save.');
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -324,16 +400,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: DocTypeBuilderPage(
-            store: store,
-            moduleId: _moduleId,
-            existing: original,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
+      final saveResult = await _openBuilder(tester, store, original);
       await tester.scrollUntilVisible(
         find.text('Overview'),
         260,
@@ -346,24 +413,16 @@ void main() {
       final moveUp = find.byKey(
         const ValueKey('s051-section-move-up:calculated'),
       );
-      // Calculated starts third; two moves are required to reach index zero.
+      // Move towards the first position, verifying the actual enabled control.
       for (var move = 0; move < 2; move++) {
-        await tester.scrollUntilVisible(
-          moveUp,
-          260,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.tap(moveUp);
+        await _revealBuilderControl(tester, moveUp);
+        if (tester.widget<IconButton>(moveUp).onPressed == null) break;
+        await tester.tap(moveUp.hitTestable());
         await tester.pumpAndSettle();
       }
-      final save = find.text('Save DocType');
-      await tester.scrollUntilVisible(
-        save,
-        260,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.runAsync(() => tester.tap(save));
-      await tester.pumpAndSettle();
+      await _revealBuilderControl(tester, moveUp);
+      expect(tester.widget<IconButton>(moveUp).onPressed, isNull);
+      await _saveBuilder(tester, saveResult);
 
       final saved = (await tester.runAsync(
         () => store.getDocType(_moduleId, 'Order'),
@@ -467,54 +526,32 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: DocTypeBuilderPage(
-            store: store,
-            moduleId: _moduleId,
-            existing: legacy,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
+      final saveResult = await _openBuilder(tester, store, legacy);
 
       final addSection = find.byKey(const ValueKey('s051-section-add'));
-      await tester.scrollUntilVisible(
-        addSection,
-        260,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(addSection);
+      await _revealBuilderControl(tester, addSection);
+      await tester.tap(addSection.hitTestable());
       await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const ValueKey('s051-section-new-id')),
-        'summary',
-      );
-      await tester.enterText(
-        find.byKey(const ValueKey('s051-section-new-label')),
-        'Summary',
-      );
-      await tester.tap(find.byKey(const ValueKey('s051-section-create')));
+      final sectionId = find.byKey(const ValueKey('s051-section-new-id'));
+      final sectionLabel = find.byKey(const ValueKey('s051-section-new-label'));
+      final createSection = find.byKey(const ValueKey('s051-section-create'));
+      await _revealBuilderControl(tester, sectionId);
+      await tester.enterText(sectionId, 'summary');
+      await _revealBuilderControl(tester, sectionLabel);
+      await tester.enterText(sectionLabel, 'Summary');
+      await _revealBuilderControl(tester, createSection);
+      await tester.tap(createSection.hitTestable());
       await tester.pumpAndSettle();
       final titleMembership = find.byKey(
         const ValueKey('s051-section-field:summary:title'),
       );
-      await tester.scrollUntilVisible(
-        titleMembership,
-        260,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(titleMembership);
+      await _revealBuilderControl(tester, titleMembership);
+      expect(tester.widget<CheckboxListTile>(titleMembership).value, isFalse);
+      await tester.tap(titleMembership.hitTestable());
       await tester.pumpAndSettle();
+      expect(tester.widget<CheckboxListTile>(titleMembership).value, isTrue);
 
-      final save = find.text('Save DocType');
-      await tester.scrollUntilVisible(
-        save,
-        260,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.runAsync(() => tester.tap(save));
-      await tester.pumpAndSettle();
+      await _saveBuilder(tester, saveResult);
       final saved = (await tester.runAsync(
         () => store.getDocType(_moduleId, 'Order'),
       ))!;
