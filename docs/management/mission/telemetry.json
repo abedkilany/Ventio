@@ -6881,11 +6881,16 @@
     }
   },
   "dashboard_publication": {
-    "status": "PENDING_REPORT_COMMIT_PROJECTION",
-    "report_commit": "NEXT_NORMAL_REPORT_COMMIT",
+    "status": "AUTO_SUCCESS",
+    "report_commit": "5a97454e94e9995666ee0cea35e5fd207883ca0e",
+    "run_id": "46934515041",
+    "main_commit": "b41431234de9ea8034233d41b656f6aeae3ccce2",
+    "main_changed_paths": [
+      "tools/progress/progress-data.json"
+    ],
     "manual_main_write": false,
     "dispatch": false,
-    "note": "D-011 projector is sole main JSON writer; report contains exact open task records for each active telemetry assignee."
+    "note": "Projector warnings empty; runtime roster reconciled. snapshot_label inconsistency remains documented."
   },
   "dashboard_publication_history": [
     {
@@ -7074,6 +7079,20 @@
       "manual_main_write": false,
       "dispatch": false,
       "warning": "Projector reported incomplete roster; source inspection found ACTIVE telemetry records lacked matching task ledger entries. Run log retrieval returned 403."
+    },
+    {
+      "report_commit": "5a97454e94e9995666ee0cea35e5fd207883ca0e",
+      "run_id": "46934515041",
+      "status": "AUTO_SUCCESS",
+      "main_commit": "b41431234de9ea8034233d41b656f6aeae3ccce2",
+      "main_changed_paths": [
+        "tools/progress/progress-data.json"
+      ],
+      "published_at": "2026-12-02T19:46:12+02:00",
+      "manual_main_write": false,
+      "dispatch": false,
+      "warnings": [],
+      "reporting_inconsistency": "snapshot_label still says S043 LOG01 decision pending; report and stage ledger record L-017 finalization"
     }
   ],
   "runtime": {
