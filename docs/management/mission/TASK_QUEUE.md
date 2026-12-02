@@ -479,3 +479,8 @@ S042 remains **IMPLEMENTING**. Production correction `aed59be9519ae0915c3e4b10e8
 Current candidate `8ee6121974e18966763bc0c69fc63284681bfc78` / tree `b558669454b40617d77da08acb512e2a8809e1e4`. S042 implementation, nine-case mandatory test source, and reconciled acceptance trace are integrated. Stage ledger: **S042 TESTING / IMPLEMENTATION_DELIVERED**, all assertions NOT_RUN. S041 remains TESTING/IMPLEMENTATION_DELIVERED under L-015, all NOT_RUN. Exact evidence is in WORKER_REPORT and `telemetry.json`; known static inventory is 19 (10 S041 + 9 S042), wave-wide total unknown.
 
 No active developer remains after confirmed S042 implementation and test-source deliveries. S043 is now the critical path, but its existing map identifies an unfrozen shared field-policy contract (field read/create/update representation, partial-patch atomicity, derived/child fields, cache/revocation, logs/exports). Two-way product/test assignment is not safe before one cohesive contract is frozen; no runtime limitation. Coordinator will prepare one source-grounded proposal for Lead review, then activate two disjoint implementation/test authors when stable contracts exist. No verification ran.
+
+
+## D-006 publication after S042 corrected bundle — 2026-12-02T04:02:21+02:00
+
+Published main `cd59c180b9983836ff88ec109fdfe946e38b7cec` from fresh base `a689a863b3bcabc3fd3b77bbbd95216121c26332`; only `tools/progress/progress-data.json` changed. Push was non-force and fast-forward; fresh fetch confirmed remote SHA/path. Pages build `1423070518` for the exact SHA is `building` at `04:01:37+02:00`. No dispatch or verification ran. Current S041/S042 statuses are TESTING/IMPLEMENTATION_DELIVERED, runtime NOT_RUN.
