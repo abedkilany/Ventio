@@ -313,3 +313,9 @@ D-008 read from report commit `6b4178be1555cde99a65b125a958ee3711dee303` and ack
 Candidate `69ae3f421f2374fc600095f628b354783bdf41a5` / tree `0e30f58691ffdda23bc90585d49858230436d7bd` includes S041's five-case operation/lifecycle test source plus current S042/S044 map refreshes. S041 remains IMPLEMENTING with required gaps, no programming-delivery credit; S042/S044 remain map-only. See `telemetry.json` for cumulative, partial task/source/result ledgers.
 
 Current active concurrency is 3 with disjoint owners: `/root/s041_remaining_boundaries_v2` W01-S041-REMAINING-BOUNDARIES attempt 2, test/trace only; `/root/s045_sensitive_data_map` W01-S045-MAP-REFRESH, S045 map only; `/root/s040_acceptance_map` W01-S046-MAP-REFRESH, S046 map only. Exact assignment time is 02:25:24+02 for attempt 2 S041 and S045/S046 reviews; S045 map refresh at 02:27:40+02; S046 refresh at 02:28:23+02. Previous attempts without checkpoint remain distinguished in telemetry. Model request is gpt-6-luna/High; effective metadata UNVERIFIED. No verification.
+
+## Candidate and adaptive tasks — 2026-12-02T02:32:37+02:00
+
+Candidate `c369a6dddc6be941d03e1533bdd9d9a7a058e630` / tree `bafc02ff84f15572e47100c254c8327996ef87de` includes the S041 sixth relationship/numbering denial test and refreshed S045/S046 maps. S041 remains IMPLEMENTING/no stage delivery credit; S045/S046 are map-only/NOT_RUN. Source/test/trace review above; no verification.
+
+Two active developers with disjoint paths: `/root/s041_remaining_boundaries_v2` W01-S041-PROTECTED-WRITE-BOUNDARIES, base c369a6d, only test/trace; `/root/s042_record_permissions_map` W01-S042-ROW-POLICY-PROPOSAL, same base, only S042 acceptance map with nonbinding contract proposal. Slot three waits on hard S042→S043 dependency and downstream security prerequisites; no third useful disjoint unit is ready. Effective model metadata UNVERIFIED. No verification.
