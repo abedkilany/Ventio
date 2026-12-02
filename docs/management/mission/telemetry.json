@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T13:11:51+02:00",
+  "updated_at": "2026-12-02T13:16:31+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
-    "sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
-    "tree": "17db8de357c4e367f71387fd5b51d578aeec0cb8"
+    "sha": "11089cbcf2ec0180ed03a6a848409e6c8140c93e",
+    "tree": "67305942c75f50ef8ae2f73ce535b5fabf848dd0"
   },
   "coverage": {
     "task_ledger": "partial",
@@ -2331,14 +2331,14 @@
       "agent_id": "/root/s044_report_tests",
       "assignment_at": "2026-12-02T13:08:49+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-02T13:16:31+02:00",
       "review_at": null,
       "integration_at": null,
-      "candidate_sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
+      "candidate_sha": "11089cbcf2ec0180ed03a6a848409e6c8140c93e",
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "disposition": "ACTIVE; add real ExtensionStudioPage production composition assertion and fix target-constructor mismatch in the existing test file. No checks.",
+      "disposition": "Delivered b09f835; two real ExtensionStudioPage composition assertions authored, including declared versus undeclared entry point and same-store member lacking records.read direct-entry denial. NOT_RUN; independent source review and candidate integration pending.",
       "blockers": [],
       "branch": null,
       "worktree": null,
@@ -2346,7 +2346,9 @@
       "owned_paths": [
         "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart"
       ],
-      "evidence_refs": []
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/b09f8358c45a008fb3debdfb9f3c0d8f09b0011c"
+      ]
     },
     {
       "task_id": "W01-S048-INTEGRATED-SOURCE-REVIEW",
@@ -2376,22 +2378,24 @@
       "agent_id": "/root/s045_security_integration",
       "assignment_at": "2026-12-02T13:11:51+02:00",
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-02T13:14:06+02:00",
       "review_at": null,
-      "integration_at": null,
-      "disposition": "ACTIVE; refresh S049 list-view acceptance map against integrated e99c9d7, L-017/L-018 and actual S041-S048 status; documentation only, no implementation or acceptance.",
+      "integration_at": "2026-12-02T13:16:31+02:00",
+      "disposition": "Delivered dc95119 and integrated as 11089cb. Refreshed S049 prerequisites/status under L-017; map only, no implementation or stage credit.",
       "blockers": [],
-      "candidate_sha": "e99c9d7395eee2dfbe79c3e1afa25025d67267d4",
+      "candidate_sha": "11089cbcf2ec0180ed03a6a848409e6c8140c93e",
       "effective_model_metadata": "UNVERIFIED",
       "requested_model": "gpt-6-luna",
       "requested_reasoning_effort": "high",
-      "branch": null,
-      "worktree": null,
+      "branch": "worker/vads-wave-01-s049-map-refresh-2026",
+      "worktree": "/workspace/vads-wave-01-s049-map-refresh-2026",
       "base_tree": "17db8de357c4e367f71387fd5b51d578aeec0cb8",
       "owned_paths": [
         "docs/verification/STAGE049_LIST_VIEW_ACCEPTANCE.md"
       ],
-      "evidence_refs": []
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/dc95119"
+      ]
     }
   ],
   "test_source_inventory": {
@@ -3324,7 +3328,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T13:11:51+02:00",
+    "as_of": "2026-12-02T13:16:31+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "تنسيق مراجعة مصدر S048 واختبار تركيبه في BuilderStudio بعد دمج التنفيذ."
@@ -3335,17 +3339,17 @@
         "id": "/root/s044_report_tests",
         "status": "ACTIVE",
         "stage": "048",
-        "task_id": "W01-S048-PRODUCTION-SHELL-TEST",
-        "task_ar": "اختبار تركيب ExtensionStudioPage وفتح DocType المعلن في إنتاج الواجهة.",
+        "task_id": "W01-S048-TRACE-REFRESH",
+        "task_ar": "تحديث أثر قبول S048 بالاختبارين الإنتاجيين الجديدين مع إبقاء النتائج NOT_RUN.",
         "started_at": null
       },
       {
         "slot": 2,
-        "id": "/root/s045_security_integration",
+        "id": "/root/s044_report_implementation",
         "status": "ACTIVE",
-        "stage": "049",
-        "task_id": "W01-S049-MAP-REFRESH",
-        "task_ar": "تحديث خريطة قبول S049 على المرشح الحالي مع تتبع المتطلبات والتبعيات.",
+        "stage": "048",
+        "task_id": "W01-S048-PRODUCTION-TEST-REVIEW",
+        "task_ar": "مراجعة مصدر اختبار تركيب S048 الإنتاجي مراجعة للقراءة فقط.",
         "started_at": null
       },
       {
@@ -3354,7 +3358,7 @@
         "status": "WAITING",
         "stage": null,
         "task_id": null,
-        "task_ar": "لا توجد مهمة تنفيذ ثالثة مستقلة عن وحدة تنقل S048 ومراجعة خريطة S049؛ يعاد التقييم عند التسليم.",
+        "task_ar": "تجهيز إسناد تنفيذ S049 بعد تجميد L-019؛ المهمة الثالثة ستبدأ فور تهيئة حزمة العمل المنعزلة.",
         "started_at": null
       }
     ],
@@ -3362,8 +3366,8 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب أو عائق يتطلب تدخل المالك في هذا checkpoint."
     },
-    "current_summary_ar": "أُعيد تفعيل العمل من المرشح المدمج بموجب L-017؛ اختبار تركيب S048 الإنتاجي وخريطة S049 يعملان بالتوازي. 72 تعريف اختبار معروفة، كلها NOT_RUN وفق D-005.",
-    "next_step_ar": "استلام اختبار S048 ومراجعة خريطة S049، تحديث سجل WRMP ثم مواصلة الوحدات التابعة؛ لا تشغيل تحقق."
+    "current_summary_ar": "دُمج تحديث خريطة S049 وفق L-019 على المرشح الحالي؛ اختبارا تركيب S048 الإنتاجي قيد مراجعة المصدر وتحديث أثر القبول. 72 تعريفاً مدمجاً معروفة، وكلها NOT_RUN وفق D-005.",
+    "next_step_ar": "استلام مراجعة واختبار S048، بدء تنفيذ S049 واختباراته المصدرية على عقد L-019، ثم متابعة المراحل المستقلة؛ لا تشغيل تحقق."
   },
   "stage_times": {
     "037": {
