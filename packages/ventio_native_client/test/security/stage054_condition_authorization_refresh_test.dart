@@ -375,6 +375,59 @@ void main() {
         orderBy: 'sequence ASC',
       )).map(Map<String, Object?>.from).toList(growable: false);
 
+  Future<List<Map<String, Object?>>> businessHistorySnapshot(
+    String recordId,
+  ) async =>
+      (await policyDatabase.query(
+        'local_record_revision_history',
+        where: 'record_id = ? AND module_id = ?',
+        whereArgs: [recordId, _module],
+        orderBy: 'sequence ASC',
+      )).map(Map<String, Object?>.from).toList(growable: false);
+
+  Future<void> expectAuthorizationDenialAfter(
+    List<Map<String, Object?>> before, {
+    required String recordId,
+    required List<String> protectedValues,
+    required List<String> protectedFields,
+  }) async {
+    final previousEventIds = before
+        .map((event) => event['event_id'])
+        .toSet();
+    final newEvents = (await auditSnapshot())
+        .where((event) => !previousEventIds.contains(event['event_id']))
+        .toList(growable: false);
+    expect(newEvents, hasLength(1));
+    final event = newEvents.single;
+    expect(event['action'], 'authorization.denied');
+    expect(event['target_kind'], 'record');
+    expect(event['outcome'], 'denied');
+    expect(event['reason_code'], 'local_policy_unavailable');
+    expect(event['target_id'], isNull);
+    final serializedEvent = jsonEncode(event);
+    expect(serializedEvent, isNot(contains(recordId)));
+    for (final value in protectedValues) {
+      expect(serializedEvent, isNot(contains(value)));
+    }
+    for (final field in protectedFields) {
+      expect(serializedEvent, isNot(contains(field)));
+    }
+  }
+
+  Future<void> expectNoNewAuditEvents(
+    List<Map<String, Object?>> before,
+  ) async {
+    final previousEventIds = before
+        .map((event) => event['event_id'])
+        .toSet();
+    expect(
+      (await auditSnapshot()).where(
+        (event) => !previousEventIds.contains(event['event_id']),
+      ),
+      isEmpty,
+    );
+  }
+
   Future<void> holdDatabaseReaders() => policyDatabase.execute(
     'BEGIN EXCLUSIVE',
   );
@@ -1419,7 +1472,9 @@ void main() {
         required String expectedCode,
         required List<String> protectedValues,
         required List<String> protectedFields,
+        required bool expectsAuthorizationDenial,
       }) async {
+        final beforeAudit = await auditSnapshot();
         await expectLater(
           service.createRecord(
             moduleId: _module,
@@ -1451,6 +1506,16 @@ void main() {
                 ),
           ),
         );
+        if (expectsAuthorizationDenial) {
+          await expectAuthorizationDenialAfter(
+            beforeAudit,
+            recordId: recordId,
+            protectedValues: protectedValues,
+            protectedFields: protectedFields,
+          );
+        } else {
+          await expectNoNewAuditEvents(beforeAudit);
+        }
         expect(
           await policyDatabase.query(
             'local_extension_records',
@@ -1461,6 +1526,7 @@ void main() {
           ),
           isEmpty,
         );
+        expect(await businessHistorySnapshot(recordId), isEmpty);
       }
 
       final typedCondition = _docTypeWithCondition(
@@ -1495,6 +1561,7 @@ void main() {
           'details': 'Protected false candidate detail.',
         },
         expectedCode: 'LOCAL_RECORD_PERMISSION_DENIED',
+        expectsAuthorizationDenial: true,
         protectedValues: [
           '$malformedStatus',
           falseCandidate,
@@ -1541,6 +1608,7 @@ void main() {
           'details': 'Protected derived candidate detail.',
         },
         expectedCode: 'LOCAL_RECORD_PERMISSION_DENIED',
+        expectsAuthorizationDenial: true,
         protectedValues: [
           malformedAmount,
           'Derived predicate candidate',
@@ -1556,6 +1624,42 @@ void main() {
         whereArgs: const [_module, 'Case'],
       );
       definition = DocTypeDefinition.fromJson(typedCondition);
+      const s043DeniedTitle = 'S054-L033-S043-DENIED-137B';
+      await ownerFieldPolicies.setPolicy(
+        roleId: memberRoleId,
+        moduleId: _module,
+        docTypeName: 'Case',
+        fieldPath: 'status',
+        operation: 'read',
+        effect: 'DENY',
+      );
+      await setRowPolicy(
+        'create',
+        'ALLOW',
+        predicate: const {
+          'op': 'eq',
+          'field': 'title',
+          'value': s043DeniedTitle,
+        },
+      );
+      await expectCreateDenial(
+        recordId: 's054-l033-s043-denied',
+        values: {
+          'title': s043DeniedTitle,
+          'status': malformedStatus,
+          'details': 'Protected S043 denial detail.',
+        },
+        expectedCode: 'LOCAL_FIELD_PERMISSION_DENIED',
+        expectsAuthorizationDenial: true,
+        protectedValues: [
+          '$malformedStatus',
+          s043DeniedTitle,
+          'Protected S043 denial detail.',
+        ],
+        protectedFields: ['status'],
+      );
+
+      await grantConditionDependency();
       const trueCandidate = 'S054-L033-DEFINITE-TRUE-5A60';
       await setRowPolicy(
         'create',
@@ -1574,6 +1678,7 @@ void main() {
           'details': 'Protected true candidate detail.',
         },
         expectedCode: 'LOCAL_CONDITION_UNAVAILABLE',
+        expectsAuthorizationDenial: false,
         protectedValues: [
           '$malformedStatus',
           trueCandidate,
@@ -1637,6 +1742,9 @@ void main() {
         limit: 1,
       )).single;
       final beforeAudit = await auditSnapshot();
+      final beforeHistory = await businessHistorySnapshot(
+        's054-condition-case-1',
+      );
       const deniedTitle = 'S054-L033-UNKNOWN-UPDATE-CANDIDATE';
 
       await expectLater(
@@ -1677,6 +1785,12 @@ void main() {
               ),
         ),
       );
+      await expectAuthorizationDenialAfter(
+        beforeAudit,
+        recordId: 's054-condition-case-1',
+        protectedValues: [malformedAmount, deniedTitle],
+        protectedFields: ['amount', 'computedTotal'],
+      );
       expect(await persistedValues(), beforeValues);
       expect(
         (await policyDatabase.query(
@@ -1688,7 +1802,10 @@ void main() {
         )).single,
         beforeMetadata,
       );
-      expect(await auditSnapshot(), beforeAudit);
+      expect(
+        await businessHistorySnapshot('s054-condition-case-1'),
+        beforeHistory,
+      );
     },
   );
 
@@ -1756,6 +1873,9 @@ void main() {
         limit: 1,
       )).single;
       final beforeAudit = await auditSnapshot();
+      final beforeHistory = await businessHistorySnapshot(
+        's054-condition-case-1',
+      );
 
       await expectLater(
         service.updateRecord(
@@ -1790,6 +1910,7 @@ void main() {
               ),
         ),
       );
+      await expectNoNewAuditEvents(beforeAudit);
       expect(await persistedValues(), beforeValues);
       expect(
         (await policyDatabase.query(
@@ -1801,7 +1922,10 @@ void main() {
         )).single,
         beforeMetadata,
       );
-      expect(await auditSnapshot(), beforeAudit);
+      expect(
+        await businessHistorySnapshot('s054-condition-case-1'),
+        beforeHistory,
+      );
     },
   );
 }
