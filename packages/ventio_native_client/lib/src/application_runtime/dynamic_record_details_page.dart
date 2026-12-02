@@ -18,6 +18,7 @@ import '../platform/attachments/local_record_attachments_panel.dart';
 import '../platform/localization/app_localization.dart';
 import 'dynamic_record_conflict_page.dart';
 import 'dynamic_record_form_page.dart';
+import 'dynamic_record_revision_history_page.dart';
 import 'print_format_renderer.dart';
 import 'runtime_presentation_support.dart';
 
@@ -109,6 +110,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
   int _recordLoadGeneration = 0;
   bool _recordProjectionLoading = true;
   bool _authorizationInvalidated = false;
+  bool _historyOwnerAdmitted = false;
 
   @override
   void initState() {
@@ -117,6 +119,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
     // Never render it before this store session supplies a fresh projection.
     _record = _withoutValues(widget.record);
     _loadRecord();
+    _refreshHistoryOwnerAdmission();
   }
 
   @override
@@ -128,6 +131,10 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
     // the owner values visible while the store resolves the current session.
     _clearRecordProjection(widget.record, authorizationInvalidated: false);
     _loadRecord();
+    if (!identical(oldWidget.store, widget.store)) {
+      _historyOwnerAdmitted = false;
+      _refreshHistoryOwnerAdmission();
+    }
   }
 
   bool _sameRecordProjection(
@@ -835,6 +842,39 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
     }
   }
 
+  Future<void> _openRevisionHistory() async {
+    try {
+      await widget.store.requireLocalOwnerAuthority();
+    } on Object {
+      if (mounted) setState(() => _historyOwnerAdmitted = false);
+      return;
+    }
+    if (!mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => DynamicRecordRevisionHistoryPage(
+          store: widget.store,
+          moduleId: widget.moduleId,
+          docTypeName: widget.definition.name,
+          recordId: _record.recordId,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _refreshHistoryOwnerAdmission() async {
+    var admitted = false;
+    try {
+      await widget.store.requireLocalOwnerAuthority();
+      admitted = true;
+    } on Object {
+      admitted = false;
+    }
+    if (mounted && admitted != _historyOwnerAdmitted) {
+      setState(() => _historyOwnerAdmitted = admitted);
+    }
+  }
+
   Future<void> _executeBusinessOperation(
     BusinessOperationDefinition operation,
   ) async {
@@ -1005,6 +1045,16 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
           ),
         ),
         actions: [
+          if (_historyOwnerAdmitted &&
+              record.authorityState == 'LOCAL_ONLY' &&
+              record.pendingCommandId == null &&
+              !record.isDeleted)
+            IconButton(
+              key: const ValueKey('record-revision-history-button'),
+              tooltip: context.ventioText('native.ui.version_history'),
+              onPressed: _openRevisionHistory,
+              icon: const Icon(Icons.history),
+            ),
           if (_printFormats.isNotEmpty)
             IconButton(
               tooltip: context.ventioText('native.ui.print_record'),
