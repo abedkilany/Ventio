@@ -411,3 +411,7 @@ Confirmed worker commit `a87288b0270711095ecadd0b9f8cab8e9639b7a9` / tree `0f82b
 ## Two active security source tasks — 2026-12-02T03:07:41+02:00
 
 S041 configured reset delivery is integrated on candidate 433b734/tree 2b2deb3; its successful empty-series reset assertion is source-only and NOT_RUN. Two active developers now have disjoint ownership at exact base 433b734/tree 2b2deb3: `/root/s041_role_matrix_test_source` W01-S041-ROLE-MATRIX-TEST-SOURCE owns only the S041 operation test/trace and will close remaining nonduplicative internal-boundary role-matrix cases; `/root/s042_row_policy_implementation` W01-S042-ROW-POLICY-IMPLEMENTATION owns L-014 S042 source/new test/map paths. Both explicit gpt-6-luna/High requests accepted; effective metadata UNVERIFIED. No third independent task is ready until these security boundaries stabilize; no runtime limitation.
+
+## D-006/D-009 dashboard publication after S041 reset — 2026-12-02T03:08:16+02:00
+
+Published main `1e4f67541b69fa72c731bc6dffa81660ff6adcc6` from fresh base `01fce2bc44d76e9c9b8297eddcffc96427712d89`; only the authorized HTML/JSON pair changed. Main generator exited 0 for documentation rendering; non-force push and fresh fetch confirmed remote main and exact paths. It embeds ledger from report `68349510d42b52f37300f98410ff11adaf0a8f66`. Current candidate `433b7343d96b00e9116c373d32ca173f99b444bf` / tree `2b2deb304434f4fc3553529d86f6f4b2ef571988`, S041 IMPLEMENTING, seven known cases, total null, all NOT_RUN.
