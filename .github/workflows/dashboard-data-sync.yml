@@ -26,6 +26,8 @@ jobs:
           fetch-depth: 1
       - name: Reconcile report data only
         shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git config user.name "Ventio Dashboard Sync"
