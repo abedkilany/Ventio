@@ -1,6 +1,6 @@
 # Stage 044 — UI and report permissions acceptance trace
 
-**Status:** map-only preparation; all assertions are **NOT_RUN**. This document is not implementation, runtime evidence, stage completion, or acceptance credit. **Inspection baseline:** `ff14292099c357ab9e45e7546a4c46059ba1d5e2` / tree `219dfe946898a4e0da76f51bd2c840c3bcaee780`. D-005 prohibits all verification execution during development; this assignment edits only this acceptance map.
+**Status:** acceptance-map refresh only; all assertions are **NOT_RUN under D-005**. This document is not implementation, runtime evidence, stage completion, or acceptance credit. **Inspection baseline:** `764d43f7e4408ba015c2e7fb229eba051f89b702` / tree `190b356a95adb156305cbbea8a10c290b57e42f9`.
 
 ## Roadmap identity and prerequisites
 
@@ -8,7 +8,7 @@
 
 The roadmap requires gating navigation, pages, report definitions and execution, dashboard cards, and print access through centralized permission checks. UI visibility is convenience, not authorization. Acceptance requires forbidden pages/reports to fail through direct navigation and service API while authorized views continue to obey row and field policy. Minimum tests cover a role matrix for pages and a sample report API, direct route/deep link, report filters and unauthorized columns, and repeat regression after S084–S092.
 
-S041–S043 are hard implementation and acceptance prerequisites: S041 supplies the trusted session-aware operation boundary; S042 supplies row policy across direct and query access; S043 supplies field projections and input/output protection. Do not claim S044 acceptance or expose non-owner permission-backed application behavior through the public `LocalExtensionStore` facade/application UI before the S037–S045 security chain passes its required gate. S045 is downstream of S044 and adds sensitive-data masking; S044 must preserve its future masking boundary and must not claim it is complete.
+S041–S043 are hard implementation and acceptance prerequisites: S041 supplies the trusted session-aware operation boundary; S042 supplies row policy across direct and query access; S043 supplies field projections and input/output protection. At this inspection baseline, S041 implementation and focused operation-boundary test source are integrated, but the stage remains incomplete and all assertions remain NOT_RUN. S042 and S043 policy implementation/acceptance remain open; their current documents are maps, not evidence. Do not claim S044 acceptance or expose non-owner permission-backed application behavior through the public `LocalExtensionStore` facade/application UI before the S037–S045 security chain passes its required gate. S045 is downstream of S044 and adds sensitive-data masking; S044 must preserve its future masking boundary and must not claim it is complete.
 
 ## Inspected standalone and dormant Host surfaces
 
@@ -16,9 +16,10 @@ S041–S043 are hard implementation and acceptance prerequisites: S041 supplies 
 
 - `packages/ventio_native_client/lib/src/application_builder/builder_studio_shell.dart` composes the standalone `VentioWorkspaceShell`. Its standalone sections include Home, Applications (local Extension Studio), Extension Studio, and Settings/Diagnostics when enabled; Host workspaces, synchronization, Host administration and Host settings are conditional on non-standalone mode or a Host profile. The dynamic shell list is presentation composition, not a permission decision for a page/service.
 - `packages/ventio_native_client/lib/src/platform/navigation/unified_workspace_shell.dart` owns section selection, a nested `Navigator`, and `_select`. `selectSection` can request an existing section by ID. `_select` ignores IDs absent from the current section list and asks before leaving a pushed route. The nested navigator's `onGenerateRoute` creates only the workspace root; it is not a named page/deep-link authorization router. A section hidden from navigation is not thereby protected from an independently callable page/service entry point.
+- `packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart` is a concrete local Extension Studio page pushed by `MaterialPageRoute` from `builder_studio_shell.dart` (`_openExtension`). It loads extension details, DocTypes, versions, customizations and related previews; `_addReport` and `_addPrintFormat` open definition builders. This page and direct page construction are future S044 page-entry targets even though no report result is executed here.
 - The same shell resets to the root when the selected section is removed, and currently reacts to `authorizationRevision` changes only for the selected `administration` section. That is useful Host/admin UI lifecycle behavior, not general local route revocation or proof that retained page data is cleared after a local permission change.
 - `packages/ventio_native_client/lib/src/application_runtime/dynamic_record_form_page.dart` and `dynamic_record_details_page.dart` are direct record-page widgets. The details page pushes nested forms/relationship selection with `MaterialPageRoute`; these widgets and their builders are direct UI entry points that must consume authorized record/field projections and recheck the service boundary. Existing form filtering based on metadata and widget callbacks do not replace S041–S043 service enforcement.
-- No standalone local report execution page or local report-query service/API was found in the inspected candidate. `LocalExtensionStore.saveReportDefinition` stores bounded report metadata in an extension draft; that is definition persistence, not an executable report API. Record this absence as an open obligation until a local report surface is actually implemented; do not invent a route or endpoint for this map.
+- A local report-definition authoring/persistence path exists, but no standalone local report execution page or local report-query service/API was found in the inspected candidate. `ExtensionDetailsPage._addReport` calls `LocalApplicationService.saveReportDefinition`; that delegates to `LocalExtensionStore.saveReportDefinition`, which stores bounded declarative metadata in an extension draft under the S041 `platform.extensions.manage` operation guard, including a transaction-scoped recheck. This covers definition persistence only, not querying rows or producing report results. Keep local report execution/filter/result assertions open until an actual local execution surface is implemented; do not invent a route or endpoint for this map.
 
 ### Host report, dashboard, print, and export paths (dormant for standalone)
 
@@ -30,7 +31,7 @@ S041–S043 are hard implementation and acceptance prerequisites: S041 supplies 
 
 ## Future assertion map
 
-IDs below are planning identities for the final integrated criteria ledger. They do not imply that an API, permission string, route, test, or behavior is already implemented. Final permission identifiers and denial/error contracts must come from the Lead-frozen S041–S043 contracts; this map intentionally invents none.
+IDs below are planning identities for the final integrated criteria ledger. They do not imply that an API, S044-specific page/report permission mapping, route, test, or behavior is already implemented. L-011 freezes the S041 coarse operation keys as `platform.records.read`, `platform.records.create`, `platform.records.update`, `platform.records.delete`, `platform.extensions.read`, and `platform.extensions.manage`; use that boundary for prerequisite operation checks. Do not infer new page/report keys or per-page grants from those six keys, Host masks, or role names. S042 row policy and S043 field policy remain open and must govern S044 result visibility once frozen.
 
 | ID | Requirement and proof target | Future assertion / evidence |
 |---|---|---|
@@ -48,7 +49,7 @@ IDs below are planning identities for the final integrated criteria ledger. They
 
 ## Role matrix and boundary rules
 
-Use a synthetic workspace and role assignments from the S037–S043 approved fixtures. The exact final grants and permission keys are intentionally unresolved here.
+Use a synthetic workspace and role assignments from the S037–S043 approved fixtures. S041's six coarse operation keys are frozen by L-011, but the mapping from those keys and future S042/S043 row/field decisions to each S044 page/report action remains unresolved here. Do not invent route-specific permission identifiers.
 
 | Principal state | Navigation/page | Report definition/query | Dashboard/print | Expected proof boundary |
 |---|---|---|---|---|
@@ -63,13 +64,14 @@ Use a synthetic workspace and role assignments from the S037–S043 approved fix
 Candidate existing sources to extend or retain after reviewing final integration:
 
 - `packages/ventio_native_client/test/platform/unified_workspace_shell_test.dart` — navigation sections, `selectSection`, route stack, identity/authorization revision behavior. It currently does not prove local role-derived route authorization.
-- `packages/ventio_native_client/test/application_builder/extension_studio_test.dart` — standalone shell composition and dynamic record/print flows; distinguish Host-backed print tests from standalone behavior.
+- `packages/ventio_native_client/test/application_builder/extension_studio_test.dart` — standalone shell composition, `ExtensionDetailsPage` entry and dynamic record/print flows; distinguish Host-backed print tests from standalone behavior.
+- `packages/ventio_native_client/test/identity/local_operation_boundary_test.dart` — current S041 prerequisite test source for direct internal member record read/create/update/delete, catalog and lifecycle boundaries, plus Store anonymous-delete/owner-success. It is operation-boundary evidence only; it does not test S044 navigation, report-definition authorization, local report execution, dashboard cards, print access, deep-link access, or route/cache revocation.
 - `packages/ventio_native_client/test/application_runtime/dynamic_record_form_page_test.dart` and `packages/ventio_native_client/test/application_runtime/print_format_renderer_test.dart` — presentation and renderer surfaces; supplement with trusted service/route enforcement, not widget-only hiding.
-- `packages/ventio_native_client/test/application_manager/extension_store_test.dart` — local report definition save/export metadata and local facade access; no local report-query acceptance currently established.
+- `packages/ventio_native_client/test/application_manager/extension_store_test.dart` — local report definition save/export metadata and local facade access. Existing metadata-persistence assertions are not authorization evidence; test stores that opt out of identity enforcement do not establish the S044 role matrix. No local report-query acceptance is established.
 - `packages/ventio_native_client/test/application_manager/host_extension_packages_test.dart` — Host `queryReport` response/validation regression only, not local S044 authorization evidence.
 - `packages/ventio_native_client/test/platform/workspaces/` tests and `packages/ventio_native_client/test/database/official_inventory_host_sqlite_integration_test.dart` — preserve relevant Host dashboard/report/print/export regressions; do not count them as standalone S044 proof.
 - `packages/ventio_native_client/test/identity/local_role_administration_test.dart`, `local_authentication_session_test.dart`, and the final S041/S042/S043 security suites — prerequisite regressions for role/session enforcement and row/field projection. These remain distinct from page/report behavior.
-- Add a dedicated local integration/security suite at a Lead-approved path only after the real standalone local report/page service boundary and permission contract are defined; do not introduce a fake endpoint solely to satisfy this map.
+- Add a dedicated local integration/security suite at a Lead-approved path for direct page entry, report-definition authorization, and navigation state once the S041–S043 contracts and S044 page/action mapping are frozen. Add local report-query/result assertions only after a real standalone execution boundary exists; do not introduce a fake endpoint solely to satisfy this map.
 
 Future Windows workflow selectors, subject to final source inventory and the single D-005 wave gate, may include:
 
@@ -80,8 +82,9 @@ gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f oper
 gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/application_runtime/print_format_renderer_test.dart
 gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/application_manager/extension_store_test.dart
 gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/application_manager/host_extension_packages_test.dart
+gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/identity/local_operation_boundary_test.dart
 gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/identity/local_role_administration_test.dart
 gh workflow run windows-cloud-verification.yml --ref worker/vads-wave-01 -f operation=test-file -f test_path=test/identity/local_authentication_session_test.dart
 ```
 
-These commands are a future selector inventory, not authorization to execute or proof that each selector will remain necessary. The Coordinator/Lead must deduplicate against all 20 stages, exact final source/test changes, supported workflow selectors and D-005 gate release. No test, analyzer, verification formatter, build, smoke check, or GitHub Actions workflow was run for this map. All S044 assertions are **NOT_RUN**; S041–S043 remain hard prerequisites, local report execution is not present in the inspected baseline, and this map earns no stage credit.
+These commands are a future selector inventory, not authorization to execute or proof that each selector will remain necessary. `local_operation_boundary_test.dart` is an S041 prerequisite regression selector, not S044 evidence; it does not cover S044 navigation/page/report/dashboard/print/deep-link/cache-revocation behavior. The Coordinator/Lead must deduplicate against all 20 stages, exact final source/test changes, supported workflow selectors and D-005 gate release. No test, analyzer, verification formatter, build, smoke check, or GitHub Actions workflow was run for this map. All S044 assertions are **NOT_RUN**; S041 remains incomplete and S042/S043 policy work remains open. Local report-definition persistence exists, but standalone local report execution is absent in the inspected baseline. This map earns no stage credit.
