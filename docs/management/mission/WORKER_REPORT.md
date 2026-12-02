@@ -1202,3 +1202,8 @@ The S050 test author fetched L-023 plus API/path/interaction clarifications from
 The two S047 test files from `017e5732015e29787336b5c685b6d457663c0c56` were source-reviewed and integrated at candidate `1491da1d95a1e4530615b20610c76b19db63d09f` / tree `1992f6bcc4b596b6b0c7f4dca9c3629cf5ab34fe`. Six store-level tests plus one owner-only details/history widget definition cover required mutations, no-op, same-time ordering, rollback/stale edits, live S042/S043 policy and revocation, retention, backup/S020 marker, and UI. All seven are NOT_RUN. Production APIs are still in progress; no stage acceptance.
 
 Three developers are active: S047 production implementation (`/root/s044_report_implementation`), S047 race-condition test and trace refresh (`/root/s044_report_tests`), and S050 test source (`/root/s045_security_integration`). Assignments remain disjoint. No verification ran.
+
+
+## S047 concurrent-write assertion integrated — 2026-12-02T15:42:20+02:00
+
+Commit `4e39f46f125cde06c7c4f7ea69af7fb57266cefb` adds a real two-store concurrent stale-write source assertion. Review confirmed one winner, one `REVISION_CONFLICT`, one new history revision, and state matching the winner are the asserted outcomes; no verification was run. Integrated as candidate `98ef68354f5d7d8379d0bf37796f3150053a47a7` / tree `b21022836cba8775bf237285605e8662fb126a39`. S047 now has eight definitions, all NOT_RUN. `/root/s044_report_tests` continues only the S047 trace refresh on a separate branch.
