@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T22:37:47+02:00",
+  "updated_at": "2026-12-02T23:03:28+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
-    "sha": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
-    "tree": "6a5ba8834b2b6cf567cea13c56dfef9b94c29d82"
+    "sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+    "tree": "09da63f2995f79bbc7f59b7592092d1e9d77f3b4"
   },
   "coverage": {
     "task_ledger": "partial",
-    "task_count_known": 268,
+    "task_count_known": 269,
     "task_total": null,
     "source_inventory": "partial",
-    "known_executable_cases": 216,
+    "known_executable_cases": 253,
     "source_inventory_total": null,
-    "case_results": "216 known integrated source definitions, all NOT_RUN, plus unfinished unintegrated S055 checkpoint source at 739ec8e. Current reviewed candidate 33903c9. Mission is HOLD; verification suspended by D-005.",
+    "case_results": "253 distinct known source definitions inventoried; no current candidate execution or acceptance. All 20 stage source deliveries integrated; verification pending explicit Lead authorization.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
     "task_attempts_known": 185
   },
@@ -6170,13 +6170,32 @@
         "https://github.com/abedkilany/Ventio/commit/f6821408133b02f47795379c4f15d82880b6ff9c",
         "https://github.com/abedkilany/Ventio/commit/33903c90969b33d314a21c8c8ecaefa91b3dbb7a"
       ]
+    },
+    {
+      "task_id": "W01-S055-LEAD-SOURCE-CLOSURE",
+      "stage_id": "055",
+      "agent_id": "Lead/ChatGPT",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": "2026-12-02T23:03:28+02:00",
+      "review_at": "2026-12-02T23:03:28+02:00",
+      "integration_at": "2026-12-02T23:03:28+02:00",
+      "disposition": "Lead reviewed the preserved isolated S055 checkpoint, corrected source and assertion gaps, integrated without overlapping the eight intervening commits, and published final source candidate. 11 definitions NOT_RUN. No independent new worker review or runtime acceptance.",
+      "blockers": [],
+      "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+      "source_commit": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+      "integration_commit": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/739ec8e8a27cc1b757f049b61cb29c1def444de5",
+        "https://github.com/abedkilany/Ventio/commit/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9"
+      ]
     }
   ],
   "test_source_inventory": {
     "complete": false,
-    "known_subtotal": 216,
+    "known_subtotal": 253,
     "total": null,
-    "coverage_note": "216 known integrated distinct definitions; all NOT_RUN. S055 isolated checkpoint at 739ec8e contains additional unfinished authored code/tests and requires review/inventory after explicit RESUME. No verification results or stage acceptance are claimed.",
+    "coverage_note": "253 distinct named source definitions inventoried, including 29 S037–S040 definitions recovered from exact current source, three missing S042 names, four integrated S055 Builder definitions and seven S055 runtime definitions. All current wave definitions NOT_RUN. Inventory is a documented lower bound; legacy impacted regressions require selector reconciliation, no total or runtime credit claimed.",
     "cases": [
       {
         "key": "packages/ventio_native_client/test/identity/local_operation_boundary_test.dart::CRUD service boundaries deny missing grants before side effects",
@@ -8278,10 +8297,10 @@
         "criteria": [
           "S055-ALLOW02"
         ],
-        "candidate_sha": "6214346893bc55796a7c4fdec545e7df2f69f1b8",
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
         "new_or_materially_updated": true,
-        "source_commit": "6214346893bc55796a7c4fdec545e7df2f69f1b8",
-        "source_ref": "https://github.com/abedkilany/Ventio/commit/6214346893bc55796a7c4fdec545e7df2f69f1b8"
+        "source_commit": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart"
       },
       {
         "key": "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart::S055-BUILD01 allowed placement and kind matrix has no executable inputs",
@@ -8289,10 +8308,10 @@
         "criteria": [
           "S055-BUILD01"
         ],
-        "candidate_sha": "6214346893bc55796a7c4fdec545e7df2f69f1b8",
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
         "new_or_materially_updated": true,
-        "source_commit": "6214346893bc55796a7c4fdec545e7df2f69f1b8",
-        "source_ref": "https://github.com/abedkilany/Ventio/commit/6214346893bc55796a7c4fdec545e7df2f69f1b8"
+        "source_commit": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart"
       },
       {
         "key": "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart::S055-BUILD02 saves, reopens, exports and installs one same-app action",
@@ -8300,10 +8319,10 @@
         "criteria": [
           "S055-BUILD02"
         ],
-        "candidate_sha": "6214346893bc55796a7c4fdec545e7df2f69f1b8",
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
         "new_or_materially_updated": true,
-        "source_commit": "6214346893bc55796a7c4fdec545e7df2f69f1b8",
-        "source_ref": "https://github.com/abedkilany/Ventio/commit/6214346893bc55796a7c4fdec545e7df2f69f1b8"
+        "source_commit": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart"
       },
       {
         "key": "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart::S055-ALLOW01 action metadata rejects executable or invalid declarations",
@@ -8311,10 +8330,10 @@
         "criteria": [
           "S055-ALLOW01"
         ],
-        "candidate_sha": "6214346893bc55796a7c4fdec545e7df2f69f1b8",
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
         "new_or_materially_updated": true,
-        "source_commit": "6214346893bc55796a7c4fdec545e7df2f69f1b8",
-        "source_ref": "https://github.com/abedkilany/Ventio/commit/6214346893bc55796a7c4fdec545e7df2f69f1b8"
+        "source_commit": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart"
       },
       {
         "key": "packages/ventio_native_client/test/application_builder/stage045_sensitive_classification_builder_test.dart::S045-CLASSIFICATION-01 imported sensitive DocType stays sensitive after Builder edit and reopen",
@@ -8629,12 +8648,383 @@
         "new_or_materially_updated": true,
         "source_commit": "0731c7a634989cc52a155c15b74a934a36dfebaa",
         "source_ref": "https://github.com/abedkilany/Ventio/commit/0731c7a634989cc52a155c15b74a934a36dfebaa"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_user_administration_test.dart::owner identity survives reopen and blocks a second workspace",
+        "stage_id": "037",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_user_administration_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_user_administration_test.dart::owner can add, disable and reopen a member without enabling sign-in",
+        "stage_id": "037",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_user_administration_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_user_administration_test.dart::user administration requires an active owner and preserves owner floor",
+        "stage_id": "037",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_user_administration_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_user_administration_test.dart::v25 upgrade preserves owner credentials and unrelated Host data",
+        "stage_id": "037",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_user_administration_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_user_administration_test.dart::failed v25 migration rolls back before a successful retry",
+        "stage_id": "037",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_user_administration_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_role_administration_test.dart::v27 seeds owner and least-privilege member roles",
+        "stage_id": "038",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_role_administration_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_role_administration_test.dart::v26 migration assigns every existing user and preserves identity data",
+        "stage_id": "038",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_role_administration_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_role_administration_test.dart::multiple role resolution unions grants and deny overrides allow",
+        "stage_id": "038",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_role_administration_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_role_administration_test.dart::role names normalize, assigned roles are protected, owner role is immutable",
+        "stage_id": "038",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_role_administration_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_role_administration_test.dart::role administration requires the authenticated owner session",
+        "stage_id": "038",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_role_administration_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_role_administration_test.dart::permission resolution requires the authenticated owner session",
+        "stage_id": "038",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_role_administration_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_authentication_session_test.dart::owner sign-in is preserved and internal member sign-in is least privilege",
+        "stage_id": "039",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_authentication_session_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_authentication_session_test.dart::operation grants are live, deny wins, and unknown keys fail closed",
+        "stage_id": "039",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_authentication_session_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_authentication_session_test.dart::wrong credentials preserve the existing session without extending it",
+        "stage_id": "039",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_authentication_session_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_authentication_session_test.dart::verified sign-in replaces the active session and binds identity to credentials",
+        "stage_id": "039",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_authentication_session_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_authentication_session_test.dart::disabled users cannot sign in after owner disables the account",
+        "stage_id": "039",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_authentication_session_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_authentication_session_test.dart::account revocation cancels pending sign-in without clearing another account",
+        "stage_id": "039",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_authentication_session_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_authentication_session_test.dart::logout during verifier work cannot be undone by late authentication",
+        "stage_id": "039",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_authentication_session_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_authentication_session_test.dart::idle expiry is enforced at the exact 30-minute boundary",
+        "stage_id": "039",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_authentication_session_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_authentication_session_test.dart::absolute expiry wins despite activity and clock reversal expires",
+        "stage_id": "039",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_authentication_session_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_authentication_session_test.dart::session state is lost when its repository is reopened",
+        "stage_id": "039",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_authentication_session_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_authentication_session_test.dart::locking invalidates the session token immediately",
+        "stage_id": "039",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_authentication_session_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_password_protection_test.dart::setup stores only verifiers and returns 256-bit recovery material once",
+        "stage_id": "040",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_password_protection_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_password_protection_test.dart::workspace backup excludes owner and recovery verifiers",
+        "stage_id": "040",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_password_protection_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_password_protection_test.dart::upgraded workspace provisions one recovery code under concurrent sign-in sessions",
+        "stage_id": "040",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_password_protection_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_password_protection_test.dart::failed owner attempts share a workspace lockout that survives reopen",
+        "stage_id": "040",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_password_protection_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_password_protection_test.dart::password change verifies current secret and revokes open owner sessions",
+        "stage_id": "040",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_password_protection_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/identity/local_password_protection_test.dart::owner recovery preserves workspace and rotates single-use material",
+        "stage_id": "040",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/identity/local_password_protection_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/onboarding/local_workspace_gate_page_test.dart::migrated owner sees one recovery code once, then later sign-in does not issue another",
+        "stage_id": "040",
+        "criteria": [],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/platform/onboarding/local_workspace_gate_page_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/local_record_permissions_test.dart::S042-WRITE02 proposed-row denial precedes reference probes and keeps audit redacted",
+        "stage_id": "042",
+        "criteria": [
+          "S042-WRITE02"
+        ],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/local_record_permissions_test.dart::S042-REF02 hidden, absent, and out-of-scope targets share one generic reference failure",
+        "stage_id": "042",
+        "criteria": [
+          "S042-REF02"
+        ],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/local_record_permissions_test.dart::S042-REF03 create and row ALLOW cannot replace S041 reference read authority",
+        "stage_id": "042",
+        "criteria": [
+          "S042-REF03"
+        ],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/records/local_record_permissions_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart::S055-RUN01 trusted list action resolves and opens an installed same-app target",
+        "stage_id": "055",
+        "criteria": [
+          "S055-RUN01"
+        ],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart::S055-AUTH01 direct invocation without current authenticated identity fails generically",
+        "stage_id": "055",
+        "criteria": [
+          "S055-AUTH01"
+        ],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart::S055-AUTH02 action rechecks current store identity after session revocation",
+        "stage_id": "055",
+        "criteria": [
+          "S055-AUTH02"
+        ],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart::S055-TARGET01 stale or caller-substituted action metadata fails closed",
+        "stage_id": "055",
+        "criteria": [
+          "S055-TARGET01"
+        ],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart::S055-TARGET02 disabled package and stale record revision fail closed",
+        "stage_id": "055",
+        "criteria": [
+          "S055-TARGET02"
+        ],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart::S055-IDEM01 repeated in-flight action is suppressed until native handling completes",
+        "stage_id": "055",
+        "criteria": [
+          "S055-IDEM01"
+        ],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart"
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart::S055-FAIL01 native handling failure is sanitized to the generic action error",
+        "stage_id": "055",
+        "criteria": [
+          "S055-FAIL01"
+        ],
+        "candidate_sha": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "new_or_materially_updated": true,
+        "source_commit": "adace1dd39fb8ead3242f79cb75b5cac2fee5fe9",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9/packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart"
       }
     ]
   },
   "result_ledger": {
     "case_results": [],
-    "coverage": "145 distinct known executable definitions integrated (S041 10, S042 9, S043 14, S044 26, S045 8, S046 8, S047 8, S048 17, S049 9, S050 7, S051 6, S052 9, S053 14); all remain NOT_RUN under D-005. S054 has eleven additional authored definitions on an unintegrated worker branch and is excluded. Full 20-stage inventory remains incomplete; no verification executed.",
+    "coverage": "253 distinct known source definitions inventoried; no current candidate execution or acceptance. All 20 stage source deliveries integrated; verification pending explicit Lead authorization.",
     "workflow_totals_last_recorded": {
       "success": 7,
       "failed": 0,
@@ -9130,19 +9520,19 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-02T22:37:47+02:00",
+    "as_of": "2026-12-02T23:03:28+02:00",
     "manager": {
       "status": "HOLD",
-      "task_ar": "إيقاف منضبط للمهمة وفق توجيه المالك؛ حفظ المرشح والفرع المعزول وانتظار RESUME صريح."
+      "task_ar": "جلسة المدير السابقة متوقفة؛ أنهى Lead دمج S055 وتسليم الموجة برمجياً."
     },
     "developers": [
       {
         "slot": 1,
-        "id": "/root/s045_l017_review",
+        "id": null,
         "status": "PAUSED",
-        "stage": "055",
-        "task_id": "W01-S055-L031-IMPLEMENTATION-AND-TEST-SOURCE",
-        "task_ar": "عمل S055 محفوظ في فرع معزول عند 739ec8e؛ متوقف حتى RESUME صريح.",
+        "stage": null,
+        "task_id": null,
+        "task_ar": "لا توجد مهمة تطوير نشطة؛ التحقق مؤجل.",
         "started_at": null
       },
       {
@@ -9151,7 +9541,7 @@
         "status": "PAUSED",
         "stage": null,
         "task_id": null,
-        "task_ar": "لا توجد مهمة نشطة أثناء HOLD.",
+        "task_ar": "لا توجد مهمة تطوير نشطة؛ التحقق مؤجل.",
         "started_at": null
       },
       {
@@ -9160,16 +9550,17 @@
         "status": "PAUSED",
         "stage": null,
         "task_id": null,
-        "task_ar": "لا توجد مهمة نشطة أثناء HOLD.",
+        "task_ar": "لا توجد مهمة تطوير نشطة؛ التحقق مؤجل.",
         "started_at": null
       }
     ],
     "owner_attention": {
-      "status": "HOLD",
-      "message_ar": "توجيه المالك يوقف المهمة؛ لا استئناف قبل موافقة Lead صريحة."
+      "status": "REQUIRED",
+      "message_ar": "اكتمل التسليم البرمجي للمراحل العشرين؛ مطلوب قرار الانتقال إلى التحقق النهائي فقط.",
+      "requested_at": "2026-12-02T23:03:28+02:00"
     },
-    "current_summary_ar": "HOLD: المرشح المراجع منشور عند 33903c9، وعمل S055 غير المكتمل محفوظ منفصلاً عند 739ec8e. كل التأكيدات NOT_RUN.",
-    "next_step_ar": "البقاء متوقفاً حتى RESUME صريح من Lead."
+    "current_summary_ar": "20/20 مرحلة مسلّمة برمجياً؛ المرشح الموحد منشور على GitHub. الاختبارات لم تُشغّل.",
+    "next_step_ar": "مراجعة حزمة التسليم وإصدار تفويض صريح للتحقق المجمع؛ لا دمج مع main قبل القبول."
   },
   "stage_times": {
     "037": {
@@ -9234,7 +9625,9 @@
       "started_at": "2026-12-02T20:47:09+02:00",
       "completed_at": null,
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/commit/f96247c75efb124aadd2d9d753ed556014e3d117"
+        "https://github.com/abedkilany/Ventio/commit/f96247c75efb124aadd2d9d753ed556014e3d117",
+        "https://github.com/abedkilany/Ventio/blob/8ae05fc8b10e79273d05b290d94c7e287361ee05/docs/management/mission/WORKER_REPORT.md",
+        "https://github.com/abedkilany/Ventio/commit/4acf522df27e78aacd81f36b92455a7e46c6b6a9"
       ]
     },
     "044": {
@@ -9336,8 +9729,10 @@
     },
     "055": {
       "started_at": null,
-      "completed_at": null,
-      "evidence_refs": []
+      "completed_at": "2026-12-02T23:03:28+02:00",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9"
+      ]
     }
   },
   "interruptions": [
@@ -9380,7 +9775,7 @@
       "stage_ids": [
         "054"
       ],
-      "category": "PROCESS",
+      "category": "OTHER",
       "reason_ar": "أفاد العامل بتشغيل git diff --check مرة واحدة أثناء تفحص تغييرات المصدر بالمخالفة لـ D-005؛ أخرج دون نص، والوقت الدقيق ورمز الخروج غير معلومين. لا يمثل ذلك تحققاً ولا يغير حالة الاختبارات NOT_RUN.",
       "prevention_ar": "عدم تشغيل git diff --check أو أي تحقق آخر أثناء التطوير؛ استخدم مراجعة قراءة مصدرية فقط حتى إذن Lead الصريح بالدفعة النهائية.",
       "started_at": null,
@@ -9431,7 +9826,7 @@
       "stage_ids": [
         "054"
       ],
-      "category": "PROCESS",
+      "category": "OTHER",
       "reason_ar": "شغّل المنسق git diff --check مرة أثناء إعداد ملفات التقرير فقط؛ لم يُنتج مخرجات، ولم يُسجل رمز الخروج الدقيق. لا يشمل ذلك ملفات المنتج ولا يثبت نتيجة تحقق.",
       "prevention_ar": "عدم تشغيل أي فحوص تنسيق أو فرق أثناء التطوير؛ مراجعة ملفات التقرير والمصدر بالقراءة فقط حتى بوابة D-005 الصريحة.",
       "started_at": null,
@@ -9484,9 +9879,9 @@
       "reason_ar": "مراجعة خريطة S054 وجدت مرجع اختبار المدير قديماً وعدد معايير 12 لا 11، إضافة إلى اختبار ترتيب ناقص للحالة المشوهة.",
       "prevention_ar": "تصحيح المرجع إلى 832d7fe، تسمية المعايير الاثني عشر صراحة، وإضافة اختبار S043-write مقابل S042 FALSE/UNKNOWN قبل إعادة المراجعة.",
       "started_at": null,
-      "ended_at": null,
-      "observed_at": "2026-12-02T20:09:26+02:00",
-      "basis": "REPORTED",
+      "ended_at": "2026-12-02T21:25:11+02:00",
+      "observed_at": "2026-12-02T21:25:11+02:00",
+      "basis": "CHECKPOINT_INTERVAL",
       "evidence_refs": [
         "https://github.com/abedkilany/Ventio/commit/1f854d938ca82b3763ce2be874a9ab2351ca1c3d"
       ]
@@ -9497,7 +9892,7 @@
       "stage_ids": [
         "048"
       ],
-      "category": "PROCESS",
+      "category": "OTHER",
       "reason_ar": "أبلغ كاتب أثر S048 أنه شغّل git diff --check مرة أثناء المراجعة رغم حظر D-005 وD-013؛ لم يُنتج نصاً، ووقت التنفيذ ورمز الخروج الدقيقان غير معلومين. لا يمثل ذلك اختباراً أو دليلاً تحققياً، وجميع التأكيدات ما تزال NOT_RUN.",
       "prevention_ar": "عدم تشغيل أي اختبار أو محلل أو منسق أو بناء أو تحقق مضيف أثناء التطوير؛ تقتصر المراجعة على قراءة المصدر حتى تفويض Lead الصريح.",
       "started_at": null,
@@ -9514,7 +9909,7 @@
       "stage_ids": [
         "046"
       ],
-      "category": "PROCESS",
+      "category": "OTHER",
       "reason_ar": "أبلغ كاتب أثر S046 عن تشغيل git diff --check مرة أثناء معاينة فرق التوثيق بالمخالفة لـ D-005 وD-013؛ لم يذكر المخرجات أو رمز الخروج أو الوقت الدقيق. لا يمثل ذلك اختباراً أو دليلاً تحققياً.",
       "prevention_ar": "عدم تشغيل أي اختبار أو محلل أو منسق أو بناء أو تحقق مضيف أثناء التطوير؛ المراجعة بالقراءة فقط حتى تفويض Lead.",
       "started_at": null,
@@ -9551,15 +9946,16 @@
         "055"
       ],
       "category": "DECISION",
-      "reason_ar": "أصدر المالك توجيهاً فورياً بالتوقف المنضبط؛ أُوقفت أعمال S055 وحُفظت في فرع معزول. لا يُستأنف العمل حتى RESUME صريح من Lead.",
+      "reason_ar": "أصدر المالك توجيهاً فورياً بالتوقف المنضبط؛ أُوقفت أعمال S055 وحُفظت في فرع معزول. لا يُستأنف العمل حتى RESUME صريح من Lead. استُكمل التسليم البرمجي بيد Lead بناء على موافقة المالك، ولم يُستأنف عمل المدير أو العمال.",
       "prevention_ar": "الالتزام بالتوقف؛ إبقاء العمل غير المكتمل على الفروع المعزولة وعدم تنفيذ أي تحقق حتى RESUME وتفويض D-005.",
       "started_at": null,
-      "ended_at": null,
-      "observed_at": "2026-12-02T22:33:28+02:00",
+      "ended_at": "2026-12-02T23:03:28+02:00",
+      "observed_at": "2026-12-02T23:03:28+02:00",
       "basis": "REPORTED",
       "evidence_refs": [
         "https://github.com/abedkilany/Ventio/commit/33903c90969b33d314a21c8c8ecaefa91b3dbb7a",
-        "https://github.com/abedkilany/Ventio/commit/739ec8e8a27cc1b757f049b61cb29c1def444de5"
+        "https://github.com/abedkilany/Ventio/commit/739ec8e8a27cc1b757f049b61cb29c1def444de5",
+        "https://github.com/abedkilany/Ventio/commit/adace1dd39fb8ead3242f79cb75b5cac2fee5fe9"
       ]
     }
   ]
