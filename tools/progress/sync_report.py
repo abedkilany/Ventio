@@ -18,8 +18,8 @@ REPORT = "docs/management/mission/"
 URL = "https://github.com/abedkilany/Ventio/blob/"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 CENTRAL = {"AUTO-VERIFIED", "HUMAN-ACCEPTED"}
-TEAM = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN"}
-PROJECTION_VERSION = 5
+TEAM = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN", "HOLD", "PAUSED"}
+PROJECTION_VERSION = 6
 
 
 def require(condition, message):
@@ -54,7 +54,7 @@ def expand_report_commit(value):
     return full
 
 
-def stage_rows(queue, wave, wave_ids, warnings):
+def stage_rows(queue, wave, wave_ids, warnings, report_at=None):
     """A broken stage row cannot suppress unrelated, valid reporting data."""
     rows, seen, invalid = {}, set(), set()
     for line in queue.splitlines():
@@ -74,6 +74,13 @@ def stage_rows(queue, wave, wave_ids, warnings):
             continue
         seen.add(sid)
         try:
+            # A seven-column row with otherwise valid fields has a missing
+            # checkpoint timestamp. The immutable report observation is safe
+            # as a confirmation timestamp, never a guessed worker finish.
+            recovered_timestamp = len(cells)==7 and report_at is not None
+            if recovered_timestamp:
+                stamp(report_at)
+                cells.append(report_at)
             require(len(cells)==8, "expected eight columns")
             raw=cells[2]
             delivered=bool(re.match(r"^(?:TESTING\s*/\s*)?IMPLEMENTATION_DELIVERED\b",raw))
@@ -93,6 +100,8 @@ def stage_rows(queue, wave, wave_ids, warnings):
                 tree=actual
             stamp(cells[7])
             criteria=re.search(r"\]\(/(docs/verification/STAGE"+sid+r"_[A-Z0-9_]+\.md)\)",cells[4])
+            if recovered_timestamp:
+                warnings.append("stage "+sid+": missing row timestamp; using report observation, not actual finish")
             rows[sid]=dict(status=status,delivered=delivered,candidate=msha[1],tree=tree,
                            criteria=criteria[1] if criteria else None,detail=cells[6],updated_at=cells[7],raw=raw)
         except (ValueError,TypeError,IndexError,AttributeError,subprocess.SubprocessError,OSError) as exc:
@@ -288,7 +297,7 @@ def project(data, ledger, queue, report, markdown):
     require(SHA.fullmatch(report), "Invalid immutable report identity")
     candidate = ledger["candidate"]
     require(SHA.fullmatch(candidate["sha"]) and SHA.fullmatch(candidate["tree"]), "Invalid candidate")
-    rows = stage_rows(queue, wave, ids, warnings)
+    rows = stage_rows(queue, wave, ids, warnings, report_at=at)
     inventory = ledger["test_source_inventory"]
     evidence = URL + report + "/" + REPORT
     team = runtime_view(ledger, ids, markdown, owner, warnings)

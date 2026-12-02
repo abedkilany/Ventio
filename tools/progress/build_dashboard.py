@@ -151,7 +151,7 @@ def validate(data: dict) -> None:
             raise ValueError("Invalid owner wave scope")
         if owner.get("current_stage") not in STAGE_IDS:
             raise ValueError("Invalid owner active stage")
-        allowed = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN"}
+        allowed = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN", "HOLD", "PAUSED"}
         if owner.get("manager", {}).get("status") not in allowed:
             raise ValueError("Invalid manager status")
         developers = owner.get("developers", [])

@@ -75,7 +75,7 @@ const ownerNames={"037":"المستخدمون المحليون","038":"الأد�
 const ownerTime=s=>{if(!s||!Number.isFinite(Date.parse(s)))return 'غير مسجل';return new Intl.DateTimeFormat('ar-LB',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Beirut',numberingSystem:'latn'}).format(new Date(s))};
 const ownerCount=n=>Number.isInteger(n)&&n>=0?n:'غير متوفر';
 const ownerComplete=s=>verified(s)||implementationDelivered(s)||internallyAccepted(s);
-const ownerState={ACTIVE:'نشط',WAITING:'بانتظار مهمة',BLOCKED:'متوقف',DONE:'أنهى المهمة',UNKNOWN:'غير مؤكد'};
+const ownerState={ACTIVE:'نشط',WAITING:'بانتظار مهمة',BLOCKED:'متوقف بسبب عقبة',DONE:'أنهى المهمة',HOLD:'متوقف بأمر القيادة',PAUSED:'متوقف مؤقتاً',UNKNOWN:'غير مؤكد'};
 function ownerDurationText(ms){const m=Math.floor(ms/60000),h=Math.floor(m/60),d=Math.floor(h/24);return d?d+' يوم '+h%24+' س':h?h+' س '+m%60+' د':m?m+' د':'أقل من دقيقة'}
 function renderInterruptions(v){
  const a=v.interruptions,stats=$('owner-interruption-stats'),causes=$('owner-interruption-causes'),events=$('owner-interruption-events'),note=$('owner-interruption-note');
@@ -146,7 +146,7 @@ function renderOwner(){
  $('owner-team').innerHTML=people.map(p=>{
   const managerDecision=p.symbol==='M'&&decision.required&&decision.current&&['WAITING','BLOCKED'].includes(decision.manager);
   const status=managerDecision?'WAITING':p.status;
-  const color=status==='ACTIVE'||status==='DONE'?'active':status==='BLOCKED'?'blocked':status==='WAITING'?'waiting':'unknown';
+  const color=status==='ACTIVE'||status==='DONE'?'active':status==='BLOCKED'?'blocked':['WAITING','HOLD','PAUSED'].includes(status)?'waiting':'unknown';
   const current=managerDecision||fresh;
   const label=managerDecision?'بانتظار قرارك':ownerState[status]||ownerState.UNKNOWN;
   return `<div class="owner-team-row"><div class="owner-avatar">${esc(p.symbol)}</div><div class="owner-person"><b>${esc(p.label)}</b><div class="small muted">${esc((p.stage?'S'+p.stage+' · ':'')+(p.task_ar||'—'))}</div></div><span class="owner-state ${color}" title="${esc(current?'حسب التقرير الحالي':'آخر حالة مسجلة؛ النشاط الحالي غير مؤكد')}"><span class="owner-state-dot" aria-hidden="true"></span><span>${esc(label)}${!current&&status!=='UNKNOWN'?'<small>آخر حالة</small>':''}</span></span></div>`;
@@ -193,7 +193,7 @@ function normalizeSnapshot(snapshot){
  if(!snapshot||!Array.isArray(snapshot.stages)||snapshot.stages.length!==123||new Set(snapshot.stages.map(s=>s.id)).size!==123||snapshot.stages.filter(s=>s.scope==='Local').length!==99||snapshot.stages.filter(s=>s.scope==='Deferred').length!==23)throw Error('بنية سجل المراحل غير صالحة');
  const v=snapshot.owner_view;
  if(!v||v.version!==1||!Number.isFinite(Date.parse(v.as_of))||!Number.isFinite(Date.parse(snapshot.updated_at))||v.current_stage!==snapshot.active_stage||!/^[0-9a-f]{40}$/.test(v.report_commit||'')||!Array.isArray(v.developers)||v.developers.length!==3||new Set(v.developers.map(x=>x.slot)).size!==3)throw Error('لقطة حالة الفريق غير صالحة');
- const allowed=['ACTIVE','WAITING','BLOCKED','DONE','UNKNOWN'];
+ const allowed=['ACTIVE','WAITING','BLOCKED','DONE','UNKNOWN','HOLD','PAUSED'];
  if(!allowed.includes(v.manager?.status)||v.developers.some(x=>!allowed.includes(x.status)||!([1,2,3].includes(x.slot))||(x.status==='ACTIVE'&&(!x.id||!snapshot.stages.some(s=>s.id===x.stage&&s.scope==='Local')))))throw Error('تعيينات الفريق غير صالحة');
  // Worker activity (including map/review) is distinct from the authoritative stage status.
  const projected=JSON.parse(JSON.stringify(snapshot)),o=projected.owner_view;

@@ -37,6 +37,28 @@ class DashboardProjectionTests(unittest.TestCase):
         self.assertEqual(result["runtime_as_of"],AT)
         self.assertTrue(warnings)
 
+    def test_explicit_hold_and_paused_roster_is_current(self):
+        ledger = fixture()
+        ledger["runtime"] = dict(as_of=AT, manager={"status":"HOLD","task_ar":"Owner hold"},
+            developers=[dict(slot=i,id=None,status="PAUSED",stage=None,task_id=None,started_at=None) for i in (1,2,3)],
+            owner_attention={"status":"REQUIRED","message_ar":"Verification authorization"})
+        warnings = []
+        result = runtime_view(ledger, IDS, report(), {}, warnings)
+        self.assertTrue(result["runtime_current"])
+        self.assertEqual(result["manager"]["status"], "HOLD")
+        self.assertEqual([x["status"] for x in result["developers"]], ["PAUSED"]*3)
+        self.assertEqual(result["owner_attention"]["status"], "REQUIRED")
+        self.assertFalse(warnings)
+
+    def test_missing_row_timestamp_uses_report_observation(self):
+        line = "| S044 Report | WAVE | IMPLEMENTATION_DELIVERED | "+ "a"*40+" / "+"b"*40+" | trace | proof | detail |"
+        warnings = []
+        rows = stage_rows(line, "WAVE", ["044"], warnings, report_at=AT)
+        self.assertTrue(rows["044"]["delivered"])
+        self.assertEqual(rows["044"]["updated_at"], AT)
+        self.assertTrue(any("report observation" in w for w in warnings))
+        self.assertFalse(stage_rows(line, "WAVE", ["044"], []))
+
     def test_invalid_stage_does_not_block_valid_stage(self):
         good="| S044 Report | WAVE | IMPLEMENTING | "+"a"*40+" / "+"b"*40+" | trace | proof | action | "+AT+" |"
         bad="| S045 Invalid | WAVE | UNKNOWN | invalid | trace | proof | action | "+AT+" |"
