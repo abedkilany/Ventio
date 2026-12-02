@@ -4,6 +4,13 @@
 assertions remain **NOT_RUN under D-005**. No runtime test result or S045
 acceptance is claimed.
 
+**Integrated candidate:** `fe5f577a69b3b2f23d4527618412b05e484b808e` / tree
+`a367cbb4cfcaec2b402e4ba8578187f0bafe4468`. The candidate also contains the
+separate LOG01 source definition `stage045_log01_observe_redaction_test.dart`
+(`ef5ad86`, integrated by `cd127a3`), which covers one member field-denial
+`_observe` path and selected diagnostics sinks. It is NOT_RUN and provides no
+passive revocation or UI state-clearing evidence.
+
 ## Source trace and fix
 
 S043's live field-policy tests show that an already-authenticated member's next

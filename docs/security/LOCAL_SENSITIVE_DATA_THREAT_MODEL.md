@@ -4,6 +4,9 @@
 workspace, its local diagnostics database, attachments and owner-created
 backups. This document describes the application boundary; it does not claim
 runtime acceptance of S045. Related assertions remain **NOT_RUN under D-005**.
+The integrated source/test candidate reconciled here is
+`fe5f577a69b3b2f23d4527618412b05e484b808e` / tree
+`a367cbb4cfcaec2b402e4ba8578187f0bafe4468`.
 
 ## Assets and security boundary
 
@@ -80,14 +83,23 @@ evidence.
 The standalone diagnostics page has an explicit `Clipboard.setData` route that
 copies local and optional Host diagnostics JSON. Its local events come from
 `LocalDiagnosticsStore.recent()` and are intended to contain safe allowlisted
-fields. The new S045 source case exercises a real member field denial through
-`LocalApplicationService._observe`, then invokes this copy action and asserts
-that the original field sentinel is absent from the copied snapshot. It is
-**NOT_RUN**. `extension_details_page.dart` copies declarative local package or
-customization JSON, not business records. `device_management_page.dart` copies
+fields. `stage045_local_clipboard_boundary_test.dart` exercises a real member
+field denial through `LocalApplicationService._observe`, then invokes this copy
+action and asserts that the original field sentinel is absent from the copied
+snapshot. It is **NOT_RUN**. `extension_details_page.dart` copies declarative
+local package or customization JSON, not business records.
+`device_management_page.dart` copies
 pairing codes or rotated device credentials, which are separate operational
 secrets and not record fields. Host setup, Host settings, and Host workspace
 copy routes are Host-oriented, not local business-record exports.
+
+The integrated `stage045_log01_observe_redaction_test.dart` adds one separate
+source definition: it drives a real member's denied unreadable-field filter
+through `LocalApplicationService._observe`, then checks the surfaced generic
+error, diagnostics recent event, persisted event row, reopened store, and JSON
+export for the raw sentinel. It remains **NOT_RUN** and proves only this
+specific path and these named diagnostics sinks; it is not comprehensive
+logging, crash/error, runtime, or Windows evidence.
 
 `DynamicRecordDetailsPage` uses `SelectableText` and
 `DynamicRecordFormPage` uses editable controllers for local record values.
@@ -141,18 +153,21 @@ works correctly.
 
 ## S045 assertion reconciliation
 
-The S045 sources are written and **NOT_RUN**: the service/diagnostics test
-covers authorized exact access, member field projection, generic denial, and
-persistence/reopen/export (A02/A04); the display test covers owner detail
-values, member omission, projection replacement and stale initial input
-clearing (A01); the diagnostics clipboard test covers diagnostics JSON rather
-than record-text copy (A03/A04); the revocation test covers controller/detail
-clearing at the next denied save boundary (A06); and the backup/restore test
-checks an independent external in-memory sentinel and owner reconfiguration
-but does not integrate with the actual settings secure-storage plugin or
-simulate Windows DPAPI (A07). Test composition authenticates through a named
-internal extension hidden from the public package barrel; ordinary workspace
-navigation remains owner-only.
+The S045 sources contain seven test definitions across six files and are
+**NOT_RUN**: the service/diagnostics test covers authorized exact access,
+member field projection, generic denial, and persistence/reopen/export
+(A02/A04); `stage045_log01_observe_redaction_test.dart` covers one additional
+real member unreadable-field-denial `_observe` path and its surfaced error plus
+recent, persisted, reopened, and JSON-exported diagnostics sinks only; the
+display test covers owner detail values, member omission, projection
+replacement and stale initial input clearing (A01); the diagnostics clipboard
+test covers diagnostics JSON rather than record-text copy (A03/A04); the
+revocation test covers controller/detail clearing at the next denied save
+boundary (A06); and the backup/restore test checks an independent external
+in-memory sentinel and owner reconfiguration but does not integrate with the
+actual settings secure-storage plugin or simulate Windows DPAPI (A07). Test
+composition authenticates through a named internal extension hidden from the
+public package barrel; ordinary workspace navigation remains owner-only.
 
 No ordinary standalone local business-record export-to-clipboard route was
 identified. S044 does provide local report execution and report UI; all eight

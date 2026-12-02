@@ -3,10 +3,10 @@
 **Status:** S045 implementation and mandatory source assertions are delivered
 on the integrated candidate; every assertion remains **NOT_RUN under D-005**.
 No S045 or prerequisite runtime acceptance is claimed. This trace reflects the
-S040–S044 implementation/test-source deliveries and L-017. The S045 tests cover
-service/diagnostics, sensitive display projection, diagnostics clipboard,
-secret backup/restore boundary, and UI revocation. Remaining limits are listed
-per assertion below.
+S040–S044 implementation/test-source deliveries and L-017. The S045 inventory
+contains seven source test definitions across six security test files,
+including one narrow LOG01 `_observe`/diagnostics redaction assertion. Every
+assertion remains NOT_RUN; remaining limits are listed per criterion below.
 
 **Roadmap identity:** S045, Reference ID 123, Essential, LOCAL.
 **Prerequisites:** S040, S042, S043, S044. S041 is also a required security
@@ -15,9 +15,10 @@ boundary. This work builds on the S045 assignment base
 `7b909122fd8bf9b25afa7b4c4f1b010ba13dc9d1`; the coordinator's documentation-
 only S043 L-017 trace `0ddbe55947970c45920f7f3dd1a3f1eb086c6f0c` is included.
 The integrated source/test candidate reconciled for this documentation update
-is `3bdcabc6cbd47e09364e7e623fef94d024375c8b` / tree
-`7d4f6444b6f3714b87262cc528f30efcdd21a030`; it includes source/test fix
-`d30a2ca` for current-projection-only initial detail rendering. This
+is `fe5f577a69b3b2f23d4527618412b05e484b808e` / tree
+`a367cbb4cfcaec2b402e4ba8578187f0bafe4468`. It includes `d30a2ca` for
+current-projection-only initial detail rendering and LOG01 source definition
+`ef5ad86908bb6e7ce8b278ff20830249c8bb0d4d` integrated by `cd127a3`. This
 documentation update adds no runtime evidence.
 
 ## Scope and claim boundary
@@ -60,8 +61,7 @@ promoted to a pass.
 | S045-A01 | Define sensitivity classification and masking in local UI | `DocTypeDefinition.kind` accepts sensitive classification. `stage045_sensitive_display_test.dart` exercises owner exact detail display, member field omission, replacement of an existing owner projection with a member projection, and fresh-page construction using a stale owner snapshot after member authentication. Fix `d30a2ca` adds the existing `platform.extensions.read` grant needed by `listDocTypes`, and `DynamicRecordDetailsPage` clears input values and shows a loading state until current-session projection arrives. | All source assertions remain NOT_RUN. These cases establish intended authorized display and policy-driven omission, not a sensitivity-triggered visual mask or caller-supplied mask. The new fresh-page assertion checks no sensitive SelectableText/value is exposed before the member projection loads. Ordinary navigation remains owner-only. Detail `SelectableText` can be copied; no OS clipboard assertion covers record text. |
 | S045-A02 | Unauthorized users never receive original sensitive values; masking cannot reverse ordinary UI/API denial | `stage045_sensitive_data_protection_test.dart` seeds a unique sentinel, proves owner exact read and member projection, then exercises unreadable-field filter denial through real `LocalApplicationService`. S042/S043 tests cover their separate row/field/query routes. | All source assertions remain NOT_RUN. Reconcile direct-ID, list, child, conflict, revision, query, update, and error routes to S042/S043 contracts and the authorized integrated gate. No public caller-selected identity/session seam is added. |
 | S045-A03 | Protect original values in local export and clipboard | `stage045_local_clipboard_boundary_test.dart` invokes the real local diagnostics clipboard action after a member field-filter denial; copied diagnostics JSON contains the generic denial and omits the sentinel. The source inventory found no ordinary standalone local business-record export route. The local report result is an in-memory S044 dialog, not a business-record export endpoint. Host workspace CSV remains Host-backed, not local evidence. | This is diagnostics JSON clipboard coverage, not a copy test for local business-record text. Record detail/form `SelectableText` permits ordinary platform selection/copy of values that were authorized and rendered; tests check unauthorized omission but do not inspect the OS clipboard for selected record text. Keep local business export open until a real route exists; do not invent one or claim copied external values can be recalled. |
-| S045-A04 | Do not leak through logs, diagnostics, or errors | `stage045_sensitive_data_protection_test.dart` exercises actual S043 field-filter denial through `LocalApplicationService._observe` and `LocalDiagnosticsStore`; it asserts generic `LOCAL_FIELD_PERMISSION_DENIED`, safe surfaced error, and no sentinel in persisted, reopened, or exported diagnostics. The clipboard test adds the diagnostics page copy boundary. | All source assertions remain NOT_RUN. These tests do not cover every log/error sink or every failure category. Retain existing diagnostics and backup regressions at the authorized gate. |
-| S045-A05 | No protected values in unauthorized filters/search/sort or report results | S044 supplies a local report service and in-memory result dialog. Eight S044 test files are present: `stage044_local_report_permissions_test.dart`, `stage044_local_report_projection_test.dart`, `stage044_local_report_edge_cases_test.dart`, `stage044_local_report_filter_edge_test.dart`, `stage044_local_report_999_boundary_test.dart`, `stage044_navigation_report_role_matrix_test.dart`, `stage044_direct_navigation_permissions_test.dart`, and `stage044_local_report_dialog_test.dart`. They cover report gates, denied fields, aggregation, row projections and UI routes; all remain NOT_RUN. S045 service tests separately cover a sensitive sentinel in record filtering. | S044 coverage does not itself establish S045 classification behavior across report inputs/results: the report fixtures do not consistently mark source DocTypes as sensitive or use the S045 classified-field fixture. Reconcile a classified-field sentinel through report filter/group/sort/aggregate/result cases. Preserve report authorization at the service boundary; no S044 source assertion is a pass. |
+| S045-A04 | Do not leak through logs, diagnostics, or errors | `stage045_sensitive_data_protection_test.dart` covers its member field denial and diagnostics path. Integrated `stage045_log01_observe_redaction_test.dart` adds one source definition using a real member's denied unreadable-field filter through `LocalApplicationService._observe`; it asserts generic `LOCAL_FIELD_PERMISSION_DENIED`, no sentinel in the surfaced exception, `LocalDiagnosticsStore.recent()`, the persisted diagnostic row, reopen, and diagnostics JSON export. The clipboard test separately covers its diagnostics copy action. | All source definitions remain NOT_RUN. LOG01 proves only that specific member field-denial `_observe` route and named diagnostics sinks. It does not establish redaction across every operation, error category, logger, crash/event sink, UI surface, or runtime/platform path. Retain existing diagnostics and backup regressions at the authorized gate. |
 | S045-A06 | App-controlled cache and permission-change safety | `stage045_revocation_ui_boundary_test.dart` uses same-workspace owner/member identities. Owner disables the member after authorized detail/form display; the member's next real save is denied, form controllers clear, and details reload once and clear the stale record projection. `stage045_sensitive_display_test.dart` covers owner-to-member projection replacement and fresh-page initialization with a stale owner snapshot. Fix `d30a2ca` clears the initial input and gates rendering on the fresh store read. No polling/event stream is added, preserving S039 idle-activity behavior. | All source assertions remain NOT_RUN. The initial stale-snapshot rendering issue is source-fixed with a dedicated assertion, not runtime-verified. These cases do not establish passive external policy-change notification, same-session cache retraction while idle, every role/field change, arbitrary caches, or erasure of caller-held/copied values. |
 | S045-A07 | Use OS-protected secret storage where applicable; prevent secrets in diagnostics and backups | `stage045_secret_restore_boundary_test.dart` exercises the real workspace backup/restore API, checks manifest flags and backup/restore trees for an external sentinel, and verifies owner reauthentication/reconfiguration. Its `_ExternalSecretStore` is an independent in-memory fixture; backup/restore accepts no such store and the sentinel is never supplied to the workspace backup API. S040 source/tests cover verifier and attempt-state sanitization. | All source assertions remain NOT_RUN. The fixture only shows the unrelated in-memory value is absent from backup/restore output; it does not integrate with the application's actual secure-storage plugin or prove a live named secret is excluded. It does not simulate `flutter_secure_storage`, Windows DPAPI, or actual OS secret material. Windows/platform evidence remains open. Do not claim arbitrary record-value encryption or that this test closes S020. Preserve S020 restore and pending-command obligations. |
 | S045-A08 | Clear threat model including local machine-admin limits | `docs/security/LOCAL_SENSITIVE_DATA_THREAT_MODEL.md` documents assets, actors, local database/backup and in-use limits, named secret storage, clipboard limits, and machine-administrator exclusions. | Review wording against integrated S040/S020/platform behavior. This is documentation, not implementation or runtime evidence. |
@@ -84,11 +84,14 @@ promoted to a pass.
   API was identified; declarative metadata export and privileged S020 backup
   are distinct routes.
 - **S043:** L-016-frozen implementation and 14 known mandatory test definitions
-  are delivered, TEST_PENDING / NOT_RUN. Preserve live field policy, input/output
-  protections, and its LOG01 source trace. L-017 resolves the source composition
-  gap with a named internal extension for verified member credentials. Host
-  masks remain separate; no public acting-identity, caller-selected mask, or
-  member-session injection is added.
+  are delivered, TEST_PENDING / NOT_RUN. Preserve live field policy and
+  input/output protections. The S043 LOG01 service-observation source gap now
+  has one test definition delivered in
+  `stage045_log01_observe_redaction_test.dart` under L-017; it is source-only
+  and NOT_RUN, not proof of broad logging coverage. L-017 resolves the source
+  composition gap with a named internal extension for verified member
+  credentials. Host masks remain separate; no public acting-identity,
+  caller-selected mask, or member-session injection is added.
 - **S044:** local report execution, Extension Details entry, navigation gate,
   route-state clearing, and output-route inventory are implementation-authored;
   report/navigation assertions remain NOT_RUN. The S045 trace must retain local
@@ -103,7 +106,7 @@ promoted to a pass.
   or field-mask input. Ordinary navigation continues to use the existing
   owner-authenticated product entry point.
 
-## Delivered S045 source suites
+## Delivered S045 test definitions (7 across 6 files)
 
 All paths below are mandatory source assertions and **NOT_RUN under D-005**:
 
@@ -112,6 +115,7 @@ All paths below are mandatory source assertions and **NOT_RUN under D-005**:
 - `packages/ventio_native_client/test/security/stage045_local_clipboard_boundary_test.dart` — S045-A03/A04 real local diagnostics clipboard redaction; it does not copy business-record `SelectableText`.
 - `packages/ventio_native_client/test/security/stage045_revocation_ui_boundary_test.dart` — S045-A06 owner disable followed by member save denial and form/details state clearing.
 - `packages/ventio_native_client/test/security/stage045_secret_restore_boundary_test.dart` — S045-A07 workspace backup/restore boundary and external in-memory secret sentinel; not Windows secure-storage proof.
+- `packages/ventio_native_client/test/security/stage045_log01_observe_redaction_test.dart` — one S043 LOG01 assertion integrated under S045. It covers only the real member unreadable-field filter denial through production `_observe` and the surfaced exception plus diagnostics recent/persisted/reopened/exported sinks; all assertions remain NOT_RUN and broader logging/runtime coverage remains open.
 
 S044's local report tests are separately defined in
 `packages/ventio_native_client/test/security/stage044_local_report_permissions_test.dart`,
@@ -141,6 +145,7 @@ gh workflow run windows-cloud-verification.yml --ref <immutable-reviewed-candida
 gh workflow run windows-cloud-verification.yml --ref <immutable-reviewed-candidate-ref> -f operation=test-file -f test_path=test/security/stage045_local_clipboard_boundary_test.dart
 gh workflow run windows-cloud-verification.yml --ref <immutable-reviewed-candidate-ref> -f operation=test-file -f test_path=test/security/stage045_revocation_ui_boundary_test.dart
 gh workflow run windows-cloud-verification.yml --ref <immutable-reviewed-candidate-ref> -f operation=test-file -f test_path=test/security/stage045_secret_restore_boundary_test.dart
+gh workflow run windows-cloud-verification.yml --ref <immutable-reviewed-candidate-ref> -f operation=test-file -f test_path=test/security/stage045_log01_observe_redaction_test.dart
 gh workflow run windows-cloud-verification.yml --ref <immutable-reviewed-candidate-ref> -f operation=test-file -f test_path=test/security/stage044_local_report_permissions_test.dart
 gh workflow run windows-cloud-verification.yml --ref <immutable-reviewed-candidate-ref> -f operation=test-file -f test_path=test/security/stage044_local_report_projection_test.dart
 gh workflow run windows-cloud-verification.yml --ref <immutable-reviewed-candidate-ref> -f operation=test-file -f test_path=test/security/stage044_local_report_edge_cases_test.dart
