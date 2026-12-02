@@ -1,0 +1,202 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:ventio_core/ventio_core.dart';
+import 'package:ventio_native_client/src/application_builder/builder_studio_shell.dart'
+    show ExtensionStudioPage;
+import 'package:ventio_native_client/src/application_builder/doctype_builder_page.dart'
+    show DynamicDocTypePage;
+import 'package:ventio_native_client/src/application_builder/extension_details_page.dart'
+    show ExtensionDetailsPage;
+import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/applications/local_application_navigation_catalog.dart';
+import 'package:ventio_native_client/src/database/local_command_queue.dart';
+
+// S048-LIFE01/ROUTE03: source-only under D-005. This fixture stays on the
+// workspace owner's verified store identity; it does not admit a member route.
+const _ownerPassword = 'S048-Uninstall-Lifecycle-Owner-2026!';
+const _moduleId = 'com.example.s048_uninstall_lifecycle';
+const _docTypeName = 'UninstallHome';
+const _scope = RecordScope(
+  organizationId: 's048-uninstall-org',
+  companyId: 's048-uninstall-company',
+  branchId: 's048-uninstall-branch',
+);
+
+Map<String, dynamic> _docType() => {
+  'name': _docTypeName,
+  'moduleId': _moduleId,
+  'schemaVersion': 1,
+  'kind': 'operational',
+  'label': 'Uninstall Home',
+  'labelKey': 'extension.s048_uninstall.home.label',
+  'operations': ['read', 'create', 'update'],
+  'permissions': {
+    'read': 'extension.s048_uninstall.home.read',
+    'create': 'extension.s048_uninstall.home.create',
+    'update': 'extension.s048_uninstall.home.update',
+  },
+  'fields': [
+    {
+      'name': 'title',
+      'type': 'text',
+      'required': true,
+      'maxLength': 120,
+      'label': 'Title',
+      'labelKey': 'extension.s048_uninstall.home.title',
+    },
+  ],
+  'ui': {
+    'listColumns': ['title'],
+    'formFields': ['title'],
+    'detailFields': ['title'],
+    'pageTitle': 'Uninstall Home page',
+    'pageTitleKey': 'extension.s048_uninstall.home.page_title',
+    'pageIcon': 'folder',
+    'pageOrder': 0,
+  },
+};
+
+Map<String, dynamic> _seal(Map<String, dynamic> package) {
+  final payload = Map<String, dynamic>.from(package)..remove('packageSha256');
+  return {
+    ...payload,
+    'packageSha256': sha256
+        .convert(utf8.encode(canonicalJson(payload)))
+        .toString(),
+  };
+}
+
+void main() {
+  setUpAll(sqfliteFfiInit);
+
+  late Directory temporary;
+  late LocalExtensionStore store;
+  late LocalCommandQueue queue;
+
+  Future<void> installApplication() async {
+    await store.createExtension(
+      moduleId: _moduleId,
+      displayName: 'Uninstall lifecycle application',
+      description: 'Synthetic S048 uninstall and route-refresh fixture.',
+    );
+    await store.saveDocType(_docType());
+    final exported = await store.exportLocalPackage(_moduleId);
+    final manifest = Map<String, dynamic>.from(
+      exported['manifest'] as Map,
+    )..['entryPoints'] = const [_docTypeName];
+    await store.remove(_moduleId);
+    await store.installLocalPackage(_seal({...exported, 'manifest': manifest}));
+    await store.activate(_moduleId);
+  }
+
+  String appSection() => 'workspace-nav-local-application:$_moduleId';
+  String appGroupButton() =>
+      'workspace-group-local-application:$_moduleId';
+  String pageSection() =>
+      'workspace-nav-local-application-page:$_moduleId::$_docTypeName';
+
+  Widget productionStudioApp() => MaterialApp(
+    home: ExtensionStudioPage(
+      store: store,
+      queue: queue,
+      standaloneMode: true,
+      scope: _scope,
+    ),
+  );
+
+  Future<void> openPage(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey(appGroupButton())));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey(pageSection())));
+    await tester.pumpAndSettle();
+  }
+
+  setUp(() async {
+    temporary = await Directory.systemTemp.createTemp(
+      'ventio_s048_navigation_uninstall_',
+    );
+    store = await LocalExtensionStore.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
+    );
+    queue = await LocalCommandQueue.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: '${temporary.path}${Platform.pathSeparator}commands.sqlite3',
+    );
+    await store.createLocalWorkspace(
+      workspaceName: 'S048 uninstall lifecycle workspace',
+      ownerDisplayName: 'Workspace Owner',
+      username: 'workspace-owner',
+      password: _ownerPassword,
+    );
+    await installApplication();
+  });
+
+  tearDown(() async {
+    store.signOutLocalOwner();
+    await queue.close();
+    await store.close();
+    await temporary.delete(recursive: true);
+  });
+
+  testWidgets(
+    'owner uninstall removes current route after production shell resumes',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 1500);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(productionStudioApp());
+      await tester.pumpAndSettle();
+      await openPage(tester);
+      expect(find.byType(ExtensionDetailsPage), findsOneWidget);
+      expect(find.byType(DynamicDocTypePage), findsOneWidget);
+      expect(find.text('Uninstall Home page'), findsWidgets);
+      expect(
+        await LocalApplicationNavigationCatalog(
+          store,
+        ).resolveTarget('$_moduleId::$_docTypeName'),
+        isNotNull,
+      );
+
+      // Use the real owner-authorized lifecycle operation on the shell's
+      // store. The standalone composition refreshes catalog targets on resume.
+      await store.uninstall(_moduleId);
+      expect(
+        await LocalApplicationNavigationCatalog(
+          store,
+        ).resolveTarget('$_moduleId::$_docTypeName'),
+        isNull,
+      );
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ExtensionDetailsPage), findsNothing);
+      expect(find.byType(DynamicDocTypePage), findsNothing);
+      expect(find.text('Uninstall Home page'), findsNothing);
+      expect(find.text('Your workspace'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(ValueKey(appSection())), findsNothing);
+      expect(find.byKey(ValueKey(appGroupButton())), findsNothing);
+      expect(find.byKey(ValueKey(pageSection())), findsNothing);
+      expect(
+        (await LocalApplicationNavigationCatalog(store).loadEntries()).any(
+          (entry) => entry.moduleId == _moduleId,
+        ),
+        isFalse,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+}
