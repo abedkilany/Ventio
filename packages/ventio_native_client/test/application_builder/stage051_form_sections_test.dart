@@ -334,14 +334,28 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Overview'),
+        260,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Overview'), findsOneWidget);
       expect(find.text('Protected details'), findsOneWidget);
       expect(find.text('Calculated and child values'), findsOneWidget);
 
-      await tester.tap(
-        find.byKey(const ValueKey('s051-section-move-up:calculated')),
+      final moveUp = find.byKey(
+        const ValueKey('s051-section-move-up:calculated'),
       );
-      await tester.pumpAndSettle();
+      // Calculated starts third; two moves are required to reach index zero.
+      for (var move = 0; move < 2; move++) {
+        await tester.scrollUntilVisible(
+          moveUp,
+          260,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(moveUp);
+        await tester.pumpAndSettle();
+      }
       final save = find.text('Save DocType');
       await tester.scrollUntilVisible(
         save,
@@ -382,6 +396,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          key: const ValueKey('s051-reopened-builder'),
           home: DocTypeBuilderPage(
             store: store,
             moduleId: _moduleId,
@@ -390,6 +405,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Calculated and child values'),
+        260,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Calculated and child values'), findsOneWidget);
       expect(find.text('Overview'), findsOneWidget);
 
@@ -458,7 +478,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('s051-section-add')));
+      final addSection = find.byKey(const ValueKey('s051-section-add'));
+      await tester.scrollUntilVisible(
+        addSection,
+        260,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(addSection);
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const ValueKey('s051-section-new-id')),
@@ -473,7 +499,11 @@ void main() {
       final titleMembership = find.byKey(
         const ValueKey('s051-section-field:summary:title'),
       );
-      await tester.ensureVisible(titleMembership);
+      await tester.scrollUntilVisible(
+        titleMembership,
+        260,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(titleMembership);
       await tester.pumpAndSettle();
 
