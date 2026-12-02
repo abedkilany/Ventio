@@ -82,6 +82,29 @@ Map<String, dynamic> _docType() => {
   },
 };
 
+Map<String, dynamic> _docTypeWithCondition({
+  required String property,
+  required String op,
+  required bool targetRequired,
+}) {
+  final json = _docType();
+  final fields = json['fields'] as List;
+  (fields.singleWhere((field) => (field as Map)['name'] == 'details')
+      as Map<String, dynamic>)['required'] = targetRequired;
+  (json['ui'] as Map<String, dynamic>)['formFieldConditions'] = [
+    {
+      'field': 'details',
+      property: {
+        'version': 1,
+        'op': op,
+        'field': 'status',
+        'value': 'approved',
+      },
+    },
+  ];
+  return json;
+}
+
 void main() {
   setUpAll(sqfliteFfiInit);
 
@@ -397,8 +420,27 @@ void main() {
     },
   );
 
+  test('S054 static-required fields cannot declare conditional visibility', () {
+    expect(
+      () => DocTypeDefinition.fromJson(
+        _docTypeWithCondition(
+          property: 'visibleWhen',
+          op: 'ne',
+          targetRequired: true,
+        ),
+      ),
+      throwsA(
+        isA<ContractError>().having(
+          (error) => error.code,
+          'invalid contract code',
+          'INVALID_DOCTYPE',
+        ),
+      ),
+    );
+  });
+
   test(
-    'S054 trusted update fails generically on malformed persisted condition input',
+    'S054 trusted update preflights every condition expression generically',
     () async {
       final malformed = await persistedValues();
       malformed['status'] = 23;
@@ -409,24 +451,45 @@ void main() {
         whereArgs: const ['s054-condition-case-1', _module],
       );
 
-      await expectLater(
-        service.updateRecord(
-          moduleId: _module,
-          docTypeName: 'Case',
-          recordId: 's054-condition-case-1',
-          scope: _scope,
-          expectedRevision: 1,
-          values: const {'title': 'Updated title'},
-        ),
-        throwsA(
-          isA<ExtensionStoreException>().having(
-            (error) => error.code,
-            'generic error code',
-            'LOCAL_CONDITION_UNAVAILABLE',
+      final variants = [
+        ('visibleWhen', false),
+        ('enabledWhen', false),
+        ('requiredWhen', true),
+      ];
+      for (final (property, targetRequired) in variants) {
+        await policyDatabase.update(
+          'local_extension_doctypes',
+          {
+            'metadata_json': canonicalJson(
+              _docTypeWithCondition(
+                property: property,
+                op: 'ne',
+                targetRequired: targetRequired,
+              ),
+            ),
+          },
+          where: 'module_id = ? AND doctype_name = ?',
+          whereArgs: const [_module, 'Case'],
+        );
+        await expectLater(
+          service.updateRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: 's054-condition-case-1',
+            scope: _scope,
+            expectedRevision: 1,
+            values: const {'title': 'Updated title'},
           ),
-        ),
-      );
-      expect(await persistedValues(), malformed);
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'generic error code',
+              'LOCAL_CONDITION_UNAVAILABLE',
+            ),
+          ),
+        );
+        expect(await persistedValues(), malformed);
+      }
     },
   );
 }

@@ -1935,17 +1935,34 @@ class LocalRecordRepository
       }
     }
     final fields = {for (final field in definition.fields) field.name: field};
-    for (final condition in definition.formFieldConditions) {
-      final conditionRequiresValue = (() {
-        try {
-          return condition.isRequired(values, fields);
-        } on ContractError {
-          throw const ExtensionStoreException(
-            'LOCAL_CONDITION_UNAVAILABLE',
-            'A conditional field could not be evaluated.',
-          );
+    void preflightConditionExpression(
+      FormFieldConditionExpression expression,
+    ) {
+      if (expression.op == 'and' || expression.op == 'or') {
+        for (final child in expression.children) {
+          preflightConditionExpression(child);
         }
-      })();
+        return;
+      }
+      expression.evaluate(values, fields);
+    }
+
+    for (final condition in definition.formFieldConditions) {
+      late final bool conditionRequiresValue;
+      try {
+        // Validate every expression and every leaf before applying the
+        // presentation/requiredness short-circuit rules. This includes
+        // enabledWhen and static-required targets.
+        for (final expression in condition.expressions) {
+          preflightConditionExpression(expression);
+        }
+        conditionRequiresValue = condition.isRequired(values, fields);
+      } on ContractError {
+        throw const ExtensionStoreException(
+          'LOCAL_CONDITION_UNAVAILABLE',
+          'A conditional field could not be evaluated.',
+        );
+      }
       if (!conditionRequiresValue) continue;
       final value = values[condition.field];
       if (value == null ||
