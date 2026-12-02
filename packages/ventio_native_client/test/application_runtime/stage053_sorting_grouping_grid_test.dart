@@ -109,6 +109,13 @@ void main() {
         values: {'name': row.$2, 'amount': row.$3, 'bucket': row.$4},
       );
     }
+    await store.createRecord(
+      moduleId: _moduleId,
+      docTypeName: 'Item',
+      recordId: 'row-null',
+      scope: _scope,
+      values: {'name': 'Null key', 'amount': 3},
+    );
   });
 
   tearDown(() async {
@@ -189,7 +196,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.descendant(of: summary, matching: find.byType(Chip)), findsNWidgets(2));
+    expect(find.descendant(of: summary, matching: find.byType(Chip)), findsNWidgets(3));
     expect(find.descendant(of: summary, matching: find.textContaining('blue')), findsOneWidget);
     expect(find.descendant(of: summary, matching: find.textContaining('2 records')), findsOneWidget);
     expect(
@@ -201,8 +208,8 @@ void main() {
     );
     expect(
       find.descendant(of: summary, matching: find.textContaining('None')),
-      findsNothing,
-      reason: 'empty string is displayed separately from the null/missing key',
+      findsOneWidget,
+      reason: 'the missing/null group has its own label beside empty text',
     );
   });
 
