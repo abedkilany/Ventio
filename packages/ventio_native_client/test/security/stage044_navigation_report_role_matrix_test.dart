@@ -20,6 +20,7 @@ const _deniedMemberPassword = 'S044-Matrix-Denied-Member-2026!';
 const _extensionOnlyPassword = 'S044-Matrix-Extension-Only-2026!';
 const _recordsOnlyPassword = 'S044-Matrix-Records-Only-2026!';
 const _noGrantsPassword = 'S044-Matrix-No-Grants-2026!';
+const _recordsDeniedPassword = 'S044-Matrix-Records-Denied-2026!';
 const _scope = RecordScope(
   organizationId: 'org-one',
   companyId: 'company-one',
@@ -209,7 +210,7 @@ void main() {
       docTypeName: 'Asset',
       recordId: 'asset-one',
       scope: _scope,
-      values: const {'name': 'Asset one'},
+      values: const {'name': 'S044-MATRIX-PRIVATE-SENTINEL'},
     );
   });
 
@@ -384,6 +385,28 @@ void main() {
         password: _noGrantsPassword,
       );
 
+      final recordsDenied = await store.createLocalUser(
+        username: 'Local.Matrix.RecordsDenied',
+        displayName: 'Records Read Explicitly Denied',
+        password: _recordsDeniedPassword,
+      );
+      final recordsDenyRole = await store.createLocalRole(
+        name: 'S044 Records Read Denial',
+      );
+      await store.assignLocalRole(
+        userId: recordsDenied.userId,
+        roleId: allowedRoleId,
+      );
+      await store.assignLocalRole(
+        userId: recordsDenied.userId,
+        roleId: recordsDenyRole.roleId,
+      );
+      await store.setLocalRolePermission(
+        roleId: recordsDenyRole.roleId,
+        permission: 'platform.records.read',
+        effect: LocalPermissionEffect.deny,
+      );
+
       // Extension read alone is sufficient to enter the page, but not to run
       // the report. The callable report boundary still requires records.read.
       await store.internalAuthenticateLocalUser(
@@ -431,6 +454,42 @@ void main() {
             'code',
             'LOCAL_PERMISSION_DENIED',
           ),
+        ),
+      );
+
+      // An explicit records.read DENY overrides the same key's ALLOW while
+      // extensions.read still permits the page. The report API returns only
+      // a generic denial and no report ID or row-value sentinel.
+      await store.signOutLocalOwner();
+      await store.internalAuthenticateLocalUser(
+        username: recordsDenied.username,
+        password: _recordsDeniedPassword,
+      );
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      await _openStudio(tester);
+      expect(find.text('Matrix Report Fixture'), findsOneWidget);
+      await expectLater(
+        service.runLocalReport(
+          moduleId: _moduleId,
+          reportId: 'asset_count',
+          scope: _scope,
+        ),
+        throwsA(
+          isA<ExtensionStoreException>()
+              .having(
+                (failure) => failure.code,
+                'code',
+                'LOCAL_PERMISSION_DENIED',
+              )
+              .having(
+                (failure) => failure.toString(),
+                'sanitized failure',
+                allOf(
+                  isNot(contains('asset_count')),
+                  isNot(contains('S044-MATRIX-PRIVATE-SENTINEL')),
+                ),
+              ),
         ),
       );
 
