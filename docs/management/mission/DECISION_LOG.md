@@ -152,3 +152,8 @@ Freeze the internal implementation seam to unblock isolated test authoring: intr
 ### L-025 serialized tree and safe rejection clarification — 2026-12-02T16:12:16+02:00
 
 The internal JSON tree shape is `{op: 'and'|'or', children: [...]}` for groups and `{op, field, value}` for leaves. `isNull`/`notNull` leaves omit `value`; operands are native JSON scalars validated against the resolved field type. `LocalRecordCondition.parse(Object? source)` rejects malformed structure and unknown operators with a generic `ArgumentError`; repository/service type mismatches fail with the same safe invalid-query style before results. Error text must not echo caller values. Unreadable fields retain the existing generic field-denial behavior. This clarification preserves every L-025 semantic and bound.
+
+
+## L-026 — S051 Builder section locator contract — 2026-12-02T16:20:29+02:00
+
+Freeze the internal widget locator keys already used by the integrated S051 source test so production work and test source share one stable boundary: `ValueKey('s051-section-add')`, `s051-section-new-id`, `s051-section-new-label`, `s051-section-create`, `s051-section-field:<sectionId>:<fieldName>`, `s051-section-move-up:<sectionId>`, and `s051-section-move-down:<sectionId>`. Use semantic labels/IDs and field membership; do not add a public API or test-only behavior seam. This clarification supports L-024 only and does not alter its metadata, migration, child, calculation, package, or security constraints.
