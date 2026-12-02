@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
+import 'package:ventio_native_client/src/audit/local_audit_event_repository.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/platform/audit/local_audit_trail_service.dart';
 
@@ -177,7 +178,7 @@ void main() {
           .toList(growable: false);
       expect(updateEvents, hasLength(1));
       expect(updateEvents.single.actorUserId, owner!.userId);
-      expect(updateEvents.single.outcome, 'success');
+      expect(updateEvents.single.outcome, LocalAuditOutcome.success);
     },
   );
 }
