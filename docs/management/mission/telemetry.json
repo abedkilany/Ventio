@@ -1727,5 +1727,47 @@
       "pages_status": "building",
       "pages_updated_at": "2026-12-02T03:08:23Z"
     }
-  ]
+  ],
+  "runtime": {
+    "as_of": "2026-12-02T11:43:30+02:00",
+    "manager": {
+      "status": "ACTIVE",
+      "task_ar": "تنسيق استكمال S044 وS045"
+    },
+    "developers": [
+      {
+        "slot": 1,
+        "id": "/root/s044_report_implementation",
+        "stage": "044",
+        "status": "ACTIVE",
+        "task_id": "W01-S044-REPORT-UI-IMPLEMENTATION",
+        "task_ar": "تطوير صلاحيات التنقل والدخول المباشر",
+        "started_at": null
+      },
+      {
+        "slot": 2,
+        "id": "/root/s044_report_tests",
+        "stage": "044",
+        "status": "ACTIVE",
+        "task_id": "W01-S044-REPORT-TEST-SOURCE",
+        "task_ar": "كتابة اختبارات التنقل وإلغاء الصلاحيات",
+        "started_at": null
+      },
+      {
+        "slot": 3,
+        "id": "/root/s045_security_integration",
+        "stage": "045",
+        "status": "ACTIVE",
+        "task_id": "W01-S045-SECURITY-INTEGRATION-SOURCE",
+        "task_ar": "حماية عرض البيانات الحساسة والنسخ",
+        "started_at": null
+      }
+    ],
+    "owner_attention": {
+      "status": "NONE",
+      "message_ar": "لا يوجد طلب تدخل من المالك في آخر تقرير."
+    },
+    "current_summary_ar": "تم دمج خدمة التقارير ومصادر اختبار أولية؛ يعمل الفريق على صلاحيات التنقل وحماية البيانات الحساسة.",
+    "next_step_ar": "استكمال S044 وS045 ثم S034 عند اكتمال الاعتماديات."
+  }
 }
