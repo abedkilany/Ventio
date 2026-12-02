@@ -118,7 +118,223 @@ Map<String, dynamic> _docType({
   },
 };
 
-Future<LocalExtensionStore> _createOwnerStore(String path) async {
+Map<String, dynamic> _falseZeroDocType() {
+  final json = _docType(conditions: const []);
+  (json['fields'] as List).addAll([
+    {
+      'name': 'enabled',
+      'type': 'boolean',
+      'required': false,
+      'label': 'Enabled',
+      'labelKey': 'extension.com_example_s054_form.order.enabled',
+    },
+    {
+      'name': 'retryCount',
+      'type': 'integer',
+      'required': false,
+      'label': 'Retry count',
+      'labelKey': 'extension.com_example_s054_form.order.retry_count',
+    },
+    {
+      'name': 'rate',
+      'type': 'decimal',
+      'required': false,
+      'precision': 2,
+      'label': 'Rate',
+      'labelKey': 'extension.com_example_s054_form.order.rate',
+    },
+    {
+      'name': 'textZero',
+      'type': 'text',
+      'required': false,
+      'maxLength': 40,
+      'label': 'Text zero',
+      'labelKey': 'extension.com_example_s054_form.order.text_zero',
+    },
+    {
+      'name': 'longTextFalse',
+      'type': 'long_text',
+      'required': false,
+      'maxLength': 120,
+      'label': 'Long text false',
+      'labelKey': 'extension.com_example_s054_form.order.long_text_false',
+    },
+    {
+      'name': 'enumZero',
+      'type': 'enum',
+      'required': false,
+      'enumValues': ['0', 'false'],
+      'enumLabels': {
+        '0': {
+          'label': 'Zero',
+          'labelKey': 'extension.com_example_s054_form.order.enum_zero.zero',
+        },
+        'false': {
+          'label': 'False',
+          'labelKey': 'extension.com_example_s054_form.order.enum_zero.false',
+        },
+      },
+      'label': 'Enum zero',
+      'labelKey': 'extension.com_example_s054_form.order.enum_zero',
+    },
+    {
+      'name': 'epochDate',
+      'type': 'date',
+      'required': false,
+      'label': 'Epoch date',
+      'labelKey': 'extension.com_example_s054_form.order.epoch_date',
+    },
+    {
+      'name': 'epochDateTime',
+      'type': 'datetime',
+      'required': false,
+      'label': 'Epoch date time',
+      'labelKey': 'extension.com_example_s054_form.order.epoch_date_time',
+    },
+    {
+      'name': 'retryDetails',
+      'type': 'text',
+      'required': false,
+      'maxLength': 120,
+      'label': 'Retry details',
+      'labelKey': 'extension.com_example_s054_form.order.retry_details',
+    },
+    {
+      'name': 'rateDetails',
+      'type': 'text',
+      'required': false,
+      'maxLength': 120,
+      'label': 'Rate details',
+      'labelKey': 'extension.com_example_s054_form.order.rate_details',
+    },
+    {
+      'name': 'textDetails',
+      'type': 'text',
+      'required': false,
+      'maxLength': 120,
+      'label': 'Text details',
+      'labelKey': 'extension.com_example_s054_form.order.text_details',
+    },
+    {
+      'name': 'longTextDetails',
+      'type': 'text',
+      'required': false,
+      'maxLength': 120,
+      'label': 'Long text details',
+      'labelKey': 'extension.com_example_s054_form.order.long_text_details',
+    },
+    {
+      'name': 'enumDetails',
+      'type': 'text',
+      'required': false,
+      'maxLength': 120,
+      'label': 'Enum details',
+      'labelKey': 'extension.com_example_s054_form.order.enum_details',
+    },
+    {
+      'name': 'dateDetails',
+      'type': 'text',
+      'required': false,
+      'maxLength': 120,
+      'label': 'Date details',
+      'labelKey': 'extension.com_example_s054_form.order.date_details',
+    },
+    {
+      'name': 'dateTimeDetails',
+      'type': 'text',
+      'required': false,
+      'maxLength': 120,
+      'label': 'Date time details',
+      'labelKey': 'extension.com_example_s054_form.order.date_time_details',
+    },
+  ]);
+  final ui = json['ui'] as Map<String, dynamic>
+    ..remove('formSections')
+    ..['formFields'] = [
+      'status',
+      'enabled',
+      'retryCount',
+      'rate',
+      'textZero',
+      'longTextFalse',
+      'enumZero',
+      'epochDate',
+      'epochDateTime',
+      'details',
+      'retryDetails',
+      'rateDetails',
+      'textDetails',
+      'longTextDetails',
+      'enumDetails',
+      'dateDetails',
+      'dateTimeDetails',
+      'secret',
+    ]
+    ..['detailFields'] = [
+      'status',
+      'enabled',
+      'retryCount',
+      'rate',
+      'textZero',
+      'longTextFalse',
+      'enumZero',
+      'epochDate',
+      'epochDateTime',
+      'details',
+      'retryDetails',
+      'rateDetails',
+      'textDetails',
+      'longTextDetails',
+      'enumDetails',
+      'dateDetails',
+      'dateTimeDetails',
+      'secret',
+    ]
+    ..['formFieldConditions'] = [
+      {
+        'field': 'details',
+        'visibleWhen': _leaf('eq', 'enabled', false),
+      },
+      {
+        'field': 'retryDetails',
+        'visibleWhen': _leaf('eq', 'retryCount', 0),
+      },
+      {
+        'field': 'rateDetails',
+        'visibleWhen': _leaf('eq', 'rate', 0.0),
+      },
+      {
+        'field': 'textDetails',
+        'visibleWhen': _leaf('eq', 'textZero', '0'),
+      },
+      {
+        'field': 'longTextDetails',
+        'visibleWhen': _leaf('eq', 'longTextFalse', 'false'),
+      },
+      {
+        'field': 'enumDetails',
+        'visibleWhen': _leaf('eq', 'enumZero', '0'),
+      },
+      {
+        'field': 'dateDetails',
+        'visibleWhen': _leaf('eq', 'epochDate', '1970-01-01'),
+      },
+      {
+        'field': 'dateTimeDetails',
+        'visibleWhen': _leaf(
+          'eq',
+          'epochDateTime',
+          '1970-01-01T00:00:00Z',
+        ),
+      },
+    ];
+  return json;
+}
+
+Future<LocalExtensionStore> _createOwnerStore(
+  String path, {
+  Map<String, dynamic>? docType,
+}) async {
   final store = await LocalExtensionStore.open(
     factory: databaseFactoryFfiNoIsolate,
     path: path,
@@ -137,14 +353,15 @@ Future<LocalExtensionStore> _createOwnerStore(String path) async {
     description: 'Synthetic local conditional form.',
   );
   await store.saveDocType(
-    _docType(conditions: [
-      {
-        'field': 'details',
-        'visibleWhen': _leaf('ne', 'status', 'closed'),
-        'enabledWhen': _leaf('eq', 'status', 'open'),
-        'requiredWhen': _leaf('eq', 'status', 'open'),
-      },
-    ]),
+    docType ??
+        _docType(conditions: [
+          {
+            'field': 'details',
+            'visibleWhen': _leaf('ne', 'status', 'closed'),
+            'enabledWhen': _leaf('eq', 'status', 'open'),
+            'requiredWhen': _leaf('eq', 'status', 'open'),
+          },
+        ]),
   );
   await store.activate(_module);
   return store;
@@ -315,6 +532,109 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Details'), findsOneWidget);
   });
+
+  testWidgets(
+    'S054-NULL-02 false, zero, and typed scalar values reevaluate at runtime',
+    (tester) async {
+      final directory = await Directory.systemTemp.createTemp(
+        's054_false_zero_',
+      );
+      final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
+      final rawDefinition = _falseZeroDocType();
+      final store = await _createOwnerStore(path, docType: rawDefinition);
+      addTearDown(() async {
+        await store.close();
+        await directory.delete(recursive: true);
+      });
+      final definition = DocTypeDefinition.fromJson(rawDefinition);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DynamicRecordFormPage(
+            store: store,
+            moduleId: _module,
+            definition: definition,
+            scope: _scope,
+            initialValues: const {
+              'status': 'open',
+              'enabled': false,
+              'retryCount': 0,
+              'rate': 0.0,
+              'textZero': '0',
+              'longTextFalse': 'false',
+              'enumZero': '0',
+              'epochDate': '1970-01-01',
+              'epochDateTime': '1970-01-01T00:00:00Z',
+            },
+            initialRecordId: 's054-false-zero-new',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Details'), findsOneWidget);
+      expect(find.text('Retry details'), findsOneWidget);
+      expect(find.text('Rate details'), findsOneWidget);
+      expect(find.text('Text details'), findsOneWidget);
+      expect(find.text('Long text details'), findsOneWidget);
+      expect(find.text('Enum details'), findsOneWidget);
+      expect(find.text('Date details'), findsOneWidget);
+      expect(find.text('Date time details'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Enabled'));
+      await tester.pumpAndSettle();
+      expect(find.text('Details'), findsNothing);
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Retry count'),
+        '1',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Retry details'), findsNothing);
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Rate'),
+        '0.01',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Rate details'), findsNothing);
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Text zero'),
+        '1',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Text details'), findsNothing);
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Long text false'),
+        'true',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Long text details'), findsNothing);
+
+      await tester.tap(find.byType(DropdownButtonFormField<String?>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('False').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Enum details'), findsNothing);
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Epoch date'),
+        '1970-01-02',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Date details'), findsNothing);
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Epoch date time'),
+        '1970-01-02T00:00:00Z',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Date time details'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('S054-HIDE-01 hidden edit values persist and are not submitted', (
     tester,
