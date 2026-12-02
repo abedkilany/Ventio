@@ -89,9 +89,8 @@ function normalizeSnapshot(snapshot){
  if(!v||v.version!==1||!Number.isFinite(Date.parse(v.as_of))||!Number.isFinite(Date.parse(snapshot.updated_at))||v.current_stage!==snapshot.active_stage||!/^[0-9a-f]{40}$/.test(v.report_commit||'')||!Array.isArray(v.developers)||v.developers.length!==3||new Set(v.developers.map(x=>x.slot)).size!==3)throw Error('لقطة حالة الفريق غير صالحة');
  const allowed=['ACTIVE','WAITING','BLOCKED','DONE','UNKNOWN'];
  if(!allowed.includes(v.manager?.status)||v.developers.some(x=>!allowed.includes(x.status)||!([1,2,3].includes(x.slot))||(x.status==='ACTIVE'&&(!x.id||!snapshot.stages.some(s=>s.id===x.stage&&s.scope==='Local')))))throw Error('تعيينات الفريق غير صالحة');
- // Derive display-only work-in-progress status from the same authoritative team assignments; never grant delivery or acceptance.
+ // Worker activity (including map/review) is distinct from the authoritative stage status.
  const projected=JSON.parse(JSON.stringify(snapshot)),o=projected.owner_view;
- for(const worker of o.developers){if(worker.status==='ACTIVE'){const s=projected.stages.find(x=>x.id===worker.stage);if(s&&s.status==='NOT-STARTED')s.status='IMPLEMENTING';}}
  const current=projected.stages.find(s=>s.id===o.current_stage);
  if(current&&!verified(current)&&!implementationDelivered(current)&&!internallyAccepted(current)){
   projected.active_task=o.current_summary_ar||projected.active_task;
