@@ -83,6 +83,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   final List<String> _formFields = [];
   final List<Map<String, dynamic>> _formSections = [];
   final List<Map<String, dynamic>> _formFieldConditions = [];
+  final List<Map<String, dynamic>> _localActions = [];
+  final _actionIdController = TextEditingController();
+  final _actionLabelController = TextEditingController();
+  List<String> _actionTargetDocTypes = const [];
+  String _actionPlacement = 'listToolbar';
+  String _actionKind = 'openList';
+  String? _actionTargetDocType;
+  bool _actionEditorVisible = false;
   final _newSectionIdController = TextEditingController();
   final _newSectionLabelController = TextEditingController();
   final _conditionValueController = TextEditingController();
@@ -109,6 +117,14 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       _labelController.text = metadata['label'] as String;
       _descriptionController.text = (metadata['description'] as String?) ?? '';
       final ui = metadata['ui'];
+      final rawActions = ui is Map ? ui['actions'] : null;
+      if (rawActions is Map && rawActions['items'] is List) {
+        _localActions.addAll(
+          (rawActions['items'] as List)
+              .whereType<Map>()
+              .map((action) => Map<String, dynamic>.from(action)),
+        );
+      }
       _pageTitleController.text = ui is Map && ui['pageTitle'] is String
           ? ui['pageTitle'] as String
           : metadata['label'] as String;
@@ -250,6 +266,27 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       _pageOrderController.text = '0';
       _operations.addAll(const ['read', 'create', 'update']);
     }
+    _loadActionTargetDocTypes();
+  }
+
+  Future<void> _loadActionTargetDocTypes() async {
+    try {
+      final docTypes = await _applications.listDocTypes(widget.moduleId);
+      if (!mounted) return;
+      final names = <String>{
+        for (final item in docTypes)
+          if (item['name'] is String) item['name']! as String,
+        if (_nameController.text.trim().isNotEmpty) _nameController.text.trim(),
+      }.toList()..sort();
+      setState(() {
+        _actionTargetDocTypes = List.unmodifiable(names);
+        if (_actionTargetDocType == null || !names.contains(_actionTargetDocType)) {
+          _actionTargetDocType = names.firstOrNull;
+        }
+      });
+    } on Object {
+      // A missing package/catalog keeps the editor fail closed.
+    }
   }
 
   @override
@@ -262,6 +299,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     _newSectionIdController.dispose();
     _newSectionLabelController.dispose();
     _conditionValueController.dispose();
+    _actionIdController.dispose();
+    _actionLabelController.dispose();
     _seriesIdController.dispose();
     _seriesPrefixController.dispose();
     _seriesPaddingController.dispose();
@@ -1028,6 +1067,171 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     }
   }
 
+  List<String> get _allowedLocalActionKinds => switch (_actionPlacement) {
+    'listToolbar' => const ['openList', 'createRecord'],
+    'listRow' => const ['openRecord', 'editRecord', 'deleteRecord'],
+    'recordDetails' => const ['openList', 'editRecord', 'deleteRecord'],
+    _ => const [],
+  };
+
+  List<String> get _availableActionTargets {
+    final current = _nameController.text.trim();
+    final names = <String>{
+      ..._actionTargetDocTypes,
+      if (RegExp(r'^[A-Z][A-Za-z0-9_]{0,79}$').hasMatch(current)) current,
+    }.toList()..sort();
+    return names;
+  }
+
+  void _toggleLocalActionEditor() {
+    setState(() => _actionEditorVisible = !_actionEditorVisible);
+  }
+
+  void _addLocalAction() {
+    final id = _actionIdController.text.trim();
+    final label = _actionLabelController.text.trim();
+    final target = _actionTargetDocType;
+    final isAsciiLabel = RegExp(r'^[\x20-\x7E]+$').hasMatch(label);
+    final idPattern = RegExp(r'^[A-Za-z][A-Za-z0-9_-]{0,63}$');
+    final labelToken = isAsciiLabel
+        ? 'label_${ascii.encode(label).map((byte) => byte.toRadixString(16).padLeft(2, '0')).join()}'
+        : '';
+    if (!idPattern.hasMatch(id) ||
+        _localActions.any((action) => action['id'] == id) ||
+        label.isEmpty ||
+        label.length > 120 ||
+        !isAsciiLabel ||
+        labelToken.length > 246 ||
+        !_availableActionTargets.contains(target) ||
+        !_allowedLocalActionKinds.contains(_actionKind) ||
+        _localActions.length >= LocalUiActionDefinition.maxActions) {
+      _message('Enter a valid action ID, English label, placement, kind, and same-app target.');
+      return;
+    }
+    final typeSlug = _nameController.text.trim().toLowerCase();
+    final namespace = builderMessageNamespace(widget.moduleId);
+    setState(() {
+      _localActions.add({
+        'id': id,
+        'labelKey': '$namespace.$typeSlug.actions.$labelToken',
+        'placement': _actionPlacement,
+        'kind': _actionKind,
+        'targetDocType': target,
+      });
+      _actionIdController.clear();
+      _actionLabelController.clear();
+      _actionEditorVisible = false;
+    });
+  }
+
+  String _localActionLabel(Map<String, dynamic> action) {
+    final key = action['labelKey'];
+    if (key is! String) return 'Local action';
+    final token = key.split('.').last;
+    if (!token.startsWith('label_')) return token.replaceAll('_', ' ');
+    final encoded = token.substring('label_'.length);
+    if (encoded.isEmpty ||
+        encoded.length.isOdd ||
+        !RegExp(r'^(?:[0-9a-f]{2})+$').hasMatch(encoded)) {
+      return 'Local action';
+    }
+    try {
+      return ascii.decode([
+        for (var index = 0; index < encoded.length; index += 2)
+          int.parse(encoded.substring(index, index + 2), radix: 16),
+      ]);
+    } on Object {
+      return 'Local action';
+    }
+  }
+
+  Widget _localActionEditor() => Card(
+    key: const ValueKey('s055-actions-editor'),
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Custom local actions'),
+          const SizedBox(height: 8),
+          for (final action in _localActions)
+            ListTile(
+              key: ValueKey('s055-action-row:${action['id']}'),
+              dense: true,
+              title: Text(_localActionLabel(action)),
+              subtitle: Text(
+                '${action['id']} · ${action['placement']} · ${action['kind']} → ${action['targetDocType']}',
+              ),
+              trailing: IconButton(
+                key: ValueKey('s055-action-remove:${action['id']}'),
+                tooltip: 'Remove action',
+                onPressed: () => setState(() => _localActions.remove(action)),
+                icon: const Icon(Icons.close),
+              ),
+            ),
+          if (_actionEditorVisible) ...[
+            TextFormField(
+              key: const ValueKey('s055-action-id'),
+              controller: _actionIdController,
+              decoration: const InputDecoration(labelText: 'Action ID'),
+            ),
+            TextFormField(
+              key: const ValueKey('s055-action-label'),
+              controller: _actionLabelController,
+              decoration: const InputDecoration(labelText: 'English button label'),
+            ),
+            DropdownButtonFormField<String>(
+              key: const ValueKey('s055-action-placement'),
+              initialValue: _actionPlacement,
+              items: const [
+                DropdownMenuItem(value: 'listToolbar', child: Text('List toolbar')),
+                DropdownMenuItem(value: 'listRow', child: Text('List row')),
+                DropdownMenuItem(value: 'recordDetails', child: Text('Record details')),
+              ],
+              onChanged: (value) => setState(() {
+                _actionPlacement = value ?? 'listToolbar';
+                if (!_allowedLocalActionKinds.contains(_actionKind)) {
+                  _actionKind = _allowedLocalActionKinds.first;
+                }
+              }),
+            ),
+            DropdownButtonFormField<String>(
+              key: const ValueKey('s055-action-kind'),
+              initialValue: _allowedLocalActionKinds.contains(_actionKind)
+                  ? _actionKind
+                  : _allowedLocalActionKinds.first,
+              items: [
+                for (final kind in _allowedLocalActionKinds)
+                  DropdownMenuItem(value: kind, child: Text(kind)),
+              ],
+              onChanged: (value) => setState(() => _actionKind = value ?? _actionKind),
+            ),
+            DropdownButtonFormField<String>(
+              key: const ValueKey('s055-action-target-doctype'),
+              initialValue: _availableActionTargets.contains(_actionTargetDocType)
+                  ? _actionTargetDocType
+                  : _availableActionTargets.firstOrNull,
+              items: [
+                for (final name in _availableActionTargets)
+                  DropdownMenuItem(value: name, child: Text(name)),
+              ],
+              onChanged: _availableActionTargets.isEmpty
+                  ? null
+                  : (value) => setState(() => _actionTargetDocType = value),
+            ),
+          ],
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const ValueKey('s055-action-add'),
+            onPressed: _actionEditorVisible ? _addLocalAction : _toggleLocalActionEditor,
+            icon: const Icon(Icons.add),
+            label: Text(_actionEditorVisible ? 'Add action' : 'Configure action'),
+          ),
+        ],
+      ),
+    ),
+  );
+
   Widget _formSectionEditor() => Card(
     child: Padding(
       padding: const EdgeInsets.all(16),
@@ -1373,6 +1577,12 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       _message('Choose at least one detail page field.');
       return;
     }
+    if (_localActions.any(
+      (action) => !_availableActionTargets.contains(action['targetDocType']),
+    )) {
+      _message('A local action target is no longer available in this app.');
+      return;
+    }
     final name = _nameController.text.trim();
     final label = _labelController.text.trim();
     final pageTitle = _pageTitleController.text.trim();
@@ -1511,6 +1721,13 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       'ui': {
         'listColumns': List<String>.of(_listColumns),
         'formFields': serializedFormFields,
+        if (_localActions.isNotEmpty)
+          'actions': {
+            'version': 1,
+            'items': _localActions
+                .map((action) => Map<String, dynamic>.from(action))
+                .toList(growable: false),
+          },
         if (_formSections.isNotEmpty)
           'formSections': _formSections
               .map((section) => <String, dynamic>{
@@ -1661,6 +1878,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                     border: OutlineInputBorder(),
                   ),
                   validator: builderDocTypeIdentifierError,
+                  onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
@@ -2199,6 +2417,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                   requiredFieldsOnly: false,
                 ),
                 const SizedBox(height: 12),
+                _localActionEditor(),
+                const SizedBox(height: 12),
                 _formSectionEditor(),
                 const SizedBox(height: 12),
                 _formFieldConditionEditor(),
@@ -2337,6 +2557,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: FilledButton.icon(
+                    key: const ValueKey('s055-action-save'),
                     onPressed: _saving ? null : _save,
                     icon: const Icon(Icons.save_outlined),
                     label: Text(_saving ? 'Saving…' : 'Save DocType'),

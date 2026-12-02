@@ -13,11 +13,13 @@ import '../database/local_command_queue.dart';
 import '../synchronization/command_id.dart';
 import '../host/host_credentials.dart';
 import '../platform/applications/local_application_service.dart';
+import '../platform/applications/local_ui_action_dispatcher.dart';
 import '../platform/attachments/local_record_attachment_service.dart';
 import '../platform/attachments/local_record_attachments_panel.dart';
 import '../platform/localization/app_localization.dart';
 import 'dynamic_record_conflict_page.dart';
 import 'dynamic_record_form_page.dart';
+import 'dynamic_record_grid_page.dart';
 import 'dynamic_record_revision_history_page.dart';
 import 'print_format_renderer.dart';
 import 'runtime_presentation_support.dart';
@@ -111,6 +113,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
   bool _recordProjectionLoading = true;
   bool _authorizationInvalidated = false;
   bool _historyOwnerAdmitted = false;
+  Map<String, String> _actionLabels = const {};
 
   @override
   void initState() {
@@ -118,6 +121,7 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
     // The route input may be a snapshot authorized under a previous session.
     // Never render it before this store session supplies a fresh projection.
     _record = _withoutValues(widget.record);
+    _loadActionLabels();
     _loadRecord();
     _refreshHistoryOwnerAdmission();
   }
@@ -253,6 +257,61 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
         return;
       }
       _clearAuthorizationProjection();
+    }
+  }
+
+  Future<void> _loadActionLabels() async {
+    if (widget.definition.actions.isEmpty) return;
+    try {
+      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+      if (!mounted) return;
+      setState(() => _actionLabels = Map.unmodifiable(bundle.englishCatalog));
+    } on Object {
+      if (mounted) setState(() => _actionLabels = const {});
+    }
+  }
+
+  Future<void> _invokeLocalAction(LocalUiActionDefinition action) async {
+    final dispatcher = LocalUiActionDispatcher(widget.store, widget.scope);
+    try {
+      await dispatcher.run<void>(
+        moduleId: widget.moduleId,
+        sourceDocType: widget.definition.name,
+        placement: 'recordDetails',
+        action: action,
+        record: _record,
+        perform: (invocation) async {
+          switch (action.kind) {
+            case 'openList':
+              await Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (context) => DynamicRecordGridPage(
+                    store: widget.store,
+                    applicationService: _applications,
+                    moduleId: widget.moduleId,
+                    definition: invocation.target,
+                    scope: widget.scope,
+                  ),
+                ),
+              );
+              return;
+            case 'editRecord':
+              await _editRecord();
+              return;
+            case 'deleteRecord':
+              await _deleteRecord();
+              return;
+            default:
+              throw LocalUiActionDispatcher.unavailable;
+          }
+        },
+      );
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(const SnackBar(content: Text('Action unavailable.')));
+      }
     }
   }
 
@@ -1074,6 +1133,23 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
                     )
                   : const Icon(Icons.print_outlined),
             ),
+          for (final action in widget.definition.actions.where(
+            (item) => item.placement == 'recordDetails',
+          ))
+            if (_actionLabels[action.labelKey] case final label?)
+              IconButton(
+                key: ValueKey('s055-action:${action.id}'),
+                tooltip: label,
+                onPressed: _recordProjectionLoading ||
+                        _authorizationInvalidated
+                    ? null
+                    : () => _invokeLocalAction(action),
+                icon: Icon(switch (action.kind) {
+                  'openList' => Icons.list_alt,
+                  'editRecord' => Icons.edit_outlined,
+                  _ => Icons.delete_outline,
+                }),
+              ),
           if (widget.definition.operations.contains('delete'))
             IconButton(
               tooltip: context.ventioText('native.ui.delete_record'),
