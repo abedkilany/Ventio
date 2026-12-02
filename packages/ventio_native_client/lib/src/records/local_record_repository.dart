@@ -13,6 +13,11 @@ import '../schema/schema_models.dart';
 const _recordsTable = localRecordsTableName;
 const _maxHierarchyNodes = 10000;
 
+bool _sameNullableStringSet(Set<String>? left, Set<String>? right) {
+  if (left == null || right == null) return left == right;
+  return left.length == right.length && left.containsAll(right);
+}
+
 /// Owns local record persistence use cases and executor-scoped record data.
 /// Transaction and authorization boundaries remain those of the original
 /// public operations.
@@ -1040,6 +1045,32 @@ class LocalRecordRepository
         scope,
         excludingRecordId: recordId,
       );
+      final currentValuesJson = canonicalJson(current.values);
+      final nextValuesJson = canonicalJson(calculatedValues);
+      if (currentValuesJson == nextValuesJson &&
+          current.schemaVersion == definition.schemaVersion &&
+          _sameNullableStringSet(
+            current.readableFields,
+            effectiveReadMask,
+          ) &&
+          _sameNullableStringSet(
+            current.writableFields,
+            effectiveWriteMask,
+          ) &&
+          _sameNullableStringSet(
+            current.creatableFields,
+            effectiveCreateMask,
+          )) {
+        // A semantic no-op must not advance revision/time, transition record
+        // authority state, or append an S046 record.update event. Still
+        // return a fresh current-policy projection from this transaction.
+        return _projectRecord(
+          transaction,
+          current,
+          definition,
+          additionalReadMask: effectiveReadMask,
+        );
+      }
       final nextRevision = current.revision + 1;
       final now = _clock().toUtc().toIso8601String();
       final changed = await transaction.update(
