@@ -8,6 +8,8 @@ on:
       - 'docs/management/mission/WORKER_REPORT.md'
       - '.github/workflows/dashboard-data-sync.yml'
       - 'tools/progress/sync_report.py'
+      - 'tools/progress/test_sync_report.py'
+      - 'tools/progress/build_dashboard.py'
   schedule:
     - cron: '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'
   workflow_dispatch:
@@ -37,6 +39,7 @@ jobs:
             git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main +refs/heads/reports/vads-wave-01:refs/remotes/origin/reports/vads-wave-01
             git reset --hard origin/main
             report=$(git rev-parse origin/reports/vads-wave-01)
+            python3 tools/progress/test_sync_report.py
             python3 tools/progress/sync_report.py "$report"
             if git diff --quiet -- tools/progress/progress-data.json; then
               echo "Dashboard already reconciled"

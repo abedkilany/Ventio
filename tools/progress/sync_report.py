@@ -1,5 +1,6 @@
 """Project dashboard data projection; never runs product code or verification."""
 import copy
+import hashlib
 import json
 import re
 import subprocess
@@ -17,7 +18,7 @@ URL = "https://github.com/abedkilany/Ventio/blob/"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 CENTRAL = {"AUTO-VERIFIED", "HUMAN-ACCEPTED"}
 TEAM = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN"}
-PROJECTION_VERSION = 2
+PROJECTION_VERSION = 3
 
 
 def require(condition, message):
@@ -52,42 +53,52 @@ def expand_report_commit(value):
     return full
 
 
-def stage_rows(queue, wave, wave_ids):
-    rows = {}
+def stage_rows(queue, wave, wave_ids, warnings):
+    """A broken stage row cannot suppress unrelated, valid reporting data."""
+    rows, seen, invalid = {}, set(), set()
     for line in queue.splitlines():
         if not line.startswith("| S"):
             continue
         cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) != 8 or cells[1] != wave:
+        if len(cells)<2 or cells[1]!=wave:
             continue
         m = re.match(r"^S(\d{3})\b", cells[0])
         if not m or m[1] not in wave_ids:
             continue
-        sid = m[1]
-        require(sid not in rows, "Duplicate stage ledger row " + sid)
-        raw = cells[2]
-        delivered = bool(re.match(r"^(?:TESTING\s*/\s*)?IMPLEMENTATION_DELIVERED\b", raw))
-        if delivered:
-            status = "TESTING"
-        else:
-            status_match = re.match(r"^(NOT_STARTED|NOT-STARTED|IMPLEMENTING|AUDITING|BLOCKED|FAILED|TESTING)\b", raw)
-            require(status_match is not None, "Unrecognized stage status " + sid)
-            status = status_match[1].replace("_", "-")
-        msha = re.fullmatch(r"([0-9a-f]{40})\s*/\s*([0-9a-f]{12,40})", cells[3].replace(chr(96), ""))
-        require(msha is not None, "Invalid stage candidate " + sid)
-        tree = msha[2]
-        if len(tree) != 40:
-            # Resolve a truncated tree only against the exact published commit; never guess.
-            subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", msha[1]], cwd=ROOT, check=True)
-            actual = subprocess.check_output(["git", "rev-parse", msha[1] + "^{tree}"], cwd=ROOT, text=True).strip()
-            require(SHA.fullmatch(actual) and actual.startswith(tree), "Stage candidate tree mismatch " + sid)
-            tree = actual
-        stamp(cells[7])
-        criteria = re.search(r"\]\(/(docs/verification/STAGE" + sid + r"_[A-Z0-9_]+\.md)\)", cells[4])
-        rows[sid] = dict(status=status, delivered=delivered, candidate=msha[1],
-                         tree=tree, criteria=criteria[1] if criteria else None,
-                         detail=cells[6], updated_at=cells[7], raw=raw)
-    require(set(rows) == set(wave_ids), "Incomplete authoritative stage ledger")
+        sid=m[1]
+        if sid in seen:
+            invalid.add(sid)
+            rows.pop(sid,None)
+            warnings.append("stage "+sid+": duplicate current rows; retaining previous evidence")
+            continue
+        seen.add(sid)
+        try:
+            require(len(cells)==8, "expected eight columns")
+            raw=cells[2]
+            delivered=bool(re.match(r"^(?:TESTING\s*/\s*)?IMPLEMENTATION_DELIVERED\b",raw))
+            if delivered:
+                status="TESTING"
+            else:
+                status_match=re.match(r"^(NOT_STARTED|NOT-STARTED|IMPLEMENTING|AUDITING|BLOCKED|FAILED|TESTING)\b",raw)
+                require(status_match is not None,"unknown stage status")
+                status=status_match[1].replace("_","-")
+            msha=re.fullmatch(r"([0-9a-f]{40})\s*/\s*([0-9a-f]{12,40})",cells[3].replace(chr(96),""))
+            require(msha is not None,"invalid candidate")
+            tree=msha[2]
+            if len(tree)!=40:
+                subprocess.run(["git","fetch","--no-tags","--depth=1","origin",msha[1]],cwd=ROOT,check=True,timeout=30)
+                actual=subprocess.check_output(["git","rev-parse",msha[1]+"^{tree}"],cwd=ROOT,text=True,timeout=15).strip()
+                require(SHA.fullmatch(actual) and actual.startswith(tree),"candidate tree mismatch")
+                tree=actual
+            stamp(cells[7])
+            criteria=re.search(r"\]\(/(docs/verification/STAGE"+sid+r"_[A-Z0-9_]+\.md)\)",cells[4])
+            rows[sid]=dict(status=status,delivered=delivered,candidate=msha[1],tree=tree,
+                           criteria=criteria[1] if criteria else None,detail=cells[6],updated_at=cells[7],raw=raw)
+        except (ValueError,TypeError,IndexError,AttributeError,subprocess.SubprocessError,OSError) as exc:
+            invalid.add(sid)
+            warnings.append("stage "+sid+": "+str(exc)+"; retaining previous evidence")
+    for sid in sorted(set(wave_ids)-seen):
+        warnings.append("stage "+sid+": missing current row; retaining previous evidence")
     return rows
 
 
@@ -195,7 +206,7 @@ def project(data, ledger, queue, report, markdown):
     require(SHA.fullmatch(report), "Invalid immutable report identity")
     candidate = ledger["candidate"]
     require(SHA.fullmatch(candidate["sha"]) and SHA.fullmatch(candidate["tree"]), "Invalid candidate")
-    rows = stage_rows(queue, wave, ids)
+    rows = stage_rows(queue, wave, ids, warnings)
     inventory = ledger["test_source_inventory"]
     evidence = URL + report + "/" + REPORT
     team = runtime_view(ledger, ids, markdown, owner, warnings)
@@ -213,10 +224,16 @@ def project(data, ledger, queue, report, markdown):
             if old_delivery is None:
                 refs = sorted({c["source_ref"] for c in inventory["cases"]
                                if c["stage_id"] == sid and c["new_or_materially_updated"] is True})
-                require(row["criteria"] and refs, "Delivered stage lacks trace/test inventory " + sid)
+                if not row["criteria"] or not refs:
+                    warnings.append("stage "+sid+": delivered status lacks trace/test inventory; retaining previous evidence")
+                    rows.pop(sid,None)
+                    continue
                 # The report can lag publication: preserve the exact earlier confirmed
                 # delivery candidate, rather than demanding the latest integration SHA.
-                require(stamp(row["updated_at"]) <= stamp(at), "Stage delivery is newer than report " + sid)
+                if stamp(row["updated_at"]) > stamp(at):
+                    warnings.append("stage "+sid+": delivery timestamp newer than report; retaining previous evidence")
+                    rows.pop(sid,None)
+                    continue
                 s["implementation_delivery"] = dict(
                     status="IMPLEMENTATION_DELIVERED", wave_id=wave, candidate_sha=row["candidate"],
                     candidate_tree=row["tree"], report_commit=report,
@@ -249,14 +266,14 @@ def project(data, ledger, queue, report, markdown):
             require(old == new, "Protected stage changed")
     stages = {s["id"]:s for s in data["stages"]}
     unfinished = [sid for sid in ids if stages[sid]["status"] not in CENTRAL and not stages[sid].get("implementation_delivery") and not stages[sid].get("internal_acceptance")]
-    active = next((sid for sid in unfinished if rows[sid]["status"] in {"IMPLEMENTING","BLOCKED","FAILED","AUDITING","TESTING"}), unfinished[0] if unfinished else ids[-1])
+    active = next((sid for sid in unfinished if stages[sid]["status"] in {"IMPLEMENTING","BLOCKED","FAILED","AUDITING","TESTING"}), unfinished[0] if unfinished else ids[-1])
     label = owner.get("stage_labels", {}).get(active, "S"+active)
     runtime = ledger.get("runtime", {})
     fresh_runtime = team["runtime_source"] == "telemetry" and team["runtime_current"]
     summary = runtime.get("current_summary_ar") if fresh_runtime else None
     next_step = runtime.get("next_step_ar") if fresh_runtime else None
     owner.update(as_of=at, report_commit=report, current_stage=active,
-                 current_summary_ar=summary or ("المرحلة الحالية: "+label+" — "+rows[active]["raw"]),
+                 current_summary_ar=summary or ("المرحلة الحالية: "+label+" — "+(rows[active]["raw"] if active in rows else "آخر حالة موثقة؛ صف التقرير غير مكتمل")),
                  next_step_ar=next_step or "متابعة المتطلبات المسجلة في تقرير المرحلة.",
                  **team)
     owner["notes_ar"] = "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار."
@@ -296,10 +313,12 @@ def main():
             and data.get("dashboard_sync", {}).get("version") == PROJECTION_VERSION):
         print("Already projected")
         return
-    ledger = json.loads(read_report(report, "telemetry.json"))
+    telemetry_text = read_report(report, "telemetry.json")
+    ledger = json.loads(telemetry_text)
     queue = read_report(report, "TASK_QUEUE.md")
     markdown = read_report(report, "WORKER_REPORT.md")
     result = project(data, ledger, queue, report, markdown)
+    result["dashboard_sync"]["source_hashes"] = {name:hashlib.sha256(raw.encode("utf-8")).hexdigest() for name,raw in (("telemetry.json",telemetry_text),("TASK_QUEUE.md",queue),("WORKER_REPORT.md",markdown))}
     write_atomically(DATA, json.dumps(result, ensure_ascii=False, indent=2)+"\n")
     print("Dashboard reconciled from report "+report)
 

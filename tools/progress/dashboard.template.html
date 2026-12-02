@@ -110,10 +110,11 @@ function showConnection(){
  if(connectionFailed){el.textContent='تعذر جلب أحدث البيانات؛ المعروض آخر لقطة محفوظة · آخر اتصال ناجح: '+ownerTime(lastContact);return;}
  if(!lastContact){el.textContent='جارٍ جلب البيانات الرسمية…';return;}
  if(syncState!=='current'){el.textContent='تم جلب البيانات المنشورة؛ '+(syncState==='pending'?'هناك اختلاف مع تقرير المصدر':'تعذر التحقق من المصدر')+' · وقت المصدر: '+ownerTime(sourceAt);return;}
- const warnings=data.dashboard_sync?.warnings||[];if(warnings.length){el.textContent='المزامنة ناجحة؛ بعض تفاصيل التقرير غير مكتملة · آخر تقرير: '+ownerTime(data.owner_view.as_of);return;}
+ const warnings=data.dashboard_sync?.warnings||[];if(warnings.length){el.textContent='المزامنة ناجحة؛ '+warnings.length+' تنبيه بيانات ناقصة أو غير متسقة · آخر تقرير: '+ownerTime(data.owner_view.as_of);el.title=warnings.join('\n');return;}el.title='';
  const age=Date.now()-Date.parse(data.owner_view.as_of);
  el.textContent=(age>30*60000?'التقرير قديم؛ النشاط غير مؤكد':'تم الاتصال بمصدر البيانات')+' · آخر اتصال ناجح: '+ownerTime(lastContact);
 }
+async function fingerprint(text){const bytes=new TextEncoder().encode(text.replace(/\r\n?/g,'\n'));const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');}
 async function refreshLive(){
  if(!onlineMode||liveBusy)return;
  liveBusy=true;
@@ -124,11 +125,13 @@ async function refreshLive(){
   const source=new URL('https://raw.githubusercontent.com/abedkilany/Ventio/reports/vads-wave-01/docs/management/mission/telemetry.json');
   source.searchParams.set('_',String(Date.now()));
   const opts={cache:'no-store',credentials:'omit',signal:controller.signal};
-  const [response,sourceResponse]=await Promise.all([fetch(url,opts),fetch(source,opts).catch(()=>null)]);
+  const response=await fetch(url,opts);
   if(!response.ok)throw Error('HTTP '+response.status);
   const next=normalizeSnapshot(await response.json());
   syncState='unchecked'; sourceAt=null;
-  if(sourceResponse?.ok){try{const report=await sourceResponse.json();sourceAt=report.updated_at;if(report.wave_id===next.owner_view.wave_id&&Number.isFinite(Date.parse(sourceAt)))syncState=canonicalReport(report)===canonicalReport(next.owner_view.telemetry?.ledger)?'current':'pending';}catch(_){syncState='unchecked';}}
+  // Publish/render independently from the optional verification of all three raw source files.
+  const files=['telemetry.json','TASK_QUEUE.md','WORKER_REPORT.md'];
+  try{const texts=await Promise.all(files.map(async name=>{const u=new URL(source);u.pathname=u.pathname.replace(/telemetry\.json$/,name);const r=await fetch(u,opts);if(!r.ok)throw Error('HTTP '+r.status);return r.text();}));const report=JSON.parse(texts[0]);sourceAt=report.updated_at;const hashes=next.dashboard_sync?.source_hashes;if(hashes&&crypto.subtle){const observed=await Promise.all(texts.map(fingerprint));syncState=files.every((name,i)=>hashes[name]===observed[i])?'current':'pending';}else if(report.wave_id===next.owner_view.wave_id){syncState=canonicalReport(report)===canonicalReport(next.owner_view.telemetry?.ledger)?'current':'pending';}}catch(_){syncState='unchecked';}
   if(Date.parse(next.owner_view.as_of)<Date.parse(data.owner_view.as_of))throw Error('وصلت لقطة أقدم من المعروضة');
   const prior=data;
   connectionFailed=false;
