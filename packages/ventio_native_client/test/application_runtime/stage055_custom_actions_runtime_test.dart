@@ -18,7 +18,10 @@ const _scope = RecordScope(
   branchId: 's055-runtime-branch',
 );
 
-Map<String, dynamic> _docType(String name, {List<Map<String, dynamic>> actions = const []}) {
+Map<String, dynamic> _docType(
+  String name, {
+  List<Map<String, dynamic>> actions = const [],
+}) {
   final slug = name.toLowerCase();
   final namespace = 'extension.com_example_s055_actions_runtime.$slug';
   return {
@@ -49,8 +52,7 @@ Map<String, dynamic> _docType(String name, {List<Map<String, dynamic>> actions =
       'listColumns': ['title'],
       'formFields': ['title'],
       'detailFields': ['title'],
-      if (actions.isNotEmpty)
-        'actions': {'version': 1, 'items': actions},
+      if (actions.isNotEmpty) 'actions': {'version': 1, 'items': actions},
     },
   };
 }
@@ -63,7 +65,8 @@ Map<String, dynamic> _action({
   required String labelText,
 }) => {
   'id': id,
-  'labelKey': 'extension.com_example_s055_actions_runtime.order.actions.label_${ascii.encode(labelText).map((byte) => byte.toRadixString(16).padLeft(2, '0')).join()}',
+  'labelKey':
+      'extension.com_example_s055_actions_runtime.order.actions.label_${ascii.encode(labelText).map((byte) => byte.toRadixString(16).padLeft(2, '0')).join()}',
   'placement': placement,
   'kind': kind,
   'targetDocType': targetDocType,
@@ -95,22 +98,27 @@ _openInstalledFixture({bool enforceLocalIdentity = false}) async {
     displayName: 'S055 action fixture',
     description: 'Disposable declarative action fixture.',
   );
-  await store.saveDocType(_docType('Order', actions: [
-    _action(
-      id: 'open-invoices',
-      kind: 'openList',
-      placement: 'listToolbar',
-      targetDocType: 'Invoice',
-      labelText: 'Open invoices',
+  await store.saveDocType(
+    _docType(
+      'Order',
+      actions: [
+        _action(
+          id: 'open-invoices',
+          kind: 'openList',
+          placement: 'listToolbar',
+          targetDocType: 'Invoice',
+          labelText: 'Open invoices',
+        ),
+        _action(
+          id: 'open-order',
+          kind: 'openRecord',
+          placement: 'listRow',
+          targetDocType: 'Order',
+          labelText: 'Open order',
+        ),
+      ],
     ),
-    _action(
-      id: 'open-order',
-      kind: 'openRecord',
-      placement: 'listRow',
-      targetDocType: 'Order',
-      labelText: 'Open order',
-    ),
-  ]));
+  );
   await store.saveDocType(_docType('Invoice'));
   final package = await store.exportLocalPackage(_moduleId);
   await store.remove(_moduleId);
@@ -133,17 +141,20 @@ void main() {
       final bundle = await fixture.store.readInstalledBundle(_moduleId);
       final order = bundle.docTypes.singleWhere((type) => type.name == 'Order');
 
-      await tester.pumpWidget(MaterialApp(
-        home: DynamicRecordGridPage(
-          store: fixture.store,
-          moduleId: _moduleId,
-          definition: order,
-          scope: _scope,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DynamicRecordGridPage(
+            store: fixture.store,
+            moduleId: _moduleId,
+            definition: order,
+            scope: _scope,
+          ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
       expect(
-        bundle.englishCatalog['extension.com_example_s055_actions_runtime.order.actions.label_4f70656e20696e766f69636573'],
+        bundle
+            .englishCatalog['extension.com_example_s055_actions_runtime.order.actions.label_4f70656e20696e766f69636573'],
         'Open invoices',
       );
       await tester.tap(find.byKey(const ValueKey('s055-action:open-invoices')));
@@ -189,11 +200,13 @@ void main() {
           placement: 'listToolbar',
           action: action,
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_ACTION_UNAVAILABLE',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_ACTION_UNAVAILABLE',
+          ),
+        ),
       );
     },
   );
@@ -230,11 +243,13 @@ void main() {
           placement: 'listToolbar',
           action: action,
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_ACTION_UNAVAILABLE',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_ACTION_UNAVAILABLE',
+          ),
+        ),
       );
     },
   );
@@ -262,19 +277,21 @@ void main() {
         'targetDocType': 'Invoice',
       });
       for (final invalid in [substituted, unknown]) {
-      await expectLater(
-        LocalUiActionDispatcher(fixture.store, _scope).prepare(
-          moduleId: _moduleId,
-          sourceDocType: 'Order',
-          placement: 'listToolbar',
-          action: invalid,
-        ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code,
-          'code',
-          'LOCAL_ACTION_UNAVAILABLE',
-        )),
-      );
+        await expectLater(
+          LocalUiActionDispatcher(fixture.store, _scope).prepare(
+            moduleId: _moduleId,
+            sourceDocType: 'Order',
+            placement: 'listToolbar',
+            action: invalid,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'code',
+              'LOCAL_ACTION_UNAVAILABLE',
+            ),
+          ),
+        );
       }
     },
   );
@@ -289,44 +306,93 @@ void main() {
       });
       final bundle = await fixture.store.readInstalledBundle(_moduleId);
       final order = bundle.docTypes.singleWhere((type) => type.name == 'Order');
-      final rowAction = order.actions.singleWhere((item) => item.id == 'open-order');
+      final rowAction = order.actions.singleWhere(
+        (item) => item.id == 'open-order',
+      );
       final record = await fixture.store.createRecord(
-        moduleId: _moduleId, docTypeName: 'Order', scope: _scope,
-        recordId: 's055-order-1', values: {'title': 'Original'},
+        moduleId: _moduleId,
+        docTypeName: 'Order',
+        scope: _scope,
+        recordId: 's055-order-1',
+        values: {'title': 'Original'},
       );
       final dispatcher = LocalUiActionDispatcher(fixture.store, _scope);
-      expect((await dispatcher.prepare(
-        moduleId: _moduleId, sourceDocType: 'Order', placement: 'listRow',
-        action: rowAction, record: record,
-      )).record?.recordId, record.recordId);
+      expect(
+        (await dispatcher.prepare(
+          moduleId: _moduleId,
+          sourceDocType: 'Order',
+          placement: 'listRow',
+          action: rowAction,
+          record: record,
+        )).record?.recordId,
+        record.recordId,
+      );
       final changed = await fixture.store.updateRecord(
-        moduleId: _moduleId, docTypeName: 'Order', scope: _scope,
-        recordId: record.recordId, expectedRevision: record.revision,
+        moduleId: _moduleId,
+        docTypeName: 'Order',
+        scope: _scope,
+        recordId: record.recordId,
+        expectedRevision: record.revision,
         values: {'title': 'Changed'},
       );
-      await expectLater(dispatcher.prepare(
-        moduleId: _moduleId, sourceDocType: 'Order', placement: 'listRow',
-        action: rowAction, record: record,
-      ), throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code, 'code', 'LOCAL_ACTION_UNAVAILABLE',
-      )));
-      await expectLater(fixture.store.deleteLocalRecord(
-        moduleId: _moduleId, docTypeName: 'Order', scope: _scope,
-        recordId: record.recordId, expectedRevision: record.revision,
-      ), throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code, 'code', 'RECORD_REVISION_CONFLICT',
-      )));
-      expect((await fixture.store.getRecord(
-        moduleId: _moduleId, docTypeName: 'Order', scope: _scope,
-        recordId: record.recordId,
-      ))?.revision, changed.revision);
+      await expectLater(
+        dispatcher.prepare(
+          moduleId: _moduleId,
+          sourceDocType: 'Order',
+          placement: 'listRow',
+          action: rowAction,
+          record: record,
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_ACTION_UNAVAILABLE',
+          ),
+        ),
+      );
+      await expectLater(
+        fixture.store.deleteLocalRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Order',
+          scope: _scope,
+          recordId: record.recordId,
+          expectedRevision: record.revision,
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'RECORD_REVISION_CONFLICT',
+          ),
+        ),
+      );
+      expect(
+        (await fixture.store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Order',
+          scope: _scope,
+          recordId: record.recordId,
+        ))?.revision,
+        changed.revision,
+      );
       await fixture.store.disable(_moduleId);
-      await expectLater(dispatcher.prepare(
-        moduleId: _moduleId, sourceDocType: 'Order', placement: 'listRow',
-        action: rowAction, record: changed,
-      ), throwsA(isA<ExtensionStoreException>().having(
-        (error) => error.code, 'code', 'LOCAL_ACTION_UNAVAILABLE',
-      )));
+      await expectLater(
+        dispatcher.prepare(
+          moduleId: _moduleId,
+          sourceDocType: 'Order',
+          placement: 'listRow',
+          action: rowAction,
+          record: changed,
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_ACTION_UNAVAILABLE',
+          ),
+        ),
+      );
     },
   );
 
@@ -396,11 +462,13 @@ void main() {
           action: action,
           perform: (_) async => throw StateError('protected-value-sentinel'),
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.message,
-          'message',
-          'The local action is unavailable under the current policy.',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.message,
+            'message',
+            'The local action is unavailable under the current policy.',
+          ),
+        ),
       );
     },
   );

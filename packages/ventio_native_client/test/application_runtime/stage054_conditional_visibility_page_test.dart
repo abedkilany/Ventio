@@ -2,14 +2,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/application_runtime/dynamic_record_form_page.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
-import 'package:ventio_native_client/src/local_data/local_store_contracts.dart';
 import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
 import 'package:ventio_native_client/src/records/local_record_permissions_repository.dart';
 import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
@@ -29,18 +27,14 @@ const _protectedSentinel = 'S054-PROTECTED-DEPENDENCY-SENTINEL';
 const _alternateProtectedSentinel = 'S054-ALTERNATE-PRIVATE-VALUE';
 const _draftSentinel = 'S054-HIDDEN-DRAFT-RETAINED';
 
-Map<String, dynamic> _leaf(
-  String op,
-  String field, [
-  Object? value,
-]) => {
+Map<String, dynamic> _leaf(String op, String field, [Object? value]) => {
   'version': 1,
   'op': op,
   'field': field,
   if (op == 'eq' || op == 'ne') 'value': value,
 };
 
-Map<String, dynamic> _conditions({
+List<Map<String, dynamic>> _conditions({
   required String source,
   required String op,
   Object? value,
@@ -50,8 +44,7 @@ Map<String, dynamic> _conditions({
     'field': 'details',
     'visibleWhen': _leaf(op, source, value),
     'enabledWhen': _leaf('eq', 'status', 'open'),
-    if (requireWhenVisible)
-      'requiredWhen': _leaf(op, source, value),
+    if (requireWhenVisible) 'requiredWhen': _leaf(op, source, value),
   },
 ];
 
@@ -248,7 +241,7 @@ Map<String, dynamic> _falseZeroDocType() {
       'labelKey': 'extension.com_example_s054_form.order.date_time_details',
     },
   ]);
-  final ui = json['ui'] as Map<String, dynamic>
+  (json['ui'] as Map<String, dynamic>)
     ..remove('formSections')
     ..['formFields'] = [
       'status',
@@ -291,41 +284,22 @@ Map<String, dynamic> _falseZeroDocType() {
       'secret',
     ]
     ..['formFieldConditions'] = [
-      {
-        'field': 'details',
-        'visibleWhen': _leaf('eq', 'enabled', false),
-      },
-      {
-        'field': 'retryDetails',
-        'visibleWhen': _leaf('eq', 'retryCount', 0),
-      },
-      {
-        'field': 'rateDetails',
-        'visibleWhen': _leaf('eq', 'rate', 0.0),
-      },
-      {
-        'field': 'textDetails',
-        'visibleWhen': _leaf('eq', 'textZero', '0'),
-      },
+      {'field': 'details', 'visibleWhen': _leaf('eq', 'enabled', false)},
+      {'field': 'retryDetails', 'visibleWhen': _leaf('eq', 'retryCount', 0)},
+      {'field': 'rateDetails', 'visibleWhen': _leaf('eq', 'rate', 0.0)},
+      {'field': 'textDetails', 'visibleWhen': _leaf('eq', 'textZero', '0')},
       {
         'field': 'longTextDetails',
         'visibleWhen': _leaf('eq', 'longTextFalse', 'false'),
       },
-      {
-        'field': 'enumDetails',
-        'visibleWhen': _leaf('eq', 'enumZero', '0'),
-      },
+      {'field': 'enumDetails', 'visibleWhen': _leaf('eq', 'enumZero', '0')},
       {
         'field': 'dateDetails',
         'visibleWhen': _leaf('eq', 'epochDate', '1970-01-01'),
       },
       {
         'field': 'dateTimeDetails',
-        'visibleWhen': _leaf(
-          'eq',
-          'epochDateTime',
-          '1970-01-01T00:00:00Z',
-        ),
+        'visibleWhen': _leaf('eq', 'epochDateTime', '1970-01-01T00:00:00Z'),
       },
     ];
   return json;
@@ -354,14 +328,16 @@ Future<LocalExtensionStore> _createOwnerStore(
   );
   await store.saveDocType(
     docType ??
-        _docType(conditions: [
-          {
-            'field': 'details',
-            'visibleWhen': _leaf('ne', 'status', 'closed'),
-            'enabledWhen': _leaf('eq', 'status', 'open'),
-            'requiredWhen': _leaf('eq', 'status', 'open'),
-          },
-        ]),
+        _docType(
+          conditions: [
+            {
+              'field': 'details',
+              'visibleWhen': _leaf('ne', 'status', 'closed'),
+              'enabledWhen': _leaf('eq', 'status', 'open'),
+              'requiredWhen': _leaf('eq', 'status', 'open'),
+            },
+          ],
+        ),
   );
   await store.activate(_module);
   return store;
@@ -382,88 +358,100 @@ Future<LocalRecordPermissionsRepository> _ownerRowPermissions({
 void main() {
   setUpAll(sqfliteFfiInit);
 
-  testWidgets('S054-TOGGLE-01 reevaluates visibility, enabled, and required state', (
-    tester,
-  ) async {
-    final directory = await Directory.systemTemp.createTemp('s054_toggle_');
-    final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
-    final store = await _createOwnerStore(path);
-    addTearDown(() async {
-      await store.close();
-      await directory.delete(recursive: true);
-    });
+  testWidgets(
+    'S054-TOGGLE-01 reevaluates visibility, enabled, and required state',
+    (tester) async {
+      final directory = await Directory.systemTemp.createTemp('s054_toggle_');
+      final path =
+          '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
+      final store = await _createOwnerStore(path);
+      addTearDown(() async {
+        await store.close();
+        await directory.delete(recursive: true);
+      });
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: DynamicRecordFormPage(
-          store: store,
-          moduleId: _module,
-          definition: DocTypeDefinition.fromJson(
-            (await store.getDocType(_module, 'Order'))!,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DynamicRecordFormPage(
+            store: store,
+            moduleId: _module,
+            definition: DocTypeDefinition.fromJson(
+              (await store.getDocType(_module, 'Order'))!,
+            ),
+            scope: _scope,
+            initialValues: const {'status': 'closed'},
+            initialRecordId: 's054-toggle-new',
           ),
-          scope: _scope,
-          initialValues: const {'status': 'closed'},
-          initialRecordId: 's054-toggle-new',
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Details'), findsNothing);
-    expect(find.text('Private gate'), findsOneWidget);
-    expect(
-      tester
-          .widget<TextFormField>(
-            find.widgetWithText(TextFormField, 'Private gate'),
-          )
-          .enabled,
-      isTrue,
-      reason: 'Fields without a condition keep default visible/enabled behavior.',
-    );
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Details'), findsNothing);
+      expect(find.text('Private gate'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextFormField>(
+              find.widgetWithText(TextFormField, 'Private gate'),
+            )
+            .enabled,
+        isTrue,
+        reason:
+            'Fields without a condition keep default visible/enabled behavior.',
+      );
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Status'), 'open');
-    await tester.pumpAndSettle();
-    expect(find.text('Details'), findsOneWidget);
-    final detailsField = tester.widget<TextFormField>(
-      find.widgetWithText(TextFormField, 'Details'),
-    );
-    expect(detailsField.enabled, isTrue);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Status'),
+        'open',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Details'), findsOneWidget);
+      final detailsField = tester.widget<TextFormField>(
+        find.widgetWithText(TextFormField, 'Details'),
+      );
+      expect(detailsField.enabled, isTrue);
 
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Details'),
-      _draftSentinel,
-    );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Status'),
-      'locked',
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Details'), findsOneWidget);
-    expect(
-      tester.widget<TextFormField>(find.widgetWithText(TextFormField, 'Details')).enabled,
-      isFalse,
-    );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Status'),
-      'closed',
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Details'), findsNothing);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Details'),
+        _draftSentinel,
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Status'),
+        'locked',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Details'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextFormField>(
+              find.widgetWithText(TextFormField, 'Details'),
+            )
+            .enabled,
+        isFalse,
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Status'),
+        'closed',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Details'), findsNothing);
 
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Status'),
-      'open',
-    );
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<TextFormField>(find.widgetWithText(TextFormField, 'Details'))
-          .controller!
-          .text,
-      _draftSentinel,
-      reason: 'Hiding a readable field must retain its in-progress value.',
-    );
-    expect(tester.takeException(), isNull);
-  });
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Status'),
+        'open',
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TextFormField>(
+              find.widgetWithText(TextFormField, 'Details'),
+            )
+            .controller!
+            .text,
+        _draftSentinel,
+        reason: 'Hiding a readable field must retain its in-progress value.',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('S054-NULL-01 missing and null match; empty remains distinct', (
     tester,
@@ -539,7 +527,8 @@ void main() {
       final directory = await Directory.systemTemp.createTemp(
         's054_false_zero_',
       );
-      final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
+      final path =
+          '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
       final rawDefinition = _falseZeroDocType();
       final store = await _createOwnerStore(path, docType: rawDefinition);
       addTearDown(() async {
@@ -756,10 +745,7 @@ void main() {
       'Existing readable value',
       reason: 'Reopening and reevaluating visibility must retain stored data.',
     );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Details'),
-      '',
-    );
+    await tester.enterText(find.widgetWithText(TextFormField, 'Details'), '');
     await tester.tap(find.byIcon(Icons.save_outlined));
     await tester.pumpAndSettle();
     final afterConditionalRequiredBlock = (await store.getRecord(
@@ -770,77 +756,84 @@ void main() {
     ))!;
     expect(afterConditionalRequiredBlock.revision, reopenedRecord.revision);
     expect(afterConditionalRequiredBlock.values['status'], 'closed');
-    expect(afterConditionalRequiredBlock.values['details'], 'Existing readable value');
+    expect(
+      afterConditionalRequiredBlock.values['details'],
+      'Existing readable value',
+    );
   });
 
-  testWidgets('S054-REQ-01 requiredWhileVisible blocks UI save only while visible', (
-    tester,
-  ) async {
-    final directory = await Directory.systemTemp.createTemp('s054_required_');
-    final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
-    final store = await _createOwnerStore(path);
-    addTearDown(() async {
-      await store.close();
-      await directory.delete(recursive: true);
-    });
-    final definition = DocTypeDefinition.fromJson(
-      (await store.getDocType(_module, 'Order'))!,
-    );
+  testWidgets(
+    'S054-REQ-01 requiredWhileVisible blocks UI save only while visible',
+    (tester) async {
+      final directory = await Directory.systemTemp.createTemp('s054_required_');
+      final path =
+          '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
+      final store = await _createOwnerStore(path);
+      addTearDown(() async {
+        await store.close();
+        await directory.delete(recursive: true);
+      });
+      final definition = DocTypeDefinition.fromJson(
+        (await store.getDocType(_module, 'Order'))!,
+      );
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: DynamicRecordFormPage(
-          store: store,
-          moduleId: _module,
-          definition: definition,
-          scope: _scope,
-          initialValues: const {'status': 'closed'},
-          initialRecordId: 's054-required-hidden',
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DynamicRecordFormPage(
+            store: store,
+            moduleId: _module,
+            definition: definition,
+            scope: _scope,
+            initialValues: const {'status': 'closed'},
+            initialRecordId: 's054-required-hidden',
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Details'), findsNothing);
-    await tester.tap(find.byIcon(Icons.save_outlined));
-    await tester.pumpAndSettle();
-    expect(
-      await store.getRecord(
-        moduleId: _module,
-        docTypeName: 'Order',
-        recordId: 's054-required-hidden',
-        scope: _scope,
-      ),
-      isNotNull,
-      reason: 'A hidden conditional-required field must not block a valid create.',
-    );
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Details'), findsNothing);
+      await tester.tap(find.byIcon(Icons.save_outlined));
+      await tester.pumpAndSettle();
+      expect(
+        await store.getRecord(
+          moduleId: _module,
+          docTypeName: 'Order',
+          recordId: 's054-required-hidden',
+          scope: _scope,
+        ),
+        isNotNull,
+        reason:
+            'A hidden conditional-required field must not block a valid create.',
+      );
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: DynamicRecordFormPage(
-          store: store,
-          moduleId: _module,
-          definition: definition,
-          scope: _scope,
-          initialValues: const {'status': 'open'},
-          initialRecordId: 's054-required-visible',
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DynamicRecordFormPage(
+            store: store,
+            moduleId: _module,
+            definition: definition,
+            scope: _scope,
+            initialValues: const {'status': 'open'},
+            initialRecordId: 's054-required-visible',
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Details'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.save_outlined));
-    await tester.pumpAndSettle();
-    expect(
-      await store.getRecord(
-        moduleId: _module,
-        docTypeName: 'Order',
-        recordId: 's054-required-visible',
-        scope: _scope,
-      ),
-      isNull,
-      reason: 'A visible conditional-required field must block an empty UI save.',
-    );
-  });
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Details'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.save_outlined));
+      await tester.pumpAndSettle();
+      expect(
+        await store.getRecord(
+          moduleId: _module,
+          docTypeName: 'Order',
+          recordId: 's054-required-visible',
+          scope: _scope,
+        ),
+        isNull,
+        reason:
+            'A visible conditional-required field must block an empty UI save.',
+      );
+    },
+  );
 
   testWidgets('S054-PERM-01 unreadable S043 condition source fails closed', (
     tester,
@@ -865,12 +858,14 @@ void main() {
       description: '',
     );
     await seed.saveDocType(
-      _docType(conditions: _conditions(
-        source: 'secret',
-        op: 'eq',
-        value: _protectedSentinel,
-        requireWhenVisible: false,
-      )),
+      _docType(
+        conditions: _conditions(
+          source: 'secret',
+          op: 'eq',
+          value: _protectedSentinel,
+          requireWhenVisible: false,
+        ),
+      ),
     );
     await seed.activate(_module);
     await seed.createRecord(
@@ -912,6 +907,7 @@ void main() {
     final ownerIdentity = LocalIdentityRepository(
       transactions: transactions,
       enforceIdentity: true,
+      clock: () => DateTime.utc(2026, 12, 1),
     );
     await ownerIdentity.authenticateLocalOwner(
       username: 's054-policy-owner',
@@ -1021,12 +1017,14 @@ void main() {
           store: memberStore,
           moduleId: _module,
           definition: DocTypeDefinition.fromJson(
-            _docType(conditions: _conditions(
-              source: 'secret',
-              op: 'eq',
-              value: _protectedSentinel,
-              requireWhenVisible: false,
-            )),
+            _docType(
+              conditions: _conditions(
+                source: 'secret',
+                op: 'eq',
+                value: _protectedSentinel,
+                requireWhenVisible: false,
+              ),
+            ),
           ),
           scope: _scope,
           record: memberRecord,
@@ -1059,26 +1057,31 @@ void main() {
       find.text('Protected-dependent target value').evaluate().isNotEmpty,
     ];
 
-    final alternateMemberRecord =
-        (await LocalApplicationService(memberStore).getRecord(
+    final alternateMemberRecord = (await LocalApplicationService(memberStore)
+        .getRecord(
           moduleId: _module,
           docTypeName: 'Order',
           recordId: 's054-alternate-protected-dependency',
           scope: _scope,
         ))!;
-    expect(alternateMemberRecord.values, isNot(contains(_alternateProtectedSentinel)));
+    expect(
+      alternateMemberRecord.values,
+      isNot(contains(_alternateProtectedSentinel)),
+    );
     await tester.pumpWidget(
       MaterialApp(
         home: DynamicRecordFormPage(
           store: memberStore,
           moduleId: _module,
           definition: DocTypeDefinition.fromJson(
-            _docType(conditions: _conditions(
-              source: 'secret',
-              op: 'eq',
-              value: _alternateProtectedSentinel,
-              requireWhenVisible: false,
-            )),
+            _docType(
+              conditions: _conditions(
+                source: 'secret',
+                op: 'eq',
+                value: _alternateProtectedSentinel,
+                requireWhenVisible: false,
+              ),
+            ),
           ),
           scope: _scope,
           record: alternateMemberRecord,
@@ -1094,25 +1097,33 @@ void main() {
     expect(find.text(_protectedSentinel), findsNothing);
     expect(find.text(_alternateProtectedSentinel), findsNothing);
     expect(find.text('Protected-dependent target value'), findsNothing);
-    expect(find.text('Alternate protected-dependent target value'), findsNothing);
+    expect(
+      find.text('Alternate protected-dependent target value'),
+      findsNothing,
+    );
     expect(find.textContaining('secret'), findsNothing);
     expect(
       [
         find.text('Private gate').evaluate().isNotEmpty,
         find.text('Details').evaluate().isNotEmpty,
-        find.text('Alternate protected-dependent target value')
+        find
+            .text('Alternate protected-dependent target value')
             .evaluate()
             .isNotEmpty,
       ],
       firstDeniedPresentation,
-      reason: 'Different protected values must yield the same generic form outcome.',
+      reason:
+          'Different protected values must yield the same generic form outcome.',
     );
     final alternateControllerValues = tester
         .widgetList<TextFormField>(find.byType(TextFormField))
         .map((field) => field.controller?.text)
         .whereType<String>()
         .toList();
-    expect(alternateControllerValues, isNot(contains(_alternateProtectedSentinel)));
+    expect(
+      alternateControllerValues,
+      isNot(contains(_alternateProtectedSentinel)),
+    );
     expect(
       alternateControllerValues,
       isNot(contains('Alternate protected-dependent target value')),

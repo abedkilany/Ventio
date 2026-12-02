@@ -128,55 +128,58 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('unknown direct section selection leaves the safe root selected', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1280, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(
-      MaterialApp(
-        home: VentioWorkspaceShell(
-          authorizeSection: _allowShellFixtureSection,
-          connectionLabel: 'Local workspace',
-          connectionIcon: Icons.home_outlined,
-          onRefresh: () {},
-          sections: [
-            VentioWorkspaceSection(
-              id: 'home',
-              label: 'Home',
-              icon: Icons.home_outlined,
-              builder: (context) => Column(
-                children: [
-                  const Text('Safe home root'),
-                  TextButton(
-                    onPressed: () =>
-                        VentioWorkspaceShell.selectSection(context, 'removed'),
-                    child: const Text('Select removed section'),
-                  ),
-                ],
+  testWidgets(
+    'unknown direct section selection leaves the safe root selected',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: VentioWorkspaceShell(
+            authorizeSection: _allowShellFixtureSection,
+            connectionLabel: 'Local workspace',
+            connectionIcon: Icons.home_outlined,
+            onRefresh: () {},
+            sections: [
+              VentioWorkspaceSection(
+                id: 'home',
+                label: 'Home',
+                icon: Icons.home_outlined,
+                builder: (context) => Column(
+                  children: [
+                    const Text('Safe home root'),
+                    TextButton(
+                      onPressed: () => VentioWorkspaceShell.selectSection(
+                        context,
+                        'removed',
+                      ),
+                      child: const Text('Select removed section'),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            VentioWorkspaceSection(
-              id: 'applications',
-              label: 'Applications',
-              icon: Icons.apps_outlined,
-              builder: (_) => const Text('Applications root'),
-            ),
-          ],
+              VentioWorkspaceSection(
+                id: 'applications',
+                label: 'Applications',
+                icon: Icons.apps_outlined,
+                builder: (_) => const Text('Applications root'),
+              ),
+            ],
+          ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.text('Select removed section'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Select removed section'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Safe home root'), findsOneWidget);
-    expect(find.text('Applications root'), findsNothing);
-    expect(find.text('removed'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.text('Safe home root'), findsOneWidget);
+      expect(find.text('Applications root'), findsNothing);
+      expect(find.text('removed'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'detail stays in shell and section switching asks before leaving',

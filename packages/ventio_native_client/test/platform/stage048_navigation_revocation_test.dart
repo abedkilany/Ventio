@@ -6,9 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
-import 'package:ventio_native_client/src/application_builder/doctype_builder_page.dart'
-    show DynamicDocTypePage;
-import 'package:ventio_native_client/src/application_builder/extension_details_page.dart';
 import 'package:ventio_native_client/src/application_builder/extension_studio_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/database/local_command_queue.dart';
@@ -33,12 +30,16 @@ Map<String, dynamic> _docType() => {
   'schemaVersion': 1,
   'kind': 'operational',
   'label': 'Protected Dashboard',
-  'labelKey': 'extension.com_example_s048_revocation_application.protected_dashboard.label',
+  'labelKey':
+      'extension.com_example_s048_revocation_application.protected_dashboard.label',
   'operations': ['read', 'create', 'update'],
   'permissions': {
-    'read': 'extension.com_example_s048_revocation_application.protected_dashboard.read',
-    'create': 'extension.com_example_s048_revocation_application.protected_dashboard.create',
-    'update': 'extension.com_example_s048_revocation_application.protected_dashboard.update',
+    'read':
+        'extension.com_example_s048_revocation_application.protected_dashboard.read',
+    'create':
+        'extension.com_example_s048_revocation_application.protected_dashboard.create',
+    'update':
+        'extension.com_example_s048_revocation_application.protected_dashboard.update',
   },
   'fields': [
     {
@@ -47,7 +48,8 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Title',
-      'labelKey': 'extension.com_example_s048_revocation_application.protected_dashboard.title',
+      'labelKey':
+          'extension.com_example_s048_revocation_application.protected_dashboard.title',
     },
   ],
   'ui': {
@@ -55,7 +57,8 @@ Map<String, dynamic> _docType() => {
     'formFields': ['title'],
     'detailFields': ['title'],
     'pageTitle': 'Member Protected Dashboard',
-    'pageTitleKey': 'extension.com_example_s048_revocation_application.protected_dashboard.page_title',
+    'pageTitleKey':
+        'extension.com_example_s048_revocation_application.protected_dashboard.page_title',
     'pageIcon': 'grid',
     'pageOrder': 0,
   },
@@ -101,9 +104,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(
       find.byKey(
-        const ValueKey(
-          'workspace-group-local-application:$_moduleId',
-        ),
+        const ValueKey('workspace-group-local-application:$_moduleId'),
       ),
     );
     await tester.pumpAndSettle();
@@ -165,9 +166,8 @@ void main() {
     );
     await store.saveDocType(_docType());
     final exported = await store.exportLocalPackage(_moduleId);
-    final manifest = Map<String, dynamic>.from(
-      exported['manifest'] as Map,
-    )..['entryPoints'] = const [_docTypeName];
+    final manifest = Map<String, dynamic>.from(exported['manifest'] as Map)
+      ..['entryPoints'] = const [_docTypeName];
     await store.remove(_moduleId);
     await store.installLocalPackage(_seal({...exported, 'manifest': manifest}));
     await store.activate(_moduleId);

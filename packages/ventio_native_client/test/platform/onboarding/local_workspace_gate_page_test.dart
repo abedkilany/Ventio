@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/identity/local_workspace_service.dart';
@@ -21,7 +20,8 @@ void main() {
     temporary = await Directory.systemTemp.createTemp(
       'ventio_s040_legacy_gate_',
     );
-    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
   });
 
   tearDown(() async {
@@ -80,10 +80,8 @@ void main() {
       );
       late Future<void> firstSignIn;
       await tester.runAsync(() async {
-        firstSignIn = Function.apply(
-          signIn.onPressed!,
-          const [],
-        ) as Future<void>;
+        firstSignIn =
+            Function.apply(signIn.onPressed!, const []) as Future<void>;
       });
       final recoveryDialogTitle = find.text('Save your owner recovery code');
       await _pumpUntilVisible(tester, recoveryDialogTitle);
@@ -125,10 +123,8 @@ void main() {
       );
       late Future<void> secondSignInTask;
       await tester.runAsync(() async {
-        secondSignInTask = Function.apply(
-          secondSignIn.onPressed!,
-          const [],
-        ) as Future<void>;
+        secondSignInTask =
+            Function.apply(secondSignIn.onPressed!, const []) as Future<void>;
       });
       await tester.runAsync(() async => secondSignInTask);
       await tester.pumpAndSettle();
@@ -143,10 +139,7 @@ void main() {
       try {
         final recoveryRows = await finalDatabase.query('local_owner_recovery');
         expect(recoveryRows, hasLength(1));
-        expect(
-          recoveryRows.single['recovery_verifier'],
-          persistedVerifier,
-        );
+        expect(recoveryRows.single['recovery_verifier'], persistedVerifier);
       } finally {
         await finalDatabase.close();
       }
@@ -165,10 +158,9 @@ Future<void> _pumpUntilVisible(WidgetTester tester, Finder finder) async {
   expect(finder, findsOneWidget);
 }
 
-Future<LocalExtensionStore> _openStore(String path) =>
-    LocalExtensionStore.open(
-      factory: databaseFactoryFfiNoIsolate,
-      path: path,
-      enforceLocalIdentity: true,
-      singleInstance: false,
-    );
+Future<LocalExtensionStore> _openStore(String path) => LocalExtensionStore.open(
+  factory: databaseFactoryFfiNoIsolate,
+  path: path,
+  enforceLocalIdentity: true,
+  singleInstance: false,
+);
