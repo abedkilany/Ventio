@@ -285,6 +285,14 @@ void main() {
       );
       expect(firstPage, hasLength(5));
       expect(secondPage, isNotEmpty);
+      for (final page in [firstPage, secondPage]) {
+        for (var index = 1; index < page.length; index++) {
+          expect(
+            page[index - 1].sequence,
+            greaterThan(page[index].sequence),
+          );
+        }
+      }
       expect(
         secondPage.every((event) => event.sequence < firstPage.last.sequence),
         isTrue,
@@ -594,6 +602,7 @@ void main() {
       );
       try {
         await lockConnection.execute('BEGIN IMMEDIATE');
+        var updateCompleted = false;
         final pendingUpdate = store.updateRecord(
           moduleId: _moduleId,
           docTypeName: 'Asset',
@@ -601,12 +610,29 @@ void main() {
           scope: _scope,
           expectedRevision: record.revision,
           values: const {'label': 'After contention'},
-        );
+        ).then((updated) {
+          updateCompleted = true;
+          return updated;
+        });
         await Future<void>.delayed(const Duration(milliseconds: 250));
+        expect(
+          updateCompleted,
+          isFalse,
+          reason: 'The update completed while SQLite BEGIN IMMEDIATE was held.',
+        );
         await lockConnection.execute('COMMIT');
         final updated = await pendingUpdate;
+        expect(updateCompleted, isTrue);
         expect(updated.revision, record.revision + 1);
         expect(updated.values['label'], 'After contention');
+        final persisted = await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: record.recordId,
+          scope: _scope,
+        );
+        expect(persisted!.revision, record.revision + 1);
+        expect(persisted.values['label'], 'After contention');
       } finally {
         await lockConnection.close();
       }
