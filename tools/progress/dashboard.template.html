@@ -29,11 +29,11 @@ function ownerDurationText(ms){const m=Math.floor(ms/60000),h=Math.floor(m/60),d
 function renderOwner(){
  const v=data.owner_view||{},local=data.stages.filter(s=>s.scope==='Local'),accepted=local.filter(verified).length,done=local.filter(ownerComplete).length;
  // The owner snapshot is authoritative for the owner team; legacy Advanced worker timestamps are not.
- const asof=v.as_of||null,stamp=Date.parse(asof),published=Date.parse(data.updated_at),age=Date.now()-stamp;
+ const asof=v.as_of||null,teamAt=v.runtime_as_of||asof,stamp=Date.parse(asof),published=Date.parse(data.updated_at),age=Date.now()-Date.parse(teamAt);
  const same=Number.isFinite(stamp)&&typeof v.report_commit==='string'&&/^[0-9a-f]{40}$/.test(v.report_commit)&&v.current_stage===data.active_stage;
  const old=!Number.isFinite(published)||published-stamp>30*60000;
  const clockStale=!Number.isFinite(age)||age>30*60000||age< -5*60000;
- const fresh=same&&!old&&!clockStale&&!connectionFailed&&onlineMode&&syncState==='current';
+ const fresh=same&&!old&&!clockStale&&v.runtime_current!==false&&!connectionFailed&&onlineMode&&syncState==='current';
  const s=data.stages.find(x=>x.id===data.active_stage);const title=id=>v.stage_labels?.[id]||ownerNames[id]||data.stages.find(x=>x.id===id)?.name||id;
  $('owner-updated').textContent='آخر تحديث للمالك: '+ownerTime(asof||data.updated_at);
  $('owner-goal-text').textContent=v.goal_ar||'إنجاز النسخة المستقلة من Ventio، عبر استكمال المراحل الوظيفية المحلية المعتمدة.';
@@ -47,7 +47,7 @@ function renderOwner(){
  $('owner-wave').innerHTML=wave.length?`<div class="row"><b>الدفعة الحالية</b><b dir="ltr">${n} / ${wave.length}</b></div>${bar(n,wave.length)}<div class="small muted">${esc(v.wave_id)} · ${wave.length-n} مراحل متبقية برمجياً</div>`:'<b>الدفعة الحالية</b><div class="small muted">نطاق الدفعة غير مسجل.</div>';
  const attention=fresh?v.owner_attention||{}:{status:'UNKNOWN',message_ar:'آخر حالة موثقة أدناه؛ تعذر تأكيد أنها ما زالت الحالية.'};$('owner-attention').className='owner-attention'+(attention.status==='REQUIRED'?' required':'');$('owner-attention').innerHTML=`<b>${attention.status==='REQUIRED'?'مطلوب قرار من المالك':attention.status==='NONE'?'لا يوجد طلب تدخل مسجل':'تنبيه — الحالة غير مؤكدة'}</b><div class="small muted">${esc(attention.message_ar||'بانتظار تقرير المدير.')}</div>`;
  const dev=Array.isArray(v.developers)?v.developers:[];const people=[{label:'المدير السحابي',symbol:'M',status:v.manager?.status||'UNKNOWN',task_ar:v.manager?.task_ar},...[1,2,3].map(i=>{const p=dev.find(x=>x.slot===i)||{};return {...p,label:'العامل '+['الأول','الثاني','الثالث'][i-1],symbol:String(i),status:p.status||'UNKNOWN'}})];
- $('owner-team-count').textContent=(fresh?'':'آخر تقرير: ')+dev.filter(x=>x.status==='ACTIVE').length+' / 3 عمال نشطين'+(fresh?'':' · '+ownerTime(asof));
+ $('owner-team-count').textContent=(fresh?'':'آخر تقرير: ')+dev.filter(x=>x.status==='ACTIVE').length+' / 3 عمال نشطين'+(fresh?'':' · '+ownerTime(teamAt));
  $('owner-team').innerHTML=people.map(p=>`<div class="owner-team-row"><div class="owner-avatar">${esc(p.symbol)}</div><div class="owner-person"><b>${esc(p.label)}</b><div class="small muted">${esc((p.stage?'S'+p.stage+' · ':'')+(p.task_ar||'—'))}${fresh?'':' · آخر حالة مسجلة'}</div></div><span class="owner-state ${fresh&&p.status==='ACTIVE'?'active':fresh&&p.status==='BLOCKED'?'blocked':'waiting'}">${esc((fresh?'':'آخر حالة: ')+(ownerState[p.status]||ownerState.UNKNOWN))}</span></div>`).join('');
  const times=v.stage_times||{},durations=wave.map(x=>{const tm=times[x.id]||{},start=Date.parse(tm.started_at),finish=Date.parse(tm.completed_at);return {s:x,start,finish,ms:ownerComplete(x)&&Number.isFinite(start)&&Number.isFinite(finish)&&finish>=start?finish-start:null}});
  const known=durations.filter(x=>x.ms!==null),avg=known.length?known.reduce((a,x)=>a+x.ms,0)/known.length:null,max=Math.max(1,...known.map(x=>x.ms));
@@ -66,7 +66,7 @@ function renderOwner(){
  $('owner-metric-note').textContent=(m.counted_at?'الإحصاءات حتى '+ownerTime(m.counted_at)+' · ':'')+(usable?'سجل البيانات حتى '+ownerTime(ledger.updated_at)+' · ':'')+'الاختبارات مؤجلة إلى نهاية الدفعة أثناء التطوير. '+(v.notes_ar||'الأرقام غير المسجلة لا تُقدّر.');
  const timingRow=x=>{const isDone=ownerComplete(x.s),running=['IMPLEMENTING','AUDITING','TESTING','BLOCKED','FAILED'].includes(x.s.status)&&!isDone,ms=x.ms;const value=ms!==null?ownerDurationText(ms):running&&Number.isFinite(x.start)&&Number.isFinite(Date.parse(asof))&&Date.parse(asof)>=x.start?ownerDurationText(Date.parse(asof)-x.start)+' (جارية)':isDone?'غير مسجلة':running?'قيد التنفيذ':'لم يبدأ';return `<div class="owner-duration-row"><b class="mono">S${esc(x.s.id)}</b><div class="owner-duration-label">${esc(title(x.s.id))}${ms!==null?`<div class="bar"><span style="width:${100*ms/max}%"></span></div>`:''}</div><div class="owner-duration-value">${esc(value)}</div></div>`};
  const recent=durations.filter(x=>ownerComplete(x.s)||x.s.id===data.active_stage).slice(-8);$('owner-duration').innerHTML=recent.length?recent.map(timingRow).join(''):'<p class="muted small">لا توجد مدد موثقة.</p>';$('owner-duration-all').innerHTML=durations.map(timingRow).join('');
- $('owner-footer').textContent=(fresh?'آخر تقرير: '+ownerTime(asof):'الحالة قديمة أو غير مؤكدة · آخر تقرير: '+ownerTime(asof))+' · جلب البيانات كل 30 ثانية';
+ $('owner-footer').textContent=(fresh?'آخر تقرير: '+ownerTime(asof):'الحالة قديمة أو غير مؤكدة · آخر حالة فريق: '+ownerTime(teamAt))+' · جلب البيانات كل 30 ثانية';
 }
 
 function render(snapshot){data=snapshot||JSON.parse($('progress-data').textContent);active=data.stages.find(s=>s.id===data.active_stage);if(!active)throw Error('Active stage not found');const local=data.stages.filter(s=>s.scope==='Local'),future=data.stages.filter(s=>s.scope==='Deferred'),done=local.filter(verified).length,pending=local.filter(s=>!verified(s)&&(implementationDelivered(s)||internallyAccepted(s))).length,delivered=done+pending,human=local.filter(s=>s.status==='HUMAN-ACCEPTED').length,checks=active.checks||[],passed=checks.filter(c=>c.status==='PASS').length;const blockers=data.issues.filter(i=>i.status==='BLOCKED').length;
@@ -109,7 +109,8 @@ function showConnection(){
  if(!onlineMode){el.textContent='نسخة محلية محفوظة · لا يوجد اتصال مباشر بالبيانات';return;}
  if(connectionFailed){el.textContent='تعذر جلب أحدث البيانات؛ المعروض آخر لقطة محفوظة · آخر اتصال ناجح: '+ownerTime(lastContact);return;}
  if(!lastContact){el.textContent='جارٍ جلب البيانات الرسمية…';return;}
- if(syncState!=='current'){el.textContent='تم جلب اللقطة المنشورة؛ لم يتأكد تطابقها مع المصدر بعد · وقت التقرير: '+ownerTime(sourceAt);return;}
+ if(syncState!=='current'){el.textContent='تم جلب البيانات المنشورة؛ '+(syncState==='pending'?'هناك اختلاف مع تقرير المصدر':'تعذر التحقق من المصدر')+' · وقت المصدر: '+ownerTime(sourceAt);return;}
+ const warnings=data.dashboard_sync?.warnings||[];if(warnings.length){el.textContent='المزامنة ناجحة؛ بعض تفاصيل التقرير غير مكتملة · آخر تقرير: '+ownerTime(data.owner_view.as_of);return;}
  const age=Date.now()-Date.parse(data.owner_view.as_of);
  el.textContent=(age>30*60000?'التقرير قديم؛ النشاط غير مؤكد':'تم الاتصال بمصدر البيانات')+' · آخر اتصال ناجح: '+ownerTime(lastContact);
 }
@@ -123,12 +124,11 @@ async function refreshLive(){
   const source=new URL('https://raw.githubusercontent.com/abedkilany/Ventio/reports/vads-wave-01/docs/management/mission/telemetry.json');
   source.searchParams.set('_',String(Date.now()));
   const opts={cache:'no-store',credentials:'omit',signal:controller.signal};
-  const [response,sourceResponse]=await Promise.all([fetch(url,opts),fetch(source,opts)]);
-  if(!response.ok||!sourceResponse.ok)throw Error('HTTP '+response.status+'/'+sourceResponse.status);
-  const next=normalizeSnapshot(await response.json()),report=await sourceResponse.json();
-  sourceAt=report.updated_at;
-  if(report.wave_id!==next.owner_view.wave_id||!Number.isFinite(Date.parse(sourceAt)))throw Error('مصدر التقرير غير صالح');
-  syncState=Date.parse(sourceAt)===Date.parse(next.owner_view.as_of)&&canonicalReport(report)===canonicalReport(next.owner_view.telemetry?.ledger)?'current':'pending';
+  const [response,sourceResponse]=await Promise.all([fetch(url,opts),fetch(source,opts).catch(()=>null)]);
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const next=normalizeSnapshot(await response.json());
+  syncState='unchecked'; sourceAt=null;
+  if(sourceResponse?.ok){try{const report=await sourceResponse.json();sourceAt=report.updated_at;if(report.wave_id===next.owner_view.wave_id&&Number.isFinite(Date.parse(sourceAt)))syncState=canonicalReport(report)===canonicalReport(next.owner_view.telemetry?.ledger)?'current':'pending';}catch(_){syncState='unchecked';}}
   if(Date.parse(next.owner_view.as_of)<Date.parse(data.owner_view.as_of))throw Error('وصلت لقطة أقدم من المعروضة');
   const prior=data;
   connectionFailed=false;

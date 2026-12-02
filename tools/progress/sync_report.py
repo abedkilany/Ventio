@@ -17,6 +17,7 @@ URL = "https://github.com/abedkilany/Ventio/blob/"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 CENTRAL = {"AUTO-VERIFIED", "HUMAN-ACCEPTED"}
 TEAM = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN"}
+PROJECTION_VERSION = 2
 
 
 def require(condition, message):
@@ -90,50 +91,114 @@ def stage_rows(queue, wave, wave_ids):
     return rows
 
 
-def runtime_view(ledger, wave_ids, rows):
-    # Historical task dispositions are not a current roster.
-    r = ledger.get("runtime")
-    unknown = dict(manager={"status":"UNKNOWN","task_ar":"حالة المدير غير موثقة في آخر تقرير."},
-                   developers=[{"slot":i,"id":None,"status":"UNKNOWN","stage":None,
-                                "task_ar":"حالة العامل غير موثقة.","started_at":None} for i in range(1,4)],
-                   owner_attention={"status":"UNKNOWN","message_ar":"لا توجد حالة تدخل مؤكدة."})
-    if not isinstance(r, dict) or r.get("as_of") != ledger["updated_at"]:
-        return unknown
-    manager = r.get("manager", {})
-    dev = r.get("developers", [])
-    attention = r.get("owner_attention", {})
-    require(manager.get("status") in TEAM, "Invalid manager state")
-    require(len(dev) == 3 and sorted(x.get("slot") for x in dev) == [1,2,3], "Invalid roster")
-    active = []
-    for worker in dev:
-        require(worker.get("status") in TEAM, "Invalid worker state")
-        if worker["status"] == "ACTIVE":
-            sid = worker.get("stage")
-            # An active assignment may be a map/review for a NOT_STARTED stage; roster is not stage delivery.
-            require(worker.get("id") and sid in wave_ids, "Active assignment outside wave")
-            require(any(t.get("task_id") == worker.get("task_id") and t.get("agent_id") == worker["id"] and t.get("stage_id") == sid and t.get("delivery_at") is None and t.get("integration_at") is None for t in ledger["tasks"]), "Unknown or completed active assignment")
-            active.append(worker["id"])
-        if worker.get("started_at") is not None:
-            stamp(worker["started_at"])
-    require(len(active) == len(set(active)), "Duplicate active agent")
-    require(attention.get("status") in {"NONE","REQUIRED","UNKNOWN"}, "Invalid attention state")
-    return dict(manager=manager, developers=dev, owner_attention=attention)
+def last_checkpoint(markdown):
+    """Read only explicitly timestamped report sections, never infer live processes."""
+    matches = list(re.finditer(r"^## [^\n]+?\b(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2}))\s*$", markdown, re.M))
+    if not matches:
+        return None, ""
+    m = max(matches, key=lambda x: stamp(x[1]))
+    following = next((x.start() for x in matches if x.start() > m.start()), len(markdown))
+    return m[1], markdown[m.end():following]
 
 
-def project(data, ledger, queue, report):
+def task_label(task):
+    tid = task["task_id"]
+    if "TEST" in tid or "ASSERTION" in tid or "BOUNDARY-SOURCE" in tid:
+        label = "إعداد مصادر الاختبارات"
+    elif "MAP" in tid or "TRACE" in tid or "INVENTORY" in tid:
+        label = "إعداد أو تحديث توثيق المرحلة"
+    elif "REVIEW" in tid:
+        label = "مراجعة المرحلة"
+    elif "FIX" in tid or "REPAIR" in tid or "CORRECTION" in tid:
+        label = "إصلاح برمجي"
+    else:
+        label = "تنفيذ المهمة المسجلة"
+    return label + " · " + tid
+
+
+def runtime_view(ledger, wave_ids, markdown, previous, warnings):
+    r = ledger.get("runtime") or {}
+    report_at, section = last_checkpoint(markdown)
+    at = max((x for x in (ledger["updated_at"], report_at) if x), key=stamp)
+    tasks = ledger.get("tasks", [])
+    old = previous.get("developers", [])
+    unknown = {"status":"UNKNOWN","message_ar":"لا توجد حالة تدخل مؤكدة."}
+    def open_task(t):
+        return not t.get("delivery_at") and not t.get("integration_at")
+    def valid_worker(w):
+        if w.get("status") not in TEAM or w.get("slot") not in (1,2,3):
+            return False
+        if w["status"] != "ACTIVE":
+            return True
+        return any(t.get("task_id")==w.get("task_id") and t.get("agent_id")==w.get("id")
+                   and t.get("stage_id")==w.get("stage") and t.get("stage_id") in wave_ids
+                   and open_task(t) for t in tasks)
+    # Primary: fresh structured observation. Validate the roster without blocking other metrics.
+    dev = r.get("developers") or []
+    if (r.get("as_of") and stamp(r["as_of"]) == stamp(at) and len(dev)==3
+            and {w.get("slot") for w in dev}=={1,2,3} and all(valid_worker(w) for w in dev)
+            and len({w["id"] for w in dev if w["status"]=="ACTIVE"})==sum(w["status"]=="ACTIVE" for w in dev)
+            and r.get("manager",{}).get("status") in TEAM):
+        return dict(manager=r["manager"], developers=dev,
+                    owner_attention=r.get("owner_attention") if (r.get("owner_attention") or {}).get("status") in {"NONE","REQUIRED","UNKNOWN"} else unknown,
+                    runtime_as_of=r["as_of"], runtime_source="telemetry",
+                    runtime_current=True)
+    # Fallback: explicit current roster in the manager's normal report, corroborated by task IDs.
+    # A historical ACTIVE label alone is never sufficient.
+    observations = []
+    if report_at and stamp(report_at)==stamp(at):
+        for line in section.splitlines():
+            if not re.search(r"\b(?:actual active roster|actual active count|actual active developers|actual developer count|actual active concurrency|active roster|active count|active assignments|three active independent|three active assignments)\b", line, re.I):
+                continue
+            pairs = re.findall(r"`(/[^\s`]+)`\s*(?:\(|:)?\s*`?(W01-S\d{3}-[A-Z0-9-]+)", line)
+            if not pairs:
+                continue
+            observations = pairs
+    confirmed = []
+    for agent, tid in observations:
+        matches = [t for t in tasks if t.get("agent_id")==agent and t.get("task_id")==tid and t.get("stage_id") in wave_ids and open_task(t)]
+        if len(matches)==1:
+            confirmed.append(matches[0])
+    # Only accept a complete, explicitly enumerated three-worker roster in this fallback.
+    if len(observations)==len(confirmed)==3 and len({t["agent_id"] for t in confirmed})==3:
+        ordered = sorted(confirmed,key=lambda t: next((w.get("slot",9) for w in old if w.get("id")==t["agent_id"]),9))
+        dev = [dict(slot=i,id=t["agent_id"],status="ACTIVE",stage=t["stage_id"],
+                    task_id=t["task_id"],task_ar=task_label(t),started_at=t.get("start_at"))
+               for i,t in enumerate(ordered,1)]
+        return dict(manager={"status":"ACTIVE","task_ar":"تقرير المدير يوثق توزيع العمل على ثلاثة عمال"},
+                    developers=dev,owner_attention=unknown,runtime_as_of=report_at,
+                    runtime_source="worker_report",runtime_current=True)
+    warnings.append("runtime: no complete current roster; retain last evidenced observation")
+    prior_at = previous.get("runtime_as_of")
+    if not prior_at:
+        prior_ledger=(previous.get("telemetry") or {}).get("ledger",{})
+        prior_at=(prior_ledger.get("runtime") or {}).get("as_of")
+    if prior_at and len(old)==3:
+        return dict(manager=previous.get("manager",{"status":"UNKNOWN","task_ar":"غير موثق"}),
+                    developers=old,owner_attention=unknown,runtime_as_of=prior_at,
+                    runtime_source="last_observation",runtime_current=False)
+    return dict(manager={"status":"UNKNOWN","task_ar":"حالة المدير غير موثقة"},
+                developers=[dict(slot=i,id=None,status="UNKNOWN",stage=None,task_ar="حالة العامل غير موثقة",started_at=None) for i in range(1,4)],
+                owner_attention=unknown,runtime_as_of=None,runtime_source="unavailable",runtime_current=False)
+
+
+def project(data, ledger, queue, report, markdown):
     before = copy.deepcopy(data)
     owner = data["owner_view"]
     wave, ids = owner["wave_id"], owner["stage_ids"]
     require(ledger["schema_version"] == 1 and ledger["wave_id"] == wave, "Wrong wave")
-    at = ledger["updated_at"]
+    ledger_at = ledger["updated_at"]
+    report_at, section = last_checkpoint(markdown)
+    at = max((x for x in (ledger_at, report_at) if x), key=stamp)
     require(stamp(at) >= stamp(owner["as_of"]), "Refusing older report")
+    warnings = []
     require(SHA.fullmatch(report), "Invalid immutable report identity")
     candidate = ledger["candidate"]
     require(SHA.fullmatch(candidate["sha"]) and SHA.fullmatch(candidate["tree"]), "Invalid candidate")
     rows = stage_rows(queue, wave, ids)
     inventory = ledger["test_source_inventory"]
     evidence = URL + report + "/" + REPORT
-    team = runtime_view(ledger, ids, rows)
+    team = runtime_view(ledger, ids, markdown, owner, warnings)
     for s in data["stages"]:
         sid = s["id"]
         if sid not in rows or s["status"] in CENTRAL:
@@ -171,6 +236,12 @@ def project(data, ledger, queue, report):
             timing["started_at"] = explicit["started_at"]
         if row["delivered"] and explicit.get("completed_at"):
             timing["completed_at"] = explicit["completed_at"]
+        elif row["delivered"] and not timing.get("completed_at") and s.get("implementation_delivery"):
+            # The timestamp records confirmation of delivery, not a guessed worker finish.
+            confirmed = s["implementation_delivery"]["updated_at"]
+            if (not timing.get("started_at") or stamp(confirmed) >= stamp(timing["started_at"])) and stamp(confirmed) <= stamp(at):
+                timing["completed_at"] = confirmed
+                timing.setdefault("evidence_refs", []).append(evidence+"TASK_QUEUE.md")
         if explicit:
             timing["evidence_refs"] = [evidence+"telemetry.json"]
     for old, new in zip(before["stages"], data["stages"]):
@@ -181,7 +252,7 @@ def project(data, ledger, queue, report):
     active = next((sid for sid in unfinished if rows[sid]["status"] in {"IMPLEMENTING","BLOCKED","FAILED","AUDITING","TESTING"}), unfinished[0] if unfinished else ids[-1])
     label = owner.get("stage_labels", {}).get(active, "S"+active)
     runtime = ledger.get("runtime", {})
-    fresh_runtime = runtime.get("as_of") == at
+    fresh_runtime = team["runtime_source"] == "telemetry" and team["runtime_current"]
     summary = runtime.get("current_summary_ar") if fresh_runtime else None
     next_step = runtime.get("next_step_ar") if fresh_runtime else None
     owner.update(as_of=at, report_commit=report, current_stage=active,
@@ -193,7 +264,7 @@ def project(data, ledger, queue, report):
     metrics = owner["metrics"]
     runs = ledger["result_ledger"].get("workflow_totals_last_recorded", {})
     metrics.update(written_cases=inventory["total"],known_written_cases=inventory["known_subtotal"],
-                   inventory_complete=inventory["complete"], counted_at=at,
+                   inventory_complete=inventory["complete"], counted_at=ledger_at,
                    evidence_refs=[evidence+"telemetry.json",evidence+"TASK_QUEUE.md"],
                    workflow_runs={k:runs.get(k) for k in ("success","failed","cancelled","active")})
     for k in ("executed_cases","passed_cases","failed_cases","skipped_cases"):
@@ -210,8 +281,9 @@ def project(data, ledger, queue, report):
                 queue=evidence+"TASK_QUEUE.md",decisions=evidence+"DECISION_LOG.md")
     data["parallel_metrics"]["stage_started_at"] = owner.get("stage_times",{}).get(active,{}).get("started_at")
     data["parallel_metrics"]["completed_local_stages"] = sum(s["scope"]=="Local" and s["status"] in CENTRAL for s in data["stages"])
-    data["dashboard_sync"] = {"version":1,"source_report":report,"source_at":at,
-                               "mode":"automatic","historical_advanced_fields":True}
+    data["dashboard_sync"] = {"version":PROJECTION_VERSION,"source_report":report,"source_at":at,
+                               "telemetry_at":ledger_at,"worker_report_at":report_at,
+                               "warnings":warnings,"mode":"automatic","historical_advanced_fields":True}
     validate(data)
     return data
 
@@ -220,12 +292,14 @@ def main():
     report = sys.argv[1]
     require(SHA.fullmatch(report), "Invalid report ref")
     data = json.loads(DATA.read_text(encoding="utf-8"))
-    if data.get("dashboard_sync", {}).get("source_report") == report:
+    if (data.get("dashboard_sync", {}).get("source_report") == report
+            and data.get("dashboard_sync", {}).get("version") == PROJECTION_VERSION):
         print("Already projected")
         return
     ledger = json.loads(read_report(report, "telemetry.json"))
     queue = read_report(report, "TASK_QUEUE.md")
-    result = project(data, ledger, queue, report)
+    markdown = read_report(report, "WORKER_REPORT.md")
+    result = project(data, ledger, queue, report, markdown)
     write_atomically(DATA, json.dumps(result, ensure_ascii=False, indent=2)+"\n")
     print("Dashboard reconciled from report "+report)
 
