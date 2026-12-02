@@ -1411,7 +1411,8 @@ void main() {
         required String recordId,
         required Map<String, dynamic> values,
         required String expectedCode,
-        required String protectedValue,
+        required List<String> protectedValues,
+        required List<String> protectedFields,
       }) async {
         await expectLater(
           service.createRecord(
@@ -1429,14 +1430,18 @@ void main() {
                   expectedCode,
                 )
                 .having(
-                  (error) => error.message,
-                  'generic failure omits protected value',
-                  isNot(contains(protectedValue)),
+                  (error) => protectedValues.every(
+                    (value) => !error.message.contains(value),
+                  ),
+                  'generic failure omits protected values',
+                  isTrue,
                 )
                 .having(
-                  (error) => error.message,
-                  'generic failure omits condition field',
-                  isNot(contains('status')),
+                  (error) => protectedFields.every(
+                    (field) => !error.message.contains(field),
+                  ),
+                  'generic failure omits protected fields',
+                  isTrue,
                 ),
           ),
         );
@@ -1484,7 +1489,12 @@ void main() {
           'details': 'Protected false candidate detail.',
         },
         expectedCode: 'LOCAL_RECORD_PERMISSION_DENIED',
-        protectedValue: '$malformedStatus',
+        protectedValues: [
+          '$malformedStatus',
+          falseCandidate,
+          'Protected false candidate detail.',
+        ],
+        protectedFields: ['status'],
       );
 
       final calculatedCondition = _docTypeWithCalculatedCondition('ne');
@@ -1525,7 +1535,12 @@ void main() {
           'details': 'Protected derived candidate detail.',
         },
         expectedCode: 'LOCAL_RECORD_PERMISSION_DENIED',
-        protectedValue: malformedAmount,
+        protectedValues: [
+          malformedAmount,
+          'Derived predicate candidate',
+          'Protected derived candidate detail.',
+        ],
+        protectedFields: ['amount', 'computedTotal'],
       );
 
       await policyDatabase.update(
@@ -1553,7 +1568,12 @@ void main() {
           'details': 'Protected true candidate detail.',
         },
         expectedCode: 'LOCAL_CONDITION_UNAVAILABLE',
-        protectedValue: '$malformedStatus',
+        protectedValues: [
+          '$malformedStatus',
+          trueCandidate,
+          'Protected true candidate detail.',
+        ],
+        protectedFields: ['status'],
       );
     },
   );
