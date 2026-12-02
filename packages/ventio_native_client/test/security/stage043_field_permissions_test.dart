@@ -19,6 +19,7 @@ import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 const _module = 'com.example.s043_field_permissions';
 const _ownerPassword = 'S043-Local-Owner-Password-2026!';
 const _memberPassword = 'S043-Local-Member-Password-2026!';
+const _secondMemberPassword = 'S043-Local-Member-B-Password-2026!';
 const _scope = RecordScope(
   organizationId: 's043-org',
   companyId: 's043-company',
@@ -107,27 +108,38 @@ void main() {
   late LocalStoreTransactionCoordinator transactions;
   late LocalIdentityRepository ownerIdentity;
   late LocalIdentityRepository memberIdentity;
+  late LocalIdentityRepository secondMemberIdentity;
   late LocalSchemaRepository ownerSchema;
   late LocalRecordFieldPermissionsRepository ownerFieldPolicies;
   late LocalRecordPermissionsRepository ownerRowPolicies;
   late LocalRecordFieldPermissionsRepository memberFieldPolicies;
   late LocalRecordRepository memberRecords;
   late LocalRoleSummary memberRole;
+  late LocalRoleSummary secondMemberRole;
+  late LocalRoleSummary memberDenyRole;
+  late LocalRecordRepository secondMemberRecords;
 
   final clock = () => DateTime.utc(2026, 12, 2, 4);
 
-  Future<void> setFieldPolicy(
+  Future<void> setRoleFieldPolicy(
+    LocalRoleSummary role,
     String fieldPath,
     String operation,
     String effect,
   ) => ownerFieldPolicies.setPolicy(
-    roleId: memberRole.roleId,
+    roleId: role.roleId,
     moduleId: _module,
     docTypeName: 'Order',
     fieldPath: fieldPath,
     operation: operation,
     effect: effect,
   );
+
+  Future<void> setFieldPolicy(
+    String fieldPath,
+    String operation,
+    String effect,
+  ) => setRoleFieldPolicy(memberRole, fieldPath, operation, effect);
 
   Future<Map<String, Object?>> rawRecord(String recordId) async =>
       (await database.query(
@@ -167,6 +179,15 @@ void main() {
     );
     memberRole = await seed.createLocalRole(name: 'S043 Member Role');
     await seed.assignLocalRole(userId: user.userId, roleId: memberRole.roleId);
+    final secondUser = await seed.createLocalUser(
+      username: 's043-member-b',
+      displayName: 'S043 Member B',
+      password: _secondMemberPassword,
+    );
+    secondMemberRole = await seed.createLocalRole(name: 'S043 Member B Role');
+    await seed.assignLocalRole(userId: secondUser.userId, roleId: secondMemberRole.roleId);
+    memberDenyRole = await seed.createLocalRole(name: 'S043 Member A Deny Role');
+    await seed.assignLocalRole(userId: user.userId, roleId: memberDenyRole.roleId);
     await seed.createRecord(
       moduleId: _module,
       docTypeName: 'Order',
@@ -204,11 +225,17 @@ void main() {
     memberIdentity = LocalIdentityRepository(
       transactions: transactions, enforceIdentity: true, clock: clock,
     );
+    secondMemberIdentity = LocalIdentityRepository(
+      transactions: transactions, enforceIdentity: true, clock: clock,
+    );
     await ownerIdentity.authenticateLocalOwner(
       username: 'workspace-owner', password: _ownerPassword,
     );
     await memberIdentity.authenticateLocalUser(
       username: 's043-member', password: _memberPassword,
+    );
+    await secondMemberIdentity.authenticateLocalUser(
+      username: 's043-member-b', password: _secondMemberPassword,
     );
     ownerSchema = LocalSchemaRepository(
       transactions: transactions, identity: ownerIdentity,
@@ -219,22 +246,22 @@ void main() {
     ownerRowPolicies = LocalRecordPermissionsRepository(
       transactions: transactions, identity: ownerIdentity, schema: ownerSchema,
     );
-    for (final operation in ['read', 'create', 'update']) {
-      await ownerRowPolicies.setPolicy(
-        roleId: memberRole.roleId,
-        moduleId: _module,
-        docTypeName: 'Order',
-        operation: operation,
-        effect: 'ALLOW',
-        predicate: {'op': 'true'},
-      );
-    }
-    for (final operation in ['read', 'create', 'update']) {
-      await ownerIdentity.setLocalRolePermission(
-        roleId: memberRole.roleId,
-        permission: 'platform.records.$operation',
-        effect: LocalPermissionEffect.allow,
-      );
+    for (final role in [memberRole, secondMemberRole]) {
+      for (final operation in ['read', 'create', 'update']) {
+        await ownerRowPolicies.setPolicy(
+          roleId: role.roleId,
+          moduleId: _module,
+          docTypeName: 'Order',
+          operation: operation,
+          effect: 'ALLOW',
+          predicate: {'op': 'true'},
+        );
+        await ownerIdentity.setLocalRolePermission(
+          roleId: role.roleId,
+          permission: 'platform.records.$operation',
+          effect: LocalPermissionEffect.allow,
+        );
+      }
     }
     final memberSchema = LocalSchemaRepository(
       transactions: transactions, identity: memberIdentity,
@@ -260,11 +287,39 @@ void main() {
       ),
       clock: clock,
     );
+    final secondMemberSchema = LocalSchemaRepository(
+      transactions: transactions, identity: secondMemberIdentity,
+    );
+    secondMemberRecords = LocalRecordRepository(
+      transactions: transactions,
+      identity: secondMemberIdentity,
+      identityIds: secondMemberIdentity,
+      schema: secondMemberSchema,
+      permissions: LocalRecordPermissionsRepository(
+        transactions: transactions,
+        identity: secondMemberIdentity,
+        schema: secondMemberSchema,
+      ),
+      fieldPermissions: LocalRecordFieldPermissionsRepository(
+        transactions: transactions,
+        identity: secondMemberIdentity,
+        schema: secondMemberSchema,
+      ),
+      enforceLocalIdentity: true,
+      numbering: LocalNumberingRepository(
+        transactions: transactions,
+        identity: secondMemberIdentity,
+        schema: secondMemberSchema,
+        clock: clock,
+      ),
+      clock: clock,
+    );
   });
 
   tearDown(() async {
     ownerIdentity.signOutLocalOwner();
     memberIdentity.signOutLocalOwner();
+    secondMemberIdentity.signOutLocalOwner();
     await transactions.close();
     await temporary.delete(recursive: true);
   });
@@ -288,6 +343,93 @@ void main() {
     expect(line['quantity'], 2);
     expect(line, isNot(contains('unitPrice')));
     expect(line, isNot(contains('lineTotal')));
+  });
+
+  test('S043-MAT01 active principals retain disjoint field grants and deny wins across roles', () async {
+    for (final fieldPath in ['title', 'lines', 'lines.quantity']) {
+      await setRoleFieldPolicy(memberRole, fieldPath, 'read', 'ALLOW');
+    }
+    for (final fieldPath in ['secret', 'lines', 'lines.unitPrice']) {
+      await setRoleFieldPolicy(secondMemberRole, fieldPath, 'read', 'ALLOW');
+    }
+    await setRoleFieldPolicy(memberDenyRole, 'title', 'read', 'DENY');
+
+    final memberA = (await memberRecords.getRecord(
+      moduleId: _module,
+      docTypeName: 'Order',
+      recordId: 'order-1',
+      scope: _scope,
+    ))!;
+    expect(memberA.values, {
+      'lines': [
+        {'quantity': 2},
+      ],
+    });
+    final memberAList = await memberRecords.listRecords(
+      moduleId: _module,
+      docTypeName: 'Order',
+      scope: _scope,
+    );
+    expect(memberAList.single.values, memberA.values);
+
+    final memberB = (await secondMemberRecords.getRecord(
+      moduleId: _module,
+      docTypeName: 'Order',
+      recordId: 'order-1',
+      scope: _scope,
+    ))!;
+    expect(memberB.values, {
+      'secret': 'classified',
+      'lines': [
+        {'unitPrice': 3.5},
+      ],
+    });
+    final memberBList = await secondMemberRecords.listRecords(
+      moduleId: _module,
+      docTypeName: 'Order',
+      scope: _scope,
+    );
+    expect(memberBList.single.values, memberB.values);
+
+    final ownerRecords = LocalRecordRepository(
+      transactions: transactions,
+      identity: ownerIdentity,
+      identityIds: ownerIdentity,
+      schema: ownerSchema,
+      permissions: ownerRowPolicies,
+      fieldPermissions: LocalRecordFieldPermissionsRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+        schema: ownerSchema,
+      ),
+      enforceLocalIdentity: true,
+      numbering: LocalNumberingRepository(
+        transactions: transactions,
+        identity: ownerIdentity,
+        schema: ownerSchema,
+        clock: clock,
+      ),
+      clock: clock,
+    );
+    final ownerRecord = (await ownerRecords.getRecord(
+      moduleId: _module,
+      docTypeName: 'Order',
+      recordId: 'order-1',
+      scope: _scope,
+    ))!;
+    expect(ownerRecord.values['title'], 'Visible order');
+    expect(ownerRecord.values['secret'], 'classified');
+    expect(ownerRecord.values['status'], 'approved');
+    expect(ownerRecord.values['total'], 7);
+    final ownerUpdate = await ownerRecords.updateRecord(
+      moduleId: _module,
+      docTypeName: 'Order',
+      recordId: 'order-1',
+      scope: _scope,
+      expectedRevision: ownerRecord.revision,
+      values: {'secret': 'owner field-policy bypass'},
+    );
+    expect(ownerUpdate.values['secret'], 'owner field-policy bypass');
   });
 
   test('S043-FIELD-CALC01 calculated output requires readable transitive inputs', () async {
