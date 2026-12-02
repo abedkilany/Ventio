@@ -2550,18 +2550,20 @@ void main() {
         where: 'record_id = ? AND module_id = ?',
         whereArgs: const ['s054-condition-case-1', _module],
       );
-      const allowedTitle = 'S054-L033-UPDATE-FALSE-ROW-ALLOW-DIFFERENT';
+      const persistedDetails = _conditionValue;
       const deniedDetails = 'S054-L033-UPDATE-FALSE-DETAIL-SENTINEL';
       await setRowPolicy(
         'update',
         'ALLOW',
         predicate: const {
           'op': 'eq',
-          'field': 'title',
-          'value': allowedTitle,
+          'field': 'details',
+          'value': persistedDetails,
         },
       );
       final beforeValues = await persistedValues();
+      expect(beforeValues['details'], persistedDetails);
+      expect(deniedDetails, isNot(persistedDetails));
       final beforeMetadata = (await policyDatabase.query(
         'local_extension_records',
         columns: const ['revision', 'updated_at_utc'],
@@ -2613,7 +2615,7 @@ void main() {
               .having(
                 (error) => error.message,
                 'generic denial omits row-policy literal',
-                isNot(contains(allowedTitle)),
+                isNot(contains(persistedDetails)),
               )
               .having(
                 (error) => error.message,
@@ -2625,7 +2627,7 @@ void main() {
       await expectAuthorizationDenialAfter(
         beforeAudit,
         recordId: 's054-condition-case-1',
-        protectedValues: [malformedAmount, allowedTitle, deniedDetails],
+        protectedValues: [malformedAmount, persistedDetails, deniedDetails],
         protectedFields: ['amount', 'computedTotal', 'details'],
       );
       expect(await persistedValues(), beforeValues);
