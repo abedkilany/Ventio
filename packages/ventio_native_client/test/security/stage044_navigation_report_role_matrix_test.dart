@@ -17,6 +17,9 @@ const _moduleId = 'com.example.s044_navigation_matrix';
 const _ownerPassword = 'S044-Matrix-Owner-Password-2026!';
 const _allowedMemberPassword = 'S044-Matrix-Allowed-Member-2026!';
 const _deniedMemberPassword = 'S044-Matrix-Denied-Member-2026!';
+const _extensionOnlyPassword = 'S044-Matrix-Extension-Only-2026!';
+const _recordsOnlyPassword = 'S044-Matrix-Records-Only-2026!';
+const _noGrantsPassword = 'S044-Matrix-No-Grants-2026!';
 const _scope = RecordScope(
   organizationId: 'org-one',
   companyId: 'company-one',
@@ -308,6 +311,136 @@ void main() {
       );
 
       await authenticateDeniedMember();
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      await _openStudio(tester);
+      expect(find.text('Matrix Report Fixture'), findsNothing);
+      await expectLater(
+        service.runLocalReport(
+          moduleId: _moduleId,
+          reportId: 'asset_count',
+          scope: _scope,
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (failure) => failure.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'S044-MAT01 member operation-grant matrix denies each missing read key',
+    (tester) async {
+      // Authored as source only; D-005 keeps this definition NOT_RUN.
+      tester.view.physicalSize = const Size(1280, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final extensionOnly = await store.createLocalUser(
+        username: 'Local.Matrix.ExtensionOnly',
+        displayName: 'Extension Read Only',
+        password: _extensionOnlyPassword,
+      );
+      final extensionOnlyRole = await store.createLocalRole(
+        name: 'S044 Extension Read Only',
+      );
+      await store.assignLocalRole(
+        userId: extensionOnly.userId,
+        roleId: extensionOnlyRole.roleId,
+      );
+      await store.setLocalRolePermission(
+        roleId: extensionOnlyRole.roleId,
+        permission: 'platform.extensions.read',
+        effect: LocalPermissionEffect.allow,
+      );
+
+      final recordsOnly = await store.createLocalUser(
+        username: 'Local.Matrix.RecordsOnly',
+        displayName: 'Records Read Only',
+        password: _recordsOnlyPassword,
+      );
+      final recordsOnlyRole = await store.createLocalRole(
+        name: 'S044 Records Read Only',
+      );
+      await store.assignLocalRole(
+        userId: recordsOnly.userId,
+        roleId: recordsOnlyRole.roleId,
+      );
+      await store.setLocalRolePermission(
+        roleId: recordsOnlyRole.roleId,
+        permission: 'platform.records.read',
+        effect: LocalPermissionEffect.allow,
+      );
+
+      final noGrants = await store.createLocalUser(
+        username: 'Local.Matrix.NoGrants',
+        displayName: 'No Operation Grants',
+        password: _noGrantsPassword,
+      );
+
+      // Extension read alone is sufficient to enter the page, but not to run
+      // the report. The callable report boundary still requires records.read.
+      await store.internalAuthenticateLocalUser(
+        username: extensionOnly.username,
+        password: _extensionOnlyPassword,
+      );
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      await _openStudio(tester);
+      expect(find.text('Matrix Report Fixture'), findsOneWidget);
+      await expectLater(
+        service.runLocalReport(
+          moduleId: _moduleId,
+          reportId: 'asset_count',
+          scope: _scope,
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (failure) => failure.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+
+      // records.read alone cannot reveal application/report availability.
+      await store.signOutLocalOwner();
+      await store.internalAuthenticateLocalUser(
+        username: recordsOnly.username,
+        password: _recordsOnlyPassword,
+      );
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      await _openStudio(tester);
+      expect(find.text('Matrix Report Fixture'), findsNothing);
+      await expectLater(
+        service.runLocalReport(
+          moduleId: _moduleId,
+          reportId: 'asset_count',
+          scope: _scope,
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (failure) => failure.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
+      );
+
+      // The default member role has no operation grants. Missing policy stays
+      // denied at both presentation and service boundaries.
+      await store.signOutLocalOwner();
+      await store.internalAuthenticateLocalUser(
+        username: noGrants.username,
+        password: _noGrantsPassword,
+      );
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
       await _openStudio(tester);
