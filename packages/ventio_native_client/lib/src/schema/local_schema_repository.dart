@@ -503,6 +503,26 @@ class LocalSchemaRepository implements LocalSchemaReadPort {
           ? baseNames.take(4).toList(growable: false)
           : baseNames;
     }
+    final rawSections = ui['formSections'];
+    if (rawSections is List) {
+      final sections = rawSections.whereType<Map>().map((raw) {
+        final section = Map<String, dynamic>.from(raw);
+        final fields = (section['fields'] as List? ?? const [])
+            .whereType<String>()
+            .where((name) => !customNames.contains(name))
+            .toList(growable: false);
+        section['fields'] = fields;
+        return section;
+      }).where((section) => (section['fields'] as List).isNotEmpty).toList();
+      if (sections.isEmpty) {
+        ui.remove('formSections');
+      } else {
+        ui['formSections'] = sections;
+        ui['formFields'] = sections
+            .expand((section) => (section['fields'] as List).cast<String>())
+            .toList(growable: false);
+      }
+    }
     metadata['ui'] = ui;
   }
 
@@ -531,6 +551,11 @@ class LocalSchemaRepository implements LocalSchemaReadPort {
       ui.putIfAbsent('pageTitleKey', () => source['labelKey']);
       ui.putIfAbsent('pageIcon', () => 'list');
       ui.putIfAbsent('pageOrder', () => 0);
+      // Section IDs, labels, membership and form field order are presentation
+      // only. Their flattened sequence is persisted separately without a
+      // schema migration or record rewrite.
+      ui.remove('formFields');
+      ui.remove('formSections');
       result['ui'] = ui;
       result.putIfAbsent('description', () => '');
       if (result['description'] == '') result.remove('descriptionKey');

@@ -1210,6 +1210,52 @@ class HierarchyDefinition {
       };
 }
 
+class FormSectionDefinition {
+  const FormSectionDefinition({
+    required this.id,
+    required this.label,
+    required this.labelKey,
+    required this.fields,
+  });
+
+  final String id;
+  final String label;
+  final String labelKey;
+  final List<String> fields;
+
+  factory FormSectionDefinition.fromJson(Map<String, dynamic> json) {
+    const allowed = {'id', 'label', 'labelKey', 'fields'};
+    if (json.keys.toSet().difference(allowed).isNotEmpty ||
+        allowed.difference(json.keys.toSet()).isNotEmpty) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'Form sections must use the bounded id, label, labelKey and fields shape.',
+      );
+    }
+    final id = requireString(json, 'id');
+    final label = requireString(json, 'label');
+    final labelKey = requireString(json, 'labelKey');
+    final fields = strings(requireList(json, 'fields'), 'formSections.fields');
+    if (!RegExp(r'^[A-Za-z][A-Za-z0-9_-]{0,63}$').hasMatch(id) ||
+        label.trim().isEmpty ||
+        label.length > 120 ||
+        !_messageKey.hasMatch(labelKey) ||
+        fields.isEmpty ||
+        fields.toSet().length != fields.length) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'Form sections need a stable ID, label and unique nonempty fields.',
+      );
+    }
+    return FormSectionDefinition(
+      id: id,
+      label: label,
+      labelKey: labelKey,
+      fields: List.unmodifiable(fields),
+    );
+  }
+}
+
 class DocTypeDefinition {
   final String name;
   final String moduleId;
@@ -1222,6 +1268,7 @@ class DocTypeDefinition {
   final List<FieldDefinition> fields;
   final List<String> listColumns;
   final List<String> formFields;
+  final List<FormSectionDefinition> formSections;
   final List<String> detailFields;
   final String pageTitle;
   final String pageTitleKey;
@@ -1246,6 +1293,7 @@ class DocTypeDefinition {
     required this.fields,
     required this.listColumns,
     required this.formFields,
+    this.formSections = const [],
     required this.detailFields,
     String? pageTitle,
     String? pageTitleKey,
@@ -1530,6 +1578,23 @@ class DocTypeDefinition {
     final formFields = ui == null
         ? fields.map((field) => field.name).toList()
         : strings(requireList(ui, 'formFields'), 'ui.formFields');
+    final hasFormSections = ui?.containsKey('formSections') ?? false;
+    final rawFormSections = hasFormSections
+        ? requireList(ui!, 'formSections')
+        : null;
+    final formSections = rawFormSections == null
+        ? const <FormSectionDefinition>[]
+        : rawFormSections
+            .map((raw) => FormSectionDefinition.fromJson(
+                  requireMap(raw, 'ui.formSections[]'),
+                ))
+            .toList(growable: false);
+    if (hasFormSections && formSections.isEmpty) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.formSections must contain at least one nonempty section.',
+      );
+    }
     final detailFields = ui == null || ui['detailFields'] == null
         ? fields.map((field) => field.name).toList()
         : strings(requireList(ui, 'detailFields'), 'ui.detailFields');
@@ -1599,6 +1664,19 @@ class DocTypeDefinition {
         'Required fields must appear in ui.formFields',
       );
     }
+    if (formSections.isNotEmpty) {
+      final ids = formSections.map((section) => section.id).toSet();
+      final flattened = formSections.expand((section) => section.fields).toList();
+      if (ids.length != formSections.length ||
+          flattened.toSet().length != flattened.length ||
+          canonicalJson(flattened) != canonicalJson(formFields) ||
+          flattened.any((field) => !fieldNames.contains(field))) {
+        throw const ContractError(
+          'INVALID_DOCTYPE',
+          'Form sections must contain every form field exactly once in order.',
+        );
+      }
+    }
     return DocTypeDefinition(
       name: name,
       moduleId: moduleId,
@@ -1611,6 +1689,7 @@ class DocTypeDefinition {
       fields: List.unmodifiable(fields),
       listColumns: List.unmodifiable(listColumns),
       formFields: List.unmodifiable(formFields),
+      formSections: List.unmodifiable(formSections),
       detailFields: List.unmodifiable(detailFields),
       pageTitle: pageTitle,
       pageTitleKey: pageTitleKey,

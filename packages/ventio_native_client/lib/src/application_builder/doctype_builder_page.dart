@@ -81,6 +81,9 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
   final Set<String> _customFieldIds = {};
   final List<String> _listColumns = [];
   final List<String> _formFields = [];
+  final List<Map<String, dynamic>> _formSections = [];
+  final _newSectionIdController = TextEditingController();
+  final _newSectionLabelController = TextEditingController();
   final List<String> _detailFields = [];
   final List<String> _operations = [];
   final List<Map<String, dynamic>> _migrationSteps = [];
@@ -190,6 +193,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       final names = _fields.map((field) => field['name']! as String).toList();
       final rawListColumns = ui is Map ? ui['listColumns'] : null;
       final rawFormFields = ui is Map ? ui['formFields'] : null;
+      final rawFormSections = ui is Map ? ui['formSections'] : null;
       final rawDetailFields = ui is Map ? ui['detailFields'] : null;
       _listColumns.addAll(
         rawListColumns is List
@@ -201,6 +205,18 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
             ? rawFormFields.whereType<String>().where(names.contains)
             : names,
       );
+      if (rawFormSections is List) {
+        _formSections.addAll(rawFormSections.whereType<Map>().map(
+              (section) => <String, dynamic>{
+                'id': section['id'],
+                'label': section['label'],
+                'labelKey': section['labelKey'],
+                'fields': List<String>.of(
+                  (section['fields'] as List? ?? const []).whereType<String>(),
+                ),
+              },
+            ));
+      }
       _detailFields.addAll(
         rawDetailFields is List
             ? rawDetailFields.whereType<String>().where(names.contains)
@@ -223,6 +239,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     _descriptionController.dispose();
     _pageTitleController.dispose();
     _pageOrderController.dispose();
+    _newSectionIdController.dispose();
+    _newSectionLabelController.dispose();
     _seriesIdController.dispose();
     _seriesPrefixController.dispose();
     _seriesPaddingController.dispose();
@@ -599,6 +617,256 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     });
   }
 
+  String get _doctypeMessageNamespace =>
+      '${builderMessageNamespace(widget.moduleId)}.${_nameController.text.trim().toLowerCase()}';
+
+  void _createFormSection() {
+    final id = _newSectionIdController.text.trim();
+    final label = _newSectionLabelController.text.trim();
+    final labelSlug = id.toLowerCase().replaceAll(
+      RegExp(r'[^a-z0-9]+'),
+      '_',
+    );
+    if (!RegExp(r'^[A-Za-z][A-Za-z0-9_-]{0,63}$').hasMatch(id) ||
+        label.isEmpty ||
+        label.length > 120 ||
+        _formSections.any((section) =>
+            (section['id'] as String).toLowerCase() == id.toLowerCase()) ||
+        (_formSections.isEmpty &&
+            _formFields.isNotEmpty &&
+            id.toLowerCase() == 'general')) {
+      _message(
+        context.ventioText('native.ui.invalid_section_id_or_label'),
+      );
+      return;
+    }
+    setState(() {
+      if (_formSections.isEmpty && _formFields.isNotEmpty) {
+        _formSections.add({
+          'id': 'general',
+          'label': 'General',
+          'labelKey': '$_doctypeMessageNamespace.section.general.label',
+          'fields': List<String>.of(_formFields),
+        });
+      }
+      _formSections.add({
+        'id': id,
+        'label': label,
+        'labelKey': '$_doctypeMessageNamespace.section.$labelSlug.label',
+        'fields': <String>[],
+      });
+      _newSectionIdController.clear();
+      _newSectionLabelController.clear();
+    });
+  }
+
+  void _toggleSectionField(Map<String, dynamic> section, String fieldName) {
+    setState(() {
+      final sectionFields = section['fields'] as List<String>;
+      if (sectionFields.contains(fieldName)) {
+        sectionFields.remove(fieldName);
+      } else {
+        for (final other in _formSections) {
+          (other['fields'] as List<String>).remove(fieldName);
+        }
+        sectionFields.add(fieldName);
+      }
+      _formFields
+        ..clear()
+        ..addAll(_formSections.expand((item) => item['fields'] as List<String>));
+    });
+  }
+
+  void _moveFormSection(Map<String, dynamic> section, int delta) {
+    final index = _formSections.indexOf(section);
+    final destination = index + delta;
+    if (destination < 0 || destination >= _formSections.length) return;
+    setState(() {
+      _formSections.removeAt(index);
+      _formSections.insert(destination, section);
+      _formFields
+        ..clear()
+        ..addAll(_formSections.expand((item) => item['fields'] as List<String>));
+    });
+  }
+
+  void _removeFormSection(Map<String, dynamic> section) {
+    setState(() {
+      final index = _formSections.indexOf(section);
+      final fields = List<String>.of(section['fields'] as List<String>);
+      _formSections.removeAt(index);
+      if (_formSections.isEmpty) {
+        _formFields
+          ..clear()
+          ..addAll(fields);
+      } else {
+        final destination = _formSections[index == _formSections.length
+            ? index - 1
+            : index];
+        (destination['fields'] as List<String>).insertAll(0, fields);
+        _formFields
+          ..clear()
+          ..addAll(_formSections.expand((item) => item['fields'] as List<String>));
+      }
+    });
+  }
+
+  void _moveSectionField(
+    Map<String, dynamic> section,
+    int index,
+    int delta,
+  ) {
+    final fields = section['fields'] as List<String>;
+    final destination = index + delta;
+    if (destination < 0 || destination >= fields.length) return;
+    setState(() {
+      final field = fields.removeAt(index);
+      fields.insert(destination, field);
+      _formFields
+        ..clear()
+        ..addAll(_formSections.expand((item) => item['fields'] as List<String>));
+    });
+  }
+
+  Widget _formSectionEditor() => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          VentioText(
+            'native.ui.form_sections',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              OutlinedButton.icon(
+                key: const ValueKey('s051-section-add'),
+                onPressed: () => setState(() {
+                  _newSectionIdController.text = '';
+                  _newSectionLabelController.text = '';
+                }),
+                icon: const Icon(Icons.add),
+                label: const VentioText('native.ui.add_section'),
+              ),
+              SizedBox(
+                width: 150,
+                child: TextField(
+                  key: const ValueKey('s051-section-new-id'),
+                  controller: _newSectionIdController,
+                  decoration: const InputDecoration(
+                    label: VentioText('native.ui.section_id'),
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: 200,
+                child: TextField(
+                  key: const ValueKey('s051-section-new-label'),
+                  controller: _newSectionLabelController,
+                  decoration: const InputDecoration(
+                    label: VentioText('native.ui.section_label'),
+                  ),
+                ),
+              ),
+              FilledButton(
+                key: const ValueKey('s051-section-create'),
+                onPressed: _createFormSection,
+                child: const VentioText('native.ui.create_section'),
+              ),
+            ],
+          ),
+          for (final section in _formSections) ...[
+            const Divider(),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    section['label'] as String,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                ),
+                IconButton(
+                  key: ValueKey('s051-section-move-up:${section['id']}'),
+                  tooltip: context.ventioText('native.ui.move_section_up'),
+                  onPressed: _formSections.indexOf(section) == 0
+                      ? null
+                      : () => _moveFormSection(section, -1),
+                  icon: const Icon(Icons.arrow_upward),
+                ),
+                IconButton(
+                  key: ValueKey('s051-section-move-down:${section['id']}'),
+                  tooltip: context.ventioText('native.ui.move_section_down'),
+                  onPressed: _formSections.indexOf(section) == _formSections.length - 1
+                      ? null
+                      : () => _moveFormSection(section, 1),
+                  icon: const Icon(Icons.arrow_downward),
+                ),
+                IconButton(
+                  tooltip: context.ventioText('native.ui.remove_section'),
+                  onPressed: () => _removeFormSection(section),
+                  icon: const Icon(Icons.delete_outline),
+                ),
+              ],
+            ),
+            for (final field in _fields)
+              Builder(
+                builder: (context) {
+                  final names = section['fields'] as List<String>;
+                  final name = field['name']! as String;
+                  final index = names.indexOf(name);
+                  return CheckboxListTile(
+                    key: ValueKey('s051-section-field:${section['id']}:$name'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(field['label']! as String),
+                    subtitle: Text(name),
+                    value: index >= 0,
+                    secondary: index < 0
+                        ? null
+                        : Wrap(
+                            children: [
+                              IconButton(
+                                key: ValueKey(
+                                  's051-section-field-move-up:${section['id']}:$name',
+                                ),
+                                tooltip: context.ventioText(
+                                  'native.ui.move_field_up',
+                                  params: {'label': field['label']},
+                                ),
+                                onPressed: index == 0
+                                    ? null
+                                    : () => _moveSectionField(section, index, -1),
+                                icon: const Icon(Icons.arrow_upward),
+                              ),
+                              IconButton(
+                                key: ValueKey(
+                                  's051-section-field-move-down:${section['id']}:$name',
+                                ),
+                                tooltip: context.ventioText(
+                                  'native.ui.move_field_down',
+                                  params: {'label': field['label']},
+                                ),
+                                onPressed: index == names.length - 1
+                                    ? null
+                                    : () => _moveSectionField(section, index, 1),
+                                icon: const Icon(Icons.arrow_downward),
+                              ),
+                            ],
+                          ),
+                    onChanged: (_) => _toggleSectionField(section, name),
+                  );
+                },
+              ),
+          ],
+        ],
+      ),
+    ),
+  );
+
   List<Map<String, dynamic>> get _namingFieldCandidates => _fields
       .where(
         (field) =>
@@ -771,8 +1039,31 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
       _message('Choose at least one list column.');
       return;
     }
-    if (_formFields.isEmpty) {
-      _message('Choose at least one generated form field.');
+    final serializedFormFields = _formSections.isEmpty
+        ? List<String>.of(_formFields)
+        : _formSections
+              .expand((section) => section['fields'] as List<String>)
+              .toList(growable: false);
+    if (serializedFormFields.isEmpty) {
+      _message(
+        context.ventioText('native.ui.choose_at_least_one_form_field'),
+      );
+      return;
+    }
+    if (_formSections.any((section) =>
+        (section['fields'] as List<String>).isEmpty)) {
+      _message(
+        context.ventioText('native.ui.every_form_section_needs_a_field'),
+      );
+      return;
+    }
+    if (_formSections.isNotEmpty &&
+        (serializedFormFields.toSet().length != serializedFormFields.length ||
+            serializedFormFields.length != _formFields.length ||
+            !_formFields.toSet().containsAll(serializedFormFields))) {
+      _message(
+        context.ventioText('native.ui.assign_each_form_field_to_a_section'),
+      );
       return;
     }
     if (_detailFields.isEmpty) {
@@ -916,7 +1207,16 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
         'businessOperations': businessOperations,
       'ui': {
         'listColumns': List<String>.of(_listColumns),
-        'formFields': List<String>.of(_formFields),
+        'formFields': serializedFormFields,
+        if (_formSections.isNotEmpty)
+          'formSections': _formSections
+              .map((section) => <String, dynamic>{
+                    'id': section['id'],
+                    'label': section['label'],
+                    'labelKey': section['labelKey'],
+                    'fields': List<String>.of(section['fields'] as List<String>),
+                  })
+              .toList(growable: false),
         'detailFields': List<String>.of(_detailFields),
         'pageTitle': pageTitle,
         'pageTitleKey': '$namespace.${name.toLowerCase()}.page_title',
@@ -1592,14 +1892,16 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
                   requiredFieldsOnly: false,
                 ),
                 const SizedBox(height: 12),
-                _layoutCard(
-                  title: context.ventioText('native.ui.generated_form_fields'),
-                  description: context.ventioText(
-                    'native.ui.choose_and_order_fields_shown_on_create_and_edit_forms_required_fields_s',
+                _formSectionEditor(),
+                if (_formSections.isEmpty)
+                  _layoutCard(
+                    title: context.ventioText('native.ui.generated_form_fields'),
+                    description: context.ventioText(
+                      'native.ui.choose_and_order_fields_shown_on_create_and_edit_forms_required_fields_s',
+                    ),
+                    selected: _formFields,
+                    requiredFieldsOnly: true,
                   ),
-                  selected: _formFields,
-                  requiredFieldsOnly: true,
-                ),
                 const SizedBox(height: 12),
                 _layoutCard(
                   title: context.ventioText('native.ui.details_page_fields'),

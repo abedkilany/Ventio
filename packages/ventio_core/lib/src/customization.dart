@@ -33,16 +33,17 @@ class MetadataCustomization {
     final names = requireList(json, 'fields')
         .map((raw) => requireString(requireMap(raw, 'field'), 'name'))
         .toList();
+    final ui = <String, dynamic>{
+      ...requireMap(json['ui'], 'ui'),
+      'listColumns': [...doc.single.listColumns, ...names],
+      'formFields': [...doc.single.formFields, ...names],
+      'detailFields': [...doc.single.detailFields, ...names],
+    };
     final next = MetadataCustomization.fromJson({
       ...json,
       'moduleVersion': target.version,
       'baseSha256': targetSha256,
-      'ui': {
-        ...requireMap(json['ui'], 'ui'),
-        'listColumns': [...doc.single.listColumns, ...names],
-        'formFields': [...doc.single.formFields, ...names],
-        'detailFields': [...doc.single.detailFields, ...names]
-      }
+      'ui': ui,
     });
     next.merge(target, previous: this);
     return next;
@@ -271,6 +272,40 @@ class MetadataCustomization {
           },
     );
     ui.addAll(requireMap(json['ui'], 'ui'));
+    final rawSections = ui['formSections'];
+    if (rawSections is List && rawSections.isNotEmpty) {
+      final requested = strings(
+        requireList(ui, 'formFields'),
+        'ui.formFields',
+      ).toSet();
+      final sections = rawSections.whereType<Map>().map((raw) {
+        final section = Map<String, dynamic>.from(raw);
+        section['fields'] = (section['fields'] as List)
+            .whereType<String>()
+            .where(requested.contains)
+            .toList();
+        return section;
+      }).where((section) => (section['fields'] as List).isNotEmpty).toList();
+      final assigned = sections
+          .expand((section) => (section['fields'] as List).cast<String>())
+          .toSet();
+      final missing = requested.difference(assigned);
+      if (sections.isEmpty && requested.isNotEmpty) {
+        throw const ContractError(
+          'INVALID_CUSTOMIZATION',
+          'A sectioned form must retain at least one section.',
+        );
+      }
+      if (missing.isNotEmpty) {
+        (sections.last['fields'] as List).addAll(
+          (ui['formFields'] as List).whereType<String>().where(missing.contains),
+        );
+      }
+      ui['formSections'] = sections;
+      ui['formFields'] = sections
+          .expand((section) => (section['fields'] as List).cast<String>())
+          .toList(growable: false);
+    }
     target['ui'] = ui;
     if (ui['pageTitleKey'] is String && ui['pageTitle'] is String) {
       label(ui['pageTitleKey'] as String, ui['pageTitle'] as String);
