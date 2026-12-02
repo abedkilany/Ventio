@@ -6,9 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
-import 'package:ventio_native_client/src/application_builder/doctype_builder_page.dart'
-    show DynamicDocTypePage;
-import 'package:ventio_native_client/src/application_builder/extension_details_page.dart';
 import 'package:ventio_native_client/src/application_builder/extension_studio_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/applications/local_application_navigation_catalog.dart';
@@ -101,13 +98,10 @@ void main() {
       await store.saveDocType(docType);
     }
     final exported = await store.exportLocalPackage(moduleId);
-    final manifest = Map<String, dynamic>.from(
-      exported['manifest'] as Map,
-    )..['entryPoints'] = entryPoints;
+    final manifest = Map<String, dynamic>.from(exported['manifest'] as Map)
+      ..['entryPoints'] = entryPoints;
     await store.remove(moduleId);
-    await store.installLocalPackage(
-      _seal({...exported, 'manifest': manifest}),
-    );
+    await store.installLocalPackage(_seal({...exported, 'manifest': manifest}));
     await store.activate(moduleId);
   }
 

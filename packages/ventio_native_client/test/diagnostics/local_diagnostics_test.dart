@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
+import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/administration/diagnostics_center_page.dart';
 import 'package:ventio_native_client/src/diagnostics/local_diagnostics.dart';
 
@@ -171,7 +172,7 @@ void main() {
         failure: const ExtensionStoreException(
           'LOCAL_FIELD_PERMISSION_DENIED',
           'Field value $protectedFieldValue rejected from '
-          'patch $rawPatchValue',
+              'patch $rawPatchValue',
         ),
         stackTrace: StackTrace.fromString(
           '#0 LocalRecordRepository.updateRecord ('

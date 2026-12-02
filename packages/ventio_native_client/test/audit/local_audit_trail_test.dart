@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/audit/local_audit_event_repository.dart';
@@ -55,8 +54,7 @@ Map<String, dynamic> _docType() => {
       'required': false,
       'maxLength': 120,
       'label': 'Private note',
-      'labelKey':
-          'extension.com_example_s046_audit_fixture.asset.private_note',
+      'labelKey': 'extension.com_example_s046_audit_fixture.asset.private_note',
     },
   ],
   'ui': {
@@ -177,7 +175,10 @@ void main() {
         roleId: role.roleId,
         permission: 'platform.records.read',
       );
-      await store.renameLocalRole(roleId: role.roleId, name: 'S046 renamed role');
+      await store.renameLocalRole(
+        roleId: role.roleId,
+        name: 'S046 renamed role',
+      );
 
       final created = await store.createRecord(
         moduleId: _moduleId,
@@ -196,7 +197,8 @@ void main() {
       );
 
       final packageUpdate = Map<String, dynamic>.from(
-        jsonDecode(jsonEncode(await store.exportLocalPackage(_moduleId))) as Map,
+        jsonDecode(jsonEncode(await store.exportLocalPackage(_moduleId)))
+            as Map,
       );
       (packageUpdate['manifest'] as Map<String, dynamic>)['version'] = '0.2.0';
       await store.disable(_moduleId);
@@ -217,36 +219,44 @@ void main() {
         ..sort((left, right) => left.sequence.compareTo(right.sequence));
       final actions = chronological.map((event) => event.action).toList();
 
-      expect(actions, containsAll([
-        'record.create',
-        'record.update',
-        'record.delete',
-        'user.create',
-        'user.disable',
-        'user.enable',
-        'role.create',
-        'role.update',
-        'role.delete',
-        'role.assign',
-        'role.revoke',
-        'permission.grant',
-        'permission.deny',
-        'permission.remove',
-        'package.install',
-        'package.activate',
-        'package.disable',
-        'package.update',
-      ]));
+      expect(
+        actions,
+        containsAll([
+          'record.create',
+          'record.update',
+          'record.delete',
+          'user.create',
+          'user.disable',
+          'user.enable',
+          'role.create',
+          'role.update',
+          'role.delete',
+          'role.assign',
+          'role.revoke',
+          'permission.grant',
+          'permission.deny',
+          'permission.remove',
+          'package.install',
+          'package.activate',
+          'package.disable',
+          'package.update',
+        ]),
+      );
       final enabledEvents = chronological.where(
         (event) =>
             event.action == 'user.enable' && event.targetId == member.userId,
       );
       expect(enabledEvents, hasLength(1));
       expect(enabledEvents.single.outcome, LocalAuditOutcome.success);
-      expect(chronological.map((event) => event.actorUserId),
-          everyElement(ownerUserId));
+      expect(
+        chronological.map((event) => event.actorUserId),
+        everyElement(ownerUserId),
+      );
       expect(chronological.every((event) => event.occurredAtUtc.isUtc), isTrue);
-      expect(chronological.map((event) => event.occurredAtUtc), everyElement(now));
+      expect(
+        chronological.map((event) => event.occurredAtUtc),
+        everyElement(now),
+      );
       expect(
         chronological.map((event) => event.sequence).toSet(),
         hasLength(chronological.length),
@@ -270,12 +280,9 @@ void main() {
       final correlationByEventId = {
         for (final event in chronological) event.eventId: event.correlationId,
       };
-      expect(
-        {
-          for (final event in reread) event.eventId: event.correlationId,
-        },
-        equals(correlationByEventId),
-      );
+      expect({
+        for (final event in reread) event.eventId: event.correlationId,
+      }, equals(correlationByEventId));
       expect(chronological.every((event) => event.sequence > 0), isTrue);
 
       final firstPage = await audit.readRecent(limit: 5);
@@ -287,10 +294,7 @@ void main() {
       expect(secondPage, isNotEmpty);
       for (final page in [firstPage, secondPage]) {
         for (var index = 1; index < page.length; index++) {
-          expect(
-            page[index - 1].sequence,
-            greaterThan(page[index].sequence),
-          );
+          expect(page[index - 1].sequence, greaterThan(page[index].sequence));
         }
       }
       expect(
@@ -298,9 +302,10 @@ void main() {
         isTrue,
       );
       expect(
-        secondPage.map((event) => event.sequence).toSet().intersection(
-              firstPage.map((event) => event.sequence).toSet(),
-            ),
+        secondPage
+            .map((event) => event.sequence)
+            .toSet()
+            .intersection(firstPage.map((event) => event.sequence).toSet()),
         isEmpty,
       );
 
@@ -313,10 +318,14 @@ void main() {
         (event) => event.action.startsWith('record.'),
       );
       expect(recordEvents, hasLength(3));
-      expect(recordEvents.map((event) => event.targetKind),
-          everyElement('record'));
-      expect(recordEvents.map((event) => event.targetId),
-          everyElement(created.recordId));
+      expect(
+        recordEvents.map((event) => event.targetKind),
+        everyElement('record'),
+      );
+      expect(
+        recordEvents.map((event) => event.targetId),
+        everyElement(created.recordId),
+      );
 
       await store.close();
       await openFixtureStore();
@@ -346,14 +355,17 @@ void main() {
       expect(initialInstalls.single.reasonCode, isNull);
 
       final updatedPackage = Map<String, dynamic>.from(
-        jsonDecode(jsonEncode(await store.exportLocalPackage(_moduleId))) as Map,
+        jsonDecode(jsonEncode(await store.exportLocalPackage(_moduleId)))
+            as Map,
       );
       (updatedPackage['manifest'] as Map<String, dynamic>)['version'] = '0.2.0';
       final sealedUpdate = _seal(updatedPackage);
 
       await store.disable(_moduleId);
       final beforeUpdate = await audit.readRecent(limit: 10000);
-      final beforeUpdateIds = beforeUpdate.map((event) => event.eventId).toSet();
+      final beforeUpdateIds = beforeUpdate
+          .map((event) => event.eventId)
+          .toSet();
       await store.installLocalPackage(sealedUpdate);
       final afterUpdate = await audit.readRecent(limit: 10000);
       final updateEvents = afterUpdate
@@ -390,9 +402,9 @@ void main() {
       );
 
       await store.uninstall(_moduleId);
-      final beforeReinstallIds = (await audit.readRecent(limit: 10000))
-          .map((event) => event.eventId)
-          .toSet();
+      final beforeReinstallIds = (await audit.readRecent(
+        limit: 10000,
+      )).map((event) => event.eventId).toSet();
       await store.installLocalPackage(sealedUpdate);
       final afterReinstall = await audit.readRecent(limit: 10000);
       final reinstallAppend = afterReinstall
@@ -476,10 +488,7 @@ void main() {
         denied.every((event) => safeReasons.contains(event.reasonCode)),
         isTrue,
       );
-      expect(
-        denied.map((event) => event.actorUserId),
-        contains(member.userId),
-      );
+      expect(denied.map((event) => event.actorUserId), contains(member.userId));
       final serialized = jsonEncode(events.map(_eventJson).toList());
       expect(serialized, isNot(contains(_secretSentinel)));
       expect(serialized, isNot(contains(_passwordSentinel)));
@@ -569,18 +578,21 @@ void main() {
       expect(unchanged!.values['label'], 'Before audit failure');
       expect(unchanged.revision, record.revision);
       expect(
-        (await audit.readRecent(limit: 100))
-            .where((event) =>
-                event.action == 'record.update' &&
-                event.targetId == record.recordId),
+        (await audit.readRecent(limit: 100)).where(
+          (event) =>
+              event.action == 'record.update' &&
+              event.targetId == record.recordId,
+        ),
         isEmpty,
       );
 
       final beforeNoOp = await audit.readRecent(limit: 100);
       await store.setLocalUserEnabled(userId: member.userId, enabled: true);
       final afterNoOp = await audit.readRecent(limit: 100);
-      expect(afterNoOp.map((event) => event.eventId),
-          orderedEquals(beforeNoOp.map((event) => event.eventId)));
+      expect(
+        afterNoOp.map((event) => event.eventId),
+        orderedEquals(beforeNoOp.map((event) => event.eventId)),
+      );
     },
   );
 
@@ -603,17 +615,19 @@ void main() {
       try {
         await lockConnection.execute('BEGIN IMMEDIATE');
         var updateCompleted = false;
-        final pendingUpdate = store.updateRecord(
-          moduleId: _moduleId,
-          docTypeName: 'Asset',
-          recordId: record.recordId,
-          scope: _scope,
-          expectedRevision: record.revision,
-          values: const {'label': 'After contention'},
-        ).then((updated) {
-          updateCompleted = true;
-          return updated;
-        });
+        final pendingUpdate = store
+            .updateRecord(
+              moduleId: _moduleId,
+              docTypeName: 'Asset',
+              recordId: record.recordId,
+              scope: _scope,
+              expectedRevision: record.revision,
+              values: const {'label': 'After contention'},
+            )
+            .then((updated) {
+              updateCompleted = true;
+              return updated;
+            });
         await Future<void>.delayed(const Duration(milliseconds: 250));
         expect(
           updateCompleted,
@@ -651,7 +665,8 @@ void main() {
       expect(appended.single.correlationId, isNotEmpty);
       final reread = await audit.readRecent(limit: 10000);
       expect(
-        reread.firstWhere((event) => event.eventId == appended.single.eventId)
+        reread
+            .firstWhere((event) => event.eventId == appended.single.eventId)
             .correlationId,
         appended.single.correlationId,
       );
@@ -668,18 +683,27 @@ void main() {
 
     now = now.add(const Duration(days: 366));
     await authenticateOwner();
-    final recentRole = await store.createLocalRole(name: 'S046 retained new role');
+    final recentRole = await store.createLocalRole(
+      name: 'S046 retained new role',
+    );
     final retained = await audit.readRecent(limit: 100);
 
     expect(retained, isNotEmpty);
     expect(retained.map((event) => event.action), contains('role.create'));
-    expect(retained.map((event) => event.targetId), contains(recentRole.roleId));
     expect(
-      retained.every((event) =>
-          event.occurredAtUtc.isAfter(now.subtract(const Duration(days: 365))) ||
-          event.occurredAtUtc.isAtSameMomentAs(
-            now.subtract(const Duration(days: 365)),
-          )),
+      retained.map((event) => event.targetId),
+      contains(recentRole.roleId),
+    );
+    expect(
+      retained.every(
+        (event) =>
+            event.occurredAtUtc.isAfter(
+              now.subtract(const Duration(days: 365)),
+            ) ||
+            event.occurredAtUtc.isAtSameMomentAs(
+              now.subtract(const Duration(days: 365)),
+            ),
+      ),
       isTrue,
     );
     expect(
@@ -740,7 +764,9 @@ void main() {
       expect(retained.first.action, 'role.create');
       expect(retained.first.targetId, newRole.roleId);
       expect(
-        retained.any((event) => event.eventId == 's046-fixture-event-$firstSeedSequence'),
+        retained.any(
+          (event) => event.eventId == 's046-fixture-event-$firstSeedSequence',
+        ),
         isFalse,
       );
 
@@ -790,20 +816,21 @@ void main() {
         factory: databaseFactoryFfiNoIsolate,
         root: attachmentRoot,
       );
-      final backup = await LocalWorkspaceBackupService(
-        factory: databaseFactoryFfiNoIsolate,
-      ).create(
-        records: store,
-        attachments: attachments,
-        destinationParent: backupParent,
-        clock: () => now,
-      );
+      final backup =
+          await LocalWorkspaceBackupService(
+            factory: databaseFactoryFfiNoIsolate,
+          ).create(
+            records: store,
+            attachments: attachments,
+            destinationParent: backupParent,
+            clock: () => now,
+          );
       await attachments.close();
       await store.close();
 
       final restore = LocalWorkspaceRestoreService(
         factory: databaseFactoryFfiNoIsolate,
-        spaceProbe: (_, __) async => true,
+        spaceProbe: (_, _) async => true,
       );
       await restore.preflight(
         backup: backup.directory,

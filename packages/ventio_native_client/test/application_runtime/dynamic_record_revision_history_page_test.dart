@@ -100,9 +100,8 @@ void main() {
     );
     await store.saveDocType(_docType());
     final exported = await store.exportLocalPackage(_moduleId);
-    final manifest = Map<String, dynamic>.from(
-      exported['manifest'] as Map,
-    )..['entryPoints'] = const ['HistoryAsset'];
+    final manifest = Map<String, dynamic>.from(exported['manifest'] as Map)
+      ..['entryPoints'] = const ['HistoryAsset'];
     await store.remove(_moduleId);
     await store.installLocalPackage(_seal({...exported, 'manifest': manifest}));
     await store.activate(_moduleId);

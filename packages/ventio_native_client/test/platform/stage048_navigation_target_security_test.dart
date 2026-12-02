@@ -6,9 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
-import 'package:ventio_native_client/src/application_builder/doctype_builder_page.dart'
-    show DynamicDocTypePage;
-import 'package:ventio_native_client/src/application_builder/extension_details_page.dart';
 import 'package:ventio_native_client/src/application_builder/extension_studio_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/database/local_command_queue.dart';
@@ -117,9 +114,7 @@ void main() {
     final studioContext = tester.element(find.byType(ExtensionStudioPage));
     await Navigator.of(studioContext).push<void>(
       MaterialPageRoute<void>(
-        settings: RouteSettings(
-          name: '$_moduleId::$docTypeName',
-        ),
+        settings: RouteSettings(name: '$_moduleId::$docTypeName'),
         builder: (_) => ExtensionDetailsPage(
           store: store,
           queue: queue,
@@ -188,41 +183,44 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
-  testWidgets(
-    'direct initial target to a non-entryPoint DocType is rejected',
-    (tester) async {
-      tester.view.physicalSize = const Size(1280, 1500);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets('direct initial target to a non-entryPoint DocType is rejected', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 1500);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(studioApp());
-      await tester.pumpAndSettle();
-      await exposeCatalogEntry(tester);
-      expect(
-        find.byKey(
-          const ValueKey('workspace-nav-local-application-page:$_declaredRouteId'),
+    await tester.pumpWidget(studioApp());
+    await tester.pumpAndSettle();
+    await exposeCatalogEntry(tester);
+    expect(
+      find.byKey(
+        const ValueKey(
+          'workspace-nav-local-application-page:$_declaredRouteId',
         ),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(
-          const ValueKey('workspace-nav-local-application-page:$_undeclaredRouteId'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(
+        const ValueKey(
+          'workspace-nav-local-application-page:$_undeclaredRouteId',
         ),
-        findsNothing,
-      );
+      ),
+      findsNothing,
+    );
 
-      // Simulate a guessed/deep-linked initial target through the real details
-      // route, bypassing menu visibility but not production validation.
-      await attemptDirectInitialTarget(tester, docTypeName: 'HiddenPage');
+    // Simulate a guessed/deep-linked initial target through the real details
+    // route, bypassing menu visibility but not production validation.
+    await attemptDirectInitialTarget(tester, docTypeName: 'HiddenPage');
 
-      expect(find.byType(ExtensionDetailsPage), findsNothing);
-      expect(find.byType(DynamicDocTypePage), findsNothing);
-      expect(find.text('HiddenPage Route Page'), findsNothing);
-      expect(find.text('Dashboard Route Page'), findsNothing);
-      expect(tester.takeException(), isNull);
-    },
-  );
+    expect(find.byType(ExtensionDetailsPage), findsNothing);
+    expect(find.byType(DynamicDocTypePage), findsNothing);
+    expect(find.text('HiddenPage Route Page'), findsNothing);
+    expect(find.text('Dashboard Route Page'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'declared direct target still requires current records-read permission',

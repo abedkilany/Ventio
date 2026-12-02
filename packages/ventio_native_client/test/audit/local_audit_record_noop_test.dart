@@ -77,9 +77,8 @@ void main() {
     );
     await store.saveDocType(_docType());
     final exported = await store.exportLocalPackage(_moduleId);
-    final manifest = Map<String, dynamic>.from(
-      exported['manifest'] as Map,
-    )..['entryPoints'] = const ['Asset'];
+    final manifest = Map<String, dynamic>.from(exported['manifest'] as Map)
+      ..['entryPoints'] = const ['Asset'];
     await store.remove(_moduleId);
     await store.installLocalPackage(_seal({...exported, 'manifest': manifest}));
     await store.activate(_moduleId);
@@ -172,8 +171,7 @@ void main() {
       final updateEvents = afterMeaningfulUpdate
           .where(
             (event) =>
-                event.action == 'record.update' &&
-                event.targetId == _recordId,
+                event.action == 'record.update' && event.targetId == _recordId,
           )
           .toList(growable: false);
       expect(updateEvents, hasLength(1));
