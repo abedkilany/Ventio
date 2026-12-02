@@ -28,6 +28,7 @@ import '../records/local_numbering_repository.dart';
 import '../records/local_record_deletion_repository.dart';
 import '../records/local_record_permissions_repository.dart';
 import '../records/local_record_field_permissions_repository.dart';
+import '../records/local_record_revision_history_repository.dart';
 import '../records/local_relationship_repository.dart';
 import '../records/local_relationship_models.dart';
 export '../records/local_relationship_models.dart'
@@ -266,6 +267,17 @@ class LocalExtensionStore implements
       identity: _identity,
       schema: _schema,
     );
+    _recordRevisionHistory = LocalRecordRevisionHistoryRepository(
+      transactions: _transactions,
+      identity: _identity,
+      schema: _schemaReads,
+      rowPermissions: _recordPermissions,
+      fieldPermissions: _recordFieldPermissions,
+    );
+    LocalRecordRevisionHistoryRepository.registerForStore(
+      this,
+      _recordRevisionHistory,
+    );
     _numbering = LocalNumberingRepository(
       transactions: _transactions,
       identity: _identity,
@@ -290,6 +302,7 @@ class LocalExtensionStore implements
       numbering: _numbering,
       clock: clock,
       auditEvents: _auditEvents,
+      revisionHistory: _recordRevisionHistory,
     );
     _recordData = recordRepository;
     _recordOperations = recordRepository;
@@ -310,6 +323,7 @@ class LocalExtensionStore implements
       permissions: enforceLocalIdentity ? _recordPermissions : null,
       clock: clock,
       auditEvents: _auditEvents,
+      revisionHistory: _recordRevisionHistory,
     );
     _lifecycle = LocalApplicationLifecycleRepository(
       transactions: _transactions,
@@ -349,6 +363,7 @@ class LocalExtensionStore implements
   late final LocalSchemaRepository _schema;
   late final LocalRecordPermissionsRepository _recordPermissions;
   late final LocalRecordFieldPermissionsRepository _recordFieldPermissions;
+  late final LocalRecordRevisionHistoryRepository _recordRevisionHistory;
   late final LocalSchemaReadPort _schemaReads;
   late final LocalNumberingPort _numbering;
   late final LocalRecordDataPort _recordData;
@@ -1262,13 +1277,15 @@ class LocalExtensionStore implements
         },
       ),
     );
-    // Add the S042 security table transactionally without advancing SQLite's
-    // compatibility version: existing S020 restore admission intentionally
-    // supports v28 archives, and restore copies the authoritative workspace.
+    // Add the local security, audit, and revision-history tables
+    // transactionally without advancing SQLite's compatibility version:
+    // existing S020 restore admission intentionally supports v28 archives,
+    // and restore copies the authoritative workspace.
     await database.transaction((transaction) async {
       await _createLocalRecordPoliciesTable(transaction);
       await _createLocalRecordFieldPoliciesTable(transaction);
       await LocalAuditEventRepository.createTable(transaction);
+      await LocalRecordRevisionHistoryRepository.createTable(transaction);
     });
     return LocalExtensionStore._(
       database,

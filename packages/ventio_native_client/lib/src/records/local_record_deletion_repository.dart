@@ -9,6 +9,7 @@ import '../local_data/local_store_contracts.dart';
 import '../schema/schema_models.dart';
 import 'local_record_models.dart';
 import 'local_record_permissions_repository.dart';
+import 'local_record_revision_history_repository.dart';
 
 /// Performs the existing atomic local-record deletion operation.
 ///
@@ -25,6 +26,7 @@ class LocalRecordDeletionRepository {
     LocalRecordPermissionsRepository? permissions,
     required DateTime Function() clock,
     this.auditEvents,
+    this.revisionHistory,
   }) : _transactions = transactions,
        _identity = identity,
        _schema = schema,
@@ -46,6 +48,7 @@ class LocalRecordDeletionRepository {
   final LocalRecordPermissionsRepository? _permissions;
   final DateTime Function() _clock;
   final LocalAuditEventPort? auditEvents;
+  final LocalRecordRevisionHistoryPort? revisionHistory;
 
   Future<T> _captureAuthorizationDenial<T>(
     Future<T> Function() action, {
@@ -167,11 +170,12 @@ class LocalRecordDeletionRepository {
           );
         }
       }
+      final deletedAt = _clock().toUtc().toIso8601String();
       final changed = await transaction.update(
         _recordsTable,
         {
           'is_deleted': 1,
-          'updated_at_utc': _clock().toUtc().toIso8601String(),
+          'updated_at_utc': deletedAt,
         },
         where: '''record_id = ? AND module_id = ? AND doctype_name = ?
           AND organization_id = ? AND company_id = ? AND branch_id = ?
@@ -199,6 +203,23 @@ class LocalRecordDeletionRepository {
         targetId: recordId,
         correlationId: correlationId,
       );
+      if (targetRows.isNotEmpty) {
+        final deletedRecord = LocalExtensionRecord.fromRow(targetRows.single);
+        await revisionHistory?.appendRevision(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          recordId: recordId,
+          reason: 'record.delete',
+          previousRevision: deletedRecord.revision,
+          currentRevision: null,
+          beforeValues: deletedRecord.values,
+          afterValues: null,
+          definition: definition,
+          revisionId: generateLocalIdentityId(),
+          occurredAtUtc: DateTime.parse(deletedAt).toUtc(),
+        );
+      }
       }),
       correlationId: correlationId,
       targetId: recordId,

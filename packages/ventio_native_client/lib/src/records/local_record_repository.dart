@@ -8,6 +8,7 @@ import '../audit/local_audit_event_repository.dart';
 import '../local_data/local_store_contracts.dart';
 import 'local_record_models.dart';
 import 'local_record_permissions_repository.dart';
+import 'local_record_revision_history_repository.dart';
 import '../schema/schema_models.dart';
 
 const _recordsTable = localRecordsTableName;
@@ -34,6 +35,7 @@ class LocalRecordRepository
     required this._numbering,
     required this._clock,
     this.auditEvents,
+    this.revisionHistory,
   });
 
   final LocalStoreTransactionBoundary _transactions;
@@ -49,6 +51,7 @@ class LocalRecordRepository
   final LocalNumberingPort _numbering;
   final DateTime Function() _clock;
   final LocalAuditEventPort? auditEvents;
+  final LocalRecordRevisionHistoryPort? revisionHistory;
   final bool _enforceLocalIdentity;
 
   Future<T> _captureAuthorizationDenial<T>(
@@ -824,6 +827,20 @@ class LocalRecordRepository
         targetId: recordId,
         correlationId: correlationId,
       );
+      await revisionHistory?.appendRevision(
+        transaction,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        recordId: recordId,
+        reason: 'record.create',
+        previousRevision: null,
+        currentRevision: 1,
+        beforeValues: null,
+        afterValues: storedValues,
+        definition: definition,
+        revisionId: _identityIds.newLocalIdentityId(),
+        occurredAtUtc: DateTime.parse(now).toUtc(),
+      );
       final created = LocalExtensionRecord(
         recordId: recordId,
         moduleId: moduleId,
@@ -1119,6 +1136,20 @@ class LocalRecordRepository
         targetKind: 'record',
         targetId: recordId,
         correlationId: correlationId,
+      );
+      await revisionHistory?.appendRevision(
+        transaction,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        recordId: recordId,
+        reason: 'record.update',
+        previousRevision: current.revision,
+        currentRevision: nextRevision,
+        beforeValues: current.values,
+        afterValues: calculatedValues,
+        definition: definition,
+        revisionId: _identityIds.newLocalIdentityId(),
+        occurredAtUtc: DateTime.parse(now).toUtc(),
       );
       final updated = LocalExtensionRecord(
         recordId: recordId,
