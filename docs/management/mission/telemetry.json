@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T03:35:31+02:00",
+  "updated_at": "2026-12-02T03:42:05+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "32f372c3a29e1c00dd831a5cde6c20eaf117f56d",
@@ -9,14 +9,14 @@
   },
   "coverage": {
     "task_ledger": "partial",
-    "task_count_known": 33,
+    "task_count_known": 35,
     "task_total": null,
     "source_inventory": "partial",
     "known_executable_cases": 18,
     "source_inventory_total": null,
     "case_results": "unavailable; D-005 verification suspension remains active",
     "historical_run_payloads": "unavailable in current WRMP evidence",
-    "task_attempts_known": 36
+    "task_attempts_known": 38
   },
   "tasks": [
     {
@@ -727,6 +727,57 @@
         "https://github.com/abedkilany/Ventio/commit/32f372c3a29e1c00dd831a5cde6c20eaf117f56d"
       ],
       "integration_commit": "32f372c3a29e1c00dd831a5cde6c20eaf117f56d"
+    },
+    {
+      "task_id": "W01-S042-ROW-POLICY-CORRECTION",
+      "attempt": 2,
+      "stage_id": "042",
+      "agent_id": "/root/s042_row_policy_implementation",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "disposition": "active; consolidated correction bundle assigned from integrated candidate; source-only",
+      "blockers": [
+        "D-005 verification suspension; deliver source and tests without executing checks"
+      ],
+      "candidate_sha": "32f372c3a29e1c00dd831a5cde6c20eaf117f56d",
+      "base_tree": "e7dbef3b1af8555af8385d66ac3879023da20510",
+      "owned_paths": [
+        "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
+        "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
+        "packages/ventio_native_client/lib/src/records/local_record_deletion_repository.dart",
+        "packages/ventio_native_client/lib/src/records/local_relationship_repository.dart",
+        "packages/ventio_native_client/lib/src/platform/attachments/local_attachment_record_access.dart",
+        "docs/verification/STAGE042_RECORD_PERMISSIONS_ACCEPTANCE.md"
+      ],
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/blob/fc86037a612853b9079c7a8ada91846cde110f5a/docs/management/mission/WORKER_REPORT.md"
+      ]
+    },
+    {
+      "task_id": "W01-S042-ROW-POLICY-TEST-CORRECTION",
+      "attempt": 2,
+      "stage_id": "042",
+      "agent_id": "/root/s042_permissions_test_source",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "disposition": "active; consolidated correction bundle assigned from integrated candidate; source-only",
+      "blockers": [
+        "D-005 verification suspension; deliver source and tests without executing checks"
+      ],
+      "candidate_sha": "32f372c3a29e1c00dd831a5cde6c20eaf117f56d",
+      "base_tree": "e7dbef3b1af8555af8385d66ac3879023da20510",
+      "owned_paths": [
+        "packages/ventio_native_client/test/records/local_record_permissions_test.dart"
+      ],
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/blob/fc86037a612853b9079c7a8ada91846cde110f5a/docs/management/mission/WORKER_REPORT.md"
+      ]
     }
   ],
   "test_source_inventory": {
