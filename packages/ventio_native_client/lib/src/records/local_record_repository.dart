@@ -23,6 +23,7 @@ class LocalRecordRepository
     required this._identityIds,
     required this._schema,
     this._permissions,
+    this.fieldPermissions,
     required this._enforceLocalIdentity,
     required this._numbering,
     required this._clock,
@@ -35,6 +36,9 @@ class LocalRecordRepository
   /// Direct repository fixtures used by earlier S041 operation-boundary tests
   /// may omit this collaborator. Production composition always supplies it.
   final LocalRecordPermissionsRepository? _permissions;
+  /// Local role-derived field rights. This remains separate from per-record
+  /// Host field masks and is absent only in explicit compatibility fixtures.
+  final LocalRecordFieldPermissionPort? fieldPermissions;
   final LocalNumberingPort _numbering;
   final DateTime Function() _clock;
   final bool _enforceLocalIdentity;
@@ -88,7 +92,7 @@ class LocalRecordRepository
         if (error.code == 'LOCAL_RECORD_PERMISSION_DENIED') return null;
         rethrow;
       }
-      return record;
+      return _projectRecord(database, record, definition);
     });
   }
 
@@ -372,7 +376,14 @@ class LocalRecordRepository
             operation: 'read',
             values: record.values,
           );
-          visible.add(record);
+          final definition = DocTypeDefinition.fromJson(
+            await _schema.loadActiveDocType(
+              database,
+              record.moduleId,
+              record.docTypeName,
+            ),
+          );
+          visible.add(await _projectRecord(database, record, definition));
         } on ExtensionStoreException catch (error) {
           if (error.code != 'LOCAL_RECORD_PERMISSION_DENIED') rethrow;
         }
@@ -453,25 +464,64 @@ class LocalRecordRepository
       ),
     );
     _schema.requireOperation(definition, 'read');
-    final fieldNames = definition.fields.map((field) => field.name).toSet();
-    final accessibleFields =
+    final fieldPermissionEnabled = fieldPermissions != null;
+    final accessibleFields = <String>{};
+    if (fieldPermissionEnabled) {
+      await _transactions.withDatabaseExecutor((executor) async {
+        for (final field in definition.fields) {
+          if (await _fieldReadable(
+            executor,
+            definition,
+            field.name,
+            field,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            visiting: <String>{},
+          )) {
+            if (readableFields == null || readableFields.contains(field.name)) {
+              accessibleFields.add(field.name);
+            }
+          }
+        }
+      });
+    } else {
+      accessibleFields.addAll(
         readableFields ??
-        definition.fields
-            .where((field) => field.readPermission == null)
-            .map((field) => field.name)
-            .toSet();
-    if ((filterField != null && !fieldNames.contains(filterField)) ||
-        (sortField != null && !fieldNames.contains(sortField))) {
-      throw ArgumentError(
-        'Filter and sort fields must belong to this DocType.',
+            definition.fields
+                .where((field) => field.readPermission == null)
+                .map((field) => field.name),
       );
     }
-    if ((filterField != null && !accessibleFields.contains(filterField)) ||
-        (sortField != null && !accessibleFields.contains(sortField))) {
-      throw const ExtensionStoreException(
-        'PERMISSION_DENIED',
-        'The current Host field policy does not allow filtering or sorting by this field.',
-      );
+    for (final queryField in [filterField, sortField].whereType<String>()) {
+      final field = _fieldDefinitionAtPath(definition, queryField);
+      final valid = field != null &&
+          (fieldPermissionEnabled || accessibleFields.contains(queryField));
+      if (!valid) {
+        if (fieldPermissionEnabled) throw _fieldPermissionDenied();
+        throw ArgumentError(
+          'Filter and sort fields must belong to this DocType.',
+        );
+      }
+      if (fieldPermissionEnabled) {
+        await _transactions.withDatabaseExecutor(
+          (executor) => _requireQueryFieldReadable(
+            executor,
+            definition,
+            queryField,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+          ),
+        );
+        if (readableFields != null &&
+            !readableFields.contains(queryField.split('.').first)) {
+          throw _fieldPermissionDenied();
+        }
+      } else if (!accessibleFields.contains(queryField)) {
+        throw const ExtensionStoreException(
+          'PERMISSION_DENIED',
+          'The current Host field policy does not allow filtering or sorting by this field.',
+        );
+      }
     }
 
     final conditions = <String>[
@@ -493,10 +543,10 @@ class LocalRecordRepository
     final query = search.trim().toLowerCase();
     final filterValue = filterContains.trim().toLowerCase();
 
-    final rows = await _transactions.withDatabaseExecutor((executor) async {
+    final records = await _transactions.withDatabaseExecutor((executor) async {
       final candidates = await executor.rawQuery('''SELECT * FROM $localRecordsTableName
         WHERE ${conditions.join(' AND ')}''', parameters);
-      final visible = <Map<String, Object?>>[];
+      final visible = <(Map<String, Object?>, LocalExtensionRecord)>[];
       for (final row in candidates) {
         final record = decodeRecordRow(row);
         try {
@@ -507,25 +557,50 @@ class LocalRecordRepository
             operation: 'read',
             values: record.values,
           );
-          visible.add(row);
         } on ExtensionStoreException catch (error) {
-          if (error.code != 'LOCAL_RECORD_PERMISSION_DENIED') rethrow;
+          if (error.code == 'LOCAL_RECORD_PERMISSION_DENIED') continue;
+          rethrow;
         }
+        final projected = fieldPermissionEnabled
+            ? await _projectRecord(
+                executor,
+                record,
+                definition,
+                additionalReadMask: readableFields,
+              )
+            : _projectLegacyRecord(
+                record,
+                readableFields ?? accessibleFields,
+              );
+        if (fieldPermissionEnabled &&
+            record.authorityState != 'LOCAL_ONLY' &&
+            record.readableFields != null) {
+          for (final queryField in [filterField, sortField]
+              .whereType<String>()) {
+            if (!record.readableFields!.contains(
+              queryField.split('.').first,
+            )) {
+              throw _fieldPermissionDenied();
+            }
+          }
+        }
+        visible.add((row, projected));
       }
-      bool matches(Map<String, Object?> row) {
-        final values = decodeStoredMap(row['data_json']);
-        if (query.isNotEmpty && !definition.fields
-            .where((field) => accessibleFields.contains(field.name))
-            .any((field) => (values[field.name]?.toString().toLowerCase() ?? '').contains(query))) {
+      bool matches(LocalExtensionRecord record) {
+        if (query.isNotEmpty &&
+            !_projectedValues(record.values).any(
+              (value) => value.toLowerCase().contains(query),
+            )) {
           return false;
         }
         if (filterField != null && filterValue.isNotEmpty &&
-            !(values[filterField]?.toString().toLowerCase() ?? '').contains(filterValue)) {
+            !(_valueAtPath(record.values, filterField)?.toString().toLowerCase() ?? '')
+                .contains(filterValue)) {
           return false;
         }
         return true;
       }
-      visible.removeWhere((row) => !matches(row));
+      visible.removeWhere((entry) => !matches(entry.$2));
       int compareValues(Object? left, Object? right) {
         if (left == null) return right == null ? 0 : -1;
         if (right == null) return 1;
@@ -534,49 +609,21 @@ class LocalRecordRepository
       }
       visible.sort((left, right) {
         final leftValue = sortField == null
-            ? left['updated_at_utc']
-            : decodeStoredMap(left['data_json'])[sortField];
+            ? left.$1['updated_at_utc']
+            : _valueAtPath(left.$2.values, sortField);
         final rightValue = sortField == null
-            ? right['updated_at_utc']
-            : decodeStoredMap(right['data_json'])[sortField];
+            ? right.$1['updated_at_utc']
+            : _valueAtPath(right.$2.values, sortField);
         final comparison = compareValues(leftValue, rightValue);
         final directed = ascending ? comparison : -comparison;
-        return directed != 0 ? directed : (left['record_id'] as String).compareTo(right['record_id'] as String);
+        return directed != 0
+            ? directed
+            : (left.$1['record_id']! as String).compareTo(
+                right.$1['record_id']! as String,
+              );
       });
-      return visible.take(limit).toList(growable: false);
+      return visible.take(limit).map((entry) => entry.$2).toList(growable: false);
     });
-    final records = rows
-        .map((row) {
-          final record = decodeRecordRow(row);
-          final recordReadableFields = readableFields ?? accessibleFields;
-          final visibleValues = Map<String, dynamic>.of(record.values)
-            ..removeWhere((field, _) => !recordReadableFields.contains(field));
-          return LocalExtensionRecord(
-            recordId: record.recordId,
-            moduleId: record.moduleId,
-            docTypeName: record.docTypeName,
-            scope: record.scope,
-            schemaVersion: record.schemaVersion,
-            revision: record.revision,
-            values: Map.unmodifiable(visibleValues),
-            updatedAtUtc: record.updatedAtUtc,
-            hostRevision: record.hostRevision,
-            pendingCommandId: record.pendingCommandId,
-            authorityState: record.authorityState,
-            conflictRevision: record.conflictRevision,
-            conflictValues: record.conflictValues == null
-                ? null
-                : Map.unmodifiable(
-                    Map<String, dynamic>.of(record.conflictValues!)
-                      ..removeWhere(
-                        (field, _) => !recordReadableFields.contains(field),
-                      ),
-                  ),
-            readableFields: recordReadableFields,
-            writableFields: record.writableFields,
-          );
-        })
-        .toList(growable: false);
     return List.unmodifiable(records);
   }
 
@@ -606,6 +653,25 @@ class LocalRecordRepository
       );
       final definition = DocTypeDefinition.fromJson(metadata);
       _schema.requireOperation(definition, 'create');
+      if (fieldPermissions != null) {
+        await _requireSuppliedFieldRights(
+          transaction,
+          definition,
+          values,
+          operation: 'create',
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+        );
+        await _requireOmittedRequiredFieldRights(
+          transaction,
+          definition,
+          values,
+          operation: 'create',
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          prefix: '',
+        );
+      }
       final creationTime = _clock();
       var storedValues = definition.applyDefaults(values, now: creationTime);
       if (_enforceLocalIdentity) {
@@ -674,7 +740,7 @@ class LocalRecordRepository
         throw const FormatException('Host field permission mask is invalid.');
       }
       _requireCalculatedReadDependencies(definition, readMask);
-      if (readMask != null) {
+      if (fieldPermissions == null && readMask != null) {
         storedValues.removeWhere(
           (field, _) =>
               !readMask.contains(field) &&
@@ -707,7 +773,7 @@ class LocalRecordRepository
         'created_at_utc': now,
         'updated_at_utc': now,
       }, conflictAlgorithm: ConflictAlgorithm.abort);
-      return LocalExtensionRecord(
+      final created = LocalExtensionRecord(
         recordId: recordId,
         moduleId: moduleId,
         docTypeName: docTypeName,
@@ -721,6 +787,12 @@ class LocalRecordRepository
         readableFields: readMask,
         writableFields: writeMask,
         creatableFields: createMask,
+      );
+      return _projectRecord(
+        transaction,
+        created,
+        definition,
+        additionalReadMask: readMask,
       );
     });
   }
@@ -809,6 +881,16 @@ class LocalRecordRepository
           'The record is at revision ${current.revision}; reload before saving.',
         );
       }
+      if (fieldPermissions != null) {
+        await _requireSuppliedFieldRights(
+          transaction,
+          definition,
+          values,
+          operation: 'update',
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+        );
+      }
       if (_enforceLocalIdentity) {
         values = assignChildRowIdentities(
           definition,
@@ -838,7 +920,9 @@ class LocalRecordRepository
           ? current.creatableFields
           : Set<String>.of(creatableFields);
       _requireCalculatedReadDependencies(definition, effectiveReadMask);
-      if (effectiveWriteMask != null) {
+      if (effectiveWriteMask != null &&
+          (fieldPermissions == null ||
+              current.authorityState != 'LOCAL_ONLY')) {
         if (values.keys.any((field) => !effectiveWriteMask.contains(field))) {
           throw const ExtensionStoreException(
             'PERMISSION_DENIED',
@@ -847,8 +931,17 @@ class LocalRecordRepository
         }
       }
       _schema.validatePayload(definition, values, partial: true);
-      final mergedValues = Map<String, dynamic>.of(current.values)
-        ..addAll(values);
+      final mergedValues = fieldPermissions == null
+          ? (Map<String, dynamic>.of(current.values)..addAll(values))
+          : await _mergeFieldPolicyPatch(
+              transaction,
+              definition,
+              current.values,
+              values,
+              moduleId: moduleId,
+              docTypeName: docTypeName,
+              prefix: '',
+            );
       final completeCandidate = definition.calculateValues(
         mergedValues,
         applyDefaults: false,
@@ -870,14 +963,18 @@ class LocalRecordRepository
         scope: scope,
         values: completeCandidate,
       );
-      if (effectiveReadMask case final readMask?) {
-        mergedValues.removeWhere((field, _) => !readMask.contains(field));
+      if (fieldPermissions == null) {
+        if (effectiveReadMask case final readMask?) {
+          mergedValues.removeWhere((field, _) => !readMask.contains(field));
+        }
       }
       final calculatedValues = Map<String, dynamic>.of(
         definition.calculateValues(mergedValues, applyDefaults: false),
       );
-      if (effectiveReadMask case final readMask?) {
-        calculatedValues.removeWhere((field, _) => !readMask.contains(field));
+      if (fieldPermissions == null) {
+        if (effectiveReadMask case final readMask?) {
+          calculatedValues.removeWhere((field, _) => !readMask.contains(field));
+        }
       }
       _schema.validatePayload(definition, calculatedValues, partial: true);
       await validateReferences(transaction, definition, values, scope);
@@ -930,7 +1027,7 @@ class LocalRecordRepository
           'The record changed while it was being saved.',
         );
       }
-      return LocalExtensionRecord(
+      final updated = LocalExtensionRecord(
         recordId: recordId,
         moduleId: current.moduleId,
         docTypeName: current.docTypeName,
@@ -946,6 +1043,12 @@ class LocalRecordRepository
         readableFields: effectiveReadMask,
         writableFields: effectiveWriteMask,
         creatableFields: effectiveCreateMask,
+      );
+      return _projectRecord(
+        transaction,
+        updated,
+        definition,
+        additionalReadMask: effectiveReadMask,
       );
     });
   }
@@ -1003,7 +1106,15 @@ class LocalRecordRepository
     DatabaseExecutor executor,
     DocTypeDefinition definition,
     RecordScope scope,
+    {bool requireReadableParentField = false}
   ) async {
+    if (requireReadableParentField) {
+      await _requireHierarchyFieldReadable(
+        executor,
+        definition,
+        definition.hierarchy!.parentField,
+      );
+    }
     final conditions = <String>[
       '''module_id = ? AND doctype_name = ? AND organization_id = ?
         AND company_id = ? AND branch_id = ? AND is_deleted = 0''',
@@ -1223,7 +1334,12 @@ class LocalRecordRepository
       );
     }
     final parents = await _transactions.withDatabaseExecutor(
-      (executor) => _loadHierarchyParents(executor, definition, scope),
+      (executor) => _loadHierarchyParents(
+        executor,
+        definition,
+        scope,
+        requireReadableParentField: true,
+      ),
     );
     _validateHierarchyGraph(parents, hierarchy);
     if (!parents.containsKey(recordId)) {
@@ -1285,17 +1401,33 @@ class LocalRecordRepository
       for (final id in descendants)
         if (scopedRows[id] != null) id: scopedRows[id]!,
     };
-    final visibleFields =
-        readableFields ??
-        definition.fields
-            .where((field) => field.readPermission == null)
-            .map((field) => field.name)
-            .toSet();
-    return List.unmodifiable([
-      for (final id in descendants)
-        if (byId[id] case final row?)
-          _projectHierarchyRecord(decodeRecordRow(row), visibleFields),
-    ]);
+    final projected = <LocalExtensionRecord>[];
+    for (final id in descendants) {
+      final row = byId[id];
+      if (row == null) continue;
+      final record = decodeRecordRow(row);
+      if (fieldPermissions == null) {
+        final visibleFields =
+            readableFields ??
+            definition.fields
+                .where((field) => field.readPermission == null)
+                .map((field) => field.name)
+                .toSet();
+        projected.add(_projectHierarchyRecord(record, visibleFields));
+      } else {
+        projected.add(
+          await _transactions.withDatabaseExecutor(
+            (executor) => _projectRecord(
+              executor,
+              record,
+              definition,
+              additionalReadMask: readableFields,
+            ),
+          ),
+        );
+      }
+    }
+    return List.unmodifiable(projected);
   }
 
   @override
@@ -1323,7 +1455,12 @@ class LocalRecordRepository
       );
     }
     final parents = await _transactions.withDatabaseExecutor(
-      (executor) => _loadHierarchyParents(executor, definition, scope),
+      (executor) => _loadHierarchyParents(
+        executor,
+        definition,
+        scope,
+        requireReadableParentField: true,
+      ),
     );
     _validateHierarchyGraph(parents, hierarchy);
     var candidateId = currentRecordId ?? _identityIds.newLocalIdentityId();
@@ -1370,6 +1507,768 @@ class LocalRecordRepository
     operation: operation,
     values: values,
   ) ?? Future<void>.value();
+
+  Future<bool> _allowsField(
+    DatabaseExecutor? executor, {
+    required String moduleId,
+    required String docTypeName,
+    required String fieldPath,
+    required String operation,
+  }) {
+    final permissions = fieldPermissions;
+    if (permissions == null) return Future<bool>.value(true);
+    if (executor != null &&
+        permissions is LocalRecordFieldTransactionPermissionPort) {
+      return permissions.allowsFieldWithin(
+        executor,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        fieldPath: fieldPath,
+        operation: operation,
+      );
+    }
+    return permissions.allowsField(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      fieldPath: fieldPath,
+      operation: operation,
+    );
+  }
+
+  Future<void> _requireSuppliedFieldRights(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+    Map<String, dynamic> supplied, {
+    required String operation,
+    String prefix = '',
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    final fields = prefix.isEmpty
+        ? definition.fields
+        : _fieldDefinitionAtPath(definition, prefix)?.childDocType?.fields ??
+              const <FieldDefinition>[];
+    for (final entry in supplied.entries) {
+      if (entry.key == childRowIdentityKey) continue;
+      final matches = fields.where((field) => field.name == entry.key);
+      if (matches.length != 1) throw _fieldPermissionDenied();
+      final field = matches.single;
+      final fieldPath = prefix.isEmpty ? field.name : '$prefix.${field.name}';
+      if (field.readOnly || field.calculation != null ||
+          !await _allowsField(
+            executor,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            fieldPath: fieldPath,
+            operation: operation,
+          )) {
+        throw _fieldPermissionDenied();
+      }
+      if (field.childDocType != null && entry.value is List) {
+        for (final rawChild in entry.value as List) {
+          if (rawChild is! Map) throw _fieldPermissionDenied();
+          await _requireSuppliedChildFieldRights(
+            executor,
+            definition,
+            field.childDocType!,
+            Map<String, dynamic>.from(rawChild),
+            operation: operation,
+            prefix: fieldPath,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+          );
+        }
+      }
+    }
+  }
+
+  Future<void> _requireOmittedRequiredFieldRights(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+    Map<String, dynamic> supplied, {
+    required String operation,
+    required String moduleId,
+    required String docTypeName,
+    required String prefix,
+  }) async {
+    final fields = prefix.isEmpty
+        ? definition.fields
+        : _fieldDefinitionAtPath(definition, prefix)?.childDocType?.fields ??
+              const <FieldDefinition>[];
+    for (final field in fields) {
+      final fieldPath = prefix.isEmpty ? field.name : '$prefix.${field.name}';
+      if (!supplied.containsKey(field.name) &&
+          field.required &&
+          !field.hasDefault &&
+          field.calculation == null &&
+          !await _allowsField(
+            executor,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            fieldPath: fieldPath,
+            operation: operation,
+          )) {
+        throw _fieldPermissionDenied();
+      }
+      final value = supplied[field.name];
+      if (field.childDocType != null && value is List) {
+        for (final rawChild in value) {
+          if (rawChild is! Map) throw _fieldPermissionDenied();
+          await _requireOmittedRequiredChildFieldRights(
+            executor,
+            definition,
+            field.childDocType!,
+            Map<String, dynamic>.from(rawChild),
+            operation: operation,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            prefix: fieldPath,
+          );
+        }
+      }
+    }
+  }
+
+  Future<void> _requireOmittedRequiredChildFieldRights(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+    ChildDocTypeDefinition child,
+    Map<String, dynamic> supplied, {
+    required String operation,
+    required String moduleId,
+    required String docTypeName,
+    required String prefix,
+  }) async {
+    for (final field in child.fields) {
+      final fieldPath = '$prefix.${field.name}';
+      if (!supplied.containsKey(field.name) &&
+          field.required &&
+          !field.hasDefault &&
+          field.calculation == null &&
+          !await _allowsField(
+            executor,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            fieldPath: fieldPath,
+            operation: operation,
+          )) {
+        throw _fieldPermissionDenied();
+      }
+      final value = supplied[field.name];
+      if (field.childDocType != null && value is List) {
+        for (final rawNested in value) {
+          if (rawNested is! Map) throw _fieldPermissionDenied();
+          await _requireOmittedRequiredChildFieldRights(
+            executor,
+            definition,
+            field.childDocType!,
+            Map<String, dynamic>.from(rawNested),
+            operation: operation,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            prefix: fieldPath,
+          );
+        }
+      }
+    }
+  }
+
+  Future<void> _requireSuppliedChildFieldRights(
+    DatabaseExecutor executor,
+    DocTypeDefinition rootDefinition,
+    ChildDocTypeDefinition childDefinition,
+    Map<String, dynamic> supplied, {
+    required String operation,
+    required String prefix,
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    for (final entry in supplied.entries) {
+      if (entry.key == childRowIdentityKey) continue;
+      final matches = childDefinition.fields.where(
+        (field) => field.name == entry.key,
+      );
+      if (matches.length != 1) throw _fieldPermissionDenied();
+      final field = matches.single;
+      final fieldPath = '$prefix.${field.name}';
+      if (field.readOnly || field.calculation != null ||
+          !await _allowsField(
+            executor,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            fieldPath: fieldPath,
+            operation: operation,
+          )) {
+        throw _fieldPermissionDenied();
+      }
+      if (field.childDocType != null && entry.value is List) {
+        for (final rawNested in entry.value as List) {
+          if (rawNested is! Map) throw _fieldPermissionDenied();
+          await _requireSuppliedChildFieldRights(
+            executor,
+            rootDefinition,
+            field.childDocType!,
+            Map<String, dynamic>.from(rawNested),
+            operation: operation,
+            prefix: fieldPath,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+          );
+        }
+      }
+    }
+  }
+
+  Future<Map<String, dynamic>> _mergeFieldPolicyPatch(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+    Map<String, dynamic> persisted,
+    Map<String, dynamic> patch, {
+    required String moduleId,
+    required String docTypeName,
+    required String prefix,
+  }) async {
+    final fields = prefix.isEmpty
+        ? definition.fields
+        : _fieldDefinitionAtPath(definition, prefix)?.childDocType?.fields ??
+              const <FieldDefinition>[];
+    final merged = Map<String, dynamic>.of(persisted);
+    for (final entry in patch.entries) {
+      if (entry.key == childRowIdentityKey) continue;
+      final matching = fields.where((field) => field.name == entry.key);
+      if (matching.length != 1) throw _fieldPermissionDenied();
+      final field = matching.single;
+      final fieldPath = prefix.isEmpty ? field.name : '$prefix.${field.name}';
+      if (field.childDocType == null || entry.value is! List) {
+        merged[field.name] = entry.value;
+        continue;
+      }
+      final priorRows = persisted[field.name] is List
+          ? (persisted[field.name] as List)
+                .whereType<Map>()
+                .map((row) => Map<String, dynamic>.from(row))
+                .toList(growable: false)
+          : const <Map<String, dynamic>>[];
+      final priorById = <String, Map<String, dynamic>>{
+        for (final row in priorRows)
+          if (row[childRowIdentityKey] is String)
+            row[childRowIdentityKey] as String: row,
+      };
+      final includedIds = <String>{};
+      final nextRows = <Map<String, dynamic>>[];
+      for (final rawRow in entry.value as List) {
+        if (rawRow is! Map) throw _fieldPermissionDenied();
+        final row = Map<String, dynamic>.from(rawRow);
+        final identity = row[childRowIdentityKey];
+        final prior = identity is String ? priorById[identity] : null;
+        final child = await _mergeChildFieldPolicyPatch(
+          executor,
+          definition,
+          field.childDocType!,
+          prior ?? const <String, dynamic>{},
+          row,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          prefix: fieldPath,
+        );
+        if (identity is String) {
+          child[childRowIdentityKey] = identity;
+          includedIds.add(identity);
+        }
+        nextRows.add(child);
+      }
+      final completeVisibility = await _hasFullChildReadAccess(
+        executor,
+        definition,
+        field,
+        fieldPath,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+      );
+      if (!completeVisibility) {
+        for (final prior in priorRows) {
+          final identity = prior[childRowIdentityKey];
+          if (identity is String && !includedIds.contains(identity)) {
+            nextRows.add(Map<String, dynamic>.from(prior));
+          }
+        }
+      }
+      merged[field.name] = nextRows;
+    }
+    return merged;
+  }
+
+  Future<Map<String, dynamic>> _mergeChildFieldPolicyPatch(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+    ChildDocTypeDefinition childDefinition,
+    Map<String, dynamic> persisted,
+    Map<String, dynamic> patch, {
+    required String moduleId,
+    required String docTypeName,
+    required String prefix,
+  }) async {
+    final merged = Map<String, dynamic>.of(persisted);
+    for (final entry in patch.entries) {
+      if (entry.key == childRowIdentityKey) continue;
+      final matching = childDefinition.fields.where(
+        (field) => field.name == entry.key,
+      );
+      if (matching.length != 1) throw _fieldPermissionDenied();
+      final field = matching.single;
+      final fieldPath = '$prefix.${field.name}';
+      if (field.childDocType == null || entry.value is! List) {
+        merged[field.name] = entry.value;
+        continue;
+      }
+      final priorRows = persisted[field.name] is List
+          ? (persisted[field.name] as List)
+                .whereType<Map>()
+                .map((row) => Map<String, dynamic>.from(row))
+                .toList(growable: false)
+          : const <Map<String, dynamic>>[];
+      final priorById = <String, Map<String, dynamic>>{
+        for (final row in priorRows)
+          if (row[childRowIdentityKey] is String)
+            row[childRowIdentityKey] as String: row,
+      };
+      final includedIds = <String>{};
+      final nextRows = <Map<String, dynamic>>[];
+      for (final rawRow in entry.value as List) {
+        if (rawRow is! Map) throw _fieldPermissionDenied();
+        final row = Map<String, dynamic>.from(rawRow);
+        final identity = row[childRowIdentityKey];
+        final prior = identity is String ? priorById[identity] : null;
+        final child = await _mergeChildFieldPolicyPatch(
+          executor,
+          definition,
+          field.childDocType!,
+          prior ?? const <String, dynamic>{},
+          row,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          prefix: fieldPath,
+        );
+        if (identity is String) {
+          child[childRowIdentityKey] = identity;
+          includedIds.add(identity);
+        }
+        nextRows.add(child);
+      }
+      if (!await _hasFullChildReadAccess(
+        executor,
+        definition,
+        field,
+        fieldPath,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+      )) {
+        for (final prior in priorRows) {
+          final identity = prior[childRowIdentityKey];
+          if (identity is String && !includedIds.contains(identity)) {
+            nextRows.add(Map<String, dynamic>.from(prior));
+          }
+        }
+      }
+      merged[field.name] = nextRows;
+    }
+    return merged;
+  }
+
+  Future<bool> _hasFullChildReadAccess(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+    FieldDefinition tableField,
+    String fieldPath, {
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    if (!await _fieldReadable(
+      executor,
+      definition,
+      fieldPath,
+      tableField,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      visiting: <String>{},
+    )) {
+      return false;
+    }
+    Future<bool> visit(List<FieldDefinition> fields, String prefix) async {
+      for (final field in fields) {
+        final path = '$prefix.${field.name}';
+        if (!await _fieldReadable(
+          executor,
+          definition,
+          path,
+          field,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          visiting: <String>{},
+        )) {
+          return false;
+        }
+        if (field.childDocType != null &&
+            !await visit(field.childDocType!.fields, path)) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    return visit(tableField.childDocType!.fields, fieldPath);
+  }
+
+  Future<LocalExtensionRecord> _projectRecord(
+    DatabaseExecutor executor,
+    LocalExtensionRecord record,
+    DocTypeDefinition definition, {
+    Set<String>? additionalReadMask,
+  }) async {
+    if (fieldPermissions == null) return record;
+    final hostMask = record.authorityState == 'LOCAL_ONLY'
+        ? null
+        : record.readableFields;
+    final values = await _projectMap(
+      executor,
+      definition,
+      definition.fields,
+      record.values,
+      moduleId: record.moduleId,
+      docTypeName: record.docTypeName,
+      prefix: '',
+      additionalReadMask: additionalReadMask,
+      hostMask: hostMask,
+    );
+    final conflictValues = record.conflictValues == null
+        ? null
+        : await _projectMap(
+            executor,
+            definition,
+            definition.fields,
+            record.conflictValues!,
+            moduleId: record.moduleId,
+            docTypeName: record.docTypeName,
+            prefix: '',
+            additionalReadMask: additionalReadMask,
+            hostMask: hostMask,
+          );
+    return LocalExtensionRecord(
+      recordId: record.recordId,
+      moduleId: record.moduleId,
+      docTypeName: record.docTypeName,
+      scope: record.scope,
+      schemaVersion: record.schemaVersion,
+      revision: record.revision,
+      values: Map.unmodifiable(values),
+      updatedAtUtc: record.updatedAtUtc,
+      hostRevision: record.hostRevision,
+      pendingCommandId: record.pendingCommandId,
+      authorityState: record.authorityState,
+      documentStatus: record.documentStatus,
+      isDeleted: record.isDeleted,
+      conflictRevision: record.conflictRevision,
+      conflictValues: conflictValues == null
+          ? null
+          : Map.unmodifiable(conflictValues),
+      // Preserve the Host masks as Host metadata. They never grant local
+      // access; all returned values above are independently projected.
+      readableFields: record.readableFields,
+      writableFields: record.writableFields,
+      creatableFields: record.creatableFields,
+    );
+  }
+
+  Future<Map<String, dynamic>> _projectMap(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+    List<FieldDefinition> fields,
+    Map<String, dynamic> raw, {
+    required String moduleId,
+    required String docTypeName,
+    required String prefix,
+    Set<String>? additionalReadMask,
+    Set<String>? hostMask,
+  }) async {
+    final result = <String, dynamic>{};
+    for (final field in fields) {
+      if (!raw.containsKey(field.name) ||
+          (prefix.isEmpty && additionalReadMask != null &&
+              !additionalReadMask.contains(field.name)) ||
+          (prefix.isEmpty && hostMask != null &&
+              !hostMask.contains(field.name))) {
+        continue;
+      }
+      final fieldPath = prefix.isEmpty ? field.name : '$prefix.${field.name}';
+      if (!await _fieldReadable(
+        executor,
+        definition,
+        fieldPath,
+        field,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        visiting: <String>{},
+      )) {
+        continue;
+      }
+      final value = raw[field.name];
+      if (field.childDocType != null && value is List) {
+        final projectedRows = <Map<String, dynamic>>[];
+        for (final rawRow in value) {
+          if (rawRow is! Map) continue;
+          final row = Map<String, dynamic>.from(rawRow);
+          final projectedChild = await _projectChildMap(
+            executor,
+            definition,
+            field.childDocType!,
+            row,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            prefix: fieldPath,
+          );
+          // Child row identities are internal patch bookkeeping, never data
+          // returned to a caller or rendered as a field.
+          if (projectedChild.isNotEmpty) {
+            projectedRows.add(Map.unmodifiable(projectedChild));
+          }
+        }
+        result[field.name] = List.unmodifiable(projectedRows);
+      } else {
+        result[field.name] = value;
+      }
+    }
+    return result;
+  }
+
+  Future<Map<String, dynamic>> _projectChildMap(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+    ChildDocTypeDefinition child,
+    Map<String, dynamic> raw, {
+    required String moduleId,
+    required String docTypeName,
+    required String prefix,
+  }) async {
+    final result = <String, dynamic>{};
+    for (final field in child.fields) {
+      if (field.name == childRowIdentityKey || !raw.containsKey(field.name)) {
+        continue;
+      }
+      final fieldPath = '$prefix.${field.name}';
+      if (!await _fieldReadable(
+        executor,
+        definition,
+        fieldPath,
+        field,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        visiting: <String>{},
+      )) {
+        continue;
+      }
+      final value = raw[field.name];
+      if (field.childDocType != null && value is List) {
+        final nested = <Map<String, dynamic>>[];
+        for (final rawNested in value) {
+          if (rawNested is Map) {
+            final projectedNested = await _projectChildMap(
+              executor,
+              definition,
+              field.childDocType!,
+              Map<String, dynamic>.from(rawNested),
+              moduleId: moduleId,
+              docTypeName: docTypeName,
+              prefix: fieldPath,
+            );
+            if (projectedNested.isNotEmpty) {
+              nested.add(Map.unmodifiable(projectedNested));
+            }
+          }
+        }
+        result[field.name] = List.unmodifiable(nested);
+      } else {
+        result[field.name] = value;
+      }
+    }
+    return result;
+  }
+
+  Future<bool> _fieldReadable(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+    String path,
+    FieldDefinition field, {
+    required String moduleId,
+    required String docTypeName,
+    required Set<String> visiting,
+  }) async {
+    if (!visiting.add(path)) return false;
+    try {
+      if (!await _pathAllowed(
+        executor,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        path: path,
+        operation: 'read',
+      )) {
+        return false;
+      }
+      if (field.calculation != null) {
+        final separator = path.lastIndexOf('.');
+        final prefix = separator < 0 ? '' : path.substring(0, separator + 1);
+        for (final dependency in _calculationDependencies(field.calculation!)) {
+          final dependencyPath = '$prefix$dependency';
+          final dependencyField = _fieldDefinitionAtPath(
+            definition,
+            dependencyPath,
+          );
+          if (dependencyField == null ||
+              !await _fieldReadable(
+                executor,
+                definition,
+                dependencyPath,
+                dependencyField,
+                moduleId: moduleId,
+                docTypeName: docTypeName,
+                visiting: visiting,
+              )) {
+            return false;
+          }
+        }
+      }
+      return true;
+    } finally {
+      visiting.remove(path);
+    }
+  }
+
+  Future<bool> _pathAllowed(
+    DatabaseExecutor executor, {
+    required String moduleId,
+    required String docTypeName,
+    required String path,
+    required String operation,
+  }) async {
+    final segments = path.split('.');
+    var prefix = '';
+    for (final segment in segments) {
+      prefix = prefix.isEmpty ? segment : '$prefix.$segment';
+      if (!await _allowsField(
+        executor,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        fieldPath: prefix,
+        operation: operation,
+      )) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  Future<void> _requireQueryFieldReadable(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+    String path, {
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    final field = _fieldDefinitionAtPath(definition, path);
+    if (field == null ||
+        !await _fieldReadable(
+          executor,
+          definition,
+          path,
+          field,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          visiting: <String>{},
+        )) {
+      throw _fieldPermissionDenied();
+    }
+  }
+
+  Future<void> _requireHierarchyFieldReadable(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+    String fieldName,
+  ) async {
+    await _requireQueryFieldReadable(
+      executor,
+      definition,
+      fieldName,
+      moduleId: definition.moduleId,
+      docTypeName: definition.name,
+    );
+  }
+
+  FieldDefinition? _fieldDefinitionAtPath(
+    DocTypeDefinition definition,
+    String path,
+  ) {
+    final segments = path.split('.');
+    if (segments.isEmpty || segments.any((segment) => segment.isEmpty)) {
+      return null;
+    }
+    List<FieldDefinition> fields = definition.fields;
+    FieldDefinition? found;
+    for (var index = 0; index < segments.length; index++) {
+      final matches = fields.where((field) => field.name == segments[index]);
+      if (matches.length != 1) return null;
+      found = matches.single;
+      if (index < segments.length - 1) {
+        final child = found.childDocType;
+        if (child == null) return null;
+        fields = child.fields;
+      }
+    }
+    return found;
+  }
+
+  Set<String> _calculationDependencies(FieldCalculationDefinition calculation) {
+    if (calculation.type == 'multiply') {
+      return {calculation.leftField!, calculation.rightField!};
+    }
+    if (calculation.type == 'sum') {
+      return {'${calculation.rowsField}.${calculation.valueField}'};
+    }
+    final dependencies = <String>{};
+    void visit(Object? node, {String? childPrefix}) {
+      if (node is List) {
+        for (final item in node) {
+          visit(item, childPrefix: childPrefix);
+        }
+      } else if (node is Map) {
+        final operation = node['op'];
+        if (operation == 'field' && node['name'] is String) {
+          final name = node['name'] as String;
+          dependencies.add(
+            childPrefix == null ? name : '$childPrefix.$name',
+          );
+        } else if (operation == 'sum' && node['rowsField'] is String) {
+          final rows = node['rowsField'] as String;
+          dependencies.add(rows);
+          visit(node['childValue'], childPrefix: rows);
+        } else {
+          for (final entry in node.entries) {
+            if (entry.key != 'op' && entry.key != 'version' &&
+                entry.key != 'rounding') {
+              visit(entry.value, childPrefix: childPrefix);
+            }
+          }
+        }
+      }
+    }
+
+    visit(calculation.expression?.toJson());
+    return dependencies;
+  }
+
+  static ExtensionStoreException _fieldPermissionDenied() =>
+      const ExtensionStoreException(
+        'LOCAL_FIELD_PERMISSION_DENIED',
+        'The requested local field operation is unavailable.',
+      );
 
   LocalExtensionRecord _projectHierarchyRecord(
     LocalExtensionRecord record,
@@ -1469,6 +2368,76 @@ class LocalRecordRepository
           );
         }
       }
+    }
+  }
+}
+
+LocalExtensionRecord _projectLegacyRecord(
+  LocalExtensionRecord record,
+  Set<String> readableFields,
+) {
+  final values = Map<String, dynamic>.of(record.values)
+    ..removeWhere((field, _) => !readableFields.contains(field));
+  final conflict = record.conflictValues == null
+      ? null
+      : Map<String, dynamic>.of(record.conflictValues!)
+        ..removeWhere((field, _) => !readableFields.contains(field));
+  return LocalExtensionRecord(
+    recordId: record.recordId,
+    moduleId: record.moduleId,
+    docTypeName: record.docTypeName,
+    scope: record.scope,
+    schemaVersion: record.schemaVersion,
+    revision: record.revision,
+    values: Map.unmodifiable(values),
+    updatedAtUtc: record.updatedAtUtc,
+    hostRevision: record.hostRevision,
+    pendingCommandId: record.pendingCommandId,
+    authorityState: record.authorityState,
+    documentStatus: record.documentStatus,
+    isDeleted: record.isDeleted,
+    conflictRevision: record.conflictRevision,
+    conflictValues: conflict == null ? null : Map.unmodifiable(conflict),
+    readableFields: readableFields,
+    writableFields: record.writableFields,
+    creatableFields: record.creatableFields,
+  );
+}
+
+Object? _valueAtPath(Map<String, dynamic> values, String? path) {
+  if (path == null) return null;
+  Object? current = values;
+  for (final segment in path.split('.')) {
+    if (current is Map) {
+      current = current[segment];
+    } else if (current is List) {
+      current = [
+        for (final row in current)
+          if (row is Map && row.containsKey(segment)) row[segment],
+      ];
+    } else {
+      return null;
+    }
+  }
+  return current;
+}
+
+Iterable<String> _projectedValues(Map<String, dynamic> values) sync* {
+  for (final entry in values.entries) {
+    if (entry.key == childRowIdentityKey) continue;
+    final value = entry.value;
+    if (value is Map) {
+      yield* _projectedValues(Map<String, dynamic>.from(value));
+    } else if (value is List) {
+      for (final child in value) {
+        if (child is Map) {
+          yield* _projectedValues(Map<String, dynamic>.from(child));
+        } else if (child != null) {
+          yield child.toString().toLowerCase();
+        }
+      }
+    } else if (value != null) {
+      yield value.toString().toLowerCase();
     }
   }
 }

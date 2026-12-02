@@ -26,6 +26,7 @@ import '../records/local_record_repository.dart';
 import '../records/local_numbering_repository.dart';
 import '../records/local_record_deletion_repository.dart';
 import '../records/local_record_permissions_repository.dart';
+import '../records/local_record_field_permissions_repository.dart';
 import '../records/local_relationship_repository.dart';
 import '../records/local_relationship_models.dart';
 export '../records/local_relationship_models.dart'
@@ -250,6 +251,11 @@ class LocalExtensionStore implements
       identity: _identity,
       schema: _schemaReads,
     );
+    _recordFieldPermissions = LocalRecordFieldPermissionsRepository(
+      transactions: _transactions,
+      identity: _identity,
+      schema: _schema,
+    );
     _numbering = LocalNumberingRepository(
       transactions: _transactions,
       identity: _identity,
@@ -262,6 +268,9 @@ class LocalExtensionStore implements
       identityIds: _identity,
       schema: _schemaReads,
       permissions: enforceLocalIdentity ? _recordPermissions : null,
+      fieldPermissions: enforceLocalIdentity
+          ? _recordFieldPermissions
+          : null,
       // Preserve the explicit legacy/test compatibility mode. With identity
       // enforcement disabled there is no authenticated local subject from
       // which to resolve a row policy; applying S042 here would change the
@@ -325,6 +334,7 @@ class LocalExtensionStore implements
   late final LocalSchemaOperationsRepository _schemaOperations;
   late final LocalSchemaRepository _schema;
   late final LocalRecordPermissionsRepository _recordPermissions;
+  late final LocalRecordFieldPermissionsRepository _recordFieldPermissions;
   late final LocalSchemaReadPort _schemaReads;
   late final LocalNumberingPort _numbering;
   late final LocalRecordDataPort _recordData;
@@ -1243,6 +1253,7 @@ class LocalExtensionStore implements
     // supports v28 archives, and restore copies the authoritative workspace.
     await database.transaction((transaction) async {
       await _createLocalRecordPoliciesTable(transaction);
+      await _createLocalRecordFieldPoliciesTable(transaction);
     });
     return LocalExtensionStore._(
       database,
@@ -1282,6 +1293,27 @@ class LocalExtensionStore implements
       operation TEXT NOT NULL CHECK (operation IN ('read', 'create', 'update', 'delete')),
       policy_json TEXT NOT NULL,
       PRIMARY KEY (workspace_id, role_id, module_id, doctype_name, operation),
+      FOREIGN KEY (workspace_id, role_id)
+        REFERENCES $_localRolesTable(workspace_id, role_id) ON DELETE CASCADE,
+      FOREIGN KEY (module_id, doctype_name)
+        REFERENCES $_docTypesTable(module_id, doctype_name) ON DELETE CASCADE
+    )
+  ''');
+
+  static Future<void> _createLocalRecordFieldPoliciesTable(
+    DatabaseExecutor executor,
+  ) => executor.execute('''
+    CREATE TABLE IF NOT EXISTS $localRecordFieldPoliciesTableName (
+      workspace_id TEXT NOT NULL,
+      role_id TEXT NOT NULL,
+      module_id TEXT NOT NULL,
+      doctype_name TEXT NOT NULL,
+      field_path TEXT NOT NULL,
+      operation TEXT NOT NULL CHECK (operation IN ('read', 'create', 'update')),
+      effect TEXT NOT NULL CHECK (effect IN ('ALLOW', 'DENY')),
+      PRIMARY KEY (
+        workspace_id, role_id, module_id, doctype_name, field_path, operation
+      ),
       FOREIGN KEY (workspace_id, role_id)
         REFERENCES $_localRolesTable(workspace_id, role_id) ON DELETE CASCADE,
       FOREIGN KEY (module_id, doctype_name)
