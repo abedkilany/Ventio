@@ -2,11 +2,16 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/extension_details_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
+import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
+import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
 import 'package:ventio_native_client/src/platform/navigation/unified_workspace_shell.dart';
+import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
+import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 
 // S044-NAV01, S044-DEEP01, S044-CACHE01 and S044-REVOKE01. Security checks
 // use the store-owned authenticated identity and the existing L-011 key. Direct
@@ -131,6 +136,7 @@ void main() {
   late String databasePath;
   late LocalExtensionStore store;
   late String memberUsername;
+  late String memberUserId;
   late GlobalKey<NavigatorState> navigatorKey;
 
   Future<void> authenticateMember() async {
@@ -178,6 +184,7 @@ void main() {
       password: _memberPassword,
     );
     memberUsername = member.username;
+    memberUserId = member.userId;
     await store.createExtension(
       moduleId: _moduleId,
       displayName: 'S044 Protected Application',
@@ -256,6 +263,124 @@ void main() {
         find.textContaining('S044-PRIVATE-REPORT-RESULT'),
         findsNothing,
       );
+      expect(navigatorKey.currentState!.canPop(), isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'S044-REVOKE01 clears an open saved report after same-member records.read revocation on resume',
+    (tester) async {
+      // Source assertion authored for the deferred batch; NOT_RUN under D-005.
+      final role = await store.createLocalRole(
+        name: 'S044 Live Report Reader',
+      );
+      await store.assignLocalRole(userId: memberUserId, roleId: role.roleId);
+      for (final permission in [
+        'platform.extensions.read',
+        'platform.records.read',
+      ]) {
+        await store.setLocalRolePermission(
+          roleId: role.roleId,
+          permission: permission,
+          effect: LocalPermissionEffect.allow,
+        );
+      }
+      await store.setLocalRecordPolicy(
+        roleId: role.roleId,
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        operation: 'read',
+        effect: 'ALLOW',
+        predicate: const {'op': 'true'},
+      );
+
+      // Grant only the report's projected fields through a separate verified
+      // owner identity over the same workspace database. Report execution
+      // below still uses the original store-owned member identity.
+      final policyDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
+        databasePath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      final policyTransactions = LocalStoreTransactionCoordinator(
+        policyDatabase,
+        databasePath,
+      );
+      final policyOwnerIdentity = LocalIdentityRepository(
+        transactions: policyTransactions,
+        enforceIdentity: true,
+        clock: () => DateTime.utc(2026, 12, 2),
+      );
+      try {
+        await policyOwnerIdentity.authenticateLocalOwner(
+          username: 'workspace-owner',
+          password: _ownerPassword,
+        );
+        final fieldPolicies = LocalRecordFieldPermissionsRepository(
+          transactions: policyTransactions,
+          identity: policyOwnerIdentity,
+          schema: LocalSchemaRepository(
+            transactions: policyTransactions,
+            identity: policyOwnerIdentity,
+          ),
+        );
+        for (final field in ['name', 'amount']) {
+          await fieldPolicies.setPolicy(
+            roleId: role.roleId,
+            moduleId: _moduleId,
+            docTypeName: 'Asset',
+            fieldPath: field,
+            operation: 'read',
+            effect: 'ALLOW',
+          );
+        }
+      } finally {
+        await policyOwnerIdentity.signOutLocalOwner();
+        await policyTransactions.close();
+      }
+
+      await authenticateMember();
+      expect(store.authenticatedLocalSession?.userId, memberUserId);
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      await pushProtectedPage(tester);
+      await tester.tap(find.byTooltip('Run local report'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsOneWidget);
+
+      // A second real store verifies the owner credentials and removes the
+      // live grant without replacing the original member session.
+      final ownerStore = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: databasePath,
+        singleInstance: false,
+      );
+      try {
+        await ownerStore.authenticateLocalOwner(
+          username: 'workspace-owner',
+          password: _ownerPassword,
+        );
+        await ownerStore.removeLocalRolePermission(
+          roleId: role.roleId,
+          permission: 'platform.records.read',
+        );
+      } finally {
+        await ownerStore.close();
+      }
+      expect(store.authenticatedLocalSession?.userId, memberUserId);
+
+      // Exercise ExtensionDetailsPage's production app-resume recheck while
+      // the local report result dialog is still the active nested route.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(store.authenticatedLocalSession?.userId, memberUserId);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(ExtensionDetailsPage), findsNothing);
+      expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
+      expect(find.text('S044 Protected Application'), findsNothing);
+      expect(find.text('S044-PROTECTED-DESCRIPTION'), findsNothing);
       expect(navigatorKey.currentState!.canPop(), isFalse);
       expect(tester.takeException(), isNull);
     },
