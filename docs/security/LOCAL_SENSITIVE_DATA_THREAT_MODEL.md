@@ -66,6 +66,37 @@ timing-analysis guarantee.
 - **Clipboard and external capture:** a real local UI should expose only an
   authorized projection. Once a user or external process copies, photographs,
   records, or otherwise receives a value, Ventio cannot recall it.
+
+## Local copy and output route inventory
+
+Source review found no ordinary standalone local business-record export-to-
+clipboard route. The workspace CSV action in
+`packages/ventio_native_client/lib/src/platform/workspaces/parts/workspace_views.part.dart`
+calls the Workspace `request('exports/page', ...)` boundary;
+`WorkspacePage` documents that business records and reports always come from
+an authorized Host request. It is Host-backed output, not local standalone
+evidence.
+
+The standalone diagnostics page has an explicit `Clipboard.setData` route that
+copies local and optional Host diagnostics JSON. Its local events come from
+`LocalDiagnosticsStore.recent()` and are intended to contain safe allowlisted
+fields. The new S045 source case exercises a real member field denial through
+`LocalApplicationService._observe`, then invokes this copy action and asserts
+that the original field sentinel is absent from the copied snapshot. It is
+**NOT_RUN**. `extension_details_page.dart` copies declarative local package or
+customization JSON, not business records. `device_management_page.dart` copies
+pairing codes or rotated device credentials, which are separate operational
+secrets and not record fields. Host setup, Host settings, and Host workspace
+copy routes are Host-oriented, not local business-record exports.
+
+Local record detail values use `SelectableText` after `LocalApplicationService`
+retrieves the store-projected record. Local plain-text attachment previews also
+use `SelectableText`, but `LocalRecordAttachmentService.open` requires the
+local owner authority, so they are not an authenticated-member copy route.
+The first-run/recovery UI exposes owner recovery material through a purpose-
+specific one-time `SelectableText`; it is not a record field export.
+Selectable text can still be copied by its normal platform context menu, so
+protection depends on the value being authorized before it reaches the widget.
 - **Named system secrets:** platform secure storage is used only for the named
   settings secrets routed through that service. It is not a field-encryption
   service and does not protect values already disclosed to the process.
