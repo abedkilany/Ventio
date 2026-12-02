@@ -1195,3 +1195,10 @@ The implementation worker reports and the coordinator read-only inspected the fi
 ## S050 source-test authoring started — 2026-12-02T15:37:38+02:00
 
 The S050 test author fetched L-023 plus API/path/interaction clarifications from report checkpoint `1237030` and began on isolated branch/worktree `worker/vads-wave-01-s050-test-source` / `/workspace/vads-wave-01-s050-test-source`, based on d070747/tree f79d6db. The exact owned files are the new runtime grid widget test and preference service test. S050 is now in source-test authoring; there is no product implementation yet. All planned assertions remain NOT_RUN.
+
+
+## S047 test-source delivery integrated — 2026-12-02T15:40:09+02:00
+
+The two S047 test files from `017e5732015e29787336b5c685b6d457663c0c56` were source-reviewed and integrated at candidate `1491da1d95a1e4530615b20610c76b19db63d09f` / tree `1992f6bcc4b596b6b0c7f4dca9c3629cf5ab34fe`. Six store-level tests plus one owner-only details/history widget definition cover required mutations, no-op, same-time ordering, rollback/stale edits, live S042/S043 policy and revocation, retention, backup/S020 marker, and UI. All seven are NOT_RUN. Production APIs are still in progress; no stage acceptance.
+
+Three developers are active: S047 production implementation (`/root/s044_report_implementation`), S047 race-condition test and trace refresh (`/root/s044_report_tests`), and S050 test source (`/root/s045_security_integration`). Assignments remain disjoint. No verification ran.
