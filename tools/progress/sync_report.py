@@ -55,12 +55,19 @@ def stage_rows(queue, wave, wave_ids):
             status_match = re.match(r"^(NOT_STARTED|NOT-STARTED|IMPLEMENTING|AUDITING|BLOCKED|FAILED|TESTING)\b", raw)
             require(status_match is not None, "Unrecognized stage status " + sid)
             status = status_match[1].replace("_", "-")
-        msha = re.fullmatch(r"([0-9a-f]{40})\s*/\s*([0-9a-f]{40})", cells[3].replace(chr(96), ""))
+        msha = re.fullmatch(r"([0-9a-f]{40})\s*/\s*([0-9a-f]{12,40})", cells[3].replace(chr(96), ""))
         require(msha is not None, "Invalid stage candidate " + sid)
+        tree = msha[2]
+        if len(tree) != 40:
+            # Resolve a truncated tree only against the exact published commit; never guess.
+            subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", msha[1]], cwd=ROOT, check=True)
+            actual = subprocess.check_output(["git", "rev-parse", msha[1] + "^{tree}"], cwd=ROOT, text=True).strip()
+            require(SHA.fullmatch(actual) and actual.startswith(tree), "Stage candidate tree mismatch " + sid)
+            tree = actual
         stamp(cells[7])
         criteria = re.search(r"\]\(/(docs/verification/STAGE" + sid + r"_[A-Z0-9_]+\.md)\)", cells[4])
         rows[sid] = dict(status=status, delivered=delivered, candidate=msha[1],
-                         tree=msha[2], criteria=criteria[1] if criteria else None,
+                         tree=tree, criteria=criteria[1] if criteria else None,
                          detail=cells[6], updated_at=cells[7], raw=raw)
     require(set(rows) == set(wave_ids), "Incomplete authoritative stage ledger")
     return rows
