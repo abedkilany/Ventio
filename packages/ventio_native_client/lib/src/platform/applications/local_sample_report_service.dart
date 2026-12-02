@@ -99,7 +99,7 @@ class LocalSampleReportService {
     // report input field fail closed under current field policy, even when the
     // current scope contains no visible records.
     for (final field in projectedFieldNames) {
-      await _store.listRecords(
+      await _listRecords(
         moduleId: moduleId,
         docTypeName: report.docType,
         scope: scope,
@@ -108,7 +108,7 @@ class LocalSampleReportService {
         readableFields: {field},
       );
     }
-    final records = await _store.listRecords(
+    final records = await _listRecords(
       moduleId: moduleId,
       docTypeName: report.docType,
       scope: scope,
@@ -196,6 +196,36 @@ class LocalSampleReportService {
       value is! String &&
       value is! num &&
       value is! bool;
+
+  Future<List<LocalExtensionRecord>> _listRecords({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String? sortField,
+    required int limit,
+    required Set<String> readableFields,
+  }) async {
+    try {
+      return await _store.listRecords(
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        scope: scope,
+        sortField: sortField,
+        limit: limit,
+        readableFields: readableFields,
+      );
+    } on ArgumentError catch (error) {
+      // The trusted query boundary can reject a scope whose raw candidate
+      // count exceeds its scan bound. A report cannot summarize that partial
+      // input, so normalize this bounded-query failure to the same generic
+      // unavailable result used when the report result cap is reached.
+      if (error.message !=
+          'The query exceeds the supported processing limit.') {
+        rethrow;
+      }
+      throw _denied();
+    }
+  }
 
   static ExtensionStoreException _denied() =>
       const ExtensionStoreException(
