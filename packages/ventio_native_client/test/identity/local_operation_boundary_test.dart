@@ -67,6 +67,7 @@ void main() {
   late LocalApplicationLifecycleRepository lifecycle;
   late LocalRecordRepository records;
   late LocalRecordDeletionRepository recordDeletion;
+  late ExtensionBundle operationBundle;
   late LocalRelationshipRepository relationships;
   late LocalRoleSummary operatorRole;
   late LocalRoleSummary denyRole;
@@ -140,6 +141,7 @@ void main() {
       scope: _scope,
       values: const {'name': 'Original'},
     );
+    operationBundle = await setup.exportBundle(_moduleId);
     final member = await setup.createLocalUser(
       username: 'operation-member',
       displayName: 'Operation Member',
@@ -422,6 +424,183 @@ void main() {
     await lifecycle.activate(_moduleId);
     expect(await extensionState(), ExtensionState.active.databaseValue);
   });
+
+  test(
+    'package edit, install, update, and uninstall enforce manage grants',
+    () async {
+      final beforeEdit = await database.query(
+        localExtensionsTableName,
+        columns: const ['display_name', 'description', 'version'],
+        where: 'module_id = ?',
+        whereArgs: [_moduleId],
+        limit: 1,
+      );
+      await expectLater(
+        catalog.updateExtensionDetails(
+          moduleId: _moduleId,
+          displayName: 'Denied edit',
+          description: 'Must remain unchanged.',
+          version: '0.1.0',
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        )),
+      );
+      final afterDeniedEdit = await database.query(
+        localExtensionsTableName,
+        columns: const ['display_name', 'description', 'version'],
+        where: 'module_id = ?',
+        whereArgs: [_moduleId],
+        limit: 1,
+      );
+      expect(afterDeniedEdit.single, beforeEdit.single);
+
+      await allow('platform.extensions.manage');
+      await deny('platform.extensions.manage');
+      await expectLater(
+        catalog.updateExtensionDetails(
+          moduleId: _moduleId,
+          displayName: 'Denied role override',
+          description: 'An explicit DENY overrides another role grant.',
+          version: '0.1.0',
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        )),
+      );
+      final afterDeniedOverride = await database.query(
+        localExtensionsTableName,
+        columns: const ['display_name', 'description', 'version'],
+        where: 'module_id = ?',
+        whereArgs: [_moduleId],
+        limit: 1,
+      );
+      expect(afterDeniedOverride.single, beforeEdit.single);
+      await remove(denyRole.roleId, 'platform.extensions.manage');
+
+      await allow('platform.extensions.manage');
+      await lifecycle.disable(_moduleId);
+      await lifecycle.uninstall(_moduleId);
+      final uninstalled = await database.query(
+        localExtensionsTableName,
+        columns: const ['state', 'installation_state', 'version'],
+        where: 'module_id = ?',
+        whereArgs: [_moduleId],
+        limit: 1,
+      );
+      expect(uninstalled.single['installation_state'], 'UNINSTALLED');
+      await remove(operatorRole.roleId, 'platform.extensions.manage');
+
+      await expectLater(
+        lifecycle.installBundle(operationBundle),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        )),
+      );
+      final afterDeniedInstall = await database.query(
+        localExtensionsTableName,
+        columns: const ['state', 'installation_state', 'version'],
+        where: 'module_id = ?',
+        whereArgs: [_moduleId],
+        limit: 1,
+      );
+      expect(afterDeniedInstall.single, uninstalled.single);
+
+      await allow('platform.extensions.manage');
+      await lifecycle.installBundle(operationBundle);
+      final reinstalled = await database.query(
+        localExtensionsTableName,
+        columns: const ['state', 'installation_state', 'version'],
+        where: 'module_id = ?',
+        whereArgs: [_moduleId],
+        limit: 1,
+      );
+      expect(reinstalled.single['installation_state'], 'INSTALLED');
+
+      final updatedManifest = Map<String, dynamic>.from(
+        operationBundle.manifestJson,
+      )..addAll({
+        'version': '0.2.0',
+        'displayName': 'Updated Operation Fixture',
+        'description': 'Installed through the member lifecycle boundary.',
+      });
+      final updatedBundle = ExtensionBundle.fromJson({
+        ...operationBundle.toJson(),
+        'manifest': updatedManifest,
+      });
+      await lifecycle.installBundle(updatedBundle);
+      final updated = await database.query(
+        localExtensionsTableName,
+        columns: const ['display_name', 'description', 'version'],
+        where: 'module_id = ?',
+        whereArgs: [_moduleId],
+        limit: 1,
+      );
+      expect(updated.single['display_name'], 'Updated Operation Fixture');
+      expect(updated.single['version'], '0.2.0');
+
+      await lifecycle.disable(_moduleId);
+      await remove(operatorRole.roleId, 'platform.extensions.manage');
+      await expectLater(
+        lifecycle.uninstall(_moduleId),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        )),
+      );
+      final afterDeniedUninstall = await database.query(
+        localExtensionsTableName,
+        columns: const ['state', 'installation_state', 'version'],
+        where: 'module_id = ?',
+        whereArgs: [_moduleId],
+        limit: 1,
+      );
+      expect(
+        afterDeniedUninstall.single['state'],
+        ExtensionState.disabled.databaseValue,
+      );
+      expect(afterDeniedUninstall.single['installation_state'], 'INSTALLED');
+      expect(afterDeniedUninstall.single['version'], '0.2.0');
+
+      await allow('platform.extensions.manage');
+      await lifecycle.uninstall(_moduleId);
+      final afterUninstall = await database.query(
+        localExtensionsTableName,
+        columns: const ['state', 'installation_state', 'version'],
+        where: 'module_id = ?',
+        whereArgs: [_moduleId],
+        limit: 1,
+      );
+      expect(
+        afterUninstall.single['state'],
+        ExtensionState.disabled.databaseValue,
+      );
+      expect(afterUninstall.single['installation_state'], 'UNINSTALLED');
+      expect(afterUninstall.single['version'], '0.2.0');
+
+      await catalog.updateExtensionDetails(
+        moduleId: _moduleId,
+        displayName: 'Edited through catalog',
+        description: 'Explicit member manage grant permits catalog edits.',
+        version: '0.2.0',
+      );
+      final afterGrantedEdit = await database.query(
+        localExtensionsTableName,
+        columns: const ['display_name', 'description', 'version'],
+        where: 'module_id = ?',
+        whereArgs: [_moduleId],
+        limit: 1,
+      );
+        expect(afterGrantedEdit.single['display_name'], 'Edited through catalog');
+        expect(afterGrantedEdit.single['version'], '0.2.0');    },
+  );
 
   test('records delete direct store call denies anonymous actor without mutation', () async {
     final securedStore = await LocalExtensionStore.open(
