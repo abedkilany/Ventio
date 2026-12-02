@@ -1,6 +1,7 @@
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
+import '../records/local_record_condition.dart';
 import '../records/local_record_models.dart';
 import '../records/local_relationship_models.dart';
 
@@ -170,6 +171,7 @@ abstract interface class LocalRecordOperationsPort {
     int offset = 0,
     int limit = 200,
     Set<String>? readableFields,
+    LocalRecordCondition? condition,
   });
 }
 

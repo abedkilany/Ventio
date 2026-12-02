@@ -3,9 +3,10 @@ import 'dart:convert';
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
-import '../identity/local_identity_repository.dart';
 import '../audit/local_audit_event_repository.dart';
+import '../identity/local_identity_repository.dart';
 import '../local_data/local_store_contracts.dart';
+import 'local_record_condition.dart';
 import 'local_record_models.dart';
 import 'local_record_permissions_repository.dart';
 import 'local_record_revision_history_repository.dart';
@@ -481,6 +482,7 @@ class LocalRecordRepository
     int offset = 0,
     int limit = 200,
     Set<String>? readableFields,
+    LocalRecordCondition? condition,
   }) async {
     _transactions.ensureOpen();
     await _identity.requireLocalPermission('platform.records.read');
@@ -491,7 +493,8 @@ class LocalRecordRepository
     if (offset < 0) {
       throw ArgumentError.value(offset, 'offset', 'Must not be negative');
     }
-    if (search.length > 256 || filterContains.length > 256) {
+    if (search.length > LocalRecordCondition.maxQueryTextCharacters ||
+        filterContains.length > LocalRecordCondition.maxQueryTextCharacters) {
       throw ArgumentError('Record search input exceeds the supported bound.');
     }
     final definition = DocTypeDefinition.fromJson(
@@ -522,11 +525,14 @@ class LocalRecordRepository
         }
       });
     } else {
+      final declaredReadableFields = definition.fields
+          .where((field) => field.readPermission == null)
+          .map((field) => field.name)
+          .toSet();
       accessibleFields.addAll(
-        readableFields ??
-            definition.fields
-                .where((field) => field.readPermission == null)
-                .map((field) => field.name),
+        readableFields == null
+            ? declaredReadableFields
+            : declaredReadableFields.intersection(readableFields),
       );
     }
     for (final queryField in [filterField, sortField].whereType<String>()) {
@@ -561,6 +567,39 @@ class LocalRecordRepository
       }
     }
 
+    // Resolve every condition field before looking at record rows. When S043
+    // is active, field denial wins over operator/type validation so a caller
+    // cannot learn anything about an unreadable field from an invalid branch.
+    final referencedConditionFields =
+        condition?.referencedFields ?? const <String>{};
+    for (final queryField in referencedConditionFields) {
+      final matches = definition.fields.where(
+        (field) => field.name == queryField,
+      );
+      if (matches.length != 1) {
+        throw ArgumentError('The record query condition is invalid.');
+      }
+      final field = matches.single;
+      if (fieldPermissionEnabled) {
+        await _transactions.withDatabaseExecutor(
+          (executor) => _requireQueryFieldReadable(
+            executor,
+            definition,
+            queryField,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+          ),
+        );
+        if (readableFields != null && !readableFields.contains(queryField)) {
+          throw _fieldPermissionDenied();
+        }
+      } else if (field.readPermission != null ||
+          (readableFields != null && !readableFields.contains(queryField))) {
+        throw _fieldPermissionDenied();
+      }
+    }
+    condition?.validateForDocType(definition);
+
     final conditions = <String>[
       'module_id = ? AND doctype_name = ? AND organization_id = ? '
           'AND company_id = ? AND branch_id = ? AND is_deleted = 0',
@@ -582,7 +621,13 @@ class LocalRecordRepository
 
     final records = await _transactions.withDatabaseExecutor((executor) async {
       final candidates = await executor.rawQuery('''SELECT * FROM $localRecordsTableName
-        WHERE ${conditions.join(' AND ')}''', parameters);
+        WHERE ${conditions.join(' AND ')} LIMIT ?''', [
+        ...parameters,
+        LocalRecordCondition.maxRawScopedCandidates + 1,
+      ]);
+      if (candidates.length > LocalRecordCondition.maxRawScopedCandidates) {
+        throw ArgumentError('The query exceeds the supported processing limit.');
+      }
       final visible = <(Map<String, Object?>, LocalExtensionRecord)>[];
       for (final row in candidates) {
         final record = decodeRecordRow(row);
@@ -607,13 +652,15 @@ class LocalRecordRepository
               )
             : _projectLegacyRecord(
                 record,
-                readableFields ?? accessibleFields,
+                accessibleFields,
               );
         if (fieldPermissionEnabled &&
             record.authorityState != 'LOCAL_ONLY' &&
             record.readableFields != null) {
-          for (final queryField in [filterField, sortField]
-              .whereType<String>()) {
+          for (final queryField in {
+            ...[filterField, sortField].whereType<String>(),
+            ...referencedConditionFields,
+          }) {
             if (!record.readableFields!.contains(
               queryField.split('.').first,
             )) {
@@ -626,13 +673,17 @@ class LocalRecordRepository
       bool matches(LocalExtensionRecord record) {
         if (query.isNotEmpty &&
             !_projectedValues(record.values).any(
-              (value) => value.toLowerCase().contains(query),
+              (value) => value.contains(query),
             )) {
           return false;
         }
         if (filterField != null && filterValue.isNotEmpty &&
             !(_valueAtPath(record.values, filterField)?.toString().toLowerCase() ?? '')
                 .contains(filterValue)) {
+          return false;
+        }
+        if (condition != null &&
+            !condition.matches(record.values, definition)) {
           return false;
         }
         return true;
@@ -2559,11 +2610,11 @@ Iterable<String> _projectedValues(Map<String, dynamic> values) sync* {
       for (final child in value) {
         if (child is Map) {
           yield* _projectedValues(Map<String, dynamic>.from(child));
-        } else if (child != null) {
+        } else if (child is String || child is num || child is bool) {
           yield child.toString().toLowerCase();
         }
       }
-    } else if (value != null) {
+    } else if (value is String || value is num || value is bool) {
       yield value.toString().toLowerCase();
     }
   }
