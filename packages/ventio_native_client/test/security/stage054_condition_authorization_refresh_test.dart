@@ -105,6 +105,56 @@ Map<String, dynamic> _docTypeWithCondition({
   return json;
 }
 
+Map<String, dynamic> _docTypeWithCalculatedCondition(String op) {
+  final json = _docType();
+  (json['fields'] as List).addAll([
+    {
+      'name': 'amount',
+      'type': 'decimal',
+      'required': false,
+      'precision': 2,
+      'label': 'Amount',
+      'labelKey': 'extension.com_example_s054_condition_refresh.case.amount',
+    },
+    {
+      'name': 'factor',
+      'type': 'decimal',
+      'required': true,
+      'default': 2.0,
+      'precision': 2,
+      'label': 'Factor',
+      'labelKey': 'extension.com_example_s054_condition_refresh.case.factor',
+    },
+    {
+      'name': 'computedTotal',
+      'type': 'decimal',
+      'required': false,
+      'readOnly': true,
+      'precision': 2,
+      'calculation': {
+        'type': 'multiply',
+        'leftField': 'amount',
+        'rightField': 'factor',
+      },
+      'label': 'Computed total',
+      'labelKey':
+          'extension.com_example_s054_condition_refresh.case.computed_total',
+    },
+  ]);
+  (json['ui'] as Map<String, dynamic>)['formFieldConditions'] = [
+    {
+      'field': 'details',
+      'visibleWhen': {
+        'version': 1,
+        'op': op,
+        'field': 'amount',
+        'value': 12.5,
+      },
+    },
+  ];
+  return json;
+}
+
 void main() {
   setUpAll(sqfliteFfiInit);
 
@@ -659,6 +709,231 @@ void main() {
         );
         expect(await persistedValues(), persistedMalformed);
         await tester.pumpWidget(const SizedBox.shrink());
+      }
+    },
+  );
+
+  test(
+    'S054 numeric eq and ne dependencies fail before calculated create and update values',
+    () async {
+      const malformedNumericSentinel =
+          'S054-CALCULATION-DEPENDENCY-SENTINEL-6E2B';
+      for (final op in ['eq', 'ne']) {
+        final docType = _docTypeWithCalculatedCondition(op);
+        await policyDatabase.update(
+          'local_extension_doctypes',
+          {'metadata_json': canonicalJson(docType)},
+          where: 'module_id = ? AND doctype_name = ?',
+          whereArgs: const [_module, 'Case'],
+        );
+        definition = DocTypeDefinition.fromJson(docType);
+
+        for (final field in ['amount', 'factor', 'computedTotal']) {
+          for (final operation in ['read', 'create', 'update']) {
+            await ownerFieldPolicies.setPolicy(
+              roleId: memberRoleId,
+              moduleId: _module,
+              docTypeName: 'Case',
+              fieldPath: field,
+              operation: operation,
+              effect: 'ALLOW',
+            );
+          }
+        }
+        await ownerFieldPolicies.setPolicy(
+          roleId: memberRoleId,
+          moduleId: _module,
+          docTypeName: 'Case',
+          fieldPath: 'amount',
+          operation: 'read',
+          effect: 'DENY',
+        );
+
+        final createdId = 's054-calculated-malformed-create-$op';
+        await expectLater(
+          service.createRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: createdId,
+            scope: _scope,
+            // `factor` is omitted so its schema default feeds the calculated
+            // total while `amount` is an unreadable malformed condition source.
+            values: {
+              'title': 'Malformed calculation candidate',
+              'amount': malformedNumericSentinel,
+              'details': _conditionValue,
+            },
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'generic S043 denial code',
+                  'LOCAL_FIELD_PERMISSION_DENIED',
+                )
+                .having(
+                  (error) => error.message,
+                  'generic S043 denial message',
+                  'The requested local field operation is unavailable.',
+                )
+                .having(
+                  (error) => error.message,
+                  'generic S043 denial message',
+                  isNot(contains('amount')),
+                )
+                .having(
+                  (error) => error.message,
+                  'generic S043 denial message',
+                  isNot(contains(malformedNumericSentinel)),
+                )
+                .having(
+                  (error) => error.message,
+                  'generic S043 denial message',
+                  isNot(contains('Calculation input is missing')),
+                ),
+          ),
+        );
+        expect(
+          await policyDatabase.query(
+            'local_extension_records',
+            columns: const ['record_id'],
+            where: 'record_id = ? AND module_id = ?',
+            whereArgs: [createdId, _module],
+            limit: 1,
+          ),
+          isEmpty,
+        );
+
+        final unrelatedInvalidId =
+            's054-calculated-unrelated-invalid-$op';
+        await expectLater(
+          service.createRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: unrelatedInvalidId,
+            scope: _scope,
+            values: const {
+              'title': 23,
+              'amount': 12.5,
+              'details': _conditionValue,
+            },
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'ordinary validation error code',
+                  'INVALID_RECORD',
+                )
+                .having(
+                  (error) => error.message,
+                  'ordinary validation message',
+                  'title:INVALID_TEXT',
+                )
+                .having(
+                  (error) => error.message,
+                  'ordinary validation message',
+                  isNot(contains('amount')),
+                )
+                .having(
+                  (error) => error.message,
+                  'ordinary validation message',
+                  isNot(contains(malformedNumericSentinel)),
+                )
+                .having(
+                  (error) => error.message,
+                  'ordinary validation message',
+                  isNot(contains('Calculation input is missing')),
+                ),
+          ),
+        );
+        expect(
+          await policyDatabase.query(
+            'local_extension_records',
+            columns: const ['record_id'],
+            where: 'record_id = ? AND module_id = ?',
+            whereArgs: [unrelatedInvalidId, _module],
+            limit: 1,
+          ),
+          isEmpty,
+        );
+
+        await ownerFieldPolicies.setPolicy(
+          roleId: memberRoleId,
+          moduleId: _module,
+          docTypeName: 'Case',
+          fieldPath: 'amount',
+          operation: 'read',
+          effect: 'ALLOW',
+        );
+        final malformedPersisted = await persistedValues()
+          ..['amount'] = malformedNumericSentinel
+          ..['factor'] = 2.0
+          ..['computedTotal'] = 25.0;
+        await policyDatabase.update(
+          'local_extension_records',
+          {'data_json': canonicalJson(malformedPersisted)},
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+        );
+        final storedMalformedNumeric = await persistedValues();
+        final beforeUpdateState = (await policyDatabase.query(
+          'local_extension_records',
+          columns: const ['revision', 'updated_at_utc'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+          limit: 1,
+        )).single;
+
+        await expectLater(
+          service.updateRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: 's054-condition-case-1',
+            scope: _scope,
+            expectedRevision: 1,
+            values: const {'title': 'Uncommitted title'},
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (error) => error.code,
+                  'generic condition failure code',
+                  'LOCAL_CONDITION_UNAVAILABLE',
+                )
+                .having(
+                  (error) => error.message,
+                  'generic condition failure message',
+                  'A conditional field could not be evaluated.',
+                )
+                .having(
+                  (error) => error.message,
+                  'generic condition failure message',
+                  isNot(contains('amount')),
+                )
+                .having(
+                  (error) => error.message,
+                  'generic condition failure message',
+                  isNot(contains(malformedNumericSentinel)),
+                )
+                .having(
+                  (error) => error.message,
+                  'generic condition failure message',
+                  isNot(contains('Calculation input is missing')),
+                ),
+          ),
+        );
+        expect(await persistedValues(), storedMalformedNumeric);
+        expect(
+          (await policyDatabase.query(
+            'local_extension_records',
+            columns: const ['revision', 'updated_at_utc'],
+            where: 'record_id = ? AND module_id = ?',
+            whereArgs: const ['s054-condition-case-1', _module],
+            limit: 1,
+          )).single,
+          beforeUpdateState,
+        );
       }
     },
   );
