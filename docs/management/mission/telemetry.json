@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-02T04:03:05+02:00",
+  "updated_at": "2026-12-02T04:04:25+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "8ee6121974e18966763bc0c69fc63284681bfc78",
@@ -1115,16 +1115,16 @@
     }
   },
   "dashboard_publication": {
-    "main_commit": "cd59c180b9983836ff88ec109fdfe946e38b7cec",
-    "based_on": "a689a863b3bcabc3fd3b77bbbd95216121c26332",
+    "main_commit": "d5629fd008fcea317debd79aa3e59ddc753fa2ec",
+    "based_on": "cd59c180b9983836ff88ec109fdfe946e38b7cec",
     "changed_paths": [
       "tools/progress/progress-data.json"
     ],
     "generator_exit": null,
     "generator_scope": "not run; Owner-approved live dashboard JSON-only publication override",
     "push": "normal non-force fast-forward; fresh-fetch confirmed exact remote SHA and path",
-    "pages_build_id": "1423070518",
+    "pages_build_id": "1423076369",
     "pages_status": "building",
-    "pages_updated_at": "2026-12-02T02:01:37Z"
+    "pages_updated_at": "2026-12-02T02:04:14Z"
   }
 }
