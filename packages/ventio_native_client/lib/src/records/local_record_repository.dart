@@ -905,6 +905,17 @@ class LocalRecordRepository
           prefix: '',
         );
       }
+      // Conditional source readability and type safety must be established
+      // before defaults or calculations can consume those values. Creates do
+      // not yet have a persisted row for S042 authorization; their row-policy
+      // check still runs against the completed candidate below.
+      await _preflightConditionalDependencySources(
+        transaction,
+        definition,
+        values,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+      );
       final creationTime = _clock();
       var storedValues = definition.applyDefaults(values, now: creationTime);
       if (_enforceLocalIdentity) {
@@ -1228,7 +1239,6 @@ class LocalRecordRepository
           );
         }
       }
-      _schema.validatePayload(definition, values, partial: true);
       final mergedValues = fieldPermissions == null
           ? (Map<String, dynamic>.of(current.values)..addAll(values))
           : await _mergeFieldPolicyPatch(
@@ -1240,6 +1250,17 @@ class LocalRecordRepository
               docTypeName: docTypeName,
               prefix: '',
             );
+      // The current row has passed S042 above. Now check the complete
+      // prospective condition sources under S043 before payload validation
+      // or calculation can evaluate malformed persisted/updated inputs.
+      await _preflightConditionalDependencySources(
+        transaction,
+        definition,
+        mergedValues,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+      );
+      _schema.validatePayload(definition, values, partial: true);
       final completeCandidate = definition.calculateValues(
         mergedValues,
         applyDefaults: false,
@@ -2000,6 +2021,28 @@ class LocalRecordRepository
           'A required field is missing.',
         );
       }
+    }
+  }
+
+  Future<void> _preflightConditionalDependencySources(
+    DatabaseExecutor executor,
+    DocTypeDefinition definition,
+    Map<String, dynamic> values, {
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    if (definition.formFieldConditions.isEmpty) return;
+    await _requireReadableConditionDependencies(
+      executor,
+      definition,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+    );
+    if (_hasMalformedConditionalDependency(definition, values)) {
+      throw const ExtensionStoreException(
+        'LOCAL_CONDITION_UNAVAILABLE',
+        'A conditional field could not be evaluated.',
+      );
     }
   }
 
