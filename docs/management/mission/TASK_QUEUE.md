@@ -278,3 +278,14 @@ D-006/D-007 publication `d60e6b37481840b4d0efd7cd80aef4830c12b71c` is verified o
 ## S041 follow-up delivery review — 2026-12-02T02:03:35+02:00
 
 Received worker commit `2cd5d07ff2db28f7c25b442e21dffb0aa76b4f7d` / tree `7d1d897d6bc80ae9c8bb2cfede6413bdf61184c6`, exact four-path L-012 scope. Source/test/trace review finds representative actual service-boundary assertions including delete denial and no-side-effect behavior; no verification. The previous Store private `_ensureNoReferencingRecords` method appears stale after delegation. Follow-up is limited to confirming its callsites and deleting this method if unused inside the authorized Store path. `_decodeConstraintRecord` in the shared constraints part remains live and out of scope. S041 not integrated; delivery credit withheld pending cleanup/final review. One active developer `/root/s051_form_builder_map`; S042/S043 still share this permission boundary; no runtime blocker.
+
+## Current candidate and adaptive assignments — 2026-12-02T02:08:48+02:00
+
+Integrated S041 source and L-012 follow-up on `worker/vads-wave-01`, candidate `f7fa2618fd39d017213c112ffbb85cc61b69cf5f` / tree `61eef21ea6ab05d36a8d6d595866f248862b6ac0`. Manual source/test/trace review confirms direct member operation tests and denied-write no-side-effect assertions. No checks. S041 stage delivery credit remains withheld because the trace leaves portions of the roadmap minimum role/lifecycle matrix and regression assertions unresolved; the dedicated test source and trace are reopened for focused authoring.
+
+Active assignments at this checkpoint (actual concurrency 3, each with disjoint path ownership):
+- W01-S041-LIFECYCLE-TEST-SOURCE, `/root/s041_lifecycle_test_source`, assigned `2026-12-02T02:06:37+02:00`, base f7fa261 / tree 61eef21; only `test/identity/local_operation_boundary_test.dart` and `docs/verification/STAGE041_OPERATION_PERMISSIONS_ACCEPTANCE.md`.
+- W01-S042-MAP-REVIEW, `/root/s042_map_current_review`, assigned `2026-12-02T02:08:48+02:00`, same base/tree; read-only review of existing S042 map commit c67b7fce033cb549a740dd3a2775b45c999fbb24; no files owned.
+- W01-S043-MAP-REVIEW, `/root/s043_map_current_review`, assigned `2026-12-02T02:08:48+02:00`, same base/tree; read-only review of existing S043 map commit 1668e62a649026987fa7df0645c4c16ded176c26; no files owned.
+
+S042/S043 maps were already delivered on older candidate baselines by `/root/s042_record_permissions_map` (c67b7fce033cb549a740dd3a2775b45c999fbb24) and `/root/s043_field_permissions_map` (1668e62a649026987fa7df0645c4c16ded176c26); these are preserved, not repeated or credited as stages. Current review assignments determine whether their requirements/tests remain accurate on f7fa261 before integration. All requested model/effort selections were gpt-6-luna/High; effective metadata UNVERIFIED. No verification ran. Wave-wide case results unknown/null; workflows remain separately reported.
