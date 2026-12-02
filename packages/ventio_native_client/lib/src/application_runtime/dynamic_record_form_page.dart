@@ -72,7 +72,8 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
   LocalApplicationService get _applications =>
       widget.applicationService ?? LocalApplicationService(widget.store);
 
-  final _formKey = GlobalKey<FormState>();
+  GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  int _projectionGeneration = 0;
   String? _newRecordId;
   final Map<String, TextEditingController> _controllers = {};
   // A missing protected value is unknown, never an empty value. Replacement
@@ -154,6 +155,19 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
   @override
   void initState() {
     super.initState();
+    _initializeProjectionState();
+    _loadNumberPreview();
+    _loadReferences();
+  }
+
+  @override
+  void didUpdateWidget(covariant DynamicRecordFormPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_sameAuthorizedProjectionInputs(oldWidget, widget)) return;
+    _resetProjectionState();
+  }
+
+  void _initializeProjectionState() {
     _newRecordId = widget.initialRecordId;
     if (widget.record == null && widget.definition.namingSeries != null) {
       _newRecordId ??= createCommandId();
@@ -217,11 +231,139 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       jsonDecode(canonicalJson(_values(changedOnly: false))),
       'initial controls',
     );
-    _loadNumberPreview();
-    _loadReferences();
   }
 
+  void _resetProjectionState() {
+    _projectionGeneration++;
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
+    _controllers.clear();
+    _booleans.clear();
+    _selections.clear();
+    _references.clear();
+    _childRows.clear();
+    _childRowKeys.clear();
+    _replaceProtected.clear();
+    _initialControlValues = {};
+    _loadingReferences = false;
+    _saving = false;
+    _formKey = GlobalKey<FormState>();
+    _initializeProjectionState();
+
+    final generation = _projectionGeneration;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || generation != _projectionGeneration) return;
+      _loadNumberPreview();
+      _loadReferences();
+    });
+  }
+
+  bool _sameAuthorizedProjectionInputs(
+    DynamicRecordFormPage previous,
+    DynamicRecordFormPage next,
+  ) {
+    if (previous.moduleId != next.moduleId ||
+        previous.previewOnly != next.previewOnly ||
+        previous.initialRecordId != next.initialRecordId ||
+        previous.scope.organizationId != next.scope.organizationId ||
+        previous.scope.companyId != next.scope.companyId ||
+        previous.scope.branchId != next.scope.branchId ||
+        !identical(previous.store, next.store) ||
+        !identical(previous.applicationService, next.applicationService) ||
+        !identical(previous.referenceLoader, next.referenceLoader) ||
+        !identical(previous.hostProfile, next.hostProfile) ||
+        canonicalJson(_definitionProjectionData(previous.definition)) !=
+            canonicalJson(_definitionProjectionData(next.definition)) ||
+        canonicalJson(previous.initialValues) !=
+            canonicalJson(next.initialValues) ||
+        _fieldSetKey(previous.initialChangedFields) !=
+            _fieldSetKey(next.initialChangedFields) ||
+        _fieldSetKey(previous.readableFields) !=
+            _fieldSetKey(next.readableFields) ||
+        _fieldSetKey(previous.writableFields) !=
+            _fieldSetKey(next.writableFields) ||
+        _fieldSetKey(previous.creatableFields) !=
+            _fieldSetKey(next.creatableFields)) {
+      return false;
+    }
+
+    final oldRecord = previous.record;
+    final newRecord = next.record;
+    if (oldRecord == null || newRecord == null) {
+      return oldRecord == null && newRecord == null;
+    }
+    return oldRecord.recordId == newRecord.recordId &&
+        oldRecord.moduleId == newRecord.moduleId &&
+        oldRecord.docTypeName == newRecord.docTypeName &&
+        oldRecord.scope.organizationId == newRecord.scope.organizationId &&
+        oldRecord.scope.companyId == newRecord.scope.companyId &&
+        oldRecord.scope.branchId == newRecord.scope.branchId &&
+        oldRecord.schemaVersion == newRecord.schemaVersion &&
+        oldRecord.revision == newRecord.revision &&
+        oldRecord.updatedAtUtc == newRecord.updatedAtUtc &&
+        oldRecord.hostRevision == newRecord.hostRevision &&
+        oldRecord.pendingCommandId == newRecord.pendingCommandId &&
+        oldRecord.authorityState == newRecord.authorityState &&
+        oldRecord.documentStatus == newRecord.documentStatus &&
+        oldRecord.isDeleted == newRecord.isDeleted &&
+        oldRecord.conflictRevision == newRecord.conflictRevision &&
+        canonicalJson(oldRecord.values) == canonicalJson(newRecord.values) &&
+        canonicalJson(oldRecord.conflictValues) ==
+            canonicalJson(newRecord.conflictValues) &&
+        _fieldSetKey(oldRecord.readableFields) ==
+            _fieldSetKey(newRecord.readableFields) &&
+        _fieldSetKey(oldRecord.writableFields) ==
+            _fieldSetKey(newRecord.writableFields) &&
+        _fieldSetKey(oldRecord.creatableFields) ==
+            _fieldSetKey(newRecord.creatableFields);
+  }
+
+  String? _fieldSetKey(Iterable<String>? fields) {
+    if (fields == null) return null;
+    final sorted = fields.toList()..sort();
+    return canonicalJson(sorted);
+  }
+
+  Map<String, dynamic> _definitionProjectionData(DocTypeDefinition definition) => {
+    'name': definition.name,
+    'moduleId': definition.moduleId,
+    'schemaVersion': definition.schemaVersion,
+    'operations': definition.operations,
+    'formFields': definition.formFields,
+    'hierarchyParentField': definition.hierarchy?.parentField,
+    'fields': [
+      for (final field in definition.fields)
+        {
+          'name': field.name,
+          'type': field.type,
+          'readOnly': field.readOnly,
+          'required': field.required,
+          'readPermission': field.readPermission,
+          'writePermission': field.writePermission,
+          'referenceTo': field.referenceTo,
+          'enumValues': field.enumValues,
+          'calculation': field.calculation?.toJson(),
+          'childFields': field.childDocType == null
+              ? null
+              : [
+                  for (final child in field.childDocType!.fields)
+                    {
+                      'name': child.name,
+                      'type': child.type,
+                      'readOnly': child.readOnly,
+                      'readPermission': child.readPermission,
+                      'writePermission': child.writePermission,
+                      'referenceTo': child.referenceTo,
+                      'calculation': child.calculation?.toJson(),
+                    },
+                ],
+        },
+    ],
+  };
+
   Future<void> _loadNumberPreview() async {
+    final generation = _projectionGeneration;
     final series = widget.definition.namingSeries;
     if (widget.previewOnly ||
         widget.record != null ||
@@ -235,7 +377,11 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
         docTypeName: widget.definition.name,
         scope: widget.scope,
       );
-      if (!mounted || preview == null) return;
+      if (!mounted ||
+          generation != _projectionGeneration ||
+          preview == null) {
+        return;
+      }
       _controllers[series.field]?.text = preview;
       _initialControlValues[series.field] = preview;
       setState(() {});
@@ -254,6 +400,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
   }
 
   Future<void> _loadReferences() async {
+    final generation = _projectionGeneration;
     final references = <({String key, String docType})>[];
     for (final field in _formFields) {
       if (field.type == 'reference') {
@@ -277,34 +424,44 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
       for (final reference in references) {
         if (widget.previewOnly) {
           final loader = widget.referenceLoader;
-          _references[reference.key] = loader == null
+          final records = loader == null
               ? const <LocalExtensionRecord>[]
               : await loader(reference.docType);
+          if (!mounted || generation != _projectionGeneration) return;
+          _references[reference.key] = records;
         } else if (widget.referenceLoader != null) {
-          _references[reference.key] = await widget.referenceLoader!(
+          final records = await widget.referenceLoader!(
             reference.docType,
           );
+          if (!mounted || generation != _projectionGeneration) return;
+          _references[reference.key] = records;
         } else if (widget.definition.hierarchy?.parentField == reference.key) {
-          _references[reference.key] = await _applications
+          final records = await _applications
               .listHierarchyParentCandidates(
                 moduleId: widget.moduleId,
                 docTypeName: widget.definition.name,
                 scope: widget.scope,
                 currentRecordId: widget.record?.recordId ?? _newRecordId,
               );
+          if (!mounted || generation != _projectionGeneration) return;
+          _references[reference.key] = records;
         } else {
-          _references[reference.key] = await _applications.listRecords(
+          final records = await _applications.listRecords(
             moduleId: widget.moduleId,
             docTypeName: reference.docType,
             scope: widget.scope,
             limit: 500,
           );
+          if (!mounted || generation != _projectionGeneration) return;
+          _references[reference.key] = records;
         }
       }
     } catch (_) {
       // A reference list can be empty in a preview; saving still validates it.
     } finally {
-      if (mounted) setState(() => _loadingReferences = false);
+      if (mounted && generation == _projectionGeneration) {
+        setState(() => _loadingReferences = false);
+      }
     }
   }
 
@@ -380,6 +537,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
 
   Future<void> _save() async {
     if (widget.previewOnly) return;
+    final generation = _projectionGeneration;
     final operation = widget.record == null ? 'create' : 'update';
     if (!widget.definition.operations.contains(operation)) {
       _message('native.ui.form_operation_not_declared');
@@ -418,6 +576,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           widget.record?.recordId ?? _newRecordId ?? createCommandId(),
           values,
         );
+        if (!mounted || generation != _projectionGeneration) return;
         if (mounted) Navigator.pop(context, true);
         return;
       }
@@ -447,6 +606,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           creatableFields: _effectiveCreatableFields,
         );
       }
+      if (!mounted || generation != _projectionGeneration) return;
       try {
         await queueDynamicRecordCommand(
           queue: widget.queue,
@@ -458,13 +618,18 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage> {
           values: values,
         );
       } catch (_) {
+        if (generation != _projectionGeneration) return;
         _message('native.ui.saved_record_needs_queue_recovery');
       }
+      if (!mounted || generation != _projectionGeneration) return;
       if (mounted) Navigator.pop(context, true);
     } catch (_) {
+      if (!mounted || generation != _projectionGeneration) return;
       _message('native.ui.form_save_failed');
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted && generation == _projectionGeneration) {
+        setState(() => _saving = false);
+      }
     }
   }
 
