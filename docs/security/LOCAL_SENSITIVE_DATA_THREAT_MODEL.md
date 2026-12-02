@@ -91,23 +91,22 @@ copy routes are Host-oriented, not local business-record exports.
 
 `DynamicRecordDetailsPage` uses `SelectableText` and
 `DynamicRecordFormPage` uses editable controllers for local record values.
-Both consume store-projected records, but the details page initializes its
-state from the constructor's `widget.record` and starts the current-session
-service reload asynchronously. It can render that initial object before the
-reload completes. A changed projected-record widget input does synchronously
-clear the old detail projection before reloading; a newly constructed page
-initialized with a stale owner record is not covered by that fix and remains
-an open A06 source gap.
+The details page clears values from its constructor's `widget.record`, displays
+a loading state, and waits for a current-session service projection or denial
+before rendering record fields. A changed projected-record widget input also
+clears the old detail projection before reloading. Fix `d30a2ca` closes the
+reviewed initial stale-owner-snapshot rendering path in source; the fresh-page
+and projection-change assertions remain NOT_RUN. This does not add a passive
+permission-change event stream or prove that all application caches clear
+immediately during an idle foreground session.
 
-The S045 `stage045_sensitive_display_test.dart` source intends to exercise both
-surfaces: owner sees the exact sensitive value, while the member projection
-omits the denied field; the form case checks owner controller contents after
-the member projection replaces them. The details case currently grants the
-member `platform.records.read/update` but not the existing
-`platform.extensions.read` key, while the page reload calls `listDocTypes`,
-which requires `platform.extensions.read`. The test later expects the member's
-visible title to render, so this fixture's positive page assertion conflicts
-with that current gate and must be corrected before it is used as evidence.
+The S045 `stage045_sensitive_display_test.dart` source exercises both surfaces:
+owner sees the exact sensitive value, while the member projection omits the
+denied field; the form case checks owner controller contents after the member
+projection replaces them. Fix `d30a2ca` adds the existing
+`platform.extensions.read` grant required by the page's `listDocTypes` reload
+and adds a fresh member page whose input is a stale owner snapshot, asserting
+that sensitive text stays absent before the current member projection loads.
 These assertions remain **NOT_RUN**. They demonstrate intended policy-driven
 omission, not a separate sensitivity-triggered visual mask, and the test does
 not interact with the OS clipboard for business-record text.
@@ -144,17 +143,16 @@ works correctly.
 
 The S045 sources are written and **NOT_RUN**: the service/diagnostics test
 covers authorized exact access, member field projection, generic denial, and
-persistence/reopen/export (A02/A04); the display test intends to cover owner
-detail values and member omission in the detail/form widgets (A01), subject to
-the missing `platform.extensions.read` fixture grant described above; the
-diagnostics clipboard test covers diagnostics JSON rather than record-text
-copy (A03/A04); the revocation test covers controller/detail clearing at the
-next denied save boundary (A06); and the backup/restore test checks an
-independent external in-memory sentinel and owner reconfiguration but does not
-integrate with the actual settings secure-storage plugin or simulate Windows
-DPAPI (A07). Test composition authenticates through a named internal extension
-hidden from the public package barrel; ordinary workspace navigation remains
-owner-only.
+persistence/reopen/export (A02/A04); the display test covers owner detail
+values, member omission, projection replacement and stale initial input
+clearing (A01); the diagnostics clipboard test covers diagnostics JSON rather
+than record-text copy (A03/A04); the revocation test covers controller/detail
+clearing at the next denied save boundary (A06); and the backup/restore test
+checks an independent external in-memory sentinel and owner reconfiguration
+but does not integrate with the actual settings secure-storage plugin or
+simulate Windows DPAPI (A07). Test composition authenticates through a named
+internal extension hidden from the public package barrel; ordinary workspace
+navigation remains owner-only.
 
 No ordinary standalone local business-record export-to-clipboard route was
 identified. S044 does provide local report execution and report UI; all eight
