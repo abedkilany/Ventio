@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T00:36:58+02:00",
+  "updated_at": "2026-12-03T00:43:27+02:00",
   "candidate": {
     "branch": "worker/vads-wave-01",
     "sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
@@ -10024,7 +10024,7 @@
   ],
   "mission_activity": {
     "mission_id": "VADS-WAVE-01-D017-PARALLEL-SOURCE-REPAIR",
-    "disposition": "ACTIVE",
+    "disposition": "SOURCE_REPAIRS_REVIEWED_AND_INTEGRATED; verification NOT_RUN",
     "roadmap_stage_id": null,
     "base_sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
     "base_tree": "f92f7153fd28e0b7e2f25f15640fbea25dbfe7cc",
@@ -10078,6 +10078,56 @@
         ]
       }
     ],
-    "verification": "NOT_RUN; no tests, analyzers, builds, verification format checks or Actions by Coordinator or workers"
+    "verification": "NOT_RUN; no tests, analyzers, builds, verification format checks or Actions by Coordinator or workers",
+    "candidate_sha": "ef4bd4f39f2146e6b2a18927100541e52ba27cfc",
+    "candidate_tree": "e0257f49a05feeda9ba0142a393e4a1d78485d86",
+    "published_branch": "coordinator/vads-wave-01-repair",
+    "reviewed_at": "2026-12-03T00:43:27+02:00",
+    "coordinator_integration_at": "2026-12-03T00:43:27+02:00",
+    "changed_path_count": 52,
+    "source_diagnostic_disposition": {
+      "errors": 40,
+      "warnings": 22,
+      "infos": 66,
+      "status": "SOURCE_REPAIRS_DELIVERED; POST_REPAIR_ANALYZER_NOT_RUN"
+    },
+    "worker_deliveries": [
+      {
+        "task_id": "D017-BUILDER-MANAGER",
+        "agent_id": "/root/d017_builder_manager",
+        "source_sha": "21ad9a3471f3ba9e58275d5e44d724d9f435107a",
+        "source_tree": "380f878dc856ad640ce1af03431ee8b2215974bf",
+        "errors_owned": 12,
+        "delivery_at": null,
+        "start_at": null,
+        "status": "REVIEWED_AND_INTEGRATED"
+      },
+      {
+        "task_id": "D017-RUNTIME-IDENTITY",
+        "agent_id": "/root/d017_runtime_identity",
+        "source_sha": "b87e3f3ba357ec879fd74e1e648618ad35f02e26",
+        "source_tree": "88c35bdac7a1629073eba9eaa6e2f6c1764073c1",
+        "errors_owned": 9,
+        "delivery_at": null,
+        "start_at": null,
+        "status": "REVIEWED_AND_INTEGRATED"
+      },
+      {
+        "task_id": "D017-SECURITY",
+        "agent_id": "/root/d017_security",
+        "source_sha": "d52e9850816c829d884a243e174120380ab4d4e8",
+        "source_tree": "0175a5ad37c812de435d0e043468a599ad08340d",
+        "errors_owned": 19,
+        "delivery_at": null,
+        "start_at": null,
+        "status": "REVIEWED_AND_INTEGRATED"
+      }
+    ],
+    "formatting": {
+      "residual_owned_files_formatted": 45,
+      "residual_files_changed": 0,
+      "method": "pinned Dart formatter as editing operation",
+      "warning": "formatter could not resolve optional package:flutter_lints include"
+    }
   }
 }

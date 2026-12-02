@@ -2112,3 +2112,19 @@ Three fresh workers were launched with explicit GPT-6 Luna / High requests and s
 | `/root/d017_security` | D017-SECURITY | `worker/vads-wave-01-d017-security` / `/workspace/Ventio-d017-security` | `test/security/**` | 19 |
 
 Each worker is authorized to repair diagnostics and formatting only within those paths. Worker initialization has been observed from successful launch responses; actual coding start times remain unknown. Coordinator owns review/integration and the remaining coordinator-owned test files outside these allocations. No worktree includes Lead-owned or production paths. The mission has no single roadmap-stage ID; I have recorded this in `mission_activity` and have not assigned an artificial stage. The automatic report projection will be used; its stage-roster projection may retain the prior roster because D-017 is a cross-stage diagnostic task.
+
+## D-017 source delivery reviewed and integrated — 2026-12-03T00:43:27+02:00
+
+All three isolated worker deliveries were source-reviewed for ownership boundaries and repair semantics, then cherry-picked into the Coordinator branch. Each branch used the authorized base `3911dea68fca4bfd711da6b215222daad1f3169e` / tree `f92f7153fd28e0b7e2f25f15640fbea25dbfe7cc`:
+
+| Worker | Delivery commit / tree | Review |
+|---|---|---|
+| `/root/d017_builder_manager` | `21ad9a3471f3ba9e58275d5e44d724d9f435107a` / `380f878dc856ad640ce1af03431ee8b2215974bf` | Reviewed and integrated |
+| `/root/d017_runtime_identity` | `b87e3f3ba357ec879fd74e1e648618ad35f02e26` / `88c35bdac7a1629073eba9eaa6e2f6c1764073c1` | Reviewed and integrated |
+| `/root/d017_security` | `d52e9850816c829d884a243e174120380ab4d4e8` / `0175a5ad37c812de435d0e043468a599ad08340d` | Reviewed and integrated |
+
+The repairs cover the Coordinator allocation of 40 baseline errors, 22 warnings and 66 infos at source level: transaction imports/delegation, required test clocks, invalid widget finder/API use, conditional fixture type, missing test dependencies, sqflite FFI imports, void-result awaits, and unused/style findings. The 52 changed paths are Native test files within the exclusive Coordinator assignments. Source review found no weakened or removed assertions, security denial expectations or coverage intent; the invalid `TextFormField.decoration` finder was replaced with a text-in-widget finder, the fake transaction boundary delegates its new read method, and conditional visibility denial/sentinel expectations remain.
+
+Workers formatted their assigned Dart files. Coordinator applied the pinned Flutter 3.44.1 workspace Dart formatter as an editing operation to 45 residual Coordinator-owned Native test/integration-test files; zero residual files changed. Formatter invocations emitted a warning that the optional `package:flutter_lints/flutter.yaml` include could not be resolved; formatting completed. No Lead-owned or production files changed.
+
+Published `coordinator/vads-wave-01-repair` as a normal fast-forward. Integrated head `ef4bd4f39f2146e6b2a18927100541e52ba27cfc`, tree `e0257f49a05feeda9ba0142a393e4a1d78485d86`, based on the assigned SHA/tree above. Worker coding start and exact delivery times are unavailable; null retained. Review/integration were recorded at this checkpoint. No test, analyzer, build, verification format check or GitHub Action ran. Verification remains NOT_RUN; post-repair diagnostic counts are not measured. This is not acceptance or integration into canonical `worker/vads-wave-01`; Lead retains those actions.

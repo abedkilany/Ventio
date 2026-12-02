@@ -1740,3 +1740,15 @@ Mission-level source repair active on `coordinator/vads-wave-01-repair`, base `3
 | D017-SECURITY | `/root/d017_security` | `worker/vads-wave-01-d017-security` / `/workspace/Ventio-d017-security` | Native `test/security/**` | 19 | 2026-12-03T00:36:58+02:00 | null |
 
 Total assigned: 40 errors. Workers also address the baseline warnings/infos and formatting in their owned files. Coordinator retains all remaining Coordinator-owned test/integration-test paths and cross-boundary review/integration. Tests, analyzers, verification formatting checks, builds and Actions remain prohibited; `dart format` is allowed only as an editing operation on assigned files. All source changes must preserve assertions, denial cases and coverage. No source delivery or review has yet been observed.
+
+## D-017 worker delivery and Coordinator integration — 2026-12-03T00:43:27+02:00
+
+All three source deliveries were reviewed for exclusive ownership, baseline fixes and assertion/security preservation, then integrated and pushed on `coordinator/vads-wave-01-repair`. Worker coding start and exact delivery times are unavailable; no completion time was inferred from a commit timestamp. Coordinator review/integration checkpoint: 2026-12-03T00:43:27+02:00.
+
+| Task | Agent | Delivery branch commit / tree | Review | Integration |
+|---|---|---|---|---|
+| D017-BUILDER-MANAGER | `/root/d017_builder_manager` | `21ad9a3471f3ba9e58275d5e44d724d9f435107a` / `380f878dc856ad640ce1af03431ee8b2215974bf` | Reviewed; 12 baseline errors mapped to fixes; assertions retained | Integrated in Coordinator branch |
+| D017-RUNTIME-IDENTITY | `/root/d017_runtime_identity` | `b87e3f3ba357ec879fd74e1e648618ad35f02e26` / `88c35bdac7a1629073eba9eaa6e2f6c1764073c1` | Reviewed; 9 baseline errors mapped to fixes; assertions retained | Integrated in Coordinator branch |
+| D017-SECURITY | `/root/d017_security` | `d52e9850816c829d884a243e174120380ab4d4e8` / `0175a5ad37c812de435d0e043468a599ad08340d` | Reviewed; 19 baseline errors mapped to fixes; security denials/sentinels retained | Integrated in Coordinator branch |
+
+Integrated candidate: `ef4bd4f39f2146e6b2a18927100541e52ba27cfc` / tree `e0257f49a05feeda9ba0142a393e4a1d78485d86`, exact base `3911dea68fca4bfd711da6b215222daad1f3169e`. 52 source paths changed, all within Coordinator-owned Native test files; no production or Lead-owned paths changed. The assigned 40 errors / 22 warnings / 66 infos have source repairs, but no post-repair analyzer counts are claimed. Coordinator ran pinned `dart format` as an editing operation on 45 remaining owned test/integration files; zero changed. Formatter warnings say `flutter_lints` could not be resolved; formatting completed. No tests, analyzers, builds, verification format checks, or Actions ran. Verification: NOT_RUN. Lead review/integration to canonical branch and later diagnosis remain pending.
