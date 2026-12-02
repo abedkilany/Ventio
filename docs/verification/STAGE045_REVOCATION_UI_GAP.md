@@ -20,8 +20,11 @@ reloads once after that route returns. A null record or authorization denial
 clears its retained record values, print metadata, relationship projections,
 and attachment service, then renders a generic safe state. Generation checks
 prevent an in-flight earlier read from restoring the cleared projection. The
-widgets do not poll or subscribe to revocation, preserving S039 idle activity
-semantics.
+details page also handles a changed projected-record input: it clears the old
+record and related state before querying the store again under the current
+session, so an owner-to-member widget update cannot keep the prior sentinel
+visible while the member projection loads. The widgets do not poll or
+subscribe to revocation, preserving S039 idle activity semantics.
 
 ## Dedicated source assertion
 

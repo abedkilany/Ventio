@@ -90,13 +90,28 @@ secrets and not record fields. Host setup, Host settings, and Host workspace
 copy routes are Host-oriented, not local business-record exports.
 
 Local record detail values use `SelectableText` after `LocalApplicationService`
-retrieves the store-projected record. Local plain-text attachment previews also
-use `SelectableText`, but `LocalRecordAttachmentService.open` requires the
-local owner authority, so they are not an authenticated-member copy route.
-The first-run/recovery UI exposes owner recovery material through a purpose-
-specific one-time `SelectableText`; it is not a record field export.
-Selectable text can still be copied by its normal platform context menu, so
-protection depends on the value being authorized before it reaches the widget.
+retrieves the store-projected record. `DynamicRecordFormPage` renders the
+corresponding projected form fields in editable controllers. The S045
+`stage045_sensitive_display_test.dart` source exercises both existing local
+surfaces: an owner sees the exact sensitive value, while the member record
+projection omits the field; the form case checks that stale owner controller
+contents clear when the member projection replaces them. The details page also
+clears its previous record state when the projected-record widget input
+changes, then reloads through the current store session. These assertions are
+**NOT_RUN**. They demonstrate policy-driven omission, not a separate
+sensitivity-triggered visual mask, and the test does not interact with the OS
+clipboard for business-record text.
+
+Local plain-text attachment previews also use `SelectableText`, but
+`LocalRecordAttachmentService.open` requires the local owner authority, so they
+are not an authenticated-member copy route. The first-run/recovery UI exposes
+owner recovery material through a purpose-specific one-time `SelectableText`;
+it is not a record field export. Selectable text can still be copied by its
+normal platform context menu, so protection depends on the value being
+authorized before it reaches the widget. The dedicated S045 clipboard test
+exercises the diagnostics page's local `Clipboard.setData` action only; it
+asserts denial diagnostics omit the record sentinel and is **NOT_RUN**. It does
+not test copying a detail/form field to the OS clipboard.
 - **Named system secrets:** platform secure storage is used only for the named
   settings secrets routed through that service. It is not a field-encryption
   service and does not protect values already disclosed to the process.
@@ -113,16 +128,23 @@ works correctly.
 
 ## S045 assertion reconciliation
 
-The current dedicated source adds a synthetic authorized-owner exact-value
-read, member field projection/denial through `LocalApplicationService`, and
-diagnostics persistence/reopen/export sentinel checks (A02/A04). Those cases
-are written and **NOT_RUN**. Test composition authenticates through a named
-internal extension that is hidden from the public package barrel; ordinary
-workspace navigation remains owner-only. No current local sensitive-value widget or
-standalone business-record export route was identified; A01/A03 UI and
-clipboard/export obligations remain open. A05's local report/print-result
-surfaces remain open until implemented. A06 permission-revocation/cache
-coverage remains open. A07's named secure-storage and S040/S020 backup/restore
-assertions remain separate required source and runtime evidence. This document
-addresses A08's local administrator limit and is not a claim that unrelated
-assertions passed.
+The dedicated S045 sources are written and **NOT_RUN**: the service/diagnostics
+test covers authorized exact access, member field projection, generic denial,
+and persistence/reopen/export (A02/A04); the display test covers owner detail
+values and member omission in the detail/form widgets (A01); the diagnostics
+clipboard test covers diagnostics JSON rather than record-text copy (A03/A04);
+the revocation test covers controller/detail clearing at the next denied save
+boundary (A06); and the backup/restore test checks an external in-memory
+sentinel and owner reconfiguration but does not simulate platform secure
+storage or Windows DPAPI (A07). Test composition authenticates through a named
+internal extension hidden from the public package barrel; ordinary workspace
+navigation remains owner-only.
+
+No ordinary standalone local business-record export-to-clipboard route was
+identified. S044 does provide local report execution and report UI; its
+permission, projection, edge-case, and role-matrix source tests remain NOT_RUN.
+S045 has not established sensitive-classification behavior across all report
+filters/results, every ordinary business-text clipboard interaction, Windows
+secure-storage behavior, or the S020 backup/restore gate. These are open
+acceptance obligations. This document addresses A08's local administrator
+limit and is not a claim that any S045 or prerequisite assertion passed.

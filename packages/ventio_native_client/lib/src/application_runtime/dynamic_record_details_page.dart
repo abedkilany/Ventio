@@ -74,13 +74,15 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
     final existing = _recordAttachments;
     if (existing != null) return existing;
 
+    final generation = _recordLoadGeneration;
     final opening = _attachmentOpening ??=
         widget.attachmentServiceFactory?.call(widget.store) ??
         LocalRecordAttachmentService.openDefault(records: widget.store);
 
     try {
       final attachments = await opening;
-      if (!mounted) {
+      if (!mounted || generation != _recordLoadGeneration) {
+        unawaited(attachments.close());
         throw StateError('Record details page is no longer active.');
       }
       _recordAttachments = attachments;
@@ -112,6 +114,48 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
     super.initState();
     _record = widget.record;
     _loadRecord();
+  }
+
+  @override
+  void didUpdateWidget(covariant DynamicRecordDetailsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_sameRecordProjection(oldWidget.record, widget.record)) return;
+
+    // Replacing an owner projection with a member projection must not keep
+    // the owner values visible while the store resolves the current session.
+    _clearRecordProjection(widget.record, authorizationInvalidated: false);
+    _loadRecord();
+  }
+
+  bool _sameRecordProjection(
+    LocalExtensionRecord previous,
+    LocalExtensionRecord next,
+  ) =>
+      previous.recordId == next.recordId &&
+      previous.moduleId == next.moduleId &&
+      previous.docTypeName == next.docTypeName &&
+      previous.scope.organizationId == next.scope.organizationId &&
+      previous.scope.companyId == next.scope.companyId &&
+      previous.scope.branchId == next.scope.branchId &&
+      previous.schemaVersion == next.schemaVersion &&
+      previous.revision == next.revision &&
+      previous.updatedAtUtc == next.updatedAtUtc &&
+      previous.hostRevision == next.hostRevision &&
+      previous.pendingCommandId == next.pendingCommandId &&
+      previous.authorityState == next.authorityState &&
+      previous.documentStatus == next.documentStatus &&
+      previous.isDeleted == next.isDeleted &&
+      previous.conflictRevision == next.conflictRevision &&
+      _sameOptionalFieldSet(previous.readableFields, next.readableFields) &&
+      _sameOptionalFieldSet(previous.writableFields, next.writableFields) &&
+      _sameOptionalFieldSet(previous.creatableFields, next.creatableFields) &&
+      canonicalJson(previous.values) == canonicalJson(next.values) &&
+      canonicalJson(previous.conflictValues) ==
+          canonicalJson(next.conflictValues);
+
+  bool _sameOptionalFieldSet(Set<String>? previous, Set<String>? next) {
+    if (previous == null || next == null) return previous == next;
+    return previous.length == next.length && previous.containsAll(next);
   }
 
   @override
@@ -268,26 +312,32 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
       }.contains(error.code);
 
   void _clearAuthorizationProjection() {
+    _clearRecordProjection(_record, authorizationInvalidated: true);
+  }
+
+  void _clearRecordProjection(
+    LocalExtensionRecord source, {
+    required bool authorizationInvalidated,
+  }) {
     _recordLoadGeneration++;
-    final oldRecord = _record;
     final attachments = _recordAttachments;
     _recordAttachments = null;
     if (attachments != null) unawaited(attachments.close());
     setState(() {
-      _authorizationInvalidated = true;
+      _authorizationInvalidated = authorizationInvalidated;
       _record = LocalExtensionRecord(
-        recordId: oldRecord.recordId,
-        moduleId: oldRecord.moduleId,
-        docTypeName: oldRecord.docTypeName,
-        scope: oldRecord.scope,
-        schemaVersion: oldRecord.schemaVersion,
-        revision: oldRecord.revision,
+        recordId: source.recordId,
+        moduleId: source.moduleId,
+        docTypeName: source.docTypeName,
+        scope: source.scope,
+        schemaVersion: source.schemaVersion,
+        revision: source.revision,
         values: const {},
-        updatedAtUtc: oldRecord.updatedAtUtc,
-        authorityState: oldRecord.authorityState,
-        documentStatus: oldRecord.documentStatus,
-        isDeleted: oldRecord.isDeleted,
-        conflictRevision: oldRecord.conflictRevision,
+        updatedAtUtc: source.updatedAtUtc,
+        authorityState: source.authorityState,
+        documentStatus: source.documentStatus,
+        isDeleted: source.isDeleted,
+        conflictRevision: source.conflictRevision,
       );
       _printFormats = const [];
       _relationships = const [];
@@ -297,6 +347,8 @@ class _DynamicRecordDetailsPageState extends State<DynamicRecordDetailsPage> {
       _relationshipError = null;
       _conflictRefreshError = null;
       _attachmentError = null;
+      _refreshingConflict = false;
+      _printingRecord = false;
     });
   }
 
