@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -257,14 +256,19 @@ void main() {
         databasePath,
         options: OpenDatabaseOptions(singleInstance: false),
       );
-      final transactions = LocalStoreTransactionCoordinator(database, databasePath);
+      final transactions = LocalStoreTransactionCoordinator(
+        database,
+        databasePath,
+      );
       final ownerIdentity = LocalIdentityRepository(
         transactions: transactions,
         enforceIdentity: true,
+        clock: DateTime.now,
       );
       final memberIdentity = LocalIdentityRepository(
         transactions: transactions,
         enforceIdentity: true,
+        clock: DateTime.now,
       );
       await ownerIdentity.authenticateLocalOwner(
         username: 'calculation-owner',
@@ -349,10 +353,7 @@ void main() {
         scope: _scope,
       ))!;
       expect(fullyReadable.values['total'], 7);
-      expect(
-        (fullyReadable.values['lines'] as List).single['lineTotal'],
-        7,
-      );
+      expect((fullyReadable.values['lines'] as List).single['lineTotal'], 7);
 
       await fieldPolicies.setPolicy(
         roleId: role.roleId,
@@ -382,7 +383,8 @@ void main() {
           scope: _scope,
         ))!.values['total'],
         7,
-        reason: 'Local projection must not mutate the owner-visible persisted calculation.',
+        reason:
+            'Local projection must not mutate the owner-visible persisted calculation.',
       );
 
       ownerIdentity.signOutLocalOwner();
@@ -416,14 +418,19 @@ void main() {
         databasePath,
         options: OpenDatabaseOptions(singleInstance: false),
       );
-      final transactions = LocalStoreTransactionCoordinator(database, databasePath);
+      final transactions = LocalStoreTransactionCoordinator(
+        database,
+        databasePath,
+      );
       final ownerIdentity = LocalIdentityRepository(
         transactions: transactions,
         enforceIdentity: true,
+        clock: DateTime.now,
       );
       final memberIdentity = LocalIdentityRepository(
         transactions: transactions,
         enforceIdentity: true,
+        clock: DateTime.now,
       );
       await ownerIdentity.authenticateLocalOwner(
         username: 'calculation-owner',
@@ -514,11 +521,7 @@ void main() {
           values: {
             'title': 'Forged calculation create',
             'lines': [
-              {
-                'quantity': 2,
-                'unitPrice': 3.5,
-                'lineTotal': 700,
-              },
+              {'quantity': 2, 'unitPrice': 3.5, 'lineTotal': 700},
             ],
             'total': 700,
           },
@@ -569,11 +572,7 @@ void main() {
           values: {
             'title': 'Changed with forged calculation',
             'lines': [
-              {
-                'quantity': 3,
-                'unitPrice': 3.5,
-                'lineTotal': 999,
-              },
+              {'quantity': 3, 'unitPrice': 3.5, 'lineTotal': 999},
             ],
             'total': 999,
           },

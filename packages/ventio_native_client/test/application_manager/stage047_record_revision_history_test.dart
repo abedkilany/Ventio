@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
@@ -100,8 +99,7 @@ Map<String, dynamic> _docType() => {
             'required': true,
             'minValue': 1,
             'label': 'Quantity',
-            'labelKey':
-                'extension.s047_revision_history.asset.line.quantity',
+            'labelKey': 'extension.s047_revision_history.asset.line.quantity',
           },
         ],
       },
@@ -158,9 +156,8 @@ void main() {
     );
     await store.saveDocType(_docType());
     final exported = await store.exportLocalPackage(_moduleId);
-    final manifest = Map<String, dynamic>.from(
-      exported['manifest'] as Map,
-    )..['entryPoints'] = const ['Asset'];
+    final manifest = Map<String, dynamic>.from(exported['manifest'] as Map)
+      ..['entryPoints'] = const ['Asset'];
     await store.remove(_moduleId);
     await store.installLocalPackage(_seal({...exported, 'manifest': manifest}));
     await store.activate(_moduleId);
@@ -242,13 +239,15 @@ void main() {
     ownerUserId = session!.userId;
   }
 
-  Future<List<dynamic>> readHistory({String recordId = _recordId, int limit = 100}) =>
-      history.readHistory(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: recordId,
-        limit: limit,
-      );
+  Future<List<dynamic>> readHistory({
+    String recordId = _recordId,
+    int limit = 100,
+  }) => history.readHistory(
+    moduleId: _moduleId,
+    docTypeName: 'Asset',
+    recordId: recordId,
+    limit: limit,
+  );
 
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s047_history_');
@@ -317,7 +316,8 @@ void main() {
         },
       );
       final childId =
-          (created.values['lines'] as List).single[childRowIdentityKey] as String;
+          (created.values['lines'] as List).single[childRowIdentityKey]
+              as String;
       final createdHistory = await readHistory();
       expect(createdHistory, hasLength(1));
       expect(createdHistory.single.reason, 'record.create');
@@ -328,9 +328,9 @@ void main() {
       final beforeNoOpIds = createdHistory
           .map((entry) => entry.revisionId)
           .toList(growable: false);
-      final beforeNoOpAuditIds = (await audit.readRecent(limit: 10000))
-          .map((event) => event.eventId)
-          .toList(growable: false);
+      final beforeNoOpAuditIds = (await audit.readRecent(
+        limit: 10000,
+      )).map((event) => event.eventId).toList(growable: false);
       final noOp = await store.updateRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
@@ -342,9 +342,11 @@ void main() {
           'ownerKey': 'member-a',
           'secret': _hiddenBefore,
           'lines': [
-            {...Map<String, dynamic>.from(
-              (created.values['lines'] as List).single as Map,
-            )},
+            {
+              ...Map<String, dynamic>.from(
+                (created.values['lines'] as List).single as Map,
+              ),
+            },
           ],
         },
       );
@@ -381,12 +383,10 @@ void main() {
       expect(updated.revision, created.revision + 1);
       expect(updated.updatedAtUtc, created.updatedAtUtc);
       expect(
-        (await audit.readRecent(limit: 10000))
-            .where(
-              (event) =>
-                  event.action == 'record.update' &&
-                  event.targetId == _recordId,
-            ),
+        (await audit.readRecent(limit: 10000)).where(
+          (event) =>
+              event.action == 'record.update' && event.targetId == _recordId,
+        ),
         hasLength(1),
       );
 
@@ -415,7 +415,8 @@ void main() {
       expect(
         deletedHistory.map((entry) => entry.sequence),
         orderedEquals(
-          [...deletedHistory.map((entry) => entry.sequence)]..sort((a, b) => b.compareTo(a)),
+          [...deletedHistory.map((entry) => entry.sequence)]
+            ..sort((a, b) => b.compareTo(a)),
         ),
       );
       final updateEntry = deletedHistory[1];
@@ -441,27 +442,70 @@ void main() {
     },
   );
 
-  test('history append failure rolls back mutation and stale edits add nothing', () async {
-    final created = await store.createRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      scope: _scope,
-      recordId: _recordId,
-      values: {'name': 'Before rollback', 'ownerKey': 'member-a'},
-    );
-    final before = await readHistory();
-    final injector = await databaseFactoryFfiNoIsolate.openDatabase(
-      databasePath,
-      options: OpenDatabaseOptions(singleInstance: false),
-    );
-    try {
-      await injector.execute('''
+  test(
+    'history append failure rolls back mutation and stale edits add nothing',
+    () async {
+      final created = await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: _recordId,
+        values: {'name': 'Before rollback', 'ownerKey': 'member-a'},
+      );
+      final before = await readHistory();
+      final injector = await databaseFactoryFfiNoIsolate.openDatabase(
+        databasePath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      try {
+        await injector.execute('''
         CREATE TRIGGER s047_abort_revision_history_insert
         BEFORE INSERT ON local_record_revision_history
         BEGIN
           SELECT RAISE(ABORT, 's047-fixture-history-insert-failure');
         END
       ''');
+        await expectLater(
+          store.updateRecord(
+            moduleId: _moduleId,
+            docTypeName: 'Asset',
+            recordId: _recordId,
+            scope: _scope,
+            expectedRevision: created.revision,
+            values: {'name': 'Must roll back', 'ownerKey': 'member-a'},
+          ),
+          throwsA(anything),
+        );
+        await injector.execute(
+          'DROP TRIGGER s047_abort_revision_history_insert',
+        );
+      } finally {
+        await injector.close();
+      }
+
+      final unchanged = await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: _recordId,
+        scope: _scope,
+      );
+      expect(unchanged!.values['name'], 'Before rollback');
+      expect(unchanged.revision, created.revision);
+      expect(
+        (await readHistory()).map((entry) => entry.revisionId),
+        orderedEquals(before.map((entry) => entry.revisionId)),
+      );
+
+      final updated = await store.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: _recordId,
+        scope: _scope,
+        expectedRevision: created.revision,
+        values: {'name': 'Committed update', 'ownerKey': 'member-a'},
+      );
+      final afterUpdate = await readHistory();
+      expect(afterUpdate, hasLength(2));
       await expectLater(
         store.updateRecord(
           moduleId: _moduleId,
@@ -469,55 +513,17 @@ void main() {
           recordId: _recordId,
           scope: _scope,
           expectedRevision: created.revision,
-          values: {'name': 'Must roll back', 'ownerKey': 'member-a'},
+          values: {'name': 'Stale update', 'ownerKey': 'member-a'},
         ),
-        throwsA(anything),
+        throwsA(isA<ExtensionStoreException>()),
       );
-      await injector.execute('DROP TRIGGER s047_abort_revision_history_insert');
-    } finally {
-      await injector.close();
-    }
-
-    final unchanged = await store.getRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: _recordId,
-      scope: _scope,
-    );
-    expect(unchanged!.values['name'], 'Before rollback');
-    expect(unchanged.revision, created.revision);
-    expect(
-      (await readHistory()).map((entry) => entry.revisionId),
-      orderedEquals(before.map((entry) => entry.revisionId)),
-    );
-
-    final updated = await store.updateRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: _recordId,
-      scope: _scope,
-      expectedRevision: created.revision,
-      values: {'name': 'Committed update', 'ownerKey': 'member-a'},
-    );
-    final afterUpdate = await readHistory();
-    expect(afterUpdate, hasLength(2));
-    await expectLater(
-      store.updateRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: _recordId,
-        scope: _scope,
-        expectedRevision: created.revision,
-        values: {'name': 'Stale update', 'ownerKey': 'member-a'},
-      ),
-      throwsA(isA<ExtensionStoreException>()),
-    );
-    expect(
-      (await readHistory()).map((entry) => entry.revisionId),
-      orderedEquals(afterUpdate.map((entry) => entry.revisionId)),
-    );
-    expect(updated.revision, created.revision + 1);
-  });
+      expect(
+        (await readHistory()).map((entry) => entry.revisionId),
+        orderedEquals(afterUpdate.map((entry) => entry.revisionId)),
+      );
+      expect(updated.revision, created.revision + 1);
+    },
+  );
 
   test(
     'concurrent stale updates yield one winner and one history revision',
@@ -559,10 +565,7 @@ void main() {
               recordId: _recordId,
               scope: _scope,
               expectedRevision: created.revision,
-              values: {
-                'name': 'Concurrent writer A',
-                'ownerKey': 'member-a',
-              },
+              values: {'name': 'Concurrent writer A', 'ownerKey': 'member-a'},
             ),
           ),
           attempt(
@@ -572,10 +575,7 @@ void main() {
               recordId: _recordId,
               scope: _scope,
               expectedRevision: created.revision,
-              values: {
-                'name': 'Concurrent writer B',
-                'ownerKey': 'member-a',
-              },
+              values: {'name': 'Concurrent writer B', 'ownerKey': 'member-a'},
             ),
           ),
         ]);
@@ -636,353 +636,362 @@ void main() {
     },
   );
 
-  test('member history uses live row and field policy with redaction and revocation', () async {
-    final created = await store.createRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      scope: _scope,
-      recordId: _recordId,
-      values: {
-        'name': 'Visible before',
-        'ownerKey': 'member-a',
-        'secret': _hiddenBefore,
-        'lines': [
-          {'item': 'part-a', 'quantity': _hiddenQuantityBefore},
-        ],
-      },
-    );
-    final childRow = (created.values['lines'] as List).single as Map;
-    final childId = childRow[childRowIdentityKey] as String;
-    await store.updateRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: _recordId,
-      scope: _scope,
-      expectedRevision: created.revision,
-      values: {
-        'name': 'Visible after',
-        'secret': _hiddenAfter,
-        'lines': [
-          {
-            ...Map<String, dynamic>.from(childRow),
-            'quantity': _hiddenQuantityAfter,
-          },
-        ],
-      },
-    );
-
-    await authenticateMember();
-    var memberHistory = await readHistory();
-    final memberProjection = jsonEncode([
-      for (final entry in memberHistory)
-        for (final change in entry.changes)
-          {
-            'path': change.fieldPath,
-            'before': change.beforeValue,
-            'after': change.afterValue,
-          },
-    ]);
-    expect(memberProjection, contains('Visible before'));
-    expect(memberProjection, contains('Visible after'));
-    expect(memberProjection, isNot(contains(_hiddenBefore)));
-    expect(memberProjection, isNot(contains(_hiddenAfter)));
-    expect(memberProjection, isNot(contains('lines.quantity')));
-    expect(memberProjection, isNot(contains('$_hiddenQuantityBefore')));
-    expect(memberProjection, isNot(contains('$_hiddenQuantityAfter')));
-
-    await setMemberFieldPolicy('secret', 'ALLOW');
-    await setMemberFieldPolicy('lines', 'ALLOW');
-    await setMemberFieldPolicy('lines.quantity', 'ALLOW');
-    memberHistory = await readHistory();
-    final visibleSecretProjection = jsonEncode([
-      for (final entry in memberHistory)
-        for (final change in entry.changes)
-          {
-            'path': change.fieldPath,
-            'before': change.beforeValue,
-            'after': change.afterValue,
-          },
-    ]);
-    expect(visibleSecretProjection, contains(_hiddenAfter));
-    final visibleQuantity = memberHistory
-        .singleWhere((entry) => entry.reason == 'record.update')
-        .changes
-        .singleWhere((change) => change.fieldPath == 'lines.quantity');
-    expect(visibleQuantity.beforeValue, {
-      'rowIds': [childId],
-      'value': _hiddenQuantityBefore,
-    });
-    expect(visibleQuantity.afterValue, {
-      'rowIds': [childId],
-      'value': _hiddenQuantityAfter,
-    });
-    await setMemberFieldPolicy('secret', 'DENY');
-    await setMemberFieldPolicy('lines.quantity', 'DENY');
-    memberHistory = await readHistory();
-    final afterFieldRevocation = jsonEncode([
-      for (final entry in memberHistory)
-        for (final change in entry.changes)
-          {
-            'path': change.fieldPath,
-            'before': change.beforeValue,
-            'after': change.afterValue,
-          },
-    ]);
-    expect(afterFieldRevocation, isNot(contains(_hiddenBefore)));
-    expect(afterFieldRevocation, isNot(contains(_hiddenAfter)));
-    expect(afterFieldRevocation, isNot(contains('lines.quantity')));
-    expect(afterFieldRevocation, isNot(contains('$_hiddenQuantityBefore')));
-    expect(afterFieldRevocation, isNot(contains('$_hiddenQuantityAfter')));
-
-    Future<ExtensionStoreException> unavailableFor(String recordId) async {
-      try {
-        await readHistory(recordId: recordId);
-      } on ExtensionStoreException catch (error) {
-        return error;
-      }
-      throw StateError('Expected a generic unavailable history result.');
-    }
-
-    final absentRecord = await unavailableFor('s047-absent-record');
-    expect(absentRecord.code, 'LOCAL_RECORD_PERMISSION_DENIED');
-    expect(absentRecord.message, 'The record is not available.');
-
-    await setMemberRowPolicy('DENY');
-    final deniedActiveRecord = await unavailableFor(_recordId);
-    expect(deniedActiveRecord.code, absentRecord.code);
-    expect(deniedActiveRecord.message, absentRecord.message);
-
-    // Keep the member session active while a second owner-authenticated store
-    // creates the tombstone. The history read must apply the current row policy
-    // to that deleted record too.
-    await setMemberRowPolicy('ALLOW');
-    final deleter = await LocalExtensionStore.open(
-      factory: databaseFactoryFfiNoIsolate,
-      path: databasePath,
-      clock: () => now,
-      singleInstance: false,
-    );
-    try {
-      await deleter.authenticateLocalOwner(
-        username: _ownerUsername,
-        password: _ownerPassword,
+  test(
+    'member history uses live row and field policy with redaction and revocation',
+    () async {
+      final created = await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: _recordId,
+        values: {
+          'name': 'Visible before',
+          'ownerKey': 'member-a',
+          'secret': _hiddenBefore,
+          'lines': [
+            {'item': 'part-a', 'quantity': _hiddenQuantityBefore},
+          ],
+        },
       );
-      await deleter.deleteLocalRecord(
+      final childRow = (created.values['lines'] as List).single as Map;
+      final childId = childRow[childRowIdentityKey] as String;
+      await store.updateRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
         recordId: _recordId,
         scope: _scope,
+        expectedRevision: created.revision,
+        values: {
+          'name': 'Visible after',
+          'secret': _hiddenAfter,
+          'lines': [
+            {
+              ...Map<String, dynamic>.from(childRow),
+              'quantity': _hiddenQuantityAfter,
+            },
+          ],
+        },
       );
-    } finally {
-      deleter.signOutLocalOwner();
-      await deleter.close();
-    }
-    expect((await readHistory()).first.reason, 'record.delete');
-    await setMemberRowPolicy('DENY');
-    final deniedTombstone = await unavailableFor(_recordId);
-    expect(deniedTombstone.code, absentRecord.code);
-    expect(deniedTombstone.message, absentRecord.message);
-  });
 
-  test('history retention enforces per-record cap and age from the store clock', () async {
-    var record = await store.createRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      scope: _scope,
-      recordId: _recordId,
-      values: {'name': 'Revision 0', 'ownerKey': 'member-a'},
-    );
-    for (var revision = 1; revision <= 101; revision++) {
+      await authenticateMember();
+      var memberHistory = await readHistory();
+      final memberProjection = jsonEncode([
+        for (final entry in memberHistory)
+          for (final change in entry.changes)
+            {
+              'path': change.fieldPath,
+              'before': change.beforeValue,
+              'after': change.afterValue,
+            },
+      ]);
+      expect(memberProjection, contains('Visible before'));
+      expect(memberProjection, contains('Visible after'));
+      expect(memberProjection, isNot(contains(_hiddenBefore)));
+      expect(memberProjection, isNot(contains(_hiddenAfter)));
+      expect(memberProjection, isNot(contains('lines.quantity')));
+      expect(memberProjection, isNot(contains('$_hiddenQuantityBefore')));
+      expect(memberProjection, isNot(contains('$_hiddenQuantityAfter')));
+
+      await setMemberFieldPolicy('secret', 'ALLOW');
+      await setMemberFieldPolicy('lines', 'ALLOW');
+      await setMemberFieldPolicy('lines.quantity', 'ALLOW');
+      memberHistory = await readHistory();
+      final visibleSecretProjection = jsonEncode([
+        for (final entry in memberHistory)
+          for (final change in entry.changes)
+            {
+              'path': change.fieldPath,
+              'before': change.beforeValue,
+              'after': change.afterValue,
+            },
+      ]);
+      expect(visibleSecretProjection, contains(_hiddenAfter));
+      final visibleQuantity = memberHistory
+          .singleWhere((entry) => entry.reason == 'record.update')
+          .changes
+          .singleWhere((change) => change.fieldPath == 'lines.quantity');
+      expect(visibleQuantity.beforeValue, {
+        'rowIds': [childId],
+        'value': _hiddenQuantityBefore,
+      });
+      expect(visibleQuantity.afterValue, {
+        'rowIds': [childId],
+        'value': _hiddenQuantityAfter,
+      });
+      await setMemberFieldPolicy('secret', 'DENY');
+      await setMemberFieldPolicy('lines.quantity', 'DENY');
+      memberHistory = await readHistory();
+      final afterFieldRevocation = jsonEncode([
+        for (final entry in memberHistory)
+          for (final change in entry.changes)
+            {
+              'path': change.fieldPath,
+              'before': change.beforeValue,
+              'after': change.afterValue,
+            },
+      ]);
+      expect(afterFieldRevocation, isNot(contains(_hiddenBefore)));
+      expect(afterFieldRevocation, isNot(contains(_hiddenAfter)));
+      expect(afterFieldRevocation, isNot(contains('lines.quantity')));
+      expect(afterFieldRevocation, isNot(contains('$_hiddenQuantityBefore')));
+      expect(afterFieldRevocation, isNot(contains('$_hiddenQuantityAfter')));
+
+      Future<ExtensionStoreException> unavailableFor(String recordId) async {
+        try {
+          await readHistory(recordId: recordId);
+        } on ExtensionStoreException catch (error) {
+          return error;
+        }
+        throw StateError('Expected a generic unavailable history result.');
+      }
+
+      final absentRecord = await unavailableFor('s047-absent-record');
+      expect(absentRecord.code, 'LOCAL_RECORD_PERMISSION_DENIED');
+      expect(absentRecord.message, 'The record is not available.');
+
+      await setMemberRowPolicy('DENY');
+      final deniedActiveRecord = await unavailableFor(_recordId);
+      expect(deniedActiveRecord.code, absentRecord.code);
+      expect(deniedActiveRecord.message, absentRecord.message);
+
+      // Keep the member session active while a second owner-authenticated store
+      // creates the tombstone. The history read must apply the current row policy
+      // to that deleted record too.
+      await setMemberRowPolicy('ALLOW');
+      final deleter = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: databasePath,
+        clock: () => now,
+        singleInstance: false,
+      );
+      try {
+        await deleter.authenticateLocalOwner(
+          username: _ownerUsername,
+          password: _ownerPassword,
+        );
+        await deleter.deleteLocalRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: _recordId,
+          scope: _scope,
+        );
+      } finally {
+        deleter.signOutLocalOwner();
+        await deleter.close();
+      }
+      expect((await readHistory()).first.reason, 'record.delete');
+      await setMemberRowPolicy('DENY');
+      final deniedTombstone = await unavailableFor(_recordId);
+      expect(deniedTombstone.code, absentRecord.code);
+      expect(deniedTombstone.message, absentRecord.message);
+    },
+  );
+
+  test(
+    'history retention enforces per-record cap and age from the store clock',
+    () async {
+      var record = await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: _recordId,
+        values: {'name': 'Revision 0', 'ownerKey': 'member-a'},
+      );
+      for (var revision = 1; revision <= 101; revision++) {
+        record = await store.updateRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: _recordId,
+          scope: _scope,
+          expectedRevision: record.revision,
+          values: {'name': 'Revision $revision', 'ownerKey': 'member-a'},
+        );
+      }
+      var retained = await readHistory(limit: 100);
+      expect(retained, hasLength(100));
+      expect(retained.first.currentRevision, record.revision);
+      expect(retained.last.reason, 'record.update');
+      expect(await readHistory(limit: 0), hasLength(1));
+      expect(await readHistory(limit: 101), hasLength(100));
+
+      now = now.add(const Duration(days: 366));
       record = await store.updateRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
         recordId: _recordId,
         scope: _scope,
         expectedRevision: record.revision,
-        values: {
-          'name': 'Revision $revision',
-          'ownerKey': 'member-a',
-        },
+        values: {'name': 'After age retention', 'ownerKey': 'member-a'},
       );
-    }
-    var retained = await readHistory(limit: 100);
-    expect(retained, hasLength(100));
-    expect(retained.first.currentRevision, record.revision);
-    expect(retained.last.reason, 'record.update');
-    expect(await readHistory(limit: 0), hasLength(1));
-    expect(await readHistory(limit: 101), hasLength(100));
+      retained = await readHistory(limit: 100);
+      expect(retained, hasLength(1));
+      expect(retained.single.currentRevision, record.revision);
+      expect(retained.single.occurredAtUtc, now);
+    },
+  );
 
-    now = now.add(const Duration(days: 366));
-    record = await store.updateRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: _recordId,
-      scope: _scope,
-      expectedRevision: record.revision,
-      values: {'name': 'After age retention', 'ownerKey': 'member-a'},
-    );
-    retained = await readHistory(limit: 100);
-    expect(retained, hasLength(1));
-    expect(retained.single.currentRevision, record.revision);
-    expect(retained.single.occurredAtUtc, now);
-  });
-
-  test('workspace retention prunes fixture rows on a real audited mutation', () async {
-    final created = await store.createRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      scope: _scope,
-      recordId: _recordId,
-      values: {'name': 'Before workspace prune', 'ownerKey': 'member-a'},
-    );
-    final fixtureDb = await databaseFactoryFfiNoIsolate.openDatabase(
-      databasePath,
-      options: OpenDatabaseOptions(singleInstance: false),
-    );
-    try {
-      await fixtureDb.transaction((transaction) async {
-        for (var index = 0; index < 10000; index++) {
-          await transaction.insert('local_record_revision_history', {
-            'revision_id': 's047-fixture-revision-$index',
-            'record_id': 's047-fixture-record-$index',
-            'module_id': _moduleId,
-            'doctype_name': 'Asset',
-            'occurred_at_utc': now.toIso8601String(),
-            'actor_user_id': null,
-            'reason': 'record.update',
-            'previous_revision': 1,
-            'current_revision': 2,
-            'changes_json': '[]',
-          });
-        }
-      });
-    } finally {
-      await fixtureDb.close();
-    }
-
-    final updated = await store.updateRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: _recordId,
-      scope: _scope,
-      expectedRevision: created.revision,
-      values: {'name': 'After workspace prune', 'ownerKey': 'member-a'},
-    );
-    final inspectDb = await databaseFactoryFfiNoIsolate.openDatabase(
-      databasePath,
-      options: OpenDatabaseOptions(singleInstance: false),
-    );
-    try {
-      final count = await inspectDb.rawQuery(
-        'SELECT COUNT(*) AS row_count FROM local_record_revision_history',
+  test(
+    'workspace retention prunes fixture rows on a real audited mutation',
+    () async {
+      final created = await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: _recordId,
+        values: {'name': 'Before workspace prune', 'ownerKey': 'member-a'},
       );
-      expect(count.single['row_count'], 10000);
-    } finally {
-      await inspectDb.close();
-    }
-    expect((await readHistory()).first.currentRevision, updated.revision);
-  });
+      final fixtureDb = await databaseFactoryFfiNoIsolate.openDatabase(
+        databasePath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      try {
+        await fixtureDb.transaction((transaction) async {
+          for (var index = 0; index < 10000; index++) {
+            await transaction.insert('local_record_revision_history', {
+              'revision_id': 's047-fixture-revision-$index',
+              'record_id': 's047-fixture-record-$index',
+              'module_id': _moduleId,
+              'doctype_name': 'Asset',
+              'occurred_at_utc': now.toIso8601String(),
+              'actor_user_id': null,
+              'reason': 'record.update',
+              'previous_revision': 1,
+              'current_revision': 2,
+              'changes_json': '[]',
+            });
+          }
+        });
+      } finally {
+        await fixtureDb.close();
+      }
 
-  test('backup restore preserves history and S020 pending marker after reauthentication', () async {
-    final created = await store.createRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      scope: _scope,
-      recordId: _recordId,
-      values: {'name': 'Pending business record', 'ownerKey': 'member-a'},
-    );
-    await store.updateRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: _recordId,
-      scope: _scope,
-      expectedRevision: created.revision,
-      values: {'name': 'Pending business record updated'},
-    );
-    await store.markRecordPending(
-      recordId: _recordId,
-      scope: _scope,
-      commandId: 's020-s047-pending-marker',
-    );
-    final originalHistory = await readHistory();
-    final sourceEvents = originalHistory.map((entry) => entry.revisionId).toSet();
+      final updated = await store.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: _recordId,
+        scope: _scope,
+        expectedRevision: created.revision,
+        values: {'name': 'After workspace prune', 'ownerKey': 'member-a'},
+      );
+      final inspectDb = await databaseFactoryFfiNoIsolate.openDatabase(
+        databasePath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      try {
+        final count = await inspectDb.rawQuery(
+          'SELECT COUNT(*) AS row_count FROM local_record_revision_history',
+        );
+        expect(count.single['row_count'], 10000);
+      } finally {
+        await inspectDb.close();
+      }
+      expect((await readHistory()).first.currentRevision, updated.revision);
+    },
+  );
 
-    final backupParent = Directory(p.join(temporary.path, 'backups'));
-    final targetRoot = Directory(p.join(temporary.path, 'target'));
-    await backupParent.create();
-    await targetRoot.create();
-    final attachments = await LocalRecordAttachmentService.open(
-      records: store,
-      factory: databaseFactoryFfiNoIsolate,
-      root: Directory(p.join(sourceSupportPath, 'ventio_attachments')),
-    );
-    final backup = await LocalWorkspaceBackupService(
-      factory: databaseFactoryFfiNoIsolate,
-    ).create(
-      records: store,
-      attachments: attachments,
-      destinationParent: backupParent,
-      clock: () => now,
-    );
-    await attachments.close();
-    policyOwnerIdentity.signOutLocalOwner();
-    await policyTransactions.close();
-    policyResourcesClosed = true;
-    await store.close();
+  test(
+    'backup restore preserves history and S020 pending marker after reauthentication',
+    () async {
+      final created = await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        recordId: _recordId,
+        values: {'name': 'Pending business record', 'ownerKey': 'member-a'},
+      );
+      await store.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: _recordId,
+        scope: _scope,
+        expectedRevision: created.revision,
+        values: {'name': 'Pending business record updated'},
+      );
+      await store.markRecordPending(
+        recordId: _recordId,
+        scope: _scope,
+        commandId: 's020-s047-pending-marker',
+      );
+      final originalHistory = await readHistory();
+      final sourceEvents = originalHistory
+          .map((entry) => entry.revisionId)
+          .toSet();
 
-    final restore = LocalWorkspaceRestoreService(
-      factory: databaseFactoryFfiNoIsolate,
-      spaceProbe: (_, __) async => true,
-    );
-    await restore.preflight(
-      backup: backup.directory,
-      supportDirectory: targetRoot,
-    );
-    await restore.restore(
-      backup: backup.directory,
-      supportDirectory: targetRoot,
-    );
-    final restoredPath = p.join(targetRoot.path, 'ventio_extensions.sqlite3');
-    store = await LocalExtensionStore.open(
-      factory: databaseFactoryFfiNoIsolate,
-      path: restoredPath,
-      clock: () => now,
-    );
-    history = LocalRecordRevisionHistoryService(store);
-    expect(await store.requiresLocalOwnerReauthentication(), isTrue);
-    await expectLater(
-      readHistory(),
-      throwsA(isA<ExtensionStoreException>()),
-    );
-    await store.reconfigureRestoredLocalOwner(
-      ownerDisplayName: 'S047 Restored Owner',
-      username: 's047-restored-owner',
-      password: 'S047-Restored-Owner-2026!',
-    );
-    await store.close();
-    store = await LocalExtensionStore.open(
-      factory: databaseFactoryFfiNoIsolate,
-      path: restoredPath,
-      clock: () => now,
-    );
-    history = LocalRecordRevisionHistoryService(store);
-    await store.authenticateLocalOwner(
-      username: 's047-restored-owner',
-      password: 'S047-Restored-Owner-2026!',
-    );
-    expect(await store.requiresLocalOwnerReauthentication(), isFalse);
-    final restoredHistory = await readHistory();
-    expect(
-      restoredHistory.map((entry) => entry.revisionId).toSet(),
-      containsAll(sourceEvents),
-    );
-    final restoredRecord = await store.getRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      recordId: _recordId,
-      scope: _scope,
-    );
-    expect(restoredRecord!.pendingCommandId, 's020-s047-pending-marker');
-    expect(restoredRecord.authorityState, 'PENDING');
-  });
+      final backupParent = Directory(p.join(temporary.path, 'backups'));
+      final targetRoot = Directory(p.join(temporary.path, 'target'));
+      await backupParent.create();
+      await targetRoot.create();
+      final attachments = await LocalRecordAttachmentService.open(
+        records: store,
+        factory: databaseFactoryFfiNoIsolate,
+        root: Directory(p.join(sourceSupportPath, 'ventio_attachments')),
+      );
+      final backup =
+          await LocalWorkspaceBackupService(
+            factory: databaseFactoryFfiNoIsolate,
+          ).create(
+            records: store,
+            attachments: attachments,
+            destinationParent: backupParent,
+            clock: () => now,
+          );
+      await attachments.close();
+      policyOwnerIdentity.signOutLocalOwner();
+      await policyTransactions.close();
+      policyResourcesClosed = true;
+      await store.close();
+
+      final restore = LocalWorkspaceRestoreService(
+        factory: databaseFactoryFfiNoIsolate,
+        spaceProbe: (_, _) async => true,
+      );
+      await restore.preflight(
+        backup: backup.directory,
+        supportDirectory: targetRoot,
+      );
+      await restore.restore(
+        backup: backup.directory,
+        supportDirectory: targetRoot,
+      );
+      final restoredPath = p.join(targetRoot.path, 'ventio_extensions.sqlite3');
+      store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: restoredPath,
+        clock: () => now,
+      );
+      history = LocalRecordRevisionHistoryService(store);
+      expect(await store.requiresLocalOwnerReauthentication(), isTrue);
+      await expectLater(readHistory(), throwsA(isA<ExtensionStoreException>()));
+      await store.reconfigureRestoredLocalOwner(
+        ownerDisplayName: 'S047 Restored Owner',
+        username: 's047-restored-owner',
+        password: 'S047-Restored-Owner-2026!',
+      );
+      await store.close();
+      store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: restoredPath,
+        clock: () => now,
+      );
+      history = LocalRecordRevisionHistoryService(store);
+      await store.authenticateLocalOwner(
+        username: 's047-restored-owner',
+        password: 'S047-Restored-Owner-2026!',
+      );
+      expect(await store.requiresLocalOwnerReauthentication(), isFalse);
+      final restoredHistory = await readHistory();
+      expect(
+        restoredHistory.map((entry) => entry.revisionId).toSet(),
+        containsAll(sourceEvents),
+      );
+      final restoredRecord = await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: _recordId,
+        scope: _scope,
+      );
+      expect(restoredRecord!.pendingCommandId, 's020-s047-pending-marker');
+      expect(restoredRecord.authorityState, 'PENDING');
+    },
+  );
 }

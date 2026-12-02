@@ -86,17 +86,15 @@ void main() {
     );
     await store.saveDocType(_docType());
     final exported = await store.exportLocalPackage(_moduleId);
-    final manifest = Map<String, dynamic>.from(
-      exported['manifest'] as Map,
-    )..['entryPoints'] = const [_docTypeName];
+    final manifest = Map<String, dynamic>.from(exported['manifest'] as Map)
+      ..['entryPoints'] = const [_docTypeName];
     await store.remove(_moduleId);
     await store.installLocalPackage(_seal({...exported, 'manifest': manifest}));
     await store.activate(_moduleId);
   }
 
   String appSection() => 'workspace-nav-local-application:$_moduleId';
-  String appGroupButton() =>
-      'workspace-group-local-application:$_moduleId';
+  String appGroupButton() => 'workspace-group-local-application:$_moduleId';
   String pageSection() =>
       'workspace-nav-local-application-page:$_moduleId::$_docTypeName';
 
@@ -190,9 +188,9 @@ void main() {
       expect(find.byKey(ValueKey(appGroupButton())), findsNothing);
       expect(find.byKey(ValueKey(pageSection())), findsNothing);
       expect(
-        (await LocalApplicationNavigationCatalog(store).loadEntries()).any(
-          (entry) => entry.moduleId == _moduleId,
-        ),
+        (await LocalApplicationNavigationCatalog(
+          store,
+        ).loadEntries()).any((entry) => entry.moduleId == _moduleId),
         isFalse,
       );
       expect(tester.takeException(), isNull);

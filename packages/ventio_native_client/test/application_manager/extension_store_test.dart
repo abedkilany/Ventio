@@ -181,7 +181,8 @@ void main() {
   test('store construction defaults to enforced local identity', () async {
     final enforced = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
-      path: '${directory.path}${Platform.pathSeparator}default-enforcement.sqlite3',
+      path:
+          '${directory.path}${Platform.pathSeparator}default-enforcement.sqlite3',
     );
     try {
       await expectLater(
@@ -213,14 +214,12 @@ void main() {
     }
     final observer = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
-      path: '${directory.path}${Platform.pathSeparator}default-enforcement.sqlite3',
+      path:
+          '${directory.path}${Platform.pathSeparator}default-enforcement.sqlite3',
       enforceLocalIdentity: false,
     );
     try {
-      expect(
-        await observer.getExtension('com.example.s041_denied'),
-        isNull,
-      );
+      expect(await observer.getExtension('com.example.s041_denied'), isNull);
     } finally {
       await observer.close();
     }

@@ -94,11 +94,6 @@ void main() {
   late LocalApplicationService service;
   late String memberRoleId;
 
-  Future<void> authenticateOwner() => store.internalAuthenticateLocalUser(
-    username: 'workspace-owner',
-    password: _ownerPassword,
-  );
-
   Future<void> authenticateMember() => store.internalAuthenticateLocalUser(
     username: 'S044.Report.Availability.Member',
     password: _memberPassword,
@@ -152,10 +147,7 @@ void main() {
       description: 'Synthetic report package availability boundary.',
     );
     await store.saveDocType(_assetDocType());
-    await store.saveReportDefinition(
-      moduleId: _moduleId,
-      metadata: _report(),
-    );
+    await store.saveReportDefinition(moduleId: _moduleId, metadata: _report());
     final package = await store.exportLocalPackage(_moduleId);
     await store.remove(_moduleId);
     await store.installLocalPackage(package);
