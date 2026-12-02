@@ -98,6 +98,8 @@ final class LocalStoreAttachmentRecordAccess
   }) async {
     final owner = await requireOwner();
     await _records.requireLocalPermission(permission);
+    // Store lookup is the common direct-ID boundary and applies the S042
+    // policy to the current persisted row before attachment access continues.
     final current = await _records.getRecord(
       moduleId: snapshot.moduleId,
       docTypeName: snapshot.docTypeName,

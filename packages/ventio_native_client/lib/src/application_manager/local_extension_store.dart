@@ -25,6 +25,7 @@ import '../records/local_record_models.dart';
 import '../records/local_record_repository.dart';
 import '../records/local_numbering_repository.dart';
 import '../records/local_record_deletion_repository.dart';
+import '../records/local_record_permissions_repository.dart';
 import '../records/local_relationship_repository.dart';
 import '../records/local_relationship_models.dart';
 export '../records/local_relationship_models.dart'
@@ -244,6 +245,11 @@ class LocalExtensionStore implements
       identity: _identity,
     );
     _schemaReads = _schema;
+    _recordPermissions = LocalRecordPermissionsRepository(
+      transactions: _transactions,
+      identity: _identity,
+      schema: _schemaReads,
+    );
     _numbering = LocalNumberingRepository(
       transactions: _transactions,
       identity: _identity,
@@ -255,6 +261,7 @@ class LocalExtensionStore implements
       identity: _identity,
       identityIds: _identity,
       schema: _schemaReads,
+      permissions: _recordPermissions,
       enforceLocalIdentity: enforceLocalIdentity,
       numbering: _numbering,
       clock: clock,
@@ -266,6 +273,7 @@ class LocalExtensionStore implements
       identity: _identity,
       schema: _schemaReads,
       records: _recordData,
+      permissions: _recordPermissions,
       clock: clock,
     );
     _recordDeletion = LocalRecordDeletionRepository(
@@ -274,6 +282,7 @@ class LocalExtensionStore implements
       schema: _schemaReads,
       relationships: _relationships,
       numbering: _numbering,
+      permissions: _recordPermissions,
       clock: clock,
     );
     _lifecycle = LocalApplicationLifecycleRepository(
@@ -310,6 +319,7 @@ class LocalExtensionStore implements
   late final LocalApplicationLifecycleRepository _lifecycle;
   late final LocalSchemaOperationsRepository _schemaOperations;
   late final LocalSchemaRepository _schema;
+  late final LocalRecordPermissionsRepository _recordPermissions;
   late final LocalSchemaReadPort _schemaReads;
   late final LocalNumberingPort _numbering;
   late final LocalRecordDataPort _recordData;
@@ -489,6 +499,36 @@ class LocalExtensionStore implements
   @override
   Future<void> requireLocalPermission(String permission) =>
       _identity.requireLocalPermission(permission);
+
+  /// Internal owner-only policy management for the S042 verification boundary.
+  /// This is intentionally not wired to any application or UI control.
+  Future<void> setLocalRecordPolicy({
+    required String roleId,
+    required String moduleId,
+    required String docTypeName,
+    required String operation,
+    required String effect,
+    required Map<String, dynamic> predicate,
+  }) => _recordPermissions.setPolicy(
+    roleId: roleId,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    operation: operation,
+    effect: effect,
+    predicate: predicate,
+  );
+
+  Future<void> removeLocalRecordPolicy({
+    required String roleId,
+    required String moduleId,
+    required String docTypeName,
+    required String operation,
+  }) => _recordPermissions.removePolicy(
+    roleId: roleId,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    operation: operation,
+  );
 
   Future<void> _requireLocalPermission(String permission) =>
       _identity.checkLocalPermission(permission);
@@ -1193,6 +1233,12 @@ class LocalExtensionStore implements
         },
       ),
     );
+    // Add the S042 security table transactionally without advancing SQLite's
+    // compatibility version: existing S020 restore admission intentionally
+    // supports v28 archives, and restore copies the authoritative workspace.
+    await database.transaction((transaction) async {
+      await _createLocalRecordPoliciesTable(transaction);
+    });
     return LocalExtensionStore._(
       database,
       LocalStoreTransactionCoordinator(database, path),
@@ -1219,6 +1265,24 @@ class LocalExtensionStore implements
       )
     ''');
   }
+
+  static Future<void> _createLocalRecordPoliciesTable(
+    DatabaseExecutor executor,
+  ) => executor.execute('''
+    CREATE TABLE IF NOT EXISTS $localRecordPoliciesTableName (
+      workspace_id TEXT NOT NULL,
+      role_id TEXT NOT NULL,
+      module_id TEXT NOT NULL,
+      doctype_name TEXT NOT NULL,
+      operation TEXT NOT NULL CHECK (operation IN ('read', 'create', 'update', 'delete')),
+      policy_json TEXT NOT NULL,
+      PRIMARY KEY (workspace_id, role_id, module_id, doctype_name, operation),
+      FOREIGN KEY (workspace_id, role_id)
+        REFERENCES $_localRolesTable(workspace_id, role_id) ON DELETE CASCADE,
+      FOREIGN KEY (module_id, doctype_name)
+        REFERENCES $_docTypesTable(module_id, doctype_name) ON DELETE CASCADE
+    )
+  ''');
 
   static Future<void> _createLocalIdentityTables(Database database) async {
     await _createLocalWorkspaceTable(database);
