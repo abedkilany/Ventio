@@ -189,6 +189,7 @@ class ExtensionDetailsPage extends StatefulWidget {
     this.applicationService,
     required this.moduleId,
     required this.scope,
+    this.initialDocTypeName,
     this.hostProfile,
     this.credentialVault,
     this.hostPackageClientFactory,
@@ -202,6 +203,7 @@ class ExtensionDetailsPage extends StatefulWidget {
   final LocalCommandQueue? queue;
   final LocalApplicationService? applicationService;
   final String moduleId;
+  final String? initialDocTypeName;
   final RecordScope scope;
   final HostConnectionProfile? hostProfile;
   final HostCredentialVault? credentialVault;
@@ -228,6 +230,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
   bool _loading = true;
   bool _busy = false;
   bool _reportDialogOpen = false;
+  bool _initialDocTypeOpened = false;
   String? _error;
 
   @override
@@ -250,9 +253,36 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       if (_reportDialogOpen) {
         await widget.store.requireLocalPermission('platform.records.read');
       }
+      if (widget.initialDocTypeName != null) {
+        await _validatedInitialDocType();
+      }
     } on Object {
       _clearProtectedState();
     }
+  }
+
+  Future<Map<String, dynamic>> _validatedInitialDocType() async {
+    final name = widget.initialDocTypeName;
+    if (name == null) {
+      throw const FormatException('No initial DocType target was supplied.');
+    }
+    await widget.store.requireLocalPermission('platform.extensions.read');
+    await widget.store.requireLocalPermission('platform.records.read');
+    final extension = await _applications.getExtension(widget.moduleId);
+    if (extension == null ||
+        !extension.isInstalled ||
+        extension.state != ExtensionState.active) {
+      throw const FormatException('The local page target is unavailable.');
+    }
+    final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+    if (!bundle.manifest.entryPoints.contains(name)) {
+      throw const FormatException('The local page target is unavailable.');
+    }
+    final docTypes = await _applications.listDocTypes(widget.moduleId);
+    for (final docType in docTypes) {
+      if (docType['name'] == name) return docType;
+    }
+    throw const FormatException('The local page target is unavailable.');
   }
 
   void _clearProtectedState() {
@@ -281,6 +311,15 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         _applications.listCustomizations(widget.moduleId),
       ]);
       final extension = values[0] as LocalExtension?;
+      Map<String, dynamic>? initialDocType;
+      if (widget.initialDocTypeName != null) {
+        try {
+          initialDocType = await _validatedInitialDocType();
+        } on Object {
+          _clearProtectedState();
+          return;
+        }
+      }
       final dependencyPreview = extension == null
           ? null
           : await _applications.previewDependencyActivation(widget.moduleId);
@@ -321,6 +360,13 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         _loading = false;
         _error = null;
       });
+      if (initialDocType != null && !_initialDocTypeOpened) {
+        _initialDocTypeOpened = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          unawaited(_openPreview(initialDocType!, previewOnly: false));
+        });
+      }
     } catch (error) {
       if (error is ExtensionStoreException &&
           const {'LOCAL_AUTH_REQUIRED', 'LOCAL_PERMISSION_DENIED'}.contains(
