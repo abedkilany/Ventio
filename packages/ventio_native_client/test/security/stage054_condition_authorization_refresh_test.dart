@@ -1612,6 +1612,31 @@ void main() {
             beforeUpdateMetadata,
           );
         }
+
+        // Positive control: the same member can update a permitted row
+        // without resupplying the persisted factor. The expression must
+        // still use that factor, not a default or a caller-provided total.
+        await ownerFieldPolicies.setPolicy(
+          roleId: memberRoleId,
+          moduleId: _module,
+          docTypeName: 'Case',
+          fieldPath: 'amount',
+          operation: 'read',
+          effect: 'ALLOW',
+        );
+        await setRowPolicy('update', 'ALLOW');
+        final updated = await service.updateRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 's054-condition-case-1',
+          scope: _scope,
+          expectedRevision: 1,
+          values: const {'title': 'Committed title', 'amount': 14.5},
+        );
+        expect(updated.revision, 2);
+        expect(await persistedValues(), containsPair('factor', 2.0));
+        expect(await persistedValues(), containsPair('computedTotal', 29.0));
+        expect(await persistedValues(), containsPair('title', 'Committed title'));
       },
     );
 
