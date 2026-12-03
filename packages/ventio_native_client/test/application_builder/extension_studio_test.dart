@@ -6204,6 +6204,25 @@ void main() {
   testWidgets(
     'Standalone Extension Builder creates and runs local data with networking disabled',
     (tester) async {
+      Future<void> waitForLoaded(Finder target, String phase) async {
+        final deadline = Stopwatch()..start();
+        while (target.evaluate().isEmpty &&
+            deadline.elapsed < const Duration(seconds: 8)) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+        expect(
+          target,
+          findsWidgets,
+          reason: '$phase; visible text: ${tester.widgetList<Text>(
+            find.byType(Text),
+          ).map((widget) => widget.data ?? widget.textSpan?.toPlainText()).join(' | ')}; '
+              'loading indicators: ${find.byType(CircularProgressIndicator).evaluate().length}',
+        );
+      }
+
       final extensionDatabasePath =
           '${directory.path}${Platform.pathSeparator}extensions.sqlite3';
       await tester.runAsync(() async {
@@ -6472,21 +6491,16 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pump();
+      await waitForLoaded(find.text('Desk lamp'), 'Initial record details');
       expect(find.text('Desk lamp'), findsWidgets);
 
       final editRecord = find.text('Edit record');
       await tester.ensureVisible(editRecord);
       await tester.pumpAndSettle();
       await tester.tap(editRecord.hitTestable());
-      await tester.pumpAndSettle();
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
       await tester.pump();
+      await waitForLoaded(find.byType(TextFormField), 'Edit form fields');
+      expect(find.byType(DynamicRecordFormPage), findsOneWidget);
       await tester.enterText(
         find.byType(TextFormField).first,
         'Updated desk lamp',
@@ -6546,20 +6560,22 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pump();
       expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
+      await waitForLoaded(
+        find.text('Updated desk lamp'),
+        'Reopened record details',
+      );
       expect(find.text('Updated desk lamp'), findsOneWidget);
       expect(find.byTooltip('Delete record'), findsOneWidget);
       await tester.tap(find.byTooltip('Delete record'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
-      await tester.tap(
-        find.widgetWithText(FilledButton, 'Delete record').hitTestable(),
+      await tester.runAsync(
+        () => tester.tap(
+          find.widgetWithText(FilledButton, 'Delete record').hitTestable(),
+        ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       for (var attempt = 0; attempt < 200; attempt++) {
         await tester.runAsync(
