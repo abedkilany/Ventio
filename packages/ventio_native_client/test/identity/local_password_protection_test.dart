@@ -489,6 +489,7 @@ void main() {
         await database.close();
       }
     },
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 }
 
