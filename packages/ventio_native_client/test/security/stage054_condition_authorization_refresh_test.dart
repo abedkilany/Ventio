@@ -187,6 +187,40 @@ class _S054RefreshGate extends LocalApplicationService {
   }
 }
 
+class _S054PendingReadGate extends _S054RefreshGate {
+  _S054PendingReadGate(super.store);
+
+  bool completed = false;
+
+  @override
+  Future<Set<String>> listReadableLocalFields({
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    try {
+      return await super.listReadableLocalFields(
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+      );
+    } finally {
+      completed = true;
+    }
+  }
+}
+
+Future<void> waitForGap054(
+  WidgetTester tester,
+  bool Function() ready,
+  String reason,
+) async {
+  for (var poll = 0; poll < 200; poll++) {
+    if (ready()) return;
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  expect(ready(), isTrue, reason: reason);
+}
+
 void main() {
   setUpAll(sqfliteFfiInit);
 
@@ -450,11 +484,6 @@ void main() {
     );
   }
 
-  Future<void> holdDatabaseReaders() =>
-      policyDatabase.execute('BEGIN EXCLUSIVE');
-
-  Future<void> releaseDatabaseReaders() => policyDatabase.execute('COMMIT');
-
   Widget gatedForm(LocalExtensionRecord record, _S054RefreshGate gate) =>
       MaterialApp(
         home: DynamicRecordFormPage(
@@ -641,192 +670,209 @@ void main() {
   testWidgets(
     'S054 stale condition refresh cannot overwrite a newer store projection',
     (tester) async {
-      final secondPath =
-          '${temporary.path}${Platform.pathSeparator}second-workspace.sqlite3';
-      final secondStore = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: secondPath,
-        enforceLocalIdentity: true,
-        singleInstance: false,
-        clock: clock,
-      );
-      final secondPolicyDatabase = await databaseFactoryFfiNoIsolate
-          .openDatabase(
-            secondPath,
-            options: OpenDatabaseOptions(singleInstance: false),
-          );
-      final secondTransactions = LocalStoreTransactionCoordinator(
-        secondPolicyDatabase,
-        secondPath,
-      );
-      try {
-        await secondStore.createLocalWorkspace(
-          workspaceName: 'S054 Condition Refresh Second Workspace',
-          ownerDisplayName: 'Second Workspace Owner',
-          username: 's054-condition-owner-second',
-          password: _ownerPassword,
-        );
-        await secondStore.createExtension(
-          moduleId: _module,
-          displayName: 'S054 Condition Refresh Second Fixture',
-          description: 'Synthetic second workspace for stale refresh ordering.',
-        );
-        await secondStore.saveDocType(_docType());
-        await secondStore.activate(_module);
-        await secondStore.createRecord(
-          moduleId: _module,
-          docTypeName: 'Case',
-          recordId: 's054-condition-second-case',
-          scope: _scope,
-          values: {
-            'title': 'Second workspace case',
-            'status': 'approved',
-            'details': 'S054-SECOND-WORKSPACE-DETAIL',
-          },
-        );
-        final secondMember = await secondStore.createLocalUser(
-          username: 's054-condition-member-second',
-          displayName: 'Second Workspace Member',
-          password: _memberPassword,
-        );
-        final secondRole = await secondStore.createLocalRole(
-          name: 'S054 Second Workspace Reader',
-        );
-        await secondStore.assignLocalRole(
-          userId: secondMember.userId,
-          roleId: secondRole.roleId,
-        );
-        final secondOwnerIdentity = LocalIdentityRepository(
-          transactions: secondTransactions,
-          enforceIdentity: true,
+      await tester.runAsync(() async {
+        final secondPath =
+            '${temporary.path}${Platform.pathSeparator}second-workspace.sqlite3';
+        final secondStore = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: secondPath,
+          enforceLocalIdentity: true,
+          singleInstance: false,
           clock: clock,
         );
-        await secondOwnerIdentity.authenticateLocalOwner(
-          username: 's054-condition-owner-second',
-          password: _ownerPassword,
+        final secondPolicyDatabase = await databaseFactoryFfiNoIsolate
+            .openDatabase(
+              secondPath,
+              options: OpenDatabaseOptions(singleInstance: false),
+            );
+        final secondTransactions = LocalStoreTransactionCoordinator(
+          secondPolicyDatabase,
+          secondPath,
         );
-        final secondOwnerSchema = LocalSchemaRepository(
-          transactions: secondTransactions,
-          identity: secondOwnerIdentity,
-        );
-        final secondFieldPermissions = LocalRecordFieldPermissionsRepository(
-          transactions: secondTransactions,
-          identity: secondOwnerIdentity,
-          schema: secondOwnerSchema,
-        );
-        for (final permission in [
-          'platform.records.read',
-          'platform.records.update',
-        ]) {
-          await secondStore.setLocalRolePermission(
-            roleId: secondRole.roleId,
-            permission: permission,
-            effect: LocalPermissionEffect.allow,
+        try {
+          await secondStore.createLocalWorkspace(
+            workspaceName: 'S054 Condition Refresh Second Workspace',
+            ownerDisplayName: 'Second Workspace Owner',
+            username: 's054-condition-owner-second',
+            password: _ownerPassword,
           );
-        }
-        await secondStore.setLocalRecordPolicy(
-          roleId: secondRole.roleId,
-          moduleId: _module,
-          docTypeName: 'Case',
-          operation: 'read',
-          effect: 'ALLOW',
-          predicate: {'op': 'true'},
-        );
-        await secondStore.setLocalRecordPolicy(
-          roleId: secondRole.roleId,
-          moduleId: _module,
-          docTypeName: 'Case',
-          operation: 'update',
-          effect: 'ALLOW',
-          predicate: {'op': 'true'},
-        );
-        for (final field in ['title', 'status', 'details']) {
-          for (final operation in ['read', 'update']) {
-            await secondFieldPermissions.setPolicy(
+          await secondStore.createExtension(
+            moduleId: _module,
+            displayName: 'S054 Condition Refresh Second Fixture',
+            description: 'Synthetic second workspace for stale refresh ordering.',
+          );
+          await secondStore.saveDocType(_docType());
+          await secondStore.activate(_module);
+          await secondStore.createRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: 's054-condition-second-case',
+            scope: _scope,
+            values: {
+              'title': 'Second workspace case',
+              'status': 'approved',
+              'details': 'S054-SECOND-WORKSPACE-DETAIL',
+            },
+          );
+          final secondMember = await secondStore.createLocalUser(
+            username: 's054-condition-member-second',
+            displayName: 'Second Workspace Member',
+            password: _memberPassword,
+          );
+          final secondRole = await secondStore.createLocalRole(
+            name: 'S054 Second Workspace Reader',
+          );
+          await secondStore.assignLocalRole(
+            userId: secondMember.userId,
+            roleId: secondRole.roleId,
+          );
+          final secondOwnerIdentity = LocalIdentityRepository(
+            transactions: secondTransactions,
+            enforceIdentity: true,
+            clock: clock,
+          );
+          await secondOwnerIdentity.authenticateLocalOwner(
+            username: 's054-condition-owner-second',
+            password: _ownerPassword,
+          );
+          final secondOwnerSchema = LocalSchemaRepository(
+            transactions: secondTransactions,
+            identity: secondOwnerIdentity,
+          );
+          final secondFieldPermissions = LocalRecordFieldPermissionsRepository(
+            transactions: secondTransactions,
+            identity: secondOwnerIdentity,
+            schema: secondOwnerSchema,
+          );
+          for (final permission in [
+            'platform.records.read',
+            'platform.records.update',
+          ]) {
+            await secondStore.setLocalRolePermission(
               roleId: secondRole.roleId,
-              moduleId: _module,
-              docTypeName: 'Case',
-              fieldPath: field,
-              operation: operation,
-              effect: 'ALLOW',
+              permission: permission,
+              effect: LocalPermissionEffect.allow,
             );
           }
-        }
-        await secondStore.internalAuthenticateLocalUser(
-          username: 's054-condition-member-second',
-          password: _memberPassword,
-        );
-        final secondRecord = (await LocalApplicationService(secondStore)
-            .getRecord(
-              moduleId: _module,
-              docTypeName: 'Case',
-              recordId: 's054-condition-second-case',
-              scope: _scope,
-            ))!;
-
-        final firstRecord = await memberRecord();
-        await revokeConditionDependency();
-        await holdDatabaseReaders();
-        try {
-          // The first, denied-readable-fields refresh stays pending on the
-          // first workspace while the widget moves to a separately
-          // authenticated member projection in the second one.
-          await tester.pumpWidget(form(firstRecord));
-          await tester.pump();
-          await tester.pumpWidget(
-            MaterialApp(
-              home: DynamicRecordFormPage(
-                store: secondStore,
-                applicationService: LocalApplicationService(secondStore),
-                moduleId: _module,
-                definition: DocTypeDefinition.fromJson(_docType()),
-                scope: _scope,
-                record: secondRecord,
-                readableFields: secondRecord.readableFields,
-                writableFields: secondRecord.writableFields,
-                creatableFields: secondRecord.creatableFields,
-              ),
-            ),
+          await secondStore.setLocalRecordPolicy(
+            roleId: secondRole.roleId,
+            moduleId: _module,
+            docTypeName: 'Case',
+            operation: 'read',
+            effect: 'ALLOW',
+            predicate: {'op': 'true'},
           );
+          await secondStore.setLocalRecordPolicy(
+            roleId: secondRole.roleId,
+            moduleId: _module,
+            docTypeName: 'Case',
+            operation: 'update',
+            effect: 'ALLOW',
+            predicate: {'op': 'true'},
+          );
+          for (final field in ['title', 'status', 'details']) {
+            for (final operation in ['read', 'update']) {
+              await secondFieldPermissions.setPolicy(
+                roleId: secondRole.roleId,
+                moduleId: _module,
+                docTypeName: 'Case',
+                fieldPath: field,
+                operation: operation,
+                effect: 'ALLOW',
+              );
+            }
+          }
+          await secondStore.internalAuthenticateLocalUser(
+            username: 's054-condition-member-second',
+            password: _memberPassword,
+          );
+          final secondRecord = (await LocalApplicationService(secondStore)
+              .getRecord(
+                moduleId: _module,
+                docTypeName: 'Case',
+                recordId: 's054-condition-second-case',
+                scope: _scope,
+              ))!;
+
+          final firstRecord = await memberRecord();
+          await revokeConditionDependency();
+          final gate = _S054PendingReadGate(memberStore);
+          gate.hold();
+          try {
+            // The first, denied-readable-fields refresh stays pending on the
+            // first workspace while the widget moves to a separately
+            // authenticated member projection in the second one.
+            await tester.pumpWidget(gatedForm(firstRecord, gate));
+            await tester.pump();
+            await waitForGap054(tester, () => gate.entered, 'Old refresh entered');
+            final originalState = tester.state(find.byType(DynamicRecordFormPage));
+            await tester.pumpWidget(
+              MaterialApp(
+                home: DynamicRecordFormPage(
+                  key: const ValueKey('s054-condition-form'),
+                  store: secondStore,
+                  applicationService: LocalApplicationService(secondStore),
+                  moduleId: _module,
+                  definition: DocTypeDefinition.fromJson(_docType()),
+                  scope: _scope,
+                  record: secondRecord,
+                  readableFields: secondRecord.readableFields,
+                  writableFields: secondRecord.writableFields,
+                  creatableFields: secondRecord.creatableFields,
+                ),
+              ),
+            );
+            await waitForGap054(
+              tester,
+              () => find.text('S054-SECOND-WORKSPACE-DETAIL').evaluate().length == 1,
+              'New workspace projection readiness',
+            );
+            expect(tester.state(find.byType(DynamicRecordFormPage)), same(originalState));
+            expect(find.widgetWithText(TextFormField, 'Details'), findsOneWidget);
+            expect(find.text('S054-SECOND-WORKSPACE-DETAIL'), findsOneWidget);
+          } finally {
+            gate.release();
+          }
+
+          await waitForGap054(tester, () => gate.completed, 'Old real policy read completed');
           await tester.pumpAndSettle();
           expect(find.widgetWithText(TextFormField, 'Details'), findsOneWidget);
           expect(find.text('S054-SECOND-WORKSPACE-DETAIL'), findsOneWidget);
+          expect(
+            find.text('The record could not be saved. Try again.'),
+            findsNothing,
+          );
         } finally {
-          await releaseDatabaseReaders();
+          await tester.pumpWidget(const SizedBox.shrink());
+          await secondStore.close();
+          await secondTransactions.close();
         }
-
-        await tester.pumpAndSettle();
-        expect(find.widgetWithText(TextFormField, 'Details'), findsOneWidget);
-        expect(find.text('S054-SECOND-WORKSPACE-DETAIL'), findsOneWidget);
-        expect(
-          find.text('The record could not be saved. Try again.'),
-          findsNothing,
-        );
-      } finally {
-        await tester.pumpWidget(const SizedBox.shrink());
-        await secondStore.close();
-        await secondTransactions.close();
-      }
+      });
     },
   );
 
   testWidgets(
     'S054 disposed form ignores a pending condition refresh completion',
     (tester) async {
-      final record = await memberRecord();
-      await holdDatabaseReaders();
-      try {
-        await tester.pumpWidget(form(record));
-        await tester.pump();
-        await tester.pumpWidget(const SizedBox.shrink());
-      } finally {
-        await releaseDatabaseReaders();
-      }
+      await tester.runAsync(() async {
+        final record = await memberRecord();
+        final gate = _S054PendingReadGate(memberStore);
+        gate.hold();
+        try {
+          await tester.pumpWidget(gatedForm(record, gate));
+          await tester.pump();
+          await waitForGap054(tester, () => gate.entered, 'Refresh entered before disposal');
+          await tester.pumpWidget(const SizedBox.shrink());
+        } finally {
+          gate.release();
+        }
 
-      await tester.pumpAndSettle();
-      expect(find.byType(DynamicRecordFormPage), findsNothing);
-      expect(find.text(_conditionValue), findsNothing);
-      expect(tester.takeException(), isNull);
+        await waitForGap054(tester, () => gate.completed, 'Disposed real policy read completed');
+        await tester.pumpAndSettle();
+        expect(find.byType(DynamicRecordFormPage), findsNothing);
+        expect(find.text(_conditionValue), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
     },
   );
 
@@ -949,129 +995,135 @@ void main() {
   testWidgets(
     'S054 malformed stored eq and ne values fail generically at form and trusted write boundaries',
     (tester) async {
-      for (final op in ['eq', 'ne']) {
-        final docType = _docTypeWithCondition(
-          property: 'visibleWhen',
-          op: op,
-          targetRequired: false,
-        );
-        await policyDatabase.update(
-          'local_extension_doctypes',
-          {'metadata_json': canonicalJson(docType)},
-          where: 'module_id = ? AND doctype_name = ?',
-          whereArgs: const [_module, 'Case'],
-        );
-        definition = DocTypeDefinition.fromJson(docType);
+      await tester.runAsync(() async {
+        for (final op in ['eq', 'ne']) {
+          final docType = _docTypeWithCondition(
+            property: 'visibleWhen',
+            op: op,
+            targetRequired: false,
+          );
+          await policyDatabase.update(
+            'local_extension_doctypes',
+            {'metadata_json': canonicalJson(docType)},
+            where: 'module_id = ? AND doctype_name = ?',
+            whereArgs: const [_module, 'Case'],
+          );
+          definition = DocTypeDefinition.fromJson(docType);
 
-        final malformed = await persistedValues()
-          ..['status'] = 23;
-        await policyDatabase.update(
-          'local_extension_records',
-          {'data_json': canonicalJson(malformed)},
-          where: 'record_id = ? AND module_id = ?',
-          whereArgs: const ['s054-condition-case-1', _module],
-        );
-        final persistedMalformed = await persistedValues();
-        final record = await memberRecord();
-
-        await tester.pumpWidget(form(record));
-        await tester.pumpAndSettle();
-        expect(
-          find.text('The record could not be saved. Try again.'),
-          findsOneWidget,
-        );
-        expect(find.text('Status'), findsNothing);
-        expect(find.text('Details'), findsNothing);
-        expect(find.text(_conditionValue), findsNothing);
-        expect(find.text('23'), findsNothing);
-        expect(await persistedValues(), persistedMalformed);
-
-        await expectLater(
-          service.updateRecord(
-            moduleId: _module,
-            docTypeName: 'Case',
-            recordId: 's054-condition-case-1',
-            scope: _scope,
-            expectedRevision: record.revision,
-            values: const {'title': 'Updated title'},
-          ),
-          throwsA(
-            isA<ExtensionStoreException>()
-                .having(
-                  (error) => error.code,
-                  'generic error code',
-                  'LOCAL_CONDITION_UNAVAILABLE',
-                )
-                .having(
-                  (error) => error.message,
-                  'generic message',
-                  isNot(contains('status')),
-                )
-                .having(
-                  (error) => error.message,
-                  'generic message',
-                  isNot(contains('23')),
-                ),
-          ),
-        );
-        expect(await persistedValues(), persistedMalformed);
-
-        final createdId = 's054-condition-malformed-create-$op';
-        // Creation validates a new candidate, not the malformed persisted
-        // record used above. The schema payload validator precedes conditional
-        // preflight; malformed conditional dependencies are normalized after
-        // trusted row/S043 checks. Unrelated schema errors retain their normal
-        // INVALID_RECORD behavior. This result must not echo the dependency or
-        // malformed value.
-        await expectLater(
-          service.createRecord(
-            moduleId: _module,
-            docTypeName: 'Case',
-            recordId: createdId,
-            scope: _scope,
-            values: const {
-              'title': 'Malformed candidate',
-              'status': 23,
-              'details': _conditionValue,
-            },
-          ),
-          throwsA(
-            isA<ExtensionStoreException>()
-                .having(
-                  (error) => error.code,
-                  'generic condition error code',
-                  'LOCAL_CONDITION_UNAVAILABLE',
-                )
-                .having(
-                  (error) => error.message,
-                  'generic condition error message',
-                  'A conditional field could not be evaluated.',
-                )
-                .having(
-                  (error) => error.message,
-                  'generic condition error message',
-                  isNot(contains('status')),
-                )
-                .having(
-                  (error) => error.message,
-                  'generic condition error message',
-                  isNot(contains('23')),
-                ),
-          ),
-        );
-        expect(
-          await policyDatabase.query(
+          final malformed = await persistedValues()
+            ..['status'] = 23;
+          await policyDatabase.update(
             'local_extension_records',
-            columns: const ['record_id'],
+            {'data_json': canonicalJson(malformed)},
             where: 'record_id = ? AND module_id = ?',
-            whereArgs: [createdId, _module],
-            limit: 1,
-          ),
-          isEmpty,
-        );
-        expect(await persistedValues(), persistedMalformed);
-        await tester.pumpWidget(const SizedBox.shrink());
-      }
+            whereArgs: const ['s054-condition-case-1', _module],
+          );
+          final persistedMalformed = await persistedValues();
+          final record = await memberRecord();
+
+          await tester.pumpWidget(form(record));
+          await waitForGap054(
+            tester,
+            () => find.text('The record could not be saved. Try again.').evaluate().length == 1,
+            'Malformed condition generic error readiness',
+          );
+          expect(
+            find.text('The record could not be saved. Try again.'),
+            findsOneWidget,
+          );
+          expect(find.text('Status'), findsNothing);
+          expect(find.text('Details'), findsNothing);
+          expect(find.text(_conditionValue), findsNothing);
+          expect(find.text('23'), findsNothing);
+          expect(await persistedValues(), persistedMalformed);
+
+          await expectLater(
+            service.updateRecord(
+              moduleId: _module,
+              docTypeName: 'Case',
+              recordId: 's054-condition-case-1',
+              scope: _scope,
+              expectedRevision: record.revision,
+              values: const {'title': 'Updated title'},
+            ),
+            throwsA(
+              isA<ExtensionStoreException>()
+                  .having(
+                    (error) => error.code,
+                    'generic error code',
+                    'LOCAL_CONDITION_UNAVAILABLE',
+                  )
+                  .having(
+                    (error) => error.message,
+                    'generic message',
+                    isNot(contains('status')),
+                  )
+                  .having(
+                    (error) => error.message,
+                    'generic message',
+                    isNot(contains('23')),
+                  ),
+            ),
+          );
+          expect(await persistedValues(), persistedMalformed);
+
+          final createdId = 's054-condition-malformed-create-$op';
+          // Creation validates a new candidate, not the malformed persisted
+          // record used above. The schema payload validator precedes conditional
+          // preflight; malformed conditional dependencies are normalized after
+          // trusted row/S043 checks. Unrelated schema errors retain their normal
+          // INVALID_RECORD behavior. This result must not echo the dependency or
+          // malformed value.
+          await expectLater(
+            service.createRecord(
+              moduleId: _module,
+              docTypeName: 'Case',
+              recordId: createdId,
+              scope: _scope,
+              values: const {
+                'title': 'Malformed candidate',
+                'status': 23,
+                'details': _conditionValue,
+              },
+            ),
+            throwsA(
+              isA<ExtensionStoreException>()
+                  .having(
+                    (error) => error.code,
+                    'generic condition error code',
+                    'LOCAL_CONDITION_UNAVAILABLE',
+                  )
+                  .having(
+                    (error) => error.message,
+                    'generic condition error message',
+                    'A conditional field could not be evaluated.',
+                  )
+                  .having(
+                    (error) => error.message,
+                    'generic condition error message',
+                    isNot(contains('status')),
+                  )
+                  .having(
+                    (error) => error.message,
+                    'generic condition error message',
+                    isNot(contains('23')),
+                  ),
+            ),
+          );
+          expect(
+            await policyDatabase.query(
+              'local_extension_records',
+              columns: const ['record_id'],
+              where: 'record_id = ? AND module_id = ?',
+              whereArgs: [createdId, _module],
+              limit: 1,
+            ),
+            isEmpty,
+          );
+          expect(await persistedValues(), persistedMalformed);
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
+      });
     },
   );
 
