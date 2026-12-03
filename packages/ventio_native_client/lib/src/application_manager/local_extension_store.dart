@@ -191,7 +191,10 @@ LocalExtensionRelease _localExtensionReleaseFromRow(Map<String, Object?> row) {
     if (digest != row['content_sha256']! as String) {
       throw const FormatException('Release snapshot digest is invalid.');
     }
-    final bundle = ExtensionBundle.fromJson(snapshot);
+    final bundle = ExtensionBundle.fromJson(
+      snapshot,
+      allowSensitiveDocTypes: true,
+    );
     if (bundle.moduleId != moduleId || bundle.version != version) {
       throw const FormatException('Release identity does not match snapshot.');
     }
@@ -2317,6 +2320,7 @@ class LocalExtensionStore
       try {
         priorEnglishCatalog = ExtensionBundle.fromJson(
           _decodeMap(installedCatalogJson),
+          allowSensitiveDocTypes: true,
         ).englishCatalog;
       } on Object {
         // A stale imported package label is never used as a fallback.
@@ -2691,7 +2695,7 @@ class LocalExtensionStore
       if (exportPrintFormats.isNotEmpty) 'printFormats': exportPrintFormats,
       'dependencyVersions': extension.dependencies,
       'englishCatalog': catalog,
-    });
+    }, allowSensitiveDocTypes: true);
   }
 
   /// Creates a portable local JSON package with a canonical SHA-256 integrity

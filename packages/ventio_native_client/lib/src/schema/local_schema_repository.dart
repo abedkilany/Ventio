@@ -196,6 +196,7 @@ class LocalSchemaRepository implements LocalSchemaReadPort {
     }
     return ExtensionBundle.fromJson(
       decodeStoredMap(rows.single['installed_bundle_json']),
+      allowSensitiveDocTypes: true,
     );
   }
 

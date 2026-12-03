@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/doctype_builder_page.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 
@@ -83,6 +85,17 @@ void main() {
     );
     await source.saveDocType(_sensitiveDocType());
     final package = await source.exportLocalPackage(_moduleId);
+    final payload = Map<String, dynamic>.of(package)..remove('packageSha256');
+    expect(
+      () => ExtensionBundle.fromJson(payload),
+      throwsA(
+        isA<ContractError>().having(
+          (error) => error.code,
+          'code',
+          'INVALID_EXTENSION_BUNDLE',
+        ),
+      ),
+    );
     await target.installLocalPackage(package);
     imported = (await target.getDocType(_moduleId, 'Asset'))!;
   });
@@ -95,15 +108,32 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
+      final saveResult = Completer<bool?>();
       await tester.pumpWidget(
         MaterialApp(
-          home: DocTypeBuilderPage(
-            store: target,
-            moduleId: _moduleId,
-            existing: imported,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () async {
+                  saveResult.complete(
+                    await Navigator.of(context).push<bool>(
+                      MaterialPageRoute<bool>(
+                        builder: (_) => DocTypeBuilderPage(
+                          store: target,
+                          moduleId: _moduleId,
+                          existing: imported,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+                child: const Text('Open S045 Builder'),
+              ),
+            ),
           ),
         ),
       );
+      await tester.tap(find.text('Open S045 Builder'));
       await tester.pumpAndSettle();
 
       final description = find.widgetWithText(TextFormField, 'Description');
@@ -119,9 +149,27 @@ void main() {
         260,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.runAsync(() async {
-        await tester.tap(save);
-      });
+      await Scrollable.ensureVisible(tester.element(save), alignment: 0.5);
+      await tester.pumpAndSettle();
+      expect(save.hitTestable(), findsOneWidget);
+      await tester.runAsync(() => tester.tap(save.hitTestable()));
+      final deadline = Stopwatch()..start();
+      while (!saveResult.isCompleted &&
+          deadline.elapsed < const Duration(seconds: 8)) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+        final snackbars = find.byType(SnackBar).evaluate().toList();
+        if (snackbars.isNotEmpty) {
+          fail('Builder rejected save: ${(snackbars.first.widget as SnackBar).content}');
+        }
+        if (find.byType(AlertDialog).evaluate().isNotEmpty) {
+          fail('Unexpected schema review during metadata-only edit.');
+        }
+      }
+      expect(saveResult.isCompleted, isTrue);
+      expect(await saveResult.future, isTrue);
       await tester.pumpAndSettle();
 
       final saved = (await tester.runAsync(

@@ -41,7 +41,12 @@ class ExtensionBundle {
   String get moduleId => manifest.moduleId;
   String get version => manifest.version;
 
-  factory ExtensionBundle.fromJson(Map<String, dynamic> source) {
+  /// Sensitive metadata is opt-in for the standalone local package engine.
+  /// The default retains the operational-only Host package boundary.
+  factory ExtensionBundle.fromJson(
+    Map<String, dynamic> source, {
+    bool allowSensitiveDocTypes = false,
+  }) {
     _validateJsonTree(source);
     _checkKeys(
         source,
@@ -446,11 +451,13 @@ class ExtensionBundle {
         !names.containsAll(manifest.docTypes) ||
         docTypes.any(
           (type) =>
-              type.moduleId != manifest.moduleId || type.kind != 'operational',
+              type.moduleId != manifest.moduleId ||
+              (type.kind != 'operational' &&
+                  !(allowSensitiveDocTypes && type.kind == 'sensitive')),
         )) {
       throw const ContractError(
         'INVALID_EXTENSION_BUNDLE',
-        'DocTypes must uniquely match the package manifest and remain operational.',
+        'DocTypes must uniquely match the package manifest and use supported kinds.',
       );
     }
 

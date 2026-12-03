@@ -91,10 +91,10 @@ class LocalSchemaOperationsRepository implements LocalSchemaOperationsPort {
       }
     }
     final definition = DocTypeDefinition.fromJson(input);
-    if (definition.kind != 'operational') {
+    if (!const {'operational', 'sensitive'}.contains(definition.kind)) {
       throw const ExtensionStoreException(
         'UNSUPPORTED_DOCTYPE_KIND',
-        'Only operational DocTypes are supported by the local data engine.',
+        'Only operational and sensitive DocTypes are supported by the local data engine.',
       );
     }
     _schema.validateDefinition(definition);
