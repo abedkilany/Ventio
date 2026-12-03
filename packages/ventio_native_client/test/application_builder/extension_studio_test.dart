@@ -6543,7 +6543,12 @@ void main() {
             )
             .hitTestable(),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
       expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
       expect(find.text('Updated desk lamp'), findsOneWidget);
       expect(find.byTooltip('Delete record'), findsOneWidget);
