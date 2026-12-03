@@ -9670,10 +9670,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T19:04:36+02:00",
+    "as_of": "2026-12-03T19:06:27+02:00",
     "manager": {
-      "status": "ACTIVE",
-      "task_ar": "LM01-C02-FMT: acknowledge formatter-only directive; focused tests and analyzer passed on 5bc43b0, completing pinned Dart format correction without another test dispatch."
+      "status": "DONE",
+      "task_ar": "LM01-C02-GH/FMT delivered to Lead: tests and analyzer PASS on 5bc43b0; pinned Dart formatter and diff checks PASS on formatter-only successor 67588b5; Lead review pending."
     },
     "developers": [
       {
@@ -9708,8 +9708,8 @@
       "status": "NO_ACTION_REQUIRED",
       "message_ar": "اكتملت اختبارات LM01 محلياً وأُرسلت الأدلة إلى Lead؛ لا يلزم تشغيل المالك أو تكامل."
     },
-    "current_summary_ar": "LM01-C02 focused tests and analyzer passed on SHA 5bc43b0; formatter correction is being completed with the pinned Dart formatter. No third test dispatch is authorized.",
-    "next_step_ar": "Run formatter write mode on the test file, inspect the exact formatting diff, and finish the two-file format and diff checks."
+    "current_summary_ar": "LM01-C02 sửa lỗi loại trừ tệp con, hoàn tất kiểm tra định dạng trên SHA 67588b5; kết quả ba kiểm thử và analyzer vẫn gắn với SHA 5bc43b0.",
+    "next_step_ar": "Lead xem xét diff chỉ định dạng và quyết định tiếp nhận bằng chứng hiện có; không chạy thêm kiểm thử."
   },
   "stage_times": {
     "037": {
@@ -10122,7 +10122,7 @@
       {
         "task_id": "LM01-C02",
         "agent_id": "/root",
-        "status": "C02-FMT ACKNOWLEDGED; FORMATTER-ONLY CLOSURE IN PROGRESS; NO THIRD TEST DISPATCH",
+        "status": "DELIVERED; FORMAT_AND_DIFF_CHECKS_PASS_ON_SUCCESSOR; 3 TESTS AND ANALYZER PASS ON PREDECESSOR; LEAD_REVIEW_PENDING",
         "branch": "local-manager/d018-s049-s050-grid-repair",
         "base_sha": "9bdcff335f6c4213ce3f638dc66dd38dea2604e1",
         "candidate_sha": "67588b5e3d02a34fc0c8d8c9fb8ef02b4e3982f4",
@@ -10135,14 +10135,15 @@
           "packages/ventio_native_client/lib/src/records/local_grid_preferences_repository.dart",
           "packages/ventio_native_client/test/application_manager/stage050_grid_preferences_test.dart"
         ],
-        "verification": "Tests 3/3 PASS and scoped analyzer PASS on 5bc43b0; formatter failed on that SHA and is under formatter-only correction; no repeat execution.",
+        "verification": "Pinned Dart 3.12.1 formatter write/check PASS and committed-range diff check PASS on 67588b5; Windows tests 3/3 PASS and analyzer PASS on predecessor 5bc43b0; no third test dispatch per LM01-C02-FMT.",
         "evidence": "Source diagnosis and regression source delivered; earlier 13/13 focused evidence remains tied to original candidate 33b017b",
         "latest_lead_directive": "LM01-C02-FMT at report checkpoint bb4686fc138b4c54eac37b620702819dfeff00a6",
         "directive_acknowledged_at": "2026-12-03T19:04:36+02:00",
         "blocker": "Approved Windows execution path unavailable in selected environment; Coordinator/Lead action needed to arrange compliant verification.",
-        "latest_run": "https://github.com/abedkilany/Ventio/actions/runs/47154616146",
-        "artifact": "https://github.com/abedkilany/Ventio/actions/runs/47154616146/artifacts/15751212002",
-        "artifact_sha256": "33c7aaea3a9244f24de50945d2ce22a0eeaae97ed32b8d3fff646300e09fa4c1"
+        "latest_run": "https://github.com/abedkilany/Ventio/actions/runs/47156206442",
+        "artifact": "https://github.com/abedkilany/Ventio/actions/runs/47156206442/artifacts/15750228904",
+        "artifact_sha256": "33c7aaea3a9244f24de50945d2ce22a0eeaae97ed32b8d3fff646300e09fa4c1",
+        "carry_forward_condition": "Prior test/analyzer evidence may carry forward only after Lead review of the exact formatting-only diff."
       }
     ],
     "verification": "6/6 previously unresolved named selectors passed locally on recorded revisions; no final unified full gate or acceptance",
