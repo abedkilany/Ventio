@@ -146,7 +146,7 @@ void main() {
   late LocalSchemaRepository policySchema;
   late LocalRecordPermissionsRepository rowPolicies;
   late LocalRecordFieldPermissionsRepository fieldPolicies;
-  late bool policyResourcesClosed;
+  bool policyResourcesClosed = true;
   late String ownerUserId;
 
   Future<void> installFixturePackage() async {
@@ -173,6 +173,7 @@ void main() {
       policyDatabase,
       databasePath,
     );
+    policyResourcesClosed = false;
     policyOwnerIdentity = LocalIdentityRepository(
       transactions: policyTransactions,
       enforceIdentity: true,
@@ -243,15 +244,23 @@ void main() {
   // Inspect internal row identity only in the disposable fixture database.
   // The public record projection must never expose this bookkeeping key.
   Future<String> storedChildIdentity() async {
-    final rows = await policyDatabase.query(
-      localRecordsTableName,
-      columns: ['data_json'],
-      where: 'record_id = ? AND module_id = ? AND doctype_name = ?',
-      whereArgs: [_recordId, _moduleId, 'Asset'],
+    final database = await databaseFactoryFfiNoIsolate.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
     );
-    expect(rows, hasLength(1));
-    final raw = jsonDecode(rows.single['data_json']! as String) as Map;
-    return (raw['lines'] as List).single[childRowIdentityKey] as String;
+    try {
+      final rows = await database.query(
+        localRecordsTableName,
+        columns: ['data_json'],
+        where: 'record_id = ? AND module_id = ? AND doctype_name = ?',
+        whereArgs: [_recordId, _moduleId, 'Asset'],
+      );
+      expect(rows, hasLength(1));
+      final raw = jsonDecode(rows.single['data_json']! as String) as Map;
+      return (raw['lines'] as List).single[childRowIdentityKey] as String;
+    } finally {
+      await database.close();
+    }
   }
 
   Future<List<dynamic>> readHistory({
@@ -265,7 +274,9 @@ void main() {
   );
 
   setUp(() async {
+    policyResourcesClosed = true;
     temporary = await Directory.systemTemp.createTemp('ventio_s047_history_');
+    addTearDown(() => temporary.delete(recursive: true));
     final sourceRoot = Directory(p.join(temporary.path, 'source'));
     await sourceRoot.create();
     sourceSupportPath = sourceRoot.path;
@@ -276,6 +287,10 @@ void main() {
       path: databasePath,
       clock: () => now,
     );
+    addTearDown(() async {
+      store.signOutLocalOwner();
+      await store.close();
+    });
     await store.createLocalWorkspace(
       workspaceName: 'S047 revision history workspace',
       ownerDisplayName: 'Revision History Owner',
@@ -286,7 +301,10 @@ void main() {
     audit = LocalAuditTrailService(store);
     history = LocalRecordRevisionHistoryService(store);
     await installFixturePackage();
+  });
 
+  // Only the member-policy scenario needs a second identity and policy store.
+  Future<void> prepareMemberPolicies() async {
     final member = await store.createLocalUser(
       username: _memberUsername,
       displayName: 'S047 revision history member',
@@ -297,20 +315,17 @@ void main() {
     await store.assignLocalRole(userId: member.userId, roleId: memberRoleId);
     await grantMemberRecordRead();
     await seedOwnerPolicies();
-    policyResourcesClosed = false;
     await setMemberRowPolicy('ALLOW');
     await setMemberFieldPolicy('name', 'ALLOW');
     await setMemberFieldPolicy('ownerKey', 'ALLOW');
-  });
+  }
 
   tearDown(() async {
     if (!policyResourcesClosed) {
       policyOwnerIdentity.signOutLocalOwner();
       await policyTransactions.close();
+      policyResourcesClosed = true;
     }
-    store.signOutLocalOwner();
-    await store.close();
-    await temporary.delete(recursive: true);
   });
 
   test(
@@ -458,6 +473,8 @@ void main() {
         'value': 2,
       });
     },
+    // Real SQLite and password verification exceeded the default 30s budget.
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   test(
@@ -541,6 +558,8 @@ void main() {
       );
       expect(updated.revision, created.revision + 1);
     },
+    // Real SQLite and password verification exceeded the default 30s budget.
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   test(
@@ -652,11 +671,14 @@ void main() {
         await contender.close();
       }
     },
+    // Real SQLite and password verification exceeded the default 30s budget.
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   test(
     'member history uses live row and field policy with redaction and revocation',
     () async {
+      await prepareMemberPolicies();
       final created = await store.createRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
@@ -804,6 +826,8 @@ void main() {
       expect(deniedTombstone.code, absentRecord.code);
       expect(deniedTombstone.message, absentRecord.message);
     },
+    // Real SQLite and password verification exceeded the default 30s budget.
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   test(
@@ -849,6 +873,8 @@ void main() {
       expect(retained.single.currentRevision, record.revision);
       expect(retained.single.occurredAtUtc, now);
     },
+    // Real SQLite and password verification exceeded the default 30s budget.
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   test(
@@ -867,8 +893,9 @@ void main() {
       );
       try {
         await fixtureDb.transaction((transaction) async {
+          final batch = transaction.batch();
           for (var index = 0; index < 10000; index++) {
-            await transaction.insert('local_record_revision_history', {
+            batch.insert('local_record_revision_history', {
               'revision_id': 's047-fixture-revision-$index',
               'record_id': 's047-fixture-record-$index',
               'module_id': _moduleId,
@@ -881,6 +908,7 @@ void main() {
               'changes_json': '[]',
             });
           }
+          await batch.commit(noResult: true);
         });
       } finally {
         await fixtureDb.close();
@@ -908,6 +936,8 @@ void main() {
       }
       expect((await readHistory()).first.currentRevision, updated.revision);
     },
+    // Real SQLite and password verification exceeded the default 30s budget.
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   test(
@@ -957,9 +987,6 @@ void main() {
             clock: () => now,
           );
       await attachments.close();
-      policyOwnerIdentity.signOutLocalOwner();
-      await policyTransactions.close();
-      policyResourcesClosed = true;
       await store.close();
 
       final restore = LocalWorkspaceRestoreService(
