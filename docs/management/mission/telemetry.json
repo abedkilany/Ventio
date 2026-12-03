@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T20:54:09+02:00",
+  "updated_at": "2026-12-03T20:57:58+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9670,10 +9670,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T20:54:09+02:00",
+    "as_of": "2026-12-03T20:57:58+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "D-019 Linux-first: retain three concurrent evidence/command tasks; wait for Lead per-ID map before focused runs. Reviewed Windows handoff 1108; continue Linux setup independently."
+      "task_ar": "استجابة لتوجيه المالك: Linux focused verification للحالات غير المحسومة دون تكرار الـ26 PASS الفردية؛ لا انتظار لخريطة 108 ولا تغيير للعدد."
     },
     "developers": [
       {
@@ -9681,27 +9681,27 @@
         "id": "/root/d018_lm02_metadata_v2",
         "status": "ACTIVE",
         "stage": null,
-        "task_id": "D018-LM02-W1-EVIDENCE-JOIN-REVIEW",
-        "task_ar": "W1 أكد أن 29 محدداً تطابق المصدر؛ ستة محددات قديمة تشير إلى v25 بينما المصدر الحالي v28؛ يراجع الآن منهج ربط الأدلة.",
-        "started_at": "2026-12-03T20:54:09+02:00"
+        "task_id": "D018-LM02-W1-LINUX-FOCUSED-56",
+        "task_ar": "W1 يبدأ 56 حالة غير محسومة ضمن ملكيته، مع حفظ نجاحَي 469 و488؛ ستة أسماء قديمة تستخدم أسماء v28 الحالية.",
+        "started_at": "2026-12-03T20:57:58+02:00"
       },
       {
         "slot": 2,
         "id": "/root/d018_lm02_runtime_v2",
         "status": "ACTIVE",
         "stage": null,
-        "task_id": "D018-LM02-W2-HISTORICAL-LEDGER-SEARCH",
-        "task_ar": "W2 أعد منهج ربط سجل JSON، ويفحص تاريخ المستودع بحثاً عن خريطة نجاحات سابقة حسب المعرّف.",
-        "started_at": "2026-12-03T20:54:09+02:00"
+        "task_id": "D018-LM02-W2-LINUX-FOCUSED-11",
+        "task_ar": "W2 يبدأ 11 حالة غير محسومة؛ 17 نجاحاً فردياً مستثناة من التكرار.",
+        "started_at": "2026-12-03T20:57:58+02:00"
       },
       {
         "slot": 3,
         "id": "/root/d018_lm02_security_v2",
         "status": "ACTIVE",
         "stage": null,
-        "task_id": "D018-LM02-W3-LINUX-DEPENDENCY-REVIEW",
-        "task_ar": "W3 أكد اتساق تسليم Windows 1108؛ يفحص متطلبات Linux المتاحة للحالات المحمولة دون تنفيذ اختبارات.",
-        "started_at": "2026-12-03T20:54:09+02:00"
+        "task_id": "D018-LM02-W3-LINUX-FOCUSED-67",
+        "task_ar": "W3 يبدأ 67 حالة Linux غير محسومة؛ 7 نجاحات فردية مستثناة و1108 محجوزة لـWindows Lead.",
+        "started_at": "2026-12-03T20:57:58+02:00"
       }
     ],
     "owner_attention": {
