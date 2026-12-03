@@ -326,19 +326,69 @@ void main() {
   testWidgets(
     'S044-CACHE01 and S044-REVOKE01 session change clears report and page state',
     (tester) async {
+      tester.view.physicalSize = const Size(1280, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      Future<void> waitFor(bool Function() ready) async {
+        for (var attempt = 0; attempt < 300; attempt++) {
+          if (ready()) return;
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(ready(), isTrue, reason: 'Protected UI readiness timed out');
+      }
+
       await tester.pumpWidget(app());
-      await pushProtectedPage(tester);
+
+      navigatorKey.currentState!.push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => ExtensionDetailsPage(
+            store: store,
+            moduleId: _moduleId,
+            scope: _scope,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final runButton = find.byTooltip('Run local report');
+      await waitFor(() => runButton.evaluate().length == 1);
       expect(find.text('S044 Protected Application'), findsWidgets);
 
-      await tester.tap(find.byTooltip('Run local report'));
+      await tester.ensureVisible(runButton);
+      await waitFor(() => runButton.hitTestable().evaluate().length == 1);
+      await tester.tap(runButton.hitTestable());
+      await tester.pump();
+
+      final result = find.textContaining('S044-PRIVATE-REPORT-RESULT');
+      await waitFor(() => result.evaluate().length == 1);
       await tester.pumpAndSettle();
-      expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsOneWidget);
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(result, findsOneWidget);
 
       // The same store-owned identity authenticates a real member session with
       // no report/page grant. A changed revision must clear the nested dialog
       // and protected page, not retain data behind a now-denied route.
-      await authenticateMember();
+      await tester.runAsync(authenticateMember);
+      expect(store.authenticatedLocalSession?.userId, memberUserId);
+
       await tester.pumpWidget(app());
+
+      await waitFor(
+        () =>
+            !navigatorKey.currentState!.canPop() &&
+            find
+                .byType(ExtensionDetailsPage, skipOffstage: false)
+                .evaluate()
+                .isEmpty &&
+            find.byType(AlertDialog, skipOffstage: false).evaluate().isEmpty,
+      );
+
       await tester.pumpAndSettle();
 
       expect(find.text('Safe workspace home'), findsOneWidget);
