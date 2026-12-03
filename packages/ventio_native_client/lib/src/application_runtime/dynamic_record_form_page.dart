@@ -1276,14 +1276,27 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
   Widget _childRowsGrid(FieldDefinition tableField, {required bool editable}) {
     final child = tableField.childDocType!;
     final rows = _childRows[tableField.name] ?? const [];
+    final tableLabel = context.extensionMetadataText(
+      tableField.labelKey,
+      tableField.label,
+    );
+    final childLabel = context.extensionMetadataText(
+      child.labelKey,
+      child.label,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (tableLabel != childLabel)
+          Text(
+            tableLabel,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
         Row(
           children: [
             Expanded(
               child: Text(
-                context.extensionMetadataText(child.labelKey, child.label),
+                childLabel,
                 style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
