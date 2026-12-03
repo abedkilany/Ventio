@@ -15,6 +15,7 @@ import 'package:ventio_native_client/src/platform/backup/local_workspace_backup_
 import 'package:ventio_native_client/src/platform/backup/local_workspace_restore_service.dart';
 import 'package:ventio_native_client/src/platform/records/local_record_revision_history_service.dart';
 import 'package:ventio_native_client/src/records/local_record_field_permissions_repository.dart';
+import 'package:ventio_native_client/src/records/local_record_models.dart';
 import 'package:ventio_native_client/src/records/local_record_permissions_repository.dart';
 import 'package:ventio_native_client/src/schema/local_schema_repository.dart';
 
@@ -24,7 +25,7 @@ const _ownerPassword = 'S047-Revision-History-Owner-2026!';
 const _memberUsername = 's047-history-member';
 const _memberPassword = 'S047-Revision-History-Member-2026!';
 const _moduleId = 'com.example.s047_revision_history';
-const _recordId = 's047-record-opaque-01';
+const _recordId = '04700000-0000-4000-8000-000000000001';
 const _scope = RecordScope(
   organizationId: 's047-history-org',
   companyId: 's047-history-company',
@@ -239,6 +240,20 @@ void main() {
     ownerUserId = session!.userId;
   }
 
+  // Inspect internal row identity only in the disposable fixture database.
+  // The public record projection must never expose this bookkeeping key.
+  Future<String> storedChildIdentity() async {
+    final rows = await policyDatabase.query(
+      localRecordsTableName,
+      columns: ['data_json'],
+      where: 'record_id = ? AND module_id = ? AND doctype_name = ?',
+      whereArgs: [_recordId, _moduleId, 'Asset'],
+    );
+    expect(rows, hasLength(1));
+    final raw = jsonDecode(rows.single['data_json']! as String) as Map;
+    return (raw['lines'] as List).single[childRowIdentityKey] as String;
+  }
+
   Future<List<dynamic>> readHistory({
     String recordId = _recordId,
     int limit = 100,
@@ -315,9 +330,12 @@ void main() {
           ],
         },
       );
-      final childId =
-          (created.values['lines'] as List).single[childRowIdentityKey]
-              as String;
+      expect(
+        ((created.values['lines'] as List).single as Map)
+            .containsKey(childRowIdentityKey),
+        isFalse,
+      );
+      final childId = await storedChildIdentity();
       final createdHistory = await readHistory();
       expect(createdHistory, hasLength(1));
       expect(createdHistory.single.reason, 'record.create');
@@ -654,7 +672,8 @@ void main() {
         },
       );
       final childRow = (created.values['lines'] as List).single as Map;
-      final childId = childRow[childRowIdentityKey] as String;
+      expect(childRow.containsKey(childRowIdentityKey), isFalse);
+      final childId = await storedChildIdentity();
       await store.updateRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
@@ -815,6 +834,8 @@ void main() {
       expect(await readHistory(limit: 101), hasLength(100));
 
       now = now.add(const Duration(days: 366));
+      // The previous session has expired after advancing the store clock.
+      await authenticateOwner();
       record = await store.updateRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',

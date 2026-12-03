@@ -14,7 +14,7 @@ import 'package:ventio_native_client/src/platform/audit/local_audit_trail_servic
 const _ownerUsername = 's046-record-noop-owner';
 const _ownerPassword = 'S046-record-noop-owner-password-2026!';
 const _moduleId = 'com.example.s046_record_noop';
-const _recordId = 's046-record-noop-opaque-01';
+const _recordId = '04600000-0000-4000-8000-000000000001';
 const _scope = RecordScope(
   organizationId: 's046-record-noop-org',
   companyId: 's046-record-noop-company',
