@@ -6479,6 +6479,10 @@ void main() {
 
       await tester.tap(find.text('Edit record'));
       await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
       await tester.enterText(
         find.byType(TextFormField).first,
         'Updated desk lamp',
