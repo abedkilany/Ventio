@@ -9709,7 +9709,7 @@
       "message_ar": "أقرّ LM01 بتوجيه C01؛ الاختبارات محلية ومركزة، ولا يلزم تشغيل المالك."
     },
     "current_summary_ar": "88 إصلاحاً أولياً بأدلة Lead؛ LM01 دفع checkpoint عند a3eb746. أُبلغ عن 8 نجاحات محلية على نسخ عمل متغيرة وغير مراجعة؛ اختبار القائمة انتهى بمهلة، وإعادة فتح SQLite قيد التحقيق.",
-    "next_step_ar": "إكمال تشخيص إعادة الفتح خارج الواجهة بالمسار والمصنع نفسيهما، ثم متابعة الحالات المتبقية باختبارات محلية مركزة فقط."
+    "next_step_ar": "Lead يتابع الإصلاحات بنفسه: 7 حالات S054 وS014 وS046 جاهزة للتحقق؛ المدير المحلي مستقل ويواصل C01."
   },
   "stage_times": {
     "037": {
@@ -10110,7 +10110,7 @@
   ],
   "mission_activity": {
     "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
-    "disposition": "88/161 provisional repairs; LM01 assigned 13, Lead reserves 60; full gate HOLD",
+    "disposition": "Lead resumes own 60-case scope per Owner; 7 targeted repairs NOT_RUN; LM01 independent; full gate HOLD",
     "roadmap_stage_id": null,
     "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
     "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
@@ -10252,7 +10252,7 @@
     "post_gate_repair": {
       "candidate": {
         "branch": "lead/d018-focused-root-cause-repair",
-        "sha": "9bdcff335f6c4213ce3f638dc66dd38dea2604e1"
+        "sha": "0a7f92dfbdb94763badc4ea4818578faadc78762"
       },
       "original_failure_count": 161,
       "original_failures_repaired_provisional": 88,
@@ -10372,8 +10372,8 @@
           "seconds": 23
         }
       ],
-      "next": "Local manager ACK and independent S049/S050 repair; Lead handles nonoverlapping remaining cases",
-      "new_candidate_verification": "FOCUSED_PASS_NOT_FULL_GATE",
+      "next": "Lead verifies seven targeted S054 metadata, S014 numbering and S046 audit cases; LM01 independently investigates C01 and remaining cases.",
+      "new_candidate_verification": "NOT_RUN",
       "full_gate": "HOLD",
       "delegation": {
         "id": "D018-LM01",
@@ -10397,6 +10397,20 @@
         },
         "candidate_sha": "a3eb7466b6f9c5f449ee0fb27e18107d00f1d71a",
         "local_evidence_note": "Eight original selectors reported PASS on evolving pre-commit working-tree states; unreviewed and not acceptance. S049 member-list denial selector timed out at 5 minutes on current candidate. Other four cases pending focused evidence."
+      },
+      "lead_batch": {
+        "original_failure_count": 7,
+        "verification": "NOT_RUN",
+        "candidate_sha": "0a7f92dfbdb94763badc4ea4818578faadc78762",
+        "scope": [
+          "S054-DECL-03",
+          "S054-VALID-01",
+          "S014-AC06",
+          "S014-AC07",
+          "S046 lifecycle audit",
+          "S046 package audit",
+          "S046 writer contention"
+        ]
       }
     }
   },
