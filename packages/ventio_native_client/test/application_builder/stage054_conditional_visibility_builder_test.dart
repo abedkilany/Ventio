@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -57,52 +58,131 @@ Map<String, dynamic> _docType() => {
   },
 };
 
+Future<void> _reveal(WidgetTester tester, Finder finder) async {
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      finder,
+      260,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+  await tester.pumpAndSettle();
+  expect(finder.hitTestable(), findsOneWidget);
+}
+
+Future<LocalExtensionStore> _seed(
+  WidgetTester tester,
+  Map<String, dynamic> metadata,
+  String description,
+) async {
+  return (await tester.runAsync(() async {
+    final temporary = await Directory.systemTemp.createTemp('s054_builder_');
+    addTearDown(() async {
+      await temporary.delete(recursive: true);
+    });
+    final store = await LocalExtensionStore.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
+      enforceLocalIdentity: false,
+    );
+    addTearDown(store.close);
+    await store.createExtension(
+      moduleId: _moduleId,
+      displayName: 'S054 Conditions',
+      description: description,
+    );
+    await store.saveDocType(metadata);
+    return store;
+  }))!;
+}
+
+Future<Completer<bool?>> _openBuilder(
+  WidgetTester tester,
+  LocalExtensionStore store,
+  Map<String, dynamic> metadata,
+) async {
+  final result = Completer<bool?>();
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () async {
+              result.complete(
+                await Navigator.of(context).push<bool>(
+                  MaterialPageRoute<bool>(
+                    builder: (_) => DocTypeBuilderPage(
+                      store: store,
+                      moduleId: _moduleId,
+                      existing: metadata,
+                    ),
+                  ),
+                ),
+              );
+            },
+            child: const Text('Open S054 Builder'),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('Open S054 Builder'));
+  await tester.pumpAndSettle();
+  return result;
+}
+
+Future<void> _saveBuilder(
+  WidgetTester tester,
+  Completer<bool?> result,
+) async {
+  final save = find.text('Save DocType');
+  await _reveal(tester, save);
+  await tester.runAsync(() => tester.tap(save.hitTestable()));
+  final deadline = Stopwatch()..start();
+  while (!result.isCompleted && deadline.elapsed < const Duration(seconds: 8)) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+    final snackbars = find.byType(SnackBar).evaluate().toList();
+    if (snackbars.isNotEmpty) {
+      fail('Builder rejected save: ${(snackbars.first.widget as SnackBar).content}');
+    }
+    if (find.byType(AlertDialog).evaluate().isNotEmpty) {
+      fail('Unexpected schema review while editing an empty DocType.');
+    }
+  }
+  expect(result.isCompleted, isTrue, reason: 'Builder did not finish saving.');
+  expect(await result.future, isTrue);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(sqfliteFfiInit);
 
   testWidgets(
     'S054-BUILDER-01 Builder saves typed declarative conditions and rejects scripts',
     (tester) async {
-      final temporary = await Directory.systemTemp.createTemp('s054_builder_');
-      final store = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
-        enforceLocalIdentity: false,
+      final original = _docType();
+      final store = await _seed(
+        tester,
+        original,
+        'Synthetic conditional visibility fixture.',
       );
-      addTearDown(() async {
-        await store.close();
-        await temporary.delete(recursive: true);
-      });
       tester.view.physicalSize = const Size(1200, 1600);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-
-      await store.createExtension(
-        moduleId: _moduleId,
-        displayName: 'S054 Conditions',
-        description: 'Synthetic conditional visibility fixture.',
-      );
-      final original = _docType();
-      await store.saveDocType(original);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: DocTypeBuilderPage(
-            store: store,
-            moduleId: _moduleId,
-            existing: original,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
+      final saveResult = await _openBuilder(tester, store, original);
 
       Future<void> select(String key, String displayedOption) async {
         final control = find.byKey(ValueKey(key));
-        await tester.ensureVisible(control);
-        await tester.tap(control);
+        await _reveal(tester, control);
+        await tester.tap(control.hitTestable());
         await tester.pumpAndSettle();
-        await tester.tap(find.text(displayedOption).last);
+        final option = find.text(displayedOption).hitTestable().last;
+        await tester.tap(option);
         await tester.pumpAndSettle();
       }
 
@@ -111,9 +191,12 @@ void main() {
       await select('s054-condition-source', 'status');
       await select('s054-condition-operator', 'Equals');
       final value = find.byKey(const ValueKey('s054-condition-value'));
-      await tester.ensureVisible(value);
+      await _reveal(tester, value);
       await tester.enterText(value, 'open');
-      await tester.tap(find.byKey(const ValueKey('s054-condition-add')));
+      final add = find.byKey(const ValueKey('s054-condition-add'));
+      await _reveal(tester, add);
+      expect(tester.widget<FilledButton>(add).onPressed, isNotNull);
+      await tester.tap(add.hitTestable());
       await tester.pumpAndSettle();
 
       await select('s054-condition-target', 'details');
@@ -122,7 +205,9 @@ void main() {
       await select('s054-condition-operator', 'Is null');
       final nullOperand = tester.widget<TextFormField>(value);
       expect(nullOperand.enabled, isFalse);
-      await tester.tap(find.byKey(const ValueKey('s054-condition-add')));
+      await _reveal(tester, add);
+      expect(tester.widget<FilledButton>(add).onPressed, isNotNull);
+      await tester.tap(add.hitTestable());
       await tester.pumpAndSettle();
 
       // Authoring is a typed selector plus a scalar operand. There is no
@@ -133,16 +218,11 @@ void main() {
       );
       expect(find.byKey(const ValueKey('s054-condition-script')), findsNothing);
 
-      final save = find.text('Save DocType');
-      await tester.scrollUntilVisible(
-        save,
-        260,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(save);
-      await tester.pumpAndSettle();
+      await _saveBuilder(tester, saveResult);
 
-      final saved = (await store.getDocType(_moduleId, 'Order'))!;
+      final saved = (await tester.runAsync(
+        () => store.getDocType(_moduleId, 'Order'),
+      ))!;
       expect(saved['ui']['formFieldConditions'], [
         {
           'field': 'details',
@@ -163,39 +243,19 @@ void main() {
         () => DocTypeDefinition.fromJson(forged),
         throwsA(isA<ContractError>()),
       );
-      await expectLater(
-        store.saveDocType(forged),
-        throwsA(isA<ContractError>()),
-      );
-      expect(await store.getDocType(_moduleId, 'Order'), saved);
+      await tester.runAsync(() async {
+        await expectLater(
+          store.saveDocType(forged),
+          throwsA(isA<ContractError>()),
+        );
+        expect(await store.getDocType(_moduleId, 'Order'), saved);
+      });
     },
   );
 
   testWidgets(
     'S054-BUILDER-02 preserves untouched nested condition groups on save',
     (tester) async {
-      final temporary = await Directory.systemTemp.createTemp(
-        's054_builder_ast_',
-      );
-      final store = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
-        enforceLocalIdentity: false,
-      );
-      addTearDown(() async {
-        await store.close();
-        await temporary.delete(recursive: true);
-      });
-      tester.view.physicalSize = const Size(1200, 1600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      await store.createExtension(
-        moduleId: _moduleId,
-        displayName: 'S054 Conditions',
-        description: 'Synthetic nested condition round-trip fixture.',
-      );
       final nestedConditions = [
         {
           'field': 'details',
@@ -220,29 +280,22 @@ void main() {
       final original = _docType();
       (original['ui'] as Map<String, dynamic>)['formFieldConditions'] =
           nestedConditions;
-      await store.saveDocType(original);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: DocTypeBuilderPage(
-            store: store,
-            moduleId: _moduleId,
-            existing: original,
-          ),
-        ),
+      final store = await _seed(
+        tester,
+        original,
+        'Synthetic nested condition round-trip fixture.',
       );
-      await tester.pumpAndSettle();
+      tester.view.physicalSize = const Size(1200, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final saveResult = await _openBuilder(tester, store, original);
 
-      final save = find.text('Save DocType');
-      await tester.scrollUntilVisible(
-        save,
-        260,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(save);
-      await tester.pumpAndSettle();
+      await _saveBuilder(tester, saveResult);
 
-      final saved = (await store.getDocType(_moduleId, 'Order'))!;
+      final saved = (await tester.runAsync(
+        () => store.getDocType(_moduleId, 'Order'),
+      ))!;
       expect(saved['ui']['formFieldConditions'], nestedConditions);
     },
   );
