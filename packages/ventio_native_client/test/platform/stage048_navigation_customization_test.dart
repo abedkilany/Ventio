@@ -450,11 +450,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(
-          const ValueKey('workspace-group-local-application:$_moduleId'),
-        ),
+      final applicationEntry = find.byKey(
+        const ValueKey('workspace-group-local-application:$_moduleId'),
       );
+      await pumpUntilFound(tester, applicationEntry);
+      await tester.tap(applicationEntry);
       await tester.pumpAndSettle();
       final declaredPage = find.byKey(
         const ValueKey('workspace-nav-local-application-page:$_routeId'),
@@ -463,7 +463,7 @@ void main() {
 
       // Keep the owner-rendered entry visible for a direct-entry attempt, but
       // change the real same-store identity to a member without records.read.
-      await authenticateDeniedMember();
+      await tester.runAsync(authenticateDeniedMember);
       await tester.tap(declaredPage);
       await tester.pumpAndSettle();
 
