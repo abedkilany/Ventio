@@ -231,7 +231,9 @@ void main() {
   );
 
   test('local clone preserves explicitly sensitive DocTypes', () async {
-    final sourceJson = (await store.exportBundle(_sourceId)).toJson();
+    final sourceJson = jsonDecode(
+      jsonEncode((await store.exportBundle(_sourceId)).toJson()),
+    ) as Map<String, dynamic>;
     (sourceJson['docTypes'] as List).first['kind'] = 'sensitive';
     final source = ExtensionBundle.fromJson(
       sourceJson,
