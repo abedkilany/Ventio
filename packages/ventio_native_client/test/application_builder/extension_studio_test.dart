@@ -5293,8 +5293,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.drag(builderScroll, const Offset(0, 700));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Generated page settings'));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Generated page settings'),
+      240,
+      scrollable: builderScroll,
+    );
     final pageTitleField = find.byWidgetPredicate(
       (widget) =>
           widget is TextField && widget.decoration?.labelText == 'Page title',
