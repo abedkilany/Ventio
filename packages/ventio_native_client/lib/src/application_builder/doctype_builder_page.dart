@@ -1910,6 +1910,7 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
           child: Form(
             key: _formKey,
             child: ListView(
+              key: const ValueKey('doctype-builder-scroll'),
               padding: const EdgeInsets.all(24),
               children: [
                 if (MediaQuery.sizeOf(context).width < 600)
@@ -5373,6 +5374,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
         moduleId: widget.moduleId,
         definition: _definition,
         scope: widget.scope,
+        attachmentServiceFactory: widget.attachmentServiceFactory,
       );
     }
     final metadata = widget.metadata;

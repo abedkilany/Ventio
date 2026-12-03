@@ -1,4 +1,5 @@
 import 'package:ventio_native_client/src/platform/attachments/local_record_attachment_service.dart';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -2982,22 +2983,24 @@ void main() {
       await tester.ensureVisible(addCrossFieldRule);
       await tester.tap(addCrossFieldRule);
       await tester.pumpAndSettle();
-      var ruleDropdowns = find.byType(DropdownButtonFormField<String>);
+      final ruleDropdowns = find.descendant(
+        of: find.byType(AlertDialog).last,
+        matching: find.byType(DropdownButtonFormField<String>),
+      );
+      expect(ruleDropdowns, findsNWidgets(3));
       await tester.ensureVisible(ruleDropdowns.at(0));
       await tester.pumpAndSettle();
-      await tester.tap(ruleDropdowns.at(0));
+      await tester.tap(ruleDropdowns.at(0).hitTestable());
       await tester.pumpAndSettle();
       await tester.tap(find.text('quantity').last);
       await tester.pumpAndSettle();
-      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
       await tester.ensureVisible(ruleDropdowns.at(1));
       await tester.pumpAndSettle();
-      await tester.tap(ruleDropdowns.at(1));
+      await tester.tap(ruleDropdowns.at(1).hitTestable());
       await tester.pumpAndSettle();
       await tester.tap(find.text('greaterThanOrEqual').last);
       await tester.pumpAndSettle();
-      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
-      await tester.tap(ruleDropdowns.at(2));
+      await tester.tap(ruleDropdowns.at(2).hitTestable());
       await tester.pumpAndSettle();
       await tester.tap(find.text('minimum').last);
       await tester.pumpAndSettle();
@@ -3013,8 +3016,7 @@ void main() {
       await tester.ensureVisible(createdRule);
       await tester.tap(createdRule);
       await tester.pumpAndSettle();
-      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
-      await tester.tap(ruleDropdowns.at(1));
+      await tester.tap(ruleDropdowns.at(1).hitTestable());
       await tester.pumpAndSettle();
       await tester.tap(find.text('greaterThan').last);
       await tester.pumpAndSettle();
@@ -3042,13 +3044,11 @@ void main() {
       await tester.ensureVisible(addCrossFieldRule);
       await tester.tap(addCrossFieldRule);
       await tester.pumpAndSettle();
-      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
-      await tester.tap(ruleDropdowns.at(0));
+      await tester.tap(ruleDropdowns.at(0).hitTestable());
       await tester.pumpAndSettle();
       await tester.tap(find.text('quantity').last);
       await tester.pumpAndSettle();
-      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
-      await tester.tap(ruleDropdowns.at(1));
+      await tester.tap(ruleDropdowns.at(1).hitTestable());
       await tester.pumpAndSettle();
       await tester.tap(find.text('greaterThanOrEqual').last);
       await tester.pumpAndSettle();
@@ -3614,11 +3614,26 @@ void main() {
       description: '',
     );
     await tester.pumpWidget(
-      MaterialApp(
-        home: DocTypeBuilderPage(store: store, moduleId: moduleId),
-      ),
+      const MaterialApp(home: Scaffold(body: Text('Child builder host'))),
     );
     await tester.pumpAndSettle();
+    Future<void> openBuilder({Map<String, dynamic>? existing}) async {
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      unawaited(
+        navigator.push<bool>(
+          MaterialPageRoute<bool>(
+            builder: (context) => DocTypeBuilderPage(
+              store: store,
+              moduleId: moduleId,
+              existing: existing,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await openBuilder();
     var inputs = find.byType(TextFormField);
     await tester.enterText(inputs.at(0), 'Order');
     await tester.enterText(inputs.at(1), 'Order');
@@ -3974,16 +3989,8 @@ void main() {
     final totalCalculation = Map<String, dynamic>.from(
       total['calculation'] as Map,
     );
-    await tester.pumpWidget(
-      MaterialApp(
-        home: DocTypeBuilderPage(
-          store: store,
-          moduleId: moduleId,
-          existing: saved,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+    expect(find.text('Child builder host'), findsOneWidget);
+    await openBuilder(existing: saved);
     final totalTile = find.ancestor(
       of: find.text('total · decimal'),
       matching: find.byType(ListTile),
@@ -5193,12 +5200,8 @@ void main() {
     await tester.pumpAndSettle();
     final builderScroll = find
         .descendant(
-          of: find.byType(DocTypeBuilderPage),
-          matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is Scrollable &&
-                widget.axisDirection == AxisDirection.down,
-          ),
+          of: find.byKey(const ValueKey('doctype-builder-scroll')),
+          matching: find.byType(Scrollable),
         )
         .first;
     fields = find.byType(TextFormField);
@@ -5291,11 +5294,9 @@ void main() {
     await tester.ensureVisible(hideNameFromDetails);
     await tester.tap(hideNameFromDetails);
     await tester.pumpAndSettle();
-    await tester.drag(builderScroll, const Offset(0, 700));
-    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Generated page settings'),
-      240,
+      -240,
       scrollable: builderScroll,
     );
     final pageTitleField = find.byWidgetPredicate(

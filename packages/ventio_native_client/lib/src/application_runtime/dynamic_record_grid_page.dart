@@ -24,6 +24,7 @@ class DynamicRecordGridPage extends StatefulWidget {
     required this.moduleId,
     required this.definition,
     required this.scope,
+    this.attachmentServiceFactory,
     super.key,
   });
 
@@ -32,6 +33,7 @@ class DynamicRecordGridPage extends StatefulWidget {
   final String moduleId;
   final DocTypeDefinition definition;
   final RecordScope scope;
+  final LocalRecordAttachmentServiceFactory? attachmentServiceFactory;
 
   @override
   State<DynamicRecordGridPage> createState() => _DynamicRecordGridPageState();
@@ -181,6 +183,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                     moduleId: widget.moduleId,
                     definition: invocation.target,
                     scope: widget.scope,
+                    attachmentServiceFactory: widget.attachmentServiceFactory,
                   ),
                 ),
               );
@@ -213,6 +216,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                     definition: invocation.target,
                     scope: widget.scope,
                     record: targetRecord,
+                    attachmentServiceFactory: widget.attachmentServiceFactory,
                   ),
                 ),
               );
@@ -834,6 +838,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
           definition: widget.definition,
           scope: widget.scope,
           record: record,
+          attachmentServiceFactory: widget.attachmentServiceFactory,
         ),
       ),
     );
