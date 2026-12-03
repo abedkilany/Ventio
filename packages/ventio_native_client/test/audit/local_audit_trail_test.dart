@@ -895,6 +895,17 @@ void main() {
         restoredEvents.map((event) => event.sequence).toSet(),
         containsAll(sourceEvents.map((event) => event.sequence)),
       );
+      await store.close();
+      // Normal reads intentionally hide Host-pending records. Reopen in the
+      // compatibility fixture mode only for this metadata-preservation check;
+      // owner reauthentication and the owner-gated audit read were asserted
+      // above with identity enforcement enabled.
+      store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: restoredPath,
+        clock: () => now,
+        enforceLocalIdentity: false,
+      );
       final pending = await store.getRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
