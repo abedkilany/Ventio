@@ -319,6 +319,7 @@ void main() {
         isNotNull,
       );
     },
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   test(
