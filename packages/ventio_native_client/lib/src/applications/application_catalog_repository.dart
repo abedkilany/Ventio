@@ -240,7 +240,10 @@ class LocalApplicationCatalogRepository
       if (decoded is! Map || decoded.keys.any((key) => key is! String)) {
         throw const FormatException('Invalid installed package snapshot.');
       }
-      bundle = ExtensionBundle.fromJson(decoded.cast<String, dynamic>());
+      bundle = ExtensionBundle.fromJson(
+        decoded.cast<String, dynamic>(),
+        allowSensitiveDocTypes: true,
+      );
     } on Object {
       throw _sharedOperationUnavailable();
     }
