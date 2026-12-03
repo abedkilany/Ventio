@@ -139,16 +139,29 @@ void main() {
     await tester.pumpAndSettle();
     final page = find.byKey(ValueKey(pageSection()));
     await revealNavigationItem(tester, page);
-    await tester.tap(page);
-    await tester.pumpAndSettle();
-    for (var attempt = 0; attempt < 50; attempt++) {
-      if (find.byType(ExtensionDetailsPage).evaluate().isNotEmpty) break;
+    await tester.runAsync(() => tester.tap(page.hitTestable()));
+    await tester.pump();
+    final details = find.byType(ExtensionDetailsPage, skipOffstage: false);
+    final records = find.byType(DynamicDocTypePage);
+    final deadline = Stopwatch()..start();
+    while ((details.evaluate().length != 1 ||
+            records.evaluate().length != 1 ||
+            find.text('Uninstall Home page').evaluate().isEmpty) &&
+        deadline.elapsed < const Duration(seconds: 8)) {
       await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 20));
     }
-    await tester.pumpAndSettle();
+    expect(
+      details,
+      findsOneWidget,
+      reason: tester.widgetList<Text>(find.byType(Text))
+          .map((widget) => widget.data ?? widget.textSpan?.toPlainText())
+          .join(' | '),
+    );
+    expect(records, findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 400));
   }
 
   setUp(() async {
@@ -199,7 +212,12 @@ void main() {
       );
       await tester.pumpAndSettle();
       await openPage(tester);
-      expect(find.byType(ExtensionDetailsPage), findsOneWidget);
+      // The generated record route is on top of its extension-details
+      // route. Assert the underlying route exists even while offstage.
+      expect(
+        find.byType(ExtensionDetailsPage, skipOffstage: false),
+        findsOneWidget,
+      );
       expect(find.byType(DynamicDocTypePage), findsOneWidget);
       expect(find.text('Uninstall Home page'), findsWidgets);
       expect(
@@ -211,23 +229,39 @@ void main() {
 
       // Use the real owner-authorized lifecycle operation on the shell's
       // store. The standalone composition refreshes catalog targets on resume.
-      await store.uninstall(_moduleId);
+      await tester.runAsync(() => store.uninstall(_moduleId));
       expect(
-        await LocalApplicationNavigationCatalog(
-          store,
-        ).resolveTarget('$_moduleId::$_docTypeName'),
+        await tester.runAsync(
+          () => LocalApplicationNavigationCatalog(
+            store,
+          ).resolveTarget('$_moduleId::$_docTypeName'),
+        ),
         isNull,
       );
 
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await tester.pumpAndSettle();
-
-      expect(find.byType(ExtensionDetailsPage), findsNothing);
-      expect(find.byType(DynamicDocTypePage), findsNothing);
+      // Deliver an actual lifecycle transition, allowing the production
+      // observers to perform their SQLite-backed authorization refresh.
+      await tester.runAsync(() async {
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      });
+      final details = find.byType(ExtensionDetailsPage, skipOffstage: false);
+      final records = find.byType(DynamicDocTypePage, skipOffstage: false);
+      final resumeDeadline = Stopwatch()..start();
+      while ((details.evaluate().isNotEmpty ||
+              records.evaluate().isNotEmpty ||
+              find.text('Your workspace').evaluate().isEmpty) &&
+          resumeDeadline.elapsed < const Duration(seconds: 8)) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(details, findsNothing);
+      expect(records, findsNothing);
       expect(find.text('Uninstall Home page'), findsNothing);
       expect(find.text('Your workspace'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
-      await tester.pumpAndSettle();
+      await openNavigation(tester);
       expect(find.byKey(ValueKey(appSection())), findsNothing);
       expect(find.byKey(ValueKey(appGroupButton())), findsNothing);
       expect(find.byKey(ValueKey(pageSection())), findsNothing);
