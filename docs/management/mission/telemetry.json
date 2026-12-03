@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T17:52:05+02:00",
+  "updated_at": "2026-12-03T20:41:05+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9670,46 +9670,46 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T20:18:31+02:00",
+    "as_of": "2026-12-03T20:41:05+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "D018-LM02: reconcile original IDs; prior 108/161 aggregate lacks per-ID mapping. Three disjoint lanes cover all 161 IDs."
+      "task_ar": "D-019 Linux-first: pinned SDK/lockfile setup completed; one exact Windows-dependent case handed to Lead; continue portable repair scheduling after per-ID residual reconciliation."
     },
     "developers": [
       {
         "slot": 1,
         "id": "/root/d018_lm02_metadata_v2",
-        "status": "ACTIVE",
-        "stage": "D018",
-        "task_id": "D018-LM02-METADATA",
-        "task_ar": "تطابق حالات البيانات والعقود مع الدليل؛ إصلاح الحالات المؤكدة فقط.",
+        "status": "COMPLETED",
+        "stage": null,
+        "task_id": "D018-LM02-W1-PORTABILITY-SETUP",
+        "task_ar": "اكتمل فرز 58 حالة وإعداد Flutter والاعتماديات؛ بانتظار خريطة الحالات الـ108 حسب المعرّف.",
         "started_at": null
       },
       {
         "slot": 2,
         "id": "/root/d018_lm02_runtime_v2",
-        "status": "ACTIVE",
-        "stage": "D018",
-        "task_id": "D018-LM02-RUNTIME",
-        "task_ar": "تطابق حالات الواجهة والتشغيل مع الدليل؛ إصلاح الحالات المؤكدة فقط.",
+        "status": "COMPLETED",
+        "stage": null,
+        "task_id": "D018-LM02-W2-PORTABILITY-SETUP",
+        "task_ar": "اكتمل فرز 28 حالة وإعداد Flutter والاعتماديات؛ بانتظار خريطة الحالات الـ108 حسب المعرّف.",
         "started_at": null
       },
       {
         "slot": 3,
         "id": "/root/d018_lm02_security_v2",
-        "status": "ACTIVE",
-        "stage": "D018",
-        "task_id": "D018-LM02-SECURITY",
-        "task_ar": "تطابق حالات الهوية والأمن والإدارة مع الدليل؛ إصلاح الحالات المؤكدة فقط.",
+        "status": "COMPLETED",
+        "stage": null,
+        "task_id": "D018-LM02-W3-PORTABILITY-SETUP",
+        "task_ar": "اكتمل فرز 75 حالة وتحديد تسليم Windows وإعداد الاعتماديات؛ بانتظار خريطة الحالات السابقة.",
         "started_at": null
       }
     ],
     "owner_attention": {
-      "status": "NO_ACTION_REQUIRED",
-      "message_ar": "بدأ المدير وثلاثة مطورين فعليين مطابقة حالات D018 المتبقية؛ لا تشغيل لاختبار شامل ولا حاجة لتدخل المالك الآن."
+      "status": "LEAD_EVIDENCE_REQUIRED",
+      "message_ar": "يلزم من Lead خريطة نجاحات الـ108 بالمعرّف لتحديد الـ53 المتبقية دون تكرار؛ سلّمنا حالة Windows رقم 1108 إلى Lead."
     },
-    "current_summary_ar": "المخزون الأصلي يضم 161 حالة. الأدلة المحفوظة تربط 22 حالة نجاح بهويات محددة؛ رقم 108 السابق إجمالي غير مربوط بالكامل بالمعرّفات، لذلك المطابقة الدقيقة مستمرة.",
-    "next_step_ar": "استكمال مطابقة كل معرّف مع نجاح موثق أو طلب سجل الاستثناء المحدد؛ إصلاح الحالات المؤكدة فقط ومنع تشغيل الانحدار الشامل."
+    "current_summary_ar": "أُعد Linux باستخدام Flutter 3.44.1 وDart 3.12.1؛ حُددت حالة Windows واحدة (1108). مطابقة الحالات ما زالت بحاجة لربط إجمالي 108 بالمعرّفات.",
+    "next_step_ar": "استلام خريطة الحالات السابقة بالمعرّف، ثم إصلاح الحالات المتبقية والتحقق منها على Linux فقط؛ Lead/Owner يتوليان الحالة 1108."
   },
   "stage_times": {
     "037": {
