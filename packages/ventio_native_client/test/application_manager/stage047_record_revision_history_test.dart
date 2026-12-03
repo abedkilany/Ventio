@@ -174,6 +174,14 @@ void main() {
       databasePath,
     );
     policyResourcesClosed = false;
+    // Register after the store/directory cleanup so this handle closes first.
+    addTearDown(() async {
+      if (!policyResourcesClosed) {
+        policyOwnerIdentity.signOutLocalOwner();
+        await policyTransactions.close();
+        policyResourcesClosed = true;
+      }
+    });
     policyOwnerIdentity = LocalIdentityRepository(
       transactions: policyTransactions,
       enforceIdentity: true,
@@ -320,15 +328,7 @@ void main() {
     await setMemberFieldPolicy('ownerKey', 'ALLOW');
   }
 
-  tearDown(() async {
-    if (!policyResourcesClosed) {
-      policyOwnerIdentity.signOutLocalOwner();
-      await policyTransactions.close();
-      policyResourcesClosed = true;
-    }
-  });
-
-  test(
+   test(
     'create update no-op delete history is ordered by sequence at equal timestamps',
     () async {
       final created = await store.createRecord(
@@ -958,15 +958,58 @@ void main() {
         expectedRevision: created.revision,
         values: {'name': 'Pending business record updated'},
       );
-      await store.markRecordPending(
-        recordId: _recordId,
-        scope: _scope,
-        commandId: 's020-s047-pending-marker',
-      );
       final originalHistory = await readHistory();
+      expect(originalHistory, hasLength(2));
       final sourceEvents = originalHistory
           .map((entry) => entry.revisionId)
           .toSet();
+
+      // Keep an ordinary local record to verify history through the restored
+      // authenticated service. Pending Host records must remain inaccessible
+      // from standalone mode, even though backup preserves their bytes.
+      const localRecordId = '04700000-0000-4000-8000-000000000002';
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: localRecordId,
+        scope: _scope,
+        values: {'name': 'Local history record', 'ownerKey': 'member-a'},
+      );
+      final localHistory = await readHistory(recordId: localRecordId);
+      expect(localHistory, hasLength(1));
+      await expectLater(
+        store.markRecordPending(
+          recordId: _recordId,
+          scope: _scope,
+          commandId: 's020-s047-pending-marker',
+        ),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code, 'code', 'HOST_OPERATION_DISABLED',
+        )),
+      );
+      // The existing Host-compatible backup fixture uses this same mode.
+      final hostStore = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: databasePath,
+        enforceLocalIdentity: false,
+        singleInstance: false,
+        clock: () => now,
+      );
+      try {
+        await hostStore.markRecordPending(
+          recordId: _recordId,
+          scope: _scope,
+          commandId: 's020-s047-pending-marker',
+        );
+      } finally {
+        await hostStore.close();
+      }
+      await expectLater(
+        readHistory(),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code, 'code', 'LOCAL_RECORD_PERMISSION_DENIED',
+        )),
+      );
 
       final backupParent = Directory(p.join(temporary.path, 'backups'));
       final targetRoot = Directory(p.join(temporary.path, 'target'));
@@ -1009,7 +1052,10 @@ void main() {
       );
       history = LocalRecordRevisionHistoryService(store);
       expect(await store.requiresLocalOwnerReauthentication(), isTrue);
-      await expectLater(readHistory(), throwsA(isA<ExtensionStoreException>()));
+      await expectLater(
+        readHistory(recordId: localRecordId),
+        throwsA(isA<ExtensionStoreException>()),
+      );
       await store.reconfigureRestoredLocalOwner(
         ownerDisplayName: 'S047 Restored Owner',
         username: 's047-restored-owner',
@@ -1027,19 +1073,56 @@ void main() {
         password: 'S047-Restored-Owner-2026!',
       );
       expect(await store.requiresLocalOwnerReauthentication(), isFalse);
-      final restoredHistory = await readHistory();
+      final restoredHistory = await readHistory(recordId: localRecordId);
       expect(
-        restoredHistory.map((entry) => entry.revisionId).toSet(),
-        containsAll(sourceEvents),
+        restoredHistory.map((entry) => entry.revisionId),
+        orderedEquals(localHistory.map((entry) => entry.revisionId)),
       );
-      final restoredRecord = await store.getRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: _recordId,
-        scope: _scope,
+      expect(
+        await store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: _recordId,
+          scope: _scope,
+        ),
+        isNull,
       );
-      expect(restoredRecord!.pendingCommandId, 's020-s047-pending-marker');
-      expect(restoredRecord.authorityState, 'PENDING');
+      await expectLater(
+        readHistory(),
+        throwsA(isA<ExtensionStoreException>().having(
+          (error) => error.code, 'code', 'LOCAL_RECORD_PERMISSION_DENIED',
+        )),
+      );
+      // Inspect the restored synthetic database, not the standalone API,
+      // to prove the pending marker AND its original history survived.
+      final restoredDb = await databaseFactoryFfiNoIsolate.openDatabase(
+        restoredPath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      try {
+        final pending = await restoredDb.query(
+          localRecordsTableName,
+          columns: ['pending_command_id', 'authority_state'],
+          where: 'record_id = ?',
+          whereArgs: [_recordId],
+        );
+        expect(pending, hasLength(1));
+        expect(pending.single['pending_command_id'], 's020-s047-pending-marker');
+        expect(pending.single['authority_state'], 'PENDING');
+        final revisions = await restoredDb.query(
+          'local_record_revision_history',
+          columns: ['revision_id'],
+          where: 'record_id = ? AND module_id = ? AND doctype_name = ?',
+          whereArgs: [_recordId, _moduleId, 'Asset'],
+        );
+        expect(
+          revisions.map((row) => row['revision_id']).toSet(),
+          sourceEvents,
+        );
+      } finally {
+        await restoredDb.close();
+      }
     },
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 }
