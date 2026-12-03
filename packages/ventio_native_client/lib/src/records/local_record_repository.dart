@@ -620,10 +620,7 @@ class LocalRecordRepository
       legacySortField,
     ].whereType<String>()) {
       final field = _fieldDefinitionAtPath(definition, queryField);
-      final valid =
-          field != null &&
-          (fieldPermissionEnabled || accessibleFields.contains(queryField));
-      if (!valid) {
+      if (field == null) {
         if (fieldPermissionEnabled) throw _fieldPermissionDenied();
         throw ArgumentError(
           'Filter and sort fields must belong to this DocType.',
