@@ -1882,3 +1882,7 @@ Linux group plan exact commit: `323003ec6bcaedc1daf7c701eef01ae77ce42a80` (tree 
 Manager's isolated branch `manager/d018-id348-id356-repair` is pushed at `466918ca6d0590418e8f32b91a732078599a1336` / tree `e61ceabd3515936a133f8cc7108c78b7676168f5`. Both assigned selectors passed once: ID356 store error normalization/code/no-write, and ID348 v19→20 persisted identity plus public projection secrecy. Exact commands, UTC timestamps, exits, counts and log hashes are recorded in WORKER_REPORT.md.
 
 Three developer lanes continue independently: W1 ID1094; W2 ID572; W3 ID1184. No full regression or Manager Actions dispatch; Owner owns hosted batch.
+
+### D-021 repair heartbeat — 2026-12-03T22:05:22+02:00
+
+Manager IDs356/348 remain PASS on branch `manager/d018-id348-id356-repair` at `466918ca6d0590418e8f32b91a732078599a1336`. W2 ID572 passed at `bd0c2aff15f83ae0ba40b44e856d300c0fd1a81e`; W3 ID1184 passed at `488b992cfa8923dba7f2846cf60b4551b733e01c`; W1 ID1094 had a follow-up failure at an unawaited details-page transition and is applying one bounded test wait before a relevant retest. Active independent tasks: W1 ID1094, W2 ID1100, W3 ID1190. Group plan remains exact commit `323003ec6bcaedc1daf7c701eef01ae77ce42a80`; Owner-only dispatch.
