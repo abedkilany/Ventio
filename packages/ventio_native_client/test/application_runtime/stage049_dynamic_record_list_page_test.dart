@@ -114,7 +114,9 @@ void main() {
   );
 
   Future<void> revealPageControls(WidgetTester tester) async {
-    await tester.ensureVisible(find.byKey(const ValueKey('s050-grid-page-next')));
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('s050-grid-page-next')),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -122,7 +124,9 @@ void main() {
     final labels = tester
         .widgetList<Text>(find.byType(Text))
         .map((text) => text.data)
-        .where((label) => label != null && RegExp(r'^Page \d+$').hasMatch(label))
+        .where(
+          (label) => label != null && RegExp(r'^Page \d+$').hasMatch(label),
+        )
         .toList();
     return labels.single!;
   }
@@ -189,9 +193,7 @@ void main() {
     await revealPageControls(tester);
     expect(
       tester
-          .widget<IconButton>(
-            find.byKey(const ValueKey('s050-grid-page-next')),
-          )
+          .widget<IconButton>(find.byKey(const ValueKey('s050-grid-page-next')))
           .onPressed,
       isNull,
     );
@@ -229,9 +231,7 @@ void main() {
     expect(find.text('No records are available.'), findsOneWidget);
     expect(
       tester
-          .widget<IconButton>(
-            find.byKey(const ValueKey('s050-grid-page-next')),
-          )
+          .widget<IconButton>(find.byKey(const ValueKey('s050-grid-page-next')))
           .onPressed,
       isNull,
     );
@@ -250,7 +250,9 @@ void main() {
     await tester.ensureVisible(
       find.byKey(const ValueKey('s050-grid-open-record:item-050')),
     );
-    await tester.tap(find.byKey(const ValueKey('s050-grid-open-record:item-050')));
+    await tester.tap(
+      find.byKey(const ValueKey('s050-grid-open-record:item-050')),
+    );
     await pumpUntilReady(tester, find.byIcon(Icons.edit_outlined));
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.byType(SelectableText), findsWidgets);
@@ -302,9 +304,7 @@ void main() {
     expect(fallbackPageLabel, pageTwoLabel);
     expect(
       tester
-          .widget<IconButton>(
-            find.byKey(const ValueKey('s050-grid-page-next')),
-          )
+          .widget<IconButton>(find.byKey(const ValueKey('s050-grid-page-next')))
           .onPressed,
       isNull,
     );

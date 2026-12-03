@@ -135,8 +135,7 @@ final class LocalGridPreferencesRepository {
         if (!definition.operations.contains('read')) throw _unavailable();
         final schemaFieldNames = <String>{
           for (final field in definition.fields)
-            if (field.type != 'table' && field.childDocType == null)
-              field.name,
+            if (field.type != 'table' && field.childDocType == null) field.name,
         };
         final fields = await _effectiveFields(
           transaction,
@@ -209,7 +208,8 @@ final class LocalGridPreferencesRepository {
         }
         // New authorized fields enter a saved layout at the end in schema order.
         for (final field in fields) {
-          if (!excludedFieldNames.contains(field.name) && seen.add(field.name)) {
+          if (!excludedFieldNames.contains(field.name) &&
+              seen.add(field.name)) {
             projected.add(
               LocalGridColumnPreference(
                 fieldName: field.name,
@@ -220,9 +220,7 @@ final class LocalGridPreferencesRepository {
         }
         if (persist) {
           final included = projected.map((column) => column.fieldName).toSet();
-          excludedFieldNames.addAll(
-            schemaFieldNames.difference(included),
-          );
+          excludedFieldNames.addAll(schemaFieldNames.difference(included));
         }
         final encoded = jsonEncode([
           for (final column in projected)
