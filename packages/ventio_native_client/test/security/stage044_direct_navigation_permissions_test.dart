@@ -180,7 +180,27 @@ void main() {
         includeStudio: includeStudio,
       );
 
-  Future<void> pushProtectedPage(WidgetTester tester) async {
+  Future<void> waitForGap044(
+    WidgetTester tester,
+    bool Function() ready,
+    String reason,
+  ) async {
+    for (var attempt = 0; attempt < 200; attempt++) {
+      if (ready()) return;
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(ready(), isTrue, reason: reason);
+  }
+
+  Future<void> openProtectedReport(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pump();
     navigatorKey.currentState!.push<void>(
       MaterialPageRoute<void>(
         builder: (_) => ExtensionDetailsPage(
@@ -190,7 +210,44 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    final runButton = find.byTooltip('Run local report');
+    await waitForGap044(
+      tester,
+      () => runButton.evaluate().length == 1,
+      'Report action readiness',
+    );
+    await tester.ensureVisible(runButton);
+    await waitForGap044(
+      tester,
+      () => runButton.hitTestable().evaluate().length == 1,
+      'Report action visibility',
+    );
+    await tester.tap(runButton.hitTestable());
+    await tester.pump();
+    await waitForGap044(
+      tester,
+      () =>
+          find.byType(AlertDialog).evaluate().length == 1 &&
+          find.textContaining('S044-PRIVATE-REPORT-RESULT').evaluate().length ==
+              1,
+      'Authorized report result readiness',
+    );
+  }
+
+  Future<void> waitForProtectedRouteClear(WidgetTester tester) async {
+    await waitForGap044(
+      tester,
+      () =>
+          find.text('Safe workspace home').evaluate().length == 1 &&
+          !navigatorKey.currentState!.canPop() &&
+          find.byType(AlertDialog, skipOffstage: false).evaluate().isEmpty &&
+          find
+              .byType(ExtensionDetailsPage, skipOffstage: false)
+              .evaluate()
+              .isEmpty,
+      'Protected report and page must clear',
+    );
   }
 
   setUp(() async {
@@ -403,107 +460,168 @@ void main() {
   testWidgets(
     'S044-REVOKE01 clears an open saved report after same-member records.read revocation on resume',
     (tester) async {
-      // Source assertion authored for the deferred batch; NOT_RUN under D-005.
-      final role = await store.createLocalRole(name: 'S044 Live Report Reader');
-      await store.assignLocalRole(userId: memberUserId, roleId: role.roleId);
-      for (final permission in [
-        'platform.extensions.read',
-        'platform.records.read',
-      ]) {
-        await store.setLocalRolePermission(
-          roleId: role.roleId,
-          permission: permission,
-          effect: LocalPermissionEffect.allow,
-        );
-      }
-      await store.setLocalRecordPolicy(
-        roleId: role.roleId,
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        operation: 'read',
-        effect: 'ALLOW',
-        predicate: const {'op': 'true'},
-      );
-
-      // Grant only the report's projected fields through a separate verified
-      // owner identity over the same workspace database. Report execution
-      // below still uses the original store-owned member identity.
-      final policyDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
-        databasePath,
-        options: OpenDatabaseOptions(singleInstance: false),
-      );
-      final policyTransactions = LocalStoreTransactionCoordinator(
-        policyDatabase,
-        databasePath,
-      );
-      final policyOwnerIdentity = LocalIdentityRepository(
-        transactions: policyTransactions,
-        enforceIdentity: true,
-        clock: () => DateTime.utc(2026, 12, 2),
-      );
-      try {
-        await policyOwnerIdentity.authenticateLocalOwner(
-          username: 'workspace-owner',
-          password: _ownerPassword,
-        );
-        final fieldPolicies = LocalRecordFieldPermissionsRepository(
-          transactions: policyTransactions,
-          identity: policyOwnerIdentity,
-          schema: LocalSchemaRepository(
-            transactions: policyTransactions,
-            identity: policyOwnerIdentity,
-          ),
-        );
-        for (final field in ['name', 'amount']) {
-          await fieldPolicies.setPolicy(
+      // Execute real SQLite work outside the widget fake clock.
+      final roleId = (await tester.runAsync(() async {
+        final role = await store.createLocalRole(name: 'S044 Live Report Reader');
+        await store.assignLocalRole(userId: memberUserId, roleId: role.roleId);
+        for (final permission in [
+          'platform.extensions.read',
+          'platform.records.read',
+        ]) {
+          await store.setLocalRolePermission(
             roleId: role.roleId,
-            moduleId: _moduleId,
-            docTypeName: 'Asset',
-            fieldPath: field,
-            operation: 'read',
-            effect: 'ALLOW',
+            permission: permission,
+            effect: LocalPermissionEffect.allow,
           );
         }
-      } finally {
-        policyOwnerIdentity.signOutLocalOwner();
-        await policyTransactions.close();
+        await store.setLocalRecordPolicy(
+          roleId: role.roleId,
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          operation: 'read',
+          effect: 'ALLOW',
+          predicate: const {'op': 'true'},
+        );
+
+        // Grant only the report's projected fields through a separate verified
+        // owner identity over the same workspace database. Report execution
+        // below still uses the original store-owned member identity.
+        final policyDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
+          databasePath,
+          options: OpenDatabaseOptions(singleInstance: false),
+        );
+        final policyTransactions = LocalStoreTransactionCoordinator(
+          policyDatabase,
+          databasePath,
+        );
+        final policyOwnerIdentity = LocalIdentityRepository(
+          transactions: policyTransactions,
+          enforceIdentity: true,
+          clock: () => DateTime.utc(2026, 12, 2),
+        );
+        try {
+          await policyOwnerIdentity.authenticateLocalOwner(
+            username: 'workspace-owner',
+            password: _ownerPassword,
+          );
+          final fieldPolicies = LocalRecordFieldPermissionsRepository(
+            transactions: policyTransactions,
+            identity: policyOwnerIdentity,
+            schema: LocalSchemaRepository(
+              transactions: policyTransactions,
+              identity: policyOwnerIdentity,
+            ),
+          );
+          for (final field in ['name', 'amount']) {
+            await fieldPolicies.setPolicy(
+              roleId: role.roleId,
+              moduleId: _moduleId,
+              docTypeName: 'Asset',
+              fieldPath: field,
+              operation: 'read',
+              effect: 'ALLOW',
+            );
+          }
+        } finally {
+          policyOwnerIdentity.signOutLocalOwner();
+          await policyTransactions.close();
+        }
+
+        await authenticateMember();
+        return role.roleId;
+      }))!;
+      expect(store.authenticatedLocalSession?.userId, memberUserId);
+      tester.view.physicalSize = const Size(1280, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      Future<void> waitFor(bool Function() ready, String reason) async {
+        for (var attempt = 0; attempt < 200; attempt++) {
+          if (ready()) return;
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(ready(), isTrue, reason: reason);
       }
 
-      await authenticateMember();
-      expect(store.authenticatedLocalSession?.userId, memberUserId);
       await tester.pumpWidget(app());
-      await tester.pumpAndSettle();
-      await pushProtectedPage(tester);
-      await tester.tap(find.byTooltip('Run local report'));
-      await tester.pumpAndSettle();
+      navigatorKey.currentState!.push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => ExtensionDetailsPage(
+            store: store,
+            moduleId: _moduleId,
+            scope: _scope,
+          ),
+        ),
+      );
+      await tester.pump();
+      final runButton = find.byTooltip('Run local report');
+      await waitFor(
+        () => runButton.evaluate().length == 1,
+        'Report action readiness',
+      );
+      await tester.ensureVisible(runButton);
+      await waitFor(
+        () => runButton.hitTestable().evaluate().length == 1,
+        'Report action visibility',
+      );
+      await tester.tap(runButton.hitTestable());
+      await tester.pump();
+      await waitFor(
+        () => find
+            .textContaining('S044-PRIVATE-REPORT-RESULT')
+            .evaluate()
+            .length == 1,
+        'Authorized report result readiness',
+      );
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsOneWidget);
 
       // A second real store verifies the owner credentials and removes the
       // live grant without replacing the original member session.
-      final ownerStore = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: databasePath,
-        singleInstance: false,
-      );
-      try {
-        await ownerStore.authenticateLocalOwner(
-          username: 'workspace-owner',
-          password: _ownerPassword,
+      await tester.runAsync(() async {
+        final ownerStore = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: databasePath,
+          singleInstance: false,
         );
-        await ownerStore.removeLocalRolePermission(
-          roleId: role.roleId,
-          permission: 'platform.records.read',
-        );
-      } finally {
-        await ownerStore.close();
-      }
+        try {
+          await ownerStore.authenticateLocalOwner(
+            username: 'workspace-owner',
+            password: _ownerPassword,
+          );
+          await ownerStore.removeLocalRolePermission(
+            roleId: roleId,
+            permission: 'platform.records.read',
+          );
+        } finally {
+          await ownerStore.close();
+        }
+      });
       expect(store.authenticatedLocalSession?.userId, memberUserId);
 
       // Exercise ExtensionDetailsPage's production app-resume recheck while
       // the local report result dialog is still the active nested route.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await waitFor(
+        () =>
+            !navigatorKey.currentState!.canPop() &&
+            find.byType(AlertDialog, skipOffstage: false).evaluate().isEmpty &&
+            find
+                .byType(ExtensionDetailsPage, skipOffstage: false)
+                .evaluate()
+                .isEmpty,
+        'Revoked report and page must clear',
+      );
 
       expect(store.authenticatedLocalSession?.userId, memberUserId);
       expect(find.byType(AlertDialog), findsNothing);
@@ -539,22 +657,24 @@ void main() {
   testWidgets(
     'S044-CACHE01 removing the selected section clears nested report state',
     (tester) async {
-      // Authored as source only; D-005 keeps this definition NOT_RUN.
+      // Wait for actual asynchronous report readiness and route removal.
       await tester.pumpWidget(app());
       await tester.tap(find.text('Open protected section directly'));
-      await tester.pumpAndSettle();
+      await waitForGap044(
+        tester,
+        () => find.text('Protected studio section').evaluate().length == 1,
+        'Protected section selection readiness',
+      );
       expect(find.text('Protected studio section'), findsOneWidget);
 
-      await pushProtectedPage(tester);
-      await tester.tap(find.byTooltip('Run local report'));
-      await tester.pumpAndSettle();
+      await openProtectedReport(tester);
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsOneWidget);
 
       // The selected section now disappears from the live shell catalog. The
       // shell must fall back to Home and clear the nested page/result stack.
       await tester.pumpWidget(app(includeStudio: false));
-      await tester.pumpAndSettle();
+      await waitForProtectedRouteClear(tester);
 
       expect(find.text('Safe workspace home'), findsOneWidget);
       expect(find.text('Protected studio section'), findsNothing);
@@ -570,16 +690,14 @@ void main() {
   testWidgets(
     'S044-CACHE01 and S044-REVOKE01 logout clears an open report and page',
     (tester) async {
-      // Authored as source only; D-005 keeps this definition NOT_RUN.
+      // Wait for actual asynchronous report readiness and route removal.
       await tester.pumpWidget(app());
-      await pushProtectedPage(tester);
-      await tester.tap(find.byTooltip('Run local report'));
-      await tester.pumpAndSettle();
+      await openProtectedReport(tester);
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsOneWidget);
 
       store.signOutLocalOwner();
       await tester.pumpWidget(app());
-      await tester.pumpAndSettle();
+      await waitForProtectedRouteClear(tester);
 
       expect(find.text('Safe workspace home'), findsOneWidget);
       expect(find.byType(AlertDialog), findsNothing);
@@ -594,11 +712,9 @@ void main() {
   testWidgets(
     'S044-CACHE01 and S044-REVOKE01 idle expiry clears an open report and page',
     (tester) async {
-      // Authored as source only; D-005 keeps this definition NOT_RUN.
+      // Wait for actual asynchronous report readiness and route removal.
       await tester.pumpWidget(app());
-      await pushProtectedPage(tester);
-      await tester.tap(find.byTooltip('Run local report'));
-      await tester.pumpAndSettle();
+      await openProtectedReport(tester);
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsOneWidget);
 
       // The real store clock is frozen by the test fixture. Crossing the
@@ -606,7 +722,7 @@ void main() {
       // invalidate the store-owned session and the shell revision.
       now = now.add(const Duration(minutes: 31));
       await tester.pumpWidget(app());
-      await tester.pumpAndSettle();
+      await waitForProtectedRouteClear(tester);
 
       expect(store.authenticatedLocalSession, isNull);
       expect(find.text('Safe workspace home'), findsOneWidget);
@@ -622,11 +738,9 @@ void main() {
   testWidgets(
     'S044-CACHE01 and S044-REVOKE01 absolute expiry clears an open report and page',
     (tester) async {
-      // Authored as source only; D-005 keeps this definition NOT_RUN.
+      // Wait for actual asynchronous report readiness and route removal.
       await tester.pumpWidget(app());
-      await pushProtectedPage(tester);
-      await tester.tap(find.byTooltip('Run local report'));
-      await tester.pumpAndSettle();
+      await openProtectedReport(tester);
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsOneWidget);
 
       // Every 20-minute authenticated-session read refreshes the existing idle
@@ -639,7 +753,7 @@ void main() {
       }
       now = startedAt.add(const Duration(hours: 12));
       await tester.pumpWidget(app());
-      await tester.pumpAndSettle();
+      await waitForProtectedRouteClear(tester);
 
       expect(store.authenticatedLocalSession, isNull);
       expect(find.text('Safe workspace home'), findsOneWidget);
@@ -655,26 +769,27 @@ void main() {
   testWidgets(
     'S044-CACHE01 and S044-REVOKE01 workspace transition clears prior state',
     (tester) async {
-      // Authored as source only; D-005 keeps this definition NOT_RUN.
+      // Wait for actual asynchronous report readiness and route removal.
       await tester.pumpWidget(app());
-      await pushProtectedPage(tester);
-      await tester.tap(find.byTooltip('Run local report'));
-      await tester.pumpAndSettle();
+      await openProtectedReport(tester);
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsOneWidget);
 
-      final nextWorkspaceStore = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path:
-            '${temporary.path}${Platform.pathSeparator}next-workspace.sqlite3',
-        clock: () => now,
-      );
-      additionalStores.add(nextWorkspaceStore);
-      await nextWorkspaceStore.createLocalWorkspace(
-        workspaceName: 'S044 next workspace',
-        ownerDisplayName: 'Next Workspace Owner',
-        username: 'next-workspace-owner',
-        password: _ownerPassword,
-      );
+      final nextWorkspaceStore = (await tester.runAsync(() async {
+        final nextStore = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path:
+              '${temporary.path}${Platform.pathSeparator}next-workspace.sqlite3',
+          clock: () => now,
+        );
+        additionalStores.add(nextStore);
+        await nextStore.createLocalWorkspace(
+          workspaceName: 'S044 next workspace',
+          ownerDisplayName: 'Next Workspace Owner',
+          username: 'next-workspace-owner',
+          password: _ownerPassword,
+        );
+        return nextStore;
+      }))!;
       expect(
         nextWorkspaceStore.authenticatedLocalSession?.workspaceId,
         isNot(store.authenticatedLocalSession?.workspaceId),
@@ -684,7 +799,7 @@ void main() {
       // The changed workspace identity must discard the old nested route and
       // report result rather than carrying them into the new workspace.
       await tester.pumpWidget(app(activeStore: nextWorkspaceStore));
-      await tester.pumpAndSettle();
+      await waitForProtectedRouteClear(tester);
 
       expect(find.text('Safe workspace home'), findsOneWidget);
       expect(find.byType(AlertDialog), findsNothing);

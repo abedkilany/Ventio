@@ -1364,11 +1364,37 @@ class LocalRecordRepository
             'A conditional field could not be evaluated.',
           );
         }
-        _schema.validatePayload(definition, values, partial: true);
+        // A partial update may omit persisted operands of a parent
+        // expression. Evaluate those expressions against the merged record,
+        // never against the patch alone. Keep the early validation scoped
+        // to supplied fields and authoritative derived values; the complete
+        // record is validated after the existing row and field gates.
+        final hasParentExpression = definition.fields.any(
+          (field) => field.calculation?.type == 'expression',
+        );
+        if (!hasParentExpression) {
+          _schema.validatePayload(definition, values, partial: true);
+        }
         final completeCandidate = definition.calculateValues(
           mergedValues,
           applyDefaults: false,
         );
+        if (hasParentExpression) {
+          final normalizedPatch = <String, dynamic>{
+            for (final key in values.keys) key: completeCandidate[key],
+            for (final field in definition.fields)
+              if (field.calculation != null &&
+                  completeCandidate.containsKey(field.name))
+                field.name: completeCandidate[field.name],
+          };
+          final issues = definition.validatePayload(
+            normalizedPatch,
+            partial: true,
+          );
+          if (issues.isNotEmpty) {
+            throw ExtensionStoreException('INVALID_RECORD', issues.join(', '));
+          }
+        }
         await _requireRowAccess(
           transaction,
           moduleId: moduleId,

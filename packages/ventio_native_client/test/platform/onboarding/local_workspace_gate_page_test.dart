@@ -56,104 +56,105 @@ void main() {
         }
 
         store = await _openStore(databasePath);
+        final migratedStore = store!;
+        try {
+          final authenticatedSessions = <LocalWorkspaceSession>[];
+          await tester.pumpWidget(
+            MaterialApp(
+              home: LocalWorkspaceGatePage(
+                service: LocalWorkspaceService(migratedStore),
+                onAuthenticated: authenticatedSessions.add,
+              ),
+            ),
+          );
+          await _pumpUntilVisible(tester, find.text('Sign in to Ventio'));
+          expect(find.text('Sign in to Ventio'), findsOneWidget);
+
+          final passwordField = find.byType(TextFormField).at(1);
+          await tester.enterText(passwordField, _ownerPassword);
+          final signIn = tester.widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Sign in'),
+          );
+          final firstSignIn = Function.apply(signIn.onPressed!, const []);
+          expect(firstSignIn, isA<Future<void>>());
+          final recoveryDialogTitle = find.text('Save your owner recovery code');
+          await _pumpUntilVisible(tester, recoveryDialogTitle);
+          expect(authenticatedSessions, isEmpty);
+          final shownCodeWidgets = tester.widgetList<SelectableText>(
+            find.byType(SelectableText),
+          );
+          expect(shownCodeWidgets, hasLength(1));
+          final shownCode = shownCodeWidgets.single.data!;
+          expect(shownCode.length, 43);
+
+          final database = await databaseFactoryFfiNoIsolate.openDatabase(
+            databasePath,
+            options: OpenDatabaseOptions(singleInstance: false),
+          );
+          late String persistedVerifier;
+          try {
+            final recoveryRows = await database.query('local_owner_recovery');
+            expect(recoveryRows, hasLength(1));
+            persistedVerifier = recoveryRows.single['recovery_verifier']! as String;
+            expect(persistedVerifier == shownCode, isFalse);
+          } finally {
+            await database.close();
+          }
+
+          await tester.tap(find.text('I saved it'));
+          await tester.pumpAndSettle();
+          await (firstSignIn as Future<void>).timeout(
+            const Duration(seconds: 10),
+          );
+          expect(authenticatedSessions, hasLength(1));
+          expect(find.text('Save your owner recovery code'), findsNothing);
+
+          migratedStore.signOutLocalOwner();
+          await tester.enterText(passwordField, _ownerPassword);
+          final secondSignIn = tester.widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Sign in'),
+          );
+          final secondSignInTask = Function.apply(
+            secondSignIn.onPressed!,
+            const [],
+          );
+          expect(secondSignInTask, isA<Future<void>>());
+          await (secondSignInTask as Future<void>).timeout(
+            const Duration(seconds: 15),
+          );
+          await tester.pumpAndSettle();
+
+          expect(authenticatedSessions, hasLength(2));
+          expect(find.text('Save your owner recovery code'), findsNothing);
+          expect(find.byType(SelectableText), findsNothing);
+          final finalDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
+            databasePath,
+            options: OpenDatabaseOptions(singleInstance: false),
+          );
+          try {
+            final recoveryRows = await finalDatabase.query('local_owner_recovery');
+            expect(recoveryRows, hasLength(1));
+            expect(recoveryRows.single['recovery_verifier'], persistedVerifier);
+          } finally {
+            await finalDatabase.close();
+          }
+        } finally {
+          await tester.pumpWidget(const SizedBox.shrink());
+          await migratedStore.close();
+          store = null;
+        }
       });
-
-      late final LocalExtensionStore migratedStore;
-      migratedStore = store!;
-      final authenticatedSessions = <LocalWorkspaceSession>[];
-      await tester.pumpWidget(
-        MaterialApp(
-          home: LocalWorkspaceGatePage(
-            service: LocalWorkspaceService(migratedStore),
-            onAuthenticated: authenticatedSessions.add,
-          ),
-        ),
-      );
-      await tester.runAsync(() => migratedStore.getLocalWorkspaceInfo());
-      await tester.pumpAndSettle();
-      expect(find.text('Sign in to Ventio'), findsOneWidget);
-
-      final passwordField = find.byType(TextFormField).at(1);
-      await tester.enterText(passwordField, _ownerPassword);
-      final signIn = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Sign in'),
-      );
-      late Future<void> firstSignIn;
-      await tester.runAsync(() async {
-        firstSignIn =
-            Function.apply(signIn.onPressed!, const []) as Future<void>;
-      });
-      final recoveryDialogTitle = find.text('Save your owner recovery code');
-      await _pumpUntilVisible(tester, recoveryDialogTitle);
-      final shownCodeWidgets = tester.widgetList<SelectableText>(
-        find.byType(SelectableText),
-      );
-      expect(shownCodeWidgets, hasLength(1));
-      final shownCode = shownCodeWidgets.single.data!;
-      expect(shownCode.length, 43);
-
-      final database = await databaseFactoryFfiNoIsolate.openDatabase(
-        databasePath,
-        options: OpenDatabaseOptions(singleInstance: false),
-      );
-      late String persistedVerifier;
-      try {
-        final recoveryRows = await database.query('local_owner_recovery');
-        expect(recoveryRows, hasLength(1));
-        persistedVerifier = recoveryRows.single['recovery_verifier']! as String;
-        expect(persistedVerifier == shownCode, isFalse);
-      } finally {
-        await database.close();
-      }
-
-      await tester.tap(find.text('I saved it'));
-      await tester.pumpAndSettle();
-      await tester.runAsync(() async {
-        await firstSignIn;
-      });
-      expect(authenticatedSessions, hasLength(1));
-      expect(find.text('Save your owner recovery code'), findsNothing);
-
-      await tester.runAsync(() async {
-        migratedStore.signOutLocalOwner();
-      });
-      await tester.enterText(passwordField, _ownerPassword);
-      final secondSignIn = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Sign in'),
-      );
-      late Future<void> secondSignInTask;
-      await tester.runAsync(() async {
-        secondSignInTask =
-            Function.apply(secondSignIn.onPressed!, const []) as Future<void>;
-      });
-      await tester.runAsync(() async => secondSignInTask);
-      await tester.pumpAndSettle();
-
-      expect(authenticatedSessions, hasLength(2));
-      expect(find.text('Save your owner recovery code'), findsNothing);
-      expect(find.byType(SelectableText), findsNothing);
-      final finalDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
-        databasePath,
-        options: OpenDatabaseOptions(singleInstance: false),
-      );
-      try {
-        final recoveryRows = await finalDatabase.query('local_owner_recovery');
-        expect(recoveryRows, hasLength(1));
-        expect(recoveryRows.single['recovery_verifier'], persistedVerifier);
-      } finally {
-        await finalDatabase.close();
-      }
     },
   );
 }
 
 Future<void> _pumpUntilVisible(WidgetTester tester, Finder finder) async {
   const pollInterval = Duration(milliseconds: 50);
-  const maxPolls = 600;
+  const maxPolls = 300;
   for (var poll = 0; poll < maxPolls; poll++) {
     if (finder.evaluate().isNotEmpty) return;
-    await tester.runAsync(() => Future<void>.delayed(pollInterval));
-    await tester.pump();
+    await Future<void>.delayed(pollInterval);
+    await tester.pump(pollInterval);
   }
   expect(finder, findsOneWidget);
 }
