@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T21:09:33+02:00",
+  "updated_at": "2026-12-03T21:11:28+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9670,10 +9670,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T21:09:33+02:00",
+    "as_of": "2026-12-03T21:11:28+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "Linux focused selectors جاری ہیں: 65 مکمل، 48 PASS، 17 FAIL زیرِ تشخيص، صفر SKIP؛ 1110 جاری۔"
+      "task_ar": "Linux focused selectors: 72 completed, 51 PASS, 21 FAIL under review, 0 SKIP; remaining work continues on frozen SHA."
     },
     "developers": [
       {
@@ -9682,7 +9682,7 @@
         "status": "ACTIVE",
         "stage": null,
         "task_id": "D018-LM02-W1-LINUX-FOCUSED-56",
-        "task_ar": "W1: 30/56 selectors مکمل؛ 22 PASS، 8 FAIL؛ باقی unique cases جاری، کوئی source edit نہیں.",
+        "task_ar": "W1: 33/56 complete; 25 PASS, 8 FAIL; continue remaining unique selectors before test-only repairs.",
         "started_at": "2026-12-03T20:57:58+02:00"
       },
       {
@@ -9691,7 +9691,7 @@
         "status": "ACTIVE",
         "stage": null,
         "task_id": "D018-LM02-W2-LINUX-FOCUSED-11",
-        "task_ar": "W2: 10/11 مکمل؛ 6 PASS، 4 FAIL زیرِ تشخيص؛ 1110 جاری۔",
+        "task_ar": "W2: 10/11 complete; 6 PASS, 4 FAIL; ID1110 running, diagnose timeouts/contract boundary.",
         "started_at": "2026-12-03T20:57:58+02:00"
       },
       {
@@ -9700,7 +9700,7 @@
         "status": "ACTIVE",
         "stage": null,
         "task_id": "D018-LM02-W3-LINUX-FOCUSED-67",
-        "task_ar": "W3: 25/67 مکمل؛ 20 PASS، 5 FAIL زیرِ تشخيص؛ Windows 1108 محفوظ۔",
+        "task_ar": "W3: 29/67 complete; 20 PASS, 9 FAIL; continue first pass and trace fixtures.",
         "started_at": "2026-12-03T20:57:58+02:00"
       }
     ],
