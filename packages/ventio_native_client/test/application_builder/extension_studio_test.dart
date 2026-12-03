@@ -6477,7 +6477,10 @@ void main() {
       await tester.pump();
       expect(find.text('Desk lamp'), findsWidgets);
 
-      await tester.tap(find.text('Edit record'));
+      final editRecord = find.text('Edit record');
+      await tester.ensureVisible(editRecord);
+      await tester.pumpAndSettle();
+      await tester.tap(editRecord.hitTestable());
       await tester.pumpAndSettle();
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
