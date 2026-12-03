@@ -355,22 +355,74 @@ Future<LocalRecordPermissionsRepository> _ownerRowPermissions({
   );
 }
 
+// Real SQLite authorization must complete outside the widget fake clock.
+Future<T> _real<T>(
+  WidgetTester tester,
+  Future<T> Function() action,
+) async => (await tester.runAsync(action)) as T;
+
+void _configureViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1200, 2600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+Future<void> _settleAuthorizedForm(WidgetTester tester) async {
+  final save = find.ancestor(
+    of: find.byIcon(Icons.save_outlined),
+    matching: find.byWidgetPredicate((widget) => widget is FilledButton),
+  );
+  bool ready() =>
+      save.evaluate().length == 1 &&
+      tester.widget<FilledButton>(save).onPressed != null &&
+      find.byType(LinearProgressIndicator).evaluate().isEmpty;
+
+  final deadline = Stopwatch()..start();
+  await tester.pump();
+  while (!ready() && deadline.elapsed < const Duration(seconds: 8)) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+  expect(ready(), isTrue, reason: 'Real form authorization must finish.');
+  await tester.pumpAndSettle();
+}
+
+Future<void> _enterReal(
+  WidgetTester tester,
+  Finder field,
+  String value,
+) async {
+  await tester.ensureVisible(field);
+  await tester.runAsync(() => tester.enterText(field, value));
+}
+
+Future<void> _tapReal(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  expect(finder.hitTestable(), findsOneWidget);
+  await tester.runAsync(() => tester.tap(finder.hitTestable()));
+}
+
 void main() {
   setUpAll(sqfliteFfiInit);
 
   testWidgets(
     'S054-TOGGLE-01 reevaluates visibility, enabled, and required state',
     (tester) async {
-      final directory = await Directory.systemTemp.createTemp('s054_toggle_');
+      _configureViewport(tester);
+      final directory = await _real(tester, () => Directory.systemTemp.createTemp('s054_toggle_'));
       final path =
           '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
-      final store = await _createOwnerStore(path);
+      final store = await _real(tester, () => _createOwnerStore(path));
       addTearDown(() async {
         await store.close();
         await directory.delete(recursive: true);
       });
 
-      await tester.pumpWidget(
+      await tester.runAsync(() async {
+        await tester.pumpWidget(
         MaterialApp(
           home: DynamicRecordFormPage(
             store: store,
@@ -384,7 +436,8 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      });
+      await _settleAuthorizedForm(tester);
       expect(find.text('Details'), findsNothing);
       expect(find.text('Private gate'), findsOneWidget);
       expect(
@@ -398,26 +451,29 @@ void main() {
             'Fields without a condition keep default visible/enabled behavior.',
       );
 
-      await tester.enterText(
+      await _enterReal(
+        tester,
         find.widgetWithText(TextFormField, 'Status'),
         'open',
       );
-      await tester.pumpAndSettle();
+      await _settleAuthorizedForm(tester);
       expect(find.text('Details'), findsOneWidget);
       final detailsField = tester.widget<TextFormField>(
         find.widgetWithText(TextFormField, 'Details'),
       );
       expect(detailsField.enabled, isTrue);
 
-      await tester.enterText(
+      await _enterReal(
+        tester,
         find.widgetWithText(TextFormField, 'Details'),
         _draftSentinel,
       );
-      await tester.enterText(
+      await _enterReal(
+        tester,
         find.widgetWithText(TextFormField, 'Status'),
         'locked',
       );
-      await tester.pumpAndSettle();
+      await _settleAuthorizedForm(tester);
       expect(find.text('Details'), findsOneWidget);
       expect(
         tester
@@ -427,18 +483,20 @@ void main() {
             .enabled,
         isFalse,
       );
-      await tester.enterText(
+      await _enterReal(
+        tester,
         find.widgetWithText(TextFormField, 'Status'),
         'closed',
       );
-      await tester.pumpAndSettle();
+      await _settleAuthorizedForm(tester);
       expect(find.text('Details'), findsNothing);
 
-      await tester.enterText(
+      await _enterReal(
+        tester,
         find.widgetWithText(TextFormField, 'Status'),
         'open',
       );
-      await tester.pumpAndSettle();
+      await _settleAuthorizedForm(tester);
       expect(
         tester
             .widget<TextFormField>(
@@ -456,9 +514,10 @@ void main() {
   testWidgets('S054-NULL-01 missing and null match; empty remains distinct', (
     tester,
   ) async {
-    final directory = await Directory.systemTemp.createTemp('s054_null_');
+    _configureViewport(tester);
+    final directory = await _real(tester, () => Directory.systemTemp.createTemp('s054_null_'));
     final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
-    final store = await _createOwnerStore(path);
+    final store = await _real(tester, () => _createOwnerStore(path));
     addTearDown(() async {
       await store.close();
       await directory.delete(recursive: true);
@@ -473,7 +532,8 @@ void main() {
       ),
     );
 
-    await tester.pumpWidget(
+    await tester.runAsync(() async {
+        await tester.pumpWidget(
       MaterialApp(
         home: DynamicRecordFormPage(
           store: store,
@@ -485,27 +545,33 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+      });
+    await _settleAuthorizedForm(tester);
     expect(find.text('Details'), findsOneWidget);
 
-    await tester.enterText(
+    await _enterReal(
+        tester,
       find.widgetWithText(TextFormField, 'Private gate'),
       'non-null',
     );
-    await tester.pumpAndSettle();
+    await _settleAuthorizedForm(tester);
     expect(find.text('Details'), findsNothing);
-    await tester.enterText(
+    await _enterReal(
+        tester,
       find.widgetWithText(TextFormField, 'Private gate'),
       '',
     );
-    await tester.pumpAndSettle();
+    await _settleAuthorizedForm(tester);
     expect(
       find.text('Details'),
       findsNothing,
       reason: 'An empty string is a value, not null or missing.',
     );
 
-    await tester.pumpWidget(
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await tester.runAsync(() async {
+        await tester.pumpWidget(
       MaterialApp(
         home: DynamicRecordFormPage(
           store: store,
@@ -517,27 +583,30 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+      });
+    await _settleAuthorizedForm(tester);
     expect(find.text('Details'), findsOneWidget);
   });
 
   testWidgets(
     'S054-NULL-02 false, zero, and typed scalar values reevaluate at runtime',
     (tester) async {
-      final directory = await Directory.systemTemp.createTemp(
+      _configureViewport(tester);
+      final directory = await _real(tester, () => Directory.systemTemp.createTemp(
         's054_false_zero_',
-      );
+      ));
       final path =
           '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
       final rawDefinition = _falseZeroDocType();
-      final store = await _createOwnerStore(path, docType: rawDefinition);
+      final store = await _real(tester, () => _createOwnerStore(path, docType: rawDefinition));
       addTearDown(() async {
         await store.close();
         await directory.delete(recursive: true);
       });
       final definition = DocTypeDefinition.fromJson(rawDefinition);
 
-      await tester.pumpWidget(
+      await tester.runAsync(() async {
+        await tester.pumpWidget(
         MaterialApp(
           home: DynamicRecordFormPage(
             store: store,
@@ -559,7 +628,8 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      });
+      await _settleAuthorizedForm(tester);
 
       expect(find.text('Details'), findsOneWidget);
       expect(find.text('Retry details'), findsOneWidget);
@@ -570,56 +640,62 @@ void main() {
       expect(find.text('Date details'), findsOneWidget);
       expect(find.text('Date time details'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(CheckboxListTile, 'Enabled'));
-      await tester.pumpAndSettle();
+      await _tapReal(tester, find.widgetWithText(CheckboxListTile, 'Enabled'));
+      await _settleAuthorizedForm(tester);
       expect(find.text('Details'), findsNothing);
 
-      await tester.enterText(
+      await _enterReal(
+        tester,
         find.widgetWithText(TextFormField, 'Retry count'),
         '1',
       );
-      await tester.pumpAndSettle();
+      await _settleAuthorizedForm(tester);
       expect(find.text('Retry details'), findsNothing);
 
-      await tester.enterText(
+      await _enterReal(
+        tester,
         find.widgetWithText(TextFormField, 'Rate'),
         '0.01',
       );
-      await tester.pumpAndSettle();
+      await _settleAuthorizedForm(tester);
       expect(find.text('Rate details'), findsNothing);
 
-      await tester.enterText(
+      await _enterReal(
+        tester,
         find.widgetWithText(TextFormField, 'Text zero'),
         '1',
       );
-      await tester.pumpAndSettle();
+      await _settleAuthorizedForm(tester);
       expect(find.text('Text details'), findsNothing);
 
-      await tester.enterText(
+      await _enterReal(
+        tester,
         find.widgetWithText(TextFormField, 'Long text false'),
         'true',
       );
-      await tester.pumpAndSettle();
+      await _settleAuthorizedForm(tester);
       expect(find.text('Long text details'), findsNothing);
 
-      await tester.tap(find.byType(DropdownButtonFormField<String?>));
+      await _tapReal(tester, find.byType(DropdownButtonFormField<String?>));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('False').last);
-      await tester.pumpAndSettle();
+      await _tapReal(tester, find.text('False').last);
+      await _settleAuthorizedForm(tester);
       expect(find.text('Enum details'), findsNothing);
 
-      await tester.enterText(
+      await _enterReal(
+        tester,
         find.widgetWithText(TextFormField, 'Epoch date'),
         '1970-01-02',
       );
-      await tester.pumpAndSettle();
+      await _settleAuthorizedForm(tester);
       expect(find.text('Date details'), findsNothing);
 
-      await tester.enterText(
+      await _enterReal(
+        tester,
         find.widgetWithText(TextFormField, 'Epoch date time'),
         '1970-01-02T00:00:00Z',
       );
-      await tester.pumpAndSettle();
+      await _settleAuthorizedForm(tester);
       expect(find.text('Date time details'), findsNothing);
       expect(tester.takeException(), isNull);
     },
