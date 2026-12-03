@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T23:11:28+02:00",
+  "updated_at": "2026-12-03T23:20:45+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9798,12 +9798,12 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T23:11:28+02:00",
+    "as_of": "2026-12-03T23:20:45+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "سُلّمت حزمة D-023 ذات 18 حالة حصرياً للـ Lead/Owner مع الحفاظ على 12 PASS؛ جرى استئناف ثلاثة مسارات Linux مستقلة للحالات 164/349 و628 و552. لا تشغيل واسع أو dispatch.",
       "task_id": "D021-MANAGER-REVIEWED-REPAIR-CANDIDATE",
-      "heartbeat_at": "2026-12-03T23:11:28+02:00",
+      "heartbeat_at": "2026-12-03T23:20:45+02:00",
       "report_branch": "worker/vads-wave-01-d017-coordinator-report",
       "ready_json": "docs/evidence/mission/2026-12-03/d020-hosted-ready.json",
       "ledger": "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv",
@@ -9884,7 +9884,7 @@
         ],
         "verification": "Focused PASS outcomes are revision-scoped to Manager/W3/W1 tested trees; integrated candidate 8f6b28b is NOT_RUN"
       },
-      "d023_lead_checkpoint": "833772f2f1782ee82d123cc299361cc387b846a1",
+      "d023_lead_checkpoint": "f8f83378bb35c396d530a6dfe15cf60f3af77496",
       "d023_lead_local_pass_ids": [
         "1322",
         "1118",
@@ -9892,14 +9892,14 @@
         "1335",
         "1367",
         "1291",
-        "1310"
-      ],
-      "d023_lead_open_count": 11,
-      "d023_lead_next_open_ids": [
+        "1310",
         "1282",
         "1284",
         "1323",
-        "1368",
+        "1368"
+      ],
+      "d023_lead_open_count": 7,
+      "d023_lead_next_open_ids": [
         "1100",
         "1206",
         "1245",
@@ -9910,7 +9910,8 @@
       ],
       "dashboard_sync_report_commit": "0ad7b50d0642b3e341c856ff236627ae44faf061",
       "latest_report_commit": "0ad7b50d0642b3e341c856ff236627ae44faf061",
-      "latest_report_dashboard_sync_status": "success"
+      "latest_report_dashboard_sync_status": "success",
+      "d023_review_caveat": "Owner-provided IDs1323/1368 UI denial evidence includes a Home-tap progress probe rather than direct observation of original navigation authorization completion; report API denial is independent. Lead review required before integration."
     },
     "developers": [
       {
@@ -9918,10 +9919,10 @@
         "id": "/root/d020_w1_id973",
         "status": "ACTIVE",
         "stage": "055",
-        "task_id": "D023-DIAGNOSE-ID164-ID349-DBOPEN",
-        "task_ar": "بعد createTempSync يتوقف LocalExtensionStore.open؛ يحلل fake-async/plugin السبب ولا يعيد الاختبارات دون تغيير ملموس",
+        "task_id": "D023-REPAIR-ID349-REOPEN",
+        "task_ar": "ID349: persisted ui.actions assertions passed; إصلاح تهيئة reopened builder عند scrollable غير موجود قبل selector مركز جديد",
         "started_at": "2026-12-03T23:00:55+02:00",
-        "heartbeat_at": "2026-12-03T23:11:28+02:00",
+        "heartbeat_at": "2026-12-03T23:20:45+02:00",
         "files": [
           "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart"
         ]
@@ -9931,34 +9932,34 @@
         "id": "/root/d020_w2_lead_handoff",
         "status": "ACTIVE",
         "stage": "055",
-        "task_id": "D023-DIAGNOSE-ID628",
-        "task_ar": "ID865 PASS؛ يعود لتشخيص hang ID628 مع حفظ الفروقات السابقة",
+        "task_id": "D023-REVIEW-ID349-SAVE",
+        "task_ar": "مراجع قراءة فقط لانتظار persisted save في ID349؛ دون تعديل أو تشغيل",
         "started_at": "2026-12-03T23:00:55+02:00",
-        "heartbeat_at": "2026-12-03T23:11:28+02:00",
+        "heartbeat_at": "2026-12-03T23:20:45+02:00",
         "files": [
-          "packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart"
+          "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart"
         ]
       },
       {
         "slot": 3,
         "id": "/root/d020_w3_id962",
         "status": "ACTIVE",
-        "stage": "034",
-        "task_id": "D023-REVIEW-ID572",
-        "task_ar": "ID1184/1190 و923 PASS محفوظة؛ يتحقق من دليل ID572 في الملف المملوك له دون تكرار PASS مؤكدة",
+        "stage": "055",
+        "task_id": "D023-REVIEW-ID349-REOPEN",
+        "task_ar": "مراجع قراءة فقط لتهيئة reopened scrollable/assertions في ID349؛ دون تعديل أو تشغيل",
         "started_at": "2026-12-03T23:00:55+02:00",
-        "heartbeat_at": "2026-12-03T23:11:28+02:00",
+        "heartbeat_at": "2026-12-03T23:20:45+02:00",
         "files": [
-          "packages/ventio_native_client/test/application_manager/stage034_shared_operations_test.dart"
+          "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart"
         ]
       }
     ],
     "owner_attention": {
       "status": "REQUIRED",
-      "message_ar": "D-023 handoff منشور؛ أبلغ Lead عن 5/18 PASS محلياً على Windows و13 حالة مفتوحة. يحمي 12 PASS الأصلية. ID189 ينتظر قرار Lead منفصلاً."
+      "message_ar": "D-023 حصرية للـ Lead/Owner؛ آخر تحديث 11/18 PASS و7 مفتوحة (1100،1206،1245،1267،1341،1342،1120). راجع تحفظ التحقق UI للحالتين 1323/1368 قبل القبول المدمج. 12 PASS الأصلية محمية."
     },
-    "current_summary_ar": "D-023: 7/18 PASS محلياً و11 مفتوحة؛ 12 hosted PASS محفوظة. Linux PASS: 552/621/1121/1185/962/519/973/975/993/1030/1037/865، مع PASS محفوظ لـ535/923/1184/1190. W1 يشخص openDatabase، W2 يشخص ID628، W3 يتحقق من ID572.",
-    "next_step_ar": "تنفذ فقط إصلاحات Linux المركزة في المسارات المنفصلة، وتُحفظ الدلائل. مزامنة التقرير الحالية 47202824326 ناجحة؛ لا D-023 تشغيل أو تعديل، لا broad regression ولا dispatch ولا main merge.",
+    "current_summary_ar": "D-023: 11/18 PASS محلياً لدى Lead/Owner و7 مفتوحة؛ 12 hosted PASS محمية. Linux PASS تشمل 552/621/1121/1185/962/519/973/975/993/1030/1037/865/628/214، وID164 PASS. ID349 يصل إلى حفظ البيانات ثم يتوقف على scrollable بعد reopen؛ W1 يصلحه، W2/W3 يراجعان دون كتابة أو تشغيل.",
+    "next_step_ar": "إصلاح ID349 النهائي في test harness ثم تشغيل selector مرة واحدة. مراجعتا W2/W3 للقراءة فقط. لا D-023 من العمال، ولا full regression أو dispatch أو main merge.",
     "linux_worker_repairs": [
       {
         "id": "552",
@@ -10038,7 +10039,8 @@
         "exit_code": 1,
         "counts": "0 passed / 1 failed / 0 skipped",
         "log_sha256": "b156e549c1fa93128128a87c9261f9184c5299dfdd042351bd1f2fe8a23c26bf",
-        "disposition": "60s Timeout persists after authenticated fixture correction; preserved uncommitted, no retry"
+        "disposition": "60s Timeout persists after authenticated fixture correction; preserved uncommitted, no retry",
+        "command": "CI=true DART_SUPPRESS_ANALYTICS=true PUB_CACHE=/workspace/.pub-cache-ventio-d018-lm02 /workspace/.toolchains/flutter-3.44.1/bin/flutter test --no-pub --reporter=json test/application_runtime/stage055_custom_actions_runtime_test.dart --plain-name 'S055-RUN01 trusted list action resolves and opens an installed same-app target'"
       },
       {
         "id": "1121",
@@ -10315,6 +10317,101 @@
         "baseline_log_sha256": "d17cf0ef6fe97e17da602f871255c1f52866e5fde126460008de362e57944052",
         "log_sha256": "90beb5f5ad8c33bad5feb094c5b977cf2fb005f209b3b79c7d8489cb49741a5b",
         "repair": "Navigation group readiness and tester.runAsync member auth; all permission assertions remain; no duplicate run"
+      },
+      {
+        "id": "628",
+        "status": "PASS",
+        "worker": "/root/d020_w2_lead_handoff",
+        "base_commit": "bd0c2aff15f83ae0ba40b44e856d300c0fd1a81e",
+        "base_tree": "70a0cf2b09251dd4f5d0799156bef58c13fb1395",
+        "test_file": "packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart",
+        "selector": "S055-RUN01 trusted list action resolves and opens an installed same-app target",
+        "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+        "start_utc": "2026-12-03T21:12:23Z",
+        "end_utc": "2026-12-03T21:12:39Z",
+        "exit_code": 0,
+        "counts": "1 started / 1 passed / 0 failed / 0 skipped",
+        "baseline_log_sha256": "c2fb3ad33e36a0cf0bdb2debd963699aad59d9cbb8e4a7dfa0e64249525e08ca",
+        "log_sha256": "f01eba326b2c3d7b80a3b61bcf4e6c135d0da642e7dfa7d09c4cf05a8336cd40",
+        "diff_sha256": "cb7c43c32ab572ab061e3a21fc2b6101883a2c8b58ca0d2b13fd5205a06b70f5",
+        "repair": "Wrapped fixture FFI DB/package setup and installed bundle read in tester.runAsync; assertions unchanged",
+        "integration": "NOT_INTEGRATED_LEAD_OWNS_INTEGRATION",
+        "command": "CI=true DART_SUPPRESS_ANALYTICS=true PUB_CACHE=/workspace/.pub-cache-ventio-d018-lm02 /workspace/.toolchains/flutter-3.44.1/bin/flutter test --no-pub --reporter=json test/application_runtime/stage055_custom_actions_runtime_test.dart --plain-name 'S055-RUN01 trusted list action resolves and opens an installed same-app target'"
+      },
+      {
+        "id": "164",
+        "status": "PASS",
+        "worker": "/root/d020_w1_id973",
+        "test_file": "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart",
+        "selector": "S055-BUILD01 allowed placement and kind matrix has no executable inputs",
+        "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+        "start": "2026-12-03T23:13:51+02:00",
+        "end": "2026-12-03T23:14:02+02:00",
+        "exit_code": 0,
+        "counts": "1 passed / 0 failed",
+        "log_sha256": "cb2fcd9c07ca7aeeb87cb5eaf830a9fa3a31c6f6cbd10d8872f3a2b2d7f30ef7",
+        "repair": "Synchronous isolated temp dir, async store fixture through test async zone, bounded scrolls and separate save-button visibility assertion; preserved remaining assertions",
+        "integration": "NOT_INTEGRATED_LEAD_OWNS_INTEGRATION"
+      },
+      {
+        "id": "349",
+        "status": "FAIL_AFTER_REPAIR",
+        "worker": "/root/d020_w1_id973",
+        "test_file": "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart",
+        "selector": "S055-BUILD02 saves, reopens, exports and installs one same-app action",
+        "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+        "start": "2026-12-03T23:14:10+02:00",
+        "end": "2026-12-03T23:14:22+02:00",
+        "exit_code": 1,
+        "counts": "0 passed / 1 failed",
+        "log_sha256": "c415beca2c04f648950648f29901ac9844c8c9cd978702823d15cf6e08d30059",
+        "failure": "Saved ui.actions was null; _loadActionTargetDocTypes may not have completed before _addLocalAction. A concrete test-only wait/pump fix is now in progress; one retest authorized."
+      },
+      {
+        "id": "349",
+        "status": "FAIL_AFTER_WAIT_REPAIR",
+        "worker": "/root/d020_w1_id973",
+        "test_file": "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart",
+        "selector": "S055-BUILD02 saves, reopens, exports and installs one same-app action",
+        "start": "2026-12-03T23:16:05+02:00",
+        "end": "2026-12-03T23:16:18+02:00",
+        "exit_code": 1,
+        "counts": "0 passed / 1 failed",
+        "log_sha256": "479b389f0306252bd6189d738f8c598c50c1310e52706eec27daad28baf1c6aa",
+        "failure": "Target-catalog wait passed, but saved ui.actions remained null at line 286; likely save callback not awaited. Bounded persisted-save wait in progress; exactly one new run authorized after change."
+      },
+      {
+        "id": "214",
+        "status": "PASS",
+        "worker": "/root/d020_w2_lead_handoff",
+        "branch": "worker/d020-w2-id621-test-repair",
+        "commit": "5ac7d69296c0dcece31826611662274827b56c77",
+        "tree": "4ddf4c7a96201ea6f42f93c5f6f8ee6488a6b704",
+        "test_file": "packages/ventio_native_client/test/application_manager/extension_store_test.dart",
+        "selector": "Custom fields persist in an owner-bound overlay without rewriting base metadata",
+        "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+        "start_utc": "2026-12-03T21:15:03Z",
+        "end_utc": "2026-12-03T21:15:12Z",
+        "exit_code": 0,
+        "counts": "1 started / 1 passed / 0 failed / 0 skipped",
+        "log_sha256": "23da176816cd5284bec32f283c6d4b5a1d7cc44174a8cbab01150f81bd6e2ba9",
+        "diff_sha256": "a0eb1111602b2e595cdccc228f849a9e15441d6aab543f2e0f373f376fbf4a38",
+        "repair": "Seeded ui.detailFields=[name] in test base fixture to match schema default; metadata/base-custom/data/export/overlay assertions unchanged",
+        "integration": "NOT_INTEGRATED_LEAD_OWNS_INTEGRATION"
+      },
+      {
+        "id": "349",
+        "status": "FAIL_AFTER_PERSISTED_ACTION_POLL",
+        "worker": "/root/d020_w1_id973",
+        "test_file": "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart",
+        "selector": "S055-BUILD02 saves, reopens, exports and installs one same-app action",
+        "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+        "start": "2026-12-03T23:19:13+02:00",
+        "end": "2026-12-03T23:19:25+02:00",
+        "exit_code": 1,
+        "counts": "0 passed / 1 failed",
+        "log_sha256": "ba78164f78f3509519eb84e75345af0821cc94ec33b8eb65231f1ecff09979be",
+        "failure": "8s persisted-action poll and exact saved metadata assertions passed; reopened _showBuilderControl failed to find a Scrollable (StateError: No element). Next test-only change targets reopened builder readiness/outer scrollable; one selector run after change."
       }
     ]
   },

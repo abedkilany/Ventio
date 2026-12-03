@@ -2847,3 +2847,48 @@ W3 reports IDs1184 and ID1190 already have retained focused PASS results; no edi
 W1's `createTempSync` retry still timed out before tests: ID164 exit 1 at 60s, 23:04:52–23:06:00+02, log SHA `cadf6570f16e6feb8cf376842b725c5c59438d5ad8ae7949c49a8ebbe4cab6ad`; ID349 exit 1 at 60s, 23:06:35–23:07:44+02, log SHA `defd1a4adbf63041868e04b7f51be2c6fbb301fb251f47f5690a1bf3a3fe8d94`. Both stalled at `LocalExtensionStore.open`/`factory.openDatabase`; no assertions were reached. W1 investigates fake-async/plugin behavior and will not rerun until a concrete harness change.
 
 Three active independent Linux lanes: W1 IDs164/349; W2 ID628 diagnosis (and previously completed ID865); W3 ID572 evidence review. D-023 remains Lead/Owner-only, 7/18 local Windows PASS and 11 open; original 12 hosted PASS protected. No production modifications, broad regression, manual Actions dispatch, or main merge.
+
+
+### D-023 Lead tally update and ID628 Linux PASS — 2026-12-03T23:13:57+02:00
+
+Lead's latest checkpoint (`c722f222fb67067415b74487e5bda4f80020990b`) reports Owner-provided Windows-local PASS for IDs1282/1284. D-023 is now 9/18 PASS, 9 open (1323, 1368, 1100, 1206, 1245, 1267, 1341, 1342, 1120); all 12 originally hosted PASS identities remain protected.
+
+W2 fixed ID628 in the assigned runtime test only. The stall was FFI database/package work awaited in the `testWidgets` fake-async zone; wrapping fixture setup and bundle loading in `tester.runAsync` fixes the harness without changing the compatibility fixture or same-app/disabled-target assertions. Pinned Flutter 3.44.1/Dart 3.12.1; exact focused run 21:12:23Z–21:12:39Z, exit 0, 1 passed/0 failed/skips. Baseline log SHA `c2fb3ad33e36a0cf0bdb2debd963699aad59d9cbb8e4a7dfa0e64249525e08ca`; repaired log `/tmp/ventio-id628-async-fixture-focused.jsonl`, SHA `f01eba326b2c3d7b80a3b61bcf4e6c135d0da642e7dfa7d09c4cf05a8336cd40`; diff SHA `cb7c43c32ab572ab061e3a21fc2b6101883a2c8b58ca0d2b13fd5205a06b70f5`. No commit yet. W2 now owns ID214 in its prior `extension_store_test.dart` file, with strict test-only scope; ID189 shared-production escalation remains untouched.
+
+W3 confirms ID572 already has a retained exact-selector PASS: the synchronous unavailable error is caught by synchronous `expect`, while valid route target/result checks remain. PASS 1/1 on tree `f762f188a43dd6b940f4b1b92a0c7bc084790671`, baseline log SHA `d0e6341354d0ba30f2193d3f13e8668f14e969d9ba3037b071ccaf366d1129cf`, retained PASS log SHA `a25f29b85a25c935293b426858049ca2250b2c9232c87caa0c3ac47f73337a93`; version metadata was absent from that old raw log, so toolchain is unknown. Current W3 file differs only by the separate ID621 snapshot-table correction. W3 is doing read-only review of W2 IDs628/865; no edit or duplicate test.
+
+W1 has isolated ID164/349 stalls. After `createTempSync`, both selectors reached the DB open but failed the 60s timeout before assertions. A later ID164 attempt showed the scroll helper succeeds but the save button is not built until brought into view; W1 will exclude save only from the other-key loop, scroll the outer list to save, then assert save visibility separately. After this concrete test-only correction, each exact selector will run once; no more diagnostic retries.
+
+
+### ID164 PASS; ID349 remains under focused repair — 2026-12-03T23:15:23+02:00
+
+W1's latest candidate passed ID164 once, 23:13:51–23:14:02+02, exit 0, 1 pass; exact selector `S055-BUILD01 allowed placement and kind matrix has no executable inputs`, log SHA `cb2fcd9c07ca7aeeb87cb5eaf830a9fa3a31c6f6cbd10d8872f3a2b2d7f30ef7`. The test-only changes use synchronous temp-directory setup, wrap DB fixture setup in the test async zone, use bounded scroll, and separately bring the save control into view before asserting it. No assertions were weakened.
+
+The same candidate failed ID349 once, 23:14:10–23:14:22+02, exit 1, 0 pass/1 fail, log SHA `c415beca2c04f648950648f29901ac9844c8c9cd978702823d15cf6e08d30059`. The preserved saved-action assertion found `saved['ui']['actions']` null: `_loadActionTargetDocTypes()` had not supplied a valid target before `_addLocalAction` was invoked. W1 is applying a narrow test-harness wait/pump for that catalog and will run only ID349 once on the changed candidate; ID164 will not be rerun. W2 continues ID214; W3 read-only reviews W2's ID628/865 repairs. D-023 remains exclusively Lead/Owner-owned, latest 9/18 PASS and 9 open.
+
+
+### ID349 waits for save completion; ID214 in review — 2026-12-03T23:17:25+02:00
+
+W1's one ID349 run after the target-catalog wait exited 1, 0 passed/1 failed, 23:16:05–23:16:18+02, log `/tmp/d023-w1-builders-20261203/id-349-target-catalog-wait.log`, SHA-256 `479b389f0306252bd6189d738f8c598c50c1310e52706eec27daad28baf1c6aa`. The catalog wait completed and the failure reached the exact persisted `ui.actions` assertion, still null. W1 suspects the unawaited page save handler; he will add a bounded test-only wait for persisted save completion while preserving the assertion, then run only ID349 once. ID164 remains PASS and will not be rerun.
+
+W2's ID214 exact selector passed once after seeding `ui.detailFields=['name']` in the test base DocType fixture; it preserves exact raw metadata equality, base/custom split, existing-record data, export, overlay identity and value assertions. Run on Flutter 3.44.1/Dart 3.12.1, 21:15:03Z–21:15:12Z, exit 0, 1 pass/no failures or skips; log `/tmp/ventio-id214-focused.jsonl`, SHA-256 `23da176816cd5284bec32f283c6d4b5a1d7cc44174a8cbab01150f81bd6e2ba9`; diff SHA-256 `a0eb1111602b2e595cdccc228f849a9e15441d6aab543f2e0f373f376fbf4a38`. W3 is reviewing this test-only change read-only. W2 will commit only the assigned file after review, preserving staged ID865 and all other uncommitted work; no ID189/source edit.
+
+W3 previously confirmed W2 ID628/ID865 changes did not weaken assertions and found no further disjoint failure in W3's existing files; their review evidence is recorded above. Current three active lanes: W1 repairs ID349, W2 delivers ID214, W3 reviews ID214. D-023 remains Lead/Owner-only at 9/18 local PASS and 9 open; no worker touched reserved identities/files.
+
+
+### D-023 now 11/18 PASS; ID214 delivered — 2026-12-03T23:18:20+02:00
+
+Lead's latest report checkpoint (`f8f83378bb35c396d530a6dfe15cf60f3af77496`) records IDs1323/1368 PASS, so the Lead/Owner lane is 11/18 local PASS and 7 open (1100,1206,1245,1267,1341,1342,1120); all 12 original hosted PASS remain protected. Review caveat for IDs1323/1368: the denied-navigation helper uses a subsequent Home tap as a progress probe rather than directly observing completion of the original navigation authorization. The separate report API denial evidence is independent. Lead review before integrated acceptance is required.
+
+W2 delivered ID214 test-only as `5ac7d69296c0dcece31826611662274827b56c77`, tree `4ddf4c7a96201ea6f42f93c5f6f8ee6488a6b704`; only `extension_store_test.dart` changed, patch SHA `a0eb1111602b2e595cdccc228f849a9e15441d6aab543f2e0f373f376fbf4a38`. The one focused run passed 1/1 on Flutter 3.44.1/Dart 3.12.1, 21:15:03Z–21:15:12Z, exit 0; log SHA `23da176816cd5284bec32f283c6d4b5a1d7cc44174a8cbab01150f81bd6e2ba9`. The fixture seeds `ui.detailFields=['name']`; metadata equality and all overlay/data/export assertions remain. No production file or ID189 change. Lead owns integration.
+
+W1 continues only ID349: after a catalog wait the saved metadata still had null `ui.actions`; one bounded save-completion wait is being added while keeping that assertion. ID164 has a PASS and will not rerun. W2 performs read-only review of W1's harness change; W3 performs read-only review of ID214. No edits/tests by reviewers.
+
+
+### ID349 saved action verified; reopened builder still needs readiness — 2026-12-03T23:20:45+02:00
+
+The compile-only attempt for ID349 at 23:18:08–23:18:15+02 failed before the selector started because the helper inferred `getDocType` as `Future<Map<String,dynamic>?>`; log `/tmp/d023-w1-builders-20261203/id-349-persisted-action-wait.log`, SHA-256 `6b978d3d5649a40ab410010f0d7f45923d820256c12588813187c105f0d0b4ef`. W1 corrected it to explicit `runAsync<Map<String,dynamic>?>`. The next actual ID349 run passed the bounded persistence poll and all saved metadata assertions, but failed at the reopened builder's `_showBuilderControl` because no descendant Scrollable existed. Run 23:19:13–23:19:25+02, exit 1, log `/tmp/d023-w1-builders-20261203/id-349-persisted-action-wait-corrected.log`, SHA-256 `ba78164f78f3509519eb84e75345af0821cc94ec33b8eb65231f1ecff09979be`. W1 will add a narrow test-only reopen readiness/outer-scrollable correction, preserve all save/reopen assertions, and run ID349 once after that change. ID164 remains PASS; no rerun.
+
+W2 delivered ID214 canonically on remote branch `worker/d020-w2-id621-test-repair`: commit `5ac7d69296c0dcece31826611662274827b56c77`, tree `4ddf4c7a96201ea6f42f93c5f6f8ee6488a6b704`, only the assigned extension-store test changed. W3 read-only review found the fixture's `ui.detailFields=['name']` valid for the base `_docType()` and confirmed stored metadata, overlays, record data and export assertions remain. W2 confirmed the alternate hash mentioned in review belonged to an older branch; no integration.
+
+W2 and W3 are now independent read-only reviewers of W1's next ID349 diff (save-persistence wait and reopened scrollable/readiness respectively). Neither may edit/run tests or delay W1. Latest Lead D-023 tally remains 11/18 local PASS, 7 open, with caveat for IDs1323/1368; no worker activity on the reserved queue.

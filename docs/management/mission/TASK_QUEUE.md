@@ -1993,3 +1993,28 @@ W2 passed all three targeted selectors once and is now assigned portable Linux I
 ### ID865 PASS and current worker lanes — 2026-12-03T23:11:28+02:00
 
 ID865 passed once after a test-only expected-version correction. W3 reports retained ID923/1184/1190 PASSes and is now checking ID572 evidence; W2 is diagnosing ID628 after ID865; W1 is investigating the LocalExtensionStore.open fake-async hang after two focused attempts. D-023 remains exclusively Lead/Owner-owned.
+
+
+### Latest Lead tally and Linux lanes — 2026-12-03T23:13:57+02:00
+
+D-023 now has 9/18 Lead/Owner Windows-local PASS and 9 open; original hosted PASS remain protected. ID628 passed once on Linux after its test-only async fixture correction. W1 continues test-only ID164/349 visibility repair, W2 owns ID214 without touching production or ID189, W3 reviews ID628/865 read-only.
+
+
+### ID164 PASS and ID349 focused repair — 2026-12-03T23:15:23+02:00
+
+ID164 now passed once on W1's test-only candidate. ID349 reached the saved-action assertion but found no action because its target catalog was not loaded; W1 is correcting test-harness readiness and has one selector retry authorized. W2 handles ID214; W3 reviews previous W2 fixes read-only. D-023 tally is 9/18 Lead/Owner local PASS, 9 open.
+
+
+### ID349 save wait and ID214 delivery/review — 2026-12-03T23:17:25+02:00
+
+ID349 still fails at saved-action assertion after its catalog wait; W1 is adding a bounded test-only wait for save completion and has one retry authorized. ID214 passed once and W2 is delivering it after W3's read-only review. D-023 remains 9/18 Lead/Owner PASS, 9 open.
+
+
+### Lead D-023 review caveat and ID214 delivery — 2026-12-03T23:18:20+02:00
+
+D-023 is now 11/18 local Windows PASS, 7 open. IDs1323/1368 have a Lead review caveat for the UI denial progress probe. W2 delivered ID214 PASS as test-only commit `5ac7d69`; Lead owns integration. W1 repairs ID349, W2/W3 perform read-only reviews on disjoint evidence.
+
+
+### ID349 reopen readiness update; ID214 delivery confirmed — 2026-12-03T23:20:45+02:00
+
+ID349's persisted action assertions now pass, but after reopen the test cannot yet find a Scrollable. W1 is correcting test-only readiness/locator code and will run that selector once. W2 and W3 review the diff read-only. ID214 delivery is verified at commit `5ac7d69`. D-023 remains 11/18 Lead/Owner PASS, 7 open.
