@@ -3693,6 +3693,10 @@ void main() {
     }
 
     Future<void> selectExpressionField(String path, String field) async {
+      final fieldDropdown = find.byKey(ValueKey<String>('expression-field-$path'));
+      if (fieldDropdown.evaluate().isEmpty) {
+        await selectExpressionOperator(path, 'Field');
+      }
       final dropdown = find.byKey(ValueKey<String>('expression-field-$path'));
       await tester.ensureVisible(dropdown);
       await tester.tap(dropdown);
