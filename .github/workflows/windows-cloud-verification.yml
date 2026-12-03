@@ -1,4 +1,4 @@
-name: D020 Focused Linux Reconciliation
+name: D021 Focused Linux Reconciliation
 on:
   workflow_dispatch:
     inputs:
@@ -8,7 +8,7 @@ on:
         options: [unit-widget]
         default: unit-widget
       test_path:
-        description: Exact frozen D020 report commit SHA (not a test path)
+        description: Exact reviewed D021 grouped report commit SHA
         type: string
         required: true
       test_name:
@@ -33,7 +33,7 @@ jobs:
           OP: ${{ inputs.operation }}
           RESERVED: ${{ inputs.test_name }}
         run: |
-          [[ "$LEDGER_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$LEDGER_SHA" == 323003ec6bcaedc1daf7c701eef01ae77ce42a80 ]]
           [[ "$OP" == unit-widget && -z "$RESERVED" ]]
       - uses: actions/checkout@v4
         with:
@@ -46,7 +46,6 @@ jobs:
         run: |
           python - <<'PY'
           import csv, hashlib, json, os, re, subprocess
-          from collections import defaultdict
           from pathlib import Path
           root = Path("report")
           assert subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip() == os.environ["LEDGER_SHA"]
@@ -60,7 +59,7 @@ jobs:
           assert len(rows) == 161 and len({r["original_test_id"] for r in rows}) == 161
           required = {"original_test_id","path","selector","platform_route","reconciliation_status","current_linux_status"}
           assert required <= rows[0].keys()
-          eligible = defaultdict(list)
+          eligible = {}
           for r in rows:
               if r["platform_route"] != "LINUX_PORTABLE" or r["current_linux_status"].strip() or r["reconciliation_status"].startswith("PASS_ID_MAPPED"):
                   continue
@@ -68,17 +67,32 @@ jobs:
               case = {"id":r["original_test_id"], "path":r["path"], "selector":r.get("approved_current_selector") or r["selector"]}
               assert case["id"].isdigit() and re.fullmatch(r"test/[A-Za-z0-9_./-]+_test\.dart",case["path"]) and ".." not in case["path"].split("/")
               assert case["selector"].strip() and "\n" not in case["selector"]
-              eligible[case["path"]].append(case)
-          groups = [{"batch":f"{i+1:02d}","cases":[]} for i in range(6)]
-          for path, cases in sorted(eligible.items(), key=lambda kv: (-len(kv[1]),kv[0])):
-              min(groups,key=lambda g:len(g["cases"]))["cases"].extend(cases)
-          groups = [g for g in groups if g["cases"]]
-          count = sum(len(g["cases"]) for g in groups)
-          ids = [c["id"] for g in groups for c in g["cases"]]
-          assert len(ids) == len(set(ids)) and "1108" not in ids
+              eligible[case["id"]] = case
+          plan = json.loads((root / "docs/evidence/mission/2026-12-03/d021-hosted-groups.json").read_text())
+          assert plan["directive"] == "D-021" and plan["status"] == "READY_FOR_LEAD_WORKFLOW_ADAPTATION"
+          assert plan["source_sha"] == ready["source_sha"] and plan["source_tree"] == ready["source_tree"]
+          assert plan["ledger_report_sha"] == "fd6e7696d4017b135a4c7de1fa4bca31dbbdb730"
+          assert plan["ledger_sha256"] == ready["ledger_sha256"] and plan["in_flight_discovery"] == 0
+          assert plan["eligible_case_count"] == len(eligible) == 30
+          groups = []
+          ids = []
+          for g in plan["groups"]:
+              name = g["group_id"]
+              assert re.fullmatch(r"[A-Z0-9-]+", name)
+              cases = []
+              for x in g["cases"]:
+                  case = {"id":x["original_test_id"],"path":x["path"],"selector":x["selector"]}
+                  assert eligible[case["id"]] == case, "Grouped selector differs from frozen eligible ledger"
+                  cases.append(case)
+                  ids.append(case["id"])
+              assert cases
+              groups.append({"batch":name,"cases":cases})
+          count = len(ids)
+          assert len(groups) == len({g["batch"] for g in groups}) == 6
+          assert count == len(set(ids)) == 30 and set(ids) == set(eligible) and "1108" not in ids
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:
               f.write("matrix="+json.dumps(groups,separators=(",",":"))+"\ncount="+str(count)+"\n")
-          Path("plan.json").write_text(json.dumps({"ledger_sha":os.environ["LEDGER_SHA"],"groups":groups},indent=2))
+          Path("plan.json").write_text(json.dumps({"group_report_sha":os.environ["LEDGER_SHA"],"ledger_report_sha":"fd6e7696d4017b135a4c7de1fa4bca31dbbdb730","groups":groups},indent=2))
           print("Eligible cases:",count,"; group sizes:",[len(g["cases"]) for g in groups])
           PY
       - uses: actions/upload-artifact@v4
@@ -132,7 +146,7 @@ jobs:
           out.mkdir()
           sha=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
           tree=subprocess.check_output(["git","rev-parse","HEAD^{tree}"],text=True).strip()
-          assert sha=="fcb626d186f18ec5980c0a1328f0194b9cbcb31e"
+          assert sha=="fcb626d186f18ec5980c0a1328f0194b9cbcb31e" and tree=="a45cac4a3798a33234be9a034d7e9d01d73ec731"
           results=[]
           for case in cases:
               p=Path(case["path"])
@@ -165,7 +179,7 @@ jobs:
                   matching=[e for e in done if starts[e["testID"]]["name"]==case["selector"] or starts[e["testID"]]["name"].endswith(" "+case["selector"])]
                   if code is not None:
                       if len(done)==1 and len(matching)==1 and not matching[0].get("skipped",False):
-                          if code==0 and matching[0].get("result")=="success":
+                          if code==0 and matching[0].get("result")=="success" and any(e.get("type")=="done" and e.get("success") is True for e in events):
                               status="PASS"
                           elif matching[0].get("result") in {"error","failure"}:
                               status="FAIL"
@@ -174,7 +188,7 @@ jobs:
                       else:
                           status="SELECTOR_OR_EXECUTION_UNRESOLVED"
                           reason=f"Completed={len(done)} exact matches={len(matching)}; inspect log"
-              result={**case,"status":status,"reason":reason,"exit":code,"seconds":round(time.time()-started,2),"source_sha":sha,"source_tree":tree,"ledger_sha":os.environ["LEDGER_SHA"],"platform":"Linux","flutter":"3.44.1","dart":"3.12.1","command":cmd,"log_sha256":hashlib.sha256(log.read_bytes()).hexdigest()}
+              result={**case,"status":status,"reason":reason,"exit":code,"seconds":round(time.time()-started,2),"source_sha":sha,"source_tree":tree,"group_report_sha":os.environ["LEDGER_SHA"],"ledger_report_sha":"fd6e7696d4017b135a4c7de1fa4bca31dbbdb730","platform":"Linux","flutter":"3.44.1","dart":"3.12.1","command":cmd,"log_sha256":hashlib.sha256(log.read_bytes()).hexdigest()}
               results.append(result)
               (out/"results.json").write_text(json.dumps(results,indent=2))
               print(case["id"], status, result["seconds"], flush=True)
