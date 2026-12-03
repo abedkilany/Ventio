@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show Tristate;
 
@@ -653,6 +654,45 @@ void main() {
         ],
       );
       final before = created;
+
+      // Read internal identities from this disposable fixture, never from
+      // the public record projection.
+      Future<List<String>> persistedChildIds() async {
+        final database = await databaseFactoryFfiNoIsolate.openDatabase(
+          databasePath,
+          options: OpenDatabaseOptions(singleInstance: false),
+        );
+        try {
+          final rows = await database.query(
+            'local_extension_records',
+            columns: ['data_json'],
+            where: 'record_id = ? AND module_id = ? AND doctype_name = ? '
+                'AND organization_id = ? AND company_id = ? AND branch_id = ?',
+            whereArgs: [
+              'asset-child-001',
+              _moduleId,
+              'Asset',
+              _scope.organizationId,
+              _scope.companyId,
+              _scope.branchId,
+            ],
+          );
+          expect(rows, hasLength(1));
+          final values = jsonDecode(rows.single['data_json']! as String) as Map;
+          final lines = values['lines'] as List;
+          expect(lines, hasLength(2));
+          return [
+            for (final line in lines)
+              (line as Map)[childRowIdentityKey] as String,
+          ];
+        } finally {
+          await database.close();
+        }
+      }
+
+      final initialIds = (await tester.runAsync(persistedChildIds))!;
+      expect(initialIds, everyElement(isNotEmpty));
+      expect(initialIds.toSet(), hasLength(2));
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
       await tester.tap(
@@ -726,6 +766,7 @@ void main() {
         reason:
             'invalid mixed parent/child edits persist no partial child changes',
       );
+      expect(await tester.runAsync(persistedChildIds), initialIds);
 
       await tester.enterText(lineQuantityEditors.first, '3');
       await tester.pump();
@@ -747,6 +788,7 @@ void main() {
         canonicalJson(before.values['lines']),
         reason: 'failed parent transaction rolls back mixed child changes',
       );
+      expect(await tester.runAsync(persistedChildIds), initialIds);
       await tester.runAsync(() => setParentWriteFailureTrigger(enabled: false));
 
       await pressSave();
@@ -766,6 +808,11 @@ void main() {
       expect(saved.revision, before.revision + 1);
       expect(savedLines.map((line) => line['sku']), ['SKU-B-UPDATED', 'SKU-A']);
       expect(savedLines.map((line) => line['lineQuantity']), [3, 1]);
+      expect(
+        await tester.runAsync(persistedChildIds),
+        initialIds.reversed.toList(),
+        reason: 'aggregate save preserves both original row identities',
+      );
     },
     timeout: const Timeout(Duration(minutes: 3)),
   );
