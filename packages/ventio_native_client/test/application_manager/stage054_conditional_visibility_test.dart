@@ -231,12 +231,12 @@ Map<String, dynamic> _withConditionScalarFields(Map<String, dynamic> source) {
   ];
   (json['fields'] as List).addAll(additions);
   final ui = json['ui'] as Map<String, dynamic>;
+  final fieldNames = additions.map((field) => field['name'] as String);
   for (final key in ['formFields', 'detailFields']) {
-    (ui[key] as List).addAll(additions.map((field) => field['name']));
+    (ui[key] as List<String>).addAll(fieldNames);
   }
-  (((ui['formSections'] as List).last as Map)['fields'] as List).addAll(
-    additions.map((field) => field['name']),
-  );
+  (((ui['formSections'] as List).last as Map)['fields'] as List<String>)
+      .addAll(fieldNames);
   return json;
 }
 
@@ -267,12 +267,10 @@ Map<String, dynamic> _withCalculatedField(Map<String, dynamic> source) {
     },
   ]);
   final ui = json['ui'] as Map<String, dynamic>;
-  (ui['formFields'] as List).addAll(['amount', 'calculated']);
-  (ui['detailFields'] as List).addAll(['amount', 'calculated']);
-  (((ui['formSections'] as List).last as Map)['fields'] as List).addAll([
-    'amount',
-    'calculated',
-  ]);
+  (ui['formFields'] as List<String>).addAll(['amount', 'calculated']);
+  (ui['detailFields'] as List<String>).addAll(['amount', 'calculated']);
+  (((ui['formSections'] as List).last as Map)['fields'] as List<String>)
+      .addAll(['amount', 'calculated']);
   return json;
 }
 
