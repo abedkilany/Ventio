@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T23:27:25+02:00",
+  "updated_at": "2026-12-03T23:36:08+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9798,12 +9798,12 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T23:27:25+02:00",
+    "as_of": "2026-12-03T23:36:08+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "سُلّمت حزمة D-023 ذات 18 حالة حصرياً للـ Lead/Owner مع الحفاظ على 12 PASS؛ جرى استئناف ثلاثة مسارات Linux مستقلة للحالات 164/349 و628 و552. لا تشغيل واسع أو dispatch.",
       "task_id": "D021-MANAGER-REVIEWED-REPAIR-CANDIDATE",
-      "heartbeat_at": "2026-12-03T23:27:25+02:00",
+      "heartbeat_at": "2026-12-03T23:36:08+02:00",
       "report_branch": "worker/vads-wave-01-d017-coordinator-report",
       "ready_json": "docs/evidence/mission/2026-12-03/d020-hosted-ready.json",
       "ledger": "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv",
@@ -9842,7 +9842,7 @@
       ],
       "manager_id356_status": "PASS",
       "manager_id348_status": "PASS",
-      "dashboard_sync_run_id": 47206673298,
+      "dashboard_sync_run_id": 47206906544,
       "dashboard_sync_status": "success",
       "d023_handoff_csv": "docs/evidence/mission/2026-12-03/d023-run-47190686827-lead-handoff.csv",
       "d023_failed_case_count": 18,
@@ -9884,7 +9884,7 @@
         ],
         "verification": "Focused PASS outcomes are revision-scoped to Manager/W3/W1 tested trees; integrated candidate 8f6b28b is NOT_RUN"
       },
-      "d023_lead_checkpoint": "031ee09fb9c978fbbe53047960b70131d3b3ac78",
+      "d023_lead_checkpoint": "584965b1527f80a2bc3de995e5d43877dc74ec67",
       "d023_lead_local_pass_ids": [
         "1322",
         "1118",
@@ -9898,20 +9898,72 @@
         "1323",
         "1368",
         "1206",
-        "1245"
-      ],
-      "d023_lead_open_count": 5,
-      "d023_lead_next_open_ids": [
+        "1245",
         "1100",
-        "1267",
+        "1267"
+      ],
+      "d023_lead_open_count": 3,
+      "d023_lead_next_open_ids": [
         "1341",
         "1342",
         "1120"
       ],
-      "dashboard_sync_report_commit": "efb451d6194d0b4f8063a179225d9ed8e6f673bf",
-      "latest_report_commit": "efb451d6194d0b4f8063a179225d9ed8e6f673bf",
+      "dashboard_sync_report_commit": "cfe25bbb590011c64b72ad6534bd752dcd30e3cc",
+      "latest_report_commit": "cfe25bbb590011c64b72ad6534bd752dcd30e3cc",
       "latest_report_dashboard_sync_status": "success",
-      "d023_review_caveat": "Owner-provided IDs1323/1368 UI denial evidence includes a Home-tap progress probe rather than direct observation of original navigation authorization completion; report API denial is independent. Lead review required before integration."
+      "d023_review_caveat": "Owner-provided IDs1323/1368 UI denial evidence includes a Home-tap progress probe rather than direct observation of original navigation authorization completion; report API denial is independent. Lead review required before integration.",
+      "worker_delivery_heads": [
+        {
+          "worker": "W1",
+          "branch": "worker/d020-w1-id973",
+          "commit": "feff7f5ceb716b68b8cf75b32c544a256503db08",
+          "tree": "352213252945a0fa5a28689b7720bd5d8dd80cdb",
+          "ids": [
+            "164",
+            "349"
+          ]
+        },
+        {
+          "worker": "W2",
+          "branch": "worker/d020-w2-id621-test-repair",
+          "commit": "24fbf2f696aba49e67c54b95e73bf831f4cc9fe9",
+          "tree": "1ba35a1e4c3fbaa7f138f9b4034b1ec7992aa2c2",
+          "ids": [
+            "628",
+            "865",
+            "962",
+            "993",
+            "1030",
+            "1037"
+          ]
+        },
+        {
+          "worker": "W3",
+          "branch": "worker/d018-lm02-security-v2",
+          "commit": "c819c380d0a1d746b8f686a659be7389eb6008ec",
+          "tree": "8f67d6de73f982cda75526b408253972364ff5a3",
+          "ids": [
+            "552",
+            "621",
+            "519",
+            "973",
+            "975"
+          ]
+        }
+      ],
+      "latest_review": {
+        "commit": "24fbf2f696aba49e67c54b95e73bf831f4cc9fe9",
+        "tree": "1ba35a1e4c3fbaa7f138f9b4034b1ec7992aa2c2",
+        "reviewer": "/root/d020_w3_id962",
+        "status": "PASS_NO_ASSERTION_WEAKENING",
+        "reviewed_at": "2026-12-03T23:35:36+02:00",
+        "scope": [
+          "ID628 runtime fixture",
+          "ID865 Host migration expectation",
+          "ID962 auth fixture",
+          "IDs993/1030/1037 operation boundary fixtures"
+        ]
+      }
     },
     "developers": [
       {
@@ -9922,7 +9974,7 @@
         "task_id": "D023-REPAIR-AND-REVIEW-ID164-ID349",
         "task_ar": "سلّم ID164/349 PASS reviewed؛ راجع ID214 بلا ملاحظات",
         "started_at": "2026-12-03T23:00:55+02:00",
-        "heartbeat_at": "2026-12-03T23:27:25+02:00",
+        "heartbeat_at": "2026-12-03T23:35:36+02:00",
         "files": [
           "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart",
           "packages/ventio_native_client/test/application_manager/extension_store_test.dart"
@@ -9936,7 +9988,7 @@
         "task_id": "D023-REPAIRS-AND-REVIEWS",
         "task_ar": "سلّم Linux repairs؛ راجع IDs552/621/519/973/975 ونتائجها بلا تعديل أو تشغيل إضافي",
         "started_at": "2026-12-03T23:00:55+02:00",
-        "heartbeat_at": "2026-12-03T23:27:25+02:00",
+        "heartbeat_at": "2026-12-03T23:35:36+02:00",
         "files": [
           "packages/ventio_native_client/test/application_manager/stage054_conditional_visibility_test.dart",
           "packages/ventio_native_client/test/application_manager/stage034_shared_operations_test.dart",
@@ -9951,7 +10003,7 @@
         "task_id": "D023-REPAIRS-AND-REVIEWS",
         "task_ar": "سلّم إصلاحات Linux وراجع ID349؛ لا ملاحظات أو تعديلات/اختبارات إضافية",
         "started_at": "2026-12-03T23:00:55+02:00",
-        "heartbeat_at": "2026-12-03T23:27:25+02:00",
+        "heartbeat_at": "2026-12-03T23:35:36+02:00",
         "files": [
           "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart",
           "packages/ventio_native_client/test/identity/local_password_protection_test.dart",
@@ -9961,10 +10013,10 @@
     ],
     "owner_attention": {
       "status": "REQUIRED",
-      "message_ar": "D-023 حصرية للـ Lead/Owner؛ آخر تقرير 13/18 PASS محلياً و5 مفتوحة (1100،1267،1341،1342،1120). تحفظ مراجعة UI للحالتين 1323/1368 باقٍ، والـ12 PASS الأصلية محمية."
+      "message_ar": "D-023 حصرية للـ Lead/Owner؛ آخر تقرير 15/18 PASS محلياً و3 مفتوحة (1341،1342،1120). تحفظ مراجعة UI للحالتين 1323/1368 باقٍ، و12 PASS الأصلية محمية."
     },
-    "current_summary_ar": "D-023: 13/18 PASS محلياً لدى Lead/Owner و5 مفتوحة؛ 12 hosted PASS محمية. Linux repair commits IDs164/349/214 موثقة ومراجعة، ومجموعة إصلاحات W2/W3 تحققها مراجعات مصدرية بلا تخفيف assertions. العمال الثلاثة أنهوا العمل الحالي، ولا يوجد اختبار مكرر أو integration.",
-    "next_step_ar": "Lead يستلم commits worker والتقارير للمراجعة والدمج. D-023 يظل حصرياً له ولـOwner، مع مراجعة caveat 1323/1368. لا full regression أو GitHub Actions dispatch أو main merge.",
+    "current_summary_ar": "D-023: 15/18 PASS محلياً لدى Lead/Owner و3 مفتوحة؛ 12 hosted PASS محمية، وتحفظ 1323/1368 مستمر. حزم Linux الثلاث مسلّمة ومراجعة بcommits محددة؛ تنتظر دمج Lead فقط.",
+    "next_step_ar": "Lead يتولى دمج الإصلاحات والقبول المركزي، ويواصل الحالات الثلاث D-023 المفتوحة. لا تشغيل/تعديل D-023 من العمال، لا full regression أو dispatch أو main merge.",
     "linux_worker_repairs": [
       {
         "id": "552",

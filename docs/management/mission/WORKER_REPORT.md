@@ -2926,3 +2926,28 @@ W2 completed read-only review of W3's delivered repairs. It confirmed the scalar
 The automatic Dashboard data sync for report commit `efb451d6194d0b4f8063a179225d9ed8e6f673bf` completed successfully as run `47206673298`. No product verification was dispatched.
 
 Current D-023 status from Lead report `031ee09fb9c978fbbe53047960b70131d3b3ac78`: 13/18 Lead/Owner local PASS, five open (1100,1267,1341,1342,1120). The UI denial caveat for IDs1323/1368 remains for Lead review; original 12 hosted PASS are protected. The exact handoff CSV remains published. No D-023 work by our developers, no full regression, no main merge.
+
+
+### D-023 ID1100 PASS; W2 repair commits published — 2026-12-03T23:32:40+02:00
+
+Lead's latest checkpoint (`23fc81b8b095ee28538e77a5e1e739b5f302e4f4`) records Owner-provided Windows-local PASS for ID1100. D-023 is now 14/18 local PASS, four open (1267, 1341, 1342, 1120). The 12 original hosted PASS stay protected, and the UI review caveat for 1323/1368 remains. No worker touched D-023 files or tests; W2's uncommitted ID1100 copy was preserved.
+
+W2 published the remaining focused Linux repairs on `worker/d020-w2-id621-test-repair`: commit `24fbf2f696aba49e67c54b95e73bf831f4cc9fe9`, tree `1ba35a1e4c3fbaa7f138f9b4034b1ec7992aa2c2`. The commit changes only the four assigned test paths for ID628 (runtime), ID865 (Host migration), ID962 (local auth session), and IDs993/1030/1037 (operation boundaries). W2 verified the index contained only those four files; no tests or integration were run by this delivery step. Focused PASS evidence was recorded earlier for each identity. ID1185 is separately delivered at `d6bffc61675093be79d66faa785185fcf93095ca` / tree `ee220c16da6621082f2d13ac381ed1dabe679e69` on `worker/d018-lm02-metadata-v2`; ID214 is `5ac7d69296c0dcece31826611662274827b56c77` / tree `4ddf4c7a96201ea6f42f93c5f6f8ee6488a6b704` on the W2 repair branch. Their earlier duplicate/uncommitted worktree copies remain preserved and untouched.
+
+Worker delivery heads: W1 `feff7f5ceb716b68b8cf75b32c544a256503db08` / tree `352213252945a0fa5a28689b7720bd5d8dd80cdb` (IDs164/349); W2 `24fbf2f696aba49e67c54b95e73bf831f4cc9fe9` / tree `1ba35a1e4c3fbaa7f138f9b4034b1ec7992aa2c2` plus the two separate commits above; W3 `c819c380d0a1d746b8f686a659be7389eb6008ec` / tree `8f67d6de73f982cda75526b408253972364ff5a3` (including IDs552/621/519/973/975). All three workers completed their assigned parallel work and source reviews. Changes remain on worker branches; Lead owns integration and central acceptance.
+
+Automatic Dashboard data sync for report commit `cfe25bbb590011c64b72ad6534bd752dcd30e3cc` succeeded as run `47206906544`. No product verification was dispatched. No full regression or main merge was performed.
+
+
+### W2 delivery peer review complete — 2026-12-03T23:35:36+02:00
+
+W3 completed a read-only review of W2 delivery `24fbf2f696aba49e67c54b95e73bf831f4cc9fe9` / tree `1ba35a1e4c3fbaa7f138f9b4034b1ec7992aa2c2`. It changes exactly the four requested test paths. ID628 retains navigation/back, disabled action, and exception checks; ID865 retains version-13 migration and Host profile/draft assertions; ID962 retains live grant/revoke, deny-wins, admin and fail-closed assertions; IDs993/1030/1037 retain unauthorized denials, no-write, state, count and sequence assertions. Changes are limited to fixtures/expectations. W3 found no assertion weakening and made no edits/tests.
+
+All three worker delivery groups have now received peer source review. W1 `feff7f5`/`3522132`, W2 `24fbf2f`/`1ba35a1` (plus `d6bffc6`/`ee220c1` and `5ac7d69`/`4ddf4c7`), W3 `c819c38`/`8f67d6d`. They remain on worker branches; Lead retains integration/central acceptance. D-023 remains 14/18 Lead/Owner local PASS, four open (1267,1341,1342,1120), with the 1323/1368 review caveat. Latest confirmed automatic dashboard sync is `47206906544` (success) for report commit `cfe25bbb590011c64b72ad6534bd752dcd30e3cc`; current report update will trigger the next automatic sync, no manual dispatch.
+
+
+### D-023 ID1267 PASS; three cases remain — 2026-12-03T23:36:08+02:00
+
+Lead's latest checkpoint (`584965b1527f80a2bc3de995e5d43877dc74ec67`) records Owner-provided Windows-local PASS for ID1267 under L-016: free-text search returns readable-field matches only, explicit inaccessible filter/sort remains generically denied, and hidden sentinel values/count assertions remain. ID189's separate legacy Host-mask contract was untouched. D-023 is now 15/18 local PASS, three open (1341, 1342, 1120); IDs1323/1368 review caveat remains. This is revision-scoped local evidence, not integrated acceptance. No worker accessed or changed the D-023 test.
+
+The three portable Linux repair groups remain delivered, peer-reviewed and unintegrated: W1 `feff7f5`/`3522132`, W2 `24fbf2f`/`1ba35a1` plus `d6bffc6`/`ee220c1` and `5ac7d69`/`4ddf4c7`, W3 `c819c38`/`8f67d6d`. Lead owns integration and central acceptance. Latest confirmed automatic dashboard sync remains run `47206906544` for prior report commit `cfe25bb`; this update will invoke the next automatic sync, with no manual dispatch.
