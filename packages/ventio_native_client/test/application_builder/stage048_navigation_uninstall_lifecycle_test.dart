@@ -55,7 +55,8 @@ Map<String, dynamic> _docType() => {
     'formFields': ['title'],
     'detailFields': ['title'],
     'pageTitle': 'Uninstall Home page',
-    'pageTitleKey': 'extension.com_example_s048_uninstall_lifecycle.home.page_title',
+    'pageTitleKey':
+        'extension.com_example_s048_uninstall_lifecycle.home.page_title',
     'pageIcon': 'folder',
     'pageOrder': 0,
   },
@@ -156,7 +157,8 @@ void main() {
     expect(
       details,
       findsOneWidget,
-      reason: tester.widgetList<Text>(find.byType(Text))
+      reason: tester
+          .widgetList<Text>(find.byType(Text))
           .map((widget) => widget.data ?? widget.textSpan?.toPlainText())
           .join(' | '),
     );
@@ -242,8 +244,12 @@ void main() {
       // Deliver an actual lifecycle transition, allowing the production
       // observers to perform their SQLite-backed authorization refresh.
       await tester.runAsync(() async {
-        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
       });
       final details = find.byType(ExtensionDetailsPage, skipOffstage: false);
       final records = find.byType(DynamicDocTypePage, skipOffstage: false);

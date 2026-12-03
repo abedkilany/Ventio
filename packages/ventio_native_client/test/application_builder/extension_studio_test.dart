@@ -3226,7 +3226,8 @@ void main() {
       expect(
         find.text('Laptop 42'),
         findsOneWidget,
-        reason: tester.widgetList<Text>(find.byType(Text))
+        reason: tester
+            .widgetList<Text>(find.byType(Text))
             .map((widget) => widget.data ?? widget.textSpan?.toPlainText())
             .join(' | '),
       );
@@ -3754,7 +3755,9 @@ void main() {
     }
 
     Future<void> selectExpressionField(String path, String field) async {
-      final fieldDropdown = find.byKey(ValueKey<String>('expression-field-$path'));
+      final fieldDropdown = find.byKey(
+        ValueKey<String>('expression-field-$path'),
+      );
       if (fieldDropdown.evaluate().isEmpty) {
         await selectExpressionOperator(path, 'Field');
       }
@@ -4044,10 +4047,12 @@ void main() {
     await tester.scrollUntilVisible(
       totalCard,
       240,
-      scrollable: find.descendant(
-        of: find.byKey(const ValueKey('doctype-builder-scroll')),
-        matching: find.byType(Scrollable),
-      ).first,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('doctype-builder-scroll')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     expect(totalCard, findsOneWidget);
     final editTotal = find.descendant(
@@ -4069,10 +4074,12 @@ void main() {
     );
     await invokeDialogAction('Save field');
     final saveReopenedDocType = find.text('Save DocType');
-    final reopenedBuilderScroll = find.descendant(
-      of: find.byKey(const ValueKey('doctype-builder-scroll')),
-      matching: find.byType(Scrollable),
-    ).first;
+    final reopenedBuilderScroll = find
+        .descendant(
+          of: find.byKey(const ValueKey('doctype-builder-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
     await tester.scrollUntilVisible(
       saveReopenedDocType,
       240,
@@ -4081,9 +4088,7 @@ void main() {
     await tester.ensureVisible(saveReopenedDocType);
     await tester.pumpAndSettle();
     expect(saveReopenedDocType.hitTestable(), findsOneWidget);
-    await tester.runAsync(
-      () => tester.tap(saveReopenedDocType.hitTestable()),
-    );
+    await tester.runAsync(() => tester.tap(saveReopenedDocType.hitTestable()));
     final reopenSaveDeadline = Stopwatch()..start();
     while (find.byType(DocTypeBuilderPage).evaluate().isNotEmpty &&
         reopenSaveDeadline.elapsed < const Duration(seconds: 8)) {
@@ -6306,9 +6311,8 @@ void main() {
         expect(
           target,
           findsWidgets,
-          reason: '$phase; visible text: ${tester.widgetList<Text>(
-            find.byType(Text),
-          ).map((widget) => widget.data ?? widget.textSpan?.toPlainText()).join(' | ')}; '
+          reason:
+              '$phase; visible text: ${tester.widgetList<Text>(find.byType(Text)).map((widget) => widget.data ?? widget.textSpan?.toPlainText()).join(' | ')}; '
               'loading indicators: ${find.byType(CircularProgressIndicator).evaluate().length}',
         );
       }

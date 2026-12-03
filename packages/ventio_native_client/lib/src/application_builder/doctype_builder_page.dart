@@ -1657,7 +1657,8 @@ class _DocTypeBuilderPageState extends State<DocTypeBuilderPage> {
     final previousPermissions = widget.existing?['permissions'] as Map?;
     final permissions = <String, String>{
       for (final operation in _operations)
-        operation: previousPermissions?[operation] as String? ??
+        operation:
+            previousPermissions?[operation] as String? ??
             permissionKey(widget.moduleId, name, operation),
     };
     if (_governedLifecycleEnabled) {
