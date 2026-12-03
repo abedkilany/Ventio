@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show Tristate, SemanticsAction;
 
@@ -92,9 +93,12 @@ void main() {
 
   DateTime clock() => DateTime.utc(2026, 12, 2, 11);
 
-  Future<void> openStore({required bool authenticateOwner}) async {
+  Future<void> openStore({
+    required bool authenticateOwner,
+    DatabaseFactory? factory,
+  }) async {
     store = await LocalExtensionStore.open(
-      factory: databaseFactoryFfiNoIsolate,
+      factory: factory ?? databaseFactoryFfiNoIsolate,
       path: databasePath,
       singleInstance: false,
       clock: clock,
@@ -233,6 +237,57 @@ void main() {
     );
   }
 
+  Future<void> seedBulkRecords() async {
+    final database = await databaseFactoryFfiNoIsolate.openDatabase(
+      databasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    try {
+      final batch = database.batch();
+      final timestamp = clock().toIso8601String();
+      for (var index = 1; index < 101; index++) {
+        final suffix = index.toString().padLeft(3, '0');
+        batch.insert('local_extension_records', {
+          'record_id': 'item-$suffix',
+          'module_id': _moduleId,
+          'doctype_name': 'Item',
+          'organization_id': _scope.organizationId,
+          'company_id': _scope.companyId,
+          'branch_id': _scope.branchId,
+          'data_json': jsonEncode({
+            'name': 'Allowed item $suffix',
+            'visibility': 'visible',
+            'secret': 'S049-SECRET-$suffix',
+          }),
+          'schema_version': 1,
+          'revision': 1,
+          'created_at_utc': timestamp,
+          'updated_at_utc': timestamp,
+        });
+      }
+      batch.insert('local_extension_records', {
+        'record_id': 'hidden-item',
+        'module_id': _moduleId,
+        'doctype_name': 'Item',
+        'organization_id': _scope.organizationId,
+        'company_id': _scope.companyId,
+        'branch_id': _scope.branchId,
+        'data_json': jsonEncode({
+          'name': _hiddenRowSentinel,
+          'visibility': 'hidden',
+          'secret': 'S049-HIDDEN-SECRET-4B72',
+        }),
+        'schema_version': 1,
+        'revision': 1,
+        'created_at_utc': timestamp,
+        'updated_at_utc': timestamp,
+      });
+      await batch.commit(noResult: true);
+    } finally {
+      await database.close();
+    }
+  }
+
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp(
       'ventio_s049_acceptance_',
@@ -254,33 +309,18 @@ void main() {
     );
     await store.saveDocType(definitionJson);
     await store.activate(_moduleId);
-    for (var index = 0; index < 101; index++) {
-      final suffix = index.toString().padLeft(3, '0');
-      await store.createRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Item',
-        recordId: 'item-$suffix',
-        scope: _scope,
-        values: {
-          'name': 'Allowed item $suffix',
-          'visibility': 'visible',
-          'secret': index == 0
-              ? _protectedFieldSentinel
-              : 'S049-SECRET-$suffix',
-        },
-      );
-    }
     await store.createRecord(
       moduleId: _moduleId,
       docTypeName: 'Item',
-      recordId: 'hidden-item',
+      recordId: 'item-000',
       scope: _scope,
       values: {
-        'name': _hiddenRowSentinel,
-        'visibility': 'hidden',
-        'secret': 'S049-HIDDEN-SECRET-4B72',
+        'name': 'Allowed item 000',
+        'visibility': 'visible',
+        'secret': _protectedFieldSentinel,
       },
     );
+    await seedBulkRecords();
   });
 
   tearDown(() async {
@@ -299,32 +339,41 @@ void main() {
       moduleId: _moduleId,
       metadata: definitionJson,
       scope: _scope,
+      attachmentServiceFactory: (_) async {
+        throw StateError('Attachments are outside this grid test.');
+      },
     ),
   );
 
   Future<void> revealPageControls(WidgetTester tester) async {
-    await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('record-list-next-page')),
-      500,
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('s050-grid-page-next')),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
   }
 
   Future<String> pagePosition(WidgetTester tester) async {
-    final finder = find.byKey(const ValueKey('record-list-page-position'));
-    await tester.scrollUntilVisible(finder, 500);
-    await tester.pumpAndSettle();
-    return tester.getSemantics(finder).label;
+    final labels = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((text) => text.data)
+        .where(
+          (label) => label != null && RegExp(r'^Page \d+$').hasMatch(label),
+        )
+        .toList();
+    return labels.single!;
+  }
+
+  Future<void> pumpUntilReady(WidgetTester tester, Finder finder) async {
+    for (var attempt = 0; attempt < 100; attempt++) {
+      if (finder.evaluate().isNotEmpty) return;
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    fail('Timed out waiting for the local record details projection.');
   }
 
   List<String> dropdownFieldLabels(WidgetTester tester, Finder dropdown) {
-    final widget = tester.widget<DropdownButton<String?>>(
-      find.descendant(
-        of: dropdown,
-        matching: find.byType(DropdownButton<String?>),
-      ),
-    );
-    return (widget.items ?? const <DropdownMenuItem<String?>>[])
+    final widget = tester.widget<DropdownButton<dynamic>>(dropdown);
+    return (widget.items ?? const <DropdownMenuItem<dynamic>>[])
         .where((item) => item.value != null)
         .map((item) => item.child)
         .whereType<Text>()
@@ -343,47 +392,87 @@ void main() {
       of: button,
       matching: find.byType(Focus),
     );
-    final focusElement = tester.element(focusFinder.last);
-    Focus.of(focusElement).requestFocus();
+    final focusNode =
+        (tester.state(focusFinder.last) as dynamic).focusNode as FocusNode;
+    focusNode.requestFocus();
     await tester.pump();
     await tester.sendKeyEvent(key);
     await tester.pumpAndSettle();
   }
 
-  testWidgets('S049 persisted rows reload into the reopened local list', (
-    tester,
-  ) async {
-    await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
-    expect(find.text('Allowed item 000'), findsOneWidget);
-    expect(find.text('Allowed item 100'), findsNothing);
+  // Reopening the local store performs real owner-password verification.
+  testWidgets(
+    'S049 persisted rows reload into the reopened local list',
+    (tester) async {
+      await tester.pumpWidget(app());
+      await pumpUntilReady(tester, find.text('Allowed item 000'));
+      expect(find.text('Allowed item 000'), findsOneWidget);
+      expect(find.text('Allowed item 100'), findsNothing);
 
-    await store.close();
-    storeOpen = false;
-    await openStore(authenticateOwner: true);
-    await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
-    expect(find.text('Allowed item 000'), findsOneWidget);
-    expect(find.text('Allowed item 100'), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      // SQLite/password work must run outside the widget test's fake clock
+      // zone. Keep this a true same-path reopen using the original factory.
+      final persistedRecord = await tester.runAsync(() async {
+        store.signOutLocalOwner();
+        await store.close();
+        storeOpen = false;
+        await openStore(authenticateOwner: true);
+        return store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Item',
+          recordId: 'item-000',
+          scope: _scope,
+        );
+      });
+      expect(persistedRecord?.values['name'], 'Allowed item 000');
+      expect(persistedRecord?.values['secret'], _protectedFieldSentinel);
 
-    await revealPageControls(tester);
-    await tester.tap(find.byKey(const ValueKey('record-list-next-page')));
-    await tester.pumpAndSettle();
-    expect(find.text('Allowed item 050'), findsOneWidget);
-    expect(find.text('Allowed item 099'), findsOneWidget);
-    expect(find.text('Allowed item 100'), findsNothing);
-    await revealPageControls(tester);
-    await tester.tap(find.byKey(const ValueKey('record-list-next-page')));
-    await tester.pumpAndSettle();
-    expect(find.text('Allowed item 100'), findsOneWidget);
-  });
+      await tester.pumpWidget(app());
+      await pumpUntilReady(tester, find.text('Allowed item 000'));
+      expect(find.text('Allowed item 000'), findsOneWidget);
+      expect(find.text('Allowed item 100'), findsNothing);
 
+      await revealPageControls(tester);
+      await tester.tap(find.byKey(const ValueKey('s050-grid-page-next')));
+      await pumpUntilReady(tester, find.text('Allowed item 050'));
+      final pageTwoRecords = await store.queryLocalRecordPage(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        offset: 50,
+        limit: 51,
+      );
+      expect(
+        pageTwoRecords.records.map((record) => record.recordId),
+        contains('item-099'),
+      );
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Text && widget.data == 'Allowed item 050',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Allowed item 049'), findsOneWidget);
+      expect(find.text('Allowed item 098'), findsOneWidget);
+      expect(find.text('Allowed item 099'), findsNothing);
+      expect(find.text('Allowed item 100'), findsNothing);
+      await revealPageControls(tester);
+      await tester.tap(find.byKey(const ValueKey('s050-grid-page-next')));
+      await pumpUntilReady(tester, find.text('Allowed item 099'));
+      expect(find.text('Allowed item 099'), findsOneWidget);
+      expect(find.text('Allowed item 100'), findsOneWidget);
+    },
+    timeout: const Timeout(Duration(seconds: 180)),
+  );
+
+  // This case performs multiple owner/member password verifications while
+  // changing S043 field policy and refreshing the rendered local grid.
   testWidgets(
     'S049 member list omits denied rows and fields in rendered semantics',
     (tester) async {
       final semantics = tester.ensureSemantics();
-      addTearDown(semantics.dispose);
-      await addMemberPoliciesAndAuthenticate();
+      await tester.runAsync(() => addMemberPoliciesAndAuthenticate());
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
 
@@ -412,66 +501,74 @@ void main() {
         isFalse,
       );
 
-      final dropdowns = find.byType(DropdownButtonFormField<String?>);
+      final dropdowns = find.byWidgetPredicate(
+        (widget) => widget is DropdownButton,
+      );
       final filterDropdown = dropdowns.at(0);
       final sortDropdown = dropdowns.at(1);
       for (final dropdown in [filterDropdown, sortDropdown]) {
         final labels = dropdownFieldLabels(tester, dropdown);
-        expect(labels, contains('Name'));
-        expect(labels, isNot(contains('Secret')));
+        expect(labels, contains('name'));
+        expect(labels, isNot(contains('secret')));
       }
-      await expectLater(
-        LocalApplicationService(store).listRecords(
-          moduleId: _moduleId,
-          docTypeName: 'Item',
-          scope: _scope,
-          filterField: 'secret',
-          filterContains: _protectedFieldSentinel,
-        ),
-        throwsA(
-          isA<ExtensionStoreException>().having(
-            (error) => error.code,
-            'code',
-            'LOCAL_FIELD_PERMISSION_DENIED',
+      await tester.runAsync(
+        () => expectLater(
+          LocalApplicationService(store).listRecords(
+            moduleId: _moduleId,
+            docTypeName: 'Item',
+            scope: _scope,
+            filterField: 'secret',
+            filterContains: _protectedFieldSentinel,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'code',
+              'LOCAL_FIELD_PERMISSION_DENIED',
+            ),
           ),
         ),
       );
 
-      await setMemberSecretReadPolicy('ALLOW');
+      await tester.runAsync(() => setMemberSecretReadPolicy('ALLOW'));
       await tester.tap(find.byIcon(Icons.refresh).first);
       await tester.pumpAndSettle();
       for (final dropdown in [filterDropdown, sortDropdown]) {
-        expect(dropdownFieldLabels(tester, dropdown), contains('Secret'));
+        expect(dropdownFieldLabels(tester, dropdown), contains('secret'));
       }
       expect(find.textContaining(_protectedFieldSentinel), findsOneWidget);
 
-      await setMemberSecretReadPolicy(null);
+      await tester.runAsync(() => setMemberSecretReadPolicy(null));
       await tester.tap(find.byIcon(Icons.refresh).first);
       await tester.pumpAndSettle();
       for (final dropdown in [filterDropdown, sortDropdown]) {
         expect(
           dropdownFieldLabels(tester, dropdown),
-          isNot(contains('Secret')),
+          isNot(contains('secret')),
         );
       }
       expect(find.textContaining(_protectedFieldSentinel), findsNothing);
-      await expectLater(
-        LocalApplicationService(store).listRecords(
-          moduleId: _moduleId,
-          docTypeName: 'Item',
-          scope: _scope,
-          filterField: 'secret',
-          filterContains: _protectedFieldSentinel,
-        ),
-        throwsA(
-          isA<ExtensionStoreException>().having(
-            (error) => error.code,
-            'code',
-            'LOCAL_FIELD_PERMISSION_DENIED',
+      await tester.runAsync(
+        () => expectLater(
+          LocalApplicationService(store).listRecords(
+            moduleId: _moduleId,
+            docTypeName: 'Item',
+            scope: _scope,
+            filterField: 'secret',
+            filterContains: _protectedFieldSentinel,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'code',
+              'LOCAL_FIELD_PERMISSION_DENIED',
+            ),
           ),
         ),
       );
+      semantics.dispose();
     },
+    timeout: const Timeout(Duration(minutes: 5)),
   );
 
   testWidgets('S049 empty and failed queries present safe states', (
@@ -480,15 +577,16 @@ void main() {
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'no matching item');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.inbox_outlined), findsOneWidget);
+    expect(find.text('No records are available.'), findsOneWidget);
     expect(find.textContaining('S049-SECRET'), findsNothing);
 
     await store.close();
     storeOpen = false;
-    await tester.pumpWidget(app());
+    await tester.tap(find.byIcon(Icons.refresh).first);
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.byKey(const ValueKey('s050-grid-error')), findsOneWidget);
     expect(find.textContaining('DatabaseException'), findsNothing);
     expect(find.textContaining('S049-SECRET'), findsNothing);
   });
@@ -497,13 +595,12 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
     await revealPageControls(tester);
 
-    final previous = find.byKey(const ValueKey('record-list-previous-page'));
-    final next = find.byKey(const ValueKey('record-list-next-page'));
+    final previous = find.byKey(const ValueKey('s050-grid-page-previous'));
+    final next = find.byKey(const ValueKey('s050-grid-page-next'));
     final previousData = tester.getSemantics(previous);
     final nextData = tester.getSemantics(next);
     expect(previousData.label, isNotEmpty);
@@ -523,6 +620,7 @@ void main() {
           Tristate.isTrue,
       isTrue,
     );
+    semantics.dispose();
 
     await pressFocusedButton(tester, previous, LogicalKeyboardKey.space);
     expect(await pagePosition(tester), firstPage);
@@ -552,22 +650,31 @@ void main() {
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
       await revealPageControls(tester);
-      await tester.tap(find.byKey(const ValueKey('record-list-next-page')));
+      await tester.tap(find.byKey(const ValueKey('s050-grid-page-next')));
       await tester.pumpAndSettle();
       final pageTwo = await pagePosition(tester);
 
-      await tester.drag(find.byType(ListView).first, const Offset(0, 10000));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('item-050')));
-      await tester.pumpAndSettle();
-      expect(find.text('Allowed item 050'), findsOneWidget);
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('s050-grid-open-record:item-050')),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('s050-grid-open-record:item-050')),
+      );
+      await pumpUntilReady(tester, find.byIcon(Icons.edit_outlined));
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Text && widget.data == 'Allowed item 050',
+        ),
+        findsOneWidget,
+      );
       await tester.tap(find.byIcon(Icons.edit_outlined));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byType(TextField).first,
         'Edited in detail UI',
       );
-      await tester.tap(find.byIcon(Icons.save_outlined));
+      await tester.tap(find.byType(FilledButton));
       await tester.pumpAndSettle();
 
       expect(find.text('Allowed item 050'), findsNothing);

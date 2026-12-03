@@ -10,6 +10,7 @@ import '../synchronization/command_id.dart';
 import '../host/host_credentials.dart';
 import '../platform/applications/local_application_service.dart';
 import '../platform/localization/app_localization.dart';
+import '../records/local_form_child_identity.dart';
 import 'dynamic_record_command_support.dart';
 import 'runtime_presentation_support.dart';
 
@@ -461,6 +462,20 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     _refreshConditionAuthorization();
   }
 
+  String? _childIdentityForForm(FieldDefinition field, Map row) {
+    if (!_usesLocalEditProjection) {
+      final identity = row[childRowIdentityKey];
+      return identity is String ? identity : null;
+    }
+    if (_localEditPermissions == null) return null;
+    final projectedRows = widget.record?.values[field.name];
+    if (projectedRows is! List ||
+        !projectedRows.any((candidate) => identical(candidate, row))) {
+      return null;
+    }
+    return localFormChildIdentity(row, widget.store.authenticatedLocalSession);
+  }
+
   void _initializeProjectionState() {
     _newRecordId = widget.initialRecordId;
     if (widget.record == null && widget.definition.namingSeries != null) {
@@ -496,20 +511,22 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
         final sourceRows = displayValue is List
             ? displayValue.whereType<Map>().toList()
             : [];
+        final identities = [
+          for (final row in sourceRows) _childIdentityForForm(field, row),
+        ];
         _childRows[field.name] = [
-          for (final row in sourceRows)
+          for (var index = 0; index < sourceRows.length; index++)
             {
-              if (row[childRowIdentityKey] is String)
-                childRowIdentityKey: row[childRowIdentityKey],
+              if (identities[index] != null)
+                childRowIdentityKey: identities[index],
               for (final childField in child.fields)
-                if (row.containsKey(childField.name))
-                  childField.name: row[childField.name],
+                if (sourceRows[index].containsKey(childField.name))
+                  childField.name: sourceRows[index][childField.name],
             },
         ];
         _childRowKeys[field.name] = List<Object>.generate(
           sourceRows.length,
-          (index) =>
-              sourceRows[index][childRowIdentityKey] as String? ?? Object(),
+          (index) => identities[index] ?? Object(),
         );
       } else if (field.type == 'table') {
         _controllers[field.name] = TextEditingController(
@@ -1367,10 +1384,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (tableLabel != childLabel)
-          Text(
-            tableLabel,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          Text(tableLabel, style: Theme.of(context).textTheme.titleMedium),
         Row(
           children: [
             Expanded(

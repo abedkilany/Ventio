@@ -6,6 +6,7 @@ import 'package:ventio_core/ventio_core.dart';
 import '../audit/local_audit_event_repository.dart';
 import '../identity/local_identity_repository.dart';
 import '../local_data/local_store_contracts.dart';
+import 'local_form_child_identity.dart';
 import 'local_record_condition.dart';
 import 'local_record_field_permissions_repository.dart';
 import 'local_record_models.dart';
@@ -760,7 +761,9 @@ class LocalRecordRepository
       // Refuse an incomplete scan before applying row/field policy or filters.
       // Reports normalize this same error to their generic unavailable result.
       if (candidates.length > LocalRecordCondition.maxRawScopedCandidates) {
-        throw ArgumentError('The query exceeds the supported processing limit.');
+        throw ArgumentError(
+          'The query exceeds the supported processing limit.',
+        );
       }
       final visible = <(Map<String, Object?>, LocalExtensionRecord)>[];
       for (final row in candidates) {
@@ -3106,6 +3109,9 @@ class LocalRecordRepository
       prefix: '',
       additionalReadMask: additionalReadMask,
       hostMask: hostMask,
+      localFormSession: record.authorityState == 'LOCAL_ONLY'
+          ? formSession
+          : null,
     );
     final conflictValues = record.conflictValues == null
         ? null
@@ -3133,8 +3139,9 @@ class LocalRecordRepository
     }
     return LocalExtensionRecord(
       localFormPermissions: localFormPermissions,
-      localFormPermissionSession:
-          localFormPermissions == null ? null : formSession,
+      localFormPermissionSession: localFormPermissions == null
+          ? null
+          : formSession,
       recordId: record.recordId,
       moduleId: record.moduleId,
       docTypeName: record.docTypeName,
@@ -3170,6 +3177,7 @@ class LocalRecordRepository
     required String prefix,
     Set<String>? additionalReadMask,
     Set<String>? hostMask,
+    LocalWorkspaceSession? localFormSession,
   }) async {
     final result = <String, dynamic>{};
     for (final field in fields) {
@@ -3212,7 +3220,18 @@ class LocalRecordRepository
           // Child row identities are internal patch bookkeeping, never data
           // returned to a caller or rendered as a field.
           if (projectedChild.isNotEmpty) {
-            projectedRows.add(Map.unmodifiable(projectedChild));
+            final projectedRow = Map<String, dynamic>.unmodifiable(
+              projectedChild,
+            );
+            final identity = row[childRowIdentityKey];
+            if (localFormSession != null && identity is String) {
+              rememberLocalFormChildIdentity(
+                projectedRow,
+                localFormSession,
+                identity,
+              );
+            }
+            projectedRows.add(projectedRow);
           }
         }
         result[field.name] = List.unmodifiable(projectedRows);
