@@ -522,7 +522,8 @@ void main() {
         ),
         [('name', 210), ('sku', 230)],
         reason:
-            'a child field excluded while unavailable stays excluded after grant',
+            'a child field excluded while unavailable stays excluded '
+            'after grant',
       );
 
       store.signOutLocalOwner();
@@ -541,7 +542,8 @@ void main() {
         ),
         [('name', 210)],
         reason:
-            'child permissions are reprojected live without changing parent layout',
+            'child permissions are reprojected live without changing '
+            'parent layout',
       );
 
       store.signOutLocalOwner();
