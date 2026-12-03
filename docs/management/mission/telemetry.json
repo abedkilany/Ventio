@@ -9670,10 +9670,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T12:00:30+02:00",
+    "as_of": "2026-12-03T13:40:57+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "LM01: أبلغ عن نجاح 3 من 13؛ تحقيق إعادة فتح SQLite ومتابعة الحالات المستقلة، بانتظار تأكيد استلام C01."
+      "task_ar": "LM01: إقرار C01، أُرسل checkpoint؛ 8 نجاحات محلية غير مراجعة من 13، واختبار قائمة الأعضاء انتهى بمهلة 5 دقائق. تحقيق إعادة فتح SQLite مستمر."
     },
     "developers": [
       {
@@ -9705,11 +9705,11 @@
       }
     ],
     "owner_attention": {
-      "status": "ACTION_REQUIRED",
-      "message_ar": "إبلاغ المدير المحلي بتوجيه LM01-C01 الجديد؛ لا يلزم تشغيل اختبارات يدوية."
+      "status": "NO_ACTION_REQUIRED",
+      "message_ar": "أقرّ LM01 بتوجيه C01؛ الاختبارات محلية ومركزة، ولا يلزم تشغيل المالك."
     },
-    "current_summary_ar": "88 إخفاقاً معالجاً بأدلة Lead؛ المدير المحلي أبلغ عن 3 نجاحات إضافية لم تُراجع بعد ولم يرفع الكود.",
-    "next_step_ar": "LM01-C01: فحص مسار إعادة فتح SQLite خارج بيئة الواجهة قبل السماح بإصلاح الكود التشغيلي، ومواصلة الاختبارات الموضعية."
+    "current_summary_ar": "88 إصلاحاً أولياً بأدلة Lead؛ LM01 دفع checkpoint عند a3eb746. أُبلغ عن 8 نجاحات محلية على نسخ عمل متغيرة وغير مراجعة؛ اختبار القائمة انتهى بمهلة، وإعادة فتح SQLite قيد التحقيق.",
+    "next_step_ar": "إكمال تشخيص إعادة الفتح خارج الواجهة بالمسار والمصنع نفسيهما، ثم متابعة الحالات المتبقية باختبارات محلية مركزة فقط."
   },
   "stage_times": {
     "037": {
@@ -10385,16 +10385,18 @@
         "lead_remaining": 60,
         "handoff": "docs/management/mission/D018_LM01_LOCAL_MANAGER_HANDOFF.md",
         "ack_at": "2026-12-03T10:59:02+02:00",
-        "last_report_at": "2026-12-03T12:00:30+02:00",
-        "reported_local_passes": 3,
+        "last_report_at": "2026-12-03T13:40:57+02:00",
+        "reported_local_passes": 8,
         "reported_passes_reviewed": false,
-        "implementation_branch_pushed": false,
+        "implementation_branch_pushed": true,
         "blocker": {
           "id": "LM01-C01",
-          "status": "CLEARANCE_ISSUED_AWAITING_ACK",
-          "summary": "SQLite same-path reopen hangs in S049 widget test; production defect not established",
+          "status": "ACKNOWLEDGED_INVESTIGATING",
+          "summary": "C01 acknowledged; bounded same-path reopen investigation in progress. S049 member-list denial selector hit its scoped five-minute local timeout.",
           "directive_commit": "bbc2a4b1aefcad63a7c9d17fd423cbaf8eb8cac0"
-        }
+        },
+        "candidate_sha": "a3eb7466b6f9c5f449ee0fb27e18107d00f1d71a",
+        "local_evidence_note": "Eight original selectors reported PASS on evolving pre-commit working-tree states; unreviewed and not acceptance. S049 member-list denial selector timed out at 5 minutes on current candidate. Other four cases pending focused evidence."
       }
     }
   },
