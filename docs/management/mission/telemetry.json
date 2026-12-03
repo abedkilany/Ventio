@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T09:24:25+02:00",
+  "updated_at": "2026-12-03T10:52:00+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9670,10 +9670,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T09:24:25+02:00",
+    "as_of": "2026-12-03T10:52:00+02:00",
     "manager": {
-      "status": "DONE",
-      "task_ar": "سلّم المدير مرشح D-018؛ أكمل Lead إصلاح الاختبارات الستة المتبقية ونجحت محلياً على مراجعات متتالية."
+      "status": "WAITING",
+      "task_ar": "المدير المحلي: LM01 — 13 اختبار S049/S050، بانتظار تأكيد الاستلام."
     },
     "developers": [
       {
@@ -9705,11 +9705,11 @@
       }
     ],
     "owner_attention": {
-      "status": "NONE",
-      "message_ar": "تم إيقاف التشغيل بطلب Lead؛ مراجعة الأدلة والإصلاح الموضعي قبل أي تحقق شامل جديد."
+      "status": "ACTION_REQUIRED",
+      "message_ar": "إرسال تكليف LM01 إلى المدير المحلي لبدء العمل المستقل."
     },
-    "current_summary_ar": "تمت معالجة 82 من 161 إخفاقاً عبر تشغيلات موضعية؛ نجحت اختبارات ترحيل v28 المتبقية السبعة.",
-    "next_step_ar": "التحقق من ثلاثة اختبارات S054 الخاصة بتغير شروط الحقول؛ ثم بقية S054 وعقود Grid."
+    "current_summary_ar": "88 من 161 إخفاقاً عولجت موضعياً؛ نجحت حالات واجهة S054 الست. تبقى 73 حالة، منها 13 للمدير المحلي و60 للـLead.",
+    "next_step_ar": "تكليف LM01 للمدير المحلي على فرع مستقل؛ بانتظار تأكيد الاستلام، مع استمرار الإصلاحات غير المتداخلة لدى Lead."
   },
   "stage_times": {
     "037": {
@@ -10110,7 +10110,7 @@
   ],
   "mission_activity": {
     "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
-    "disposition": "Lead focused post-gate repairs active; 82/161 provisional resolved, no full gate acceptance",
+    "disposition": "88/161 provisional repairs; LM01 assigned 13, Lead reserves 60; full gate HOLD",
     "roadmap_stage_id": null,
     "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
     "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
@@ -10252,11 +10252,11 @@
     "post_gate_repair": {
       "candidate": {
         "branch": "lead/d018-focused-root-cause-repair",
-        "sha": "e5f0451d8d628e2e650378ba0a27725216e7ec2c"
+        "sha": "9bdcff335f6c4213ce3f638dc66dd38dea2604e1"
       },
       "original_failure_count": 161,
-      "original_failures_repaired_provisional": 82,
-      "remaining_original_failures": 79,
+      "original_failures_repaired_provisional": 88,
+      "remaining_original_failures": 73,
       "focused_results": [
         {
           "sha": "9c50a53617213a8a5f988cafc62df29bc7d32dfa",
@@ -10335,11 +10335,56 @@
           "fail": 0,
           "seconds": 245,
           "scope": "six focused invocations covering seven previously timed-out cases"
+        },
+        {
+          "sha": "b5d151916f599f39d5e27a437604e26d266e42ef",
+          "selector": "S054-NULL",
+          "pass": 2,
+          "fail": 0,
+          "seconds": 40
+        },
+        {
+          "sha": "6fb6163fdd99753aeb25b7aab961f89ff1733069",
+          "selector": "S054-TOGGLE-01",
+          "pass": 1,
+          "fail": 0,
+          "seconds": 24
+        },
+        {
+          "sha": "6fb6163fdd99753aeb25b7aab961f89ff1733069",
+          "selector": "S054-HIDE-01",
+          "pass": 1,
+          "fail": 0,
+          "seconds": 32
+        },
+        {
+          "sha": "6fb6163fdd99753aeb25b7aab961f89ff1733069",
+          "selector": "S054-PERM-01",
+          "pass": 1,
+          "fail": 0,
+          "seconds": 44
+        },
+        {
+          "sha": "9bdcff335f6c4213ce3f638dc66dd38dea2604e1",
+          "selector": "S054-REQ-01",
+          "pass": 1,
+          "fail": 0,
+          "seconds": 23
         }
       ],
-      "next": "Verify S054 TOGGLE-01, NULL-01, NULL-02 real async fixture repair; remaining S054 and S049 grid contract review pending",
-      "new_candidate_verification": "NOT_RUN",
-      "full_gate": "HOLD"
+      "next": "Local manager ACK and independent S049/S050 repair; Lead handles nonoverlapping remaining cases",
+      "new_candidate_verification": "FOCUSED_PASS_NOT_FULL_GATE",
+      "full_gate": "HOLD",
+      "delegation": {
+        "id": "D018-LM01",
+        "role": "local manager",
+        "status": "ASSIGNED_AWAITING_ACK",
+        "branch": "local-manager/d018-s049-s050-grid-repair",
+        "base_sha": "9bdcff335f6c4213ce3f638dc66dd38dea2604e1",
+        "original_failure_count": 13,
+        "lead_remaining": 60,
+        "handoff": "docs/management/mission/D018_LM01_LOCAL_MANAGER_HANDOFF.md"
+      }
     }
   },
   "mission_activity_history": [
