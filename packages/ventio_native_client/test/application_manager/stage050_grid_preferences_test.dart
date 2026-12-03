@@ -21,10 +21,11 @@ const _memberUsername = 's050-grid-member';
 Map<String, dynamic> _docType({
   bool includeQuantity = true,
   bool includeCategory = false,
+  bool includeChildName = false,
 }) => {
   'name': 'Asset',
   'moduleId': _moduleId,
-  'schemaVersion': includeCategory ? 2 : 1,
+  'schemaVersion': includeCategory || includeChildName ? 2 : 1,
   'kind': 'operational',
   'label': 'Asset',
   'labelKey': 'extension.com_example_s050_grid_preferences.asset.label',
@@ -93,15 +94,16 @@ Map<String, dynamic> _docType({
             'labelKey':
                 'extension.com_example_s050_grid_preferences.asset_line.sku',
           },
-          {
-            'name': 'name',
-            'type': 'text',
-            'required': false,
-            'maxLength': 80,
-            'label': 'Line name',
-            'labelKey':
-                'extension.com_example_s050_grid_preferences.asset_line.name',
-          },
+          if (includeChildName)
+            {
+              'name': 'name',
+              'type': 'text',
+              'required': false,
+              'maxLength': 80,
+              'label': 'Line name',
+              'labelKey':
+                  'extension.com_example_s050_grid_preferences.asset_line.name',
+            },
           {
             'name': 'lineQuantity',
             'type': 'integer',
@@ -208,7 +210,7 @@ void main() {
       operation: 'read',
       effect: 'DENY',
     );
-    for (final fieldPath in const ['lines', 'lines.sku', 'lines.name']) {
+    for (final fieldPath in const ['lines', 'lines.sku']) {
       await fieldPolicies.setPolicy(
         roleId: role.roleId,
         moduleId: _moduleId,
@@ -481,6 +483,8 @@ void main() {
   test(
     'S050 child preferences retain child exclusions and live field projection',
     () async {
+      await store.saveDocType(_docType(includeChildName: true));
+      await changeMemberReadPolicy(fieldPath: 'lines.name', effect: 'ALLOW');
       await store.internalAuthenticateLocalUser(
         username: _memberUsername,
         password: _memberPassword,
