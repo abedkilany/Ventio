@@ -137,34 +137,102 @@ void main() {
     );
   }
 
-  Future<void> openReport(WidgetTester tester, String reportId) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ExtensionDetailsPage(
-          store: store,
-          moduleId: _moduleId,
-          scope: _scope,
+  Future<void> waitFor(WidgetTester tester, Finder finder) async {
+    final deadline = Stopwatch()..start();
+    while (finder.evaluate().isEmpty &&
+        deadline.elapsed < const Duration(seconds: 8)) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(finder, findsOneWidget);
+  }
+
+  Future<void> openReport(
+    WidgetTester tester,
+    String reportId, {
+    bool denied = false,
+  }) async {
+    tester.view.physicalSize = const Size(1200, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ExtensionDetailsPage(
+            store: store,
+            moduleId: _moduleId,
+            scope: _scope,
+          ),
         ),
-      ),
+      );
+    });
+    final reportTile = find.widgetWithText(ListTile, '$reportId · Asset');
+    final deadline = Stopwatch()..start();
+    while (find.byType(CircularProgressIndicator).evaluate().isNotEmpty &&
+        deadline.elapsed < const Duration(seconds: 8)) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    if (reportTile.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        reportTile,
+        260,
+        scrollable: find.byType(Scrollable).first,
+      );
+    }
+    final runButton = find.descendant(
+      of: reportTile,
+      matching: find.byTooltip('Run local report'),
+    );
+    await Scrollable.ensureVisible(
+      tester.element(runButton),
+      alignment: 0.5,
     );
     await tester.pumpAndSettle();
-    final runButton = find.byTooltip('Run local report');
-    await tester.ensureVisible(runButton);
-    await tester.tap(runButton);
+    expect(runButton.hitTestable(), findsOneWidget);
+    await tester.runAsync(() => tester.tap(runButton.hitTestable()));
+    await waitFor(
+      tester,
+      denied
+          ? find.text('The local report is unavailable under the current policy.')
+          : find.byType(AlertDialog),
+    );
     await tester.pumpAndSettle();
-    expect(find.text(reportId), findsOneWidget);
+    if (!denied) {
+      final label = reportId == 'department_totals'
+          ? 'Department totals'
+          : 'Asset counts by name';
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+      );
+    }
   }
 
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp(
       'ventio_s044_report_dialog_',
     );
+    addTearDown(() => temporary.delete(recursive: true));
     databasePath =
         '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: databasePath,
     );
+    addTearDown(() async {
+      store.signOutLocalOwner();
+      await store.close();
+    });
     await store.createLocalWorkspace(
       workspaceName: 'S044 report dialog workspace',
       ownerDisplayName: 'Workspace Owner',
@@ -243,11 +311,13 @@ void main() {
       fieldDatabase,
       databasePath,
     );
+    addTearDown(fieldTransactions.close);
     fieldOwnerIdentity = LocalIdentityRepository(
       transactions: fieldTransactions,
       enforceIdentity: true,
       clock: DateTime.now,
     );
+    addTearDown(fieldOwnerIdentity.signOutLocalOwner);
     final schema = LocalSchemaRepository(
       transactions: fieldTransactions,
       identity: fieldOwnerIdentity,
@@ -271,18 +341,10 @@ void main() {
     );
   });
 
-  tearDown(() async {
-    store.signOutLocalOwner();
-    fieldOwnerIdentity.signOutLocalOwner();
-    await fieldTransactions.close();
-    await store.close();
-    await temporary.delete(recursive: true);
-  });
-
   testWidgets('owner sees the saved local report result dialog', (
     tester,
   ) async {
-    await authenticateOwner();
+    await tester.runAsync(authenticateOwner);
     await openReport(tester, 'department_totals');
 
     expect(find.text('2 rows · 0.1.0'), findsOneWidget);
@@ -296,17 +358,19 @@ void main() {
   testWidgets('granted member dialog contains no unreadable field values', (
     tester,
   ) async {
-    await allowMember('platform.extensions.read');
-    await allowMember('platform.records.read');
-    await store.setLocalRecordPolicy(
-      roleId: memberRoleId,
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      operation: 'read',
-      effect: 'ALLOW',
-      predicate: const {'op': 'true'},
-    );
-    await authenticateMember();
+    await tester.runAsync(() async {
+      await allowMember('platform.extensions.read');
+      await allowMember('platform.records.read');
+      await store.setLocalRecordPolicy(
+        roleId: memberRoleId,
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        operation: 'read',
+        effect: 'ALLOW',
+        predicate: const {'op': 'true'},
+      );
+      await authenticateMember();
+    });
     await openReport(tester, 'asset_counts_by_name');
 
     final dialog = find.descendant(
@@ -328,30 +392,19 @@ void main() {
   testWidgets('missing records.read shows generic denial without report data', (
     tester,
   ) async {
-    await allowMember('platform.extensions.read');
-    await store.setLocalRecordPolicy(
-      roleId: memberRoleId,
-      moduleId: _moduleId,
-      docTypeName: 'Asset',
-      operation: 'read',
-      effect: 'ALLOW',
-      predicate: const {'op': 'true'},
-    );
-    await authenticateMember();
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ExtensionDetailsPage(
-          store: store,
-          moduleId: _moduleId,
-          scope: _scope,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final runButton = find.byTooltip('Run local report');
-    await tester.ensureVisible(runButton);
-    await tester.tap(runButton);
-    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await allowMember('platform.extensions.read');
+      await store.setLocalRecordPolicy(
+        roleId: memberRoleId,
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        operation: 'read',
+        effect: 'ALLOW',
+        predicate: const {'op': 'true'},
+      );
+      await authenticateMember();
+    });
+    await openReport(tester, 'department_totals', denied: true);
 
     expect(
       find.text('The local report is unavailable under the current policy.'),
