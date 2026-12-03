@@ -258,9 +258,14 @@ Map<String, dynamic> _withCalculatedField(Map<String, dynamic> source) {
       'precision': 2,
       'readOnly': true,
       'calculation': {
-        'type': 'multiply',
-        'leftField': 'amount',
-        'rightField': 'amount',
+        'type': 'expression',
+        'version': 1,
+        'rounding': 'reject',
+        'expression': {
+          'op': 'multiply',
+          'left': {'op': 'field', 'name': 'amount'},
+          'right': {'op': 'field', 'name': 'amount'},
+        },
       },
       'label': 'Calculated',
       'labelKey': 'extension.com_example_s054_conditions.order.calculated',
