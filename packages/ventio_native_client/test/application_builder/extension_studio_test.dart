@@ -6468,7 +6468,7 @@ void main() {
             )
             .hitTestable(),
       );
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
       expect(find.text('Desk lamp'), findsWidgets);
 
