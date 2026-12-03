@@ -195,6 +195,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> pumpUntilFound(WidgetTester tester, Finder finder) async {
+    for (var attempt = 0; attempt < 100; attempt++) {
+      if (finder.evaluate().isNotEmpty) return;
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+    }
+  }
+
   Widget productionStudioApp() => MaterialApp(
     home: ExtensionStudioPage(
       store: store,
@@ -310,7 +320,7 @@ void main() {
       expect(find.text('S048 page $_routeId'), findsOneWidget);
 
       await openHome(tester);
-      await authenticateMember();
+      await tester.runAsync(authenticateMember);
       await tester.pumpWidget(app());
       await openRoute(tester);
       expect(find.text('S048 page $_routeId'), findsOneWidget);
@@ -327,7 +337,7 @@ void main() {
   testWidgets('resume after access revocation clears a selected nested route', (
     tester,
   ) async {
-    await authenticateMember();
+    await tester.runAsync(authenticateMember);
     await tester.pumpWidget(app());
     await openRoute(tester);
     expect(find.text('S048 page $_routeId'), findsOneWidget);
@@ -337,9 +347,11 @@ void main() {
       path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
     );
     try {
-      await ownerStore.internalAuthenticateLocalUser(
-        username: 'workspace-owner',
-        password: _ownerPassword,
+      await tester.runAsync(
+        () => ownerStore.internalAuthenticateLocalUser(
+          username: 'workspace-owner',
+          password: _ownerPassword,
+        ),
       );
       await ownerStore.setLocalRolePermission(
         roleId: memberRoleId,
@@ -388,12 +400,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
       await tester.pumpAndSettle();
-      expect(
-        find.byKey(
-          const ValueKey('workspace-nav-local-application:$_moduleId'),
-        ),
-        findsOneWidget,
+      final applicationEntry = find.byKey(
+        const ValueKey('workspace-nav-local-application:$_moduleId'),
       );
+      await pumpUntilFound(tester, applicationEntry);
+      expect(applicationEntry, findsOneWidget);
       await tester.tap(
         find.byKey(
           const ValueKey('workspace-group-local-application:$_moduleId'),
@@ -441,11 +452,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(
-          const ValueKey('workspace-group-local-application:$_moduleId'),
-        ),
+      final applicationEntry = find.byKey(
+        const ValueKey('workspace-group-local-application:$_moduleId'),
       );
+      await pumpUntilFound(tester, applicationEntry);
+      await tester.tap(applicationEntry);
       await tester.pumpAndSettle();
       final declaredPage = find.byKey(
         const ValueKey('workspace-nav-local-application-page:$_routeId'),
@@ -454,7 +465,7 @@ void main() {
 
       // Keep the owner-rendered entry visible for a direct-entry attempt, but
       // change the real same-store identity to a member without records.read.
-      await authenticateDeniedMember();
+      await tester.runAsync(authenticateDeniedMember);
       await tester.tap(declaredPage);
       await tester.pumpAndSettle();
 

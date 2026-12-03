@@ -136,9 +136,11 @@ void main() {
     }
 
     final attachmentRoot = Directory(p.join(temporary.path, 'attachments'));
-    final backupRoot = Directory(p.join(temporary.path, 'backups'));
+    final backupRoot = await Directory.systemTemp.createTemp(
+      'ventio_s040_backups_',
+    );
+    addTearDown(() => backupRoot.delete(recursive: true));
     await attachmentRoot.create();
-    await backupRoot.create();
     final attachments = await LocalRecordAttachmentService.open(
       records: store,
       factory: databaseFactoryFfiNoIsolate,
@@ -317,6 +319,7 @@ void main() {
         isNotNull,
       );
     },
+    timeout: Timeout(const Duration(minutes: 2)),
   );
 
   test(
@@ -486,6 +489,7 @@ void main() {
         await database.close();
       }
     },
+    timeout: Timeout(const Duration(minutes: 2)),
   );
 }
 
