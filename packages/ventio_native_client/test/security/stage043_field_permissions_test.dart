@@ -684,20 +684,27 @@ void main() {
       await setFieldPolicy('title', 'read', 'ALLOW');
       await setFieldPolicy('title', 'create', 'ALLOW');
       await setFieldPolicy('title', 'update', 'ALLOW');
-      await expectLater(
-        memberRecords.listRecords(
-          moduleId: _module,
-          docTypeName: 'Order',
-          scope: _scope,
-          search: 'classified',
-        ),
-        throwsA(
-          isA<ExtensionStoreException>().having(
-            (error) => error.code,
-            'code',
-            'LOCAL_FIELD_PERMISSION_DENIED',
-          ),
-        ),
+      // L-016: free-text search considers only readable fields.
+      final hiddenMatches = await memberRecords.listRecords(
+        moduleId: _module,
+        docTypeName: 'Order',
+        scope: _scope,
+        search: 'classified',
+      );
+      expect(hiddenMatches, isEmpty);
+
+      final visibleMatches = await memberRecords.listRecords(
+        moduleId: _module,
+        docTypeName: 'Order',
+        scope: _scope,
+        search: 'Visible order',
+      );
+      expect(visibleMatches, hasLength(1));
+      expect(visibleMatches.single.values['title'], 'Visible order');
+      expect(visibleMatches.single.values.containsKey('secret'), isFalse);
+      expect(
+        visibleMatches.single.values.toString(),
+        isNot(contains('classified')),
       );
       await expectLater(
         memberRecords.listRecords(
