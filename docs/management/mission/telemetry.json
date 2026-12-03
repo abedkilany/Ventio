@@ -10672,21 +10672,21 @@
             "assignment": "W1 metadata/contract/data fixtures; S051-FORM01, S051-FORM02, S051-BUNDLE01; disjoint source ownership",
             "branch": "worker/d018-lm02-metadata",
             "worktree": "/workspace/work/d018-lm02-metadata",
-            "status": "ACTIVE_SOURCE_TRIAGE"
+            "status": "SOURCE_REVIEW_COMPLETE_NO_EDIT"
           },
           {
             "id": "/root/d018_lm02_runtime",
             "assignment": "W2 UI/runtime/async harness; S044 report dialog/availability and S051/S054 builder identities after manifest match",
             "branch": "worker/d018-lm02-runtime",
             "worktree": "/workspace/work/d018-lm02-runtime",
-            "status": "ACTIVE_SOURCE_TRIAGE"
+            "status": "PROPOSAL_PENDING_MANIFEST_AND_SOURCE_REVIEW"
           },
           {
             "id": "/root/d018_lm02_security",
             "assignment": "W3 persistence/identity/security/administration; S048 uninstall and related identities after manifest match",
             "branch": "worker/d018-lm02-security",
             "worktree": "/workspace/work/d018-lm02-security",
-            "status": "ACTIVE_SOURCE_TRIAGE"
+            "status": "REVIEW_REJECTED_AS_BEHAVIORAL_REPAIR_PENDING_WORKER_CLARIFICATION"
           }
         ],
         "inventory_blocker": "Exact original run-20261203T065659989Z archive/log is unavailable in accessible workspace. Artifact 15667343687 is different cancelled run 46990460918 with 21 failures; not interchangeable. No full rerun. Do not claim residual identity credit until mapped.",
