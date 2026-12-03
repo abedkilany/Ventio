@@ -6471,6 +6471,10 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
       expect(find.text('Desk lamp'), findsWidgets);
 
       await tester.tap(find.text('Edit record'));
