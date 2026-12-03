@@ -4,10 +4,10 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "VADS-WAVE-01 — S041/S042 delivered (TESTING); S043 source integrated with LOG01 decision pending; verification suspended",
-  "updated_at": "2026-12-03T23:27:25+02:00",
+  "updated_at": "2026-12-03T23:36:08+02:00",
   "active_stage": "055",
-  "active_task": "D-023: 13/18 PASS محلياً لدى Lead/Owner و5 مفتوحة؛ 12 hosted PASS محمية. Linux repair commits IDs164/349/214 موثقة ومراجعة، ومجموعة إصلاحات W2/W3 تحققها مراجعات مصدرية بلا تخفيف assertions. العمال الثلاثة أنهوا العمل الحالي، ولا يوجد اختبار مكرر أو integration.",
-  "next_action": "Lead يستلم commits worker والتقارير للمراجعة والدمج. D-023 يظل حصرياً له ولـOwner، مع مراجعة caveat 1323/1368. لا full regression أو GitHub Actions dispatch أو main merge.",
+  "active_task": "D-023: 15/18 PASS محلياً لدى Lead/Owner و3 مفتوحة؛ 12 hosted PASS محمية، وتحفظ 1323/1368 مستمر. حزم Linux الثلاث مسلّمة ومراجعة بcommits محددة؛ تنتظر دمج Lead فقط.",
+  "next_action": "Lead يتولى دمج الإصلاحات والقبول المركزي، ويواصل الحالات الثلاث D-023 المفتوحة. لا تشغيل/تعديل D-023 من العمال، لا full regression أو dispatch أو main merge.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -9607,25 +9607,25 @@
       "status_label": "بانتظار قرار هندسي لمسار التشخيص",
       "stage": "055",
       "assignment": "VADS-WAVE-01: S037–S045 + S034 + S046–S055 (20)",
-      "current_task": "D-023: 13/18 PASS محلياً لدى Lead/Owner و5 مفتوحة؛ 12 hosted PASS محمية. Linux repair commits IDs164/349/214 موثقة ومراجعة، ومجموعة إصلاحات W2/W3 تحققها مراجعات مصدرية بلا تخفيف assertions. العمال الثلاثة أنهوا العمل الحالي، ولا يوجد اختبار مكرر أو integration.",
+      "current_task": "D-023: 15/18 PASS محلياً لدى Lead/Owner و3 مفتوحة؛ 12 hosted PASS محمية، وتحفظ 1323/1368 مستمر. حزم Linux الثلاث مسلّمة ومراجعة بcommits محددة؛ تنتظر دمج Lead فقط.",
       "branch": "worker/vads-wave-01",
       "commit": "987bdbce1be41403418f353025a1219e4da8682c",
-      "last_activity": "2026-12-03T23:27:25+02:00",
+      "last_activity": "2026-12-03T23:36:08+02:00",
       "mission_id": "VADS-WAVE-01",
       "report_branch": "reports/vads-wave-01",
-      "report_commit": "cfe25bbb590011c64b72ad6534bd752dcd30e3cc",
-      "report_observed_at": "2026-12-03T23:27:25+02:00",
-      "report_worker_updated_at": "2026-12-03T23:27:25+02:00",
+      "report_commit": "8df94b60a33c229da4dbb6c9eb29d3acc5eca167",
+      "report_observed_at": "2026-12-03T23:36:08+02:00",
+      "report_worker_updated_at": "2026-12-03T23:36:08+02:00",
       "directive_id": null,
       "directive_ack": "See current report",
-      "report_status": "D-023: 13/18 PASS محلياً لدى Lead/Owner و5 مفتوحة؛ 12 hosted PASS محمية. Linux repair commits IDs164/349/214 موثقة ومراجعة، ومجموعة إصلاحات W2/W3 تحققها مراجعات مصدرية بلا تخفيف assertions. العمال الثلاثة أنهوا العمل الحالي، ولا يوجد اختبار مكرر أو integration.",
+      "report_status": "D-023: 15/18 PASS محلياً لدى Lead/Owner و3 مفتوحة؛ 12 hosted PASS محمية، وتحفظ 1323/1368 مستمر. حزم Linux الثلاث مسلّمة ومراجعة بcommits محددة؛ تنتظر دمج Lead فقط.",
       "report_open_issues": "See current stage ledger",
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",
         "directives": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/LEAD_DIRECTIVES.md",
-        "report": "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/WORKER_REPORT.md",
-        "decisions": "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/DECISION_LOG.md",
-        "queue": "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/TASK_QUEUE.md"
+        "report": "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/WORKER_REPORT.md",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/DECISION_LOG.md",
+        "queue": "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/TASK_QUEUE.md"
       },
       "report_resolved_issues": "See current report"
     }
@@ -9666,8 +9666,8 @@
   },
   "owner_view": {
     "version": 1,
-    "as_of": "2026-12-03T23:27:25+02:00",
-    "report_commit": "cfe25bbb590011c64b72ad6534bd752dcd30e3cc",
+    "as_of": "2026-12-03T23:36:08+02:00",
+    "report_commit": "8df94b60a33c229da4dbb6c9eb29d3acc5eca167",
     "wave_id": "VADS-WAVE-01",
     "stage_ids": [
       "037",
@@ -9715,13 +9715,13 @@
     },
     "goal_ar": "إنجاز النسخة المستقلة من Ventio: منصة لإنشاء التطبيقات وإدارة البيانات والصلاحيات محلياً، عبر استكمال 99 مرحلة وظيفية.",
     "current_stage": "055",
-    "current_summary_ar": "D-023: 13/18 PASS محلياً لدى Lead/Owner و5 مفتوحة؛ 12 hosted PASS محمية. Linux repair commits IDs164/349/214 موثقة ومراجعة، ومجموعة إصلاحات W2/W3 تحققها مراجعات مصدرية بلا تخفيف assertions. العمال الثلاثة أنهوا العمل الحالي، ولا يوجد اختبار مكرر أو integration.",
-    "next_step_ar": "Lead يستلم commits worker والتقارير للمراجعة والدمج. D-023 يظل حصرياً له ولـOwner، مع مراجعة caveat 1323/1368. لا full regression أو GitHub Actions dispatch أو main merge.",
+    "current_summary_ar": "D-023: 15/18 PASS محلياً لدى Lead/Owner و3 مفتوحة؛ 12 hosted PASS محمية، وتحفظ 1323/1368 مستمر. حزم Linux الثلاث مسلّمة ومراجعة بcommits محددة؛ تنتظر دمج Lead فقط.",
+    "next_step_ar": "Lead يتولى دمج الإصلاحات والقبول المركزي، ويواصل الحالات الثلاث D-023 المفتوحة. لا تشغيل/تعديل D-023 من العمال، لا full regression أو dispatch أو main merge.",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "سُلّمت حزمة D-023 ذات 18 حالة حصرياً للـ Lead/Owner مع الحفاظ على 12 PASS؛ جرى استئناف ثلاثة مسارات Linux مستقلة للحالات 164/349 و628 و552. لا تشغيل واسع أو dispatch.",
       "task_id": "D021-MANAGER-REVIEWED-REPAIR-CANDIDATE",
-      "heartbeat_at": "2026-12-03T23:27:25+02:00",
+      "heartbeat_at": "2026-12-03T23:36:08+02:00",
       "report_branch": "worker/vads-wave-01-d017-coordinator-report",
       "ready_json": "docs/evidence/mission/2026-12-03/d020-hosted-ready.json",
       "ledger": "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv",
@@ -9760,7 +9760,7 @@
       ],
       "manager_id356_status": "PASS",
       "manager_id348_status": "PASS",
-      "dashboard_sync_run_id": 47206673298,
+      "dashboard_sync_run_id": 47206906544,
       "dashboard_sync_status": "success",
       "d023_handoff_csv": "docs/evidence/mission/2026-12-03/d023-run-47190686827-lead-handoff.csv",
       "d023_failed_case_count": 18,
@@ -9802,7 +9802,7 @@
         ],
         "verification": "Focused PASS outcomes are revision-scoped to Manager/W3/W1 tested trees; integrated candidate 8f6b28b is NOT_RUN"
       },
-      "d023_lead_checkpoint": "031ee09fb9c978fbbe53047960b70131d3b3ac78",
+      "d023_lead_checkpoint": "584965b1527f80a2bc3de995e5d43877dc74ec67",
       "d023_lead_local_pass_ids": [
         "1322",
         "1118",
@@ -9816,20 +9816,72 @@
         "1323",
         "1368",
         "1206",
-        "1245"
-      ],
-      "d023_lead_open_count": 5,
-      "d023_lead_next_open_ids": [
+        "1245",
         "1100",
-        "1267",
+        "1267"
+      ],
+      "d023_lead_open_count": 3,
+      "d023_lead_next_open_ids": [
         "1341",
         "1342",
         "1120"
       ],
-      "dashboard_sync_report_commit": "efb451d6194d0b4f8063a179225d9ed8e6f673bf",
-      "latest_report_commit": "efb451d6194d0b4f8063a179225d9ed8e6f673bf",
+      "dashboard_sync_report_commit": "cfe25bbb590011c64b72ad6534bd752dcd30e3cc",
+      "latest_report_commit": "cfe25bbb590011c64b72ad6534bd752dcd30e3cc",
       "latest_report_dashboard_sync_status": "success",
-      "d023_review_caveat": "Owner-provided IDs1323/1368 UI denial evidence includes a Home-tap progress probe rather than direct observation of original navigation authorization completion; report API denial is independent. Lead review required before integration."
+      "d023_review_caveat": "Owner-provided IDs1323/1368 UI denial evidence includes a Home-tap progress probe rather than direct observation of original navigation authorization completion; report API denial is independent. Lead review required before integration.",
+      "worker_delivery_heads": [
+        {
+          "worker": "W1",
+          "branch": "worker/d020-w1-id973",
+          "commit": "feff7f5ceb716b68b8cf75b32c544a256503db08",
+          "tree": "352213252945a0fa5a28689b7720bd5d8dd80cdb",
+          "ids": [
+            "164",
+            "349"
+          ]
+        },
+        {
+          "worker": "W2",
+          "branch": "worker/d020-w2-id621-test-repair",
+          "commit": "24fbf2f696aba49e67c54b95e73bf831f4cc9fe9",
+          "tree": "1ba35a1e4c3fbaa7f138f9b4034b1ec7992aa2c2",
+          "ids": [
+            "628",
+            "865",
+            "962",
+            "993",
+            "1030",
+            "1037"
+          ]
+        },
+        {
+          "worker": "W3",
+          "branch": "worker/d018-lm02-security-v2",
+          "commit": "c819c380d0a1d746b8f686a659be7389eb6008ec",
+          "tree": "8f67d6de73f982cda75526b408253972364ff5a3",
+          "ids": [
+            "552",
+            "621",
+            "519",
+            "973",
+            "975"
+          ]
+        }
+      ],
+      "latest_review": {
+        "commit": "24fbf2f696aba49e67c54b95e73bf831f4cc9fe9",
+        "tree": "1ba35a1e4c3fbaa7f138f9b4034b1ec7992aa2c2",
+        "reviewer": "/root/d020_w3_id962",
+        "status": "PASS_NO_ASSERTION_WEAKENING",
+        "reviewed_at": "2026-12-03T23:35:36+02:00",
+        "scope": [
+          "ID628 runtime fixture",
+          "ID865 Host migration expectation",
+          "ID962 auth fixture",
+          "IDs993/1030/1037 operation boundary fixtures"
+        ]
+      }
     },
     "developers": [
       {
@@ -9840,7 +9892,7 @@
         "task_id": "D023-REPAIR-AND-REVIEW-ID164-ID349",
         "task_ar": "سلّم ID164/349 PASS reviewed؛ راجع ID214 بلا ملاحظات",
         "started_at": "2026-12-03T23:00:55+02:00",
-        "heartbeat_at": "2026-12-03T23:27:25+02:00",
+        "heartbeat_at": "2026-12-03T23:35:36+02:00",
         "files": [
           "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart",
           "packages/ventio_native_client/test/application_manager/extension_store_test.dart"
@@ -9854,7 +9906,7 @@
         "task_id": "D023-REPAIRS-AND-REVIEWS",
         "task_ar": "سلّم Linux repairs؛ راجع IDs552/621/519/973/975 ونتائجها بلا تعديل أو تشغيل إضافي",
         "started_at": "2026-12-03T23:00:55+02:00",
-        "heartbeat_at": "2026-12-03T23:27:25+02:00",
+        "heartbeat_at": "2026-12-03T23:35:36+02:00",
         "files": [
           "packages/ventio_native_client/test/application_manager/stage054_conditional_visibility_test.dart",
           "packages/ventio_native_client/test/application_manager/stage034_shared_operations_test.dart",
@@ -9869,7 +9921,7 @@
         "task_id": "D023-REPAIRS-AND-REVIEWS",
         "task_ar": "سلّم إصلاحات Linux وراجع ID349؛ لا ملاحظات أو تعديلات/اختبارات إضافية",
         "started_at": "2026-12-03T23:00:55+02:00",
-        "heartbeat_at": "2026-12-03T23:27:25+02:00",
+        "heartbeat_at": "2026-12-03T23:35:36+02:00",
         "files": [
           "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart",
           "packages/ventio_native_client/test/identity/local_password_protection_test.dart",
@@ -9879,7 +9931,7 @@
     ],
     "owner_attention": {
       "status": "REQUIRED",
-      "message_ar": "D-023 حصرية للـ Lead/Owner؛ آخر تقرير 13/18 PASS محلياً و5 مفتوحة (1100،1267،1341،1342،1120). تحفظ مراجعة UI للحالتين 1323/1368 باقٍ، والـ12 PASS الأصلية محمية."
+      "message_ar": "D-023 حصرية للـ Lead/Owner؛ آخر تقرير 15/18 PASS محلياً و3 مفتوحة (1341،1342،1120). تحفظ مراجعة UI للحالتين 1323/1368 باقٍ، و12 PASS الأصلية محمية."
     },
     "metrics": {
       "scope": "VADS-WAVE-01",
@@ -9895,10 +9947,10 @@
         "active": 0
       },
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json",
-        "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/TASK_QUEUE.md"
+        "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json",
+        "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/TASK_QUEUE.md"
       ],
-      "counted_at": "2026-12-03T23:27:25+02:00",
+      "counted_at": "2026-12-03T23:36:08+02:00",
       "known_written_cases": 253,
       "inventory_complete": false
     },
@@ -9907,35 +9959,35 @@
         "started_at": null,
         "completed_at": "2026-12-02T05:01:49+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ]
       },
       "038": {
         "started_at": null,
         "completed_at": "2026-12-02T05:01:49+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ]
       },
       "039": {
         "started_at": "2026-12-01T23:47:50+02:00",
         "completed_at": "2026-12-02T00:26:27+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ]
       },
       "040": {
         "started_at": null,
         "completed_at": "2026-12-02T01:34:11+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ]
       },
       "041": {
         "started_at": "2026-12-02T01:19:08+02:00",
         "completed_at": "2026-12-02T03:53:03+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ],
         "elapsed_seconds": 9235
       },
@@ -9944,105 +9996,105 @@
         "completed_at": "2026-12-02T03:58:53+02:00",
         "elapsed_seconds": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ]
       },
       "043": {
         "started_at": "2026-12-02T04:13:31+02:00",
         "completed_at": "2026-12-02T04:55:49+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ]
       },
       "034": {
         "started_at": "2026-12-02T20:47:09+02:00",
         "completed_at": "2026-12-02T23:03:28+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ]
       },
       "044": {
         "started_at": null,
         "completed_at": "2026-12-02T19:18:18+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ]
       },
       "045": {
         "started_at": null,
         "completed_at": "2026-12-02T21:42:30+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ]
       },
       "046": {
         "started_at": "2026-12-02T13:55:00+02:00",
         "completed_at": "2026-12-02T19:23:13+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ]
       },
       "047": {
         "started_at": null,
         "completed_at": "2026-12-02T16:11:04+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ]
       },
       "048": {
         "started_at": null,
         "completed_at": "2026-12-02T16:11:04+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ]
       },
       "049": {
         "started_at": null,
         "completed_at": "2026-12-02T16:11:04+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ]
       },
       "050": {
         "started_at": null,
         "completed_at": "2026-12-02T16:34:14+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ]
       },
       "051": {
         "started_at": "2026-12-02T16:28:15+02:00",
         "completed_at": "2026-12-02T16:56:18+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ]
       },
       "052": {
         "started_at": "2026-12-02T16:36:33+02:00",
         "completed_at": "2026-12-02T16:59:29+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ]
       },
       "053": {
         "started_at": "2026-12-02T17:02:48+02:00",
         "completed_at": "2026-12-02T17:30:17+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ]
       },
       "054": {
         "started_at": "2026-12-02T17:31:43+02:00",
         "completed_at": "2026-12-02T21:23:18+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ]
       },
       "055": {
         "started_at": null,
         "completed_at": "2026-12-02T23:03:28+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json"
         ]
       }
     },
@@ -10548,12 +10600,12 @@
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "cfe25bbb590011c64b72ad6534bd752dcd30e3cc",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/cfe25bbb590011c64b72ad6534bd752dcd30e3cc/docs/management/mission/telemetry.json",
+      "report_commit": "8df94b60a33c229da4dbb6c9eb29d3acc5eca167",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/8df94b60a33c229da4dbb6c9eb29d3acc5eca167/docs/management/mission/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-01",
-        "updated_at": "2026-12-03T23:27:25+02:00",
+        "updated_at": "2026-12-03T23:36:08+02:00",
         "candidate": {
           "branch": "coordinator/vads-wave-01-runtime-repair",
           "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -20302,12 +20354,12 @@
           }
         ],
         "runtime": {
-          "as_of": "2026-12-03T23:27:25+02:00",
+          "as_of": "2026-12-03T23:36:08+02:00",
           "manager": {
             "status": "ACTIVE",
             "task_ar": "سُلّمت حزمة D-023 ذات 18 حالة حصرياً للـ Lead/Owner مع الحفاظ على 12 PASS؛ جرى استئناف ثلاثة مسارات Linux مستقلة للحالات 164/349 و628 و552. لا تشغيل واسع أو dispatch.",
             "task_id": "D021-MANAGER-REVIEWED-REPAIR-CANDIDATE",
-            "heartbeat_at": "2026-12-03T23:27:25+02:00",
+            "heartbeat_at": "2026-12-03T23:36:08+02:00",
             "report_branch": "worker/vads-wave-01-d017-coordinator-report",
             "ready_json": "docs/evidence/mission/2026-12-03/d020-hosted-ready.json",
             "ledger": "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv",
@@ -20346,7 +20398,7 @@
             ],
             "manager_id356_status": "PASS",
             "manager_id348_status": "PASS",
-            "dashboard_sync_run_id": 47206673298,
+            "dashboard_sync_run_id": 47206906544,
             "dashboard_sync_status": "success",
             "d023_handoff_csv": "docs/evidence/mission/2026-12-03/d023-run-47190686827-lead-handoff.csv",
             "d023_failed_case_count": 18,
@@ -20388,7 +20440,7 @@
               ],
               "verification": "Focused PASS outcomes are revision-scoped to Manager/W3/W1 tested trees; integrated candidate 8f6b28b is NOT_RUN"
             },
-            "d023_lead_checkpoint": "031ee09fb9c978fbbe53047960b70131d3b3ac78",
+            "d023_lead_checkpoint": "584965b1527f80a2bc3de995e5d43877dc74ec67",
             "d023_lead_local_pass_ids": [
               "1322",
               "1118",
@@ -20402,20 +20454,72 @@
               "1323",
               "1368",
               "1206",
-              "1245"
-            ],
-            "d023_lead_open_count": 5,
-            "d023_lead_next_open_ids": [
+              "1245",
               "1100",
-              "1267",
+              "1267"
+            ],
+            "d023_lead_open_count": 3,
+            "d023_lead_next_open_ids": [
               "1341",
               "1342",
               "1120"
             ],
-            "dashboard_sync_report_commit": "efb451d6194d0b4f8063a179225d9ed8e6f673bf",
-            "latest_report_commit": "efb451d6194d0b4f8063a179225d9ed8e6f673bf",
+            "dashboard_sync_report_commit": "cfe25bbb590011c64b72ad6534bd752dcd30e3cc",
+            "latest_report_commit": "cfe25bbb590011c64b72ad6534bd752dcd30e3cc",
             "latest_report_dashboard_sync_status": "success",
-            "d023_review_caveat": "Owner-provided IDs1323/1368 UI denial evidence includes a Home-tap progress probe rather than direct observation of original navigation authorization completion; report API denial is independent. Lead review required before integration."
+            "d023_review_caveat": "Owner-provided IDs1323/1368 UI denial evidence includes a Home-tap progress probe rather than direct observation of original navigation authorization completion; report API denial is independent. Lead review required before integration.",
+            "worker_delivery_heads": [
+              {
+                "worker": "W1",
+                "branch": "worker/d020-w1-id973",
+                "commit": "feff7f5ceb716b68b8cf75b32c544a256503db08",
+                "tree": "352213252945a0fa5a28689b7720bd5d8dd80cdb",
+                "ids": [
+                  "164",
+                  "349"
+                ]
+              },
+              {
+                "worker": "W2",
+                "branch": "worker/d020-w2-id621-test-repair",
+                "commit": "24fbf2f696aba49e67c54b95e73bf831f4cc9fe9",
+                "tree": "1ba35a1e4c3fbaa7f138f9b4034b1ec7992aa2c2",
+                "ids": [
+                  "628",
+                  "865",
+                  "962",
+                  "993",
+                  "1030",
+                  "1037"
+                ]
+              },
+              {
+                "worker": "W3",
+                "branch": "worker/d018-lm02-security-v2",
+                "commit": "c819c380d0a1d746b8f686a659be7389eb6008ec",
+                "tree": "8f67d6de73f982cda75526b408253972364ff5a3",
+                "ids": [
+                  "552",
+                  "621",
+                  "519",
+                  "973",
+                  "975"
+                ]
+              }
+            ],
+            "latest_review": {
+              "commit": "24fbf2f696aba49e67c54b95e73bf831f4cc9fe9",
+              "tree": "1ba35a1e4c3fbaa7f138f9b4034b1ec7992aa2c2",
+              "reviewer": "/root/d020_w3_id962",
+              "status": "PASS_NO_ASSERTION_WEAKENING",
+              "reviewed_at": "2026-12-03T23:35:36+02:00",
+              "scope": [
+                "ID628 runtime fixture",
+                "ID865 Host migration expectation",
+                "ID962 auth fixture",
+                "IDs993/1030/1037 operation boundary fixtures"
+              ]
+            }
           },
           "developers": [
             {
@@ -20426,7 +20530,7 @@
               "task_id": "D023-REPAIR-AND-REVIEW-ID164-ID349",
               "task_ar": "سلّم ID164/349 PASS reviewed؛ راجع ID214 بلا ملاحظات",
               "started_at": "2026-12-03T23:00:55+02:00",
-              "heartbeat_at": "2026-12-03T23:27:25+02:00",
+              "heartbeat_at": "2026-12-03T23:35:36+02:00",
               "files": [
                 "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart",
                 "packages/ventio_native_client/test/application_manager/extension_store_test.dart"
@@ -20440,7 +20544,7 @@
               "task_id": "D023-REPAIRS-AND-REVIEWS",
               "task_ar": "سلّم Linux repairs؛ راجع IDs552/621/519/973/975 ونتائجها بلا تعديل أو تشغيل إضافي",
               "started_at": "2026-12-03T23:00:55+02:00",
-              "heartbeat_at": "2026-12-03T23:27:25+02:00",
+              "heartbeat_at": "2026-12-03T23:35:36+02:00",
               "files": [
                 "packages/ventio_native_client/test/application_manager/stage054_conditional_visibility_test.dart",
                 "packages/ventio_native_client/test/application_manager/stage034_shared_operations_test.dart",
@@ -20455,7 +20559,7 @@
               "task_id": "D023-REPAIRS-AND-REVIEWS",
               "task_ar": "سلّم إصلاحات Linux وراجع ID349؛ لا ملاحظات أو تعديلات/اختبارات إضافية",
               "started_at": "2026-12-03T23:00:55+02:00",
-              "heartbeat_at": "2026-12-03T23:27:25+02:00",
+              "heartbeat_at": "2026-12-03T23:35:36+02:00",
               "files": [
                 "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart",
                 "packages/ventio_native_client/test/identity/local_password_protection_test.dart",
@@ -20465,10 +20569,10 @@
           ],
           "owner_attention": {
             "status": "REQUIRED",
-            "message_ar": "D-023 حصرية للـ Lead/Owner؛ آخر تقرير 13/18 PASS محلياً و5 مفتوحة (1100،1267،1341،1342،1120). تحفظ مراجعة UI للحالتين 1323/1368 باقٍ، والـ12 PASS الأصلية محمية."
+            "message_ar": "D-023 حصرية للـ Lead/Owner؛ آخر تقرير 15/18 PASS محلياً و3 مفتوحة (1341،1342،1120). تحفظ مراجعة UI للحالتين 1323/1368 باقٍ، و12 PASS الأصلية محمية."
           },
-          "current_summary_ar": "D-023: 13/18 PASS محلياً لدى Lead/Owner و5 مفتوحة؛ 12 hosted PASS محمية. Linux repair commits IDs164/349/214 موثقة ومراجعة، ومجموعة إصلاحات W2/W3 تحققها مراجعات مصدرية بلا تخفيف assertions. العمال الثلاثة أنهوا العمل الحالي، ولا يوجد اختبار مكرر أو integration.",
-          "next_step_ar": "Lead يستلم commits worker والتقارير للمراجعة والدمج. D-023 يظل حصرياً له ولـOwner، مع مراجعة caveat 1323/1368. لا full regression أو GitHub Actions dispatch أو main merge.",
+          "current_summary_ar": "D-023: 15/18 PASS محلياً لدى Lead/Owner و3 مفتوحة؛ 12 hosted PASS محمية، وتحفظ 1323/1368 مستمر. حزم Linux الثلاث مسلّمة ومراجعة بcommits محددة؛ تنتظر دمج Lead فقط.",
+          "next_step_ar": "Lead يتولى دمج الإصلاحات والقبول المركزي، ويواصل الحالات الثلاث D-023 المفتوحة. لا تشغيل/تعديل D-023 من العمال، لا full regression أو dispatch أو main merge.",
           "linux_worker_repairs": [
             {
               "id": "552",
@@ -22302,13 +22406,13 @@
       },
       "projection": "validated normalized view; immutable raw source linked"
     },
-    "runtime_as_of": "2026-12-03T23:27:25+02:00",
+    "runtime_as_of": "2026-12-03T23:36:08+02:00",
     "runtime_source": "telemetry",
     "runtime_current": true,
     "interruptions": {
       "version": 1,
       "wave_id": "VADS-WAVE-01",
-      "as_of": "2026-12-03T23:27:25+02:00",
+      "as_of": "2026-12-03T23:36:08+02:00",
       "coverage": "PARTIAL",
       "count": 14,
       "open_count": 2,
@@ -22677,9 +22781,9 @@
   },
   "dashboard_sync": {
     "version": 6,
-    "source_report": "cfe25bbb590011c64b72ad6534bd752dcd30e3cc",
-    "source_at": "2026-12-03T23:27:25+02:00",
-    "telemetry_at": "2026-12-03T23:27:25+02:00",
+    "source_report": "8df94b60a33c229da4dbb6c9eb29d3acc5eca167",
+    "source_at": "2026-12-03T23:36:08+02:00",
+    "telemetry_at": "2026-12-03T23:36:08+02:00",
     "worker_report_at": "2026-12-03T21:53:53+02:00",
     "warnings": [
       "task: malformed record excluded",
@@ -22689,9 +22793,9 @@
     "mode": "automatic",
     "historical_advanced_fields": true,
     "source_hashes": {
-      "telemetry.json": "e5e57d5ba69086e0b1ebe5b9bd6306242e49c1e626a0b3bdb37b7ff8ee5b9812",
-      "TASK_QUEUE.md": "f011144906629746282b22b75f9bcb2762dfaaf032b2b7ad8f80c675f734d3a0",
-      "WORKER_REPORT.md": "f6e1ed347280e50d2cb85b949e1f5b28ae51402944931dceac9c59dd1fb47d01"
+      "telemetry.json": "ec87edbdadd4527837b84fb3b0b92848e1117aafc2b47ca4fec773e4f6c6573d",
+      "TASK_QUEUE.md": "20082d13b576a76b8eb04fe0aa26bc22c4cda001647e6e16ac4c088a4f506f34",
+      "WORKER_REPORT.md": "99e37b68b0872c7f980eee74861c7c7f5fd4eef8217df1baf9d875ce2996f61f"
     }
   }
 }
