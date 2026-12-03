@@ -51,7 +51,7 @@ Map<String, dynamic> _docType() => {
       'labelKey': '$_namespace.details',
     },
   ],
-  'ui': {
+  'ui': <String, dynamic>{
     'listColumns': ['status'],
     'formFields': ['status', 'active', 'details'],
     'detailFields': ['status', 'active', 'details'],
