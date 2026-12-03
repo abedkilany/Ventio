@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T22:58:47+02:00",
+  "updated_at": "2026-12-03T22:59:56+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9798,12 +9798,12 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T22:58:47+02:00",
+    "as_of": "2026-12-03T22:59:56+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "سُلّمت حزمة D-023 ذات 18 حالة حصرياً للـ Lead/Owner مع الحفاظ على 12 PASS؛ جرى استئناف ثلاثة مسارات Linux مستقلة للحالات 164/349 و628 و552. لا تشغيل واسع أو dispatch.",
       "task_id": "D021-MANAGER-REVIEWED-REPAIR-CANDIDATE",
-      "heartbeat_at": "2026-12-03T22:57:12+02:00",
+      "heartbeat_at": "2026-12-03T22:59:56+02:00",
       "report_branch": "worker/vads-wave-01-d017-coordinator-report",
       "ready_json": "docs/evidence/mission/2026-12-03/d020-hosted-ready.json",
       "ledger": "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv",
@@ -9842,8 +9842,8 @@
       ],
       "manager_id356_status": "PASS",
       "manager_id348_status": "PASS",
-      "dashboard_sync_run_id": 47198036653,
-      "dashboard_sync_status": "success",
+      "dashboard_sync_run_id": 47201855755,
+      "dashboard_sync_status": "in_progress",
       "d023_handoff_csv": "docs/evidence/mission/2026-12-03/d023-run-47190686827-lead-handoff.csv",
       "d023_failed_case_count": 18,
       "d023_run_id": 47190686827,
@@ -9884,15 +9884,16 @@
         ],
         "verification": "Focused PASS outcomes are revision-scoped to Manager/W3/W1 tested trees; integrated candidate 8f6b28b is NOT_RUN"
       },
-      "d023_lead_checkpoint": "4b97ac2",
+      "d023_lead_checkpoint": "100704aad1c601cb9f047d5add18dfd018e4bd3f",
       "d023_lead_local_pass_ids": [
         "1322",
         "1118",
         "1107",
         "1335",
-        "1367"
+        "1367",
+        "1291"
       ],
-      "d023_lead_open_count": 13,
+      "d023_lead_open_count": 12,
       "d023_lead_next_open_ids": [
         "1282",
         "1284",
@@ -9902,7 +9903,6 @@
         "1206",
         "1245",
         "1267",
-        "1291",
         "1310",
         "1341",
         "1342",
@@ -9918,7 +9918,7 @@
         "task_id": "D023-DIAGNOSE-ID164-ID349",
         "task_ar": "يشخّص timeout بعلامات مراحل محدودة؛ تشغيل selectors مرة واحدة بعد هذا التعديل فقط",
         "started_at": "2026-12-03T22:58:47+02:00",
-        "heartbeat_at": "2026-12-03T22:58:47+02:00",
+        "heartbeat_at": "2026-12-03T22:59:56+02:00",
         "files": [
           "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart"
         ]
@@ -9931,7 +9931,7 @@
         "task_id": "D023-REPAIR-ID1185",
         "task_ar": "يصلح الحالة 1185 في ملف البحث؛ ID628 مسجل fail بعد إصلاحه الأولي وبلا إعادة اختبار",
         "started_at": "2026-12-03T22:58:47+02:00",
-        "heartbeat_at": "2026-12-03T22:58:47+02:00",
+        "heartbeat_at": "2026-12-03T22:59:56+02:00",
         "files": [
           "packages/ventio_native_client/test/records/stage052_search_filters_test.dart"
         ]
@@ -9944,7 +9944,7 @@
         "task_id": "D023-REPAIR-ID519-ID535",
         "task_ar": "ID1121 اجتاز مسبقاً دون إعادة اختبار؛ يعمل الآن على 519/535 في ملف metadata مستقل",
         "started_at": "2026-12-03T22:58:47+02:00",
-        "heartbeat_at": "2026-12-03T22:58:47+02:00",
+        "heartbeat_at": "2026-12-03T22:59:56+02:00",
         "files": [
           "packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart"
         ]
@@ -9954,8 +9954,8 @@
       "status": "REQUIRED",
       "message_ar": "D-023 handoff منشور؛ أبلغ Lead عن 5/18 PASS محلياً على Windows و13 حالة مفتوحة. يحمي 12 PASS الأصلية. ID189 ينتظر قرار Lead منفصلاً."
     },
-    "current_summary_ar": "D-023: 5/18 نتائج Windows محلية PASS و13 مفتوحة لدى Lead/Owner؛ 12 PASS الأصلية محمية. Linux PASS مثبتة لـ552 و621 و1121. W1 يحدد موضع timeout في 164/349، W2 يعمل 1185، وW3 يعمل 519/535 على ملفات مستقلة.",
-    "next_step_ar": "تُسجل نتائج Linux مع commit/tree والـlogs. لا يعاد selector بلا تغيير ملموس، ولا تعديلات أو اختبارات D-023، لا full regression ولا dispatch ولا main merge.",
+    "current_summary_ar": "D-023: تقرير Lead/Owner الأخير يسجل 6/18 PASS على Windows و12 مفتوحة؛ 12 PASS الأصلية محمية. Linux PASS مسجلة لـ552/621/1121. ثلاثة مطورين نشطون على تشخيص 164/349، وإصلاح 1185، و519/535 في ملفات منفصلة.",
+    "next_step_ar": "تستمر مسارات Linux المركزة مع توثيق الدليل. مزامنة لوحة التقرير التلقائية 47201855755 قيد التنفيذ. لا اختبار D-023، لا full regression أو dispatch أو main merge.",
     "linux_worker_repairs": [
       {
         "id": "552",

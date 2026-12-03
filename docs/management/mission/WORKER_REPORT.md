@@ -2783,3 +2783,8 @@ W3 confirmed ID1121 was repaired and passed earlier; it was not edited or rerun 
 W1 reports neither ID164 nor ID349's timeout log contains a test-side stack location; Flutter's lazy-list `ensureVisible` requires a built element, and the replacement scroll loop is bounded. No exact stalled await is known. W1 is adding narrow phase markers around shared setup/pump boundaries, preserving assertions, then may run each exact selector once on that changed test candidate. No other tests.
 
 Active disjoint Linux ownership: W1 IDs164/349 diagnostic in Stage055 builder test; W2 ID1185 in Stage052 search test (ID628 is recorded failed once after its one-line fixture edit and is not rerun); W3 IDs519/535 in Stage048 metadata test. No D-023 file or identity overlap. No production modifications, broad regression, manual GitHub Actions dispatch, or main merge; Lead owns integration.
+
+
+### Lead D-023 Windows tally and dashboard sync — 2026-12-03T22:59:56+02:00
+
+The Lead's latest report checkpoint (`100704aad1c601cb9f047d5add18dfd018e4bd3f`) adds Owner-provided local Windows PASS for ID1291. D-023 now has 6/18 revision-scoped local PASS (1322, 1118, 1107, 1335, 1367, 1291) and 12 open; the original 12 hosted PASS remain protected. Linux worker results remain ID552 PASS, ID621 PASS, ID1121 retained PASS. Three disjoint non-D023 lanes remain active: W1 ID164/349 diagnostics, W2 ID1185, W3 ID519/535. Report push `e090382a2ef59f7b0c0785c166956d0cc99f08fe` triggered automatic Dashboard data sync run `47201855755`, currently in progress; no manual dispatch.

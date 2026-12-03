@@ -1953,3 +1953,8 @@ ID552 and ID621 each passed one exact focused selector on Flutter 3.44.1/Dart 3.
 ### Retained ID1121 PASS and current disjoint work — 2026-12-03T22:58:47+02:00
 
 W3's ID1121 PASS predates the current assignments and was reused without rerun; its evidence is revision-scoped and recorded in WORKER_REPORT.md. The three current lanes are W1 IDs164/349 (phase diagnosis), W2 ID1185, and W3 IDs519/535, each in a separate file outside D-023. ID552 and ID621 also passed once on the current worker branch; none has been integrated by Manager.
+
+
+### Latest Lead tally and automatic dashboard state — 2026-12-03T22:59:56+02:00
+
+Lead reports six revision-scoped Windows PASS results and twelve open D-023 cases (including 1100/1245); worker ownership remains disjoint. The automatic dashboard data-sync for report commit `e090382a2ef59f7b0c0785c166956d0cc99f08fe` is run 47201855755, currently in progress. No product verification was dispatched.
