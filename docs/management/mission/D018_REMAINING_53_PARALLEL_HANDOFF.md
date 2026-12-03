@@ -23,3 +23,12 @@ Owner authorization: complete all remaining repairs using the Manager and THREE 
 ## Reporting states
 
 Initial state: DIRECTIVE_ISSUED / ACK_PENDING / WORKERS_NOT_LAUNCHED. Manager and three workers are not claimed active until actual evidence arrives. Upon ACK report the actual IDs and independent assignments. Full gate HOLD remains. The Lead does not authorize alteration of the frozen prior evidence.
+
+
+## Lead directive LM02-RESUME-INVENTORY — 2026-12-03 20:05 Beirut
+
+Owner supplied the original ZIP again. Lead directly inspected its bytes: archive SHA-256 541e03b8b24574f0fbe3439256673a10ae7932a66776222640911a0638862e76; native-tests.log SHA-256 86a3826f13b483f4507ac6800ac093625685b0d679910c48205fd09285aaa669. Both match the previously recorded original run, not the cancelled 21-failure run.
+
+The exact original 161-case inventory (54 files, unique JSON test IDs, file-relative paths, full selector names) is now available at `docs/evidence/mission/2026-12-03/d018-original-161-failures.json`, commit 6cfa11faef7fa8685e1f531c7b8fa8c75a00b094. This is a derived identity manifest, not the raw archive or raw exceptions; the original archive has not been copied into GitHub. Use this inventory immediately to reconcile the prior 108 provisional repairs by identity and evidence. Produce the remaining manifest and map the three worker lanes to those cases, avoiding the unrelated earlier 21-failure run. If a particular original exception/stack trace is needed, report its exact test ID and request that excerpt from Lead; do not stop all work or rerun the suite. Do not invent a repaired-case mapping or force counts to 108/53 if evidence conflicts: report exact discrepancies. Prior successful cases are not to be repeated without documented impact.
+
+Resume actual three-worker parallel focused repair now. Existing worker proposals must be matched to original identities and reviewed before use; the previous unrelated-case triage is not new repair credit. Update WRMP and the dashboard's actual runtime.manager/developers fields together, with real status/IDs/timestamps, and report remaining-case allocation. All full-gate and main/release holds remain.
