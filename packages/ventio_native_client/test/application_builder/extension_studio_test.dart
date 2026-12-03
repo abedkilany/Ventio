@@ -6068,6 +6068,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('No records are available.'), findsOneWidget);
 
