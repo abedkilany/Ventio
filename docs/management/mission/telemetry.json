@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T22:59:56+02:00",
+  "updated_at": "2026-12-03T23:00:55+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9798,12 +9798,12 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T22:59:56+02:00",
+    "as_of": "2026-12-03T23:00:55+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "سُلّمت حزمة D-023 ذات 18 حالة حصرياً للـ Lead/Owner مع الحفاظ على 12 PASS؛ جرى استئناف ثلاثة مسارات Linux مستقلة للحالات 164/349 و628 و552. لا تشغيل واسع أو dispatch.",
       "task_id": "D021-MANAGER-REVIEWED-REPAIR-CANDIDATE",
-      "heartbeat_at": "2026-12-03T22:59:56+02:00",
+      "heartbeat_at": "2026-12-03T23:00:55+02:00",
       "report_branch": "worker/vads-wave-01-d017-coordinator-report",
       "ready_json": "docs/evidence/mission/2026-12-03/d020-hosted-ready.json",
       "ledger": "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv",
@@ -9842,8 +9842,8 @@
       ],
       "manager_id356_status": "PASS",
       "manager_id348_status": "PASS",
-      "dashboard_sync_run_id": 47201855755,
-      "dashboard_sync_status": "in_progress",
+      "dashboard_sync_run_id": 47202010147,
+      "dashboard_sync_status": "success",
       "d023_handoff_csv": "docs/evidence/mission/2026-12-03/d023-run-47190686827-lead-handoff.csv",
       "d023_failed_case_count": 18,
       "d023_run_id": 47190686827,
@@ -9907,7 +9907,8 @@
         "1341",
         "1342",
         "1120"
-      ]
+      ],
+      "dashboard_sync_report_commit": "7d25e51431c56f4f06492d63f120cd4a88378cbe"
     },
     "developers": [
       {
@@ -9916,9 +9917,9 @@
         "status": "ACTIVE",
         "stage": "055",
         "task_id": "D023-DIAGNOSE-ID164-ID349",
-        "task_ar": "يشخّص timeout بعلامات مراحل محدودة؛ تشغيل selectors مرة واحدة بعد هذا التعديل فقط",
-        "started_at": "2026-12-03T22:58:47+02:00",
-        "heartbeat_at": "2026-12-03T22:59:56+02:00",
+        "task_ar": "علامات مراحل مركزة قيد الإضافة لتحديد timeout دون تغيير التأكيدات",
+        "started_at": "2026-12-03T23:00:55+02:00",
+        "heartbeat_at": "2026-12-03T23:00:55+02:00",
         "files": [
           "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart"
         ]
@@ -9927,13 +9928,13 @@
         "slot": 2,
         "id": "/root/d020_w2_lead_handoff",
         "status": "ACTIVE",
-        "stage": "052",
-        "task_id": "D023-REPAIR-ID1185",
-        "task_ar": "يصلح الحالة 1185 في ملف البحث؛ ID628 مسجل fail بعد إصلاحه الأولي وبلا إعادة اختبار",
-        "started_at": "2026-12-03T22:58:47+02:00",
-        "heartbeat_at": "2026-12-03T22:59:56+02:00",
+        "stage": "001",
+        "task_id": "D023-REPAIR-ID962",
+        "task_ar": "ID1185 PASS؛ يستأنف إصلاح test-only مستقل ID962",
+        "started_at": "2026-12-03T23:00:55+02:00",
+        "heartbeat_at": "2026-12-03T23:00:55+02:00",
         "files": [
-          "packages/ventio_native_client/test/records/stage052_search_filters_test.dart"
+          "packages/ventio_native_client/test/identity/local_authentication_session_test.dart"
         ]
       },
       {
@@ -9942,9 +9943,9 @@
         "status": "ACTIVE",
         "stage": "048",
         "task_id": "D023-REPAIR-ID519-ID535",
-        "task_ar": "ID1121 اجتاز مسبقاً دون إعادة اختبار؛ يعمل الآن على 519/535 في ملف metadata مستقل",
-        "started_at": "2026-12-03T22:58:47+02:00",
-        "heartbeat_at": "2026-12-03T22:59:56+02:00",
+        "task_ar": "يواصل IDs519/535 في ملف metadata منفصل؛ ID1121 PASS محفوظ",
+        "started_at": "2026-12-03T23:00:55+02:00",
+        "heartbeat_at": "2026-12-03T23:00:55+02:00",
         "files": [
           "packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart"
         ]
@@ -9954,8 +9955,8 @@
       "status": "REQUIRED",
       "message_ar": "D-023 handoff منشور؛ أبلغ Lead عن 5/18 PASS محلياً على Windows و13 حالة مفتوحة. يحمي 12 PASS الأصلية. ID189 ينتظر قرار Lead منفصلاً."
     },
-    "current_summary_ar": "D-023: تقرير Lead/Owner الأخير يسجل 6/18 PASS على Windows و12 مفتوحة؛ 12 PASS الأصلية محمية. Linux PASS مسجلة لـ552/621/1121. ثلاثة مطورين نشطون على تشخيص 164/349، وإصلاح 1185، و519/535 في ملفات منفصلة.",
-    "next_step_ar": "تستمر مسارات Linux المركزة مع توثيق الدليل. مزامنة لوحة التقرير التلقائية 47201855755 قيد التنفيذ. لا اختبار D-023، لا full regression أو dispatch أو main merge.",
+    "current_summary_ar": "D-023: 6/18 Windows-local PASS و12 مفتوحة لدى Lead/Owner؛ 12 hosted PASS محفوظة. Linux focused PASS: IDs552/621/1121/1185. ثلاثة مسارات مستقلة: W1 يشخّص 164/349، W2 يعمل 962، W3 يعمل 519/535.",
+    "next_step_ar": "استكمال الإصلاحات المركزة وتوثيق SHA والأدلة؛ مزامنة التقرير 47202010147 نجحت. لا D-023 اختبارات/تعديلات، لا full regression أو dispatch أو main merge.",
     "linux_worker_repairs": [
       {
         "id": "552",
@@ -10055,6 +10056,26 @@
         "log_sha256": "75f54fc2d2d37ab020b2a6daaad62b0582702f7db9d724bef48de79457bfde82",
         "baseline_log_sha256": "df102a7828f2f6699fb6607986b7c2fecf172b4fc9f0985b9f937a148f8e50cc",
         "revision_note": "Current worker tree descends from tested tree; selected ID1121 source unchanged by the later separate ID1085 test change",
+        "integration": "NOT_INTEGRATED_LEAD_OWNS_INTEGRATION"
+      },
+      {
+        "id": "1185",
+        "status": "PASS",
+        "worker": "/root/d020_w2_lead_handoff",
+        "base_commit": "bd0c2aff15f83ae0ba40b44e856d300c0fd1a81e",
+        "base_tree": "70a0cf2b09251dd4f5d0799156bef58c13fb1395",
+        "test_file": "packages/ventio_native_client/test/records/stage052_search_filters_test.dart",
+        "selector": "S052-BOUNDS-01 bounds full query text, tree shape, and scoped scan",
+        "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+        "start_utc": "2026-12-03T20:59:07Z",
+        "end_utc": "2026-12-03T21:00:00Z",
+        "duration_seconds": 51.177,
+        "exit_code": 0,
+        "counts": "1 matched / 1 passed / 0 failed / 0 skipped",
+        "baseline_log_sha256": "486cfa0119e077b093be02a830873b285d363c4d76978999c040c94ecfcc17b8",
+        "log_sha256": "e1053774f95f5199ea00fa6891fe140b498d20e87ab4f364e6e9783d0744c59e",
+        "diff_sha256": "a1733d5ac3bd741aed4828ae9d9ad4fadf0c414ea98d1bb8579f5ea320693cd8",
+        "repair": "Test-only per-selector timeout 120 seconds; 10,000-row cap and all assertions unchanged",
         "integration": "NOT_INTEGRATED_LEAD_OWNS_INTEGRATION"
       }
     ]

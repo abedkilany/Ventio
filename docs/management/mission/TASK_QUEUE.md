@@ -1958,3 +1958,8 @@ W3's ID1121 PASS predates the current assignments and was reused without rerun; 
 ### Latest Lead tally and automatic dashboard state — 2026-12-03T22:59:56+02:00
 
 Lead reports six revision-scoped Windows PASS results and twelve open D-023 cases (including 1100/1245); worker ownership remains disjoint. The automatic dashboard data-sync for report commit `e090382a2ef59f7b0c0785c166956d0cc99f08fe` is run 47201855755, currently in progress. No product verification was dispatched.
+
+
+### ID1185 PASS, ID962 assigned, dashboard synchronized — 2026-12-03T23:00:55+02:00
+
+ID1185 passed once after a test-only 120s timeout correction; the 10,000-row bound and assertions remain unchanged. Full command and evidence hashes are in WORKER_REPORT.md. W2 now owns ID962 in a separate auth-session test file. Automatic dashboard sync run 47202010147 for report commit `7d25e51431c56f4f06492d63f120cd4a88378cbe` completed successfully. Three active Linux lanes remain disjoint from D-023.
