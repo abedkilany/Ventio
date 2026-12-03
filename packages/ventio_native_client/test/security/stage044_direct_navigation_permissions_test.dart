@@ -85,11 +85,13 @@ class _StoreShellHarness extends StatelessWidget {
     required this.store,
     required this.navigatorKey,
     this.includeStudio = true,
+    this.onStudioAuthorizationRejected,
   });
 
   final LocalExtensionStore store;
   final GlobalKey<NavigatorState> navigatorKey;
   final bool includeStudio;
+  final void Function(Object error)? onStudioAuthorizationRejected;
 
   @override
   Widget build(BuildContext context) {
@@ -103,7 +105,14 @@ class _StoreShellHarness extends StatelessWidget {
         authorizationRevision: authorizationRevision,
         authorizeSection: (sectionId) async {
           if (sectionId == 'studio' || sectionId == 'applications') {
-            await store.requireLocalPermission('platform.extensions.read');
+            try {
+              await store.requireLocalPermission('platform.extensions.read');
+            } catch (error) {
+              if (sectionId == 'studio') {
+                onStudioAuthorizationRejected?.call(error);
+              }
+              rethrow;
+            }
           }
         },
         connectionLabel: 'Local workspace',
@@ -239,20 +248,74 @@ void main() {
   testWidgets(
     'S044-NAV01 and S044-DEEP01 denied member cannot bypass section or page gates',
     (tester) async {
-      await authenticateMember();
-      await tester.pumpWidget(app());
+      await tester.runAsync(authenticateMember);
+      Object? sectionDenial;
+
+      Future<void> waitFor(bool Function() ready) async {
+        for (var attempt = 0; attempt < 300; attempt++) {
+          if (ready()) return;
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(ready(), isTrue, reason: 'Authorization did not complete');
+      }
+
+      await tester.pumpWidget(
+        _StoreShellHarness(
+          store: store,
+          navigatorKey: navigatorKey,
+          onStudioAuthorizationRejected: (error) {
+            sectionDenial = error;
+          },
+        ),
+      );
       expect(find.text('Safe workspace home'), findsOneWidget);
 
       // A direct section request bypasses menu visibility but still reaches the
       // real store-owned platform.extensions.read check before selection.
       await tester.tap(find.text('Open protected section directly'));
+      await tester.pump();
+      await waitFor(() => sectionDenial != null);
+      expect(
+        sectionDenial,
+        isA<ExtensionStoreException>().having(
+          (error) => error.code,
+          'code',
+          'LOCAL_PERMISSION_DENIED',
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Safe workspace home'), findsOneWidget);
       expect(find.text('Protected studio section'), findsNothing);
 
       // A direct MaterialPageRoute bypasses the section callback as well. The
       // concrete page must recheck through LocalApplicationService on entry.
-      await pushProtectedPage(tester);
+      navigatorKey.currentState!.push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => ExtensionDetailsPage(
+            store: store,
+            moduleId: _moduleId,
+            scope: _scope,
+          ),
+        ),
+      );
+
+      expect(navigatorKey.currentState!.canPop(), isTrue);
+      await tester.pump();
+
+      await waitFor(
+        () =>
+            !navigatorKey.currentState!.canPop() &&
+            find
+                .byType(ExtensionDetailsPage, skipOffstage: false)
+                .evaluate()
+                .isEmpty,
+      );
+
+      await tester.pumpAndSettle();
+      expect(find.text('Safe workspace home'), findsOneWidget);
       expect(find.text('S044 Protected Application'), findsNothing);
       expect(find.text('S044-PROTECTED-DESCRIPTION'), findsNothing);
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsNothing);
