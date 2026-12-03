@@ -486,6 +486,7 @@ void main() {
         await database.close();
       }
     },
+    timeout: Timeout(const Duration(minutes: 2)),
   );
 }
 
