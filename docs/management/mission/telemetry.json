@@ -9708,8 +9708,8 @@
       "status": "NONE",
       "message_ar": "تم إيقاف التشغيل بطلب Lead؛ مراجعة الأدلة والإصلاح الموضعي قبل أي تحقق شامل جديد."
     },
-    "current_summary_ar": "توقف التحقق الشامل بعد ظهور إخفاقات؛ Core 130 ناجح، وNative 608 ناجح و161 فاشل في السجل الجزئي. الإصلاحات الستة نجحت مجدداً.",
-    "next_step_ar": "حفظ سجل التشغيل الكامل وتجميع الأسباب المشتركة؛ لا إعادة تشغيل شاملة حالياً."
+    "current_summary_ar": "تمت مطابقة سجل التشغيل الكامل المتاح: Core 130 ناجح، Native 608 ناجح و161 فاشل و2 متجاوز و3 غير مكتملة؛ التحقق الشامل متوقف.",
+    "next_step_ar": "إصلاح مشترك محدود لبيئة HTTP المحلية في خمسة ملفات (35 إخفاقاً) ثم التحقق المركز؛ بقية مجموعات الإخفاق تحتاج تشخيصاً."
   },
   "stage_times": {
     "037": {
@@ -10232,7 +10232,21 @@
         "native_analyzer": "PASS",
         "core_format": "PASS",
         "complete": false,
-        "windows_integration": "UNOBSERVED"
+        "windows_integration": "PENDING",
+        "archive_sha256": "541e03b8b24574f0fbe3439256673a10ae7932a66776222640911a0638862e76",
+        "native_log_sha256": "86a3826f13b483f4507ac6800ac093625685b0d679910c48205fd09285aaa669",
+        "summary_sha256": "e0350d6e44b34bbb671f23613409fbe7716a518ff4e34b0271f6c55b202d705e",
+        "run_id": "20261203T065659989Z",
+        "run_started": "2026-12-03T08:57:00.0039450+02:00",
+        "run_finished": "2026-12-03T09:23:09.4313263+02:00",
+        "native_skipped_unadjudicated": 2,
+        "native_started_unfinished": 3,
+        "native_error_events": 182,
+        "native_error_event_identities": 164,
+        "archive_reconciled": true,
+        "summary_native_plan": "RUNNING",
+        "summary_status": "FAILED",
+        "summary_exit": 1
       }
     }
   },
