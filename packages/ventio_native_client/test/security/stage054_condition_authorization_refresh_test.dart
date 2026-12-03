@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -149,6 +150,41 @@ Map<String, dynamic> _docTypeWithCalculatedCondition(String op) {
     },
   ];
   return json;
+}
+
+class _S054RefreshGate extends LocalApplicationService {
+  _S054RefreshGate(LocalExtensionStore store) : super(store);
+
+  Completer<void>? _pending;
+  bool entered = false;
+
+  void hold() {
+    expect(_pending, isNull);
+    entered = false;
+    _pending = Completer<void>();
+  }
+
+  void release() {
+    final pending = _pending;
+    _pending = null;
+    pending?.complete();
+  }
+
+  @override
+  Future<Set<String>> listReadableLocalFields({
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    final pending = _pending;
+    if (pending != null) {
+      entered = true;
+      await pending.future;
+    }
+    return super.listReadableLocalFields(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+    );
+  }
 }
 
 void main() {
@@ -419,42 +455,87 @@ void main() {
 
   Future<void> releaseDatabaseReaders() => policyDatabase.execute('COMMIT');
 
+  Widget gatedForm(LocalExtensionRecord record, _S054RefreshGate gate) =>
+      MaterialApp(
+        home: DynamicRecordFormPage(
+          key: const ValueKey('s054-condition-form'),
+          store: memberStore,
+          applicationService: gate,
+          moduleId: _module,
+          definition: definition,
+          scope: _scope,
+          record: record,
+        ),
+      );
+
+  Future<void> waitForRefresh(WidgetTester tester, Finder finder) async {
+    for (var attempt = 0; attempt < 200; attempt++) {
+      if (finder.evaluate().length == 1) return;
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(finder, findsOneWidget);
+  }
+
+  void pauseApplication(WidgetTester tester) {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+  }
+
+  void resumeApplication(WidgetTester tester) {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  }
+
   testWidgets(
     'S054 resume hides revoked conditions and restores only after reauthorization',
     (tester) async {
-      final record = await memberRecord();
-      await tester.pumpWidget(form(record));
-      await tester.pumpAndSettle();
+      final gate = _S054RefreshGate(memberStore);
+      final record = await tester.runAsync(memberRecord);
+
+      await tester.pumpWidget(gatedForm(record!, gate));
 
       final detailsField = find.widgetWithText(TextFormField, 'Details');
-      expect(detailsField, findsOneWidget);
+      await waitForRefresh(tester, detailsField);
+      await tester.pumpAndSettle();
+
       final staleController = tester
           .widget<TextFormField>(detailsField)
           .controller!;
       expect(staleController.text, _conditionValue);
 
-      await revokeConditionDependency();
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-      await tester.pump();
-      await holdDatabaseReaders();
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.runAsync(revokeConditionDependency);
+      pauseApplication(tester);
       await tester.pump();
 
-      // The resumed form has discarded its old authorization snapshot before
-      // the fresh S043 read can complete. The persisted business values remain
-      // untouched while projection is unavailable.
-      expect(find.text(_conditionValue), findsNothing);
-      expect(find.text('Status'), findsNothing);
-      expect(find.text('Details'), findsNothing);
-      expect(find.widgetWithText(TextFormField, 'Title'), findsOneWidget);
-      expect(staleController.text, _conditionValue);
-      expect(await persistedValues(), {
-        'title': 'Visible case',
-        'status': 'approved',
-        'details': _conditionValue,
-      });
+      gate.hold();
+      try {
+        resumeApplication(tester);
+        await tester.pump();
 
-      await releaseDatabaseReaders();
+        expect(gate.entered, isTrue);
+        expect(find.text(_conditionValue), findsNothing);
+        expect(find.text('Status'), findsNothing);
+        expect(find.text('Details'), findsNothing);
+        expect(find.widgetWithText(TextFormField, 'Title'), findsOneWidget);
+        expect(staleController.text, _conditionValue);
+        expect(await tester.runAsync(persistedValues), {
+          'title': 'Visible case',
+          'status': 'approved',
+          'details': _conditionValue,
+        });
+      } finally {
+        gate.release();
+      }
+
+      await waitForRefresh(
+        tester,
+        find.text('The record could not be saved. Try again.'),
+      );
       await tester.pumpAndSettle();
 
       expect(staleController.text, _conditionValue);
@@ -467,25 +548,22 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(DynamicRecordFormPage), findsOneWidget);
-      expect(await persistedValues(), {
+      expect(await tester.runAsync(persistedValues), {
         'title': 'Visible case',
         'status': 'approved',
         'details': _conditionValue,
       });
 
-      await grantConditionDependency();
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.runAsync(grantConditionDependency);
+      pauseApplication(tester);
       await tester.pump();
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      resumeApplication(tester);
+
+      await waitForRefresh(tester, detailsField);
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(TextFormField, 'Details'), findsOneWidget);
+      expect(detailsField, findsOneWidget);
       expect(
-        tester
-            .widget<TextFormField>(
-              find.widgetWithText(TextFormField, 'Details'),
-            )
-            .controller!
-            .text,
+        tester.widget<TextFormField>(detailsField).controller!.text,
         _conditionValue,
       );
     },
@@ -494,44 +572,67 @@ void main() {
   testWidgets(
     'S054 unchanged widget rebuild revalidates live condition dependencies',
     (tester) async {
-      final record = await memberRecord();
-      await tester.pumpWidget(form(record));
+      final gate = _S054RefreshGate(memberStore);
+      final record = (await tester.runAsync(memberRecord))!;
+
+      await tester.pumpWidget(gatedForm(record, gate));
+      final detailsField = find.widgetWithText(TextFormField, 'Details');
+      await waitForRefresh(tester, detailsField);
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(TextFormField, 'Details'), findsOneWidget);
 
-      await revokeConditionDependency();
-      await holdDatabaseReaders();
-      await tester.pumpWidget(form(record));
-      await tester.pump();
+      expect(detailsField, findsOneWidget);
 
+      final originalState = tester.state(find.byType(DynamicRecordFormPage));
+
+      await tester.runAsync(revokeConditionDependency);
+
+      gate.hold();
+      try {
+        await tester.pumpWidget(gatedForm(record, gate));
+        await tester.pump();
+
+        expect(
+          tester.state(find.byType(DynamicRecordFormPage)),
+          same(originalState),
+        );
+        expect(gate.entered, isTrue);
+        expect(find.text(_conditionValue), findsNothing);
+        expect(find.text('Status'), findsNothing);
+        expect(find.text('Details'), findsNothing);
+        expect(find.widgetWithText(TextFormField, 'Title'), findsOneWidget);
+
+        expect(await tester.runAsync(persistedValues), {
+          'title': 'Visible case',
+          'status': 'approved',
+          'details': _conditionValue,
+        });
+      } finally {
+        gate.release();
+      }
+
+      await waitForRefresh(
+        tester,
+        find.text('The record could not be saved. Try again.'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Details'), findsNothing);
       expect(find.text(_conditionValue), findsNothing);
-      expect(find.text('Status'), findsNothing);
-      expect(find.text('Details'), findsNothing);
-      expect(find.widgetWithText(TextFormField, 'Title'), findsOneWidget);
-      expect(await persistedValues(), {
-        'title': 'Visible case',
-        'status': 'approved',
-        'details': _conditionValue,
-      });
-      await releaseDatabaseReaders();
-      await tester.pumpAndSettle();
-      expect(find.text('Details'), findsNothing);
+      expect(find.byType(TextFormField), findsNothing);
       expect(
         find.text('The record could not be saved. Try again.'),
         findsOneWidget,
       );
 
-      await grantConditionDependency();
-      await tester.pumpWidget(form(record));
+      await tester.runAsync(grantConditionDependency);
+      await tester.pumpWidget(gatedForm(record, gate));
+
+      await waitForRefresh(tester, detailsField);
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(TextFormField, 'Details'), findsOneWidget);
+
+      expect(detailsField, findsOneWidget);
       expect(
-        tester
-            .widget<TextFormField>(
-              find.widgetWithText(TextFormField, 'Details'),
-            )
-            .controller!
-            .text,
+        tester.widget<TextFormField>(detailsField).controller!.text,
         _conditionValue,
       );
     },
