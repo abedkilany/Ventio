@@ -39,6 +39,8 @@ class LocalExtensionRecord {
     this.isDeleted = false,
     this.conflictRevision,
     this.conflictValues,
+    this.localFormPermissions,
+    this.localFormPermissionSession,
     Iterable<String>? readableFields,
     Iterable<String>? writableFields,
     Iterable<String>? creatableFields,
@@ -73,6 +75,11 @@ class LocalExtensionRecord {
   final Set<String>? readableFields;
   final Set<String>? writableFields;
   final Set<String>? creatableFields;
+
+  /// Transient UI rights from a trusted direct local record read. Never
+  /// persisted or used as write authority; Host masks remain independent.
+  final LocalRecordFieldPermissions? localFormPermissions;
+  final Object? localFormPermissionSession;
 
   String get syncState => authorityState;
 

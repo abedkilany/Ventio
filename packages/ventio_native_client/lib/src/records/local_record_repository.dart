@@ -95,6 +95,7 @@ class LocalRecordRepository
   }) async {
     _transactions.ensureOpen();
     await _identity.requireLocalPermission('platform.records.read');
+    final formSession = _identity.authenticatedLocalSession;
     scope.validate();
     return _transactions.withDatabaseExecutor((database) async {
       final definition = DocTypeDefinition.fromJson(
@@ -131,7 +132,12 @@ class LocalRecordRepository
         if (error.code == 'LOCAL_RECORD_PERMISSION_DENIED') return null;
         rethrow;
       }
-      return _projectRecord(database, record, definition);
+      return _projectRecord(
+        database,
+        record,
+        definition,
+        formSession: formSession,
+      );
     });
   }
 
@@ -3003,11 +3009,83 @@ class LocalRecordRepository
     return visit(tableField.childDocType!.fields, fieldPath);
   }
 
+  // Resolve form rights only on direct record reads, not on every list row.
+  Future<LocalRecordFieldPermissions> _resolveLocalFormPermissions(
+    DatabaseExecutor executor,
+    LocalExtensionRecord record,
+    DocTypeDefinition definition,
+  ) async {
+    final readable = <String>{};
+    for (final field in definition.fields) {
+      if (await _fieldReadable(
+        executor,
+        definition,
+        field.name,
+        field,
+        moduleId: record.moduleId,
+        docTypeName: record.docTypeName,
+        visiting: <String>{},
+      )) {
+        readable.add(field.name);
+      }
+    }
+
+    Future<Set<String>> writableFor(String operation) async {
+      if (!definition.operations.contains(operation)) return <String>{};
+      try {
+        await _identity.requireLocalPermissionWithin(
+          executor,
+          'platform.records.$operation',
+        );
+        if (operation == 'update') {
+          await _requireRowAccess(
+            executor,
+            moduleId: record.moduleId,
+            docTypeName: record.docTypeName,
+            operation: operation,
+            values: record.values,
+          );
+        }
+        final allowed = <String>{};
+        for (final field in definition.fields) {
+          if (field.readOnly || field.calculation != null) continue;
+          if (await _pathAllowed(
+            executor,
+            moduleId: record.moduleId,
+            docTypeName: record.docTypeName,
+            path: field.name,
+            operation: operation,
+          )) {
+            allowed.add(field.name);
+          }
+        }
+        return allowed;
+      } on ExtensionStoreException catch (error) {
+        if (const {
+          'LOCAL_AUTH_REQUIRED',
+          'LOCAL_PERMISSION_DENIED',
+          'LOCAL_RECORD_PERMISSION_DENIED',
+          'LOCAL_FIELD_PERMISSION_DENIED',
+        }.contains(error.code)) {
+          return <String>{};
+        }
+        rethrow;
+      }
+    }
+
+    return LocalRecordFieldPermissions(
+      readableFields: readable,
+      writableFields: await writableFor('update'),
+      creatableFields: await writableFor('create'),
+    );
+  }
+
   Future<LocalExtensionRecord> _projectRecord(
     DatabaseExecutor executor,
     LocalExtensionRecord record,
     DocTypeDefinition definition, {
     Set<String>? additionalReadMask,
+    LocalWorkspaceSession? formSession,
   }) async {
     if (fieldPermissions == null) return record;
     final hostMask = record.authorityState == 'LOCAL_ONLY'
@@ -3037,7 +3115,21 @@ class LocalRecordRepository
             additionalReadMask: additionalReadMask,
             hostMask: hostMask,
           );
+    final localFormPermissions =
+        formSession != null && record.authorityState == 'LOCAL_ONLY'
+        ? await _resolveLocalFormPermissions(executor, record, definition)
+        : null;
+    if (formSession != null &&
+        !identical(formSession, _identity.authenticatedLocalSession)) {
+      throw const ExtensionStoreException(
+        'LOCAL_AUTH_REQUIRED',
+        'Sign in to the local workspace before using local data.',
+      );
+    }
     return LocalExtensionRecord(
+      localFormPermissions: localFormPermissions,
+      localFormPermissionSession:
+          localFormPermissions == null ? null : formSession,
       recordId: record.recordId,
       moduleId: record.moduleId,
       docTypeName: record.docTypeName,

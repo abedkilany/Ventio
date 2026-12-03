@@ -804,6 +804,12 @@ void main() {
           scope: _scope,
         ))!;
         expect(memberRecord.values, {'title': 'Visible title'});
+        expect(memberRecord.readableFields, isNull);
+        expect(memberRecord.writableFields, isNull);
+        expect(memberRecord.creatableFields, isNull);
+        expect(memberRecord.localFormPermissions?.readableFields, {'title'});
+        expect(memberRecord.localFormPermissions?.writableFields, isEmpty);
+        expect(memberRecord.localFormPermissions?.creatableFields, isEmpty);
         return (memberStore, memberRecord);
       }))!;
       final definition = DocTypeDefinition.fromJson(_docType());

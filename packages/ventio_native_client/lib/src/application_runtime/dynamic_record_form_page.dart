@@ -97,29 +97,72 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
   Map<String, dynamic> _authorizedConditionRecordValues = const {};
   int _conditionAuthorizationGeneration = 0;
 
-  Set<String> get _effectiveReadableFields =>
-      widget.readableFields ??
-      widget.definition.fields
-          .where((field) => field.readPermission == null)
-          .map((field) => field.name)
-          .toSet();
+  // Local policy and Host masks are distinct. Missing or mismatched
+  // local edit evidence must not fall back to unrestricted metadata.
+  bool get _usesLocalEditProjection =>
+      !widget.previewOnly &&
+      widget.submitGovernedDraft == null &&
+      widget.hostProfile == null &&
+      widget.store.enforceLocalIdentity &&
+      widget.record?.authorityState == 'LOCAL_ONLY';
 
-  Set<String> get _effectiveWritableFields =>
-      widget.writableFields ??
-      widget.definition.fields
-          .where((field) => field.writePermission == null)
-          .map((field) => field.name)
-          .toSet();
+  LocalRecordFieldPermissions? get _localEditPermissions {
+    final record = widget.record;
+    final session = widget.store.authenticatedLocalSession;
+    if (record == null ||
+        session == null ||
+        !identical(record.localFormPermissionSession, session)) {
+      return null;
+    }
+    return record.localFormPermissions;
+  }
 
-  Set<String> get _effectiveCreatableFields =>
-      widget.creatableFields ??
-      widget.definition.fields
-          .where(
-            (field) =>
-                field.writePermission == null && field.readPermission == null,
-          )
-          .map((field) => field.name)
-          .toSet();
+  Set<String> _restrictLocalFields(
+    Set<String>? allowed,
+    Set<String>? additionalMask,
+  ) {
+    if (allowed == null) return const <String>{};
+    return additionalMask == null
+        ? allowed
+        : allowed.intersection(additionalMask);
+  }
+
+  Set<String> get _effectiveReadableFields => _usesLocalEditProjection
+      ? _restrictLocalFields(
+          _localEditPermissions?.readableFields,
+          widget.readableFields,
+        )
+      : widget.readableFields ??
+            widget.definition.fields
+                .where((field) => field.readPermission == null)
+                .map((field) => field.name)
+                .toSet();
+
+  Set<String> get _effectiveWritableFields => _usesLocalEditProjection
+      ? _restrictLocalFields(
+          _localEditPermissions?.writableFields,
+          widget.writableFields,
+        )
+      : widget.writableFields ??
+            widget.definition.fields
+                .where((field) => field.writePermission == null)
+                .map((field) => field.name)
+                .toSet();
+
+  Set<String> get _effectiveCreatableFields => _usesLocalEditProjection
+      ? _restrictLocalFields(
+          _localEditPermissions?.creatableFields,
+          widget.creatableFields,
+        )
+      : widget.creatableFields ??
+            widget.definition.fields
+                .where(
+                  (field) =>
+                      field.writePermission == null &&
+                      field.readPermission == null,
+                )
+                .map((field) => field.name)
+                .toSet();
 
   bool get _hasLocalFieldConditions =>
       widget.submitGovernedDraft == null &&
@@ -582,7 +625,17 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
         _fieldSetKey(oldRecord.writableFields) ==
             _fieldSetKey(newRecord.writableFields) &&
         _fieldSetKey(oldRecord.creatableFields) ==
-            _fieldSetKey(newRecord.creatableFields);
+            _fieldSetKey(newRecord.creatableFields) &&
+        identical(
+          oldRecord.localFormPermissionSession,
+          newRecord.localFormPermissionSession,
+        ) &&
+        _fieldSetKey(oldRecord.localFormPermissions?.readableFields) ==
+            _fieldSetKey(newRecord.localFormPermissions?.readableFields) &&
+        _fieldSetKey(oldRecord.localFormPermissions?.writableFields) ==
+            _fieldSetKey(newRecord.localFormPermissions?.writableFields) &&
+        _fieldSetKey(oldRecord.localFormPermissions?.creatableFields) ==
+            _fieldSetKey(newRecord.localFormPermissions?.creatableFields);
   }
 
   String? _fieldSetKey(Iterable<String>? fields) {
@@ -888,9 +941,16 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
           scope: widget.scope,
           expectedRevision: widget.record!.revision,
           values: values,
-          readableFields: _effectiveReadableFields,
-          writableFields: _effectiveWritableFields,
-          creatableFields: _effectiveCreatableFields,
+          // Local UI rights must never become persisted Host policy masks.
+          readableFields: _usesLocalEditProjection
+              ? widget.record!.readableFields
+              : _effectiveReadableFields,
+          writableFields: _usesLocalEditProjection
+              ? widget.record!.writableFields
+              : _effectiveWritableFields,
+          creatableFields: _usesLocalEditProjection
+              ? widget.record!.creatableFields
+              : _effectiveCreatableFields,
         );
       }
       if (!mounted || generation != _projectionGeneration) return;
