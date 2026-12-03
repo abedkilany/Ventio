@@ -147,7 +147,11 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 20));
     }
-    expect(finder, findsOneWidget);
+    expect(
+      finder,
+      findsOneWidget,
+      reason: 'Visible text: ${tester.widgetList<Text>(find.byType(Text)).map((text) => text.data).whereType<String>().join(' | ')}',
+    );
   }
 
   Future<void> tapReport(
@@ -170,7 +174,26 @@ void main() {
     );
     await Scrollable.ensureVisible(tester.element(runButton), alignment: 0.5);
     await tester.pumpAndSettle();
+    // The previous report keeps _busy true until the dialog Future returns
+    // to the real asynchronous zone. A visible disabled icon is not ready.
+    final deadline = Stopwatch()..start();
+    while (deadline.elapsed < const Duration(seconds: 8)) {
+      if (runButton.evaluate().length == 1 &&
+          tester.widget<IconButton>(runButton).onPressed != null &&
+          find.byType(AlertDialog).evaluate().isEmpty) {
+        break;
+      }
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
     expect(runButton.hitTestable(), findsOneWidget);
+    expect(
+      tester.widget<IconButton>(runButton).onPressed,
+      isNotNull,
+      reason: 'Previous report must finish before opening $reportId.',
+    );
     await tester.runAsync(() => tester.tap(runButton.hitTestable()));
     await waitFor(
       tester,
@@ -417,12 +440,12 @@ void main() {
       expect(find.textContaining(_sentinelTwo), findsNothing);
       expect(tester.takeException(), isNull);
 
-      await tester.tap(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.byType(TextButton),
-        ),
+      final closeButton = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextButton),
       );
+      expect(closeButton.hitTestable(), findsOneWidget);
+      await tester.runAsync(() => tester.tap(closeButton.hitTestable()));
       await tester.pumpAndSettle();
       await tapReport(tester, 'secret_breakdown', denied: true);
       expect(find.byType(AlertDialog), findsNothing);
