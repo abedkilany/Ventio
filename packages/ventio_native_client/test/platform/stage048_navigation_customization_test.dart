@@ -195,6 +195,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> pumpUntilFound(WidgetTester tester, Finder finder) async {
+    for (var attempt = 0; attempt < 100; attempt++) {
+      if (finder.evaluate().isNotEmpty) return;
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+    }
+  }
+
   Widget productionStudioApp() => MaterialApp(
     home: ExtensionStudioPage(
       store: store,
@@ -388,12 +398,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
       await tester.pumpAndSettle();
-      expect(
-        find.byKey(
-          const ValueKey('workspace-nav-local-application:$_moduleId'),
-        ),
-        findsOneWidget,
+      final applicationEntry = find.byKey(
+        const ValueKey('workspace-nav-local-application:$_moduleId'),
       );
+      await pumpUntilFound(tester, applicationEntry);
+      expect(applicationEntry, findsOneWidget);
       await tester.tap(
         find.byKey(
           const ValueKey('workspace-group-local-application:$_moduleId'),
