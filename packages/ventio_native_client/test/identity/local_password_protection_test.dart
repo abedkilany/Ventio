@@ -136,9 +136,10 @@ void main() {
     }
 
     final attachmentRoot = Directory(p.join(temporary.path, 'attachments'));
-    final backupRoot = Directory(p.join(temporary.path, 'backups'));
+    final backupRoot = await Directory.systemTemp.createTemp(
+      'ventio_s040_password_backups_',
+    );
     await attachmentRoot.create();
-    await backupRoot.create();
     final attachments = await LocalRecordAttachmentService.open(
       records: store,
       factory: databaseFactoryFfiNoIsolate,
@@ -213,6 +214,7 @@ void main() {
       expect(reconfigured.takeOwnerRecoveryCode(), isNotNull);
     } finally {
       await attachments.close();
+      await backupRoot.delete(recursive: true);
     }
   });
 
