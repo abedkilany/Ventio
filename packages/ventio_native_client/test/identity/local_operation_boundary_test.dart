@@ -958,7 +958,10 @@ void main() {
       expect(await extensionState(), ExtensionState.active.databaseValue);
 
       await allow('platform.extensions.read');
-      expect((await catalog.listExtensions()).single.moduleId, _moduleId);
+      expect(
+        (await catalog.listExtensions()).map((extension) => extension.moduleId),
+        unorderedEquals([_moduleId, _hierarchyModuleId]),
+      );
       await allow('platform.extensions.manage');
       await catalog.createExtension(
         moduleId: 'com.example.granted_package',
