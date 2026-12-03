@@ -45,12 +45,16 @@ jobs:
           LEDGER_SHA: ${{ inputs.test_path }}
         run: |
           python - <<'PY'
-          import csv, json, os, re, subprocess
+          import csv, hashlib, json, os, re, subprocess
           from collections import defaultdict
           from pathlib import Path
           root = Path("report")
           assert subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip() == os.environ["LEDGER_SHA"]
           p = root / "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv"
+          ready = json.loads((p.parent / "d020-hosted-ready.json").read_text())
+          assert ready["status"] == "D020_READY" and ready["in_flight_discovery"] == 0
+          assert ready["source_sha"] == "fcb626d186f18ec5980c0a1328f0194b9cbcb31e"
+          assert ready["ledger_sha256"] == hashlib.sha256(p.read_bytes()).hexdigest(), "Frozen ledger hash mismatch"
           with p.open(newline="", encoding="utf-8-sig") as f:
               rows = list(csv.DictReader(f))
           assert len(rows) == 161 and len({r["original_test_id"] for r in rows}) == 161
