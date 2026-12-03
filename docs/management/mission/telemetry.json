@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T21:03:18+02:00",
+  "updated_at": "2026-12-03T21:09:33+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9670,10 +9670,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T21:03:18+02:00",
+    "as_of": "2026-12-03T21:09:33+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "Linux focused selectors جاری ہیں: 6 نتائج موصول ہوئے (3 PASS، 3 FAIL زیرِ تشخيص)؛ کوئی تكرار یا Windows اجرا نہیں."
+      "task_ar": "Linux focused selectors جاری ہیں: 65 مکمل، 48 PASS، 17 FAIL زیرِ تشخيص، صفر SKIP؛ 1110 جاری۔"
     },
     "developers": [
       {
@@ -9682,7 +9682,7 @@
         "status": "ACTIVE",
         "stage": null,
         "task_id": "D018-LM02-W1-LINUX-FOCUSED-56",
-        "task_ar": "W1: نتائج 225/226 PASS؛ 189/214 FAIL زیرِ تشخيص؛ 56 کیسز کی بقیہ منفرد جانچ جاری ہے.",
+        "task_ar": "W1: 30/56 selectors مکمل؛ 22 PASS، 8 FAIL؛ باقی unique cases جاری، کوئی source edit نہیں.",
         "started_at": "2026-12-03T20:57:58+02:00"
       },
       {
@@ -9691,7 +9691,7 @@
         "status": "ACTIVE",
         "stage": null,
         "task_id": "D018-LM02-W2-LINUX-FOCUSED-11",
-        "task_ar": "W2: کیس 164 میں 1 منٹ کا timeout؛ دوبارہ چلانے سے پہلے سبب کا جائزہ، باقی 10 کیسز جاری ہیں.",
+        "task_ar": "W2: 10/11 مکمل؛ 6 PASS، 4 FAIL زیرِ تشخيص؛ 1110 جاری۔",
         "started_at": "2026-12-03T20:57:58+02:00"
       },
       {
@@ -9700,7 +9700,7 @@
         "status": "ACTIVE",
         "stage": null,
         "task_id": "D018-LM02-W3-LINUX-FOCUSED-67",
-        "task_ar": "W3: کیس 124 PASS؛ بقیہ Linux کیسز جاری ہیں، 1108 Windows کے لیے محفوظ ہے.",
+        "task_ar": "W3: 25/67 مکمل؛ 20 PASS، 5 FAIL زیرِ تشخيص؛ Windows 1108 محفوظ۔",
         "started_at": "2026-12-03T20:57:58+02:00"
       }
     ],
