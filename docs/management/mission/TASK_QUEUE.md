@@ -1801,3 +1801,8 @@ The exact S048 uninstall/resume selector still fails on current candidate (`4703
 ## D-018-LM01 — Owner-authorized local manager delegation — 2026-12-03
 
 ASSIGNED / awaiting ACK. Base `9bdcff335f6c4213ce3f638dc66dd38dea2604e1`; independent branch `local-manager/d018-s049-s050-grid-repair` created and verified. Scope: 13 original S049/S050 failures in four files, plus tightly scoped grid/preferences modules. Exact identities, constraints, and evidence contract: [D018_LM01_LOCAL_MANAGER_HANDOFF.md](D018_LM01_LOCAL_MANAGER_HANDOFF.md). Lead owns remaining 60 original failures. 88/161 provisionally reconciled across revisions, 73 remaining. Local manager runs its own focused local tests in isolated worktree; full gate HOLD; no integration or acceptance. No shared production edits without Lead clearance.
+
+
+### LM01-C01 — Lead clearance issued
+
+LM01 ACK 10:59 and progress 12:00:30 verified in WORKER_REPORT.md: three reported local passes; implementation branch still at base. Bounded SQLite reopen investigation approved in D018_LM01_LOCAL_MANAGER_HANDOFF.md; conditional production-edit clearance only after independent non-widget reproduction. Both store/transaction paths reserved to LM01 for this blocker; continue other assigned cases and push checkpoint, no CI/full gate. Await ACK of LM01-C01. No new acceptance credit.
