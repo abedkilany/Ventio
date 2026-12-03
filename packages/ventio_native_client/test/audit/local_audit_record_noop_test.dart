@@ -27,12 +27,12 @@ Map<String, dynamic> _docType() => {
   'schemaVersion': 1,
   'kind': 'operational',
   'label': 'Asset',
-  'labelKey': 'extension.s046_record_noop.asset.name',
+  'labelKey': 'extension.com_example_s046_record_noop.asset.name',
   'operations': ['read', 'create', 'update'],
   'permissions': {
-    'read': 'extension.s046_record_noop.asset.read',
-    'create': 'extension.s046_record_noop.asset.create',
-    'update': 'extension.s046_record_noop.asset.update',
+    'read': 'extension.com_example_s046_record_noop.asset.read',
+    'create': 'extension.com_example_s046_record_noop.asset.create',
+    'update': 'extension.com_example_s046_record_noop.asset.update',
   },
   'fields': [
     {
@@ -41,7 +41,7 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Label',
-      'labelKey': 'extension.s046_record_noop.asset.label',
+      'labelKey': 'extension.com_example_s046_record_noop.asset.label',
     },
   ],
   'ui': {

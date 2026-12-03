@@ -31,9 +31,12 @@ Map<String, dynamic> _caseDocType() => {
   'schemaVersion': 1,
   'kind': 'sensitive',
   'label': 'Case',
-  'labelKey': 'extension.com_example_s045_report_result.case.name',
-  'operations': ['read'],
-  'permissions': {'read': 'extension.com_example_s045_report_result.case.read'},
+  'labelKey': 'extension.com_example_s045_report_result_sensitivity.case.name',
+  'operations': ['read', 'create'],
+  'permissions': {
+    'read': 'extension.com_example_s045_report_result_sensitivity.case.read',
+    'create': 'extension.com_example_s045_report_result_sensitivity.case.create',
+  },
   'fields': [
     {
       'name': 'category',
@@ -41,14 +44,14 @@ Map<String, dynamic> _caseDocType() => {
       'required': true,
       'maxLength': 80,
       'label': 'Category',
-      'labelKey': 'extension.com_example_s045_report_result.case.category',
+      'labelKey': 'extension.com_example_s045_report_result_sensitivity.case.category',
     },
     {
       'name': 'amount',
       'type': 'integer',
       'required': true,
       'label': 'Amount',
-      'labelKey': 'extension.com_example_s045_report_result.case.amount',
+      'labelKey': 'extension.com_example_s045_report_result_sensitivity.case.amount',
     },
     {
       'name': 'secretTag',
@@ -56,12 +59,12 @@ Map<String, dynamic> _caseDocType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Sensitive tag',
-      'labelKey': 'extension.com_example_s045_report_result.case.secret_tag',
+      'labelKey': 'extension.com_example_s045_report_result_sensitivity.case.secret_tag',
     },
   ],
   'ui': {
     'listColumns': ['category'],
-    'formFields': ['category', 'amount'],
+    'formFields': ['category', 'amount', 'secretTag'],
   },
 };
 
@@ -205,9 +208,9 @@ void main() {
       predicate: const {'op': 'true'},
     );
     const protectedReportKey =
-        'extension.com_example_s045_report_result.secret_breakdown';
+        'extension.com_example_s045_report_result_sensitivity.secret_breakdown';
     const publicReportKey =
-        'extension.com_example_s045_report_result.allowed_summary';
+        'extension.com_example_s045_report_result_sensitivity.allowed_summary';
     await store.saveReportDefinition(
       moduleId: _moduleId,
       metadata: _report(

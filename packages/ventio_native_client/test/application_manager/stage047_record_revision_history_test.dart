@@ -41,13 +41,13 @@ Map<String, dynamic> _docType() => {
   'schemaVersion': 1,
   'kind': 'operational',
   'label': 'Asset',
-  'labelKey': 'extension.s047_revision_history.asset.name',
+  'labelKey': 'extension.com_example_s047_revision_history.asset.name',
   'operations': ['read', 'create', 'update', 'delete'],
   'permissions': {
-    'read': 'extension.s047_revision_history.asset.read',
-    'create': 'extension.s047_revision_history.asset.create',
-    'update': 'extension.s047_revision_history.asset.update',
-    'delete': 'extension.s047_revision_history.asset.delete',
+    'read': 'extension.com_example_s047_revision_history.asset.read',
+    'create': 'extension.com_example_s047_revision_history.asset.create',
+    'update': 'extension.com_example_s047_revision_history.asset.update',
+    'delete': 'extension.com_example_s047_revision_history.asset.delete',
   },
   'fields': [
     {
@@ -56,7 +56,7 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Name',
-      'labelKey': 'extension.s047_revision_history.asset.name',
+      'labelKey': 'extension.com_example_s047_revision_history.asset.name',
     },
     {
       'name': 'ownerKey',
@@ -64,7 +64,7 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Owner key',
-      'labelKey': 'extension.s047_revision_history.asset.owner',
+      'labelKey': 'extension.com_example_s047_revision_history.asset.owner',
     },
     {
       'name': 'secret',
@@ -72,18 +72,18 @@ Map<String, dynamic> _docType() => {
       'required': false,
       'maxLength': 200,
       'label': 'Secret',
-      'labelKey': 'extension.s047_revision_history.asset.secret',
+      'labelKey': 'extension.com_example_s047_revision_history.asset.secret',
     },
     {
       'name': 'lines',
       'type': 'table',
       'required': false,
       'label': 'Lines',
-      'labelKey': 'extension.s047_revision_history.asset.lines',
+      'labelKey': 'extension.com_example_s047_revision_history.asset.lines',
       'childDocType': {
         'name': 'AssetLine',
         'label': 'Asset line',
-        'labelKey': 'extension.s047_revision_history.asset.line',
+        'labelKey': 'extension.com_example_s047_revision_history.asset.line',
         'fields': [
           {
             'name': 'item',
@@ -91,7 +91,7 @@ Map<String, dynamic> _docType() => {
             'required': true,
             'maxLength': 60,
             'label': 'Item',
-            'labelKey': 'extension.s047_revision_history.asset.line.item',
+            'labelKey': 'extension.com_example_s047_revision_history.asset.line.item',
           },
           {
             'name': 'quantity',
@@ -99,7 +99,7 @@ Map<String, dynamic> _docType() => {
             'required': true,
             'minValue': 1,
             'label': 'Quantity',
-            'labelKey': 'extension.s047_revision_history.asset.line.quantity',
+            'labelKey': 'extension.com_example_s047_revision_history.asset.line.quantity',
           },
         ],
       },

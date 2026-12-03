@@ -31,13 +31,13 @@ Map<String, dynamic> _docType() => {
   'schemaVersion': 1,
   'kind': 'operational',
   'label': 'History asset',
-  'labelKey': 'extension.s047_history_ui.asset.name',
+  'labelKey': 'extension.com_example_s047_history_ui.asset.name',
   'operations': ['read', 'create', 'update', 'delete'],
   'permissions': {
-    'read': 'extension.s047_history_ui.asset.read',
-    'create': 'extension.s047_history_ui.asset.create',
-    'update': 'extension.s047_history_ui.asset.update',
-    'delete': 'extension.s047_history_ui.asset.delete',
+    'read': 'extension.com_example_s047_history_ui.asset.read',
+    'create': 'extension.com_example_s047_history_ui.asset.create',
+    'update': 'extension.com_example_s047_history_ui.asset.update',
+    'delete': 'extension.com_example_s047_history_ui.asset.delete',
   },
   'fields': [
     {
@@ -46,7 +46,7 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Title',
-      'labelKey': 'extension.s047_history_ui.asset.title',
+      'labelKey': 'extension.com_example_s047_history_ui.asset.title',
     },
   ],
   'ui': {

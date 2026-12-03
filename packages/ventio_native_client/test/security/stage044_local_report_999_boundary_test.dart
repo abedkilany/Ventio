@@ -27,12 +27,12 @@ Map<String, dynamic> _docType() => {
   'schemaVersion': 1,
   'kind': 'operational',
   'label': 'Asset',
-  'labelKey': 'extension.com_example.s044_report_999_boundary.asset.name',
+  'labelKey': 'extension.com_example_s044_report_999_boundary.asset.name',
   'operations': ['read', 'create', 'update'],
   'permissions': {
-    'read': 'extension.com_example.s044_report_999_boundary.asset.read',
-    'create': 'extension.com_example.s044_report_999_boundary.asset.create',
-    'update': 'extension.com_example.s044_report_999_boundary.asset.update',
+    'read': 'extension.com_example_s044_report_999_boundary.asset.read',
+    'create': 'extension.com_example_s044_report_999_boundary.asset.create',
+    'update': 'extension.com_example_s044_report_999_boundary.asset.update',
   },
   'fields': [
     {
@@ -42,7 +42,7 @@ Map<String, dynamic> _docType() => {
       'maxLength': 80,
       'label': 'Owner key',
       'labelKey':
-          'extension.com_example.s044_report_999_boundary.asset.field.owner_key',
+          'extension.com_example_s044_report_999_boundary.asset.field.owner_key',
     },
     {
       'name': 'category',
@@ -51,7 +51,7 @@ Map<String, dynamic> _docType() => {
       'maxLength': 80,
       'label': 'Category',
       'labelKey':
-          'extension.com_example.s044_report_999_boundary.asset.field.category',
+          'extension.com_example_s044_report_999_boundary.asset.field.category',
     },
     {
       'name': 'amount',
@@ -59,7 +59,7 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'label': 'Amount',
       'labelKey':
-          'extension.com_example.s044_report_999_boundary.asset.field.amount',
+          'extension.com_example_s044_report_999_boundary.asset.field.amount',
     },
     {
       'name': 'secretTag',
@@ -68,12 +68,12 @@ Map<String, dynamic> _docType() => {
       'maxLength': 100,
       'label': 'Secret tag',
       'labelKey':
-          'extension.com_example.s044_report_999_boundary.asset.field.secret_tag',
+          'extension.com_example_s044_report_999_boundary.asset.field.secret_tag',
     },
   ],
   'ui': {
     'listColumns': ['category', 'amount'],
-    'formFields': ['category', 'amount'],
+    'formFields': ['category', 'amount', 'ownerKey', 'secretTag'],
   },
 };
 
@@ -82,7 +82,7 @@ Map<String, dynamic> _report() => {
   'docType': 'Asset',
   'label': 'Category totals',
   'labelKey':
-      'extension.com_example.s044_report_999_boundary.report.category_totals',
+      'extension.com_example_s044_report_999_boundary.report.category_totals',
   'filters': const <String>[],
   'groupBy': 'category',
   'sortBy': 'category',
@@ -93,7 +93,7 @@ Map<String, dynamic> _report() => {
       'operation': 'count',
       'label': 'Count',
       'labelKey':
-          'extension.com_example.s044_report_999_boundary.report.category_totals.count',
+          'extension.com_example_s044_report_999_boundary.report.category_totals.count',
     },
     {
       'id': 'total',
@@ -101,7 +101,7 @@ Map<String, dynamic> _report() => {
       'field': 'amount',
       'label': 'Total',
       'labelKey':
-          'extension.com_example.s044_report_999_boundary.report.category_totals.total',
+          'extension.com_example_s044_report_999_boundary.report.category_totals.total',
     },
   ],
 };

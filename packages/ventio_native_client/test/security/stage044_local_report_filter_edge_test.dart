@@ -24,12 +24,12 @@ Map<String, dynamic> _docType() => {
   'schemaVersion': 1,
   'kind': 'operational',
   'label': 'Asset',
-  'labelKey': 'extension.com_example.s044_filter_edge.asset.name',
+  'labelKey': 'extension.com_example_s044_filter_edge.asset.name',
   'operations': ['read', 'create', 'update'],
   'permissions': {
-    'read': 'extension.com_example.s044_filter_edge.asset.read',
-    'create': 'extension.com_example.s044_filter_edge.asset.create',
-    'update': 'extension.com_example.s044_filter_edge.asset.update',
+    'read': 'extension.com_example_s044_filter_edge.asset.read',
+    'create': 'extension.com_example_s044_filter_edge.asset.create',
+    'update': 'extension.com_example_s044_filter_edge.asset.update',
   },
   'fields': [
     {
@@ -38,14 +38,14 @@ Map<String, dynamic> _docType() => {
       'required': false,
       'maxLength': 100,
       'label': 'Category',
-      'labelKey': 'extension.com_example.s044_filter_edge.asset.field.category',
+      'labelKey': 'extension.com_example_s044_filter_edge.asset.field.category',
     },
     {
       'name': 'amount',
       'type': 'integer',
       'required': true,
       'label': 'Amount',
-      'labelKey': 'extension.com_example.s044_filter_edge.asset.field.amount',
+      'labelKey': 'extension.com_example_s044_filter_edge.asset.field.amount',
     },
     {
       'name': 'secretTag',
@@ -54,12 +54,12 @@ Map<String, dynamic> _docType() => {
       'maxLength': 120,
       'label': 'Secret tag',
       'labelKey':
-          'extension.com_example.s044_filter_edge.asset.field.secret_tag',
+          'extension.com_example_s044_filter_edge.asset.field.secret_tag',
     },
   ],
   'ui': {
     'listColumns': ['category', 'amount'],
-    'formFields': ['category', 'amount'],
+    'formFields': ['category', 'amount', 'secretTag'],
   },
 };
 
@@ -67,7 +67,7 @@ Map<String, dynamic> _report() => {
   'id': 'category_totals',
   'docType': 'Asset',
   'label': 'Category totals',
-  'labelKey': 'extension.com_example.s044_filter_edge.report.category_totals',
+  'labelKey': 'extension.com_example_s044_filter_edge.report.category_totals',
   'filters': ['category'],
   'groupBy': 'category',
   'sortBy': 'category',
@@ -78,7 +78,7 @@ Map<String, dynamic> _report() => {
       'operation': 'count',
       'label': 'Count',
       'labelKey':
-          'extension.com_example.s044_filter_edge.report.category_totals.count',
+          'extension.com_example_s044_filter_edge.report.category_totals.count',
     },
     {
       'id': 'total',
@@ -86,7 +86,7 @@ Map<String, dynamic> _report() => {
       'field': 'amount',
       'label': 'Total',
       'labelKey':
-          'extension.com_example.s044_filter_edge.report.category_totals.total',
+          'extension.com_example_s044_filter_edge.report.category_totals.total',
     },
   ],
 };

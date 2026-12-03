@@ -28,9 +28,12 @@ Map<String, dynamic> _sensitiveDocType() => {
   'schemaVersion': 1,
   'kind': 'sensitive',
   'label': 'Case',
-  'labelKey': 'extension.com_example_s045_log01.case.name',
-  'operations': ['read'],
-  'permissions': {'read': 'extension.com_example_s045_log01.case.read'},
+  'labelKey': 'extension.com_example_s045_log01_observe.case.name',
+  'operations': ['read', 'create'],
+  'permissions': {
+    'read': 'extension.com_example_s045_log01_observe.case.read',
+    'create': 'extension.com_example_s045_log01_observe.case.create',
+  },
   'fields': [
     {
       'name': 'title',
@@ -38,7 +41,7 @@ Map<String, dynamic> _sensitiveDocType() => {
       'required': true,
       'maxLength': 80,
       'label': 'Title',
-      'labelKey': 'extension.com_example_s045_log01.case.title',
+      'labelKey': 'extension.com_example_s045_log01_observe.case.title',
     },
     {
       'name': 'sensitiveValue',
@@ -46,7 +49,7 @@ Map<String, dynamic> _sensitiveDocType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Sensitive value',
-      'labelKey': 'extension.com_example_s045_log01.case.secret',
+      'labelKey': 'extension.com_example_s045_log01_observe.case.secret',
     },
   ],
 };
