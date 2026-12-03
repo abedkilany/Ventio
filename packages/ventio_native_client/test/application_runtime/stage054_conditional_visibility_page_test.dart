@@ -889,7 +889,10 @@ void main() {
     'S054-REQ-01 requiredWhileVisible blocks UI save only while visible',
     (tester) async {
       _configureViewport(tester);
-      final directory = await _real(tester, () => Directory.systemTemp.createTemp('s054_required_'));
+      final directory = await _real(
+        tester,
+        () => Directory.systemTemp.createTemp('s054_required_'),
+      );
       final path =
           '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
       final store = await _real(tester, () => _createOwnerStore(path));
@@ -901,24 +904,43 @@ void main() {
         (await _real(tester, () => store.getDocType(_module, 'Order')))!,
       );
 
-      await tester.runAsync(() async {
+      // A saved form pops its route. Keep a real parent route alive,
+      // rather than mounting the form as the Navigator's only page.
+      final navigator = GlobalKey<NavigatorState>();
       await tester.pumpWidget(
         MaterialApp(
-          home: DynamicRecordFormPage(
-            store: store,
-            moduleId: _module,
-            definition: definition,
-            scope: _scope,
-            initialValues: const {'status': 'closed'},
-            initialRecordId: 's054-required-hidden',
-          ),
+          navigatorKey: navigator,
+          home: const Scaffold(body: Text('Conditional form test host')),
         ),
       );
-    });
-      await _settleAuthorizedForm(tester);
+      await tester.pumpAndSettle();
+
+      Future<void> openForm(String status, String recordId) async {
+        await tester.runAsync(() async {
+          // Do not await push: its Future resolves only when the form closes.
+          navigator.currentState!.push<bool>(
+            MaterialPageRoute<bool>(
+              builder: (_) => DynamicRecordFormPage(
+                store: store,
+                moduleId: _module,
+                definition: definition,
+                scope: _scope,
+                initialValues: {'status': status},
+                initialRecordId: recordId,
+              ),
+            ),
+          );
+          await tester.pump();
+        });
+        await _settleAuthorizedForm(tester);
+      }
+
+      await openForm('closed', 's054-required-hidden');
       expect(find.text('Details'), findsNothing);
       await _tapReal(tester, _formSaveAction());
       await _settleAuthorizedForm(tester, allowClosed: true);
+      expect(find.byType(DynamicRecordFormPage), findsNothing);
+      expect(find.text('Conditional form test host'), findsOneWidget);
       expect(
         await _real(tester, () => store.getRecord(
           moduleId: _module,
@@ -931,24 +953,11 @@ void main() {
             'A hidden conditional-required field must not block a valid create.',
       );
 
-      await tester.runAsync(() async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: DynamicRecordFormPage(
-            store: store,
-            moduleId: _module,
-            definition: definition,
-            scope: _scope,
-            initialValues: const {'status': 'open'},
-            initialRecordId: 's054-required-visible',
-          ),
-        ),
-      );
-    });
-      await _settleAuthorizedForm(tester);
+      await openForm('open', 's054-required-visible');
       expect(find.text('Details'), findsOneWidget);
       await _tapReal(tester, _formSaveAction());
-      await _settleAuthorizedForm(tester, allowClosed: true);
+      await _settleAuthorizedForm(tester);
+      expect(find.byType(DynamicRecordFormPage), findsOneWidget);
       expect(
         await _real(tester, () => store.getRecord(
           moduleId: _module,
@@ -960,6 +969,7 @@ void main() {
         reason:
             'A visible conditional-required field must block an empty UI save.',
       );
+      expect(tester.takeException(), isNull);
     },
   );
 
