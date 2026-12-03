@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T05:57:19+02:00",
+  "updated_at": "2026-12-03T08:51:18+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -14,7 +14,7 @@
     "source_inventory": "partial",
     "known_executable_cases": 253,
     "source_inventory_total": null,
-    "case_results": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. Historical artifact 15667343687 SHA-256 and 21 identities/24 errors preserved. Focused S044 dialog run 47011830167/job 143931390254 on candidate 6c413b1 passed 3/3 with exact installed-version/two-row header, aggregate and member sentinel assertions intact; artifact 15675253385 SHA-256 66edf48f3119a67d3e5a783afc1b2bbbb39ad6f47adc08ac3b01ff5640999a80. Focused S044 availability run 47012586600/job 143933952044 on same SHA passed 3/3; artifact 15673908516 SHA-256 1775b61d66f20c6665bac136e425fc9838ccd7f43914f370f6a3214ee20aa9b7. Local sensitive metadata review found installed-bundle, workspace-backup and customization-merge paths using operational-only default; Host default remains closed. Bounded local-only repairs and S048 lifecycle selector pending. No full regression or acceptance.",
+    "case_results": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. Historical artifact 15667343687 SHA-256 and 21 identities/24 errors preserved. Focused S044 dialog run 47011830167/job 143931390254 on candidate 6c413b1 passed 3/3 with exact installed-version/two-row header, aggregate and member sentinel assertions intact; artifact 15675253385 SHA-256 66edf48f3119a67d3e5a783afc1b2bbbb39ad6f47adc08ac3b01ff5640999a80. Focused S044 availability run 47012586600/job 143933952044 on same SHA passed 3/3; artifact 15673908516 SHA-256 1775b61d66f20c6665bac136e425fc9838ccd7f43914f370f6a3214ee20aa9b7. Local sensitive metadata review found installed-bundle, workspace-backup and customization-merge paths using operational-only default; Host default remains closed. Bounded local-only repairs and S048 lifecycle selector pending. No full regression or acceptance. Lead local repair: six remaining selectors passed individually on recorded revisions; final unified gate NOT_RUN.",
     "historical_run_payloads": "Artifact 15667343687 for cancelled run 46990460918 downloaded/extracted and SHA-256 verified; other historical payloads not re-fetched.",
     "task_attempts_known": 185
   },
@@ -9024,7 +9024,7 @@
   },
   "result_ledger": {
     "case_results": [],
-    "coverage": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. S044 dialog successor unverified; D-018 awaiting Coordinator ACK. D-018: focused GitHub only; S044 3/3+3/3, local sensitive package/backup/clone and typed child grid 1/1 each on their recorded revisions. Exact S048 and remaining Builder selectors were run; unresolved failures are detailed in WRMP. No full regression or acceptance.",
+    "coverage": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. S044 dialog successor unverified; D-018 awaiting Coordinator ACK. D-018: focused GitHub only; S044 3/3+3/3, local sensitive package/backup/clone and typed child grid 1/1 each on their recorded revisions. Exact S048 and remaining Builder selectors were run; unresolved failures are detailed in WRMP. No full regression or acceptance. Lead local repair six remaining selectors PASS, revision-specific; final unified gate NOT_RUN. See mission_activity.lead_repair_candidate and WORKER_REPORT.md.",
     "workflow_totals_last_recorded": {
       "success": 7,
       "failed": 1,
@@ -9670,10 +9670,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T05:57:19+02:00",
+    "as_of": "2026-12-03T08:51:18+02:00",
     "manager": {
-      "status": "ACTIVE",
-      "task_ar": "أُنجزت إصلاحات D-018 المحدودة؛ المرشح 987bdbc جاهز لمراجعة Lead مع إخفاقات مركزة معروفة."
+      "status": "DONE",
+      "task_ar": "سلّم المدير مرشح D-018؛ أكمل Lead إصلاح الاختبارات الستة المتبقية ونجحت محلياً على مراجعات متتالية."
     },
     "developers": [
       {
@@ -9706,10 +9706,10 @@
     ],
     "owner_attention": {
       "status": "NONE",
-      "message_ar": "لا يوجد قرار مطلوب حالياً؛ مهمة D-018 مصرح بها."
+      "message_ar": "بانتظار التحقق النهائي للمرشح الموحد؛ لا قرار اعتماد أو دمج مطلوب الآن."
     },
-    "current_summary_ar": "نجح تحقّق S044 ومراجعات البيانات الحساسة المحلية المركزة؛ بقيت إخفاقات S048 وعدة محددات Builder على المرشح.",
-    "next_step_ar": "مراجعة Lead للمرشح وتقارير الأدلة، ثم توجيه إصلاحات مركزة للقيود المتبقية."
+    "current_summary_ar": "نجحت الاختبارات الستة المتبقية محلياً (6/6)؛ التحقق الشامل للمرشح الموحد لم ينفذ بعد.",
+    "next_step_ar": "تثبيت هوية الشجرة النهائية وفحص التنسيق والتحليل الساكن قبل بوابة الإغلاق."
   },
   "stage_times": {
     "037": {
@@ -10110,7 +10110,7 @@
   ],
   "mission_activity": {
     "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
-    "disposition": "ACTIVE; D-018 ACKNOWLEDGED/APPLIED; focused passes preserved; unresolved exact S048/Builder failures delivered for Lead review",
+    "disposition": "Coordinator delivered; Lead local focused repair completed 6/6; final candidate review/verification pending",
     "roadmap_stage_id": null,
     "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
     "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
@@ -10119,7 +10119,7 @@
     "candidate_sha": "987bdbce1be41403418f353025a1219e4da8682c",
     "candidate_tree": "4a733295508299dda4860dc1220c811641602d3a",
     "assignments": [],
-    "verification": "Focused GitHub selectors only; successes and failures revision-scoped; no full regression or acceptance; exact remaining failures documented in WORKER_REPORT.md",
+    "verification": "6/6 previously unresolved named selectors passed locally on recorded revisions; no final unified full gate or acceptance",
     "focused_run_ids": [
       47011830167,
       47012586600,
@@ -10148,11 +10148,106 @@
     ],
     "handoff": "docs/management/mission/VADS_WAVE_01_D018_RUNTIME_HANDOFF.md",
     "effective_model_metadata": "UNVERIFIED",
-    "lead_review_requested": true,
+    "lead_review_requested": false,
     "full_regression": "NOT_RUN",
-    "reporting_note": "WRMP-only git diff --check emitted no output and exited 0; not product/test evidence."
+    "reporting_note": "WRMP-only git diff --check emitted no output and exited 0; not product/test evidence.",
+    "lead_repair_candidate": {
+      "branch": "lead/d018-focused-root-cause-repair",
+      "sha": "bd190e6f94eddbec4bd2c3f3fec74e6f9c21030f",
+      "tree": null,
+      "tree_status": "awaiting local git confirmation",
+      "focused_passes": [
+        {
+          "selector": "Standalone Extension Builder creates and runs local data with networking disabled",
+          "tested_sha": "5c7ab11f861fb3ebf90a9b89e44cf83b308f0ef0",
+          "elapsed_seconds": 18,
+          "status": "PASS",
+          "source": "Owner-supplied local Windows console"
+        },
+        {
+          "selector": "Builder creates, previews, activates and runs a generated DocType",
+          "tested_sha": "5d2b43c5a59037c9bbb67b845f0c70aa7c41c5c8",
+          "elapsed_seconds": 12,
+          "status": "PASS",
+          "source": "Owner-supplied local Windows console"
+        },
+        {
+          "selector": "Generated record list and form fit a phone-sized viewport",
+          "tested_sha": "5d2b43c5a59037c9bbb67b845f0c70aa7c41c5c8",
+          "elapsed_seconds": 7,
+          "status": "PASS",
+          "source": "Owner-supplied local Windows console"
+        },
+        {
+          "selector": "DocType Builder authors a typed child DocType",
+          "tested_sha": "cecaaf4d53c70bfebf621ed8a6cd85c8d471461f",
+          "elapsed_seconds": 9,
+          "status": "PASS",
+          "source": "Owner-supplied local Windows console"
+        },
+        {
+          "selector": "Builder saves configured list columns and form order",
+          "tested_sha": "cecaaf4d53c70bfebf621ed8a6cd85c8d471461f",
+          "elapsed_seconds": 4,
+          "status": "PASS",
+          "source": "Owner-supplied local Windows console"
+        },
+        {
+          "selector": "owner uninstall removes current route after production shell resumes",
+          "tested_sha": "bd190e6f94eddbec4bd2c3f3fec74e6f9c21030f",
+          "elapsed_seconds": 8,
+          "status": "PASS",
+          "source": "Owner-supplied local Windows console"
+        }
+      ]
+    }
   },
   "mission_activity_history": [
+    {
+      "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
+      "disposition": "ACTIVE; D-018 ACKNOWLEDGED/APPLIED; focused passes preserved; unresolved exact S048/Builder failures delivered for Lead review",
+      "roadmap_stage_id": null,
+      "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
+      "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
+      "coordinator_branch": "coordinator/vads-wave-01-runtime-repair",
+      "report_branch": "reports/vads-wave-01",
+      "candidate_sha": "987bdbce1be41403418f353025a1219e4da8682c",
+      "candidate_tree": "4a733295508299dda4860dc1220c811641602d3a",
+      "assignments": [],
+      "verification": "Focused GitHub selectors only; successes and failures revision-scoped; no full regression or acceptance; exact remaining failures documented in WORKER_REPORT.md",
+      "focused_run_ids": [
+        47011830167,
+        47012586600,
+        47020383685,
+        47020748192,
+        47021568807,
+        47021979902,
+        47022359138,
+        47022791974,
+        47023182477,
+        47023662128,
+        47024112923,
+        47024715309,
+        47025248655,
+        47026221410,
+        47026732033,
+        47027254618,
+        47027794315,
+        47028319983,
+        47028788538,
+        47029205608,
+        47029555500,
+        47029971361,
+        47030421326,
+        47030900470
+      ],
+      "handoff": "docs/management/mission/VADS_WAVE_01_D018_RUNTIME_HANDOFF.md",
+      "effective_model_metadata": "UNVERIFIED",
+      "lead_review_requested": true,
+      "full_regression": "NOT_RUN",
+      "reporting_note": "WRMP-only git diff --check emitted no output and exited 0; not product/test evidence.",
+      "checkpoint_archived_at": "2026-12-03T08:51:18+02:00"
+    },
     {
       "mission_id": "VADS-WAVE-01-D017-PARALLEL-SOURCE-REPAIR",
       "disposition": "SOURCE_REPAIRS_REVIEWED_AND_INTEGRATED; verification NOT_RUN",
