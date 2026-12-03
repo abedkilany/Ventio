@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T20:41:05+02:00",
+  "updated_at": "2026-12-03T20:44:56+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9670,7 +9670,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T20:41:05+02:00",
+    "as_of": "2026-12-03T20:44:56+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "D-019 Linux-first: pinned SDK/lockfile setup completed; one exact Windows-dependent case handed to Lead; continue portable repair scheduling after per-ID residual reconciliation."
