@@ -141,9 +141,13 @@ void main() {
     await revealNavigationItem(tester, page);
     await tester.tap(page);
     await tester.pumpAndSettle();
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(seconds: 1)),
-    );
+    for (var attempt = 0; attempt < 50; attempt++) {
+      if (find.byType(ExtensionDetailsPage).evaluate().isNotEmpty) break;
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     await tester.pumpAndSettle();
   }
 
