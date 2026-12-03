@@ -9670,7 +9670,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T19:06:27+02:00",
+    "as_of": "2026-12-03T19:07:15+02:00",
     "manager": {
       "status": "DONE",
       "task_ar": "LM01-C02-GH/FMT delivered to Lead: tests and analyzer PASS on 5bc43b0; pinned Dart formatter and diff checks PASS on formatter-only successor 67588b5; Lead review pending."
@@ -9708,8 +9708,8 @@
       "status": "NO_ACTION_REQUIRED",
       "message_ar": "اكتملت اختبارات LM01 محلياً وأُرسلت الأدلة إلى Lead؛ لا يلزم تشغيل المالك أو تكامل."
     },
-    "current_summary_ar": "LM01-C02 sửa lỗi loại trừ tệp con, hoàn tất kiểm tra định dạng trên SHA 67588b5; kết quả ba kiểm thử và analyzer vẫn gắn với SHA 5bc43b0.",
-    "next_step_ar": "Lead xem xét diff chỉ định dạng và quyết định tiếp nhận bằng chứng hiện có; không chạy thêm kiểm thử."
+    "current_summary_ar": "LM01-C02 child preference exclusion repair delivered; formatter checks pass on SHA 67588b5, while the three Windows tests and analyzer remain evidenced on SHA 5bc43b0.",
+    "next_step_ar": "Lead reviews the formatting-only diff and decides whether to carry forward the prior test and analyzer evidence; no additional test run is authorized."
   },
   "stage_times": {
     "037": {
