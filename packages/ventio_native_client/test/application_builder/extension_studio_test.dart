@@ -6058,7 +6058,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('No matching records'), findsOneWidget);
+    expect(find.text('No records are available.'), findsOneWidget);
 
     await tester.tap(find.text('New record'));
     await tester.pumpAndSettle();
@@ -6444,7 +6444,15 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(DynamicDocTypePage), findsOneWidget);
       expect(find.text('Desk lamp').first, findsOneWidget);
-      await tester.tap(find.text('Desk lamp').first);
+      await tester.tap(
+        find
+            .byKey(
+              ValueKey<String>(
+                's050-grid-open-record:${restartCheck?['recordId']! as String}',
+              ),
+            )
+            .hitTestable(),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
       expect(find.text('Desk lamp'), findsWidgets);
@@ -6499,7 +6507,15 @@ void main() {
       expect(find.byType(DynamicRecordFormPage), findsNothing);
       expect(find.text('Updated desk lamp'), findsOneWidget);
       await tester.ensureVisible(find.text('Updated desk lamp'));
-      await tester.tap(find.text('Updated desk lamp').hitTestable());
+      await tester.tap(
+        find
+            .byKey(
+              ValueKey<String>(
+                's050-grid-open-record:${restartCheck?['recordId']! as String}',
+              ),
+            )
+            .hitTestable(),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
       expect(find.text('Updated desk lamp'), findsOneWidget);
