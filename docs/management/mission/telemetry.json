@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T00:50:27+02:00",
+  "updated_at": "2026-12-03T02:31:28+02:00",
   "candidate": {
-    "branch": "worker/vads-wave-01",
-    "sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
-    "tree": "f92f7153fd28e0b7e2f25f15640fbea25dbfe7cc"
+    "branch": "integration/vads-wave-01-repair",
+    "sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
+    "tree": "0da4167786d976db40319de134047f081fcab3cb"
   },
   "coverage": {
     "task_ledger": "partial",
@@ -14,7 +14,7 @@
     "source_inventory": "partial",
     "known_executable_cases": 253,
     "source_inventory_total": null,
-    "case_results": "Core targeted gate PASS: 130 harness passes including eight S034; no Native runtime verification on repaired candidate. Owner local analyzer 94 test-only errors, 37 warnings, 184 infos. Parallel source repair authorized, no new stage acceptance.",
+    "case_results": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. S044 dialog successor unverified; D-018 awaiting Coordinator ACK.",
     "historical_run_payloads": "unavailable in current WRMP evidence",
     "task_attempts_known": 185
   },
@@ -9024,7 +9024,7 @@
   },
   "result_ledger": {
     "case_results": [],
-    "coverage": "Core targeted gate PASS: 130 harness passes including eight S034; no Native runtime verification on repaired candidate. Owner local analyzer 94 test-only errors, 37 warnings, 184 infos. Parallel source repair authorized, no new stage acceptance.",
+    "coverage": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. S044 dialog successor unverified; D-018 awaiting Coordinator ACK.",
     "workflow_totals_last_recorded": {
       "success": 7,
       "failed": 1,
@@ -9035,27 +9035,24 @@
       "case_payloads": null
     },
     "last_gate": {
-      "run_id": 46974632343,
-      "url": "https://github.com/abedkilany/Ventio/actions/runs/46974632343",
-      "tested_sha": "2b4dd3ac763e702ab446f6fd6402088c7f780fee",
-      "tested_tree": "589284bb355a4f78ffa2826e9ec419cdd204ef2a",
-      "status": "FAILED",
+      "run_id": 46990460918,
+      "url": "https://github.com/abedkilany/Ventio/actions/runs/46990460918",
+      "tested_sha": "16583dbda3c098dbde946320a1c93571e5d3968e",
+      "tested_tree": "ca3c142290b2cfba0cd66a661e161bb95d2c55e6",
+      "status": "CANCELLED",
       "reported_totals": {
-        "passed": 15,
-        "failed": 128,
+        "passed": 212,
+        "failed": 21,
         "skipped": 0
       },
-      "actual_native_behavioral_passes": 15,
-      "native_load_failures": 125,
-      "windows_build_load_failures": 2,
-      "synthetic_core_parser_failures": 1,
-      "analyzer": {
-        "errors": 104,
-        "warnings": 38,
-        "infos": 184
+      "native_partial": {
+        "passed": 82,
+        "failed": 21
       },
-      "successor_sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
-      "successor_status": "NOT_RUN"
+      "core_passed": 130,
+      "remaining": "NOT_RUN; Windows integrations not reached; no acceptance",
+      "successor_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
+      "successor_status": "NOT_RUN full gate; nine distinct local diagnostic passes across successive commits"
     },
     "core_gate": {
       "run_id": 46982581835,
@@ -9095,7 +9092,43 @@
           "warning": 22,
           "info": 66
         }
+      },
+      "latest_diagnostic": {
+        "sha": "9868acd0210d938a15a7f7a2914ab0da6e3865ac",
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "seconds": 6.4,
+        "source": "Owner pasted local analyzer; later changes not analyzed"
       }
+    },
+    "previous_failed_gate": {
+      "run_id": 46974632343,
+      "url": "https://github.com/abedkilany/Ventio/actions/runs/46974632343",
+      "tested_sha": "2b4dd3ac763e702ab446f6fd6402088c7f780fee",
+      "tested_tree": "589284bb355a4f78ffa2826e9ec419cdd204ef2a",
+      "status": "FAILED",
+      "reported_totals": {
+        "passed": 15,
+        "failed": 128,
+        "skipped": 0
+      },
+      "actual_native_behavioral_passes": 15,
+      "native_load_failures": 125,
+      "windows_build_load_failures": 2,
+      "synthetic_core_parser_failures": 1,
+      "analyzer": {
+        "errors": 104,
+        "warnings": 38,
+        "infos": 184
+      },
+      "successor_sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
+      "successor_status": "NOT_RUN"
+    },
+    "local_diagnostic_passes": {
+      "count": 9,
+      "status": "DIAGNOSTIC_ONLY_ACROSS_REVISIONS",
+      "handoff": "docs/management/mission/VADS_WAVE_01_D018_RUNTIME_HANDOFF.md"
     }
   },
   "dashboard_publication": {
@@ -9637,10 +9670,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T00:50:27+02:00",
+    "as_of": "2026-12-03T02:31:28+02:00",
     "manager": {
-      "status": "ACTIVE",
-      "task_ar": "تمت مراجعة وإدماج إصلاحات D-017؛ يجري المنسق تحديث التقرير وتسليم الفرع إلى القائد. لم تُشغّل اختبارات أو تحققات."
+      "status": "PAUSED",
+      "task_ar": "انتهت مهمة D-017؛ تكليف D-018 جاهز ولم يؤكد المدير الجديد الاستلام بعد."
     },
     "developers": [
       {
@@ -9673,10 +9706,10 @@
     ],
     "owner_attention": {
       "status": "UNKNOWN",
-      "message_ar": "لا توجد حاجة تدخل مؤكدة؛ إصلاحات المصدر تنتظر مراجعة القائد والتحقق اللاحق."
+      "message_ar": "يلزم إطلاق المدير وإقرار الاستلام؛ الجهاز المحلي غير متاح. لا اختبارات شاملة."
     },
-    "current_summary_ar": "اكتمل تسليم إصلاحات المصدر المخصصة: 40 خطأ و22 تحذيراً و66 معلومة على فرع منسق مستقل؛ لم يُجر تحليل بعد الإصلاح أو تشغيل اختبارات.",
-    "next_step_ar": "مراجعة القائد ودمج الفرع في المرشح المركزي ثم تشغيل التحقق المصرح به؛ لا تشغيل من المنسق."
+    "current_summary_ar": "دمج إصلاحات D-017؛ التحليل المحلي نظيف على 9868acd؛ 9 اختبارات تشخيصية ناجحة عبر نسخ مختلفة. التحقق الشامل غير مكتمل.",
+    "next_step_ar": "إطلاق المدير السحابي بمهمة D-018؛ إصلاحات محدودة واختبارات GitHub موضعية."
   },
   "stage_times": {
     "037": {
@@ -10076,111 +10109,126 @@
     }
   ],
   "mission_activity": {
-    "mission_id": "VADS-WAVE-01-D017-PARALLEL-SOURCE-REPAIR",
-    "disposition": "SOURCE_REPAIRS_REVIEWED_AND_INTEGRATED; verification NOT_RUN",
+    "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
+    "disposition": "AUTHORIZED_AWAITING_LAUNCH_ACK",
     "roadmap_stage_id": null,
-    "base_sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
-    "base_tree": "f92f7153fd28e0b7e2f25f15640fbea25dbfe7cc",
-    "coordinator_branch": "coordinator/vads-wave-01-repair",
+    "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
+    "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
+    "coordinator_branch": "coordinator/vads-wave-01-runtime-repair",
     "report_branch": "reports/vads-wave-01",
-    "effective_model_metadata": "UNVERIFIED",
-    "assignments": [
-      {
-        "task_id": "D017-BUILDER-MANAGER",
-        "agent_id": "/root/d017_builder_manager",
-        "branch": "worker/vads-wave-01-d017-builder-manager",
-        "worktree": "/workspace/Ventio-d017-builder-manager",
-        "assignment_at": "2026-12-03T00:36:58+02:00",
-        "start_at": null,
-        "delivery_at": null,
-        "errors_owned": 12,
-        "paths": [
-          "packages/ventio_native_client/test/application_builder/**",
-          "packages/ventio_native_client/test/application_manager/** except stage049_record_pagination_test.dart and stage050_grid_preferences_test.dart"
-        ]
+    "assignments": [],
+    "verification": "NOT_RUN on D-018 branch",
+    "handoff": "docs/management/mission/VADS_WAVE_01_D018_RUNTIME_HANDOFF.md",
+    "effective_model_metadata": "UNVERIFIED"
+  },
+  "mission_activity_history": [
+    {
+      "mission_id": "VADS-WAVE-01-D017-PARALLEL-SOURCE-REPAIR",
+      "disposition": "SOURCE_REPAIRS_REVIEWED_AND_INTEGRATED; verification NOT_RUN",
+      "roadmap_stage_id": null,
+      "base_sha": "3911dea68fca4bfd711da6b215222daad1f3169e",
+      "base_tree": "f92f7153fd28e0b7e2f25f15640fbea25dbfe7cc",
+      "coordinator_branch": "coordinator/vads-wave-01-repair",
+      "report_branch": "reports/vads-wave-01",
+      "effective_model_metadata": "UNVERIFIED",
+      "assignments": [
+        {
+          "task_id": "D017-BUILDER-MANAGER",
+          "agent_id": "/root/d017_builder_manager",
+          "branch": "worker/vads-wave-01-d017-builder-manager",
+          "worktree": "/workspace/Ventio-d017-builder-manager",
+          "assignment_at": "2026-12-03T00:36:58+02:00",
+          "start_at": null,
+          "delivery_at": null,
+          "errors_owned": 12,
+          "paths": [
+            "packages/ventio_native_client/test/application_builder/**",
+            "packages/ventio_native_client/test/application_manager/** except stage049_record_pagination_test.dart and stage050_grid_preferences_test.dart"
+          ]
+        },
+        {
+          "task_id": "D017-RUNTIME-IDENTITY",
+          "agent_id": "/root/d017_runtime_identity",
+          "branch": "worker/vads-wave-01-d017-runtime-identity",
+          "worktree": "/workspace/Ventio-d017-runtime-identity",
+          "assignment_at": "2026-12-03T00:36:58+02:00",
+          "start_at": null,
+          "delivery_at": null,
+          "errors_owned": 9,
+          "paths": [
+            "packages/ventio_native_client/test/application_runtime/** except Lead-owned dynamic grid, stage049 and stage053 files",
+            "packages/ventio_native_client/test/audit/**",
+            "packages/ventio_native_client/test/diagnostics/**",
+            "packages/ventio_native_client/test/identity/**",
+            "packages/ventio_native_client/test/platform/**",
+            "packages/ventio_native_client/test/records/** except stage052_search_filters_test.dart and stage053_sorting_grouping_test.dart"
+          ]
+        },
+        {
+          "task_id": "D017-SECURITY",
+          "agent_id": "/root/d017_security",
+          "branch": "worker/vads-wave-01-d017-security",
+          "worktree": "/workspace/Ventio-d017-security",
+          "assignment_at": "2026-12-03T00:36:58+02:00",
+          "start_at": null,
+          "delivery_at": null,
+          "errors_owned": 19,
+          "paths": [
+            "packages/ventio_native_client/test/security/**"
+          ]
+        }
+      ],
+      "verification": "NOT_RUN; no tests, analyzers, builds, verification format checks or Actions by Coordinator or workers",
+      "candidate_sha": "ef4bd4f39f2146e6b2a18927100541e52ba27cfc",
+      "candidate_tree": "e0257f49a05feeda9ba0142a393e4a1d78485d86",
+      "published_branch": "coordinator/vads-wave-01-repair",
+      "reviewed_at": "2026-12-03T00:43:27+02:00",
+      "coordinator_integration_at": "2026-12-03T00:43:27+02:00",
+      "changed_path_count": 52,
+      "source_diagnostic_disposition": {
+        "errors": 40,
+        "warnings": 22,
+        "infos": 66,
+        "status": "SOURCE_REPAIRS_DELIVERED; POST_REPAIR_ANALYZER_NOT_RUN"
       },
-      {
-        "task_id": "D017-RUNTIME-IDENTITY",
-        "agent_id": "/root/d017_runtime_identity",
-        "branch": "worker/vads-wave-01-d017-runtime-identity",
-        "worktree": "/workspace/Ventio-d017-runtime-identity",
-        "assignment_at": "2026-12-03T00:36:58+02:00",
-        "start_at": null,
-        "delivery_at": null,
-        "errors_owned": 9,
-        "paths": [
-          "packages/ventio_native_client/test/application_runtime/** except Lead-owned dynamic grid, stage049 and stage053 files",
-          "packages/ventio_native_client/test/audit/**",
-          "packages/ventio_native_client/test/diagnostics/**",
-          "packages/ventio_native_client/test/identity/**",
-          "packages/ventio_native_client/test/platform/**",
-          "packages/ventio_native_client/test/records/** except stage052_search_filters_test.dart and stage053_sorting_grouping_test.dart"
-        ]
-      },
-      {
-        "task_id": "D017-SECURITY",
-        "agent_id": "/root/d017_security",
-        "branch": "worker/vads-wave-01-d017-security",
-        "worktree": "/workspace/Ventio-d017-security",
-        "assignment_at": "2026-12-03T00:36:58+02:00",
-        "start_at": null,
-        "delivery_at": null,
-        "errors_owned": 19,
-        "paths": [
-          "packages/ventio_native_client/test/security/**"
-        ]
+      "worker_deliveries": [
+        {
+          "task_id": "D017-BUILDER-MANAGER",
+          "agent_id": "/root/d017_builder_manager",
+          "source_sha": "21ad9a3471f3ba9e58275d5e44d724d9f435107a",
+          "source_tree": "380f878dc856ad640ce1af03431ee8b2215974bf",
+          "errors_owned": 12,
+          "delivery_at": null,
+          "start_at": null,
+          "status": "REVIEWED_AND_INTEGRATED"
+        },
+        {
+          "task_id": "D017-RUNTIME-IDENTITY",
+          "agent_id": "/root/d017_runtime_identity",
+          "source_sha": "b87e3f3ba357ec879fd74e1e648618ad35f02e26",
+          "source_tree": "88c35bdac7a1629073eba9eaa6e2f6c1764073c1",
+          "errors_owned": 9,
+          "delivery_at": null,
+          "start_at": null,
+          "status": "REVIEWED_AND_INTEGRATED"
+        },
+        {
+          "task_id": "D017-SECURITY",
+          "agent_id": "/root/d017_security",
+          "source_sha": "d52e9850816c829d884a243e174120380ab4d4e8",
+          "source_tree": "0175a5ad37c812de435d0e043468a599ad08340d",
+          "errors_owned": 19,
+          "delivery_at": null,
+          "start_at": null,
+          "status": "REVIEWED_AND_INTEGRATED"
+        }
+      ],
+      "formatting": {
+        "residual_owned_files_formatted": 45,
+        "residual_files_changed": 0,
+        "method": "pinned Dart formatter as editing operation",
+        "warning": "formatter could not resolve optional package:flutter_lints include"
       }
-    ],
-    "verification": "NOT_RUN; no tests, analyzers, builds, verification format checks or Actions by Coordinator or workers",
-    "candidate_sha": "ef4bd4f39f2146e6b2a18927100541e52ba27cfc",
-    "candidate_tree": "e0257f49a05feeda9ba0142a393e4a1d78485d86",
-    "published_branch": "coordinator/vads-wave-01-repair",
-    "reviewed_at": "2026-12-03T00:43:27+02:00",
-    "coordinator_integration_at": "2026-12-03T00:43:27+02:00",
-    "changed_path_count": 52,
-    "source_diagnostic_disposition": {
-      "errors": 40,
-      "warnings": 22,
-      "infos": 66,
-      "status": "SOURCE_REPAIRS_DELIVERED; POST_REPAIR_ANALYZER_NOT_RUN"
-    },
-    "worker_deliveries": [
-      {
-        "task_id": "D017-BUILDER-MANAGER",
-        "agent_id": "/root/d017_builder_manager",
-        "source_sha": "21ad9a3471f3ba9e58275d5e44d724d9f435107a",
-        "source_tree": "380f878dc856ad640ce1af03431ee8b2215974bf",
-        "errors_owned": 12,
-        "delivery_at": null,
-        "start_at": null,
-        "status": "REVIEWED_AND_INTEGRATED"
-      },
-      {
-        "task_id": "D017-RUNTIME-IDENTITY",
-        "agent_id": "/root/d017_runtime_identity",
-        "source_sha": "b87e3f3ba357ec879fd74e1e648618ad35f02e26",
-        "source_tree": "88c35bdac7a1629073eba9eaa6e2f6c1764073c1",
-        "errors_owned": 9,
-        "delivery_at": null,
-        "start_at": null,
-        "status": "REVIEWED_AND_INTEGRATED"
-      },
-      {
-        "task_id": "D017-SECURITY",
-        "agent_id": "/root/d017_security",
-        "source_sha": "d52e9850816c829d884a243e174120380ab4d4e8",
-        "source_tree": "0175a5ad37c812de435d0e043468a599ad08340d",
-        "errors_owned": 19,
-        "delivery_at": null,
-        "start_at": null,
-        "status": "REVIEWED_AND_INTEGRATED"
-      }
-    ],
-    "formatting": {
-      "residual_owned_files_formatted": 45,
-      "residual_files_changed": 0,
-      "method": "pinned Dart formatter as editing operation",
-      "warning": "formatter could not resolve optional package:flutter_lints include"
     }
-  }
+  ]
 }

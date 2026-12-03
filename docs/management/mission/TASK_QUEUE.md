@@ -1764,3 +1764,7 @@ Report `a11d5ada2e14fd0ccef3e515f9259c2971e8ee40` projected successfully via rep
 ## D-017 dashboard timestamp correction — 2026-12-03T00:50:27+02:00
 
 Run `46988921036` projected report `edbbf5642fc2187cfa85c599378c52915b194663` to main `12b3a54f473246036016d6683b52fa7910c6e45f`, JSON-only. Owner roster was correct (Coordinator ACTIVE, three workers DONE), but concise summary remained historical because telemetry.runtime.as_of lagged top-level updated_at. Correcting both fields to this observed checkpoint will let the next automatic projection refresh the summary. Earlier publication is retained; no manual operation or product verification.
+
+## D-018 Lead handoff — 2026-12-03T02:31:28+02:00
+
+D-017 integrated and analyzer-clean; cancelled comprehensive gate and subsequent local diagnostic evidence, exact source checkpoint and residual repair queue are recorded in VADS_WAVE_01_D018_RUNTIME_HANDOFF.md. Current repair candidate `e54e9ac359790c19060b711c3f15e4d95356aefe` / `0da4167786d976db40319de134047f081fcab3cb`; dedicated `coordinator/vads-wave-01-runtime-repair` created at this SHA. Nine distinct local diagnostic successes across different revisions; S044 dialog three timeouts on e51e1bf and successor e54e9ac NOT_RUN. Historical cancelled full run 46990460918: Core 130 + Native partial 82 passes; 21 Native failures; no final acceptance. D-018 bounded cloud repair/focused GitHub verification authorized; fresh Coordinator awaiting launch and ACK. Old D-017 workers DONE. Owner local machine unavailable. No full regression, main merge or release.
