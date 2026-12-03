@@ -328,6 +328,28 @@ void main() {
     await directory.delete(recursive: true);
   });
 
+  // Generated local grids require a real authenticated workspace, including
+  // per-user column preferences. Keep the legacy store fixture for tests
+  // that do not exercise this runtime boundary.
+  Future<void> openAuthenticatedGridWorkspace(WidgetTester tester) async {
+    await tester.runAsync(() async {
+      await store.close();
+      store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: '${directory.path}${Platform.pathSeparator}extensions.sqlite3',
+        enforceLocalIdentity: true,
+      );
+      await store.createLocalWorkspace(
+        workspaceName: 'Generated grid test workspace',
+        ownerDisplayName: 'Local owner',
+        username: 'owner',
+        password: 'Generated-Grid-Fixture-Owner-2026!',
+      );
+      expect(store.authenticatedLocalSession, isNotNull);
+      await store.requireLocalPermission('platform.records.read');
+    });
+  }
+
   testWidgets(
     'Builder exports, reviews and installs a declarative package locally',
     (tester) async {
@@ -2836,6 +2858,7 @@ void main() {
   testWidgets(
     'Builder creates, previews, activates and runs a generated DocType',
     (tester) async {
+      await openAuthenticatedGridWorkspace(tester);
       tester.view.physicalSize = const Size(1000, 1800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -6036,6 +6059,7 @@ void main() {
   testWidgets('Generated record list and form fit a phone-sized viewport', (
     tester,
   ) async {
+    await openAuthenticatedGridWorkspace(tester);
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -6091,13 +6115,20 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    final emptyState = find.text('No records are available.');
+    final gridDeadline = Stopwatch()..start();
+    while (emptyState.evaluate().isEmpty &&
+        find.byKey(const ValueKey('s050-grid-error')).evaluate().isEmpty &&
+        gridDeadline.elapsed < const Duration(seconds: 8)) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
     expect(tester.takeException(), isNull);
-    expect(find.text('No records are available.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('s050-grid-error')), findsNothing);
+    expect(emptyState, findsOneWidget);
 
     await tester.tap(find.text('New record'));
     await tester.pumpAndSettle();
