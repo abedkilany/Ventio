@@ -110,9 +110,35 @@ void main() {
   Future<void> openPage(WidgetTester tester) async {
     await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ValueKey(appGroupButton())));
+    final appGroup = find.byKey(ValueKey(appGroupButton()));
+    if (appGroup.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        appGroup,
+        100,
+        scrollable: find.descendant(
+          of: find.byKey(const PageStorageKey('ventio-sidebar')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+    }
+    await tester.ensureVisible(appGroup);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ValueKey(pageSection())));
+    await tester.tap(appGroup);
+    await tester.pumpAndSettle();
+    final page = find.byKey(ValueKey(pageSection()));
+    if (page.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        page,
+        100,
+        scrollable: find.descendant(
+          of: find.byKey(const PageStorageKey('ventio-sidebar')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+    }
+    await tester.ensureVisible(page);
+    await tester.pumpAndSettle();
+    await tester.tap(page);
     await tester.pumpAndSettle();
   }
 
