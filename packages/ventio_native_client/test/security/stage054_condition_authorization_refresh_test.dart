@@ -109,7 +109,7 @@ Map<String, dynamic> _docTypeWithCondition({
 
 Map<String, dynamic> _docTypeWithCalculatedCondition(String op) {
   final json = _docType();
-  (json['fields'] as List).addAll([
+  (json['fields'] as List<Map<String, Object>>).addAll(<Map<String, Object>>[
     {
       'name': 'amount',
       'type': 'decimal',
