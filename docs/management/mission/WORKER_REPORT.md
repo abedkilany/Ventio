@@ -2698,3 +2698,29 @@ No GitHub Actions were dispatched by Manager, no full regression was run, and no
 - **ID1085:** Focused Linux test passed once on the one-line test-only `tester.runAsync(authenticateMember)` correction: exit 0, 1 pass/0 fail/0 skip at 20:19:59Z–20:20:30Z; command, pinned versions, tested base/tree, diff SHA and log SHA are recorded in the prior D-023 checkpoint. The diff is still uncommitted/unpushed.
 
 The D-023 queue remains exactly 18 cases and belongs only to Lead/Owner. No local or hosted retry was made for any transferred ID; no GitHub Actions dispatch was made.
+
+
+### D-023 directive applied from Lead report — 2026-12-03T22:29:19+02:00
+
+I read the exact Lead-published D-023 in `D018_REMAINING_53_PARALLEL_HANDOFF.md` at report commit `37382c22c4be98c41f6ce918ab37b42fc8665b2`. It reserves all 18 hosted failures exclusively for Lead/Owner and protects the 12 hosted PASS identities from duplicate execution. The exact 18-row handoff CSV is `docs/evidence/mission/2026-12-03/d023-run-47190686827-lead-handoff.csv`; frozen candidate `fcb626d186f18ec5980c0a1328f0194b9cbcb31e` / tree `a45cac4a3798a33234be9a034d7e9d01d73ec731`. No worker or Manager will repair, run, or rediscover those 18 or edit their reserved test files.
+
+D-023 overlap correction is complete: W2 ID1100 and W3 ID1245 were stopped; their existing uncommitted diffs remain untouched, and exact branch/tree/diff/attempt evidence is preserved above for Lead. No force-push, revert, or cleanup was done.
+
+D-023 residual assignments are disjoint: W1 ID1094 source-only diagnosis after its single 60-second timeout (0 pass/1 fail; shell exit 255 on teardown interruption; no further run); W2 ID189 read-only contract proposal escalated separately because the shared `LocalRecordRepository` production path needs Lead coordination; W3 ID496 owns only `stage034_shared_operations_test.dart`. W3's non-D023 repairs ID1085 and ID1038 have been delivered to `worker/d018-lm02-security-v2`: ID1085 commit `88b02be51959f287253085591a631d83e87f3af2` / tree `dd42fa5f5cd087207140752ca2c2a8f8e9169a6c`; ID1038 commit `e6a68deae8ce6754b388b495e7edb725159b5f76` / tree `5de23915d2c351d481cf63fc09caa1b144b7bb1c`. Their focused Linux PASS evidence and log hashes are recorded above. No selector was rerun for those deliveries.
+
+Manager's residual lane is separate from the Lead/Owner hosted lane: IDs356 and 348 remain focused PASS on `466918ca6d0590418e8f32b91a732078599a1336` / `e61ceabd3515936a133f8cc7108c78b7676168f5`; ID189 is escalated separately for shared production-path coordination. Dashboard runtime reflects the separate 18-case Lead/Owner lane, the Manager lane and three actual worker identities/tasks. No full regression, Actions dispatch, main merge or acceptance.
+
+
+### D-023 lane separation and current worker state — 2026-12-03T22:31:53+02:00
+
+The exact D-023 report now identifies the Lead/Owner lane as all 18 failed IDs in the handoff CSV; the other 12 hosted PASS outcomes are protected from reruns. W3 delivered two non-D023 test-only commits: ID1085 `88b02be51959f287253085591a631d83e87f3af2` / tree `dd42fa5f5cd087207140752ca2c2a8f8e9169a6c`; ID1038 `e6a68deae8ce6754b388b495e7edb725159b5f76` / tree `5de23915d2c351d481cf63fc09caa1b144b7bb1c`. No retest followed delivery. W3's ID496 assignment was halted before change/run after source review established that its canonical UUID correction and exact-selector PASS were already present in retained W2 evidence.
+
+The current three independent worker assignments are now: W1 read-only review of ID1038 delivery (preserving ID1094's staged, uncommitted failed attempt); W2 read-only Lead proposal for ID189 (shared production path needs Lead coordination); W3 read-only review of the prior ID552 delivery. These reviews do not duplicate tests or touch D023-reserved IDs/files. The Manager's completed Linux implementation lane (IDs356/348) and the Lead/Owner hosted-repair lane are represented separately in telemetry runtime.
+
+
+### D-023 residual-lane checkpoint — 2026-12-03T22:36:08+02:00
+
+- W1 reviewed ID1038's delivery and confirmed the only change is a bounded 2-minute timeout around the real recovery path (roughly 11 PBKDF2 operations); workspace identity, rotation, stale-code rejection, both-session invalidation, sign-in and verifier assertions remain. No test or edit by reviewer. W1 is now making one bounded diagnostic candidate for ID1094 after the prior 60-second timeout; its original staged diff stays preserved.
+- W2's ID189 source handoff is complete: preserve unknown-field `ArgumentError`, return `PERMISSION_DENIED` for known-but-inaccessible fields in legacy/Host-mask mode, and preserve cached-secret scrubbing/partial-edit/search/update/filter assertions. Because the change is in shared `LocalRecordRepository`, it remains escalated for Lead ownership; no edit or rerun.
+- W3's read-only review confirms ID552's scalar dependency parser change is consistent with L-029 while leaving S043 runtime confidentiality unproven, and ID572's scope test keeps the trusted-route fail-closed checks. ID572 raw stdout/times/version were not retained. No edits or reruns. W3 completed; no additional unique non-D023 failed selector is currently ready for assignment: ID1085/1038 passed, ID496 already has a retained W2 PASS, and the remaining uncompleted cases are ID1094 or ID189.
+- The exact D-023 18-row queue remains solely Lead/Owner-owned. D-021 Manager IDs356/348 remain PASS. No full regression, manual Actions dispatch, or main merge.

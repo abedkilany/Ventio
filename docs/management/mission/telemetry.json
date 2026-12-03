@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T22:24:22+02:00",
+  "updated_at": "2026-12-03T22:36:08+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -6199,7 +6199,7 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "disposition": "ACTIVE; source-only diagnosis of bounded fixture correction after one relevant run timed out at 60 seconds; shell interrupted only after teardown remained stuck; no rerun.",
+      "disposition": "One post-fix test timed out after 60s; no rerun yet. W1 is performing a single bounded diagnostic candidate with phase labels; final result pending.",
       "blockers": [],
       "candidate_sha": "e2c0e822258ea5c9758ed55f4e849a1e9711c5c9",
       "evidence_refs": [
@@ -6215,7 +6215,7 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "disposition": "ACTIVE; read-only production-contract proposal delivered: unknown filter fields remain ArgumentError; known-but-inaccessible fields in compatibility/Host-mask mode return PERMISSION_DENIED. No files changed or rerun.",
+      "disposition": "Read-only contract handoff is complete and published; task blocked pending Lead ownership/decision for shared LocalRecordRepository production change.",
       "blockers": [],
       "candidate_sha": "bd0c2aff15f83ae0ba40b44e856d300c0fd1a81e",
       "evidence_refs": [
@@ -6231,7 +6231,7 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "disposition": "PASS once on a changed, uncommitted test source at base HEAD 160090cec0251fcd49528ba33ee5ffd572093979/tree 56c8d03414ed4d427d0d82cb1667ebce717a6691; exact log SHA and one-line diff SHA recorded in WORKER_REPORT.md.",
+      "disposition": "PASS; tester.runAsync correction, 1 pass. Delivered commit 88b02be51959f287253085591a631d83e87f3af2 / tree dd42fa5f5cd087207140752ca2c2a8f8e9169a6c.",
       "blockers": [],
       "candidate_sha": "160090cec0251fcd49528ba33ee5ffd572093979",
       "evidence_refs": [
@@ -6247,11 +6247,75 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "disposition": "ACTIVE; source review for previously confirmed non-D023 Linux failure; no concrete repair or retest yet.",
+      "disposition": "PASS; test-only 2-minute timeout for 11 PBKDF2 derivations; 1 pass, exit 0, 33s. Delivered commit e6a68deae8ce6754b388b495e7edb725159b5f76 / tree 5de23915d2c351d481cf63fc09caa1b144b7bb1c.",
       "blockers": [],
       "candidate_sha": "160090cec0251fcd49528ba33ee5ffd572093979",
       "evidence_refs": [
         "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv"
+      ]
+    },
+    {
+      "task_id": "D021-REPAIR-ID496",
+      "stage_id": "034",
+      "agent_id": "/root/d020_w3_id962",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "disposition": "ALREADY REPAIRED/PASS on retained W2 canonical UUID fixture correction; W3 confirmed existing exact-selector pass evidence read-only and made no edit/rerun.",
+      "blockers": [],
+      "candidate_sha": "160090cec0251fcd49528ba33ee5ffd572093979",
+      "evidence_refs": [
+        "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv"
+      ]
+    },
+    {
+      "task_id": "D021-REVIEW-ID1038",
+      "stage_id": null,
+      "agent_id": "/root/d020_w1_id973",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "disposition": "ACTIVE; read-only review of W3 test-only timeout adjustment and assertion preservation; no rerun or edits.",
+      "blockers": [],
+      "candidate_sha": "e6a68deae8ce6754b388b495e7edb725159b5f76",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/e6a68deae8ce6754b388b495e7edb725159b5f76"
+      ]
+    },
+    {
+      "task_id": "D021-REVIEW-ID552",
+      "stage_id": "054",
+      "agent_id": "/root/d020_w3_id962",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": null,
+      "integration_at": null,
+      "disposition": "DONE; read-only source review of W2 commit bd0c2aff confirms UUID fixture and trusted-route scope assertions preserved; no test rerun.",
+      "blockers": [],
+      "candidate_sha": "85982588a81faeddf44a9d5fc59c9bdd9752419e",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/85982588a81faeddf44a9d5fc59c9bdd9752419e"
+      ]
+    },
+    {
+      "task_id": "D021-REVIEW-ID572",
+      "stage_id": "034",
+      "agent_id": "/root/d020_w3_id962",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "review_at": "2026-12-03T22:36:08+02:00",
+      "integration_at": null,
+      "disposition": "DONE; read-only review confirms fail-closed scope and trusted-route assertions preserved in W2 delivery. Raw stdout/times/tool versions remain unavailable; no rerun.",
+      "blockers": [],
+      "candidate_sha": "bd0c2aff15f83ae0ba40b44e856d300c0fd1a81e",
+      "evidence_refs": [
+        "https://github.com/abedkilany/Ventio/commit/bd0c2aff15f83ae0ba40b44e856d300c0fd1a81e"
       ]
     }
   ],
@@ -9734,12 +9798,12 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T22:24:22+02:00",
+    "as_of": "2026-12-03T22:36:08+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "حزمة D-023 جاهزة: ١٨ فشلاً من 47190686827 حصراً للـ Lead/Owner؛ لا Actions منسقة. ID356/348 منجزان، ويستمر إصلاح Linux المستقل.",
-      "task_id": "D023-18-CASE-LEAD-HANDOFF",
-      "heartbeat_at": "2026-12-03T22:24:22+02:00",
+      "task_ar": "مسار المدير: IDs356/348 PASS؛ ID189 صُعّد للـ Lead بسبب مسار LocalRecordRepository المشترك. حزمة D-023 ذات ١٨ إخفاقاً منفصلة وحصرية للـ Lead/Owner.",
+      "task_id": "D021-MANAGER-LINUX-REPAIRS",
+      "heartbeat_at": "2026-12-03T22:36:08+02:00",
       "report_branch": "worker/vads-wave-01-d017-coordinator-report",
       "ready_json": "docs/evidence/mission/2026-12-03/d020-hosted-ready.json",
       "ledger": "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv",
@@ -9782,7 +9846,12 @@
       "dashboard_sync_status": "success",
       "d023_handoff_csv": "docs/evidence/mission/2026-12-03/d023-run-47190686827-lead-handoff.csv",
       "d023_failed_case_count": 18,
-      "d023_run_id": 47190686827
+      "d023_run_id": 47190686827,
+      "d023_directive_commit": "37382c22c4be98c41f6ce918ab37b42fc8665b2",
+      "d023_protected_pass_count": 12,
+      "manager_completed_branch": "manager/d018-id348-id356-repair",
+      "manager_completed_sha": "466918ca6d0590418e8f32b91a732078599a1336",
+      "manager_completed_tree": "e61ceabd3515936a133f8cc7108c78b7676168f5"
     },
     "developers": [
       {
@@ -9790,10 +9859,10 @@
         "id": "/root/d020_w1_id973",
         "status": "ACTIVE",
         "stage": "048",
-        "task_id": "D021-REPAIR-ID1094-DIAGNOSIS",
-        "task_ar": "ID1094: تحليل read-only لمهلة ٦٠ ثانية بعد تصحيح fixture؛ لا إعادة تشغيل",
+        "task_id": "D021-REPAIR-ID1094-DIAGNOSTIC",
+        "task_ar": "ID1094: تشخيص محدود مع علامات مراحل؛ تشغيل Linux مركز واحد جارٍ بعد مهلة ٦٠ ثانية السابقة، ولن يُعاد بعد هذه المحاولة",
         "started_at": null,
-        "heartbeat_at": "2026-12-03T22:24:22+02:00",
+        "heartbeat_at": "2026-12-03T22:36:08+02:00",
         "files": [
           "packages/ventio_native_client/test/platform/stage048_navigation_lifecycle_test.dart"
         ]
@@ -9801,12 +9870,12 @@
       {
         "slot": 2,
         "id": "/root/d020_w2_lead_handoff",
-        "status": "ACTIVE",
+        "status": "BLOCKED",
         "stage": null,
-        "task_id": "D021-REPAIR-ID189-REVIEW",
-        "task_ar": "ID189: اقتراح عقد read-only للتمييز بين الحقول غير المعروفة والمعروفة المحجوبة؛ لا إعادة تشغيل",
+        "task_id": "D021-LEAD-PROPOSAL-ID189",
+        "task_ar": "ID189: اقتراح العقد أُرسل؛ لا تعديل آمن دون قرار Lead بشأن ملكية الملف الإنتاجي المشترك",
         "started_at": null,
-        "heartbeat_at": "2026-12-03T22:24:22+02:00",
+        "heartbeat_at": "2026-12-03T22:36:08+02:00",
         "files": [
           "packages/ventio_native_client/test/application_manager/extension_store_test.dart"
         ]
@@ -9814,23 +9883,23 @@
       {
         "slot": 3,
         "id": "/root/d020_w3_id962",
-        "status": "ACTIVE",
-        "stage": null,
-        "task_id": "D021-REPAIR-ID1038",
-        "task_ar": "ID1038: تحليل/إصلاح اختبار استرداد المالك فقط؛ ID1085 اجتاز الاختبار المركز",
+        "status": "DONE",
+        "stage": "034",
+        "task_id": "D021-REVIEW-ID572",
+        "task_ar": "مراجعة ID572 اكتملت؛ لا إعادة اختبار. لا توجد حالة Linux مؤكدة أخرى غير محجوزة جاهزة للتكليف حالياً.",
         "started_at": null,
-        "heartbeat_at": "2026-12-03T22:24:22+02:00",
+        "heartbeat_at": "2026-12-03T22:36:08+02:00",
         "files": [
-          "packages/ventio_native_client/test/identity/local_password_protection_test.dart"
+          "packages/ventio_native_client/test/application_manager/stage034_shared_operations_test.dart"
         ]
       }
     ],
     "owner_attention": {
       "status": "REQUIRED",
-      "message_ar": "نُقلت الحالات الـ١٨ الفاشلة من تشغيل 47190686827 حصراً إلى Lead/Owner؛ راجع حزمة التسليم في WRMP. بقية الإصلاحات المستقلة مستمرة."
+      "message_ar": "Lead/Owner يملكان وحدهما حالات D-023 الثماني عشرة؛ الرجاء تحديد مالك/توجيه ID189 منفصلاً لأنه يتطلب تغيير عقد LocalRecordRepository. ID1100 وID1245 وتسليمهما محفوظ."
     },
-    "current_summary_ar": "تم ACK لـ D-023 ونقل ١٨ فشلاً إلى Lead/Owner. ID1085 PASS مركز على Linux. تستمر ثلاثة مسارات مستقلة خارج المجموعة: ID1094 وID189 وID1038.",
-    "next_step_ar": "ينفذ المدير إصلاح ID189 على فرعه بعد مراجعة اقتراح W2؛ يستكمل W1 تشخيص ID1094 دون إعادة تشغيل، ويواصل W3 ID1038. لا مساس بالحالات المنقولة."
+    "current_summary_ar": "D-023 يفصل ١٨ إخفاقاً حصرياً للـ Lead/Owner ويحفظ ١٢ PASS. أصلح المدير 356/348؛ اجتاز W3 الاختبارين 1085/1038 وسُلّما، بينما بقي 1094 غير محلول و189 بانتظار Lead.",
+    "next_step_ar": "يسجل W1 نتيجة محاولة التشخيص الوحيدة لـ1094. لا تكليفات مكررة: كل الحالات المؤكدة الأخرى خارج D-023 إما PASS أو تتطلب قرار Lead للمسار الإنتاجي."
   },
   "stage_times": {
     "037": {
@@ -11143,6 +11212,24 @@
       "disposition": "D-023 exact 18-case handoff published. ID1085 PASS on focused Linux correction; ID1094 still timed out after 60s (zero passed, one failed; no rerun; source diagnosis only). W2 found no test-only ID1038 fix and produced ID189 security contract proposal; W3 now handles ID1038. Three independent assignments are active outside D023.",
       "at": "2026-12-03T22:24:22+02:00",
       "evidence": "docs/evidence/mission/2026-12-03/d023-run-47190686827-lead-handoff.csv; ID1085 log SHA 552c4c0247d88caef3caeb72a78d04d9eb859ee319d9ddcd8bed11b6fde1ab5e; ID1094 log SHA d9a9a0971112cff0aafacc83ee9a1bcddf271bf468896215ed8afaf9a6ac0381."
+    },
+    {
+      "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
+      "disposition": "Exact D-023 directive read at report commit 37382c2 and applied: 18 failed hosted IDs exclusively Lead/Owner; 12 passing identities protected from duplicate execution. W2 ID1100 and W3 ID1245 are stopped/preserved and handed off. W3 delivered ID1085 PASS (commit 88b02be) and ID1038 PASS (commit e6a68de); W1 ID1094 remains NOT_REPAIRED after one 60s timeout; W2 ID189 proposal escalated; W3 now works on non-D023 ID496. Three independent worker tasks are active.",
+      "at": "2026-12-03T22:29:19+02:00",
+      "evidence": "docs/evidence/mission/2026-12-03/d023-run-47190686827-lead-handoff.csv; D023 directive 37382c22c4be98c41f6ce918ab37b42fc8665b2."
+    },
+    {
+      "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
+      "disposition": "D-023 continues: no edits/runs on its 18 reserved cases; 12 hosted PASS cases preserved. W3 confirmed ID496 already has prior W2 PASS evidence and made no duplicate change/run. W3 delivered ID1085 and ID1038 fixes as separate commits. W1 is on read-only review of ID1038 after ID1094 NOT_REPAIRED; W2 continues ID189 Lead proposal; W3 reviews prior ID552 delivery.",
+      "at": "2026-12-03T22:31:53+02:00",
+      "evidence": "ID1085 commit 88b02be51959f287253085591a631d83e87f3af2; ID1038 commit e6a68deae8ce6754b388b495e7edb725159b5f76; ID1094 log SHA d9a9a0971112cff0aafacc83ee9a1bcddf271bf468896215ed8afaf9a6ac0381; D023 handoff CSV."
+    },
+    {
+      "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
+      "disposition": "D-023 boundaries remain enforced. W3 finished read-only reviews of ID552 and ID572; W2 completed ID189 source handoff and is blocked pending Lead ownership decision; W1 is conducting one bounded diagnostic attempt for non-D023 ID1094. ID1085/1038 delivered PASS; ID496 found already repaired; no new duplicate tests.",
+      "at": "2026-12-03T22:36:08+02:00",
+      "evidence": "D023 handoff CSV and commit 37382c22c4be98c41f6ce918ab37b42fc8665b2; ID1085 commit 88b02be; ID1038 commit e6a68de; ID1094 prior log d9a9a0971112cff0aafacc83ee9a1bcddf271bf468896215ed8afaf9a6ac0381."
     }
   ]
 }

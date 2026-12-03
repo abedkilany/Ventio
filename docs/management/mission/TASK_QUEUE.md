@@ -1901,3 +1901,18 @@ Lead/Owner-only transfer of the 18 failures remains in effect. W3 ID1085 has a f
 ### D-023 status correction and focused repair evidence — 2026-12-03T22:24:22+02:00
 
 ID1094's only post-fix Linux run timed out at 60 seconds (0 passed/1 failed; shell exit 255 after teardown interruption); no rerun. W1 now diagnoses from source only. ID189 remains a non-D023 candidate: W2 delivered a source-grounded contract proposal without edits or rerun; Manager owns implementation on isolated branch. W3's ID1085 passed its one focused Linux selector on the uncommitted test-only correction, and W3 now owns ID1038 source review. The 18 transferred failures remain Lead/Owner exclusive.
+
+
+### D-023 exact directive and handoff checkpoint — 2026-12-03T22:29:19+02:00
+
+D-023 read from Lead commit `37382c22c4be98c41f6ce918ab37b42fc8665b2` and applied. Lead/Owner exclusively own all 18 failed hosted IDs; the 12 hosted PASS cases are protected from duplicate runs. W2 ID1100 and W3 ID1245 have stopped, preserved and handed over with exact local WIP evidence. No reserved case or file is assigned to Manager/developers. Current independent lanes: W1 ID1094 diagnosis (NOT_REPAIRED; one 60s timeout, no rerun), W2 ID189 source proposal escalated separately, W3 ID496 repair. W3 delivered ID1085 and ID1038 Linux PASS fixes at commits `88b02be51959f287253085591a631d83e87f3af2` and `e6a68deae8ce6754b388b495e7edb725159b5f76`, respectively. Manager IDs356/348 remain PASS on their isolated branch; ID189 awaits Lead coordination for shared production ownership.
+
+
+### D-023 worker correction — 2026-12-03T22:31:53+02:00
+
+W3 confirmed ID496 had already been repaired and passed in retained W2 evidence, so no duplicate work was made. W3 delivered ID1085 and ID1038 as commits `88b02be51959f287253085591a631d83e87f3af2` and `e6a68deae8ce6754b388b495e7edb725159b5f76`, with prior focused PASS evidence intact and no rerun. W1 is read-only reviewing ID1038, W2 is preparing the ID189 Lead proposal read-only, and W3 reviews ID552's prior PASS delivery. D023's 18 cases/files remain exclusively with Lead/Owner; no duplicate test or edit occurred.
+
+
+### D-023 residual repair and review status — 2026-12-03T22:36:08+02:00
+
+The Lead/Owner lane remains the 18 hosted failures in `d023-run-47190686827-lead-handoff.csv`; no Manager/developer repairs, edits or runs overlap it. W1 is making one bounded diagnostic candidate for ID1094 after a 60s timeout. W2's ID189 proposal is handed to Lead and blocked pending shared production-path ownership. W3 completed read-only reviews of prior ID552/ID572 deliveries; W3's own ID1085/ID1038 PASS fixes were delivered and ID496 was already repaired. No additional distinct Linux failure is ready for assignment outside ID1094/ID189; no duplicate test or broad run.
