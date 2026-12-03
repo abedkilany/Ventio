@@ -181,3 +181,10 @@ Publish exact candidate SHA and evidence via WRMP. Lead will complete review and
 ## Lead directive LM01-C03-TAKEOVER — 2026-12-03
 
 Owner transfers C03 to Lead. LM01 delivery is frozen at 67588b5e3d02a34fc0c8d8c9fb8ef02b4e3982f4. Stop further LM01 source changes or test dispatches; no additional work or ACK is required from the Manager. Lead alone owns C03 correction and the one focused verification, using an isolated checkout or separate repair branch. Preserve all existing evidence and holds. PR #30 remains unmerged until the coverage gap is closed. This supersedes the C03 assignment to LM01, not its test requirements.
+
+
+## Lead C03 production root cause — 2026-12-03
+
+Owner's focused Windows run on b006edb plus local Dart formatting failed in 7 seconds: after the reordered child row was edited and the aggregate saved, its persisted identity was replaced while the unchanged row retained its identity. The added rollback and value/revision assertions reached the final identity assertion. This is a real behavior failure, not an invalid expectation.
+
+Source review: direct record projection strips internal child row IDs, the edit form initializes rows from projected values, and the repository's implicit content/position matching cannot reliably identify a row that was both moved and edited. Lead published a narrow production correction on the isolated `lead/d018-lm01-c03-closure` branch: da3db42 (internal transient identity sidecar), 9fa071d (associate only nonempty authorized local projected rows in direct session-bound reads), 2cf6dbb (recover only exact projected row identities within the same local session in the form). No row ID is added to projected business values; no authorization or write-time parent/revision/identity validation changes. Host and compatibility paths retain their existing behavior. Final scoped verification is NOT_RUN; the single C03 selector must pass without weakening any assertion, followed by scoped format/diff checks. No full regression, merge, or acceptance.
