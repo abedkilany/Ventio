@@ -268,6 +268,7 @@ void main() {
       final permissionAdmin = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
         path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
+        singleInstance: false,
       );
       try {
         await permissionAdmin.internalAuthenticateLocalUser(
@@ -293,6 +294,7 @@ void main() {
       final extensionAdmin = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
         path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
+        singleInstance: false,
       );
       try {
         await extensionAdmin.internalAuthenticateLocalUser(
