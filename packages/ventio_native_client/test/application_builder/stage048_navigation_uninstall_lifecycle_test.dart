@@ -117,16 +117,13 @@ void main() {
   }
 
   Future<void> revealNavigationItem(WidgetTester tester, Finder item) async {
-    if (item.evaluate().isEmpty) {
-      await tester.scrollUntilVisible(
-        item,
-        100,
-        scrollable: find.descendant(
-          of: find.byKey(const PageStorageKey('ventio-sidebar')),
-          matching: find.byType(Scrollable),
-        ),
-      );
+    final sidebar = find.byKey(const PageStorageKey('ventio-sidebar'));
+    expect(sidebar, findsOneWidget);
+    for (var attempt = 0; attempt < 10 && item.evaluate().isEmpty; attempt++) {
+      await tester.drag(sidebar, const Offset(0, -300));
+      await tester.pumpAndSettle();
     }
+    expect(item, findsOneWidget);
     await tester.ensureVisible(item);
     await tester.pumpAndSettle();
     expect(item.hitTestable(), findsOneWidget);
