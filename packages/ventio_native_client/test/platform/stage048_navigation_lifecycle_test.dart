@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -128,16 +129,62 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> settleNavigationRefresh(WidgetTester tester) async {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<T?> phase<T>(
+    WidgetTester tester,
+    String name,
+    Future<T> Function() action,
+  ) => tester.runAsync(
+    () => action().timeout(
+      const Duration(seconds: 12),
+      onTimeout: () => throw TimeoutException(
+        'ID1094 phase timed out: $name',
+        const Duration(seconds: 12),
+      ),
+    ),
+  );
+
   Future<void> openPage(
     WidgetTester tester,
     String moduleId,
     String docTypeName,
   ) async {
     await openNavigation(tester);
-    await tester.tap(find.byKey(ValueKey(appGroupButton(moduleId))));
+    final appGroup = find.byKey(ValueKey(appGroupButton(moduleId)));
+    final groupDeadline = Stopwatch()..start();
+    while (appGroup.evaluate().isEmpty &&
+        groupDeadline.elapsed < const Duration(seconds: 8)) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(appGroup, findsOneWidget);
+    await tester.tap(appGroup);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ValueKey(pageSection(moduleId, docTypeName))));
-    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => tester.tap(find.byKey(ValueKey(pageSection(moduleId, docTypeName)))),
+    );
+    await tester.pump();
+    final details = find.byType(ExtensionDetailsPage, skipOffstage: false);
+    final records = find.byType(DynamicDocTypePage);
+    final deadline = Stopwatch()..start();
+    while ((details.evaluate().length != 1 ||
+            records.evaluate().length != 1 ||
+            find.text('$docTypeName page').evaluate().isEmpty) &&
+        deadline.elapsed < const Duration(seconds: 8)) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    await tester.pump(const Duration(milliseconds: 400));
   }
 
   setUp(() async {
@@ -196,10 +243,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(productionStudioApp());
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pumpAndSettle();
+      await settleNavigationRefresh(tester);
       await openNavigation(tester);
 
       final alphaApp = find.byKey(ValueKey(appSection(_alphaModule)));
@@ -247,29 +291,49 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(productionStudioApp());
-      await tester.pumpAndSettle();
+      await settleNavigationRefresh(tester);
       await openPage(tester, _alphaModule, 'AlphaPage');
       expect(find.byType(ExtensionDetailsPage), findsOneWidget);
       expect(find.byType(DynamicDocTypePage), findsOneWidget);
       expect(find.text('AlphaPage page'), findsWidgets);
 
-      final lifecycleStore = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: databasePath,
-      );
+      final lifecycleStore =
+          (await phase(
+            tester,
+            'secondary store open',
+            () => LocalExtensionStore.open(
+              factory: databaseFactoryFfiNoIsolate,
+              path: databasePath,
+              singleInstance: false,
+            ),
+          ))!;
       try {
-        await lifecycleStore.internalAuthenticateLocalUser(
-          username: 'workspace-owner',
-          password: _ownerPassword,
+        await phase(
+          tester,
+          'secondary owner authentication',
+          () => lifecycleStore.internalAuthenticateLocalUser(
+            username: 'workspace-owner',
+            password: _ownerPassword,
+          ),
         );
-        await lifecycleStore.disable(_alphaModule);
+        await phase(
+          tester,
+          'application disable',
+          () => lifecycleStore.disable(_alphaModule),
+        );
       } finally {
         lifecycleStore.signOutLocalOwner();
-        await lifecycleStore.close();
+        await phase(tester, 'secondary store close', lifecycleStore.close);
       }
 
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await tester.pumpAndSettle();
+      await settleNavigationRefresh(tester).timeout(
+        const Duration(seconds: 12),
+        onTimeout: () => throw TimeoutException(
+          'ID1094 phase timed out: resume refresh',
+          const Duration(seconds: 12),
+        ),
+      );
       expect(find.byType(ExtensionDetailsPage), findsNothing);
       expect(find.byType(DynamicDocTypePage), findsNothing);
       expect(find.text('Your workspace'), findsOneWidget);
@@ -289,17 +353,32 @@ void main() {
       expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(const SizedBox.shrink());
-      await store.close();
-      store = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: databasePath,
-      );
-      await store.internalAuthenticateLocalUser(
-        username: 'workspace-owner',
-        password: _ownerPassword,
+      await phase(tester, 'primary store close', store.close);
+      store =
+          (await phase(
+            tester,
+            'reopened primary store open',
+            () => LocalExtensionStore.open(
+              factory: databaseFactoryFfiNoIsolate,
+              path: databasePath,
+            ),
+          ))!;
+      await phase(
+        tester,
+        'reopened owner authentication',
+        () => store.internalAuthenticateLocalUser(
+          username: 'workspace-owner',
+          password: _ownerPassword,
+        ),
       );
       await tester.pumpWidget(productionStudioApp());
-      await tester.pumpAndSettle();
+      await settleNavigationRefresh(tester).timeout(
+        const Duration(seconds: 12),
+        onTimeout: () => throw TimeoutException(
+          'ID1094 phase timed out: reopened navigation refresh',
+          const Duration(seconds: 12),
+        ),
+      );
       await openNavigation(tester);
       expect(find.byKey(ValueKey(appSection(_alphaModule))), findsNothing);
       expect(
