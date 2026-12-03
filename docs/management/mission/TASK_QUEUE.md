@@ -1943,3 +1943,13 @@ The Lead/Owner report branch now records 5/18 Windows-local PASS results (IDs132
 ### ID552 PASS; three independent Linux lanes continue — 2026-12-03T22:54:50+02:00
 
 W3's test-only ID552 correction passed once on pinned Flutter 3.44.1/Dart 3.12.1 (1/1, exit 0) and was delivered as `5b3355b7129e98401070f843449e16c15b91cdee` / tree `0dadeeee8936517a1eba6381f8360a9877b95aed`. W3 has resumed on ID621 in its separate Stage034 test file; W1 owns IDs164/349 in Stage055 builder; W2 owns ID628 in the Stage055 runtime test and is retrying the pinned SDK via its absolute shared-workspace path. All three assignments remain disjoint and outside D-023's 18 reserved identities/files. Lead exclusively owns integration.
+
+
+### Linux focused outcomes and next repairs — 2026-12-03T22:57:12+02:00
+
+ID552 and ID621 each passed one exact focused selector on Flutter 3.44.1/Dart 3.12.1 and were delivered on W3's worker branch (`5b3355b` and `de225fa` respectively); details and log hashes are in WORKER_REPORT.md. ID164 and ID349 both still timed out once after W1's bounded-scroll repair; no repeat run until W1 identifies a concrete cause and change. ID628 still timed out once after its fixture change; W2 preserved the diff and moved to distinct ID1185 after recording failure evidence. Current concurrent ownership: W1 diagnoses IDs164/349, W2 repairs ID1185, W3 repairs ID1121. All files are disjoint and non-D023. Lead alone integrates.
+
+
+### Retained ID1121 PASS and current disjoint work — 2026-12-03T22:58:47+02:00
+
+W3's ID1121 PASS predates the current assignments and was reused without rerun; its evidence is revision-scoped and recorded in WORKER_REPORT.md. The three current lanes are W1 IDs164/349 (phase diagnosis), W2 ID1185, and W3 IDs519/535, each in a separate file outside D-023. ID552 and ID621 also passed once on the current worker branch; none has been integrated by Manager.

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T22:54:50+02:00",
+  "updated_at": "2026-12-03T22:58:47+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9798,12 +9798,12 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T22:54:50+02:00",
+    "as_of": "2026-12-03T22:58:47+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "سُلّمت حزمة D-023 ذات 18 حالة حصرياً للـ Lead/Owner مع الحفاظ على 12 PASS؛ جرى استئناف ثلاثة مسارات Linux مستقلة للحالات 164/349 و628 و552. لا تشغيل واسع أو dispatch.",
       "task_id": "D021-MANAGER-REVIEWED-REPAIR-CANDIDATE",
-      "heartbeat_at": "2026-12-03T22:53:25+02:00",
+      "heartbeat_at": "2026-12-03T22:57:12+02:00",
       "report_branch": "worker/vads-wave-01-d017-coordinator-report",
       "ready_json": "docs/evidence/mission/2026-12-03/d020-hosted-ready.json",
       "ledger": "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv",
@@ -9915,10 +9915,10 @@
         "id": "/root/d020_w1_id973",
         "status": "ACTIVE",
         "stage": "055",
-        "task_id": "D023-REPAIR-ID164-ID349",
-        "task_ar": "إصلاح Linux مركّز للحالتين 164/349؛ تحقق مركز بعد الإصلاح فقط",
-        "started_at": "2026-12-03T22:54:50+02:00",
-        "heartbeat_at": "2026-12-03T22:54:50+02:00",
+        "task_id": "D023-DIAGNOSE-ID164-ID349",
+        "task_ar": "يشخّص timeout بعلامات مراحل محدودة؛ تشغيل selectors مرة واحدة بعد هذا التعديل فقط",
+        "started_at": "2026-12-03T22:58:47+02:00",
+        "heartbeat_at": "2026-12-03T22:58:47+02:00",
         "files": [
           "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart"
         ]
@@ -9927,26 +9927,26 @@
         "slot": 2,
         "id": "/root/d020_w2_lead_handoff",
         "status": "ACTIVE",
-        "stage": "055",
-        "task_id": "D023-REPAIR-ID628",
-        "task_ar": "إصلاح fixture للحالة 628؛ يعيد اكتشاف Flutter 3.44.1/Dart 3.12.1 عبر المسار المطلق ثم يشغّل selector مرة واحدة",
-        "started_at": "2026-12-03T22:54:50+02:00",
-        "heartbeat_at": "2026-12-03T22:54:50+02:00",
+        "stage": "052",
+        "task_id": "D023-REPAIR-ID1185",
+        "task_ar": "يصلح الحالة 1185 في ملف البحث؛ ID628 مسجل fail بعد إصلاحه الأولي وبلا إعادة اختبار",
+        "started_at": "2026-12-03T22:58:47+02:00",
+        "heartbeat_at": "2026-12-03T22:58:47+02:00",
         "files": [
-          "packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart"
+          "packages/ventio_native_client/test/records/stage052_search_filters_test.dart"
         ]
       },
       {
         "slot": 3,
         "id": "/root/d020_w3_id962",
         "status": "ACTIVE",
-        "stage": "034",
-        "task_id": "D023-REPAIR-ID621",
-        "task_ar": "ID552 اجتاز Linux وسُلّم؛ استأنف العامل ID621 في ملف مستقل عن مسارات العاملين الآخرين",
-        "started_at": "2026-12-03T22:54:50+02:00",
-        "heartbeat_at": "2026-12-03T22:54:50+02:00",
+        "stage": "048",
+        "task_id": "D023-REPAIR-ID519-ID535",
+        "task_ar": "ID1121 اجتاز مسبقاً دون إعادة اختبار؛ يعمل الآن على 519/535 في ملف metadata مستقل",
+        "started_at": "2026-12-03T22:58:47+02:00",
+        "heartbeat_at": "2026-12-03T22:58:47+02:00",
         "files": [
-          "packages/ventio_native_client/test/application_manager/stage034_shared_operations_test.dart"
+          "packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart"
         ]
       }
     ],
@@ -9954,8 +9954,8 @@
       "status": "REQUIRED",
       "message_ar": "D-023 handoff منشور؛ أبلغ Lead عن 5/18 PASS محلياً على Windows و13 حالة مفتوحة. يحمي 12 PASS الأصلية. ID189 ينتظر قرار Lead منفصلاً."
     },
-    "current_summary_ar": "D-023: 18 حالة مخصصة حصرياً للـ Lead/Owner مع 5 نتائج Windows PASS و13 مفتوحة؛ 12 PASS الأصلية محمية. ID552 إصلاح Linux اجتاز selector واحداً وسُلّم. ثلاثة مطورين نشطون على IDs164/349 و628 و621 بملفات متباينة.",
-    "next_step_ar": "يتابع العمال الثلاثة إصلاحاتهم واختباراتهم المركّزة على Flutter/Dart المثبتين، ويوثقون الأدلة SHA. لا اختبارات على D-023، ولا تكرار PASS أو full regression أو Actions dispatch أو main merge.",
+    "current_summary_ar": "D-023: 5/18 نتائج Windows محلية PASS و13 مفتوحة لدى Lead/Owner؛ 12 PASS الأصلية محمية. Linux PASS مثبتة لـ552 و621 و1121. W1 يحدد موضع timeout في 164/349، W2 يعمل 1185، وW3 يعمل 519/535 على ملفات مستقلة.",
+    "next_step_ar": "تُسجل نتائج Linux مع commit/tree والـlogs. لا يعاد selector بلا تغيير ملموس، ولا تعديلات أو اختبارات D-023، لا full regression ولا dispatch ولا main merge.",
     "linux_worker_repairs": [
       {
         "id": "552",
@@ -9966,15 +9966,95 @@
         "tree": "0dadeeee8936517a1eba6381f8360a9877b95aed",
         "test_file": "packages/ventio_native_client/test/application_manager/stage054_conditional_visibility_test.dart",
         "selector": "S054-REF-01 preflights all typed scalar references and dependency graph",
-        "command": "CI=true DART_SUPPRESS_ANALYTICS=true PUB_CACHE=/workspace/.pub-cache-ventio-d018-lm02 /workspace/.tools/flutter-3.44.1/bin/flutter test --no-pub test/application_manager/stage054_conditional_visibility_test.dart --plain-name \"S054-REF-01 preflights all typed scalar references and dependency graph\"",
         "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
         "start_utc": "2026-12-03T20:52:18Z",
         "end_utc": "2026-12-03T20:52:25Z",
         "exit_code": 0,
         "counts": "1 passed / 0 failed / 0 skipped",
-        "log": "/tmp/w3-linux-focused-20261203/552-retry-1.log",
         "log_sha256": "5e743599b2a947b06e0d7973e213ca8d057ca1b3978f22394499e14dda68fb9e",
         "diff_sha256": "96f49a44e13026d71454ce65a1c238aa1fed0b3976c58c5c80c927f2eb087206",
+        "integration": "NOT_INTEGRATED_LEAD_OWNS_INTEGRATION"
+      },
+      {
+        "id": "621",
+        "status": "PASS",
+        "worker": "/root/d020_w3_id962",
+        "branch": "worker/d018-lm02-security-v2",
+        "commit": "de225fa279b0f29bd6692feb3c4426a3c7501bc7",
+        "tree": "b23a430126927058f22a26fa5762537e038a70a8",
+        "test_file": "packages/ventio_native_client/test/application_manager/stage034_shared_operations_test.dart",
+        "selector": "S034-UPGRADE-01 incompatible, disabled, and uninstalled targets fail generically after install",
+        "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+        "start_utc": "2026-12-03T20:55:15Z",
+        "end_utc": "2026-12-03T20:55:29Z",
+        "exit_code": 0,
+        "counts": "1 passed / 0 failed / 0 skipped",
+        "log_sha256": "5e6f4f372e67c092cf809d7dac79d2dee724d06d197e8f129b96f218081fc10b",
+        "baseline_log_sha256": "1ae365b042e9c3189185c761cff53c5841764781b6dd328ff022f23cec5c7308",
+        "diff_sha256": "91dc489a1acd18a6a1816be59ae8e1b8b4ca5607f6fc342aaedc0bf1e07778e6",
+        "integration": "NOT_INTEGRATED_LEAD_OWNS_INTEGRATION"
+      },
+      {
+        "id": "164",
+        "status": "FAIL_AFTER_TEST_ONLY_REPAIR",
+        "worker": "/root/d020_w1_id973",
+        "tree_before_commit": "cea843232ea6f449c6e87317f082551a78071f4f",
+        "test_file": "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart",
+        "selectors": [
+          "S055-BUILD01 allowed placement and kind matrix has no executable inputs",
+          "S055-BUILD02 saves, reopens, exports and installs one same-app action"
+        ],
+        "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+        "attempts": [
+          {
+            "exit_code": 1,
+            "counts": "0 passed / 1 failed",
+            "start": "2026-12-03T22:53:11+02:00",
+            "end": "2026-12-03T22:54:17+02:00",
+            "log_sha256": "cadf6570f16e6feb8cf376842b725c5c59438d5ad8ae7949c49a8ebbe4cab6ad"
+          },
+          {
+            "exit_code": 1,
+            "counts": "0 passed / 1 failed",
+            "start": "2026-12-03T22:54:46+02:00",
+            "end": "2026-12-03T22:55:53+02:00",
+            "log_sha256": "defd1a4adbf63041868e04b7f51be2c6fbb301fb251f47f5690a1bf3a3fe8d94"
+          }
+        ],
+        "disposition": "Timeout remains after bounded-scroll patch; read-only diagnosis active; no rerun planned until concrete change"
+      },
+      {
+        "id": "628",
+        "status": "FAIL_AFTER_TEST_ONLY_REPAIR",
+        "worker": "/root/d020_w2_lead_handoff",
+        "test_file": "packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart",
+        "selector": "S055-RUN01 trusted list action resolves and opens an installed same-app target",
+        "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+        "start_utc": "2026-12-03T20:54:39Z",
+        "end_utc": "2026-12-03T20:56:04Z",
+        "exit_code": 1,
+        "counts": "0 passed / 1 failed / 0 skipped",
+        "log_sha256": "b156e549c1fa93128128a87c9261f9184c5299dfdd042351bd1f2fe8a23c26bf",
+        "disposition": "60s Timeout persists after authenticated fixture correction; preserved uncommitted, no retry"
+      },
+      {
+        "id": "1121",
+        "status": "PASS_RETAINED_REVISION_SCOPED",
+        "worker": "/root/d020_w3_id962",
+        "tested_commit": "160090cec0251fcd49528ba33ee5ffd572093979",
+        "tested_tree": "56c8d03414ed4d427d0d82cb1667ebce717a6691",
+        "current_worker_commit": "de225fa279b0f29bd6692feb3c4426a3c7501bc7",
+        "current_worker_tree": "b23a430126927058f22a26fa5762537e038a70a8",
+        "test_file": "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart",
+        "selector": "resume after access revocation clears a selected nested route",
+        "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+        "start_utc": "2026-12-03T20:08:13Z",
+        "end_utc": "2026-12-03T20:08:47Z",
+        "exit_code": 0,
+        "counts": "1 passed / 0 failed / 0 skipped",
+        "log_sha256": "75f54fc2d2d37ab020b2a6daaad62b0582702f7db9d724bef48de79457bfde82",
+        "baseline_log_sha256": "df102a7828f2f6699fb6607986b7c2fecf172b4fc9f0985b9f937a148f8e50cc",
+        "revision_note": "Current worker tree descends from tested tree; selected ID1121 source unchanged by the later separate ID1085 test change",
         "integration": "NOT_INTEGRATED_LEAD_OWNS_INTEGRATION"
       }
     ]
