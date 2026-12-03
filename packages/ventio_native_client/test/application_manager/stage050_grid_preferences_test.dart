@@ -495,11 +495,7 @@ void main() {
         docTypeName: 'Asset',
         childTableFieldName: 'lines',
         orderedFieldNames: const ['name', 'sku', 'lineQuantity'],
-        widthsByFieldName: const {
-          'name': 210,
-          'sku': 230,
-          'lineQuantity': 250,
-        },
+        widthsByFieldName: const {'name': 210, 'sku': 230, 'lineQuantity': 250},
       );
       expect(columns(saved), [('name', 210), ('sku', 230)]);
 
