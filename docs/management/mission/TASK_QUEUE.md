@@ -1963,3 +1963,8 @@ Lead reports six revision-scoped Windows PASS results and twelve open D-023 case
 ### ID1185 PASS, ID962 assigned, dashboard synchronized — 2026-12-03T23:00:55+02:00
 
 ID1185 passed once after a test-only 120s timeout correction; the 10,000-row bound and assertions remain unchanged. Full command and evidence hashes are in WORKER_REPORT.md. W2 now owns ID962 in a separate auth-session test file. Automatic dashboard sync run 47202010147 for report commit `7d25e51431c56f4f06492d63f120cd4a88378cbe` completed successfully. Three active Linux lanes remain disjoint from D-023.
+
+
+### Lead ID1310 PASS; ID164 timeout location found — 2026-12-03T23:01:49+02:00
+
+D-023 Lead/Owner tally: 7/18 local Windows PASS, 11 open; original hosted PASS set remains protected. W1 localized ID164's timeout before widget setup at the asynchronous temp-directory creation await; one ID349 phase diagnostic is in progress. W2 remains on ID962, W3 on IDs519/535. No reserved D-023 identity or path used.
