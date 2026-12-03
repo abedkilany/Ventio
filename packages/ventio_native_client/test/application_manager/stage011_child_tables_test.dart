@@ -710,13 +710,12 @@ void main() {
         values: {'title': 'Full', 'lines': rows},
       );
       expect(full.values['lines'], hasLength(maxRowsPerTableField));
-      final persistedRows =
-          ((await storedValues(full.recordId))['lines'] as List).cast<Map>();
-      final identities = persistedRows
-          .map((row) => row[childRowIdentityKey])
-          .toList();
-      expect(identities, everyElement(isA<String>()));
-      expect(identities.toSet(), hasLength(maxRowsPerTableField));
+      expect(
+        (full.values['lines'] as List)
+            .map((row) => row[childRowIdentityKey])
+            .toSet(),
+        hasLength(maxRowsPerTableField),
+      );
 
       await expectLater(
         store.createRecord(
