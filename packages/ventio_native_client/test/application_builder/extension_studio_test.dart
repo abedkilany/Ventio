@@ -4037,18 +4037,27 @@ void main() {
     );
     expect(find.text('Child builder host'), findsOneWidget);
     await openBuilder(existing: saved);
-    final totalTile = find.ancestor(
-      of: find.text('total · decimal'),
+    final totalCard = find.ancestor(
+      of: find.text('${total['label']} · ${total['name']}'),
       matching: find.byType(ListTile),
     );
-    await tester.tap(
-      find.descendant(
-        of: totalTile,
-        matching: find.byType(PopupMenuButton<String>),
-      ),
+    await tester.scrollUntilVisible(
+      totalCard,
+      240,
+      scrollable: find.descendant(
+        of: find.byKey(const ValueKey('doctype-builder-scroll')),
+        matching: find.byType(Scrollable),
+      ).first,
     );
+    expect(totalCard, findsOneWidget);
+    final editTotal = find.descendant(
+      of: totalCard,
+      matching: find.byTooltip('Edit field'),
+    );
+    await tester.ensureVisible(editTotal);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit field').last);
+    expect(editTotal.hitTestable(), findsOneWidget);
+    await tester.tap(editTotal.hitTestable());
     await tester.pumpAndSettle();
     expect(
       tester
