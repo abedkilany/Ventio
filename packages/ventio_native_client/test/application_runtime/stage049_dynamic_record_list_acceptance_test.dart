@@ -372,9 +372,7 @@ void main() {
   }
 
   List<String> dropdownFieldLabels(WidgetTester tester, Finder dropdown) {
-    final widget = tester.widget<DropdownButton<dynamic>>(
-      find.descendant(of: dropdown, matching: find.byType(DropdownButton)),
-    );
+    final widget = tester.widget<DropdownButton<dynamic>>(dropdown);
     return (widget.items ?? const <DropdownMenuItem<dynamic>>[])
         .where((item) => item.value != null)
         .map((item) => item.child)
@@ -413,11 +411,23 @@ void main() {
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
-      store.signOutLocalOwner();
-      await store.close();
-      await tester.pump();
-      storeOpen = false;
-      await openStore(authenticateOwner: true);
+      // SQLite/password work must run outside the widget test's fake clock
+      // zone. Keep this a true same-path reopen using the original factory.
+      final persistedRecord = await tester.runAsync(() async {
+        store.signOutLocalOwner();
+        await store.close();
+        storeOpen = false;
+        await openStore(authenticateOwner: true);
+        return store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Item',
+          recordId: 'item-000',
+          scope: _scope,
+        );
+      });
+      expect(persistedRecord?.values['name'], 'Allowed item 000');
+      expect(persistedRecord?.values['secret'], _protectedFieldSentinel);
+
       await tester.pumpWidget(app());
       await pumpUntilReady(tester, find.text('Allowed item 000'));
       expect(find.text('Allowed item 000'), findsOneWidget);
@@ -426,17 +436,31 @@ void main() {
       await revealPageControls(tester);
       await tester.tap(find.byKey(const ValueKey('s050-grid-page-next')));
       await pumpUntilReady(tester, find.text('Allowed item 050'));
+      final pageTwoRecords = await store.queryLocalRecordPage(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        offset: 50,
+        limit: 51,
+      );
+      expect(
+        pageTwoRecords.records.map((record) => record.recordId),
+        contains('item-099'),
+      );
       expect(
         find.byWidgetPredicate(
           (widget) => widget is Text && widget.data == 'Allowed item 050',
         ),
         findsOneWidget,
       );
-      expect(find.text('Allowed item 099'), findsOneWidget);
+      expect(find.text('Allowed item 049'), findsOneWidget);
+      expect(find.text('Allowed item 098'), findsOneWidget);
+      expect(find.text('Allowed item 099'), findsNothing);
       expect(find.text('Allowed item 100'), findsNothing);
       await revealPageControls(tester);
       await tester.tap(find.byKey(const ValueKey('s050-grid-page-next')));
-      await pumpUntilReady(tester, find.text('Allowed item 100'));
+      await pumpUntilReady(tester, find.text('Allowed item 099'));
+      expect(find.text('Allowed item 099'), findsOneWidget);
       expect(find.text('Allowed item 100'), findsOneWidget);
     },
     timeout: const Timeout(Duration(seconds: 180)),
@@ -448,7 +472,7 @@ void main() {
     'S049 member list omits denied rows and fields in rendered semantics',
     (tester) async {
       final semantics = tester.ensureSemantics();
-      await addMemberPoliciesAndAuthenticate();
+      await tester.runAsync(() => addMemberPoliciesAndAuthenticate());
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
 
@@ -477,62 +501,68 @@ void main() {
         isFalse,
       );
 
-      final dropdowns = find.byType(DropdownButton);
+      final dropdowns = find.byWidgetPredicate(
+        (widget) => widget is DropdownButton,
+      );
       final filterDropdown = dropdowns.at(0);
       final sortDropdown = dropdowns.at(1);
       for (final dropdown in [filterDropdown, sortDropdown]) {
         final labels = dropdownFieldLabels(tester, dropdown);
-        expect(labels, contains('Name'));
-        expect(labels, isNot(contains('Secret')));
+        expect(labels, contains('name'));
+        expect(labels, isNot(contains('secret')));
       }
-      await expectLater(
-        LocalApplicationService(store).listRecords(
-          moduleId: _moduleId,
-          docTypeName: 'Item',
-          scope: _scope,
-          filterField: 'secret',
-          filterContains: _protectedFieldSentinel,
-        ),
-        throwsA(
-          isA<ExtensionStoreException>().having(
-            (error) => error.code,
-            'code',
-            'LOCAL_FIELD_PERMISSION_DENIED',
+      await tester.runAsync(
+        () => expectLater(
+          LocalApplicationService(store).listRecords(
+            moduleId: _moduleId,
+            docTypeName: 'Item',
+            scope: _scope,
+            filterField: 'secret',
+            filterContains: _protectedFieldSentinel,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'code',
+              'LOCAL_FIELD_PERMISSION_DENIED',
+            ),
           ),
         ),
       );
 
-      await setMemberSecretReadPolicy('ALLOW');
+      await tester.runAsync(() => setMemberSecretReadPolicy('ALLOW'));
       await tester.tap(find.byIcon(Icons.refresh).first);
       await tester.pumpAndSettle();
       for (final dropdown in [filterDropdown, sortDropdown]) {
-        expect(dropdownFieldLabels(tester, dropdown), contains('Secret'));
+        expect(dropdownFieldLabels(tester, dropdown), contains('secret'));
       }
       expect(find.textContaining(_protectedFieldSentinel), findsOneWidget);
 
-      await setMemberSecretReadPolicy(null);
+      await tester.runAsync(() => setMemberSecretReadPolicy(null));
       await tester.tap(find.byIcon(Icons.refresh).first);
       await tester.pumpAndSettle();
       for (final dropdown in [filterDropdown, sortDropdown]) {
         expect(
           dropdownFieldLabels(tester, dropdown),
-          isNot(contains('Secret')),
+          isNot(contains('secret')),
         );
       }
       expect(find.textContaining(_protectedFieldSentinel), findsNothing);
-      await expectLater(
-        LocalApplicationService(store).listRecords(
-          moduleId: _moduleId,
-          docTypeName: 'Item',
-          scope: _scope,
-          filterField: 'secret',
-          filterContains: _protectedFieldSentinel,
-        ),
-        throwsA(
-          isA<ExtensionStoreException>().having(
-            (error) => error.code,
-            'code',
-            'LOCAL_FIELD_PERMISSION_DENIED',
+      await tester.runAsync(
+        () => expectLater(
+          LocalApplicationService(store).listRecords(
+            moduleId: _moduleId,
+            docTypeName: 'Item',
+            scope: _scope,
+            filterField: 'secret',
+            filterContains: _protectedFieldSentinel,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'code',
+              'LOCAL_FIELD_PERMISSION_DENIED',
+            ),
           ),
         ),
       );

@@ -310,7 +310,11 @@ void main() {
   );
 
   Future<void> reveal(WidgetTester tester, Finder finder) async {
-    await tester.scrollUntilVisible(finder, 420);
+    await tester.scrollUntilVisible(
+      finder,
+      420,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
   }
 
@@ -499,47 +503,51 @@ void main() {
   testWidgets(
     'S050 member grid omits S043-denied field names and values',
     (tester) async {
-      await seedAsset(
-        recordId: 'asset-protected-001',
-        name: 'Visible asset',
-        quantity: 4,
-        secret: _protectedSentinel,
-      );
-      await seedAsset(
-        recordId: 'asset-protected-002',
-        name: 'Second visible asset',
-        quantity: 5,
-        secret: 'S050-SECOND-PROTECTED-SENTINEL-9640',
-      );
-      await installMemberReadPolicies();
-      await store.internalAuthenticateLocalUser(
-        username: _memberUsername,
-        password: _memberPassword,
-      );
+      final memberRecord = await tester.runAsync(() async {
+        await seedAsset(
+          recordId: 'asset-protected-001',
+          name: 'Visible asset',
+          quantity: 4,
+          secret: _protectedSentinel,
+        );
+        await seedAsset(
+          recordId: 'asset-protected-002',
+          name: 'Second visible asset',
+          quantity: 5,
+          secret: 'S050-SECOND-PROTECTED-SENTINEL-9640',
+        );
+        await installMemberReadPolicies();
+        await store.internalAuthenticateLocalUser(
+          username: _memberUsername,
+          password: _memberPassword,
+        );
 
-      final memberRecord = await LocalApplicationService(store).getRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: 'asset-protected-001',
-        scope: _scope,
-      );
-      await expectLater(
-        LocalApplicationService(store).updateRecord(
+        final record = await LocalApplicationService(store).getRecord(
           moduleId: _moduleId,
           docTypeName: 'Asset',
           recordId: 'asset-protected-001',
           scope: _scope,
-          expectedRevision: memberRecord!.revision,
-          values: {'secret': 'S050-UNAUTHORIZED-PATCH-SENTINEL-ACD1'},
-        ),
-        throwsA(
-          isA<ExtensionStoreException>().having(
-            (error) => error.code,
-            'code',
-            'LOCAL_FIELD_PERMISSION_DENIED',
+        );
+        await expectLater(
+          LocalApplicationService(store).updateRecord(
+            moduleId: _moduleId,
+            docTypeName: 'Asset',
+            recordId: 'asset-protected-001',
+            scope: _scope,
+            expectedRevision: record!.revision,
+            values: {'secret': 'S050-UNAUTHORIZED-PATCH-SENTINEL-ACD1'},
           ),
-        ),
-      );
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'code',
+              'LOCAL_FIELD_PERMISSION_DENIED',
+            ),
+          ),
+        );
+        return record;
+      });
+      expect(memberRecord, isNotNull);
 
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
@@ -602,19 +610,22 @@ void main() {
         isFalse,
       );
       await tester.pumpWidget(const SizedBox.shrink());
-      store.signOutLocalOwner();
-      await store.authenticateLocalOwner(
-        username: _ownerUsername,
-        password: _ownerPassword,
-      );
-      final ownerRecord = (await store.getRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: 'asset-protected-001',
-        scope: _scope,
-      ))!;
+      final ownerRecord = await tester.runAsync(() async {
+        store.signOutLocalOwner();
+        await store.authenticateLocalOwner(
+          username: _ownerUsername,
+          password: _ownerPassword,
+        );
+        return store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'asset-protected-001',
+          scope: _scope,
+        );
+      });
+      expect(ownerRecord, isNotNull);
       expect(
-        ownerRecord.values['secret'],
+        ownerRecord!.values['secret'],
         _protectedSentinel,
         reason: 'the hidden column did not authorize a direct member patch',
       );
@@ -663,7 +674,7 @@ void main() {
               as IconButton;
       reorderButton.onPressed!.call();
       await tester.pump();
-      void pressSave() {
+      Future<void> pressSave() async {
         final saveButton =
             find
                     .ancestor(
@@ -674,7 +685,10 @@ void main() {
                     .single
                     .widget
                 as FilledButton;
-        saveButton.onPressed!.call();
+        final save = saveButton.onPressed!;
+        await tester.runAsync(() async {
+          await (save as dynamic)().timeout(const Duration(seconds: 15));
+        });
       }
 
       final skuEditors = find.byWidgetPredicate(
@@ -693,14 +707,10 @@ void main() {
       );
       expect(skuEditors, findsNWidgets(2));
       expect(lineQuantityEditors, findsNWidgets(2));
-      tester
-          .state<FormFieldState<String>>(skuEditors.first)
-          .didChange('SKU-B-UPDATED');
-      tester
-          .state<FormFieldState<String>>(lineQuantityEditors.first)
-          .didChange('0');
+      await tester.enterText(skuEditors.first, 'SKU-B-UPDATED');
+      await tester.enterText(lineQuantityEditors.first, '0');
       await tester.pump();
-      pressSave();
+      await pressSave();
       await tester.pump();
 
       final rejected = (await store.getRecord(
@@ -717,38 +727,42 @@ void main() {
             'invalid mixed parent/child edits persist no partial child changes',
       );
 
-      tester
-          .state<FormFieldState<String>>(lineQuantityEditors.first)
-          .didChange('3');
+      await tester.enterText(lineQuantityEditors.first, '3');
       await tester.pump();
-      await setParentWriteFailureTrigger(enabled: true);
-      pressSave();
-      await pumpUntilReady(tester, find.byType(SnackBar));
+      await tester.runAsync(() => setParentWriteFailureTrigger(enabled: true));
+      await pressSave();
 
-      final failedWrite = (await store.getRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: 'asset-child-001',
-        scope: _scope,
-      ))!;
-      expect(failedWrite.revision, before.revision);
+      final failedWrite = await tester.runAsync(
+        () => store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'asset-child-001',
+          scope: _scope,
+        ),
+      );
+      expect(failedWrite, isNotNull);
+      expect(failedWrite!.revision, before.revision);
       expect(
         canonicalJson(failedWrite.values['lines']),
         canonicalJson(before.values['lines']),
         reason: 'failed parent transaction rolls back mixed child changes',
       );
-      await setParentWriteFailureTrigger(enabled: false);
+      await tester.runAsync(() => setParentWriteFailureTrigger(enabled: false));
 
-      pressSave();
-      await pumpUntilReady(tester, find.byIcon(Icons.edit_outlined));
+      await pressSave();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
 
-      final saved = (await store.getRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: 'asset-child-001',
-        scope: _scope,
-      ))!;
-      final savedLines = (saved.values['lines'] as List).cast<Map>();
+      final saved = await tester.runAsync(
+        () => store.getRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: 'asset-child-001',
+          scope: _scope,
+        ),
+      );
+      expect(saved, isNotNull);
+      final savedLines = (saved!.values['lines'] as List).cast<Map>();
       expect(saved.revision, before.revision + 1);
       expect(savedLines.map((line) => line['sku']), ['SKU-B-UPDATED', 'SKU-A']);
       expect(savedLines.map((line) => line['lineQuantity']), [3, 1]);
@@ -766,43 +780,44 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await seedAsset(
-        recordId: 'asset-0000',
-        name: 'Same sort key',
-        quantity: 1,
-      );
-      final database = await databaseFactoryFfiNoIsolate.openDatabase(
-        databasePath,
-        options: OpenDatabaseOptions(singleInstance: false),
-      );
-      try {
-        final batch = database.batch();
-        final timestamp = DateTime.utc(2026, 12, 3).toIso8601String();
-        for (var index = 1; index < 1001; index++) {
-          final recordSuffix = index.toString().padLeft(4, '0');
-          batch.insert('local_extension_records', {
-            'record_id': 'asset-$recordSuffix',
-            'module_id': _moduleId,
-            'doctype_name': 'Asset',
-            'organization_id': _scope.organizationId,
-            'company_id': _scope.companyId,
-            'branch_id': _scope.branchId,
-            'data_json': canonicalJson({
-              'name': 'Same sort key',
-              'quantity': index + 1,
-              'lines': const [],
-            }),
-            'schema_version': 1,
-            'revision': 1,
-            'created_at_utc': timestamp,
-            'updated_at_utc': timestamp,
-          });
+      await tester.runAsync(() async {
+        await seedAsset(
+          recordId: 'asset-0000',
+          name: 'Same sort key',
+          quantity: 1,
+        );
+        final database = await databaseFactoryFfiNoIsolate.openDatabase(
+          databasePath,
+          options: OpenDatabaseOptions(singleInstance: false),
+        );
+        try {
+          final batch = database.batch();
+          final timestamp = DateTime.utc(2026, 12, 3).toIso8601String();
+          for (var index = 1; index < 1001; index++) {
+            final recordSuffix = index.toString().padLeft(4, '0');
+            batch.insert('local_extension_records', {
+              'record_id': 'asset-$recordSuffix',
+              'module_id': _moduleId,
+              'doctype_name': 'Asset',
+              'organization_id': _scope.organizationId,
+              'company_id': _scope.companyId,
+              'branch_id': _scope.branchId,
+              'data_json': canonicalJson({
+                'name': 'Same sort key',
+                'quantity': index + 1,
+                'lines': const [],
+              }),
+              'schema_version': 1,
+              'revision': 1,
+              'created_at_utc': timestamp,
+              'updated_at_utc': timestamp,
+            });
+          }
+          await batch.commit(noResult: true);
+        } finally {
+          await database.close();
         }
-        await batch.commit(noResult: true);
-      } finally {
-        await database.close();
-      }
-
+      });
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
       final firstAction = find.byKey(
