@@ -74,11 +74,29 @@ Map<String, dynamic> _report() => {
   ],
 };
 
+Future<void> _waitFor(WidgetTester tester, Finder finder) async {
+  for (var attempt = 0; attempt < 300; attempt++) {
+    if (finder.evaluate().length == 1) return;
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  expect(finder, findsOneWidget);
+}
+
 Future<void> _openStudio(WidgetTester tester) async {
-  await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
-  await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const ValueKey('workspace-nav-studio')));
-  await tester.pumpAndSettle();
+  final navigation = find.byKey(const ValueKey('workspace-open-navigation'));
+  await _waitFor(tester, navigation);
+  await _waitFor(tester, navigation.hitTestable());
+  await tester.tap(navigation.hitTestable());
+  await tester.pump();
+
+  final studio = find.byKey(const ValueKey('workspace-nav-studio'));
+  await _waitFor(tester, studio);
+  await _waitFor(tester, studio.hitTestable());
+  await tester.tap(studio.hitTestable());
+  await tester.pump();
 }
 
 void main() {
@@ -117,12 +135,23 @@ void main() {
   );
 
   Future<void> openExtensionDetails(WidgetTester tester) async {
-    await tester.tap(find.text('Matrix Report Fixture'));
-    await tester.pumpAndSettle();
+    final fixture = find.text('Matrix Report Fixture');
+    await _waitFor(tester, fixture);
+    await tester.ensureVisible(fixture);
+    await _waitFor(tester, fixture.hitTestable());
+    await tester.tap(fixture.hitTestable());
+    await tester.pump();
+    await _waitFor(tester, find.text('Matrix saved report'));
   }
 
   Future<void> runSavedReport(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('Run local report'));
+    final runButton = find.byTooltip('Run local report');
+    await _waitFor(tester, runButton);
+    await tester.ensureVisible(runButton);
+    await _waitFor(tester, runButton.hitTestable());
+    await tester.tap(runButton.hitTestable());
+    await tester.pump();
+    await _waitFor(tester, find.text('count: 1'));
     await tester.pumpAndSettle();
   }
 
@@ -249,7 +278,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       // This test-only seam does not add a public member login or route.
-      await authenticateAllowedMember();
+      await tester.runAsync(authenticateAllowedMember);
       await tester.pumpWidget(
         MaterialApp(
           home: ExtensionStudioPage(
