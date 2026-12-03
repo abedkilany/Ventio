@@ -87,3 +87,70 @@ The Owner requested a project review. The source-grounded review is recorded in 
 Once the approved Windows route is available, apply the existing C02-V focused set to the final delivered fixture-repair SHA, including the above directly affected owner-isolation/reopen selector and the new regression. Record exact commands, exits, durations, counts, and raw evidence. Retain the earlier 13/13 evidence only for its original candidate. Until then, verification stays NOT_RUN; integration and acceptance remain open. No broad regression, Actions, merge, or release is authorized by this addendum.
 
 ACK this review and report on GitHub in English under WRMP.
+
+
+## Lead directive LM01-C02-GH - resume focused verification on GitHub-hosted Windows - 2026-12-03
+
+**Effective routing correction under the existing Owner-authorized focused verification.** Lead takes responsibility for removing the avoidable execution restriction. This directive supersedes the local-machine-only requirement and the prohibition on Actions in LM01-C02, LM01-C02-V, and LM01-C02-R1 **only for the bounded C02 follow-up below**. Other wave, full-regression, integration, merge, release, and acceptance holds remain unchanged. No further Owner command relay or approval round is required for this scope.
+
+The existing manual workflow `.github/workflows/windows-cloud-verification.yml` is active and runs on `windows-latest`. Directly inspected historical evidence includes successful run [47021979902](https://github.com/abedkilany/Ventio/actions/runs/47021979902) with an actual Windows test PASS, and failed run [47030900470](https://github.com/abedkilany/Ventio/actions/runs/47030900470) with an actual test assertion failure. A Linux authoring session without local Flutter does not prevent dispatching that hosted Windows workflow.
+
+### Ownership and source preparation
+
+LM01 is the execution coordinator for this bounded post-delivery follow-up. ACK LM01-C02-GH on GitHub and proceed without waiting for another Coordinator assignment. Continue the existing implementation branch `local-manager/d018-s049-s050-grid-repair`, currently observed at `2b4962688e881c713866ff0c602d20d79c57a34d`.
+
+First complete the already authorized C02-R1 fixture isolation: make the overlapping child `name` field opt-in for the dedicated regression, retain the original common fixture and all existing assertions, and keep the new child overlap/exclusion/revoke/regrant coverage. Do not change production preference semantics to accommodate a test fixture.
+
+The two product/test paths for scoped verification remain:
+
+- `packages/ventio_native_client/lib/src/records/local_grid_preferences_repository.dart`
+- `packages/ventio_native_client/test/application_manager/stage050_grid_preferences_test.dart`
+
+For the same hosted job, LM01 may make a minimal branch-local amendment to the existing manual workflow solely to run formatter/analyzer checks on those two paths and retain their logs. Gate those added steps on `operation == 'test-file'` and the exact preference test path below. Preserve manual-only triggers, pinned SDK, permissions, checkout behavior, and evidence upload. Preserve each command's real failure exit; never mask a failing check. This is narrow runner wiring, not permission to create a new workflow or enable automatic CI. If no amendment is needed with existing authenticated execution tooling, use that tooling and preserve the same exact path scope. Whole-package `analyze` or `format-check` operations are not a substitute for these scoped checks.
+
+Publish the final source/workflow commit and tree, record the focused diff against the delivered C02 baseline, and freeze that candidate while its checks run.
+
+### Exact execution scope
+
+The preference test file currently contains exactly these three directly affected tests:
+
+1. `S050 preferences clamp widths, retain order, and isolate local users`
+2. `S050 read reprojects preferences after live S043 revocation and schema change`
+3. `S050 child preferences retain child exclusions and live field projection`
+
+Run them together once using the existing workflow's `test-file` operation. If the file inventory changes, keep execution limited to these names using `single-test` and `test_name` instead.
+
+Known workflow dispatch inputs:
+
+| Input | Value |
+|---|---|
+| Workflow | `windows-cloud-verification.yml` |
+| Ref | `local-manager/d018-s049-s050-grid-repair`, frozen at the final delivered candidate |
+| `operation` | `test-file` |
+| `test_path` | `test/application_manager/stage050_grid_preferences_test.dart` |
+| `test_name` | Omit for this three-test file run |
+
+Example for the Manager's existing authenticated GitHub CLI:
+
+```bash
+gh workflow run windows-cloud-verification.yml --repo abedkilany/Ventio --ref local-manager/d018-s049-s050-grid-repair -f operation=test-file -f test_path=test/application_manager/stage050_grid_preferences_test.dart
+```
+
+The workflow checks out `github.sha`. Confirm the created run's `head_sha` and recorded `testedCommit` equal the frozen candidate; do not attribute a run on an older or different revision to this repair. Reuse an already active matching run rather than dispatching a duplicate. The runner supplies Windows, Flutter, and Dart; local Windows installation is not a prerequisite to submitting the workflow.
+
+Scoped formatter and analyzer commands, from `packages/ventio_native_client`, are:
+
+```text
+dart format --output=none --set-exit-if-changed lib/src/records/local_grid_preferences_repository.dart test/application_manager/stage050_grid_preferences_test.dart
+flutter analyze --no-pub lib/src/records/local_grid_preferences_repository.dart test/application_manager/stage050_grid_preferences_test.dart
+```
+
+Run `git diff --check` for the committed C02 repair range and these two paths where the required commit objects are present; record the base/head. This Git-only check can use the Manager's authoring environment. Do not broaden the test suite to obtain static checks.
+
+### Evidence and failure handling
+
+Report the source candidate/tree, actual run URL, hosted Windows environment, exact check scope, actual named-test counts, exits, durations, and raw evidence through WORKER_REPORT.md and existing telemetry under WRMP. Record ACKNOWLEDGED, DISPATCHED, RUNNING, PASS, FAIL, or BLOCKED only when directly supported. Publication of this directive alone is not evidence of a run.
+
+If a check fails, preserve the actual failure, diagnose within the existing owned paths, and report before any production-behavior change. Subsequent verification is limited to failed or directly affected checks. If Actions dispatch is unavailable, report the actual API/CLI permission or tool error; do not report a missing local Windows/Flutter installation as the hosted-runner blocker.
+
+Earlier 13/13 results remain evidence only for `33b017b00303e91be2ebcb3626bcaea838dc8f5f`. No new acceptance credit, full regression, integration run, main modification, merge, or release is authorized. English only for engineering artifacts and GitHub communication.
