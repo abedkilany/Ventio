@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T03:04:17+02:00",
+  "updated_at": "2026-12-03T03:12:55+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
@@ -14,8 +14,8 @@
     "source_inventory": "partial",
     "known_executable_cases": 253,
     "source_inventory_total": null,
-    "case_results": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. S044 dialog successor unverified; D-018 awaiting Coordinator ACK.; D-018 Coordinator launched 2026-12-03T03:04:17+02:00, ACK D-010/D-011/D-012/D-018; exact base verified; focused runtime work NOT_RUN; no full regression.",
-    "historical_run_payloads": "unavailable in current WRMP evidence",
+    "case_results": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. S044 dialog successor remained unverified at Lead handoff; D-018 Coordinator ACK now recorded.; D-018 Coordinator launched 2026-12-03T03:04:17+02:00, ACK D-010/D-011/D-012/D-018; exact base verified; focused runtime work NOT_RUN; no full regression. Historical artifact 15667343687 SHA-256 verified; raw cancelled Native stream 21 distinct failed identities / 24 error events; summary was interim with native-tests RUNNING and Core-only total 130; current branch repairs identified; focused GitHub runs pending.",
+    "historical_run_payloads": "Artifact 15667343687 for cancelled run 46990460918 downloaded/extracted and SHA-256 verified; other historical payloads not re-fetched.",
     "task_attempts_known": 185
   },
   "tasks": [
@@ -9670,10 +9670,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T03:04:17+02:00",
+    "as_of": "2026-12-03T03:12:55+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "أقرّ المدير السحابي D-018 وبدأ فحص الأعطال المحددة؛ لم تُشغّل اختبارات بعد."
+      "task_ar": "حُللت سجلات الإلغاء السابقة وحددت أسباب الأعطال؛ لم يُشغّل تحقق D-018 بعد."
     },
     "developers": [
       {
@@ -9708,8 +9708,8 @@
       "status": "NONE",
       "message_ar": "لا يوجد قرار مطلوب حالياً؛ مهمة D-018 مصرح بها."
     },
-    "current_summary_ar": "بدأت مهمة D-018 السحابية على الأساس المعتمد؛ لم يبدأ التنفيذ أو التحقق بعد.",
-    "next_step_ar": "فحص المحددات الأمنية وأعطال S044 وS048 والاختبارات الستة؛ استخدام تحقق GitHub موضعي فقط."
+    "current_summary_ar": "تحليل سجل الإلغاء كشف 21 هوية إخفاق متميزة؛ إصلاحات أسماء النطاق والصفوف موجودة في أساس D-018.",
+    "next_step_ar": "التحقق من إتاحة GitHub Actions وتشغيل محددات S044 وS048 على الأساس غير المتغير."
   },
   "stage_times": {
     "037": {
@@ -10232,7 +10232,7 @@
     },
     {
       "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
-      "disposition": "ACTIVE; D-018 ACKNOWLEDGED/APPLIED; source inspection in progress; verification NOT_RUN",
+      "disposition": "ACTIVE; D-018 ACKNOWLEDGED/APPLIED; cancelled-run artifact/source triage completed; current candidate unchanged; focused verification pending",
       "roadmap_stage_id": null,
       "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
       "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
@@ -10248,7 +10248,7 @@
         "D-018"
       ],
       "assignments": [],
-      "verification": "NOT_RUN; no tests, analyzers, formatters, builds or Actions dispatched in this checkpoint",
+      "verification": "NOT_RUN on D-018 candidate; previous cancelled artifact only inspected",
       "candidate_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
       "candidate_tree": "0da4167786d976db40319de134047f081fcab3cb"
     }

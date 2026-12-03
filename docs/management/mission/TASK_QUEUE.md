@@ -1773,3 +1773,8 @@ D-017 integrated and analyzer-clean; cancelled comprehensive gate and subsequent
 ## D-018 bounded runtime-repair mission — 2026-12-03T03:04:17+02:00
 
 Mission-level task `D018-RUNTIME-REPAIR` (no roadmap stage assigned). Coordinator `/root`; authorized branch `coordinator/vads-wave-01-runtime-repair`; base/candidate `e54e9ac359790c19060b711c3f15e4d95356aefe` / `0da4167786d976db40319de134047f081fcab3cb`. Status: ACTIVE, source inspection; no implementation changes or verification in this checkpoint. Handoff scope: S044 dialog/availability selectors and residual exact S044 failures; S048 uninstall/resume lifecycle; six named generic failures; focused security review of D-017 projection and local sensitive-package opt-in. Preserve prior evidence and every security assertion. Verification is NOT_RUN on this candidate. Full regression is prohibited absent separate Lead authorization.
+
+
+## D-018 historical failure evidence triaged — 2026-12-03T03:12:55+02:00
+
+Downloaded artifact 15667343687 for cancelled run 46990460918 and verified SHA-256 `2e6b6ac01a4946318f66bc011a059c8e83402b3f6906f0966964810ce9cd6ea4`. Raw Native JSON has 21 distinct failed test identities / 24 error events; artifact summary is an interim snapshot and its 130 total covers Core only. Source leads recorded in WORKER_REPORT.md; current base already includes growable child-row and S044/S048 namespace repairs. Candidate remains `e54e9ac359790c19060b711c3f15e4d95356aefe`; verification still NOT_RUN on D-018 branch.
