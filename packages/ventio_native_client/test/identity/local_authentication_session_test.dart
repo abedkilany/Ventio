@@ -570,7 +570,8 @@ Future<void> _createIdentitySchema(Database database) async {
       role_kind TEXT NOT NULL,
       is_reserved INTEGER NOT NULL,
       created_at_utc TEXT NOT NULL,
-      updated_at_utc TEXT NOT NULL
+      updated_at_utc TEXT NOT NULL,
+      UNIQUE (workspace_id, role_id)
     )
   ''');
   await database.execute('''
@@ -580,6 +581,19 @@ Future<void> _createIdentitySchema(Database database) async {
       role_id TEXT NOT NULL,
       assigned_at_utc TEXT NOT NULL,
       PRIMARY KEY (workspace_id, user_id, role_id)
+    )
+  ''');
+  await database.execute('''
+    CREATE TABLE local_role_permissions (
+      workspace_id TEXT NOT NULL,
+      role_id TEXT NOT NULL,
+      permission_key TEXT NOT NULL,
+      effect TEXT NOT NULL CHECK (effect IN ('ALLOW', 'DENY')),
+      created_at_utc TEXT NOT NULL,
+      updated_at_utc TEXT NOT NULL,
+      PRIMARY KEY (workspace_id, role_id, permission_key),
+      FOREIGN KEY (workspace_id, role_id)
+        REFERENCES local_roles(workspace_id, role_id) ON DELETE CASCADE
     )
   ''');
 }
