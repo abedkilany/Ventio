@@ -10479,13 +10479,13 @@
           "scope": "Owner-reported local Windows focused verification of working-tree correction subsequently committed as this SHA; exact scoped diff reviewed."
         }
       ],
-      "next": "Lead reviews LM01 delivered candidate and revision-scoped evidence before integration. 53 additional Lead cases remain; full gate HOLD.",
+      "next": "LM01-C03: restore exact stable child row identity assertion and execute one focused selector. Lead continues remaining 53 original cases independently. PR 30 HOLD pending C03; full gate HOLD.",
       "new_candidate_verification": "FOCUSED_BATCH_PASS_NOT_FULL_GATE",
       "full_gate": "HOLD",
       "delegation": {
         "id": "D018-LM01",
         "role": "local manager",
-        "status": "DELIVERED_AWAITING_LEAD_REVIEW",
+        "status": "LEAD_REVIEW_FOLLOWUP_C03",
         "branch": "local-manager/d018-s049-s050-grid-repair",
         "base_sha": "9bdcff335f6c4213ce3f638dc66dd38dea2604e1",
         "original_failure_count": 13,
@@ -10608,6 +10608,19 @@
           "full_regression": "NOT_RUN_PROHIBITED",
           "integration": "NOT_RUN_PROHIBITED",
           "github_actions": "NOT_RUN_PROHIBITED"
+        },
+        "review": {
+          "reviewed_final_candidate": "67588b5e3d02a34fc0c8d8c9fb8ef02b4e3982f4",
+          "c02_status": "APPROVED_REVISION_SCOPED",
+          "original_reported_passes": 13,
+          "original_cases_not_requiring_repeat_at_current_review": 12,
+          "coverage_gap_case": "S050 child reorder and edits save once through parent aggregate",
+          "coverage_gap": "Stable child-row identity assertions removed; restore proof against persisted fixture data.",
+          "directive_commit": "352bcb49ad4dbf1e8d8b0c987745d3e60daf77ba",
+          "pull_request": 30,
+          "merge_status": "HOLD_C03",
+          "counter_credit": 0,
+          "ack": "PENDING"
         }
       },
       "lead_batch": {
