@@ -320,7 +320,7 @@ void main() {
       expect(find.text('S048 page $_routeId'), findsOneWidget);
 
       await openHome(tester);
-      await authenticateMember();
+      await tester.runAsync(authenticateMember);
       await tester.pumpWidget(app());
       await openRoute(tester);
       expect(find.text('S048 page $_routeId'), findsOneWidget);
