@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T08:51:18+02:00",
+  "updated_at": "2026-12-03T09:24:25+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -14,7 +14,7 @@
     "source_inventory": "partial",
     "known_executable_cases": 253,
     "source_inventory_total": null,
-    "case_results": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. Historical artifact 15667343687 SHA-256 and 21 identities/24 errors preserved. Focused S044 dialog run 47011830167/job 143931390254 on candidate 6c413b1 passed 3/3 with exact installed-version/two-row header, aggregate and member sentinel assertions intact; artifact 15675253385 SHA-256 66edf48f3119a67d3e5a783afc1b2bbbb39ad6f47adc08ac3b01ff5640999a80. Focused S044 availability run 47012586600/job 143933952044 on same SHA passed 3/3; artifact 15673908516 SHA-256 1775b61d66f20c6665bac136e425fc9838ccd7f43914f370f6a3214ee20aa9b7. Local sensitive metadata review found installed-bundle, workspace-backup and customization-merge paths using operational-only default; Host default remains closed. Bounded local-only repairs and S048 lifecycle selector pending. No full regression or acceptance. Lead local repair: six remaining selectors passed individually on recorded revisions; final unified gate NOT_RUN.",
+    "case_results": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. Historical artifact 15667343687 SHA-256 and 21 identities/24 errors preserved. Focused S044 dialog run 47011830167/job 143931390254 on candidate 6c413b1 passed 3/3 with exact installed-version/two-row header, aggregate and member sentinel assertions intact; artifact 15675253385 SHA-256 66edf48f3119a67d3e5a783afc1b2bbbb39ad6f47adc08ac3b01ff5640999a80. Focused S044 availability run 47012586600/job 143933952044 on same SHA passed 3/3; artifact 15673908516 SHA-256 1775b61d66f20c6665bac136e425fc9838ccd7f43914f370f6a3214ee20aa9b7. Local sensitive metadata review found installed-bundle, workspace-backup and customization-merge paths using operational-only default; Host default remains closed. Bounded local-only repairs and S048 lifecycle selector pending. No full regression or acceptance. Lead local repair: six remaining selectors passed individually on recorded revisions; final unified gate NOT_RUN. Interrupted frozen local gate partial results: 130 Core pass, 608 Native pass/161 fail, no final acceptance.",
     "historical_run_payloads": "Artifact 15667343687 for cancelled run 46990460918 downloaded/extracted and SHA-256 verified; other historical payloads not re-fetched.",
     "task_attempts_known": 185
   },
@@ -9024,7 +9024,7 @@
   },
   "result_ledger": {
     "case_results": [],
-    "coverage": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. S044 dialog successor unverified; D-018 awaiting Coordinator ACK. D-018: focused GitHub only; S044 3/3+3/3, local sensitive package/backup/clone and typed child grid 1/1 each on their recorded revisions. Exact S048 and remaining Builder selectors were run; unresolved failures are detailed in WRMP. No full regression or acceptance. Lead local repair six remaining selectors PASS, revision-specific; final unified gate NOT_RUN. See mission_activity.lead_repair_candidate and WORKER_REPORT.md.",
+    "coverage": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. S044 dialog successor unverified; D-018 awaiting Coordinator ACK. D-018: focused GitHub only; S044 3/3+3/3, local sensitive package/backup/clone and typed child grid 1/1 each on their recorded revisions. Exact S048 and remaining Builder selectors were run; unresolved failures are detailed in WRMP. No full regression or acceptance. Lead local repair six remaining selectors PASS, revision-specific; final unified gate NOT_RUN. See mission_activity.lead_repair_candidate and WORKER_REPORT.md. Final frozen local gate interrupted with failures; partial evidence 130 Core pass, 608 Native pass/161 fail, 6/6 Lead repaired selectors reconfirmed; no acceptance.",
     "workflow_totals_last_recorded": {
       "success": 7,
       "failed": 1,
@@ -9670,7 +9670,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T08:51:18+02:00",
+    "as_of": "2026-12-03T09:24:25+02:00",
     "manager": {
       "status": "DONE",
       "task_ar": "سلّم المدير مرشح D-018؛ أكمل Lead إصلاح الاختبارات الستة المتبقية ونجحت محلياً على مراجعات متتالية."
@@ -9706,10 +9706,10 @@
     ],
     "owner_attention": {
       "status": "NONE",
-      "message_ar": "بانتظار التحقق النهائي للمرشح الموحد؛ لا قرار اعتماد أو دمج مطلوب الآن."
+      "message_ar": "تم إيقاف التشغيل بطلب Lead؛ مراجعة الأدلة والإصلاح الموضعي قبل أي تحقق شامل جديد."
     },
-    "current_summary_ar": "نجحت الاختبارات الستة والتحليل الساكن؛ ثبت المرشح النهائي 146163e للتشغيل الشامل.",
-    "next_step_ar": "تشغيل بوابة التحقق المحلية الشاملة مرة واحدة، ثم مراجعة الأدلة."
+    "current_summary_ar": "توقف التحقق الشامل بعد ظهور إخفاقات؛ Core 130 ناجح، وNative 608 ناجح و161 فاشل في السجل الجزئي. الإصلاحات الستة نجحت مجدداً.",
+    "next_step_ar": "حفظ سجل التشغيل الكامل وتجميع الأسباب المشتركة؛ لا إعادة تشغيل شاملة حالياً."
   },
   "stage_times": {
     "037": {
@@ -10110,7 +10110,7 @@
   ],
   "mission_activity": {
     "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
-    "disposition": "Coordinator delivered; Lead repairs 6/6; formatted final candidate frozen for one local full gate",
+    "disposition": "Lead final gate interrupted by Owner after failures; bounded triage pending",
     "roadmap_stage_id": null,
     "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
     "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
@@ -10149,7 +10149,7 @@
     "handoff": "docs/management/mission/VADS_WAVE_01_D018_RUNTIME_HANDOFF.md",
     "effective_model_metadata": "UNVERIFIED",
     "lead_review_requested": false,
-    "full_regression": "NOT_RUN",
+    "full_regression": "INTERRUPTED_WITH_FAILURES",
     "reporting_note": "WRMP-only git diff --check emitted no output and exited 0; not product/test evidence.",
     "lead_repair_candidate": {
       "branch": "lead/d018-focused-root-cause-repair",
@@ -10206,7 +10206,7 @@
       "sha": "146163e0ebd4e9b518bb0000614f1a76276e4507",
       "tree": "9ca61fd208549f03cbf9ed1f4fa26698880a7763",
       "format_only_successor": true,
-      "verification": "NOT_RUN",
+      "verification": "INTERRUPTED_WITH_FAILURES",
       "operation": "full-regression",
       "release": false,
       "execution": "Owner local Windows",
@@ -10216,6 +10216,23 @@
         "warnings": 0,
         "infos": 0,
         "elapsed_seconds": 32.3
+      },
+      "partial_local_evidence": {
+        "source": "Owner-supplied partial console transcript and stop confirmation",
+        "sha256": "e3a8521035f64883c8cee92002dd5e604657c8cff594639ca00c3f80f5ad7497",
+        "lines": 3712,
+        "core_pass": 130,
+        "core_fail": 0,
+        "native_pass": 608,
+        "native_fail": 161,
+        "native_failed_files": 54,
+        "timeout_events": 36,
+        "lead_six_selectors_reconfirmed": 6,
+        "native_format_paths": 9,
+        "native_analyzer": "PASS",
+        "core_format": "PASS",
+        "complete": false,
+        "windows_integration": "UNOBSERVED"
       }
     }
   },
