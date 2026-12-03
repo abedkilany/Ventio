@@ -9670,10 +9670,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T18:53:07+02:00",
+    "as_of": "2026-12-03T19:04:36+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "LM01-C02-GH: focused Windows run 3/3 tests passed; format check failed on the test file; analyzer passed; applying formatting-only correction."
+      "task_ar": "LM01-C02-FMT: acknowledge formatter-only directive; focused tests and analyzer passed on 5bc43b0, completing pinned Dart format correction without another test dispatch."
     },
     "developers": [
       {
@@ -9708,8 +9708,8 @@
       "status": "NO_ACTION_REQUIRED",
       "message_ar": "اكتملت اختبارات LM01 محلياً وأُرسلت الأدلة إلى Lead؛ لا يلزم تشغيل المالك أو تكامل."
     },
-    "current_summary_ar": "LM01-C02-GH candidate passed all three named preference tests and scoped analyzer; scoped format check identified one test-file formatting change.",
-    "next_step_ar": "Apply the formatting-only correction, publish a successor SHA, then repeat only the affected focused Windows verification."
+    "current_summary_ar": "LM01-C02 focused tests and analyzer passed on SHA 5bc43b0; formatter correction is being completed with the pinned Dart formatter. No third test dispatch is authorized.",
+    "next_step_ar": "Run formatter write mode on the test file, inspect the exact formatting diff, and finish the two-file format and diff checks."
   },
   "stage_times": {
     "037": {
@@ -10122,11 +10122,11 @@
       {
         "task_id": "LM01-C02",
         "agent_id": "/root",
-        "status": "INITIAL WINDOWS RUN: TESTS 3 PASS; FORMAT FAIL; ANALYZER PASS; NARROW FORMAT REPAIR PENDING",
+        "status": "C02-FMT ACKNOWLEDGED; FORMATTER-ONLY CLOSURE IN PROGRESS; NO THIRD TEST DISPATCH",
         "branch": "local-manager/d018-s049-s050-grid-repair",
         "base_sha": "9bdcff335f6c4213ce3f638dc66dd38dea2604e1",
-        "candidate_sha": "de3ab1f71789c74233525eff2fc699502240b9da",
-        "candidate_tree": "a8ed4b0c5f0484cbce31da4b74967a04b6697a97",
+        "candidate_sha": "67588b5e3d02a34fc0c8d8c9fb8ef02b4e3982f4",
+        "candidate_tree": "81b8b7b3c79722384524cc41fb70b8f5c7e90e2d",
         "acknowledged_at": "2026-12-03T17:52:05+02:00",
         "scope": "S050 child-grid preference projection; inspect contract/tests, reproduce distinct and overlapping parent/child names, verify saved and live revoke/regrant projection",
         "authorization": "Do not edit reserved paths; no Actions, full regression, merge, integration, release or semantics change without evidence",
@@ -10135,10 +10135,10 @@
           "packages/ventio_native_client/lib/src/records/local_grid_preferences_repository.dart",
           "packages/ventio_native_client/test/application_manager/stage050_grid_preferences_test.dart"
         ],
-        "verification": "Windows test-file PASS 3/3; scoped analyzer PASS; scoped format FAIL exit 1 because the new test file contains formatter changes; overall job FAIL.",
+        "verification": "Tests 3/3 PASS and scoped analyzer PASS on 5bc43b0; formatter failed on that SHA and is under formatter-only correction; no repeat execution.",
         "evidence": "Source diagnosis and regression source delivered; earlier 13/13 focused evidence remains tied to original candidate 33b017b",
-        "latest_lead_directive": "LM01-C02-V at reports/vads-wave-01 commit 1f5aa995ec58f90fdda7fdcd9f14c23bfa564171",
-        "directive_acknowledged_at": "2026-12-03T18:17:07+02:00",
+        "latest_lead_directive": "LM01-C02-FMT at report checkpoint bb4686fc138b4c54eac37b620702819dfeff00a6",
+        "directive_acknowledged_at": "2026-12-03T19:04:36+02:00",
         "blocker": "Approved Windows execution path unavailable in selected environment; Coordinator/Lead action needed to arrange compliant verification.",
         "latest_run": "https://github.com/abedkilany/Ventio/actions/runs/47154616146",
         "artifact": "https://github.com/abedkilany/Ventio/actions/runs/47154616146/artifacts/15751212002",
