@@ -10487,7 +10487,7 @@
           "scope": "Owner-reported focused Windows PASS with restored persisted identity and rollback assertions; formatted changes subsequently committed, remote diff reviewed. Integrated by PR 31. No execution claimed at merge SHA."
         }
       ],
-      "next": "D018-LM02: Manager ACK and launch three actual independent workers; reconcile remaining 53 original failure identities before credit; full gate HOLD.",
+      "next": "Manager reconcile restored original 161-case manifest with prior repair evidence, assign exact residual selectors to three actual workers, and resume focused repair. Full gate HOLD.",
       "new_candidate_verification": "PROVISIONAL_INTEGRATION_NOT_FULL_GATE",
       "full_gate": "HOLD",
       "delegation": {
@@ -10654,14 +10654,14 @@
       },
       "parallel_repair": {
         "id": "D018-LM02",
-        "status": "ACKNOWLEDGED_THREE_WORKERS_COMPLETE_SOURCE_TRIAGE_INVENTORY_BLOCKED",
+        "status": "RESUME_INVENTORY_ISSUED_ACK_PENDING",
         "base_sha": "3e401d85201d279488eeaa1dc942b12292fc7547",
         "original_cases_remaining": 53,
         "required_worker_count": 3,
         "confirmed_worker_count": 3,
         "directive_commit": "2ae6c1ea21c23aefc7fe640f7572a8fbae1e53e4",
         "handoff": "docs/management/mission/D018_REMAINING_53_PARALLEL_HANDOFF.md",
-        "inventory_status": "BLOCKED_ORIGINAL_OWNER_ARCHIVE_LOG_UNAVAILABLE",
+        "inventory_status": "ORIGINAL_161_IDENTITY_MANIFEST_AVAILABLE_RECONCILIATION_PENDING",
         "full_gate": "HOLD",
         "manager_candidate_branch": "coordinator/d018-lm02-remaining-repairs",
         "manager_candidate_sha": "3e401d85201d279488eeaa1dc942b12292fc7547",
@@ -10689,7 +10689,7 @@
             "status": "REVIEW_REJECTED_AS_BEHAVIORAL_REPAIR_PENDING_WORKER_CLARIFICATION"
           }
         ],
-        "inventory_blocker": "Exact original run-20261203T065659989Z archive/log is unavailable in accessible workspace. Artifact 15667343687 is different cancelled run 46990460918 with 21 failures; not interchangeable. No full rerun. Do not claim residual identity credit until mapped.",
+        "inventory_blocker": null,
         "worker_deliveries": [
           {
             "id": "/root/d018_lm02_metadata",
@@ -10710,7 +10710,11 @@
           }
         ],
         "github_verification": "NOT_DISPATCHED",
-        "original_case_credit": "NONE"
+        "original_case_credit": "NONE",
+        "inventory_manifest": "docs/evidence/mission/2026-12-03/d018-original-161-failures.json",
+        "inventory_manifest_commit": "6cfa11faef7fa8685e1f531c7b8fa8c75a00b094",
+        "inventory_resume_commit": "76f9ca14d7b582a3b2df0090a93f538f87c2d35c",
+        "raw_log_location": "Verified owner archive held by Lead in current conversation; not uploaded to repository. Exact excerpts available on request."
       }
     },
     "lm01_c02": {
