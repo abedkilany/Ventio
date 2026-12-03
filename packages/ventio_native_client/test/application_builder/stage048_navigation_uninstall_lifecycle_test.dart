@@ -131,8 +131,10 @@ void main() {
 
   Future<void> openPage(WidgetTester tester) async {
     await openNavigation(tester);
+    final app = find.byKey(ValueKey(appSection()));
+    await revealNavigationItem(tester, app);
     final appGroup = find.byKey(ValueKey(appGroupButton()));
-    await revealNavigationItem(tester, appGroup);
+    expect(appGroup, findsOneWidget);
     await tester.tap(appGroup);
     await tester.pumpAndSettle();
     final page = find.byKey(ValueKey(pageSection()));
