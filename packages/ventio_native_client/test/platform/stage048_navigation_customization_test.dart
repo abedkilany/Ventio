@@ -337,7 +337,7 @@ void main() {
   testWidgets('resume after access revocation clears a selected nested route', (
     tester,
   ) async {
-    await authenticateMember();
+    await tester.runAsync(authenticateMember);
     await tester.pumpWidget(app());
     await openRoute(tester);
     expect(find.text('S048 page $_routeId'), findsOneWidget);
@@ -347,9 +347,11 @@ void main() {
       path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
     );
     try {
-      await ownerStore.internalAuthenticateLocalUser(
-        username: 'workspace-owner',
-        password: _ownerPassword,
+      await tester.runAsync(
+        () => ownerStore.internalAuthenticateLocalUser(
+          username: 'workspace-owner',
+          password: _ownerPassword,
+        ),
       );
       await ownerStore.setLocalRolePermission(
         roleId: memberRoleId,
