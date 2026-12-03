@@ -222,6 +222,10 @@ void main() {
         _HistoricalLayout.s010v18 => 18,
         _HistoricalLayout.v20 => 20,
       };
+      // v28 adds password-attempt and recovery storage. Historical layouts
+      // must not inherit those tables from the current-schema seed.
+      await database.execute('DROP TABLE IF EXISTS local_owner_recovery');
+      await database.execute('DROP TABLE IF EXISTS local_auth_attempts');
       if (targetVersion < 25) {
         await database.execute(
           'DROP TABLE IF EXISTS local_extension_customizations',
@@ -356,25 +360,28 @@ void main() {
     }
   }
 
-  Future<void> expectSchema27() async {
+  Future<void> expectSchema28() async {
     final database = await openRawDatabase();
     try {
       expect(
         (await database.rawQuery('PRAGMA user_version')).single['user_version'],
-        27,
+        28,
       );
       final tables = await database.rawQuery('''
         SELECT name FROM sqlite_master WHERE type = 'table'
           AND name IN (
             'local_relationship_links', 'local_numbering_counters',
             'local_schema_migration_history', 'local_extension_versions',
-            'local_roles', 'local_role_assignments', 'local_role_permissions'
+            'local_roles', 'local_role_assignments', 'local_role_permissions',
+            'local_auth_attempts', 'local_owner_recovery'
           )
         ORDER BY name
       ''');
       expect(tables.map((row) => row['name']).toList(), [
+        'local_auth_attempts',
         'local_extension_versions',
         'local_numbering_counters',
+        'local_owner_recovery',
         'local_relationship_links',
         'local_role_assignments',
         'local_role_permissions',
@@ -431,7 +438,7 @@ void main() {
   Future<void> verifyMigratedData(_HistoricalLayout layout) async {
     store = await openStore();
     await signIn();
-    await expectSchema27();
+    await expectSchema28();
 
     final records = await store!.listRecords(
       moduleId: _moduleId,
@@ -562,9 +569,9 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
-  test('fresh local store creates the combined v25 schema', () async {
+  test('fresh local store creates the combined v28 schema', () async {
     store = await openStore();
-    await expectSchema27();
+    await expectSchema28();
   });
 
   for (final testCase in <(_HistoricalLayout, String)>[
@@ -574,7 +581,7 @@ void main() {
     (_HistoricalLayout.s010v18, 'S010-only v18'),
     (_HistoricalLayout.v20, 'v20'),
   ]) {
-    test('upgrades ${testCase.$2} to v25 without losing local data', () async {
+    test('upgrades ${testCase.$2} to v28 without losing local data', () async {
       await seed();
       await configureHistoricalLayout(testCase.$1);
       await verifyMigratedData(testCase.$1);
