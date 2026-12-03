@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T21:48:36+02:00",
+  "updated_at": "2026-12-03T21:53:53+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9670,12 +9670,12 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T21:48:36+02:00",
+    "as_of": "2026-12-03T21:53:53+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "D-020 READY snapshot remains frozen at its exact report commit. Three workers active on repair/handoff only; no discovery or Manager Actions dispatch.",
-      "task_id": "D018-LM02-D020-READY-REPAIR",
-      "heartbeat_at": "2026-12-03T21:48:36+02:00",
+      "task_ar": "D-021 ACKNOWLEDGED. Personally repairing confirmed IDs356 then 348 on an isolated Manager branch. Six dependency-coherent hosted Linux groups published; Owner-only dispatch. Windows ID1108 PASS recorded separately from frozen D020 snapshot.",
+      "task_id": "D018-LM02-D021-MANAGER-REPAIR-356-348",
+      "heartbeat_at": "2026-12-03T21:53:53+02:00",
       "report_branch": "worker/vads-wave-01-d017-coordinator-report",
       "ready_json": "docs/evidence/mission/2026-12-03/d020-hosted-ready.json",
       "ledger": "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv",
@@ -9692,61 +9692,72 @@
         "status": "completed",
         "conclusion": "success",
         "workflow": "Dashboard data sync (no product verification)"
-      }
+      },
+      "manager_owned_ids": [
+        "356",
+        "348"
+      ],
+      "manager_owned_files": [
+        "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
+        "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
+        "packages/ventio_native_client/test/application_manager/stage011_child_tables_test.dart"
+      ],
+      "group_plan": "docs/evidence/mission/2026-12-03/d021-hosted-groups.json",
+      "windows_update_ledger": "docs/evidence/mission/2026-12-03/d021-case-outcome-updates.csv"
     },
     "developers": [
       {
         "slot": 1,
         "id": "/root/d020_w1_id973",
         "status": "ACTIVE",
-        "task_id": "D018-LM02-D020-REPAIR-ID975",
+        "task_id": "D021-REPAIR-ID519",
         "files": [
-          "packages/ventio_native_client/test/identity/local_password_protection_test.dart"
+          "packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart"
         ],
         "original_ids": [
-          "975"
+          "519"
         ],
-        "started_at": "2026-12-03T21:45:00+02:00",
-        "heartbeat_at": "2026-12-03T21:48:36+02:00",
-        "platform": "Linux Flutter 3.44.1 / Dart 3.12.1",
-        "scope": "inspect confirmed 30s concurrency timeout; test-only timeout/fixture fix only if it cannot mask deadlock"
+        "started_at": "2026-12-03T21:53:53+02:00",
+        "heartbeat_at": "2026-12-03T21:53:53+02:00",
+        "scope": "test-only fixture correction preserving route identity across versions"
       },
       {
         "slot": 2,
         "id": "/root/d020_w2_lead_handoff",
         "status": "ACTIVE",
-        "task_id": "D018-LM02-D020-LEAD-HANDOFF-ID356",
-        "files": [],
-        "original_ids": [
-          "356"
+        "task_id": "D021-REPAIR-ID621",
+        "files": [
+          "packages/ventio_native_client/test/application_manager/stage034_shared_operations_test.dart"
         ],
-        "started_at": "2026-12-03T21:44:21+02:00",
-        "heartbeat_at": "2026-12-03T21:48:36+02:00",
-        "scope": "read-only source/error-contract handoff for Core ContractError vs ExtensionStoreException"
+        "original_ids": [
+          "621"
+        ],
+        "started_at": "2026-12-03T21:53:53+02:00",
+        "heartbeat_at": "2026-12-03T21:53:53+02:00",
+        "scope": "test-only stale table reference correction preserving upgrade failure assertions"
       },
       {
         "slot": 3,
         "id": "/root/d020_w3_id962",
         "status": "ACTIVE",
-        "task_id": "D018-LM02-D020-TRIAGE-ID923",
+        "task_id": "D021-REPAIR-ID1085",
         "files": [
-          "packages/ventio_native_client/test/audit/local_audit_trail_test.dart"
+          "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart"
         ],
         "original_ids": [
-          "923"
+          "1085"
         ],
-        "started_at": "2026-12-03T21:44:21+02:00",
-        "heartbeat_at": "2026-12-03T21:48:36+02:00",
-        "platform": "Linux Flutter 3.44.1 / Dart 3.12.1",
-        "scope": "triage null audit target after backup restore; preserve audit identity, Host-pending metadata and reauthentication assertions"
+        "started_at": "2026-12-03T21:53:53+02:00",
+        "heartbeat_at": "2026-12-03T21:53:53+02:00",
+        "scope": "test-only route fixture repair preserving authorization assertions"
       }
     ],
     "owner_attention": {
-      "status": "READY_FOR_OWNER_HOSTED_DISPATCH",
-      "message_ar": "اكتمل تجميد الاكتشاف: ١٠٤ نتائج Linux، ٣٠ مرشحاً مستضافاً، والحالة ١١٠٨ محجوزة لـ Windows. ملف الجاهزية يطابق بصمة CSV؛ الإطلاق للمالك فقط."
+      "status": "READY_FOR_OWNER_GROUPED_HOSTED_DISPATCH",
+      "message_ar": "نُشرت ست مجموعات Linux مترابطة للاختبارات المستضافة، على لقطة D020 الثابتة. المالك وحده يطلق الاختبارات؛ ويظل إصلاح المدير للحالتين ٣٥٦ و٣٤٨ منفصلاً."
     },
-    "current_summary_ar": "اكتمل تجميد D-020 دون حالات اكتشاف قيد التنفيذ. سجلت ١٠٤ هويات Linux بنتائج ٧١ نجاحاً و٣٣ إخفاقاً أولياً؛ بقيت ٣٠ حالة لـ Linux المستضاف والحالة ١١٠٨ لدى Lead/Owner. تستمر إصلاحات مؤكدة مع ثلاثة مطورين مستقلين.",
-    "next_step_ar": "على Owner مراجعة D020_READY وإطلاق دفعة Linux المستضافة مرة واحدة على المصدر المثبت. يواصل المدير والمطورون إصلاح الإخفاقات المؤكدة فقط؛ لا تشغيل Actions من المدير ولا اختبار شامل."
+    "current_summary_ar": "تم ACK لـ D-021. ID1108 اجتاز Windows في تشغيل Lead/Owner المحدد. نُشرت ٣٠ حالة Linux غير منفذة ضمن ست مجموعات مترابطة. المدير يعمل على إصلاحي ٣٥٦ و٣٤٨؛ ثلاثة مطورين يعملون على ٥١٩ و٦٢١ و١٠٨٥.",
+    "next_step_ar": "يراجع Lead خطة المجموعات لتكييف سير العمل المستضاف؛ يواصل Owner مسؤولية الإطلاق. يبدأ المدير إصلاح ID356 ثم ID348 على فرع منفصل، بينما يواصل المطورون مهامهم المستقلة."
   },
   "stage_times": {
     "037": {
@@ -10147,7 +10158,7 @@
   ],
   "mission_activity": {
     "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
-    "disposition": "D020_READY frozen and digest verified; three active lanes continue only repair or Lead handoff; hosted dispatch remains Owner-only.",
+    "disposition": "D-021 acknowledged; Windows ID1108 revision-scoped PASS recorded; 30 hosted Linux selectors published in six coherent groups; Manager owns focused ID356/348 repairs; three developers active independently.",
     "roadmap_stage_id": null,
     "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
     "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
@@ -10761,7 +10772,7 @@
       "prior_focused_evidence": "13 PASS / 0 FAIL / 0 skipped on recorded candidate; preserved; no C02 result yet",
       "central_acceptance": "NOT_CLAIMED"
     },
-    "updated_at": "2026-12-03T21:48:36+02:00",
+    "updated_at": "2026-12-03T21:53:53+02:00",
     "d020_ready": {
       "status": "D020_READY",
       "source_sha": "fcb626d186f18ec5980c0a1328f0194b9cbcb31e",
@@ -10775,6 +10786,26 @@
       "report_commit_sha": "fd6e7696d4017b135a4c7de1fa4bca31dbbdb730",
       "dashboard_sync_run_id": 47188402543,
       "dashboard_sync_status": "success"
+    },
+    "d021": {
+      "directive_source_report_commit": "d90323f9c6546d651b25677a12e802813da83288",
+      "acknowledged_at": "2026-12-03T21:53:53+02:00",
+      "windows_id1108": "PASS; run 47187555679; test-only candidate 5a1a2a77dcd14771a87e149e1cc1cf90eb71d7d8; update ledger d021-case-outcome-updates.csv",
+      "hosted_groups_path": "docs/evidence/mission/2026-12-03/d021-hosted-groups.json",
+      "hosted_group_count": 6,
+      "hosted_case_count": 30,
+      "source_sha": "fcb626d186f18ec5980c0a1328f0194b9cbcb31e",
+      "source_tree": "a45cac4a3798a33234be9a034d7e9d01d73ec731",
+      "ready_report_sha": "fd6e7696d4017b135a4c7de1fa4bca31dbbdb730",
+      "ledger_sha256": "c3aea12feef75a82dd6c3df01ca01381311f7729f86f5d18c6cb8bee781a9ea0",
+      "in_flight_discovery": 0,
+      "manager_ids": [
+        "356",
+        "348"
+      ],
+      "manager_branch": "manager/d018-id348-id356-repair",
+      "manager_worktree": "/workspace/Ventio-d021-manager-id348-356",
+      "dispatch": "OWNER_ONLY_NOT_DISPATCHED"
     }
   },
   "mission_activity_history": [
@@ -10990,6 +11021,12 @@
       "disposition": "Three resumed workers progressed: ID973 and ID962 focused PASS on separate worker branches; ID348 migration path reconciled; ID923/W1 ID975/W2 ID356 remain active.",
       "at": "2026-12-03T21:48:36+02:00",
       "evidence": "D020_READY remains commit fd6e7696d4017b135a4c7de1fa4bca31dbbdb730; CSV SHA-256 c3aea12feef75a82dd6c3df01ca01381311f7729f86f5d18c6cb8bee781a9ea0; no discovery or dispatch."
+    },
+    {
+      "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
+      "disposition": "D-021 acknowledged; six coherent hosted groups and Windows outcome addendum prepared; Manager repairs IDs356/348 personally; three developer lanes active.",
+      "at": "2026-12-03T21:53:53+02:00",
+      "evidence": "D-021 report directives; frozen D020 snapshot fd6e7696d4017b135a4c7de1fa4bca31dbbdb730."
     }
   ]
 }

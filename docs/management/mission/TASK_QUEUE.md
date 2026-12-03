@@ -1868,3 +1868,9 @@ After the workspace restart, three fresh worker sessions are active on disjoint 
 ### D-020 repair heartbeat — 2026-12-03T21:48:36+02:00
 
 Frozen readiness remains at commit `fd6e7696d4017b135a4c7de1fa4bca31dbbdb730`, CSV SHA-256 `c3aea12feef75a82dd6c3df01ca01381311f7729f86f5d18c6cb8bee781a9ea0`. W1 ID973 PASS at `81b180184871bf8a6ab75f42bed8a60b4246fd2a`, now continues confirmed ID975. W3 ID962 PASS at `1aa1d524ce47c6f0c07d2acac089b71a77e3c94b`, now triages ID923. W2 read-only review continues on ID356. Three active lanes, no discovery; Owner-only hosted dispatch.
+
+## D-021 ACK — groups published, Manager repairs started — 2026-12-03T21:53:53+02:00
+
+D-021 is acknowledged. Windows ID1108 PASS is recorded in `d021-case-outcome-updates.csv`; frozen D020 artifacts are unchanged. Thirty hosted Linux cases are published in six dependency-coherent groups in `d021-hosted-groups.json` for Lead workflow adaptation; Owner dispatch only.
+
+Manager owns focused IDs356 then 348 on `manager/d018-id348-id356-repair`, worktree `/workspace/Ventio-d021-manager-id348-356`, with repository/migration source plus stage011 test paths reserved. W1, W2 and W3 remain active independently on ID519 (`stage048_navigation_metadata_test.dart`), ID621 (`stage034_shared_operations_test.dart`), and ID1085 (`stage048_navigation_customization_test.dart`). No full regression, Actions dispatch or merge.
