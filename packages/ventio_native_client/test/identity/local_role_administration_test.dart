@@ -99,6 +99,8 @@ void main() {
         isNull,
       );
     },
+    // Real credential verification and database reopen exceeded 30s on Windows.
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   test(
@@ -159,6 +161,8 @@ void main() {
         containsAll(['member', 'Reader', 'Restricted']),
       );
     },
+    // Real credential verification and database reopen exceeded 30s on Windows.
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   test(
