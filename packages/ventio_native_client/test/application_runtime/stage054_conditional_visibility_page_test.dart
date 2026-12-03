@@ -113,7 +113,8 @@ Map<String, dynamic> _docType({
 
 Map<String, dynamic> _falseZeroDocType() {
   final json = _docType(conditions: const []);
-  (json['fields'] as List).addAll([
+  json['fields'] = <Map<String, dynamic>>[
+    ...(json['fields'] as List).cast<Map<String, dynamic>>(),
     {
       'name': 'enabled',
       'type': 'boolean',
@@ -240,7 +241,7 @@ Map<String, dynamic> _falseZeroDocType() {
       'label': 'Date time details',
       'labelKey': 'extension.com_example_s054_form.order.date_time_details',
     },
-  ]);
+  ];
   (json['ui'] as Map<String, dynamic>)
     ..remove('formSections')
     ..['formFields'] = [
@@ -458,10 +459,11 @@ void main() {
       );
       await _settleAuthorizedForm(tester);
       expect(find.text('Details'), findsOneWidget);
-      final detailsField = tester.widget<TextFormField>(
-        find.widgetWithText(TextFormField, 'Details'),
+      final detailsInput = find.descendant(
+        of: find.widgetWithText(TextFormField, 'Details'),
+        matching: find.byType(TextField),
       );
-      expect(detailsField.enabled, isTrue);
+      expect(tester.widget<TextField>(detailsInput).readOnly, isFalse);
 
       await _enterReal(
         tester,
@@ -475,14 +477,8 @@ void main() {
       );
       await _settleAuthorizedForm(tester);
       expect(find.text('Details'), findsOneWidget);
-      expect(
-        tester
-            .widget<TextFormField>(
-              find.widgetWithText(TextFormField, 'Details'),
-            )
-            .enabled,
-        isFalse,
-      );
+      expect(tester.widget<TextField>(detailsInput).readOnly, isTrue);
+      expect(tester.widget<TextField>(detailsInput).onChanged, isNull);
       await _enterReal(
         tester,
         find.widgetWithText(TextFormField, 'Status'),
@@ -517,20 +513,22 @@ void main() {
     _configureViewport(tester);
     final directory = await _real(tester, () => Directory.systemTemp.createTemp('s054_null_'));
     final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
-    final store = await _real(tester, () => _createOwnerStore(path));
+    final metadata = _docType(
+      conditions: _conditions(
+        source: 'secret',
+        op: 'isNull',
+        requireWhenVisible: false,
+      ),
+    );
+    final store = await _real(
+      tester,
+      () => _createOwnerStore(path, docType: metadata),
+    );
     addTearDown(() async {
       await store.close();
       await directory.delete(recursive: true);
     });
-    final definition = DocTypeDefinition.fromJson(
-      _docType(
-        conditions: _conditions(
-          source: 'secret',
-          op: 'isNull',
-          requireWhenVisible: false,
-        ),
-      ),
-    );
+    final definition = DocTypeDefinition.fromJson(metadata);
 
     await tester.runAsync(() async {
         await tester.pumpWidget(
@@ -586,6 +584,26 @@ void main() {
       });
     await _settleAuthorizedForm(tester);
     expect(find.text('Details'), findsOneWidget);
+
+    // An explicitly supplied empty initial value is distinct from null.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DynamicRecordFormPage(
+            store: store,
+            moduleId: _module,
+            definition: definition,
+            scope: _scope,
+            initialValues: const {'status': 'open', 'secret': ''},
+            initialRecordId: 's054-null-new',
+          ),
+        ),
+      );
+    });
+    await _settleAuthorizedForm(tester);
+    expect(find.text('Details'), findsNothing);
   });
 
   testWidgets(
