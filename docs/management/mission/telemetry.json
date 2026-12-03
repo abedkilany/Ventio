@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T03:32:43+02:00",
+  "updated_at": "2026-12-03T03:36:43+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "6c413b1403a6f2502cc576b5d2fc757f3f6f6bb5",
@@ -14,7 +14,7 @@
     "source_inventory": "partial",
     "known_executable_cases": 253,
     "source_inventory_total": null,
-    "case_results": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. Historical artifact 15667343687 SHA-256 and 21 identities/24 errors preserved. D-018 focused run 47009852982 on base: denial case passed, owner/member header assertion failed, and reporter plan ID shadowing caused wrapper error. Intermediate run 47011375190 at 68e5524 was a test-load failure: RegExp passed to String-only find.text; no tests executed. Corrected candidate 6c413b1/tree df7a30b retains exact two-row and installed-version header checks, aggregate/security assertions, and PowerShell plan identity. Focused run 47011830167/job 143931390254 passed all 3 S044 dialog cases, 0 failed/skipped; artifact 15675253385 SHA-256 66edf48f3119a67d3e5a783afc1b2bbbb39ad6f47adc08ac3b01ff5640999a80. No full regression or acceptance.",
+    "case_results": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. Historical artifact 15667343687 SHA-256 and 21 identities/24 errors preserved. Focused S044 dialog run 47011830167/job 143931390254 on candidate 6c413b1 passed 3/3 with exact installed-version/two-row header, aggregate and member sentinel assertions intact; artifact 15675253385 SHA-256 66edf48f3119a67d3e5a783afc1b2bbbb39ad6f47adc08ac3b01ff5640999a80. Focused S044 availability run 47012586600/job 143933952044 on same SHA passed 3/3; artifact 15673908516 SHA-256 1775b61d66f20c6665bac136e425fc9838ccd7f43914f370f6a3214ee20aa9b7. Local sensitive metadata review found installed-bundle, workspace-backup and customization-merge paths using operational-only default; Host default remains closed. Bounded local-only repairs and S048 lifecycle selector pending. No full regression or acceptance.",
     "historical_run_payloads": "Artifact 15667343687 for cancelled run 46990460918 downloaded/extracted and SHA-256 verified; other historical payloads not re-fetched.",
     "task_attempts_known": 185
   },
@@ -9670,7 +9670,7 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T03:32:43+02:00",
+    "as_of": "2026-12-03T03:36:43+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "حُللت سجلات الإلغاء السابقة وحددت أسباب الأعطال؛ لم يُشغّل تحقق D-018 بعد."
@@ -10232,7 +10232,7 @@
     },
     {
       "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
-      "disposition": "ACTIVE; D-018 ACKNOWLEDGED/APPLIED; S044 dialog and reporter bookkeeping repaired; focused dialog selector passed 3/3; remaining selectors pending",
+      "disposition": "ACTIVE; D-018 ACKNOWLEDGED/APPLIED; S044 dialog and availability passed 3/3 each; local sensitive package round-trip gaps found for bounded repair; remaining selectors pending",
       "roadmap_stage_id": null,
       "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
       "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
@@ -10248,7 +10248,7 @@
         "D-018"
       ],
       "assignments": [],
-      "verification": "Focused GitHub run 47011830167 on candidate 6c413b1: S044 dialog 3 pass / 0 fail / 0 skip. S044 availability, S048 lifecycle, and six named Builder failures remain pending; no acceptance/full regression.",
+      "verification": "Focused GitHub runs 47011830167 and 47012586600 on candidate 6c413b1: S044 dialog 3/3 and S044 availability 3/3 pass. S048 lifecycle and six named Builder failures pending; local sensitive round-trip repair underway; no acceptance/full regression.",
       "candidate_sha": "6c413b1403a6f2502cc576b5d2fc757f3f6f6bb5",
       "candidate_tree": "df7a30b0636748bd04f5ba19f0f18d431db7984e"
     }

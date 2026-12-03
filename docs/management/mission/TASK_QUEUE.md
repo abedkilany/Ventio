@@ -1786,3 +1786,7 @@ Run `47009852982` / job `143924577432` executed the S044 dialog test file on exa
 ## D-018 dialog repair and focused pass — 2026-12-03T03:32:43+02:00
 
 Candidate `6c413b1` / tree `df7a30b` keeps the two-row and installed-version assertions exact and repairs PowerShell reporter bookkeeping. Intermediate run `47011375190` was a test-load failure from an unsupported `RegExp` argument and supplied no behavioral result. Run `47011830167` on final `6c413b1` passed the S044 dialog file: 3 pass / 0 fail / 0 skip, including member sentinel denial. Artifact `15675253385` retained, SHA-256 `66edf48f3119a67d3e5a783afc1b2bbbb39ad6f47adc08ac3b01ff5640999a80`. Availability and exact S048 lifecycle selectors remain next.
+
+## D-018 S044 availability pass and security review checkpoint — 2026-12-03T03:36:43+02:00
+
+S044 availability run `47012586600` on `6c413b1` passed 3/3 (artifact `15673908516`, SHA-256 `1775b61d66f20c6665bac136e425fc9838ccd7f43914f370f6a3214ee20aa9b7`). Cross-cutting review found local installed-package, workspace-backup and customization-merge parsers still use the operational-only default; Host validation and the shared default remain closed to sensitive DocTypes. Bounded local-only opt-ins and focused checks are in progress; S048 lifecycle selector next.
