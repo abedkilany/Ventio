@@ -3172,24 +3172,47 @@ void main() {
       expect(find.text('This value must be at least Minimum.'), findsOneWidget);
       await tester.tap(recordFields.at(2));
       await tester.enterText(recordFields.at(2), '2');
-      await tester.tap(find.text('Save on device'));
-      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => tester.tap(find.text('Save on device').hitTestable()),
+      );
+      await tester.pump();
+      final saveDeadline = Stopwatch()..start();
+      while ((find.byType(DynamicRecordFormPage).evaluate().isNotEmpty ||
+              find.text('Laptop 42').evaluate().length != 1) &&
+          saveDeadline.elapsed < const Duration(seconds: 8)) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
 
-      expect(find.text('Laptop 42'), findsOneWidget);
-      final records = await store.listRecords(
-        moduleId: 'com.example.asset_register',
-        docTypeName: 'Asset',
-        scope: const RecordScope(
-          organizationId: 'local-organization',
-          companyId: 'local-company',
-          branchId: 'local-branch',
+      final records = await tester.runAsync(
+        () => store.listRecords(
+          moduleId: 'com.example.asset_register',
+          docTypeName: 'Asset',
+          scope: const RecordScope(
+            organizationId: 'local-organization',
+            companyId: 'local-company',
+            branchId: 'local-branch',
+          ),
         ),
       );
+      expect(records, isNotNull);
+      expect(find.byType(DynamicRecordFormPage), findsNothing);
+      expect(find.byType(DynamicDocTypePage), findsOneWidget);
+      expect(
+        find.text('Laptop 42'),
+        findsOneWidget,
+        reason: tester.widgetList<Text>(find.byType(Text))
+            .map((widget) => widget.data ?? widget.textSpan?.toPlainText())
+            .join(' | '),
+      );
       expect(records, hasLength(1));
-      expect(records.single.values['name'], 'Laptop 42');
-      expect(records.single.values['quantity'], 3);
-      expect(records.single.values['minimum'], 2);
-      expect(records.single.syncState, 'LOCAL_ONLY');
+      final savedRecord = records!.single;
+      expect(savedRecord.values['name'], 'Laptop 42');
+      expect(savedRecord.values['quantity'], 3);
+      expect(savedRecord.values['minimum'], 2);
+      expect(savedRecord.syncState, 'LOCAL_ONLY');
     },
   );
 
