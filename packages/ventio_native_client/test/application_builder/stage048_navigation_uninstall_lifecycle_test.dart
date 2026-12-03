@@ -107,13 +107,19 @@ void main() {
     ),
   );
 
-  Future<void> openPage(WidgetTester tester) async {
-    await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
-    await tester.pumpAndSettle();
-    final appGroup = find.byKey(ValueKey(appGroupButton()));
-    if (appGroup.evaluate().isEmpty) {
+  Future<void> openNavigation(WidgetTester tester) async {
+    final header = find.byKey(const ValueKey('workspace-sidebar-header'));
+    if (header.hitTestable().evaluate().isEmpty) {
+      await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
+      await tester.pumpAndSettle();
+    }
+    expect(header.hitTestable(), findsOneWidget);
+  }
+
+  Future<void> revealNavigationItem(WidgetTester tester, Finder item) async {
+    if (item.evaluate().isEmpty) {
       await tester.scrollUntilVisible(
-        appGroup,
+        item,
         100,
         scrollable: find.descendant(
           of: find.byKey(const PageStorageKey('ventio-sidebar')),
@@ -121,23 +127,19 @@ void main() {
         ),
       );
     }
-    await tester.ensureVisible(appGroup);
+    await tester.ensureVisible(item);
     await tester.pumpAndSettle();
+    expect(item.hitTestable(), findsOneWidget);
+  }
+
+  Future<void> openPage(WidgetTester tester) async {
+    await openNavigation(tester);
+    final appGroup = find.byKey(ValueKey(appGroupButton()));
+    await revealNavigationItem(tester, appGroup);
     await tester.tap(appGroup);
     await tester.pumpAndSettle();
     final page = find.byKey(ValueKey(pageSection()));
-    if (page.evaluate().isEmpty) {
-      await tester.scrollUntilVisible(
-        page,
-        100,
-        scrollable: find.descendant(
-          of: find.byKey(const PageStorageKey('ventio-sidebar')),
-          matching: find.byType(Scrollable),
-        ),
-      );
-    }
-    await tester.ensureVisible(page);
-    await tester.pumpAndSettle();
+    await revealNavigationItem(tester, page);
     await tester.tap(page);
     await tester.pumpAndSettle();
   }
