@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T21:15:12+02:00",
+  "updated_at": "2026-12-03T21:24:01+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9670,10 +9670,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T21:15:12+02:00",
+    "as_of": "2026-12-03T21:24:01+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "Linux focused verification: 93 complete, 66 PASS, 27 FAIL, 0 SKIP; W2 retries only three timeout failures after reviewed test-only repair."
+      "task_ar": "D-020 acknowledged: discovery frozen with zero in-flight. Owner handles hosted Linux dispatch; Manager/three workers continue confirmed-failure repairs only."
     },
     "developers": [
       {
@@ -9681,8 +9681,8 @@
         "id": "/root/d018_lm02_metadata_v2",
         "status": "ACTIVE",
         "stage": null,
-        "task_id": "D018-LM02-W1-LINUX-FOCUSED-56",
-        "task_ar": "W1: 41/56 complete; 33 PASS, 8 FAIL; continue unique selectors before authorized test-only repair.",
+        "task_id": "D018-LM02-D020-REPAIR-W1",
+        "task_ar": "إيقاف الاكتشاف عند 47/56، لا اختبار جارٍ للاكتشاف؛ إصلاح ID1185/تحليل فشل مؤكد، دون مساس بالإنتاج.",
         "started_at": "2026-12-03T20:57:58+02:00"
       },
       {
@@ -9690,8 +9690,8 @@
         "id": "/root/d018_lm02_runtime_v2",
         "status": "ACTIVE",
         "stage": null,
-        "task_id": "D018-LM02-W2-LINUX-FOCUSED-11",
-        "task_ar": "W2: first pass 11/11; 7 PASS, 4 FAIL; rerun only 164/349/628 on reviewed test-only commit.",
+        "task_id": "D018-LM02-D020-REPAIR-W2",
+        "task_ar": "اكتملت 11 حالة اكتشاف؛ إصلاح اختبارات S055 المؤكدة فقط، دون تشغيل حالات مستضافة أخرى.",
         "started_at": "2026-12-03T20:57:58+02:00"
       },
       {
@@ -9699,8 +9699,8 @@
         "id": "/root/d018_lm02_security_v2",
         "status": "ACTIVE",
         "stage": null,
-        "task_id": "D018-LM02-W3-LINUX-FOCUSED-67",
-        "task_ar": "W3: 41/67 complete; 26 PASS, 15 FAIL; continue source review and remaining unique selectors.",
+        "task_id": "D018-LM02-D020-REPAIR-W3",
+        "task_ar": "إيقاف الاكتشاف بعد 45 حالة، لا اختبار جارٍ للاكتشاف؛ إصلاح fixtures مؤكدة ومراجعة نتائج.",
         "started_at": "2026-12-03T20:57:58+02:00"
       }
     ],
