@@ -56,3 +56,12 @@ Evidence: the original S049 fixture opens the store in setUp, then closes/reopen
 5. Continue all remaining independent LM01 cases without waiting for Lead. Update WRMP promptly and publish candidate/evidence; do not run full regression, GitHub Actions, integration or release. Lead reviews and integrates.
 
 ACK LM01-C01 in WORKER_REPORT.md and update telemetry's LM01 status/evidence without claiming final acceptance.
+
+
+## Lead review LM01-C02 — focused preference projection follow-up — 2026-12-03
+
+Owner requested transmission of this review. Reviewed candidate 33b017b00303e91be2ebcb3626bcaea838dc8f5f against 9bdcff335f6c4213ce3f638dc66dd38dea2604e1: three commits, six authorized paths, recorded focused evidence 13 PASS / 0 FAIL / 0 skipped. Preserve this evidence; integration remains HOLD pending review closure.
+
+Finding: LocalGridPreferencesRepository._run derives schemaFieldNames from parent definition.fields even when childTableFieldName is supplied, whereas _effectiveFields projects the child definition. Exclusion markers may therefore be discarded or incorrectly applied for child layouts, including overlapping parent/child names. This is a source-review finding, not a reproduced runtime failure. Investigate also whether temporary permission denial or fail-closed projection should persist exclusions under the existing S050 contract; do not change semantics without evidence.
+
+ACK LM01-C02 in WORKER_REPORT.md. Continue on the existing LM01 branch from the delivered candidate. Inspect S050 requirements and existing tests, reproduce with distinct parent/child field names and overlapping names, verify saved layout and live revoke/regrant behavior for child and parent independently. If confirmed, narrowly correct schema-name derivation to use the selected grid schema independently of authorization, preserving live permission filtering, user isolation, JSON compatibility and no schema migration. Add focused regression in the assigned preference test file; preserve all existing assertions. Run only new/directly affected focused selectors and scoped format/analyzer checks; no broad reruns, release, Actions, merge or main edits. Report exact candidate, diff, commands, exits and evidence; if contract ambiguity or reserved-path change is needed, escalate. Lead retains integration and acceptance. No new stage credit.
