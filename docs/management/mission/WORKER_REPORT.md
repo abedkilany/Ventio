@@ -2917,3 +2917,12 @@ W2 delivered ID214 at `5ac7d69296c0dcece31826611662274827b56c77` / tree `4ddf4c7
 W1 completed a read-only review of W2's canonical ID214 commit `5ac7d69296c0dcece31826611662274827b56c77` / tree `4ddf4c7a96201ea6f42f93c5f6f8ee6488a6b704`: only the base fixture was changed; `detailFields=['name']` preserves strict pre-overlay metadata equality, with overlay, data, export, identity and reopen assertions intact. No edits/tests/integration by W1. W3's final read-only review of ID349 found the keyed outer ListView and reopened app checks valid, all saved metadata/export/install assertions preserved; no concerns. W2 is completing its read-only review of W3's ID552/621/519/973/975 changes.
 
 Automatic Dashboard data sync for report commit `47d3ba901716b6e1d758393942d23788d3fa4845` completed successfully as run `47206425466`; no product verification was dispatched. D-023 remains 13/18 Lead/Owner local PASS and five open (1100,1267,1341,1342,1120), with the 1323/1368 review caveat. The 12 original hosted PASS remain protected.
+
+
+### Three-worker repair/review wave completed; dashboard run confirmed — 2026-12-03T23:27:25+02:00
+
+W2 completed read-only review of W3's delivered repairs. It confirmed the scalar dependency parser contract and adjacent rejection assertions; Stage034's table name and synchronous error assertion match production behavior while snapshot/trusted-route checks remain; password/recovery verification, reauthentication, rotation and single-use assertions remain, with timeouts only on heavy selectors. No edits, tests or integration by W2. W1 reviewed ID214 with no concern; W3 reviewed the final ID349 commit with no concern. All three worker lanes have delivered or reviewed their assigned work; no further safe, disjoint unresolved Linux case is currently available without crossing Lead/Manager file ownership.
+
+The automatic Dashboard data sync for report commit `efb451d6194d0b4f8063a179225d9ed8e6f673bf` completed successfully as run `47206673298`. No product verification was dispatched.
+
+Current D-023 status from Lead report `031ee09fb9c978fbbe53047960b70131d3b3ac78`: 13/18 Lead/Owner local PASS, five open (1100,1267,1341,1342,1120). The UI denial caveat for IDs1323/1368 remains for Lead review; original 12 hosted PASS are protected. The exact handoff CSV remains published. No D-023 work by our developers, no full regression, no main merge.

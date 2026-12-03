@@ -2033,3 +2033,8 @@ Lead reports 13/18 Windows-local PASS and five open. W1 delivered reviewed focus
 ### Peer reviews complete; dashboard synchronized — 2026-12-03T23:26:07+02:00
 
 W1 reviewed ID214 and W3 reviewed ID349 read-only; both reported assertions intact. W2 is reviewing W3's security/recovery test changes without edits or tests. Dashboard sync run 47206425466 for report commit `47d3ba9` succeeded. D-023 remains 13/18 local PASS and five open under Lead/Owner-only ownership.
+
+
+### Three-worker assignments complete — 2026-12-03T23:27:25+02:00
+
+All three workers completed their distinct repair/review responsibilities. Their focused Linux results and exact evidence are in WORKER_REPORT.md; Lead owns integration. Automatic dashboard sync run 47206673298 succeeded. D-023 remains Lead/Owner-only at 13/18 local PASS, five open, with the 1323/1368 review caveat.
