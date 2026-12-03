@@ -473,10 +473,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
         !projectedRows.any((candidate) => identical(candidate, row))) {
       return null;
     }
-    return localFormChildIdentity(
-      row,
-      widget.store.authenticatedLocalSession,
-    );
+    return localFormChildIdentity(row, widget.store.authenticatedLocalSession);
   }
 
   void _initializeProjectionState() {
@@ -1387,10 +1384,7 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (tableLabel != childLabel)
-          Text(
-            tableLabel,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          Text(tableLabel, style: Theme.of(context).textTheme.titleMedium),
         Row(
           children: [
             Expanded(

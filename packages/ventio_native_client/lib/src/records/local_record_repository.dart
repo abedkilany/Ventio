@@ -761,7 +761,9 @@ class LocalRecordRepository
       // Refuse an incomplete scan before applying row/field policy or filters.
       // Reports normalize this same error to their generic unavailable result.
       if (candidates.length > LocalRecordCondition.maxRawScopedCandidates) {
-        throw ArgumentError('The query exceeds the supported processing limit.');
+        throw ArgumentError(
+          'The query exceeds the supported processing limit.',
+        );
       }
       final visible = <(Map<String, Object?>, LocalExtensionRecord)>[];
       for (final row in candidates) {
@@ -3137,8 +3139,9 @@ class LocalRecordRepository
     }
     return LocalExtensionRecord(
       localFormPermissions: localFormPermissions,
-      localFormPermissionSession:
-          localFormPermissions == null ? null : formSession,
+      localFormPermissionSession: localFormPermissions == null
+          ? null
+          : formSession,
       recordId: record.recordId,
       moduleId: record.moduleId,
       docTypeName: record.docTypeName,

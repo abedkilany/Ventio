@@ -666,7 +666,8 @@ void main() {
           final rows = await database.query(
             'local_extension_records',
             columns: ['data_json'],
-            where: 'record_id = ? AND module_id = ? AND doctype_name = ? '
+            where:
+                'record_id = ? AND module_id = ? AND doctype_name = ? '
                 'AND organization_id = ? AND company_id = ? AND branch_id = ?',
             whereArgs: [
               'asset-child-001',
