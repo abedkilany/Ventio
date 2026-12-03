@@ -170,7 +170,9 @@ void main() {
     expect(reportTile, findsOneWidget);
     final runButton = find.descendant(
       of: reportTile,
-      matching: find.byTooltip('Run local report'),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is IconButton && widget.tooltip == 'Run local report',
+      ),
     );
     await Scrollable.ensureVisible(tester.element(runButton), alignment: 0.5);
     await tester.pumpAndSettle();
