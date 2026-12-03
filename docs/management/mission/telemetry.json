@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T10:52:00+02:00",
+  "updated_at": "2026-12-03T12:00:30+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9670,10 +9670,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T10:52:00+02:00",
+    "as_of": "2026-12-03T12:00:30+02:00",
     "manager": {
-      "status": "WAITING",
-      "task_ar": "المدير المحلي: LM01 — 13 اختبار S049/S050، بانتظار تأكيد الاستلام."
+      "status": "ACTIVE",
+      "task_ar": "LM01: أبلغ عن نجاح 3 من 13؛ تحقيق إعادة فتح SQLite ومتابعة الحالات المستقلة، بانتظار تأكيد استلام C01."
     },
     "developers": [
       {
@@ -9706,10 +9706,10 @@
     ],
     "owner_attention": {
       "status": "ACTION_REQUIRED",
-      "message_ar": "إرسال تكليف LM01 إلى المدير المحلي لبدء العمل المستقل."
+      "message_ar": "إبلاغ المدير المحلي بتوجيه LM01-C01 الجديد؛ لا يلزم تشغيل اختبارات يدوية."
     },
-    "current_summary_ar": "88 من 161 إخفاقاً عولجت موضعياً؛ نجحت حالات واجهة S054 الست. تبقى 73 حالة، منها 13 للمدير المحلي و60 للـLead.",
-    "next_step_ar": "تكليف LM01 للمدير المحلي على فرع مستقل؛ بانتظار تأكيد الاستلام، مع استمرار الإصلاحات غير المتداخلة لدى Lead."
+    "current_summary_ar": "88 إخفاقاً معالجاً بأدلة Lead؛ المدير المحلي أبلغ عن 3 نجاحات إضافية لم تُراجع بعد ولم يرفع الكود.",
+    "next_step_ar": "LM01-C01: فحص مسار إعادة فتح SQLite خارج بيئة الواجهة قبل السماح بإصلاح الكود التشغيلي، ومواصلة الاختبارات الموضعية."
   },
   "stage_times": {
     "037": {
@@ -10378,12 +10378,23 @@
       "delegation": {
         "id": "D018-LM01",
         "role": "local manager",
-        "status": "ASSIGNED_AWAITING_ACK",
+        "status": "ACKNOWLEDGED_IN_PROGRESS",
         "branch": "local-manager/d018-s049-s050-grid-repair",
         "base_sha": "9bdcff335f6c4213ce3f638dc66dd38dea2604e1",
         "original_failure_count": 13,
         "lead_remaining": 60,
-        "handoff": "docs/management/mission/D018_LM01_LOCAL_MANAGER_HANDOFF.md"
+        "handoff": "docs/management/mission/D018_LM01_LOCAL_MANAGER_HANDOFF.md",
+        "ack_at": "2026-12-03T10:59:02+02:00",
+        "last_report_at": "2026-12-03T12:00:30+02:00",
+        "reported_local_passes": 3,
+        "reported_passes_reviewed": false,
+        "implementation_branch_pushed": false,
+        "blocker": {
+          "id": "LM01-C01",
+          "status": "CLEARANCE_ISSUED_AWAITING_ACK",
+          "summary": "SQLite same-path reopen hangs in S049 widget test; production defect not established",
+          "directive_commit": "bbc2a4b1aefcad63a7c9d17fd423cbaf8eb8cac0"
+        }
       }
     }
   },
