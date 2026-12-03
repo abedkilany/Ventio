@@ -2226,3 +2226,21 @@ Every Actions run below used the exact named single-test selector. Artifact dige
 No whole-file, full-regression, analyzer, build, or unbounded gate was run. Focused Core and remaining D-018 exact selectors remain pending. D-018 mission remains ACTIVE; Lead review is requested for candidate `987bdbce1be41403418f353025a1219e4da8682c`. No roadmap credit or acceptance is claimed.
 
 Reporting-process note: `git diff --check` was run on the WRMP-only documentation edits while preparing this report; it emitted no output and exited 0. It did not inspect or verify the product candidate and is not test evidence.
+
+
+## D-018 Lead local focused repair checkpoint — 2026-12-03T08:51:18+02:00
+
+Owner restored the local Windows machine and explicitly enabled local verification. Lead took over the six remaining selectors on isolated branch `lead/d018-focused-root-cause-repair` descended from Coordinator candidate `987bdbce1be41403418f353025a1219e4da8682c`. Current branch head is `bd190e6f94eddbec4bd2c3f3fec74e6f9c21030f` (tree pending local Git confirmation). GitHub compare confirms seven commits touching four paths: two production files (DocType Builder scroll key and attachment service factory propagation through local grid/details routes) and two test files (extension_studio_test.dart and stage048_navigation_uninstall_lifecycle_test.dart). No production authorization bypass or weakened denial policy was introduced by these Lead changes. The test changes scope rule and edit controls to current UI, preserve a host Navigator route, reveal lazy-built save controls, authenticate a real disposable workspace owner for local grids, await actual record projections/save/refresh, and verify both visible and offstage S048 routes before and after actual lifecycle transition.
+
+The following six independent local focused passes were supplied by the Owner as PowerShell console output; each ended with All tests passed, one passed, no failure reported. Evidence is revision-specific and not a GitHub Actions result or proof of a full-suite pass. Earlier failed attempts remain historical.
+
+| Selector | Exact tested commit | Result | Elapsed (s) |
+|---|---|---|---:|
+| Standalone Extension Builder creates and runs local data with networking disabled | `5c7ab11f861fb3ebf90a9b89e44cf83b308f0ef0` | PASS 1/1 | 18 |
+| Builder creates, previews, activates and runs a generated DocType | `5d2b43c5a59037c9bbb67b845f0c70aa7c41c5c8` | PASS 1/1 | 12 |
+| Generated record list and form fit a phone-sized viewport | `5d2b43c5a59037c9bbb67b845f0c70aa7c41c5c8` | PASS 1/1 | 7 |
+| DocType Builder authors a typed child DocType | `cecaaf4d53c70bfebf621ed8a6cd85c8d471461f` | PASS 1/1 | 9 |
+| Builder saves configured list columns and form order | `cecaaf4d53c70bfebf621ed8a6cd85c8d471461f` | PASS 1/1 | 4 |
+| owner uninstall removes current route after production shell resumes | `bd190e6f94eddbec4bd2c3f3fec74e6f9c21030f` | PASS 1/1 | 8 |
+
+Successful execution time total: 58 seconds (not total elapsed repair time). All six outstanding named selectors now have a passing local run. Earlier ten Coordinator focused passes and nine prior local diagnostic passes retain their original evidence. The current final unified tree has not undergone comprehensive verification; final source formatting and static analysis and the separately authorized full gate remain pending. No main/integration merge, release, stage credit, or accepted wave status. Coordinator's delivered checkpoint is retained in history; Lead owns the next action. No additional focused reruns until review identifies material changes or final gate begins.
