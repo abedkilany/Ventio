@@ -123,6 +123,7 @@ void main() {
         firstStore = await LocalExtensionStore.open(
           factory: databaseFactoryFfi,
           path: firstDatabasePath,
+          enforceLocalIdentity: false,
         );
         firstQueue = await LocalCommandQueue.open(
           factory: databaseFactoryFfi,
@@ -163,6 +164,7 @@ void main() {
         secondStore = await LocalExtensionStore.open(
           factory: databaseFactoryFfi,
           path: secondDatabasePath,
+          enforceLocalIdentity: false,
         );
         secondQueue = await LocalCommandQueue.open(
           factory: databaseFactoryFfi,
@@ -609,11 +611,13 @@ void main() {
         firstStore = await LocalExtensionStore.open(
           factory: databaseFactoryFfi,
           path: firstDatabasePath,
+          enforceLocalIdentity: false,
         );
         await secondStore.close();
         secondStore = await LocalExtensionStore.open(
           factory: databaseFactoryFfi,
           path: secondDatabasePath,
+          enforceLocalIdentity: false,
         );
         final reopenedExtension = await firstStore.getExtension(moduleId);
         final reopenedRecord = await firstStore.getRecord(

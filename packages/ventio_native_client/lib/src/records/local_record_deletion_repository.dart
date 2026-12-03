@@ -1,0 +1,306 @@
+import 'dart:convert';
+
+import 'package:sqflite_common/sqlite_api.dart';
+import 'package:ventio_core/ventio_core.dart';
+
+import '../identity/local_identity_repository.dart';
+import '../audit/local_audit_event_repository.dart';
+import '../local_data/local_store_contracts.dart';
+import '../schema/schema_models.dart';
+import 'local_record_models.dart';
+import 'local_record_permissions_repository.dart';
+import 'local_record_revision_history_repository.dart';
+
+/// Performs the existing atomic local-record deletion operation.
+///
+/// This internal boundary lets trusted callers supply their own active
+/// authorization session while keeping member authentication off the public
+/// store facade.
+class LocalRecordDeletionRepository {
+  const LocalRecordDeletionRepository({
+    required this._transactions,
+    required this._identity,
+    required this._schema,
+    required this._relationships,
+    required this._numbering,
+    this._permissions,
+    required this._clock,
+    this.auditEvents,
+    this.revisionHistory,
+  });
+
+  static const _recordsTable = localRecordsTableName;
+  static const _docTypesTable = localDocTypesTableName;
+
+  final LocalStoreTransactionBoundary _transactions;
+  final LocalOperationAuthorizationPort _identity;
+  final LocalSchemaReadPort _schema;
+  final LocalRelationshipPort _relationships;
+  final LocalNumberingPort _numbering;
+
+  /// Null is reserved for the focused S041 repository-only test harness;
+  /// LocalExtensionStore production composition always provides this gate.
+  final LocalRecordPermissionsRepository? _permissions;
+  final DateTime Function() _clock;
+  final LocalAuditEventPort? auditEvents;
+  final LocalRecordRevisionHistoryPort? revisionHistory;
+
+  Future<T> _captureAuthorizationDenial<T>(
+    Future<T> Function() action, {
+    required String correlationId,
+    required String targetId,
+  }) async {
+    try {
+      return await action();
+    } on Object catch (error) {
+      final reason = localAuditDenialReason(error);
+      if (reason != null) {
+        await recordLocalAuditDenialBestEffort(
+          auditEvents,
+          targetKind: 'record',
+          targetId: targetId,
+          reasonCode: reason,
+          correlationId: correlationId,
+        );
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> deleteLocalRecord({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    int? expectedRevision,
+  }) async {
+    _transactions.ensureOpen();
+    final correlationId = generateLocalIdentityId();
+    await _captureAuthorizationDenial(
+      () => _identity.requireLocalPermission('platform.records.delete'),
+      correlationId: correlationId,
+      targetId: recordId,
+    );
+    scope.validate();
+    await _captureAuthorizationDenial(
+      () => _transactions.runRetryingWrite((transaction) async {
+        await _identity.requireLocalPermissionWithin(
+          transaction,
+          'platform.records.delete',
+        );
+        final targetRows = await transaction.query(
+          _recordsTable,
+          where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+          AND organization_id = ? AND company_id = ? AND branch_id = ?
+          AND is_deleted = 0''',
+          whereArgs: [
+            recordId,
+            moduleId,
+            docTypeName,
+            scope.organizationId,
+            scope.companyId,
+            scope.branchId,
+          ],
+          limit: 1,
+        );
+        if (targetRows.isEmpty && _permissions != null) {
+          throw const ExtensionStoreException(
+            'LOCAL_RECORD_PERMISSION_DENIED',
+            'The record is not available.',
+          );
+        }
+        if (targetRows.isNotEmpty) {
+          await _permissions?.requireRowAccess(
+            transaction,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            operation: 'delete',
+            values: LocalExtensionRecord.fromRow(targetRows.single).values,
+          );
+        }
+        if (expectedRevision != null &&
+            (targetRows.isEmpty ||
+                LocalExtensionRecord.fromRow(targetRows.single).revision !=
+                    expectedRevision)) {
+          throw const ExtensionStoreException(
+            'RECORD_REVISION_CONFLICT',
+            'The local record changed before deletion.',
+          );
+        }
+        final definition = DocTypeDefinition.fromJson(
+          await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
+        );
+        _schema.requireOperation(definition, 'delete');
+        await _relationships.applyRelationshipDeletePolicies(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          recordId: recordId,
+          scope: scope,
+        );
+        await _ensureNoReferencingRecords(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          recordId: recordId,
+          scope: scope,
+        );
+        final namingSeries = definition.namingSeries;
+        if (namingSeries?.gapPolicy == 'reuse_latest') {
+          final rows = await transaction.query(
+            _recordsTable,
+            columns: const ['data_json', 'created_at_utc'],
+            where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+            AND organization_id = ? AND company_id = ? AND branch_id = ?
+            AND is_deleted = 0''',
+            whereArgs: [
+              recordId,
+              moduleId,
+              docTypeName,
+              scope.organizationId,
+              scope.companyId,
+              scope.branchId,
+            ],
+            limit: 1,
+          );
+          if (rows.isNotEmpty) {
+            await _numbering.reclaimLatestDeletedNumber(
+              transaction,
+              series: namingSeries!,
+              moduleId: moduleId,
+              docTypeName: docTypeName,
+              scope: scope,
+              deletedRow: rows.single,
+              recordId: recordId,
+            );
+          }
+        }
+        final deletedAt = _clock().toUtc().toIso8601String();
+        final changed = await transaction.update(
+          _recordsTable,
+          {'is_deleted': 1, 'updated_at_utc': deletedAt},
+          where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+          AND organization_id = ? AND company_id = ? AND branch_id = ?
+          AND host_revision IS NULL AND pending_command_id IS NULL
+          AND is_deleted = 0''',
+          whereArgs: [
+            recordId,
+            moduleId,
+            docTypeName,
+            scope.organizationId,
+            scope.companyId,
+            scope.branchId,
+          ],
+        );
+        if (changed != 1) {
+          throw const ExtensionStoreException(
+            'RECORD_SYNC_STATE_CHANGED',
+            'Only an unshared local record with no pending command can be removed locally.',
+          );
+        }
+        await auditEvents?.appendSuccess(
+          transaction,
+          action: 'record.delete',
+          targetKind: 'record',
+          targetId: recordId,
+          correlationId: correlationId,
+        );
+        if (targetRows.isNotEmpty) {
+          final deletedRecord = LocalExtensionRecord.fromRow(targetRows.single);
+          await revisionHistory?.appendRevision(
+            transaction,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            recordId: recordId,
+            reason: 'record.delete',
+            previousRevision: deletedRecord.revision,
+            currentRevision: null,
+            beforeValues: deletedRecord.values,
+            afterValues: null,
+            definition: definition,
+            revisionId: generateLocalIdentityId(),
+            occurredAtUtc: DateTime.parse(deletedAt).toUtc(),
+          );
+        }
+      }),
+      correlationId: correlationId,
+      targetId: recordId,
+    );
+  }
+
+  Future<void> _ensureNoReferencingRecords(
+    Transaction transaction, {
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+  }) async {
+    final definitions = await transaction.query(
+      _docTypesTable,
+      columns: const ['doctype_name', 'metadata_json'],
+      where: 'module_id=?',
+      whereArgs: [moduleId],
+    );
+    for (final row in definitions) {
+      final definition = DocTypeDefinition.fromJson(
+        Map<String, dynamic>.from(decodeStoredMap(row['metadata_json'])),
+      );
+      if (!definition.allFields.any(
+        (field) =>
+            field.type == 'reference' &&
+            field.referenceModuleId == null &&
+            field.referenceTo == docTypeName,
+      )) {
+        continue;
+      }
+      final records = await transaction.query(
+        _recordsTable,
+        columns: const ['record_id', 'data_json'],
+        where: '''module_id=? AND doctype_name=? AND organization_id=?
+          AND company_id=? AND branch_id=? AND is_deleted=0''',
+        whereArgs: [
+          moduleId,
+          definition.name,
+          scope.organizationId,
+          scope.companyId,
+          scope.branchId,
+        ],
+      );
+      for (final candidate in records) {
+        final data = _decodeConstraintRecord(candidate['data_json']);
+        final referencesTarget = definition
+            .referencesIn(data)
+            .any(
+              (reference) =>
+                  reference.targetDocType == docTypeName &&
+                  reference.recordId == recordId,
+            );
+        if (!referencesTarget) continue;
+        await _permissions?.requireRowAccess(
+          transaction,
+          moduleId: moduleId,
+          docTypeName: definition.name,
+          operation: 'read',
+          values: data,
+        );
+        throw const ExtensionStoreException(
+          'REFERENCE_IN_USE',
+          'The record is referenced by another local record and cannot be deleted.',
+        );
+      }
+    }
+  }
+
+  Map<String, dynamic> _decodeConstraintRecord(Object? raw) {
+    try {
+      final decoded = jsonDecode(raw! as String);
+      if (decoded is! Map) throw const FormatException();
+      return Map<String, dynamic>.from(decoded);
+    } catch (_) {
+      throw const ExtensionStoreException(
+        'INVALID_STORED_RECORD',
+        'A stored record cannot be evaluated against the declared constraints.',
+      );
+    }
+  }
+}

@@ -67,6 +67,7 @@ void main() {
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: '${directory.path}${Platform.pathSeparator}extensions.sqlite3',
+      enforceLocalIdentity: false,
     );
     await store.installBundle(
       LocalApplicationTemplateCatalog.byId('inventory_starter').instantiate(
@@ -228,6 +229,29 @@ void main() {
       );
     },
   );
+
+  test('local clone preserves explicitly sensitive DocTypes', () async {
+    final sourceJson = jsonDecode(
+      jsonEncode((await store.exportBundle(_sourceId)).toJson()),
+    ) as Map<String, dynamic>;
+    (sourceJson['docTypes'] as List).first['kind'] = 'sensitive';
+    final source = ExtensionBundle.fromJson(
+      sourceJson,
+      allowSensitiveDocTypes: true,
+    );
+
+    final clone = LocalApplicationCloner.clone(
+      source: source,
+      moduleId: 'com.example.clone_sensitive_copy',
+      displayName: 'Sensitive clone copy',
+    );
+
+    expect(
+      clone.bundle.docTypeJson
+          .singleWhere((definition) => definition['name'] == 'Asset')['kind'],
+      'sensitive',
+    );
+  });
 
   testWidgets(
     'Extension Details reviews clone identity and creates an empty draft',

@@ -18,6 +18,7 @@ void main() {
       LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
         path: path,
+        enforceLocalIdentity: false,
       );
 
   setUp(() async {

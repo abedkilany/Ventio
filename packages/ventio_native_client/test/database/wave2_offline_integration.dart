@@ -295,6 +295,7 @@ void main() {
       final store = await LocalExtensionStore.open(
         factory: databaseFactoryFfi,
         path: '${root.path}/records.sqlite',
+        enforceLocalIdentity: false,
       );
       try {
         await store.installBundle(ExtensionBundle.fromJson(w2BundleJson()));

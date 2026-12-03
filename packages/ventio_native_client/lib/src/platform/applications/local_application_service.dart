@@ -8,11 +8,15 @@ import '../../application_manager/local_application_templates.dart';
 import '../../application_manager/local_application_cloning.dart';
 
 import '../../application_manager/local_extension_store.dart';
+import '../../applications/local_application_navigation_catalog.dart';
 import '../../database/app_database.dart';
 import '../../diagnostics/local_diagnostics.dart';
+import '../../records/local_record_models.dart';
 import '../attachments/local_record_attachment_service.dart';
 import '../backup/local_workspace_backup_service.dart';
 import '../backup/local_workspace_restore_service.dart';
+import '../../records/local_record_condition.dart';
+import 'local_sample_report_service.dart';
 
 class LocalApplicationRemovalPreview {
   const LocalApplicationRemovalPreview({
@@ -48,13 +52,24 @@ class LocalApplicationService {
     this.databaseFactory,
     this.attachmentRoot,
     this.supportDirectory,
-  });
+  }) : _trustedPageRoute = null;
+
+  LocalApplicationService.forTrustedLocalPageRoute(
+    LocalExtensionStore repository, {
+    required LocalTrustedPageRouteContext pageContext,
+    this.diagnosticEventSource,
+  }) : _repository = repository,
+       databaseFactory = null,
+       attachmentRoot = null,
+       supportDirectory = null,
+       _trustedPageRoute = pageContext;
 
   final LocalExtensionStore _repository;
   final DiagnosticEventSource? diagnosticEventSource;
   final DatabaseFactory? databaseFactory;
   final Directory? attachmentRoot;
   final Directory? supportDirectory;
+  final LocalTrustedPageRouteContext? _trustedPageRoute;
 
   Future<LocalRecordAttachmentService> _openAttachmentService() {
     final factory = databaseFactory;
@@ -452,6 +467,7 @@ class LocalApplicationService {
     required Directory archiveParent,
     required bool confirmed,
   }) => _observe(LocalDiagnosticOperation.applicationWrite, () async {
+    await _repository.requireLocalOwnerAuthority();
     final preview = await previewExtensionRemoval(moduleId);
     if (!preview.canPurgeRecords) {
       throw ExtensionStoreException(
@@ -536,11 +552,13 @@ class LocalApplicationService {
     String filterContains = '',
     String? sortField,
     bool ascending = true,
+    int offset = 0,
     int limit = 200,
     Set<String>? readableFields,
+    LocalRecordCondition? condition,
   }) => _observe(
     LocalDiagnosticOperation.recordRead,
-    () => _repository.listRecords(
+    () => _repository.listLocalRecordPage(
       moduleId: moduleId,
       docTypeName: docTypeName,
       scope: scope,
@@ -549,8 +567,72 @@ class LocalApplicationService {
       filterContains: filterContains,
       sortField: sortField,
       ascending: ascending,
+      offset: offset,
       limit: limit,
       readableFields: readableFields,
+      condition: condition,
+    ),
+  );
+
+  Future<LocalRecordQueryResult> queryRecords({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String search = '',
+    String? filterField,
+    String filterContains = '',
+    List<LocalRecordSortTerm> sortTerms = const [],
+    String? groupBy,
+    int offset = 0,
+    int limit = 200,
+    Set<String>? readableFields,
+    LocalRecordCondition? condition,
+  }) => _observe(
+    LocalDiagnosticOperation.recordRead,
+    () => _repository.queryLocalRecordPage(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+      search: search,
+      filterField: filterField,
+      filterContains: filterContains,
+      sortTerms: sortTerms,
+      groupBy: groupBy,
+      offset: offset,
+      limit: limit,
+      readableFields: readableFields,
+      condition: condition,
+    ),
+  );
+
+  /// Returns the current local S043 read policy's readable top-level fields.
+  ///
+  /// The policy is evaluated by the store using its authenticated identity;
+  /// callers cannot provide an actor or a caller-computed mask. An unknown
+  /// policy is omitted by the internal store bridge.
+  Future<Set<String>> listReadableLocalFields({
+    required String moduleId,
+    required String docTypeName,
+  }) => _observe(
+    LocalDiagnosticOperation.recordRead,
+    () => _repository.readableLocalFieldNames(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+    ),
+  );
+
+  Future<LocalSampleReportResult> runLocalReport({
+    required String moduleId,
+    required String reportId,
+    required RecordScope scope,
+    Map<String, Object?> filters = const {},
+  }) => _observe(
+    LocalDiagnosticOperation.recordRead,
+    () => LocalSampleReportService(_repository).run(
+      moduleId: moduleId,
+      reportId: reportId,
+      scope: scope,
+      filters: filters,
     ),
   );
 
@@ -654,6 +736,7 @@ class LocalApplicationService {
     required String docTypeName,
     required String recordId,
     required RecordScope scope,
+    int? expectedRevision,
   }) => _observe(
     LocalDiagnosticOperation.recordWrite,
     () => _repository.deleteLocalRecord(
@@ -661,6 +744,46 @@ class LocalApplicationService {
       docTypeName: docTypeName,
       recordId: recordId,
       scope: scope,
+      expectedRevision: expectedRevision,
     ),
   );
+
+  /// Invokes a target-owned operation using only the source page context
+  /// captured when this internal service was composed. Scope and identity
+  /// cannot be selected by an individual invocation.
+  Future<LocalSharedOperationResult> invokeSharedOperation({
+    required String targetModuleId,
+    required String targetDocTypeName,
+    required String operationId,
+    required int operationVersion,
+    required String recordId,
+    int? expectedRevision,
+    Map<String, dynamic> values = const {},
+  }) {
+    final route = _trustedPageRoute;
+    if (route == null || !route.belongsTo(_repository)) {
+      throw const ExtensionStoreException(
+        'SHARED_OPERATION_UNAVAILABLE',
+        'The local operation is unavailable for the current workspace policy.',
+      );
+    }
+    return _observe(
+      expectedRevision == null
+          ? LocalDiagnosticOperation.recordRead
+          : LocalDiagnosticOperation.recordWrite,
+      () => invokeLocalSharedOperationForTrustedPage(
+        store: _repository,
+        sourceModuleId: route.moduleId,
+        sourceDocTypeName: route.docTypeName,
+        targetModuleId: targetModuleId,
+        targetDocTypeName: targetDocTypeName,
+        operationId: operationId,
+        operationVersion: operationVersion,
+        recordId: recordId,
+        scope: route.scope,
+        expectedRevision: expectedRevision,
+        values: Map<String, dynamic>.unmodifiable(values),
+      ),
+    );
+  }
 }

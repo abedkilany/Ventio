@@ -20,13 +20,16 @@ const _modules = ['com.example.backup_alpha', 'com.example.backup_beta'];
 
 String _namespace(String moduleId) => moduleId.replaceAll('.', '_');
 
-Map<String, dynamic> _docType(String moduleId) {
+Map<String, dynamic> _docType(
+  String moduleId, {
+  String kind = 'operational',
+}) {
   final namespace = _namespace(moduleId);
   return {
     'name': 'Item',
     'moduleId': moduleId,
     'schemaVersion': 1,
-    'kind': 'operational',
+    'kind': kind,
     'label': 'Item',
     'labelKey': 'extension.$namespace.item.label',
     'operations': ['read', 'create', 'update'],
@@ -263,6 +266,43 @@ void main() {
             'BACKUP_FILE_TAMPERED',
           ),
         ),
+      );
+    },
+  );
+
+  test(
+    'verified workspace backup retains sensitive local package metadata',
+    () async {
+      const moduleId = 'com.example.backup_sensitive';
+      await records.createExtension(
+        moduleId: moduleId,
+        displayName: 'Sensitive local package',
+        description: 'Synthetic local sensitive metadata.',
+      );
+      await records.saveDocType(_docType(moduleId, kind: 'sensitive'));
+      final package = await records.exportLocalPackage(moduleId);
+      await records.remove(moduleId);
+      await records.installLocalPackage(package);
+      await records.activate(moduleId);
+
+      final created = await backupService.create(
+        records: records,
+        attachments: attachments,
+        destinationParent: backupParent,
+      );
+      await backupService.verify(created.directory);
+      final manifest = jsonDecode(
+        await File(p.join(created.directory.path, 'manifest.json'))
+            .readAsString(),
+      ) as Map<String, dynamic>;
+      final packageRows = manifest['packages'] as List;
+      final row = packageRows.singleWhere(
+        (item) => (item as Map)['moduleId'] == moduleId,
+      ) as Map;
+      expect(row['packageSha256'], isA<String>());
+      expect(
+        (await records.readInstalledBundle(moduleId)).docTypes.single.kind,
+        'sensitive',
       );
     },
   );

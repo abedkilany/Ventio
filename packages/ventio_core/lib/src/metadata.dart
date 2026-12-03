@@ -41,6 +41,7 @@ class FieldDefinition {
   final Map<String, String> enumLabels;
   final Map<String, String> enumLabelKeys;
   final String? referenceTo;
+  final String? referenceModuleId;
   final ChildDocTypeDefinition? childDocType;
   final FieldCalculationDefinition? calculation;
 
@@ -68,6 +69,7 @@ class FieldDefinition {
     this.enumLabels = const {},
     this.enumLabelKeys = const {},
     required this.referenceTo,
+    this.referenceModuleId,
     this.childDocType,
     this.calculation,
   }) : _compiledPattern = compiledPattern;
@@ -253,6 +255,7 @@ class FieldDefinition {
     final enumLabels = <String, String>{};
     final enumLabelKeys = <String, String>{};
     final referenceTo = optionalString(json, 'referenceTo');
+    final referenceModuleId = optionalString(json, 'referenceModuleId');
     if (type == 'enum') {
       if (options.isEmpty)
         throw const ContractError('INVALID_FIELD', 'Enum needs options');
@@ -286,6 +289,26 @@ class FieldDefinition {
       throw const ContractError(
         'INVALID_FIELD',
         'Reference requires referenceTo',
+      );
+    }
+    if (referenceModuleId != null &&
+        (type != 'reference' ||
+            childField ||
+            !isValidModuleId(referenceModuleId) ||
+            isReservedModuleId(referenceModuleId) ||
+            referenceModuleId.length > 128)) {
+      throw const ContractError(
+        'INVALID_FIELD',
+        'A reference module is valid only on a top-level scalar reference field.',
+      );
+    }
+    if (type == 'reference' &&
+        (referenceTo == null ||
+            !_docTypeIdentifier.hasMatch(referenceTo) ||
+            referenceTo.length > 80)) {
+      throw const ContractError(
+        'INVALID_FIELD',
+        'Reference target DocType is invalid.',
       );
     }
     final labelKey = requireString(json, 'labelKey');
@@ -368,6 +391,7 @@ class FieldDefinition {
       enumLabels: Map.unmodifiable(enumLabels),
       enumLabelKeys: Map.unmodifiable(enumLabelKeys),
       referenceTo: referenceTo,
+      referenceModuleId: referenceModuleId,
       childDocType: childDocType,
       calculation: calculation,
     );
@@ -897,14 +921,181 @@ class DocTypeReferenceValue {
     required this.fieldPath,
     required this.targetDocType,
     required this.recordId,
+    this.targetModuleId,
   });
 
   final String fieldPath;
   final String targetDocType;
   final String recordId;
+  final String? targetModuleId;
+}
+
+/// A target-owned, declarative local operation contract. This is separate
+/// from [BusinessOperationDefinition], which remains Host-authoritative.
+class SharedOperationDefinition {
+  const SharedOperationDefinition({
+    required this.id,
+    required this.version,
+    required this.kind,
+    required this.fields,
+  });
+
+  static final _idPattern = RegExp(r'^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$');
+
+  final String id;
+  final int version;
+  final String kind;
+  final List<String> fields;
+
+  factory SharedOperationDefinition.fromJson(Map<String, dynamic> json) {
+    final kind = requireString(json, 'kind');
+    final keys = kind == 'record.lookup'
+        ? const {'id', 'version', 'kind'}
+        : kind == 'record.updateFields'
+            ? const {'id', 'version', 'kind', 'fields'}
+            : const <String>{};
+    final id = requireString(json, 'id');
+    final version = requireInt(json, 'version', min: 1);
+    if (keys.isEmpty ||
+        json.keys.toSet().difference(keys).isNotEmpty ||
+        keys.difference(json.keys.toSet()).isNotEmpty ||
+        !_idPattern.hasMatch(id) ||
+        id.length > 128 ||
+        version > 255) {
+      throw const ContractError(
+        'INVALID_SHARED_OPERATION',
+        'Shared operation metadata is invalid.',
+      );
+    }
+    final fields = kind == 'record.lookup'
+        ? const <String>[]
+        : strings(requireList(json, 'fields'), 'sharedOperations.fields');
+    if (kind == 'record.updateFields' &&
+        (fields.isEmpty || fields.length > 32)) {
+      throw const ContractError(
+        'INVALID_SHARED_OPERATION',
+        'Shared operation metadata is invalid.',
+      );
+    }
+    return SharedOperationDefinition(
+      id: id,
+      version: version,
+      kind: kind,
+      fields: List.unmodifiable(fields),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'version': version,
+        'kind': kind,
+        if (kind == 'record.updateFields') 'fields': fields,
+      };
 }
 
 final RegExp _messageKey = RegExp(r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$');
+
+/// A bounded, non-executable local UI action binding.
+///
+/// The action declares only an approved operation kind, placement and local
+/// DocType target. Runtime authorization and dispatch remain native-owned.
+class LocalUiActionDefinition {
+  const LocalUiActionDefinition({
+    required this.id,
+    required this.labelKey,
+    required this.placement,
+    required this.kind,
+    required this.targetDocType,
+  });
+
+  static const int maxActions = 16;
+  static final _idPattern = RegExp(r'^[A-Za-z][A-Za-z0-9_-]{0,63}$');
+  static final _targetPattern = RegExp(r'^[A-Z][A-Za-z0-9_]{0,79}$');
+
+  final String id;
+  final String labelKey;
+  final String placement;
+  final String kind;
+  final String targetDocType;
+
+  factory LocalUiActionDefinition.fromJson(Map<String, dynamic> json) {
+    const exactKeys = {
+      'id',
+      'labelKey',
+      'placement',
+      'kind',
+      'targetDocType',
+    };
+    final id = requireString(json, 'id');
+    final labelKey = requireString(json, 'labelKey');
+    final placement = requireString(json, 'placement');
+    final kind = requireString(json, 'kind');
+    final targetDocType = requireString(json, 'targetDocType');
+    final allowedKinds = switch (placement) {
+      'listToolbar' => const {'openList', 'createRecord'},
+      'listRow' => const {'openRecord', 'editRecord', 'deleteRecord'},
+      'recordDetails' => const {'openList', 'editRecord', 'deleteRecord'},
+      _ => const <String>{},
+    };
+    if (json.keys.toSet().difference(exactKeys).isNotEmpty ||
+        exactKeys.difference(json.keys.toSet()).isNotEmpty ||
+        !_idPattern.hasMatch(id) ||
+        labelKey.length > 512 ||
+        !_messageKey.hasMatch(labelKey) ||
+        !allowedKinds.contains(kind) ||
+        !_targetPattern.hasMatch(targetDocType)) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.actions contains an invalid local action.',
+      );
+    }
+    return LocalUiActionDefinition(
+      id: id,
+      labelKey: labelKey,
+      placement: placement,
+      kind: kind,
+      targetDocType: targetDocType,
+    );
+  }
+
+  static List<LocalUiActionDefinition> parse(Object? raw) {
+    if (raw == null) return const [];
+    if (raw is! Map || raw.keys.any((key) => key is! String)) {
+      throw const ContractError('INVALID_DOCTYPE', 'ui.actions is invalid.');
+    }
+    final wrapper = Map<String, dynamic>.from(raw);
+    if (wrapper.keys
+            .toSet()
+            .difference(const {'version', 'items'}).isNotEmpty ||
+        wrapper.keys.toSet().length != 2 ||
+        wrapper['version'] != 1 ||
+        wrapper['version'] is! int ||
+        wrapper['items'] is! List ||
+        (wrapper['items'] as List).length > maxActions) {
+      throw const ContractError('INVALID_DOCTYPE', 'ui.actions is invalid.');
+    }
+    final actions = (wrapper['items'] as List)
+        .map((item) => LocalUiActionDefinition.fromJson(
+              requireMap(item, 'ui.actions.items[]'),
+            ))
+        .toList(growable: false);
+    if (actions.map((item) => item.id).toSet().length != actions.length) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.actions identifiers must be unique.',
+      );
+    }
+    return List.unmodifiable(actions);
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'labelKey': labelKey,
+        'placement': placement,
+        'kind': kind,
+        'targetDocType': targetDocType,
+      };
+}
 
 class CrossFieldValidationRule {
   const CrossFieldValidationRule({
@@ -1210,6 +1401,395 @@ class HierarchyDefinition {
       };
 }
 
+class FormSectionDefinition {
+  const FormSectionDefinition({
+    required this.id,
+    required this.label,
+    required this.labelKey,
+    required this.fields,
+  });
+
+  final String id;
+  final String label;
+  final String labelKey;
+  final List<String> fields;
+
+  factory FormSectionDefinition.fromJson(Map<String, dynamic> json) {
+    const allowed = {'id', 'label', 'labelKey', 'fields'};
+    if (json.keys.toSet().difference(allowed).isNotEmpty ||
+        allowed.difference(json.keys.toSet()).isNotEmpty) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'Form sections must use the bounded id, label, labelKey and fields shape.',
+      );
+    }
+    final id = requireString(json, 'id');
+    final label = requireString(json, 'label');
+    final labelKey = requireString(json, 'labelKey');
+    final fields = strings(requireList(json, 'fields'), 'formSections.fields');
+    if (!RegExp(r'^[A-Za-z][A-Za-z0-9_-]{0,63}$').hasMatch(id) ||
+        label.trim().isEmpty ||
+        label.length > 120 ||
+        !_messageKey.hasMatch(labelKey) ||
+        fields.isEmpty ||
+        fields.toSet().length != fields.length) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'Form sections need a stable ID, label and unique nonempty fields.',
+      );
+    }
+    return FormSectionDefinition(
+      id: id,
+      label: label,
+      labelKey: labelKey,
+      fields: List.unmodifiable(fields),
+    );
+  }
+}
+
+/// A bounded, non-executable predicate used by generated local record forms.
+/// The JSON grammar is versioned and deliberately closed to prevent stored
+/// metadata from becoming executable behavior.
+class FormFieldConditionExpression {
+  const FormFieldConditionExpression._({
+    required this.op,
+    this.field,
+    this.value,
+    this.children = const [],
+  });
+
+  final String op;
+  final String? field;
+  final Object? value;
+  final List<FormFieldConditionExpression> children;
+
+  static const int maxDepth = 8;
+  static const int maxNodes = 128;
+
+  static List<FormFieldConditionDefinition> parseDefinitions(
+    Object? source, {
+    required List<FieldDefinition> fields,
+    required List<String> formFields,
+  }) {
+    if (source == null) return const [];
+    if (source is! List || source.length > maxNodes) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.formFieldConditions is invalid.',
+      );
+    }
+    final byName = {for (final field in fields) field.name: field};
+    var nodes = 0;
+    final definitions = <FormFieldConditionDefinition>[];
+    for (final raw in source) {
+      if (raw is! Map || raw.keys.any((key) => key is! String)) {
+        throw const ContractError(
+          'INVALID_DOCTYPE',
+          'ui.formFieldConditions is invalid.',
+        );
+      }
+      final map = Map<String, dynamic>.from(raw);
+      final target = map['field'];
+      const conditionKeys = {'visibleWhen', 'enabledWhen', 'requiredWhen'};
+      if (target is! String ||
+          !formFields.contains(target) ||
+          definitions.any((item) => item.field == target) ||
+          map.keys
+              .any((key) => key != 'field' && !conditionKeys.contains(key)) ||
+          !conditionKeys.any(map.containsKey)) {
+        throw const ContractError(
+          'INVALID_DOCTYPE',
+          'ui.formFieldConditions is invalid.',
+        );
+      }
+      final targetField = byName[target];
+      if (targetField == null ||
+          (targetField.required && map.containsKey('visibleWhen'))) {
+        throw const ContractError(
+          'INVALID_DOCTYPE',
+          'ui.formFieldConditions is invalid.',
+        );
+      }
+      FormFieldConditionExpression? parse(String key) {
+        if (!map.containsKey(key)) return null;
+        return _parseFormFieldConditionNode(
+          map[key],
+          depth: 1,
+          nodes: () => ++nodes,
+        );
+      }
+
+      final definition = FormFieldConditionDefinition(
+        field: target,
+        visibleWhen: parse('visibleWhen'),
+        enabledWhen: parse('enabledWhen'),
+        requiredWhen: parse('requiredWhen'),
+      );
+      for (final expression in definition.expressions) {
+        expression.validateForFields(byName);
+      }
+      definitions.add(definition);
+      if (nodes > maxNodes) {
+        throw const ContractError(
+          'INVALID_DOCTYPE',
+          'ui.formFieldConditions exceeds the supported size.',
+        );
+      }
+    }
+    final dependencies = <String, Set<String>>{
+      for (final definition in definitions)
+        definition.field: definition.expressions
+            .expand((expression) => expression.referencedFields)
+            .toSet(),
+    };
+    final visiting = <String>{};
+    final visited = <String>{};
+    void visit(String name) {
+      if (visiting.contains(name)) {
+        throw const ContractError(
+          'INVALID_DOCTYPE',
+          'ui.formFieldConditions contains a dependency cycle.',
+        );
+      }
+      if (!visited.add(name)) return;
+      visiting.add(name);
+      for (final dependency in dependencies[name] ?? const <String>{}) {
+        if (dependency == name) {
+          throw const ContractError(
+            'INVALID_DOCTYPE',
+            'ui.formFieldConditions contains a dependency cycle.',
+          );
+        }
+        if (dependencies.containsKey(dependency)) visit(dependency);
+      }
+      visiting.remove(name);
+    }
+
+    for (final name in dependencies.keys) {
+      visit(name);
+    }
+    return List.unmodifiable(definitions);
+  }
+
+  static FormFieldConditionExpression _parseFormFieldConditionNode(
+    Object? source, {
+    required int depth,
+    required int Function() nodes,
+  }) {
+    if (depth > maxDepth ||
+        nodes() > maxNodes ||
+        source is! Map ||
+        source.keys.any((key) => key is! String)) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.formFieldConditions contains an invalid condition.',
+      );
+    }
+    final map = Map<String, dynamic>.from(source);
+    if (map['version'] != 1 || map['version'] is! int) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.formFieldConditions contains an unsupported condition version.',
+      );
+    }
+    final op = map['op'];
+    if (op == 'and' || op == 'or') {
+      if (map.keys
+              .toSet()
+              .difference({'version', 'op', 'children'}).isNotEmpty ||
+          map.keys.toSet().length != 3 ||
+          map['children'] is! List ||
+          (map['children'] as List).isEmpty) {
+        throw const ContractError(
+          'INVALID_DOCTYPE',
+          'ui.formFieldConditions contains an invalid group.',
+        );
+      }
+      final children = (map['children'] as List)
+          .map((child) => _parseFormFieldConditionNode(
+                child,
+                depth: depth + 1,
+                nodes: nodes,
+              ))
+          .toList(growable: false);
+      return FormFieldConditionExpression._(
+        op: op as String,
+        children: List.unmodifiable(children),
+      );
+    }
+    if (!const {'eq', 'ne', 'isNull', 'notNull'}.contains(op)) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.formFieldConditions contains an unsupported operator.',
+      );
+    }
+    final hasValue = op == 'eq' || op == 'ne';
+    final expectedKeys = {'version', 'op', 'field', if (hasValue) 'value'};
+    final field = map['field'];
+    if (map.keys.toSet().length != expectedKeys.length ||
+        map.keys.toSet().difference(expectedKeys).isNotEmpty ||
+        expectedKeys.difference(map.keys.toSet()).isNotEmpty ||
+        field is! String ||
+        (hasValue &&
+            (map['value'] == null || !_isConditionScalar(map['value'])))) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.formFieldConditions contains an invalid comparison.',
+      );
+    }
+    return FormFieldConditionExpression._(
+      op: op as String,
+      field: field,
+      value: map['value'],
+    );
+  }
+
+  static bool _isConditionScalar(Object? value) =>
+      value is String || value is bool || (value is num && value.isFinite);
+
+  static bool _isTypedOperand(FieldDefinition field, Object? value) {
+    switch (field.type) {
+      case 'text':
+      case 'long_text':
+        return value is String &&
+            (value.isEmpty || field.validate(value) == null);
+      case 'integer':
+        return value is int && field.validate(value) == null;
+      case 'decimal':
+        return value is num && value.isFinite && field.validate(value) == null;
+      case 'date':
+      case 'datetime':
+      case 'boolean':
+      case 'enum':
+        return field.validate(value) == null;
+      default:
+        return false;
+    }
+  }
+
+  Set<String> get referencedFields => op == 'and' || op == 'or'
+      ? children.expand((child) => child.referencedFields).toSet()
+      : {field!};
+
+  void validateForFields(Map<String, FieldDefinition> fields) {
+    if (op == 'and' || op == 'or') {
+      for (final child in children) {
+        child.validateForFields(fields);
+      }
+      return;
+    }
+    final dependency = fields[field];
+    if (dependency == null ||
+        !const {
+          'text',
+          'long_text',
+          'integer',
+          'decimal',
+          'date',
+          'datetime',
+          'boolean',
+          'enum',
+        }.contains(dependency.type) ||
+        dependency.calculation != null ||
+        ((op == 'eq' || op == 'ne') && !_isTypedOperand(dependency, value))) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.formFieldConditions contains an incompatible field.',
+      );
+    }
+  }
+
+  bool evaluate(
+      Map<String, dynamic> values, Map<String, FieldDefinition> fields) {
+    if (op == 'and')
+      return children.every((child) => child.evaluate(values, fields));
+    if (op == 'or')
+      return children.any((child) => child.evaluate(values, fields));
+    final current = values[field];
+    if (op == 'isNull') return current == null;
+    if (op == 'notNull') return current != null;
+    final dependency = fields[field]!;
+    if (current == null) {
+      return op == 'ne';
+    }
+    // A malformed stored value is not a valid unequal operand. Returning
+    // false keeps it from selecting a condition branch without exposing the
+    // field value or a type-specific diagnostic.
+    if (!_isTypedOperand(dependency, current)) {
+      throw const ContractError(
+        'CONDITION_UNAVAILABLE',
+        'A conditional field could not be evaluated.',
+      );
+    }
+    final declaredType = dependency.type;
+    final operand = value;
+    final equal = switch (declaredType) {
+      'decimal' => current is num && operand is num && current == operand,
+      'datetime' => current is String &&
+          operand is String &&
+          DateTime.parse(current).toUtc().isAtSameMomentAs(
+                DateTime.parse(operand).toUtc(),
+              ),
+      _ => current == operand,
+    };
+    return op == 'eq' ? equal : !equal;
+  }
+
+  Map<String, dynamic> toJson() => switch (op) {
+        'and' || 'or' => {
+            'version': 1,
+            'op': op,
+            'children':
+                children.map((child) => child.toJson()).toList(growable: false),
+          },
+        'isNull' || 'notNull' => {'version': 1, 'op': op, 'field': field},
+        _ => {'version': 1, 'op': op, 'field': field, 'value': value},
+      };
+}
+
+class FormFieldConditionDefinition {
+  const FormFieldConditionDefinition({
+    required this.field,
+    this.visibleWhen,
+    this.enabledWhen,
+    this.requiredWhen,
+  });
+
+  final String field;
+  final FormFieldConditionExpression? visibleWhen;
+  final FormFieldConditionExpression? enabledWhen;
+  final FormFieldConditionExpression? requiredWhen;
+
+  List<FormFieldConditionExpression> get expressions => [
+        if (visibleWhen != null) visibleWhen!,
+        if (enabledWhen != null) enabledWhen!,
+        if (requiredWhen != null) requiredWhen!,
+      ];
+
+  bool isVisible(
+          Map<String, dynamic> values, Map<String, FieldDefinition> fields) =>
+      visibleWhen?.evaluate(values, fields) ?? true;
+
+  bool isEnabled(
+          Map<String, dynamic> values, Map<String, FieldDefinition> fields) =>
+      enabledWhen?.evaluate(values, fields) ?? true;
+
+  bool isRequired(
+    Map<String, dynamic> values,
+    Map<String, FieldDefinition> fields,
+  ) =>
+      fields[field]!.required ||
+      (isVisible(values, fields) &&
+          (requiredWhen?.evaluate(values, fields) ?? false));
+
+  Map<String, dynamic> toJson() => {
+        'field': field,
+        if (visibleWhen != null) 'visibleWhen': visibleWhen!.toJson(),
+        if (enabledWhen != null) 'enabledWhen': enabledWhen!.toJson(),
+        if (requiredWhen != null) 'requiredWhen': requiredWhen!.toJson(),
+      };
+}
+
 class DocTypeDefinition {
   final String name;
   final String moduleId;
@@ -1222,6 +1802,8 @@ class DocTypeDefinition {
   final List<FieldDefinition> fields;
   final List<String> listColumns;
   final List<String> formFields;
+  final List<FormSectionDefinition> formSections;
+  final List<FormFieldConditionDefinition> formFieldConditions;
   final List<String> detailFields;
   final String pageTitle;
   final String pageTitleKey;
@@ -1230,6 +1812,8 @@ class DocTypeDefinition {
   final List<DocTypeMigration> migrations;
   final DocumentNamingSeries? namingSeries;
   final List<BusinessOperationDefinition> businessOperations;
+  final List<SharedOperationDefinition> sharedOperations;
+  final List<LocalUiActionDefinition> actions;
   final List<CrossFieldValidationRule> crossFieldValidations;
   final List<UniqueConstraintDefinition> uniqueConstraints;
   final HierarchyDefinition? hierarchy;
@@ -1246,6 +1830,8 @@ class DocTypeDefinition {
     required this.fields,
     required this.listColumns,
     required this.formFields,
+    this.formSections = const [],
+    this.formFieldConditions = const [],
     required this.detailFields,
     String? pageTitle,
     String? pageTitleKey,
@@ -1254,6 +1840,8 @@ class DocTypeDefinition {
     this.migrations = const [],
     this.namingSeries,
     this.businessOperations = const [],
+    this.sharedOperations = const [],
+    this.actions = const [],
     this.crossFieldValidations = const [],
     this.uniqueConstraints = const [],
     this.hierarchy,
@@ -1298,6 +1886,16 @@ class DocTypeDefinition {
           'The hierarchy parent field must be one optional self-reference in the same DocType.',
         );
       }
+    }
+    if (fields.any(
+      (field) =>
+          field.referenceModuleId != null &&
+          field.referenceModuleId == moduleId,
+    )) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'A qualified reference must target a different module.',
+      );
     }
     final rawCrossFieldRules = json['crossFieldValidations'];
     if (json.containsKey('crossFieldValidations') &&
@@ -1427,6 +2025,48 @@ class DocTypeDefinition {
         'Number allocation effects must target the declared naming series field.',
       );
     }
+    final sharedOperations = json['sharedOperations'] == null
+        ? const <SharedOperationDefinition>[]
+        : requireList(json, 'sharedOperations')
+            .map(
+              (operation) => SharedOperationDefinition.fromJson(
+                requireMap(operation, 'sharedOperations[]'),
+              ),
+            )
+            .toList(growable: false);
+    if (sharedOperations.length > 32 ||
+        sharedOperations.map((item) => item.id).toSet().length !=
+            sharedOperations.length) {
+      throw const ContractError(
+        'INVALID_SHARED_OPERATION',
+        'Shared operation IDs must be unique and at most 32 may be declared.',
+      );
+    }
+    for (final operation in sharedOperations) {
+      if (operation.kind != 'record.updateFields') continue;
+      for (final name in operation.fields) {
+        final field = fieldsByName[name];
+        if (field == null ||
+            field.readOnly ||
+            field.calculation != null ||
+            field.childDocType != null ||
+            !const {
+              'text',
+              'long_text',
+              'integer',
+              'decimal',
+              'boolean',
+              'date',
+              'datetime',
+              'enum',
+            }.contains(field.type)) {
+          throw const ContractError(
+            'INVALID_SHARED_OPERATION',
+            'Shared update fields must be declared writable stored scalars.',
+          );
+        }
+      }
+    }
     final rawMigrations = json['migrations'];
     final migrations = rawMigrations == null
         ? const <DocTypeMigration>[]
@@ -1530,6 +2170,34 @@ class DocTypeDefinition {
     final formFields = ui == null
         ? fields.map((field) => field.name).toList()
         : strings(requireList(ui, 'formFields'), 'ui.formFields');
+    if ((ui?.containsKey('formFieldConditions') ?? false) &&
+        ui!['formFieldConditions'] is! List) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.formFieldConditions must be a list.',
+      );
+    }
+    final formFieldConditions = FormFieldConditionExpression.parseDefinitions(
+      ui?['formFieldConditions'],
+      fields: fields,
+      formFields: formFields,
+    );
+    final hasFormSections = ui?.containsKey('formSections') ?? false;
+    final rawFormSections =
+        hasFormSections ? requireList(ui!, 'formSections') : null;
+    final formSections = rawFormSections == null
+        ? const <FormSectionDefinition>[]
+        : rawFormSections
+            .map((raw) => FormSectionDefinition.fromJson(
+                  requireMap(raw, 'ui.formSections[]'),
+                ))
+            .toList(growable: false);
+    if (hasFormSections && formSections.isEmpty) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'ui.formSections must contain at least one nonempty section.',
+      );
+    }
     final detailFields = ui == null || ui['detailFields'] == null
         ? fields.map((field) => field.name).toList()
         : strings(requireList(ui, 'detailFields'), 'ui.detailFields');
@@ -1545,6 +2213,10 @@ class DocTypeDefinition {
     final pageOrder = ui == null || ui['pageOrder'] == null
         ? 0
         : requireInt(ui, 'pageOrder', min: 0);
+    if (ui != null && ui.containsKey('actions') && ui['actions'] == null) {
+      throw const ContractError('INVALID_DOCTYPE', 'ui.actions is invalid.');
+    }
+    final actions = LocalUiActionDefinition.parse(ui?['actions']);
     const supportedPageIcons = {
       'list',
       'folder',
@@ -1599,6 +2271,20 @@ class DocTypeDefinition {
         'Required fields must appear in ui.formFields',
       );
     }
+    if (formSections.isNotEmpty) {
+      final ids = formSections.map((section) => section.id).toSet();
+      final flattened =
+          formSections.expand((section) => section.fields).toList();
+      if (ids.length != formSections.length ||
+          flattened.toSet().length != flattened.length ||
+          canonicalJson(flattened) != canonicalJson(formFields) ||
+          flattened.any((field) => !fieldNames.contains(field))) {
+        throw const ContractError(
+          'INVALID_DOCTYPE',
+          'Form sections must contain every form field exactly once in order.',
+        );
+      }
+    }
     return DocTypeDefinition(
       name: name,
       moduleId: moduleId,
@@ -1611,6 +2297,8 @@ class DocTypeDefinition {
       fields: List.unmodifiable(fields),
       listColumns: List.unmodifiable(listColumns),
       formFields: List.unmodifiable(formFields),
+      formSections: List.unmodifiable(formSections),
+      formFieldConditions: formFieldConditions,
       detailFields: List.unmodifiable(detailFields),
       pageTitle: pageTitle,
       pageTitleKey: pageTitleKey,
@@ -1619,6 +2307,8 @@ class DocTypeDefinition {
       migrations: List.unmodifiable(migrations),
       namingSeries: namingSeries,
       businessOperations: List.unmodifiable(businessOperations),
+      sharedOperations: List.unmodifiable(sharedOperations),
+      actions: actions,
       crossFieldValidations: List.unmodifiable(crossFieldValidations),
       uniqueConstraints: List.unmodifiable(uniqueConstraints),
       hierarchy: hierarchy,
@@ -2085,6 +2775,7 @@ class DocTypeDefinition {
           fieldPath: field.name,
           targetDocType: field.referenceTo!,
           recordId: value,
+          targetModuleId: field.referenceModuleId,
         );
       }
       final child = field.childDocType;

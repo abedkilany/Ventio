@@ -34,6 +34,7 @@ void main() {
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: '${directory.path}/extensions.sqlite3',
+      enforceLocalIdentity: false,
     );
     queue = await LocalCommandQueue.open(
       factory: databaseFactoryFfiNoIsolate,
@@ -105,6 +106,7 @@ void main() {
         store = await LocalExtensionStore.open(
           factory: databaseFactoryFfiNoIsolate,
           path: '${directory.path}/extensions.sqlite3',
+          enforceLocalIdentity: false,
         );
         queue = await LocalCommandQueue.open(
           factory: databaseFactoryFfiNoIsolate,

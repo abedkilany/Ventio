@@ -78,7 +78,7 @@ Future<LocalCommandQueue> openDefaultCommandQueue() async {
 }
 
 Future<LocalExtensionStore> openDefaultExtensionStore({
-  bool enforceLocalIdentity = false,
+  bool enforceLocalIdentity = true,
 }) async {
   final directory = await ventioApplicationSupportDirectory();
   return LocalExtensionStoreFactory.open(

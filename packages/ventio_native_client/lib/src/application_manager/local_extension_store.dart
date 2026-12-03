@@ -8,6 +8,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import 'local_customization_package.dart';
+import '../audit/local_audit_event_repository.dart';
 import '../local_data/local_store_transaction.dart';
 import '../local_data/local_store_contracts.dart';
 import '../identity/local_identity_repository.dart';
@@ -22,15 +23,32 @@ import '../schema/schema_models.dart';
 import '../schema/local_schema_repository.dart';
 import '../schema/local_schema_operations_repository.dart';
 import '../records/local_record_models.dart';
+import '../records/local_record_condition.dart';
 import '../records/local_record_repository.dart';
 import '../records/local_numbering_repository.dart';
+import '../records/local_record_deletion_repository.dart';
+import '../records/local_record_permissions_repository.dart';
+import '../records/local_record_field_permissions_repository.dart';
+import '../records/local_record_revision_history_repository.dart';
+import '../records/local_grid_preferences_repository.dart';
 import '../records/local_relationship_repository.dart';
 import '../records/local_relationship_models.dart';
 export '../records/local_relationship_models.dart'
     show LocalRelationshipDefinition;
 export '../local_data/local_store_contracts.dart' show ExtensionStoreException;
 export '../identity/local_identity_repository.dart'
-    show LocalWorkspaceInfo, LocalWorkspaceSession;
+    show
+        LocalWorkspaceInfo,
+        LocalWorkspaceSession,
+        LocalUserSummary,
+        LocalUserAdministrationPort,
+        LocalRoleSummary,
+        LocalPermissionEffect,
+        LocalPermissionResolution,
+        LocalRoleAdministrationPort,
+        LocalOwnerSecurityPort,
+        LocalWorkspaceSetupResult,
+        LocalOwnerRecoveryResult;
 export '../applications/local_extension.dart'
     show ExtensionState, LocalExtension;
 export '../schema/schema_models.dart'
@@ -41,7 +59,6 @@ import '../platform/backup/local_workspace_backup_service.dart';
 
 part 'parts/extension_store_models.part.dart';
 part 'parts/extension_store_validation.part.dart';
-part 'parts/extension_store_constraints.part.dart';
 part 'local_data/extension_store_relationships.part.dart';
 
 const _extensionsTable = localExtensionsTableName;
@@ -53,6 +70,9 @@ const _hostRecordDenialsTable = 'local_host_record_read_denials';
 const _hostFieldPermissionsTable = 'local_host_field_permissions';
 const _localWorkspaceTable = localWorkspaceTableName;
 const _localUsersTable = localUsersTableName;
+const _localRolesTable = localRolesTableName;
+const _localRoleAssignmentsTable = localRoleAssignmentsTableName;
+const _localRolePermissionsTable = localRolePermissionsTableName;
 const _localNumberingTable = localNumberingCountersTableName;
 const _schemaMigrationHistoryTable = localSchemaMigrationHistoryTableName;
 const _extensionVersionsTable = 'local_extension_versions';
@@ -171,7 +191,10 @@ LocalExtensionRelease _localExtensionReleaseFromRow(Map<String, Object?> row) {
     if (digest != row['content_sha256']! as String) {
       throw const FormatException('Release snapshot digest is invalid.');
     }
-    final bundle = ExtensionBundle.fromJson(snapshot);
+    final bundle = ExtensionBundle.fromJson(
+      snapshot,
+      allowSensitiveDocTypes: true,
+    );
     if (bundle.moduleId != moduleId || bundle.version != version) {
       throw const FormatException('Release identity does not match snapshot.');
     }
@@ -200,7 +223,12 @@ Future<T> _withLocalDatabaseWriteQueue<T>(
   action,
 );
 
-class LocalExtensionStore implements LocalIdentityStorePort {
+class LocalExtensionStore
+    implements
+        LocalIdentityStorePort,
+        LocalUserAdministrationPort,
+        LocalRoleAdministrationPort,
+        LocalOwnerSecurityPort {
   LocalExtensionStore._(
     this._database,
     this._transactions,
@@ -215,16 +243,54 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       enforceIdentity: enforceLocalIdentity,
       clock: clock,
     );
+    _auditEvents = LocalAuditEventRepository(
+      transactions: _transactions,
+      identity: _identity,
+      clock: clock,
+      newId: generateLocalIdentityId,
+    );
+    _identity.attachAuditEventPort(_auditEvents);
+    LocalAuditEventRepository.registerForStore(this, _auditEvents);
     _catalog = LocalApplicationCatalogRepository(
       transactions: _transactions,
       identity: _identity,
       clock: clock,
+      auditEvents: _auditEvents,
     );
     _schema = LocalSchemaRepository(
       transactions: _transactions,
       identity: _identity,
     );
     _schemaReads = _schema;
+    _recordPermissions = LocalRecordPermissionsRepository(
+      transactions: _transactions,
+      identity: _identity,
+      schema: _schemaReads,
+    );
+    _recordFieldPermissions = LocalRecordFieldPermissionsRepository(
+      transactions: _transactions,
+      identity: _identity,
+      schema: _schema,
+    );
+    _recordRevisionHistory = LocalRecordRevisionHistoryRepository(
+      transactions: _transactions,
+      identity: _identity,
+      schema: _schemaReads,
+      rowPermissions: _recordPermissions,
+      fieldPermissions: _recordFieldPermissions,
+    );
+    LocalRecordRevisionHistoryRepository.registerForStore(
+      this,
+      _recordRevisionHistory,
+    );
+    _gridPreferences = LocalGridPreferencesRepository(
+      transactions: _transactions,
+      identity: _identity,
+      schema: _schema,
+      fieldPermissions: _recordFieldPermissions,
+      enforceLocalIdentity: enforceLocalIdentity,
+    );
+    LocalGridPreferencesRepository.registerForStore(this, _gridPreferences);
     _numbering = LocalNumberingRepository(
       transactions: _transactions,
       identity: _identity,
@@ -236,9 +302,19 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       identity: _identity,
       identityIds: _identity,
       schema: _schemaReads,
+      permissions: enforceLocalIdentity ? _recordPermissions : null,
+      fieldPermissions: enforceLocalIdentity ? _recordFieldPermissions : null,
+      // Preserve the explicit legacy/test compatibility mode. With identity
+      // enforcement disabled there is no authenticated local subject from
+      // which to resolve a row policy; applying S042 here would change the
+      // documented compatibility behavior. Production/default composition
+      // keeps identity enforcement enabled and always applies row policy.
       enforceLocalIdentity: enforceLocalIdentity,
       numbering: _numbering,
       clock: clock,
+      auditEvents: _auditEvents,
+      revisionHistory: _recordRevisionHistory,
+      sharedOperationPolicy: _catalog,
     );
     _recordData = recordRepository;
     _recordOperations = recordRepository;
@@ -247,7 +323,19 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       identity: _identity,
       schema: _schemaReads,
       records: _recordData,
+      permissions: enforceLocalIdentity ? _recordPermissions : null,
       clock: clock,
+    );
+    _recordDeletion = LocalRecordDeletionRepository(
+      transactions: _transactions,
+      identity: _identity,
+      schema: _schemaReads,
+      relationships: _relationships,
+      numbering: _numbering,
+      permissions: enforceLocalIdentity ? _recordPermissions : null,
+      clock: clock,
+      auditEvents: _auditEvents,
+      revisionHistory: _recordRevisionHistory,
     );
     _lifecycle = LocalApplicationLifecycleRepository(
       transactions: _transactions,
@@ -260,6 +348,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       platformApiVersion: platformApiVersion,
       numbering: _numbering,
       clock: clock,
+      auditEvents: _auditEvents,
     );
     _schemaOperations = LocalSchemaOperationsRepository(
       transactions: _transactions,
@@ -279,14 +368,20 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   final String platformApiVersion;
   final bool enforceLocalIdentity;
   late final LocalIdentityRepository _identity;
+  late final LocalAuditEventRepository _auditEvents;
   late final LocalApplicationCatalogRepository _catalog;
   late final LocalApplicationLifecycleRepository _lifecycle;
   late final LocalSchemaOperationsRepository _schemaOperations;
   late final LocalSchemaRepository _schema;
+  late final LocalRecordPermissionsRepository _recordPermissions;
+  late final LocalRecordFieldPermissionsRepository _recordFieldPermissions;
+  late final LocalRecordRevisionHistoryRepository _recordRevisionHistory;
+  late final LocalGridPreferencesRepository _gridPreferences;
   late final LocalSchemaReadPort _schemaReads;
   late final LocalNumberingPort _numbering;
   late final LocalRecordDataPort _recordData;
   late final LocalRecordOperationsPort _recordOperations;
+  late final LocalRecordDeletionRepository _recordDeletion;
   late final LocalRelationshipPort _relationships;
   final LocalPackageMetadataRepository _packageMetadata =
       const LocalPackageMetadataRepository();
@@ -306,6 +401,43 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     ownerDisplayName: ownerDisplayName,
     username: username,
     password: password,
+  );
+
+  @override
+  Future<LocalWorkspaceSetupResult> createLocalWorkspaceWithRecovery({
+    required String workspaceName,
+    required String ownerDisplayName,
+    required String username,
+    required String password,
+  }) => _identity.createLocalWorkspaceWithRecovery(
+    workspaceName: workspaceName,
+    ownerDisplayName: ownerDisplayName,
+    username: username,
+    password: password,
+  );
+
+  @override
+  Future<void> changeAuthenticatedOwnerPassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => _identity.changeAuthenticatedOwnerPassword(
+    currentPassword: currentPassword,
+    newPassword: newPassword,
+  );
+
+  @override
+  Future<String?> provisionOwnerRecoveryCodeIfMissing() =>
+      _identity.provisionOwnerRecoveryCodeIfMissing();
+
+  @override
+  Future<LocalOwnerRecoveryResult?> recoverLocalOwner({
+    required String username,
+    required String recoveryCode,
+    required String newPassword,
+  }) => _identity.recoverLocalOwner(
+    username: username,
+    recoveryCode: recoveryCode,
+    newPassword: newPassword,
   );
 
   @override
@@ -331,6 +463,80 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       _identity.authenticateLocalOwner(username: username, password: password);
 
   @override
+  Future<List<LocalUserSummary>> listLocalUsers() => _identity.listLocalUsers();
+
+  @override
+  Future<LocalUserSummary> createLocalUser({
+    required String username,
+    required String displayName,
+    required String password,
+  }) => _identity.createLocalUser(
+    username: username,
+    displayName: displayName,
+    password: password,
+  );
+
+  @override
+  Future<LocalUserSummary> setLocalUserEnabled({
+    required String userId,
+    required bool enabled,
+  }) => _identity.setLocalUserEnabled(userId: userId, enabled: enabled);
+
+  @override
+  Future<List<LocalRoleSummary>> listLocalRoles() => _identity.listLocalRoles();
+
+  @override
+  Future<LocalRoleSummary> createLocalRole({required String name}) =>
+      _identity.createLocalRole(name: name);
+
+  @override
+  Future<LocalRoleSummary> renameLocalRole({
+    required String roleId,
+    required String name,
+  }) => _identity.renameLocalRole(roleId: roleId, name: name);
+
+  @override
+  Future<void> deleteLocalRole({required String roleId}) =>
+      _identity.deleteLocalRole(roleId: roleId);
+
+  @override
+  Future<void> assignLocalRole({
+    required String userId,
+    required String roleId,
+  }) => _identity.assignLocalRole(userId: userId, roleId: roleId);
+
+  @override
+  Future<void> revokeLocalRole({
+    required String userId,
+    required String roleId,
+  }) => _identity.revokeLocalRole(userId: userId, roleId: roleId);
+
+  @override
+  Future<LocalRoleSummary> setLocalRolePermission({
+    required String roleId,
+    required String permission,
+    required LocalPermissionEffect effect,
+  }) => _identity.setLocalRolePermission(
+    roleId: roleId,
+    permission: permission,
+    effect: effect,
+  );
+
+  @override
+  Future<LocalRoleSummary> removeLocalRolePermission({
+    required String roleId,
+    required String permission,
+  }) => _identity.removeLocalRolePermission(
+    roleId: roleId,
+    permission: permission,
+  );
+
+  @override
+  Future<LocalPermissionResolution> resolveLocalUserPermissions({
+    required String userId,
+  }) => _identity.resolveLocalUserPermissions(userId: userId);
+
+  @override
   void signOutLocalOwner() => _identity.signOutLocalOwner();
 
   @override
@@ -342,10 +548,44 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       _identity.requireAuthenticatedLocalOwner();
 
   @override
-  void requireLocalPermission(String permission) =>
+  Future<void> requireLocalOwnerAuthority() =>
+      _identity.requireLocalOwnerAuthority();
+
+  @override
+  Future<void> requireLocalPermission(String permission) =>
       _identity.requireLocalPermission(permission);
 
-  void _requireLocalPermission(String permission) =>
+  /// Internal owner-only policy management for the S042 verification boundary.
+  /// This is intentionally not wired to any application or UI control.
+  Future<void> setLocalRecordPolicy({
+    required String roleId,
+    required String moduleId,
+    required String docTypeName,
+    required String operation,
+    required String effect,
+    required Map<String, dynamic> predicate,
+  }) => _recordPermissions.setPolicy(
+    roleId: roleId,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    operation: operation,
+    effect: effect,
+    predicate: predicate,
+  );
+
+  Future<void> removeLocalRecordPolicy({
+    required String roleId,
+    required String moduleId,
+    required String docTypeName,
+    required String operation,
+  }) => _recordPermissions.removePolicy(
+    roleId: roleId,
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    operation: operation,
+  );
+
+  Future<void> _requireLocalPermission(String permission) =>
       _identity.checkLocalPermission(permission);
 
   void _requireHostOperationsEnabled() {
@@ -642,14 +882,14 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     required String path,
     DateTime Function()? clock,
     String platformApiVersion = currentPlatformApiVersion,
-    bool enforceLocalIdentity = false,
+    bool enforceLocalIdentity = true,
     bool singleInstance = true,
   }) async {
     semverParts(platformApiVersion);
     final database = await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
-        version: 25,
+        version: 28,
         singleInstance: singleInstance,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
@@ -660,6 +900,8 @@ class LocalExtensionStore implements LocalIdentityStorePort {
         onCreate: (database, version) async {
           await _createHostSetupDraftTable(database);
           await _createLocalIdentityTables(database);
+          await _createLocalRoleTables(database);
+          await _createLocalPasswordProtectionTables(database);
           await _createLocalNumberingTable(database);
           await _createSchemaMigrationHistoryTable(database);
           await database.execute('''
@@ -983,6 +1225,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
           }
           if (oldVersion < 15) {
             await _createLocalIdentityTables(database);
+            await _createLocalRoleTables(database);
           }
           if (oldVersion < 16) {
             final table = await database.rawQuery(
@@ -1025,9 +1268,37 @@ class LocalExtensionStore implements LocalIdentityStorePort {
             ''');
           }
           if (oldVersion < 25) await _createCustomizationsTable(database);
+          if (oldVersion < 26) {
+            await _ensureLocalIdentityTables(database);
+            if (await _localUsersHasColumn(database, 'role')) {
+              await _migrateLocalUsersToV26(database);
+            }
+          }
+          if (oldVersion < 27) {
+            await _ensureLocalIdentityTables(database);
+            if (await _localUsersHasColumn(database, 'role')) {
+              await _migrateLocalIdentityToV27(database);
+            } else {
+              await _createLocalRoleTables(database);
+            }
+          }
+          if (oldVersion < 28) {
+            await _createLocalPasswordProtectionTables(database);
+          }
         },
       ),
     );
+    // Add the local security, audit, and revision-history tables
+    // transactionally without advancing SQLite's compatibility version:
+    // existing S020 restore admission intentionally supports v28 archives,
+    // and restore copies the authoritative workspace.
+    await database.transaction((transaction) async {
+      await _createLocalRecordPoliciesTable(transaction);
+      await _createLocalRecordFieldPoliciesTable(transaction);
+      await LocalAuditEventRepository.createTable(transaction);
+      await LocalRecordRevisionHistoryRepository.createTable(transaction);
+      await LocalGridPreferencesRepository.createTable(transaction);
+    });
     return LocalExtensionStore._(
       database,
       LocalStoreTransactionCoordinator(database, path),
@@ -1055,7 +1326,99 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     ''');
   }
 
+  static Future<void> _createLocalRecordPoliciesTable(
+    DatabaseExecutor executor,
+  ) => executor.execute('''
+    CREATE TABLE IF NOT EXISTS $localRecordPoliciesTableName (
+      workspace_id TEXT NOT NULL,
+      role_id TEXT NOT NULL,
+      module_id TEXT NOT NULL,
+      doctype_name TEXT NOT NULL,
+      operation TEXT NOT NULL CHECK (operation IN ('read', 'create', 'update', 'delete')),
+      policy_json TEXT NOT NULL,
+      PRIMARY KEY (workspace_id, role_id, module_id, doctype_name, operation),
+      FOREIGN KEY (workspace_id, role_id)
+        REFERENCES $_localRolesTable(workspace_id, role_id) ON DELETE CASCADE,
+      FOREIGN KEY (module_id, doctype_name)
+        REFERENCES $_docTypesTable(module_id, doctype_name) ON DELETE CASCADE
+    )
+  ''');
+
+  static Future<void> _createLocalRecordFieldPoliciesTable(
+    DatabaseExecutor executor,
+  ) => executor.execute('''
+    CREATE TABLE IF NOT EXISTS $localRecordFieldPoliciesTableName (
+      workspace_id TEXT NOT NULL,
+      role_id TEXT NOT NULL,
+      module_id TEXT NOT NULL,
+      doctype_name TEXT NOT NULL,
+      field_path TEXT NOT NULL,
+      operation TEXT NOT NULL CHECK (operation IN ('read', 'create', 'update')),
+      effect TEXT NOT NULL CHECK (effect IN ('ALLOW', 'DENY')),
+      PRIMARY KEY (
+        workspace_id, role_id, module_id, doctype_name, field_path, operation
+      ),
+      FOREIGN KEY (workspace_id, role_id)
+        REFERENCES $_localRolesTable(workspace_id, role_id) ON DELETE CASCADE,
+      FOREIGN KEY (module_id, doctype_name)
+        REFERENCES $_docTypesTable(module_id, doctype_name) ON DELETE CASCADE
+    )
+  ''');
+
   static Future<void> _createLocalIdentityTables(Database database) async {
+    await _createLocalWorkspaceTable(database);
+    await _createLocalUsersTable(database);
+  }
+
+  static Future<void> _createLocalPasswordProtectionTables(
+    DatabaseExecutor database,
+  ) async {
+    await database.execute('''
+      CREATE TABLE IF NOT EXISTS $localAuthAttemptsTableName (
+        workspace_id TEXT PRIMARY KEY NOT NULL,
+        failure_count INTEGER NOT NULL CHECK (failure_count >= 0),
+        locked_until_utc TEXT,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES $_localWorkspaceTable(workspace_id)
+          ON DELETE CASCADE
+      )
+    ''');
+    await database.execute('''
+      CREATE TABLE IF NOT EXISTS $localOwnerRecoveryTableName (
+        workspace_id TEXT PRIMARY KEY NOT NULL,
+        owner_user_id TEXT NOT NULL,
+        recovery_verifier TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id, owner_user_id)
+          REFERENCES $_localUsersTable(workspace_id, user_id) ON DELETE CASCADE
+      )
+    ''');
+  }
+
+  static Future<void> _ensureLocalIdentityTables(
+    DatabaseExecutor database,
+  ) async {
+    final workspace = await database.rawQuery(
+      '''
+      SELECT name FROM sqlite_master
+      WHERE type = 'table' AND name = ?
+    ''',
+      [_localWorkspaceTable],
+    );
+    if (workspace.isEmpty) await _createLocalWorkspaceTable(database);
+    final users = await database.rawQuery(
+      '''
+      SELECT name FROM sqlite_master
+      WHERE type = 'table' AND name = ?
+    ''',
+      [_localUsersTable],
+    );
+    if (users.isEmpty) await _createLocalUsersTable(database);
+  }
+
+  static Future<void> _createLocalWorkspaceTable(
+    DatabaseExecutor database,
+  ) async {
     await database.execute('''
       CREATE TABLE $_localWorkspaceTable (
         singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
@@ -1065,6 +1428,9 @@ class LocalExtensionStore implements LocalIdentityStorePort {
         created_at_utc TEXT NOT NULL
       )
     ''');
+  }
+
+  static Future<void> _createLocalUsersTable(DatabaseExecutor database) async {
     await database.execute('''
       CREATE TABLE $_localUsersTable (
         user_id TEXT PRIMARY KEY NOT NULL,
@@ -1073,13 +1439,194 @@ class LocalExtensionStore implements LocalIdentityStorePort {
         username_key TEXT NOT NULL UNIQUE,
         display_name TEXT NOT NULL,
         password_verifier TEXT NOT NULL,
-        role TEXT NOT NULL CHECK (role = 'OWNER'),
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        UNIQUE (workspace_id, user_id),
+        FOREIGN KEY (workspace_id) REFERENCES $_localWorkspaceTable(workspace_id)
+          ON DELETE CASCADE
+      )
+    ''');
+  }
+
+  static Future<void> _createLocalRoleTables(DatabaseExecutor database) async {
+    await database.execute('''
+      CREATE TABLE IF NOT EXISTS $_localRolesTable (
+        role_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        name_key TEXT NOT NULL,
+        role_kind TEXT NOT NULL CHECK (role_kind IN ('OWNER', 'MEMBER', 'CUSTOM')),
+        is_reserved INTEGER NOT NULL CHECK (is_reserved IN (0, 1)),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        CHECK ((role_kind = 'OWNER' AND is_reserved = 1 AND name_key = 'owner') OR
+          (role_kind <> 'OWNER' AND is_reserved = 0)),
+        UNIQUE (workspace_id, name_key),
+        UNIQUE (workspace_id, role_id),
+        FOREIGN KEY (workspace_id) REFERENCES $_localWorkspaceTable(workspace_id)
+          ON DELETE CASCADE
+      )
+    ''');
+    await database.execute('''
+      CREATE UNIQUE INDEX IF NOT EXISTS local_roles_one_owner
+      ON $_localRolesTable(workspace_id) WHERE role_kind = 'OWNER'
+    ''');
+    await database.execute('''
+      CREATE UNIQUE INDEX IF NOT EXISTS local_roles_one_member
+      ON $_localRolesTable(workspace_id) WHERE role_kind = 'MEMBER'
+    ''');
+    await database.execute('''
+      CREATE TABLE IF NOT EXISTS $_localRoleAssignmentsTable (
+        workspace_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        role_id TEXT NOT NULL,
+        assigned_at_utc TEXT NOT NULL,
+        PRIMARY KEY (workspace_id, user_id, role_id),
+        FOREIGN KEY (workspace_id, user_id)
+          REFERENCES $_localUsersTable(workspace_id, user_id) ON DELETE CASCADE,
+        FOREIGN KEY (workspace_id, role_id)
+          REFERENCES $_localRolesTable(workspace_id, role_id) ON DELETE RESTRICT
+      )
+    ''');
+    await database.execute('''
+      CREATE TABLE IF NOT EXISTS $_localRolePermissionsTable (
+        workspace_id TEXT NOT NULL,
+        role_id TEXT NOT NULL,
+        permission_key TEXT NOT NULL,
+        effect TEXT NOT NULL CHECK (effect IN ('ALLOW', 'DENY')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        PRIMARY KEY (workspace_id, role_id, permission_key),
+        FOREIGN KEY (workspace_id, role_id)
+          REFERENCES $_localRolesTable(workspace_id, role_id) ON DELETE CASCADE
+      )
+    ''');
+  }
+
+  static Future<bool> _localUsersHasColumn(
+    DatabaseExecutor database,
+    String column,
+  ) async => (await database.rawQuery(
+    'PRAGMA table_info($_localUsersTable)',
+  )).any((row) => row['name'] == column);
+
+  /// Replaces the transitional account discriminator with durable role
+  /// assignments while retaining the workspace pointer as owner authority.
+  static Future<void> _migrateLocalIdentityToV27(
+    DatabaseExecutor database,
+  ) async {
+    await database.execute('''
+      CREATE TABLE local_users_migration_v27 (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        UNIQUE (workspace_id, user_id),
+        FOREIGN KEY (workspace_id) REFERENCES $_localWorkspaceTable(workspace_id)
+          ON DELETE CASCADE
+      )
+    ''');
+    await database.execute('''
+      INSERT INTO local_users_migration_v27 (
+        user_id, workspace_id, username, username_key, display_name,
+        password_verifier, state, created_at_utc, updated_at_utc
+      )
+      SELECT user_id, workspace_id, username, username_key, display_name,
+        password_verifier, state, created_at_utc, updated_at_utc
+      FROM $_localUsersTable
+    ''');
+    await database.execute('DROP TABLE $_localUsersTable');
+    await database.execute('''
+      ALTER TABLE local_users_migration_v27 RENAME TO $_localUsersTable
+    ''');
+    await _createLocalRoleTables(database);
+
+    final workspaces = await database.query(
+      _localWorkspaceTable,
+      columns: const ['workspace_id', 'owner_user_id', 'created_at_utc'],
+    );
+    for (final workspace in workspaces) {
+      final workspaceId = workspace['workspace_id']! as String;
+      final ownerUserId = workspace['owner_user_id']! as String;
+      final timestamp = workspace['created_at_utc']! as String;
+      final ownerRoleId = generateLocalIdentityId();
+      final memberRoleId = generateLocalIdentityId();
+      await database.insert(_localRolesTable, {
+        'role_id': ownerRoleId,
+        'workspace_id': workspaceId,
+        'name': 'owner',
+        'name_key': 'owner',
+        'role_kind': 'OWNER',
+        'is_reserved': 1,
+        'created_at_utc': timestamp,
+        'updated_at_utc': timestamp,
+      });
+      await database.insert(_localRolesTable, {
+        'role_id': memberRoleId,
+        'workspace_id': workspaceId,
+        'name': 'member',
+        'name_key': 'member',
+        'role_kind': 'MEMBER',
+        'is_reserved': 0,
+        'created_at_utc': timestamp,
+        'updated_at_utc': timestamp,
+      });
+      final users = await database.query(
+        _localUsersTable,
+        columns: const ['user_id', 'created_at_utc'],
+        where: 'workspace_id = ?',
+        whereArgs: [workspaceId],
+        orderBy: 'user_id ASC',
+      );
+      for (final user in users) {
+        final isOwner = user['user_id'] == ownerUserId;
+        await database.insert(_localRoleAssignmentsTable, {
+          'workspace_id': workspaceId,
+          'user_id': user['user_id'],
+          'role_id': isOwner ? ownerRoleId : memberRoleId,
+          'assigned_at_utc': user['created_at_utc'],
+        });
+      }
+    }
+  }
+
+  /// Adds the transitional MEMBER role without changing the S000 owner row
+  /// or its singleton workspace pointer. SQLite runs onUpgrade transactionally.
+  static Future<void> _migrateLocalUsersToV26(DatabaseExecutor database) async {
+    await database.execute('''
+      CREATE TABLE local_users_migration_v26 (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role IN ('OWNER', 'MEMBER')),
         state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
         created_at_utc TEXT NOT NULL,
         updated_at_utc TEXT NOT NULL,
         FOREIGN KEY (workspace_id) REFERENCES $_localWorkspaceTable(workspace_id)
           ON DELETE CASCADE
       )
+    ''');
+    await database.execute('''
+      INSERT INTO local_users_migration_v26 (
+        user_id, workspace_id, username, username_key, display_name,
+        password_verifier, role, state, created_at_utc, updated_at_utc
+      )
+      SELECT user_id, workspace_id, username, username_key, display_name,
+        password_verifier, role, state, created_at_utc, updated_at_utc
+      FROM $_localUsersTable
+    ''');
+    await database.execute('DROP TABLE $_localUsersTable');
+    await database.execute('''
+      ALTER TABLE local_users_migration_v26 RENAME TO $_localUsersTable
     ''');
   }
 
@@ -1224,9 +1771,9 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   /// database, and must not call another LocalExtensionStore write method.
   Future<T> withBackupSnapshotLock<T>(
     Future<T> Function(File databaseFile) action,
-  ) {
+  ) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
+    await _requireLocalPermission('platform.extensions.read');
     return _withLocalDatabaseWriteQueue(
       _transactions.writeQueueKey,
       () => action(File(_database.path)),
@@ -1469,7 +2016,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   /// digest with the current authenticated Host-approved package.
   Future<ExtensionBundle> readInstalledBundle(String moduleId) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
+    await _requireLocalPermission('platform.extensions.read');
     final stored = await _database.transaction((tx) async {
       final rows = await tx.query(
         _extensionsTable,
@@ -1487,7 +2034,10 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       if (raw == null) {
         return null; // Legacy/draft: current Host digest still required.
       }
-      final bundle = ExtensionBundle.fromJson(_decodeMap(raw));
+      final bundle = ExtensionBundle.fromJson(
+        _decodeMap(raw),
+        allowSensitiveDocTypes: true,
+      );
       final local = LocalExtension.fromRow(rows.single);
       final types = await tx.query(
         _docTypesTable,
@@ -1532,7 +2082,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     String moduleId,
   ) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
+    await _requireLocalPermission('platform.extensions.read');
     final rows = await _database.query(
       _customizationsTable,
       where: 'module_id = ?',
@@ -1548,13 +2098,17 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     Map<String, dynamic> source,
   ) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     final package = LocalCustomizationPackage.fromJson(source);
     final moduleId = package.overlay.moduleId;
     final base = await readInstalledBundle(moduleId);
     package.previewApply(base);
     final id = package.json['packageSha256']! as String;
     return _runLocalWriteTransaction((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       final storedBase = await _storedBaseBundle(transaction, moduleId);
       final baseDigest = sha256
           .convert(utf8.encode(canonicalJson(storedBase.toJson())))
@@ -1605,8 +2159,12 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     required bool enabled,
   }) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     await _runLocalWriteTransaction((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       final base = await _storedBaseBundle(transaction, moduleId);
       final rows = await transaction.query(
         _customizationsTable,
@@ -1643,8 +2201,12 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   /// package. A failed mapping or competing override leaves all prior rows.
   Future<void> rebaseCustomizations(String moduleId) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     await _runLocalWriteTransaction((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       final base = await _storedBaseBundle(transaction, moduleId);
       final rows = await transaction.query(
         _customizationsTable,
@@ -1709,7 +2271,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   /// The result is metadata only; exporting it does not grant Host approval.
   Future<ExtensionBundle> exportBundle(String moduleId) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
+    await _requireLocalPermission('platform.extensions.read');
     final extension = await getExtension(moduleId);
     if (extension == null) {
       throw const ExtensionStoreException(
@@ -1746,6 +2308,27 @@ class LocalExtensionStore implements LocalIdentityStorePort {
 
     final namespace =
         'extension.${moduleId.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}';
+    Map<String, String> priorEnglishCatalog = const {};
+    final installedCatalogRows = await _database.query(
+      _extensionsTable,
+      columns: const ['installed_bundle_json'],
+      where: 'module_id = ?',
+      whereArgs: [moduleId],
+      limit: 1,
+    );
+    final installedCatalogJson = installedCatalogRows.isEmpty
+        ? null
+        : installedCatalogRows.single['installed_bundle_json'] as String?;
+    if (installedCatalogJson != null) {
+      try {
+        priorEnglishCatalog = ExtensionBundle.fromJson(
+          _decodeMap(installedCatalogJson),
+          allowSensitiveDocTypes: true,
+        ).englishCatalog;
+      } on Object {
+        // A stale imported package label is never used as a fallback.
+      }
+    }
     final exportDocTypes = docTypes
         .map((type) {
           final exported = jsonDecode(jsonEncode(type)) as Map<String, dynamic>;
@@ -1821,6 +2404,106 @@ class LocalExtensionStore implements LocalIdentityStorePort {
           fallbackKey: '$namespace.doctype.${rawName.toLowerCase()}.page_title',
         );
         addLabel(ui['pageTitleKey'], ui['pageTitle']);
+      }
+      if (ui is Map && ui['actions'] is Map) {
+        final actions = ui['actions'] as Map;
+        final items = actions['items'];
+        if (actions['version'] != 1 || items is! List) {
+          throw const ExtensionStoreException(
+            'INVALID_BUNDLE_METADATA',
+            'A DocType has invalid local action metadata.',
+          );
+        }
+        for (final rawAction in items) {
+          if (rawAction is! Map<String, dynamic>) {
+            throw const ExtensionStoreException(
+              'INVALID_BUNDLE_METADATA',
+              'A local action has invalid metadata.',
+            );
+          }
+          final labelKey = rawAction['labelKey'];
+          final prefix = '$typeNamespace.actions.';
+          if (labelKey is! String) {
+            throw const ExtensionStoreException(
+              'INVALID_BUNDLE_METADATA',
+              'A local action needs an English catalog key.',
+            );
+          }
+          final importedLabel = priorEnglishCatalog[labelKey];
+          if (importedLabel != null) {
+            addLabel(labelKey, importedLabel);
+          } else {
+            if (!labelKey.startsWith(prefix)) {
+              throw const ExtensionStoreException(
+                'INVALID_BUNDLE_METADATA',
+                'A local action needs an English catalog key.',
+              );
+            }
+            final slug = labelKey.substring(prefix.length);
+            String? generatedLabel;
+            if (slug.startsWith('label_')) {
+              final encoded = slug.substring('label_'.length);
+              if (encoded.isEmpty ||
+                  encoded.length.isOdd ||
+                  !RegExp(r'^(?:[0-9a-f]{2})+$').hasMatch(encoded)) {
+                throw const ExtensionStoreException(
+                  'INVALID_BUNDLE_METADATA',
+                  'A local action needs an English catalog key.',
+                );
+              }
+              try {
+                generatedLabel = ascii.decode([
+                  for (var index = 0; index < encoded.length; index += 2)
+                    int.parse(encoded.substring(index, index + 2), radix: 16),
+                ]);
+              } on Object {
+                throw const ExtensionStoreException(
+                  'INVALID_BUNDLE_METADATA',
+                  'A local action needs an English catalog key.',
+                );
+              }
+              if (generatedLabel.isEmpty ||
+                  generatedLabel.length > 120 ||
+                  !RegExp(r'^[\x20-\x7E]+$').hasMatch(generatedLabel)) {
+                throw const ExtensionStoreException(
+                  'INVALID_BUNDLE_METADATA',
+                  'A local action needs an English catalog key.',
+                );
+              }
+            } else if (RegExp(r'^[a-z][a-z0-9_]{0,63}$').hasMatch(slug)) {
+              final words = slug.replaceAll('_', ' ');
+              generatedLabel = '${words[0].toUpperCase()}${words.substring(1)}';
+            } else {
+              throw const ExtensionStoreException(
+                'INVALID_BUNDLE_METADATA',
+                'A local action needs an English catalog key.',
+              );
+            }
+            addLabel(labelKey, generatedLabel);
+          }
+        }
+      }
+      if (ui is Map && ui['formSections'] is List) {
+        for (final rawSection in ui['formSections'] as List) {
+          if (rawSection is! Map<String, dynamic> ||
+              rawSection['id'] is! String) {
+            throw const ExtensionStoreException(
+              'INVALID_BUNDLE_METADATA',
+              'A form section needs a stable ID before it can be exported.',
+            );
+          }
+          final sectionId = rawSection['id'] as String;
+          final sectionLabelSlug = sectionId.toLowerCase().replaceAll(
+            RegExp(r'[^a-z0-9]+'),
+            '_',
+          );
+          rawSection['labelKey'] = collisionSafeLabelKey(
+            key: rawSection['labelKey'],
+            label: rawSection['label'],
+            fallbackKey: '$typeNamespace.section.$sectionLabelSlug.label',
+          );
+          addLabel(rawSection['labelKey'], rawSection['label']);
+        }
       }
       if (docType.containsKey('descriptionKey')) {
         docType['descriptionKey'] = collisionSafeLabelKey(
@@ -2015,7 +2698,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       if (exportPrintFormats.isNotEmpty) 'printFormats': exportPrintFormats,
       'dependencyVersions': extension.dependencies,
       'englishCatalog': catalog,
-    });
+    }, allowSensitiveDocTypes: true);
   }
 
   /// Creates a portable local JSON package with a canonical SHA-256 integrity
@@ -2028,7 +2711,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     bool allowLegacyWithoutChecksum = false,
   }) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     final bundle = parseLocalPackage(
       source,
       allowLegacyWithoutChecksum: allowLegacyWithoutChecksum,
@@ -2151,7 +2834,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
   /// Releasing only records declarative metadata; it never activates the app.
   Future<LocalExtensionRelease> releaseExtensionVersion(String moduleId) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     return _withLocalDatabaseWriteQueue(_transactions.writeQueueKey, () async {
       final extension = await getExtension(moduleId);
       if (extension == null) {
@@ -2172,6 +2855,10 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       final digest = sha256.convert(utf8.encode(snapshotJson)).toString();
       final now = _now();
       return _database.transaction((transaction) async {
+        await _identity.requireLocalPermissionWithin(
+          transaction,
+          'platform.extensions.manage',
+        );
         final sameVersionRows = await transaction.query(
           _extensionVersionsTable,
           where: 'module_id = ? AND version = ?',
@@ -2225,7 +2912,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     String moduleId,
   ) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
+    await _requireLocalPermission('platform.extensions.read');
     final rows = await _database.query(
       _extensionVersionsTable,
       where: 'module_id = ?',
@@ -2242,7 +2929,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     String version,
   ) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
+    await _requireLocalPermission('platform.extensions.read');
     semverParts(version);
     final rows = await _database.query(
       _extensionVersionsTable,
@@ -2277,7 +2964,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     Map<String, String>? dependencies,
   }) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
+    await _requireLocalPermission('platform.extensions.read');
     final rows = await _database.query(
       _extensionsTable,
       columns: const [
@@ -2567,8 +3254,12 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     required Map<String, dynamic> metadata,
   }) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     await _runLocalWriteTransaction((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       final snapshot = await _loadExtensionDefinitionSnapshot(
         transaction,
         moduleId,
@@ -2617,8 +3308,12 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     required Map<String, dynamic> metadata,
   }) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     await _runLocalWriteTransaction((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       final snapshot = await _loadExtensionDefinitionSnapshot(
         transaction,
         moduleId,
@@ -2668,8 +3363,12 @@ class LocalExtensionStore implements LocalIdentityStorePort {
 
   Future<void> remove(String moduleId) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     await _runLocalWriteTransaction((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       await _ensureNoDependents(transaction, moduleId);
       final count = await _countRecords(transaction, moduleId);
       if (count != 0) {
@@ -2691,7 +3390,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     String moduleId,
   ) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     return _database.transaction((transaction) async {
       final rows = await transaction.query(
         _extensionsTable,
@@ -2742,7 +3441,8 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     required Directory verifiedArchive,
   }) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _identity.requireLocalOwnerAuthority();
+    await _requireLocalPermission('platform.extensions.manage');
     if (!confirmed) {
       throw const ExtensionStoreException(
         'PURGE_CONFIRMATION_REQUIRED',
@@ -2771,6 +3471,10 @@ class LocalExtensionStore implements LocalIdentityStorePort {
       await archivedDatabase.close();
     }
     return _runLocalWriteTransaction((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.extensions.manage',
+      );
       await LocalWorkspaceBackupService(
         factory: _factory,
       ).verify(verifiedArchive);
@@ -3089,87 +3793,14 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     required String docTypeName,
     required String recordId,
     required RecordScope scope,
-  }) async {
-    _ensureOpen();
-    _requireLocalPermission('platform.records.delete');
-    scope.validate();
-    await _runLocalWriteTransaction((transaction) async {
-      final definition = DocTypeDefinition.fromJson(
-        await _schemaReads.loadActiveDocType(
-          transaction,
-          moduleId,
-          docTypeName,
-        ),
-      );
-      _requireOperation(definition, 'delete');
-      await _relationships.applyRelationshipDeletePolicies(
-        transaction,
-        moduleId: moduleId,
-        docTypeName: docTypeName,
-        recordId: recordId,
-        scope: scope,
-      );
-      await _ensureNoReferencingRecords(
-        transaction,
-        moduleId: moduleId,
-        docTypeName: docTypeName,
-        recordId: recordId,
-        scope: scope,
-      );
-      final namingSeries = definition.namingSeries;
-      if (namingSeries?.gapPolicy == 'reuse_latest') {
-        final rows = await transaction.query(
-          _recordsTable,
-          columns: const ['data_json', 'created_at_utc'],
-          where: '''record_id = ? AND module_id = ? AND doctype_name = ?
-            AND organization_id = ? AND company_id = ? AND branch_id = ?
-            AND is_deleted = 0''',
-          whereArgs: [
-            recordId,
-            moduleId,
-            docTypeName,
-            scope.organizationId,
-            scope.companyId,
-            scope.branchId,
-          ],
-          limit: 1,
-        );
-        if (rows.isNotEmpty) {
-          await _numbering.reclaimLatestDeletedNumber(
-            transaction,
-            series: namingSeries!,
-            moduleId: moduleId,
-            docTypeName: docTypeName,
-            scope: scope,
-            deletedRow: rows.single,
-            recordId: recordId,
-          );
-        }
-      }
-      final changed = await transaction.update(
-        _recordsTable,
-        {'is_deleted': 1, 'updated_at_utc': _now()},
-        where: '''record_id = ? AND module_id = ? AND doctype_name = ?
-          AND organization_id = ? AND company_id = ? AND branch_id = ?
-          AND host_revision IS NULL AND pending_command_id IS NULL
-          AND is_deleted = 0''',
-        whereArgs: [
-          recordId,
-          moduleId,
-          docTypeName,
-          scope.organizationId,
-          scope.companyId,
-          scope.branchId,
-        ],
-      );
-      if (changed != 1) {
-        throw const ExtensionStoreException(
-          'RECORD_SYNC_STATE_CHANGED',
-          'Only an unshared local record with no pending command can be removed locally.',
-        );
-      }
-    });
-  }
+    int? expectedRevision,
+  }) => _recordDeletion.deleteLocalRecord(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    recordId: recordId,
+    scope: scope,
+    expectedRevision: expectedRevision,
+  );
 
   Future<void> applyHostReceipt({
     required String recordId,
@@ -3738,7 +4369,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
 
   Future<List<Map<String, dynamic>>> listDocTypes(String moduleId) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
+    await _requireLocalPermission('platform.extensions.read');
     final rows = await _database.query(
       _docTypesTable,
       columns: const ['doctype_name', 'metadata_json', _customFieldsJsonColumn],
@@ -3785,7 +4416,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     String docTypeName,
   ) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
+    await _requireLocalPermission('platform.extensions.read');
     final rows = await _database.query(
       _docTypesTable,
       columns: const ['metadata_json', _customFieldsJsonColumn],
@@ -3823,7 +4454,7 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     Map<String, dynamic> metadata,
   ) async {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.manage');
+    await _requireLocalPermission('platform.extensions.manage');
     final input = jsonDecode(jsonEncode(metadata)) as Map<String, dynamic>;
     final next = DocTypeDefinition.fromJson(input);
     _validateDefinition(next);
@@ -4001,7 +4632,6 @@ class LocalExtensionStore implements LocalIdentityStorePort {
 
   Map<String, dynamic> defaultValuesForNewRecord(DocTypeDefinition definition) {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
     final now = _clock();
     return {
       for (final field in definition.fields)
@@ -4014,7 +4644,6 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     ChildDocTypeDefinition definition,
   ) {
     _ensureOpen();
-    _requireLocalPermission('platform.extensions.read');
     final now = _clock();
     return {
       for (final field in definition.fields)
@@ -4022,61 +4651,8 @@ class LocalExtensionStore implements LocalIdentityStorePort {
     };
   }
 
-  Future<void> _ensureNoReferencingRecords(
-    Transaction transaction, {
-    required String moduleId,
-    required String docTypeName,
-    required String recordId,
-    required RecordScope scope,
-  }) async {
-    final definitions = await transaction.query(
-      _docTypesTable,
-      columns: const ['doctype_name', 'metadata_json'],
-      where: 'module_id=?',
-      whereArgs: [moduleId],
-    );
-    for (final row in definitions) {
-      final definition = DocTypeDefinition.fromJson(
-        _decodeMap(row['metadata_json']),
-      );
-      if (!definition.allFields.any(
-        (field) =>
-            field.type == 'reference' && field.referenceTo == docTypeName,
-      )) {
-        continue;
-      }
-      final records = await transaction.query(
-        _recordsTable,
-        columns: const ['data_json'],
-        where: '''module_id=? AND doctype_name=? AND organization_id=?
-          AND company_id=? AND branch_id=? AND is_deleted=0''',
-        whereArgs: [
-          moduleId,
-          definition.name,
-          scope.organizationId,
-          scope.companyId,
-          scope.branchId,
-        ],
-      );
-      if (records.any((candidate) {
-        final data = _decodeConstraintRecord(candidate['data_json']);
-        return definition
-            .referencesIn(data)
-            .any(
-              (reference) =>
-                  reference.targetDocType == docTypeName &&
-                  reference.recordId == recordId,
-            );
-      })) {
-        throw const ExtensionStoreException(
-          'REFERENCE_IN_USE',
-          'The record is referenced by another local record and cannot be deleted.',
-        );
-      }
-    }
-  }
-
   Future<void> close() async {
+    _identity.signOutLocalOwner();
     await _transactions.close();
   }
 
@@ -4138,5 +4714,184 @@ class LocalExtensionStore implements LocalIdentityStorePort {
 
   void _ensureOpen() {
     _transactions.ensureOpen();
+  }
+}
+
+/// Internal local-only page query for the application service.
+///
+/// Keep offset out of the public LocalExtensionStore package facade. The
+/// existing operation port remains responsible for current-session, row and
+/// field checks before it applies offset/limit.
+extension LocalExtensionStoreInternalRecordPaging on LocalExtensionStore {
+  Future<List<LocalExtensionRecord>> listLocalRecordPage({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String search = '',
+    String? filterField,
+    String filterContains = '',
+    String? sortField,
+    bool ascending = true,
+    required int offset,
+    int limit = 200,
+    Set<String>? readableFields,
+    LocalRecordCondition? condition,
+  }) => _recordOperations.listRecords(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    scope: scope,
+    search: search,
+    filterField: filterField,
+    filterContains: filterContains,
+    sortField: sortField,
+    ascending: ascending,
+    offset: offset,
+    limit: limit,
+    readableFields: readableFields,
+    condition: condition,
+  );
+
+  Future<LocalRecordQueryResult> queryLocalRecordPage({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String search = '',
+    String? filterField,
+    String filterContains = '',
+    List<LocalRecordSortTerm> sortTerms = const [],
+    String? groupBy,
+    required int offset,
+    int limit = 200,
+    Set<String>? readableFields,
+    LocalRecordCondition? condition,
+  }) => _recordOperations.queryRecords(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    scope: scope,
+    search: search,
+    filterField: filterField,
+    filterContains: filterContains,
+    sortTerms: sortTerms,
+    groupBy: groupBy,
+    offset: offset,
+    limit: limit,
+    readableFields: readableFields,
+    condition: condition,
+  );
+}
+
+/// Private package-internal bridge used only by LocalApplicationService.
+/// The package barrel hides this function; application callers cannot select
+/// the source route or invoke record operations through LocalExtensionStore.
+Future<LocalSharedOperationResult> invokeLocalSharedOperationForTrustedPage({
+  required LocalExtensionStore store,
+  required String sourceModuleId,
+  required String sourceDocTypeName,
+  required String targetModuleId,
+  required String targetDocTypeName,
+  required String operationId,
+  required int operationVersion,
+  required String recordId,
+  required RecordScope scope,
+  int? expectedRevision,
+  Map<String, dynamic> values = const {},
+}) => store._recordOperations.invokeSharedOperation(
+  sourceModuleId: sourceModuleId,
+  sourceDocTypeName: sourceDocTypeName,
+  targetModuleId: targetModuleId,
+  targetDocTypeName: targetDocTypeName,
+  operationId: operationId,
+  operationVersion: operationVersion,
+  recordId: recordId,
+  scope: scope,
+  expectedRevision: expectedRevision,
+  values: values,
+);
+
+/// Internal-only composition access for authenticated member scenarios.
+/// Credentials are verified by the store-owned identity repository; callers
+/// cannot provide an actor, session, role, grant, or field mask. The public
+/// package barrel explicitly hides this extension.
+extension LocalExtensionStoreInternalAuthentication on LocalExtensionStore {
+  Future<LocalWorkspaceSession?> internalAuthenticateLocalUser({
+    required String username,
+    required String password,
+  }) => _identity.authenticateLocalUser(username: username, password: password);
+}
+
+/// Returns only fields the current local identity may read, for local query
+/// choice lists. Each call resolves active metadata and current S043 policy;
+/// the result is never cached or accepted as an authorization substitute.
+extension LocalExtensionStoreInternalFieldChoices on LocalExtensionStore {
+  Future<Set<String>> readableLocalFieldNames({
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    _transactions.ensureOpen();
+    await _identity.requireLocalPermission('platform.records.read');
+    final definition = await _transactions.withDatabaseExecutor(
+      (executor) async => DocTypeDefinition.fromJson(
+        await _schema.loadActiveDocType(executor, moduleId, docTypeName),
+      ),
+    );
+    final readable = <String>{};
+    for (final field in definition.fields) {
+      if (field.childDocType != null) continue;
+      try {
+        if (await _recordFieldPermissions.allowsField(
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          fieldPath: field.name,
+          operation: 'read',
+        )) {
+          readable.add(field.name);
+        }
+      } on Object {
+        // A permission/session failure must not leave an enabled choice.
+        readable.clear();
+        break;
+      }
+    }
+    return Set.unmodifiable(readable);
+  }
+}
+
+/// Current-session update projection used to make only writable local grid
+/// cells interactive. Record writes still pass through the trusted service.
+extension LocalExtensionStoreInternalGridFieldChoices on LocalExtensionStore {
+  Future<Set<String>> writableLocalGridFieldNames({
+    required String moduleId,
+    required String docTypeName,
+  }) async {
+    _transactions.ensureOpen();
+    try {
+      await _identity.requireLocalPermission('platform.records.update');
+      final definition = await _transactions.withDatabaseExecutor(
+        (executor) async => DocTypeDefinition.fromJson(
+          await _schema.loadActiveDocType(executor, moduleId, docTypeName),
+        ),
+      );
+      if (!definition.operations.contains('update')) return const <String>{};
+      final writable = <String>{};
+      for (final field in definition.fields) {
+        if (field.type == 'table' ||
+            field.childDocType != null ||
+            field.readOnly ||
+            field.calculation != null) {
+          continue;
+        }
+        if (await _recordFieldPermissions.allowsField(
+          moduleId: moduleId,
+          docTypeName: docTypeName,
+          fieldPath: field.name,
+          operation: 'update',
+        )) {
+          writable.add(field.name);
+        }
+      }
+      return Set.unmodifiable(writable);
+    } on Object {
+      return const <String>{};
+    }
   }
 }

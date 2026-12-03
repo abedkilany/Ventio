@@ -39,6 +39,8 @@ class LocalExtensionRecord {
     this.isDeleted = false,
     this.conflictRevision,
     this.conflictValues,
+    this.localFormPermissions,
+    this.localFormPermissionSession,
     Iterable<String>? readableFields,
     Iterable<String>? writableFields,
     Iterable<String>? creatableFields,
@@ -73,6 +75,11 @@ class LocalExtensionRecord {
   final Set<String>? readableFields;
   final Set<String>? writableFields;
   final Set<String>? creatableFields;
+
+  /// Transient UI rights from a trusted direct local record read. Never
+  /// persisted or used as write authority; Host masks remain independent.
+  final LocalRecordFieldPermissions? localFormPermissions;
+  final Object? localFormPermissionSession;
 
   String get syncState => authorityState;
 
@@ -147,4 +154,47 @@ class LocalRecordFieldPermissions {
   final Set<String> readableFields;
   final Set<String> writableFields;
   final Set<String> creatableFields;
+}
+
+/// One requested sort key for the internal standalone local record query.
+class LocalRecordSortTerm {
+  const LocalRecordSortTerm({required this.fieldName, this.ascending = true});
+
+  final String fieldName;
+  final bool ascending;
+}
+
+/// Count for one typed key in an internal grouped local query result.
+class LocalRecordGroupCount {
+  const LocalRecordGroupCount({required this.value, required this.count});
+
+  final Object? value;
+  final int count;
+}
+
+/// The selected page and full-result group counts from a local record query.
+class LocalRecordQueryResult {
+  LocalRecordQueryResult({
+    required Iterable<LocalExtensionRecord> records,
+    required Iterable<LocalRecordGroupCount> groupCounts,
+  }) : records = List<LocalExtensionRecord>.unmodifiable(records),
+       groupCounts = List<LocalRecordGroupCount>.unmodifiable(groupCounts);
+
+  final List<LocalExtensionRecord> records;
+  final List<LocalRecordGroupCount> groupCounts;
+}
+
+/// Bounded result from a locally declared cross-package operation. Lookup
+/// results contain only the target record's current S043 projection; writes
+/// return only the target revision and never an unfiltered row.
+class LocalSharedOperationResult {
+  const LocalSharedOperationResult({
+    required this.recordId,
+    required this.revision,
+    this.values = const {},
+  });
+
+  final String recordId;
+  final int revision;
+  final Map<String, dynamic> values;
 }

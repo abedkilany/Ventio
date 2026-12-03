@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -7,6 +8,7 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/host_extension_packages.dart';
 import '../application_manager/local_extension_store.dart';
+import '../applications/local_application_navigation_catalog.dart';
 import '../database/local_command_queue.dart';
 import '../host/host_credentials.dart';
 import '../platform/applications/local_application_service.dart';
@@ -188,6 +190,8 @@ class ExtensionDetailsPage extends StatefulWidget {
     this.applicationService,
     required this.moduleId,
     required this.scope,
+    this.initialDocTypeName,
+    this.trustedPageContext,
     this.hostProfile,
     this.credentialVault,
     this.hostPackageClientFactory,
@@ -201,6 +205,8 @@ class ExtensionDetailsPage extends StatefulWidget {
   final LocalCommandQueue? queue;
   final LocalApplicationService? applicationService;
   final String moduleId;
+  final String? initialDocTypeName;
+  final LocalTrustedPageRouteContext? trustedPageContext;
   final RecordScope scope;
   final HostConnectionProfile? hostProfile;
   final HostCredentialVault? credentialVault;
@@ -213,7 +219,8 @@ class ExtensionDetailsPage extends StatefulWidget {
   State<ExtensionDetailsPage> createState() => _ExtensionDetailsPageState();
 }
 
-class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
+class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
+    with WidgetsBindingObserver {
   LocalApplicationService get _applications =>
       widget.applicationService ?? LocalApplicationService(widget.store);
 
@@ -225,16 +232,81 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
   LocalExtensionRollbackPreview? _rollbackPreview;
   bool _loading = true;
   bool _busy = false;
+  bool _reportDialogOpen = false;
+  bool _initialDocTypeOpened = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_reauthorizeVisibleState());
+    }
+  }
+
+  Future<void> _reauthorizeVisibleState() async {
+    try {
+      await widget.store.requireLocalPermission('platform.extensions.read');
+      if (_reportDialogOpen) {
+        await widget.store.requireLocalPermission('platform.records.read');
+      }
+      if (widget.initialDocTypeName != null) {
+        await _validatedInitialDocType();
+      }
+    } on Object {
+      _clearProtectedState();
+    }
+  }
+
+  Future<Map<String, dynamic>> _validatedInitialDocType() async {
+    final name = widget.initialDocTypeName;
+    if (name == null) {
+      throw const FormatException('No initial DocType target was supplied.');
+    }
+    await widget.store.requireLocalPermission('platform.extensions.read');
+    await widget.store.requireLocalPermission('platform.records.read');
+    final extension = await _applications.getExtension(widget.moduleId);
+    if (extension == null ||
+        !extension.isInstalled ||
+        extension.state != ExtensionState.active) {
+      throw const FormatException('The local page target is unavailable.');
+    }
+    final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+    if (!bundle.manifest.entryPoints.contains(name)) {
+      throw const FormatException('The local page target is unavailable.');
+    }
+    final docTypes = await _applications.listDocTypes(widget.moduleId);
+    for (final docType in docTypes) {
+      if (docType['name'] == name) return docType;
+    }
+    throw const FormatException('The local page target is unavailable.');
+  }
+
+  void _clearProtectedState() {
+    if (!mounted) return;
+    setState(() {
+      _extension = null;
+      _docTypes = const [];
+      _versions = const [];
+      _customizations = const [];
+      _dependencyPreview = null;
+      _rollbackPreview = null;
+      _loading = false;
+      _error = 'The extension is unavailable under the current policy.';
+      _reportDialogOpen = false;
+    });
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   Future<void> _load() async {
     try {
+      await widget.store.requireLocalPermission('platform.extensions.read');
       final values = await Future.wait<Object?>([
         _applications.getExtension(widget.moduleId),
         _applications.listDocTypes(widget.moduleId),
@@ -242,6 +314,15 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
         _applications.listCustomizations(widget.moduleId),
       ]);
       final extension = values[0] as LocalExtension?;
+      Map<String, dynamic>? initialDocType;
+      if (widget.initialDocTypeName != null) {
+        try {
+          initialDocType = await _validatedInitialDocType();
+        } on Object {
+          _clearProtectedState();
+          return;
+        }
+      }
       final dependencyPreview = extension == null
           ? null
           : await _applications.previewDependencyActivation(widget.moduleId);
@@ -282,13 +363,34 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
         _loading = false;
         _error = null;
       });
+      if (initialDocType != null && !_initialDocTypeOpened) {
+        _initialDocTypeOpened = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          unawaited(_openPreview(initialDocType!, previewOnly: false));
+        });
+      }
     } catch (error) {
+      if (error is ExtensionStoreException &&
+          const {
+            'LOCAL_AUTH_REQUIRED',
+            'LOCAL_PERMISSION_DENIED',
+          }.contains(error.code)) {
+        _clearProtectedState();
+        return;
+      }
       if (!mounted) return;
       setState(() {
         _loading = false;
         _error = error.toString();
       });
     }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   Future<void> _editExtension() async {
@@ -347,6 +449,68 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     });
   }
 
+  Future<void> _runLocalReport(Map<String, dynamic> metadata) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final result = await _applications.runLocalReport(
+        moduleId: widget.moduleId,
+        reportId: metadata['id'] as String,
+        scope: widget.scope,
+      );
+      if (!mounted) return;
+      _reportDialogOpen = true;
+      await showDialog<void>(
+        context: context,
+        useRootNavigator: false,
+        builder: (context) => AlertDialog(
+          scrollable: true,
+          title: Text(
+            context.extensionMetadataText(
+              metadata['labelKey'] as String,
+              metadata['label'] as String,
+            ),
+          ),
+          content: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('${result.rowCount} rows · ${result.packageVersion}'),
+              const SizedBox(height: 12),
+              for (final group in result.groups) ...[
+                if (result.groups.length > 1 || group.key != null)
+                  Text('Group: ${group.key ?? '—'}'),
+                for (final aggregate in group.aggregates.entries)
+                  Text('${aggregate.key}: ${aggregate.value}'),
+                const SizedBox(height: 8),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const VentioText('native.ui.close'),
+            ),
+          ],
+        ),
+      );
+      _reportDialogOpen = false;
+    } catch (_) {
+      _reportDialogOpen = false;
+      try {
+        await widget.store.requireLocalPermission('platform.extensions.read');
+      } on Object {
+        _clearProtectedState();
+        return;
+      }
+      if (mounted) {
+        _message('The local report is unavailable under the current policy.');
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _addPrintFormat() async {
     if (_docTypes.isEmpty) return;
     final metadata = await showDialog<Map<String, dynamic>>(
@@ -369,11 +533,21 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
     Map<String, dynamic> metadata, {
     bool previewOnly = true,
   }) async {
+    final pageContext = widget.trustedPageContext;
+    final activeRouteService =
+        !previewOnly &&
+            widget.initialDocTypeName == metadata['name'] &&
+            pageContext != null
+        ? LocalApplicationService.forTrustedLocalPageRoute(
+            widget.store,
+            pageContext: pageContext,
+          )
+        : _applications;
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (context) => DynamicDocTypePage(
           store: widget.store,
-          applicationService: _applications,
+          applicationService: activeRouteService,
           queue: widget.queue,
           moduleId: widget.moduleId,
           metadata: metadata,
@@ -1243,6 +1417,13 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage> {
                             ),
                             subtitle: Text(
                               '${report['id']} · ${report['docType']}',
+                            ),
+                            trailing: IconButton(
+                              tooltip: 'Run local report',
+                              onPressed: _busy
+                                  ? null
+                                  : () => _runLocalReport(report),
+                              icon: const Icon(Icons.play_arrow),
                             ),
                           ),
                         ),

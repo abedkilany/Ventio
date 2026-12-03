@@ -11,7 +11,7 @@ class LocalExtensionStoreFactory {
   static Future<LocalExtensionStore> open({
     required DatabaseFactory factory,
     required String path,
-    bool enforceLocalIdentity = false,
+    bool enforceLocalIdentity = true,
   }) => LocalExtensionStore.open(
     factory: factory,
     path: path,

@@ -319,6 +319,7 @@ void main() {
           store = await LocalExtensionStore.open(
             factory: databaseFactoryFfiNoIsolate,
             path: storePath,
+            enforceLocalIdentity: false,
           );
           queue = await LocalCommandQueue.open(
             factory: databaseFactoryFfiNoIsolate,

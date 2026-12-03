@@ -48,6 +48,7 @@ void main() {
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
       path: '${directory.path}${Platform.pathSeparator}extensions.sqlite3',
+      enforceLocalIdentity: false,
     );
   }
 

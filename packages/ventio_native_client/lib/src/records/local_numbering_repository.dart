@@ -99,7 +99,7 @@ class LocalNumberingRepository implements LocalNumberingPort {
   });
 
   final LocalStoreTransactionBoundary _transactions;
-  final LocalIdentityStorePort _identity;
+  final LocalOperationAuthorizationPort _identity;
   final LocalSchemaReadPort _schema;
   final DateTime Function() _clock;
 
@@ -278,8 +278,12 @@ class LocalNumberingRepository implements LocalNumberingPort {
     required String docTypeName,
   }) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.records.update');
+    await _identity.requireLocalPermission('platform.records.update');
     await _transactions.runRetryingWrite((transaction) async {
+      await _identity.requireLocalPermissionWithin(
+        transaction,
+        'platform.records.update',
+      );
       final metadata = await _schema.loadActiveDocType(
         transaction,
         moduleId,
@@ -484,7 +488,7 @@ class LocalNumberingRepository implements LocalNumberingPort {
     DateTime? at,
   }) async {
     _transactions.ensureOpen();
-    _identity.requireLocalPermission('platform.extensions.read');
+    await _identity.requireLocalPermission('platform.extensions.read');
     scope.validate();
     return _transactions.withDatabaseExecutor((executor) async {
       final metadata = await _schema.loadActiveDocType(

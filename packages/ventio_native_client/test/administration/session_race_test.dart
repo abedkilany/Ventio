@@ -8,6 +8,8 @@ import 'package:ventio_native_client/src/application_manager/local_extension_sto
 import 'package:ventio_native_client/src/host/host_credentials.dart';
 import 'package:ventio_native_client/src/application_manager/host_extension_packages.dart';
 
+import '../support/real_loopback_http.dart';
+
 class FaultBackend implements HostCredentialBackend {
   final values = <String, String>{};
   bool Function(String, String)? failWrite;
@@ -28,6 +30,7 @@ class FaultBackend implements HostCredentialBackend {
 }
 
 void main() {
+  useRealLoopbackHttpForSuite();
   final root = 'a' * 43, old = 'b' * 43, issued = 'c' * 43;
   final now = DateTime.utc(2026, 11, 25, 12);
   final expiry = now.add(const Duration(hours: 8));

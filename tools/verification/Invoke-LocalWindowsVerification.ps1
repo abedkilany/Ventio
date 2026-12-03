@@ -3,7 +3,7 @@ param(
     [switch]$VerifyFailurePropagation,
     [switch]$WindowsCloudOnly,
     [switch]$IncludeRelease,
-    [ValidateSet('full-regression','unit-widget','sqlite-integration','builder-integration','core','analyze','format-check','test-file','test-directory','single-test')]
+    [ValidateSet('full-regression','unit-widget','sqlite-integration','builder-integration','core','core-s034','analyze','format-check','test-file','test-directory','single-test')]
     [string]$Operation = 'full-regression',
     [string]$TestPath,
     [string]$TestName,
@@ -14,7 +14,7 @@ param(
 if ($IncludeRelease -and ($Operation -ne 'full-regression' -or $VerifyFailurePropagation)) {
     throw 'Release is permitted only with an explicit full-regression request at final application completion.'
 }
-if ($WindowsCloudOnly -and $Operation -in @('core','analyze','format-check')) {
+if ($WindowsCloudOnly -and $Operation -in @('core','core-s034','analyze','format-check')) {
     throw 'This operation requires the standard Windows gate, without WindowsCloudOnly.'
 }
 
@@ -91,6 +91,7 @@ function New-Plan {
         @('core-format', 'Core formatter'),
         @('core-contracts', 'Core unit harness'),
         @('core-wave2-contracts', 'Core declarative contract harness'),
+        @('core-s034-contracts', 'Core S034 cross-application metadata contract harness'),
         @('native-tests', 'Native Client unit and widget suite'),
         @('windows-sqlite-integration', 'Windows platform SQLite integration'),
         @('windows-builder-integration', 'Windows declarative Builder integration'),
@@ -358,7 +359,7 @@ function Invoke-LoggedCommand {
         [Parameter(Mandatory)][string]$Executable,
         [Parameter(Mandatory)][string[]]$Arguments,
         [Parameter(Mandatory)][string]$WorkingDirectory,
-        [ValidateSet('None', 'Core', 'Wave2', 'FlutterJson')]
+        [ValidateSet('None', 'Core', 'Wave2', 'S034', 'FlutterJson')]
         [string]$Parser = 'None',
         [bool]$IsTestSuite = $false,
         [int]$MinimumTests = 0
@@ -396,6 +397,8 @@ function Invoke-LoggedCommand {
     Push-Location -LiteralPath $WorkingDirectory
     try {
         $testNames = @{}
+        $testSources = @{}
+        $suiteSources = @{}
         & $Executable @Arguments 2>&1 |
             Tee-Object -FilePath $logPath -Append |
             ForEach-Object {
@@ -410,8 +413,19 @@ function Invoke-LoggedCommand {
 
                 if ($event -is [System.Collections.IDictionary]) {
                     switch ($event.type) {
+                        'suite' {
+                            $suiteSources[[string]$event.suite.id] = $event.suite.path
+                        }
                         'testStart' {
-                            $testNames[[string]$event.test.id] = $event.test.name
+                            $testId = [string]$event.test.id
+                            $testNames[$testId] = $event.test.name
+                            $testSources[$testId] = $suiteSources[[string]$event.test.suiteID]
+                            Write-Host "[START] $($testNames[$testId]) | $($testSources[$testId])"
+                        }
+                        'print' {
+                            $testId = [string]$event.testID
+                            Write-Host "[TEST OUTPUT] $($testNames[$testId]) | $($testSources[$testId])"
+                            Write-Host $event.message
                         }
                         'testDone' {
                             if (-not $event.hidden -or $event.skipped -or $event.result -ne 'success') {
@@ -422,7 +436,8 @@ function Invoke-LoggedCommand {
                                 } else {
                                     'FAIL'
                                 }
-                                Write-Host "[$result] $($testNames[[string]$event.testID])"
+                                $testId = [string]$event.testID
+                                Write-Host "[$result] $($testNames[$testId]) | $($testSources[$testId])"
                             }
                         }
                         'error' {
@@ -469,6 +484,26 @@ function Invoke-LoggedCommand {
                 $step.total = $step.passed + $step.failed
                 if ($step.total -eq 0) {
                     throw 'No Core declarative contract results were parsed.'
+                }
+            }
+            elseif ($Parser -eq 'S034') {
+                $text = Get-Content -LiteralPath $logPath -Raw
+                $expectedIds = @(
+                    'S034-CORE-REF-01', 'S034-CORE-REF-02', 'S034-CORE-REF-03', 'S034-CORE-REF-04',
+                    'S034-CORE-OP-01', 'S034-CORE-OP-02', 'S034-CORE-OP-03', 'S034-CORE-OP-04'
+                )
+                $caseResults = [regex]::Matches($text, '(?m)^(PASS|FAIL) (S034-CORE-[A-Za-z0-9-]+) \[S034\]')
+                $step.passed = @($caseResults | Where-Object { $_.Groups[1].Value -ceq 'PASS' }).Count
+                $step.failed = @($caseResults | Where-Object { $_.Groups[1].Value -ceq 'FAIL' }).Count
+                $step.skipped = 0
+                $step.total = $step.passed + $step.failed
+                $missingOrDuplicate = @($expectedIds | Where-Object {
+                    $expectedId = $_
+                    @($caseResults | Where-Object { $_.Groups[2].Value -ceq $expectedId }).Count -ne 1
+                })
+                $unexpectedIds = @($caseResults | Where-Object { $expectedIds -cnotcontains $_.Groups[2].Value })
+                if ($missingOrDuplicate.Count -gt 0 -or $unexpectedIds.Count -gt 0) {
+                    $step.error = "Incomplete or unexpected S034 Core evidence; missing/duplicate IDs: $($missingOrDuplicate -join ', '); unexpected result lines: $($unexpectedIds.Count)."
                 }
             }
             elseif ($Parser -eq 'FlutterJson') {
@@ -1040,7 +1075,7 @@ try {
         $script:Results.Add($preflight)
         Set-PlanStatus -Id 'toolchain-preflight' -Status 'PASS'
         if ($WindowsCloudOnly) {
-            foreach ($omittedId in @('native-format', 'native-analyze', 'core-dependency-resolution', 'core-format', 'core-contracts', 'core-wave2-contracts')) {
+            foreach ($omittedId in @('native-format', 'native-analyze', 'core-dependency-resolution', 'core-format', 'core-contracts', 'core-wave2-contracts', 'core-s034-contracts')) {
                 Set-PlanStatus -Id $omittedId -Status 'NOT-RUN'
             }
         }
@@ -1057,6 +1092,7 @@ try {
             $wave2Args = [System.Collections.Generic.List[string]]::new()
             $wave2Args.Add('--packages=' + $nativePackageConfig)
             $wave2Args.Add('test/wave2_contracts_test.dart')
+            $s034Args = @(('--packages=' + $nativePackageConfig), 'test/stage034_cross_application_metadata_test.dart')
 
             $steps = @(
                 @{ Id = 'dependency-resolution'; Name = 'Resolve the pinned dependency lockfile offline'; Exe = $flutter; Args = @('pub', 'get', '--enforce-lockfile', '--offline'); Cwd = $script:NativeRoot; Parser = 'None'; Test = $false; Min = 0 },
@@ -1074,7 +1110,8 @@ try {
                     @{ Id = 'core-dependency-resolution'; Name = 'Prepare the Core formatter package configuration offline'; Exe = $dart; Args = @('pub', 'get', '--offline'); Cwd = $script:CoreRoot; Parser = 'None'; Test = $false; Min = 0 },
                     @{ Id = 'core-format'; Name = 'Format check for Core'; Exe = $dart; Args = @('format', '--output=none', '--set-exit-if-changed', 'lib', 'bin', 'test'); Cwd = $script:CoreRoot; Parser = 'None'; Test = $false; Min = 0 },
                     @{ Id = 'core-contracts'; Name = 'Core unit harness'; Exe = $dart; Args = $coreArgs.ToArray(); Cwd = $script:CoreRoot; Parser = 'Core'; Test = $true; Min = 81 },
-                    @{ Id = 'core-wave2-contracts'; Name = 'Core declarative contract harness'; Exe = $dart; Args = $wave2Args.ToArray(); Cwd = $script:CoreRoot; Parser = 'Wave2'; Test = $true; Min = 31 }
+                    @{ Id = 'core-wave2-contracts'; Name = 'Core declarative contract harness'; Exe = $dart; Args = $wave2Args.ToArray(); Cwd = $script:CoreRoot; Parser = 'Wave2'; Test = $true; Min = 31 },
+                    @{ Id = 'core-s034-contracts'; Name = 'Core S034 cross-application metadata contract harness'; Exe = $dart; Args = $s034Args; Cwd = $script:CoreRoot; Parser = 'S034'; Test = $true; Min = 8 }
                 ) + $steps[1..($steps.Count - 1)]
             }
 
@@ -1083,7 +1120,8 @@ try {
                     'unit-widget' { 'native-tests' }
                     'sqlite-integration' { 'windows-sqlite-integration' }
                     'builder-integration' { 'windows-builder-integration' }
-                    'core' { 'core-dependency-resolution'; 'core-contracts'; 'core-wave2-contracts' }
+                    'core' { 'core-dependency-resolution'; 'core-contracts'; 'core-wave2-contracts'; 'core-s034-contracts' }
+                    'core-s034' { 'core-dependency-resolution'; 'core-s034-contracts' }
                     'analyze' { 'native-analyze' }
                     'format-check' { 'native-format'; 'core-dependency-resolution'; 'core-format' }
                     default { 'native-tests' }
@@ -1133,7 +1171,7 @@ try {
             for ($stepIndex = 0; $stepIndex -lt $steps.Count; $stepIndex++) {
                 $step = $steps[$stepIndex]
                 $coreDependencyFailed = @($script:Results | Where-Object { $_.id -eq 'core-dependency-resolution' -and $_.status -eq 'FAILED' }).Count -gt 0
-                if (($coreDependencyFailed -and $step.Id -in @('core-format','core-contracts','core-wave2-contracts')) -or ($step.Id -eq 'windows-release-build' -and $script:GateFailed)) {
+                if (($coreDependencyFailed -and $step.Id -in @('core-format','core-contracts','core-wave2-contracts','core-s034-contracts')) -or ($step.Id -eq 'windows-release-build' -and $script:GateFailed)) {
                     Set-PlanStatus -Id $step.Id -Status 'NOT-RUN'
                     Write-Host "[NOT-RUN] $($step.Name): prerequisite failed"
                     continue

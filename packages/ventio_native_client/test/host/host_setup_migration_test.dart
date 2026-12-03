@@ -19,6 +19,7 @@ void main() {
     var store = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
       path: path,
+      enforceLocalIdentity: false,
     );
 
     const profile = HostConnectionProfile(
@@ -63,6 +64,7 @@ void main() {
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
       path: path,
+      enforceLocalIdentity: false,
     );
 
     try {
@@ -96,7 +98,7 @@ void main() {
     final upgraded = await databaseFactoryFfi.openDatabase(path);
 
     try {
-      expect(await upgraded.getVersion(), 25);
+      expect(await upgraded.getVersion(), 28);
     } finally {
       await upgraded.close();
     }

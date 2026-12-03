@@ -388,6 +388,22 @@ const ventioNativeEnglishMessages = <String, String>{
       'Add a DocType to define permission keys.',
   'native.ui.add_a_field_to_the_new_schema_first':
       'Add a field to the new schema first.',
+  'native.ui.form_sections': 'Form sections',
+  'native.ui.add_section': 'Add section',
+  'native.ui.section_id': 'Section ID',
+  'native.ui.section_label': 'Section label',
+  'native.ui.create_section': 'Create section',
+  'native.ui.move_section_up': 'Move section up',
+  'native.ui.move_section_down': 'Move section down',
+  'native.ui.remove_section': 'Remove section',
+  'native.ui.invalid_section_id_or_label':
+      'Enter a unique section ID and a label of 1 to 120 characters.',
+  'native.ui.choose_at_least_one_form_field':
+      'Choose at least one generated form field.',
+  'native.ui.every_form_section_needs_a_field':
+      'Every form section must contain at least one field.',
+  'native.ui.assign_each_form_field_to_a_section':
+      'Assign every generated form field to exactly one section.',
   'native.ui.add_default': 'Add default',
   'native.ui.add_doctype': 'Add DocType',
   'native.ui.add_field': 'Add field',
@@ -637,6 +653,8 @@ const ventioNativeEnglishMessages = <String, String>{
       'Enter a valid JSON array of non-empty row objects, with no nested values and no more than 500 rows.',
   'native.ui.add_child_row': 'Add row',
   'native.ui.child_row_count': '{count} rows',
+  'native.ui.local_record_group_count': '{count} records',
+  'native.ui.empty_text_value': 'Empty text value',
   'native.ui.no_child_rows': 'No rows yet.',
   'native.ui.row_number': '#',
   'native.ui.row_actions': 'Row actions',
@@ -1414,6 +1432,8 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.wave2.new_company_8bc7f6e6': 'New company',
   'native.wave2.new_provisional_record_f47a13fc': 'New provisional record',
   'native.wave2.next_page_c08ac736': 'Next page',
+  'native.wave2.previous_page_s049': 'Previous page',
+  'native.wave2.record_list_page_s049': 'Page {v0}',
   'native.wave2.no_manageable_organization_entities_1f26b28a':
       'No manageable organization entities.',
   'native.wave2.no_records_match_this_view_3bec7146':

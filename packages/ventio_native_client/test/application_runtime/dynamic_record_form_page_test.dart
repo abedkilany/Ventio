@@ -76,6 +76,7 @@ void main() {
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: '${directory.path}${Platform.pathSeparator}workspace.sqlite3',
+      enforceLocalIdentity: false,
     );
   });
 
@@ -198,5 +199,148 @@ void main() {
       matching: find.byType(EditableText),
     );
     expect(tester.widget<EditableText>(totalEditor).readOnly, isTrue);
+  });
+
+  testWidgets('record form renders only fields in an authorized projection', (
+    tester,
+  ) async {
+    const visibleValue = 'S043-AUTHORIZED-PROJECTION-SENTINEL';
+    const protectedValue = 'S043-PROTECTED-FIELD-SENTINEL';
+    final definition = DocTypeDefinition.fromJson(
+      _baseDocType([
+        _inputField('visibleNote', 'text'),
+        _inputField('protectedNote', 'text'),
+      ]),
+    );
+    // This value map represents data already projected by the trusted local
+    // field boundary. The legacy masks below only further restrict rendering;
+    // they do not authorize access to local fields.
+    final authorizedProjection = LocalExtensionRecord(
+      recordId: 'projected-order',
+      moduleId: _moduleId,
+      docTypeName: 'Order',
+      scope: _scope,
+      schemaVersion: 1,
+      revision: 3,
+      values: const {'visibleNote': visibleValue},
+      updatedAtUtc: DateTime.utc(2026, 12, 2),
+      readableFields: const {'visibleNote'},
+      writableFields: const {'visibleNote'},
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DynamicRecordFormPage(
+          store: store,
+          moduleId: _moduleId,
+          definition: definition,
+          scope: _scope,
+          record: authorizedProjection,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(visibleValue), findsOneWidget);
+    expect(find.text('visibleNote'), findsOneWidget);
+    expect(find.text('protectedNote'), findsNothing);
+    expect(find.text(protectedValue), findsNothing);
+    expect(
+      tester
+          .widgetList<EditableText>(find.byType(EditableText))
+          .every((editor) => !editor.controller.text.contains(protectedValue)),
+      isTrue,
+    );
+  });
+
+  testWidgets('record form clears values when projection becomes redacted', (
+    tester,
+  ) async {
+    const originalValue = 'S043-FULL-PROJECTION-VALUE';
+    const protectedValue = 'S043-FULL-PROJECTION-SECRET';
+    const unsavedEdit = 'S043-UNSAVED-OLD-PROJECTION-EDIT';
+    const redactedValue = 'S043-REDACTED-PROJECTION-VALUE';
+    final definition = DocTypeDefinition.fromJson(
+      _baseDocType([
+        _inputField('visibleNote', 'text'),
+        _inputField('protectedNote', 'text'),
+      ]),
+    );
+    LocalExtensionRecord projection({
+      required int revision,
+      required Map<String, dynamic> values,
+      required Set<String> readableFields,
+      required Set<String> writableFields,
+    }) => LocalExtensionRecord(
+      recordId: 'projection-switch-order',
+      moduleId: _moduleId,
+      docTypeName: 'Order',
+      scope: _scope,
+      schemaVersion: 1,
+      revision: revision,
+      values: values,
+      updatedAtUtc: DateTime.utc(2026, 12, 2),
+      readableFields: readableFields,
+      writableFields: writableFields,
+    );
+
+    Widget page(LocalExtensionRecord record) => MaterialApp(
+      home: DynamicRecordFormPage(
+        store: store,
+        moduleId: _moduleId,
+        definition: definition,
+        scope: _scope,
+        record: record,
+      ),
+    );
+
+    await tester.pumpWidget(
+      page(
+        projection(
+          revision: 1,
+          values: const {
+            'visibleNote': originalValue,
+            'protectedNote': protectedValue,
+          },
+          readableFields: const {'visibleNote', 'protectedNote'},
+          writableFields: const {'visibleNote', 'protectedNote'},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final visibleField = find.widgetWithText(TextFormField, 'visibleNote');
+    await tester.enterText(visibleField, unsavedEdit);
+    await tester.pump();
+    expect(find.text(unsavedEdit), findsOneWidget);
+    expect(find.text(protectedValue), findsOneWidget);
+
+    await tester.pumpWidget(
+      page(
+        projection(
+          revision: 2,
+          values: const {'visibleNote': redactedValue},
+          readableFields: const {'visibleNote'},
+          writableFields: const {'visibleNote'},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(redactedValue), findsOneWidget);
+    expect(find.text(unsavedEdit), findsNothing);
+    expect(find.text(originalValue), findsNothing);
+    expect(find.text(protectedValue), findsNothing);
+    expect(find.text('protectedNote'), findsNothing);
+    expect(
+      tester
+          .widgetList<EditableText>(find.byType(EditableText))
+          .every(
+            (editor) =>
+                !editor.controller.text.contains(unsavedEdit) &&
+                !editor.controller.text.contains(protectedValue),
+          ),
+      isTrue,
+    );
   });
 }
