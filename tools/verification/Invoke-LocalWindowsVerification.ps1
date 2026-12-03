@@ -417,14 +417,14 @@ function Invoke-LoggedCommand {
                             $suiteSources[[string]$event.suite.id] = $event.suite.path
                         }
                         'testStart' {
-                            $id = [string]$event.test.id
-                            $testNames[$id] = $event.test.name
-                            $testSources[$id] = $suiteSources[[string]$event.test.suiteID]
-                            Write-Host "[START] $($testNames[$id]) | $($testSources[$id])"
+                            $testId = [string]$event.test.id
+                            $testNames[$testId] = $event.test.name
+                            $testSources[$testId] = $suiteSources[[string]$event.test.suiteID]
+                            Write-Host "[START] $($testNames[$testId]) | $($testSources[$testId])"
                         }
                         'print' {
-                            $id = [string]$event.testID
-                            Write-Host "[TEST OUTPUT] $($testNames[$id]) | $($testSources[$id])"
+                            $testId = [string]$event.testID
+                            Write-Host "[TEST OUTPUT] $($testNames[$testId]) | $($testSources[$testId])"
                             Write-Host $event.message
                         }
                         'testDone' {
@@ -436,8 +436,8 @@ function Invoke-LoggedCommand {
                                 } else {
                                     'FAIL'
                                 }
-                                $id = [string]$event.testID
-                                Write-Host "[$result] $($testNames[$id]) | $($testSources[$id])"
+                                $testId = [string]$event.testID
+                                Write-Host "[$result] $($testNames[$testId]) | $($testSources[$testId])"
                             }
                         }
                         'error' {
