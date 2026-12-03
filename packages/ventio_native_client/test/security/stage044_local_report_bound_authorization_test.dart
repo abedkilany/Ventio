@@ -419,6 +419,10 @@ void main() {
         isNot(contains(_otherOwnerSecret)),
       );
     },
+    // Two complete policy-projected scans of ~1,000 rows and real password
+    // verification on each of three identity transitions are intentionally
+    // retained; the unit-test default 30s budget is too short on Windows.
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 
   test(

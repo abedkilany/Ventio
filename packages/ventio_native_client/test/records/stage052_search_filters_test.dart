@@ -394,7 +394,7 @@ void main() {
       expect(sameInstant.map((row) => row.recordId), ['item-a', 'item-b']);
 
       for (final assertion in [
-        ('boolean', true, ['item-a', 'item-c']),
+        ('enabled', true, ['item-a', 'item-c']),
         ('state', 'ready', ['item-b', 'item-c']),
         ('target', 'target-a', ['item-a', 'item-c']),
       ]) {
