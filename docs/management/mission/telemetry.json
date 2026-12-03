@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T21:24:01+02:00",
+  "updated_at": "2026-12-03T21:38:04+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9670,46 +9670,86 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T21:24:01+02:00",
+    "as_of": "2026-12-03T21:38:04+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "D-020 acknowledged: discovery frozen with zero in-flight. Owner handles hosted Linux dispatch; Manager/three workers continue confirmed-failure repairs only."
+      "task_ar": "D-020 READY snapshot committed next; discovery zero in-flight, Owner-only dispatch. Repair checkpoints recorded; three disjoint repair lanes active.",
+      "task_id": "D018-LM02-D020-READY-REPAIR",
+      "heartbeat_at": "2026-12-03T21:38:04+02:00",
+      "report_branch": "worker/vads-wave-01-d017-coordinator-report",
+      "ready_json": "docs/evidence/mission/2026-12-03/d020-hosted-ready.json",
+      "ledger": "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv",
+      "ledger_sha256": "c3aea12feef75a82dd6c3df01ca01381311f7729f86f5d18c6cb8bee781a9ea0",
+      "in_flight_discovery": 0,
+      "hosted_linux_candidates": 30,
+      "windows_reserved": [
+        "1108"
+      ],
+      "actions_dispatch": "OWNER_ONLY_NOT_DISPATCHED"
     },
     "developers": [
       {
         "slot": 1,
         "id": "/root/d018_lm02_metadata_v2",
         "status": "ACTIVE",
-        "stage": null,
         "task_id": "D018-LM02-D020-REPAIR-W1",
-        "task_ar": "إيقاف الاكتشاف عند 47/56، لا اختبار جارٍ للاكتشاف؛ إصلاح ID1185/تحليل فشل مؤكد، دون مساس بالإنتاج.",
-        "started_at": "2026-12-03T20:57:58+02:00"
+        "files": [
+          "test/application_manager/stage011_child_tables_test.dart",
+          "test/application_manager/stage013_calculations_test.dart"
+        ],
+        "original_ids": [
+          "312",
+          "333",
+          "339",
+          "354",
+          "356"
+        ],
+        "started_at": "2026-12-03T21:35:27+02:00",
+        "heartbeat_at": "2026-12-03T21:38:04+02:00",
+        "platform": "Linux Flutter 3.44.1 / Dart 3.12.1",
+        "scope": "312/333/339/354 focused test-only corrections PASS; finishing ID356 and commit evidence; ID348 production gap escalated"
       },
       {
         "slot": 2,
         "id": "/root/d018_lm02_runtime_v2",
         "status": "ACTIVE",
-        "stage": null,
         "task_id": "D018-LM02-D020-REPAIR-W2",
-        "task_ar": "اكتملت 11 حالة اكتشاف؛ إصلاح اختبارات S055 المؤكدة فقط، دون تشغيل حالات مستضافة أخرى.",
-        "started_at": "2026-12-03T20:57:58+02:00"
+        "files": [
+          "test/application_manager/stage054_conditional_visibility_test.dart"
+        ],
+        "original_ids": [
+          "552"
+        ],
+        "started_at": "2026-12-03T21:35:27+02:00",
+        "heartbeat_at": "2026-12-03T21:38:04+02:00",
+        "platform": "Linux Flutter 3.44.1 / Dart 3.12.1",
+        "scope": "ID552 test-only correction committed and focused PASS; read-only Lead handoff on confirmed production-owned IDs 189/348"
       },
       {
         "slot": 3,
         "id": "/root/d018_lm02_security_v2",
         "status": "ACTIVE",
-        "stage": null,
         "task_id": "D018-LM02-D020-REPAIR-W3",
-        "task_ar": "إيقاف الاكتشاف بعد 45 حالة، لا اختبار جارٍ للاكتشاف؛ إصلاح fixtures مؤكدة ومراجعة نتائج.",
-        "started_at": "2026-12-03T20:57:58+02:00"
+        "files": [
+          "test/identity/local_operation_boundary_test.dart"
+        ],
+        "original_ids": [
+          "1030",
+          "1037",
+          "993"
+        ],
+        "started_at": "2026-12-03T21:35:27+02:00",
+        "heartbeat_at": "2026-12-03T21:38:04+02:00",
+        "platform": "Linux Flutter 3.44.1 / Dart 3.12.1",
+        "scope": "IDs1030/1037 committed and focused PASS; reviewing confirmed ID993 in same owned test file"
       }
     ],
     "owner_attention": {
-      "status": "LEAD_EVIDENCE_REQUIRED",
-      "message_ar": "يلزم من Lead خريطة نجاحات الـ108 بالمعرّف لتحديد الـ53 المتبقية دون تكرار؛ سلّمنا حالة Windows رقم 1108 إلى Lead."
+      "status": "READY_FOR_OWNER_HOSTED_DISPATCH",
+      "message_ar": "اكتمل تجميد الاكتشاف: ١٠٤ نتائج Linux، ٣٠ مرشحاً مستضافاً، والحالة ١١٠٨ محجوزة لـ Windows. ملف الجاهزية يطابق بصمة CSV؛ الإطلاق للمالك فقط."
     },
-    "current_summary_ar": "أُعد Linux باستخدام Flutter 3.44.1 وDart 3.12.1؛ حُددت حالة Windows واحدة (1108). مطابقة الحالات ما زالت بحاجة لربط إجمالي 108 بالمعرّفات.",
-    "next_step_ar": "استلام خريطة الحالات السابقة بالمعرّف، ثم إصلاح الحالات المتبقية والتحقق منها على Linux فقط؛ Lead/Owner يتوليان الحالة 1108."
+    "current_summary_ar": "اكتمل تجميد D-020 دون حالات اكتشاف قيد التنفيذ. سجلت ١٠٤ هويات Linux بنتائج ٧١ نجاحاً و٣٣ إخفاقاً أولياً؛ بقيت ٣٠ حالة لـ Linux المستضاف والحالة ١١٠٨ لدى Lead/Owner. تستمر إصلاحات مؤكدة مع ثلاثة مطورين مستقلين.",
+    "next_step_ar": "على Owner مراجعة D020_READY وإطلاق دفعة Linux المستضافة مرة واحدة على المصدر المثبت. يواصل المدير والمطورون إصلاح الإخفاقات المؤكدة فقط؛ لا تشغيل Actions من المدير ولا اختبار شامل."
   },
   "stage_times": {
     "037": {
@@ -10110,7 +10150,7 @@
   ],
   "mission_activity": {
     "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
-    "disposition": "D018-LM01 integrated provisionally; D018-LM02 focused repair RESUME issued; Manager ACK and three worker launches pending; full gate HOLD.",
+    "disposition": "D-020 READY; discovery frozen at 104 completed/0 in-flight, 30 owner-hosted Linux candidates and Windows ID1108 reserved; three repair lanes active; no Manager Actions dispatch.",
     "roadmap_stage_id": null,
     "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
     "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
@@ -10723,6 +10763,19 @@
       "candidate_sha": "33b017b00303e91be2ebcb3626bcaea838dc8f5f",
       "prior_focused_evidence": "13 PASS / 0 FAIL / 0 skipped on recorded candidate; preserved; no C02 result yet",
       "central_acceptance": "NOT_CLAIMED"
+    },
+    "updated_at": "2026-12-03T21:35:27+02:00",
+    "d020_ready": {
+      "status": "D020_READY",
+      "source_sha": "fcb626d186f18ec5980c0a1328f0194b9cbcb31e",
+      "source_tree": "a45cac4a3798a33234be9a034d7e9d01d73ec731",
+      "ledger_sha256": "c3aea12feef75a82dd6c3df01ca01381311f7729f86f5d18c6cb8bee781a9ea0",
+      "in_flight_discovery": 0,
+      "completed_discovery_cases": 104,
+      "hosted_linux_candidates": 30,
+      "windows_reserved_cases": 1,
+      "exact_prior_passes": 26,
+      "report_commit_sha": null
     }
   },
   "mission_activity_history": [
@@ -10914,6 +10967,12 @@
       "handoff": "docs/management/mission/VADS_WAVE_01_D018_RUNTIME_HANDOFF.md",
       "effective_model_metadata": "UNVERIFIED",
       "checkpoint_archived_at": "2026-12-03T05:55:05+02:00"
+    },
+    {
+      "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
+      "disposition": "D-020 READY; discovery frozen at 104 completed/0 in-flight, 30 owner-hosted Linux candidates and Windows ID1108 reserved; three repair lanes active; no Manager Actions dispatch.",
+      "at": "2026-12-03T21:35:27+02:00",
+      "evidence": "D020_READY JSON and frozen CSV SHA-256 c3aea12feef75a82dd6c3df01ca01381311f7729f86f5d18c6cb8bee781a9ea0; exact report commit pending push."
     }
   ]
 }

@@ -1842,3 +1842,15 @@ D-019 targeted Linux update: 93 complete, 66 PASS / 27 FAIL / 0 SKIP. Lane count
 ### D-020 ACK and frozen discovery queue — 2026-12-03T21:24:01+02:00
 
 D-020 is ACKNOWLEDGED/APPLIED. Manager will not dispatch GitHub Actions; Owner owns the one hosted Linux batch. Discovery runners are stopped with zero in-flight discovery selectors: W1 47/56 at ID1189; W2 11/11; W3 45 at ID1094. Frozen-baseline totals: 103 distinct Linux selectors, 71 PASS / 32 FAIL / 0 SKIP. Remaining unstarted portable selectors are reserved for Owner's hosted selection; ID1108 remains Windows Lead/Owner. The team continues only repairs for already demonstrated failures on disjoint owned files. D020_READY CSV/JSON snapshot is in preparation after current repair-only checks and will contain source SHA fcb626d, exact ledger digest and zero discovery in flight.
+
+## D-020 frozen hosted queue and active repair lanes — 2026-12-03T21:35:27+02:00
+
+- Discovery is frozen; no selector is in flight. The reconciled original ledger contains 161 exact identities: 26 exact ID-mapped historical PASS rows, 104 identities with current Linux discovery outcomes (71 PASS / 33 FAIL / 0 SKIP), 30 unexecuted `LINUX_PORTABLE` candidates reserved for Owner's single hosted batch, and Windows ID1108 reserved to Lead/Owner.
+- W3 raw artifacts contain 45 JSON result envelopes plus a separate ID124 passing log. Count that as 46 actual identities; the earlier 45 claim in the 21:24 report is corrected. The first-pass lane totals are W1 47 (38/9), W2 11 (7/4), W3 46 (26/20). Do not force totals to historical 108/161.
+- Hosted candidates: W1 `1192,1200,1207,1209,1211,1213,1221,1222,1229`; W3 `1100,1107,1118,1120,1267,1206,1245,1220,1244,1282,1284,1323,1368,1291,1304,1310,1322,1335,1367,1341,1342`; exact paths/selectors are in the CSV. Owner dispatch only; Manager has not dispatched Actions.
+- Three repair workers active on disjoint files: W1 `/root/d018_lm02_metadata_v2` IDs 312/333/339/354/356, child-row identity test surfaces; W2 `/root/d018_lm02_runtime_v2` ID552, Stage054 typed scalar contract; W3 `/root/d018_lm02_security_v2` IDs 1030/1037, identity authorization fixture corrections. Production/shared files remain unassigned and untouched.
+- D020_READY ledger and readiness JSON are frozen to hosted source `fcb626d186f18ec5980c0a1328f0194b9cbcb31e` / tree `a45cac4a3798a33234be9a034d7e9d01d73ec731`; CSV SHA-256 `c3aea12feef75a82dd6c3df01ca01381311f7729f86f5d18c6cb8bee781a9ea0`. Exact report commit will be appended after push.
+
+### Repair-only checkpoint — 2026-12-03T21:38:04+02:00
+
+W1 IDs 312/333/339/354 focused PASS after test-only changes, awaiting candidate delivery metadata; ID356 remains in progress. W2 ID552 focused PASS, commit `85982588a81faeddf44a9d5fc59c9bdd9752419e` / tree `fcfa4984e9b7607a5a6811aa242b343e15830096`. W3 IDs1030/1037 focused PASS, pushed commit `2f3369de2fdccf75768efc1607685adad10102e8`; ID993 remains active. These repairs do not change frozen hosted source or its queue. W2's production-path review for IDs189/348 is read-only and for Lead handoff.
