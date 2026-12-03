@@ -148,7 +148,11 @@ Map<String, dynamic> _docTypeWithCalculatedCondition(String op) {
           'extension.com_example_s054_condition_refresh.case.computed_total',
     },
   ]);
-  (json['ui'] as Map<String, dynamic>)['formFieldConditions'] = [
+  final ui = json['ui'] as Map<String, dynamic>;
+  ui['formFields'] = <String>[
+    'title', 'status', 'amount', 'factor', 'computedTotal', 'details',
+  ];
+  ui['formFieldConditions'] = [
     {
       'field': 'details',
       'visibleWhen': {'version': 1, 'op': op, 'field': 'amount', 'value': 12.5},
