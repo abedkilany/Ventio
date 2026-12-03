@@ -4068,10 +4068,37 @@ void main() {
       'sum',
     );
     await invokeDialogAction('Save field');
-    await invokeDialogAction('Save DocType');
-    final editedReload = DocTypeDefinition.fromJson(
-      (await store.getDocType(moduleId, 'Order'))!,
+    final saveReopenedDocType = find.text('Save DocType');
+    final reopenedBuilderScroll = find.descendant(
+      of: find.byKey(const ValueKey('doctype-builder-scroll')),
+      matching: find.byType(Scrollable),
+    ).first;
+    await tester.scrollUntilVisible(
+      saveReopenedDocType,
+      240,
+      scrollable: reopenedBuilderScroll,
     );
+    await tester.ensureVisible(saveReopenedDocType);
+    await tester.pumpAndSettle();
+    expect(saveReopenedDocType.hitTestable(), findsOneWidget);
+    await tester.runAsync(
+      () => tester.tap(saveReopenedDocType.hitTestable()),
+    );
+    final reopenSaveDeadline = Stopwatch()..start();
+    while (find.byType(DocTypeBuilderPage).evaluate().isNotEmpty &&
+        reopenSaveDeadline.elapsed < const Duration(seconds: 8)) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(find.byType(DocTypeBuilderPage), findsNothing);
+    expect(find.text('Child builder host'), findsOneWidget);
+    final reloadedMetadata = await tester.runAsync(
+      () => store.getDocType(moduleId, 'Order'),
+    );
+    expect(reloadedMetadata, isNotNull);
+    final editedReload = DocTypeDefinition.fromJson(reloadedMetadata!);
     expect(
       editedReload.fields
           .singleWhere((field) => field.name == 'total')
