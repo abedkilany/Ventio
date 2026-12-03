@@ -9708,8 +9708,8 @@
       "status": "NONE",
       "message_ar": "تم إيقاف التشغيل بطلب Lead؛ مراجعة الأدلة والإصلاح الموضعي قبل أي تحقق شامل جديد."
     },
-    "current_summary_ar": "تمت معالجة 71 من 161 إخفاقاً عبر تشغيلات موضعية متتابعة؛ اختبارات التدقيق وسجل الإصدارات والاستعادة نجحت.",
-    "next_step_ar": "التحقق المركز من ترحيل قواعد البيانات إلى v28؛ 11 إخفاقاً أصلياً مستهدفاً."
+    "current_summary_ar": "تمت معالجة 82 من 161 إخفاقاً عبر تشغيلات موضعية؛ نجحت اختبارات ترحيل v28 المتبقية السبعة.",
+    "next_step_ar": "التحقق من ثلاثة اختبارات S054 الخاصة بتغير شروط الحقول؛ ثم بقية S054 وعقود Grid."
   },
   "stage_times": {
     "037": {
@@ -10110,7 +10110,7 @@
   ],
   "mission_activity": {
     "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
-    "disposition": "Lead focused post-gate repairs active; 71/161 provisional resolved, no full gate acceptance",
+    "disposition": "Lead focused post-gate repairs active; 82/161 provisional resolved, no full gate acceptance",
     "roadmap_stage_id": null,
     "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
     "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
@@ -10252,11 +10252,11 @@
     "post_gate_repair": {
       "candidate": {
         "branch": "lead/d018-focused-root-cause-repair",
-        "sha": "2b13ed767aa132e8db1d55f924d9cee058a3adf7"
+        "sha": "e5f0451d8d628e2e650378ba0a27725216e7ec2c"
       },
       "original_failure_count": 161,
-      "original_failures_repaired_provisional": 71,
-      "remaining_original_failures": 90,
+      "original_failures_repaired_provisional": 82,
+      "remaining_original_failures": 79,
       "focused_results": [
         {
           "sha": "9c50a53617213a8a5f988cafc62df29bc7d32dfa",
@@ -10322,9 +10322,22 @@
           "pass": 1,
           "fail": 0,
           "seconds": 48
+        },
+        {
+          "sha": "2b13ed767aa132e8db1d55f924d9cee058a3adf7",
+          "pass": 33,
+          "fail": 7,
+          "seconds": 153
+        },
+        {
+          "sha": "d55f5e920dc6a92ea3fb867c02d5ec326a0e25ee",
+          "pass": 7,
+          "fail": 0,
+          "seconds": 245,
+          "scope": "six focused invocations covering seven previously timed-out cases"
         }
       ],
-      "next": "Focused schema v28 migration and durability verification (11 original failure identities)",
+      "next": "Verify S054 TOGGLE-01, NULL-01, NULL-02 real async fixture repair; remaining S054 and S049 grid contract review pending",
       "new_candidate_verification": "NOT_RUN",
       "full_gate": "HOLD"
     }
