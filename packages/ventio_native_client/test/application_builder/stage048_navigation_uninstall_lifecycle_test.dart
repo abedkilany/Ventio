@@ -141,6 +141,10 @@ void main() {
     await revealNavigationItem(tester, page);
     await tester.tap(page);
     await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
   }
 
   setUp(() async {
