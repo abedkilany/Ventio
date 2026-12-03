@@ -32,3 +32,28 @@ Owner supplied the original ZIP again. Lead directly inspected its bytes: archiv
 The exact original 161-case inventory (54 files, unique JSON test IDs, file-relative paths, full selector names) is now available at `docs/evidence/mission/2026-12-03/d018-original-161-failures.json`, commit 6cfa11faef7fa8685e1f531c7b8fa8c75a00b094. This is a derived identity manifest, not the raw archive or raw exceptions; the original archive has not been copied into GitHub. Use this inventory immediately to reconcile the prior 108 provisional repairs by identity and evidence. Produce the remaining manifest and map the three worker lanes to those cases, avoiding the unrelated earlier 21-failure run. If a particular original exception/stack trace is needed, report its exact test ID and request that excerpt from Lead; do not stop all work or rerun the suite. Do not invent a repaired-case mapping or force counts to 108/53 if evidence conflicts: report exact discrepancies. Prior successful cases are not to be repeated without documented impact.
 
 Resume actual three-worker parallel focused repair now. Existing worker proposals must be matched to original identities and reviewed before use; the previous unrelated-case triage is not new repair credit. Update WRMP and the dashboard's actual runtime.manager/developers fields together, with real status/IDs/timestamps, and report remaining-case allocation. All full-gate and main/release holds remain.
+
+## Owner directive D-019 — split Linux and Windows verification ownership (2026-12-03)
+
+ACK and apply immediately. The Owner authorizes Linux-first portable verification and explicitly proposes separate Windows ownership by Lead and Owner. This supersedes all conflicting earlier GitHub-only execution instructions, including LM02 item 5. It does not restart the mission, change the original-case accounting, release full-gate HOLD, or authorize main merge/release.
+
+Authoritative governance is updated on `lead/d018-focused-root-cause-repair` through documentation-only commit `fcb626d186f18ec5980c0a1328f0194b9cbcb31e`:
+- AGENTS.md
+- docs/verification/LOCAL_STAGE_VERIFICATION_POLICY.md
+- docs/management/VADS_PROTOCOL.md
+
+Read those exact updated versions immediately. Incorporate the documentation-only changes into the active coordinator branch by safe normal integration at a checkpoint; preserve all worker changes and original baseline/evidence. No worktree reset, worker restart, or redundant tests due solely to documentation changes.
+
+### LINUX_MANAGER — Manager and three developers
+
+Continue the active three actual workers concurrently. Confirm/install the approved pinned Flutter 3.44.1 / Dart 3.12.1 SDK and enforced lockfiles on the isolated Linux executor; share read-only or safely managed SDK/cache, not mutable checkouts, databases or test/build state. Report exact capability, versions and real blockers. Run portable Dart/Core, Flutter unit/widget, business logic, Linux-compatible SQLite and scoped analyzer/formatter checks locally after implementation checkpoints. Manager schedules and reviews exact focused selectors; workers may execute their assigned local Linux checks. Never use Windows Actions merely to avoid setting up Linux. Do not relaunch the same passing case or expand to full regression.
+
+### WINDOWS_LEAD — Lead and Owner only
+
+Do not independently run or dispatch Windows-specific verification. Classify cases by demonstrated OS dependency, not the fact that the original failure was observed on Windows. Immediately publish a Windows handoff queue (even a partial first batch, followed by refinements) with original case ID and exact selector, relative path, actual failure/root cause evidence, why Windows is necessary, exact candidate SHA/tree, required command, affected paths/dependencies, current result and any required native/plugin fixture. Distinguish already passing, unverified and truly Windows-dependent cases. Lead and Owner will handle Windows repair/verification using isolated actual Windows or, where appropriate, Lead's manually dispatched Windows GitHub Actions. Do not wait for Windows completion before continuing independent Linux work. No routine owner commands for portable tests.
+
+### Coordination and evidence
+
+One deduplicated original-case ledger, one execution owner per selector, one write owner per file at a time. Manager must reserve Windows-owned paths and coordinate shared dependencies with Lead before changes, including the shared form/repository C03 impact. If portable tests pass on Linux but Windows-specific behavior remains unproven, record the separate Windows obligation; do not claim cross-platform acceptance. If Linux cannot execute a portable selector, report the concrete blocker and request explicit Lead disposition rather than silently moving it to Windows. Preserve prior PASS evidence; only retest changed or directly affected assertions. No duplicate credit, weakened assertions, hidden failures or skipped-as-pass. Record exact platform, SDK, revision, commands, timestamps, exits, counts and logs.
+
+Publish the initial Linux/Windows allocation and ACK in WORKER_REPORT.md, TASK_QUEUE.md and telemetry/WRMP, including actual worker IDs/status and Windows handoff paths. Keep Linux workers productive while Lead handles Windows. Manager owns Linux repairs, candidate review/integration and evidence; Lead owns Windows queue/repairs and central acceptance. Lead and Manager integrate only reviewed non-overlapping changes to the D-018 branch. Full regression, Windows Release, main integration and next wave remain HOLD pending explicit Lead authorization.
