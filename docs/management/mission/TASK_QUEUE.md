@@ -1978,3 +1978,18 @@ ID962 and ID519 each passed one focused selector on pinned Flutter 3.44.1/Dart 3
 ### ID349 confirms ID164 fixture stall — 2026-12-03T23:04:37+02:00
 
 W1's phase markers confirm both selectors hang before store/UI setup while awaiting the async temp-directory creation Future. A test-only `createTempSync` fixture correction is queued; exact selectors 164 and 349 will each run once on that changed candidate. No production changes or broad test run.
+
+
+### IDs973/975 PASS; ID164 remains failing — 2026-12-03T23:07:29+02:00
+
+W3 delivered focused PASS for IDs973/975 and moved to ID923. W1's first changed-candidate ID164 attempt still timed out before store open; one ID349 diagnostic remains authorized, then stop for review. W2 continues IDs993/1030/1037 after ID962 PASS. The automatic report dashboard sync run 47202824326 succeeded.
+
+
+### IDs993/1030/1037 PASS and current three lanes — 2026-12-03T23:09:22+02:00
+
+W2 passed all three targeted selectors once and is now assigned portable Linux ID865. W3 retained ID923 PASS and is now assigned IDs1184/1190. W1's ID164/349 corrected-candidate attempts still timed out before assertions at async store open; no more runs until a concrete test-harness fix. Current lanes remain on separate files, with D-023 exclusive to Lead/Owner.
+
+
+### ID865 PASS and current worker lanes — 2026-12-03T23:11:28+02:00
+
+ID865 passed once after a test-only expected-version correction. W3 reports retained ID923/1184/1190 PASSes and is now checking ID572 evidence; W2 is diagnosing ID628 after ID865; W1 is investigating the LocalExtensionStore.open fake-async hang after two focused attempts. D-023 remains exclusively Lead/Owner-owned.
