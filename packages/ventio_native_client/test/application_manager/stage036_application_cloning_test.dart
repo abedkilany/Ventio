@@ -230,6 +230,27 @@ void main() {
     },
   );
 
+  test('local clone preserves explicitly sensitive DocTypes', () async {
+    final sourceJson = (await store.exportBundle(_sourceId)).toJson();
+    (sourceJson['docTypes'] as List).first['kind'] = 'sensitive';
+    final source = ExtensionBundle.fromJson(
+      sourceJson,
+      allowSensitiveDocTypes: true,
+    );
+
+    final clone = LocalApplicationCloner.clone(
+      source: source,
+      moduleId: 'com.example.clone_sensitive_copy',
+      displayName: 'Sensitive clone copy',
+    );
+
+    expect(
+      clone.bundle.docTypeJson
+          .singleWhere((definition) => definition['name'] == 'Asset')['kind'],
+      'sensitive',
+    );
+  });
+
   testWidgets(
     'Extension Details reviews clone identity and creates an empty draft',
     (tester) async {

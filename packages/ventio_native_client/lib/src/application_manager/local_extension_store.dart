@@ -2034,7 +2034,10 @@ class LocalExtensionStore
       if (raw == null) {
         return null; // Legacy/draft: current Host digest still required.
       }
-      final bundle = ExtensionBundle.fromJson(_decodeMap(raw));
+      final bundle = ExtensionBundle.fromJson(
+        _decodeMap(raw),
+        allowSensitiveDocTypes: true,
+      );
       final local = LocalExtension.fromRow(rows.single);
       final types = await tx.query(
         _docTypesTable,

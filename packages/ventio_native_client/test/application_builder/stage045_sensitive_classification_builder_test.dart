@@ -1,11 +1,14 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/doctype_builder_page.dart';
+import 'package:ventio_native_client/src/application_manager/local_customization_package.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 
 // S045 sensitivity-classification source assertion. D-005 applies: this test
@@ -189,6 +192,84 @@ void main() {
       }))!;
       expect(reopened['kind'], 'sensitive');
       expect(reopened['description'], 'Edited while retaining classification.');
+    },
+  );
+
+  test(
+    'S045 sensitive local package reads, customizes, releases and reopens',
+    () async {
+      final base = await target.readInstalledBundle(_moduleId);
+      expect(base.docTypes.single.kind, 'sensitive');
+
+      final digest = sha256
+          .convert(utf8.encode(canonicalJson(base.toJson())))
+          .toString();
+      final customization = LocalCustomizationPackage.create(
+        overlay: MetadataCustomization.fromJson({
+          'contractVersion': 1,
+          'moduleId': _moduleId,
+          'moduleVersion': base.version,
+          'docType': 'Asset',
+          'baseSha256': digest,
+          'fields': [
+            {
+              'name': 'custom_reference',
+              'type': 'text',
+              'required': false,
+              'maxLength': 40,
+              'label': 'Reference',
+              'labelKey':
+                  'extension.com_example_s045_sensitive_classification.custom.asset.reference',
+              'readPermission': '$_namespace.read',
+              'writePermission': '$_namespace.update',
+            },
+          ],
+          'properties': <String, dynamic>{},
+          'ui': <String, dynamic>{},
+        }),
+        createdAtUtc: DateTime.utc(2026, 12, 3),
+      );
+      await target.importCustomization(customization.toJson());
+      final effective = (await target.getDocType(_moduleId, 'Asset'))!;
+      expect(effective['kind'], 'sensitive');
+      expect(
+        (effective['fields'] as List).map((field) => (field as Map)['name']),
+        contains('custom_reference'),
+      );
+
+      final release = await target.releaseExtensionVersion(_moduleId);
+      expect(
+        ((release.snapshotJson['docTypes'] as List).single
+            as Map)['kind'],
+        'sensitive',
+      );
+      expect(
+        (await target.listExtensionVersions(_moduleId)).single.version,
+        release.version,
+      );
+      expect(
+        (await target.readInstalledBundle(_moduleId)).docTypes.single.kind,
+        'sensitive',
+      );
+
+      await target.close();
+      target = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: targetPath,
+        enforceLocalIdentity: false,
+      );
+      expect(
+        (await target.readInstalledBundle(_moduleId)).docTypes.single.kind,
+        'sensitive',
+      );
+      expect(
+        (await target.listExtensionVersions(_moduleId)).single.version,
+        release.version,
+      );
+      expect(
+        (await target.getDocType(_moduleId, 'Asset'))!['kind'],
+        'sensitive',
+      );
     },
   );
 }

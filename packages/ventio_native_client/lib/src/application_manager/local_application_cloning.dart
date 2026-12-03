@@ -100,7 +100,10 @@ class LocalApplicationCloner {
     final catalog = Map<String, dynamic>.from(json['englishCatalog'] as Map);
     catalog[manifest['displayNameKey']] = targetName;
     json['englishCatalog'] = catalog;
-    final cloned = ExtensionBundle.fromJson(json);
+    final cloned = ExtensionBundle.fromJson(
+      json,
+      allowSensitiveDocTypes: true,
+    );
     return LocalApplicationCloneResult(
       sourceModuleId: source.moduleId,
       bundle: cloned,

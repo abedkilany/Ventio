@@ -558,7 +558,10 @@ class LocalWorkspaceBackupService {
             'An installed package snapshot is malformed.',
           );
         }
-        final bundle = ExtensionBundle.fromJson(decoded);
+        final bundle = ExtensionBundle.fromJson(
+          decoded,
+          allowSensitiveDocTypes: true,
+        );
         if (bundle.moduleId != moduleId || bundle.version != version) {
           throw const LocalWorkspaceBackupException(
             'PACKAGE_IDENTITY_MISMATCH',

@@ -255,7 +255,10 @@ class LocalSchemaRepository implements LocalSchemaReadPort {
             );
           }
         }
-        effective = package.overlay.merge(effective);
+        effective = package.overlay.merge(
+          effective,
+          allowSensitiveDocTypes: true,
+        );
       } on ContractError catch (error) {
         throw ExtensionStoreException(
           'CUSTOMIZATION_CONFLICT',
