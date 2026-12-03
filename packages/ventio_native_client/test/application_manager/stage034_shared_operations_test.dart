@@ -804,7 +804,7 @@ void main() {
 
       Future<(String, int)> readTargetSnapshot() async {
         final rows = await setup.query(
-          'local_records',
+          'local_extension_records',
           columns: const ['data_json', 'revision'],
           where: 'record_id = ? AND module_id = ? AND doctype_name = ?',
           whereArgs: [_targetRecordId, _targetModule, 'Asset'],
