@@ -554,11 +554,16 @@ void main() {
           conditions: [_target(visibleWhen: _leaf('eq', 'missing', 'x'))],
         ),
       );
-      _expectInvalid(
+      final layoutOmittedScalarDependency = DocTypeDefinition.fromJson(
         _docType(
           conditions: [_target(visibleWhen: _leaf('eq', 'secret', 'x'))],
           includeSecretInForm: false,
         ),
+      );
+      expect(
+        layoutOmittedScalarDependency.formFieldConditions.single.visibleWhen!
+            .referencedFields,
+        {'secret'},
       );
       _expectInvalid(
         _docType(
