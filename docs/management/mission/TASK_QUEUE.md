@@ -1938,3 +1938,8 @@ All three developer lanes resumed concurrently with disjoint Linux ownership: W1
 ### Lead D-023 progress received — 2026-12-03T22:53:25+02:00
 
 The Lead/Owner report branch now records 5/18 Windows-local PASS results (IDs1322, 1118, 1107, 1335, 1367) and 13 open D-023 cases. These are revision-scoped results and do not authorize worker changes/runs on any reserved D-023 identity. Three independent Linux repairs continue on IDs164/349, 628 and 552.
+
+
+### ID552 PASS; three independent Linux lanes continue — 2026-12-03T22:54:50+02:00
+
+W3's test-only ID552 correction passed once on pinned Flutter 3.44.1/Dart 3.12.1 (1/1, exit 0) and was delivered as `5b3355b7129e98401070f843449e16c15b91cdee` / tree `0dadeeee8936517a1eba6381f8360a9877b95aed`. W3 has resumed on ID621 in its separate Stage034 test file; W1 owns IDs164/349 in Stage055 builder; W2 owns ID628 in the Stage055 runtime test and is retrying the pinned SDK via its absolute shared-workspace path. All three assignments remain disjoint and outside D-023's 18 reserved identities/files. Lead exclusively owns integration.
