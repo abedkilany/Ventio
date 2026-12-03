@@ -9670,10 +9670,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T20:14:52+02:00",
+    "as_of": "2026-12-03T20:18:31+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "D018-LM02: reconcile 161 original case IDs to revision-scoped evidence and coordinate three isolated repair lanes."
+      "task_ar": "D018-LM02: reconcile original IDs; prior 108/161 aggregate lacks per-ID mapping. Three disjoint lanes cover all 161 IDs."
     },
     "developers": [
       {
@@ -9708,8 +9708,8 @@
       "status": "NO_ACTION_REQUIRED",
       "message_ar": "بدأ المدير وثلاثة مطورين فعليين مطابقة حالات D018 المتبقية؛ لا تشغيل لاختبار شامل ولا حاجة لتدخل المالك الآن."
     },
-    "current_summary_ar": "استؤنف D018-LM02 على الأساس المثبت؛ مطابقة هويات الحالات الـ161 مع الأدلة جارية بالتوازي عبر ثلاثة مسارات منفصلة.",
-    "next_step_ar": "إكمال المطابقة الدقيقة وتحديد الحالات غير المحسومة قبل أي إصلاح؛ لا تشغيل لاختبار شامل."
+    "current_summary_ar": "المخزون الأصلي يضم 161 حالة. الأدلة المحفوظة تربط 22 حالة نجاح بهويات محددة؛ رقم 108 السابق إجمالي غير مربوط بالكامل بالمعرّفات، لذلك المطابقة الدقيقة مستمرة.",
+    "next_step_ar": "استكمال مطابقة كل معرّف مع نجاح موثق أو طلب سجل الاستثناء المحدد؛ إصلاح الحالات المؤكدة فقط ومنع تشغيل الانحدار الشامل."
   },
   "stage_times": {
     "037": {
