@@ -92,7 +92,7 @@ void main() {
       'name': 'member',
       'name_key': 'member',
       'role_kind': 'MEMBER',
-      'is_reserved': 1,
+      'is_reserved': 0,
       'created_at_utc': now.toIso8601String(),
       'updated_at_utc': now.toIso8601String(),
     });
@@ -563,14 +563,20 @@ Future<void> _createIdentitySchema(Database database) async {
   ''');
   await database.execute('''
     CREATE TABLE local_roles (
-      role_id TEXT PRIMARY KEY,
+      role_id TEXT PRIMARY KEY NOT NULL,
       workspace_id TEXT NOT NULL,
       name TEXT NOT NULL,
       name_key TEXT NOT NULL,
-      role_kind TEXT NOT NULL,
-      is_reserved INTEGER NOT NULL,
+      role_kind TEXT NOT NULL CHECK (role_kind IN ('OWNER', 'MEMBER', 'CUSTOM')),
+      is_reserved INTEGER NOT NULL CHECK (is_reserved IN (0, 1)),
       created_at_utc TEXT NOT NULL,
-      updated_at_utc TEXT NOT NULL
+      updated_at_utc TEXT NOT NULL,
+      CHECK ((role_kind = 'OWNER' AND is_reserved = 1 AND name_key = 'owner') OR
+        (role_kind <> 'OWNER' AND is_reserved = 0)),
+      UNIQUE (workspace_id, name_key),
+      UNIQUE (workspace_id, role_id),
+      FOREIGN KEY (workspace_id) REFERENCES local_workspace(workspace_id)
+        ON DELETE CASCADE
     )
   ''');
   await database.execute('''
@@ -579,7 +585,24 @@ Future<void> _createIdentitySchema(Database database) async {
       user_id TEXT NOT NULL,
       role_id TEXT NOT NULL,
       assigned_at_utc TEXT NOT NULL,
-      PRIMARY KEY (workspace_id, user_id, role_id)
+      PRIMARY KEY (workspace_id, user_id, role_id),
+      FOREIGN KEY (workspace_id, user_id)
+        REFERENCES local_users(workspace_id, user_id) ON DELETE CASCADE,
+      FOREIGN KEY (workspace_id, role_id)
+        REFERENCES local_roles(workspace_id, role_id) ON DELETE RESTRICT
+    )
+  ''');
+  await database.execute('''
+    CREATE TABLE local_role_permissions (
+      workspace_id TEXT NOT NULL,
+      role_id TEXT NOT NULL,
+      permission_key TEXT NOT NULL,
+      effect TEXT NOT NULL CHECK (effect IN ('ALLOW', 'DENY')),
+      created_at_utc TEXT NOT NULL,
+      updated_at_utc TEXT NOT NULL,
+      PRIMARY KEY (workspace_id, role_id, permission_key),
+      FOREIGN KEY (workspace_id, role_id)
+        REFERENCES local_roles(workspace_id, role_id) ON DELETE CASCADE
     )
   ''');
 }
