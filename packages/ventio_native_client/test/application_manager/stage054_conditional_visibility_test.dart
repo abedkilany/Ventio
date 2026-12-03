@@ -57,7 +57,7 @@ Map<String, dynamic> _docType({
     'create': 'extension.com_example_s054_conditions.order.create',
     'update': 'extension.com_example_s054_conditions.order.update',
   },
-  'fields': [
+  'fields': <Map<String, dynamic>>[
     {
       'name': 'status',
       'type': 'text',
@@ -242,7 +242,7 @@ Map<String, dynamic> _withConditionScalarFields(Map<String, dynamic> source) {
 
 Map<String, dynamic> _withCalculatedField(Map<String, dynamic> source) {
   final json = Map<String, dynamic>.from(source);
-  (json['fields'] as List).addAll([
+  (json['fields'] as List).addAll(<Map<String, dynamic>>[
     {
       'name': 'amount',
       'type': 'decimal',
@@ -671,7 +671,13 @@ void main() {
           scope: _scope,
           values: {'status': 'open'},
         ),
-        throwsA(isA<ContractError>()),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'REQUIRED_FIELD_MISSING',
+          ),
+        ),
       );
       expect(
         await store.getRecord(
@@ -705,7 +711,13 @@ void main() {
           expectedRevision: created.revision,
           values: {'status': 'open'},
         ),
-        throwsA(isA<ContractError>()),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'REQUIRED_FIELD_MISSING',
+          ),
+        ),
       );
       final after = await store.getRecord(
         moduleId: _module,
