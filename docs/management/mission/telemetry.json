@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T21:11:28+02:00",
+  "updated_at": "2026-12-03T21:15:12+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9670,10 +9670,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T21:11:28+02:00",
+    "as_of": "2026-12-03T21:15:12+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "Linux focused selectors: 72 completed, 51 PASS, 21 FAIL under review, 0 SKIP; remaining work continues on frozen SHA."
+      "task_ar": "Linux focused verification: 93 complete, 66 PASS, 27 FAIL, 0 SKIP; W2 retries only three timeout failures after reviewed test-only repair."
     },
     "developers": [
       {
@@ -9682,7 +9682,7 @@
         "status": "ACTIVE",
         "stage": null,
         "task_id": "D018-LM02-W1-LINUX-FOCUSED-56",
-        "task_ar": "W1: 33/56 complete; 25 PASS, 8 FAIL; continue remaining unique selectors before test-only repairs.",
+        "task_ar": "W1: 41/56 complete; 33 PASS, 8 FAIL; continue unique selectors before authorized test-only repair.",
         "started_at": "2026-12-03T20:57:58+02:00"
       },
       {
@@ -9691,7 +9691,7 @@
         "status": "ACTIVE",
         "stage": null,
         "task_id": "D018-LM02-W2-LINUX-FOCUSED-11",
-        "task_ar": "W2: 10/11 complete; 6 PASS, 4 FAIL; ID1110 running, diagnose timeouts/contract boundary.",
+        "task_ar": "W2: first pass 11/11; 7 PASS, 4 FAIL; rerun only 164/349/628 on reviewed test-only commit.",
         "started_at": "2026-12-03T20:57:58+02:00"
       },
       {
@@ -9700,7 +9700,7 @@
         "status": "ACTIVE",
         "stage": null,
         "task_id": "D018-LM02-W3-LINUX-FOCUSED-67",
-        "task_ar": "W3: 29/67 complete; 20 PASS, 9 FAIL; continue first pass and trace fixtures.",
+        "task_ar": "W3: 41/67 complete; 26 PASS, 15 FAIL; continue source review and remaining unique selectors.",
         "started_at": "2026-12-03T20:57:58+02:00"
       }
     ],
