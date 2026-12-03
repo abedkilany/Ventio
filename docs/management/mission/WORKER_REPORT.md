@@ -2315,3 +2315,30 @@ Five assigned cases remain without a PASS: persisted same-path reopen (C01 inves
 ### Lead resumed independent repairs — D-018 (Owner decision, 2026-12-03)
 
 Owner elects to retain the remaining Lead scope rather than delegate to a cloud manager; LM01 continues independently with C01. Reviewed the archived partial-gate failure identities and exact current sources. Lead candidate 0a7f92dfbdb94763badc4ea4818578faadc78762 (from 9bdcff3): three test-only files, seven original failures targeted. c3d4413: explicit Map<String,dynamic> list fixtures for S054-DECL-03, and S054-VALID-01 expects exact trusted-service REQUIRED_FIELD_MISSING while preserving atomicity checks. S054-REF-01 remains open: parser currently permits a readable non-form dependency; original test expected rejection; investigate intended contract before altering parser or expectation. 202dfd0: S014-AC06/07 reauthenticate after simulated monthly/yearly clock jumps, preserve sequence and duplicate-configuration assertions. 0a7f92d: S046 audit fixture declares actual delete operation, uses UUID target IDs for lifecycle and writer contention, expects suppression of non-opaque package module target; keep all event/count/correlation/sentinel assertions. Fourth audit backup case unchanged. Verification NOT_RUN for these repairs. No LM01-owned or reserved shared SQLite files changed. Lead's 88/161 provisional reconciliation unchanged; LM01 reported eight unreviewed passes separately. No full gate or merge authorized.
+
+
+## D018-LM01 final focused delivery — 2026-12-03T14:32:23+02:00
+
+**Candidate delivered to Lead:** `local-manager/d018-s049-s050-grid-repair` at `33b017b00303e91be2ebcb3626bcaea838dc8f5f` (base `9bdcff335f6c4213ce3f638dc66dd38dea2604e1`). All 13 assigned original selectors were run independently against this exact pushed SHA; 13 PASS, 0 FAIL, 0 skipped. The raw focused command output and per-command exit/duration records are in [`docs/evidence/mission/2026-12-03/d018-lm01-focused-tests.txt`](../../evidence/mission/2026-12-03/d018-lm01-focused-tests.txt). No full regression, integration, or Actions run.
+
+| Original selector | Focused command path | Result / seconds |
+|---|---|---:|
+| S050 read reprojects preferences after live S043 revocation and schema change | `test/application_manager/stage050_grid_preferences_test.dart` | PASS / 73.6 |
+| S050 validates text and numeric edits at the trusted write boundary | `test/application_runtime/dynamic_record_grid_page_test.dart` | PASS / 18.9 |
+| S050 keyboard focus traverses cells and Escape cancels editing | `test/application_runtime/dynamic_record_grid_page_test.dart` | PASS / 14.1 |
+| S050 member grid omits S043-denied field names and values | `test/application_runtime/dynamic_record_grid_page_test.dart` | PASS / 34.2 |
+| S050 child reorder and edits save once through parent aggregate | `test/application_runtime/dynamic_record_grid_page_test.dart` | PASS / 15.4 |
+| S050 uses stable ties and stops at 1,000 with generic lookahead | `test/application_runtime/dynamic_record_grid_page_test.dart` | PASS / 83.8 |
+| S049 local pages are bounded, deterministic and accessible | `test/application_runtime/stage049_dynamic_record_list_page_test.dart` | PASS / 16.7 |
+| S049 detail return keeps page and refresh reconciles delete | `test/application_runtime/stage049_dynamic_record_list_page_test.dart` | PASS / 17.1 |
+| S049 persisted rows reload into the reopened local list | `test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart` | PASS / 22.0 |
+| S049 member list omits denied rows and fields in rendered semantics | `test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart` | PASS / 52.7 |
+| S049 empty and failed queries present safe states | `test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart` | PASS / 16.4 |
+| S049 pagination semantics and keyboard actions work both ways | `test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart` | PASS / 18.1 |
+| S049 detail edit returns changed and reloads the retained page | `test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart` | PASS / 17.5 |
+
+C01 same-path close/open now passes in the original S049 fixture: the grid is unmounted, then the original no-isolate factory, exact same database path, owner reauthentication, and persisted-record read run in one `tester.runAsync` boundary before remount. The previous stall was test-fixture work in the widget fake-clock zone; the non-widget fallback was not needed, and no production SQLite/store file was edited. Page assertions account for the owner-visible hidden row and 50-row lookahead boundary. The S050 child fixture now types through the real text editors and awaits each save callback in a bounded real-async section; the 1,000-row fixture awaits its batch in a real-async section and scrolls the vertical grid viewport explicitly.
+
+Changed files (six assigned paths): `lib/src/application_runtime/dynamic_record_grid_page.dart`; `lib/src/records/local_grid_preferences_repository.dart`; `test/application_manager/stage050_grid_preferences_test.dart`; `test/application_runtime/dynamic_record_grid_page_test.dart`; `test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart`; `test/application_runtime/stage049_dynamic_record_list_page_test.dart`. Preference exclusions remain in the existing JSON preference format; no schema migration was added.
+
+Final scoped checks on the delivered tree: `dart format --output=none --set-exit-if-changed` over the six paths exited 0 (0 changed); `flutter analyze --no-pub` over the six paths exited 0, “No issues found” (44.7s); `git diff --check` exited 0. Lead review/integration and central acceptance remain pending; the 88/161 Lead reconciliation is unchanged, and these local passes do not alter wave acceptance counts.
