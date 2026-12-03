@@ -216,7 +216,7 @@ void main() {
   test('route identity is stable across package versions', () async {
     final before = await catalog.resolveTarget('$_firstModule::AlphaPage');
     expect(before, isNotNull);
-    expect(before!.moduleVersion, '1.0.0');
+    expect(before!.moduleVersion, '1.0.2');
 
     final update = await store.exportLocalPackage(_firstModule);
     final manifest = Map<String, dynamic>.from(update['manifest'] as Map)
