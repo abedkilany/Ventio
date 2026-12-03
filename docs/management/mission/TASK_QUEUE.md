@@ -1782,3 +1782,7 @@ Downloaded artifact 15667343687 for cancelled run 46990460918 and verified SHA-2
 ## D-018 first focused run — 2026-12-03T03:22:49+02:00
 
 Run `47009852982` / job `143924577432` executed the S044 dialog test file on exact base. The generic denial case passed; owner and member cases stopped at their literal `2 rows · 0.1.0` header finder, leaving downstream member sentinel assertions unobserved. GitHub job logs exposed an independent verification-wrapper defect: case-insensitive PowerShell `$id` shadowed the stable `$Id` plan key, causing `Unknown verification plan item: 7` after the tests. Artifact `15674885593` is retained. Repairing the dialog assertion and wrapper before the focused rerun; no full regression.
+
+## D-018 dialog repair and focused pass — 2026-12-03T03:32:43+02:00
+
+Candidate `6c413b1` / tree `df7a30b` keeps the two-row and installed-version assertions exact and repairs PowerShell reporter bookkeeping. Intermediate run `47011375190` was a test-load failure from an unsupported `RegExp` argument and supplied no behavioral result. Run `47011830167` on final `6c413b1` passed the S044 dialog file: 3 pass / 0 fail / 0 skip, including member sentinel denial. Artifact `15675253385` retained, SHA-256 `66edf48f3119a67d3e5a783afc1b2bbbb39ad6f47adc08ac3b01ff5640999a80`. Availability and exact S048 lifecycle selectors remain next.
