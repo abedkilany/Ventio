@@ -143,7 +143,7 @@ void main() {
     var routeRejected = false;
     final navigation = Navigator.of(studioContext).push<void>(
       MaterialPageRoute<void>(
-        settings: RouteSettings(name: '$_moduleId::$docTypeName'),
+        settings: RouteSettings(name: '/$_moduleId/$docTypeName'),
         builder: (_) => ExtensionDetailsPage(
           store: store,
           queue: queue,
