@@ -133,8 +133,21 @@ final class LocalGridPreferencesRepository {
           await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
         );
         if (!definition.operations.contains('read')) throw _unavailable();
+        final List<FieldDefinition> schemaFields;
+        if (childTableFieldName == null) {
+          schemaFields = definition.fields;
+        } else {
+          FieldDefinition? tableField;
+          for (final field in definition.fields) {
+            if (field.name == childTableFieldName) tableField = field;
+          }
+          if (tableField?.type != 'table' || tableField?.childDocType == null) {
+            throw _unavailable();
+          }
+          schemaFields = tableField!.childDocType!.fields;
+        }
         final schemaFieldNames = <String>{
-          for (final field in definition.fields)
+          for (final field in schemaFields)
             if (field.type != 'table' && field.childDocType == null) field.name,
         };
         final fields = await _effectiveFields(

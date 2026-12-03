@@ -94,6 +94,15 @@ Map<String, dynamic> _docType({
                 'extension.com_example_s050_grid_preferences.asset_line.sku',
           },
           {
+            'name': 'name',
+            'type': 'text',
+            'required': false,
+            'maxLength': 80,
+            'label': 'Line name',
+            'labelKey':
+                'extension.com_example_s050_grid_preferences.asset_line.name',
+          },
+          {
             'name': 'lineQuantity',
             'type': 'integer',
             'required': true,
@@ -199,6 +208,16 @@ void main() {
       operation: 'read',
       effect: 'DENY',
     );
+    for (final fieldPath in const ['lines', 'lines.sku', 'lines.name']) {
+      await fieldPolicies.setPolicy(
+        roleId: role.roleId,
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        fieldPath: fieldPath,
+        operation: 'read',
+        effect: 'ALLOW',
+      );
+    }
     ownerIdentity.signOutLocalOwner();
     await transactions.close();
   }
@@ -454,6 +473,93 @@ void main() {
         [('quantity', 200), ('name', 220), ('category', 180)],
         reason:
             'a newly added schema field joins the saved layout in schema order',
+      );
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+
+  test(
+    'S050 child preferences retain child exclusions and live field projection',
+    () async {
+      await store.internalAuthenticateLocalUser(
+        username: _memberUsername,
+        password: _memberPassword,
+      );
+      final preferences = LocalGridPreferencesService(store);
+      final saved = await preferences.save(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        childTableFieldName: 'lines',
+        orderedFieldNames: const ['name', 'sku', 'lineQuantity'],
+        widthsByFieldName: const {
+          'name': 210,
+          'sku': 230,
+          'lineQuantity': 250,
+        },
+      );
+      expect(columns(saved), [('name', 210), ('sku', 230)]);
+
+      store.signOutLocalOwner();
+      await changeMemberReadPolicy(
+        fieldPath: 'lines.lineQuantity',
+        effect: 'ALLOW',
+      );
+      await store.internalAuthenticateLocalUser(
+        username: _memberUsername,
+        password: _memberPassword,
+      );
+      expect(
+        columns(
+          await preferences.read(
+            moduleId: _moduleId,
+            docTypeName: 'Asset',
+            childTableFieldName: 'lines',
+          ),
+        ),
+        [('name', 210), ('sku', 230)],
+        reason:
+            'a child field excluded while unavailable stays excluded after grant',
+      );
+
+      store.signOutLocalOwner();
+      await changeMemberReadPolicy(fieldPath: 'lines.sku', effect: 'DENY');
+      await store.internalAuthenticateLocalUser(
+        username: _memberUsername,
+        password: _memberPassword,
+      );
+      expect(
+        columns(
+          await preferences.read(
+            moduleId: _moduleId,
+            docTypeName: 'Asset',
+            childTableFieldName: 'lines',
+          ),
+        ),
+        [('name', 210)],
+        reason:
+            'child permissions are reprojected live without changing parent layout',
+      );
+
+      store.signOutLocalOwner();
+      await changeMemberReadPolicy(fieldPath: 'lines.sku', effect: 'ALLOW');
+      await store.internalAuthenticateLocalUser(
+        username: _memberUsername,
+        password: _memberPassword,
+      );
+      expect(
+        columns(
+          await preferences.save(
+            moduleId: _moduleId,
+            docTypeName: 'Asset',
+            childTableFieldName: 'lines',
+            orderedFieldNames: const ['name', 'sku'],
+            widthsByFieldName: const {'name': 210, 'sku': 230},
+          ),
+        ),
+        [('name', 210), ('sku', 230)],
+        reason:
+            'child regrant allows the previously included column to be saved '
+            'again',
       );
     },
     timeout: const Timeout(Duration(minutes: 3)),
