@@ -404,106 +404,149 @@ void main() {
     'S044-REVOKE01 clears an open saved report after same-member records.read revocation on resume',
     (tester) async {
       // Source assertion authored for the deferred batch; NOT_RUN under D-005.
-      final role = await store.createLocalRole(name: 'S044 Live Report Reader');
-      await store.assignLocalRole(userId: memberUserId, roleId: role.roleId);
-      for (final permission in [
-        'platform.extensions.read',
-        'platform.records.read',
-      ]) {
-        await store.setLocalRolePermission(
-          roleId: role.roleId,
-          permission: permission,
-          effect: LocalPermissionEffect.allow,
-        );
-      }
-      await store.setLocalRecordPolicy(
-        roleId: role.roleId,
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        operation: 'read',
-        effect: 'ALLOW',
-        predicate: const {'op': 'true'},
-      );
-
-      // Grant only the report's projected fields through a separate verified
-      // owner identity over the same workspace database. Report execution
-      // below still uses the original store-owned member identity.
-      final policyDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
-        databasePath,
-        options: OpenDatabaseOptions(singleInstance: false),
-      );
-      final policyTransactions = LocalStoreTransactionCoordinator(
-        policyDatabase,
-        databasePath,
-      );
-      final policyOwnerIdentity = LocalIdentityRepository(
-        transactions: policyTransactions,
-        enforceIdentity: true,
-        clock: () => DateTime.utc(2026, 12, 2),
-      );
-      try {
-        await policyOwnerIdentity.authenticateLocalOwner(
-          username: 'workspace-owner',
-          password: _ownerPassword,
-        );
-        final fieldPolicies = LocalRecordFieldPermissionsRepository(
-          transactions: policyTransactions,
-          identity: policyOwnerIdentity,
-          schema: LocalSchemaRepository(
-            transactions: policyTransactions,
-            identity: policyOwnerIdentity,
-          ),
-        );
-        for (final field in ['name', 'amount']) {
-          await fieldPolicies.setPolicy(
+      final roleId = (await tester.runAsync(() async {
+        final role = await store.createLocalRole(name: 'S044 Live Report Reader');
+        await store.assignLocalRole(userId: memberUserId, roleId: role.roleId);
+        for (final permission in [
+          'platform.extensions.read',
+          'platform.records.read',
+        ]) {
+          await store.setLocalRolePermission(
             roleId: role.roleId,
-            moduleId: _moduleId,
-            docTypeName: 'Asset',
-            fieldPath: field,
-            operation: 'read',
-            effect: 'ALLOW',
+            permission: permission,
+            effect: LocalPermissionEffect.allow,
           );
         }
-      } finally {
-        policyOwnerIdentity.signOutLocalOwner();
-        await policyTransactions.close();
+        await store.setLocalRecordPolicy(
+          roleId: role.roleId,
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          operation: 'read',
+          effect: 'ALLOW',
+          predicate: const {'op': 'true'},
+        );
+  
+        // Grant only the report's projected fields through a separate verified
+        // owner identity over the same workspace database. Report execution
+        // below still uses the original store-owned member identity.
+        final policyDatabase = await databaseFactoryFfiNoIsolate.openDatabase(
+          databasePath,
+          options: OpenDatabaseOptions(singleInstance: false),
+        );
+        final policyTransactions = LocalStoreTransactionCoordinator(
+          policyDatabase,
+          databasePath,
+        );
+        final policyOwnerIdentity = LocalIdentityRepository(
+          transactions: policyTransactions,
+          enforceIdentity: true,
+          clock: () => DateTime.utc(2026, 12, 2),
+        );
+        try {
+          await policyOwnerIdentity.authenticateLocalOwner(
+            username: 'workspace-owner',
+            password: _ownerPassword,
+          );
+          final fieldPolicies = LocalRecordFieldPermissionsRepository(
+            transactions: policyTransactions,
+            identity: policyOwnerIdentity,
+            schema: LocalSchemaRepository(
+              transactions: policyTransactions,
+              identity: policyOwnerIdentity,
+            ),
+          );
+          for (final field in ['name', 'amount']) {
+            await fieldPolicies.setPolicy(
+              roleId: role.roleId,
+              moduleId: _moduleId,
+              docTypeName: 'Asset',
+              fieldPath: field,
+              operation: 'read',
+              effect: 'ALLOW',
+            );
+          }
+        } finally {
+          policyOwnerIdentity.signOutLocalOwner();
+          await policyTransactions.close();
+        }
+  
+        await authenticateMember();
+        return role.roleId;
+      }))!;
+      expect(store.authenticatedLocalSession?.userId, memberUserId);
+      tester.view.physicalSize = const Size(1280, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      Future<void> waitFor(bool Function() ready, String reason) async {
+        for (var attempt = 0; attempt < 200; attempt++) {
+          if (ready()) return;
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(ready(), isTrue, reason: reason);
       }
 
-      await authenticateMember();
-      expect(store.authenticatedLocalSession?.userId, memberUserId);
       await tester.pumpWidget(app());
-      await tester.pumpAndSettle();
-      await pushProtectedPage(tester);
-      await tester.tap(find.byTooltip('Run local report'));
-      await tester.pumpAndSettle();
+      navigatorKey.currentState!.push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => ExtensionDetailsPage(
+            store: store,
+            moduleId: _moduleId,
+            scope: _scope,
+          ),
+        ),
+      );
+      await tester.pump();
+      final runButton = find.byTooltip('Run local report');
+      await waitFor(() => runButton.evaluate().length == 1, 'Report action readiness');
+      await tester.ensureVisible(runButton);
+      await waitFor(() => runButton.hitTestable().evaluate().length == 1, 'Report action visibility');
+      await tester.tap(runButton.hitTestable());
+      await tester.pump();
+      await waitFor(
+        () => find.textContaining('S044-PRIVATE-REPORT-RESULT').evaluate().length == 1,
+        'Authorized report result readiness',
+      );
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(find.textContaining('S044-PRIVATE-REPORT-RESULT'), findsOneWidget);
 
       // A second real store verifies the owner credentials and removes the
       // live grant without replacing the original member session.
-      final ownerStore = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: databasePath,
-        singleInstance: false,
-      );
-      try {
-        await ownerStore.authenticateLocalOwner(
-          username: 'workspace-owner',
-          password: _ownerPassword,
+      await tester.runAsync(() async {
+        final ownerStore = await LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: databasePath,
+          singleInstance: false,
         );
-        await ownerStore.removeLocalRolePermission(
-          roleId: role.roleId,
-          permission: 'platform.records.read',
-        );
-      } finally {
-        await ownerStore.close();
-      }
+        try {
+          await ownerStore.authenticateLocalOwner(
+            username: 'workspace-owner',
+            password: _ownerPassword,
+          );
+          await ownerStore.removeLocalRolePermission(
+            roleId: roleId,
+            permission: 'platform.records.read',
+          );
+        } finally {
+          await ownerStore.close();
+        }
+      });
       expect(store.authenticatedLocalSession?.userId, memberUserId);
 
       // Exercise ExtensionDetailsPage's production app-resume recheck while
       // the local report result dialog is still the active nested route.
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await waitFor(
+        () => !navigatorKey.currentState!.canPop() &&
+            find.byType(AlertDialog, skipOffstage: false).evaluate().isEmpty &&
+            find.byType(ExtensionDetailsPage, skipOffstage: false).evaluate().isEmpty,
+        'Revoked report and page must clear',
+      );
 
       expect(store.authenticatedLocalSession?.userId, memberUserId);
       expect(find.byType(AlertDialog), findsNothing);
