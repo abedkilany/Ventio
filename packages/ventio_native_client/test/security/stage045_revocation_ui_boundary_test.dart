@@ -241,16 +241,29 @@ void main() {
   testWidgets(
     'S045-A06 revoked member save clears form and stale detail projection',
     (tester) async {
-      await memberStore.internalAuthenticateLocalUser(
-        username: 'revocation-member',
-        password: _memberPassword,
-      );
-      final authorizedRecord = (await service.getRecord(
-        moduleId: _module,
-        docTypeName: 'Case',
-        recordId: 'revoke-case-1',
-        scope: _scope,
-      ))!;
+      Future<void> waitFor(bool Function() ready) async {
+        for (var attempt = 0; attempt < 200; attempt++) {
+          if (ready()) return;
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(ready(), isTrue, reason: 'UI readiness timed out');
+      }
+
+      final authorizedRecord = (await tester.runAsync(() async {
+        await memberStore.internalAuthenticateLocalUser(
+          username: 'revocation-member',
+          password: _memberPassword,
+        );
+        return await service.getRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 'revoke-case-1',
+          scope: _scope,
+        );
+      }))!;
       expect(authorizedRecord.values['sensitiveValue'], _protectedValue);
 
       await tester.pumpWidget(
@@ -268,6 +281,9 @@ void main() {
           ),
         ),
       );
+      await waitFor(
+        () => find.byType(FloatingActionButton).evaluate().length == 1,
+      );
       await tester.pumpAndSettle();
       expect(find.text(_protectedValue), findsOneWidget);
       await tester.tap(find.byType(FloatingActionButton));
@@ -281,11 +297,26 @@ void main() {
 
       // S041/S043 live identity checks read this owner change at the next
       // protected service boundary without member-session replacement.
-      await ownerStore.setLocalUserEnabled(
-        userId: memberUserId,
-        enabled: false,
+      final saveButton = find.widgetWithIcon(FilledButton, Icons.save_outlined);
+      expect(saveButton, findsOneWidget);
+      expect(tester.widget<FilledButton>(saveButton).onPressed, isNotNull);
+      await tester.ensureVisible(saveButton);
+
+      await tester.runAsync(() async {
+        await ownerStore.setLocalUserEnabled(
+          userId: memberUserId,
+          enabled: false,
+        );
+      });
+
+      await tester.tap(saveButton);
+      await tester.pump();
+      await waitFor(
+        () => find
+            .byType(DynamicRecordFormPage, skipOffstage: false)
+            .evaluate()
+            .isEmpty,
       );
-      await tester.tap(find.byIcon(Icons.save_outlined));
       await tester.pumpAndSettle();
 
       final retainedEditors = tester
