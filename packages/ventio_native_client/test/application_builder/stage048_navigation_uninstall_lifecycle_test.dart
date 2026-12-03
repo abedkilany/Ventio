@@ -142,7 +142,7 @@ void main() {
     await tester.tap(page);
     await tester.pumpAndSettle();
     await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      () => Future<void>.delayed(const Duration(seconds: 1)),
     );
     await tester.pumpAndSettle();
   }
