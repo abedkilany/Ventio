@@ -347,7 +347,14 @@ void main() {
     await tester.runAsync(authenticateOwner);
     await openReport(tester, 'department_totals');
 
-    expect(find.text(RegExp(r'^2 rows · .+$')), findsOneWidget);
+    final extension = await tester.runAsync(
+      () => store.getExtension(_moduleId),
+    );
+    expect(extension, isNotNull);
+    expect(
+      find.text('2 rows · ${extension!.version}'),
+      findsOneWidget,
+    );
     expect(find.textContaining(_privateDepartmentOne), findsOneWidget);
     expect(find.textContaining(_privateDepartmentTwo), findsOneWidget);
     expect(find.text('total: 311'), findsOneWidget);
@@ -378,7 +385,14 @@ void main() {
       matching: find.byType(Scrollable),
     );
     expect(dialog, findsOneWidget);
-    expect(find.text(RegExp(r'^2 rows · .+$')), findsOneWidget);
+    final extension = await tester.runAsync(
+      () => store.getExtension(_moduleId),
+    );
+    expect(extension, isNotNull);
+    expect(
+      find.text('2 rows · ${extension!.version}'),
+      findsOneWidget,
+    );
     expect(find.textContaining('Asset One'), findsOneWidget);
     expect(find.textContaining('Asset Two'), findsOneWidget);
     expect(find.text('count: 1'), findsNWidgets(2));
