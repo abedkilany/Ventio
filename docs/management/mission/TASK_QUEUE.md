@@ -1864,3 +1864,7 @@ W1 delivered test-only child identity fixes at `c67c3a4d83e892229e48b1393d592277
 ### Worker recovery heartbeat — 2026-12-03T21:44:21+02:00
 
 After the workspace restart, three fresh worker sessions are active on disjoint assignments: W1 `/root/d020_w1_id973` (ID973 test-only fixture), W2 `/root/d020_w2_lead_handoff` (read-only Lead handoff for IDs189/348), W3 `/root/d020_w3_id962` (ID962 test-only fixture). D020_READY commit `fd6e7696d4017b135a4c7de1fa4bca31dbbdb730` and CSV SHA-256 `c3aea12feef75a82dd6c3df01ca01381311f7729f86f5d18c6cb8bee781a9ea0` are unchanged.
+
+### D-020 repair heartbeat — 2026-12-03T21:48:36+02:00
+
+Frozen readiness remains at commit `fd6e7696d4017b135a4c7de1fa4bca31dbbdb730`, CSV SHA-256 `c3aea12feef75a82dd6c3df01ca01381311f7729f86f5d18c6cb8bee781a9ea0`. W1 ID973 PASS at `81b180184871bf8a6ab75f42bed8a60b4246fd2a`, now continues confirmed ID975. W3 ID962 PASS at `1aa1d524ce47c6f0c07d2acac089b71a77e3c94b`, now triages ID923. W2 read-only review continues on ID356. Three active lanes, no discovery; Owner-only hosted dispatch.

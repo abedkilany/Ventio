@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T21:44:21+02:00",
+  "updated_at": "2026-12-03T21:48:36+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9670,12 +9670,12 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T21:44:21+02:00",
+    "as_of": "2026-12-03T21:48:36+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "D-020 READY snapshot remains frozen; after workspace restart, three workers were relaunched with disjoint tasks. Owner-only dispatch; automatic dashboard sync was successful.",
+      "task_ar": "D-020 READY snapshot remains frozen at its exact report commit. Three workers active on repair/handoff only; no discovery or Manager Actions dispatch.",
       "task_id": "D018-LM02-D020-READY-REPAIR",
-      "heartbeat_at": "2026-12-03T21:44:21+02:00",
+      "heartbeat_at": "2026-12-03T21:48:36+02:00",
       "report_branch": "worker/vads-wave-01-d017-coordinator-report",
       "ready_json": "docs/evidence/mission/2026-12-03/d020-hosted-ready.json",
       "ledger": "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv",
@@ -9699,45 +9699,46 @@
         "slot": 1,
         "id": "/root/d020_w1_id973",
         "status": "ACTIVE",
-        "task_id": "D018-LM02-D020-REPAIR-ID973",
+        "task_id": "D018-LM02-D020-REPAIR-ID975",
         "files": [
           "packages/ventio_native_client/test/identity/local_password_protection_test.dart"
         ],
         "original_ids": [
-          "973"
+          "975"
         ],
-        "started_at": "2026-12-03T21:44:21+02:00",
-        "heartbeat_at": "2026-12-03T21:44:21+02:00",
-        "scope": "test-only isolated backup destination fixture; preserve owner/recovery verifier exclusion assertions"
+        "started_at": "2026-12-03T21:45:00+02:00",
+        "heartbeat_at": "2026-12-03T21:48:36+02:00",
+        "platform": "Linux Flutter 3.44.1 / Dart 3.12.1",
+        "scope": "inspect confirmed 30s concurrency timeout; test-only timeout/fixture fix only if it cannot mask deadlock"
       },
       {
         "slot": 2,
         "id": "/root/d020_w2_lead_handoff",
         "status": "ACTIVE",
-        "task_id": "D018-LM02-D020-LEAD-HANDOFF-ID189-ID348",
+        "task_id": "D018-LM02-D020-LEAD-HANDOFF-ID356",
         "files": [],
         "original_ids": [
-          "189",
-          "348"
+          "356"
         ],
         "started_at": "2026-12-03T21:44:21+02:00",
-        "heartbeat_at": "2026-12-03T21:44:21+02:00",
-        "scope": "read-only source and contract findings for Lead; no edits or checks"
+        "heartbeat_at": "2026-12-03T21:48:36+02:00",
+        "scope": "read-only source/error-contract handoff for Core ContractError vs ExtensionStoreException"
       },
       {
         "slot": 3,
         "id": "/root/d020_w3_id962",
         "status": "ACTIVE",
-        "task_id": "D018-LM02-D020-REPAIR-ID962",
+        "task_id": "D018-LM02-D020-TRIAGE-ID923",
         "files": [
-          "packages/ventio_native_client/test/identity/local_authentication_session_test.dart"
+          "packages/ventio_native_client/test/audit/local_audit_trail_test.dart"
         ],
         "original_ids": [
-          "962"
+          "923"
         ],
         "started_at": "2026-12-03T21:44:21+02:00",
-        "heartbeat_at": "2026-12-03T21:44:21+02:00",
-        "scope": "test-only local role fixture correction; retain live grants, deny wins, and unknown-key assertions"
+        "heartbeat_at": "2026-12-03T21:48:36+02:00",
+        "platform": "Linux Flutter 3.44.1 / Dart 3.12.1",
+        "scope": "triage null audit target after backup restore; preserve audit identity, Host-pending metadata and reauthentication assertions"
       }
     ],
     "owner_attention": {
@@ -10146,7 +10147,7 @@
   ],
   "mission_activity": {
     "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
-    "disposition": "D020_READY snapshot published and digest verified; zero discovery in flight; Owner dispatch only; three fresh worker sessions active on disjoint repair/handoff tasks.",
+    "disposition": "D020_READY frozen and digest verified; three active lanes continue only repair or Lead handoff; hosted dispatch remains Owner-only.",
     "roadmap_stage_id": null,
     "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
     "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
@@ -10760,7 +10761,7 @@
       "prior_focused_evidence": "13 PASS / 0 FAIL / 0 skipped on recorded candidate; preserved; no C02 result yet",
       "central_acceptance": "NOT_CLAIMED"
     },
-    "updated_at": "2026-12-03T21:44:21+02:00",
+    "updated_at": "2026-12-03T21:48:36+02:00",
     "d020_ready": {
       "status": "D020_READY",
       "source_sha": "fcb626d186f18ec5980c0a1328f0194b9cbcb31e",
@@ -10772,7 +10773,7 @@
       "windows_reserved_cases": 1,
       "exact_prior_passes": 26,
       "report_commit_sha": "fd6e7696d4017b135a4c7de1fa4bca31dbbdb730",
-      "dashboard_sync_run_id": 47187714566,
+      "dashboard_sync_run_id": 47188402543,
       "dashboard_sync_status": "success"
     }
   },
@@ -10983,6 +10984,12 @@
       "disposition": "After workspace restart, all three D-020 workers relaunched on explicit disjoint tasks; frozen readiness snapshot unchanged.",
       "at": "2026-12-03T21:44:21+02:00",
       "evidence": "Ready commit fd6e7696d4017b135a4c7de1fa4bca31dbbdb730; report sync run 47187714566 succeeded; source fcb626d186f18ec5980c0a1328f0194b9cbcb31e; CSV digest c3aea12feef75a82dd6c3df01ca01381311f7729f86f5d18c6cb8bee781a9ea0."
+    },
+    {
+      "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
+      "disposition": "Three resumed workers progressed: ID973 and ID962 focused PASS on separate worker branches; ID348 migration path reconciled; ID923/W1 ID975/W2 ID356 remain active.",
+      "at": "2026-12-03T21:48:36+02:00",
+      "evidence": "D020_READY remains commit fd6e7696d4017b135a4c7de1fa4bca31dbbdb730; CSV SHA-256 c3aea12feef75a82dd6c3df01ca01381311f7729f86f5d18c6cb8bee781a9ea0; no discovery or dispatch."
     }
   ]
 }
