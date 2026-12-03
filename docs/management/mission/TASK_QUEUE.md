@@ -1968,3 +1968,13 @@ ID1185 passed once after a test-only 120s timeout correction; the 10,000-row bou
 ### Lead ID1310 PASS; ID164 timeout location found — 2026-12-03T23:01:49+02:00
 
 D-023 Lead/Owner tally: 7/18 local Windows PASS, 11 open; original hosted PASS set remains protected. W1 localized ID164's timeout before widget setup at the asynchronous temp-directory creation await; one ID349 phase diagnostic is in progress. W2 remains on ID962, W3 on IDs519/535. No reserved D-023 identity or path used.
+
+
+### Additional focused Linux passes and active ownership — 2026-12-03T23:03:37+02:00
+
+ID962 and ID519 each passed one focused selector on pinned Flutter 3.44.1/Dart 3.12.1. ID535 has a retained earlier PASS and was not rerun. Evidence, SHAs and revisions are in WORKER_REPORT.md. New parallel tasks: W1 IDs164/349 diagnostics; W2 IDs993/1030/1037; W3 IDs973/975, all on disjoint non-D023 files. D-023 remains 7/18 local PASS under Lead/Owner ownership.
+
+
+### ID349 confirms ID164 fixture stall — 2026-12-03T23:04:37+02:00
+
+W1's phase markers confirm both selectors hang before store/UI setup while awaiting the async temp-directory creation Future. A test-only `createTempSync` fixture correction is queued; exact selectors 164 and 349 will each run once on that changed candidate. No production changes or broad test run.

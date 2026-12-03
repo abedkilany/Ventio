@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T23:01:49+02:00",
+  "updated_at": "2026-12-03T23:04:37+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9798,12 +9798,12 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T23:01:49+02:00",
+    "as_of": "2026-12-03T23:04:37+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "سُلّمت حزمة D-023 ذات 18 حالة حصرياً للـ Lead/Owner مع الحفاظ على 12 PASS؛ جرى استئناف ثلاثة مسارات Linux مستقلة للحالات 164/349 و628 و552. لا تشغيل واسع أو dispatch.",
       "task_id": "D021-MANAGER-REVIEWED-REPAIR-CANDIDATE",
-      "heartbeat_at": "2026-12-03T23:01:49+02:00",
+      "heartbeat_at": "2026-12-03T23:04:37+02:00",
       "report_branch": "worker/vads-wave-01-d017-coordinator-report",
       "ready_json": "docs/evidence/mission/2026-12-03/d020-hosted-ready.json",
       "ledger": "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv",
@@ -9908,7 +9908,9 @@
         "1342",
         "1120"
       ],
-      "dashboard_sync_report_commit": "7d25e51431c56f4f06492d63f120cd4a88378cbe"
+      "dashboard_sync_report_commit": "7d25e51431c56f4f06492d63f120cd4a88378cbe",
+      "latest_report_commit": "244817a866e38b08289ed9af637b4432866fbf89",
+      "latest_report_dashboard_sync_status": "PENDING_AUTOMATIC_RUN_OBSERVATION"
     },
     "developers": [
       {
@@ -9916,10 +9918,10 @@
         "id": "/root/d020_w1_id973",
         "status": "ACTIVE",
         "stage": "055",
-        "task_id": "D023-DIAGNOSE-ID164-ID349",
-        "task_ar": "علامات مراحل مركزة قيد الإضافة لتحديد timeout دون تغيير التأكيدات",
+        "task_id": "D023-REPAIR-ID164-ID349",
+        "task_ar": "تشخيص المرحلتين أثبت تعليق await temp directory في fixture قبل وصول LocalExtensionStore؛ يبدل فقط الحجز إلى createTempSync ويشغّل selectorين مرة واحدة",
         "started_at": "2026-12-03T23:00:55+02:00",
-        "heartbeat_at": "2026-12-03T23:00:55+02:00",
+        "heartbeat_at": "2026-12-03T23:04:37+02:00",
         "files": [
           "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart"
         ]
@@ -9929,12 +9931,12 @@
         "id": "/root/d020_w2_lead_handoff",
         "status": "ACTIVE",
         "stage": "001",
-        "task_id": "D023-REPAIR-ID962",
-        "task_ar": "ID1185 PASS؛ يستأنف إصلاح test-only مستقل ID962",
+        "task_id": "D023-REPAIR-ID993-1030-1037",
+        "task_ar": "ID962 PASS؛ يعمل الآن على حالات authorization في ملف test منفصل",
         "started_at": "2026-12-03T23:00:55+02:00",
-        "heartbeat_at": "2026-12-03T23:00:55+02:00",
+        "heartbeat_at": "2026-12-03T23:04:37+02:00",
         "files": [
-          "packages/ventio_native_client/test/identity/local_authentication_session_test.dart"
+          "packages/ventio_native_client/test/identity/local_operation_boundary_test.dart"
         ]
       },
       {
@@ -9942,12 +9944,12 @@
         "id": "/root/d020_w3_id962",
         "status": "ACTIVE",
         "stage": "048",
-        "task_id": "D023-REPAIR-ID519-ID535",
-        "task_ar": "يواصل IDs519/535 في ملف metadata منفصل؛ ID1121 PASS محفوظ",
+        "task_id": "D023-REPAIR-ID973-975",
+        "task_ar": "ID519 PASS و535 PASS محفوظ؛ يعمل الآن على حماية كلمات المرور والتعافي",
         "started_at": "2026-12-03T23:00:55+02:00",
-        "heartbeat_at": "2026-12-03T23:00:55+02:00",
+        "heartbeat_at": "2026-12-03T23:04:37+02:00",
         "files": [
-          "packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart"
+          "packages/ventio_native_client/test/identity/local_password_protection_test.dart"
         ]
       }
     ],
@@ -9955,8 +9957,8 @@
       "status": "REQUIRED",
       "message_ar": "D-023 handoff منشور؛ أبلغ Lead عن 5/18 PASS محلياً على Windows و13 حالة مفتوحة. يحمي 12 PASS الأصلية. ID189 ينتظر قرار Lead منفصلاً."
     },
-    "current_summary_ar": "D-023: تقرير Lead/Owner الأحدث يسجل 7/18 PASS محلياً على Windows و11 مفتوحة؛ 12 PASS الأصلية محمية. Linux PASS مسجلة لـ552/621/1121/1185. ثلاثة مسارات نشطة: W1 يشخص 164/349، W2 يعمل 962، W3 يعمل 519/535.",
-    "next_step_ar": "يؤكد W1 موضع timeout المشترك؛ تتابع مسارات 962 و519/535 إصلاحاتها. لا D-023 تشغيل أو تعديل من العمال، لا full regression ولا Actions dispatch ولا main merge.",
+    "current_summary_ar": "D-023: 7/18 PASS محلياً لدى Lead/Owner و11 مفتوحة؛ 12 hosted PASS محمية. Linux PASS: 552/621/1121/1185/962/519 و535 PASS محفوظ. W1 حدد تعليق fixture، ويطبق إصلاح test-only قبل تشغيل 164/349 مرة واحدة؛ W2 وW3 على حالات مستقلة.",
+    "next_step_ar": "تتابع ثلاث مسارات Linux منفصلة بإصلاحات مركزة وتوثيق الأدلة. D-023 يبقى حصرياً للـ Lead/Owner. لا full regression أو Actions dispatch أو main merge.",
     "linux_worker_repairs": [
       {
         "id": "552",
@@ -10077,6 +10079,61 @@
         "diff_sha256": "a1733d5ac3bd741aed4828ae9d9ad4fadf0c414ea98d1bb8579f5ea320693cd8",
         "repair": "Test-only per-selector timeout 120 seconds; 10,000-row cap and all assertions unchanged",
         "integration": "NOT_INTEGRATED_LEAD_OWNS_INTEGRATION"
+      },
+      {
+        "id": "962",
+        "status": "PASS",
+        "worker": "/root/d020_w2_lead_handoff",
+        "base_commit": "bd0c2aff15f83ae0ba40b44e856d300c0fd1a81e",
+        "base_tree": "70a0cf2b09251dd4f5d0799156bef58c13fb1395",
+        "test_file": "packages/ventio_native_client/test/identity/local_authentication_session_test.dart",
+        "selector": "operation grants are live, deny wins, and unknown keys fail closed",
+        "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+        "start_utc": "2026-12-03T21:02:20Z",
+        "end_utc": "2026-12-03T21:02:38Z",
+        "exit_code": 0,
+        "counts": "1 matched / 1 passed / 0 failed / 0 skipped",
+        "baseline_log_sha256": "7617058cd1b6f708ba246cd5cf3a2d51ed9d9f001f455a528dddbf6592f1d25c",
+        "log_sha256": "780daeb96c4647e27778df5172207670cc9eae4e4d04428b498f5518f0b95ece",
+        "diff_sha256": "d0abd5de857e08737e0b73f1fec14f08e2753b2e07b731d16799a9b1b9f1c7ac",
+        "repair": "Added matching permission-table DDL to assigned test fixture; live grant/revoke/deny/unknown assertions unchanged",
+        "integration": "NOT_INTEGRATED_LEAD_OWNS_INTEGRATION"
+      },
+      {
+        "id": "519",
+        "status": "PASS",
+        "worker": "/root/d020_w3_id962",
+        "branch": "worker/d018-lm02-security-v2",
+        "commit": "7d616f17bd2fe41395225c8a327d9d95e040a571",
+        "tree": "f5925128699dbf7ed27c010869632bfda523884b",
+        "test_file": "packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart",
+        "selector": "route identity is stable across package versions",
+        "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+        "start_utc": "2026-12-03T21:02:13Z",
+        "end_utc": "2026-12-03T21:02:29Z",
+        "exit_code": 0,
+        "counts": "1 passed / 0 failed",
+        "baseline_log_sha256": "cf28ceb4a765ad705eb27fd17b0cbec3f1e73713674b73d9a225a297eab7c687",
+        "log_sha256": "f994b3f2a03b7be4047fad1486451254bfde0de602098df18612df53177ab26a",
+        "diff_sha256": "75e28f5f95a0fc5c6d469e04decf91e0e84f4ab47df23e465679333c5c3da39b",
+        "repair": "Updated fixture-derived module patch version expectation to 1.0.2; package update and stable route-ID assertions retained",
+        "integration": "NOT_INTEGRATED_LEAD_OWNS_INTEGRATION"
+      },
+      {
+        "id": "535",
+        "status": "PASS_RETAINED_REVISION_SCOPED",
+        "worker": "/root/d020_w3_id962",
+        "tested_tree": "f762f188a43dd6b940f4b1b92a0c7bc084790671",
+        "test_file": "packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart",
+        "selector": "member catalog and direct target require both existing read grants",
+        "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+        "start_utc": "2026-12-03T19:21:45Z",
+        "end_utc": "2026-12-03T19:22:16Z",
+        "exit_code": 0,
+        "counts": "1 passed / 0 failed",
+        "log_sha256": "e4d155315d051a62f01572495e8bcdf2cc86ca9dd6809d4ff8445d907dcc07a4",
+        "baseline_log_sha256": "4d2f709fca707cea128abb1cb1accd2c2255098ff584b0b828e8fa229f3583cb",
+        "repair": "Retained single-instance fixture change; no duplicate run"
       }
     ]
   },
