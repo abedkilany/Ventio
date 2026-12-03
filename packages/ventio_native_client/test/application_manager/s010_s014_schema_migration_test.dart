@@ -581,10 +581,16 @@ void main() {
     (_HistoricalLayout.s010v18, 'S010-only v18'),
     (_HistoricalLayout.v20, 'v20'),
   ]) {
-    test('upgrades ${testCase.$2} to v28 without losing local data', () async {
-      await seed();
-      await configureHistoricalLayout(testCase.$1);
-      await verifyMigratedData(testCase.$1);
-    });
+    test(
+      'upgrades ${testCase.$2} to v28 without losing local data',
+      () async {
+        await seed();
+        await configureHistoricalLayout(testCase.$1);
+        await verifyMigratedData(testCase.$1);
+      },
+      // Real password derivation and migration/reopen checks exceeded 30s
+      // on the local Windows runner. Keep the full migration assertions.
+      timeout: const Timeout(Duration(seconds: 90)),
+    );
   }
 }
