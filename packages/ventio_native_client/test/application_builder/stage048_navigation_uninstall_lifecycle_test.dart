@@ -134,24 +134,6 @@ void main() {
       username: 'workspace-owner',
       password: _ownerPassword,
     );
-    final owner = store.authenticatedLocalSession!;
-    final navigationRole = await store.createLocalRole(
-      name: 'S048 authorized page navigation',
-    );
-    await store.assignLocalRole(
-      userId: owner.userId,
-      roleId: navigationRole.roleId,
-    );
-    for (final permission in [
-      'platform.extensions.read',
-      'platform.records.read',
-    ]) {
-      await store.setLocalRolePermission(
-        roleId: navigationRole.roleId,
-        permission: permission,
-        effect: LocalPermissionEffect.allow,
-      );
-    }
     await installApplication();
   });
 
@@ -170,6 +152,12 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
+      expect(
+        await LocalApplicationNavigationCatalog(
+          store,
+        ).resolveTarget('$_moduleId::$_docTypeName'),
+        isNotNull,
+      );
       await tester.pumpWidget(productionStudioApp());
       await tester.pumpAndSettle();
       await openPage(tester);
