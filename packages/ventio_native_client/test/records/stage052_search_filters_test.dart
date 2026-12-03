@@ -122,7 +122,7 @@ Map<String, dynamic> _condition(
   'op': op,
   'field': ?field,
   'children': ?children,
-  if (op != 'isNull' && op != 'notNull') 'value': value,
+  if (!const {'and', 'or', 'isNull', 'notNull'}.contains(op)) 'value': value,
 };
 
 LocalRecordCondition _parsed(Object? source) =>
@@ -542,10 +542,11 @@ void main() {
         sortField: 'title',
         ascending: true,
       );
+      // Legacy ascending text sort is case-sensitive: Alpha, Gamma, alpha.
       expect(visibleRows.map((row) => row.recordId), [
         'item-a',
-        'item-b',
         'item-null',
+        'item-b',
       ]);
       expect(visibleRows.any((row) => row.recordId == 'item-c'), isFalse);
       expect(visibleRows.toString(), isNot(contains('S052-PRIVATE-SENTINEL')));
@@ -768,6 +769,8 @@ void main() {
                 }),
                 'schema_version': 1,
                 'revision': 1,
+                'sync_state': 'LOCAL_ONLY',
+                'authority_state': 'LOCAL_ONLY',
                 'document_status': 0,
                 'is_deleted': 0,
                 'created_at_utc': stamp,

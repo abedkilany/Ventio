@@ -574,13 +574,14 @@ void main() {
         scope: _scope,
         sortTerms: terms,
       );
+      // Both final rows have null amounts; descending title is the next key.
       expect(first.records.map((record) => record.recordId), [
         'item-b',
         'item-c',
         'item-a',
         'item-empty',
-        'item-missing',
         'item-null',
+        'item-missing',
       ]);
       expect(
         second.records.map((record) => record.recordId),
@@ -607,13 +608,14 @@ void main() {
         );
         seen.addAll(page.records.map((record) => record.recordId));
       }
+      // Both final rows have null amounts; descending title is the next key.
       expect(seen, [
         'item-b',
         'item-c',
         'item-a',
         'item-empty',
-        'item-missing',
         'item-null',
+        'item-missing',
       ]);
       expect(seen.toSet(), hasLength(seen.length));
     },
@@ -750,7 +752,7 @@ void main() {
     'S053-QUERY01 undeclared keys and more than three sort terms fail closed',
     () async {
       for (final query in [
-        service.queryRecords(
+        () => service.queryRecords(
           moduleId: _moduleId,
           docTypeName: 'Item',
           scope: _scope,
@@ -758,13 +760,13 @@ void main() {
             LocalRecordSortTerm(fieldName: 'undeclared', ascending: true),
           ],
         ),
-        service.queryRecords(
+        () => service.queryRecords(
           moduleId: _moduleId,
           docTypeName: 'Item',
           scope: _scope,
           groupBy: 'undeclared',
         ),
-        service.queryRecords(
+        () => service.queryRecords(
           moduleId: _moduleId,
           docTypeName: 'Item',
           scope: _scope,
@@ -776,7 +778,7 @@ void main() {
           ],
         ),
       ]) {
-        await expectLater(query, throwsA(anything));
+        await expectLater(query(), throwsArgumentError);
       }
     },
   );

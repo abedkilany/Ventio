@@ -208,9 +208,9 @@ void main() {
       predicate: const {'op': 'true'},
     );
     const protectedReportKey =
-        'extension.com_example_s045_report_result_sensitivity.secret_breakdown';
+        'extension.com_example_s045_report_result_sensitivity.report.secret_breakdown';
     const publicReportKey =
-        'extension.com_example_s045_report_result_sensitivity.allowed_summary';
+        'extension.com_example_s045_report_result_sensitivity.report.allowed_summary';
     await store.saveReportDefinition(
       moduleId: _moduleId,
       metadata: _report(

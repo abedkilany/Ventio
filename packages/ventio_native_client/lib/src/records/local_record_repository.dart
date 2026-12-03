@@ -754,9 +754,14 @@ class LocalRecordRepository
     ) async {
       final candidates = await executor.rawQuery(
         '''SELECT * FROM $localRecordsTableName
-        WHERE ${conditions.join(' AND ')} ORDER BY record_id ASC''',
-        parameters,
+        WHERE ${conditions.join(' AND ')} ORDER BY record_id ASC LIMIT ?''',
+        [...parameters, LocalRecordCondition.maxRawScopedCandidates + 1],
       );
+      // Refuse an incomplete scan before applying row/field policy or filters.
+      // Reports normalize this same error to their generic unavailable result.
+      if (candidates.length > LocalRecordCondition.maxRawScopedCandidates) {
+        throw ArgumentError('The query exceeds the supported processing limit.');
+      }
       final visible = <(Map<String, Object?>, LocalExtensionRecord)>[];
       for (final row in candidates) {
         final record = decodeRecordRow(row);

@@ -292,16 +292,44 @@ void main() {
       );
     }
 
-    for (var index = 0; index < 999; index++) {
-      await _createRecord(
-        store,
-        recordId: 'member-row-$index',
-        ownerKey: 'member-a',
-        category: 'all',
-        amount: 1,
-        secretTag: '$_memberSecret-$index',
-      );
-    }
+    await _createRecord(
+      store,
+      recordId: 'member-row-0',
+      ownerKey: 'member-a',
+      category: 'all',
+      amount: 1,
+      secretTag: '$_memberSecret-0',
+    );
+    // The fixture exercises report reads, not bulk record creation. Keep a
+    // real owner-created row and batch the remaining synthetic records.
+    await fieldTransactions.runRetryingWrite((transaction) async {
+      final batch = transaction.batch();
+      for (var index = 1; index < 999; index++) {
+        batch.insert(localRecordsTableName, {
+          'record_id': 'member-row-$index',
+          'module_id': _moduleId,
+          'doctype_name': 'Asset',
+          'organization_id': _scope.organizationId,
+          'company_id': _scope.companyId,
+          'branch_id': _scope.branchId,
+          'data_json': jsonEncode({
+            'ownerKey': 'member-a',
+            'category': 'all',
+            'amount': 1,
+            'secretTag': '$_memberSecret-$index',
+          }),
+          'schema_version': 1,
+          'revision': 1,
+          'sync_state': 'LOCAL_ONLY',
+          'authority_state': 'LOCAL_ONLY',
+          'document_status': 0,
+          'is_deleted': 0,
+          'created_at_utc': '2026-12-02T10:00:00.000Z',
+          'updated_at_utc': '2026-12-02T10:00:00.000Z',
+        });
+      }
+      await batch.commit(noResult: true);
+    });
     await _createRecord(
       store,
       recordId: 'other-owner-row',
