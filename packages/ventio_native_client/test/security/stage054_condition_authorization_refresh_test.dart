@@ -134,9 +134,14 @@ Map<String, dynamic> _docTypeWithCalculatedCondition(String op) {
       'readOnly': true,
       'precision': 2,
       'calculation': {
-        'type': 'multiply',
-        'leftField': 'amount',
-        'rightField': 'factor',
+        'type': 'expression',
+        'version': 1,
+        'rounding': 'reject',
+        'expression': {
+          'op': 'multiply',
+          'left': {'op': 'field', 'name': 'amount'},
+          'right': {'op': 'field', 'name': 'factor'},
+        },
       },
       'label': 'Computed total',
       'labelKey':
