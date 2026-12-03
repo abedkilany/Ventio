@@ -97,6 +97,7 @@ void main() {
     }
     final package = await store.exportLocalPackage(moduleId);
     final manifest = Map<String, dynamic>.from(package['manifest'] as Map)
+      ..['version'] = version
       ..['entryPoints'] = entryPoints;
     final sealedPackage = _seal({...package, 'manifest': manifest});
     await store.remove(moduleId);
