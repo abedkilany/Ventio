@@ -1874,3 +1874,11 @@ Frozen readiness remains at commit `fd6e7696d4017b135a4c7de1fa4bca31dbbdb730`, C
 D-021 is acknowledged. Windows ID1108 PASS is recorded in `d021-case-outcome-updates.csv`; frozen D020 artifacts are unchanged. Thirty hosted Linux cases are published in six dependency-coherent groups in `d021-hosted-groups.json` for Lead workflow adaptation; Owner dispatch only.
 
 Manager owns focused IDs356 then 348 on `manager/d018-id348-id356-repair`, worktree `/workspace/Ventio-d021-manager-id348-356`, with repository/migration source plus stage011 test paths reserved. W1, W2 and W3 remain active independently on ID519 (`stage048_navigation_metadata_test.dart`), ID621 (`stage034_shared_operations_test.dart`), and ID1085 (`stage048_navigation_customization_test.dart`). No full regression, Actions dispatch or merge.
+
+### D-021 completion checkpoint — 2026-12-03T22:01:33+02:00
+
+Linux group plan exact commit: `323003ec6bcaedc1daf7c701eef01ae77ce42a80` (tree `817c8137d643fc1c0bc8c7d01b080a507e8cca07`); dashboard sync run `47190234083` succeeded. Windows ID1108 PASS is in `d021-case-outcome-updates.csv`; D020 frozen ledger remains untouched.
+
+Manager's isolated branch `manager/d018-id348-id356-repair` is pushed at `466918ca6d0590418e8f32b91a732078599a1336` / tree `e61ceabd3515936a133f8cc7108c78b7676168f5`. Both assigned selectors passed once: ID356 store error normalization/code/no-write, and ID348 v19→20 persisted identity plus public projection secrecy. Exact commands, UTC timestamps, exits, counts and log hashes are recorded in WORKER_REPORT.md.
+
+Three developer lanes continue independently: W1 ID1094; W2 ID572; W3 ID1184. No full regression or Manager Actions dispatch; Owner owns hosted batch.

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T21:53:53+02:00",
+  "updated_at": "2026-12-03T22:01:33+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9670,12 +9670,12 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T21:53:53+02:00",
+    "as_of": "2026-12-03T22:01:33+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "D-021 ACKNOWLEDGED. Personally repairing confirmed IDs356 then 348 on an isolated Manager branch. Six dependency-coherent hosted Linux groups published; Owner-only dispatch. Windows ID1108 PASS recorded separately from frozen D020 snapshot.",
-      "task_id": "D018-LM02-D021-MANAGER-REPAIR-356-348",
-      "heartbeat_at": "2026-12-03T21:53:53+02:00",
+      "task_ar": "D-021 manager repair checkpoint pushed: IDs356/348 both focused PASS on 466918c; six hosted groups published in 323003e; Windows ID1108 PASS recorded separately. Three developers active on independent selectors.",
+      "task_id": "D021-MANAGER-ID356-348",
+      "heartbeat_at": "2026-12-03T22:01:33+02:00",
       "report_branch": "worker/vads-wave-01-d017-coordinator-report",
       "ready_json": "docs/evidence/mission/2026-12-03/d020-hosted-ready.json",
       "ledger": "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv",
@@ -9703,53 +9703,65 @@
         "packages/ventio_native_client/test/application_manager/stage011_child_tables_test.dart"
       ],
       "group_plan": "docs/evidence/mission/2026-12-03/d021-hosted-groups.json",
-      "windows_update_ledger": "docs/evidence/mission/2026-12-03/d021-case-outcome-updates.csv"
+      "windows_update_ledger": "docs/evidence/mission/2026-12-03/d021-case-outcome-updates.csv",
+      "group_plan_commit_sha": "323003ec6bcaedc1daf7c701eef01ae77ce42a80",
+      "manager_branch": "manager/d018-id348-id356-repair",
+      "manager_candidate_sha": "466918ca6d0590418e8f32b91a732078599a1336",
+      "manager_candidate_tree": "e61ceabd3515936a133f8cc7108c78b7676168f5f",
+      "manager_completed_ids": [
+        "356",
+        "348"
+      ],
+      "manager_id356_status": "PASS",
+      "manager_id348_status": "PASS",
+      "dashboard_sync_run_id": 47190234083,
+      "dashboard_sync_status": "success"
     },
     "developers": [
       {
         "slot": 1,
         "id": "/root/d020_w1_id973",
         "status": "ACTIVE",
-        "task_id": "D021-REPAIR-ID519",
+        "task_id": "D021-REPAIR-ID1094",
         "files": [
-          "packages/ventio_native_client/test/application_manager/stage048_navigation_metadata_test.dart"
+          "packages/ventio_native_client/test/platform/stage048_navigation_lifecycle_test.dart"
         ],
         "original_ids": [
-          "519"
+          "1094"
         ],
-        "started_at": "2026-12-03T21:53:53+02:00",
-        "heartbeat_at": "2026-12-03T21:53:53+02:00",
-        "scope": "test-only fixture correction preserving route identity across versions"
+        "started_at": "2026-12-03T22:01:33+02:00",
+        "heartbeat_at": "2026-12-03T22:01:33+02:00",
+        "scope": "confirmed disabled-app navigation lifecycle fixture/behavior repair; ID1091 delivered PASS"
       },
       {
         "slot": 2,
         "id": "/root/d020_w2_lead_handoff",
         "status": "ACTIVE",
-        "task_id": "D021-REPAIR-ID621",
+        "task_id": "D021-REPAIR-ID572",
         "files": [
           "packages/ventio_native_client/test/application_manager/stage034_shared_operations_test.dart"
         ],
         "original_ids": [
-          "621"
+          "572"
         ],
-        "started_at": "2026-12-03T21:53:53+02:00",
-        "heartbeat_at": "2026-12-03T21:53:53+02:00",
-        "scope": "test-only stale table reference correction preserving upgrade failure assertions"
+        "started_at": "2026-12-03T22:01:33+02:00",
+        "heartbeat_at": "2026-12-03T22:01:33+02:00",
+        "scope": "confirmed shared-operation scope test repair; ID621 delivered PASS"
       },
       {
         "slot": 3,
         "id": "/root/d020_w3_id962",
         "status": "ACTIVE",
-        "task_id": "D021-REPAIR-ID1085",
+        "task_id": "D021-REPAIR-ID1184",
         "files": [
           "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart"
         ],
         "original_ids": [
-          "1085"
+          "1184"
         ],
-        "started_at": "2026-12-03T21:53:53+02:00",
-        "heartbeat_at": "2026-12-03T21:53:53+02:00",
-        "scope": "test-only route fixture repair preserving authorization assertions"
+        "started_at": "2026-12-03T22:01:33+02:00",
+        "heartbeat_at": "2026-12-03T22:01:33+02:00",
+        "scope": "confirmed manifest-entry route finder/async fixture repair; ID1085 NOT_REPAIRED pending source cause"
       }
     ],
     "owner_attention": {
@@ -10158,7 +10170,7 @@
   ],
   "mission_activity": {
     "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
-    "disposition": "D-021 acknowledged; Windows ID1108 revision-scoped PASS recorded; 30 hosted Linux selectors published in six coherent groups; Manager owns focused ID356/348 repairs; three developers active independently.",
+    "disposition": "D021: group plan and Windows outcome published; Manager IDs356/348 PASS on isolated branch; three developer lanes active independently.",
     "roadmap_stage_id": null,
     "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
     "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
@@ -10772,7 +10784,7 @@
       "prior_focused_evidence": "13 PASS / 0 FAIL / 0 skipped on recorded candidate; preserved; no C02 result yet",
       "central_acceptance": "NOT_CLAIMED"
     },
-    "updated_at": "2026-12-03T21:53:53+02:00",
+    "updated_at": "2026-12-03T22:01:33+02:00",
     "d020_ready": {
       "status": "D020_READY",
       "source_sha": "fcb626d186f18ec5980c0a1328f0194b9cbcb31e",
@@ -10805,7 +10817,18 @@
       ],
       "manager_branch": "manager/d018-id348-id356-repair",
       "manager_worktree": "/workspace/Ventio-d021-manager-id348-356",
-      "dispatch": "OWNER_ONLY_NOT_DISPATCHED"
+      "dispatch": "OWNER_ONLY_NOT_DISPATCHED",
+      "group_plan_commit_sha": "323003ec6bcaedc1daf7c701eef01ae77ce42a80",
+      "group_plan_tree": "817c8137d643fc1c0bc8c7d01b080a507e8cca07",
+      "report_commit_sha": "323003ec6bcaedc1daf7c701eef01ae77ce42a80",
+      "dashboard_sync_run_id": 47190234083,
+      "dashboard_sync_status": "success",
+      "manager_candidate_sha": "466918ca6d0590418e8f32b91a732078599a1336",
+      "manager_candidate_tree": "e61ceabd3515936a133f8cc7108c78b7676168f5",
+      "manager_results": {
+        "356": "PASS",
+        "348": "PASS"
+      }
     }
   },
   "mission_activity_history": [
@@ -11027,6 +11050,12 @@
       "disposition": "D-021 acknowledged; six coherent hosted groups and Windows outcome addendum prepared; Manager repairs IDs356/348 personally; three developer lanes active.",
       "at": "2026-12-03T21:53:53+02:00",
       "evidence": "D-021 report directives; frozen D020 snapshot fd6e7696d4017b135a4c7de1fa4bca31dbbdb730."
+    },
+    {
+      "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
+      "disposition": "D021 grouped plan exact commit published; Manager IDs356 and 348 passed focused Linux selectors; three developers remain active independently.",
+      "at": "2026-12-03T22:01:33+02:00",
+      "evidence": "Group plan commit 323003ec6bcaedc1daf7c701eef01ae77ce42a80; dashboard sync run 47190234083 succeeded. Manager branch 466918ca6d0590418e8f32b91a732078599a1336 tree e61ceabd3515936a133f8cc7108c78b7676168f5."
     }
   ]
 }
