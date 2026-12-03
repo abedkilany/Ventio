@@ -249,8 +249,22 @@ void main() {
       );
       expect(enabledEvents, hasLength(1));
       expect(enabledEvents.single.outcome, LocalAuditOutcome.success);
+      // Bootstrap events precede the authenticated owner session.
+      final bootstrap = chronological.take(4).toList();
+      expect(bootstrap.map((event) => event.action), [
+        'user.create',
+        'role.create',
+        'role.create',
+        'role.assign',
+      ]);
+      expect(bootstrap.first.targetId, ownerUserId);
+      expect(bootstrap.map((event) => event.actorUserId), everyElement(isNull));
       expect(
-        chronological.map((event) => event.actorUserId),
+        bootstrap.map((event) => event.correlationId).toSet(),
+        hasLength(1),
+      );
+      expect(
+        chronological.skip(4).map((event) => event.actorUserId),
         everyElement(ownerUserId),
       );
       expect(chronological.every((event) => event.occurredAtUtc.isUtc), isTrue);
