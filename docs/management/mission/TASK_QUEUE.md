@@ -1916,3 +1916,25 @@ W3 confirmed ID496 had already been repaired and passed in retained W2 evidence,
 ### D-023 residual repair and review status — 2026-12-03T22:36:08+02:00
 
 The Lead/Owner lane remains the 18 hosted failures in `d023-run-47190686827-lead-handoff.csv`; no Manager/developer repairs, edits or runs overlap it. W1 is making one bounded diagnostic candidate for ID1094 after a 60s timeout. W2's ID189 proposal is handed to Lead and blocked pending shared production-path ownership. W3 completed read-only reviews of prior ID552/ID572 deliveries; W3's own ID1085/ID1038 PASS fixes were delivered and ID496 was already repaired. No additional distinct Linux failure is ready for assignment outside ID1094/ID189; no duplicate test or broad run.
+
+
+### D-021/D-023 current Linux candidate and worker checkpoint — 2026-12-03T22:40:57+02:00
+
+D-023 remains an exclusive Lead/Owner lane for its 18 failures; all 12 hosted PASS identities remain protected. Manager reviewed and integrated W3 IDs1085/1038 as test-only commits on `manager/d018-id348-id356-repair`, candidate `6f3723533f2369ee730c08cdbc8f2c053308216b` / `4789730c0d2cb8de94d9278b6c766f7fe01bdc2c`; worker PASS evidence is revision-scoped and this integrated candidate is NOT_RUN. ID1094's one diagnostic selector failed before lifecycle assertions because the catalog group was not present after 100ms; W1 has one bounded finder-wait repair/selector attempt pending. ID189 proposal is with Lead due shared production ownership. W3's remaining source reviews confirmed ID552/572 and prior ID496 pass; no additional distinct confirmed failure is ready. Dashboard sync run 47198036653 succeeded. No full regression, manual Actions dispatch, main merge or acceptance.
+
+
+### ID1094 PASS and Manager candidate integration — 2026-12-03T22:44:02+02:00
+
+ID1094 passed once on Linux after a bounded app-group finder wait; exit 0, one pass, no skips. Exact command, versions, start/end, worker SHA/tree and log SHA are in WORKER_REPORT.md. W1 delivery `237889183bcc4d89a0bd0ba01164118b8dd9822a` was reviewed and integrated to Manager branch `manager/d018-id348-id356-repair`, commit `8f6b28bfcb84724c0cab5cb5d594f64610454e14` / tree `b327ff82efe87945d0566cebf896b67b3fcb1525`. ID1085/1038 deliveries are included; the integrated SHA is NOT_RUN. D-023 18 hosted failures remain Lead/Owner-exclusive; no tests/actions dispatched against them. ID189 remains escalated, W2 blocked; W3 is done; no additional independent non-D023 failed identity remains ready without duplicate work.
+
+
+### D-023 acknowledgement and resumed assignments — 2026-12-03T22:51:49+02:00
+
+WRMP acknowledgement is recorded. Lead/Owner exclusively own the 18 exact failures from run 47190686827, published in the D-023 CSV; the 12 hosted PASS identities are protected. The source candidate is `fcb626d186f18ec5980c0a1328f0194b9cbcb31e` / tree `a45cac4a3798a33234be9a034d7e9d01d73ec731`. ID1100 and ID1245 WIP are preserved.
+
+All three developer lanes resumed concurrently with disjoint Linux ownership: W1 IDs164/349 in `test/application_builder/stage055_custom_actions_builder_test.dart`; W2 ID628 in `test/application_runtime/stage055_custom_actions_runtime_test.dart`; W3 ID552 in `test/application_manager/stage054_conditional_visibility_test.dart`. Reconciliation evidence and prior failure SHAs/log digests are in WORKER_REPORT.md. Workers are using Flutter 3.44.1/Dart 3.12.1 and may run each exact assigned selector once after its repair. No D-023 path overlap, shared production edits, duplicated PASS, broad regression, Actions dispatch or main merge. ID189 remains blocked for Lead disposition.
+
+
+### Lead D-023 progress received — 2026-12-03T22:53:25+02:00
+
+The Lead/Owner report branch now records 5/18 Windows-local PASS results (IDs1322, 1118, 1107, 1335, 1367) and 13 open D-023 cases. These are revision-scoped results and do not authorize worker changes/runs on any reserved D-023 identity. Three independent Linux repairs continue on IDs164/349, 628 and 552.

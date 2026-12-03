@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T22:36:08+02:00",
+  "updated_at": "2026-12-03T22:53:25+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -6196,10 +6196,10 @@
       "agent_id": "/root/d020_w1_id973",
       "assignment_at": null,
       "start_at": null,
-      "delivery_at": null,
+      "delivery_at": "2026-12-03T22:44:02+02:00",
       "review_at": null,
       "integration_at": null,
-      "disposition": "One post-fix test timed out after 60s; no rerun yet. W1 is performing a single bounded diagnostic candidate with phase labels; final result pending.",
+      "disposition": "PASS once on worker candidate base e2c0e82 plus changed test tree cea84323; bounded async app-group finder wait; exact test/log evidence in WORKER_REPORT.md. Integrated to Manager candidate 8f6b28b with no rerun.",
       "blockers": [],
       "candidate_sha": "e2c0e822258ea5c9758ed55f4e849a1e9711c5c9",
       "evidence_refs": [
@@ -6215,7 +6215,7 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "disposition": "Read-only contract handoff is complete and published; task blocked pending Lead ownership/decision for shared LocalRecordRepository production change.",
+      "disposition": "Read-only proposal complete and handed to Lead; blocked pending shared LocalRecordRepository ownership/disposition.",
       "blockers": [],
       "candidate_sha": "bd0c2aff15f83ae0ba40b44e856d300c0fd1a81e",
       "evidence_refs": [
@@ -6231,7 +6231,7 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "disposition": "PASS; tester.runAsync correction, 1 pass. Delivered commit 88b02be51959f287253085591a631d83e87f3af2 / tree dd42fa5f5cd087207140752ca2c2a8f8e9169a6c.",
+      "disposition": "PASS once on W3 candidate; integrated without rerun to Manager candidate 8f6b28bfcb84724c0cab5cb5d594f64610454e14 via 6f6c75b.",
       "blockers": [],
       "candidate_sha": "160090cec0251fcd49528ba33ee5ffd572093979",
       "evidence_refs": [
@@ -6247,7 +6247,7 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "disposition": "PASS; test-only 2-minute timeout for 11 PBKDF2 derivations; 1 pass, exit 0, 33s. Delivered commit e6a68deae8ce6754b388b495e7edb725159b5f76 / tree 5de23915d2c351d481cf63fc09caa1b144b7bb1c.",
+      "disposition": "PASS once on W3 candidate; bounded 2m timeout for 11 PBKDF2 operations; integrated without rerun to Manager candidate 8f6b28bfcb84724c0cab5cb5d594f64610454e14 via 6f37235.",
       "blockers": [],
       "candidate_sha": "160090cec0251fcd49528ba33ee5ffd572093979",
       "evidence_refs": [
@@ -6263,7 +6263,7 @@
       "delivery_at": null,
       "review_at": null,
       "integration_at": null,
-      "disposition": "ALREADY REPAIRED/PASS on retained W2 canonical UUID fixture correction; W3 confirmed existing exact-selector pass evidence read-only and made no edit/rerun.",
+      "disposition": "Already repaired/PASS on prior W2 canonical UUID fixture correction; confirmed by W3 read-only against retained evidence; no new edit/run.",
       "blockers": [],
       "candidate_sha": "160090cec0251fcd49528ba33ee5ffd572093979",
       "evidence_refs": [
@@ -6311,7 +6311,7 @@
       "delivery_at": null,
       "review_at": "2026-12-03T22:36:08+02:00",
       "integration_at": null,
-      "disposition": "DONE; read-only review confirms fail-closed scope and trusted-route assertions preserved in W2 delivery. Raw stdout/times/tool versions remain unavailable; no rerun.",
+      "disposition": "DONE; read-only review confirms W2 fixture fix and trusted-route/scope assertions preserved; no retest.",
       "blockers": [],
       "candidate_sha": "bd0c2aff15f83ae0ba40b44e856d300c0fd1a81e",
       "evidence_refs": [
@@ -9798,12 +9798,12 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T22:36:08+02:00",
+    "as_of": "2026-12-03T22:53:25+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "مسار المدير: IDs356/348 PASS؛ ID189 صُعّد للـ Lead بسبب مسار LocalRecordRepository المشترك. حزمة D-023 ذات ١٨ إخفاقاً منفصلة وحصرية للـ Lead/Owner.",
-      "task_id": "D021-MANAGER-LINUX-REPAIRS",
-      "heartbeat_at": "2026-12-03T22:36:08+02:00",
+      "task_ar": "سُلّمت حزمة D-023 ذات 18 حالة حصرياً للـ Lead/Owner مع الحفاظ على 12 PASS؛ جرى استئناف ثلاثة مسارات Linux مستقلة للحالات 164/349 و628 و552. لا تشغيل واسع أو dispatch.",
+      "task_id": "D021-MANAGER-REVIEWED-REPAIR-CANDIDATE",
+      "heartbeat_at": "2026-12-03T22:53:25+02:00",
       "report_branch": "worker/vads-wave-01-d017-coordinator-report",
       "ready_json": "docs/evidence/mission/2026-12-03/d020-hosted-ready.json",
       "ledger": "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv",
@@ -9834,15 +9834,15 @@
       "windows_update_ledger": "docs/evidence/mission/2026-12-03/d021-case-outcome-updates.csv",
       "group_plan_commit_sha": "323003ec6bcaedc1daf7c701eef01ae77ce42a80",
       "manager_branch": "manager/d018-id348-id356-repair",
-      "manager_candidate_sha": "466918ca6d0590418e8f32b91a732078599a1336",
-      "manager_candidate_tree": "e61ceabd3515936a133f8cc7108c78b7676168f5f",
+      "manager_candidate_sha": "8f6b28bfcb84724c0cab5cb5d594f64610454e14",
+      "manager_candidate_tree": "b327ff82efe87945d0566cebf896b67b3fcb1525",
       "manager_completed_ids": [
         "356",
         "348"
       ],
       "manager_id356_status": "PASS",
       "manager_id348_status": "PASS",
-      "dashboard_sync_run_id": 47191762442,
+      "dashboard_sync_run_id": 47198036653,
       "dashboard_sync_status": "success",
       "d023_handoff_csv": "docs/evidence/mission/2026-12-03/d023-run-47190686827-lead-handoff.csv",
       "d023_failed_case_count": 18,
@@ -9851,55 +9851,111 @@
       "d023_protected_pass_count": 12,
       "manager_completed_branch": "manager/d018-id348-id356-repair",
       "manager_completed_sha": "466918ca6d0590418e8f32b91a732078599a1336",
-      "manager_completed_tree": "e61ceabd3515936a133f8cc7108c78b7676168f5"
+      "manager_completed_tree": "e61ceabd3515936a133f8cc7108c78b7676168f5",
+      "manager_integrated_worker_ids": [
+        "1085",
+        "1038",
+        "1094"
+      ],
+      "manager_integrated_commits": [
+        "6f6c75b",
+        "6f37235",
+        "8f6b28b"
+      ],
+      "manager_candidate_verification": "NOT_RUN_AFTER_INTEGRATION",
+      "worker_repair_delivery": {
+        "base_candidate_sha": "466918ca6d0590418e8f32b91a732078599a1336",
+        "candidate_sha": "8f6b28bfcb84724c0cab5cb5d594f64610454e14",
+        "candidate_tree": "b327ff82efe87945d0566cebf896b67b3fcb1525",
+        "changed_paths": [
+          "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
+          "packages/ventio_native_client/test/application_manager/stage011_child_tables_test.dart",
+          "packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart",
+          "packages/ventio_native_client/test/identity/local_password_protection_test.dart",
+          "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart",
+          "packages/ventio_native_client/test/platform/stage048_navigation_lifecycle_test.dart"
+        ],
+        "integrated_ids": [
+          "356",
+          "348",
+          "1085",
+          "1038",
+          "1094"
+        ],
+        "verification": "Focused PASS outcomes are revision-scoped to Manager/W3/W1 tested trees; integrated candidate 8f6b28b is NOT_RUN"
+      },
+      "d023_lead_checkpoint": "4b97ac2",
+      "d023_lead_local_pass_ids": [
+        "1322",
+        "1118",
+        "1107",
+        "1335",
+        "1367"
+      ],
+      "d023_lead_open_count": 13,
+      "d023_lead_next_open_ids": [
+        "1282",
+        "1284",
+        "1323",
+        "1368",
+        "1100",
+        "1206",
+        "1245",
+        "1267",
+        "1291",
+        "1310",
+        "1341",
+        "1342",
+        "1120"
+      ]
     },
     "developers": [
       {
         "slot": 1,
         "id": "/root/d020_w1_id973",
         "status": "ACTIVE",
-        "stage": "048",
-        "task_id": "D021-REPAIR-ID1094-DIAGNOSTIC",
-        "task_ar": "ID1094: تشخيص محدود مع علامات مراحل؛ تشغيل Linux مركز واحد جارٍ بعد مهلة ٦٠ ثانية السابقة، ولن يُعاد بعد هذه المحاولة",
-        "started_at": null,
-        "heartbeat_at": "2026-12-03T22:36:08+02:00",
+        "stage": "055",
+        "task_id": "D023-REPAIR-ID164-ID349",
+        "task_ar": "إصلاح Linux مركّز للحالتين 164 و349 في ملف builder واحد؛ إيقاف بعد تشغيل selectorين المحددين مرة واحدة",
+        "started_at": "2026-12-03T22:51:49+02:00",
+        "heartbeat_at": "2026-12-03T22:51:49+02:00",
         "files": [
-          "packages/ventio_native_client/test/platform/stage048_navigation_lifecycle_test.dart"
+          "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart"
         ]
       },
       {
         "slot": 2,
         "id": "/root/d020_w2_lead_handoff",
-        "status": "BLOCKED",
-        "stage": null,
-        "task_id": "D021-LEAD-PROPOSAL-ID189",
-        "task_ar": "ID189: اقتراح العقد أُرسل؛ لا تعديل آمن دون قرار Lead بشأن ملكية الملف الإنتاجي المشترك",
-        "started_at": null,
-        "heartbeat_at": "2026-12-03T22:36:08+02:00",
+        "status": "ACTIVE",
+        "stage": "055",
+        "task_id": "D023-REPAIR-ID628",
+        "task_ar": "إصلاح Linux مركّز للحالة 628؛ حفظ WIP 1100 وتسليمه دون لمس مسارات D-023",
+        "started_at": "2026-12-03T22:51:49+02:00",
+        "heartbeat_at": "2026-12-03T22:51:49+02:00",
         "files": [
-          "packages/ventio_native_client/test/application_manager/extension_store_test.dart"
+          "packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart"
         ]
       },
       {
         "slot": 3,
         "id": "/root/d020_w3_id962",
-        "status": "DONE",
-        "stage": "034",
-        "task_id": "D021-REVIEW-ID572",
-        "task_ar": "مراجعة ID572 اكتملت؛ لا إعادة اختبار. لا توجد حالة Linux مؤكدة أخرى غير محجوزة جاهزة للتكليف حالياً.",
-        "started_at": null,
-        "heartbeat_at": "2026-12-03T22:36:08+02:00",
+        "status": "ACTIVE",
+        "stage": "054",
+        "task_id": "D023-REPAIR-ID552",
+        "task_ar": "إصلاح عقد selector الحالة 552 فقط مع حفظ كل assertions؛ لا تعديل لملفات D-023 المحجوزة",
+        "started_at": "2026-12-03T22:51:49+02:00",
+        "heartbeat_at": "2026-12-03T22:51:49+02:00",
         "files": [
-          "packages/ventio_native_client/test/application_manager/stage034_shared_operations_test.dart"
+          "packages/ventio_native_client/test/application_manager/stage054_conditional_visibility_test.dart"
         ]
       }
     ],
     "owner_attention": {
       "status": "REQUIRED",
-      "message_ar": "Lead/Owner يملكان وحدهما حالات D-023 الثماني عشرة؛ الرجاء تحديد مالك/توجيه ID189 منفصلاً لأنه يتطلب تغيير عقد LocalRecordRepository. ID1100 وID1245 وتسليمهما محفوظ."
+      "message_ar": "D-023 handoff منشور؛ أبلغ Lead عن 5/18 PASS محلياً على Windows و13 حالة مفتوحة. يحمي 12 PASS الأصلية. ID189 ينتظر قرار Lead منفصلاً."
     },
-    "current_summary_ar": "D-023 يفصل ١٨ إخفاقاً حصرياً للـ Lead/Owner ويحفظ ١٢ PASS. أصلح المدير 356/348؛ اجتاز W3 الاختبارين 1085/1038 وسُلّما، بينما بقي 1094 غير محلول و189 بانتظار Lead.",
-    "next_step_ar": "يسجل W1 نتيجة محاولة التشخيص الوحيدة لـ1094. لا تكليفات مكررة: كل الحالات المؤكدة الأخرى خارج D-023 إما PASS أو تتطلب قرار Lead للمسار الإنتاجي."
+    "current_summary_ar": "D-023: الحالات الـ18 سُلّمت حصرياً للـ Lead/Owner؛ تقريرهم الأحدث يسجل 5/18 PASS على Windows و13 مفتوحة. ثلاثة مطورين يصلحون بالتوازي حالات Linux 164/349 و628 و552 خارج الملفات المحجوزة.",
+    "next_step_ar": "تتابع مسارات Linux الثلاثة العمل المركّز وتوثق SHA/الأمر/النتيجة. Lead يتابع 13 حالة D-023 المفتوحة؛ ID189 ينتظر توجيهاً منفصلاً. لا تكرار PASS أو full regression أو dispatch أو main merge."
   },
   "stage_times": {
     "037": {
@@ -11230,6 +11286,18 @@
       "disposition": "D-023 boundaries remain enforced. W3 finished read-only reviews of ID552 and ID572; W2 completed ID189 source handoff and is blocked pending Lead ownership decision; W1 is conducting one bounded diagnostic attempt for non-D023 ID1094. ID1085/1038 delivered PASS; ID496 found already repaired; no new duplicate tests.",
       "at": "2026-12-03T22:36:08+02:00",
       "evidence": "D023 handoff CSV and commit 37382c22c4be98c41f6ce918ab37b42fc8665b2; ID1085 commit 88b02be; ID1038 commit e6a68de; ID1094 prior log d9a9a0971112cff0aafacc83ee9a1bcddf271bf468896215ed8afaf9a6ac0381."
+    },
+    {
+      "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
+      "disposition": "Manager reviewed/cherry-picked W3 non-D023 test-only deliveries ID1085 and ID1038 to manager branch; published candidate 6f3723533f2369ee730c08cdbc8f2c053308216b / tree 4789730c0d2cb8de94d9278b6c766f7fe01bdc2c. Original focused PASS results remain tied to W3 branch; no retest on integrated candidate. ID1094 diagnostic run failed before lifecycle assertions because catalog finder remained empty after 100ms; one bounded finder-wait repair/selector attempt is pending. ID189 remains escalated; D023 lane unchanged.",
+      "at": "2026-12-03T22:40:57+02:00",
+      "evidence": "Manager branch push; W3 original commits 88b02be51959f287253085591a631d83e87f3af2 and e6a68deae8ce6754b388b495e7edb725159b5f76; D023 handoff CSV; dashboard sync run 47198036653 success."
+    },
+    {
+      "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
+      "disposition": "W1 ID1094 passed once on worker tree cea84323 after bounded app-group finder wait; log SHA 065307...; worker commit 2378891. Manager reviewed and integrated to branch candidate 8f6b28bfcb84724c0cab5cb5d594f64610454e14 / tree b327ff82efe87945d0566cebf896b67b3fcb1525. ID1085/1038 were also integrated, plus existing Manager IDs356/348. No test rerun on integrated candidate. D023 18-case handoff remains exclusive to Lead/Owner. W2 ID189 blocked pending Lead shared-path disposition; W3 completed and no distinct confirmed failure remains available.",
+      "at": "2026-12-03T22:44:02+02:00",
+      "evidence": "Manager branch commit 8f6b28bfcb84724c0cab5cb5d594f64610454e14; W1 delivery 237889183bcc4d89a0bd0ba01164118b8dd9822a; D023 handoff CSV."
     }
   ]
 }
