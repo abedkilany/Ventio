@@ -2983,6 +2983,7 @@ void main() {
       await tester.tap(addCrossFieldRule);
       await tester.pumpAndSettle();
       var ruleDropdowns = find.byType(DropdownButtonFormField<String>);
+      await tester.ensureVisible(ruleDropdowns.at(0));
       await tester.tap(ruleDropdowns.at(0));
       await tester.pumpAndSettle();
       await tester.tap(find.text('quantity').last);
