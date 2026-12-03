@@ -3605,7 +3605,9 @@ void main() {
   test(
     'Custom fields persist in an owner-bound overlay without rewriting base metadata',
     () async {
-      await createActiveExtension();
+      final baseMetadata = _docType();
+      (baseMetadata['ui'] as Map<String, dynamic>)['detailFields'] = ['name'];
+      await createActiveExtension(docType: baseMetadata);
       await store.createRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',
