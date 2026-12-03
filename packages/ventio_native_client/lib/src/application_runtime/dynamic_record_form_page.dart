@@ -273,6 +273,18 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
       includeHidden: true,
     );
     if (widget.record == null) {
+      // An untouched blank text control represents its initial value, not
+      // an explicitly entered empty string. Preserve missing/null/empty
+      // distinctions in the condition map without changing form submission.
+      for (final field in _formFields) {
+        if (_conditionDependencies.contains(field.name) &&
+            (field.type == 'text' || field.type == 'long_text') &&
+            field.calculation == null &&
+            !_changedConditionInputs.contains(field.name) &&
+            _controllers[field.name]?.text.isEmpty == true) {
+          currentControls.remove(field.name);
+        }
+      }
       values.addAll(currentControls);
     } else {
       for (final field in _changedConditionInputs) {
@@ -294,7 +306,14 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
           !_changedConditionInputs.contains(field.name)) {
         continue;
       }
-      values[field.name] = _controllers[field.name]!.text;
+      final raw = _controllers[field.name]!.text;
+      if (widget.record == null &&
+          field.calculation == null &&
+          !_changedConditionInputs.contains(field.name) &&
+          raw.isEmpty) {
+        continue;
+      }
+      values[field.name] = raw;
     }
     if (_hasLocalFieldConditions) {
       values.removeWhere(
