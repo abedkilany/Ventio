@@ -229,14 +229,17 @@ void main() {
     await tester.pumpWidget(studioApp());
     await tester.pumpAndSettle();
     await exposeCatalogEntry(tester);
-    expect(
-      find.byKey(
-        const ValueKey(
-          'workspace-nav-local-application-page:$_declaredRouteId',
-        ),
-      ),
-      findsOneWidget,
+    final declaredNavigationEntry = find.byKey(
+      const ValueKey('workspace-nav-local-application-page:$_declaredRouteId'),
     );
+    final dashboardTitle = find.text('Dashboard Route Page');
+    final dashboardNavigationLabel = find.descendant(
+      of: declaredNavigationEntry,
+      matching: dashboardTitle,
+    );
+    expect(declaredNavigationEntry, findsOneWidget);
+    expect(dashboardNavigationLabel, findsOneWidget);
+    expect(dashboardTitle, findsOneWidget);
     expect(
       find.byKey(
         const ValueKey(
@@ -253,7 +256,10 @@ void main() {
     expect(find.byType(ExtensionDetailsPage), findsNothing);
     expect(find.byType(DynamicDocTypePage), findsNothing);
     expect(find.text('HiddenPage Route Page'), findsNothing);
-    expect(find.text('Dashboard Route Page'), findsNothing);
+    // The allowed catalog label remains; no fallback Dashboard page may open.
+    expect(declaredNavigationEntry, findsOneWidget);
+    expect(dashboardNavigationLabel, findsOneWidget);
+    expect(dashboardTitle, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
