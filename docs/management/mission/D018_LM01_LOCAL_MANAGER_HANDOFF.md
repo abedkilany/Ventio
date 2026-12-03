@@ -166,3 +166,14 @@ Owner authorizes this bounded follow-up. ACK immediately through WRMP. The exact
 4. If any non-formatting change is needed, stop and request Lead review. Otherwise deliver for Lead review and stop. Lead retains integration and final acceptance. No full regression, new tests, merge, release, main modification, or change to production/security behavior is authorized.
 
 This directive narrows the follow-up under LM01-C02-GH after the two formatter-only failures. All other holds remain in force.
+
+
+## Lead review LM01-C03 — restore stable child-row identity proof
+
+Owner requested delivery acceptance and integration. Lead inspected the seven-file LM01 delta from 9bdcff3 to 67588b5, the original 13/13 local evidence at 33b017b, Windows C02 evidence at 5bc43b0, and the final formatter-only delta at 67588b5. PR #30 targets only the Lead D-018 branch (base 66fee5f); no main merge. Branch changes do not overlap since 9bdcff3. C02 formatter-only closure is accepted; no repetition of its passing tests or analyzer is needed.
+
+One original coverage gap blocks the final delivery merge: in `test/application_runtime/dynamic_record_grid_page_test.dart`, selector `S050 child reorder and edits save once through parent aggregate`, the original assertions checking each stable `childRowIdentityKey` after reorder were replaced by SKU and quantity assertions. The new value and revision assertions are useful but do not prove stable row identity. The projected record intentionally omits internal identifiers; do not expose them through product read APIs.
+
+Restore the before/after row identity proof using the actual persisted child-row data in the disposable test database (use existing internal test fixture access and the established S047 persisted-identity test pattern). Check that the initial two distinct nonempty row IDs survive in reversed order after the successful aggregate save, with no ID substitution; preserve the existing invalid-edit, rollback, revision, SKU and quantity assertions. If supported, also verify row identity/order is unchanged after the failed write. Restrict changes to this one test file; no production or security changes. Run only this single original selector and format/diff checks on the affected file using the pinned SDK. No full suite, no repeat of C02 or the other twelve passing original selectors. Use existing authorized local execution; report any actual executor blocker before requesting a narrowly scoped alternative.
+
+Publish exact candidate SHA and evidence via WRMP. Lead will complete review and merge PR #30 only after this coverage gap is resolved. All original 13 pass records are preserved at their actual SHA; do not claim they prove the removed assertion. No final stage acceptance or new test-file dispatch is authorized.
