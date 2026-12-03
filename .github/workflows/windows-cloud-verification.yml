@@ -1,113 +1,184 @@
-name: Windows Cloud Verification through S036
-
+name: D020 Focused Linux Reconciliation
 on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Select verification scope
+        description: D020 focused batch (unit-widget)
         type: choice
-        options: [preflight, single-test, test-file, test-directory, unit-widget, sqlite-integration, builder-integration, core, core-s034, analyze, format-check, full-regression]
-        default: preflight
+        options: [unit-widget]
+        default: unit-widget
       test_path:
-        description: Relative Native Client test path
+        description: Exact frozen D020 report commit SHA (not a test path)
         type: string
-        required: false
+        required: true
       test_name:
-        description: Plain test name for single-test
+        description: Reserved; leave empty
         type: string
         required: false
-
 permissions:
   contents: read
-
 concurrency:
-  group: windows-cloud-verification-${{ github.ref }}
+  group: d020-reconciliation
   cancel-in-progress: false
-
 jobs:
-  windows:
-    runs-on: windows-latest
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - name: Require a frozen report SHA
+        env:
+          LEDGER_SHA: ${{ inputs.test_path }}
+          OP: ${{ inputs.operation }}
+          RESERVED: ${{ inputs.test_name }}
+        run: |
+          [[ "$LEDGER_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$OP" == unit-widget && -z "$RESERVED" ]]
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.test_path }}
+          path: report
+          persist-credentials: false
+      - id: plan
+        env:
+          LEDGER_SHA: ${{ inputs.test_path }}
+        run: |
+          python - <<'PY'
+          import csv, json, os, re, subprocess
+          from collections import defaultdict
+          from pathlib import Path
+          root = Path("report")
+          assert subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip() == os.environ["LEDGER_SHA"]
+          p = root / "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv"
+          with p.open(newline="", encoding="utf-8-sig") as f:
+              rows = list(csv.DictReader(f))
+          assert len(rows) == 161 and len({r["original_test_id"] for r in rows}) == 161
+          required = {"original_test_id","path","selector","platform_route","reconciliation_status","current_linux_status"}
+          assert required <= rows[0].keys()
+          eligible = defaultdict(list)
+          for r in rows:
+              if r["platform_route"] != "LINUX_PORTABLE" or r["current_linux_status"].strip() or r["reconciliation_status"].startswith("PASS_ID_MAPPED"):
+                  continue
+              assert r["reconciliation_status"] in {"UNMAPPED_AGGREGATE_OR_RESIDUAL","HISTORICAL_OUTCOME_NO_SHA","SUITE_AGGREGATE_PASS_NO_SHA"}, r
+              case = {"id":r["original_test_id"], "path":r["path"], "selector":r.get("approved_current_selector") or r["selector"]}
+              assert case["id"].isdigit() and re.fullmatch(r"test/[A-Za-z0-9_./-]+_test\.dart",case["path"]) and ".." not in case["path"].split("/")
+              assert case["selector"].strip() and "\n" not in case["selector"]
+              eligible[case["path"]].append(case)
+          groups = [{"batch":f"{i+1:02d}","cases":[]} for i in range(6)]
+          for path, cases in sorted(eligible.items(), key=lambda kv: (-len(kv[1]),kv[0])):
+              min(groups,key=lambda g:len(g["cases"]))["cases"].extend(cases)
+          groups = [g for g in groups if g["cases"]]
+          count = sum(len(g["cases"]) for g in groups)
+          ids = [c["id"] for g in groups for c in g["cases"]]
+          assert len(ids) == len(set(ids)) and "1108" not in ids
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              f.write("matrix="+json.dumps(groups,separators=(",",":"))+"\ncount="+str(count)+"\n")
+          Path("plan.json").write_text(json.dumps({"ledger_sha":os.environ["LEDGER_SHA"],"groups":groups},indent=2))
+          print("Eligible cases:",count,"; group sizes:",[len(g["cases"]) for g in groups])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: d020-plan
+          path: plan.json
+          if-no-files-found: error
+  batch:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
     timeout-minutes: 120
-    env:
-      RUN_WINDOWS_ACCEPTANCE: ${{ inputs.operation != 'preflight' }}
-      VENTIO_OPERATION: ${{ inputs.operation }}
-      VENTIO_TEST_PATH: ${{ inputs.test_path }}
-      VENTIO_TEST_NAME: ${{ inputs.test_name }}
-    defaults:
-      run:
-        shell: pwsh
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: Batch ${{ matrix.batch }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: fcb626d186f18ec5980c0a1328f0194b9cbcb31e
+          path: source
           persist-credentials: false
-          ref: ${{ github.sha }}
-      - name: Set up Flutter 3.44.1 and Dart 3.12.1
-        uses: subosito/flutter-action@v2.15.0
+      - uses: subosito/flutter-action@v2.15.0
         with:
           flutter-version: '3.44.1'
           channel: stable
           cache: true
-      - name: Confirm hosted Windows toolchain
+      - name: Confirm pinned toolchain and dependencies
+        working-directory: source/packages/ventio_native_client
         run: |
-          $PSVersionTable.PSVersion.ToString()
-          flutter --version --machine
-          dart --version
-          if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw "Expected Windows x64 runner; got $env:PROCESSOR_ARCHITECTURE" }
-      - name: Prepare Native Client Windows runner
-        if: env.RUN_WINDOWS_ACCEPTANCE == 'true'
-        run: ./scripts/prepare_native_client_platforms.ps1
-      - name: Set isolated evidence directory
-        if: env.RUN_WINDOWS_ACCEPTANCE == 'true'
+          flutter --version --machine > "$RUNNER_TEMP/flutter-version.json"
+          python -c 'import json,os; v=json.load(open(os.environ["RUNNER_TEMP"]+"/flutter-version.json")); assert v["frameworkVersion"]=="3.44.1" and v["dartSdkVersion"].split()[0]=="3.12.1", v'
+          sha256sum pubspec.lock > "$RUNNER_TEMP/lock.sha256"
+          flutter pub get --enforce-lockfile
+          sha256sum -c "$RUNNER_TEMP/lock.sha256"
+      - name: Run only assigned exact selectors; preserve all outcomes
+        working-directory: source/packages/ventio_native_client
+        env:
+          CASES: ${{ toJSON(matrix.cases) }}
+          LEDGER_SHA: ${{ inputs.test_path }}
+          BATCH: ${{ matrix.batch }}
+          CI: 'true'
         run: |
-          $evidence = Join-Path $env:RUNNER_TEMP "ventio-windows-evidence-$env:GITHUB_RUN_ID"
-          "VENTIO_WINDOWS_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          New-Item -ItemType Directory -Path $evidence -Force | Out-Null
-          @(
-            "workflowRun=$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID",
-            "testedCommit=$(git rev-parse HEAD)",
-            "workflowRef=$env:GITHUB_REF",
-            "runnerImage=$env:ImageOS $env:ImageVersion"
-          ) | Set-Content -LiteralPath (Join-Path $evidence 'run-metadata.txt')
-      - name: Resolve pinned Flutter dependencies
-        if: env.RUN_WINDOWS_ACCEPTANCE == 'true'
-        working-directory: packages/ventio_native_client
-        run: flutter pub get --enforce-lockfile
-      - name: Run focused Windows cloud acceptance
-        if: env.RUN_WINDOWS_ACCEPTANCE == 'true'
-        run: |
-          $options = @{
-            Operation = $env:VENTIO_OPERATION
-            EvidenceRoot = $env:VENTIO_WINDOWS_EVIDENCE
-          }
-          if ($env:VENTIO_TEST_PATH) { $options.TestPath = $env:VENTIO_TEST_PATH }
-          if ($env:VENTIO_TEST_NAME) { $options.TestName = $env:VENTIO_TEST_NAME }
-          ./tools/verification/Invoke-LocalWindowsVerification.ps1 @options
-      - name: Scoped format check for S050 preferences
-        if: ${{ always() && inputs.operation == 'test-file' && inputs.test_path == 'test/application_manager/stage050_grid_preferences_test.dart' }}
-        working-directory: packages/ventio_native_client
-        run: |
-          dart format --output=none --set-exit-if-changed lib/src/records/local_grid_preferences_repository.dart test/application_manager/stage050_grid_preferences_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Scoped analyzer for S050 preferences
-        if: ${{ always() && inputs.operation == 'test-file' && inputs.test_path == 'test/application_manager/stage050_grid_preferences_test.dart' }}
-        working-directory: packages/ventio_native_client
-        run: |
-          flutter analyze --no-pub lib/src/records/local_grid_preferences_repository.dart test/application_manager/stage050_grid_preferences_test.dart
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Collect verification evidence
-        if: ${{ always() && env.RUN_WINDOWS_ACCEPTANCE == 'true' }}
-        run: |
-          $bundle = Join-Path $env:RUNNER_TEMP "ventio-windows-artifacts-$env:GITHUB_RUN_ID"
-          New-Item -ItemType Directory -Path $bundle -Force | Out-Null
-          if ($env:VENTIO_WINDOWS_EVIDENCE -and (Test-Path $env:VENTIO_WINDOWS_EVIDENCE)) {
-            Copy-Item $env:VENTIO_WINDOWS_EVIDENCE (Join-Path $bundle 'evidence') -Recurse -Force
-          }
-          "VENTIO_WINDOWS_ARTIFACT_BUNDLE=$bundle" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-      - name: Upload evidence
-        if: ${{ always() && env.RUN_WINDOWS_ACCEPTANCE == 'true' }}
-        uses: actions/upload-artifact@v4
+          python - <<'PY'
+          import hashlib,json,os,subprocess,time
+          from pathlib import Path
+          cases=json.loads(os.environ["CASES"])
+          out=Path(os.environ["RUNNER_TEMP"])/"d020-evidence"
+          out.mkdir()
+          sha=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
+          tree=subprocess.check_output(["git","rev-parse","HEAD^{tree}"],text=True).strip()
+          assert sha=="fcb626d186f18ec5980c0a1328f0194b9cbcb31e"
+          results=[]
+          for case in cases:
+              p=Path(case["path"])
+              log=out/(case["id"]+".jsonl")
+              cmd=["flutter","test","--no-pub","--reporter","json",str(p),"--plain-name",case["selector"],"--timeout","4m"]
+              started=time.time()
+              code=None
+              status="INFRASTRUCTURE_ERROR"
+              reason=""
+              events=[]
+              if not p.is_file():
+                  reason="Test file missing"
+                  log.write_text(reason)
+              else:
+                  try:
+                      with log.open("wb") as f:
+                          code=subprocess.run(cmd,stdout=f,stderr=subprocess.STDOUT,timeout=360).returncode
+                  except subprocess.TimeoutExpired:
+                      reason="Process exceeded six-minute cap"
+                      status="PROCESS_TIMEOUT"
+                  except OSError as e:
+                      reason=str(e)
+                  for line in log.read_text(errors="replace").splitlines():
+                      try:
+                          e=json.loads(line)
+                          if isinstance(e,dict): events.append(e)
+                      except ValueError: pass
+                  starts={e["test"]["id"]:e["test"] for e in events if e.get("type")=="testStart" and isinstance(e.get("test"),dict) and not e["test"].get("name","").startswith("loading ")}
+                  done=[e for e in events if e.get("type")=="testDone" and not e.get("hidden",False) and e.get("testID") in starts]
+                  matching=[e for e in done if starts[e["testID"]]["name"]==case["selector"] or starts[e["testID"]]["name"].endswith(" "+case["selector"])]
+                  if code is not None:
+                      if len(done)==1 and len(matching)==1 and not matching[0].get("skipped",False):
+                          if code==0 and matching[0].get("result")=="success":
+                              status="PASS"
+                          elif matching[0].get("result") in {"error","failure"}:
+                              status="FAIL"
+                          else:
+                              status="INCOMPLETE"
+                      else:
+                          status="SELECTOR_OR_EXECUTION_UNRESOLVED"
+                          reason=f"Completed={len(done)} exact matches={len(matching)}; inspect log"
+              result={**case,"status":status,"reason":reason,"exit":code,"seconds":round(time.time()-started,2),"source_sha":sha,"source_tree":tree,"ledger_sha":os.environ["LEDGER_SHA"],"platform":"Linux","flutter":"3.44.1","dart":"3.12.1","command":cmd,"log_sha256":hashlib.sha256(log.read_bytes()).hexdigest()}
+              results.append(result)
+              (out/"results.json").write_text(json.dumps(results,indent=2))
+              print(case["id"], status, result["seconds"], flush=True)
+          raise SystemExit(0 if all(r["status"]=="PASS" for r in results) else 1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: ventio-windows-verification-${{ github.run_id }}
-          path: ${{ runner.temp }}/ventio-windows-artifacts-${{ github.run_id }}
-          if-no-files-found: error
-          retention-days: 30
+          name: d020-batch-${{ matrix.batch }}
+          path: ${{ runner.temp }}/d020-evidence/
+          if-no-files-found: warn
