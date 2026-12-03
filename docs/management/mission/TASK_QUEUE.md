@@ -2018,3 +2018,13 @@ D-023 is now 11/18 local Windows PASS, 7 open. IDs1323/1368 have a Lead review c
 ### ID349 reopen readiness update; ID214 delivery confirmed — 2026-12-03T23:20:45+02:00
 
 ID349's persisted action assertions now pass, but after reopen the test cannot yet find a Scrollable. W1 is correcting test-only readiness/locator code and will run that selector once. W2 and W3 review the diff read-only. ID214 delivery is verified at commit `5ac7d69`. D-023 remains 11/18 Lead/Owner PASS, 7 open.
+
+
+### D-023 ID1206 PASS; three active parallel lanes — 2026-12-03T23:22:21+02:00
+
+D-023 tally is now 12/18 Lead/Owner local PASS, six open; the review caveat for 1323/1368 remains. W1 repairs ID349, W2 reviews IDs973/975 read-only, W3 reviews the next ID349 diff read-only. Automatic report sync 47205799196 succeeded.
+
+
+### D-023 ID1245 PASS; Linux builder cases delivered — 2026-12-03T23:24:16+02:00
+
+Lead reports 13/18 Windows-local PASS and five open. W1 delivered reviewed focused PASS for IDs164/349 at `feff7f5`; W2 delivered ID214 at `5ac7d69`. W1/W2 continue read-only reviews of each other's and W3's files; no test reruns or integration. Dashboard sync for the previous checkpoint 47205799196 succeeded.

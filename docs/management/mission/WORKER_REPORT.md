@@ -2892,3 +2892,21 @@ The compile-only attempt for ID349 at 23:18:08–23:18:15+02 failed before the s
 W2 delivered ID214 canonically on remote branch `worker/d020-w2-id621-test-repair`: commit `5ac7d69296c0dcece31826611662274827b56c77`, tree `4ddf4c7a96201ea6f42f93c5f6f8ee6488a6b704`, only the assigned extension-store test changed. W3 read-only review found the fixture's `ui.detailFields=['name']` valid for the base `_docType()` and confirmed stored metadata, overlays, record data and export assertions remain. W2 confirmed the alternate hash mentioned in review belonged to an older branch; no integration.
 
 W2 and W3 are now independent read-only reviewers of W1's next ID349 diff (save-persistence wait and reopened scrollable/readiness respectively). Neither may edit/run tests or delay W1. Latest Lead D-023 tally remains 11/18 local PASS, 7 open, with caveat for IDs1323/1368; no worker activity on the reserved queue.
+
+
+### Lead ID1206 PASS and active review lanes — 2026-12-03T23:22:21+02:00
+
+Lead's latest checkpoint (`28ea2b8`) reports Owner-provided targeted Windows-local PASS for ID1206. D-023 is 12/18 local PASS with six open (1245, 1100, 1267, 1341, 1342, 1120); original hosted PASS remain protected. The UI review caveat for 1323/1368 remains before integrated acceptance.
+
+W2's ID214 delivery is verified at remote `worker/d020-w2-id621-test-repair`, commit `5ac7d69296c0dcece31826611662274827b56c77`, tree `4ddf4c7a96201ea6f42f93c5f6f8ee6488a6b704`, one assigned file. W3's read-only review confirms the fixture change is schema-valid and assertions intact; W2's earlier `d4c5826` hash was a different old branch commit.
+
+Current parallel ownership: W1 fixes ID349's reopened builder readiness after the persisted-action assertions passed; W2 reviews W3's ID973/975 backup/recovery assertions read-only; W3 reviews W1's next ID349 diff read-only. Reviews do not edit or run tests. Prior ID164 PASS is not rerun. Automatic dashboard sync run `47205799196` for report commit `7b63fc4431b423c187db194324fc1522cbbd848b` completed successfully; no product verification was dispatched.
+
+
+### D-023 13/18 PASS; ID164/349 Linux delivery reviewed — 2026-12-03T23:24:16+02:00
+
+Lead's latest checkpoint (`031ee09fb9c978fbbe53047960b70131d3b3ac78`) adds Owner-provided ID1245 Windows-local PASS. D-023 tally is 13/18 local PASS, five open (1100, 1267, 1341, 1342, 1120); the UI review caveat for IDs1323/1368 remains. The 12 original hosted PASS stay protected and Lead/Owner retain exclusive ownership of all 18 failures.
+
+W1 delivered only the builder test file as commit `feff7f5ceb716b68b8cf75b32c544a256503db08`, tree `352213252945a0fa5a28689b7720bd5d8dd80cdb`, blob `75b259701b86f4036e9f9f0218a3602bb0a62be6`. Exact focused PASS evidence on Flutter 3.44.1/Dart 3.12.1: ID164 `S055-BUILD01 allowed placement and kind matrix has no executable inputs`, 23:13:51–23:14:02+02, exit 0/1 pass, log SHA `cb2fcd9c07ca7aeeb87cb5eaf830a9fa3a31c6f6cbd10d8872f3a2b2d7f30ef7`; ID349 `S055-BUILD02 saves, reopens, exports and installs one same-app action`, 23:22:31–23:22:44+02, exit 0/1 pass, log SHA `1fb69129af31568e504e9f8fa638d99abb7636a02ff977bd2e6280922eae4475`. ID349's persistence poll and all exact saved metadata/export/install/reopen assertions pass. The test uses a keyed outer ListView, bounded target/persisted-action waits, test-async DB fixture setup, and a fresh keyed MaterialApp after reopen. W3 reviewed this final commit read-only and found no assertion weakening.
+
+W2 delivered ID214 at `5ac7d69296c0dcece31826611662274827b56c77` / tree `4ddf4c7a96201ea6f42f93c5f6f8ee6488a6b704`; W3's review confirms the fixture `ui.detailFields=['name']` is contract-valid and stored metadata/overlay/data/export assertions remain. W1 is now reviewing ID214; W2 is reviewing W3's test-only IDs552/621/519/973/975. These are read-only, with no reruns. W3 completed the ID349 review. No source integration was done; Lead owns integration.
