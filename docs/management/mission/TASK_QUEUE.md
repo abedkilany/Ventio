@@ -1860,3 +1860,7 @@ W1 IDs 312/333/339/354 focused PASS after test-only changes, awaiting candidate 
 Exact D020_READY report commit: `fd6e7696d4017b135a4c7de1fa4bca31dbbdb730` (tree `750cb228e0dd4dbd322bab1449ac3fc7b1c2cbcc`), CSV digest `c3aea12feef75a82dd6c3df01ca01381311f7729f86f5d18c6cb8bee781a9ea0`. Automatic report dashboard sync run `47187391206` completed successfully.
 
 W1 delivered test-only child identity fixes at `c67c3a4d83e892229e48b1393d59227769e6ae5f`: IDs312/333/339/354 PASS; ID356 remains a production error-normalization failure and was not weakened or rerun. W2 delivered ID552 test-only PASS at `85982588a81faeddf44a9d5fc59c9bdd9752419e`. W3 delivered IDs1030/1037/993 test-only PASS at `3ca07ca1cc53502b82574dd7daa268b2c803a6b2`, and now owns confirmed ID962 only. W1/W2 read-only Lead handoffs cover production-owned ID348/ID356/ID189. Hosted queue remains frozen; Owner dispatch only.
+
+### Worker recovery heartbeat — 2026-12-03T21:44:21+02:00
+
+After the workspace restart, three fresh worker sessions are active on disjoint assignments: W1 `/root/d020_w1_id973` (ID973 test-only fixture), W2 `/root/d020_w2_lead_handoff` (read-only Lead handoff for IDs189/348), W3 `/root/d020_w3_id962` (ID962 test-only fixture). D020_READY commit `fd6e7696d4017b135a4c7de1fa4bca31dbbdb730` and CSV SHA-256 `c3aea12feef75a82dd6c3df01ca01381311f7729f86f5d18c6cb8bee781a9ea0` are unchanged.

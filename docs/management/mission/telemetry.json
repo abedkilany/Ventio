@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T21:40:18+02:00",
+  "updated_at": "2026-12-03T21:44:21+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9670,12 +9670,12 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T21:40:18+02:00",
+    "as_of": "2026-12-03T21:44:21+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "D-020 exact READY report commit published; dashboard sync run 47187391206 succeeded. Discovery remains frozen; Owner-only hosted dispatch; three workers on repair or Lead handoff.",
+      "task_ar": "D-020 READY snapshot remains frozen; after workspace restart, three workers were relaunched with disjoint tasks. Owner-only dispatch; automatic dashboard sync was successful.",
       "task_id": "D018-LM02-D020-READY-REPAIR",
-      "heartbeat_at": "2026-12-03T21:40:18+02:00",
+      "heartbeat_at": "2026-12-03T21:44:21+02:00",
       "report_branch": "worker/vads-wave-01-d017-coordinator-report",
       "ready_json": "docs/evidence/mission/2026-12-03/d020-hosted-ready.json",
       "ledger": "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv",
@@ -9697,54 +9697,47 @@
     "developers": [
       {
         "slot": 1,
-        "id": "/root/d018_lm02_metadata_v2",
+        "id": "/root/d020_w1_id973",
         "status": "ACTIVE",
-        "task_id": "D018-LM02-D020-LEAD-HANDOFF-W1",
+        "task_id": "D018-LM02-D020-REPAIR-ID973",
         "files": [
-          "test/application_manager/stage011_child_tables_test.dart",
-          "test/application_manager/stage013_calculations_test.dart"
+          "packages/ventio_native_client/test/identity/local_password_protection_test.dart"
         ],
         "original_ids": [
-          "348",
-          "356"
+          "973"
         ],
-        "started_at": "2026-12-03T21:35:27+02:00",
-        "heartbeat_at": "2026-12-03T21:40:18+02:00",
-        "platform": "Linux Flutter 3.44.1 / Dart 3.12.1",
-        "scope": "IDs312/333/339/354 delivered PASS on branch c67c3a4; read-only Lead handoff for production-owned migration/error normalization IDs348/356"
+        "started_at": "2026-12-03T21:44:21+02:00",
+        "heartbeat_at": "2026-12-03T21:44:21+02:00",
+        "scope": "test-only isolated backup destination fixture; preserve owner/recovery verifier exclusion assertions"
       },
       {
         "slot": 2,
-        "id": "/root/d018_lm02_runtime_v2",
+        "id": "/root/d020_w2_lead_handoff",
         "status": "ACTIVE",
-        "task_id": "D018-LM02-D020-LEAD-HANDOFF-W2",
-        "files": [
-          "test/application_manager/stage054_conditional_visibility_test.dart"
-        ],
+        "task_id": "D018-LM02-D020-LEAD-HANDOFF-ID189-ID348",
+        "files": [],
         "original_ids": [
           "189",
           "348"
         ],
-        "started_at": "2026-12-03T21:35:27+02:00",
-        "heartbeat_at": "2026-12-03T21:40:18+02:00",
-        "platform": "Linux Flutter 3.44.1 / Dart 3.12.1",
-        "scope": "ID552 delivered PASS on branch 8598258; read-only source/contract handoff to Lead on production-owned IDs189/348"
+        "started_at": "2026-12-03T21:44:21+02:00",
+        "heartbeat_at": "2026-12-03T21:44:21+02:00",
+        "scope": "read-only source and contract findings for Lead; no edits or checks"
       },
       {
         "slot": 3,
-        "id": "/root/d018_lm02_security_v2",
+        "id": "/root/d020_w3_id962",
         "status": "ACTIVE",
-        "task_id": "D018-LM02-D020-REPAIR-W3",
+        "task_id": "D018-LM02-D020-REPAIR-ID962",
         "files": [
-          "test/identity/local_authentication_session_test.dart"
+          "packages/ventio_native_client/test/identity/local_authentication_session_test.dart"
         ],
         "original_ids": [
           "962"
         ],
-        "started_at": "2026-12-03T21:39:00+02:00",
-        "heartbeat_at": "2026-12-03T21:40:18+02:00",
-        "platform": "Linux Flutter 3.44.1 / Dart 3.12.1",
-        "scope": "confirmed ID962 test-fixture repair only; preserve live grant, deny-wins and unknown-key assertions"
+        "started_at": "2026-12-03T21:44:21+02:00",
+        "heartbeat_at": "2026-12-03T21:44:21+02:00",
+        "scope": "test-only local role fixture correction; retain live grants, deny wins, and unknown-key assertions"
       }
     ],
     "owner_attention": {
@@ -10153,7 +10146,7 @@
   ],
   "mission_activity": {
     "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
-    "disposition": "D-020 READY; discovery frozen at 104 completed/0 in-flight, 30 owner-hosted Linux candidates and Windows ID1108 reserved; three repair lanes active; no Manager Actions dispatch.",
+    "disposition": "D020_READY snapshot published and digest verified; zero discovery in flight; Owner dispatch only; three fresh worker sessions active on disjoint repair/handoff tasks.",
     "roadmap_stage_id": null,
     "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
     "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
@@ -10767,7 +10760,7 @@
       "prior_focused_evidence": "13 PASS / 0 FAIL / 0 skipped on recorded candidate; preserved; no C02 result yet",
       "central_acceptance": "NOT_CLAIMED"
     },
-    "updated_at": "2026-12-03T21:40:18+02:00",
+    "updated_at": "2026-12-03T21:44:21+02:00",
     "d020_ready": {
       "status": "D020_READY",
       "source_sha": "fcb626d186f18ec5980c0a1328f0194b9cbcb31e",
@@ -10779,7 +10772,7 @@
       "windows_reserved_cases": 1,
       "exact_prior_passes": 26,
       "report_commit_sha": "fd6e7696d4017b135a4c7de1fa4bca31dbbdb730",
-      "dashboard_sync_run_id": 47187391206,
+      "dashboard_sync_run_id": 47187714566,
       "dashboard_sync_status": "success"
     }
   },
@@ -10984,6 +10977,12 @@
       "disposition": "D020_READY frozen snapshot is commit fd6e7696d4017b135a4c7de1fa4bca31dbbdb730; automatic dashboard data sync succeeded (run 47187391206).",
       "at": "2026-12-03T21:40:18+02:00",
       "evidence": "CSV SHA-256 c3aea12feef75a82dd6c3df01ca01381311f7729f86f5d18c6cb8bee781a9ea0; D020 JSON digest matches."
+    },
+    {
+      "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
+      "disposition": "After workspace restart, all three D-020 workers relaunched on explicit disjoint tasks; frozen readiness snapshot unchanged.",
+      "at": "2026-12-03T21:44:21+02:00",
+      "evidence": "Ready commit fd6e7696d4017b135a4c7de1fa4bca31dbbdb730; report sync run 47187714566 succeeded; source fcb626d186f18ec5980c0a1328f0194b9cbcb31e; CSV digest c3aea12feef75a82dd6c3df01ca01381311f7729f86f5d18c6cb8bee781a9ea0."
     }
   ]
 }
