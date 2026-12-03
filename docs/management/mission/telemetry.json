@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T12:00:30+02:00",
+  "updated_at": "2026-12-03T17:52:05+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9670,10 +9670,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T14:32:23+02:00",
+    "as_of": "2026-12-03T17:52:05+02:00",
     "manager": {
-      "status": "DELIVERED_AWAITING_LEAD_REVIEW",
-      "task_ar": "LM01 سلّم المرشح 33b017b؛ اجتازت الحالات المركزة الثلاث عشرة من 13 على SHA نفسه، والمراجعة المركزية لدى Lead."
+      "status": "ACTIVE",
+      "task_ar": "ACKNOWLEDGED LM01-C02; inspecting S050 preference projection and preparing focused child/parent reproduction."
     },
     "developers": [
       {
@@ -9708,8 +9708,8 @@
       "status": "NO_ACTION_REQUIRED",
       "message_ar": "اكتملت اختبارات LM01 محلياً وأُرسلت الأدلة إلى Lead؛ لا يلزم تشغيل المالك أو تكامل."
     },
-    "current_summary_ar": "88 إصلاحاً أولياً بأدلة Lead؛ سلّم LM01 المرشح 33b017b مع 13/13 نجاحاً محلياً مركزاً غير مراجَع مركزياً. لا تغيير في قبول الموجة.",
-    "next_step_ar": "يراجع Lead المرشح المعزول ويقرر التكامل؛ لا تُشغّل بوابة الانحدار الكامل أو التكامل ضمن تسليم LM01."
+    "current_summary_ar": "بدأت مراجعة LM01-C02 على مرشح LM01 المسلّم؛ لا توجد تغييرات تنفيذية أو نتائج تحقق جديدة بعد.",
+    "next_step_ar": "إعادة إنتاج إسقاط تفضيلات الشبكة للجدول الفرعي وأسماء الحقول المتداخلة، مع الحفاظ على اختبار التفويض الحي."
   },
   "stage_times": {
     "037": {
@@ -10110,7 +10110,7 @@
   ],
   "mission_activity": {
     "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
-    "disposition": "Lead resumes own 60-case scope per Owner; 7 targeted repairs NOT_RUN; LM01 independent; full gate HOLD",
+    "disposition": "Lead D018 repairs and LM01 work continue independently; LM01-C02 ACKNOWLEDGED/APPLIED; focused investigation active; full gate HOLD",
     "roadmap_stage_id": null,
     "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
     "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
@@ -10118,7 +10118,20 @@
     "report_branch": "reports/vads-wave-01",
     "candidate_sha": "987bdbce1be41403418f353025a1219e4da8682c",
     "candidate_tree": "4a733295508299dda4860dc1220c811641602d3a",
-    "assignments": [],
+    "assignments": [
+      {
+        "task_id": "LM01-C02",
+        "agent_id": "/root",
+        "status": "ACKNOWLEDGED; SOURCE_INSPECTION_AND_REPRO_PENDING",
+        "branch": "local-manager/d018-s049-s050-grid-repair",
+        "base_sha": "9bdcff335f6c4213ce3f638dc66dd38dea2604e1",
+        "candidate_sha": "33b017b00303e91be2ebcb3626bcaea838dc8f5f",
+        "candidate_tree": "7fb96f72c856d90e87092821bf6d6aeae95a6821",
+        "acknowledged_at": "2026-12-03T17:52:05+02:00",
+        "scope": "S050 child-grid preference projection; inspect contract/tests, reproduce distinct and overlapping parent/child names, verify saved and live revoke/regrant projection",
+        "authorization": "Do not edit reserved paths; no Actions, full regression, merge, integration, release or semantics change without evidence"
+      }
+    ],
     "verification": "6/6 previously unresolved named selectors passed locally on recorded revisions; no final unified full gate or acceptance",
     "focused_run_ids": [
       47011830167,
@@ -10517,6 +10530,13 @@
           "S046 writer contention"
         ]
       }
+    },
+    "lm01_c02": {
+      "status": "ACKNOWLEDGED/APPLIED",
+      "lead_review_commit": "59307f7d962f8f11d1c5262fca0dc79e6bce4a36",
+      "candidate_sha": "33b017b00303e91be2ebcb3626bcaea838dc8f5f",
+      "prior_focused_evidence": "13 PASS / 0 FAIL / 0 skipped on recorded candidate; preserved; no C02 result yet",
+      "central_acceptance": "NOT_CLAIMED"
     }
   },
   "mission_activity_history": [
