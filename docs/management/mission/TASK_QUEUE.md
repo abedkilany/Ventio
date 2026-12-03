@@ -1886,3 +1886,18 @@ Three developer lanes continue independently: W1 ID1094; W2 ID572; W3 ID1184. No
 ### D-021 repair heartbeat — 2026-12-03T22:05:22+02:00
 
 Manager IDs356/348 remain PASS on branch `manager/d018-id348-id356-repair` at `466918ca6d0590418e8f32b91a732078599a1336`. W2 ID572 passed at `bd0c2aff15f83ae0ba40b44e856d300c0fd1a81e`; W3 ID1184 passed at `488b992cfa8923dba7f2846cf60b4551b733e01c`; W1 ID1094 had a follow-up failure at an unawaited details-page transition and is applying one bounded test wait before a relevant retest. Active independent tasks: W1 ID1094, W2 ID1100, W3 ID1190. Group plan remains exact commit `323003ec6bcaedc1daf7c701eef01ae77ce42a80`; Owner-only dispatch.
+
+
+### D-023 ownership transfer and independent Linux repair lanes — 2026-12-03T22:20:03+02:00
+
+D-023 ACKNOWLEDGED/APPLIED. Lead/Owner own the 18 failures from run 47190686827 exclusively; per-case handoff is `docs/evidence/mission/2026-12-03/d023-run-47190686827-lead-handoff.csv` (tested source `fcb626d186f18ec5980c0a1328f0194b9cbcb31e` / `a45cac4a3798a33234be9a034d7e9d01d73ec731`). W2 ID1100 and W3 ID1245 overlapping assignments stopped; uncommitted changes are preserved exactly and described in the WRMP checkpoint. No worker will edit or execute any transferred case. Three disjoint Linux assignments outside that set are active: W1 ID1094 (`stage048_navigation_lifecycle_test.dart`), W2 ID1038 (`local_password_protection_test.dart`), W3 ID1085 (`stage048_navigation_customization_test.dart`). No GitHub Actions dispatch, full regression, or merge by Manager.
+
+
+### D-023 repair continuation checkpoint — 2026-12-03T22:22:43+02:00
+
+Lead/Owner-only transfer of the 18 failures remains in effect. W3 ID1085 has a focused Linux PASS after a test-harness-only `tester.runAsync` correction (exact evidence in WORKER_REPORT.md); ID1245 remains stopped/preserved. W1 ID1094's single relevant post-fix run timed out at 60 seconds and is still exiting teardown; no rerun. W2 ID1038 source review found no test-only correction and no run; W2 is now read-only on the separate ID189 contract. Current independent lanes are W1 ID1094, W2 ID189, W3 ID1038; none overlap the 18 transferred cases.
+
+
+### D-023 status correction and focused repair evidence — 2026-12-03T22:24:22+02:00
+
+ID1094's only post-fix Linux run timed out at 60 seconds (0 passed/1 failed; shell exit 255 after teardown interruption); no rerun. W1 now diagnoses from source only. ID189 remains a non-D023 candidate: W2 delivered a source-grounded contract proposal without edits or rerun; Manager owns implementation on isolated branch. W3's ID1085 passed its one focused Linux selector on the uncommitted test-only correction, and W3 now owns ID1038 source review. The 18 transferred failures remain Lead/Owner exclusive.
