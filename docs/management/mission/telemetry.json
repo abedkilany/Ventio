@@ -10275,11 +10275,11 @@
     "post_gate_repair": {
       "candidate": {
         "branch": "lead/d018-focused-root-cause-repair",
-        "sha": "0a7f92dfbdb94763badc4ea4818578faadc78762"
+        "sha": "413f79e67893431377f58f17c42f35e0b573a592"
       },
       "original_failure_count": 161,
-      "original_failures_repaired_provisional": 88,
-      "remaining_original_failures": 73,
+      "original_failures_repaired_provisional": 94,
+      "remaining_original_failures": 67,
       "focused_results": [
         {
           "sha": "9c50a53617213a8a5f988cafc62df29bc7d32dfa",
@@ -10393,10 +10393,82 @@
           "pass": 1,
           "fail": 0,
           "seconds": 23
+        },
+        {
+          "sha": "0a7f92dfbdb94763badc4ea4818578faadc78762",
+          "selector": "S054-DECL-03",
+          "pass": 0,
+          "fail": 1,
+          "seconds": 0,
+          "scope": "Owner-reported local Windows focused verification; revision-scoped"
+        },
+        {
+          "sha": "0a7f92dfbdb94763badc4ea4818578faadc78762",
+          "selector": "S054-VALID-01",
+          "pass": 1,
+          "fail": 0,
+          "seconds": 11,
+          "scope": "Owner-reported local Windows focused verification; revision-scoped"
+        },
+        {
+          "sha": "0a7f92dfbdb94763badc4ea4818578faadc78762",
+          "selector": "S014-AC06",
+          "pass": 1,
+          "fail": 0,
+          "seconds": 11,
+          "scope": "Owner-reported local Windows focused verification; revision-scoped"
+        },
+        {
+          "sha": "0a7f92dfbdb94763badc4ea4818578faadc78762",
+          "selector": "S014-AC07",
+          "pass": 1,
+          "fail": 0,
+          "seconds": 8,
+          "scope": "Owner-reported local Windows focused verification; revision-scoped"
+        },
+        {
+          "sha": "0a7f92dfbdb94763badc4ea4818578faadc78762",
+          "selector": "S046 lifecycle audit",
+          "pass": 0,
+          "fail": 1,
+          "seconds": 14,
+          "scope": "Owner-reported local Windows focused verification; revision-scoped"
+        },
+        {
+          "sha": "0a7f92dfbdb94763badc4ea4818578faadc78762",
+          "selector": "S046 package audit",
+          "pass": 1,
+          "fail": 0,
+          "seconds": 6,
+          "scope": "Owner-reported local Windows focused verification; revision-scoped"
+        },
+        {
+          "sha": "0a7f92dfbdb94763badc4ea4818578faadc78762",
+          "selector": "S046 writer contention",
+          "pass": 1,
+          "fail": 0,
+          "seconds": 10,
+          "scope": "Owner-reported local Windows focused verification; revision-scoped"
+        },
+        {
+          "sha": "38a3d44467f720059c7d21b38685c3acc9faae29",
+          "selector": "S054-DECL-03",
+          "pass": 0,
+          "fail": 1,
+          "seconds": 0,
+          "scope": "Owner-reported local Windows focused verification; revision-scoped"
+        },
+        {
+          "sha": "413f79e67893431377f58f17c42f35e0b573a592",
+          "selector": "S054-DECL-03",
+          "pass": 1,
+          "fail": 0,
+          "seconds": 0,
+          "scope": "Owner-reported local Windows focused verification; revision-scoped"
         }
       ],
-      "next": "Lead verifies seven targeted S054 metadata, S014 numbering and S046 audit cases; LM01 independently investigates C01 and remaining cases.",
-      "new_candidate_verification": "NOT_RUN",
+      "next": "Lead: S046 lifecycle audit remains unresolved; six original cases have revision-scoped passing evidence. LM01 review remains separate. Full gate HOLD.",
+      "new_candidate_verification": "FOCUSED_PARTIAL_NOT_FULL_GATE",
       "full_gate": "HOLD",
       "delegation": {
         "id": "D018-LM01",
@@ -10405,7 +10477,7 @@
         "branch": "local-manager/d018-s049-s050-grid-repair",
         "base_sha": "9bdcff335f6c4213ce3f638dc66dd38dea2604e1",
         "original_failure_count": 13,
-        "lead_remaining": 60,
+        "lead_remaining": 54,
         "handoff": "docs/management/mission/D018_LM01_LOCAL_MANAGER_HANDOFF.md",
         "ack_at": "2026-12-03T10:59:02+02:00",
         "last_report_at": "2026-12-03T14:32:23+02:00",
@@ -10474,7 +10546,7 @@
           {
             "selector": "S049 persisted rows reload into the reopened local list",
             "status": "PASS",
-            "seconds": 22.0,
+            "seconds": 22,
             "tested_sha": "33b017b00303e91be2ebcb3626bcaea838dc8f5f"
           },
           {
@@ -10528,8 +10600,8 @@
       },
       "lead_batch": {
         "original_failure_count": 7,
-        "verification": "NOT_RUN",
-        "candidate_sha": "0a7f92dfbdb94763badc4ea4818578faadc78762",
+        "verification": "PARTIAL_FOCUSED_PASS",
+        "candidate_sha": "413f79e67893431377f58f17c42f35e0b573a592",
         "scope": [
           "S054-DECL-03",
           "S054-VALID-01",
@@ -10538,7 +10610,11 @@
           "S046 lifecycle audit",
           "S046 package audit",
           "S046 writer contention"
-        ]
+        ],
+        "provisional_pass_count": 6,
+        "remaining_case_count": 1,
+        "remaining_case": "S046 lifecycle audit",
+        "evidence_location": "docs/evidence/mission/2026-12-03/d018-lead-office-focused-tests.md"
       }
     },
     "lm01_c02": {
