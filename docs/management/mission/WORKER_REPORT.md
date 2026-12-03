@@ -2951,3 +2951,8 @@ All three worker delivery groups have now received peer source review. W1 `feff7
 Lead's latest checkpoint (`584965b1527f80a2bc3de995e5d43877dc74ec67`) records Owner-provided Windows-local PASS for ID1267 under L-016: free-text search returns readable-field matches only, explicit inaccessible filter/sort remains generically denied, and hidden sentinel values/count assertions remain. ID189's separate legacy Host-mask contract was untouched. D-023 is now 15/18 local PASS, three open (1341, 1342, 1120); IDs1323/1368 review caveat remains. This is revision-scoped local evidence, not integrated acceptance. No worker accessed or changed the D-023 test.
 
 The three portable Linux repair groups remain delivered, peer-reviewed and unintegrated: W1 `feff7f5`/`3522132`, W2 `24fbf2f`/`1ba35a1` plus `d6bffc6`/`ee220c1` and `5ac7d69`/`4ddf4c7`, W3 `c819c38`/`8f67d6d`. Lead owns integration and central acceptance. Latest confirmed automatic dashboard sync remains run `47206906544` for prior report commit `cfe25bb`; this update will invoke the next automatic sync, with no manual dispatch.
+
+
+### Latest automatic dashboard sync completed — 2026-12-03T23:37:29+02:00
+
+The report commit `8df94b60a33c229da4dbb6c9eb29d3acc5eca167` triggered automatic Dashboard data sync run `47208448321`, which completed successfully. This is reporting-only; no product verification was dispatched.

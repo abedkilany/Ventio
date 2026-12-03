@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T23:36:08+02:00",
+  "updated_at": "2026-12-03T23:37:29+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9798,12 +9798,12 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T23:36:08+02:00",
+    "as_of": "2026-12-03T23:37:29+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "سُلّمت حزمة D-023 ذات 18 حالة حصرياً للـ Lead/Owner مع الحفاظ على 12 PASS؛ جرى استئناف ثلاثة مسارات Linux مستقلة للحالات 164/349 و628 و552. لا تشغيل واسع أو dispatch.",
       "task_id": "D021-MANAGER-REVIEWED-REPAIR-CANDIDATE",
-      "heartbeat_at": "2026-12-03T23:36:08+02:00",
+      "heartbeat_at": "2026-12-03T23:37:29+02:00",
       "report_branch": "worker/vads-wave-01-d017-coordinator-report",
       "ready_json": "docs/evidence/mission/2026-12-03/d020-hosted-ready.json",
       "ledger": "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv",
@@ -9842,7 +9842,7 @@
       ],
       "manager_id356_status": "PASS",
       "manager_id348_status": "PASS",
-      "dashboard_sync_run_id": 47206906544,
+      "dashboard_sync_run_id": 47208448321,
       "dashboard_sync_status": "success",
       "d023_handoff_csv": "docs/evidence/mission/2026-12-03/d023-run-47190686827-lead-handoff.csv",
       "d023_failed_case_count": 18,
@@ -9908,8 +9908,8 @@
         "1342",
         "1120"
       ],
-      "dashboard_sync_report_commit": "cfe25bbb590011c64b72ad6534bd752dcd30e3cc",
-      "latest_report_commit": "cfe25bbb590011c64b72ad6534bd752dcd30e3cc",
+      "dashboard_sync_report_commit": "8df94b60a33c229da4dbb6c9eb29d3acc5eca167",
+      "latest_report_commit": "8df94b60a33c229da4dbb6c9eb29d3acc5eca167",
       "latest_report_dashboard_sync_status": "success",
       "d023_review_caveat": "Owner-provided IDs1323/1368 UI denial evidence includes a Home-tap progress probe rather than direct observation of original navigation authorization completion; report API denial is independent. Lead review required before integration.",
       "worker_delivery_heads": [
