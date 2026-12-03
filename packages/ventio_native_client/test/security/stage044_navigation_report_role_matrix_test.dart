@@ -155,6 +155,54 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> openMatrixStudio(
+    WidgetTester tester, {
+    required bool allowed,
+  }) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+
+    await _openStudio(tester);
+
+    final studioSection = find.byKey(
+      const PageStorageKey('workspace-section-studio'),
+    );
+    final fixture = find.text('Matrix Report Fixture');
+
+    if (allowed) {
+      await _waitFor(tester, studioSection);
+      await _waitFor(tester, fixture);
+      return;
+    }
+
+    final home = find.byKey(const ValueKey('workspace-nav-home')).hitTestable();
+
+    final homeSection = find.byKey(
+      const PageStorageKey('workspace-section-home'),
+    );
+
+    for (var attempt = 0; attempt < 300; attempt++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(studioSection, findsNothing);
+      expect(fixture, findsNothing);
+
+      if (home.evaluate().isEmpty) {
+        expect(homeSection, findsOneWidget);
+        return;
+      }
+
+      await tester.tap(home);
+      await tester.pump();
+    }
+
+    fail('Denied navigation did not complete.');
+  }
+
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s044_matrix_');
     store = await LocalExtensionStore.open(
@@ -311,44 +359,44 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       store.signOutLocalOwner();
-      await tester.pumpWidget(app());
-      await tester.pumpAndSettle();
-      await _openStudio(tester);
+      await openMatrixStudio(tester, allowed: false);
       expect(find.text('Matrix Report Fixture'), findsNothing);
-      await expectLater(
-        service.runLocalReport(
-          moduleId: _moduleId,
-          reportId: 'asset_count',
-          scope: _scope,
-        ),
-        throwsA(
-          isA<ExtensionStoreException>().having(
-            (failure) => failure.code,
-            'code',
-            'LOCAL_AUTH_REQUIRED',
+      await tester.runAsync(() async {
+        await expectLater(
+          service.runLocalReport(
+            moduleId: _moduleId,
+            reportId: 'asset_count',
+            scope: _scope,
           ),
-        ),
-      );
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (failure) => failure.code,
+              'code',
+              'LOCAL_AUTH_REQUIRED',
+            ),
+          ),
+        );
+      });
 
-      await authenticateDeniedMember();
-      await tester.pumpWidget(app());
-      await tester.pumpAndSettle();
-      await _openStudio(tester);
+      await tester.runAsync(authenticateDeniedMember);
+      await openMatrixStudio(tester, allowed: false);
       expect(find.text('Matrix Report Fixture'), findsNothing);
-      await expectLater(
-        service.runLocalReport(
-          moduleId: _moduleId,
-          reportId: 'asset_count',
-          scope: _scope,
-        ),
-        throwsA(
-          isA<ExtensionStoreException>().having(
-            (failure) => failure.code,
-            'code',
-            'LOCAL_PERMISSION_DENIED',
+      await tester.runAsync(() async {
+        await expectLater(
+          service.runLocalReport(
+            moduleId: _moduleId,
+            reportId: 'asset_count',
+            scope: _scope,
           ),
-        ),
-      );
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (failure) => failure.code,
+              'code',
+              'LOCAL_PERMISSION_DENIED',
+            ),
+          ),
+        );
+      });
       expect(tester.takeException(), isNull);
     },
   );
@@ -362,181 +410,197 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final extensionOnly = await store.createLocalUser(
-        username: 'Local.Matrix.ExtensionOnly',
-        displayName: 'Extension Read Only',
-        password: _extensionOnlyPassword,
-      );
-      final extensionOnlyRole = await store.createLocalRole(
-        name: 'S044 Extension Read Only',
-      );
-      await store.assignLocalRole(
-        userId: extensionOnly.userId,
-        roleId: extensionOnlyRole.roleId,
-      );
-      await store.setLocalRolePermission(
-        roleId: extensionOnlyRole.roleId,
-        permission: 'platform.extensions.read',
-        effect: LocalPermissionEffect.allow,
-      );
+      final (
+        extensionOnly,
+        recordsOnly,
+        noGrants,
+        recordsDenied,
+      ) = (await tester.runAsync(() async {
+        final extensionOnly = await store.createLocalUser(
+          username: 'Local.Matrix.ExtensionOnly',
+          displayName: 'Extension Read Only',
+          password: _extensionOnlyPassword,
+        );
+        final extensionOnlyRole = await store.createLocalRole(
+          name: 'S044 Extension Read Only',
+        );
+        await store.assignLocalRole(
+          userId: extensionOnly.userId,
+          roleId: extensionOnlyRole.roleId,
+        );
+        await store.setLocalRolePermission(
+          roleId: extensionOnlyRole.roleId,
+          permission: 'platform.extensions.read',
+          effect: LocalPermissionEffect.allow,
+        );
 
-      final recordsOnly = await store.createLocalUser(
-        username: 'Local.Matrix.RecordsOnly',
-        displayName: 'Records Read Only',
-        password: _recordsOnlyPassword,
-      );
-      final recordsOnlyRole = await store.createLocalRole(
-        name: 'S044 Records Read Only',
-      );
-      await store.assignLocalRole(
-        userId: recordsOnly.userId,
-        roleId: recordsOnlyRole.roleId,
-      );
-      await store.setLocalRolePermission(
-        roleId: recordsOnlyRole.roleId,
-        permission: 'platform.records.read',
-        effect: LocalPermissionEffect.allow,
-      );
+        final recordsOnly = await store.createLocalUser(
+          username: 'Local.Matrix.RecordsOnly',
+          displayName: 'Records Read Only',
+          password: _recordsOnlyPassword,
+        );
+        final recordsOnlyRole = await store.createLocalRole(
+          name: 'S044 Records Read Only',
+        );
+        await store.assignLocalRole(
+          userId: recordsOnly.userId,
+          roleId: recordsOnlyRole.roleId,
+        );
+        await store.setLocalRolePermission(
+          roleId: recordsOnlyRole.roleId,
+          permission: 'platform.records.read',
+          effect: LocalPermissionEffect.allow,
+        );
 
-      final noGrants = await store.createLocalUser(
-        username: 'Local.Matrix.NoGrants',
-        displayName: 'No Operation Grants',
-        password: _noGrantsPassword,
-      );
+        final noGrants = await store.createLocalUser(
+          username: 'Local.Matrix.NoGrants',
+          displayName: 'No Operation Grants',
+          password: _noGrantsPassword,
+        );
 
-      final recordsDenied = await store.createLocalUser(
-        username: 'Local.Matrix.RecordsDenied',
-        displayName: 'Records Read Explicitly Denied',
-        password: _recordsDeniedPassword,
-      );
-      final recordsDenyRole = await store.createLocalRole(
-        name: 'S044 Records Read Denial',
-      );
-      await store.assignLocalRole(
-        userId: recordsDenied.userId,
-        roleId: allowedRoleId,
-      );
-      await store.assignLocalRole(
-        userId: recordsDenied.userId,
-        roleId: recordsDenyRole.roleId,
-      );
-      await store.setLocalRolePermission(
-        roleId: recordsDenyRole.roleId,
-        permission: 'platform.records.read',
-        effect: LocalPermissionEffect.deny,
-      );
+        final recordsDenied = await store.createLocalUser(
+          username: 'Local.Matrix.RecordsDenied',
+          displayName: 'Records Read Explicitly Denied',
+          password: _recordsDeniedPassword,
+        );
+        final recordsDenyRole = await store.createLocalRole(
+          name: 'S044 Records Read Denial',
+        );
+        await store.assignLocalRole(
+          userId: recordsDenied.userId,
+          roleId: allowedRoleId,
+        );
+        await store.assignLocalRole(
+          userId: recordsDenied.userId,
+          roleId: recordsDenyRole.roleId,
+        );
+        await store.setLocalRolePermission(
+          roleId: recordsDenyRole.roleId,
+          permission: 'platform.records.read',
+          effect: LocalPermissionEffect.deny,
+        );
+        return (extensionOnly, recordsOnly, noGrants, recordsDenied);
+      }))!;
 
       // Extension read alone is sufficient to enter the page, but not to run
       // the report. The callable report boundary still requires records.read.
-      await store.internalAuthenticateLocalUser(
-        username: extensionOnly.username,
-        password: _extensionOnlyPassword,
-      );
-      await tester.pumpWidget(app());
-      await tester.pumpAndSettle();
-      await _openStudio(tester);
+      await tester.runAsync(() async {
+        await store.internalAuthenticateLocalUser(
+          username: extensionOnly.username,
+          password: _extensionOnlyPassword,
+        );
+      });
+      await openMatrixStudio(tester, allowed: true);
       expect(find.text('Matrix Report Fixture'), findsOneWidget);
-      await expectLater(
-        service.runLocalReport(
-          moduleId: _moduleId,
-          reportId: 'asset_count',
-          scope: _scope,
-        ),
-        throwsA(
-          isA<ExtensionStoreException>().having(
-            (failure) => failure.code,
-            'code',
-            'LOCAL_PERMISSION_DENIED',
+      await tester.runAsync(() async {
+        await expectLater(
+          service.runLocalReport(
+            moduleId: _moduleId,
+            reportId: 'asset_count',
+            scope: _scope,
           ),
-        ),
-      );
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (failure) => failure.code,
+              'code',
+              'LOCAL_PERMISSION_DENIED',
+            ),
+          ),
+        );
+      });
 
       // records.read alone cannot reveal application/report availability.
       store.signOutLocalOwner();
-      await store.internalAuthenticateLocalUser(
-        username: recordsOnly.username,
-        password: _recordsOnlyPassword,
-      );
-      await tester.pumpWidget(app());
-      await tester.pumpAndSettle();
-      await _openStudio(tester);
+      await tester.runAsync(() async {
+        await store.internalAuthenticateLocalUser(
+          username: recordsOnly.username,
+          password: _recordsOnlyPassword,
+        );
+      });
+      await openMatrixStudio(tester, allowed: false);
       expect(find.text('Matrix Report Fixture'), findsNothing);
-      await expectLater(
-        service.runLocalReport(
-          moduleId: _moduleId,
-          reportId: 'asset_count',
-          scope: _scope,
-        ),
-        throwsA(
-          isA<ExtensionStoreException>().having(
-            (failure) => failure.code,
-            'code',
-            'LOCAL_PERMISSION_DENIED',
+      await tester.runAsync(() async {
+        await expectLater(
+          service.runLocalReport(
+            moduleId: _moduleId,
+            reportId: 'asset_count',
+            scope: _scope,
           ),
-        ),
-      );
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (failure) => failure.code,
+              'code',
+              'LOCAL_PERMISSION_DENIED',
+            ),
+          ),
+        );
+      });
 
       // An explicit records.read DENY overrides the same key's ALLOW while
       // extensions.read still permits the page. The report API returns only
       // a generic denial and no report ID or row-value sentinel.
       store.signOutLocalOwner();
-      await store.internalAuthenticateLocalUser(
-        username: recordsDenied.username,
-        password: _recordsDeniedPassword,
-      );
-      await tester.pumpWidget(app());
-      await tester.pumpAndSettle();
-      await _openStudio(tester);
+      await tester.runAsync(() async {
+        await store.internalAuthenticateLocalUser(
+          username: recordsDenied.username,
+          password: _recordsDeniedPassword,
+        );
+      });
+      await openMatrixStudio(tester, allowed: true);
       expect(find.text('Matrix Report Fixture'), findsOneWidget);
-      await expectLater(
-        service.runLocalReport(
-          moduleId: _moduleId,
-          reportId: 'asset_count',
-          scope: _scope,
-        ),
-        throwsA(
-          isA<ExtensionStoreException>()
-              .having(
-                (failure) => failure.code,
-                'code',
-                'LOCAL_PERMISSION_DENIED',
-              )
-              .having(
-                (failure) => failure.toString(),
-                'sanitized failure',
-                allOf(
-                  isNot(contains('asset_count')),
-                  isNot(contains('S044-MATRIX-PRIVATE-SENTINEL')),
+      await tester.runAsync(() async {
+        await expectLater(
+          service.runLocalReport(
+            moduleId: _moduleId,
+            reportId: 'asset_count',
+            scope: _scope,
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having(
+                  (failure) => failure.code,
+                  'code',
+                  'LOCAL_PERMISSION_DENIED',
+                )
+                .having(
+                  (failure) => failure.toString(),
+                  'sanitized failure',
+                  allOf(
+                    isNot(contains('asset_count')),
+                    isNot(contains('S044-MATRIX-PRIVATE-SENTINEL')),
+                  ),
                 ),
-              ),
-        ),
-      );
+          ),
+        );
+      });
 
       // The default member role has no operation grants. Missing policy stays
       // denied at both presentation and service boundaries.
       store.signOutLocalOwner();
-      await store.internalAuthenticateLocalUser(
-        username: noGrants.username,
-        password: _noGrantsPassword,
-      );
-      await tester.pumpWidget(app());
-      await tester.pumpAndSettle();
-      await _openStudio(tester);
+      await tester.runAsync(() async {
+        await store.internalAuthenticateLocalUser(
+          username: noGrants.username,
+          password: _noGrantsPassword,
+        );
+      });
+      await openMatrixStudio(tester, allowed: false);
       expect(find.text('Matrix Report Fixture'), findsNothing);
-      await expectLater(
-        service.runLocalReport(
-          moduleId: _moduleId,
-          reportId: 'asset_count',
-          scope: _scope,
-        ),
-        throwsA(
-          isA<ExtensionStoreException>().having(
-            (failure) => failure.code,
-            'code',
-            'LOCAL_PERMISSION_DENIED',
+      await tester.runAsync(() async {
+        await expectLater(
+          service.runLocalReport(
+            moduleId: _moduleId,
+            reportId: 'asset_count',
+            scope: _scope,
           ),
-        ),
-      );
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (failure) => failure.code,
+              'code',
+              'LOCAL_PERMISSION_DENIED',
+            ),
+          ),
+        );
+      });
       expect(tester.takeException(), isNull);
     },
   );
