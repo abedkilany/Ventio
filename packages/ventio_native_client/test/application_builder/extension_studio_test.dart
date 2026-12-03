@@ -2988,6 +2988,7 @@ void main() {
       await tester.tap(find.text('quantity').last);
       await tester.pumpAndSettle();
       ruleDropdowns = find.byType(DropdownButtonFormField<String>);
+      await tester.ensureVisible(ruleDropdowns.at(1));
       await tester.tap(ruleDropdowns.at(1));
       await tester.pumpAndSettle();
       await tester.tap(find.text('greaterThanOrEqual').last);
