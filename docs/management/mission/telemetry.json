@@ -9708,8 +9708,8 @@
       "status": "NONE",
       "message_ar": "بانتظار التحقق النهائي للمرشح الموحد؛ لا قرار اعتماد أو دمج مطلوب الآن."
     },
-    "current_summary_ar": "نجحت الاختبارات الستة المتبقية محلياً (6/6)؛ التحقق الشامل للمرشح الموحد لم ينفذ بعد.",
-    "next_step_ar": "تثبيت هوية الشجرة النهائية وفحص التنسيق والتحليل الساكن قبل بوابة الإغلاق."
+    "current_summary_ar": "نجحت الاختبارات الستة والتحليل الساكن؛ ثبت المرشح النهائي 146163e للتشغيل الشامل.",
+    "next_step_ar": "تشغيل بوابة التحقق المحلية الشاملة مرة واحدة، ثم مراجعة الأدلة."
   },
   "stage_times": {
     "037": {
@@ -10110,7 +10110,7 @@
   ],
   "mission_activity": {
     "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
-    "disposition": "Coordinator delivered; Lead local focused repair completed 6/6; final candidate review/verification pending",
+    "disposition": "Coordinator delivered; Lead repairs 6/6; formatted final candidate frozen for one local full gate",
     "roadmap_stage_id": null,
     "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
     "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
@@ -10154,8 +10154,8 @@
     "lead_repair_candidate": {
       "branch": "lead/d018-focused-root-cause-repair",
       "sha": "bd190e6f94eddbec4bd2c3f3fec74e6f9c21030f",
-      "tree": null,
-      "tree_status": "awaiting local git confirmation",
+      "tree": "bf1b96402094332dd1c40595f003b5702c08fd96",
+      "tree_status": "owner-confirmed local Git",
       "focused_passes": [
         {
           "selector": "Standalone Extension Builder creates and runs local data with networking disabled",
@@ -10200,6 +10200,23 @@
           "source": "Owner-supplied local Windows console"
         }
       ]
+    },
+    "final_verification_candidate": {
+      "branch": "lead/d018-focused-root-cause-repair",
+      "sha": "146163e0ebd4e9b518bb0000614f1a76276e4507",
+      "tree": "9ca61fd208549f03cbf9ed1f4fa26698880a7763",
+      "format_only_successor": true,
+      "verification": "NOT_RUN",
+      "operation": "full-regression",
+      "release": false,
+      "execution": "Owner local Windows",
+      "prior_native_analysis": {
+        "sha": "bd190e6f94eddbec4bd2c3f3fec74e6f9c21030f",
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "elapsed_seconds": 32.3
+      }
     }
   },
   "mission_activity_history": [
