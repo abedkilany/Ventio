@@ -18,10 +18,13 @@ const _memberPassword = 'S050-Grid-Preferences-Member-Password-2026!';
 const _ownerUsername = 's050-grid-owner';
 const _memberUsername = 's050-grid-member';
 
-Map<String, dynamic> _docType({bool includeQuantity = true}) => {
+Map<String, dynamic> _docType({
+  bool includeQuantity = true,
+  bool includeCategory = false,
+}) => {
   'name': 'Asset',
   'moduleId': _moduleId,
-  'schemaVersion': includeQuantity ? 1 : 2,
+  'schemaVersion': includeCategory ? 2 : 1,
   'kind': 'operational',
   'label': 'Asset',
   'labelKey': 'extension.com_example_s050_grid_preferences.asset.label',
@@ -50,6 +53,16 @@ Map<String, dynamic> _docType({bool includeQuantity = true}) => {
         'label': 'Quantity',
         'labelKey':
             'extension.com_example_s050_grid_preferences.asset.quantity',
+      },
+    if (includeCategory)
+      {
+        'name': 'category',
+        'type': 'text',
+        'required': false,
+        'maxLength': 80,
+        'label': 'Category',
+        'labelKey':
+            'extension.com_example_s050_grid_preferences.asset.category',
       },
     {
       'name': 'secret',
@@ -95,7 +108,13 @@ Map<String, dynamic> _docType({bool includeQuantity = true}) => {
   ],
   'ui': {
     'listColumns': ['name'],
-    'formFields': ['name', if (includeQuantity) 'quantity', 'secret', 'lines'],
+    'formFields': [
+      'name',
+      if (includeQuantity) 'quantity',
+      if (includeCategory) 'category',
+      'secret',
+      'lines',
+    ],
     'detailFields': ['name'],
   },
 };
@@ -349,6 +368,8 @@ void main() {
     },
   );
 
+  // This case performs repeated real 600k-round password verification while
+  // changing S043 policies and reprojecting the schema-backed preferences.
   test(
     'S050 read reprojects preferences after live S043 revocation and schema change',
     () async {
@@ -417,8 +438,9 @@ void main() {
         username: _ownerUsername,
         password: _ownerPassword,
       );
-      await store.saveDocType(_docType(includeQuantity: false));
+      await store.saveDocType(_docType(includeCategory: true));
       store.signOutLocalOwner();
+      await changeMemberReadPolicy(fieldPath: 'category', effect: 'ALLOW');
       await store.internalAuthenticateLocalUser(
         username: _memberUsername,
         password: _memberPassword,
@@ -429,10 +451,11 @@ void main() {
             store,
           ).read(moduleId: _moduleId, docTypeName: 'Asset'),
         ),
-        [('name', 220)],
+        [('quantity', 200), ('name', 220), ('category', 180)],
         reason:
-            'removed schema fields are dropped before preference projection',
+            'a newly added schema field joins the saved layout in schema order',
       );
     },
+    timeout: const Timeout(Duration(minutes: 3)),
   );
 }

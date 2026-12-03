@@ -493,6 +493,11 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       );
       final loaded = result.records;
       if (!mounted || generation != _generation) return;
+      if (loaded.isEmpty && _pageIndex > 0) {
+        _pageIndex--;
+        await _loadPage();
+        return;
+      }
       final hasMore = loaded.length > _gridPageSize;
       final visible = loaded.take(_gridPageSize).toList(growable: false);
       final canLookAhead =
@@ -925,6 +930,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                           ? const TextInputType.numberWithOptions(decimal: true)
                           : TextInputType.text,
                       textInputAction: TextInputAction.done,
+                      onEditingComplete: () {},
                       onSubmitted: (_) => _commitEdit(),
                       decoration: InputDecoration(
                         isDense: true,
@@ -1344,7 +1350,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                     onPressed: _pageIndex > 0 && !_loading
                         ? () => _changePage(-1)
                         : null,
-                    icon: const Icon(Icons.chevron_left),
+                    icon: const Icon(
+                      Icons.chevron_left,
+                      semanticLabel: 'Previous page',
+                    ),
                   ),
                   Text('Page ${_pageIndex + 1}'),
                   IconButton(
@@ -1353,7 +1362,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                     onPressed: _hasNextPage && !_loading
                         ? () => _changePage(1)
                         : null,
-                    icon: const Icon(Icons.chevron_right),
+                    icon: const Icon(
+                      Icons.chevron_right,
+                      semanticLabel: 'Next page',
+                    ),
                   ),
                 ],
               ),

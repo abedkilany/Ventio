@@ -107,53 +107,73 @@ void main() {
       moduleId: _moduleId,
       metadata: definitionJson,
       scope: _scope,
+      attachmentServiceFactory: (_) async {
+        throw StateError('Attachments are outside this grid test.');
+      },
     ),
   );
 
   Future<void> revealPageControls(WidgetTester tester) async {
-    await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('record-list-next-page')),
-      500,
-    );
+    await tester.ensureVisible(find.byKey(const ValueKey('s050-grid-page-next')));
     await tester.pumpAndSettle();
   }
 
   Future<String> pagePosition(WidgetTester tester) async {
-    final finder = find.byKey(const ValueKey('record-list-page-position'));
-    await tester.scrollUntilVisible(finder, 500);
-    await tester.pumpAndSettle();
-    return tester.getSemantics(finder).label;
+    final labels = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((text) => text.data)
+        .where((label) => label != null && RegExp(r'^Page \d+$').hasMatch(label))
+        .toList();
+    return labels.single!;
+  }
+
+  Future<void> pumpUntilReady(WidgetTester tester, Finder finder) async {
+    for (var attempt = 0; attempt < 100; attempt++) {
+      if (finder.evaluate().isNotEmpty) return;
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    fail('Timed out waiting for the local record details projection.');
+  }
+
+  Future<void> pumpUntilGone(WidgetTester tester, Finder finder) async {
+    for (var attempt = 0; attempt < 100; attempt++) {
+      if (finder.evaluate().isEmpty) return;
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    fail('Timed out waiting for the local record details route to close.');
   }
 
   testWidgets('S049 local pages are bounded, deterministic and accessible', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
 
-    expect(find.text('Item 000'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('s050-grid-cell:item-000:name')),
+      findsOneWidget,
+    );
     expect(find.text('Item 049'), findsOneWidget);
     expect(find.text('Item 050'), findsNothing);
     final firstPageLabel = await pagePosition(tester);
     expect(firstPageLabel, isNotEmpty);
     expect(
       tester
-          .getSemantics(find.byKey(const ValueKey('record-list-next-page')))
+          .getSemantics(find.byKey(const ValueKey('s050-grid-page-next')))
           .label,
       isNotEmpty,
     );
     expect(
       tester
           .widget<IconButton>(
-            find.byKey(const ValueKey('record-list-previous-page')),
+            find.byKey(const ValueKey('s050-grid-page-previous')),
           )
           .onPressed,
       isNull,
     );
 
-    await tester.tap(find.byKey(const ValueKey('record-list-next-page')));
+    await tester.tap(find.byKey(const ValueKey('s050-grid-page-next')));
     await tester.pumpAndSettle();
     expect(find.text('Item 050'), findsOneWidget);
     expect(find.text('Item 099'), findsOneWidget);
@@ -163,14 +183,14 @@ void main() {
     expect(secondPageLabel, isNot(firstPageLabel));
 
     await revealPageControls(tester);
-    await tester.tap(find.byKey(const ValueKey('record-list-next-page')));
+    await tester.tap(find.byKey(const ValueKey('s050-grid-page-next')));
     await tester.pumpAndSettle();
     expect(find.text('Item 100'), findsOneWidget);
     await revealPageControls(tester);
     expect(
       tester
           .widget<IconButton>(
-            find.byKey(const ValueKey('record-list-next-page')),
+            find.byKey(const ValueKey('s050-grid-page-next')),
           )
           .onPressed,
       isNull,
@@ -178,51 +198,64 @@ void main() {
     expect(
       tester
           .widget<IconButton>(
-            find.byKey(const ValueKey('record-list-previous-page')),
+            find.byKey(const ValueKey('s050-grid-page-previous')),
           )
           .onPressed,
       isNotNull,
     );
 
-    await tester.tap(find.byKey(const ValueKey('record-list-previous-page')));
+    await tester.tap(find.byKey(const ValueKey('s050-grid-page-previous')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Item 000');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
-    expect(find.text('Item 000'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('s050-grid-cell:item-000:name')),
+      findsOneWidget,
+    );
     await revealPageControls(tester);
     expect(
       tester
           .widget<IconButton>(
-            find.byKey(const ValueKey('record-list-previous-page')),
+            find.byKey(const ValueKey('s050-grid-page-previous')),
           )
           .onPressed,
       isNull,
       reason: 'changing the query resets the local page to the first page',
     );
-    await tester.drag(find.byType(ListView).first, const Offset(0, 10000));
-    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'No matching item');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.inbox_outlined), findsOneWidget);
-    expect(find.byKey(const ValueKey('record-list-next-page')), findsNothing);
+    expect(find.text('No records are available.'), findsOneWidget);
+    expect(
+      tester
+          .widget<IconButton>(
+            find.byKey(const ValueKey('s050-grid-page-next')),
+          )
+          .onPressed,
+      isNull,
+    );
+    semantics.dispose();
   });
 
   testWidgets('S049 detail return keeps page and refresh reconciles delete', (
     tester,
   ) async {
-    final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
     await revealPageControls(tester);
-    await tester.tap(find.byKey(const ValueKey('record-list-next-page')));
+    await tester.tap(find.byKey(const ValueKey('s050-grid-page-next')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('item-050')));
-    await tester.pumpAndSettle();
-    expect(find.text('Item 050'), findsOneWidget);
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('s050-grid-open-record:item-050')),
+    );
+    await tester.tap(find.byKey(const ValueKey('s050-grid-open-record:item-050')));
+    await pumpUntilReady(tester, find.byIcon(Icons.edit_outlined));
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.byType(SelectableText), findsWidgets);
     await tester.pageBack();
-    await tester.pumpAndSettle();
+    await pumpUntilGone(tester, find.byType(SelectableText));
     final pageTwoLabel = await pagePosition(tester);
     expect(pageTwoLabel, isNotEmpty);
     expect(find.text('Item 050'), findsOneWidget);
@@ -243,13 +276,15 @@ void main() {
     );
     await tester.tap(find.byIcon(Icons.refresh).first);
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView).first, const Offset(0, 10000));
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('s050-grid-open-record:item-051')),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Item 050'), findsNothing);
     expect(find.text('Item 051'), findsOneWidget);
 
     await revealPageControls(tester);
-    await tester.tap(find.byKey(const ValueKey('record-list-next-page')));
+    await tester.tap(find.byKey(const ValueKey('s050-grid-page-next')));
     await tester.pumpAndSettle();
     expect(find.text('ZZZ updated item'), findsOneWidget);
     await store.deleteLocalRecord(
@@ -268,7 +303,7 @@ void main() {
     expect(
       tester
           .widget<IconButton>(
-            find.byKey(const ValueKey('record-list-next-page')),
+            find.byKey(const ValueKey('s050-grid-page-next')),
           )
           .onPressed,
       isNull,

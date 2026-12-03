@@ -133,6 +133,11 @@ final class LocalGridPreferencesRepository {
           await _schema.loadActiveDocType(transaction, moduleId, docTypeName),
         );
         if (!definition.operations.contains('read')) throw _unavailable();
+        final schemaFieldNames = <String>{
+          for (final field in definition.fields)
+            if (field.type != 'table' && field.childDocType == null)
+              field.name,
+        };
         final fields = await _effectiveFields(
           transaction,
           moduleId: moduleId,
@@ -154,6 +159,14 @@ final class LocalGridPreferencesRepository {
           ],
           limit: 1,
         );
+        final excludedFieldNames = <String>{
+          if (storedRows.isNotEmpty)
+            for (final row in _decodeRows(
+              storedRows.single['columns_json'] as String,
+            ))
+              if (row['excluded'] == true && row['fieldName'] is String)
+                row['fieldName']! as String,
+        }..retainAll(schemaFieldNames);
         List<Map<String, Object?>> candidateRows;
         if (persist) {
           candidateRows = savedColumns ?? const [];
@@ -172,9 +185,20 @@ final class LocalGridPreferencesRepository {
         final seen = <String>{};
         for (final row in candidateRows) {
           final name = row['fieldName'];
+          if (name is String && row['excluded'] == true) {
+            if (schemaFieldNames.contains(name)) excludedFieldNames.add(name);
+            continue;
+          }
+          if (name is String &&
+              schemaFieldNames.contains(name) &&
+              !byName.containsKey(name)) {
+            excludedFieldNames.add(name);
+            continue;
+          }
           if (name is! String || !byName.containsKey(name) || !seen.add(name)) {
             continue;
           }
+          if (persist) excludedFieldNames.remove(name);
           final width = row['widthLogicalPixels'];
           projected.add(
             LocalGridColumnPreference(
@@ -185,7 +209,7 @@ final class LocalGridPreferencesRepository {
         }
         // New authorized fields enter a saved layout at the end in schema order.
         for (final field in fields) {
-          if (seen.add(field.name)) {
+          if (!excludedFieldNames.contains(field.name) && seen.add(field.name)) {
             projected.add(
               LocalGridColumnPreference(
                 fieldName: field.name,
@@ -194,12 +218,20 @@ final class LocalGridPreferencesRepository {
             );
           }
         }
+        if (persist) {
+          final included = projected.map((column) => column.fieldName).toSet();
+          excludedFieldNames.addAll(
+            schemaFieldNames.difference(included),
+          );
+        }
         final encoded = jsonEncode([
           for (final column in projected)
             {
               'fieldName': column.fieldName,
               'widthLogicalPixels': column.widthLogicalPixels,
             },
+          for (final name in excludedFieldNames)
+            {'fieldName': name, 'excluded': true},
         ]);
         if (persist || storedRows.isNotEmpty) {
           await transaction.insert(
