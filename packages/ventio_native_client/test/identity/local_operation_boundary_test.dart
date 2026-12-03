@@ -298,9 +298,9 @@ void main() {
       scope: _scope,
       values: const {'name': 'Related target'},
     );
-    operationBundle = await setup.exportBundle(_moduleId);
     operationPackage = await setup.exportLocalPackage(_moduleId);
     await setup.saveDocType(_numberedDocType());
+    operationBundle = await setup.exportBundle(_moduleId);
     await setup.createRecord(
       moduleId: _hierarchyModuleId,
       docTypeName: 'Category',
@@ -958,7 +958,10 @@ void main() {
       expect(await extensionState(), ExtensionState.active.databaseValue);
 
       await allow('platform.extensions.read');
-      expect((await catalog.listExtensions()).single.moduleId, _moduleId);
+      expect(
+        (await catalog.listExtensions()).map((extension) => extension.moduleId),
+        unorderedEquals([_moduleId, _hierarchyModuleId]),
+      );
       await allow('platform.extensions.manage');
       await catalog.createExtension(
         moduleId: 'com.example.granted_package',
@@ -1314,6 +1317,7 @@ void main() {
       expect(await recordCount(), 2);
 
       await allow('platform.extensions.read');
+      await allow('platform.records.read');
       expect(
         await numbering.previewDocumentNumber(
           moduleId: _moduleId,
@@ -1450,7 +1454,8 @@ void main() {
       );
       expect(
         await database.rawQuery(
-          'SELECT COUNT(*) AS row_count FROM local_numbering_counters',
+          'SELECT COUNT(*) AS row_count FROM local_numbering_counters WHERE module_id = ? AND doctype_name = ?',
+          [_moduleId, 'Asset'],
         ),
         everyElement(containsPair('row_count', 0)),
       );

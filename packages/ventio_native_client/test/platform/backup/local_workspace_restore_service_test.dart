@@ -599,50 +599,69 @@ void main() {
   testWidgets('restored workspace gate requires setting owner credentials', (
     tester,
   ) async {
-    late LocalExtensionStore restored;
     await tester.runAsync(() async {
       await restoreService.restore(
         backup: backup,
         supportDirectory: targetRoot,
       );
-      restored = await LocalExtensionStore.open(
+      final restored = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
         path: p.join(targetRoot.path, 'ventio_extensions.sqlite3'),
         enforceLocalIdentity: true,
       );
+      try {
+        // Keep SQLite and credential hashing in the real async zone. Pump
+        // frames while waiting for the actual widget state, not fake time.
+        Future<void> waitFor(Finder finder) async {
+          final deadline = DateTime.now().add(const Duration(seconds: 15));
+          while (finder.evaluate().isEmpty &&
+              DateTime.now().isBefore(deadline)) {
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+            await tester.pump(const Duration(milliseconds: 20));
+          }
+          expect(finder, findsOneWidget);
+        }
+
+        LocalWorkspaceSession? authenticated;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: LocalWorkspaceGatePage(
+              service: LocalWorkspaceService(restored),
+              onAuthenticated: (session) => authenticated = session,
+            ),
+          ),
+        );
+        await waitFor(find.text('Restore workspace access'));
+        expect(find.text('Set new owner credentials'), findsOneWidget);
+        expect(find.byType(TextFormField), findsNWidgets(4));
+        expect(authenticated, isNull);
+        final fields = find.byType(TextFormField);
+        await tester.enterText(fields.at(0), 'Restored owner');
+        await tester.enterText(fields.at(1), 'new-owner');
+        await tester.enterText(fields.at(2), 'reconfigured-owner-password-2026');
+        await tester.enterText(fields.at(3), 'reconfigured-owner-password-2026');
+        final button = tester.widget<FilledButton>(
+          find.ancestor(
+            of: find.text('Set new owner credentials'),
+            matching: find.byType(FilledButton),
+          ),
+        );
+        // Submission deliberately awaits the recovery-code dialog. Start the
+        // real callback, then drive that dialog before awaiting completion.
+        final submission = Function.apply(button.onPressed!, const []);
+        await waitFor(find.text('Save your owner recovery code'));
+        expect(authenticated, isNull);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('I saved it'));
+        await tester.pumpAndSettle();
+        if (submission is Future) await submission;
+        await tester.pump();
+        expect(authenticated, isNotNull);
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await restored.close();
+      }
     });
-    LocalWorkspaceSession? authenticated;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: LocalWorkspaceGatePage(
-          service: LocalWorkspaceService(restored),
-          onAuthenticated: (session) => authenticated = session,
-        ),
-      ),
-    );
-    await tester.runAsync(() => restored.requiresLocalOwnerReauthentication());
-    await tester.pump();
-    expect(find.text('Restore workspace access'), findsOneWidget);
-    expect(find.text('Set new owner credentials'), findsOneWidget);
-    expect(find.byType(TextFormField), findsNWidgets(4));
-    final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), 'Restored owner');
-    await tester.enterText(fields.at(1), 'new-owner');
-    await tester.enterText(fields.at(2), 'reconfigured-owner-password-2026');
-    await tester.enterText(fields.at(3), 'reconfigured-owner-password-2026');
-    final button = tester.widget<FilledButton>(
-      find.ancestor(
-        of: find.text('Set new owner credentials'),
-        matching: find.byType(FilledButton),
-      ),
-    );
-    await tester.runAsync(() async {
-      final result = Function.apply(button.onPressed!, const []);
-      if (result is Future) await result;
-    });
-    await tester.pump();
-    expect(authenticated, isNotNull);
-    await restored.close();
   });
 }
 

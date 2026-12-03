@@ -972,7 +972,12 @@ class LocalRecordRepository
             'A conditional field could not be evaluated.',
           );
         }
-        var storedValues = definition.applyDefaults(values, now: creationTime);
+        Map<String, dynamic> storedValues;
+        try {
+          storedValues = definition.applyDefaults(values, now: creationTime);
+        } on ContractError catch (error) {
+          throw ExtensionStoreException(error.code, error.details);
+        }
         if (_enforceLocalIdentity) {
           storedValues = assignChildRowIdentities(definition, storedValues);
         }

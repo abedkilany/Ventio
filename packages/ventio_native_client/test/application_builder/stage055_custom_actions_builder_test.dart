@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -47,7 +48,7 @@ Map<String, dynamic> _docType(String name) => {
 Future<({Directory directory, LocalExtensionStore store})> _openStore(
   String suffix,
 ) async {
-  final directory = await Directory.systemTemp.createTemp('s055_$suffix-');
+  final directory = Directory.systemTemp.createTempSync('s055_$suffix-');
   final store = await LocalExtensionStore.open(
     factory: databaseFactoryFfiNoIsolate,
     path: '${directory.path}${Platform.pathSeparator}workspace.sqlite3',
@@ -74,6 +75,85 @@ void _selectValue<T>(WidgetTester tester, String key, T value) {
   dropdown.onChanged!(value);
 }
 
+Future<void> _showBuilderControl(WidgetTester tester, Finder control) async {
+  final builderScrollable = find.descendant(
+    of: find.byKey(const ValueKey('doctype-builder-scroll')),
+    matching: find.byType(Scrollable),
+  ).first;
+  expect(builderScrollable, findsOneWidget);
+  await tester.scrollUntilVisible(
+    control,
+    300,
+    scrollable: builderScrollable,
+    maxScrolls: 40,
+  );
+}
+
+Set<String> _actionTargetOptions(WidgetTester tester) => tester
+    .widget<DropdownButton<String>>(
+      find.descendant(
+        of: find.byKey(const ValueKey('s055-action-target-doctype')),
+        matching: find.byType(DropdownButton<String>),
+      ),
+    )
+    .items!
+    .map((item) => item.value)
+    .whereType<String>()
+    .toSet();
+
+Future<void> _waitForActionTarget(
+  WidgetTester tester,
+  String target,
+) async {
+  final deadline = Stopwatch()..start();
+  while (!_actionTargetOptions(tester).contains(target) &&
+      deadline.elapsed < const Duration(seconds: 8)) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+  expect(
+    _actionTargetOptions(tester),
+    contains(target),
+    reason: 'The action target catalog did not load before editing.',
+  );
+}
+
+Future<Map<String, dynamic>> _waitForSavedAction(
+  WidgetTester tester,
+  LocalExtensionStore store,
+) async {
+  final deadline = Stopwatch()..start();
+  Map<String, dynamic>? saved;
+  while (deadline.elapsed < const Duration(seconds: 8)) {
+    final remaining = const Duration(seconds: 8) - deadline.elapsed;
+    if (remaining <= Duration.zero) break;
+    saved = await tester.runAsync<Map<String, dynamic>?>(() async {
+      try {
+        return await store
+            .getDocType(_moduleId, 'Order')
+            .timeout(remaining);
+      } on TimeoutException {
+        return null;
+      }
+    });
+    final actions = saved?['ui']?['actions'];
+    if (actions is Map &&
+        actions['items'] is List &&
+        (actions['items'] as List).any(
+          (item) => item is Map && item['id'] == 'open-invoices',
+        )) {
+      return saved!;
+    }
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+  fail('The Builder did not persist the action before the deadline.');
+}
+
 void main() {
   setUpAll(sqfliteFfiInit);
 
@@ -87,10 +167,13 @@ void main() {
   testWidgets(
     'S055-BUILD01 allowed placement and kind matrix has no executable inputs',
     (tester) async {
-      final fixture = await _openStore('matrix');
+      final fixture =
+          (await tester.runAsync(() => _openStore('matrix')))!;
       addTearDown(() async {
-        await fixture.store.close();
-        await fixture.directory.delete(recursive: true);
+        await tester.runAsync(() async {
+          await fixture.store.close();
+          await fixture.directory.delete(recursive: true);
+        });
       });
       tester.view.physicalSize = const Size(1200, 1600);
       tester.view.devicePixelRatio = 1;
@@ -107,7 +190,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(const ValueKey('s055-action-add')));
+      await _showBuilderControl(
+        tester,
+        find.byKey(const ValueKey('s055-action-add')),
+      );
       await tester.tap(find.byKey(const ValueKey('s055-action-add')));
       await tester.pumpAndSettle();
 
@@ -140,11 +226,15 @@ void main() {
         's055-action-placement',
         's055-action-kind',
         's055-action-target-doctype',
-        's055-action-save',
       };
       for (final key in actionKeys) {
         expect(find.byKey(ValueKey(key)), findsOneWidget);
       }
+      await _showBuilderControl(
+        tester,
+        find.byKey(const ValueKey('s055-action-save')),
+      );
+      expect(find.byKey(const ValueKey('s055-action-save')), findsOneWidget);
       expect(find.byKey(const ValueKey('s055-action-script')), findsNothing);
       expect(find.byKey(const ValueKey('s055-action-callback')), findsNothing);
       expect(find.byKey(const ValueKey('s055-action-url')), findsNothing);
@@ -156,16 +246,22 @@ void main() {
   testWidgets(
     'S055-BUILD02 saves, reopens, exports and installs one same-app action',
     (tester) async {
-      final source = await _openStore('source');
-      final target = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: '${source.directory.path}${Platform.pathSeparator}target.sqlite3',
-        enforceLocalIdentity: false,
-      );
+      final source = (await tester.runAsync(() => _openStore('source')))!;
+      final target =
+          (await tester.runAsync(
+            () => LocalExtensionStore.open(
+              factory: databaseFactoryFfiNoIsolate,
+              path:
+                  '${source.directory.path}${Platform.pathSeparator}target.sqlite3',
+              enforceLocalIdentity: false,
+            ),
+          ))!;
       addTearDown(() async {
-        await source.store.close();
-        await target.close();
-        await source.directory.delete(recursive: true);
+        await tester.runAsync(() async {
+          await source.store.close();
+          await target.close();
+          await source.directory.delete(recursive: true);
+        });
       });
       tester.view.physicalSize = const Size(1200, 1600);
       tester.view.devicePixelRatio = 1;
@@ -182,9 +278,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(const ValueKey('s055-action-add')));
+      await _showBuilderControl(
+        tester,
+        find.byKey(const ValueKey('s055-action-add')),
+      );
       await tester.tap(find.byKey(const ValueKey('s055-action-add')));
       await tester.pumpAndSettle();
+      await _waitForActionTarget(tester, 'Invoice');
       await tester.enterText(
         find.byKey(const ValueKey('s055-action-id')),
         'open-invoices',
@@ -197,16 +297,24 @@ void main() {
       await tester.pumpAndSettle();
       _selectValue<String>(tester, 's055-action-kind', 'openList');
       _selectValue<String>(tester, 's055-action-target-doctype', 'Invoice');
-      await tester.ensureVisible(find.byKey(const ValueKey('s055-action-add')));
+      await _showBuilderControl(
+        tester,
+        find.byKey(const ValueKey('s055-action-add')),
+      );
       await tester.tap(find.byKey(const ValueKey('s055-action-add')));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(
+      await _showBuilderControl(
+        tester,
         find.byKey(const ValueKey('s055-action-save')),
       );
-      await tester.tap(find.byKey(const ValueKey('s055-action-save')));
+      await tester.runAsync(
+        () => tester.tap(
+          find.byKey(const ValueKey('s055-action-save')).hitTestable(),
+        ),
+      );
       await tester.pumpAndSettle();
 
-      final saved = (await source.store.getDocType(_moduleId, 'Order'))!;
+      final saved = await _waitForSavedAction(tester, source.store);
       final actions = saved['ui']['actions'] as Map<String, dynamic>;
       expect(actions.keys.toSet(), {'version', 'items'});
       expect(actions['version'], 1);
@@ -230,6 +338,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          key: const ValueKey('s055-reopened-builder-app'),
           home: DocTypeBuilderPage(
             store: source.store,
             moduleId: _moduleId,
@@ -238,12 +347,19 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await _showBuilderControl(
+        tester,
+        find.byKey(const ValueKey('s055-action-remove:open-invoices')),
+      );
       expect(
         find.byKey(const ValueKey('s055-action-remove:open-invoices')),
         findsOneWidget,
       );
 
-      final exported = await source.store.exportLocalPackage(_moduleId);
+      final exported =
+          (await tester.runAsync(
+            () => source.store.exportLocalPackage(_moduleId),
+          ))!;
       final bundle = source.store.parseLocalPackage(exported);
       expect(bundle.englishCatalog[labelKey], 'Open invoices');
       final decoded =
@@ -271,13 +387,17 @@ void main() {
         () => ExtensionBundle.fromJson(unknownTarget),
         throwsA(isA<ContractError>()),
       );
-      await target.installLocalPackage(exported);
-      final reopened = (await target.getDocType(_moduleId, 'Order'))!;
+      await tester.runAsync(() => target.installLocalPackage(exported));
+      final reopened =
+          (await tester.runAsync(
+            () => target.getDocType(_moduleId, 'Order'),
+          ))!;
       expect(
         canonicalJson(reopened['ui']['actions']),
         canonicalJson(saved['ui']['actions']),
       );
-      final exportedAgain = await target.exportBundle(_moduleId);
+      final exportedAgain =
+          (await tester.runAsync(() => target.exportBundle(_moduleId)))!;
       expect(exportedAgain.englishCatalog[labelKey], 'Open invoices');
       expect(tester.takeException(), isNull);
     },

@@ -98,7 +98,7 @@ void main() {
     final upgraded = await databaseFactoryFfi.openDatabase(path);
 
     try {
-      expect(await upgraded.getVersion(), 25);
+      expect(await upgraded.getVersion(), 28);
     } finally {
       await upgraded.close();
     }

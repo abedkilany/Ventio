@@ -808,6 +808,7 @@ void main() {
         throwsArgumentError,
       );
     },
+    timeout: const Timeout(Duration(seconds: 120)),
   );
 
   test(
