@@ -2191,6 +2191,70 @@ void main() {
           ),
         ),
       );
+      await expectLater(
+        store.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+          sortField: 'secret',
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'PERMISSION_DENIED',
+          ),
+        ),
+      );
+      await expectLater(
+        store.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+          filterField: 'description',
+          filterContains: 'Preserve',
+          readableFields: const {'name'},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'PERMISSION_DENIED',
+          ),
+        ),
+      );
+      await expectLater(
+        store.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+          filterField: 'unknown_field',
+          filterContains: 'value',
+        ),
+        throwsArgumentError,
+      );
+      await expectLater(
+        store.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+          sortField: 'unknown_field',
+        ),
+        throwsArgumentError,
+      );
+      final visible = await store.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        filterField: 'name',
+        filterContains: 'Updated',
+        sortField: 'name',
+      );
+      expect(visible, hasLength(1));
+      expect(visible.single.values, {
+        'name': 'Updated visible value',
+        'description': 'Preserve this value',
+      });
     },
   );
 
