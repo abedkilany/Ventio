@@ -73,7 +73,7 @@ void main() {
         username: 'workspace-owner',
         password: _password,
       );
-      expect(await _readUserVersion(databasePath), 27);
+      expect(await _readUserVersion(databasePath), 28);
       final after = await store.listLocalUsers();
       expect(
         after.map((user) => user.userId),
