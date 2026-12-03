@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T23:24:16+02:00",
+  "updated_at": "2026-12-03T23:26:07+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9798,12 +9798,12 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T23:24:16+02:00",
+    "as_of": "2026-12-03T23:26:07+02:00",
     "manager": {
       "status": "ACTIVE",
       "task_ar": "سُلّمت حزمة D-023 ذات 18 حالة حصرياً للـ Lead/Owner مع الحفاظ على 12 PASS؛ جرى استئناف ثلاثة مسارات Linux مستقلة للحالات 164/349 و628 و552. لا تشغيل واسع أو dispatch.",
       "task_id": "D021-MANAGER-REVIEWED-REPAIR-CANDIDATE",
-      "heartbeat_at": "2026-12-03T23:24:16+02:00",
+      "heartbeat_at": "2026-12-03T23:26:07+02:00",
       "report_branch": "worker/vads-wave-01-d017-coordinator-report",
       "ready_json": "docs/evidence/mission/2026-12-03/d020-hosted-ready.json",
       "ledger": "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv",
@@ -9842,7 +9842,7 @@
       ],
       "manager_id356_status": "PASS",
       "manager_id348_status": "PASS",
-      "dashboard_sync_run_id": 47205799196,
+      "dashboard_sync_run_id": 47206425466,
       "dashboard_sync_status": "success",
       "d023_handoff_csv": "docs/evidence/mission/2026-12-03/d023-run-47190686827-lead-handoff.csv",
       "d023_failed_case_count": 18,
@@ -9908,8 +9908,8 @@
         "1342",
         "1120"
       ],
-      "dashboard_sync_report_commit": "7b63fc4431b423c187db194324fc1522cbbd848b",
-      "latest_report_commit": "7b63fc4431b423c187db194324fc1522cbbd848b",
+      "dashboard_sync_report_commit": "47d3ba901716b6e1d758393942d23788d3fa4845",
+      "latest_report_commit": "47d3ba901716b6e1d758393942d23788d3fa4845",
       "latest_report_dashboard_sync_status": "success",
       "d023_review_caveat": "Owner-provided IDs1323/1368 UI denial evidence includes a Home-tap progress probe rather than direct observation of original navigation authorization completion; report API denial is independent. Lead review required before integration."
     },
@@ -9917,12 +9917,12 @@
       {
         "slot": 1,
         "id": "/root/d020_w1_id973",
-        "status": "ACTIVE",
+        "status": "DONE",
         "stage": "011",
-        "task_id": "D023-REVIEW-ID214",
-        "task_ar": "سلّم ID164/349؛ يراجع الآن fixture/assertions لتسليم ID214 قراءة فقط",
+        "task_id": "D023-REVIEW-ID214-COMPLETE",
+        "task_ar": "راجع ID214؛ fixture صحيح والتأكيدات بقيت صارمة، دون تعديل أو تشغيل",
         "started_at": "2026-12-03T23:00:55+02:00",
-        "heartbeat_at": "2026-12-03T23:24:16+02:00",
+        "heartbeat_at": "2026-12-03T23:26:07+02:00",
         "files": [
           "packages/ventio_native_client/test/application_manager/extension_store_test.dart"
         ]
@@ -9933,9 +9933,9 @@
         "status": "ACTIVE",
         "stage": "054",
         "task_id": "D023-REVIEW-W3-DELIVERIES",
-        "task_ar": "يراجع قراءة فقط إصلاحات W3 في ملفات منفصلة؛ لا تعديل أو تشغيل",
+        "task_ar": "مراجعة قراءة فقط لإصلاحات W3 وحفظ security assertions؛ لا اختبار أو تعديل",
         "started_at": "2026-12-03T23:00:55+02:00",
-        "heartbeat_at": "2026-12-03T23:24:16+02:00",
+        "heartbeat_at": "2026-12-03T23:26:07+02:00",
         "files": [
           "packages/ventio_native_client/test/application_manager/stage054_conditional_visibility_test.dart",
           "packages/ventio_native_client/test/application_manager/stage034_shared_operations_test.dart",
@@ -9948,9 +9948,9 @@
         "status": "DONE",
         "stage": "055",
         "task_id": "D023-REVIEW-ID349-COMPLETE",
-        "task_ar": "راجع ID349 النهائي؛ لا ملاحظات على بقاء التأكيدات، لا تغييرات أو تشغيل",
+        "task_ar": "راجع ID349؛ لا تخفيف assertions ولا ملاحظات، دون تعديل أو اختبار",
         "started_at": "2026-12-03T23:00:55+02:00",
-        "heartbeat_at": "2026-12-03T23:24:16+02:00",
+        "heartbeat_at": "2026-12-03T23:26:07+02:00",
         "files": [
           "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart"
         ]
@@ -9960,8 +9960,8 @@
       "status": "REQUIRED",
       "message_ar": "D-023 حصرية للـ Lead/Owner؛ آخر تقرير 13/18 PASS محلياً و5 مفتوحة (1100،1267،1341،1342،1120). تحفظ مراجعة UI للحالتين 1323/1368 باقٍ، والـ12 PASS الأصلية محمية."
     },
-    "current_summary_ar": "D-023: أحدث تقرير Lead/Owner 13/18 PASS محلياً و5 مفتوحة؛ 12 hosted PASS محمية، وتحفظ UI لـ1323/1368 باقٍ. Linux ID164/349 اجتازا على commit feff7f5، وID214 سُلّم؛ W1/W2 يجريان مراجعات مصدرية متوازية لملفات مختلفة.",
-    "next_step_ar": "تكتمل مراجعات الملفات المسلّمة ثم تُحوّل إلى Lead للدمج. لا اختبارات مكررة، لا D-023 عمل للعاملين، لا full regression أو Actions dispatch أو main merge.",
+    "current_summary_ar": "D-023: 13/18 PASS محلياً و5 مفتوحة، حصرياً للـ Lead/Owner؛ 12 hosted PASS محمية. Linux PASS موثقة لـ 164/349 و214 وغيرها؛ W1/W3 أكملتا مراجعة ID214/349 بلا ملاحظات، وW2 يراجع إصلاحات W3 قراءة فقط.",
+    "next_step_ar": "يكتمل تدقيق W2 لملفات W3 دون اختبارات أو تعديلات، ثم تسليم سجل المراجعة للـ Lead. Dashboard sync 47206425466 نجح. لا full regression أو dispatch أو main merge.",
     "linux_worker_repairs": [
       {
         "id": "552",
