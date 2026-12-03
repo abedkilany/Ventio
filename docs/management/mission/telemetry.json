@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T03:36:43+02:00",
+  "updated_at": "2026-12-03T05:57:19+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
-    "sha": "6c413b1403a6f2502cc576b5d2fc757f3f6f6bb5",
-    "tree": "df7a30b0636748bd04f5ba19f0f18d431db7984e"
+    "sha": "987bdbce1be41403418f353025a1219e4da8682c",
+    "tree": "4a733295508299dda4860dc1220c811641602d3a"
   },
   "coverage": {
     "task_ledger": "partial",
@@ -9024,7 +9024,7 @@
   },
   "result_ledger": {
     "case_results": [],
-    "coverage": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. S044 dialog successor unverified; D-018 awaiting Coordinator ACK.",
+    "coverage": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. S044 dialog successor unverified; D-018 awaiting Coordinator ACK. D-018: focused GitHub only; S044 3/3+3/3, local sensitive package/backup/clone and typed child grid 1/1 each on their recorded revisions. Exact S048 and remaining Builder selectors were run; unresolved failures are detailed in WRMP. No full regression or acceptance.",
     "workflow_totals_last_recorded": {
       "success": 7,
       "failed": 1,
@@ -9670,10 +9670,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T03:36:43+02:00",
+    "as_of": "2026-12-03T05:57:19+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "حُللت سجلات الإلغاء السابقة وحددت أسباب الأعطال؛ لم يُشغّل تحقق D-018 بعد."
+      "task_ar": "أُنجزت إصلاحات D-018 المحدودة؛ المرشح 987bdbc جاهز لمراجعة Lead مع إخفاقات مركزة معروفة."
     },
     "developers": [
       {
@@ -9708,8 +9708,8 @@
       "status": "NONE",
       "message_ar": "لا يوجد قرار مطلوب حالياً؛ مهمة D-018 مصرح بها."
     },
-    "current_summary_ar": "تحليل سجل الإلغاء كشف 21 هوية إخفاق متميزة؛ إصلاحات أسماء النطاق والصفوف موجودة في أساس D-018.",
-    "next_step_ar": "التحقق من إتاحة GitHub Actions وتشغيل محددات S044 وS048 على الأساس غير المتغير."
+    "current_summary_ar": "نجح تحقّق S044 ومراجعات البيانات الحساسة المحلية المركزة؛ بقيت إخفاقات S048 وعدة محددات Builder على المرشح.",
+    "next_step_ar": "مراجعة Lead للمرشح وتقارير الأدلة، ثم توجيه إصلاحات مركزة للقيود المتبقية."
   },
   "stage_times": {
     "037": {
@@ -10110,16 +10110,47 @@
   ],
   "mission_activity": {
     "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
-    "disposition": "AUTHORIZED_AWAITING_LAUNCH_ACK",
+    "disposition": "ACTIVE; D-018 ACKNOWLEDGED/APPLIED; focused passes preserved; unresolved exact S048/Builder failures delivered for Lead review",
     "roadmap_stage_id": null,
     "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
     "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
     "coordinator_branch": "coordinator/vads-wave-01-runtime-repair",
     "report_branch": "reports/vads-wave-01",
+    "candidate_sha": "987bdbce1be41403418f353025a1219e4da8682c",
+    "candidate_tree": "4a733295508299dda4860dc1220c811641602d3a",
     "assignments": [],
-    "verification": "NOT_RUN on D-018 branch",
+    "verification": "Focused GitHub selectors only; successes and failures revision-scoped; no full regression or acceptance; exact remaining failures documented in WORKER_REPORT.md",
+    "focused_run_ids": [
+      47011830167,
+      47012586600,
+      47020383685,
+      47020748192,
+      47021568807,
+      47021979902,
+      47022359138,
+      47022791974,
+      47023182477,
+      47023662128,
+      47024112923,
+      47024715309,
+      47025248655,
+      47026221410,
+      47026732033,
+      47027254618,
+      47027794315,
+      47028319983,
+      47028788538,
+      47029205608,
+      47029555500,
+      47029971361,
+      47030421326,
+      47030900470
+    ],
     "handoff": "docs/management/mission/VADS_WAVE_01_D018_RUNTIME_HANDOFF.md",
-    "effective_model_metadata": "UNVERIFIED"
+    "effective_model_metadata": "UNVERIFIED",
+    "lead_review_requested": true,
+    "full_regression": "NOT_RUN",
+    "reporting_note": "WRMP-only git diff --check emitted no output and exited 0; not product/test evidence."
   },
   "mission_activity_history": [
     {
@@ -10251,6 +10282,20 @@
       "verification": "Focused GitHub runs 47011830167 and 47012586600 on candidate 6c413b1: S044 dialog 3/3 and S044 availability 3/3 pass. S048 lifecycle and six named Builder failures pending; local sensitive round-trip repair underway; no acceptance/full regression.",
       "candidate_sha": "6c413b1403a6f2502cc576b5d2fc757f3f6f6bb5",
       "candidate_tree": "df7a30b0636748bd04f5ba19f0f18d431db7984e"
+    },
+    {
+      "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
+      "disposition": "AUTHORIZED_AWAITING_LAUNCH_ACK",
+      "roadmap_stage_id": null,
+      "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
+      "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
+      "coordinator_branch": "coordinator/vads-wave-01-runtime-repair",
+      "report_branch": "reports/vads-wave-01",
+      "assignments": [],
+      "verification": "NOT_RUN on D-018 branch",
+      "handoff": "docs/management/mission/VADS_WAVE_01_D018_RUNTIME_HANDOFF.md",
+      "effective_model_metadata": "UNVERIFIED",
+      "checkpoint_archived_at": "2026-12-03T05:55:05+02:00"
     }
   ]
 }

@@ -2178,3 +2178,51 @@ Candidate `6c413b1403a6f2502cc576b5d2fc757f3f6f6bb5` / tree `df7a30b0636748bd04f
 Run `47012586600`, job `143933952044`, on exact candidate `6c413b1` passed all three S044 availability boundaries: removed/unknown report denial equivalence, package-version mismatch equivalence, and inability to infer report ID existence without `extensions.read` (3 pass / 0 fail / 0 skip). Artifact `15673908516` is retained (SHA-256 `1775b61d66f20c6665bac136e425fc9838ccd7f43914f370f6a3214ee20aa9b7`).
 
 Focused source review of D-017's local sensitive DocType opt-in found local-only code paths that still parse saved local bundles with the operational-only default: installed-package reads, local workspace backup package validation, and customization merge validation. The shared `ExtensionBundle.fromJson` default and Host package-validation call sites remain correctly rejecting sensitive DocTypes. These are scoped local round-trip gaps; any repair will opt in only at the local store/backup/customization boundary, retain the Host default, and add focused evidence before closure. Exact S048 uninstall/resume selector is next. No stage acceptance or full regression.
+
+## D-018 focused runtime repair checkpoint — 2026-12-03T05:55:05+02:00
+
+D-018 remains ACKNOWLEDGED/APPLIED. The required base is verified unchanged in history: `e54e9ac359790c19060b711c3f15e4d95356aefe` / tree `0da4167786d976db40319de134047f081fcab3cb`. The isolated review candidate is pushed on `coordinator/vads-wave-01-runtime-repair` at `987bdbce1be41403418f353025a1219e4da8682c` / tree `4a733295508299dda4860dc1220c811641602d3a`. It is ready for Lead review with focused blockers clearly retained. No edits were made to the `work` branch, official product branch, or report branch content other than WRMP; no merge, release, full regression, local test, or broad gate was run.
+
+The candidate includes the S044 dialog/report-header and PowerShell reporter-variable repairs; local-only sensitive-package parse opt-ins at installed local package, workspace backup, customization merge/rebase, and local clone boundaries; sensitive round-trip coverage; clone-fixture deep-copy repair; and targeted Builder harness updates. The shared `ExtensionBundle.fromJson` default and Host validation paths continue to reject sensitive DocTypes. Review found no relaxed security denial, sentinel, permission, projection, or record-policy assertion. S044 member denial/sentinel checks passed on their focused run. All earlier successful evidence remains historical and unmodified.
+
+### Preserved focused passes
+
+| Run | Candidate | Result | Artifact / SHA-256 |
+|---|---|---|---|
+| `47011830167` | `6c413b1` | S044 dialog 3/3, including owner/member projection and denied-field sentinel | `15675253385` / `66edf48f3119a67d3e5a783afc1b2bbbb39ad6f47adc08ac3b01ff5640999a80` |
+| `47012586600` | `6c413b1` | S044 availability 3/3 | `15673908516` / `1775b61d66f20c6665bac136e425fc9838ccd7f43914f370f6a3214ee20aa9b7` |
+| `47020383685` | `11be4d6` | S045 local sensitive package read/customize/release/reopen 1/1 | `15678711440` / `be1e3614ecf866ca9eec72b5cf94ea06f58a653850a693bf9bcf6720853981f2` |
+| `47020748192` | `11be4d6` | Verified workspace backup retains sensitive local metadata 1/1 | `15677914769` / `4aa6bf8b78e9e021424ce6d062991076d11ccf80d30931616ad5be77e34b788a` |
+| `47021568807` | `fcfcaff` | Clone retains sensitive local DocType metadata 1/1 | `15678892201` / `890ac7671bf28e33f4a98e70d2c5953b19dccba6d6dbe6cb42a806e1d2b3a09c` |
+| `47021979902` | `fcfcaff` | Typed child grid edits rows and queues parent atomically 1/1 | `15679314031` / `5ae7ed0c529309566897e3cf9c1a30e4cdafcdea2c517953314a620bb7d978ac` |
+
+These passes are revision-specific focused evidence, not full-suite acceptance.
+
+### Focused Builder and S048 runs on D-018 candidate history
+
+Every Actions run below used the exact named single-test selector. Artifact digests are retained from GitHub metadata. Failures are reported as failures; test assertions were not deleted or weakened.
+
+| Run | Tested SHA | Selector / outcome | Artifact / SHA-256 |
+|---|---|---|---|
+| `47022359138` | `fcfcaff` | Builder creates, previews, activates and runs a generated DocType — failed at offscreen S054 condition dropdown and missing menu choice | `15679467829` / `7f5dab42b278193786a582ffdc951b6ecbc7727dced2c48626a5e9ca0c87a999` |
+| `47022791974` | `55a0551` | Same selector — first rule dropdown remained blocked by modal overlay | `15679837205` / `806f89f67577c226f2b39080efb575360f6657d558dbd2ed40a14b7ca8aacad5` |
+| `47023182477` | `5be5c6c` | Same selector — same dropdown remained blocked after ensureVisible | `15679872551` / `33370961862b5199e57fbed89fe7de83f93e4a0b169aab08e7321f9d6342fa94` |
+| `47023662128` | `9d0882d` | Same selector — still blocked by overlay after settling visibility; unresolved | `15679354124` / `3e462ea49b6e8a27d4fa609b5e7eaa6305ada67862633c20727316621a4a316f` |
+| `47024112923` | `9d0882d` | DocType Builder authors a typed child DocType — failed because expression field dropdown was absent while AST node was literal | `15680960510` / `2907703615aff469b290ee4a1b1e02d5f5b10027bab2f39182126f6c66c9a339` |
+| `47024715309` | `1bc320e` | Same selector after selecting Field AST variant — advanced, then Navigator `_history.isNotEmpty` assertion and missing expected total row; unresolved | `15681655292` / `0749d57edf7e85906958619f95990b0cb973770325aa53f6d0570bec2eee266d` |
+| `47025248655` | `1bc320e` | Builder saves configured list columns and form order — target Generated page settings was not built for ensureVisible | `15680108975` / `62dfcaf244d5677e20141fb9b6affc822b50cb32e1215800069bf27a7a5b0d33` |
+| `47026221410` | `38094dc` | Same selector after targeted scroll — selected scrollable was absent during scrollUntilVisible; unresolved | `15682305641` / `5993f280354bc4749d5a1c9696b074be3f74780d1158f9f575cdedb0a07fbedd` |
+| `47026732033` | `38094dc` | Generated record list and form fit a phone-sized viewport — expected empty-state text absent | `15682326399` / `f1b8dacbf557f1d4072548950eda568f01906cbb27ad9f26087fd404177576bd` |
+| `47027254618` | `8900298` | Same selector after bounded load wait — empty-state text still absent; unresolved | `15681128609` / `be062e6e1b72b71b879af15a8f191a1480df521c34267d799b347e8a6759012c` |
+| `47027794315` | `8900298` | Standalone Extension Builder creates and runs local data with networking disabled — `pumpAndSettle` timed out after Open record | `15682346332` / `0a0fb36f0deb6fd6f8eb9fba80f38008038a4dbb2a8e42998acc3248edb64a75` |
+| `47028319983` | `63a78d2` | Same selector after bounded route pump — details page absent | `15683165076` / `a029cdbe0438284a460fa264c167d9e48e608e29e27cf87db6add4fa2207a72a` |
+| `47028788538` | `9e84d4b` | Same selector after first route pump — details page appeared, but record text had not loaded | `15683200609` / `1359c21acce3d623551ce1c7cc1f4164dc58b95428778b3805f2d3685e61953d` |
+| `47029205608` | `89d8f31` | Same selector after bounded record-load wait — edit form field absent after Edit record | `15683146090` / `4002d347e6a397e712b378c752ee48a0fd3cac0492bf7729336653f82eab3b02` |
+| `47029555500` | `2fb9bfa` | Same selector with Edit action visibility/hit-test — advanced to reopened-record deletion path; details route remained after deletion | `15683965378` / `ac4574e8063ee0876c21feafcfdb3a2850cd80207d10b24e513061357a61a423` |
+| `47029971361` | `881be64` | Same selector — `pumpAndSettle` timed out on final reopened details transition | `15683142129` / `641d0804d4d9c716198beeac6bb94f26b8cb3ec4ab86837fa0221b134e1231ae` |
+| `47030421326` | `987bdbc` | Same selector with bounded final transition — deletion did not remove details route within the bounded poll; unresolved | `15683297207` / `ae83acd66d841539531af2fed9cc194251c226d2e53f5900411e4405ed8cb836` |
+| `47030900470` | `987bdbc` | S048 `owner uninstall removes current route after production shell resumes` — `ExtensionDetailsPage` absent at assertion; unresolved | `15682833413` / `806e248a722e6d384bea075cc82fa5de99145ed06adadb18d2a01b5ea417cfcd` |
+
+No whole-file, full-regression, analyzer, build, or unbounded gate was run. Focused Core and remaining D-018 exact selectors remain pending. D-018 mission remains ACTIVE; Lead review is requested for candidate `987bdbce1be41403418f353025a1219e4da8682c`. No roadmap credit or acceptance is claimed.
+
+Reporting-process note: `git diff --check` was run on the WRMP-only documentation edits while preparing this report; it emitted no output and exited 0. It did not inspect or verify the product candidate and is not test evidence.
