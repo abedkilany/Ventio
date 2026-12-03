@@ -4,7 +4,7 @@
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
   "snapshot_label": "VADS-WAVE-01 — S041/S042 delivered (TESTING); S043 source integrated with LOG01 decision pending; verification suspended",
-  "updated_at": "2026-12-03T23:04:37+02:00",
+  "updated_at": "2026-12-03T23:20:45+02:00",
   "active_stage": "055",
   "active_task": "المرحلة الحالية: الأزرار والإجراءات — IMPLEMENTATION_DELIVERED / TEST_PENDING; 11 named definitions inventoried, all NOT_RUN; no stage acceptance",
   "next_action": "متابعة المتطلبات المسجلة في تقرير المرحلة.",
@@ -9610,12 +9610,12 @@
       "current_task": "المرحلة الحالية: الأزرار والإجراءات — IMPLEMENTATION_DELIVERED / TEST_PENDING; 11 named definitions inventoried, all NOT_RUN; no stage acceptance",
       "branch": "worker/vads-wave-01",
       "commit": "987bdbce1be41403418f353025a1219e4da8682c",
-      "last_activity": "2026-12-03T23:04:37+02:00",
+      "last_activity": "2026-12-03T23:20:45+02:00",
       "mission_id": "VADS-WAVE-01",
       "report_branch": "reports/vads-wave-01",
-      "report_commit": "0ad7b50d0642b3e341c856ff236627ae44faf061",
-      "report_observed_at": "2026-12-03T23:04:37+02:00",
-      "report_worker_updated_at": "2026-12-03T23:04:37+02:00",
+      "report_commit": "7b63fc4431b423c187db194324fc1522cbbd848b",
+      "report_observed_at": "2026-12-03T23:20:45+02:00",
+      "report_worker_updated_at": "2026-12-03T23:20:45+02:00",
       "directive_id": null,
       "directive_ack": "See current report",
       "report_status": "المرحلة الحالية: الأزرار والإجراءات — IMPLEMENTATION_DELIVERED / TEST_PENDING; 11 named definitions inventoried, all NOT_RUN; no stage acceptance",
@@ -9623,9 +9623,9 @@
       "report_urls": {
         "mission": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/MISSION.md",
         "directives": "https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/LEAD_DIRECTIVES.md",
-        "report": "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/WORKER_REPORT.md",
-        "decisions": "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/DECISION_LOG.md",
-        "queue": "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/TASK_QUEUE.md"
+        "report": "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/WORKER_REPORT.md",
+        "decisions": "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/DECISION_LOG.md",
+        "queue": "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/TASK_QUEUE.md"
       },
       "report_resolved_issues": "See current report"
     }
@@ -9666,8 +9666,8 @@
   },
   "owner_view": {
     "version": 1,
-    "as_of": "2026-12-03T23:04:37+02:00",
-    "report_commit": "0ad7b50d0642b3e341c856ff236627ae44faf061",
+    "as_of": "2026-12-03T23:20:45+02:00",
+    "report_commit": "7b63fc4431b423c187db194324fc1522cbbd848b",
     "wave_id": "VADS-WAVE-01",
     "stage_ids": [
       "037",
@@ -9768,10 +9768,10 @@
         "active": 0
       },
       "evidence_refs": [
-        "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json",
-        "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/TASK_QUEUE.md"
+        "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json",
+        "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/TASK_QUEUE.md"
       ],
-      "counted_at": "2026-12-03T23:04:37+02:00",
+      "counted_at": "2026-12-03T23:20:45+02:00",
       "known_written_cases": 253,
       "inventory_complete": false
     },
@@ -9780,35 +9780,35 @@
         "started_at": null,
         "completed_at": "2026-12-02T05:01:49+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ]
       },
       "038": {
         "started_at": null,
         "completed_at": "2026-12-02T05:01:49+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ]
       },
       "039": {
         "started_at": "2026-12-01T23:47:50+02:00",
         "completed_at": "2026-12-02T00:26:27+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ]
       },
       "040": {
         "started_at": null,
         "completed_at": "2026-12-02T01:34:11+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ]
       },
       "041": {
         "started_at": "2026-12-02T01:19:08+02:00",
         "completed_at": "2026-12-02T03:53:03+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ],
         "elapsed_seconds": 9235
       },
@@ -9817,105 +9817,105 @@
         "completed_at": "2026-12-02T03:58:53+02:00",
         "elapsed_seconds": null,
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ]
       },
       "043": {
         "started_at": "2026-12-02T04:13:31+02:00",
         "completed_at": "2026-12-02T04:55:49+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ]
       },
       "034": {
         "started_at": "2026-12-02T20:47:09+02:00",
         "completed_at": "2026-12-02T23:03:28+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ]
       },
       "044": {
         "started_at": null,
         "completed_at": "2026-12-02T19:18:18+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ]
       },
       "045": {
         "started_at": null,
         "completed_at": "2026-12-02T21:42:30+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ]
       },
       "046": {
         "started_at": "2026-12-02T13:55:00+02:00",
         "completed_at": "2026-12-02T19:23:13+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ]
       },
       "047": {
         "started_at": null,
         "completed_at": "2026-12-02T16:11:04+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ]
       },
       "048": {
         "started_at": null,
         "completed_at": "2026-12-02T16:11:04+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ]
       },
       "049": {
         "started_at": null,
         "completed_at": "2026-12-02T16:11:04+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ]
       },
       "050": {
         "started_at": null,
         "completed_at": "2026-12-02T16:34:14+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ]
       },
       "051": {
         "started_at": "2026-12-02T16:28:15+02:00",
         "completed_at": "2026-12-02T16:56:18+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ]
       },
       "052": {
         "started_at": "2026-12-02T16:36:33+02:00",
         "completed_at": "2026-12-02T16:59:29+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ]
       },
       "053": {
         "started_at": "2026-12-02T17:02:48+02:00",
         "completed_at": "2026-12-02T17:30:17+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ]
       },
       "054": {
         "started_at": "2026-12-02T17:31:43+02:00",
         "completed_at": "2026-12-02T21:23:18+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ]
       },
       "055": {
         "started_at": null,
         "completed_at": "2026-12-02T23:03:28+02:00",
         "evidence_refs": [
-          "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json"
+          "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json"
         ]
       }
     },
@@ -10421,12 +10421,12 @@
     "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
     "telemetry": {
       "version": 1,
-      "report_commit": "0ad7b50d0642b3e341c856ff236627ae44faf061",
-      "source_ref": "https://github.com/abedkilany/Ventio/blob/0ad7b50d0642b3e341c856ff236627ae44faf061/docs/management/mission/telemetry.json",
+      "report_commit": "7b63fc4431b423c187db194324fc1522cbbd848b",
+      "source_ref": "https://github.com/abedkilany/Ventio/blob/7b63fc4431b423c187db194324fc1522cbbd848b/docs/management/mission/telemetry.json",
       "ledger": {
         "schema_version": 1,
         "wave_id": "VADS-WAVE-01",
-        "updated_at": "2026-12-03T23:04:37+02:00",
+        "updated_at": "2026-12-03T23:20:45+02:00",
         "candidate": {
           "branch": "coordinator/vads-wave-01-runtime-repair",
           "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -20175,12 +20175,12 @@
           }
         ],
         "runtime": {
-          "as_of": "2026-12-03T23:04:37+02:00",
+          "as_of": "2026-12-03T23:20:45+02:00",
           "manager": {
             "status": "ACTIVE",
             "task_ar": "سُلّمت حزمة D-023 ذات 18 حالة حصرياً للـ Lead/Owner مع الحفاظ على 12 PASS؛ جرى استئناف ثلاثة مسارات Linux مستقلة للحالات 164/349 و628 و552. لا تشغيل واسع أو dispatch.",
             "task_id": "D021-MANAGER-REVIEWED-REPAIR-CANDIDATE",
-            "heartbeat_at": "2026-12-03T23:04:37+02:00",
+            "heartbeat_at": "2026-12-03T23:20:45+02:00",
             "report_branch": "worker/vads-wave-01-d017-coordinator-report",
             "ready_json": "docs/evidence/mission/2026-12-03/d020-hosted-ready.json",
             "ledger": "docs/evidence/mission/2026-12-03/d018-lm02-case-reconciliation.csv",
@@ -20219,7 +20219,7 @@
             ],
             "manager_id356_status": "PASS",
             "manager_id348_status": "PASS",
-            "dashboard_sync_run_id": 47202010147,
+            "dashboard_sync_run_id": 47202824326,
             "dashboard_sync_status": "success",
             "d023_handoff_csv": "docs/evidence/mission/2026-12-03/d023-run-47190686827-lead-handoff.csv",
             "d023_failed_case_count": 18,
@@ -20261,7 +20261,7 @@
               ],
               "verification": "Focused PASS outcomes are revision-scoped to Manager/W3/W1 tested trees; integrated candidate 8f6b28b is NOT_RUN"
             },
-            "d023_lead_checkpoint": "833772f2f1782ee82d123cc299361cc387b846a1",
+            "d023_lead_checkpoint": "f8f83378bb35c396d530a6dfe15cf60f3af77496",
             "d023_lead_local_pass_ids": [
               "1322",
               "1118",
@@ -20269,14 +20269,14 @@
               "1335",
               "1367",
               "1291",
-              "1310"
-            ],
-            "d023_lead_open_count": 11,
-            "d023_lead_next_open_ids": [
+              "1310",
               "1282",
               "1284",
               "1323",
-              "1368",
+              "1368"
+            ],
+            "d023_lead_open_count": 7,
+            "d023_lead_next_open_ids": [
               "1100",
               "1206",
               "1245",
@@ -20285,9 +20285,10 @@
               "1342",
               "1120"
             ],
-            "dashboard_sync_report_commit": "7d25e51431c56f4f06492d63f120cd4a88378cbe",
-            "latest_report_commit": "244817a866e38b08289ed9af637b4432866fbf89",
-            "latest_report_dashboard_sync_status": "PENDING_AUTOMATIC_RUN_OBSERVATION"
+            "dashboard_sync_report_commit": "0ad7b50d0642b3e341c856ff236627ae44faf061",
+            "latest_report_commit": "0ad7b50d0642b3e341c856ff236627ae44faf061",
+            "latest_report_dashboard_sync_status": "success",
+            "d023_review_caveat": "Owner-provided IDs1323/1368 UI denial evidence includes a Home-tap progress probe rather than direct observation of original navigation authorization completion; report API denial is independent. Lead review required before integration."
           },
           "developers": [
             {
@@ -20295,10 +20296,10 @@
               "id": "/root/d020_w1_id973",
               "status": "ACTIVE",
               "stage": "055",
-              "task_id": "D023-REPAIR-ID164-ID349",
-              "task_ar": "تشخيص المرحلتين أثبت تعليق await temp directory في fixture قبل وصول LocalExtensionStore؛ يبدل فقط الحجز إلى createTempSync ويشغّل selectorين مرة واحدة",
+              "task_id": "D023-REPAIR-ID349-REOPEN",
+              "task_ar": "ID349: persisted ui.actions assertions passed; إصلاح تهيئة reopened builder عند scrollable غير موجود قبل selector مركز جديد",
               "started_at": "2026-12-03T23:00:55+02:00",
-              "heartbeat_at": "2026-12-03T23:04:37+02:00",
+              "heartbeat_at": "2026-12-03T23:20:45+02:00",
               "files": [
                 "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart"
               ]
@@ -20307,35 +20308,35 @@
               "slot": 2,
               "id": "/root/d020_w2_lead_handoff",
               "status": "ACTIVE",
-              "stage": "001",
-              "task_id": "D023-REPAIR-ID993-1030-1037",
-              "task_ar": "ID962 PASS؛ يعمل الآن على حالات authorization في ملف test منفصل",
+              "stage": "055",
+              "task_id": "D023-REVIEW-ID349-SAVE",
+              "task_ar": "مراجع قراءة فقط لانتظار persisted save في ID349؛ دون تعديل أو تشغيل",
               "started_at": "2026-12-03T23:00:55+02:00",
-              "heartbeat_at": "2026-12-03T23:04:37+02:00",
+              "heartbeat_at": "2026-12-03T23:20:45+02:00",
               "files": [
-                "packages/ventio_native_client/test/identity/local_operation_boundary_test.dart"
+                "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart"
               ]
             },
             {
               "slot": 3,
               "id": "/root/d020_w3_id962",
               "status": "ACTIVE",
-              "stage": "048",
-              "task_id": "D023-REPAIR-ID973-975",
-              "task_ar": "ID519 PASS و535 PASS محفوظ؛ يعمل الآن على حماية كلمات المرور والتعافي",
+              "stage": "055",
+              "task_id": "D023-REVIEW-ID349-REOPEN",
+              "task_ar": "مراجع قراءة فقط لتهيئة reopened scrollable/assertions في ID349؛ دون تعديل أو تشغيل",
               "started_at": "2026-12-03T23:00:55+02:00",
-              "heartbeat_at": "2026-12-03T23:04:37+02:00",
+              "heartbeat_at": "2026-12-03T23:20:45+02:00",
               "files": [
-                "packages/ventio_native_client/test/identity/local_password_protection_test.dart"
+                "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart"
               ]
             }
           ],
           "owner_attention": {
             "status": "REQUIRED",
-            "message_ar": "D-023 handoff منشور؛ أبلغ Lead عن 5/18 PASS محلياً على Windows و13 حالة مفتوحة. يحمي 12 PASS الأصلية. ID189 ينتظر قرار Lead منفصلاً."
+            "message_ar": "D-023 حصرية للـ Lead/Owner؛ آخر تحديث 11/18 PASS و7 مفتوحة (1100،1206،1245،1267،1341،1342،1120). راجع تحفظ التحقق UI للحالتين 1323/1368 قبل القبول المدمج. 12 PASS الأصلية محمية."
           },
-          "current_summary_ar": "D-023: 7/18 PASS محلياً لدى Lead/Owner و11 مفتوحة؛ 12 hosted PASS محمية. Linux PASS: 552/621/1121/1185/962/519 و535 PASS محفوظ. W1 حدد تعليق fixture، ويطبق إصلاح test-only قبل تشغيل 164/349 مرة واحدة؛ W2 وW3 على حالات مستقلة.",
-          "next_step_ar": "تتابع ثلاث مسارات Linux منفصلة بإصلاحات مركزة وتوثيق الأدلة. D-023 يبقى حصرياً للـ Lead/Owner. لا full regression أو Actions dispatch أو main merge.",
+          "current_summary_ar": "D-023: 11/18 PASS محلياً لدى Lead/Owner و7 مفتوحة؛ 12 hosted PASS محمية. Linux PASS تشمل 552/621/1121/1185/962/519/973/975/993/1030/1037/865/628/214، وID164 PASS. ID349 يصل إلى حفظ البيانات ثم يتوقف على scrollable بعد reopen؛ W1 يصلحه، W2/W3 يراجعان دون كتابة أو تشغيل.",
+          "next_step_ar": "إصلاح ID349 النهائي في test harness ثم تشغيل selector مرة واحدة. مراجعتا W2/W3 للقراءة فقط. لا D-023 من العمال، ولا full regression أو dispatch أو main merge.",
           "linux_worker_repairs": [
             {
               "id": "552",
@@ -20415,7 +20416,8 @@
               "exit_code": 1,
               "counts": "0 passed / 1 failed / 0 skipped",
               "log_sha256": "b156e549c1fa93128128a87c9261f9184c5299dfdd042351bd1f2fe8a23c26bf",
-              "disposition": "60s Timeout persists after authenticated fixture correction; preserved uncommitted, no retry"
+              "disposition": "60s Timeout persists after authenticated fixture correction; preserved uncommitted, no retry",
+              "command": "CI=true DART_SUPPRESS_ANALYTICS=true PUB_CACHE=/workspace/.pub-cache-ventio-d018-lm02 /workspace/.toolchains/flutter-3.44.1/bin/flutter test --no-pub --reporter=json test/application_runtime/stage055_custom_actions_runtime_test.dart --plain-name 'S055-RUN01 trusted list action resolves and opens an installed same-app target'"
             },
             {
               "id": "1121",
@@ -20511,6 +20513,282 @@
               "log_sha256": "e4d155315d051a62f01572495e8bcdf2cc86ca9dd6809d4ff8445d907dcc07a4",
               "baseline_log_sha256": "4d2f709fca707cea128abb1cb1accd2c2255098ff584b0b828e8fa229f3583cb",
               "repair": "Retained single-instance fixture change; no duplicate run"
+            },
+            {
+              "id": "973",
+              "status": "PASS",
+              "worker": "/root/d020_w3_id962",
+              "branch": "worker/d018-lm02-security-v2",
+              "commit": "c819c380d0a1d746b8f686a659be7389eb6008ec",
+              "tree": "8f67d6de73f982cda75526b408253972364ff5a3",
+              "test_file": "packages/ventio_native_client/test/identity/local_password_protection_test.dart",
+              "selector": "workspace backup excludes owner and recovery verifiers",
+              "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+              "start_utc": "2026-12-03T21:05:05Z",
+              "end_utc": "2026-12-03T21:05:21Z",
+              "exit_code": 0,
+              "counts": "1 passed / 0 failed",
+              "baseline_log_sha256": "e978d0d3149907ea57abe3cff0ceb9f5f372369f317b456902b7aab4f790a017",
+              "log_sha256": "7f51078dc57a49957518bd50e260201e413bf4548823885262f21aaa1b5489b9",
+              "repair": "Used external system-temp backup parent, preserving verifier exclusions, integrity, restore and owner reauth checks"
+            },
+            {
+              "id": "975",
+              "status": "PASS",
+              "worker": "/root/d020_w3_id962",
+              "branch": "worker/d018-lm02-security-v2",
+              "commit": "c819c380d0a1d746b8f686a659be7389eb6008ec",
+              "tree": "8f67d6de73f982cda75526b408253972364ff5a3",
+              "test_file": "packages/ventio_native_client/test/identity/local_password_protection_test.dart",
+              "selector": "upgraded workspace provisions one recovery code under concurrent sign-in sessions",
+              "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+              "start_utc": "2026-12-03T21:05:28Z",
+              "end_utc": "2026-12-03T21:06:02Z",
+              "exit_code": 0,
+              "counts": "1 passed / 0 failed",
+              "baseline_log_sha256": "99190aa9a766fdf901662017c558300801b477d7580e8616aab65f01777dfaa8",
+              "log_sha256": "9bb5162b4f063829c944739ae07644a0806fd0897a545fe6eb0158d66c418e14",
+              "repair": "Added 120s bound for repeated PBKDF2 work; assertions retained"
+            },
+            {
+              "id": "164",
+              "status": "FAIL_AFTER_TEST_ONLY_REPAIR",
+              "worker": "/root/d020_w1_id973",
+              "test_file": "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart",
+              "repair": "Async temp allocation changed to createTempSync; test again stalled before LocalExtensionStore.open completed. Exact attempt metadata pending in next worker report; no further retry authorized."
+            },
+            {
+              "id": "923",
+              "status": "PASS_RETAINED_REVISION_SCOPED",
+              "worker": "/root/d020_w3_id962",
+              "tested_commit": "c252e4d176a6f71790cb6885f07a2f385cff90e6",
+              "tested_tree": "83c99fbb085665f64178c20b995b4b00ef5b6560",
+              "current_worker_commit": "c819c380d0a1d746b8f686a659be7389eb6008ec",
+              "test_file": "packages/ventio_native_client/test/audit/local_audit_trail_test.dart",
+              "selector": "backup restore preserves audit identity and Host-pending metadata behind owner reauthentication",
+              "start_utc": "2026-12-03T19:50:25Z",
+              "end_utc": "2026-12-03T19:51:03Z",
+              "exit_code": 0,
+              "counts": "1 passed / 0 failed",
+              "baseline_log_sha256": "4256d8dd935742d96861eb20648e3c89f7781c98d280164cb21bc81115df265a",
+              "log_sha256": "b1424098772c45be7bcd4ccea9edddbd09483450cd969dd39e8cbc1b907f0b6b",
+              "repair": "Restored owner reauthentication and audit checks remain enforced; reopened backup in compatibility mode only to inspect Host-pending metadata; no duplicate run"
+            },
+            {
+              "id": "993",
+              "status": "PASS",
+              "worker": "/root/d020_w2_lead_handoff",
+              "test_file": "packages/ventio_native_client/test/identity/local_operation_boundary_test.dart",
+              "selector": "catalog and lifecycle entry points enforce extensions keys directly",
+              "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+              "start_utc": "2026-12-03T21:07:03Z",
+              "end_utc": "2026-12-03T21:07:24Z",
+              "exit_code": 0,
+              "counts": "1 passed / 0 failed / 0 skipped",
+              "baseline_log_sha256": "7667cf571d9d1395a271aaac84cd1c2423a1012ad9747610d9f42928cd2d5c45",
+              "log_sha256": "02d580612d4c1201ef004005b7b3bfce18f38b467a0ede1546f43458caa3f590"
+            },
+            {
+              "id": "1030",
+              "status": "PASS",
+              "worker": "/root/d020_w2_lead_handoff",
+              "test_file": "packages/ventio_native_client/test/identity/local_operation_boundary_test.dart",
+              "selector": "package edit, install, update, and uninstall enforce manage grants",
+              "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+              "start_utc": "2026-12-03T21:07:30Z",
+              "end_utc": "2026-12-03T21:07:51Z",
+              "exit_code": 0,
+              "counts": "1 passed / 0 failed / 0 skipped",
+              "baseline_log_sha256": "7ec36c1a835d8248bfaa48b0f1b63d00018b9f873e5f8e6ffe75f4d7758d9d1d",
+              "log_sha256": "e147737e5f20a8f91220a762723a9b133a8941cc8b64e473b7c7627d4f8c6a71"
+            },
+            {
+              "id": "1037",
+              "status": "PASS",
+              "worker": "/root/d020_w2_lead_handoff",
+              "test_file": "packages/ventio_native_client/test/identity/local_operation_boundary_test.dart",
+              "selector": "relationship and numbering variants deny missing grants before writes",
+              "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+              "start_utc": "2026-12-03T21:07:56Z",
+              "end_utc": "2026-12-03T21:08:18Z",
+              "exit_code": 0,
+              "counts": "1 passed / 0 failed / 0 skipped",
+              "baseline_log_sha256": "d4122b3bd21833cae72dc4b1c651902307a6d7969fbe9b63d6983c37d3869906",
+              "log_sha256": "92fefc9994f040c21c1781c86535f36cea9f10a1cacdf440",
+              "repair": "The exact full log hash is 92fefc9994f040c21c1781c86535f36cea9f10a1cacdf440; denied/no-write assertions preserved"
+            },
+            {
+              "id": "164",
+              "status": "FAIL_AFTER_TEST_ONLY_REPAIR",
+              "worker": "/root/d020_w1_id973",
+              "test_file": "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart",
+              "selector": "S055-BUILD01 allowed placement and kind matrix has no executable inputs",
+              "start": "2026-12-03T23:04:52+02:00",
+              "end": "2026-12-03T23:06:00+02:00",
+              "exit_code": 1,
+              "counts": "0 passed / 1 failed, 60s timeout",
+              "log_sha256": "cadf6570f16e6feb8cf376842b725c5c59438d5ad8ae7949c49a8ebbe4cab6ad",
+              "repair": "Changed fixture temp creation to createTempSync; directory created but remained empty while awaiting LocalExtensionStore.open/factory.openDatabase. No UI or assertions reached. No further rerun authorized."
+            },
+            {
+              "id": "349",
+              "status": "FAIL_AFTER_TEST_ONLY_REPAIR",
+              "worker": "/root/d020_w1_id973",
+              "test_file": "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart",
+              "selector": "S055-BUILD02 saves, reopens, exports and installs one same-app action",
+              "start": "2026-12-03T23:06:35+02:00",
+              "end": "2026-12-03T23:07:44+02:00",
+              "exit_code": 1,
+              "counts": "0 passed / 1 failed, 60s timeout",
+              "log_sha256": "defd1a4adbf63041868e04b7f51be2c6fbb301fb251f47f5690a1bf3a3fe8d94",
+              "repair": "Same empty temp directory symptom at LocalExtensionStore.open/factory.openDatabase before assertions. No further run until concrete harness fix."
+            },
+            {
+              "id": "865",
+              "status": "PASS",
+              "worker": "/root/d020_w2_lead_handoff",
+              "test_file": "packages/ventio_native_client/test/host/host_setup_migration_test.dart",
+              "selector": "Version 13 migration preserves existing Host profile",
+              "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+              "start_utc": "2026-12-03T21:10:04Z",
+              "end_utc": "2026-12-03T21:10:11Z",
+              "exit_code": 0,
+              "counts": "1 passed / 0 failed / 0 skipped",
+              "baseline_log_sha256": "9eee392a00f9da26020dc76a91a7919930c27def1e7c6da67cccc29b4bac2d0e",
+              "log_sha256": "90327dd9d870a8735ce66e51d3a9446e356b7bdd1198c50b1d216177daffb4e9",
+              "diff_sha256": "10ffc0381259bf2c0a489898da848d9ac591f250960c1b0a6fd3dc41d64e6eba",
+              "repair": "Updated stale expected schema version from 25 to 28; profile and setup-draft migration assertions remain"
+            },
+            {
+              "id": "1184",
+              "status": "PASS_RETAINED_REVISION_SCOPED",
+              "worker": "/root/d020_w3_id962",
+              "tested_commit": "488b992cfa8923dba7f2846cf60b4551b733e01c",
+              "tested_tree": "efd19524ced712c515e825d18570ce1f6de35f06",
+              "current_worker_commit": "c819c380d0a1d746b8f686a659be7389eb6008ec",
+              "test_file": "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart",
+              "selector": "production Extension Studio opens only a manifest entry point DocType",
+              "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+              "start_utc": "2026-12-03T20:01:35Z",
+              "end_utc": "2026-12-03T20:02:10Z",
+              "exit_code": 0,
+              "counts": "1 passed / 0 failed",
+              "baseline_log_sha256": "7fd86d72996592fa386422644a89f6c4f698d22d8cbeda5e8374683d4877fd88",
+              "log_sha256": "bfeb7d0c3c26c8a84ee6cd979d94f310e9825a911a5bb943dbd984d195a26e1f",
+              "repair": "Wait for production navigation group before tap; manifest-entry and hidden-DocType assertions kept; no duplicate run"
+            },
+            {
+              "id": "1190",
+              "status": "PASS_RETAINED_REVISION_SCOPED",
+              "worker": "/root/d020_w3_id962",
+              "tested_commit": "1e1f8d2ee5b4eea80ffbebb0f07808d6e39da1fe",
+              "tested_tree": "7b0df09c89ad4ff8fb33c0a7322b4d08d905ac1c",
+              "current_worker_commit": "c819c380d0a1d746b8f686a659be7389eb6008ec",
+              "test_file": "packages/ventio_native_client/test/platform/stage048_navigation_customization_test.dart",
+              "selector": "production direct route rechecks current member records permission",
+              "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+              "start_utc": "2026-12-03T20:06:26Z",
+              "end_utc": "2026-12-03T20:06:52Z",
+              "exit_code": 0,
+              "counts": "1 passed / 0 failed",
+              "baseline_log_sha256": "d17cf0ef6fe97e17da602f871255c1f52866e5fde126460008de362e57944052",
+              "log_sha256": "90beb5f5ad8c33bad5feb094c5b977cf2fb005f209b3b79c7d8489cb49741a5b",
+              "repair": "Navigation group readiness and tester.runAsync member auth; all permission assertions remain; no duplicate run"
+            },
+            {
+              "id": "628",
+              "status": "PASS",
+              "worker": "/root/d020_w2_lead_handoff",
+              "base_commit": "bd0c2aff15f83ae0ba40b44e856d300c0fd1a81e",
+              "base_tree": "70a0cf2b09251dd4f5d0799156bef58c13fb1395",
+              "test_file": "packages/ventio_native_client/test/application_runtime/stage055_custom_actions_runtime_test.dart",
+              "selector": "S055-RUN01 trusted list action resolves and opens an installed same-app target",
+              "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+              "start_utc": "2026-12-03T21:12:23Z",
+              "end_utc": "2026-12-03T21:12:39Z",
+              "exit_code": 0,
+              "counts": "1 started / 1 passed / 0 failed / 0 skipped",
+              "baseline_log_sha256": "c2fb3ad33e36a0cf0bdb2debd963699aad59d9cbb8e4a7dfa0e64249525e08ca",
+              "log_sha256": "f01eba326b2c3d7b80a3b61bcf4e6c135d0da642e7dfa7d09c4cf05a8336cd40",
+              "diff_sha256": "cb7c43c32ab572ab061e3a21fc2b6101883a2c8b58ca0d2b13fd5205a06b70f5",
+              "repair": "Wrapped fixture FFI DB/package setup and installed bundle read in tester.runAsync; assertions unchanged",
+              "integration": "NOT_INTEGRATED_LEAD_OWNS_INTEGRATION",
+              "command": "CI=true DART_SUPPRESS_ANALYTICS=true PUB_CACHE=/workspace/.pub-cache-ventio-d018-lm02 /workspace/.toolchains/flutter-3.44.1/bin/flutter test --no-pub --reporter=json test/application_runtime/stage055_custom_actions_runtime_test.dart --plain-name 'S055-RUN01 trusted list action resolves and opens an installed same-app target'"
+            },
+            {
+              "id": "164",
+              "status": "PASS",
+              "worker": "/root/d020_w1_id973",
+              "test_file": "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart",
+              "selector": "S055-BUILD01 allowed placement and kind matrix has no executable inputs",
+              "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+              "start": "2026-12-03T23:13:51+02:00",
+              "end": "2026-12-03T23:14:02+02:00",
+              "exit_code": 0,
+              "counts": "1 passed / 0 failed",
+              "log_sha256": "cb2fcd9c07ca7aeeb87cb5eaf830a9fa3a31c6f6cbd10d8872f3a2b2d7f30ef7",
+              "repair": "Synchronous isolated temp dir, async store fixture through test async zone, bounded scrolls and separate save-button visibility assertion; preserved remaining assertions",
+              "integration": "NOT_INTEGRATED_LEAD_OWNS_INTEGRATION"
+            },
+            {
+              "id": "349",
+              "status": "FAIL_AFTER_REPAIR",
+              "worker": "/root/d020_w1_id973",
+              "test_file": "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart",
+              "selector": "S055-BUILD02 saves, reopens, exports and installs one same-app action",
+              "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+              "start": "2026-12-03T23:14:10+02:00",
+              "end": "2026-12-03T23:14:22+02:00",
+              "exit_code": 1,
+              "counts": "0 passed / 1 failed",
+              "log_sha256": "c415beca2c04f648950648f29901ac9844c8c9cd978702823d15cf6e08d30059",
+              "failure": "Saved ui.actions was null; _loadActionTargetDocTypes may not have completed before _addLocalAction. A concrete test-only wait/pump fix is now in progress; one retest authorized."
+            },
+            {
+              "id": "349",
+              "status": "FAIL_AFTER_WAIT_REPAIR",
+              "worker": "/root/d020_w1_id973",
+              "test_file": "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart",
+              "selector": "S055-BUILD02 saves, reopens, exports and installs one same-app action",
+              "start": "2026-12-03T23:16:05+02:00",
+              "end": "2026-12-03T23:16:18+02:00",
+              "exit_code": 1,
+              "counts": "0 passed / 1 failed",
+              "log_sha256": "479b389f0306252bd6189d738f8c598c50c1310e52706eec27daad28baf1c6aa",
+              "failure": "Target-catalog wait passed, but saved ui.actions remained null at line 286; likely save callback not awaited. Bounded persisted-save wait in progress; exactly one new run authorized after change."
+            },
+            {
+              "id": "214",
+              "status": "PASS",
+              "worker": "/root/d020_w2_lead_handoff",
+              "branch": "worker/d020-w2-id621-test-repair",
+              "commit": "5ac7d69296c0dcece31826611662274827b56c77",
+              "tree": "4ddf4c7a96201ea6f42f93c5f6f8ee6488a6b704",
+              "test_file": "packages/ventio_native_client/test/application_manager/extension_store_test.dart",
+              "selector": "Custom fields persist in an owner-bound overlay without rewriting base metadata",
+              "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+              "start_utc": "2026-12-03T21:15:03Z",
+              "end_utc": "2026-12-03T21:15:12Z",
+              "exit_code": 0,
+              "counts": "1 started / 1 passed / 0 failed / 0 skipped",
+              "log_sha256": "23da176816cd5284bec32f283c6d4b5a1d7cc44174a8cbab01150f81bd6e2ba9",
+              "diff_sha256": "a0eb1111602b2e595cdccc228f849a9e15441d6aab543f2e0f373f376fbf4a38",
+              "repair": "Seeded ui.detailFields=[name] in test base fixture to match schema default; metadata/base-custom/data/export/overlay assertions unchanged",
+              "integration": "NOT_INTEGRATED_LEAD_OWNS_INTEGRATION"
+            },
+            {
+              "id": "349",
+              "status": "FAIL_AFTER_PERSISTED_ACTION_POLL",
+              "worker": "/root/d020_w1_id973",
+              "test_file": "packages/ventio_native_client/test/application_builder/stage055_custom_actions_builder_test.dart",
+              "selector": "S055-BUILD02 saves, reopens, exports and installs one same-app action",
+              "toolchain": "Flutter 3.44.1 / Dart 3.12.1",
+              "start": "2026-12-03T23:19:13+02:00",
+              "end": "2026-12-03T23:19:25+02:00",
+              "exit_code": 1,
+              "counts": "0 passed / 1 failed",
+              "log_sha256": "ba78164f78f3509519eb84e75345af0821cc94ec33b8eb65231f1ecff09979be",
+              "failure": "8s persisted-action poll and exact saved metadata assertions passed; reopened _showBuilderControl failed to find a Scrollable (StateError: No element). Next test-only change targets reopened builder readiness/outer scrollable; one selector run after change."
             }
           ]
         },
@@ -21866,7 +22144,7 @@
     "interruptions": {
       "version": 1,
       "wave_id": "VADS-WAVE-01",
-      "as_of": "2026-12-03T23:04:37+02:00",
+      "as_of": "2026-12-03T23:20:45+02:00",
       "coverage": "PARTIAL",
       "count": 14,
       "open_count": 2,
@@ -22235,9 +22513,9 @@
   },
   "dashboard_sync": {
     "version": 6,
-    "source_report": "0ad7b50d0642b3e341c856ff236627ae44faf061",
-    "source_at": "2026-12-03T23:04:37+02:00",
-    "telemetry_at": "2026-12-03T23:04:37+02:00",
+    "source_report": "7b63fc4431b423c187db194324fc1522cbbd848b",
+    "source_at": "2026-12-03T23:20:45+02:00",
+    "telemetry_at": "2026-12-03T23:20:45+02:00",
     "worker_report_at": "2026-12-03T21:53:53+02:00",
     "warnings": [
       "task: malformed record excluded",
@@ -22248,9 +22526,9 @@
     "mode": "automatic",
     "historical_advanced_fields": true,
     "source_hashes": {
-      "telemetry.json": "dfd38e24c42bfef271c889b13e55239757eed7ac07bb86d460f197e84abae387",
-      "TASK_QUEUE.md": "f13518e3b87fe0f2d22c3723828dc456305f8a8756881e53bc3ee487d3a95887",
-      "WORKER_REPORT.md": "9ac1ebad83b5a275256d56153133d32940e9114c285a877416ab0b670a180b8e"
+      "telemetry.json": "782866e782030548db59c9cc5dc8ad1679663e3d42cca7c3c9f988081a558b26",
+      "TASK_QUEUE.md": "b65977ff3735ac60c0dd580a343f52e9e9b3b25b3a17d88d37852f9ffb0dce9d",
+      "WORKER_REPORT.md": "f2f456684c45401bdff93a329d5c6c2533c3104198d9c2c9d0ba72f05cc63fc1"
     }
   }
 }
