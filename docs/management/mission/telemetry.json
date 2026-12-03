@@ -10654,7 +10654,7 @@
       },
       "parallel_repair": {
         "id": "D018-LM02",
-        "status": "ACKNOWLEDGED_WORKERS_ACTIVE_INVENTORY_BLOCKED",
+        "status": "ACKNOWLEDGED_THREE_WORKERS_COMPLETE_SOURCE_TRIAGE_INVENTORY_BLOCKED",
         "base_sha": "3e401d85201d279488eeaa1dc942b12292fc7547",
         "original_cases_remaining": 53,
         "required_worker_count": 3,
@@ -10689,7 +10689,28 @@
             "status": "ACTIVE_SOURCE_TRIAGE"
           }
         ],
-        "inventory_blocker": "Exact original run-20261203T065659989Z archive/log is unavailable in accessible workspace. Artifact 15667343687 is different cancelled run 46990460918 with 21 failures; not interchangeable. No full rerun. Do not claim residual identity credit until mapped."
+        "inventory_blocker": "Exact original run-20261203T065659989Z archive/log is unavailable in accessible workspace. Artifact 15667343687 is different cancelled run 46990460918 with 21 failures; not interchangeable. No full rerun. Do not claim residual identity credit until mapped.",
+        "worker_deliveries": [
+          {
+            "id": "/root/d018_lm02_metadata",
+            "status": "SOURCE_REVIEW_COMPLETE_NO_EDIT",
+            "commit": null
+          },
+          {
+            "id": "/root/d018_lm02_runtime",
+            "status": "PROPOSAL_PENDING_MANIFEST_AND_SOURCE_REVIEW",
+            "commit": "809ef9d85719f23b4aee3b070d0173bd97f59766",
+            "identity_basis": "Separate cancelled run 46990460918; not yet mapped to Owner 161-case run"
+          },
+          {
+            "id": "/root/d018_lm02_security",
+            "status": "REVIEW_REJECTED_AS_BEHAVIORAL_REPAIR_PENDING_WORKER_CLARIFICATION",
+            "commit": "efaf2d30389a8493841f59b766457def256aa4e4",
+            "identity_basis": "Separate cancelled run 46990460918; not yet mapped to Owner 161-case run"
+          }
+        ],
+        "github_verification": "NOT_DISPATCHED",
+        "original_case_credit": "NONE"
       }
     },
     "lm01_c02": {
