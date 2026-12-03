@@ -403,7 +403,7 @@ void main() {
   testWidgets(
     'S044-REVOKE01 clears an open saved report after same-member records.read revocation on resume',
     (tester) async {
-      // Source assertion authored for the deferred batch; NOT_RUN under D-005.
+      // Execute real SQLite work outside the widget fake clock.
       final roleId = (await tester.runAsync(() async {
         final role = await store.createLocalRole(name: 'S044 Live Report Reader');
         await store.assignLocalRole(userId: memberUserId, roleId: role.roleId);
@@ -425,7 +425,7 @@ void main() {
           effect: 'ALLOW',
           predicate: const {'op': 'true'},
         );
-  
+
         // Grant only the report's projected fields through a separate verified
         // owner identity over the same workspace database. Report execution
         // below still uses the original store-owned member identity.
@@ -469,7 +469,7 @@ void main() {
           policyOwnerIdentity.signOutLocalOwner();
           await policyTransactions.close();
         }
-  
+
         await authenticateMember();
         return role.roleId;
       }))!;
@@ -502,13 +502,22 @@ void main() {
       );
       await tester.pump();
       final runButton = find.byTooltip('Run local report');
-      await waitFor(() => runButton.evaluate().length == 1, 'Report action readiness');
+      await waitFor(
+        () => runButton.evaluate().length == 1,
+        'Report action readiness',
+      );
       await tester.ensureVisible(runButton);
-      await waitFor(() => runButton.hitTestable().evaluate().length == 1, 'Report action visibility');
+      await waitFor(
+        () => runButton.hitTestable().evaluate().length == 1,
+        'Report action visibility',
+      );
       await tester.tap(runButton.hitTestable());
       await tester.pump();
       await waitFor(
-        () => find.textContaining('S044-PRIVATE-REPORT-RESULT').evaluate().length == 1,
+        () => find
+            .textContaining('S044-PRIVATE-REPORT-RESULT')
+            .evaluate()
+            .length == 1,
         'Authorized report result readiness',
       );
       expect(find.byType(AlertDialog), findsOneWidget);
@@ -539,12 +548,21 @@ void main() {
 
       // Exercise ExtensionDetailsPage's production app-resume recheck while
       // the local report result dialog is still the active nested route.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
       await waitFor(
-        () => !navigatorKey.currentState!.canPop() &&
+        () =>
+            !navigatorKey.currentState!.canPop() &&
             find.byType(AlertDialog, skipOffstage: false).evaluate().isEmpty &&
-            find.byType(ExtensionDetailsPage, skipOffstage: false).evaluate().isEmpty,
+            find
+                .byType(ExtensionDetailsPage, skipOffstage: false)
+                .evaluate()
+                .isEmpty,
         'Revoked report and page must clear',
       );
 
