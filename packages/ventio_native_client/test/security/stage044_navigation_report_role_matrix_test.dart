@@ -163,44 +163,51 @@ void main() {
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
 
-    await _openStudio(tester);
-
     final studioSection = find.byKey(
       const PageStorageKey('workspace-section-studio'),
     );
     final fixture = find.text('Matrix Report Fixture');
 
     if (allowed) {
+      await _openStudio(tester);
       await _waitFor(tester, studioSection);
       await _waitFor(tester, fixture);
       return;
     }
 
-    final home = find.byKey(const ValueKey('workspace-nav-home')).hitTestable();
+    final navigation = find.byKey(const ValueKey('workspace-open-navigation'));
+    await _waitFor(tester, navigation.hitTestable());
+    await tester.tap(navigation.hitTestable());
+    await tester.pump();
 
-    final homeSection = find.byKey(
-      const PageStorageKey('workspace-section-home'),
+    final studio = find.byKey(const ValueKey('workspace-nav-studio'));
+    await _waitFor(tester, studio.hitTestable());
+    final tile = tester.widget<ListTile>(studio);
+    expect(tile.onTap, isNotNull);
+
+    // Await the production navigation callback itself. A later Home tap
+    // would not establish completion of this particular denied request.
+    var completed = false;
+    await tester.runAsync(() async {
+      final result = Function.apply(tile.onTap!, const []);
+      expect(result, isA<Future<void>>());
+      await (result as Future<void>).timeout(const Duration(seconds: 15));
+      completed = true;
+    });
+    expect(completed, isTrue);
+    await tester.pumpAndSettle();
+
+    expect(studioSection, findsNothing);
+    expect(fixture, findsNothing);
+    expect(
+      find.byType(ExtensionDetailsPage, skipOffstage: false),
+      findsNothing,
     );
-
-    for (var attempt = 0; attempt < 300; attempt++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
-      await tester.pump(const Duration(milliseconds: 50));
-
-      expect(studioSection, findsNothing);
-      expect(fixture, findsNothing);
-
-      if (home.evaluate().isEmpty) {
-        expect(homeSection, findsOneWidget);
-        return;
-      }
-
-      await tester.tap(home);
-      await tester.pump();
-    }
-
-    fail('Denied navigation did not complete.');
+    expect(
+      find.byKey(const PageStorageKey('workspace-section-home')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
   }
 
   setUp(() async {
