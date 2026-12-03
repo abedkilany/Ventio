@@ -2144,3 +2144,14 @@ The automatic run `46988921036` projected report `edbbf5642fc2187cfa85c599378c52
 ## D-018 Lead handoff — 2026-12-03T02:31:28+02:00
 
 D-017 integrated and analyzer-clean; cancelled comprehensive gate and subsequent local diagnostic evidence, exact source checkpoint and residual repair queue are recorded in VADS_WAVE_01_D018_RUNTIME_HANDOFF.md. Current repair candidate `e54e9ac359790c19060b711c3f15e4d95356aefe` / `0da4167786d976db40319de134047f081fcab3cb`; dedicated `coordinator/vads-wave-01-runtime-repair` created at this SHA. Nine distinct local diagnostic successes across different revisions; S044 dialog three timeouts on e51e1bf and successor e54e9ac NOT_RUN. Historical cancelled full run 46990460918: Core 130 + Native partial 82 passes; 21 Native failures; no final acceptance. D-018 bounded cloud repair/focused GitHub verification authorized; fresh Coordinator awaiting launch and ACK. Old D-017 workers DONE. Owner local machine unavailable. No full regression, main merge or release.
+
+
+## D-018 Coordinator launch and directive acknowledgement — 2026-12-03T03:04:17+02:00
+
+Fetched and read the current `reports/vads-wave-01` instructions and handoff. **ACKNOWLEDGED/APPLIED:** D-018 authorizes this bounded runtime-repair mission and focused GitHub selectors; D-010, D-011 and D-012 reporting requirements remain in force. D-018 supersedes the prior D-016/D-017 launch/hold routing only for this mission. Remote report head observed before this update: `030a1fea3268737b8d64189a18465d44aa4b163e`.
+
+Inspected `origin` (`https://github.com/abedkilany/Ventio.git`) and fetched exact remote refs `reports/vads-wave-01` and `coordinator/vads-wave-01-runtime-repair`. The authorized branch is at required base `e54e9ac359790c19060b711c3f15e4d95356aefe` / tree `0da4167786d976db40319de134047f081fcab3cb`; both SHA and tree match the D-018 handoff. Dedicated implementation and report worktrees are isolated. This Coordinator is active; no developer workers have been launched.
+
+Handoff and governing documents read: D-018 handoff in full; WRMP, mission, all lead directives through D-018 (including D-010–D-012), decision log, VADS protocol, local-stage verification policy and repository instructions. The handoff's prior successful diagnostics and cancelled-run evidence remain historical and unchanged. No test, analyzer, formatter check, build, full regression or verification workflow has been run in this session.
+
+Current unit: inspect the exact S044, S048 and six named failure selectors plus security-sensitive D-017 changes; then perform only supported focused GitHub verification after each coherent repair. No roadmap stage is assigned to this mission. Candidate is still the unchanged authorized base; no implementation changes yet. Next: complete source inspection, identify root causes without weakening assertions/security, publish the next WRMP checkpoint before implementation changes.
