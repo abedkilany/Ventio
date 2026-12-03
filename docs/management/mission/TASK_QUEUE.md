@@ -1778,3 +1778,7 @@ Mission-level task `D018-RUNTIME-REPAIR` (no roadmap stage assigned). Coordinato
 ## D-018 historical failure evidence triaged — 2026-12-03T03:12:55+02:00
 
 Downloaded artifact 15667343687 for cancelled run 46990460918 and verified SHA-256 `2e6b6ac01a4946318f66bc011a059c8e83402b3f6906f0966964810ce9cd6ea4`. Raw Native JSON has 21 distinct failed test identities / 24 error events; artifact summary is an interim snapshot and its 130 total covers Core only. Source leads recorded in WORKER_REPORT.md; current base already includes growable child-row and S044/S048 namespace repairs. Candidate remains `e54e9ac359790c19060b711c3f15e4d95356aefe`; verification still NOT_RUN on D-018 branch.
+
+## D-018 first focused run — 2026-12-03T03:22:49+02:00
+
+Run `47009852982` / job `143924577432` executed the S044 dialog test file on exact base. The generic denial case passed; owner and member cases stopped at their literal `2 rows · 0.1.0` header finder, leaving downstream member sentinel assertions unobserved. GitHub job logs exposed an independent verification-wrapper defect: case-insensitive PowerShell `$id` shadowed the stable `$Id` plan key, causing `Unknown verification plan item: 7` after the tests. Artifact `15674885593` is retained. Repairing the dialog assertion and wrapper before the focused rerun; no full regression.
