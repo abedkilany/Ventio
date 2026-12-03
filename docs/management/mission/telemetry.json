@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-03T20:52:21+02:00",
+  "updated_at": "2026-12-03T20:54:09+02:00",
   "candidate": {
     "branch": "coordinator/vads-wave-01-runtime-repair",
     "sha": "987bdbce1be41403418f353025a1219e4da8682c",
@@ -9670,10 +9670,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-03T20:52:21+02:00",
+    "as_of": "2026-12-03T20:54:09+02:00",
     "manager": {
       "status": "ACTIVE",
-      "task_ar": "D-019 Linux-first: three workers concurrently prepare exact Linux selectors/evidence joins while awaiting Lead’s per-ID map of prior 108; Windows ID 1108 remains with Lead/Owner. No duplicate tests."
+      "task_ar": "D-019 Linux-first: retain three concurrent evidence/command tasks; wait for Lead per-ID map before focused runs. Reviewed Windows handoff 1108; continue Linux setup independently."
     },
     "developers": [
       {
@@ -9681,27 +9681,27 @@
         "id": "/root/d018_lm02_metadata_v2",
         "status": "ACTIVE",
         "stage": null,
-        "task_id": "D018-LM02-W1-FOCUSED-COMMAND-AUDIT",
-        "task_ar": "W1 أعد 35 أمراً محدداً لحالات غير محسومة؛ يدقق الآن تطابق المسارات والمحددات دون تشغيلها.",
-        "started_at": "2026-12-03T20:52:21+02:00"
+        "task_id": "D018-LM02-W1-EVIDENCE-JOIN-REVIEW",
+        "task_ar": "W1 أكد أن 29 محدداً تطابق المصدر؛ ستة محددات قديمة تشير إلى v25 بينما المصدر الحالي v28؛ يراجع الآن منهج ربط الأدلة.",
+        "started_at": "2026-12-03T20:54:09+02:00"
       },
       {
         "slot": 2,
         "id": "/root/d018_lm02_runtime_v2",
         "status": "ACTIVE",
         "stage": null,
-        "task_id": "D018-LM02-W2-ORIGINAL-LOG-JOIN-PROCEDURE",
-        "task_ar": "W2 لم يجد دليلاً سابقاً بالمعرّف/SHA بين 11 حالة؛ يجهز إجراء ربط أحداث السجل الأصلي بالمعرّفات ونسخة المصدر.",
-        "started_at": "2026-12-03T20:52:21+02:00"
+        "task_id": "D018-LM02-W2-HISTORICAL-LEDGER-SEARCH",
+        "task_ar": "W2 أعد منهج ربط سجل JSON، ويفحص تاريخ المستودع بحثاً عن خريطة نجاحات سابقة حسب المعرّف.",
+        "started_at": "2026-12-03T20:54:09+02:00"
       },
       {
         "slot": 3,
         "id": "/root/d018_lm02_security_v2",
         "status": "ACTIVE",
         "stage": null,
-        "task_id": "D018-LM02-W3-FOCUSED-COMMAND-AUDIT",
-        "task_ar": "W3 أعد أوامر 45 حالة غير محسومة، مع حجز 1108 لـWindows؛ يدقق الآن تطابق المسارات والمحددات دون تشغيلها.",
-        "started_at": "2026-12-03T20:52:21+02:00"
+        "task_id": "D018-LM02-W3-LINUX-DEPENDENCY-REVIEW",
+        "task_ar": "W3 أكد اتساق تسليم Windows 1108؛ يفحص متطلبات Linux المتاحة للحالات المحمولة دون تنفيذ اختبارات.",
+        "started_at": "2026-12-03T20:54:09+02:00"
       }
     ],
     "owner_attention": {
