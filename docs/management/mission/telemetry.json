@@ -10654,15 +10654,42 @@
       },
       "parallel_repair": {
         "id": "D018-LM02",
-        "status": "DIRECTIVE_ISSUED_ACK_PENDING",
+        "status": "ACKNOWLEDGED_WORKERS_ACTIVE_INVENTORY_BLOCKED",
         "base_sha": "3e401d85201d279488eeaa1dc942b12292fc7547",
         "original_cases_remaining": 53,
         "required_worker_count": 3,
-        "confirmed_worker_count": 0,
+        "confirmed_worker_count": 3,
         "directive_commit": "2ae6c1ea21c23aefc7fe640f7572a8fbae1e53e4",
         "handoff": "docs/management/mission/D018_REMAINING_53_PARALLEL_HANDOFF.md",
-        "inventory_status": "RECONCILIATION_REQUIRED",
-        "full_gate": "HOLD"
+        "inventory_status": "BLOCKED_ORIGINAL_OWNER_ARCHIVE_LOG_UNAVAILABLE",
+        "full_gate": "HOLD",
+        "manager_candidate_branch": "coordinator/d018-lm02-remaining-repairs",
+        "manager_candidate_sha": "3e401d85201d279488eeaa1dc942b12292fc7547",
+        "manager_candidate_tree": "46c2b97b0e16a83a595048bdb98bcd3d6da05845",
+        "workers": [
+          {
+            "id": "/root/d018_lm02_metadata",
+            "assignment": "W1 metadata/contract/data fixtures; S051-FORM01, S051-FORM02, S051-BUNDLE01; disjoint source ownership",
+            "branch": "worker/d018-lm02-metadata",
+            "worktree": "/workspace/work/d018-lm02-metadata",
+            "status": "ACTIVE_SOURCE_TRIAGE"
+          },
+          {
+            "id": "/root/d018_lm02_runtime",
+            "assignment": "W2 UI/runtime/async harness; S044 report dialog/availability and S051/S054 builder identities after manifest match",
+            "branch": "worker/d018-lm02-runtime",
+            "worktree": "/workspace/work/d018-lm02-runtime",
+            "status": "ACTIVE_SOURCE_TRIAGE"
+          },
+          {
+            "id": "/root/d018_lm02_security",
+            "assignment": "W3 persistence/identity/security/administration; S048 uninstall and related identities after manifest match",
+            "branch": "worker/d018-lm02-security",
+            "worktree": "/workspace/work/d018-lm02-security",
+            "status": "ACTIVE_SOURCE_TRIAGE"
+          }
+        ],
+        "inventory_blocker": "Exact original run-20261203T065659989Z archive/log is unavailable in accessible workspace. Artifact 15667343687 is different cancelled run 46990460918 with 21 failures; not interchangeable. No full rerun. Do not claim residual identity credit until mapped."
       }
     },
     "lm01_c02": {
