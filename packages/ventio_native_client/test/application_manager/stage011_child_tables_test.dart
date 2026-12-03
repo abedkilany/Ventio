@@ -586,7 +586,15 @@ void main() {
       scope: _scope,
     ))!;
     final migratedRows = migrated.values['lines'] as List;
-    final identities = migratedRows
+    expect(
+      migratedRows.every(
+        (row) => !(row as Map).containsKey(childRowIdentityKey),
+      ),
+      isTrue,
+    );
+    final persistedMigratedRows =
+        ((await storedValues(migrated.recordId))['lines'] as List).cast<Map>();
+    final identities = persistedMigratedRows
         .map((row) => row[childRowIdentityKey] as String)
         .toList();
     expect(identities.toSet(), hasLength(2));
@@ -603,8 +611,17 @@ void main() {
       recordId: 'legacy-order',
       scope: _scope,
     ))!;
+    final reopenedRows = reopened.values['lines'] as List;
     expect(
-      (reopened.values['lines'] as List).map((row) => row[childRowIdentityKey]),
+      reopenedRows.every(
+        (row) => !(row as Map).containsKey(childRowIdentityKey),
+      ),
+      isTrue,
+    );
+    expect(
+      ((await storedValues(reopened.recordId))['lines'] as List).map(
+        (row) => (row as Map)[childRowIdentityKey],
+      ),
       identities,
     );
   });
@@ -732,7 +749,13 @@ void main() {
             ],
           },
         ),
-        throwsA(isA<ExtensionStoreException>()),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'INVALID_CALCULATION',
+          ),
+        ),
       );
       expect(
         await store.getRecord(
