@@ -392,21 +392,28 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
     _conditionEvaluationFailed = false;
     _liveReadableConditionFields = const {};
     _authorizedConditionRecordValues = const {};
+    final applications = _applications;
+    final moduleId = widget.moduleId;
+    final docTypeName = widget.definition.name;
+    final record = widget.record;
+    final scope = widget.scope;
     Future<void>.microtask(() async {
       try {
-        final readable = await _applications.listReadableLocalFields(
-          moduleId: widget.moduleId,
-          docTypeName: widget.definition.name,
+        if (!mounted || generation != _conditionAuthorizationGeneration) return;
+        final readable = await applications.listReadableLocalFields(
+          moduleId: moduleId,
+          docTypeName: docTypeName,
         );
+        // Do not continue a superseded policy read into another workspace.
+        if (!mounted || generation != _conditionAuthorizationGeneration) return;
         final currentRecord =
-            widget.record == null ||
-                widget.record!.authorityState != 'LOCAL_ONLY'
+            record == null || record.authorityState != 'LOCAL_ONLY'
             ? null
-            : await _applications.getRecord(
-                moduleId: widget.moduleId,
-                docTypeName: widget.definition.name,
-                recordId: widget.record!.recordId,
-                scope: widget.scope,
+            : await applications.getRecord(
+                moduleId: moduleId,
+                docTypeName: docTypeName,
+                recordId: record.recordId,
+                scope: scope,
               );
         if (!mounted || generation != _conditionAuthorizationGeneration) return;
         setState(() {

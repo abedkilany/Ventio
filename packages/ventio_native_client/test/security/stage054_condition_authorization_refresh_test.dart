@@ -217,8 +217,33 @@ class _S054PendingReadGate extends _S054RefreshGate {
         docTypeName: docTypeName,
       );
     } finally {
-      completed = true;
+      // Mark only after the future's caller has had a microtask turn to
+      // process the real policy result. D026 cancels the obsolete refresh
+      // before it can issue any subsequent record read.
+      scheduleMicrotask(() => scheduleMicrotask(() => completed = true));
     }
+  }
+}
+
+class _S054RecordReadCounter extends LocalApplicationService {
+  _S054RecordReadCounter(super.store);
+
+  int reads = 0;
+
+  @override
+  Future<LocalExtensionRecord?> getRecord({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+  }) {
+    reads++;
+    return super.getRecord(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      recordId: recordId,
+      scope: scope,
+    );
   }
 }
 
@@ -911,6 +936,8 @@ void main() {
             final firstRecord = await memberRecord();
             await revokeConditionDependency();
             final gate = _S054PendingReadGate(memberStore);
+            final secondService = _S054RecordReadCounter(secondStore);
+            var readsBeforeOldRelease = 0;
             gate.hold();
             try {
               // The first, denied-readable-fields refresh stays pending on the
@@ -931,7 +958,7 @@ void main() {
                   home: DynamicRecordFormPage(
                     key: const ValueKey('s054-condition-form'),
                     store: secondStore,
-                    applicationService: LocalApplicationService(secondStore),
+                    applicationService: secondService,
                     moduleId: _module,
                     definition: DocTypeDefinition.fromJson(_docType()),
                     scope: _scope,
@@ -961,6 +988,7 @@ void main() {
                 findsOneWidget,
               );
               expect(find.text('S054-SECOND-WORKSPACE-DETAIL'), findsOneWidget);
+              readsBeforeOldRelease = secondService.reads;
             } finally {
               gate.release();
             }
@@ -971,6 +999,7 @@ void main() {
               'Old real policy read completed',
             );
             await tester.pumpAndSettle();
+            expect(secondService.reads, readsBeforeOldRelease);
             expect(
               find.widgetWithText(TextFormField, 'Details'),
               findsOneWidget,
