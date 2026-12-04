@@ -1,3 +1,6 @@
+@Timeout(Duration(minutes: 2))
+library;
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -210,6 +213,12 @@ Map<String, dynamic> _numberedAssetDocType() => {
 void main() {
   setUpAll(sqfliteFfiInit);
 
+  Directory? seedDirectory;
+  late String seedPath;
+  tearDownAll(() async {
+    await seedDirectory?.delete(recursive: true);
+  });
+
   late Directory temporary;
   late String databasePath;
   late Database database;
@@ -264,155 +273,179 @@ void main() {
     limit: 1,
   );
 
+  setUpAll(() async {
+    final directory = await Directory.systemTemp.createTemp(
+      'ventio_security_seed_',
+    );
+    seedDirectory = directory;
+    seedPath = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
+    final seed = await LocalExtensionStore.open(
+      factory: databaseFactoryFfiNoIsolate,
+      path: seedPath,
+      enforceLocalIdentity: false,
+      singleInstance: false,
+      clock: clock,
+    );
+    try {
+      await seed.createLocalWorkspace(
+        workspaceName: 'S042 Row Policy Workspace',
+        ownerDisplayName: 'Workspace Owner',
+        username: 'workspace-owner',
+        password: _ownerPassword,
+      );
+      await seed.createExtension(
+        moduleId: _moduleId,
+        displayName: 'S042 Row Policy Fixture',
+        description: 'Synthetic two-role record-policy fixture.',
+      );
+      await seed.saveDocType(_assetDocType());
+      await seed.activate(_moduleId);
+
+      memberAUser = await seed.createLocalUser(
+        username: 's042-member-a',
+        displayName: 'S042 Member A',
+        password: _memberAPassword,
+      );
+      memberBUser = await seed.createLocalUser(
+        username: 's042-member-b',
+        displayName: 'S042 Member B',
+        password: _memberBPassword,
+      );
+      memberARole = await seed.createLocalRole(name: 'S042 Member A Role');
+      memberBRole = await seed.createLocalRole(name: 'S042 Member B Role');
+      await seed.assignLocalRole(
+        userId: memberAUser.userId,
+        roleId: memberARole.roleId,
+      );
+      await seed.assignLocalRole(
+        userId: memberBUser.userId,
+        roleId: memberBRole.roleId,
+      );
+      for (final role in [memberARole, memberBRole]) {
+        for (final operation in ['read', 'create', 'update', 'delete']) {
+          await seed.setLocalRolePermission(
+            roleId: role.roleId,
+            permission: 'platform.records.$operation',
+            effect: LocalPermissionEffect.allow,
+          );
+        }
+      }
+      for (final record in const [
+        (
+          id: 'asset-a-1',
+          name: 'Alpha A one',
+          owner: 'member-a',
+          amount: 10,
+          parent: null,
+          scope: _scope,
+        ),
+        (
+          id: 'asset-a-2',
+          name: 'Gamma A two',
+          owner: 'member-a',
+          amount: 30,
+          parent: 'asset-a-1',
+          scope: _scope,
+        ),
+        (
+          id: 'asset-b-1',
+          name: 'Beta B one',
+          owner: 'member-b',
+          amount: 20,
+          parent: null,
+          scope: _scope,
+        ),
+        (
+          id: 'asset-b-child',
+          name: 'Delta B child',
+          owner: 'member-b',
+          amount: 40,
+          parent: 'asset-a-1',
+          scope: _scope,
+        ),
+        (
+          id: 'asset-a-other-org',
+          name: 'Other organization A',
+          owner: 'member-a',
+          amount: 50,
+          parent: null,
+          scope: _otherOrganizationScope,
+        ),
+        (
+          id: 'asset-a-other-company',
+          name: 'Other company A',
+          owner: 'member-a',
+          amount: 60,
+          parent: null,
+          scope: _otherCompanyScope,
+        ),
+        (
+          id: 'asset-a-other-branch',
+          name: 'Other branch A',
+          owner: 'member-a',
+          amount: 70,
+          parent: null,
+          scope: _otherBranchScope,
+        ),
+      ]) {
+        await seed.createRecord(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          recordId: record.id,
+          scope: record.scope,
+          values: {
+            'name': record.name,
+            'ownerKey': record.owner,
+            'amount': record.amount,
+            'parentAsset': record.parent,
+          },
+        );
+      }
+      await seed.saveDocType(_numberedAssetDocType());
+    } finally {
+      await seed.close();
+    }
+    // Only copy a closed, fully flushed fixture. Each case gets its own database.
+    for (final suffix in ['-wal', '-shm', '-journal']) {
+      if (await File('$seedPath$suffix').exists()) {
+        throw StateError('Seed database still has an active sidecar: $suffix');
+      }
+    }
+  });
+
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s042_rows_');
     databasePath =
         '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
 
-    final seed = await LocalExtensionStore.open(
-      factory: databaseFactoryFfiNoIsolate,
-      path: databasePath,
-      enforceLocalIdentity: false,
-      singleInstance: false,
-      clock: clock,
-    );
-    await seed.createLocalWorkspace(
-      workspaceName: 'S042 Row Policy Workspace',
-      ownerDisplayName: 'Workspace Owner',
-      username: 'workspace-owner',
-      password: _ownerPassword,
-    );
-    await seed.createExtension(
-      moduleId: _moduleId,
-      displayName: 'S042 Row Policy Fixture',
-      description: 'Synthetic two-role record-policy fixture.',
-    );
-    await seed.saveDocType(_assetDocType());
-    await seed.activate(_moduleId);
-
-    memberAUser = await seed.createLocalUser(
-      username: 's042-member-a',
-      displayName: 'S042 Member A',
-      password: _memberAPassword,
-    );
-    memberBUser = await seed.createLocalUser(
-      username: 's042-member-b',
-      displayName: 'S042 Member B',
-      password: _memberBPassword,
-    );
-    memberARole = await seed.createLocalRole(name: 'S042 Member A Role');
-    memberBRole = await seed.createLocalRole(name: 'S042 Member B Role');
-    await seed.assignLocalRole(
-      userId: memberAUser.userId,
-      roleId: memberARole.roleId,
-    );
-    await seed.assignLocalRole(
-      userId: memberBUser.userId,
-      roleId: memberBRole.roleId,
-    );
-    for (final role in [memberARole, memberBRole]) {
-      for (final operation in ['read', 'create', 'update', 'delete']) {
-        await seed.setLocalRolePermission(
-          roleId: role.roleId,
-          permission: 'platform.records.$operation',
-          effect: LocalPermissionEffect.allow,
-        );
-      }
-    }
-    for (final record in const [
-      (
-        id: 'asset-a-1',
-        name: 'Alpha A one',
-        owner: 'member-a',
-        amount: 10,
-        parent: null,
-        scope: _scope,
-      ),
-      (
-        id: 'asset-a-2',
-        name: 'Gamma A two',
-        owner: 'member-a',
-        amount: 30,
-        parent: 'asset-a-1',
-        scope: _scope,
-      ),
-      (
-        id: 'asset-b-1',
-        name: 'Beta B one',
-        owner: 'member-b',
-        amount: 20,
-        parent: null,
-        scope: _scope,
-      ),
-      (
-        id: 'asset-b-child',
-        name: 'Delta B child',
-        owner: 'member-b',
-        amount: 40,
-        parent: 'asset-a-1',
-        scope: _scope,
-      ),
-      (
-        id: 'asset-a-other-org',
-        name: 'Other organization A',
-        owner: 'member-a',
-        amount: 50,
-        parent: null,
-        scope: _otherOrganizationScope,
-      ),
-      (
-        id: 'asset-a-other-company',
-        name: 'Other company A',
-        owner: 'member-a',
-        amount: 60,
-        parent: null,
-        scope: _otherCompanyScope,
-      ),
-      (
-        id: 'asset-a-other-branch',
-        name: 'Other branch A',
-        owner: 'member-a',
-        amount: 70,
-        parent: null,
-        scope: _otherBranchScope,
-      ),
-    ]) {
-      await seed.createRecord(
-        moduleId: _moduleId,
-        docTypeName: 'Asset',
-        recordId: record.id,
-        scope: record.scope,
-        values: {
-          'name': record.name,
-          'ownerKey': record.owner,
-          'amount': record.amount,
-          'parentAsset': record.parent,
-        },
-      );
-    }
-    await seed.saveDocType(_numberedAssetDocType());
-    await seed.close();
+    final caseDirectory = temporary;
+    addTearDown(() => caseDirectory.delete(recursive: true));
+    await File(seedPath).copy(databasePath);
 
     database = await databaseFactoryFfiNoIsolate.openDatabase(
       databasePath,
       options: OpenDatabaseOptions(singleInstance: false),
     );
     transactions = LocalStoreTransactionCoordinator(database, databasePath);
+    addTearDown(transactions.close);
     ownerIdentity = LocalIdentityRepository(
       transactions: transactions,
       enforceIdentity: true,
       clock: clock,
     );
+    addTearDown(ownerIdentity.signOutLocalOwner);
     memberAIdentity = LocalIdentityRepository(
       transactions: transactions,
       enforceIdentity: true,
       clock: clock,
     );
+    addTearDown(memberAIdentity.signOutLocalOwner);
     memberBIdentity = LocalIdentityRepository(
       transactions: transactions,
       enforceIdentity: true,
       clock: clock,
     );
+    addTearDown(memberBIdentity.signOutLocalOwner);
     await ownerIdentity.authenticateLocalOwner(
       username: 'workspace-owner',
       password: _ownerPassword,
@@ -467,14 +500,6 @@ void main() {
     }
     memberA = _MemberAccess(transactions, memberAIdentity, clock);
     memberB = _MemberAccess(transactions, memberBIdentity, clock);
-  });
-
-  tearDown(() async {
-    ownerIdentity.signOutLocalOwner();
-    memberAIdentity.signOutLocalOwner();
-    memberBIdentity.signOutLocalOwner();
-    await transactions.close();
-    await temporary.delete(recursive: true);
   });
 
   test(
@@ -1379,20 +1404,20 @@ void main() {
         enforceIdentity: true,
         clock: clock,
       );
-      await secondOwnerIdentity.authenticateLocalOwner(
-        username: 'workspace-owner',
-        password: _ownerPassword,
-      );
-      final secondOwnerSchema = LocalSchemaRepository(
-        transactions: secondTransactions,
-        identity: secondOwnerIdentity,
-      );
-      final secondOwnerPolicies = LocalRecordPermissionsRepository(
-        transactions: secondTransactions,
-        identity: secondOwnerIdentity,
-        schema: secondOwnerSchema,
-      );
       try {
+        await secondOwnerIdentity.authenticateLocalOwner(
+          username: 'workspace-owner',
+          password: _ownerPassword,
+        );
+        final secondOwnerSchema = LocalSchemaRepository(
+          transactions: secondTransactions,
+          identity: secondOwnerIdentity,
+        );
+        final secondOwnerPolicies = LocalRecordPermissionsRepository(
+          transactions: secondTransactions,
+          identity: secondOwnerIdentity,
+          schema: secondOwnerSchema,
+        );
         expect(
           (await memberA.records.getRecord(
             moduleId: _moduleId,
@@ -1789,22 +1814,30 @@ void main() {
         singleInstance: false,
         clock: clock,
       );
-      final inspection = await databaseFactoryFfiNoIsolate.openDatabase(
-        databasePath,
-        options: OpenDatabaseOptions(singleInstance: false),
-      );
-      expect(
-        (await inspection.rawQuery('PRAGMA user_version')).single.values.single,
-        28,
-      );
-      expect(
-        await inspection.rawQuery(
-          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'local_record_policies'",
-        ),
-        hasLength(1),
-      );
-      await inspection.close();
-      await reopenedStore.close();
+      try {
+        final inspection = await databaseFactoryFfiNoIsolate.openDatabase(
+          databasePath,
+          options: OpenDatabaseOptions(singleInstance: false),
+        );
+        try {
+          expect(
+            (await inspection.rawQuery(
+              'PRAGMA user_version',
+            )).single.values.single,
+            28,
+          );
+          expect(
+            await inspection.rawQuery(
+              "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'local_record_policies'",
+            ),
+            hasLength(1),
+          );
+        } finally {
+          await inspection.close();
+        }
+      } finally {
+        await reopenedStore.close();
+      }
 
       final reopenedAgain = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
@@ -1818,40 +1851,47 @@ void main() {
         databasePath,
         options: OpenDatabaseOptions(singleInstance: false),
       );
-      expect(
-        (await secondInspection.rawQuery(
-          'PRAGMA user_version',
-        )).single.values.single,
-        28,
-      );
-      expect(
-        await secondInspection.rawQuery(
-          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'local_record_policies'",
-        ),
-        hasLength(1),
-      );
-      await secondInspection.close();
+      try {
+        expect(
+          (await secondInspection.rawQuery(
+            'PRAGMA user_version',
+          )).single.values.single,
+          28,
+        );
+        expect(
+          await secondInspection.rawQuery(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'local_record_policies'",
+          ),
+          hasLength(1),
+        );
+      } finally {
+        await secondInspection.close();
+      }
 
       database = await databaseFactoryFfiNoIsolate.openDatabase(
         databasePath,
         options: OpenDatabaseOptions(singleInstance: false),
       );
       transactions = LocalStoreTransactionCoordinator(database, databasePath);
+      addTearDown(transactions.close);
       ownerIdentity = LocalIdentityRepository(
         transactions: transactions,
         enforceIdentity: true,
         clock: clock,
       );
+      addTearDown(ownerIdentity.signOutLocalOwner);
       memberAIdentity = LocalIdentityRepository(
         transactions: transactions,
         enforceIdentity: true,
         clock: clock,
       );
+      addTearDown(memberAIdentity.signOutLocalOwner);
       memberBIdentity = LocalIdentityRepository(
         transactions: transactions,
         enforceIdentity: true,
         clock: clock,
       );
+      addTearDown(memberBIdentity.signOutLocalOwner);
       await ownerIdentity.authenticateLocalOwner(
         username: 'workspace-owner',
         password: _ownerPassword,

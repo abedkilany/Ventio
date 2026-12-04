@@ -3,11 +3,11 @@
   "project": "Ventio",
   "branch": "main",
   "baseline_commit": "117453c95e678ca4b6f8f35e2f5d3a281b7cfe5e",
-  "snapshot_label": "VADS-WAVE-01 — S041/S042 delivered (TESTING); S043 source integrated with LOG01 decision pending; verification suspended",
+  "snapshot_label": "Wave01 CLOSED — reconciled standalone evidence; VITO engineering trial retained",
   "updated_at": "2026-12-04T12:01:00+02:00",
   "active_stage": "055",
-  "active_task": "اعتمدت المراحل العشرون للموجة الأولى بعد الدمج والتحقق الموضعي.",
-  "next_action": "تحليل أرشيف الاختبارات وإعادة هندسة منظومة التنفيذ قبل Wave02؛ لا إطلاق تلقائي.",
+  "active_task": "أغلقت Wave01 باعتماد الأدلة الموحدة وإصلاح الاختبارات الأمنية والتنسيق.",
+  "next_action": "التحضير لـ Wave02 (S056–S075)؛ استكمال اعتماد VITO كأداة هندسية مستقلة دون إعادة اختبارات Wave01.",
   "groups": [
     "بوابة التأسيس",
     "محرك البيانات والأساس",
@@ -4220,11 +4220,11 @@
     }
   ],
   "tests": {
-    "passed": null,
-    "failed": null,
-    "skipped": null,
-    "total": null,
-    "run_id": "WAVE 01: 7 successful workflow runs, 4 cancelled, 0 failed, 0 active at snapshot; individual test counts unavailable. Historical S036 evidence retained."
+    "passed": 932,
+    "failed": 0,
+    "skipped": 2,
+    "total": 934,
+    "run_id": "RECONCILED: 47402237032 + 47407288944 + 47409494176 (not single-run PASS)"
   },
   "runs": [
     {
@@ -9520,8 +9520,8 @@
     },
     "goal_ar": "إنجاز النسخة المستقلة من Ventio: منصة لإنشاء التطبيقات وإدارة البيانات والصلاحيات محلياً، عبر استكمال 99 مرحلة وظيفية.",
     "current_stage": "055",
-    "current_summary_ar": "اعتمدت المراحل العشرون للموجة الأولى بعد الدمج والتحقق الموضعي.",
-    "next_step_ar": "تحليل أرشيف الاختبارات وإعادة هندسة منظومة التنفيذ قبل Wave02؛ لا إطلاق تلقائي.",
+    "current_summary_ar": "أغلقت Wave01 باعتماد الأدلة الموحدة وإصلاح الاختبارات الأمنية والتنسيق.",
+    "next_step_ar": "التحضير لـ Wave02 (S056–S075)؛ استكمال اعتماد VITO كأداة هندسية مستقلة دون إعادة اختبارات Wave01.",
     "manager": {
       "status": "DONE",
       "task_ar": "انتهت الموجة الأولى واعتمدت مراحلها.",
@@ -9732,7 +9732,7 @@
     ],
     "owner_attention": {
       "status": "NONE",
-      "message_ar": "لا إجراء مطلوب حالياً."
+      "message_ar": "Wave01 مغلقة؛ لا إعادة للاختبارات الناجحة."
     },
     "metrics": {
       "scope": "VADS-WAVE-01",
@@ -10398,7 +10398,7 @@
         ]
       }
     ],
-    "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.",
+    "notes_ar": "جرد الاختبارات من سجل المدير؛ لا يُستنتج نجاح أو تنفيذ من كتابة الاختبار.\nإغلاق Wave01 بأدلة متعددة التشغيل: 932 ناجح، صفر فشل غير معالج، حالتا تخطٍ مصرح بهما، 934 حالة فريدة. ليست نتيجة تشغيل شامل واحد ناجح. VITO لا يزال تجريبياً. docs/evidence/mission/2026-12-04/wave01-vito-reconciled-closure.md",
     "telemetry": {
       "version": 1,
       "report_commit": "e98e960afb0f16e21eddb0fb31e44a1e4a15f54b",
