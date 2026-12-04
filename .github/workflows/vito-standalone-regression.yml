@@ -1,0 +1,56 @@
+name: VITO standalone regression (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      runners:
+        description: Native test shards (1-8); requires explicit wave gate authorization
+        type: choice
+        options: ['1', '2', '3', '4', '5', '6', '7', '8']
+        default: '6'
+      mode:
+        description: Planning validation only on main; full gate is not approved
+        type: choice
+        options: [plan-only]
+        default: plan-only
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vito-standalone-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - name: Require engineering branch
+        if: ${{ github.ref_name != 'lead/vito-1-test-orchestrator' }}
+        run: exit 1
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate orchestration tooling (no product tests)
+        run: python -m unittest discover -s tools/verification -p test_vito.py
+      - name: Pin and partition full native inventory
+        id: plan
+        env:
+          RUNNERS: ${{ inputs.runners }}
+        run: |
+          python tools/verification/vito.py plan --runners "$RUNNERS" --output vito-plan
+          python -c 'import json; p=json.load(open("vito-plan/plan.json")); print("matrix="+json.dumps({"include":[{"id":s["id"],"operation":"native-shard"} for s in p["shards"]]+[{"id":"core-quality","operation":"core-quality"},{"id":"windows-integrations","operation":"windows-integrations"}]},separators=(",",":")))' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vito-plan
+          path: vito-plan/
+          if-no-files-found: error
+          retention-days: 30
+
