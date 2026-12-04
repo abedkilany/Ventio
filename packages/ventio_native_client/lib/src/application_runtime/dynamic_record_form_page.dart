@@ -128,12 +128,25 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
         : allowed.intersection(additionalMask);
   }
 
+  // An existing record's projection bounds any additional UI mask.
+  // Metadata defaults apply only when neither projection supplies a mask.
+  Set<String>? _restrictRecordFields(
+    Set<String>? recordMask,
+    Set<String>? additionalMask,
+  ) {
+    if (recordMask == null) return additionalMask;
+    return _restrictLocalFields(recordMask, additionalMask);
+  }
+
   Set<String> get _effectiveReadableFields => _usesLocalEditProjection
       ? _restrictLocalFields(
           _localEditPermissions?.readableFields,
           widget.readableFields,
         )
-      : widget.readableFields ??
+      : _restrictRecordFields(
+              widget.record?.readableFields,
+              widget.readableFields,
+            ) ??
             widget.definition.fields
                 .where((field) => field.readPermission == null)
                 .map((field) => field.name)
@@ -144,7 +157,10 @@ class _DynamicRecordFormPageState extends State<DynamicRecordFormPage>
           _localEditPermissions?.writableFields,
           widget.writableFields,
         )
-      : widget.writableFields ??
+      : _restrictRecordFields(
+              widget.record?.writableFields,
+              widget.writableFields,
+            ) ??
             widget.definition.fields
                 .where((field) => field.writePermission == null)
                 .map((field) => field.name)
