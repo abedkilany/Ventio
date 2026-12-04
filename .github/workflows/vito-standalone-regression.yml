@@ -11,7 +11,7 @@ on:
       mode:
         description: Plan only or authorized comprehensive gate
         type: choice
-        options: [plan-only, security-repair, s042-repair, full-regression]
+        options: [plan-only, replay-s042-evidence, security-repair, s042-repair, full-regression]
         default: plan-only
 
 permissions:
@@ -23,6 +23,7 @@ concurrency:
 
 jobs:
   plan:
+    if: ${{ inputs.mode != 'replay-s042-evidence' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -209,5 +210,95 @@ jobs:
         with:
           name: vito-result
           path: vito-result.json
+          if-no-files-found: error
+          retention-days: 30
+
+  replay-s042:
+    if: ${{ inputs.mode == 'replay-s042-evidence' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    env:
+      SOURCE_RUN: '47378846371'
+      SOURCE_COMMIT: '300d7d055fe9e39aa2ac247661fb8d12f195c4e5'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify source run and artifact provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" > source-run.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/jobs" > source-jobs.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/artifacts" > source-artifacts.json
+          python - <<'PY'
+          import json, os
+          def read(p):
+              with open(p) as f:
+                  return json.load(f)
+          run = read("source-run.json")
+          assert str(run["id"]) == os.environ["SOURCE_RUN"]
+          assert run["head_sha"] == os.environ["SOURCE_COMMIT"]
+          assert run["status"] == "completed" and run["conclusion"] == "failure"
+          assert run["event"] == "workflow_dispatch"
+          assert run["head_branch"] == "lead/vito-1-test-orchestrator"
+          jobs = {j["name"]: j["conclusion"] for j in read("source-jobs.json")["jobs"]}
+          assert jobs == {"plan": "success", "execute (native-01, native-shard)": "success", "aggregate": "failure"}, jobs
+          arts = {a["name"]: a for a in read("source-artifacts.json")["artifacts"]}
+          for name, ident in {"vito-plan":15862546548, "vito-evidence-native-01":15864095241}.items():
+              assert arts[name]["id"] == ident and not arts[name]["expired"], name
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          name: vito-plan
+          path: replay-plan
+          github-token: ${{ github.token }}
+          run-id: '47378846371'
+      - uses: actions/download-artifact@v4
+        with:
+          name: vito-evidence-native-01
+          path: replay-evidence/native-01
+          github-token: ${{ github.token }}
+          run-id: '47378846371'
+      - name: Reconcile original evidence without executing Flutter
+        env:
+          PYTHONPATH: tools/verification
+        run: |
+          python - <<'PY'
+          import collections, os, pathlib
+          import vito
+          source = os.environ["SOURCE_COMMIT"]
+          target = ["test/records/local_record_permissions_test.dart"]
+          p = vito.load("replay-plan/plan.json")
+          vito.validate_plan(p, target, source)
+          assert len(p["shards"]) == 1
+          shard = p["shards"][0]
+          assert shard["id"] == "native-01"
+          root = pathlib.Path("replay-evidence")
+          assert {d.name for d in root.iterdir() if d.is_dir()} == {"native-01"}
+          d = root / shard["id"]
+          summary = vito.read_summary(d, "native-shard", source)
+          assert vito.load(d / "shard.json") == shard
+          cases, times = vito.parse_log(d / "native-tests.log", target)
+          counts = collections.Counter(cases.values())
+          assert counts == {"PASS": 12}, counts
+          assert summary["totals"]["passed"] == 12
+          assert summary["totals"]["failed"] == summary["totals"]["skipped"] == 0
+          for selector in ("S042-XSTORE01", "S042-MIG01"):
+              assert sum(n.startswith(selector + " ") for _, n in cases) == 1
+          vito.save("vito-replay-result.json", {"status":"PASS", "scope":"S042 evidence replay only", "source_run":int(os.environ["SOURCE_RUN"]), "source_commit":source, "validator_commit":vito.git("rev-parse","HEAD"), "passed":12, "failed":0, "skipped":0, "new_product_tests_executed":0, "timings":times, "case_results":[{"path":f,"name":n,"status":v} for (f,n),v in sorted(cases.items())]})
+          print("PASS: 12 archived test results reconciled; no new product tests executed.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vito-replay-result
+          path: vito-replay-result.json
           if-no-files-found: error
           retention-days: 30
