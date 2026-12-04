@@ -26,3 +26,8 @@ Owner executed `dart format test/identity/local_password_protection_test.dart te
 ## Disposition
 
 Retain original comprehensive evidence for unaffected scope. Complete second exact hosted selector, commit formatter-only changes after review, verify hosted format gate and directly affected authorization regression scope. Reconcile original Host skips against applicability. No repeat of full regression absent explicit authorization and justified necessity. No acceptance counter increment or release on this partial evidence.
+
+## Final focused follow-up (2026-12-04)
+Owner-provided archive `logs_127938168325.zip`, `windows/8_Run focused Windows cloud acceptance.txt`: second selector `record form clears values when projection becomes redacted` PASS, exit 0, pass=1 fail=0 skip=0 at 09:49:51 UTC, checkout `3b39c35`. This supersedes NOT_CONFIRMED above.
+
+Archive `logs_127939181005.zip`, same step: checkout `8d8c8f4` (normalize Wave01 security test formatting), operation format-check, Native 273 files zero changed, Core 29 files zero changed, both PASS, verification exit 0 at 09:51:52 UTC. Owner-supplied full diff reviewed: only whitespace, line wrapping and trailing commas in the three named tests, no assertion changes. Formatting now committed and hosted verified. Earlier local-only/pending status superseded. Both original failing selectors and original formatter failure now resolved. Remaining: assess directly affected authorization regression scope and original two Host skip applicability before central acceptance; no full rerun authorized.
