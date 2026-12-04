@@ -11,7 +11,7 @@ on:
       mode:
         description: Plan only or authorized comprehensive gate
         type: choice
-        options: [plan-only, full-regression]
+        options: [plan-only, security-repair, full-regression]
         default: plan-only
 
 permissions:
@@ -54,9 +54,20 @@ jobs:
         id: plan
         env:
           RUNNERS: ${{ inputs.runners }}
+          MODE: ${{ inputs.mode }}
         run: |
           python tools/verification/vito.py plan --runners "$RUNNERS" --output vito-plan
-          python -c 'import json; p=json.load(open("vito-plan/plan.json")); print("matrix="+json.dumps({"include":[{"id":s["id"],"operation":"native-shard"} for s in p["shards"]]+[{"id":"core-quality","operation":"core-quality"},{"id":"windows-integrations","operation":"windows-integrations"}]},separators=(",",":")))' >> "$GITHUB_OUTPUT"
+          if [ "$MODE" = security-repair ]; then
+            PYTHONPATH=tools/verification python - <<'PY'
+          import vito
+          p = vito.plan(sorted(vito.EXCLUSIVE), vito.load(vito.HISTORY), 2, vito.git("rev-parse", "HEAD"))
+          vito.validate_plan(p, sorted(vito.EXCLUSIVE), p["commit"])
+          for s in p["shards"]:
+              vito.save("vito-plan/" + s["id"] + ".json", s)
+          vito.save("vito-plan/plan.json", p)
+          PY
+          fi
+          python -c 'import json,os; p=json.load(open("vito-plan/plan.json")); rows=[{"id":s["id"],"operation":"native-shard"} for s in p["shards"]]; rows += [] if os.environ["MODE"]=="security-repair" else [{"id":"core-quality","operation":"core-quality"},{"id":"windows-integrations","operation":"windows-integrations"}]; print("matrix="+json.dumps({"include":rows},separators=(",",":")))' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: vito-plan
@@ -65,7 +76,7 @@ jobs:
           retention-days: 30
 
   execute:
-    if: ${{ inputs.mode == 'full-regression' }}
+    if: ${{ inputs.mode == 'full-regression' || inputs.mode == 'security-repair' }}
     needs: plan
     strategy:
       fail-fast: false
@@ -125,7 +136,7 @@ jobs:
           retention-days: 30
 
   aggregate:
-    if: ${{ always() && inputs.mode == 'full-regression' }}
+    if: ${{ always() && (inputs.mode == 'full-regression' || inputs.mode == 'security-repair') }}
     needs: [plan, execute]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -148,13 +159,44 @@ jobs:
       - name: Verify exact inventory and complete result evidence
         env:
           EXECUTE_RESULT: ${{ needs.execute.result }}
+          MODE: ${{ inputs.mode }}
         run: |
           mkdir -p evidence
           for dir in downloaded/vito-evidence-*; do
             test -d "$dir"
             mv "$dir" "evidence/${dir##*/vito-evidence-}"
           done
-          python tools/verification/vito.py aggregate --plan vito-plan/plan.json --evidence evidence --output vito-result.json
+          if [ "$MODE" = security-repair ]; then
+            PYTHONPATH=tools/verification python - <<'PY'
+          import pathlib
+          import collections
+          import vito
+          p = vito.load("vito-plan/plan.json")
+          commit = vito.git("rev-parse", "HEAD")
+          vito.validate_plan(p, sorted(vito.EXCLUSIVE), commit)
+          root = pathlib.Path("evidence")
+          if {d.name for d in root.iterdir()} != {s["id"] for s in p["shards"]}:
+              raise ValueError("Missing repair evidence")
+          totals = collections.Counter()
+          for shard in p["shards"]:
+              d = root / shard["id"]
+              s = vito.read_summary(d, "native-shard", commit)
+              if vito.load(d / "shard.json") != shard:
+                  raise ValueError("Wrong repair manifest")
+              cases, times = vito.parse_log(d / "native-tests.log", shard["files"])
+              counts = collections.Counter(cases.values())
+              if counts["SKIP"] or s["totals"]["failed"] or s["totals"]["passed"] != counts["PASS"]:
+                  raise ValueError("Incomplete repair results")
+              for f in shard["files"]:
+                  expected = vito.load(vito.HISTORY)["files"][f]["cases"]
+                  if sum(1 for path, name in cases if path == f) != expected:
+                      raise ValueError("Repair case count differs from baseline")
+              totals.update(counts)
+          vito.save("vito-result.json", {"status": "PASS", "scope": "security-repair-only", "commit": commit, "passed": totals["PASS"], "failed": 0, "skipped": 0})
+          PY
+          else
+            python tools/verification/vito.py aggregate --plan vito-plan/plan.json --evidence evidence --output vito-result.json
+          fi
           test "$EXECUTE_RESULT" = success
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
