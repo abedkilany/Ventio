@@ -1151,7 +1151,16 @@ try {
                         }
                     }
                     $targetStep = $steps | Where-Object Id -eq 'native-tests'
-                    $targetStep.Args = @('test','--no-pub','--reporter=json') + $paths
+                    $exclusive = @(
+                        'test/records/local_record_permissions_test.dart',
+                        'test/security/stage044_local_report_projection_test.dart'
+                    )
+                    $serial = @($paths | Where-Object { $_ -cin $exclusive }).Count -gt 0
+                    $expectedConcurrency = if ($serial) { 1 } else { 2 }
+                    if ($manifest.concurrency -ne $expectedConcurrency) {
+                        throw 'Shard concurrency violates the resource isolation policy.'
+                    }
+                    $targetStep.Args = @('test','--no-pub','--reporter=json',"--concurrency=$expectedConcurrency") + $paths
                     $targetStep.Min = $paths.Count
                     $targetStep.Name = "Native Client shard $($manifest.id)"
                 }
