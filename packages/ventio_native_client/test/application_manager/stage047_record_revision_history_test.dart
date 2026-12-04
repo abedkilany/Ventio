@@ -92,7 +92,8 @@ Map<String, dynamic> _docType() => {
             'required': true,
             'maxLength': 60,
             'label': 'Item',
-            'labelKey': 'extension.com_example_s047_revision_history.asset.line.item',
+            'labelKey':
+                'extension.com_example_s047_revision_history.asset.line.item',
           },
           {
             'name': 'quantity',
@@ -100,7 +101,8 @@ Map<String, dynamic> _docType() => {
             'required': true,
             'minValue': 1,
             'label': 'Quantity',
-            'labelKey': 'extension.com_example_s047_revision_history.asset.line.quantity',
+            'labelKey':
+                'extension.com_example_s047_revision_history.asset.line.quantity',
           },
         ],
       },
@@ -328,7 +330,7 @@ void main() {
     await setMemberFieldPolicy('ownerKey', 'ALLOW');
   }
 
-   test(
+  test(
     'create update no-op delete history is ordered by sequence at equal timestamps',
     () async {
       final created = await store.createRecord(
@@ -346,8 +348,9 @@ void main() {
         },
       );
       expect(
-        ((created.values['lines'] as List).single as Map)
-            .containsKey(childRowIdentityKey),
+        ((created.values['lines'] as List).single as Map).containsKey(
+          childRowIdentityKey,
+        ),
         isFalse,
       );
       final childId = await storedChildIdentity();
@@ -983,9 +986,13 @@ void main() {
           scope: _scope,
           commandId: 's020-s047-pending-marker',
         ),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code, 'code', 'HOST_OPERATION_DISABLED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'HOST_OPERATION_DISABLED',
+          ),
+        ),
       );
       // The existing Host-compatible backup fixture uses this same mode.
       final hostStore = await LocalExtensionStore.open(
@@ -1006,9 +1013,13 @@ void main() {
       }
       await expectLater(
         readHistory(),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code, 'code', 'LOCAL_RECORD_PERMISSION_DENIED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_RECORD_PERMISSION_DENIED',
+          ),
+        ),
       );
 
       final backupParent = Directory(p.join(temporary.path, 'backups'));
@@ -1089,9 +1100,13 @@ void main() {
       );
       await expectLater(
         readHistory(),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code, 'code', 'LOCAL_RECORD_PERMISSION_DENIED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_RECORD_PERMISSION_DENIED',
+          ),
+        ),
       );
       // Inspect the restored synthetic database, not the standalone API,
       // to prove the pending marker AND its original history survived.
@@ -1107,7 +1122,10 @@ void main() {
           whereArgs: [_recordId],
         );
         expect(pending, hasLength(1));
-        expect(pending.single['pending_command_id'], 's020-s047-pending-marker');
+        expect(
+          pending.single['pending_command_id'],
+          's020-s047-pending-marker',
+        );
         expect(pending.single['authority_state'], 'PENDING');
         final revisions = await restoredDb.query(
           'local_record_revision_history',

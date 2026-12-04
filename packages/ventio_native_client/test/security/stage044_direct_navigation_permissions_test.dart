@@ -462,7 +462,9 @@ void main() {
     (tester) async {
       // Execute real SQLite work outside the widget fake clock.
       final roleId = (await tester.runAsync(() async {
-        final role = await store.createLocalRole(name: 'S044 Live Report Reader');
+        final role = await store.createLocalRole(
+          name: 'S044 Live Report Reader',
+        );
         await store.assignLocalRole(userId: memberUserId, roleId: role.roleId);
         for (final permission in [
           'platform.extensions.read',
@@ -571,10 +573,12 @@ void main() {
       await tester.tap(runButton.hitTestable());
       await tester.pump();
       await waitFor(
-        () => find
-            .textContaining('S044-PRIVATE-REPORT-RESULT')
-            .evaluate()
-            .length == 1,
+        () =>
+            find
+                .textContaining('S044-PRIVATE-REPORT-RESULT')
+                .evaluate()
+                .length ==
+            1,
         'Authorized report result readiness',
       );
       expect(find.byType(AlertDialog), findsOneWidget);

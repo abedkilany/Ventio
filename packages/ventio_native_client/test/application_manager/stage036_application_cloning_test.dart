@@ -231,9 +231,9 @@ void main() {
   );
 
   test('local clone preserves explicitly sensitive DocTypes', () async {
-    final sourceJson = jsonDecode(
-      jsonEncode((await store.exportBundle(_sourceId)).toJson()),
-    ) as Map<String, dynamic>;
+    final sourceJson =
+        jsonDecode(jsonEncode((await store.exportBundle(_sourceId)).toJson()))
+            as Map<String, dynamic>;
     (sourceJson['docTypes'] as List).first['kind'] = 'sensitive';
     final source = ExtensionBundle.fromJson(
       sourceJson,
@@ -247,8 +247,9 @@ void main() {
     );
 
     expect(
-      clone.bundle.docTypeJson
-          .singleWhere((definition) => definition['name'] == 'Asset')['kind'],
+      clone.bundle.docTypeJson.singleWhere(
+        (definition) => definition['name'] == 'Asset',
+      )['kind'],
       'sensitive',
     );
   });

@@ -190,17 +190,16 @@ void main() {
       of: reportTile,
       matching: find.byTooltip('Run local report'),
     );
-    await Scrollable.ensureVisible(
-      tester.element(runButton),
-      alignment: 0.5,
-    );
+    await Scrollable.ensureVisible(tester.element(runButton), alignment: 0.5);
     await tester.pumpAndSettle();
     expect(runButton.hitTestable(), findsOneWidget);
     await tester.runAsync(() => tester.tap(runButton.hitTestable()));
     await waitFor(
       tester,
       denied
-          ? find.text('The local report is unavailable under the current policy.')
+          ? find.text(
+              'The local report is unavailable under the current policy.',
+            )
           : find.byType(AlertDialog),
     );
     await tester.pumpAndSettle();
@@ -261,7 +260,8 @@ void main() {
       metadata: _report(
         id: 'department_totals',
         label: 'Department totals',
-        labelKey: 'extension.com_example_s044_report_dialog.report.department_totals',
+        labelKey:
+            'extension.com_example_s044_report_dialog.report.department_totals',
         groupBy: 'department',
         aggregateId: 'total',
         aggregateOperation: 'sum',
@@ -351,10 +351,7 @@ void main() {
       () => store.getExtension(_moduleId),
     );
     expect(extension, isNotNull);
-    expect(
-      find.text('2 rows · ${extension!.version}'),
-      findsOneWidget,
-    );
+    expect(find.text('2 rows · ${extension!.version}'), findsOneWidget);
     expect(find.textContaining(_privateDepartmentOne), findsOneWidget);
     expect(find.textContaining(_privateDepartmentTwo), findsOneWidget);
     expect(find.text('total: 311'), findsOneWidget);
@@ -389,10 +386,7 @@ void main() {
       () => store.getExtension(_moduleId),
     );
     expect(extension, isNotNull);
-    expect(
-      find.text('2 rows · ${extension!.version}'),
-      findsOneWidget,
-    );
+    expect(find.text('2 rows · ${extension!.version}'), findsOneWidget);
     expect(find.textContaining('Asset One'), findsOneWidget);
     expect(find.textContaining('Asset Two'), findsOneWidget);
     expect(find.text('count: 1'), findsNWidgets(2));

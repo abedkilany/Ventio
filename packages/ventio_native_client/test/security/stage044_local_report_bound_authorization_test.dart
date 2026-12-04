@@ -35,12 +35,15 @@ Map<String, dynamic> _docType() => {
   'schemaVersion': 1,
   'kind': 'sensitive',
   'label': 'Asset',
-  'labelKey': 'extension.com_example_s044_report_bound_authorization.asset.name',
+  'labelKey':
+      'extension.com_example_s044_report_bound_authorization.asset.name',
   'operations': ['read', 'create', 'update'],
   'permissions': {
     'read': 'extension.com_example_s044_report_bound_authorization.asset.read',
-    'create': 'extension.com_example_s044_report_bound_authorization.asset.create',
-    'update': 'extension.com_example_s044_report_bound_authorization.asset.update',
+    'create':
+        'extension.com_example_s044_report_bound_authorization.asset.create',
+    'update':
+        'extension.com_example_s044_report_bound_authorization.asset.update',
   },
   'fields': [
     {
@@ -49,7 +52,8 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'maxLength': 80,
       'label': 'Owner key',
-      'labelKey': 'extension.com_example_s044_report_bound_authorization.asset.owner_key',
+      'labelKey':
+          'extension.com_example_s044_report_bound_authorization.asset.owner_key',
     },
     {
       'name': 'category',
@@ -57,14 +61,16 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'maxLength': 80,
       'label': 'Category',
-      'labelKey': 'extension.com_example_s044_report_bound_authorization.asset.category',
+      'labelKey':
+          'extension.com_example_s044_report_bound_authorization.asset.category',
     },
     {
       'name': 'amount',
       'type': 'integer',
       'required': true,
       'label': 'Amount',
-      'labelKey': 'extension.com_example_s044_report_bound_authorization.asset.amount',
+      'labelKey':
+          'extension.com_example_s044_report_bound_authorization.asset.amount',
     },
     {
       'name': 'secretTag',
@@ -72,7 +78,8 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Secret tag',
-      'labelKey': 'extension.com_example_s044_report_bound_authorization.asset.secret_tag',
+      'labelKey':
+          'extension.com_example_s044_report_bound_authorization.asset.secret_tag',
     },
   ],
   'ui': {
@@ -85,7 +92,8 @@ Map<String, dynamic> _report() => {
   'id': 'category_totals',
   'docType': 'Asset',
   'label': 'Category totals',
-  'labelKey': 'extension.com_example_s044_report_bound_authorization.report.category_totals',
+  'labelKey':
+      'extension.com_example_s044_report_bound_authorization.report.category_totals',
   'filters': const <String>[],
   'groupBy': 'category',
   'sortBy': 'category',

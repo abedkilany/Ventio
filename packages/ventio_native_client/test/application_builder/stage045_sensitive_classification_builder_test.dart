@@ -64,8 +64,7 @@ void main() {
     });
     final sourcePath =
         '${temporary.path}${Platform.pathSeparator}source.sqlite3';
-    targetPath =
-        '${temporary.path}${Platform.pathSeparator}target.sqlite3';
+    targetPath = '${temporary.path}${Platform.pathSeparator}target.sqlite3';
     final source = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: sourcePath,
@@ -165,7 +164,9 @@ void main() {
         await tester.pump(const Duration(milliseconds: 20));
         final snackbars = find.byType(SnackBar).evaluate().toList();
         if (snackbars.isNotEmpty) {
-          fail('Builder rejected save: ${(snackbars.first.widget as SnackBar).content}');
+          fail(
+            'Builder rejected save: ${(snackbars.first.widget as SnackBar).content}',
+          );
         }
         if (find.byType(AlertDialog).evaluate().isNotEmpty) {
           fail('Unexpected schema review during metadata-only edit.');
@@ -239,8 +240,7 @@ void main() {
 
       final release = await target.releaseExtensionVersion(_moduleId);
       expect(
-        ((release.snapshotJson['docTypes'] as List).single
-            as Map)['kind'],
+        ((release.snapshotJson['docTypes'] as List).single as Map)['kind'],
         'sensitive',
       );
       expect(

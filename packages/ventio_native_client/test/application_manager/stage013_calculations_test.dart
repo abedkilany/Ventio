@@ -207,7 +207,7 @@ void main() {
       );
       final persistedCreatedLines =
           (((await storedValues(created.recordId))['lines'] as List)
-                  .cast<Map>());
+              .cast<Map>());
       final rowIds = persistedCreatedLines
           .map((row) => row[childRowIdentityKey] as String)
           .toList(growable: false);
@@ -235,7 +235,7 @@ void main() {
       );
       final persistedUpdatedLines =
           (((await storedValues(updated.recordId))['lines'] as List)
-                  .cast<Map>());
+              .cast<Map>());
       expect(
         persistedUpdatedLines.map((row) => row[childRowIdentityKey]),
         rowIds,
@@ -257,7 +257,7 @@ void main() {
       expect(reopened!.values, updated.values);
       final persistedReopenedLines =
           (((await storedValues(reopened.recordId))['lines'] as List)
-                  .cast<Map>());
+              .cast<Map>());
       expect(
         persistedReopenedLines.map((row) => row[childRowIdentityKey]),
         rowIds,

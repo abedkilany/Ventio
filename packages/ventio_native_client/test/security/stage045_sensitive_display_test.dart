@@ -250,7 +250,10 @@ void main() {
 
       await tester.pumpWidget(details(ownerRecord));
       await tester.pumpAndSettle();
-      await waitForProjection(tester, () => hasSelectableValue(tester, _sensitiveValue));
+      await waitForProjection(
+        tester,
+        () => hasSelectableValue(tester, _sensitiveValue),
+      );
       expect(
         tester
             .widgetList<SelectableText>(find.byType(SelectableText))
@@ -282,7 +285,10 @@ void main() {
       expect(find.text(_sensitiveValue), findsNothing);
       await tester.pumpAndSettle();
 
-      await waitForProjection(tester, () => hasSelectableValue(tester, 'Visible title'));
+      await waitForProjection(
+        tester,
+        () => hasSelectableValue(tester, 'Visible title'),
+      );
       final selectableText = tester
           .widgetList<SelectableText>(find.byType(SelectableText))
           .map((widget) => widget.data ?? '')
@@ -302,7 +308,10 @@ void main() {
       expect(find.text(_sensitiveValue), findsNothing);
       expect(find.byType(SelectableText), findsNothing);
       await tester.pumpAndSettle();
-      await waitForProjection(tester, () => hasSelectableValue(tester, 'Visible title'));
+      await waitForProjection(
+        tester,
+        () => hasSelectableValue(tester, 'Visible title'),
+      );
       final freshMemberText = tester
           .widgetList<SelectableText>(find.byType(SelectableText))
           .map((widget) => widget.data ?? '')
@@ -341,7 +350,10 @@ void main() {
 
       await tester.pumpWidget(form(ownerRecord));
       await tester.pumpAndSettle();
-      await waitForProjection(tester, () => hasEditableValue(tester, _sensitiveValue));
+      await waitForProjection(
+        tester,
+        () => hasEditableValue(tester, _sensitiveValue),
+      );
       final ownerEditors = tester.widgetList<EditableText>(
         find.byType(EditableText),
       );
@@ -370,7 +382,10 @@ void main() {
       await tester.pumpWidget(form(memberRecord));
       await tester.pumpAndSettle();
 
-      await waitForProjection(tester, () => hasEditableValue(tester, 'Visible title'));
+      await waitForProjection(
+        tester,
+        () => hasEditableValue(tester, 'Visible title'),
+      );
       final memberEditors = tester
           .widgetList<EditableText>(find.byType(EditableText))
           .toList();

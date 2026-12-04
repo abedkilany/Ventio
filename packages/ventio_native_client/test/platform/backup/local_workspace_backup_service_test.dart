@@ -20,10 +20,7 @@ const _modules = ['com.example.backup_alpha', 'com.example.backup_beta'];
 
 String _namespace(String moduleId) => moduleId.replaceAll('.', '_');
 
-Map<String, dynamic> _docType(
-  String moduleId, {
-  String kind = 'operational',
-}) {
+Map<String, dynamic> _docType(String moduleId, {String kind = 'operational'}) {
   final namespace = _namespace(moduleId);
   return {
     'name': 'Item',
@@ -291,14 +288,19 @@ void main() {
         destinationParent: backupParent,
       );
       await backupService.verify(created.directory);
-      final manifest = jsonDecode(
-        await File(p.join(created.directory.path, 'manifest.json'))
-            .readAsString(),
-      ) as Map<String, dynamic>;
+      final manifest =
+          jsonDecode(
+                await File(
+                  p.join(created.directory.path, 'manifest.json'),
+                ).readAsString(),
+              )
+              as Map<String, dynamic>;
       final packageRows = manifest['packages'] as List;
-      final row = packageRows.singleWhere(
-        (item) => (item as Map)['moduleId'] == moduleId,
-      ) as Map;
+      final row =
+          packageRows.singleWhere(
+                (item) => (item as Map)['moduleId'] == moduleId,
+              )
+              as Map;
       expect(row['packageSha256'], isA<String>());
       expect(
         (await records.readInstalledBundle(moduleId)).docTypes.single.kind,

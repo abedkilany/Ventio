@@ -150,7 +150,12 @@ Map<String, dynamic> _docTypeWithCalculatedCondition(String op) {
   ]);
   final ui = json['ui'] as Map<String, dynamic>;
   ui['formFields'] = <String>[
-    'title', 'status', 'amount', 'factor', 'computedTotal', 'details',
+    'title',
+    'status',
+    'amount',
+    'factor',
+    'computedTotal',
+    'details',
   ];
   ui['formFieldConditions'] = [
     {
@@ -296,7 +301,6 @@ void main() {
   });
 
   group('', () {
-
     late Directory templateDirectory;
     late String templatePath;
     late Directory temporary;
@@ -312,8 +316,11 @@ void main() {
     DateTime clock() => DateTime.utc(2026, 12, 2, 18);
 
     setUpAll(() async {
-      templateDirectory = await Directory.systemTemp.createTemp('ventio_s054_template_');
-      templatePath = '${templateDirectory.path}${Platform.pathSeparator}workspace.sqlite3';
+      templateDirectory = await Directory.systemTemp.createTemp(
+        'ventio_s054_template_',
+      );
+      templatePath =
+          '${templateDirectory.path}${Platform.pathSeparator}workspace.sqlite3';
       debugPrint('S054 fixture: building sealed template');
       final seed = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
@@ -382,7 +389,9 @@ void main() {
       }
       final wal = File('$templatePath-wal');
       if (await wal.exists() && await wal.length() != 0) {
-        throw StateError('S054 template has uncheckpointed WAL; refusing to copy');
+        throw StateError(
+          'S054 template has uncheckpointed WAL; refusing to copy',
+        );
       }
       debugPrint('S054 fixture: template sealed');
     });
@@ -394,7 +403,9 @@ void main() {
     });
 
     setUp(() async {
-      temporary = await Directory.systemTemp.createTemp('ventio_s054_condition_');
+      temporary = await Directory.systemTemp.createTemp(
+        'ventio_s054_condition_',
+      );
       databasePath =
           '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
       definition = DocTypeDefinition.fromJson(_docType());
@@ -479,12 +490,13 @@ void main() {
       ),
     );
 
-    Future<LocalExtensionRecord> memberRecord() async => (await service.getRecord(
-      moduleId: _module,
-      docTypeName: 'Case',
-      recordId: 's054-condition-case-1',
-      scope: _scope,
-    ))!;
+    Future<LocalExtensionRecord> memberRecord() async =>
+        (await service.getRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 's054-condition-case-1',
+          scope: _scope,
+        ))!;
 
     Future<void> revokeConditionDependency() => ownerFieldPolicies.setPolicy(
       roleId: memberRoleId,
@@ -572,7 +584,9 @@ void main() {
       }
     }
 
-    Future<void> expectNoNewAuditEvents(List<Map<String, Object?>> before) async {
+    Future<void> expectNoNewAuditEvents(
+      List<Map<String, Object?>> before,
+    ) async {
       final previousEventIds = before.map((event) => event['event_id']).toSet();
       expect(
         (await auditSnapshot()).where(
@@ -797,7 +811,8 @@ void main() {
             await secondStore.createExtension(
               moduleId: _module,
               displayName: 'S054 Condition Refresh Second Fixture',
-              description: 'Synthetic second workspace for stale refresh ordering.',
+              description:
+                  'Synthetic second workspace for stale refresh ordering.',
             );
             await secondStore.saveDocType(_docType());
             await secondStore.activate(_module);
@@ -837,11 +852,12 @@ void main() {
               transactions: secondTransactions,
               identity: secondOwnerIdentity,
             );
-            final secondFieldPermissions = LocalRecordFieldPermissionsRepository(
-              transactions: secondTransactions,
-              identity: secondOwnerIdentity,
-              schema: secondOwnerSchema,
-            );
+            final secondFieldPermissions =
+                LocalRecordFieldPermissionsRepository(
+                  transactions: secondTransactions,
+                  identity: secondOwnerIdentity,
+                  schema: secondOwnerSchema,
+                );
             for (final permission in [
               'platform.records.read',
               'platform.records.update',
@@ -902,8 +918,14 @@ void main() {
               // authenticated member projection in the second one.
               await tester.pumpWidget(gatedForm(firstRecord, gate));
               await tester.pump();
-              await waitForGap054(tester, () => gate.entered, 'Old refresh entered');
-              final originalState = tester.state(find.byType(DynamicRecordFormPage));
+              await waitForGap054(
+                tester,
+                () => gate.entered,
+                'Old refresh entered',
+              );
+              final originalState = tester.state(
+                find.byType(DynamicRecordFormPage),
+              );
               await tester.pumpWidget(
                 MaterialApp(
                   home: DynamicRecordFormPage(
@@ -922,19 +944,37 @@ void main() {
               );
               await waitForGap054(
                 tester,
-                () => find.text('S054-SECOND-WORKSPACE-DETAIL').evaluate().length == 1,
+                () =>
+                    find
+                        .text('S054-SECOND-WORKSPACE-DETAIL')
+                        .evaluate()
+                        .length ==
+                    1,
                 'New workspace projection readiness',
               );
-              expect(tester.state(find.byType(DynamicRecordFormPage)), same(originalState));
-              expect(find.widgetWithText(TextFormField, 'Details'), findsOneWidget);
+              expect(
+                tester.state(find.byType(DynamicRecordFormPage)),
+                same(originalState),
+              );
+              expect(
+                find.widgetWithText(TextFormField, 'Details'),
+                findsOneWidget,
+              );
               expect(find.text('S054-SECOND-WORKSPACE-DETAIL'), findsOneWidget);
             } finally {
               gate.release();
             }
 
-            await waitForGap054(tester, () => gate.completed, 'Old real policy read completed');
+            await waitForGap054(
+              tester,
+              () => gate.completed,
+              'Old real policy read completed',
+            );
             await tester.pumpAndSettle();
-            expect(find.widgetWithText(TextFormField, 'Details'), findsOneWidget);
+            expect(
+              find.widgetWithText(TextFormField, 'Details'),
+              findsOneWidget,
+            );
             expect(find.text('S054-SECOND-WORKSPACE-DETAIL'), findsOneWidget);
             expect(
               find.text('The record could not be saved. Try again.'),
@@ -959,13 +999,21 @@ void main() {
           try {
             await tester.pumpWidget(gatedForm(record, gate));
             await tester.pump();
-            await waitForGap054(tester, () => gate.entered, 'Refresh entered before disposal');
+            await waitForGap054(
+              tester,
+              () => gate.entered,
+              'Refresh entered before disposal',
+            );
             await tester.pumpWidget(const SizedBox.shrink());
           } finally {
             gate.release();
           }
 
-          await waitForGap054(tester, () => gate.completed, 'Disposed real policy read completed');
+          await waitForGap054(
+            tester,
+            () => gate.completed,
+            'Disposed real policy read completed',
+          );
           await tester.pumpAndSettle();
           expect(find.byType(DynamicRecordFormPage), findsNothing);
           expect(find.text(_conditionValue), findsNothing);
@@ -1060,7 +1108,12 @@ void main() {
             await tester.pumpWidget(form(record));
             await waitForGap054(
               tester,
-              () => find.text('The record could not be saved. Try again.').evaluate().length == 1,
+              () =>
+                  find
+                      .text('The record could not be saved. Try again.')
+                      .evaluate()
+                      .length ==
+                  1,
               'Malformed condition generic error readiness',
             );
             expect(
@@ -1636,7 +1689,10 @@ void main() {
         expect(updated.revision, 2);
         expect(await persistedValues(), containsPair('factor', 2.0));
         expect(await persistedValues(), containsPair('computedTotal', 29.0));
-        expect(await persistedValues(), containsPair('title', 'Committed title'));
+        expect(
+          await persistedValues(),
+          containsPair('title', 'Committed title'),
+        );
       },
     );
 
@@ -2065,7 +2121,11 @@ void main() {
         await setRowPolicy(
           'create',
           'ALLOW',
-          predicate: const {'op': 'eq', 'field': 'computedTotal', 'value': 25.0},
+          predicate: const {
+            'op': 'eq',
+            'field': 'computedTotal',
+            'value': 25.0,
+          },
         );
         await expectCreateDenial(
           recordId: 's054-l033-unknown-derived',
@@ -2131,7 +2191,11 @@ void main() {
         await setRowPolicy(
           'create',
           'ALLOW',
-          predicate: const {'op': 'eq', 'field': 'title', 'value': trueCandidate},
+          predicate: const {
+            'op': 'eq',
+            'field': 'title',
+            'value': trueCandidate,
+          },
         );
         await expectCreateDenial(
           recordId: 's054-l033-definite-true',
@@ -2190,7 +2254,11 @@ void main() {
         await setRowPolicy(
           'update',
           'ALLOW',
-          predicate: const {'op': 'eq', 'field': 'computedTotal', 'value': 25.0},
+          predicate: const {
+            'op': 'eq',
+            'field': 'computedTotal',
+            'value': 25.0,
+          },
         );
         final beforeValues = await persistedValues();
         final beforeMetadata = (await policyDatabase.query(
@@ -2531,7 +2599,11 @@ void main() {
         await setRowPolicy(
           'create',
           'ALLOW',
-          predicate: const {'op': 'eq', 'field': 'computedTotal', 'value': 25.0},
+          predicate: const {
+            'op': 'eq',
+            'field': 'computedTotal',
+            'value': 25.0,
+          },
         );
         final beforeAudit = await auditSnapshot();
         await expectLater(

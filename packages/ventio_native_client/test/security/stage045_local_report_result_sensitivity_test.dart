@@ -35,7 +35,8 @@ Map<String, dynamic> _caseDocType() => {
   'operations': ['read', 'create'],
   'permissions': {
     'read': 'extension.com_example_s045_report_result_sensitivity.case.read',
-    'create': 'extension.com_example_s045_report_result_sensitivity.case.create',
+    'create':
+        'extension.com_example_s045_report_result_sensitivity.case.create',
   },
   'fields': [
     {
@@ -44,14 +45,16 @@ Map<String, dynamic> _caseDocType() => {
       'required': true,
       'maxLength': 80,
       'label': 'Category',
-      'labelKey': 'extension.com_example_s045_report_result_sensitivity.case.category',
+      'labelKey':
+          'extension.com_example_s045_report_result_sensitivity.case.category',
     },
     {
       'name': 'amount',
       'type': 'integer',
       'required': true,
       'label': 'Amount',
-      'labelKey': 'extension.com_example_s045_report_result_sensitivity.case.amount',
+      'labelKey':
+          'extension.com_example_s045_report_result_sensitivity.case.amount',
     },
     {
       'name': 'secretTag',
@@ -59,7 +62,8 @@ Map<String, dynamic> _caseDocType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Sensitive tag',
-      'labelKey': 'extension.com_example_s045_report_result_sensitivity.case.secret_tag',
+      'labelKey':
+          'extension.com_example_s045_report_result_sensitivity.case.secret_tag',
     },
   ],
   'ui': {
@@ -150,7 +154,8 @@ void main() {
     expect(
       finder,
       findsOneWidget,
-      reason: 'Visible text: ${tester.widgetList<Text>(find.byType(Text)).map((text) => text.data).whereType<String>().join(' | ')}',
+      reason:
+          'Visible text: ${tester.widgetList<Text>(find.byType(Text)).map((text) => text.data).whereType<String>().join(' | ')}',
     );
   }
 
@@ -171,7 +176,8 @@ void main() {
     final runButton = find.descendant(
       of: reportTile,
       matching: find.byWidgetPredicate(
-        (widget) => widget is IconButton && widget.tooltip == 'Run local report',
+        (widget) =>
+            widget is IconButton && widget.tooltip == 'Run local report',
       ),
     );
     await Scrollable.ensureVisible(tester.element(runButton), alignment: 0.5);
@@ -200,7 +206,9 @@ void main() {
     await waitFor(
       tester,
       denied
-          ? find.text('The local report is unavailable under the current policy.')
+          ? find.text(
+              'The local report is unavailable under the current policy.',
+            )
           : find.byType(AlertDialog),
     );
     await tester.pumpAndSettle();
@@ -468,7 +476,9 @@ void main() {
         expect(event.recommendedAction, isNot(contains(_sentinelOne)));
         expect(event.recommendedAction, isNot(contains(_sentinelTwo)));
       }
-      final exportedDiagnostics = (await tester.runAsync(diagnostics.exportJson))!;
+      final exportedDiagnostics = (await tester.runAsync(
+        diagnostics.exportJson,
+      ))!;
       expect(exportedDiagnostics, isNot(contains(_sentinelOne)));
       expect(exportedDiagnostics, isNot(contains(_sentinelTwo)));
 

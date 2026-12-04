@@ -37,7 +37,8 @@ Map<String, dynamic> _field(
   'type': type,
   'required': required,
   'label': name,
-  'labelKey': 'extension.com_example_s053_sort_group.item.${name.toLowerCase()}',
+  'labelKey':
+      'extension.com_example_s053_sort_group.item.${name.toLowerCase()}',
   'precision': ?precision,
   'enumValues': ?enumValues,
   'enumLabels': ?enumLabels,

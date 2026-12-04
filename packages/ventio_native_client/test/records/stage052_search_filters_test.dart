@@ -36,7 +36,8 @@ Map<String, dynamic> _field(
   'type': type,
   'required': required,
   'label': name,
-  'labelKey': 'extension.com_example_s052_search_filters.item.${name.toLowerCase()}',
+  'labelKey':
+      'extension.com_example_s052_search_filters.item.${name.toLowerCase()}',
   'precision': ?precision,
   'enumValues': ?enumValues,
   'enumLabels': ?enumLabels,
@@ -86,7 +87,14 @@ Map<String, dynamic> _itemDocType() => {
   ],
   'ui': {
     'listColumns': ['title', 'amount'],
-    'formFields': ['title', 'amount', 'count', 'serviceDate', 'createdAt', 'visibility'],
+    'formFields': [
+      'title',
+      'amount',
+      'count',
+      'serviceDate',
+      'createdAt',
+      'visibility',
+    ],
     'detailFields': ['title', 'amount', 'count', 'serviceDate', 'createdAt'],
   },
 };

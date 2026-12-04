@@ -23,10 +23,10 @@ class _LoopbackHttpOverrides extends HttpOverrides {
     final client = super.createHttpClient(context);
     client.findProxy = (_) => 'DIRECT';
     client.connectionFactory = (uri, proxyHost, proxyPort) async {
-      if (uri.host != '127.0.0.1' ||
-          proxyHost != null ||
-          proxyPort != null) {
-        throw StateError('Only direct IPv4 loopback test connections are allowed.');
+      if (uri.host != '127.0.0.1' || proxyHost != null || proxyPort != null) {
+        throw StateError(
+          'Only direct IPv4 loopback test connections are allowed.',
+        );
       }
       return Socket.startConnect(InternetAddress.loopbackIPv4, uri.port);
     };

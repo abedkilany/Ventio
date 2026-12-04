@@ -76,10 +76,12 @@ void _selectValue<T>(WidgetTester tester, String key, T value) {
 }
 
 Future<void> _showBuilderControl(WidgetTester tester, Finder control) async {
-  final builderScrollable = find.descendant(
-    of: find.byKey(const ValueKey('doctype-builder-scroll')),
-    matching: find.byType(Scrollable),
-  ).first;
+  final builderScrollable = find
+      .descendant(
+        of: find.byKey(const ValueKey('doctype-builder-scroll')),
+        matching: find.byType(Scrollable),
+      )
+      .first;
   expect(builderScrollable, findsOneWidget);
   await tester.scrollUntilVisible(
     control,
@@ -101,10 +103,7 @@ Set<String> _actionTargetOptions(WidgetTester tester) => tester
     .whereType<String>()
     .toSet();
 
-Future<void> _waitForActionTarget(
-  WidgetTester tester,
-  String target,
-) async {
+Future<void> _waitForActionTarget(WidgetTester tester, String target) async {
   final deadline = Stopwatch()..start();
   while (!_actionTargetOptions(tester).contains(target) &&
       deadline.elapsed < const Duration(seconds: 8)) {
@@ -131,9 +130,7 @@ Future<Map<String, dynamic>> _waitForSavedAction(
     if (remaining <= Duration.zero) break;
     saved = await tester.runAsync<Map<String, dynamic>?>(() async {
       try {
-        return await store
-            .getDocType(_moduleId, 'Order')
-            .timeout(remaining);
+        return await store.getDocType(_moduleId, 'Order').timeout(remaining);
       } on TimeoutException {
         return null;
       }
@@ -167,8 +164,7 @@ void main() {
   testWidgets(
     'S055-BUILD01 allowed placement and kind matrix has no executable inputs',
     (tester) async {
-      final fixture =
-          (await tester.runAsync(() => _openStore('matrix')))!;
+      final fixture = (await tester.runAsync(() => _openStore('matrix')))!;
       addTearDown(() async {
         await tester.runAsync(() async {
           await fixture.store.close();
@@ -247,15 +243,14 @@ void main() {
     'S055-BUILD02 saves, reopens, exports and installs one same-app action',
     (tester) async {
       final source = (await tester.runAsync(() => _openStore('source')))!;
-      final target =
-          (await tester.runAsync(
-            () => LocalExtensionStore.open(
-              factory: databaseFactoryFfiNoIsolate,
-              path:
-                  '${source.directory.path}${Platform.pathSeparator}target.sqlite3',
-              enforceLocalIdentity: false,
-            ),
-          ))!;
+      final target = (await tester.runAsync(
+        () => LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path:
+              '${source.directory.path}${Platform.pathSeparator}target.sqlite3',
+          enforceLocalIdentity: false,
+        ),
+      ))!;
       addTearDown(() async {
         await tester.runAsync(() async {
           await source.store.close();
@@ -356,10 +351,9 @@ void main() {
         findsOneWidget,
       );
 
-      final exported =
-          (await tester.runAsync(
-            () => source.store.exportLocalPackage(_moduleId),
-          ))!;
+      final exported = (await tester.runAsync(
+        () => source.store.exportLocalPackage(_moduleId),
+      ))!;
       final bundle = source.store.parseLocalPackage(exported);
       expect(bundle.englishCatalog[labelKey], 'Open invoices');
       final decoded =
@@ -388,16 +382,16 @@ void main() {
         throwsA(isA<ContractError>()),
       );
       await tester.runAsync(() => target.installLocalPackage(exported));
-      final reopened =
-          (await tester.runAsync(
-            () => target.getDocType(_moduleId, 'Order'),
-          ))!;
+      final reopened = (await tester.runAsync(
+        () => target.getDocType(_moduleId, 'Order'),
+      ))!;
       expect(
         canonicalJson(reopened['ui']['actions']),
         canonicalJson(saved['ui']['actions']),
       );
-      final exportedAgain =
-          (await tester.runAsync(() => target.exportBundle(_moduleId)))!;
+      final exportedAgain = (await tester.runAsync(
+        () => target.exportBundle(_moduleId),
+      ))!;
       expect(exportedAgain.englishCatalog[labelKey], 'Open invoices');
       expect(tester.takeException(), isNull);
     },

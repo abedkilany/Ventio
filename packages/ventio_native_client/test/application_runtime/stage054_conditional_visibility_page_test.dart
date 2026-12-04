@@ -357,10 +357,8 @@ Future<LocalRecordPermissionsRepository> _ownerRowPermissions({
 }
 
 // Real SQLite authorization must complete outside the widget fake clock.
-Future<T> _real<T>(
-  WidgetTester tester,
-  Future<T> Function() action,
-) async => (await tester.runAsync(action)) as T;
+Future<T> _real<T>(WidgetTester tester, Future<T> Function() action) async =>
+    (await tester.runAsync(action)) as T;
 
 void _configureViewport(WidgetTester tester) {
   tester.view.physicalSize = const Size(1200, 2600);
@@ -404,11 +402,7 @@ Future<void> _settleAuthorizedForm(
   await tester.pumpAndSettle();
 }
 
-Future<void> _enterReal(
-  WidgetTester tester,
-  Finder field,
-  String value,
-) async {
+Future<void> _enterReal(WidgetTester tester, Finder field, String value) async {
   await tester.ensureVisible(field);
   await tester.runAsync(() => tester.enterText(field, value));
 }
@@ -426,7 +420,10 @@ void main() {
     'S054-TOGGLE-01 reevaluates visibility, enabled, and required state',
     (tester) async {
       _configureViewport(tester);
-      final directory = await _real(tester, () => Directory.systemTemp.createTemp('s054_toggle_'));
+      final directory = await _real(
+        tester,
+        () => Directory.systemTemp.createTemp('s054_toggle_'),
+      );
       final path =
           '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
       final store = await _real(tester, () => _createOwnerStore(path));
@@ -437,19 +434,19 @@ void main() {
 
       await tester.runAsync(() async {
         await tester.pumpWidget(
-        MaterialApp(
-          home: DynamicRecordFormPage(
-            store: store,
-            moduleId: _module,
-            definition: DocTypeDefinition.fromJson(
-              (await store.getDocType(_module, 'Order'))!,
+          MaterialApp(
+            home: DynamicRecordFormPage(
+              store: store,
+              moduleId: _module,
+              definition: DocTypeDefinition.fromJson(
+                (await store.getDocType(_module, 'Order'))!,
+              ),
+              scope: _scope,
+              initialValues: const {'status': 'closed'},
+              initialRecordId: 's054-toggle-new',
             ),
-            scope: _scope,
-            initialValues: const {'status': 'closed'},
-            initialRecordId: 's054-toggle-new',
           ),
-        ),
-      );
+        );
       });
       await _settleAuthorizedForm(tester);
       expect(find.text('Details'), findsNothing);
@@ -528,7 +525,10 @@ void main() {
     tester,
   ) async {
     _configureViewport(tester);
-    final directory = await _real(tester, () => Directory.systemTemp.createTemp('s054_null_'));
+    final directory = await _real(
+      tester,
+      () => Directory.systemTemp.createTemp('s054_null_'),
+    );
     final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
     final metadata = _docType(
       conditions: _conditions(
@@ -548,31 +548,31 @@ void main() {
     final definition = DocTypeDefinition.fromJson(metadata);
 
     await tester.runAsync(() async {
-        await tester.pumpWidget(
-      MaterialApp(
-        home: DynamicRecordFormPage(
-          store: store,
-          moduleId: _module,
-          definition: definition,
-          scope: _scope,
-          initialValues: const {'status': 'open'},
-          initialRecordId: 's054-null-new',
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DynamicRecordFormPage(
+            store: store,
+            moduleId: _module,
+            definition: definition,
+            scope: _scope,
+            initialValues: const {'status': 'open'},
+            initialRecordId: 's054-null-new',
+          ),
         ),
-      ),
-    );
-      });
+      );
+    });
     await _settleAuthorizedForm(tester);
     expect(find.text('Details'), findsOneWidget);
 
     await _enterReal(
-        tester,
+      tester,
       find.widgetWithText(TextFormField, 'Private gate'),
       'non-null',
     );
     await _settleAuthorizedForm(tester);
     expect(find.text('Details'), findsNothing);
     await _enterReal(
-        tester,
+      tester,
       find.widgetWithText(TextFormField, 'Private gate'),
       '',
     );
@@ -586,19 +586,19 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
     await tester.runAsync(() async {
-        await tester.pumpWidget(
-      MaterialApp(
-        home: DynamicRecordFormPage(
-          store: store,
-          moduleId: _module,
-          definition: definition,
-          scope: _scope,
-          initialValues: const {'status': 'open', 'secret': null},
-          initialRecordId: 's054-null-new',
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DynamicRecordFormPage(
+            store: store,
+            moduleId: _module,
+            definition: definition,
+            scope: _scope,
+            initialValues: const {'status': 'open', 'secret': null},
+            initialRecordId: 's054-null-new',
+          ),
         ),
-      ),
-    );
-      });
+      );
+    });
     await _settleAuthorizedForm(tester);
     expect(find.text('Details'), findsOneWidget);
 
@@ -627,13 +627,17 @@ void main() {
     'S054-NULL-02 false, zero, and typed scalar values reevaluate at runtime',
     (tester) async {
       _configureViewport(tester);
-      final directory = await _real(tester, () => Directory.systemTemp.createTemp(
-        's054_false_zero_',
-      ));
+      final directory = await _real(
+        tester,
+        () => Directory.systemTemp.createTemp('s054_false_zero_'),
+      );
       final path =
           '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
       final rawDefinition = _falseZeroDocType();
-      final store = await _real(tester, () => _createOwnerStore(path, docType: rawDefinition));
+      final store = await _real(
+        tester,
+        () => _createOwnerStore(path, docType: rawDefinition),
+      );
       addTearDown(() async {
         await store.close();
         await directory.delete(recursive: true);
@@ -642,27 +646,27 @@ void main() {
 
       await tester.runAsync(() async {
         await tester.pumpWidget(
-        MaterialApp(
-          home: DynamicRecordFormPage(
-            store: store,
-            moduleId: _module,
-            definition: definition,
-            scope: _scope,
-            initialValues: const {
-              'status': 'open',
-              'enabled': false,
-              'retryCount': 0,
-              'rate': 0.0,
-              'textZero': '0',
-              'longTextFalse': 'false',
-              'enumZero': '0',
-              'epochDate': '1970-01-01',
-              'epochDateTime': '1970-01-01T00:00:00Z',
-            },
-            initialRecordId: 's054-false-zero-new',
+          MaterialApp(
+            home: DynamicRecordFormPage(
+              store: store,
+              moduleId: _module,
+              definition: definition,
+              scope: _scope,
+              initialValues: const {
+                'status': 'open',
+                'enabled': false,
+                'retryCount': 0,
+                'rate': 0.0,
+                'textZero': '0',
+                'longTextFalse': 'false',
+                'enumZero': '0',
+                'epochDate': '1970-01-01',
+                'epochDateTime': '1970-01-01T00:00:00Z',
+              },
+              initialRecordId: 's054-false-zero-new',
+            ),
           ),
-        ),
-      );
+        );
       });
       await _settleAuthorizedForm(tester);
 
@@ -740,44 +744,53 @@ void main() {
     tester,
   ) async {
     _configureViewport(tester);
-    final directory = await _real(tester, () => Directory.systemTemp.createTemp('s054_hidden_'));
+    final directory = await _real(
+      tester,
+      () => Directory.systemTemp.createTemp('s054_hidden_'),
+    );
     final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
     var store = await _real(tester, () => _createOwnerStore(path));
     addTearDown(() async {
       await store.close();
       await directory.delete(recursive: true);
     });
-    final original = await _real(tester, () => store.createRecord(
-      moduleId: _module,
-      docTypeName: 'Order',
-      recordId: 's054-hidden-existing',
-      scope: _scope,
-      values: {'status': 'open', 'details': 'Existing readable value'},
-    ));
-    final editable = (await _real(tester, () => store.getRecord(
-      moduleId: _module,
-      docTypeName: 'Order',
-      recordId: original.recordId,
-      scope: _scope,
-    )))!;
+    final original = await _real(
+      tester,
+      () => store.createRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: 's054-hidden-existing',
+        scope: _scope,
+        values: {'status': 'open', 'details': 'Existing readable value'},
+      ),
+    );
+    final editable = (await _real(
+      tester,
+      () => store.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: original.recordId,
+        scope: _scope,
+      ),
+    ))!;
 
     await tester.runAsync(() async {
       await tester.pumpWidget(
-      MaterialApp(
-        home: DynamicRecordFormPage(
-          store: store,
-          moduleId: _module,
-          definition: DocTypeDefinition.fromJson(
-            (await store.getDocType(_module, 'Order'))!,
+        MaterialApp(
+          home: DynamicRecordFormPage(
+            store: store,
+            moduleId: _module,
+            definition: DocTypeDefinition.fromJson(
+              (await store.getDocType(_module, 'Order'))!,
+            ),
+            scope: _scope,
+            record: editable,
+            readableFields: editable.readableFields,
+            writableFields: editable.writableFields,
+            creatableFields: editable.creatableFields,
           ),
-          scope: _scope,
-          record: editable,
-          readableFields: editable.readableFields,
-          writableFields: editable.writableFields,
-          creatableFields: editable.creatableFields,
         ),
-      ),
-    );
+      );
     });
     await _settleAuthorizedForm(tester);
     expect(find.text('Details'), findsOneWidget);
@@ -797,12 +810,15 @@ void main() {
     await _tapReal(tester, _formSaveAction());
     await _settleAuthorizedForm(tester, allowClosed: true);
 
-    final saved = (await _real(tester, () => store.getRecord(
-      moduleId: _module,
-      docTypeName: 'Order',
-      recordId: original.recordId,
-      scope: _scope,
-    )))!;
+    final saved = (await _real(
+      tester,
+      () => store.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: original.recordId,
+        scope: _scope,
+      ),
+    ))!;
     expect(saved.values['status'], 'closed');
     expect(saved.values['details'], 'Existing readable value');
     expect(saved.revision, original.revision + 1);
@@ -812,43 +828,52 @@ void main() {
     });
     await _settleAuthorizedForm(tester, allowClosed: true);
     await _real(tester, () => store.close());
-    store = await _real(tester, () => LocalExtensionStore.open(
-      factory: databaseFactoryFfiNoIsolate,
-      path: path,
-      enforceLocalIdentity: true,
-      singleInstance: false,
-    ));
-    await _real(tester, () => store.authenticateLocalOwner(
-      username: 's054-form-owner',
-      password: _ownerPassword,
-    ));
+    store = await _real(
+      tester,
+      () => LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: path,
+        enforceLocalIdentity: true,
+        singleInstance: false,
+      ),
+    );
+    await _real(
+      tester,
+      () => store.authenticateLocalOwner(
+        username: 's054-form-owner',
+        password: _ownerPassword,
+      ),
+    );
     final reopenedDefinition = DocTypeDefinition.fromJson(
       (await _real(tester, () => store.getDocType(_module, 'Order')))!,
     );
-    final reopenedRecord = (await _real(tester, () => store.getRecord(
-      moduleId: _module,
-      docTypeName: 'Order',
-      recordId: original.recordId,
-      scope: _scope,
-    )))!;
+    final reopenedRecord = (await _real(
+      tester,
+      () => store.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: original.recordId,
+        scope: _scope,
+      ),
+    ))!;
     expect(reopenedRecord.values['status'], 'closed');
     expect(reopenedRecord.values['details'], 'Existing readable value');
 
     await tester.runAsync(() async {
       await tester.pumpWidget(
-      MaterialApp(
-        home: DynamicRecordFormPage(
-          store: store,
-          moduleId: _module,
-          definition: reopenedDefinition,
-          scope: _scope,
-          record: reopenedRecord,
-          readableFields: reopenedRecord.readableFields,
-          writableFields: reopenedRecord.writableFields,
-          creatableFields: reopenedRecord.creatableFields,
+        MaterialApp(
+          home: DynamicRecordFormPage(
+            store: store,
+            moduleId: _module,
+            definition: reopenedDefinition,
+            scope: _scope,
+            record: reopenedRecord,
+            readableFields: reopenedRecord.readableFields,
+            writableFields: reopenedRecord.writableFields,
+            creatableFields: reopenedRecord.creatableFields,
+          ),
         ),
-      ),
-    );
+      );
     });
     await _settleAuthorizedForm(tester);
     expect(find.text('Details'), findsNothing);
@@ -871,12 +896,15 @@ void main() {
     await _settleAuthorizedForm(tester);
     await _tapReal(tester, _formSaveAction());
     await _settleAuthorizedForm(tester, allowClosed: true);
-    final afterConditionalRequiredBlock = (await _real(tester, () => store.getRecord(
-      moduleId: _module,
-      docTypeName: 'Order',
-      recordId: original.recordId,
-      scope: _scope,
-    )))!;
+    final afterConditionalRequiredBlock = (await _real(
+      tester,
+      () => store.getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: original.recordId,
+        scope: _scope,
+      ),
+    ))!;
     expect(afterConditionalRequiredBlock.revision, reopenedRecord.revision);
     expect(afterConditionalRequiredBlock.values['status'], 'closed');
     expect(
@@ -942,12 +970,15 @@ void main() {
       expect(find.byType(DynamicRecordFormPage), findsNothing);
       expect(find.text('Conditional form test host'), findsOneWidget);
       expect(
-        await _real(tester, () => store.getRecord(
-          moduleId: _module,
-          docTypeName: 'Order',
-          recordId: 's054-required-hidden',
-          scope: _scope,
-        )),
+        await _real(
+          tester,
+          () => store.getRecord(
+            moduleId: _module,
+            docTypeName: 'Order',
+            recordId: 's054-required-hidden',
+            scope: _scope,
+          ),
+        ),
         isNotNull,
         reason:
             'A hidden conditional-required field must not block a valid create.',
@@ -959,12 +990,15 @@ void main() {
       await _settleAuthorizedForm(tester);
       expect(find.byType(DynamicRecordFormPage), findsOneWidget);
       expect(
-        await _real(tester, () => store.getRecord(
-          moduleId: _module,
-          docTypeName: 'Order',
-          recordId: 's054-required-visible',
-          scope: _scope,
-        )),
+        await _real(
+          tester,
+          () => store.getRecord(
+            moduleId: _module,
+            docTypeName: 'Order',
+            recordId: 's054-required-visible',
+            scope: _scope,
+          ),
+        ),
         isNull,
         reason:
             'A visible conditional-required field must block an empty UI save.',
@@ -979,7 +1013,8 @@ void main() {
     _configureViewport(tester);
     final (memberStore, memberRecord) = await _real(tester, () async {
       final directory = await Directory.systemTemp.createTemp('s054_policy_');
-      final path = '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
+      final path =
+          '${directory.path}${Platform.pathSeparator}workspace.sqlite3';
       final seed = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
         path: path,
@@ -1114,12 +1149,13 @@ void main() {
         password: _memberPassword,
       );
 
-      final memberRecord = (await LocalApplicationService(memberStore).getRecord(
-        moduleId: _module,
-        docTypeName: 'Order',
-        recordId: 's054-protected-dependency',
-        scope: _scope,
-      ))!;
+      final memberRecord = (await LocalApplicationService(memberStore)
+          .getRecord(
+            moduleId: _module,
+            docTypeName: 'Order',
+            recordId: 's054-protected-dependency',
+            scope: _scope,
+          ))!;
       expect(memberRecord.values, isNot(contains('secret')));
       expect(memberRecord.values, isNot(contains(_protectedSentinel)));
 
@@ -1155,28 +1191,28 @@ void main() {
 
     await tester.runAsync(() async {
       await tester.pumpWidget(
-      MaterialApp(
-        home: DynamicRecordFormPage(
-          store: memberStore,
-          moduleId: _module,
-          definition: DocTypeDefinition.fromJson(
-            _docType(
-              conditions: _conditions(
-                source: 'secret',
-                op: 'eq',
-                value: _protectedSentinel,
-                requireWhenVisible: false,
+        MaterialApp(
+          home: DynamicRecordFormPage(
+            store: memberStore,
+            moduleId: _module,
+            definition: DocTypeDefinition.fromJson(
+              _docType(
+                conditions: _conditions(
+                  source: 'secret',
+                  op: 'eq',
+                  value: _protectedSentinel,
+                  requireWhenVisible: false,
+                ),
               ),
             ),
+            scope: _scope,
+            record: memberRecord,
+            readableFields: memberRecord.readableFields,
+            writableFields: memberRecord.writableFields,
+            creatableFields: memberRecord.creatableFields,
           ),
-          scope: _scope,
-          record: memberRecord,
-          readableFields: memberRecord.readableFields,
-          writableFields: memberRecord.writableFields,
-          creatableFields: memberRecord.creatableFields,
         ),
-      ),
-    );
+      );
     });
     await _settleAuthorizedForm(tester, denied: true);
     expect(find.text('Private gate'), findsNothing);
@@ -1201,41 +1237,43 @@ void main() {
       find.text('Protected-dependent target value').evaluate().isNotEmpty,
     ];
 
-    final alternateMemberRecord = (await _real(tester, () => LocalApplicationService(memberStore)
-        .getRecord(
-          moduleId: _module,
-          docTypeName: 'Order',
-          recordId: 's054-alternate-protected-dependency',
-          scope: _scope,
-        )))!;
+    final alternateMemberRecord = (await _real(
+      tester,
+      () => LocalApplicationService(memberStore).getRecord(
+        moduleId: _module,
+        docTypeName: 'Order',
+        recordId: 's054-alternate-protected-dependency',
+        scope: _scope,
+      ),
+    ))!;
     expect(
       alternateMemberRecord.values,
       isNot(contains(_alternateProtectedSentinel)),
     );
     await tester.runAsync(() async {
       await tester.pumpWidget(
-      MaterialApp(
-        home: DynamicRecordFormPage(
-          store: memberStore,
-          moduleId: _module,
-          definition: DocTypeDefinition.fromJson(
-            _docType(
-              conditions: _conditions(
-                source: 'secret',
-                op: 'eq',
-                value: _alternateProtectedSentinel,
-                requireWhenVisible: false,
+        MaterialApp(
+          home: DynamicRecordFormPage(
+            store: memberStore,
+            moduleId: _module,
+            definition: DocTypeDefinition.fromJson(
+              _docType(
+                conditions: _conditions(
+                  source: 'secret',
+                  op: 'eq',
+                  value: _alternateProtectedSentinel,
+                  requireWhenVisible: false,
+                ),
               ),
             ),
+            scope: _scope,
+            record: alternateMemberRecord,
+            readableFields: alternateMemberRecord.readableFields,
+            writableFields: alternateMemberRecord.writableFields,
+            creatableFields: alternateMemberRecord.creatableFields,
           ),
-          scope: _scope,
-          record: alternateMemberRecord,
-          readableFields: alternateMemberRecord.readableFields,
-          writableFields: alternateMemberRecord.writableFields,
-          creatableFields: alternateMemberRecord.creatableFields,
         ),
-      ),
-    );
+      );
     });
     await _settleAuthorizedForm(tester, denied: true);
     expect(find.text('Private gate'), findsNothing);

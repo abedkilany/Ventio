@@ -193,10 +193,7 @@ Future<Completer<bool?>> _openBuilder(
   return result;
 }
 
-Future<void> _saveBuilder(
-  WidgetTester tester,
-  Completer<bool?> result,
-) async {
+Future<void> _saveBuilder(WidgetTester tester, Completer<bool?> result) async {
   final save = find.text('Save DocType');
   await _revealBuilderControl(tester, save);
   await tester.runAsync(() => tester.tap(save.hitTestable()));
@@ -360,7 +357,9 @@ void main() {
     'S051-BUILDER01 Builder reorder, save, reopen and preview keep records unchanged',
     (tester) async {
       final (store, original, before) = (await tester.runAsync(() async {
-        final temporary = await Directory.systemTemp.createTemp('s051_builder_');
+        final temporary = await Directory.systemTemp.createTemp(
+          's051_builder_',
+        );
         addTearDown(() async {
           await temporary.delete(recursive: true);
         });

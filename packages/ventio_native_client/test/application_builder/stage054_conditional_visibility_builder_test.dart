@@ -132,10 +132,7 @@ Future<Completer<bool?>> _openBuilder(
   return result;
 }
 
-Future<void> _saveBuilder(
-  WidgetTester tester,
-  Completer<bool?> result,
-) async {
+Future<void> _saveBuilder(WidgetTester tester, Completer<bool?> result) async {
   final save = find.text('Save DocType');
   await _reveal(tester, save);
   await tester.runAsync(() => tester.tap(save.hitTestable()));
@@ -147,7 +144,9 @@ Future<void> _saveBuilder(
     await tester.pump(const Duration(milliseconds: 20));
     final snackbars = find.byType(SnackBar).evaluate().toList();
     if (snackbars.isNotEmpty) {
-      fail('Builder rejected save: ${(snackbars.first.widget as SnackBar).content}');
+      fail(
+        'Builder rejected save: ${(snackbars.first.widget as SnackBar).content}',
+      );
     }
     if (find.byType(AlertDialog).evaluate().isNotEmpty) {
       fail('Unexpected schema review while editing an empty DocType.');

@@ -167,8 +167,7 @@ void main() {
         isTrue,
       );
       final persistedOriginalRows =
-          ((await storedValues(created.recordId))['lines'] as List)
-              .cast<Map>();
+          ((await storedValues(created.recordId))['lines'] as List).cast<Map>();
       final firstId = persistedOriginalRows[0][childRowIdentityKey] as String;
       final secondId = persistedOriginalRows[1][childRowIdentityKey] as String;
       final localId = RegExp(
@@ -196,8 +195,9 @@ void main() {
         isTrue,
       );
       expect(
-        ((await storedValues(reopened.recordId))['lines'] as List)
-            .map((row) => (row as Map)[childRowIdentityKey]),
+        ((await storedValues(reopened.recordId))['lines'] as List).map(
+          (row) => (row as Map)[childRowIdentityKey],
+        ),
         [firstId, secondId],
       );
 
@@ -233,8 +233,7 @@ void main() {
       );
       expect(updatedRows.map((row) => row['item']), ['B', 'A updated', 'C']);
       final persistedUpdatedRows =
-          ((await storedValues(updated.recordId))['lines'] as List)
-              .cast<Map>();
+          ((await storedValues(updated.recordId))['lines'] as List).cast<Map>();
       final updatedIds = persistedUpdatedRows
           .map((row) => row[childRowIdentityKey] as String)
           .toList();

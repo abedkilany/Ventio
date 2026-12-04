@@ -196,10 +196,7 @@ void main() {
         password: memberPassword,
       );
       final role = await source.createLocalRole(name: 'Restore reader');
-      await source.assignLocalRole(
-        userId: member.userId,
-        roleId: role.roleId,
-      );
+      await source.assignLocalRole(userId: member.userId, roleId: role.roleId);
       await source.setLocalRolePermission(
         roleId: role.roleId,
         permission: permission,
@@ -221,13 +218,14 @@ void main() {
         isNotNull,
       );
 
-      final result = await LocalWorkspaceBackupService(
-        factory: databaseFactoryFfiNoIsolate,
-      ).create(
-        records: source,
-        attachments: attachments,
-        destinationParent: backupRoot,
-      );
+      final result =
+          await LocalWorkspaceBackupService(
+            factory: databaseFactoryFfiNoIsolate,
+          ).create(
+            records: source,
+            attachments: attachments,
+            destinationParent: backupRoot,
+          );
       final restore = LocalWorkspaceRestoreService(
         factory: databaseFactoryFfiNoIsolate,
         spaceProbe: (_, _) async => true,
@@ -260,9 +258,13 @@ void main() {
       );
       await expectLater(
         restored!.requireLocalPermission(permission),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code, 'code', 'LOCAL_AUTH_REQUIRED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_AUTH_REQUIRED',
+          ),
+        ),
       );
       await restored!.reconfigureRestoredLocalOwner(
         ownerDisplayName: 'Restored Workspace Owner',
@@ -308,9 +310,13 @@ void main() {
       );
       await expectLater(
         restored!.requireLocalPermission(permission),
-        throwsA(isA<ExtensionStoreException>().having(
-          (error) => error.code, 'code', 'LOCAL_PERMISSION_DENIED',
-        )),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'LOCAL_PERMISSION_DENIED',
+          ),
+        ),
       );
     },
     timeout: const Timeout(Duration(minutes: 2)),

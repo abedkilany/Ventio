@@ -141,7 +141,8 @@ void main() {
     expect(
       finder,
       findsOneWidget,
-      reason: 'Visible text: ${tester.widgetList<Text>(find.byType(Text)).map((text) => text.data).whereType<String>().join(' | ')}',
+      reason:
+          'Visible text: ${tester.widgetList<Text>(find.byType(Text)).map((text) => text.data).whereType<String>().join(' | ')}',
     );
   }
 
@@ -172,13 +173,15 @@ void main() {
       await waitFor(tester, find.text(_currentValue));
       expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
 
-      final historyButton =
-          find.byKey(const ValueKey('record-revision-history-button'));
+      final historyButton = find.byKey(
+        const ValueKey('record-revision-history-button'),
+      );
       await waitFor(tester, historyButton);
       expect(historyButton.hitTestable(), findsOneWidget);
       await tester.runAsync(() => tester.tap(historyButton.hitTestable()));
-      final changeText =
-          find.text('${jsonEncode(_oldValue)}  →  ${jsonEncode(_currentValue)}');
+      final changeText = find.text(
+        '${jsonEncode(_oldValue)}  →  ${jsonEncode(_currentValue)}',
+      );
       await waitFor(tester, changeText);
       expect(find.byType(DynamicRecordRevisionHistoryPage), findsOneWidget);
       expect(changeText, findsOneWidget);

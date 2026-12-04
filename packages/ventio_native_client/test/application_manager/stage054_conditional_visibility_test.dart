@@ -235,8 +235,9 @@ Map<String, dynamic> _withConditionScalarFields(Map<String, dynamic> source) {
   for (final key in ['formFields', 'detailFields']) {
     (ui[key] as List<String>).addAll(fieldNames);
   }
-  (((ui['formSections'] as List).last as Map)['fields'] as List<String>)
-      .addAll(fieldNames);
+  (((ui['formSections'] as List).last as Map)['fields'] as List<String>).addAll(
+    fieldNames,
+  );
   return json;
 }
 
@@ -274,8 +275,9 @@ Map<String, dynamic> _withCalculatedField(Map<String, dynamic> source) {
   final ui = json['ui'] as Map<String, dynamic>;
   (ui['formFields'] as List<String>).addAll(['amount', 'calculated']);
   (ui['detailFields'] as List<String>).addAll(['amount', 'calculated']);
-  (((ui['formSections'] as List).last as Map)['fields'] as List<String>)
-      .addAll(['amount', 'calculated']);
+  (((ui['formSections'] as List).last as Map)['fields'] as List<String>).addAll(
+    ['amount', 'calculated'],
+  );
   return json;
 }
 
@@ -561,7 +563,10 @@ void main() {
         ),
       );
       expect(
-        layoutOmittedScalarDependency.formFieldConditions.single.visibleWhen!
+        layoutOmittedScalarDependency
+            .formFieldConditions
+            .single
+            .visibleWhen!
             .referencedFields,
         {'secret'},
       );

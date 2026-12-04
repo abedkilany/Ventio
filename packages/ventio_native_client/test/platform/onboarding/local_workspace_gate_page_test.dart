@@ -77,7 +77,9 @@ void main() {
           );
           final firstSignIn = Function.apply(signIn.onPressed!, const []);
           expect(firstSignIn, isA<Future<void>>());
-          final recoveryDialogTitle = find.text('Save your owner recovery code');
+          final recoveryDialogTitle = find.text(
+            'Save your owner recovery code',
+          );
           await _pumpUntilVisible(tester, recoveryDialogTitle);
           expect(authenticatedSessions, isEmpty);
           final shownCodeWidgets = tester.widgetList<SelectableText>(
@@ -95,7 +97,8 @@ void main() {
           try {
             final recoveryRows = await database.query('local_owner_recovery');
             expect(recoveryRows, hasLength(1));
-            persistedVerifier = recoveryRows.single['recovery_verifier']! as String;
+            persistedVerifier =
+                recoveryRows.single['recovery_verifier']! as String;
             expect(persistedVerifier == shownCode, isFalse);
           } finally {
             await database.close();
@@ -132,7 +135,9 @@ void main() {
             options: OpenDatabaseOptions(singleInstance: false),
           );
           try {
-            final recoveryRows = await finalDatabase.query('local_owner_recovery');
+            final recoveryRows = await finalDatabase.query(
+              'local_owner_recovery',
+            );
             expect(recoveryRows, hasLength(1));
             expect(recoveryRows.single['recovery_verifier'], persistedVerifier);
           } finally {

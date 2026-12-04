@@ -638,8 +638,14 @@ void main() {
         final fields = find.byType(TextFormField);
         await tester.enterText(fields.at(0), 'Restored owner');
         await tester.enterText(fields.at(1), 'new-owner');
-        await tester.enterText(fields.at(2), 'reconfigured-owner-password-2026');
-        await tester.enterText(fields.at(3), 'reconfigured-owner-password-2026');
+        await tester.enterText(
+          fields.at(2),
+          'reconfigured-owner-password-2026',
+        );
+        await tester.enterText(
+          fields.at(3),
+          'reconfigured-owner-password-2026',
+        );
         final button = tester.widget<FilledButton>(
           find.ancestor(
             of: find.text('Set new owner credentials'),

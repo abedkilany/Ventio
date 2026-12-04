@@ -169,7 +169,8 @@ void main() {
     await tester.tap(appGroup);
     await tester.pumpAndSettle();
     await tester.runAsync(
-      () => tester.tap(find.byKey(ValueKey(pageSection(moduleId, docTypeName)))),
+      () =>
+          tester.tap(find.byKey(ValueKey(pageSection(moduleId, docTypeName)))),
     );
     await tester.pump();
     final details = find.byType(ExtensionDetailsPage, skipOffstage: false);
@@ -297,16 +298,15 @@ void main() {
       expect(find.byType(DynamicDocTypePage), findsOneWidget);
       expect(find.text('AlphaPage page'), findsWidgets);
 
-      final lifecycleStore =
-          (await phase(
-            tester,
-            'secondary store open',
-            () => LocalExtensionStore.open(
-              factory: databaseFactoryFfiNoIsolate,
-              path: databasePath,
-              singleInstance: false,
-            ),
-          ))!;
+      final lifecycleStore = (await phase(
+        tester,
+        'secondary store open',
+        () => LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: databasePath,
+          singleInstance: false,
+        ),
+      ))!;
       try {
         await phase(
           tester,
@@ -354,15 +354,14 @@ void main() {
 
       await tester.pumpWidget(const SizedBox.shrink());
       await phase(tester, 'primary store close', store.close);
-      store =
-          (await phase(
-            tester,
-            'reopened primary store open',
-            () => LocalExtensionStore.open(
-              factory: databaseFactoryFfiNoIsolate,
-              path: databasePath,
-            ),
-          ))!;
+      store = (await phase(
+        tester,
+        'reopened primary store open',
+        () => LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: databasePath,
+        ),
+      ))!;
       await phase(
         tester,
         'reopened owner authentication',
