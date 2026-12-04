@@ -21,6 +21,14 @@ Future<void> _scrollTo(
     (widget) =>
         widget is Scrollable && widget.axisDirection == AxisDirection.down,
   );
+  // A page widget may mount before its asynchronous repository load finishes.
+  // Wait for either the target or a usable scrolling surface on that page.
+  final deadline = DateTime.now().add(const Duration(seconds: 25));
+  while (target.evaluate().isEmpty &&
+      verticalScrollables.evaluate().isEmpty &&
+      DateTime.now().isBefore(deadline)) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
   final targetCount = target.evaluate().length;
   if (targetCount == 1) {
     await Scrollable.ensureVisible(tester.element(target), alignment: 0.5);
@@ -43,8 +51,20 @@ Future<void> _scrollTo(
     of: activePage,
     matching: verticalScrollables,
   );
+  while (target.evaluate().isEmpty &&
+      pageScrollables.evaluate().isEmpty &&
+      DateTime.now().isBefore(deadline)) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  if (target.evaluate().length == 1) {
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    return;
+  }
   if (pageScrollables.evaluate().isEmpty) {
-    throw TestFailure('The active Builder page has no vertical scrollable.');
+    throw TestFailure(
+      'No scrollable for $target. Visible text: ${_visibleText()}',
+    );
   }
   Finder? scrollable;
   var maxScrollExtent = 0.0;
@@ -60,7 +80,7 @@ Future<void> _scrollTo(
   }
   if (scrollable == null) {
     throw TestFailure(
-      'Could not find the target on the active screen, and it cannot scroll.',
+      'Cannot scroll to $target. Visible text: ${_visibleText()}',
     );
   }
   final position = tester.state<ScrollableState>(scrollable).position;
@@ -89,16 +109,24 @@ const _scope = RecordScope(
   branchId: 'local-branch',
 );
 
+String _visibleText() => find
+    .byType(Text)
+    .evaluate()
+    .map((element) {
+      final text = element.widget as Text;
+      return text.data ?? text.textSpan?.toPlainText() ?? '';
+    })
+    .where((value) => value.isNotEmpty)
+    .join(' | ');
+
 Future<void> _waitForWidget(WidgetTester tester, Finder target) async {
   for (var attempt = 0; attempt < 300; attempt++) {
     if (target.evaluate().isNotEmpty) return;
     await tester.pump(const Duration(milliseconds: 100));
   }
-  final visibleText = find.byType(Text).evaluate().map((element) {
-    final text = element.widget as Text;
-    return text.data ?? text.textSpan?.toPlainText() ?? '';
-  }).join(' | ');
-  throw TestFailure('Timed out waiting for $target. Visible text: $visibleText');
+  throw TestFailure(
+    'Timed out waiting for $target. Visible text: ${_visibleText()}',
+  );
 }
 
 Future<void> _openAuthenticatedApp(
@@ -288,7 +316,13 @@ void main() {
       );
       await tester.enterText(fieldInput('Field ID'), 'quantity');
       await tester.enterText(fieldInput('Label'), 'Quantity');
-      await tester.tap(find.byType(DropdownButtonFormField<String>).last);
+      final dataType = find.byWidgetPredicate(
+        (widget) =>
+            widget is DropdownButtonFormField<String> &&
+            widget.decoration.labelText == 'Data type',
+      );
+      await tester.ensureVisible(dataType);
+      await tester.tap(dataType);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Whole number').last);
       await tester.pumpAndSettle();
@@ -307,6 +341,7 @@ void main() {
         of: detailsCard,
         matching: find.widgetWithText(CheckboxListTile, 'Quantity'),
       );
+      await tester.ensureVisible(hideQuantityFromDetails);
       await tester.tap(hideQuantityFromDetails);
       await tester.pumpAndSettle();
       await _scrollTo(tester, find.text('Save DocType'), delta: 300);
@@ -365,10 +400,17 @@ void main() {
       await _scrollTo(tester, find.text('Save on device'));
       await tester.tap(find.text('Save on device'));
       await tester.pumpAndSettle();
+      await _waitForWidget(tester, find.text('Windows device'));
       expect(find.text('Windows device'), findsOneWidget);
-      await _scrollTo(tester, find.text('Windows device'));
-      await tester.tap(find.text('Windows device'));
+      // Standalone records now use the S050 grid. The cell selects a value;
+      // the row's Open record action opens the actual details route.
+      final openRecord = find.byTooltip('Open record');
+      await _waitForWidget(tester, openRecord);
+      expect(openRecord, findsOneWidget);
+      await tester.ensureVisible(openRecord);
+      await tester.tap(openRecord);
       await tester.pumpAndSettle();
+      await _waitForWidget(tester, find.byType(DynamicRecordDetailsPage));
       expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
       expect(find.text('Name'), findsOneWidget);
       expect(find.text('Windows device'), findsOneWidget);
@@ -423,6 +465,8 @@ void main() {
 
       await tester.pageBack();
       await tester.pumpAndSettle();
+      await _waitForWidget(tester, find.text('New extension'));
+      await tester.ensureVisible(find.text('New extension'));
       await tester.tap(find.text('New extension'));
       await tester.pumpAndSettle();
       fields = find.byType(TextFormField);
@@ -489,6 +533,7 @@ void main() {
       await _scrollTo(tester, find.text('Save on device'));
       await tester.tap(find.text('Save on device'));
       await tester.pumpAndSettle();
+      await _waitForWidget(tester, find.text('NORTH-01'));
       expect(find.text('NORTH-01'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
