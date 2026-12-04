@@ -402,6 +402,14 @@ void main() {
       await tester.pumpAndSettle();
       await _waitForWidget(tester, find.text('Windows device'));
       expect(find.text('Windows device'), findsOneWidget);
+      final scrollbar = find.byKey(
+        const ValueKey('s050-grid-vertical-scrollbar'),
+      );
+      expect(scrollbar, findsOneWidget);
+      final controller = tester.widget<Scrollbar>(scrollbar).controller;
+      expect(controller, isNotNull);
+      expect(controller!.positions, hasLength(1));
+      expect(tester.takeException(), isNull);
       // Standalone records now use the S050 grid. The cell selects a value;
       // the row's Open record action opens the actual details route.
       final openRecord = find.byTooltip('Open record');
@@ -465,6 +473,8 @@ void main() {
 
       await tester.pageBack();
       await tester.pumpAndSettle();
+      // Authorization/navigation revisions may reset the shell to Home.
+      await _openExtensionStudio(tester);
       await _waitForWidget(tester, find.text('New extension'));
       await tester.ensureVisible(find.text('New extension'));
       await tester.tap(find.text('New extension'));
@@ -584,6 +594,7 @@ void main() {
       expect(find.text('Asset · operational DocType'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
+      await _openExtensionStudio(tester);
       await _waitForWidget(tester, find.text('Location Catalog'));
       await tester.tap(find.text('Location Catalog'));
       await tester.pumpAndSettle();

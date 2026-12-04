@@ -46,6 +46,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
       LocalGridPreferencesService(widget.store);
   final _searchController = TextEditingController();
   final _filterController = TextEditingController();
+  final _gridVerticalController = ScrollController();
   final Map<String, FocusNode> _focusNodes = {};
   List<LocalExtensionRecord> _records = const [];
   List<LocalGridColumnPreference> _columns = const [];
@@ -137,6 +138,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   void dispose() {
     _searchController.dispose();
     _filterController.dispose();
+    _gridVerticalController.dispose();
     _clearEditor();
     for (final node in _focusNodes.values) {
       node.dispose();
@@ -1170,8 +1172,12 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
                     : _records.isEmpty
                     ? const Center(child: Text('No records are available.'))
                     : Scrollbar(
+                        key: const ValueKey('s050-grid-vertical-scrollbar'),
+                        controller: _gridVerticalController,
                         thumbVisibility: true,
                         child: SingleChildScrollView(
+                          controller: _gridVerticalController,
+                          primary: false,
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: ConstrainedBox(
