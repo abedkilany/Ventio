@@ -205,11 +205,16 @@ jobs:
             python tools/verification/vito.py aggregate --plan vito-plan/plan.json --evidence evidence --output vito-result.json
           fi
           test "$EXECUTE_RESULT" = success
+          if [ "$MODE" = full-regression ]; then
+            python tools/verification/vito.py history-candidate --result vito-result.json --run-id "$GITHUB_RUN_ID" --output vito-history-candidate.json
+          fi
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
           name: vito-result
-          path: vito-result.json
+          path: |
+            vito-result.json
+            vito-history-candidate.json
           if-no-files-found: error
           retention-days: 30
 
