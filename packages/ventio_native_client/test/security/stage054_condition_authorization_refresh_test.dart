@@ -162,7 +162,7 @@ Map<String, dynamic> _docTypeWithCalculatedCondition(String op) {
 }
 
 class _S054RefreshGate extends LocalApplicationService {
-  _S054RefreshGate(LocalExtensionStore store) : super(store);
+  _S054RefreshGate(super.store);
 
   Completer<void>? _pending;
   bool entered = false;
