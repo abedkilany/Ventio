@@ -658,6 +658,79 @@ void main() {
     }
 
     testWidgets(
+      'Wave01 security denied condition values produce indistinguishable outcomes',
+      (tester) async {
+        await tester.runAsync(() async {
+          // The fixture has a valid equality condition. First establish that
+          // authorized access can actually distinguish the matching value.
+          final approved = await memberRecord();
+          await tester.pumpWidget(form(approved));
+          await waitForGap054(
+            tester,
+            () => find.widgetWithText(TextFormField, 'Details').evaluate().length == 1,
+            'Authorized matching condition',
+          );
+          expect(find.text(_conditionValue), findsOneWidget);
+          await tester.pumpWidget(const SizedBox.shrink());
+
+          await revokeConditionDependency();
+          Map<String, dynamic>? firstProjection;
+          String? firstError;
+          for (final status in ['approved', 'private-nonmatching-7F12']) {
+            // Change only the protected dependency in the disposable fixture.
+            final values = await persistedValues()..['status'] = status;
+            await policyDatabase.update(
+              'local_extension_records',
+              {'data_json': canonicalJson(values)},
+              where: 'record_id = ? AND module_id = ?',
+              whereArgs: const ['s054-condition-case-1', _module],
+            );
+            final before = await persistedValues();
+            final record = await memberRecord();
+            expect(record.values.containsKey('status'), isFalse);
+            firstProjection ??= Map<String, dynamic>.from(record.values);
+            expect(record.values, firstProjection);
+
+            await tester.pumpWidget(form(record));
+            await waitForGap054(
+              tester,
+              () => find.text('The record could not be saved. Try again.').evaluate().length == 1,
+              'Denied dependency generic error',
+            );
+            expect(find.byType(TextFormField), findsNothing);
+            expect(find.text('Status'), findsNothing);
+            expect(find.text('Details'), findsNothing);
+            expect(find.text(_conditionValue), findsNothing);
+            expect(find.text(status), findsNothing);
+            expect(find.text('The record could not be saved. Try again.'), findsOneWidget);
+
+            try {
+              await service.updateRecord(
+                moduleId: _module,
+                docTypeName: 'Case',
+                recordId: 's054-condition-case-1',
+                scope: _scope,
+                expectedRevision: record.revision,
+                values: const {'title': 'Attempted change'},
+              );
+              fail('An unreadable condition dependency must deny the write.');
+            } on ExtensionStoreException catch (error) {
+              final outcome = '${error.code}: ${error.message}';
+              expect(outcome.contains(status), isFalse);
+              expect(outcome.contains('status'), isFalse);
+              firstError ??= outcome;
+              expect(outcome, firstError);
+            }
+            expect(await persistedValues(), before);
+            expect((await memberRecord()).revision, record.revision);
+            await tester.pumpWidget(const SizedBox.shrink());
+          }
+        });
+      },
+      timeout: const Timeout(Duration(seconds: 120)),
+    );
+
+    testWidgets(
       'S054 resume hides revoked conditions and restores only after reauthorization',
       (tester) async {
         final gate = _S054RefreshGate(memberStore);
