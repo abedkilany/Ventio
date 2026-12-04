@@ -11,7 +11,7 @@ on:
       mode:
         description: Plan only or authorized comprehensive gate
         type: choice
-        options: [plan-only, replay-s042-evidence, security-repair, s042-repair, wave01-repair, full-regression]
+        options: [plan-only, format-wave01, replay-s042-evidence, security-repair, s042-repair, wave01-repair, full-regression]
         default: plan-only
 
 permissions:
@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   plan:
-    if: ${{ inputs.mode != 'replay-s042-evidence' }}
+    if: ${{ inputs.mode != 'replay-s042-evidence' && inputs.mode != 'format-wave01' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -318,3 +318,48 @@ jobs:
           path: vito-replay-result.json
           if-no-files-found: error
           retention-days: 30
+
+  format-wave01:
+    if: ${{ inputs.mode == 'format-wave01' && github.ref_name == 'lead/vito-1-test-orchestrator' }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: subosito/flutter-action@v2.15.0
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+      - name: Format only the two repaired security fixtures
+        working-directory: packages/ventio_native_client
+        run: |
+          flutter pub get --enforce-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dart format test/records/local_record_permissions_test.dart test/security/stage043_field_permissions_test.dart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dart format --output=none --set-exit-if-changed lib test integration_test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Commit formatter output to engineering branch only
+        run: |
+          $allowed = @('packages/ventio_native_client/test/records/local_record_permissions_test.dart','packages/ventio_native_client/test/security/stage043_field_permissions_test.dart')
+          $changed = @(git diff --name-only)
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (@($changed | Where-Object { $_ -cnotin $allowed }).Count -gt 0) { throw 'Unexpected tracked modifications' }
+          if ($changed.Count -gt 0) {
+            git add -- @allowed
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'style: apply pinned Dart formatter to Wave01 security fixtures'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git push origin HEAD:refs/heads/lead/vito-1-test-orchestrator
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          Write-Host "Formatted revision: $(git rev-parse HEAD)"
