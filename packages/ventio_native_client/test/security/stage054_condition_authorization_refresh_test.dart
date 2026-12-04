@@ -1641,6 +1641,103 @@ void main() {
     );
 
     test(
+      'D025 partial expression update preserves nondefault operands and cross-field validation',
+      () async {
+        final docType = _docTypeWithCalculatedCondition('ne')
+          ..['crossFieldValidations'] = [
+            {
+              'field': 'amount',
+              'operator': 'greaterThan',
+              'otherField': 'factor',
+            },
+          ];
+        definition = DocTypeDefinition.fromJson(docType);
+        await policyDatabase.update(
+          'local_extension_doctypes',
+          {'metadata_json': canonicalJson(docType)},
+          where: 'module_id = ? AND doctype_name = ?',
+          whereArgs: const [_module, 'Case'],
+        );
+        for (final field in ['amount', 'factor', 'computedTotal']) {
+          for (final operation in ['read', 'update']) {
+            await ownerFieldPolicies.setPolicy(
+              roleId: memberRoleId,
+              moduleId: _module,
+              docTypeName: 'Case',
+              fieldPath: field,
+              operation: operation,
+              effect: 'ALLOW',
+            );
+          }
+        }
+        await setRowPolicy('update', 'ALLOW');
+        final initial = await persistedValues()
+          ..['amount'] = 12.5
+          ..['factor'] = 3.0
+          ..['computedTotal'] = 37.5;
+        await policyDatabase.update(
+          'local_extension_records',
+          {'data_json': canonicalJson(initial)},
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+        );
+
+        // The persisted factor is deliberately different from its default 2.
+        final updated = await service.updateRecord(
+          moduleId: _module,
+          docTypeName: 'Case',
+          recordId: 's054-condition-case-1',
+          scope: _scope,
+          expectedRevision: 1,
+          values: const {'amount': 14.5},
+        );
+        expect(updated.revision, 2);
+        final committed = await persistedValues();
+        expect(committed, containsPair('factor', 3.0));
+        expect(committed, containsPair('computedTotal', 43.5));
+        final committedMetadata = (await policyDatabase.query(
+          'local_extension_records',
+          columns: const ['revision', 'updated_at_utc'],
+          where: 'record_id = ? AND module_id = ?',
+          whereArgs: const ['s054-condition-case-1', _module],
+          limit: 1,
+        )).single;
+
+        // The omitted operand is also needed by the cross-field rule.
+        await expectLater(
+          service.updateRecord(
+            moduleId: _module,
+            docTypeName: 'Case',
+            recordId: 's054-condition-case-1',
+            scope: _scope,
+            expectedRevision: 2,
+            values: const {'amount': 2.0},
+          ),
+          throwsA(
+            isA<ExtensionStoreException>()
+                .having((error) => error.code, 'code', 'INVALID_RECORD')
+                .having(
+                  (error) => error.message,
+                  'validation',
+                  contains('amount:CROSS_FIELD_FAILURE:greaterThan:factor'),
+                ),
+          ),
+        );
+        expect(await persistedValues(), committed);
+        expect(
+          (await policyDatabase.query(
+            'local_extension_records',
+            columns: const ['revision', 'updated_at_utc'],
+            where: 'record_id = ? AND module_id = ?',
+            whereArgs: const ['s054-condition-case-1', _module],
+            limit: 1,
+          )).single,
+          committedMetadata,
+        );
+      },
+    );
+
+    test(
       'S054 candidate row denial precedes field-write denial on create and update',
       () async {
         const protectedValue = 'S054-POLICY-ORDER-PROTECTED-8B61';
