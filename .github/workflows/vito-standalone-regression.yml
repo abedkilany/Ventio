@@ -11,7 +11,7 @@ on:
       mode:
         description: Plan only or authorized comprehensive gate
         type: choice
-        options: [plan-only, security-repair, full-regression]
+        options: [plan-only, security-repair, s042-repair, full-regression]
         default: plan-only
 
 permissions:
@@ -56,18 +56,21 @@ jobs:
           RUNNERS: ${{ inputs.runners }}
           MODE: ${{ inputs.mode }}
         run: |
-          python tools/verification/vito.py plan --runners "$RUNNERS" --output vito-plan
-          if [ "$MODE" = security-repair ]; then
+          if [ "$MODE" = security-repair ] || [ "$MODE" = s042-repair ]; then
             PYTHONPATH=tools/verification python - <<'PY'
+          import os
           import vito
-          p = vito.plan(sorted(vito.EXCLUSIVE), vito.load(vito.HISTORY), 2, vito.git("rev-parse", "HEAD"))
-          vito.validate_plan(p, sorted(vito.EXCLUSIVE), p["commit"])
+          files = sorted(vito.EXCLUSIVE) if os.environ["MODE"] == "security-repair" else ["test/records/local_record_permissions_test.dart"]
+          p = vito.plan(files, vito.load(vito.HISTORY), len(files), vito.git("rev-parse", "HEAD"))
+          vito.validate_plan(p, files, p["commit"])
           for s in p["shards"]:
               vito.save("vito-plan/" + s["id"] + ".json", s)
           vito.save("vito-plan/plan.json", p)
           PY
+          else
+            python tools/verification/vito.py plan --runners "$RUNNERS" --output vito-plan
           fi
-          python -c 'import json,os; p=json.load(open("vito-plan/plan.json")); rows=[{"id":s["id"],"operation":"native-shard"} for s in p["shards"]]; rows += [] if os.environ["MODE"]=="security-repair" else [{"id":"core-quality","operation":"core-quality"},{"id":"windows-integrations","operation":"windows-integrations"}]; print("matrix="+json.dumps({"include":rows},separators=(",",":")))' >> "$GITHUB_OUTPUT"
+          python -c 'import json,os; p=json.load(open("vito-plan/plan.json")); rows=[{"id":s["id"],"operation":"native-shard"} for s in p["shards"]]; rows += [] if os.environ["MODE"] in ("security-repair","s042-repair") else [{"id":"core-quality","operation":"core-quality"},{"id":"windows-integrations","operation":"windows-integrations"}]; print("matrix="+json.dumps({"include":rows},separators=(",",":")))' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: vito-plan
@@ -76,7 +79,7 @@ jobs:
           retention-days: 30
 
   execute:
-    if: ${{ inputs.mode == 'full-regression' || inputs.mode == 'security-repair' }}
+    if: ${{ inputs.mode == 'full-regression' || inputs.mode == 'security-repair' || inputs.mode == 's042-repair' }}
     needs: plan
     strategy:
       fail-fast: false
@@ -136,7 +139,7 @@ jobs:
           retention-days: 30
 
   aggregate:
-    if: ${{ always() && (inputs.mode == 'full-regression' || inputs.mode == 'security-repair') }}
+    if: ${{ always() && (inputs.mode == 'full-regression' || inputs.mode == 'security-repair' || inputs.mode == 's042-repair') }}
     needs: [plan, execute]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -164,19 +167,22 @@ jobs:
           mkdir -p evidence
           for dir in downloaded/vito-evidence-*; do
             test -d "$dir"
-            mv "$dir" "evidence/${dir##*/vito-evidence-}"
+            name="$(basename "$dir")"
+            mv "$dir" "evidence/${name#vito-evidence-}"
           done
-          if [ "$MODE" = security-repair ]; then
+          if [ "$MODE" = security-repair ] || [ "$MODE" = s042-repair ]; then
             PYTHONPATH=tools/verification python - <<'PY'
           import pathlib
           import collections
+          import os
           import vito
           p = vito.load("vito-plan/plan.json")
           commit = vito.git("rev-parse", "HEAD")
-          vito.validate_plan(p, sorted(vito.EXCLUSIVE), commit)
+          files = sorted(vito.EXCLUSIVE) if os.environ["MODE"] == "security-repair" else ["test/records/local_record_permissions_test.dart"]
+          vito.validate_plan(p, files, commit)
           root = pathlib.Path("evidence")
           if {d.name for d in root.iterdir()} != {s["id"] for s in p["shards"]}:
-              raise ValueError("Missing repair evidence")
+              raise ValueError(f"Repair artifact mismatch: expected {[s['id'] for s in p['shards']]}, found {[d.name for d in root.iterdir()]}")
           totals = collections.Counter()
           for shard in p["shards"]:
               d = root / shard["id"]
