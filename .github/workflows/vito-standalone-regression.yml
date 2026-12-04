@@ -181,7 +181,7 @@ jobs:
           files = sorted(vito.EXCLUSIVE) if os.environ["MODE"] == "security-repair" else ["test/records/local_record_permissions_test.dart"]
           vito.validate_plan(p, files, commit)
           root = pathlib.Path("evidence")
-          if {d.name for d in root.iterdir()} != {s["id"] for s in p["shards"]}:
+          if {d.name for d in root.iterdir() if d.is_dir()} != {s["id"] for s in p["shards"]}:
               raise ValueError(f"Repair artifact mismatch: expected {[s['id'] for s in p['shards']]}, found {[d.name for d in root.iterdir()]}")
           totals = collections.Counter()
           for shard in p["shards"]:
