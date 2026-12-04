@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-04T10:30:00+02:00",
+  "updated_at": "2026-12-04T12:01:00+02:00",
   "candidate": {
     "branch": "main",
-    "sha": "a604753c9e4920ee873fdba1e547f1fa3782efcf",
-    "tree": "b5c3da68528c46ae0b2de6b8b616f487295c399f"
+    "sha": "8d8c8f47aee3732995df3c9755902b522e46d1d1",
+    "tree": "a42b01dc1713f40cec31b89ceaafaed37e1afbee"
   },
   "coverage": {
     "task_ledger": "partial",
@@ -9257,6 +9257,15 @@
       "count": 9,
       "status": "DIAGNOSTIC_ONLY_ACROSS_REVISIONS",
       "handoff": "docs/management/mission/VADS_WAVE_01_D018_RUNTIME_HANDOFF.md"
+    },
+    "final_wave_gate": {
+      "original_run": 47300110873,
+      "original_status": "FAILURE",
+      "repair_disposition": "Focused repair evidence accepted; original run not relabelled PASS",
+      "final_candidate": "8d8c8f47aee3732995df3c9755902b522e46d1d1",
+      "format_run": 47310113125,
+      "allowed_skips": 2,
+      "evidence": "https://github.com/abedkilany/Ventio/blob/e7637a85f4eb09dbf70fc873aeefdbb6bfd9a295/docs/evidence/mission/2026-12-04/wave01-final-projection-repair-and-format.md"
     }
   },
   "dashboard_publication": {
@@ -9798,10 +9807,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-04T10:30:00+02:00",
+    "as_of": "2026-12-04T12:01:00+02:00",
     "manager": {
       "status": "DONE",
-      "task_ar": "انتهت أعمال الموجة الأولى وجميع الإصلاحات والفحوص المحددة.",
+      "task_ar": "انتهت الموجة الأولى ودمج الإصلاحات؛ لا مهمة تطوير نشطة.",
       "task_id": "D027-LEAD-FINAL-CLOSURE",
       "heartbeat_at": "2026-12-03T23:37:29+02:00",
       "report_branch": "worker/vads-wave-01-d017-coordinator-report",
@@ -10009,10 +10018,10 @@
     ],
     "owner_attention": {
       "status": "NONE",
-      "message_ar": "لا اختبارات أو إجراءات إضافية مطلوبة من المالك."
+      "message_ar": "لا إجراء مطلوب من المالك حالياً."
     },
-    "current_summary_ar": "اكتمل تسليم 20/20 مرحلة ونجحت فحوص الجودة والاختباران الأخيران. المالك وافق على إغلاق العمل؛ يبقى الاعتماد الهندسي الكامل مقيداً بمراجعة تغطية المعايير الإلزامية.",
-    "next_step_ar": "لا إعادة اختبارات ناجحة. حفظ قبول المالك وحدود الأدلة؛ لا إطلاق تلقائي للموجة التالية أو فتح صلاحيات الأعضاء.",
+    "current_summary_ar": "اكتملت الموجة الأولى: 20 مرحلة مدمجة؛ انتهى الاختبار الشامل وأغلقت حالات الفشل بإصلاحات موضعية. قرار المالك اعتماد المراحل.",
+    "next_step_ar": "تحليل أرشيف الاختبارات وإعادة هندسة التنفيذ قبل إطلاق Wave02؛ لا تشغيل أو إطلاق تلقائي.",
     "linux_worker_repairs": [
       {
         "id": "552",
@@ -10899,7 +10908,7 @@
   ],
   "mission_activity": {
     "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
-    "disposition": "Owner approved administrative closure of Wave01; all named repair and quality gaps closed. Central AUTO-VERIFIED status not certified: criterion-level completeness remains unestablished.",
+    "disposition": "Owner authorized central closure following comprehensive standalone gate and narrow repair verification; no release or public member admission.",
     "roadmap_stage_id": null,
     "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
     "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
@@ -10935,7 +10944,7 @@
         "carry_forward_condition": "Prior test/analyzer evidence may carry forward only after Lead review of the exact formatting-only diff."
       }
     ],
-    "verification": "Scoped behavioral repairs closed; D027 final evidence reconciliation, no final gate PASS claimed.",
+    "verification": "Comprehensive run 47300110873 failed historically; two selectors and formatter repaired, targeted evidence retained; two allowed distributed skips.",
     "focused_run_ids": [
       47011830167,
       47012586600,
@@ -11513,7 +11522,7 @@
       "prior_focused_evidence": "13 PASS / 0 FAIL / 0 skipped on recorded candidate; preserved; no C02 result yet",
       "central_acceptance": "NOT_CLAIMED"
     },
-    "updated_at": "2026-12-04T10:30:00+02:00",
+    "updated_at": "2026-12-04T12:01:00+02:00",
     "d020_ready": {
       "status": "D020_READY",
       "source_sha": "fcb626d186f18ec5980c0a1328f0194b9cbcb31e",
@@ -11591,6 +11600,39 @@
         "docs/evidence/mission/2026-12-04/wave01-final-two-selectors.md"
       ],
       "limitation": "Mandatory criterion-level completeness not independently established; do not claim AUTO-VERIFIED or aggregate final-tree pass; no new test requested."
+    },
+    "final_closure": {
+      "status": "CENTRAL_ACCEPTANCE_AUTHORIZED",
+      "candidate_sha": "8d8c8f47aee3732995df3c9755902b522e46d1d1",
+      "candidate_tree": "a42b01dc1713f40cec31b89ceaafaed37e1afbee",
+      "stage_ids": [
+        "037",
+        "038",
+        "039",
+        "040",
+        "041",
+        "042",
+        "043",
+        "044",
+        "045",
+        "034",
+        "046",
+        "047",
+        "048",
+        "049",
+        "050",
+        "051",
+        "052",
+        "053",
+        "054",
+        "055"
+      ],
+      "owner_decision": "Approve stages and update dashboard",
+      "evidence": "https://github.com/abedkilany/Ventio/blob/e7637a85f4eb09dbf70fc873aeefdbb6bfd9a295/docs/evidence/mission/2026-12-04/wave01-final-projection-repair-and-format.md",
+      "full_run": 47300110873,
+      "format_run": 47310113125,
+      "scope": "Standalone only; future distributed and later route obligations retained",
+      "next_wave": "HOLD"
     }
   },
   "mission_activity_history": [
