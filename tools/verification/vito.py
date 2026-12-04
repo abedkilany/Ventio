@@ -19,6 +19,10 @@ ALLOWED = {
     "test/database/official_inventory_host_sqlite_integration_test.dart":
         "explicitly enabled disposable loopback PostgreSQL test database",
 }
+EXCLUSIVE = frozenset({
+    "test/records/local_record_permissions_test.dart",
+    "test/security/stage044_local_report_projection_test.dart",
+})
 OTHER = {
     "core-quality": {"native-format", "native-analyze", "core-format",
                      "core-contracts", "core-wave2-contracts", "core-s034-contracts"},
@@ -69,12 +73,16 @@ def plan(files, history, count, commit):
     weights = {f: weight(rows[f]) if f in rows else fallback for f in files}
     shards = [{"schema": 1, "id": f"native-{i+1:02}", "commit": commit,
                "files": [], "weight_seconds": 0.0} for i in range(count)]
-    for f in sorted(files, key=lambda p: (-weights[p], p)):
+    # Seed resource-sensitive suites on different runners when possible.
+    exclusive = sorted(set(files) & EXCLUSIVE, key=lambda p: (-weights[p], p))
+    ordered = exclusive + sorted(set(files) - EXCLUSIVE, key=lambda p: (-weights[p], p))
+    for f in ordered:
         shard = min(shards, key=lambda s: (s["weight_seconds"], s["id"]))
         shard["files"].append(f)
         shard["weight_seconds"] += weights[f]
     for s in shards:
         s["files"].sort()
+        s["concurrency"] = 1 if EXCLUSIVE.intersection(s["files"]) else 2
         s["weight_seconds"] = round(s["weight_seconds"], 3)
     return {"schema": 1, "commit": commit, "files": sorted(files), "shards": shards,
             "unknown_files": sorted(set(files)-set(rows)),
@@ -94,6 +102,9 @@ def validate_plan(p, files, commit):
             raise ValueError("Invalid shard")
         if not re.fullmatch(r"native-0[1-8]", s["id"]):
             raise ValueError("Invalid shard ID")
+        expected_concurrency = 1 if EXCLUSIVE.intersection(s["files"]) else 2
+        if s.get("concurrency") != expected_concurrency:
+            raise ValueError("Invalid resource isolation policy")
         assigned.extend(s["files"])
     if sorted(assigned) != sorted(files):
         raise ValueError("Missing or duplicated assignment")
