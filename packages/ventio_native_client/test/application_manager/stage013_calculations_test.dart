@@ -211,7 +211,7 @@ void main() {
       final rowIds = persistedCreatedLines
           .map((row) => row[childRowIdentityKey] as String)
           .toList(growable: false);
-      expect(rowIds.every((id) => id is String && id.isNotEmpty), isTrue);
+      expect(rowIds.every((id) => id.isNotEmpty), isTrue);
 
       final updated = await store.updateRecord(
         moduleId: _module,
