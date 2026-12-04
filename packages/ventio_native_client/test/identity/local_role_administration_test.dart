@@ -291,8 +291,9 @@ void main() {
       // Positive control: the same assignment works for the real owner.
       await store.assignLocalRole(userId: member.userId, roleId: role.roleId);
       expect(
-        (await store.resolveLocalUserPermissions(userId: member.userId))
-            .allows(permission),
+        (await store.resolveLocalUserPermissions(
+          userId: member.userId,
+        )).allows(permission),
         isTrue,
       );
     },

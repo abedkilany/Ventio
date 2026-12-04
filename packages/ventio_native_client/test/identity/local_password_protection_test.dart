@@ -169,8 +169,10 @@ void main() {
           ),
         ),
       );
-      expect((await diagnostics.recent()).single.code,
-          'LOCAL_CREDENTIAL_INVALID');
+      expect(
+        (await diagnostics.recent()).single.code,
+        'LOCAL_CREDENTIAL_INVALID',
+      );
       final exported = await diagnostics.exportJson();
       expect(exported, contains('LOCAL_CREDENTIAL_INVALID'));
       for (final secret in secrets) {

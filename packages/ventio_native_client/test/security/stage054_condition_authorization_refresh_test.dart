@@ -667,7 +667,12 @@ void main() {
           await tester.pumpWidget(form(approved));
           await waitForGap054(
             tester,
-            () => find.widgetWithText(TextFormField, 'Details').evaluate().length == 1,
+            () =>
+                find
+                    .widgetWithText(TextFormField, 'Details')
+                    .evaluate()
+                    .length ==
+                1,
             'Authorized matching condition',
           );
           expect(find.text(_conditionValue), findsOneWidget);
@@ -678,7 +683,8 @@ void main() {
           String? firstError;
           for (final status in ['approved', 'private-nonmatching-7F12']) {
             // Change only the protected dependency in the disposable fixture.
-            final values = await persistedValues()..['status'] = status;
+            final values = await persistedValues()
+              ..['status'] = status;
             await policyDatabase.update(
               'local_extension_records',
               {'data_json': canonicalJson(values)},
@@ -694,7 +700,12 @@ void main() {
             await tester.pumpWidget(form(record));
             await waitForGap054(
               tester,
-              () => find.text('The record could not be saved. Try again.').evaluate().length == 1,
+              () =>
+                  find
+                      .text('The record could not be saved. Try again.')
+                      .evaluate()
+                      .length ==
+                  1,
               'Denied dependency generic error',
             );
             expect(find.byType(TextFormField), findsNothing);
@@ -702,7 +713,10 @@ void main() {
             expect(find.text('Details'), findsNothing);
             expect(find.text(_conditionValue), findsNothing);
             expect(find.text(status), findsNothing);
-            expect(find.text('The record could not be saved. Try again.'), findsOneWidget);
+            expect(
+              find.text('The record could not be saved. Try again.'),
+              findsOneWidget,
+            );
 
             try {
               await service.updateRecord(
