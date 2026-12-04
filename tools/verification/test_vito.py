@@ -25,8 +25,8 @@ class VitoTests(unittest.TestCase):
         self.assertEqual(sum(r["cases"] for r in h["files"].values()), 802)
         p = vito.plan(list(h["files"]), h, 6, "historical")
         vito.validate_plan(p, list(h["files"]), "historical")
-        self.assertLess(max(s["weight_seconds"] for s in p["shards"]) -
-                        min(s["weight_seconds"] for s in p["shards"]), 30)
+        self.assertLess(max(s["estimated_wall_seconds"] for s in p["shards"]) -
+                        min(s["estimated_wall_seconds"] for s in p["shards"]), 30)
 
     def test_resource_isolation(self):
         files = sorted(vito.EXCLUSIVE) + self.files
