@@ -24,7 +24,7 @@ EXCLUSIVE = frozenset({
     "test/security/stage044_local_report_projection_test.dart",
 })
 OTHER = {
-    "core-quality": {"native-format", "native-analyze", "core-format",
+    "core-quality": {"native-format", "native-analyze", "core-dependency-resolution", "core-format",
                      "core-contracts", "core-wave2-contracts", "core-s034-contracts"},
     "windows-integrations": {"windows-sqlite-integration", "windows-builder-integration"},
 }
@@ -77,13 +77,18 @@ def plan(files, history, count, commit):
     exclusive = sorted(set(files) & EXCLUSIVE, key=lambda p: (-weights[p], p))
     ordered = exclusive + sorted(set(files) - EXCLUSIVE, key=lambda p: (-weights[p], p))
     for f in ordered:
-        shard = min(shards, key=lambda s: (s["weight_seconds"], s["id"]))
+        def projected(s):
+            serial = f in EXCLUSIVE or bool(EXCLUSIVE.intersection(s["files"]))
+            # Historical seconds are cumulative case time, not elapsed wall time.
+            return (s["weight_seconds"] + weights[f]) / (1.0 if serial else 1.5)
+        shard = min(shards, key=lambda s: (projected(s), s["id"]))
         shard["files"].append(f)
         shard["weight_seconds"] += weights[f]
     for s in shards:
         s["files"].sort()
         s["concurrency"] = 1 if EXCLUSIVE.intersection(s["files"]) else 2
         s["weight_seconds"] = round(s["weight_seconds"], 3)
+        s["estimated_wall_seconds"] = round(s["weight_seconds"] / (1.0 if s["concurrency"] == 1 else 1.5), 3)
     return {"schema": 1, "commit": commit, "files": sorted(files), "shards": shards,
             "unknown_files": sorted(set(files)-set(rows)),
             "fallback_seconds": fallback, "historical_source": history.get("source_run")}
@@ -202,10 +207,17 @@ def aggregate(p, evidence):
         if all_cases.keys() & cases.keys():
             raise ValueError("Duplicate case across shards")
         counts = collections.Counter(cases.values())
+        baseline = load(HISTORY)["files"]
+        for f in shard["files"]:
+            if f in baseline and times[f]["cases"] < baseline[f]["cases"]:
+                raise ValueError("Below protected per-file case baseline: " + f)
         if s["totals"]["passed"] != counts["PASS"] or s["totals"]["skipped"] != counts["SKIP"] or s["totals"]["failed"]:
             raise ValueError("Summary and raw events disagree")
         all_cases.update(cases)
         timings.update(times)
+    removed = set(load(HISTORY)["files"]) - set(p["files"])
+    if removed:
+        raise ValueError("Protected baseline files removed: " + ", ".join(sorted(removed)))
     if len(all_cases) < 802:
         raise ValueError("Below Wave01 protected native baseline; review removals explicitly")
     totals = collections.Counter(all_cases.values())
@@ -239,9 +251,25 @@ def main():
     q.add_argument("--plan", type=pathlib.Path, required=True)
     q.add_argument("--evidence", type=pathlib.Path, required=True)
     q.add_argument("--output", type=pathlib.Path, required=True)
+    q = sub.add_parser("history-candidate")
+    q.add_argument("--result", type=pathlib.Path, required=True)
+    q.add_argument("--run-id", type=int, required=True)
+    q.add_argument("--output", type=pathlib.Path, required=True)
     args = ap.parse_args()
     files, commit = inventory(), git("rev-parse", "HEAD")
-    if args.command == "plan":
+    if args.command == "history-candidate":
+        result = load(args.result)
+        if result["commit"] != commit or result["status"] not in {"PASS", "PASS_WITH_ALLOWED_SKIPS"} or result["failed"] != 0:
+            raise ValueError("History requires successful same-revision full evidence")
+        rows = result["timings"]
+        if set(rows) != set(files) or sum(r["cases"] for r in rows.values()) != result["native_cases"]:
+            raise ValueError("Incomplete timing profile")
+        save(args.output, {"schema": 1, "source_run": args.run_id, "source_commit": commit,
+                           "method": "validated cumulative native case seconds",
+                           "counts": {"native_cases": result["native_cases"]},
+                           "files": {f: {"seconds": round(weight(r), 3), "cases": r["cases"],
+                                         "timed": r["cases"]} for f, r in sorted(rows.items())}})
+    elif args.command == "plan":
         p = plan(files, load(args.history), args.runners, commit)
         validate_plan(p, files, commit)
         save(args.output / "plan.json", p)
