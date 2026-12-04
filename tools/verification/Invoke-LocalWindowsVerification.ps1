@@ -1176,6 +1176,16 @@ try {
                     Write-Host "[NOT-RUN] $($step.Name): prerequisite failed"
                     continue
                 }
+                if ($step.Id -eq 'windows-builder-integration' -or $step.Args -contains 'integration_test/application_builder/extension_builder_app_test.dart') {
+                    $isolatedRoot = [System.IO.Path]::GetFullPath($script:Isolation.tempRoot).TrimEnd('\') + '\'
+                    $supportLeaf = 'ventio-builder-ui-' + [Guid]::NewGuid().ToString('N')
+                    $supportPath = [System.IO.Path]::GetFullPath((Join-Path $script:Isolation.tempRoot $supportLeaf))
+                    if (-not $supportPath.StartsWith($isolatedRoot, [StringComparison]::OrdinalIgnoreCase) -or
+                        (Test-Path -LiteralPath $supportPath)) {
+                        throw 'Refusing an invalid or pre-existing Builder app support fixture path.'
+                    }
+                    $env:VENTIO_APP_SUPPORT_DIRECTORY = $supportPath
+                }
                 $null = Invoke-LoggedCommand -Id $step.Id -Name $step.Name -Executable $step.Exe -Arguments $step.Args -WorkingDirectory $step.Cwd -Parser $step.Parser -IsTestSuite $step.Test -MinimumTests $step.Min
                 if ($script:GateFailed -and $step.Id -eq 'dependency-resolution') {
                     for ($remainingIndex = $stepIndex + 1; $remainingIndex -lt $steps.Count; $remainingIndex++) {

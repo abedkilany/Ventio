@@ -81,12 +81,50 @@ Future<void> _finishTextEntry(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+const _ownerUsername = 'builder-owner';
+const _ownerPassword = 'Builder-Integration-Owner-2026!';
+const _scope = RecordScope(
+  organizationId: 'local-organization',
+  companyId: 'local-company',
+  branchId: 'local-branch',
+);
+
 Future<void> _waitForWidget(WidgetTester tester, Finder target) async {
-  for (var attempt = 0; attempt < 60; attempt++) {
+  for (var attempt = 0; attempt < 300; attempt++) {
     if (target.evaluate().isNotEmpty) return;
     await tester.pump(const Duration(milliseconds: 100));
   }
-  expect(target, findsOneWidget);
+  final visibleText = find.byType(Text).evaluate().map((element) {
+    final text = element.widget as Text;
+    return text.data ?? text.textSpan?.toPlainText() ?? '';
+  }).join(' | ');
+  throw TestFailure('Timed out waiting for $target. Visible text: $visibleText');
+}
+
+Future<void> _openAuthenticatedApp(
+  WidgetTester tester,
+  LocalCommandQueue queue,
+  LocalExtensionStore store,
+) async {
+  await tester.pumpWidget(
+    VentioClientApp(
+      queue: queue,
+      extensionStore: store,
+      standaloneMode: true,
+    ),
+  );
+  await _waitForWidget(tester, find.text('Sign in to Ventio'));
+  final fields = find.byType(TextFormField);
+  expect(fields, findsNWidgets(2));
+  await tester.enterText(fields.at(0), _ownerUsername);
+  await tester.enterText(fields.at(1), _ownerPassword);
+  final signIn = find.widgetWithText(FilledButton, 'Sign in');
+  await tester.ensureVisible(signIn);
+  await tester.tap(signIn);
+  await tester.pump();
+  await _waitForWidget(tester, find.byType(ExtensionStudioPage));
+  expect(store.authenticatedLocalSession, isNotNull);
+  await tester.pumpAndSettle();
 }
 
 Future<void> _openExtensionStudio(WidgetTester tester) async {
@@ -147,19 +185,27 @@ void main() {
     final tempRoot = Platform.isAndroid
         ? await getTemporaryDirectory()
         : Directory.systemTemp;
-    testRootPath = p.normalize(tempRoot.path);
+    testRootPath = p.normalize(p.absolute(tempRoot.path));
+    final support = Platform.environment['VENTIO_APP_SUPPORT_DIRECTORY'] ?? '';
+    final supportPath = p.normalize(p.absolute(support));
+    if (support.isEmpty ||
+        !p.isAbsolute(support) ||
+        !p.isWithin(testRootPath, supportPath) ||
+        !p.basename(supportPath).startsWith('ventio-builder-ui-') ||
+        await Directory(supportPath).exists()) {
+      throw StateError(
+        'Builder integration requires a fresh isolated app support directory.',
+      );
+    }
     testDirectory = await tempRoot.createTemp('ventio_extension_builder_');
     await openClientData();
-    // The native app opens first-run setup without a selected Host profile.
-    // This test exercises the Builder after that routing choice is complete.
-    await store.saveHostProfile(
-      const HostConnectionProfile(
-        endpoint: 'https://fixture.example.test',
-        tenantId: 'fixture-tenant',
-        companyId: 'fixture-company',
-        branchId: 'fixture-branch',
-      ),
+    await store.createLocalWorkspaceWithRecovery(
+      workspaceName: 'Builder integration workspace',
+      ownerDisplayName: 'Builder Owner',
+      username: _ownerUsername,
+      password: _ownerPassword,
     );
+    store.signOutLocalOwner();
   });
 
   tearDown(() async {
@@ -177,11 +223,9 @@ void main() {
   testWidgets(
     'Native Builder creates, configures, activates, runs and persists extensions',
     (tester) async {
-      await tester.pumpWidget(
-        VentioClientApp(queue: queue, extensionStore: store),
-      );
-      await tester.pumpAndSettle();
+      await _openAuthenticatedApp(tester, queue, store);
       expect(find.byType(ExtensionStudioPage), findsOneWidget);
+      expect(await store.listExtensions(), isEmpty);
 
       await _openExtensionStudio(tester);
       await _waitForWidget(tester, find.text('Create your first extension'));
@@ -372,11 +416,7 @@ void main() {
       final retainedFirstRecords = await store.listRecords(
         moduleId: 'com.example.windows_acceptance',
         docTypeName: 'Asset',
-        scope: const RecordScope(
-          organizationId: 'fixture-tenant',
-          companyId: 'fixture-company',
-          branchId: 'fixture-branch',
-        ),
+        scope: _scope,
       );
       expect(retainedFirstRecords.single.values['name'], 'Windows device');
       expect(retainedFirstRecords.single.values['quantity'], 4);
@@ -456,6 +496,8 @@ void main() {
       await store.close();
 
       await openClientData();
+      expect(store.authenticatedLocalSession, isNull);
+      await _openAuthenticatedApp(tester, queue, store);
       final extension = await store.getExtension(
         'com.example.windows_acceptance',
       );
@@ -468,11 +510,7 @@ void main() {
       final records = await store.listRecords(
         moduleId: 'com.example.windows_acceptance',
         docTypeName: 'Asset',
-        scope: const RecordScope(
-          organizationId: 'fixture-tenant',
-          companyId: 'fixture-company',
-          branchId: 'fixture-branch',
-        ),
+        scope: _scope,
       );
       expect(records, hasLength(1));
       expect(records.single.values['name'], 'Windows device');
@@ -488,18 +526,10 @@ void main() {
       final secondRecords = await store.listRecords(
         moduleId: 'com.example.location_catalog',
         docTypeName: 'Site',
-        scope: const RecordScope(
-          organizationId: 'fixture-tenant',
-          companyId: 'fixture-company',
-          branchId: 'fixture-branch',
-        ),
+        scope: _scope,
       );
       expect(secondRecords.single.values['code'], 'NORTH-01');
 
-      await tester.pumpWidget(
-        VentioClientApp(queue: queue, extensionStore: store),
-      );
-      await tester.pumpAndSettle();
       await _openExtensionStudio(tester);
       await _waitForWidget(tester, find.text('Windows Acceptance'));
       await tester.tap(find.text('Windows Acceptance'));
