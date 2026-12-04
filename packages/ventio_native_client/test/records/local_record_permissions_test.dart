@@ -1379,20 +1379,20 @@ void main() {
         enforceIdentity: true,
         clock: clock,
       );
-      await secondOwnerIdentity.authenticateLocalOwner(
-        username: 'workspace-owner',
-        password: _ownerPassword,
-      );
-      final secondOwnerSchema = LocalSchemaRepository(
-        transactions: secondTransactions,
-        identity: secondOwnerIdentity,
-      );
-      final secondOwnerPolicies = LocalRecordPermissionsRepository(
-        transactions: secondTransactions,
-        identity: secondOwnerIdentity,
-        schema: secondOwnerSchema,
-      );
       try {
+        await secondOwnerIdentity.authenticateLocalOwner(
+          username: 'workspace-owner',
+          password: _ownerPassword,
+        );
+        final secondOwnerSchema = LocalSchemaRepository(
+          transactions: secondTransactions,
+          identity: secondOwnerIdentity,
+        );
+        final secondOwnerPolicies = LocalRecordPermissionsRepository(
+          transactions: secondTransactions,
+          identity: secondOwnerIdentity,
+          schema: secondOwnerSchema,
+        );
         expect(
           (await memberA.records.getRecord(
             moduleId: _moduleId,
@@ -1443,6 +1443,8 @@ void main() {
         await secondTransactions.close();
       }
     },
+    // Includes fixture authentication and a second real owner authentication.
+    timeout: Timeout(Duration(minutes: 2)),
   );
 
   test(
@@ -1789,22 +1791,28 @@ void main() {
         singleInstance: false,
         clock: clock,
       );
-      final inspection = await databaseFactoryFfiNoIsolate.openDatabase(
-        databasePath,
-        options: OpenDatabaseOptions(singleInstance: false),
-      );
-      expect(
-        (await inspection.rawQuery('PRAGMA user_version')).single.values.single,
-        28,
-      );
-      expect(
-        await inspection.rawQuery(
-          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'local_record_policies'",
-        ),
-        hasLength(1),
-      );
-      await inspection.close();
-      await reopenedStore.close();
+      try {
+        final inspection = await databaseFactoryFfiNoIsolate.openDatabase(
+          databasePath,
+          options: OpenDatabaseOptions(singleInstance: false),
+        );
+        try {
+          expect(
+            (await inspection.rawQuery('PRAGMA user_version')).single.values.single,
+            28,
+          );
+          expect(
+            await inspection.rawQuery(
+              "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'local_record_policies'",
+            ),
+            hasLength(1),
+          );
+        } finally {
+          await inspection.close();
+        }
+      } finally {
+        await reopenedStore.close();
+      }
 
       final reopenedAgain = await LocalExtensionStore.open(
         factory: databaseFactoryFfiNoIsolate,
@@ -1818,19 +1826,22 @@ void main() {
         databasePath,
         options: OpenDatabaseOptions(singleInstance: false),
       );
-      expect(
-        (await secondInspection.rawQuery(
-          'PRAGMA user_version',
-        )).single.values.single,
-        28,
-      );
-      expect(
-        await secondInspection.rawQuery(
-          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'local_record_policies'",
-        ),
-        hasLength(1),
-      );
-      await secondInspection.close();
+      try {
+        expect(
+          (await secondInspection.rawQuery(
+            'PRAGMA user_version',
+          )).single.values.single,
+          28,
+        );
+        expect(
+          await secondInspection.rawQuery(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'local_record_policies'",
+          ),
+          hasLength(1),
+        );
+      } finally {
+        await secondInspection.close();
+      }
 
       database = await databaseFactoryFfiNoIsolate.openDatabase(
         databasePath,
@@ -1888,6 +1899,8 @@ void main() {
             'A v28 workspace with no saved S042 policy must default deny members.',
       );
     },
+    // Includes the original fixture and three additional real authentications.
+    timeout: Timeout(Duration(minutes: 2)),
   );
 }
 
