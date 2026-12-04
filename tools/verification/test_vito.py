@@ -28,6 +28,17 @@ class VitoTests(unittest.TestCase):
         self.assertLess(max(s["weight_seconds"] for s in p["shards"]) -
                         min(s["weight_seconds"] for s in p["shards"]), 30)
 
+    def test_resource_isolation(self):
+        files = sorted(vito.EXCLUSIVE) + self.files
+        p = vito.plan(files, self.history, 2, "candidate")
+        vito.validate_plan(p, files, "candidate")
+        for shard in p["shards"]:
+            self.assertEqual(len(vito.EXCLUSIVE.intersection(shard["files"])), 1)
+            self.assertEqual(shard["concurrency"], 1)
+        p["shards"][0]["concurrency"] = 2
+        with self.assertRaises(ValueError):
+            vito.validate_plan(p, files, "candidate")
+
     def test_reject_missing_duplicate_or_wrong_revision(self):
         for change in ("missing", "duplicate", "revision"):
             p = copy.deepcopy(self.p)
