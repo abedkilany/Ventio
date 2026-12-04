@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "wave_id": "VADS-WAVE-01",
-  "updated_at": "2026-12-04T09:54:19+02:00",
+  "updated_at": "2026-12-04T10:30:00+02:00",
   "candidate": {
     "branch": "main",
-    "sha": "bb0cc554f993881606155fef1f7618db533d0c05",
-    "tree": "edc06013aa9bf1c40b5090b805a1ff9c5e7b99aa"
+    "sha": "a604753c9e4920ee873fdba1e547f1fa3782efcf",
+    "tree": "b5c3da68528c46ae0b2de6b8b616f487295c399f"
   },
   "coverage": {
     "task_ledger": "partial",
@@ -14,7 +14,7 @@
     "source_inventory": "partial",
     "known_executable_cases": 253,
     "source_inventory_total": null,
-    "case_results": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. Historical artifact 15667343687 SHA-256 and 21 identities/24 errors preserved. Focused S044 dialog run 47011830167/job 143931390254 on candidate 6c413b1 passed 3/3 with exact installed-version/two-row header, aggregate and member sentinel assertions intact; artifact 15675253385 SHA-256 66edf48f3119a67d3e5a783afc1b2bbbb39ad6f47adc08ac3b01ff5640999a80. Focused S044 availability run 47012586600/job 143933952044 on same SHA passed 3/3; artifact 15673908516 SHA-256 1775b61d66f20c6665bac136e425fc9838ccd7f43914f370f6a3214ee20aa9b7. Local sensitive metadata review found installed-bundle, workspace-backup and customization-merge paths using operational-only default; Host default remains closed. Bounded local-only repairs and S048 lifecycle selector pending. No full regression or acceptance. Lead local repair: six remaining selectors passed individually on recorded revisions; final unified gate NOT_RUN. Interrupted frozen local gate partial results: 130 Core pass, 608 Native pass/161 fail, no final acceptance.\nLead D027: D024/D025/D026 integrated; 161 historical repair dispositions, 26 completion cases, both native integrations and D026 exact hosted checks retained. See docs/evidence/mission/2026-12-04/d027-final-security-disposition.md. Central acceptance pending; no aggregate final-tree result asserted.",
+    "case_results": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. Historical artifact 15667343687 SHA-256 and 21 identities/24 errors preserved. Focused S044 dialog run 47011830167/job 143931390254 on candidate 6c413b1 passed 3/3 with exact installed-version/two-row header, aggregate and member sentinel assertions intact; artifact 15675253385 SHA-256 66edf48f3119a67d3e5a783afc1b2bbbb39ad6f47adc08ac3b01ff5640999a80. Focused S044 availability run 47012586600/job 143933952044 on same SHA passed 3/3; artifact 15673908516 SHA-256 1775b61d66f20c6665bac136e425fc9838ccd7f43914f370f6a3214ee20aa9b7. Local sensitive metadata review found installed-bundle, workspace-backup and customization-merge paths using operational-only default; Host default remains closed. Bounded local-only repairs and S048 lifecycle selector pending. No full regression or acceptance. Lead local repair: six remaining selectors passed individually on recorded revisions; final unified gate NOT_RUN. Interrupted frozen local gate partial results: 130 Core pass, 608 Native pass/161 fail, no final acceptance.\nLead D027: D024/D025/D026 integrated; 161 historical repair dispositions, 26 completion cases, both native integrations and D026 exact hosted checks retained. See docs/evidence/mission/2026-12-04/d027-final-security-disposition.md. Central acceptance pending; no aggregate final-tree result asserted.\nFinal quality and both named evidence gaps closed on a604753c; Owner authorizes closure of work. Criterion-level completeness not certified.",
     "historical_run_payloads": "Artifact 15667343687 for cancelled run 46990460918 downloaded/extracted and SHA-256 verified; other historical payloads not re-fetched.",
     "task_attempts_known": 185
   },
@@ -9152,7 +9152,7 @@
   },
   "result_ledger": {
     "case_results": [],
-    "coverage": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. Historical artifact 15667343687 SHA-256 and 21 identities/24 errors preserved. Focused S044 dialog run 47011830167/job 143931390254 on candidate 6c413b1 passed 3/3 with exact installed-version/two-row header, aggregate and member sentinel assertions intact; artifact 15675253385 SHA-256 66edf48f3119a67d3e5a783afc1b2bbbb39ad6f47adc08ac3b01ff5640999a80. Focused S044 availability run 47012586600/job 143933952044 on same SHA passed 3/3; artifact 15673908516 SHA-256 1775b61d66f20c6665bac136e425fc9838ccd7f43914f370f6a3214ee20aa9b7. Local sensitive metadata review found installed-bundle, workspace-backup and customization-merge paths using operational-only default; Host default remains closed. Bounded local-only repairs and S048 lifecycle selector pending. No full regression or acceptance. Lead local repair: six remaining selectors passed individually on recorded revisions; final unified gate NOT_RUN. Interrupted frozen local gate partial results: 130 Core pass, 608 Native pass/161 fail, no final acceptance.\nLead D027: D024/D025/D026 integrated; 161 historical repair dispositions, 26 completion cases, both native integrations and D026 exact hosted checks retained. See docs/evidence/mission/2026-12-04/d027-final-security-disposition.md. Central acceptance pending; no aggregate final-tree result asserted.",
+    "coverage": "D-017 integrated analyzer clean. Cancelled GitHub run 46990460918: Core 130 passes, Native partial 82 pass/21 fail; 9 distinct local diagnostic passes across different revisions, no acceptance. Historical artifact 15667343687 SHA-256 and 21 identities/24 errors preserved. Focused S044 dialog run 47011830167/job 143931390254 on candidate 6c413b1 passed 3/3 with exact installed-version/two-row header, aggregate and member sentinel assertions intact; artifact 15675253385 SHA-256 66edf48f3119a67d3e5a783afc1b2bbbb39ad6f47adc08ac3b01ff5640999a80. Focused S044 availability run 47012586600/job 143933952044 on same SHA passed 3/3; artifact 15673908516 SHA-256 1775b61d66f20c6665bac136e425fc9838ccd7f43914f370f6a3214ee20aa9b7. Local sensitive metadata review found installed-bundle, workspace-backup and customization-merge paths using operational-only default; Host default remains closed. Bounded local-only repairs and S048 lifecycle selector pending. No full regression or acceptance. Lead local repair: six remaining selectors passed individually on recorded revisions; final unified gate NOT_RUN. Interrupted frozen local gate partial results: 130 Core pass, 608 Native pass/161 fail, no final acceptance.\nLead D027: D024/D025/D026 integrated; 161 historical repair dispositions, 26 completion cases, both native integrations and D026 exact hosted checks retained. See docs/evidence/mission/2026-12-04/d027-final-security-disposition.md. Central acceptance pending; no aggregate final-tree result asserted.\nFinal quality and both named evidence gaps closed on a604753c; Owner authorizes closure of work. Criterion-level completeness not certified.",
     "workflow_totals_last_recorded": {
       "success": 7,
       "failed": 1,
@@ -9798,10 +9798,10 @@
     }
   ],
   "runtime": {
-    "as_of": "2026-12-04T09:54:19+02:00",
+    "as_of": "2026-12-04T10:30:00+02:00",
     "manager": {
       "status": "DONE",
-      "task_ar": "انتهى تسليم المدير السابق. دمج Lead جميع إصلاحات D024–D026؛ لا عامل نشط مؤكد.",
+      "task_ar": "انتهت أعمال الموجة الأولى وجميع الإصلاحات والفحوص المحددة.",
       "task_id": "D027-LEAD-FINAL-CLOSURE",
       "heartbeat_at": "2026-12-03T23:37:29+02:00",
       "report_branch": "worker/vads-wave-01-d017-coordinator-report",
@@ -10009,10 +10009,10 @@
     ],
     "owner_attention": {
       "status": "NONE",
-      "message_ar": "لا إجراء محلي مطلوب من المالك حالياً؛ المراجعة النهائية لدى Lead."
+      "message_ar": "لا اختبارات أو إجراءات إضافية مطلوبة من المالك."
     },
-    "current_summary_ar": "20/20 مرحلة منجزة ومدمجة؛ D025 وD026 PASS؛ حُسم معيار الإخفاء S045. الاعتماد المركزي ينتظر استكمال أدلة الجودة النهائية فقط، وليس إعادة التطوير.",
-    "next_step_ar": "Lead: استكمال دليل التنسيق والتحليل والأدلة التاريخية المحددة في D027. لا إعادة اختبار ناجح بلا سبب ولا تشغيل شامل.",
+    "current_summary_ar": "اكتمل تسليم 20/20 مرحلة ونجحت فحوص الجودة والاختباران الأخيران. المالك وافق على إغلاق العمل؛ يبقى الاعتماد الهندسي الكامل مقيداً بمراجعة تغطية المعايير الإلزامية.",
+    "next_step_ar": "لا إعادة اختبارات ناجحة. حفظ قبول المالك وحدود الأدلة؛ لا إطلاق تلقائي للموجة التالية أو فتح صلاحيات الأعضاء.",
     "linux_worker_repairs": [
       {
         "id": "552",
@@ -10899,7 +10899,7 @@
   ],
   "mission_activity": {
     "mission_id": "VADS-WAVE-01-D018-RUNTIME-REPAIR",
-    "disposition": "D027: D024–D026 repair delivery integrated; final Lead criterion/quality closure pending; old coordinator assignment completed.",
+    "disposition": "Owner approved administrative closure of Wave01; all named repair and quality gaps closed. Central AUTO-VERIFIED status not certified: criterion-level completeness remains unestablished.",
     "roadmap_stage_id": null,
     "base_sha": "e54e9ac359790c19060b711c3f15e4d95356aefe",
     "base_tree": "0da4167786d976db40319de134047f081fcab3cb",
@@ -11513,7 +11513,7 @@
       "prior_focused_evidence": "13 PASS / 0 FAIL / 0 skipped on recorded candidate; preserved; no C02 result yet",
       "central_acceptance": "NOT_CLAIMED"
     },
-    "updated_at": "2026-12-04T09:54:19+02:00",
+    "updated_at": "2026-12-04T10:30:00+02:00",
     "d020_ready": {
       "status": "D020_READY",
       "source_sha": "fcb626d186f18ec5980c0a1328f0194b9cbcb31e",
@@ -11574,6 +11574,23 @@
         47245152781
       ],
       "new_product_verification": "NOT_RUN"
+    },
+    "d028": {
+      "owner_decision": "CLOSE_AND_ACCEPT",
+      "delivery": "CLOSED",
+      "candidate_sha": "a604753c9e4920ee873fdba1e547f1fa3782efcf",
+      "candidate_tree": "b5c3da68528c46ae0b2de6b8b616f487295c399f",
+      "accepted_local": 35,
+      "delivered_local": 55,
+      "central_acceptance": "TESTING",
+      "quality": "PASS",
+      "id654": "PASS",
+      "id1091": "PASS",
+      "evidence": [
+        "docs/evidence/mission/2026-12-04/wave01-final-quality-result.md",
+        "docs/evidence/mission/2026-12-04/wave01-final-two-selectors.md"
+      ],
+      "limitation": "Mandatory criterion-level completeness not independently established; do not claim AUTO-VERIFIED or aggregate final-tree pass; no new test requested."
     }
   },
   "mission_activity_history": [
