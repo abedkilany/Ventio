@@ -502,8 +502,6 @@ void main() {
     memberB = _MemberAccess(transactions, memberBIdentity, clock);
   });
 
-
-
   test(
     'S042-ROW01 disjoint roles filter direct, list, search, sort and count reads',
     () async {

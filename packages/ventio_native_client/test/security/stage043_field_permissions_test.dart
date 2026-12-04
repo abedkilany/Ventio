@@ -221,7 +221,10 @@ void main() {
       );
       memberUserId = user.userId;
       memberRole = await seed.createLocalRole(name: 'S043 Member Role');
-      await seed.assignLocalRole(userId: user.userId, roleId: memberRole.roleId);
+      await seed.assignLocalRole(
+        userId: user.userId,
+        roleId: memberRole.roleId,
+      );
       final secondUser = await seed.createLocalUser(
         username: 's043-member-b',
         displayName: 'S043 Member B',
@@ -407,8 +410,6 @@ void main() {
       clock: clock,
     );
   });
-
-
 
   test('S043-FIELD-READ01 projects only explicit grants recursively', () async {
     await setFieldPolicy('title', 'read', 'ALLOW');
