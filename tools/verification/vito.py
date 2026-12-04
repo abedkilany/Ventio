@@ -21,6 +21,7 @@ ALLOWED = {
 }
 EXCLUSIVE = frozenset({
     "test/records/local_record_permissions_test.dart",
+    "test/security/stage043_field_permissions_test.dart",
     "test/security/stage044_local_report_projection_test.dart",
 })
 OTHER = {

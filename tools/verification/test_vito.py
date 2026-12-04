@@ -30,7 +30,7 @@ class VitoTests(unittest.TestCase):
 
     def test_resource_isolation(self):
         files = sorted(vito.EXCLUSIVE) + self.files
-        p = vito.plan(files, self.history, 2, "candidate")
+        p = vito.plan(files, self.history, len(vito.EXCLUSIVE), "candidate")
         vito.validate_plan(p, files, "candidate")
         for shard in p["shards"]:
             self.assertEqual(len(vito.EXCLUSIVE.intersection(shard["files"])), 1)

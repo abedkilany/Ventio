@@ -1153,6 +1153,7 @@ try {
                     $targetStep = $steps | Where-Object Id -eq 'native-tests'
                     $exclusive = @(
                         'test/records/local_record_permissions_test.dart',
+                        'test/security/stage043_field_permissions_test.dart',
                         'test/security/stage044_local_report_projection_test.dart'
                     )
                     $serial = @($paths | Where-Object { $_ -cin $exclusive }).Count -gt 0

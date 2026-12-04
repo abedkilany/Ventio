@@ -11,7 +11,7 @@ on:
       mode:
         description: Plan only or authorized comprehensive gate
         type: choice
-        options: [plan-only, replay-s042-evidence, security-repair, s042-repair, full-regression]
+        options: [plan-only, replay-s042-evidence, security-repair, s042-repair, wave01-repair, full-regression]
         default: plan-only
 
 permissions:
@@ -57,11 +57,13 @@ jobs:
           RUNNERS: ${{ inputs.runners }}
           MODE: ${{ inputs.mode }}
         run: |
-          if [ "$MODE" = security-repair ] || [ "$MODE" = s042-repair ]; then
+          if [ "$MODE" = security-repair ] || [ "$MODE" = s042-repair ] || [ "$MODE" = wave01-repair ]; then
             PYTHONPATH=tools/verification python - <<'PY'
           import os
           import vito
           files = sorted(vito.EXCLUSIVE) if os.environ["MODE"] == "security-repair" else ["test/records/local_record_permissions_test.dart"]
+          if os.environ["MODE"] == "wave01-repair":
+              files.append("test/security/stage043_field_permissions_test.dart")
           p = vito.plan(files, vito.load(vito.HISTORY), len(files), vito.git("rev-parse", "HEAD"))
           vito.validate_plan(p, files, p["commit"])
           for s in p["shards"]:
@@ -71,7 +73,7 @@ jobs:
           else
             python tools/verification/vito.py plan --runners "$RUNNERS" --output vito-plan
           fi
-          python -c 'import json,os; p=json.load(open("vito-plan/plan.json")); rows=[{"id":s["id"],"operation":"native-shard"} for s in p["shards"]]; rows += [] if os.environ["MODE"] in ("security-repair","s042-repair") else [{"id":"core-quality","operation":"core-quality"},{"id":"windows-integrations","operation":"windows-integrations"}]; print("matrix="+json.dumps({"include":rows},separators=(",",":")))' >> "$GITHUB_OUTPUT"
+          python -c 'import json,os; p=json.load(open("vito-plan/plan.json")); rows=[{"id":s["id"],"operation":"native-shard"} for s in p["shards"]]; rows += [{"id":"format-check","operation":"format-check"}] if os.environ["MODE"]=="wave01-repair" else ([] if os.environ["MODE"] in ("security-repair","s042-repair") else [{"id":"core-quality","operation":"core-quality"},{"id":"windows-integrations","operation":"windows-integrations"}]); print("matrix="+json.dumps({"include":rows},separators=(",",":")))' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: vito-plan
@@ -80,7 +82,7 @@ jobs:
           retention-days: 30
 
   execute:
-    if: ${{ inputs.mode == 'full-regression' || inputs.mode == 'security-repair' || inputs.mode == 's042-repair' }}
+    if: ${{ inputs.mode == 'full-regression' || inputs.mode == 'security-repair' || inputs.mode == 's042-repair' || inputs.mode == 'wave01-repair' }}
     needs: plan
     strategy:
       fail-fast: false
@@ -140,7 +142,7 @@ jobs:
           retention-days: 30
 
   aggregate:
-    if: ${{ always() && (inputs.mode == 'full-regression' || inputs.mode == 'security-repair' || inputs.mode == 's042-repair') }}
+    if: ${{ always() && (inputs.mode == 'full-regression' || inputs.mode == 'security-repair' || inputs.mode == 's042-repair' || inputs.mode == 'wave01-repair') }}
     needs: [plan, execute]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -171,7 +173,7 @@ jobs:
             name="$(basename "$dir")"
             mv "$dir" "evidence/${name#vito-evidence-}"
           done
-          if [ "$MODE" = security-repair ] || [ "$MODE" = s042-repair ]; then
+          if [ "$MODE" = security-repair ] || [ "$MODE" = s042-repair ] || [ "$MODE" = wave01-repair ]; then
             PYTHONPATH=tools/verification python - <<'PY'
           import pathlib
           import collections
@@ -180,9 +182,18 @@ jobs:
           p = vito.load("vito-plan/plan.json")
           commit = vito.git("rev-parse", "HEAD")
           files = sorted(vito.EXCLUSIVE) if os.environ["MODE"] == "security-repair" else ["test/records/local_record_permissions_test.dart"]
+          if os.environ["MODE"] == "wave01-repair":
+              files.append("test/security/stage043_field_permissions_test.dart")
           vito.validate_plan(p, files, commit)
           root = pathlib.Path("evidence")
-          if {d.name for d in root.iterdir() if d.is_dir()} != {s["id"] for s in p["shards"]}:
+          expected_dirs = {s["id"] for s in p["shards"]}
+          if os.environ["MODE"] == "wave01-repair":
+              expected_dirs.add("format-check")
+              fmt = vito.read_summary(root / "format-check", "format-check", commit)
+              required = {"native-format", "core-format", "core-dependency-resolution"}
+              commands = {c["id"]: c for c in fmt["commands"]}
+              assert required <= commands.keys() and all(commands[k]["status"] == "PASS" and commands[k]["exitCode"] == 0 for k in required)
+          if {d.name for d in root.iterdir() if d.is_dir()} != expected_dirs:
               raise ValueError(f"Repair artifact mismatch: expected {[s['id'] for s in p['shards']]}, found {[d.name for d in root.iterdir()]}")
           totals = collections.Counter()
           for shard in p["shards"]:
@@ -199,7 +210,7 @@ jobs:
                   if sum(1 for path, name in cases if path == f) != expected:
                       raise ValueError("Repair case count differs from baseline")
               totals.update(counts)
-          vito.save("vito-result.json", {"status": "PASS", "scope": "security-repair-only", "commit": commit, "passed": totals["PASS"], "failed": 0, "skipped": 0})
+          vito.save("vito-result.json", {"status": "PASS", "scope": os.environ["MODE"], "commit": commit, "passed": totals["PASS"], "failed": 0, "skipped": 0})
           PY
           else
             python tools/verification/vito.py aggregate --plan vito-plan/plan.json --evidence evidence --output vito-result.json
