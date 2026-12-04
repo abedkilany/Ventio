@@ -195,6 +195,33 @@ void main() {
       displayName: 'Wave01 Redaction',
       description: 'Synthetic export control',
     );
+    await store.saveDocType({
+      'name': 'Entry',
+      'moduleId': moduleId,
+      'schemaVersion': 1,
+      'kind': 'operational',
+      'label': 'Entry',
+      'labelKey': 'extension.com_example_wave01_redaction.entry.label',
+      'operations': ['read'],
+      'permissions': {
+        'read': 'extension.com_example_wave01_redaction.entry.read',
+      },
+      'fields': [
+        {
+          'name': 'title',
+          'type': 'text',
+          'required': true,
+          'maxLength': 80,
+          'label': 'Title',
+          'labelKey': 'extension.com_example_wave01_redaction.entry.title',
+        },
+      ],
+      'ui': {
+        'listColumns': ['title'],
+        'formFields': ['title'],
+        'detailFields': ['title'],
+      },
+    });
     final exportedBundle = canonicalJson(
       (await store.exportBundle(moduleId)).toJson(),
     );
