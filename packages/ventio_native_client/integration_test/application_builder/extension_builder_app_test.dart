@@ -156,10 +156,25 @@ Future<void> _openAuthenticatedApp(
 }
 
 Future<void> _openExtensionStudio(WidgetTester tester) async {
-  await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
+  final studio = find.byKey(const ValueKey('workspace-nav-studio'));
+  if (studio.hitTestable().evaluate().isEmpty) {
+    final menu = find.byKey(const ValueKey('workspace-open-navigation'));
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+  }
+  final group = find.byKey(const ValueKey('workspace-group-applications'));
+  await _waitForWidget(tester, group);
+  await tester.ensureVisible(group);
+  if (tester.widget<IconButton>(group).tooltip?.startsWith('Expand ') ==
+      true) {
+    await tester.tap(group);
+    await tester.pumpAndSettle();
+  }
+  await _waitForWidget(tester, studio);
+  await tester.ensureVisible(studio);
+  await tester.tap(studio.hitTestable());
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Extension Studio'));
-  await tester.pumpAndSettle();
+  await _waitForWidget(tester, find.text('New extension'));
 }
 
 Future<void> _scrollToTop(WidgetTester tester) async {
