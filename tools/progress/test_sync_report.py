@@ -2,6 +2,7 @@
 import unittest
 from sync_report import runtime_view, stage_rows, normalize_ledger, scoped_result_evidence
 from interruptions import summarize_interruptions
+from project_state import validate_registry, apply_registry
 
 AT="2026-12-02T12:15:16+02:00"
 OLD="2026-12-02T11:43:30+02:00"
@@ -28,9 +29,38 @@ class DashboardProjectionTests(unittest.TestCase):
         self.assertEqual(v["manager"]["status"],"ACTIVE")
         self.assertEqual([w["status"] for w in v["developers"]],["ACTIVE"]*3)
         ledger["runtime"]["developers"][0]["task_id"]=TASKS[0]+"/2"
-        self.assertFalse(runtime_view(ledger,IDS,"",{},[])["runtime_current"])
+        warnings=[]
+        partial=runtime_view(ledger,IDS,"",{},warnings)
+        # The timestamp is current, but only corroborated slots may be ACTIVE.
+        self.assertTrue(partial["runtime_current"])
+        self.assertEqual([w["status"] for w in partial["developers"]],["UNKNOWN","ACTIVE","ACTIVE"])
+        self.assertTrue(any("slot 1" in w for w in warnings))
         ledger["runtime"]["developers"]=[]
         self.assertTrue(all(w["status"]=="UNKNOWN" for w in runtime_view(ledger,IDS,"",{},[])["developers"]))
+
+    def test_immutable_review_document_delivery(self):
+        sha="a"*40
+        root="https://github.com/abedkilany/Ventio/"
+        prefix=root+"blob/"+sha+"/"
+        review=prefix+"docs/evidence/mission/2026-12-05/wave02-r2-s071-source-review.md"
+        event=dict(sequence=1,event_id="R2-S071",wave_id="VADS-WAVE-02",stage_id="071",
+            status="IMPLEMENTATION_DELIVERED",authority="COORDINATOR",recorded_at=AT,
+            candidate_sha=sha,candidate_tree="b"*40,
+            criteria_ref=prefix+"docs/verification/STAGE071_BUSINESS_RULES_ACCEPTANCE.md",
+            test_source_refs=[prefix+"packages/ventio_core/test/stage071_test.dart"],
+            decision_ref=review,reason="Source reviewed; tests NOT_RUN")
+        registry=dict(schema_version=1,revision=1,events=[event])
+        data=dict(owner_view=dict(wave_id="VADS-WAVE-02",stage_ids=["071"]),
+            stages=[dict(id="071",status="IMPLEMENTING")])
+        apply_registry(data,registry)
+        self.assertEqual(data["stages"][0]["implementation_delivery"]["report_commit"],sha)
+        self.assertIn(review,data["stages"][0]["evidence"])
+        self.assertEqual(data["project_state"],registry)
+        for invalid in (review.replace(sha,"b"*40),review.replace(sha,"main"),
+                        prefix+"README.md",root+"commit/invalid"):
+            with self.assertRaises(ValueError):
+                validate_registry(dict(registry,events=[dict(event,decision_ref=invalid)]))
+        validate_registry(dict(registry,events=[dict(event,decision_ref=root+"commit/"+"c"*40)]))
 
     def test_scoped_evidence_unique_pass_not_compile_or_acceptance(self):
         c=dict(key="file::name",case_id="S044-CASE01",package="ventio_core",source_path="file",test_name="name",stage_id="044")
