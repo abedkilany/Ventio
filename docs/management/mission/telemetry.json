@@ -29,7 +29,7 @@
     "tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5"
   },
   "runtime": {
-    "as_of": "2026-12-05T19:54:53+02:00",
+    "as_of": "2026-12-05T19:56:18+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,25 +39,25 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T19:54:53+02:00"
+      "observed_at": "2026-12-05T19:56:18+02:00"
     },
     "developers": [
       {
         "slot": 1,
-        "id": "/root/s070_preflight",
-        "status": "REVIEWING",
-        "task_id": "W02-S072-CORE-EVALUATOR-REVIEW",
+        "id": "/root/s063_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S072-EVALUATOR-COVERAGE-FIX",
         "attempt": 1,
         "stage": "072",
-        "assignment_at": "2026-12-05T19:54:53+02:00",
-        "started_at": "2026-12-05T19:54:53+02:00",
-        "worktree": "/workspace/Ventio-wave02-s072-core-evaluator-review",
-        "branch": "DETACHED@a0573448c0cdb4ff368d5e57c36bd01b4bbb2f36",
+        "assignment_at": "2026-12-05T19:56:18+02:00",
+        "started_at": "2026-12-05T19:56:18+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-eval-coverage-fix",
+        "branch": "worker/vads-wave-02-s072-eval-coverage-fix",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:54:53+02:00"
+        "observed_at": "2026-12-05T19:56:18+02:00"
       },
       {
         "slot": 3,
@@ -81,8 +81,8 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "تسليم مقيّم S072 النقي اكتمل والمراجعة المستقلة نشطة؛ الحالات الجديدة NOT_RUN. حالة منع تحديث S071 مستمرة. لا فحوص.",
-    "next_step_ar": "إكمال مراجعة مقيّم Core وحالة منع التحديث ثم الدمج الانتقائي في المرشح عند النجاح؛ إبقاء Native S072 معلقاً."
+    "current_summary_ar": "مراجعة مقيّم S072 نجحت مع طلب تقوية تغطية schema والميزانية؛ إصلاح اختبارات فقط نشط. حالة منع تحديث S071 مستمرة. لا فحوص.",
+    "next_step_ar": "إكمال تغطية المقيّم ومراجعتها الثانية ثم دمجه في المرشح عند النجاح؛ لا تنفيذ Native حتى حسم عقود التأثيرات."
   },
   "tasks": [
     {
@@ -2942,9 +2942,9 @@
       "agent_id": "/root/s070_preflight",
       "assignment_at": "2026-12-05T19:54:53+02:00",
       "start_at": "2026-12-05T19:54:53+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T19:55:48+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T19:54:53+02:00",
+      "observed_at": "2026-12-05T19:56:18+02:00",
       "candidate_sha": "a0573448c0cdb4ff368d5e57c36bd01b4bbb2f36",
       "candidate_tree": "6569fb287ccf529f256fc4554e1e162394774c27",
       "worktree": "/workspace/Ventio-wave02-s072-core-evaluator-review",
@@ -2956,8 +2956,34 @@
       "owned_paths": [
         "Read-only pure S072 Core evaluator/export/test/trace review"
       ],
-      "disposition": "S072_CORE_EVALUATOR_REVIEW_ACTIVE",
-      "latest_status": "Independent source-only review of bounds, current-resource revalidation, tri-state semantics, branches, ordered inert plan, identity/trace, and change scope. Candidate remains ee08 pending review. No checks.",
+      "disposition": "REVIEW_PASS_COVERAGE_REFINEMENT_RECOMMENDED",
+      "latest_status": "Independent review found evaluator source bounded and inert, trace identities align, no S071/Native paths changed. Non-blocking direct coverage requests: changed resource schema on reevaluation and budget rejection. Hold candidate integration pending focused test/trace repair.",
+      "current_paths": []
+    },
+    {
+      "task_id": "W02-S072-EVALUATOR-COVERAGE-FIX",
+      "attempt": 1,
+      "stage_id": "072",
+      "agent_id": "/root/s063_preflight",
+      "assignment_at": "2026-12-05T19:56:18+02:00",
+      "start_at": "2026-12-05T19:56:18+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T19:56:18+02:00",
+      "candidate_sha": "a0573448c0cdb4ff368d5e57c36bd01b4bbb2f36",
+      "candidate_tree": "6569fb287ccf529f256fc4554e1e162394774c27",
+      "worktree": "/workspace/Ventio-wave02-s072-eval-coverage-fix",
+      "branch": "worker/vads-wave-02-s072-eval-coverage-fix",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "S072 Core evaluator test source only",
+        "S072 Core acceptance trace only"
+      ],
+      "disposition": "S072_EVALUATOR_COVERAGE_SOURCE_FIX_ACTIVE",
+      "latest_status": "Add direct NOT_RUN cases for reevaluation with changed/invalid resource schema and bounded evaluation budget rejection. Preserve EVAL01–03; test/trace only, no evaluator production or Native files. No checks.",
       "current_paths": []
     }
   ],
@@ -3157,9 +3183,9 @@
     }
   ],
   "coverage": {
-    "task_ledger": "105 unique task IDs / 108 attempts; two active isolated workers (S072 evaluator review, S071 UI denial case); no product verification under D-W02-003.",
-    "task_count_known": 105,
-    "task_attempts_known": 108,
+    "task_ledger": "106 unique task IDs / 109 attempts; two active isolated source workers (S072 evaluator test repair, S071 UI denial case); no product verification under D-W02-003.",
+    "task_count_known": 106,
+    "task_attempts_known": 109,
     "task_total": null,
     "source_inventory": "partial canonical inventory of 188 authored/materially updated cases; complete=false",
     "known_executable_cases": 188,
@@ -6359,7 +6385,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S072_CORE_EVALUATOR_REVIEW_AND_S071_UI_DENIAL_CASE_ACTIVE",
+    "disposition": "S072_EVALUATOR_COVERAGE_FIX_AND_S071_UI_DENIAL_CASE_ACTIVE",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -6453,11 +6479,12 @@
       "W02-S071-PREVIEW-EXCLUSION-REVIEW/1",
       "W02-S072-NATIVE-SEAM-PREFLIGHT/1",
       "W02-S071-RUNUI-DENIAL-CASE/1",
-      "W02-S072-CORE-EVALUATOR-REVIEW/1"
+      "W02-S072-CORE-EVALUATOR-REVIEW/1",
+      "W02-S072-EVALUATOR-COVERAGE-FIX/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T19:54:53+02:00"
+    "updated_at": "2026-12-05T19:56:18+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -7346,21 +7373,21 @@
     "workers": [
       {
         "slot": 1,
-        "id": "/root/s070_preflight",
-        "status": "REVIEWING",
-        "task_id": "W02-S072-CORE-EVALUATOR-REVIEW",
+        "id": "/root/s063_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S072-EVALUATOR-COVERAGE-FIX",
         "attempt": 1,
         "stage": "072",
-        "assignment_at": "2026-12-05T19:54:53+02:00",
-        "started_at": "2026-12-05T19:54:53+02:00",
-        "worktree": "/workspace/Ventio-wave02-s072-core-evaluator-review",
-        "branch": "DETACHED@a0573448c0cdb4ff368d5e57c36bd01b4bbb2f36",
+        "assignment_at": "2026-12-05T19:56:18+02:00",
+        "started_at": "2026-12-05T19:56:18+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-eval-coverage-fix",
+        "branch": "worker/vads-wave-02-s072-eval-coverage-fix",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:54:53+02:00",
-        "latest_progress": "Independent source-only review of a0573448c0cdb4ff368d5e57c36bd01b4bbb2f36 / 6569fb287ccf529f256fc4554e1e162394774c27; no checks; candidate ee08 unchanged."
+        "observed_at": "2026-12-05T19:56:18+02:00",
+        "latest_progress": "Test/trace-only follow-up to source review: add changed-resource reevaluation and budget rejection cases; no production changes/checks."
       },
       {
         "slot": 3,
@@ -7378,14 +7405,14 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-05T19:51:23+02:00",
-        "latest_progress": "Source-only S071 UI permission-denial case in /workspace/Ventio-wave02-s071-runui-denial-case from ee08a0cc; no production edits/checks."
+        "latest_progress": "S071 manual-run update-denial UI case remains in test/trace-only source worktree; no production changes/checks."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "تسليم مقيّم S072 النقي اكتمل والمراجعة المستقلة نشطة؛ الحالات الجديدة NOT_RUN. حالة منع تحديث S071 مستمرة. لا فحوص.",
+    "current_summary_ar": "مراجعة مقيّم S072 نجحت مع طلب تقوية تغطية schema والميزانية؛ إصلاح اختبارات فقط نشط. حالة منع تحديث S071 مستمرة. لا فحوص.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -8481,14 +8508,46 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 1,
+        "id": "/root/s063_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S072-EVALUATOR-COVERAGE-FIX",
+        "attempt": 1,
+        "stage": "072",
+        "assignment_at": "2026-12-05T19:56:18+02:00",
+        "started_at": "2026-12-05T19:56:18+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-eval-coverage-fix",
+        "branch": "worker/vads-wave-02-s072-eval-coverage-fix",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 3,
+        "id": "/root/s056_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S071-RUNUI-DENIAL-CASE",
+        "attempt": 1,
+        "stage": "071",
+        "assignment_at": "2026-12-05T19:51:23+02:00",
+        "started_at": "2026-12-05T19:51:23+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-runui-denial-case",
+        "branch": "worker/vads-wave-02-s071-runui-denial-case",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "إكمال مراجعة مقيّم Core وحالة منع التحديث ثم الدمج الانتقائي في المرشح عند النجاح؛ إبقاء Native S072 معلقاً."
+    "next_step_ar": "إكمال تغطية المقيّم ومراجعتها الثانية ثم دمجه في المرشح عند النجاح؛ لا تنفيذ Native حتى حسم عقود التأثيرات."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T19:54:53+02:00",
+    "checkpoint_at": "2026-12-05T19:56:18+02:00",
     "same_wave": true,
     "candidate_sha": "ee08a0cc2293023953d24fd17d190d15e3796d39",
     "candidate_tree": "3abc565659a70b357f2bdac5d7d94c47254b9974",

@@ -1066,3 +1066,8 @@ Read-only review of `ee08a0cc2293023953d24fd17d190d15e3796d39` / `3abc565659a70b
 
 - W02-S072-CORE-EVALUATOR/1 delivered source-only as `a0573448c0cdb4ff368d5e57c36bd01b4bbb2f36` / tree `6569fb287ccf529f256fc4554e1e162394774c27`, based on d48. New bounded evaluator returns immutable selected path and ordered action-node plan; it does not authorize, persist, message or execute actions. EVAL01–03 NOT_RUN, existing CORE01–05 unchanged. No tests/checks; candidate unchanged.
 - W02-S072-CORE-EVALUATOR-REVIEW/1 started read-only at 19:54:53+02 on a fresh detached worktree pinned to delivery.
+
+
+## S072 evaluator review and coverage refinement — 2026-12-05T19:56:18+02:00
+
+Independent review found the pure evaluator bounded and inert with the described true/false/null routing and no S071/Native source changes. It passed with two focused coverage suggestions: direct changed-resource reevaluation and budget rejection cases. Those test/trace-only cases are being authored; all remain NOT_RUN and candidate ee08 is unchanged. No checks.
