@@ -336,12 +336,22 @@ def main():
     ap.add_argument("--data",type=pathlib.Path,default=ROOT/"tools/progress/progress-data.json")
     ap.add_argument("--output",type=pathlib.Path)
     ap.add_argument("--archive-ref",help="Fetched immutable or remote VITO archive reference")
+    ap.add_argument("--candidate-ref",help="Fetched candidate branch for source-only measurement")
     args = ap.parse_args()
     head = git("rev-parse","HEAD").decode().strip()
     data = json.loads(args.data.read_text(encoding="utf-8"))
     old = data.get("vims")
     archive = read_vito_archive(args.archive_ref) if args.archive_ref else None
     update(data,head,tree(BASELINE),tree(head),archive)
+    if args.candidate_ref:
+        candidate = git('rev-parse', args.candidate_ref).decode().strip()
+        previous = (old or {}).get('candidate')
+        if previous and previous.get('revision') == candidate:
+            data['vims']['candidate'] = previous
+        else:
+            measurement = summarize(candidate, tree(candidate))
+            measurement['measured_at'] = dt.datetime.now(dt.timezone.utc).isoformat()
+            data['vims']['candidate'] = measurement
     print(json.dumps({"baseline":data["vims"]["baseline"]["categories"],
                       "current":data["vims"]["current"]["categories"],
                       "revision":data["vims"]["current"]["revision"]},ensure_ascii=False))

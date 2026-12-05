@@ -74,5 +74,236 @@
       "decision_ref": "https://github.com/abedkilany/Ventio/commit/457a53babc4dec4db137ffc61ad471d9d2693269",
       "reason": "Source review and required test-source coverage completed; product verification remains held."
     }
-  ]
+  ],
+  "candidate_observation": {
+    "schema": 1,
+    "wave_id": "VADS-WAVE-02",
+    "candidate_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+    "candidate_tree": "4a7f4ff22111cf7e016077c046fefe9e1804f6ed",
+    "commit_at": "2026-12-05T13:21:20Z",
+    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...85f098fe55bbb39d42c80a37920b5d63d90f266b",
+    "baseline_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
+    "git_delta": {
+      "product": {
+        "files": 20,
+        "added": 5712,
+        "deleted": 62
+      },
+      "tests": {
+        "files": 13,
+        "added": 4796,
+        "deleted": 0
+      }
+    },
+    "test_source_additions": [
+      {
+        "stage_id": "057",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart",
+        "case_id": "S057-DRAG01",
+        "test_name": "S057-DRAG01 moves components within the same container",
+        "key": "packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart::S057-DRAG01 moves components within the same container",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "057",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart",
+        "case_id": "S057-DRAG02",
+        "test_name": "S057-DRAG02 moves components into a valid nested container",
+        "key": "packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart::S057-DRAG02 moves components into a valid nested container",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "057",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart",
+        "case_id": "S057-KEYBOARD01",
+        "test_name": "S057-KEYBOARD01 reorders a component with accessible controls",
+        "key": "packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart::S057-KEYBOARD01 reorders a component with accessible controls",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "057",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart",
+        "case_id": "S057-FIELD-DRAG01",
+        "test_name": "S057-FIELD-DRAG01 moves a field between valid form sections",
+        "key": "packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart::S057-FIELD-DRAG01 moves a field between valid form sections",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "057",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart",
+        "case_id": "S057-FIELD-KEYBOARD01",
+        "test_name": "S057-FIELD-KEYBOARD01 keeps keyboard field ordering available",
+        "key": "packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart::S057-FIELD-KEYBOARD01 keeps keyboard field ordering available",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "057",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart",
+        "case_id": "S057-CANCEL01",
+        "test_name": "S057-CANCEL01 restores the original tree before save",
+        "key": "packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart::S057-CANCEL01 restores the original tree before save",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "057",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart",
+        "case_id": "S057-INVALID01",
+        "test_name": "S057-INVALID01 rejects dropping a container into its descendant",
+        "key": "packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart::S057-INVALID01 rejects dropping a container into its descendant",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "057",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart",
+        "case_id": "S057-UNDO01",
+        "test_name": "S057-UNDO01 restores the prior layout order",
+        "key": "packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart::S057-UNDO01 restores the prior layout order",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "057",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart",
+        "case_id": "S057-REOPEN01",
+        "test_name": "S057-REOPEN01 preserves deterministic layout metadata equality",
+        "key": "packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart::S057-REOPEN01 preserves deterministic layout metadata equality",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_native_client/test/application_builder/stage057_drag_drop_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "060",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
+        "case_id": "S060-REOPEN01",
+        "test_name": "S060-REOPEN01 reopened search rebuilds results and rechecks current permissions",
+        "key": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart::S060-REOPEN01 reopened search rebuilds results and rechecks current permissions",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "064",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "case_id": "S064-CALENDAR12",
+        "test_name": "S064 calendar view calendar overflow notice follows the bounded query probe",
+        "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view calendar overflow notice follows the bounded query probe",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "068",
+        "source_path": "packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "case_id": "S068-CORE-05",
+        "test_name": "Local import preserves non-ASCII text and quoted delimiters",
+        "key": "packages/ventio_core/test/stage068_local_csv_import_test.dart::Local import preserves non-ASCII text and quoted delimiters",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "068",
+        "source_path": "packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "case_id": "S068-CORE-06",
+        "test_name": "Local import reports malformed rows and rejects malformed CSV quoting",
+        "key": "packages/ventio_core/test/stage068_local_csv_import_test.dart::Local import reports malformed rows and rejects malformed CSV quoting",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "068",
+        "source_path": "packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "case_id": "S068-CORE-07",
+        "test_name": "Local import parses decimal and date values and retains null cells",
+        "key": "packages/ventio_core/test/stage068_local_csv_import_test.dart::Local import parses decimal and date values and retains null cells",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "068",
+        "source_path": "packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "case_id": "S068-CORE-08",
+        "test_name": "Local import accepts the bounded fixture and rejects one row over the limit",
+        "key": "packages/ventio_core/test/stage068_local_csv_import_test.dart::Local import accepts the bounded fixture and rejects one row over the limit",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "068",
+        "source_path": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+        "case_id": "S068-NATIVE-04",
+        "test_name": "S068-NATIVE-04 reference errors roll back and a corrected import can retry",
+        "key": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart::S068-NATIVE-04 reference errors roll back and a corrected import can retry",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "070",
+        "source_path": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "case_id": "S070-RECORD-LOCK01",
+        "test_name": "S070-RECORD-LOCK01 trusted update rejects locked documents after reopen",
+        "key": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-RECORD-LOCK01 trusted update rejects locked documents after reopen",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "070",
+        "source_path": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "case_id": "S070-DELETE-LOCK01",
+        "test_name": "S070-DELETE-LOCK01 direct delete cannot bypass a submitted lifecycle lock",
+        "key": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-DELETE-LOCK01 direct delete cannot bypass a submitted lifecycle lock",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "070",
+        "source_path": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "case_id": "S070-KANBAN-LOCK01",
+        "test_name": "S070-KANBAN-LOCK01 Kanban restores a card when lifecycle blocks its move",
+        "key": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-KANBAN-LOCK01 Kanban restores a card when lifecycle blocks its move",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "070",
+        "source_path": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "case_id": "S070-IMPORT-LOCK01",
+        "test_name": "S070-IMPORT-LOCK01 CSV lifecycle failure rolls back the entire batch",
+        "key": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-IMPORT-LOCK01 CSV lifecycle failure rolls back the entire batch",
+        "source_sha": "85f098fe55bbb39d42c80a37920b5d63d90f266b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/85f098fe55bbb39d42c80a37920b5d63d90f266b/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "new_or_materially_updated": true
+      }
+    ],
+    "latest_commit_summary": "S070 — كتابة اختبارات دورة حياة المستند؛ S057 — كود السحب والإفلات",
+    "source_only_stage_ids": [
+      "057",
+      "063",
+      "066",
+      "069",
+      "070"
+    ]
+  }
 }

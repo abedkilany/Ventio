@@ -13,3 +13,7 @@ Runtime, task, test identity/results, interruption, and code measurements remain
 ## Verification hold
 
 D-W02-003 remains binding. Write tests during implementation; no product test execution, analyzers, builds, CI or retries until explicit Owner authorization. Dashboard-only schema checks are not product verification. Preserve previous exact-revision evidence and do not repeat successful tests. No release or central acceptance implied.
+
+## Independent observations
+
+The dashboard directly reads validated structured telemetry for current team and authored case inventory, separate from generated reports. Preserve candidate_observation on state appends; it is source-reviewed Git evidence, not a delivery or test result. Replace it only with verified newer evidence. Scheduled VIMS measures the actual development candidate in addition to main; unknown worker activity and durations remain unknown. A delivery confirmation date is not an inferred finish time. No product verification.

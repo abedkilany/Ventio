@@ -57,6 +57,8 @@ jobs:
             report_branch=$(python3 -c 'import json,re; b=json.load(open("tools/progress/active-wave.json"))["report_branch"]; assert re.fullmatch(r"reports/vads-wave-[0-9]{2}",b); print(b)')
             git fetch --no-tags --depth=1 origin "+refs/heads/$report_branch:refs/remotes/origin/$report_branch"
             report=$(git rev-parse "refs/remotes/origin/$report_branch")
+            candidate_branch=$(python3 -c 'import json,re; b=json.load(open("tools/progress/active-wave.json"))["candidate_branch"]; assert re.fullmatch(r"worker/vads-wave-[0-9]{2}",b); print(b)')
+            git fetch --no-tags --depth=1 origin "+refs/heads/$candidate_branch:refs/remotes/origin/$candidate_branch"
             python3 tools/progress/test_sync_report.py
             python3 tools/progress/test_wave_transition.py
             python3 tools/progress/sync_report.py "$report"
@@ -65,7 +67,7 @@ jobs:
             python3 tools/progress/test_metrics_evidence.py
             python3 tools/verification/test_vito_metrics_record.py
             python3 tools/progress/test_dashboard_truth.py
-            python3 tools/progress/vims.py --archive-ref refs/remotes/origin/reports/vito-timing-history
+            python3 tools/progress/vims.py --archive-ref refs/remotes/origin/reports/vito-timing-history --candidate-ref "refs/remotes/origin/$candidate_branch"
             python3 tools/progress/build_dashboard.py
             if git diff --quiet -- tools/progress/progress-data.json Progress.html; then
               echo "Dashboard already reconciled"
