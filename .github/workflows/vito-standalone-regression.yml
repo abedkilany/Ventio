@@ -3,16 +3,28 @@ name: VITO standalone regression (manual)
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: Plan only, explicitly authorized scoped tests, or full gate
+        type: choice
+        options: [plan-only, targeted, repair, full-regression]
+        default: plan-only
       runners:
-        description: Native test shards (1-8); requires explicit wave gate authorization
+        description: Maximum Native runners
         type: choice
         options: ['1', '2', '3', '4', '5', '6', '7', '8']
         default: '6'
-      mode:
-        description: Planning validation only on main; full gate is not approved
-        type: choice
-        options: [plan-only]
-        default: plan-only
+      files:
+        description: Comma-separated tracked Native test paths (relative to package)
+        type: string
+        default: ''
+      source_run:
+        description: Original GitHub Actions run ID for repair only
+        type: string
+        default: ''
+      authorization:
+        description: For product execution enter AUTHORIZE_PRODUCT_TESTS
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -28,9 +40,6 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
     steps:
-      - name: Require engineering branch
-        if: ${{ github.ref_name != 'lead/vito-1-test-orchestrator' }}
-        run: exit 1
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
@@ -38,15 +47,39 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Validate orchestration tooling (no product tests)
-        run: python -m unittest discover -s tools/verification -p test_vito.py
-      - name: Pin and partition full native inventory
+      - name: Require explicit product test authorization
+        env:
+          MODE: ${{ inputs.mode }}
+          AUTHORIZATION: ${{ inputs.authorization }}
+        run: |
+          if [ "$MODE" != plan-only ] && [ "$AUTHORIZATION" != AUTHORIZE_PRODUCT_TESTS ]; then
+            echo "Product execution not authorized"
+            exit 1
+          fi
+      - name: Parse Windows verification script
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $parseErrors = $null
+          $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path 'tools/verification/Invoke-LocalWindowsVerification.ps1').Path,
+            [ref]$tokens, [ref]$parseErrors)
+          if ($parseErrors.Count -gt 0) {
+            $parseErrors | ForEach-Object { Write-Host $_.ToString() }
+            throw 'Windows verification script contains syntax errors.'
+          }
+      - name: Validate orchestration only
+        run: python -m unittest discover -s tools/verification -p 'test_vito*.py' -v
+      - name: Plan immutable workload
         id: plan
         env:
           RUNNERS: ${{ inputs.runners }}
+          MODE: ${{ inputs.mode }}
+          FILES: ${{ inputs.files }}
+          SOURCE_RUN: ${{ inputs.source_run }}
         run: |
-          python tools/verification/vito.py plan --runners "$RUNNERS" --output vito-plan
-          python -c 'import json; p=json.load(open("vito-plan/plan.json")); print("matrix="+json.dumps({"include":[{"id":s["id"],"operation":"native-shard"} for s in p["shards"]]+[{"id":"core-quality","operation":"core-quality"},{"id":"windows-integrations","operation":"windows-integrations"}]},separators=(",",":")))' >> "$GITHUB_OUTPUT"
+          python tools/verification/vito_scoped.py plan --mode "$MODE" --files "$FILES" --source-run "$SOURCE_RUN" --runners "$RUNNERS" --output vito-plan
+          python -c 'import json,os; p=json.load(open("vito-plan/plan.json")); rows=[{"id":s["id"],"operation":"native-shard"} for s in p["shards"]]; rows += [{"id":"core-quality","operation":"core-quality"},{"id":"windows-integrations","operation":"windows-integrations"}] if os.environ["MODE"]=="full-regression" else []; print("matrix="+json.dumps({"include":rows},separators=(",",":")))' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: vito-plan
@@ -54,3 +87,104 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  execute:
+    if: ${{ inputs.mode != 'plan-only' }}
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      VITO_ID: ${{ matrix.id }}
+      VITO_OPERATION: ${{ matrix.operation }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: vito-plan
+          path: ${{ runner.temp }}/vito-plan
+      - name: Set up Flutter 3.44.1 and Dart 3.12.1
+        uses: subosito/flutter-action@v2.15.0
+        with:
+          flutter-version: '3.44.1'
+          channel: stable
+          cache: true
+      - name: Prepare isolated Windows runner
+        run: ./scripts/prepare_native_client_platforms.ps1
+      - name: Resolve pinned Flutter dependencies
+        working-directory: packages/ventio_native_client
+        run: |
+          flutter pub get --enforce-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Execute assigned gate
+        run: |
+          $evidence = Join-Path $env:RUNNER_TEMP "vito-$env:VITO_ID"
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          $head = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $head -cne $env:GITHUB_SHA) { throw 'Wrong revision' }
+          @{commit=$head; operation=$env:VITO_OPERATION; id=$env:VITO_ID} |
+            ConvertTo-Json | Set-Content (Join-Path $evidence 'vito-meta.json') -Encoding utf8
+          $options = @{Operation=$env:VITO_OPERATION; EvidenceRoot=$evidence}
+          if ($env:VITO_OPERATION -eq 'native-shard') {
+            $manifest = Join-Path $env:RUNNER_TEMP "vito-plan/$env:VITO_ID.json"
+            Copy-Item -LiteralPath $manifest -Destination (Join-Path $evidence 'shard.json')
+            $options.ShardManifest = $manifest
+          }
+          ./tools/verification/Invoke-LocalWindowsVerification.ps1 @options
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: vito-evidence-${{ matrix.id }}
+          path: ${{ runner.temp }}/vito-${{ matrix.id }}/
+          if-no-files-found: error
+          retention-days: 30
+
+
+  aggregate:
+    if: ${{ always() && inputs.mode != 'plan-only' && needs.plan.result == 'success' }}
+    needs: [plan, execute]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: vito-plan
+          path: vito-plan
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: vito-evidence-*
+          path: downloaded
+      - name: Verify results and prepare scoped timing archive
+        env:
+          EXECUTE_RESULT: ${{ needs.execute.result }}
+        run: |
+          mkdir -p evidence
+          for dir in downloaded/vito-evidence-*; do
+            [ -d "$dir" ] || continue
+            name="$(basename "$dir")"
+            mv "$dir" "evidence/${name#vito-evidence-}"
+          done
+          python tools/verification/vito_scoped.py aggregate --plan vito-plan/plan.json --evidence evidence --output vito-result --run-id "$GITHUB_RUN_ID" --execute-result "$EXECUTE_RESULT"
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: vito-result
+          path: vito-result/
+          if-no-files-found: error
+          retention-days: 90
