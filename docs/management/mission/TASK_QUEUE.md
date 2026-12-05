@@ -1,5 +1,11 @@
 # Task queue — VADS-WAVE-02
 
+## S075 integrated; S073 composition reassigned — 2026-12-05T21:53:02+02:00
+
+S075 executor commit a71a140f97152bac0fcf45675735c92a4595f41e is integrated and pushed as candidate 73358df678d45ead2de1a07ee3238ca4f5b80031 / tree 8ea8a49bebe5a381208081fb9e3a5ac74b99ce41. It adds the transaction-bound graph runner, concrete dispatcher action adapter, atomic exact-scope binding replacement/clear, and cases S075-NATIVE01–06 plus NATIVE11, all NOT_RUN.
+
+Worker /root/s063_preflight started W02-S073-STORE-DISPATCH-COMPOSITION/1 in /workspace/Ventio-wave02-s073-store-dispatch-composition from exact base 73358df. It composes repositories, event-actor reauthorization and the S075 executor in LocalExtensionStore, exposes only explicit bounded/manual recovery, and adds focused source coverage. /root/s064_calendar and /root/s070_preflight continue disjoint S074 editor/draft and live-refresh lanes. No verification ran.
+
 
 ## S075 transaction-bound executor heartbeat — 2026-12-05T21:50:19+02:00
 
