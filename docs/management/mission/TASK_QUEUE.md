@@ -1095,3 +1095,8 @@ S072 source implementation is present on candidate; its source identities remain
 - Integrated S072 commit `9f2d57c` as candidate `effcb413f4fe63aea685751106108162151f21f7` / `45252bb5363914386deefeefd2124a7aca6e3b59`. It adds S072-CORE06 duplicate-target source coverage; NOT_RUN. Nested branch planning and duplicate target validation already existed.
 - `/root/s063_kanban_impl` is assigned W02-S074-REFRESH-REAUTH-EDGE-CLOSURE/1 in `/workspace/Ventio-wave02-s074-refresh-reauth-edge-closure`, branch `worker/vads-wave-02-s074-refresh-reauth-edge-closure`; owns S074 binding repo/tests/trace.
 - Three active implementation lanes are S073 before-commit Native, S074 refresh reauthorization, and S075 automation gap closure. No verification commands run.
+
+### 22:51:58+02 S074 reauthorization and runtime-boundary update
+
+- S074 commit `902b7b3` integrated as candidate `48f0884942b30431db38a02b6b9c0bbfdafdefa5` / `c7548c6b8e4baddfe91749b7df1dbd7f2e7e65d5`; adds NATIVE37 schema-drift and NATIVE38 revoked-permission cases, both NOT_RUN.
+- `/root/s063_kanban_impl` now owns W02-S074-RUNTIME-BOUNDARY-CASES in `/workspace/Ventio-wave02-s074-runtime-boundary-cases`, branch `worker/vads-wave-02-s074-runtime-boundary-cases`; scope is S074 tests/trace for selected-row/missing-row and runtime-boundary gaps.

@@ -1440,3 +1440,9 @@ The available slot now works S074 live refresh reauthorization in `/workspace/Ve
 ### Project-state registry observation — 2026-12-05T22:51:13+02:00
 
 Updated `tools/progress/project-state.json` on separate branch `state/vads-wave02-delivery`, commit `c1d29bc`. It observes candidate `effcb413f4fe63aea685751106108162151f21f7` / tree `45252bb5363914386deefeefd2124a7aca6e3b59`, records the current source inventory, and leaves registry revision 17 / event count 17 unchanged because this is not a stage acceptance event. No dashboard or main branch was changed.
+
+### S074 refresh reauthorization source checkpoint — 2026-12-05T22:51:58+02:00
+
+Candidate advanced to `48f0884942b30431db38a02b6b9c0bbfdafdefa5` / tree `c7548c6b8e4baddfe91749b7df1dbd7f2e7e65d5`, integrating commit `902b7b3`. S074-NATIVE37 covers source schema change after selection; S074-NATIVE38 covers revoked current read/update permission at live refresh. Both are authored and NOT_RUN. Source checks already existed; this slice adds focused cases and trace only.
+
+The available slot now owns `W02-S074-RUNTIME-BOUNDARY-CASES` in fresh `/workspace/Ventio-wave02-s074-runtime-boundary-cases`, branch `worker/vads-wave-02-s074-runtime-boundary-cases`, start `2026-12-05T22:51:58+02:00`. It covers selected-record/missing-row and refresh boundary cases in test/trace files only. Active implementation lanes remain S073 before-commit Native, S074 runtime integration, and S075 Native automation.
