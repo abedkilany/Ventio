@@ -10,6 +10,7 @@ export 'src/safe_text_pattern.dart';
 export 'src/business_operations.dart';
 export 'src/document_lifecycle.dart';
 export 'src/business_rules.dart';
+export 'src/condition_action_graph.dart';
 export 'src/extension_bundle.dart';
 export 'src/extension_commands.dart';
 export 'src/modules.dart';
