@@ -270,15 +270,15 @@
   "candidate_observation": {
     "schema": 1,
     "wave_id": "VADS-WAVE-02",
-    "candidate_sha": "7894baddc114651503f7073854c5e4313801cba6",
-    "candidate_tree": "158a115cf400f9839a90abb9702672fcfa559fb5",
-    "commit_at": "2026-12-05T17:20:01+02:00",
-    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...7894baddc114651503f7073854c5e4313801cba6",
+    "candidate_sha": "54a551b7af598a1f85cc61e3a322860995f68bd4",
+    "candidate_tree": "d3f57f0b7545479837fab123c33630af18df4d6f",
+    "commit_at": "2026-12-05T17:31:32+02:00",
+    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...54a551b7af598a1f85cc61e3a322860995f68bd4",
     "baseline_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "git_delta": {
       "product": {
-        "files": 37,
-        "added": 10579,
+        "files": 39,
+        "added": 10687,
         "deleted": 119
       },
       "tests": {
