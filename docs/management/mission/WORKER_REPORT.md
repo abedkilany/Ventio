@@ -1311,4 +1311,4 @@ The revised roster now uses all three independent implementation paths: S075 tra
 
 ### S075 executor heartbeat — 2026-12-05T21:50:19+02:00
 
-Transaction-bound execution and atomic binding replacement/removal source is authored in the S075 worker worktree. Seven focused Native identities are recorded NOT_RUN. The worker is doing its source review and preparing a commit; no automated verification ran.
+Transaction-bound execution and atomic binding replacement/removal source is authored in the S075 worker worktree. Seven focused Native identities (`S075-NATIVE01–06`, `S075-NATIVE11`) are recorded NOT_RUN. The worker is doing its source review and preparing a commit; no automated verification ran.

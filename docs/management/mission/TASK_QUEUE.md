@@ -3,7 +3,7 @@
 
 ## S075 transaction-bound executor heartbeat — 2026-12-05T21:50:19+02:00
 
-`/root/s063_preflight` reports source for `LocalRecordRepository` transaction-bound graph execution, concrete lifecycle action executor, and exact-scope graph binding replacement/removal during activation. Seven new Native source identities `S075-NATIVE01–07` are authored and **NOT_RUN**; the trace is updated. Worker is performing its own manual source review before delivery. Worktree `/workspace/Ventio-wave02-s075-native-automatic-executor`; no tests, checks, analyzers, formatters, builds, CI or Wave01 commands ran.
+`/root/s063_preflight` reports source for `LocalRecordRepository` transaction-bound graph execution, concrete lifecycle action executor, and exact-scope graph binding replacement/removal during activation. Seven Native source identities `S075-NATIVE01–06` and `S075-NATIVE11` are authored and **NOT_RUN**; the trace is updated. Worker is performing its own manual source review before delivery. Worktree `/workspace/Ventio-wave02-s075-native-automatic-executor`; no tests, checks, analyzers, formatters, builds, CI or Wave01 commands ran.
 
 ## Urgent three-worker implementation checkpoint — 2026-12-05T21:49:07+02:00
 
