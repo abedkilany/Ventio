@@ -907,3 +907,9 @@ The outbox composition source carries `delivery.chain` through an internal `Loca
 S064 reports additive outbox and binding-table registration in LocalExtensionStore (no version bump), create/update/transition/delete hooks, exact-scope fail-closed trigger lookup, trusted actor, metadata-only payload and ancestry context. Cases S073-NATIVE24–26 are authored NOT_RUN; one source review then commit remains.
 
 S063's explicit recovery facade and source cases are in place: sequential `dispatchNext`, bounded limit 1–100, stop on no-work/reentry/lease loss, immutable enum summary. The initial NATIVE24–27 collided with composition IDs and are being renumbered to NATIVE27–30 before commit. No tests/checks ran.
+
+## S073 store hooks/recovery and S072 security coverage integrated — 2026-12-05T21:32:10+02:00
+
+Candidate `babd8a02dedee54d90703a3cbb3103b7ae2fe8ba` / tree `62fc1c4ed1ed9e04b943c1647c9578f6532be58d` includes S064 commit `32b2aa6` for additive outbox/binding table registration and transaction-bound create/update/transition/delete metadata hooks with four NOT_RUN identities `S073-NATIVE24–27`; nested event ancestry is carried by the internal mutation context. S063 recovery commits `5e591c4/afa675c` provide a manual bounded recovery facade with `S073-NATIVE28–31`, all NOT_RUN. S056 commit `f1a2018` adds S072 security/replay cases `S072-NATIVE-EXEC07–12`, all NOT_RUN.
+
+S072 activation still does not maintain S073 approved bindings automatically, and the trusted S073 action executor must pass the mutation context into transaction-scoped record/deletion repositories. A new S075 Native automatic executor assignment is active on `/workspace/Ventio-wave02-s075-native-automatic-executor`, branch `worker/vads-wave-02-s075-native-automatic-executor`, based on babd8a0. It must bind the event target unambiguously to the approved graph and fail closed on ambiguity. No tests/checks/analyzers/formatter/build/CI/retry/Wave01 ran.
