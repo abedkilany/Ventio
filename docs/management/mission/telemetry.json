@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T21:53:02+02:00",
+  "updated_at": "2026-12-05T21:54:41+02:00",
   "candidate": {
     "sha": "73358df678d45ead2de1a07ee3238ca4f5b80031",
     "tree": "8ea8a49bebe5a381208081fb9e3a5ac74b99ce41"
   },
   "runtime": {
-    "as_of": "2026-12-05T21:53:02+02:00",
+    "as_of": "2026-12-05T21:54:41+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -75,8 +75,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:53:02+02:00",
-        "latest_progress": "Mapping editor and user/workspace/module/DocType-scoped bounded draft store in progress; Extension Details/Studio wiring and source cases pending. No checks."
+        "observed_at": "2026-12-05T21:54:41+02:00",
+        "latest_progress": "Editor and scoped draft store authored on new paths; English message keys added. Drafts are workspace/user/module/DocType scoped, bounded and draft-only. Wiring exact current schema/S043 catalog, then source cases/trace; no checks."
       },
       {
         "slot": 3,
@@ -93,8 +93,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:53:02+02:00",
-        "latest_progress": "Isolated exact-scope transaction-bound onSourceChange coordinator and source cases in progress. No checks."
+        "observed_at": "2026-12-05T21:54:41+02:00",
+        "latest_progress": "New LocalDataMappingLiveSourceRefresh coordinator file is underway; receives exact-scope event/revision/schema inputs and will call executor in caller transaction. Focused source cases pending."
       }
     ],
     "owner_attention": {
@@ -3817,7 +3817,7 @@
       "start_at": "2026-12-05T21:42:28+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T21:45:29+02:00",
+      "observed_at": "2026-12-05T21:54:41+02:00",
       "candidate_sha": "fc3eb632dad41a97a1a1246e45269a46155050db",
       "candidate_tree": "92c8b918cd1a76ce790cdff6552cd1cbc84e6b36",
       "worktree": "/workspace/Ventio-wave02-s074-mapping-authoring",
@@ -3834,7 +3834,7 @@
         "S074 trace"
       ],
       "disposition": "S074_MAPPING_AUTHORING_ACTIVE",
-      "latest_status": "Fresh worktree confirmed on candidate ce520da. Read current AGENTS, S074 Core acceptance/mapping contract and existing editor/draft patterns; implementation now begins. Owned new mapping editor/draft store, Extension Details/Studio entry, tests/trace. No checks."
+      "latest_status": "Editor and scoped draft store files plus English message keys are authored. Draft storage is user/workspace/module/DocType scoped, bounded, draft-only, and uses backup recovery. Extension Details catalog wiring, focused cases and trace pending; ETA about 20 minutes; no checks."
     },
     {
       "task_id": "W02-S074-LIVE-SOURCE-REFRESH",
@@ -3845,7 +3845,7 @@
       "start_at": null,
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T21:49:07+02:00",
+      "observed_at": "2026-12-05T21:54:41+02:00",
       "candidate_sha": "fc3eb632dad41a97a1a1246e45269a46155050db",
       "candidate_tree": "92c8b918cd1a76ce790cdff6552cd1cbc84e6b36",
       "worktree": "/workspace/Ventio-wave02-s074-live-source-refresh",
@@ -3860,7 +3860,7 @@
         "No edits to LocalRecordRepository, LocalExtensionStore, editor/Studio paths, or S074 trace"
       ],
       "disposition": "S074_LIVE_SOURCE_REFRESH_ACTIVE",
-      "latest_status": "Fresh worktree/branch confirmed from current candidate. Implements exact-scope, transaction-bound onSourceChange mapping refresh and fails closed on stale/malformed/ambiguous conditions. Authored test identities will be NOT_RUN."
+      "latest_status": "New LocalDataMappingLiveSourceRefresh source file is underway; receives trusted exact-scope event/source revision/schema inputs and uses existing executor within caller transaction. Focused cases pending; no checks."
     }
   ],
   "stage_times": {
@@ -10701,7 +10701,7 @@
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T21:53:02+02:00",
+    "checkpoint_at": "2026-12-05T21:54:41+02:00",
     "same_wave": true,
     "candidate_sha": "73358df678d45ead2de1a07ee3238ca4f5b80031",
     "candidate_tree": "8ea8a49bebe5a381208081fb9e3a5ac74b99ce41",
