@@ -1,0 +1,2 @@
+COMMAND: git diff --check; git diff --cached --check
+WORKTREE_EXIT_CODE=0; INDEX_EXIT_CODE=0

@@ -1,0 +1,99 @@
+Create fresh Windows worktree
+$ git worktree add --quiet --detach 'C:\Users\User\AppData\Local\Temp\vwp-check-8b0eb416' HEAD
+
+Exit: 0
+
+Check committed line-ending rule
+$ git -C 'C:\Users\User\AppData\Local\Temp\vwp-check-8b0eb416' check-attr text eol -- packages/ventio_core/lib/src/account_password.dart
+packages/ventio_core/lib/src/account_password.dart: text: set
+packages/ventio_core/lib/src/account_password.dart: eol: lf
+Exit: 0
+
+Format Core from clean checkout
+$ dart format --output=none --set-exit-if-changed lib bin test
+Changed lib\src\account_password.dart
+Changed lib\src\bootstrap.dart
+Changed lib\src\business_operations.dart
+Changed lib\src\contracts.dart
+Changed lib\src\customization.dart
+Changed lib\src\data_transfer.dart
+Changed lib\src\exact_decimal.dart
+Changed lib\src\extension_bundle.dart
+Changed lib\src\extension_commands.dart
+Changed lib\src\host.dart
+Changed lib\src\installation.dart
+Changed lib\src\localization.dart
+Changed lib\src\management_contracts.dart
+Changed lib\src\metadata.dart
+Changed lib\src\modules.dart
+Changed lib\src\permissions.dart
+Changed lib\src\platform_administration.dart
+Changed lib\src\print_format_metadata.dart
+Changed lib\src\report_metadata.dart
+Changed bin\maintenance_demo.dart
+Changed bin\two_module_demo.dart
+Changed test\all_tests.dart
+Changed test\support\wave2_fixtures.dart
+Changed test\wave2_contracts_test.dart
+Formatted 27 files (24 changed) in 0.36 seconds.
+Exit: 1
+
+Format Native Client from clean checkout
+$ dart format --output=none --set-exit-if-changed lib test integration_test
+Warning: truncated output (original token count: 1741)
+Total output lines: 73
+
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Fai…741 tokens truncated…stance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Warning: Package resolution error when reading "analysis_options.yaml" file:
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "Instance of 'IOFileSystemPath'".
+Formatted 120 files (0 changed) in 2.46 seconds.
+Exit: 0
+
+Check temporary checkout status
+$ git -C 'C:\Users\User\AppData\Local\Temp\vwp-check-8b0eb416' status --porcelain=v1 --untracked-files=no
+
+Exit: 0
+
+Discard verified temporary worktree
+$ git worktree remove --force -- 'C:\Users\User\AppData\Local\Temp\vwp-check-8b0eb416'
+
+Exit: 0

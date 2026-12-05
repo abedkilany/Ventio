@@ -1,0 +1,32 @@
+00:00 +0: loading /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: Standalone Extension Builder creates and runs local data with networking disabled
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: empty
+  Actual: [Instance of 'LocalExtensionRecord']
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:6056:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart line 6056
+The test description was:
+  Standalone Extension Builder creates and runs local data with networking disabled
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:11 +0 -1: Standalone Extension Builder creates and runs local data with networking disabled [E]
+  Test failed. See exception logs above.
+  The test description was: Standalone Extension Builder creates and runs local data with networking disabled
+  
+00:11 +0 -1: (tearDownAll)
+00:11 +0 -1: Some tests failed.
+
+Failing tests:
+  /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Standalone Extension Builder creates and runs local data with networking disabled

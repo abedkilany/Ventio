@@ -1,0 +1,40 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: exact calculations recompute with inputs and preserve row identity
+00:07 +1: inexact precision and unsupported formula are rejected atomically
+00:10 +2: reordered child rows without identities retain identity by row content
+00:13 +2 -1: reordered child rows without identities retain identity by row content [E]
+  Expected: ReversedListIterable<dynamic>:[
+              'bce108a6-6243-4090-b8a6-5d33368c2de4',
+              'f811b99a-a82b-4e34-bbbc-e78beaac7995'
+            ]
+    Actual: MappedListIterable<Map<dynamic, dynamic>, dynamic>:[
+              'f811b99a-a82b-4e34-bbbc-e78beaac7995',
+              'bce108a6-6243-4090-b8a6-5d33368c2de4'
+            ]
+     Which: at location [0] is 'f811b99a-a82b-4e34-bbbc-e78beaac7995' instead of 'bce108a6-6243-4090-b8a6-5d33368c2de4'
+  
+  package:matcher                                                 expect
+  package:flutter_test/src/widget_tester.dart 473:18              expect
+  test\application_manager\stage013_calculations_test.dart 273:7  main.<fn>
+  
+00:13 +2 -1: ambiguous identity-free child update fails without mutation
+00:16 +2 -2: ambiguous identity-free child update fails without mutation [E]
+  Expected: throws <Instance of 'ExtensionStoreException'> with `code`: 'AMBIGUOUS_CHILD_ROW_IDENTITY'
+    Actual: <Instance of 'Future<LocalExtensionRecord>'>
+     Which: emitted <Instance of 'LocalExtensionRecord'>
+  
+  package:matcher                                                  expectLater
+  package:flutter_test/src/widget_tester.dart 507:8                expectLater
+  test\application_manager\stage013_calculations_test.dart 297:11  main.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                       _CustomZone.registerUnaryCallback
+  test\application_manager\stage013_calculations_test.dart 282:21  main.<fn>
+  
+00:16 +2 -2: (tearDownAll)
+00:16 +2 -2: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart: ambiguous identity-free child update fails without mutation
+  C:/Users/User/Desktop/Ventio-Integration-S036/packages/ventio_native_client/test/application_manager/stage013_calculations_test.dart: reordered child rows without identities retain identity by row content
+EXIT_CODE=1

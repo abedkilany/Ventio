@@ -1,0 +1,65 @@
+COMMAND: flutter test --no-pub test/application_manager/stage009_constraints_test.dart test/application_manager/extension_store_test.dart --reporter expanded --timeout 240s
+00:00 +0: loading V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart
+00:00 +0: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: (setUpAll)
+00:00 +0: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: unique and composite constraints enforce case, null and sanitized failures
+00:00 +1: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:01 +2: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:01 +3: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:01 +4: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:01 +5: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:01 +6: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:02 +7: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:02 +8: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:02 +9: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:02 +10: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:02 +11: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:02 +12: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:02 +13: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:02 +14: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:03 +15: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:03 +16: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:03 +17: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:03 +18: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:03 +19: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:03 +20: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:03 +21: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:03 +22: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:03 +23: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:04 +24: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:04 +25: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:04 +26: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:04 +27: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:04 +28: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:05 +29: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:05 +30: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:05 +31: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:05 +32: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:05 +33: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:05 +34: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:05 +35: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/stage009_constraints_test.dart: conflicting updates and independent concurrent creates cannot both commit
+00:05 +36: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+00:05 +37: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+00:06 +38: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+00:11 +39: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+00:11 +40: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+00:11 +41: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+00:11 +42: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Record filters and ordering run in SQLite using declared fields
+00:11 +43: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search treats user wildcards as literal text
+00:11 +44: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Local record engine enforces each DocType operation declaration
+00:11 +45: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Relationships cannot cross organization, company or branch scope
+00:11 +46: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom fields persist in an owner-bound overlay without rewriting base metadata
+00:12 +47: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom field collisions and invalid overlays roll back atomically
+00:12 +48: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field overlay writes require the authenticated local owner
+00:23 +49: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom field order and values survive SQLite reopen
+00:23 +50: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field removal permits unused fields and rejects stored keys
+00:23 +51: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Version-fifteen local stores gain the empty custom-field overlay column
+00:23 +52: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Schema upgrades preserve records and reject destructive changes
+00:23 +53: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Reviewed rename and default migrations transform saved records
+00:23 +54: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Data migrations wait for unresolved Host commands
+00:23 +55: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Numeric validation and schema upgrades preserve saved records
+00:23 +56: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Patterns and cross-field rules reject direct SQLite writes atomically
+00:24 +57: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Text length validation blocks destructive schema tightening
+00:24 +58: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Removal refuses to destroy data; disable keeps it readable offline
+00:24 +59: V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/test/application_manager/extension_store_test.dart: (tearDownAll)
+00:24 +59: All tests passed!
+EXIT_CODE=0

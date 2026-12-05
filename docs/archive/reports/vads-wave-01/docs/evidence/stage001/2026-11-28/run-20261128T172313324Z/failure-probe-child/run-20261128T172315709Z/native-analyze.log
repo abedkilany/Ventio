@@ -1,0 +1,6 @@
+Command: C:\flutter\bin\flutter.bat analyze --no-pub
+Working directory: C:\Users\User\AppData\Local\Temp\vwp-3580de12\packages\ventio_native_client
+Started: 2026-11-28T19:23:29.4624311+02:00
+
+Analyzing ventio_native_client...                               
+No issues found! (ran in 7.3s)

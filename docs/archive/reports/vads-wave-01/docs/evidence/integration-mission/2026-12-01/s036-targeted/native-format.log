@@ -1,0 +1,5 @@
+dart format --output=none --set-exit-if-changed <12 affected Native Dart files>
+Formatted 12 files (0 changed) in 0.63 seconds.
+FORMAT_EXIT=0
+Formatted 12 files (0 changed) in 0.62 seconds.
+FINAL_FORMAT_EXIT=0
