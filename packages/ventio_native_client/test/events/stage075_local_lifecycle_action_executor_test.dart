@@ -5,6 +5,7 @@ import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/events/local_lifecycle_action_executor.dart';
 import 'package:ventio_native_client/src/events/local_lifecycle_event_dispatcher.dart';
 import 'package:ventio_native_client/src/events/local_lifecycle_event_outbox_repository.dart';
+import 'package:ventio_native_client/src/local_data/local_store_contracts.dart';
 import 'package:ventio_native_client/src/records/local_record_models.dart';
 
 const _scope = RecordScope(
@@ -128,6 +129,23 @@ class _Runner implements LocalLifecycleConditionActionRunnerPort {
     this.automation = automation;
     this.authorization = authorization;
     this.idempotencyKey = idempotencyKey;
+  }
+}
+
+class _FailingRunner implements LocalLifecycleConditionActionRunnerPort {
+  _FailingRunner(this.failure);
+
+  final Object failure;
+
+  @override
+  Future<void> executeLocalLifecycleConditionActionWithin(
+    Transaction transaction, {
+    required LocalLifecycleOutboxDelivery delivery,
+    required LocalLifecycleActiveAutomation automation,
+    required LocalLifecycleAuthorizedExecution authorization,
+    required AutomaticActionIdempotencyKey idempotencyKey,
+  }) async {
+    throw failure;
   }
 }
 
@@ -348,4 +366,59 @@ void main() {
     expect(wrongKey, isNot(key));
     expect(runner.calls, 0);
   });
+
+  test(
+    'S075-NATIVE12 deterministic graph and capability failures become terminal safe dispatch failures',
+    () async {
+      final delivery = _delivery();
+      final automation = _automation();
+      final key = const AutomaticActionValidator()
+          .validate(_definition(), approvedGraph: _graphIdentity)
+          .keyFor(
+            event: delivery.event,
+            phase: LocalLifecycleEventPhase.afterCommit,
+          )!;
+      final failures = <Object>[
+        const ContractError('INVALID_CONDITION_ACTION', 'malformed graph data'),
+        const ExtensionStoreException(
+          'AMBIGUOUS_CONDITION_ACTION_EVENT_BINDING',
+          'unsafe multi-alias graph',
+        ),
+        const ExtensionStoreException(
+          'AUTOMATIC_ACTION_CAPABILITY_DENIED',
+          'showMessage is not available to automatic actions',
+        ),
+        const ExtensionStoreException(
+          'LOCAL_PERMISSION_DENIED',
+          'the current actor no longer has the permission',
+        ),
+      ];
+
+      for (final failure in failures) {
+        final executor = LocalLifecycleActionExecutor(
+          runner: _FailingRunner(failure),
+        );
+        await expectLater(
+          executor.executeWithin(
+            _Transaction(),
+            delivery: delivery,
+            automation: automation,
+            authorization: _authorization(),
+            idempotencyKey: key,
+          ),
+          throwsA(
+            isA<LocalLifecycleDispatchFailure>()
+                .having((error) => error.retryable, 'retryable', isFalse)
+                .having(
+                  (error) => error.code,
+                  'safe code',
+                  failure is ContractError
+                      ? 'AUTOMATION_GRAPH_INVALID'
+                      : 'AUTOMATION_EXECUTION_REJECTED',
+                ),
+          ),
+        );
+      }
+    },
+  );
 }

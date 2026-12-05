@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
+import '../local_data/local_store_contracts.dart';
 import 'local_lifecycle_event_dispatcher.dart';
 import 'local_lifecycle_event_outbox_repository.dart';
 
@@ -87,15 +88,46 @@ class LocalLifecycleActionExecutor implements LocalLifecycleActionExecutorPort {
         retryable: false,
       );
     }
-    await runner.executeLocalLifecycleConditionActionWithin(
-      transaction,
-      delivery: delivery,
-      automation: automation,
-      authorization: authorization,
-      idempotencyKey: idempotencyKey,
-    );
+    try {
+      await runner.executeLocalLifecycleConditionActionWithin(
+        transaction,
+        delivery: delivery,
+        automation: automation,
+        authorization: authorization,
+        idempotencyKey: idempotencyKey,
+      );
+    } on ContractError {
+      // Invalid persisted graph/data contracts are deterministic. Give the
+      // dispatcher a bounded terminal failure instead of its generic retry.
+      throw const LocalLifecycleDispatchFailure(
+        'AUTOMATION_GRAPH_INVALID',
+        retryable: false,
+      );
+    } on ExtensionStoreException catch (error) {
+      if (_isTerminalExecutionRejection(error.code)) {
+        throw const LocalLifecycleDispatchFailure(
+          'AUTOMATION_EXECUTION_REJECTED',
+          retryable: false,
+        );
+      }
+      rethrow;
+    }
   }
 }
+
+bool _isTerminalExecutionRejection(String code) => const {
+  'ACTIVE_CONDITION_ACTION_GRAPH_UNAVAILABLE',
+  'ACTIVE_CONDITION_ACTION_GRAPH_STALE',
+  'AMBIGUOUS_CONDITION_ACTION_EVENT_BINDING',
+  'AUTOMATION_EVENT_TARGET_UNAVAILABLE',
+  'AUTOMATIC_ACTION_CAPABILITY_DENIED',
+  'CONDITION_ACTION_DOCTYPE_NOT_INSTALLED',
+  'CONDITION_ACTION_UPDATE_TARGET_MISMATCH',
+  'INVALID_CONDITION_ACTION_REQUEST',
+  'LOCAL_FIELD_PERMISSION_DENIED',
+  'LOCAL_PERMISSION_DENIED',
+  'LOCAL_RECORD_PERMISSION_DENIED',
+}.contains(code);
 
 bool _sameScope(RecordScope scope, LocalLifecycleEventTarget target) =>
     scope.organizationId == target.organizationId &&
