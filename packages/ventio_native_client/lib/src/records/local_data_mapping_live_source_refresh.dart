@@ -104,6 +104,18 @@ abstract interface class LocalDataMappingSourceChangeAuthorizationPort {
   );
 }
 
+/// Advances a live binding after a successful refresh so a later source event
+/// can still use the target's current revision. Implementations receive the
+/// same transaction as the record update and must fail closed on stale state.
+abstract interface class LocalDataMappingLiveBindingRevisionPort {
+  Future<void> recordMappingRefreshWithin(
+    Transaction transaction, {
+    required RecordScope scope,
+    required LocalDataMappingExecutionResult result,
+    required int sourceSchemaVersion,
+  });
+}
+
 /// Routes one exact-scope source change through active live mappings.
 ///
 /// This component owns no event subscription, transaction, timer, database
@@ -114,13 +126,16 @@ class LocalDataMappingLiveSourceRefresh {
     required LocalDataMappingExecutor executor,
     required LocalDataMappingLiveSourceResolverPort resolver,
     required LocalDataMappingSourceChangeAuthorizationPort authorization,
+    required LocalDataMappingLiveBindingRevisionPort bindingRevision,
   }) : _executor = executor,
        _resolver = resolver,
-       _authorization = authorization;
+       _authorization = authorization,
+       _bindingRevision = bindingRevision;
 
   final LocalDataMappingExecutor _executor;
   final LocalDataMappingLiveSourceResolverPort _resolver;
   final LocalDataMappingSourceChangeAuthorizationPort _authorization;
+  final LocalDataMappingLiveBindingRevisionPort _bindingRevision;
 
   Future<LocalDataMappingLiveSourceRefreshResult> refreshWithin(
     Transaction transaction,
@@ -189,20 +204,25 @@ class LocalDataMappingLiveSourceRefresh {
 
     final results = <LocalDataMappingExecutionResult>[];
     for (final candidate in matched) {
-      results.add(
-        await _executor.executeWithin(
-          transaction,
-          LocalDataMappingExecutionRequest(
-            mapping: candidate.mapping,
-            targetRecordId: candidate.targetRecordId,
-            scope: candidate.scope,
-            expectedTargetRevision: candidate.expectedTargetRevision,
-            expectedSourceRevision: event.sourceRevision,
-            trigger: LocalDataMappingRefreshTrigger.sourceChange,
-            selectedReferenceRecordId: event.source.recordId,
-          ),
+      final result = await _executor.executeWithin(
+        transaction,
+        LocalDataMappingExecutionRequest(
+          mapping: candidate.mapping,
+          targetRecordId: candidate.targetRecordId,
+          scope: candidate.scope,
+          expectedTargetRevision: candidate.expectedTargetRevision,
+          expectedSourceRevision: event.sourceRevision,
+          trigger: LocalDataMappingRefreshTrigger.sourceChange,
+          selectedReferenceRecordId: event.source.recordId,
         ),
       );
+      await _bindingRevision.recordMappingRefreshWithin(
+        transaction,
+        scope: candidate.scope,
+        result: result,
+        sourceSchemaVersion: event.sourceSchemaVersion,
+      );
+      results.add(result);
     }
     return LocalDataMappingLiveSourceRefreshResult(results);
   }

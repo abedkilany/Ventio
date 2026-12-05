@@ -89,6 +89,11 @@ class _Adapter implements LocalDataMappingTransactionPort {
   Object? sourceValue = 'Updated customer';
   Map<String, Object?> targetValues = const {};
   int updateCalls = 0;
+  bool allowSecondTarget = false;
+  final Map<String, int> _revisionsByTarget = {'invoice-01': 3};
+  final Map<String, String> _referencesByTarget = {
+    'invoice-01': 'customer-01',
+  };
   final Set<Transaction> transactions = {};
 
   @override
@@ -151,17 +156,21 @@ class _Adapter implements LocalDataMappingTransactionPort {
     transactions.add(transaction);
     await transaction.rawQuery('SELECT 1');
     if (!_sameScope(scope, _scope) || moduleId != _moduleId) return null;
-    if (docTypeName == 'Invoice' && recordId == 'invoice-01') {
+    if (docTypeName == 'Invoice' &&
+        (recordId == 'invoice-01' ||
+            (allowSecondTarget && recordId == 'invoice-02'))) {
+      _revisionsByTarget.putIfAbsent(recordId, () => 3);
+      _referencesByTarget.putIfAbsent(recordId, () => 'customer-01');
       return LocalDataMappingProjection(
         moduleId: moduleId,
         docTypeName: docTypeName,
         recordId: recordId,
         scope: scope,
         schemaVersion: 2,
-        revision: targetRevision,
+        revision: _revisionsByTarget[recordId]!,
         values: {
           for (final field in fieldNames)
-            if (field == 'customer') field: currentReferenceId,
+            if (field == 'customer') field: _referencesByTarget[recordId],
         },
       );
     }
@@ -201,17 +210,20 @@ class _Adapter implements LocalDataMappingTransactionPort {
     updateCalls++;
     if (moduleId != _moduleId ||
         docTypeName != 'Invoice' ||
-        recordId != 'invoice-01' ||
+        (recordId != 'invoice-01' &&
+            !(allowSecondTarget && recordId == 'invoice-02')) ||
         schemaVersion != 2 ||
-        expectedRevision != targetRevision ||
+        expectedRevision != _revisionsByTarget[recordId] ||
         !_sameScope(scope, _scope) ||
-        expectedReferenceRecordId != currentReferenceId ||
+        expectedReferenceRecordId != _referencesByTarget[recordId] ||
         referenceRecordIdToWrite != null) {
       return null;
     }
     targetValues = {...targetValues, ...copiedValues};
-    targetRevision++;
-    return targetRevision;
+    final revision = (_revisionsByTarget[recordId] ?? 0) + 1;
+    _revisionsByTarget[recordId] = revision;
+    if (recordId == 'invoice-01') targetRevision = revision;
+    return revision;
   }
 
   bool _sameScope(RecordScope left, RecordScope right) =>
@@ -256,21 +268,56 @@ class _Authorization implements LocalDataMappingSourceChangeAuthorizationPort {
   }
 }
 
+class _BindingRevision implements LocalDataMappingLiveBindingRevisionPort {
+  bool fail = false;
+  final List<Transaction> transactions = [];
+  final List<LocalDataMappingExecutionResult> results = [];
+
+  @override
+  Future<void> recordMappingRefreshWithin(
+    Transaction transaction, {
+    required RecordScope scope,
+    required LocalDataMappingExecutionResult result,
+    required int sourceSchemaVersion,
+  }) async {
+    transactions.add(transaction);
+    results.add(result);
+    await transaction.rawQuery('SELECT 1');
+    if (sourceSchemaVersion < 1 ||
+        scope.organizationId != _scope.organizationId ||
+        scope.companyId != _scope.companyId ||
+        scope.branchId != _scope.branchId) {
+      throw const LocalDataMappingLiveSourceRefreshException(
+        'DATA_MAPPING_BINDING_STALE',
+      );
+    }
+    if (fail) {
+      throw const LocalDataMappingLiveSourceRefreshException(
+        'DATA_MAPPING_BINDING_STALE',
+      );
+    }
+  }
+}
+
 class _Fixture {
   const _Fixture({
     required this.directory,
+    required this.database,
     required this.transactions,
     required this.adapter,
     required this.resolver,
     required this.authorization,
+    required this.bindingRevision,
     required this.refresh,
   });
 
   final Directory directory;
+  final Database database;
   final LocalStoreTransactionCoordinator transactions;
   final _Adapter adapter;
   final _Resolver resolver;
   final _Authorization authorization;
+  final _BindingRevision bindingRevision;
   final LocalDataMappingLiveSourceRefresh refresh;
 }
 
@@ -297,6 +344,7 @@ Future<_Fixture> _openFixture({
     ],
   );
   final authorization = _Authorization();
+  final bindingRevision = _BindingRevision();
   final executor = LocalDataMappingExecutor(
     transactions: transactions,
     adapter: adapter,
@@ -305,13 +353,16 @@ Future<_Fixture> _openFixture({
     executor: executor,
     resolver: resolver,
     authorization: authorization,
+    bindingRevision: bindingRevision,
   );
   return _Fixture(
     directory: directory,
+    database: database,
     transactions: transactions,
     adapter: adapter,
     resolver: resolver,
     authorization: authorization,
+    bindingRevision: bindingRevision,
     refresh: refresh,
   );
 }
@@ -339,6 +390,11 @@ void main() {
       expect(result.executions.single.targetRevision, 4);
       expect(fixture.adapter.targetValues, {'customerName': 'Updated customer'});
       expect(fixture.adapter.updateCalls, 1);
+      expect(fixture.bindingRevision.results, hasLength(1));
+      expect(
+        fixture.bindingRevision.transactions.single,
+        same(fixture.resolver.lastTransaction),
+      );
       expect(fixture.resolver.lastTransaction, same(fixture.authorization.lastTransaction));
       expect(fixture.adapter.transactions, isNotEmpty);
       expect(
@@ -347,6 +403,77 @@ void main() {
         ),
         isTrue,
       );
+    },
+  );
+
+  test(
+    'S074-NATIVE29 multiple exact targets advance each binding after its update',
+    () async {
+      final fixture = await _openFixture(
+        targets: [
+          LocalDataMappingLiveSourceTarget(
+            mapping: _mapping(),
+            targetRecordId: 'invoice-01',
+            expectedTargetRevision: 3,
+            scope: _scope,
+            sourceSchemaVersion: 4,
+          ),
+          LocalDataMappingLiveSourceTarget(
+            mapping: _mapping(),
+            targetRecordId: 'invoice-02',
+            expectedTargetRevision: 3,
+            scope: _scope,
+            sourceSchemaVersion: 4,
+          ),
+        ],
+      );
+      addTearDown(() async {
+        await fixture.transactions.close();
+        await fixture.directory.delete(recursive: true);
+      });
+      // The adapter fixture models the second authorized target with the same
+      // exact projection and revision contract as the first.
+      fixture.adapter.allowSecondTarget = true;
+      final result = await fixture.transactions.runRetryingWrite(
+        (transaction) => fixture.refresh.refreshWithin(
+          transaction,
+          _sourceChange(),
+        ),
+      );
+      expect(result.executions, hasLength(2));
+      expect(fixture.bindingRevision.results, hasLength(2));
+      expect(
+        fixture.bindingRevision.transactions.every(
+          (transaction) => identical(transaction, fixture.resolver.lastTransaction),
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'S074-NATIVE30 binding revision failure aborts the enclosing live refresh transaction',
+    () async {
+      final fixture = await _openFixture();
+      addTearDown(() async {
+        await fixture.transactions.close();
+        await fixture.directory.delete(recursive: true);
+      });
+      await fixture.database.execute(
+        'CREATE TABLE binding_revision_probe (value INTEGER NOT NULL)',
+      );
+      fixture.bindingRevision.fail = true;
+      await expectLater(
+        fixture.transactions.runRetryingWrite((transaction) async {
+          await transaction.insert('binding_revision_probe', {'value': 1});
+          return fixture.refresh.refreshWithin(transaction, _sourceChange());
+        }),
+        throwsA(isA<LocalDataMappingLiveSourceRefreshException>()),
+      );
+      final rows = await fixture.database.query('binding_revision_probe');
+      expect(rows, isEmpty);
+      expect(fixture.adapter.updateCalls, 1);
+      expect(fixture.bindingRevision.results, hasLength(1));
     },
   );
 
