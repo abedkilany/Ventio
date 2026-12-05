@@ -1177,3 +1177,8 @@ S074 added a dependency-independent pure Core mapping contract with six authored
 ## S074 alias-scope blocker and implementation update — 2026-12-05T20:44:03+02:00
 
 S074 source review found cross-record alias risk: a reference field on one target alias can currently drive a copy to a different alias. Integration is held pending validator+negative-case correction. S072 manual Native execution and S073 durable outbox components continue in their separate worktrees. No checks.
+
+
+## S073 outbox and S074 Core integrated; revised roster — 2026-12-05T20:49:48+02:00
+
+S073 source adds afterCommit outbox enqueue/claim/retry primitives and five NOT_RUN identities; Core lifecycle events are now publicly exported. It remains partial pending LocalExtensionStore composition and lifecycle dispatch/recovery. S074 Core mapping, including same-reference-owner alias security fix and CORE07, is integrated; Native execution remains pending. Candidate is 1b7fbfe. Three active implementations: S072 Native manual execution, S074 Native mapping executor on a transaction port, and S075 pure Core execution-identity/retry contract. No tests/checks executed.

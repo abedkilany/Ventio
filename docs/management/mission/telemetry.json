@@ -29,7 +29,7 @@
     "tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5"
   },
   "runtime": {
-    "as_of": "2026-12-05T20:44:03+02:00",
+    "as_of": "2026-12-05T20:49:48+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,7 +39,7 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T20:44:03+02:00"
+      "observed_at": "2026-12-05T20:49:48+02:00"
     },
     "developers": [
       {
@@ -63,43 +63,26 @@
         "slot": 2,
         "id": "/root/s063_preflight",
         "status": "IMPLEMENTING",
-        "task_id": "W02-S073-NATIVE-OUTBOX-FOUNDATION",
-        "attempt": 1,
-        "stage": "073",
-        "assignment_at": "2026-12-05T20:35:10+02:00",
-        "started_at": "2026-12-05T20:35:10+02:00",
-        "worktree": "/workspace/Ventio-wave02-s073-native-outbox",
-        "branch": "worker/vads-wave-02-s073-native-outbox",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:39:04+02:00"
-      },
-      {
-        "slot": 3,
-        "id": "/root/s056_preflight",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S074-REFERENCE-OWNER-ALIAS-FIX",
+        "task_id": "W02-S074-NATIVE-MAPPING-EXECUTOR",
         "attempt": 1,
         "stage": "074",
-        "assignment_at": "2026-12-05T20:44:03+02:00",
-        "started_at": "2026-12-05T20:44:03+02:00",
-        "worktree": "/workspace/Ventio-wave02-s074-alias-fix",
-        "branch": "worker/vads-wave-02-s074-alias-fix",
+        "assignment_at": "2026-12-05T20:49:48+02:00",
+        "started_at": "2026-12-05T20:49:48+02:00",
+        "worktree": "/workspace/Ventio-wave02-s074-native-executor",
+        "branch": "worker/vads-wave-02-s074-native-executor",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:44:03+02:00"
+        "observed_at": "2026-12-05T20:49:48+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S074 مراجعة اكتشفت خطر alias cross-record؛ إصلاح validation وحالة سلبية NOT_RUN بدأت. S072 manual وS073 outbox مستمران.",
-    "next_step_ar": "إغلاق gap S074 ومراجعته، ثم دمج Core contract؛ استمرار مساري S072/S073 مع الحفاظ على عدم تشغيل الاختبارات."
+    "current_summary_ar": "S073 outbox foundation دُمج جزئياً؛ S074 CORE01-07 دُمجت. العمال الثلاثة الآن على S072 Native manual، S074 Native executor، وS075 Core idempotency.",
+    "next_step_ar": "إكمال S072/S074 Native execution وS075 contract؛ دمج outbox composition بعد حسم ملكية LocalExtensionStore مع S072."
   },
   "tasks": [
     {
@@ -3393,15 +3376,15 @@
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
       "attempt": 1,
-      "delivery_at": null,
-      "integration_at": null,
+      "delivery_at": "2026-12-05T18:46:50Z",
+      "integration_at": "2026-12-05T20:46:45+02:00",
       "current_paths": [],
       "task_id": "W02-S073-NATIVE-OUTBOX-FOUNDATION",
       "stage_id": "073",
       "agent_id": "/root/s063_preflight",
       "assignment_at": "2026-12-05T20:35:10+02:00",
       "start_at": "2026-12-05T20:35:10+02:00",
-      "observed_at": "2026-12-05T20:39:04+02:00",
+      "observed_at": "2026-12-05T20:49:48+02:00",
       "worktree": "/workspace/Ventio-wave02-s073-native-outbox",
       "branch": "worker/vads-wave-02-s073-native-outbox",
       "owned_paths": [
@@ -3409,8 +3392,8 @@
         "New S073 Native outbox source tests",
         "S073 acceptance trace"
       ],
-      "disposition": "S073_NATIVE_OUTBOX_FOUNDATION_ACTIVE",
-      "latest_status": "Implement durable afterCommit outbox component over injected transaction-scoped executor with unique delivery key, idempotent enqueue, claim/lease/retry/complete and authenticated actor envelope; no LocalExtensionStore/LocalRecordRepository changes. Lifecycle wiring and beforeCommit hooks remain gated. Tests authored NOT_RUN; no checks."
+      "disposition": "S073_NATIVE_OUTBOX_FOUNDATION_INTEGRATED_PARTIAL",
+      "latest_status": "Delivered 0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0 / tree 3cee8f3e0f762f6ed9198d0ff4cc352bbd0b9d9a: standalone afterCommit durable outbox repo, five NOT_RUN cases, trace. Coordinator integrated at f2f6dfb, then exported Core lifecycle contract publicly/removed src import in 1b7fbfe. Still no LocalExtensionStore table composition/lifecycle hooks/dispatcher/worker reauthorization/recovery; partial only. No checks."
     },
     {
       "candidate_sha": "1cb8f1610a59489f98a8f71e1831bde33d78a2f8",
@@ -3421,22 +3404,22 @@
       "effective_effort": "UNVERIFIED",
       "attempt": 1,
       "delivery_at": "2026-12-05T18:41:59Z",
-      "integration_at": null,
+      "integration_at": "2026-12-05T20:45:43+02:00",
       "current_paths": [],
       "task_id": "W02-S074-CORE-MAPPING",
       "stage_id": "074",
       "agent_id": "/root/s056_preflight",
       "assignment_at": "2026-12-05T20:35:10+02:00",
       "start_at": "2026-12-05T20:35:10+02:00",
-      "observed_at": "2026-12-05T20:42:13+02:00",
+      "observed_at": "2026-12-05T20:49:48+02:00",
       "worktree": "/workspace/Ventio-wave02-s074-core-mapping",
       "branch": "worker/vads-wave-02-s074-core-mapping",
       "owned_paths": [
         "New S074 pure Core fetch/mapping contract",
         "Core export, focused tests and S074 trace"
       ],
-      "disposition": "S074_PURE_CORE_MAPPING_SOURCE_DELIVERED_REVIEW_PENDING",
-      "latest_status": "Delivered 6ca40313a5bfe793df758cd13f46ae626fdfe633 / tree 4e43ce1bd4fd5c8c5e9829d6bc4a487470ba0542. Pure Core mapping contract/export/test/trace, six NOT_RUN cases. Scalar one-to-one only; many unsupported; snapshot on selection; live needs explicit refresh; Native reauthorization/execution/persistence remain pending. No checks."
+      "disposition": "S074_CORE_MAPPING_PARTIAL_INTEGRATED",
+      "latest_status": "Pure Core mapping/export and seven NOT_RUN cases integrated through review/fix commits 2428582 and d9265d7; CORE07 blocks cross-alias reference/target mismatch. Native fetch/authorized refresh/persistence remains pending."
     },
     {
       "task_id": "W02-S074-CORE-MAPPING-REVIEW",
@@ -3470,9 +3453,9 @@
       "agent_id": "/root/s056_preflight",
       "assignment_at": "2026-12-05T20:44:03+02:00",
       "start_at": "2026-12-05T20:44:03+02:00",
-      "delivery_at": null,
-      "integration_at": null,
-      "observed_at": "2026-12-05T20:44:03+02:00",
+      "delivery_at": "2026-12-05T18:45:45Z",
+      "integration_at": "2026-12-05T20:45:43+02:00",
+      "observed_at": "2026-12-05T20:49:48+02:00",
       "candidate_sha": "6ca40313a5bfe793df758cd13f46ae626fdfe633",
       "candidate_tree": "4e43ce1bd4fd5c8c5e9829d6bc4a487470ba0542",
       "worktree": "/workspace/Ventio-wave02-s074-alias-fix",
@@ -3486,8 +3469,35 @@
         "S074 Core mapping test source only",
         "S074 acceptance trace only"
       ],
-      "disposition": "S074_CROSS_ALIAS_REFERENCE_SECURITY_FIX_ACTIVE",
-      "latest_status": "Prevent reference owner/declared source/target from crossing target aliases/resources; add focused NOT_RUN case and preserve prior six. Clarify Native reference selector update permission policy. Security fix; no checks.",
+      "disposition": "S074_REFERENCE_OWNER_ALIAS_FIX_REVIEWED_INTEGRATED",
+      "latest_status": "CORE07 and validator now require target alias/module/DocType equal reference owner; coordinator source review confirms negative test and trace. Integrated to candidate d9265d7; all seven S074 Core cases NOT_RUN. Native must authorize read to resolve reference and write before changing selection.",
+      "current_paths": []
+    },
+    {
+      "task_id": "W02-S074-NATIVE-MAPPING-EXECUTOR",
+      "attempt": 1,
+      "stage_id": "074",
+      "agent_id": "/root/s063_preflight",
+      "assignment_at": "2026-12-05T20:49:48+02:00",
+      "start_at": "2026-12-05T20:49:48+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T20:49:48+02:00",
+      "candidate_sha": "1b7fbfe446fcf7fa82c1ef24d01c2fe5b6c3d99e",
+      "candidate_tree": "bc67864c309eb0d97b7aa7c1c9f6e269397101f8",
+      "worktree": "/workspace/Ventio-wave02-s074-native-executor",
+      "branch": "worker/vads-wave-02-s074-native-executor",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "New Native S074 data mapping executor/port",
+        "New Native S074 executor tests",
+        "S074 acceptance trace only"
+      ],
+      "disposition": "S074_NATIVE_MAPPING_EXECUTOR_ACTIVE",
+      "latest_status": "Implement new Native executor via transaction-bound port without shared store/service/repository edits: authorized reference/source projections, atomic reference+copies with expected revisions, current read/write checks, snapshot/live refresh semantics. Tests authored NOT_RUN; no checks.",
       "current_paths": []
     }
   ],
@@ -3687,14 +3697,14 @@
     }
   ],
   "coverage": {
-    "task_ledger": "125 unique task IDs / 128 attempts; three active isolated implementation workers (S072 manual, S073 outbox, S074 alias security fix); no product verification under D-W02-003.",
-    "task_count_known": 125,
-    "task_attempts_known": 128,
+    "task_ledger": "127 unique task IDs / 130 attempts; three active isolated implementation workers (S072 manual, S074 Native executor, S075 Core identity); no product verification under D-W02-003.",
+    "task_count_known": 127,
+    "task_attempts_known": 130,
     "task_total": null,
-    "source_inventory": "partial canonical inventory of 197 authored/materially updated cases; complete=false",
-    "known_executable_cases": 197,
+    "source_inventory": "partial canonical inventory of 203 authored/materially updated cases; complete=false",
+    "known_executable_cases": 203,
     "source_inventory_total": null,
-    "test_source_inventory": "partial canonical inventory of 197 authored/materially updated identities; complete=false"
+    "test_source_inventory": "partial canonical inventory of 203 authored/materially updated identities; complete=false"
   },
   "test_source_inventory": {
     "cases": [
@@ -5864,9 +5874,75 @@
         "source_ref": "https://github.com/abedkilany/Ventio/blob/6ca40313a5bfe793df758cd13f46ae626fdfe633/packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
         "case_id": "S074-CORE06",
         "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart::a selected reference cannot copy values into an unrelated target record alias",
+        "stage_id": "074",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "test_name": "a selected reference cannot copy values into an unrelated target record alias",
+        "source_sha": "f2ad266e6bd11666faf10301a1beea2ea6e18d54",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/f2ad266e6bd11666faf10301a1beea2ea6e18d54/packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "case_id": "S074-CORE07",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart::enqueues metadata with authenticated actor and stable-key idempotency",
+        "stage_id": "073",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "test_name": "enqueues metadata with authenticated actor and stable-key idempotency",
+        "source_sha": "0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "case_id": "S073-NATIVE01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart::expired leases retry reject stale completion and complete once",
+        "stage_id": "073",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "test_name": "expired leases retry reject stale completion and complete once",
+        "source_sha": "0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "case_id": "S073-NATIVE02",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart::enqueue shares caller transaction rollback and validates bounded ancestry",
+        "stage_id": "073",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "test_name": "enqueue shares caller transaction rollback and validates bounded ancestry",
+        "source_sha": "0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "case_id": "S073-NATIVE03",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart::pending delivery survives database close and authenticated reopen",
+        "stage_id": "073",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "test_name": "pending delivery survives database close and authenticated reopen",
+        "source_sha": "0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "case_id": "S073-NATIVE04",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart::exhausted delivery attempts become terminal",
+        "stage_id": "073",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "test_name": "exhausted delivery attempts become terminal",
+        "source_sha": "0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "case_id": "S073-NATIVE05",
+        "new_or_materially_updated": true
       }
     ],
-    "known_subtotal": 197,
+    "known_subtotal": 203,
     "complete": false,
     "total": null,
     "scope": "S056/S057/S060/S063/S064/S065/S066/S068/S069/S070 only; partial inventory pending remaining S057-S075 source checkpoints"
@@ -6988,13 +7064,13 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S072_S073_ACTIVE_S074_SECURITY_FIX_ACTIVE",
+    "disposition": "S072_S074_NATIVE_AND_S075_CORE_IMPLEMENTING",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
     "report_branch": "reports/vads-wave-02",
-    "candidate_sha": "1cb8f1610a59489f98a8f71e1831bde33d78a2f8",
-    "candidate_tree": "7fb5bc548027f0a0369fe710543de9f3ecdb126d",
+    "candidate_sha": "1b7fbfe446fcf7fa82c1ef24d01c2fe5b6c3d99e",
+    "candidate_tree": "bc67864c309eb0d97b7aa7c1c9f6e269397101f8",
     "assignments": [
       "W02-S057-PREFLIGHT-UPDATE/1",
       "W02-S074-PREFLIGHT/1",
@@ -7102,11 +7178,12 @@
       "W02-S073-NATIVE-OUTBOX-FOUNDATION/1",
       "W02-S074-CORE-MAPPING/1",
       "W02-S074-CORE-MAPPING-REVIEW/1",
-      "W02-S074-REFERENCE-OWNER-ALIAS-FIX/1"
+      "W02-S074-REFERENCE-OWNER-ALIAS-FIX/1",
+      "W02-S074-NATIVE-MAPPING-EXECUTOR/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests/analyzers/builds/CI/retries. All product identities remain NOT_RUN. One prohibited governance whitespace check (`git diff --check`) was disclosed in S072 documentation review; exit 0, no file change, exact invocation time unknown, nearest observation 20:09:04+02. No further checks are running.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T20:44:03+02:00"
+    "updated_at": "2026-12-05T20:49:48+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -8009,50 +8086,32 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-05T20:39:04+02:00",
-        "latest_progress": "Implementing manual S072 activation/run/receipt with ordinary transaction effects; no checks."
+        "latest_progress": "S072 manual-only activation/receipt/transaction runner in LocalExtensionStore and LocalRecordRepository; no automatic triggers/checks."
       },
       {
         "slot": 2,
         "id": "/root/s063_preflight",
         "status": "IMPLEMENTING",
-        "task_id": "W02-S073-NATIVE-OUTBOX-FOUNDATION",
-        "attempt": 1,
-        "stage": "073",
-        "assignment_at": "2026-12-05T20:35:10+02:00",
-        "started_at": "2026-12-05T20:35:10+02:00",
-        "worktree": "/workspace/Ventio-wave02-s073-native-outbox",
-        "branch": "worker/vads-wave-02-s073-native-outbox",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:39:04+02:00",
-        "latest_progress": "Implementing standalone S073 durable afterCommit outbox repository/tests/trace in new files; no shared store edits/checks."
-      },
-      {
-        "slot": 3,
-        "id": "/root/s056_preflight",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S074-REFERENCE-OWNER-ALIAS-FIX",
+        "task_id": "W02-S074-NATIVE-MAPPING-EXECUTOR",
         "attempt": 1,
         "stage": "074",
-        "assignment_at": "2026-12-05T20:44:03+02:00",
-        "started_at": "2026-12-05T20:44:03+02:00",
-        "worktree": "/workspace/Ventio-wave02-s074-alias-fix",
-        "branch": "worker/vads-wave-02-s074-alias-fix",
+        "assignment_at": "2026-12-05T20:49:48+02:00",
+        "started_at": "2026-12-05T20:49:48+02:00",
+        "worktree": "/workspace/Ventio-wave02-s074-native-executor",
+        "branch": "worker/vads-wave-02-s074-native-executor",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:44:03+02:00",
-        "latest_progress": "Fixing S074 cross-alias reference-to-target validation, negative NOT_RUN case, and Native permission requirement note."
+        "observed_at": "2026-12-05T20:49:48+02:00",
+        "latest_progress": "S074 Native mapping executor using new transaction-bound port, no shared store/service/repository edits; test source only."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S074 مراجعة اكتشفت خطر alias cross-record؛ إصلاح validation وحالة سلبية NOT_RUN بدأت. S072 manual وS073 outbox مستمران.",
+    "current_summary_ar": "S073 outbox foundation دُمج جزئياً؛ S074 CORE01-07 دُمجت. العمال الثلاثة الآن على S072 Native manual، S074 Native executor، وS075 Core idempotency.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -9484,17 +9543,33 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 2,
+        "id": "/root/s063_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S074-NATIVE-MAPPING-EXECUTOR",
+        "attempt": 1,
+        "stage": "074",
+        "assignment_at": "2026-12-05T20:49:48+02:00",
+        "started_at": "2026-12-05T20:49:48+02:00",
+        "worktree": "/workspace/Ventio-wave02-s074-native-executor",
+        "branch": "worker/vads-wave-02-s074-native-executor",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "إغلاق gap S074 ومراجعته، ثم دمج Core contract؛ استمرار مساري S072/S073 مع الحفاظ على عدم تشغيل الاختبارات."
+    "next_step_ar": "إكمال S072/S074 Native execution وS075 contract؛ دمج outbox composition بعد حسم ملكية LocalExtensionStore مع S072."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T20:44:03+02:00",
+    "checkpoint_at": "2026-12-05T20:49:48+02:00",
     "same_wave": true,
-    "candidate_sha": "1cb8f1610a59489f98a8f71e1831bde33d78a2f8",
-    "candidate_tree": "7fb5bc548027f0a0369fe710543de9f3ecdb126d",
+    "candidate_sha": "1b7fbfe446fcf7fa82c1ef24d01c2fe5b6c3d99e",
+    "candidate_tree": "bc67864c309eb0d97b7aa7c1c9f6e269397101f8",
     "queue_rows_unique_for_scope": true,
     "queue_status_vocabulary_valid": true,
     "active_roster_matches_unique_open_attempts": true,
