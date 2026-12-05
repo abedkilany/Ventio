@@ -108,7 +108,8 @@ def timing_candidate(result, baseline, run_id):
         old = profile.get(f, {})
         if row["cases"] < old.get("cases", 0):
             raise ValueError("Reduced case coverage")
-        profile[f] = {**old, "seconds": round(vito.weight(row), 3),
+        vito.weight(row)  # Validate duration; planning floors must not alter measurements.
+        profile[f] = {**old, "seconds": round(row["seconds"], 3),
                       "cases": row["cases"], "timed": row["cases"],
                       "source_run": int(run_id), "source_commit": result["commit"]}
     return {**baseline, "files": profile, "candidate": True,
