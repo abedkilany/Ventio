@@ -1210,3 +1210,7 @@ S072 reports three authored NOT_RUN Native cases with transaction, receipt, auth
 ### S073 dispatcher design heartbeat — 2026-12-05T20:59:00+02:00
 
 The existing outbox already has transactional claim/complete/retry lease-token guards. The new dispatcher owns explicit/manual orchestration, current actor/scope reauthorization, same-transaction local effects and lease-safe completion; stale/false completion rolls back effects. The new-path implementation also adds a narrow terminal non-retryable transition. No checks run.
+
+### S073 dispatcher source progress — 2026-12-05T21:01:30+02:00
+
+Implementation is active in the new isolated path. Inline coordinator review requested enforcement of bounded error-code validation before outbox retry/dead-letter storage; this is being resolved in the same assignment. No separate review cycle or verification command.

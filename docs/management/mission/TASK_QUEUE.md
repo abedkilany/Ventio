@@ -834,3 +834,7 @@ S075 is source-only complete and integrated. Slot 3 (`/root/s056_preflight`, req
 ## S073 Native dispatcher implementation heartbeat — 2026-12-05T20:59:00+02:00
 
 The worker is implementing new-path `events/local_lifecycle_event_dispatcher.dart` ports/orchestrator, focused Native test source and the S073 trace. Dispatch is explicit/manual; current actor/scope reauthorization, local effects and lease-token completion are scoped to a caller-owned SQLite transaction; false/stale completion rolls back the effects. A narrow conditional terminal non-retryable update is being added without touching S072 shared store/service/repository paths or S074 files. No tests/checks ran.
+
+## S073 dispatcher code checkpoint — 2026-12-05T21:01:30+02:00
+
+The new dispatcher source is underway. Its current design uses a bounded explicit claim, resolves current trigger/approved graph, reauthorizes the event actor and target scope immediately before local effects, then acknowledges with lease-token validation inside the same local transaction so stale acknowledgment rolls effects back. Retry/dead-letter failure codes are being bounded before persistence. Test source and trace remain pending; no checks ran.
