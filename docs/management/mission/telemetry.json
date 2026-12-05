@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T19:06:38+02:00",
+  "updated_at": "2026-12-05T19:08:22+02:00",
   "candidate": {
     "sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
     "tree": "0364fc6fb5c05de29a390033bca7beb394348002"
   },
   "runtime": {
-    "as_of": "2026-12-05T19:06:38+02:00",
+    "as_of": "2026-12-05T19:08:22+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,7 +39,7 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T19:06:38+02:00"
+      "observed_at": "2026-12-05T19:08:22+02:00"
     },
     "developers": [
       {
@@ -58,14 +58,31 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-05T19:05:19+02:00"
+      },
+      {
+        "slot": 2,
+        "id": "/root/s063_kanban_impl",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S073-LOCAL-EVENT-CONTRACT",
+        "attempt": 1,
+        "stage": "073",
+        "assignment_at": "2026-12-05T19:08:13+02:00",
+        "started_at": "2026-12-05T19:08:13+02:00",
+        "worktree": "/workspace/Ventio-wave02-s073-local-event-contract",
+        "branch": "detached at candidate 3d2b00dde972a51070c94fd715938f3b7c5fdf38",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T19:08:22+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S071 builder/run UI يبنى في مسار معزول؛ preflight S073 اكتمل ووجد أن عقد الأحداث ممكن الآن لكن التنفيذ ينتظر S071/S072. S074 لا يزال محجوباً.",
-    "next_step_ar": "استكمال S071 دون توسيع المسارات؛ بعدها مراجعة المصدر وربط الطريق من المنسق."
+    "current_summary_ar": "S071 منشئ/تشغيل يدوي وS073 كتالوج عقد الأحداث يعملان بالتوازي في مسارات جديدة ومعزولة؛ S073 لا يتضمن runtime أو outbox. لا فحوص.",
+    "next_step_ar": "استلام المصدرين ومراجعتهما؛ تبقى كل الحالات NOT_RUN ولا إدماج قبل المراجعة."
   },
   "tasks": [
     {
@@ -2498,6 +2515,33 @@
       ],
       "disposition": "NO_CODE_S071_MANUAL_BUILDER_RUN_SOURCE_IMPLEMENTATION_ACTIVE",
       "latest_status": "Worker confirmed clean worktree at exact candidate 3d2b00dde972a51070c94fd715938f3b7c5fdf38 / 0364fc6fb5c05de29a390033bca7beb394348002; reread current report-branch MISSION/LEAD_DIRECTIVES/DECISION_LOG and acknowledged D-W02-003/004/005/006. No product verification; new UI/test/trace only.",
+      "current_paths": []
+    },
+    {
+      "task_id": "W02-S073-LOCAL-EVENT-CONTRACT",
+      "attempt": 1,
+      "stage_id": "073",
+      "agent_id": "/root/s063_kanban_impl",
+      "assignment_at": "2026-12-05T19:08:13+02:00",
+      "start_at": "2026-12-05T19:08:13+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T19:08:22+02:00",
+      "candidate_sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
+      "candidate_tree": "0364fc6fb5c05de29a390033bca7beb394348002",
+      "worktree": "/workspace/Ventio-wave02-s073-local-event-contract",
+      "branch": "detached at candidate 3d2b00dde972a51070c94fd715938f3b7c5fdf38",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "new Core local event contract/catalog file",
+        "new focused Core S073 tests",
+        "docs/verification/STAGE073_EVENTS_TRIGGERS_ACCEPTANCE.md"
+      ],
+      "disposition": "CORE_CONTRACT_ONLY_SOURCE_IMPLEMENTATION_ACTIVE",
+      "latest_status": "Implement only frozen Core contract: finite record event kinds, beforeCommit/afterCommit semantics, outside-retry logical IDs, durable at-least-once idempotency keyed by event+trigger, depth 8/cycle bound, authenticated actor, metadata-only payload. No dispatch/outbox/hooks/scheduler. All authored cases NOT_RUN; no checks.",
       "current_paths": []
     }
   ],
@@ -5723,7 +5767,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S071_BUILDER_RUN_UI_ACTIVE_S073_EVENT_CONTRACT_ONLY_READY_S074_BLOCKED_S072_PARTIAL",
+    "disposition": "S071_BUILDER_RUN_UI_AND_S073_CORE_CONTRACT_ACTIVE_S074_BLOCKED_S072_PARTIAL",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -5800,11 +5844,12 @@
       "W02-S071-RESIDUAL-RUNTIME-GAP-TRACE/1",
       "W02-S073-POST-S071-S072-PREFLIGHT/1",
       "W02-S074-POST-S071-S072-PREFLIGHT/1",
-      "W02-S071-BUILDER-RUN-UI/1"
+      "W02-S071-BUILDER-RUN-UI/1",
+      "W02-S073-LOCAL-EVENT-CONTRACT/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T19:06:38+02:00"
+    "updated_at": "2026-12-05T19:08:22+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -6708,13 +6753,31 @@
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-05T19:05:19+02:00",
         "latest_progress": "Worker confirmed clean exact SHA/tree and reread current report-branch MISSION, LEAD_DIRECTIVES, DECISION_LOG; acknowledged D-W02-003/004/005/006. UI/test/trace only; no checks, shared route/service/repo/contracts untouched."
+      },
+      {
+        "slot": 2,
+        "id": "/root/s063_kanban_impl",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S073-LOCAL-EVENT-CONTRACT",
+        "attempt": 1,
+        "stage": "073",
+        "assignment_at": "2026-12-05T19:08:13+02:00",
+        "started_at": "2026-12-05T19:08:13+02:00",
+        "worktree": "/workspace/Ventio-wave02-s073-local-event-contract",
+        "branch": "detached at candidate 3d2b00dde972a51070c94fd715938f3b7c5fdf38",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T19:08:22+02:00",
+        "latest_progress": "Fresh clean isolated checkout at candidate 3d2b00dde972a51070c94fd715938f3b7c5fdf38 / 0364fc6fb5c05de29a390033bca7beb394348002. Core-only event catalog/contract/tests/trace in new paths. Runtime/outbox/hooks explicitly excluded. No checks."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S071 builder/run UI يبنى في مسار معزول؛ preflight S073 اكتمل ووجد أن عقد الأحداث ممكن الآن لكن التنفيذ ينتظر S071/S072. S074 لا يزال محجوباً.",
+    "current_summary_ar": "S071 منشئ/تشغيل يدوي وS073 كتالوج عقد الأحداث يعملان بالتوازي في مسارات جديدة ومعزولة؛ S073 لا يتضمن runtime أو outbox. لا فحوص.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -7508,12 +7571,12 @@
         "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "استكمال S071 دون توسيع المسارات؛ بعدها مراجعة المصدر وربط الطريق من المنسق."
+    "next_step_ar": "استلام المصدرين ومراجعتهما؛ تبقى كل الحالات NOT_RUN ولا إدماج قبل المراجعة."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T19:06:38+02:00",
+    "checkpoint_at": "2026-12-05T19:08:22+02:00",
     "same_wave": true,
     "candidate_sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
     "candidate_tree": "0364fc6fb5c05de29a390033bca7beb394348002",
