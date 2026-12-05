@@ -79,7 +79,7 @@ and S072 prerequisite acceptance remains independently tracked. No tests,
 analyzers, formatter, checks, builds, CI, retries or Wave01 commands were run
 for this source slice. Completed and dead-row retention is intentionally not
 defined in this foundation and needs an owner-approved lifecycle policy before
-production composition. The Core lifecycle types are not yet exported by
-`packages/ventio_core/lib/ventio_core.dart`; this repository imports the existing
-Core source module directly to avoid duplicating contracts. A public export is
-a small shared integration decision, not part of this isolated path set.
+production composition. The Core lifecycle catalog is exported by
+`packages/ventio_core/lib/ventio_core.dart` as a public contract; the Native
+repository consumes that public export. This integration does not add hooks or
+dispatch behavior.

@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
-import 'package:ventio_core/src/local_lifecycle_events.dart';
 
 import '../identity/local_identity_repository.dart';
 import '../local_data/local_store_contracts.dart';
