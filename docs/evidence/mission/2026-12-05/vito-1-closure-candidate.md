@@ -1,6 +1,6 @@
 # VITO 1.0 — engineering closure candidate
 
-Status: PLAN_ONLY_PASS; implementation candidate, not full end-to-end acceptance. Do not authorize Wave02 on the basis of this document alone.
+Status: previous revision PLAN_ONLY_PASS; current archive/repair revision NOT_RUN, not full end-to-end acceptance. Do not authorize Wave02 on the basis of this document alone.
 
 Base: main at aed6744e2477aa15d55f34efdf9567dae9ea1a12 (Wave01 reconciled closure).
 No product source or product test files changed. No Wave01 product test execution, no release authorization, no automatic worker launch.
@@ -28,3 +28,8 @@ Limitations: file-level scoped execution (not arbitrary case-level retry); no au
 - Execute and aggregate jobs SKIPPED as intended. Zero product tests dispatched.
 - Plan artifact 15921670917 (vito-plan), generated for tested SHA; archive bytes were not independently inspected, but validate_plan ran successfully in the planning command.
 - This evidence update is documentation only. Canonical archive promotion, independent repair provenance verification and the first authorized end-to-end targeted execution remain outstanding. PR #32 remains a candidate, not a declaration of full VITO acceptance.
+
+## Archive and repair follow-up
+- Permanent archive initialized at reports/vito-timing-history; planner reads the archive on each dispatch. Successful aggregate on main or lead/vito-1-closure automatically promotes newer validated per-file rows to that branch only. Other branches retain result artifacts, without permanent promotion. No dashboard or main write, no product test trigger, no force push.
+- Repair mode now validates the original failed workflow run ID, same workflow identity, revision-bound retry manifest, and selected unresolved file scope. Repairs remain file-level and do not imply that previously successful files are unaffected by a source edit; use explicit targeted testing for additional affected files.
+- Two additional synthetic tests added. Current revision needs plan-only verification; archive write and repair artifact retrieval remain end-to-end NOT_RUN. Do not merge before plan-only validation. No new product tests dispatched.
