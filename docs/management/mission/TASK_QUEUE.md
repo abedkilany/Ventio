@@ -420,3 +420,8 @@ Six programming deliveries remain recognized: S056, S060, S064 and S068 recogniz
 - W02-S072-DRAFT-ISOLATION-FIX/1 delivered commit `dbc93996aa575a6b176275c3835fd4714341f715` / tree `c9612ab79bdc3fc964be4e82beead56f4a1de5b2` at 18:34:17+02, clean in `/workspace/Ventio-wave02-s072-draft-fix` / `worker/vads-wave-02-s072-draft-fix`, based on `49198df`.
 - The editor now requires authenticated immutable workspace/user IDs; draft keys hash workspace, user, module and DocType. The store rejects symlinked/unsafe parents, creates an exclusive random temp file in the same directory, and renames without deleting the old target first. Added `S072-DRAFT02` cross-account/workspace isolation and `S072-DRAFT03` symlink/rejected-input preservation cases. All six S072 authoring/draft identities remain NOT_RUN; trace updated. No checks ran.
 - S072 is not integrated yet; independent review pending. S071 adapter remains an integrated partial source slice with builder/runtime work pending.
+
+## S072 correction review and disclosed check deviation — 2026-12-05T18:38:03+02:00
+
+- W02-S072-DRAFT-ISOLATION-REVIEW/1 is active in fresh `/workspace/Ventio-wave02-s072-draft-review` / `worker/vads-wave-02-s072-draft-review`, pinned to `dbc93996aa575a6b176275c3835fd4714341f715` / tree `c9612ab79bdc3fc964be4e82beead56f4a1de5b2`. Exact start was not captured and is recorded UNKNOWN.
+- Reviewer disclosed an inadvertent `git diff --check`. It returned no output and made no changes; exact invocation time was not captured, bounded before 16:37:23Z. Reviewer stopped checks and continues source-only review. This is recorded as a D-W02-003 deviation. No product tests ran.

@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T18:35:09+02:00",
+  "updated_at": "2026-12-05T18:38:03+02:00",
   "candidate": {
     "sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
     "tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
   },
   "runtime": {
-    "as_of": "2026-12-05T18:35:09+02:00",
+    "as_of": "2026-12-05T18:38:03+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,15 +39,33 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T18:35:09+02:00"
+      "observed_at": "2026-12-05T18:38:03+02:00"
     },
-    "developers": [],
+    "developers": [
+      {
+        "slot": 3,
+        "id": "/root/s070_preflight",
+        "status": "REVIEWING_SOURCE_ONLY_AFTER_DISCLOSED_CHECK_DEVIATION",
+        "task_id": "W02-S072-DRAFT-ISOLATION-REVIEW",
+        "attempt": 1,
+        "stage": "072",
+        "assignment_at": "2026-12-05T18:35:09+02:00",
+        "started_at": null,
+        "worktree": "/workspace/Ventio-wave02-s072-draft-review",
+        "branch": "worker/vads-wave-02-s072-draft-review",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T18:38:03+02:00"
+      }
+    ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "سُلّم إصلاح مسودات S072 بعزل مساحة العمل/المستخدم وملف مؤقت عشوائي ورفض المسارات الرمزية؛ ست حالات مصدرية NOT_RUN. مراجعة المصدر مطلوبة قبل الدمج.",
-    "next_step_ar": "مراجعة إصلاح مسودات S072 وتكامل المصدر إن اجتاز؛ متابعة متطلبات تشغيل/تفعيل S071–S075 دون تجاوز التبعيات."
+    "current_summary_ar": "إصلاح مسودات S072 سُلّم للمراجعة؛ المراجع أفصح عن git diff --check غير مقصود بلا خرج أو تغيير ملفات، وأوقف الفحوص. مراجعة المصدر فقط مستمرة.",
+    "next_step_ar": "استكمال مراجعة S072 المصدرية دون أي فحوص؛ لا دمج قبل حسم المسارات والحسابات. جميع الحالات NOT_RUN."
   },
   "tasks": [
     {
@@ -2238,6 +2256,31 @@
       "current_paths": [],
       "branch_head": "dbc93996aa575a6b176275c3835fd4714341f715",
       "branch_tree": "c9612ab79bdc3fc964be4e82beead56f4a1de5b2"
+    },
+    {
+      "task_id": "W02-S072-DRAFT-ISOLATION-REVIEW",
+      "attempt": 1,
+      "stage_id": "072",
+      "agent_id": "/root/s070_preflight",
+      "assignment_at": "2026-12-05T18:35:09+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T18:38:03+02:00",
+      "candidate_sha": "dbc93996aa575a6b176275c3835fd4714341f715",
+      "candidate_tree": "c9612ab79bdc3fc964be4e82beead56f4a1de5b2",
+      "worktree": "/workspace/Ventio-wave02-s072-draft-review",
+      "branch": "worker/vads-wave-02-s072-draft-review",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "READ_ONLY review of S072 user/account scoped draft storage, path checks, replacement behavior and test/trace; no edits"
+      ],
+      "disposition": "SOURCE_REVIEW_ACTIVE_CHECK_DEVIATION_DISCLOSED",
+      "latest_status": "Fresh worktree pinned to dbc9399/tree c9612ab. Reviewer inadvertently ran prohibited git diff --check; it produced no output and no changes. Exact invocation time not captured, bounded before 18:37:23Z. Reviewer stopped checks and continues source-only.",
+      "current_paths": []
     }
   ],
   "stage_times": {
@@ -2419,12 +2462,26 @@
       "evidence_refs": [
         "WORKER_REPORT.md#Corrected-candidate-checkpoint-next-selector-attempt-planned"
       ]
+    },
+    {
+      "task_id": "W02-S072-DRAFT-ISOLATION-REVIEW",
+      "attempt": 1,
+      "stage_id": "072",
+      "start_at": null,
+      "end_at": null,
+      "duration_seconds": null,
+      "state": "RESOLVED",
+      "cause": "Reviewer inadvertently ran `git diff --check` despite the no-check directive; output was empty and no files changed. Exact invocation time was not captured, only bounded before 2026-12-05T16:37:23Z.",
+      "resolution": "Reviewer disclosed the event, stopped all checks, and continued source-only inspection. No diagnostics or source changes were produced by the command.",
+      "evidence_refs": [
+        "WORKER_REPORT.md#S072-draft-isolation-review-check-deviation"
+      ]
     }
   ],
   "coverage": {
-    "task_ledger": "81 unique task IDs / 84 attempts; one active isolated developer (S071 follow-up review); no product verification under D-W02-003.",
-    "task_count_known": 81,
-    "task_attempts_known": 84,
+    "task_ledger": "82 unique task IDs / 85 attempts; one active isolated developer (S072 source review); no product verification under D-W02-003. One disclosed no-output git diff --check deviation, with no files changed.",
+    "task_count_known": 82,
+    "task_attempts_known": 85,
     "task_total": null,
     "source_inventory": "partial canonical inventory of 172 authored/materially updated cases; complete=false",
     "known_executable_cases": 172,
@@ -5448,7 +5505,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S071_NATIVE_ADAPTER_PARTIAL_INTEGRATED_S072_DRAFT_ISOLATION_FIX_SOURCE_DELIVERED_REVIEW_PENDING_S075_BLOCKED",
+    "disposition": "S072_FIX_DELIVERED_REVIEW_ACTIVE_CHECK_DEVIATION_DISCLOSED_S071_PARTIAL_INTEGRATED_S075_BLOCKED",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -5516,11 +5573,12 @@
       "W02-S071-NATIVE-AUDIT-FIX/1",
       "W02-S072-AUTHORING-REVIEW/1",
       "W02-S071-NATIVE-REVIEW2/1",
-      "W02-S072-DRAFT-ISOLATION-FIX/1"
+      "W02-S072-DRAFT-ISOLATION-FIX/1",
+      "W02-S072-DRAFT-ISOLATION-REVIEW/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T18:35:09+02:00"
+    "updated_at": "2026-12-05T18:38:03+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -6406,12 +6464,30 @@
   },
   "assignment_slots": {
     "selected_concurrency": 3,
-    "workers": [],
+    "workers": [
+      {
+        "slot": 3,
+        "id": "/root/s070_preflight",
+        "status": "REVIEWING_SOURCE_ONLY_AFTER_DISCLOSED_CHECK_DEVIATION",
+        "task_id": "W02-S072-DRAFT-ISOLATION-REVIEW",
+        "attempt": 1,
+        "stage": "072",
+        "assignment_at": "2026-12-05T18:35:09+02:00",
+        "started_at": null,
+        "worktree": "/workspace/Ventio-wave02-s072-draft-review",
+        "branch": "worker/vads-wave-02-s072-draft-review",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T18:38:03+02:00"
+      }
+    ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "سُلّم إصلاح مسودات S072 بعزل مساحة العمل/المستخدم وملف مؤقت عشوائي ورفض المسارات الرمزية؛ ست حالات مصدرية NOT_RUN. مراجعة المصدر مطلوبة قبل الدمج.",
+    "current_summary_ar": "إصلاح مسودات S072 سُلّم للمراجعة؛ المراجع أفصح عن git diff --check غير مقصود بلا خرج أو تغيير ملفات، وأوقف الفحوص. مراجعة المصدر فقط مستمرة.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -7061,12 +7137,12 @@
         "attempt": 1
       }
     ],
-    "next_step_ar": "مراجعة إصلاح مسودات S072 وتكامل المصدر إن اجتاز؛ متابعة متطلبات تشغيل/تفعيل S071–S075 دون تجاوز التبعيات."
+    "next_step_ar": "استكمال مراجعة S072 المصدرية دون أي فحوص؛ لا دمج قبل حسم المسارات والحسابات. جميع الحالات NOT_RUN."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T18:35:09+02:00",
+    "checkpoint_at": "2026-12-05T18:38:03+02:00",
     "same_wave": true,
     "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
     "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da",
@@ -7079,8 +7155,9 @@
     "timestamps_offset_aware": true,
     "remaining_blockers": [
       "D-W02-003 prohibits product tests, analyzers, formatters, checks, builds, CI and retries; all authored cases remain NOT_RUN.",
-      "S071 adapter source slice is integrated and independently reviewed; builder/runtime/full-stage work remains pending.",
-      "S072 draft-isolation fix delivered with six NOT_RUN identities; independent review and candidate integration pending.",
+      "One reviewer disclosed an accidental git diff --check with empty output and no file changes; exact time unknown. Reviewer stopped all checks; source-only review continues.",
+      "S072 draft-isolation fix is under source review before candidate integration.",
+      "S071 adapter source slice is integrated and independently reviewed, but builder/runtime/full-stage work remains pending.",
       "S075 runtime is blocked on S071-S074: no durable local event catalog/outbox, completed S071 stage executor, S072 activation/runtime or S074 fetch runtime is present.",
       "S061 whitespace-only check deviation remains disclosed."
     ],

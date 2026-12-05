@@ -818,3 +818,8 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 
 - Commit `dbc93996aa575a6b176275c3835fd4714341f715` / tree `c9612ab79bdc3fc964be4e82beead56f4a1de5b2` was delivered clean at 18:34:17+02. The editor now scopes drafts to authenticated workspace/user/module/DocType and fails closed if session identity is absent. Store rejects symlink parents and uses an exclusive random same-directory temp file plus rename without pre-deleting the destination.
 - Added NOT_RUN `S072-DRAFT02` for account/workspace isolation and `S072-DRAFT03` for symlink parent/rejected replacement preservation. All six S072 cases are NOT_RUN. Independent review and candidate integration pending; no checks ran.
+
+
+## S072 draft isolation review check deviation
+
+- The S072 reviewer disclosed accidentally running `git diff --check` despite D-W02-003. It returned no output and changed no files. The exact invocation timestamp was not captured; it occurred before `2026-12-05T16:37:23Z`. The reviewer stopped all checks and continued source-only inspection. No product tests were run.
