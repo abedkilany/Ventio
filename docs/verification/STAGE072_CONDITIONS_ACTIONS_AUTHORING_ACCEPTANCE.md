@@ -1,7 +1,8 @@
 # Stage 072 condition/action authoring
 
-Status: authoring and local-draft source plus test cases delivered; cases are
-**NOT_RUN** under D-W02-003. This is not Stage 072 acceptance.
+Status: authoring, local-draft, and manual Native execution source plus test
+cases delivered; all authored cases are **NOT_RUN** under D-W02-003. This is
+not Stage 072 acceptance.
 
 ## Criteria trace
 
@@ -52,32 +53,80 @@ Authored widget/store cases in
 All six are **NOT_RUN**. The existing Core identities `S072-CORE01` through
 `S072-CORE05` remain separately NOT_RUN.
 
+## Native manual activation and execution (source only)
+
+The Native manual path is source-delivered in:
+
+- `packages/ventio_native_client/lib/src/records/local_condition_action_models.dart`
+- `packages/ventio_native_client/lib/src/records/local_condition_action_contracts.dart`
+- `packages/ventio_native_client/lib/src/records/local_condition_action_repository.dart`
+- `packages/ventio_native_client/lib/src/records/local_record_repository.dart`
+- `packages/ventio_native_client/lib/src/local_data/local_store_contracts.dart`
+- `packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart`
+- `packages/ventio_native_client/lib/src/platform/applications/local_application_service.dart`
+
+The LocalExtensionStore additive initializer registers S072 graph and receipt
+tables inside its existing v28 transaction without changing `user_version`.
+Activation and every run require an authenticated session, current permission
+checks, an active installed extension row, a non-null
+`installed_bundle_json`, exact stored bundle/extension/DocType consistency,
+and current effective schema validation. The graph, package, schema,
+permissions, scope and effects are checked in the same write transaction.
+Execution uses Core's bounded immutable-snapshot evaluator; setField,
+createRecord and updateRecord effects go through existing validated record
+use cases. Record audit and revision history remain in the transaction;
+authorization denials are deferred until rollback. The response contains no
+record values. It returns created IDs only in the committed result and returns
+allowlisted `showMessage` keys as ordered response data with receipt-wide
+ordinals. This source adds no UI display.
+
+The receipt key is workspace/user/module/DocType/graph/version/execution ID.
+The canonical request hash includes the graph payload, scope, and ordered
+alias bindings with expected revisions. Same-hash replay reauthorizes the
+current session, package, graph, scope and permissions and returns the stored
+receipt without applying effects; a different hash returns
+`IDEMPOTENCY_KEY_CONFLICT`. Receipts are not pruned while retention policy is
+unresolved. Failed effects roll back the entire submitted batch, discard
+tentative message/create results, and do not write a receipt.
+
+New Native source identities in
+`packages/ventio_native_client/test/records/stage072_native_execution_test.dart`:
+
+- `S072-NATIVE-EXEC01` activation survives store reopen and commits create plus ordered message result.
+- `S072-NATIVE-EXEC02` same receipt replays ordered keys without another write and rejects hash conflict.
+- `S072-NATIVE-EXEC03` later lifecycle denial rolls back earlier action and exposes no message result.
+- `S072-NATIVE-EXEC04` one physical update target cannot repeat across batch invocations.
+- `S072-NATIVE-EXEC05` true, false and null branches use their explicit bounded paths.
+- `S072-NATIVE-EXEC06` created-record aliases cannot be read or targeted later in graph v1.
+
+All six are **NOT_RUN**. These source assertions do not establish runtime,
+restart, cross-user, permission-revocation, Windows, or wave-gate results.
+
 ## Remaining Stage 072 work
 
-The Core evaluator is a pure action-path planner only; it does not perform
-Native authorization or effects. No activation/persistence bridge into
-extension packages, Native execution adapter, live row binding,
-current-permission revalidation, transaction, rollback, or runtime message
-effect was added. These remain mandatory for the roadmap criteria. Specifically
-pending: Native true/false/null execution, nested branch runtime, action order,
-reject-invalid-before-activation, second-action rollback, duplicate execution
-handling, and permission denial. Authored action permissions are declarations
-for validation, not runtime authorization grants.
+The Core evaluator is a pure action-path planner; it does not perform Native
+authorization or effects. Native manual activation/execution source is now
+present but remains NOT_RUN and unaccepted. Remaining source/runtime review
+includes deeper nested-branch coverage, cross-user receipt isolation,
+create/update replay behavior, role-denial audit, malformed or revoked
+installed-package/schema state, and runtime proof of duplicate physical-target
+rejection across an invocation batch. Native requires each action permission
+to match the current DocType operation permission and checks it against the
+live session; the graph declaration itself is never a grant.
 
-`STAGE072_NATIVE_EXECUTION_CONTRACT_PROPOSAL.md` proposes the Native request,
-binding, snapshot, action, transaction, result, activation, and idempotency
-semantics for review. It is source documentation only; it is not a frozen
-contract or runtime implementation. Automatic trigger execution remains gated
-on S073 Native event and durable delivery work. Under the proposal,
+`STAGE072_NATIVE_EXECUTION_CONTRACT_PROPOSAL.md` records the reviewed Native
+request, binding, snapshot, action, transaction, result, activation, and
+idempotency semantics used by this source implementation. Automatic trigger
+execution remains gated on S073 Native event and durable delivery work. Under the proposal,
 `showMessage` is ordered response data for manual runs, and receipt replay
 returns the same keys without guaranteeing exactly-once display. Clients
 should deduplicate by receipt ID and message ordinal where possible. Automatic
 graphs reject `showMessage`; automatic after-commit use remains prohibited until
 a durable notification sink and acknowledgement contract exist. Storage
-preflight identifies `LocalExtensionStore`'s workspace SQLite v28 and its
-existing additive table-registration seam as the proposed owner for an S072
-receipt repository/table; no active-graph registry or execution-receipt table
-currently exists. Only active-local, installed extensions with non-null stored
+preflight identified `LocalExtensionStore`'s workspace SQLite v28 and its
+existing additive table-registration seam as owner for the S072 graph and
+receipt repository/tables. Only active-local, installed extensions with
+non-null stored
 `installed_bundle_json` qualify; `readInstalledBundle`'s draft/export fallback
 is not package evidence. Snapshot and fingerprint revalidation must occur in
 the same transaction as activation and effects to prevent a TOCTOU gap.
@@ -85,12 +134,14 @@ the same transaction as activation and effects to prevent a TOCTOU gap.
 request-hash/result payload. Receipts use the live
 workspace/user/module/DocType/graph ID/graph version/execution ID tuple; a
 request-hash mismatch for that key returns `IDEMPOTENCY_KEY_CONFLICT`.
-Activation ownership, full fingerprint inputs, receipt retention/eviction,
-migration/version strategy, and backup/restore compatibility remain open. The proposal remains
-documentation only; no runtime or schema was added.
+Automatic event-trigger and after-commit execution remains deferred to S073.
+Activation ownership, full fingerprint inputs beyond the current package and
+effective schemas, receipt retention/eviction, migration/version strategy,
+uninstall behavior, and backup/restore compatibility remain open. The Native
+tables are additive at v28 and are not yet covered by backup/restore admission.
 
 No product tests, analyzers, formatter, builds, CI, retries, or Wave01 cases
-were run for this slice. An accidental `git diff --check` was invoked during
-documentation review; its exact time is unknown, the nearest observed
+were run for the Native implementation slice. An accidental `git diff --check`
+was invoked during documentation review; its exact time is unknown, the nearest observed
 checkpoint is `2026-12-05T18:09:04Z`, and it exited 0. This was outside the
 assignment's no-check boundary.

@@ -754,6 +754,20 @@ class LocalApplicationService {
     () => _repository.applyBusinessRuleBatch(request: request),
   );
 
+  Future<void> activateLocalConditionActionGraph({
+    required LocalConditionActionActivationRequest request,
+  }) => _observe(
+    LocalDiagnosticOperation.applicationWrite,
+    () => _repository.activateLocalConditionActionGraph(request: request),
+  );
+
+  Future<LocalConditionActionRunReport> runLocalConditionActionGraph({
+    required LocalConditionActionRunRequest request,
+  }) => _observe(
+    LocalDiagnosticOperation.recordWrite,
+    () => _repository.runLocalConditionActionGraph(request: request),
+  );
+
   Future<void> deleteLocalRecord({
     required String moduleId,
     required String docTypeName,

@@ -1,20 +1,27 @@
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
+
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../audit/local_audit_event_repository.dart';
 import '../identity/local_identity_repository.dart';
+import '../applications/local_extension.dart';
 import '../local_data/local_store_contracts.dart';
 import 'local_form_child_identity.dart';
 import 'local_business_rule_models.dart';
 import 'local_business_rule_interpreter.dart';
+import 'local_condition_action_models.dart';
+import 'local_condition_action_repository.dart';
 import 'local_record_condition.dart';
 import 'local_record_field_permissions_repository.dart';
 import 'local_record_models.dart';
 import 'local_record_permissions_repository.dart';
 import 'local_record_revision_history_repository.dart';
 import '../schema/schema_models.dart';
+
+import '../platform/localization/native_english_messages.dart';
 
 const _recordsTable = localRecordsTableName;
 const _maxHierarchyNodes = 10000;
@@ -223,6 +230,534 @@ String _businessRuleErrorCode(Object error) => switch (error) {
   FormatException() || ArgumentError() => 'INVALID_BUSINESS_RULE_BATCH',
   _ => 'BUSINESS_RULE_EXECUTION_FAILED',
 };
+
+String _conditionActionErrorCode(Object error) => switch (error) {
+  ExtensionStoreException(:final code) => code,
+  ContractError(:final code) => code,
+  LocalBusinessRuleEvaluationException(:final code) => code,
+  FormatException() || ArgumentError() => 'INVALID_CONDITION_ACTION_REQUEST',
+  _ => 'CONDITION_ACTION_EXECUTION_FAILED',
+};
+
+LocalConditionActionRunReport _conditionActionFailureReport(
+  int attempted,
+  int failedIndex,
+  String errorCode,
+) {
+  final rowCount = attempted.clamp(0, 100);
+  final safeFailedIndex = rowCount == 0
+      ? -1
+      : failedIndex.clamp(0, rowCount - 1);
+  final rows = <LocalConditionActionInvocationResult>[];
+  for (var index = 0; index < rowCount; index++) {
+    rows.add(LocalConditionActionInvocationResult(
+      index: index,
+      status: index == safeFailedIndex
+          ? 'FAILED'
+          : index < safeFailedIndex
+          ? 'ROLLED_BACK'
+          : 'NOT_RUN',
+      errorCode: index == safeFailedIndex ? errorCode : null,
+      changedRecords: 0,
+      effects: const [],
+    ));
+  }
+  return LocalConditionActionRunReport(
+    receiptId: '',
+    attempted: attempted,
+    succeeded: 0,
+    skipped: 0,
+    failed: attempted == 0 ? 0 : 1,
+    committed: false,
+    replayed: false,
+    rows: rows,
+  );
+}
+
+class _InstalledConditionActionBundle {
+  const _InstalledConditionActionBundle(this.bundle);
+  final ExtensionBundle bundle;
+}
+
+Future<_InstalledConditionActionBundle> _requireInstalledConditionActionBundle(
+  DatabaseExecutor executor,
+  String moduleId,
+) async {
+  final rows = await executor.query(
+    localExtensionsTableName,
+    where: 'module_id = ?',
+    whereArgs: [moduleId],
+    limit: 1,
+  );
+  if (rows.isEmpty) {
+    throw const ExtensionStoreException(
+      'CONDITION_ACTION_PACKAGE_UNAVAILABLE',
+      'The referenced local package is not installed.',
+    );
+  }
+  final row = rows.single;
+  final extension = LocalExtension.fromRow(row);
+  final raw = row['installed_bundle_json'];
+  if (extension.state != ExtensionState.active ||
+      !extension.isInstalled ||
+      raw is! String ||
+      raw.isEmpty) {
+    throw const ExtensionStoreException(
+      'CONDITION_ACTION_PACKAGE_UNAVAILABLE',
+      'The referenced local package has no active installed snapshot.',
+    );
+  }
+  final decoded = jsonDecode(raw);
+  if (decoded is! Map || decoded.keys.any((key) => key is! String)) {
+    throw const ExtensionStoreException(
+      'INVALID_INSTALLED_CONDITION_ACTION_PACKAGE',
+      'The installed package snapshot is malformed.',
+    );
+  }
+  final bundle = ExtensionBundle.fromJson(
+    Map<String, dynamic>.from(decoded),
+    allowSensitiveDocTypes: true,
+  );
+  final storedDocTypes = await executor.query(
+    localDocTypesTableName,
+    where: 'module_id = ?',
+    whereArgs: [moduleId],
+  );
+  final expectedDocTypes = {
+    for (final type in bundle.docTypeJson) type['name']: type,
+  };
+  final docTypesMatch = storedDocTypes.length == expectedDocTypes.length &&
+      storedDocTypes.every((row) {
+        final expected = expectedDocTypes[row['doctype_name']];
+        final rawMetadata = row['metadata_json'];
+        if (expected == null || rawMetadata is! String) return false;
+        final storedMetadata = jsonDecode(rawMetadata);
+        return row['schema_version'] == expected['schemaVersion'] &&
+            storedMetadata is Map &&
+            storedMetadata.keys.every((key) => key is String) &&
+            canonicalJson(storedMetadata) == canonicalJson(expected);
+      });
+  if (bundle.moduleId != moduleId ||
+      bundle.moduleId != extension.moduleId ||
+      bundle.version != extension.version ||
+      bundle.manifest.displayName != extension.displayName ||
+      (bundle.manifest.description ?? '') != extension.description ||
+      canonicalJson(bundle.dependencyVersions) !=
+          canonicalJson(extension.dependencies) ||
+      canonicalJson(bundle.reportJson) !=
+          canonicalJson(extension.reportDefinitions) ||
+      canonicalJson(bundle.printFormatJson) !=
+          canonicalJson(extension.printFormatDefinitions) ||
+      !docTypesMatch) {
+    throw const ExtensionStoreException(
+      'INVALID_INSTALLED_CONDITION_ACTION_PACKAGE',
+      'The stored package does not match its active installation metadata.',
+    );
+  }
+  return _InstalledConditionActionBundle(bundle);
+}
+
+Map<String, _BusinessRuleResourceIdentity> _conditionActionResourceCatalog(
+  ConditionActionGraph graph,
+) {
+  final resources = <String, _BusinessRuleResourceIdentity>{};
+  void add(String alias, String moduleId, String docTypeName) {
+    final identity = _BusinessRuleResourceIdentity(moduleId, docTypeName);
+    final prior = resources[alias];
+    if (prior != null &&
+        (prior.moduleId != moduleId || prior.docTypeName != docTypeName)) {
+      throw const ContractError(
+        'INVALID_CONDITION_ACTION_RESOURCE',
+        'A graph alias resolves to conflicting resource identities.',
+      );
+    }
+    resources[alias] = identity;
+  }
+
+  void expression(BusinessRuleExpression value) {
+    switch (value) {
+      case BusinessRuleFieldExpression(:final reference):
+        add(reference.recordAlias, reference.moduleId, reference.docTypeName);
+        break;
+      case BusinessRuleCallExpression(:final arguments):
+        for (final child in arguments) {
+          expression(child);
+        }
+        break;
+      case BusinessRuleLiteralExpression():
+        break;
+    }
+  }
+
+  for (final node in graph.nodes) {
+    switch (node) {
+      case ConditionActionBranchNode(:final condition):
+        expression(condition);
+        break;
+      case ConditionActionPerformNode(:final action):
+        switch (action) {
+          case ConditionActionSetField(:final target, :final value):
+            add(target.recordAlias, target.moduleId, target.docTypeName);
+            expression(value);
+            break;
+          case ConditionActionCreateRecord(:final target, :final assignments):
+            add(target.recordAlias, target.moduleId, target.docTypeName);
+            for (final assignment in assignments) {
+              add(assignment.field.recordAlias, assignment.field.moduleId,
+                  assignment.field.docTypeName);
+              expression(assignment.value);
+            }
+            break;
+          case ConditionActionUpdateRecord(
+              :final target,
+              :final recordId,
+              :final assignments,
+            ):
+            add(target.recordAlias, target.moduleId, target.docTypeName);
+            expression(recordId);
+            for (final assignment in assignments) {
+              add(assignment.field.recordAlias, assignment.field.moduleId,
+                  assignment.field.docTypeName);
+              expression(assignment.value);
+            }
+            break;
+          case ConditionActionShowMessage():
+            break;
+        }
+        break;
+      case ConditionActionEndNode():
+        break;
+    }
+  }
+  if (resources.isEmpty || resources.length > maxBusinessRuleResources) {
+    throw const ContractError(
+      'INVALID_CONDITION_ACTION_RESOURCE',
+      'The graph resource catalog is empty or exceeds its bound.',
+    );
+  }
+  return Map.unmodifiable(resources);
+}
+
+Map<String, Set<String>> _conditionActionReadFields(ConditionActionGraph graph) {
+  final fields = <String, Set<String>>{};
+  void expression(BusinessRuleExpression value) {
+    switch (value) {
+      case BusinessRuleFieldExpression(:final reference):
+        fields.putIfAbsent(reference.recordAlias, () => <String>{})
+            .add(reference.fieldName);
+        break;
+      case BusinessRuleCallExpression(:final arguments):
+        for (final child in arguments) {
+          expression(child);
+        }
+        break;
+      case BusinessRuleLiteralExpression():
+        break;
+    }
+  }
+
+  for (final node in graph.nodes) {
+    switch (node) {
+      case ConditionActionBranchNode(:final condition):
+        expression(condition);
+        break;
+      case ConditionActionPerformNode(:final action):
+        switch (action) {
+          case ConditionActionSetField(:final value):
+            expression(value);
+            break;
+          case ConditionActionCreateRecord(:final assignments):
+            for (final assignment in assignments) {
+              expression(assignment.value);
+            }
+            break;
+          case ConditionActionUpdateRecord(:final recordId, :final assignments):
+            expression(recordId);
+            for (final assignment in assignments) {
+              expression(assignment.value);
+            }
+            break;
+          case ConditionActionShowMessage():
+            break;
+        }
+        break;
+      case ConditionActionEndNode():
+        break;
+    }
+  }
+  return {
+    for (final entry in fields.entries)
+      entry.key: Set.unmodifiable(entry.value),
+  };
+}
+
+Map<String, Set<String>> _conditionActionUpdateFields(
+  ConditionActionGraph graph,
+) {
+  final fields = <String, Set<String>>{};
+  for (final node in graph.nodes.whereType<ConditionActionPerformNode>()) {
+    switch (node.action) {
+      case ConditionActionSetField(:final target):
+        fields.putIfAbsent(target.recordAlias, () => <String>{})
+            .add(target.fieldName);
+        break;
+      case ConditionActionUpdateRecord(:final target, :final assignments):
+        for (final assignment in assignments) {
+          fields.putIfAbsent(target.recordAlias, () => <String>{})
+              .add(assignment.field.fieldName);
+        }
+        break;
+      case ConditionActionCreateRecord():
+      case ConditionActionShowMessage():
+        break;
+    }
+  }
+  return {
+    for (final entry in fields.entries)
+      entry.key: Set.unmodifiable(entry.value),
+  };
+}
+
+void _validateConditionActionMessageKeys(ConditionActionGraph graph) {
+  for (final node in graph.nodes.whereType<ConditionActionPerformNode>()) {
+    if (node.action case ConditionActionShowMessage(:final messageKey)) {
+      if (!ventioNativeEnglishMessages.containsKey(messageKey)) {
+        throw const ContractError(
+          'CONDITION_ACTION_MESSAGE_NOT_ALLOWED',
+          'The message key is not in the Native localization allowlist.',
+        );
+      }
+    }
+  }
+}
+
+void _validateConditionActionPermissions(
+  ConditionActionGraph graph,
+  Map<String, DocTypeDefinition> definitionsByAlias,
+  LocalSchemaReadPort schema,
+) {
+  void requirePermission(String alias, String operation, String declared) {
+    final definition = definitionsByAlias[alias];
+    if (definition == null) {
+      throw const ContractError(
+        'INVALID_CONDITION_ACTION_TARGET',
+        'An action target is outside the current DocType catalog.',
+      );
+    }
+    schema.requireOperation(definition, operation);
+    if (definition.permissions[operation] != declared) {
+      throw const ContractError(
+        'CONDITION_ACTION_PERMISSION_MISMATCH',
+        'The action permission must match the active DocType operation permission.',
+      );
+    }
+  }
+
+  for (final node in graph.nodes.whereType<ConditionActionPerformNode>()) {
+    switch (node.action) {
+      case ConditionActionSetField(:final target, :final permission):
+        requirePermission(target.recordAlias, 'update', permission);
+        break;
+      case ConditionActionCreateRecord(:final target, :final permission):
+        requirePermission(target.recordAlias, 'create', permission);
+        break;
+      case ConditionActionUpdateRecord(:final target, :final permission):
+        requirePermission(target.recordAlias, 'update', permission);
+        break;
+      case ConditionActionShowMessage():
+        break;
+    }
+  }
+}
+
+void _rejectLaterCreatedAliasUse(ConditionActionGraph graph) {
+  void requireNoAliasReference(BusinessRuleExpression expression, String alias) {
+    switch (expression) {
+      case BusinessRuleFieldExpression(:final reference):
+        if (reference.recordAlias == alias) {
+          throw const ContractError(
+            'CREATED_RECORD_REFERENCE_UNSUPPORTED',
+            'Graph v1 cannot reference a newly created record later in its path.',
+          );
+        }
+        break;
+      case BusinessRuleCallExpression(:final arguments):
+        for (final argument in arguments) {
+          requireNoAliasReference(argument, alias);
+        }
+        break;
+      case BusinessRuleLiteralExpression():
+        break;
+    }
+  }
+
+  String? targetAlias(ConditionActionDefinition action) => switch (action) {
+    ConditionActionSetField(:final target) => target.recordAlias,
+    ConditionActionCreateRecord(:final target) => target.recordAlias,
+    ConditionActionUpdateRecord(:final target) => target.recordAlias,
+    ConditionActionShowMessage() => null,
+  };
+
+  for (var createdAt = 0; createdAt < graph.nodes.length; createdAt++) {
+    final createdNode = graph.nodes[createdAt];
+    if (createdNode is! ConditionActionPerformNode ||
+        createdNode.action is! ConditionActionCreateRecord) {
+      continue;
+    }
+    final createdAlias =
+        (createdNode.action as ConditionActionCreateRecord).target.recordAlias;
+    for (var index = createdAt + 1; index < graph.nodes.length; index++) {
+      final node = graph.nodes[index];
+      if (node case ConditionActionBranchNode(:final condition)) {
+        requireNoAliasReference(condition, createdAlias);
+      }
+      if (node case ConditionActionPerformNode(:final action)) {
+        if (targetAlias(action) == createdAlias) {
+          throw const ContractError(
+            'CREATED_RECORD_REFERENCE_UNSUPPORTED',
+            'Graph v1 cannot target a newly created record later in its path.',
+          );
+        }
+        for (final expression in action.expressions) {
+          requireNoAliasReference(expression, createdAlias);
+        }
+      }
+    }
+  }
+}
+
+Map<String, dynamic> _evaluateConditionActionAssignments(
+  List<BusinessRuleResourceDefinition> resources,
+  Map<String, Map<String, Object?>> snapshots,
+  String targetAlias,
+  String moduleId,
+  String docTypeName,
+  List<ConditionActionAssignment> assignments,
+  String permission,
+) {
+  final definition = BusinessRuleDefinition(
+    id: 's072_action',
+    version: 1,
+    condition: const BusinessRuleLiteralExpression(
+      BusinessRuleValueType.boolean,
+      true,
+    ),
+    operations: assignments
+        .map((assignment) => BusinessRuleSetFieldOperation(
+              target: assignment.field,
+              value: assignment.value,
+              permission: permission,
+            ))
+        .toList(growable: false),
+  );
+  final plan = BusinessRuleValidator(resources).validate(definition);
+  final evaluationSnapshots = <String, Map<String, Object?>>{
+    for (final entry in snapshots.entries)
+      entry.key: Map<String, Object?>.of(entry.value),
+  };
+  for (final assignment in assignments) {
+    evaluationSnapshots
+        .putIfAbsent(assignment.field.recordAlias, () => <String, Object?>{})
+        .putIfAbsent(assignment.field.fieldName, () => null);
+  }
+  final evaluation = const LocalBusinessRuleInterpreter().evaluate(
+    plan,
+    evaluationSnapshots,
+  );
+  final identity = resources.firstWhere(
+    (resource) => resource.recordAlias == targetAlias,
+  );
+  if (identity.moduleId != moduleId || identity.docTypeName != docTypeName) {
+    throw const ContractError(
+      'INVALID_CONDITION_ACTION_TARGET',
+      'An action target no longer matches its validated resource.',
+    );
+  }
+  return Map<String, dynamic>.of(evaluation.patchesByAlias[targetAlias] ?? const {});
+}
+
+String _sha256Canonical(Object? value) =>
+    sha256.convert(utf8.encode(canonicalJson(value))).toString();
+
+void _validateConditionActionRunIdentity(
+  LocalConditionActionRunRequest request,
+) {
+  request.validate();
+}
+
+void _validateConditionActionBindings(
+  LocalConditionActionRunRequest request,
+  LocalBusinessRuleInvocation invocation,
+  Map<String, _BusinessRuleResourceIdentity> resources,
+) {
+  final aliases = resources.keys.toSet();
+  if (invocation.recordsByAlias.length != aliases.length ||
+      !invocation.recordsByAlias.keys.toSet().containsAll(aliases)) {
+    throw const ContractError(
+      'INVALID_CONDITION_ACTION_BINDINGS',
+      'Each invocation must bind every graph input alias exactly once.',
+    );
+  }
+  final seen = <String>{};
+  for (final entry in invocation.recordsByAlias.entries) {
+    final identity = resources[entry.key];
+    final binding = entry.value;
+    if (identity == null ||
+        binding.moduleId != identity.moduleId ||
+        binding.docTypeName != identity.docTypeName ||
+        binding.recordId.trim().isEmpty ||
+        binding.recordId.length > 128 ||
+        binding.expectedRevision < 1) {
+      throw const ContractError(
+        'INVALID_CONDITION_ACTION_BINDINGS',
+        'A graph input binding is invalid.',
+      );
+    }
+    final key = canonicalJson({
+      'organizationId': request.scope.organizationId,
+      'companyId': request.scope.companyId,
+      'branchId': request.scope.branchId,
+      'moduleId': binding.moduleId,
+      'docTypeName': binding.docTypeName,
+      'recordId': binding.recordId,
+    });
+    if (!seen.add(key)) {
+      throw const ContractError(
+        'DUPLICATE_CONDITION_ACTION_BINDING',
+        'Two graph aliases cannot bind the same physical record.',
+      );
+    }
+  }
+}
+
+String _conditionActionRequestHash(
+  LocalConditionActionRunRequest request,
+  ConditionActionGraph graph,
+) =>
+    _sha256Canonical({
+      'moduleId': request.moduleId,
+      'docTypeName': request.docTypeName,
+      'graphId': request.graphId,
+      'graphVersion': request.graphVersion,
+      'graph': graph.toJson(),
+      'scope': {
+        'organizationId': request.scope.organizationId,
+        'companyId': request.scope.companyId,
+        'branchId': request.scope.branchId,
+      },
+      'invocations': request.invocations.map((invocation) => {
+        'recordsByAlias': {
+          for (final alias in invocation.recordsByAlias.keys.toList()..sort())
+            alias: {
+              'moduleId': invocation.recordsByAlias[alias]!.moduleId,
+              'docTypeName': invocation.recordsByAlias[alias]!.docTypeName,
+              'recordId': invocation.recordsByAlias[alias]!.recordId,
+              'expectedRevision':
+                  invocation.recordsByAlias[alias]!.expectedRevision,
+            },
+        },
+      }).toList(growable: false),
+    });
 
 LocalBusinessRuleBatchReport _businessRuleFailureReport({
   required int attempted,
@@ -471,6 +1006,7 @@ class LocalRecordRepository
     this.auditEvents,
     this.revisionHistory,
     this.sharedOperationPolicy,
+    this.conditionActions,
   }) : _transactions = transactions,
        _identity = identity,
        _identityIds = identityIds,
@@ -497,6 +1033,7 @@ class LocalRecordRepository
   final LocalAuditEventPort? auditEvents;
   final LocalRecordRevisionHistoryPort? revisionHistory;
   final LocalSharedOperationPolicyPort? sharedOperationPolicy;
+  final LocalConditionActionRepository? conditionActions;
   final bool _enforceLocalIdentity;
 
   Future<T> _captureAuthorizationDenial<T>(
@@ -1186,6 +1723,722 @@ class LocalRecordRepository
         failedIndex: 0,
         errorCode: _businessRuleErrorCode(error),
         completed: completed,
+      );
+    }
+  }
+
+  Future<void> _requireConditionActionPermission(
+    DatabaseExecutor transaction,
+    String permission,
+    List<_LocalAuditDenial> denials,
+  ) async {
+    try {
+      await _identity.requireLocalPermissionWithin(transaction, permission);
+    } on Object catch (error) {
+      final reason = localAuditDenialReason(error);
+      if (reason != null) {
+        denials.add(_LocalAuditDenial(
+          action: 'authorization.denied',
+          targetKind: 'record',
+          targetId: null,
+          reasonCode: reason,
+          correlationId: _identityIds.newLocalIdentityId(),
+        ));
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> activateLocalConditionActionGraph({
+    required LocalConditionActionActivationRequest request,
+  }) async {
+    _transactions.ensureOpen();
+    final repository = conditionActions;
+    if (repository == null) {
+      throw const ExtensionStoreException(
+        'CONDITION_ACTION_UNAVAILABLE',
+        'Local condition/action storage is unavailable.',
+      );
+    }
+    request.validate();
+    final session = _identity.authenticatedLocalSession;
+    if (session == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_IDENTITY_REQUIRED',
+        'Sign in to activate a local condition/action graph.',
+      );
+    }
+    final denials = <_LocalAuditDenial>[];
+    try {
+      await _transactions.runRetryingWrite((transaction) async {
+        await _requireConditionActionPermission(
+          transaction,
+          'platform.extensions.manage',
+          denials,
+        );
+        if (!identical(session, _identity.authenticatedLocalSession)) {
+          throw const ExtensionStoreException(
+            'LOCAL_SESSION_CHANGED',
+            'The authenticated local session changed during activation.',
+          );
+        }
+        final resourceIdentities =
+            _conditionActionResourceCatalog(request.graph);
+        if (!resourceIdentities.values.any((identity) =>
+            identity.moduleId == request.moduleId &&
+            identity.docTypeName == request.docTypeName)) {
+          throw const ExtensionStoreException(
+            'INVALID_CONDITION_ACTION_IDENTITY',
+            'The graph owner DocType is not one of its declared resources.',
+          );
+        }
+        final resources = <BusinessRuleResourceDefinition>[];
+        final definitionsByAlias = <String, DocTypeDefinition>{};
+        final schemaFingerprints = <String, String>{};
+        final bundleFingerprints = <String, String>{};
+        for (final moduleId in resourceIdentities.values
+            .map((identity) => identity.moduleId)
+            .toSet()
+            .toList()
+          ..sort()) {
+          final installed = await _requireInstalledConditionActionBundle(
+            transaction,
+            moduleId,
+          );
+          bundleFingerprints[moduleId] = _sha256Canonical(
+            installed.bundle.toJson(),
+          );
+        }
+        for (final entry in resourceIdentities.entries) {
+          final metadata = await _schema.loadActiveDocType(
+            transaction,
+            entry.value.moduleId,
+            entry.value.docTypeName,
+          );
+          final definition = DocTypeDefinition.fromJson(metadata);
+          definitionsByAlias[entry.key] = definition;
+          final installedBundle = await _requireInstalledConditionActionBundle(
+            transaction,
+            entry.value.moduleId,
+          );
+          if (!installedBundle.bundle.docTypes.any(
+            (candidate) => candidate.name == entry.value.docTypeName,
+          )) {
+            throw const ExtensionStoreException(
+              'CONDITION_ACTION_DOCTYPE_NOT_INSTALLED',
+              'The resource DocType is not declared by its installed package.',
+            );
+          }
+          resources.add(
+            BusinessRuleResourceDefinition.fromDocType(
+              recordAlias: entry.key,
+              moduleId: entry.value.moduleId,
+              definition: definition,
+            ),
+          );
+          schemaFingerprints[entry.key] = _sha256Canonical(metadata);
+        }
+        ConditionActionGraphValidator(resources).validate(request.graph);
+        _validateConditionActionPermissions(
+          request.graph,
+          definitionsByAlias,
+          _schema,
+        );
+        _validateConditionActionMessageKeys(request.graph);
+        _rejectLaterCreatedAliasUse(request.graph);
+        final bundleFingerprint = _sha256Canonical(bundleFingerprints);
+        final schemaFingerprint = _sha256Canonical(schemaFingerprints);
+        await repository.activateGraph(
+          transaction,
+          workspaceId: session.workspaceId,
+          moduleId: request.moduleId,
+          docTypeName: request.docTypeName,
+          graphId: request.graphId,
+          graphVersion: request.graphVersion,
+          graphJson: canonicalJson(request.graph.toJson()),
+          bundleFingerprint: bundleFingerprint,
+          schemaFingerprint: schemaFingerprint,
+          activatedByUserId: session.userId,
+          updatedAtUtc: _clock().toUtc().toIso8601String(),
+        );
+      });
+    } on Object {
+      await _persistDeferredAuditDenials(auditEvents, denials);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<LocalConditionActionRunReport> runLocalConditionActionGraph({
+    required LocalConditionActionRunRequest request,
+  }) async {
+    _transactions.ensureOpen();
+    final repository = conditionActions;
+    if (repository == null) {
+      throw const ExtensionStoreException(
+        'CONDITION_ACTION_UNAVAILABLE',
+        'Local condition/action storage is unavailable.',
+      );
+    }
+    final attempted = request.invocations.length;
+    if (attempted == 0 || attempted > 100) {
+      return _conditionActionFailureReport(
+        attempted == 0 ? 0 : attempted,
+        0,
+        attempted == 0 ? 'EMPTY_CONDITION_ACTION_BATCH' : 'CONDITION_ACTION_BATCH_LIMIT',
+      );
+    }
+    final session = _identity.authenticatedLocalSession;
+    if (session == null) {
+      return _conditionActionFailureReport(
+        attempted,
+        0,
+        'LOCAL_IDENTITY_REQUIRED',
+      );
+    }
+    final denials = <_LocalAuditDenial>[];
+    final completed = <LocalConditionActionInvocationResult>[];
+    try {
+      request.scope.validate();
+      _validateConditionActionRunIdentity(request);
+      final report = await _transactions.runRetryingWrite((transaction) async {
+        completed.clear();
+        var nextMessageOrdinal = 0;
+        await _requireConditionActionPermission(
+          transaction,
+          'platform.records.read',
+          denials,
+        );
+        if (!identical(session, _identity.authenticatedLocalSession)) {
+          throw const ExtensionStoreException(
+            'LOCAL_SESSION_CHANGED',
+            'The authenticated local session changed during execution.',
+          );
+        }
+        final graphRow = await repository.loadActiveGraph(
+          transaction,
+          workspaceId: session.workspaceId,
+          moduleId: request.moduleId,
+          docTypeName: request.docTypeName,
+          graphId: request.graphId,
+        );
+        if (graphRow == null || graphRow['graph_version'] != request.graphVersion) {
+          throw const ExtensionStoreException(
+            'ACTIVE_CONDITION_ACTION_GRAPH_UNAVAILABLE',
+            'The requested condition/action graph is not active.',
+          );
+        }
+        final graph = ConditionActionGraph.fromJson(
+          Map<String, dynamic>.from(jsonDecode(graphRow['graph_json']! as String) as Map),
+        );
+        final requestHash = _conditionActionRequestHash(request, graph);
+        final resourceIdentities =
+            _conditionActionResourceCatalog(graph);
+        final resources = <BusinessRuleResourceDefinition>[];
+        final definitionsByAlias = <String, DocTypeDefinition>{};
+        final schemaFingerprints = <String, String>{};
+        final bundleFingerprints = <String, String>{};
+        for (final moduleId in resourceIdentities.values
+            .map((identity) => identity.moduleId)
+            .toSet()
+            .toList()
+          ..sort()) {
+          final installed = await _requireInstalledConditionActionBundle(
+            transaction,
+            moduleId,
+          );
+          bundleFingerprints[moduleId] = _sha256Canonical(
+            installed.bundle.toJson(),
+          );
+        }
+        for (final entry in resourceIdentities.entries) {
+          final metadata = await _schema.loadActiveDocType(
+            transaction,
+            entry.value.moduleId,
+            entry.value.docTypeName,
+          );
+          final installedBundle = await _requireInstalledConditionActionBundle(
+            transaction,
+            entry.value.moduleId,
+          );
+          if (!installedBundle.bundle.docTypes.any(
+            (candidate) => candidate.name == entry.value.docTypeName,
+          )) {
+            throw const ExtensionStoreException(
+              'CONDITION_ACTION_DOCTYPE_NOT_INSTALLED',
+              'The resource DocType is not declared by its installed package.',
+            );
+          }
+          final definition = DocTypeDefinition.fromJson(metadata);
+          definitionsByAlias[entry.key] = definition;
+          resources.add(
+            BusinessRuleResourceDefinition.fromDocType(
+              recordAlias: entry.key,
+              moduleId: entry.value.moduleId,
+              definition: definition,
+            ),
+          );
+          schemaFingerprints[entry.key] = _sha256Canonical(metadata);
+        }
+        final liveBundleFingerprint = _sha256Canonical(bundleFingerprints);
+        final liveSchemaFingerprint = _sha256Canonical(schemaFingerprints);
+        if (liveBundleFingerprint != graphRow['bundle_fingerprint'] ||
+            liveSchemaFingerprint != graphRow['schema_fingerprint']) {
+          throw const ExtensionStoreException(
+            'ACTIVE_CONDITION_ACTION_GRAPH_STALE',
+            'The installed package or effective schema changed after activation.',
+          );
+        }
+        final validated = ConditionActionGraphValidator(resources).validate(graph);
+        _validateConditionActionPermissions(graph, definitionsByAlias, _schema);
+        _validateConditionActionMessageKeys(graph);
+        _rejectLaterCreatedAliasUse(graph);
+        final writePermissions = <String>{};
+        var canCreate = false;
+        var canUpdate = false;
+        for (final node in graph.nodes.whereType<ConditionActionPerformNode>()) {
+          switch (node.action) {
+            case ConditionActionSetField(:final permission):
+              canUpdate = true;
+              writePermissions.add(permission);
+              break;
+            case ConditionActionCreateRecord(:final permission):
+              canCreate = true;
+              writePermissions.add(permission);
+              break;
+            case ConditionActionUpdateRecord(:final permission):
+              canUpdate = true;
+              writePermissions.add(permission);
+              break;
+            case ConditionActionShowMessage():
+              break;
+          }
+        }
+        if (canUpdate) {
+          await _requireConditionActionPermission(
+            transaction,
+            'platform.records.update',
+            denials,
+          );
+        }
+        if (canCreate) {
+          await _requireConditionActionPermission(
+            transaction,
+            'platform.records.create',
+            denials,
+          );
+        }
+        for (final permission in writePermissions) {
+          await _requireConditionActionPermission(transaction, permission, denials);
+        }
+
+        final readFields = _conditionActionReadFields(graph);
+        final updateFields = _conditionActionUpdateFields(graph);
+        final batchTargets = <String>{};
+        for (final invocation in request.invocations) {
+          _validateConditionActionBindings(request, invocation, resourceIdentities);
+          for (final alias in updateFields.keys) {
+            final binding = invocation.recordsByAlias[alias]!;
+            final physicalTarget = canonicalJson({
+              'organizationId': request.scope.organizationId,
+              'companyId': request.scope.companyId,
+              'branchId': request.scope.branchId,
+              'moduleId': binding.moduleId,
+              'docTypeName': binding.docTypeName,
+              'recordId': binding.recordId,
+            });
+            if (!batchTargets.add(physicalTarget)) {
+              throw const ContractError(
+                'DUPLICATE_CONDITION_ACTION_TARGET',
+                'A physical record can be updated only once in one batch.',
+              );
+            }
+          }
+        }
+        final scopedRepository = LocalRecordRepository(
+          transactions: _LocalTransactionView(_transactions, transaction),
+          identity: _LocalTransactionAuthorizationView(_identity, transaction),
+          identityIds: _identityIds,
+          schema: _schema,
+          permissions: _permissions,
+          fieldPermissions: fieldPermissions,
+          enforceLocalIdentity: _enforceLocalIdentity,
+          numbering: _numbering,
+          clock: _clock,
+          auditEvents: auditEvents == null
+              ? null
+              : _LocalTransactionAuditView(
+                  auditEvents!,
+                  denials,
+                  redactDeniedTarget: true,
+                ),
+          revisionHistory: revisionHistory,
+          sharedOperationPolicy: sharedOperationPolicy,
+          conditionActions: conditionActions,
+        );
+
+        final priorReceipt = await repository.findReceipt(
+          transaction,
+          workspaceId: session.workspaceId,
+          userId: session.userId,
+          moduleId: request.moduleId,
+          docTypeName: request.docTypeName,
+          graphId: request.graphId,
+          graphVersion: request.graphVersion,
+          executionId: request.executionId,
+        );
+        if (priorReceipt != null) {
+          if (priorReceipt['request_hash'] != requestHash) {
+            throw const ExtensionStoreException(
+              'IDEMPOTENCY_KEY_CONFLICT',
+              'This execution ID was already used for a different request.',
+            );
+          }
+          for (final invocation in request.invocations) {
+            _validateConditionActionBindings(request, invocation, resourceIdentities);
+            for (final alias in resourceIdentities.keys) {
+              final binding = invocation.recordsByAlias[alias]!;
+              final record = await scopedRepository.getRecord(
+                moduleId: binding.moduleId,
+                docTypeName: binding.docTypeName,
+                recordId: binding.recordId,
+                scope: request.scope,
+              );
+              if (record == null) {
+                throw const ExtensionStoreException(
+                  'LOCAL_RECORD_PERMISSION_DENIED',
+                  'A replay binding is no longer available in the current scope.',
+                );
+              }
+              final definition = DocTypeDefinition.fromJson(
+                await _schema.loadActiveDocType(
+                  transaction,
+                  binding.moduleId,
+                  binding.docTypeName,
+                ),
+              );
+              final fieldsToUpdate = updateFields[alias] ?? const <String>{};
+              if (fieldsToUpdate.isNotEmpty) {
+                await scopedRepository._captureAuthorizationDenial(
+                  () => scopedRepository._requireRowAccess(
+                    transaction,
+                    moduleId: binding.moduleId,
+                    docTypeName: binding.docTypeName,
+                    operation: 'update',
+                    values: record.values,
+                  ),
+                  correlationId: _identityIds.newLocalIdentityId(),
+                  targetId: null,
+                );
+                await scopedRepository._captureAuthorizationDenial(
+                  () => scopedRepository._requireSuppliedFieldRights(
+                    transaction,
+                    definition,
+                    {for (final field in fieldsToUpdate) field: null},
+                    operation: 'update',
+                    moduleId: binding.moduleId,
+                    docTypeName: binding.docTypeName,
+                  ),
+                  correlationId: _identityIds.newLocalIdentityId(),
+                  targetId: null,
+                );
+              }
+              for (final fieldName in readFields[alias] ?? const <String>{}) {
+                final field = definition.fields
+                    .where((candidate) => candidate.name == fieldName)
+                    .firstOrNull;
+                if (field == null) {
+                  throw const ExtensionStoreException(
+                    'LOCAL_FIELD_PERMISSION_DENIED',
+                    'A replay field is no longer readable.',
+                  );
+                }
+                if (field.readPermission != null) {
+                  await _requireConditionActionPermission(
+                    transaction,
+                    field.readPermission!,
+                    denials,
+                  );
+                }
+                if ((record.readableFields != null &&
+                        !record.readableFields!.contains(fieldName)) ||
+                    !await _allowsField(
+                      transaction,
+                      moduleId: binding.moduleId,
+                      docTypeName: binding.docTypeName,
+                      fieldPath: fieldName,
+                      operation: 'read',
+                    )) {
+                  throw const ExtensionStoreException(
+                    'LOCAL_FIELD_PERMISSION_DENIED',
+                    'A replay field is no longer readable.',
+                  );
+                }
+              }
+            }
+          }
+          return LocalConditionActionRunReport.fromJson(
+            jsonDecode(priorReceipt['result_json']! as String),
+          ).asReplay();
+        }
+
+        for (var index = 0; index < attempted; index++) {
+          final invocation = request.invocations[index];
+          _validateConditionActionBindings(
+            request,
+            invocation,
+            resourceIdentities,
+          );
+          final boundRecords = <LocalExtensionRecord>[];
+          final snapshots = <String, Map<String, Object?>>{};
+          for (final alias in resourceIdentities.keys) {
+            final binding = invocation.recordsByAlias[alias]!;
+            final record = await scopedRepository.getRecord(
+              moduleId: binding.moduleId,
+              docTypeName: binding.docTypeName,
+              recordId: binding.recordId,
+              scope: request.scope,
+            );
+            if (record == null) {
+              throw const ExtensionStoreException(
+                'LOCAL_RECORD_PERMISSION_DENIED',
+                'A bound record is unavailable in the current scope.',
+              );
+            }
+            if (record.revision != binding.expectedRevision) {
+              throw const ExtensionStoreException(
+                'REVISION_CONFLICT',
+                'A bound record revision changed before execution.',
+              );
+            }
+            final selected = <String, Object?>{};
+            for (final fieldName in readFields[alias] ?? const <String>{}) {
+              final definition = DocTypeDefinition.fromJson(
+                await _schema.loadActiveDocType(
+                  transaction,
+                  binding.moduleId,
+                  binding.docTypeName,
+                ),
+              );
+              final field = definition.fields
+                  .where((candidate) => candidate.name == fieldName)
+                  .firstOrNull;
+              if (field == null) {
+                throw const ExtensionStoreException(
+                  'LOCAL_FIELD_PERMISSION_DENIED',
+                  'A graph expression references an unavailable field.',
+                );
+              }
+              if (field.readPermission != null) {
+                await _requireConditionActionPermission(
+                  transaction,
+                  field.readPermission!,
+                  denials,
+                );
+              }
+              if (
+                  (record.readableFields != null &&
+                      !record.readableFields!.contains(fieldName)) ||
+                  !await _allowsField(
+                    transaction,
+                    moduleId: binding.moduleId,
+                    docTypeName: binding.docTypeName,
+                    fieldPath: fieldName,
+                    operation: 'read',
+                  ) ||
+                  !record.values.containsKey(fieldName)) {
+                throw const ExtensionStoreException(
+                  'LOCAL_FIELD_PERMISSION_DENIED',
+                  'A graph expression references an unreadable field.',
+                );
+              }
+              selected[fieldName] = record.values[fieldName];
+            }
+            boundRecords.add(record);
+            snapshots[alias] = Map.unmodifiable(selected);
+          }
+          final evaluation = ConditionActionGraphEvaluator(resources).evaluate(
+            graph: validated.graph,
+            snapshotsByAlias: snapshots,
+          );
+          final effects = <LocalConditionActionEffectResult>[];
+          final latestRevision = <String, int>{
+            for (var aliasIndex = 0;
+                aliasIndex < resourceIdentities.length;
+                aliasIndex++)
+              resourceIdentities.keys.elementAt(aliasIndex):
+                  boundRecords[aliasIndex].revision,
+          };
+          final boundIds = <String, String>{
+            for (var aliasIndex = 0;
+                aliasIndex < resourceIdentities.length;
+                aliasIndex++)
+              resourceIdentities.keys.elementAt(aliasIndex):
+                  boundRecords[aliasIndex].recordId,
+          };
+          var changedRecords = 0;
+          for (final actionNode in evaluation.actionNodes) {
+            final action = actionNode.action;
+            switch (action) {
+              case ConditionActionSetField(:final target, :final value):
+                final binding = invocation.recordsByAlias[target.recordAlias]!;
+                final patch = _evaluateConditionActionAssignments(
+                  resources,
+                  snapshots,
+                  target.recordAlias,
+                  target.moduleId,
+                  target.docTypeName,
+                  [
+                    ConditionActionAssignment(
+                      field: target,
+                      value: value,
+                    ),
+                  ],
+                  'platform.records.update',
+                );
+                final updated = await scopedRepository.updateRecord(
+                  moduleId: binding.moduleId,
+                  docTypeName: binding.docTypeName,
+                  recordId: binding.recordId,
+                  scope: request.scope,
+                  expectedRevision: latestRevision[target.recordAlias]!,
+                  values: patch,
+                );
+                if (updated.revision != latestRevision[target.recordAlias]) {
+                  changedRecords++;
+                }
+                latestRevision[target.recordAlias] = updated.revision;
+                effects.add(LocalConditionActionEffectResult(
+                  actionNodeId: actionNode.id,
+                  kind: 'setField',
+                  targetAlias: target.recordAlias,
+                  recordId: updated.recordId,
+                  revision: updated.revision,
+                ));
+                break;
+              case ConditionActionCreateRecord(:final target, :final assignments):
+                final patch = _evaluateConditionActionAssignments(
+                  resources,
+                  snapshots,
+                  target.recordAlias,
+                  target.moduleId,
+                  target.docTypeName,
+                  assignments,
+                  action.permission,
+                );
+                final createdId = _identityIds.newLocalIdentityId();
+                final created = await scopedRepository.createRecord(
+                  moduleId: target.moduleId,
+                  docTypeName: target.docTypeName,
+                  scope: request.scope,
+                  values: patch,
+                  recordId: createdId,
+                );
+                changedRecords++;
+                effects.add(LocalConditionActionEffectResult(
+                  actionNodeId: actionNode.id,
+                  kind: 'createRecord',
+                  targetAlias: target.recordAlias,
+                  recordId: created.recordId,
+                  revision: created.revision,
+                ));
+                break;
+              case ConditionActionUpdateRecord(:final target, :final recordId, :final assignments):
+                final boundId = boundIds[target.recordAlias];
+                if (boundId == null ||
+                    recordId is! BusinessRuleFieldExpression ||
+                    recordId.reference.recordAlias != target.recordAlias ||
+                    recordId.reference.moduleId != target.moduleId ||
+                    recordId.reference.docTypeName != target.docTypeName ||
+                    snapshots[target.recordAlias]?[recordId.reference.fieldName] != boundId) {
+                  throw const ExtensionStoreException(
+                    'CONDITION_ACTION_UPDATE_TARGET_MISMATCH',
+                    'The update record reference does not match its bound target.',
+                  );
+                }
+                final patch = _evaluateConditionActionAssignments(
+                  resources,
+                  snapshots,
+                  target.recordAlias,
+                  target.moduleId,
+                  target.docTypeName,
+                  assignments,
+                  action.permission,
+                );
+                final updated = await scopedRepository.updateRecord(
+                  moduleId: target.moduleId,
+                  docTypeName: target.docTypeName,
+                  recordId: boundId,
+                  scope: request.scope,
+                  expectedRevision: latestRevision[target.recordAlias]!,
+                  values: patch,
+                );
+                if (updated.revision != latestRevision[target.recordAlias]) {
+                  changedRecords++;
+                }
+                latestRevision[target.recordAlias] = updated.revision;
+                effects.add(LocalConditionActionEffectResult(
+                  actionNodeId: actionNode.id,
+                  kind: 'updateRecord',
+                  targetAlias: target.recordAlias,
+                  recordId: updated.recordId,
+                  revision: updated.revision,
+                ));
+                break;
+              case ConditionActionShowMessage(:final messageKey):
+                effects.add(LocalConditionActionEffectResult(
+                  actionNodeId: actionNode.id,
+                  kind: 'showMessage',
+                  messageKey: messageKey,
+                  messageOrdinal: nextMessageOrdinal++,
+                ));
+                break;
+            }
+          }
+          completed.add(LocalConditionActionInvocationResult(
+            index: index,
+            status: evaluation.actionNodes.isEmpty ? 'NO_ACTIONS' : 'SUCCEEDED',
+            changedRecords: changedRecords,
+            effects: effects,
+          ));
+        }
+        final result = LocalConditionActionRunReport(
+          receiptId: _identityIds.newLocalIdentityId(),
+          attempted: attempted,
+          succeeded: completed.where((row) => row.status == 'SUCCEEDED').length,
+          skipped: completed.where((row) => row.status == 'NO_ACTIONS').length,
+          failed: 0,
+          committed: true,
+          replayed: false,
+          rows: completed,
+        );
+        await repository.insertReceipt(
+          transaction,
+          receiptId: result.receiptId,
+          workspaceId: session.workspaceId,
+          userId: session.userId,
+          moduleId: request.moduleId,
+          docTypeName: request.docTypeName,
+          graphId: request.graphId,
+          graphVersion: request.graphVersion,
+          executionId: request.executionId,
+          requestHash: requestHash,
+          resultJson: canonicalJson(result.toJson()),
+          createdAtUtc: _clock().toUtc().toIso8601String(),
+        );
+        return result;
+      });
+      await _persistDeferredAuditDenials(auditEvents, denials);
+      return report;
+    } on Object catch (error) {
+      await _persistDeferredAuditDenials(auditEvents, denials);
+      final code = _conditionActionErrorCode(error);
+      final failIndex = completed.length.clamp(0, attempted - 1);
+      return _conditionActionFailureReport(
+        attempted,
+        failIndex,
+        code,
       );
     }
   }

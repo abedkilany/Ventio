@@ -33,6 +33,8 @@ import '../records/local_record_field_permissions_repository.dart';
 import '../records/local_record_revision_history_repository.dart';
 import '../records/local_grid_preferences_repository.dart';
 import '../records/local_calendar_preferences_repository.dart';
+import '../records/local_condition_action_models.dart';
+import '../records/local_condition_action_repository.dart';
 import '../records/local_relationship_repository.dart';
 import '../records/local_relationship_models.dart';
 export '../records/local_relationship_models.dart'
@@ -71,6 +73,13 @@ export '../records/local_business_rule_models.dart'
         LocalBusinessRuleBatchRequest,
         LocalBusinessRuleInvocationResult,
         LocalBusinessRuleBatchReport;
+export '../records/local_condition_action_models.dart'
+    show
+        LocalConditionActionActivationRequest,
+        LocalConditionActionRunRequest,
+        LocalConditionActionEffectResult,
+        LocalConditionActionInvocationResult,
+        LocalConditionActionRunReport;
 import '../platform/backup/local_workspace_backup_service.dart';
 
 part 'parts/extension_store_models.part.dart';
@@ -318,6 +327,7 @@ class LocalExtensionStore
       this,
       _calendarPreferences,
     );
+    _conditionActions = const LocalConditionActionRepository();
     _numbering = LocalNumberingRepository(
       transactions: _transactions,
       identity: _identity,
@@ -342,6 +352,7 @@ class LocalExtensionStore
       auditEvents: _auditEvents,
       revisionHistory: _recordRevisionHistory,
       sharedOperationPolicy: _catalog,
+      conditionActions: _conditionActions,
     );
     _recordData = recordRepository;
     _recordOperations = recordRepository;
@@ -405,6 +416,7 @@ class LocalExtensionStore
   late final LocalRecordRevisionHistoryRepository _recordRevisionHistory;
   late final LocalGridPreferencesRepository _gridPreferences;
   late final LocalCalendarPreferencesRepository _calendarPreferences;
+  late final LocalConditionActionRepository _conditionActions;
   late final LocalSchemaReadPort _schemaReads;
   late final LocalNumberingPort _numbering;
   late final LocalRecordDataPort _recordData;
@@ -749,6 +761,14 @@ class LocalExtensionStore
   Future<LocalBusinessRuleBatchReport> applyBusinessRuleBatch({
     required LocalBusinessRuleBatchRequest request,
   }) => _recordOperations.applyBusinessRuleBatch(request: request);
+
+  Future<void> activateLocalConditionActionGraph({
+    required LocalConditionActionActivationRequest request,
+  }) => _recordOperations.activateLocalConditionActionGraph(request: request);
+
+  Future<LocalConditionActionRunReport> runLocalConditionActionGraph({
+    required LocalConditionActionRunRequest request,
+  }) => _recordOperations.runLocalConditionActionGraph(request: request);
 
   Future<LocalExtensionRecord> updateRecord({
     required String moduleId,
@@ -1364,6 +1384,7 @@ class LocalExtensionStore
       await LocalRecordRevisionHistoryRepository.createTable(transaction);
       await LocalGridPreferencesRepository.createTable(transaction);
       await LocalCalendarPreferencesRepository.createTable(transaction);
+      await LocalConditionActionRepository.createTables(transaction);
     });
     return LocalExtensionStore._(
       database,
