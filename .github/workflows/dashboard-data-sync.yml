@@ -70,18 +70,31 @@ jobs:
           for attempt in 1 2 3 4 5; do
             git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
             git reset --hard origin/main
-            report=$(python3 -c 'import json,re; c=json.load(open("tools/progress/active-wave.json")); assert c["ref_mode"]=="PINNED_CLOSED_WAVE"; b=c["report_branch"]; assert re.fullmatch(r"[0-9a-f]{40}",b); print(b)')
-            candidate=$(python3 -c 'import json,re; c=json.load(open("tools/progress/active-wave.json")); assert c["ref_mode"]=="PINNED_CLOSED_WAVE"; b=c["candidate_branch"]; assert re.fullmatch(r"[0-9a-f]{40}",b); print(b)')
-            git fetch --no-tags --depth=1 origin "$report" "$candidate"
-            # Closed-wave evidence is pinned. Do not silently project an old report
-            # over new operational reports; the next wave needs explicit activation.
-            for name in telemetry.json TASK_QUEUE.md WORKER_REPORT.md; do
-              path="docs/management/mission/$name"
-              if [ "$(git rev-parse "HEAD:$path")" != "$(git rev-parse "$report:$path")" ]; then
-                echo "::error::Current mission $name differs from pinned closed-wave report. Activate the new reporting contract before publishing."
-                exit 1
+            mode=$(python3 -c 'import json; print(json.load(open("tools/progress/active-wave.json"))["ref_mode"])')
+            if [ "$mode" = PINNED_CLOSED_WAVE ]; then
+              report=$(python3 -c 'import json,re; b=json.load(open("tools/progress/active-wave.json"))["report_branch"]; assert re.fullmatch(r"[0-9a-f]{40}",b); print(b)')
+              candidate=$(python3 -c 'import json,re; b=json.load(open("tools/progress/active-wave.json"))["candidate_branch"]; assert re.fullmatch(r"[0-9a-f]{40}",b); print(b)')
+              git fetch --no-tags --depth=1 origin "$report" "$candidate"
+              for name in telemetry.json TASK_QUEUE.md WORKER_REPORT.md; do
+                path="docs/management/mission/$name"
+                if [ "$(git rev-parse "HEAD:$path")" != "$(git rev-parse "$report:$path")" ]; then
+                  echo "::error::Closed-wave report changed without explicit activation"
+                  exit 1
+                fi
+              done
+            elif [ "$mode" = MAIN_ACTIVE ]; then
+              if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+                git fetch --no-tags --unshallow origin main
               fi
-            done
+              report=$(git log -1 --format=%H HEAD -- docs/management/mission/telemetry.json)
+              candidate=$(python3 -c 'import json,re; b=json.load(open("docs/management/mission/telemetry.json"))["candidate"]["sha"]; assert re.fullmatch(r"[0-9a-f]{40}",b); print(b)')
+              tree=$(python3 -c 'import json,re; b=json.load(open("docs/management/mission/telemetry.json"))["candidate"]["tree"]; assert re.fullmatch(r"[0-9a-f]{40}",b); print(b)')
+              git merge-base --is-ancestor "$candidate" HEAD
+              test "$(git rev-parse "$candidate^{tree}")" = "$tree"
+            else
+              echo "::error::Unknown reporting mode"
+              exit 1
+            fi
             python3 tools/progress/sync_report.py "$report"
             git fetch --no-tags --depth=1 origin ff05f26016d56b379de7cc1f6c048ce4f78a8a9e
             python3 tools/progress/vims.py --archive-ref HEAD --candidate-ref "$candidate"

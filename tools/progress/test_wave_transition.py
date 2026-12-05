@@ -46,6 +46,28 @@ class TransitionTests(unittest.TestCase):
         cfg["candidate_branch"]=A
         with self.assertRaises(ValueError):
             activate_wave(data,cfg,ledger)
+    def test_single_main_programming_closure_transition(self):
+        data,cfg,ledger=fixture()
+        data["owner_view"].update(manager={"status":"DONE"},developers=[{"slot":i,"status":"DONE"} for i in (1,2,3)])
+        data["owner_view"]["telemetry"]["ledger"]["mission_activity"]["final_closure"]["status"]="PROGRAMMING_CLOSED_VERIFICATION_DEFERRED"
+        cfg.update(ref_mode="MAIN_ACTIVE",report_branch="main",candidate_branch="main",programming_baseline=55,authorization="Synthetic owner approval")
+        ledger.update(updated_at=AT,runtime={"as_of":AT})
+        activate_wave(data,cfg,ledger)
+        self.assertEqual(data["owner_view"]["ref_mode"],"MAIN_ACTIVE")
+        self.assertEqual(sum(s["status"]=="AUTO-VERIFIED" for s in data["stages"]),55)
+        self.assertEqual(data["owner_view"]["manager"]["status"],"UNKNOWN")
+
+    def test_single_main_rejects_wrong_baseline_and_legacy_branch(self):
+        data,cfg,ledger=fixture()
+        data["owner_view"].update(manager={"status":"DONE"},developers=[{"slot":i,"status":"DONE"} for i in (1,2,3)])
+        cfg.update(ref_mode="MAIN_ACTIVE",report_branch="main",candidate_branch="main",programming_baseline=54,authorization="Synthetic approval")
+        ledger.update(updated_at=AT,runtime={"as_of":AT})
+        with self.assertRaises(ValueError):
+            activate_wave(data,cfg,ledger)
+        cfg.update(programming_baseline=55,report_branch="reports/vads-wave-02")
+        with self.assertRaises(ValueError):
+            activate_wave(data,cfg,ledger)
+
     def test_archived_navigation_pins_without_changing_evidence(self):
         old="https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/report.md"
         data={"workers":{"w":{"report_urls":{"report":old}}},"stages":[{"assignment_ref":old}],"owner_view":{"telemetry":{"source_ref":old}}}

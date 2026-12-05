@@ -1,6 +1,6 @@
 """Only dashboard data projection; no product imports, builds, or tests."""
 import unittest
-from sync_report import runtime_view, stage_rows, normalize_ledger, scoped_result_evidence
+from sync_report import runtime_view, stage_rows, normalize_ledger, scoped_result_evidence, structured_queue
 from interruptions import summarize_interruptions
 from project_state import validate_registry, apply_registry
 
@@ -18,6 +18,17 @@ def report():
     return "## Current checkpoint — "+AT+"\n\nActual active roster is 3: "+ "; ".join("`"+a+"` "+t for a,t in zip(AGENTS,TASKS))+".\n"
 
 class DashboardProjectionTests(unittest.TestCase):
+    def test_one_structured_checkpoint(self):
+        ledger={"wave_id":"VADS-WAVE-01","stage_ids":IDS,"updated_at":AT,"candidate":{"sha":"a"*40,"tree":"b"*40},
+                "stage_status":[{"stage_id":i,"status":"BLOCKED" if i=="045" else "IMPLEMENTING","updated_at":AT,"detail":"test | note"} for i in IDS]}
+        rows=stage_rows(structured_queue(ledger),ledger["wave_id"],IDS,[],AT)
+        self.assertEqual(set(rows),set(IDS))
+        self.assertEqual(rows["045"]["status"],"BLOCKED")
+        self.assertFalse(any(r["delivered"] for r in rows.values()))
+        ledger["stage_status"][0]["status"]="IMPLEMENTATION_DELIVERED"
+        with self.assertRaises(ValueError):
+            structured_queue(ledger)
+
     def test_coordinator_and_attempt_qualified_roster(self):
         ledger=fixture()
         ledger["runtime"]={"as_of":AT,"manager":{"status":"COORDINATING"},
