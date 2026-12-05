@@ -1167,3 +1167,8 @@ Owner directive acknowledged. Three isolated implementation tracks are active on
 ### Parallel implementation heartbeat — 2026-12-05T20:39:04+02:00
 
 Three active implementation assignments remain isolated. S072 has no architecture blocker and is implementing manual activation/receipt execution over v28 LocalExtensionStore plus transaction-scoped effects. S074 is authoring pure typed copy rules and refresh semantics. S073 outbox remains active. No product checks ran.
+
+
+## S074 pure Core mapping source delivery and review — 2026-12-05T20:42:13+02:00
+
+S074 added a dependency-independent pure Core mapping contract with six authored NOT_RUN cases. It bounds mapping to typed one-to-one scalar copies, distinguishes snapshot and explicit live refresh, rejects unauthorized source projections, cycles and unsupported cardinality. Native fetch/auth/refresh execution and persistence remain pending. Independent review is active; no checks.

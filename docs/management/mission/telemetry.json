@@ -29,7 +29,7 @@
     "tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5"
   },
   "runtime": {
-    "as_of": "2026-12-05T20:39:04+02:00",
+    "as_of": "2026-12-05T20:42:13+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,7 +39,7 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T20:39:04+02:00"
+      "observed_at": "2026-12-05T20:42:13+02:00"
     },
     "developers": [
       {
@@ -78,28 +78,28 @@
       },
       {
         "slot": 3,
-        "id": "/root/s056_preflight",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S074-CORE-MAPPING",
+        "id": "/root/s070_preflight",
+        "status": "REVIEWING",
+        "task_id": "W02-S074-CORE-MAPPING-REVIEW",
         "attempt": 1,
         "stage": "074",
-        "assignment_at": "2026-12-05T20:35:10+02:00",
-        "started_at": "2026-12-05T20:35:10+02:00",
-        "worktree": "/workspace/Ventio-wave02-s074-core-mapping",
-        "branch": "worker/vads-wave-02-s074-core-mapping",
+        "assignment_at": "2026-12-05T20:42:13+02:00",
+        "started_at": "2026-12-05T20:42:13+02:00",
+        "worktree": "/workspace/Ventio-wave02-s074-core-mapping-review",
+        "branch": "DETACHED@6ca40313a5bfe793df758cd13f46ae626fdfe633",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:39:04+02:00"
+        "observed_at": "2026-12-05T20:42:13+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "ثلاثة تنفيذات متوازية: S072 نماذج وتخزين manual execution على SQLite v28؛ S073 outbox؛ S074 عقد copy rules نقي. لا فحوص.",
-    "next_step_ar": "تسليم S074 ثم مراجعته ودمجه مستقلاً؛ متابعة S072/S073 مع إبقاء الحالات NOT_RUN."
+    "current_summary_ar": "S074 عقد Core نقي سُلّم بست هويات NOT_RUN ومراجعته نشطة؛ S072 manual وS073 outbox مستمران بالتوازي.",
+    "next_step_ar": "مراجعة ودمج S074 إن اجتاز؛ مواصلة S072/S073 ثم إسناد S075 عند استقرار واجهات event/mapping."
   },
   "tasks": [
     {
@@ -3420,7 +3420,7 @@
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
       "attempt": 1,
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T18:41:59Z",
       "integration_at": null,
       "current_paths": [],
       "task_id": "W02-S074-CORE-MAPPING",
@@ -3428,15 +3428,40 @@
       "agent_id": "/root/s056_preflight",
       "assignment_at": "2026-12-05T20:35:10+02:00",
       "start_at": "2026-12-05T20:35:10+02:00",
-      "observed_at": "2026-12-05T20:39:04+02:00",
+      "observed_at": "2026-12-05T20:42:13+02:00",
       "worktree": "/workspace/Ventio-wave02-s074-core-mapping",
       "branch": "worker/vads-wave-02-s074-core-mapping",
       "owned_paths": [
         "New S074 pure Core fetch/mapping contract",
         "Core export, focused tests and S074 trace"
       ],
-      "disposition": "S074_PURE_CORE_MAPPING_IMPLEMENTATION_ACTIVE",
-      "latest_status": "Worker confirms roadmap requirements and implements inert v1 one-to-one same-type scalar copy rules. Snapshot refresh on reference selection; live refresh by source change/manual; trusted schema read/write flags, Native reauthorization required. Tests/trace pending, no checks; ETA shortly."
+      "disposition": "S074_PURE_CORE_MAPPING_SOURCE_DELIVERED_REVIEW_PENDING",
+      "latest_status": "Delivered 6ca40313a5bfe793df758cd13f46ae626fdfe633 / tree 4e43ce1bd4fd5c8c5e9829d6bc4a487470ba0542. Pure Core mapping contract/export/test/trace, six NOT_RUN cases. Scalar one-to-one only; many unsupported; snapshot on selection; live needs explicit refresh; Native reauthorization/execution/persistence remain pending. No checks."
+    },
+    {
+      "task_id": "W02-S074-CORE-MAPPING-REVIEW",
+      "attempt": 1,
+      "stage_id": "074",
+      "agent_id": "/root/s070_preflight",
+      "assignment_at": "2026-12-05T20:42:13+02:00",
+      "start_at": "2026-12-05T20:42:13+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T20:42:13+02:00",
+      "candidate_sha": "6ca40313a5bfe793df758cd13f46ae626fdfe633",
+      "candidate_tree": "4e43ce1bd4fd5c8c5e9829d6bc4a487470ba0542",
+      "worktree": "/workspace/Ventio-wave02-s074-core-mapping-review",
+      "branch": "DETACHED@6ca40313a5bfe793df758cd13f46ae626fdfe633",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "Read-only S074 pure Core mapping source/export/test/trace review"
+      ],
+      "disposition": "S074_CORE_MAPPING_REVIEW_ACTIVE",
+      "latest_status": "Review bounded typed contract, source/target/cardinality/access validation, refresh modes, no Native claims, identities and scope. Candidate remains 1cb. No checks.",
+      "current_paths": []
     }
   ],
   "stage_times": {
@@ -3635,14 +3660,14 @@
     }
   ],
   "coverage": {
-    "task_ledger": "123 unique task IDs / 126 attempts; three active isolated implementation workers (S072 Native manual, S073 outbox, S074 Core mapping); no product verification under D-W02-003.",
-    "task_count_known": 123,
-    "task_attempts_known": 126,
+    "task_ledger": "124 unique task IDs / 127 attempts; three active isolated workers (S072 manual, S073 outbox, S074 review); no product verification under D-W02-003.",
+    "task_count_known": 124,
+    "task_attempts_known": 127,
     "task_total": null,
-    "source_inventory": "partial canonical inventory of 191 authored/materially updated cases; complete=false",
-    "known_executable_cases": 191,
+    "source_inventory": "partial canonical inventory of 197 authored/materially updated cases; complete=false",
+    "known_executable_cases": 197,
     "source_inventory_total": null,
-    "test_source_inventory": "partial canonical inventory of 191 authored/materially updated identities; complete=false"
+    "test_source_inventory": "partial canonical inventory of 197 authored/materially updated identities; complete=false"
   },
   "test_source_inventory": {
     "cases": [
@@ -5746,9 +5771,75 @@
         "source_ref": "https://github.com/abedkilany/Ventio/blob/072b146d2c33ab2f56c76d503cc5b9d4e2ef5604/packages/ventio_core/test/stage072_condition_action_graph_evaluator_test.dart",
         "case_id": "S072-EVAL05",
         "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart::selected reference resolves the declared source and typed scalar copy round-trips",
+        "stage_id": "074",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "test_name": "selected reference resolves the declared source and typed scalar copy round-trips",
+        "source_sha": "6ca40313a5bfe793df758cd13f46ae626fdfe633",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/6ca40313a5bfe793df758cd13f46ae626fdfe633/packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "case_id": "S074-CORE01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart::missing source or target and mismatched reference target are rejected",
+        "stage_id": "074",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "test_name": "missing source or target and mismatched reference target are rejected",
+        "source_sha": "6ca40313a5bfe793df758cd13f46ae626fdfe633",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/6ca40313a5bfe793df758cd13f46ae626fdfe633/packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "case_id": "S074-CORE02",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart::changed-source policies distinguish immutable snapshots from explicitly refreshed live copies",
+        "stage_id": "074",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "test_name": "changed-source policies distinguish immutable snapshots from explicitly refreshed live copies",
+        "source_sha": "6ca40313a5bfe793df758cd13f46ae626fdfe633",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/6ca40313a5bfe793df758cd13f46ae626fdfe633/packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "case_id": "S074-CORE03",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart::null-capable scalar fields share an explicit type while incompatible types and cardinality fail closed",
+        "stage_id": "074",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "test_name": "null-capable scalar fields share an explicit type while incompatible types and cardinality fail closed",
+        "source_sha": "6ca40313a5bfe793df758cd13f46ae626fdfe633",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/6ca40313a5bfe793df758cd13f46ae626fdfe633/packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "case_id": "S074-CORE04",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart::protected source fields protected targets and unauthorized source projections cannot be copied",
+        "stage_id": "074",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "test_name": "protected source fields protected targets and unauthorized source projections cannot be copied",
+        "source_sha": "6ca40313a5bfe793df758cd13f46ae626fdfe633",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/6ca40313a5bfe793df758cd13f46ae626fdfe633/packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "case_id": "S074-CORE05",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart::dependency cycles and unknown or duplicate mapping fields are rejected",
+        "stage_id": "074",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "test_name": "dependency cycles and unknown or duplicate mapping fields are rejected",
+        "source_sha": "6ca40313a5bfe793df758cd13f46ae626fdfe633",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/6ca40313a5bfe793df758cd13f46ae626fdfe633/packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "case_id": "S074-CORE06",
+        "new_or_materially_updated": true
       }
     ],
-    "known_subtotal": 191,
+    "known_subtotal": 197,
     "complete": false,
     "total": null,
     "scope": "S056/S057/S060/S063/S064/S065/S066/S068/S069/S070 only; partial inventory pending remaining S057-S075 source checkpoints"
@@ -6870,7 +6961,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "THREE_PARALLEL_IMPLEMENTATION_TRACKS_S072_S073_S074",
+    "disposition": "S072_S073_IMPLEMENTING_S074_REVIEW_ACTIVE",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -6982,11 +7073,12 @@
       "W02-S072-IDEMPOTENCY-LABEL-FIX/1",
       "W02-S072-NATIVE-MANUAL-EXECUTION/1",
       "W02-S073-NATIVE-OUTBOX-FOUNDATION/1",
-      "W02-S074-CORE-MAPPING/1"
+      "W02-S074-CORE-MAPPING/1",
+      "W02-S074-CORE-MAPPING-REVIEW/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests/analyzers/builds/CI/retries. All product identities remain NOT_RUN. One prohibited governance whitespace check (`git diff --check`) was disclosed in S072 documentation review; exit 0, no file change, exact invocation time unknown, nearest observation 20:09:04+02. No further checks are running.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T20:39:04+02:00"
+    "updated_at": "2026-12-05T20:42:13+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -7889,7 +7981,7 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-05T20:39:04+02:00",
-        "latest_progress": "S072 typed activation/run/report, additive SQLite v28 table, service/manual runner and transaction effects in progress; no checks; ETA 25–35m."
+        "latest_progress": "S072 manual activation/run/receipt and atomic effects in progress; ETA 25–35m, no checks."
       },
       {
         "slot": 2,
@@ -7907,32 +7999,32 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-05T20:39:04+02:00",
-        "latest_progress": "S073 outbox source task active; awaiting worker heartbeat; no checks."
+        "latest_progress": "S073 standalone afterCommit outbox repository using transaction boundary; source tests/trace in progress; no checks."
       },
       {
         "slot": 3,
-        "id": "/root/s056_preflight",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S074-CORE-MAPPING",
+        "id": "/root/s070_preflight",
+        "status": "REVIEWING",
+        "task_id": "W02-S074-CORE-MAPPING-REVIEW",
         "attempt": 1,
         "stage": "074",
-        "assignment_at": "2026-12-05T20:35:10+02:00",
-        "started_at": "2026-12-05T20:35:10+02:00",
-        "worktree": "/workspace/Ventio-wave02-s074-core-mapping",
-        "branch": "worker/vads-wave-02-s074-core-mapping",
+        "assignment_at": "2026-12-05T20:42:13+02:00",
+        "started_at": "2026-12-05T20:42:13+02:00",
+        "worktree": "/workspace/Ventio-wave02-s074-core-mapping-review",
+        "branch": "DETACHED@6ca40313a5bfe793df758cd13f46ae626fdfe633",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:39:04+02:00",
-        "latest_progress": "S074 pure Core v1 one-to-one same-type copy rules; snapshot/live refresh semantics; source/tests/trace pending, no checks."
+        "observed_at": "2026-12-05T20:42:13+02:00",
+        "latest_progress": "Reviewing S074 pure Core contract 6ca40313; six NOT_RUN identities; no checks."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "ثلاثة تنفيذات متوازية: S072 نماذج وتخزين manual execution على SQLite v28؛ S073 outbox؛ S074 عقد copy rules نقي. لا فحوص.",
+    "current_summary_ar": "S074 عقد Core نقي سُلّم بست هويات NOT_RUN ومراجعته نشطة؛ S072 manual وS073 outbox مستمران بالتوازي.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -9332,14 +9424,30 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 3,
+        "id": "/root/s070_preflight",
+        "status": "REVIEWING",
+        "task_id": "W02-S074-CORE-MAPPING-REVIEW",
+        "attempt": 1,
+        "stage": "074",
+        "assignment_at": "2026-12-05T20:42:13+02:00",
+        "started_at": "2026-12-05T20:42:13+02:00",
+        "worktree": "/workspace/Ventio-wave02-s074-core-mapping-review",
+        "branch": "DETACHED@6ca40313a5bfe793df758cd13f46ae626fdfe633",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "تسليم S074 ثم مراجعته ودمجه مستقلاً؛ متابعة S072/S073 مع إبقاء الحالات NOT_RUN."
+    "next_step_ar": "مراجعة ودمج S074 إن اجتاز؛ مواصلة S072/S073 ثم إسناد S075 عند استقرار واجهات event/mapping."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T20:39:04+02:00",
+    "checkpoint_at": "2026-12-05T20:42:13+02:00",
     "same_wave": true,
     "candidate_sha": "1cb8f1610a59489f98a8f71e1831bde33d78a2f8",
     "candidate_tree": "7fb5bc548027f0a0369fe710543de9f3ecdb126d",
