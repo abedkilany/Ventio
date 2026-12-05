@@ -335,7 +335,7 @@ void main() {
               .where((event) => event.targetId == record.recordId)
               .map((event) => event.action)
               .first,
-          'record.lifecycle.transition',
+          'record.update',
         );
         final history = await LocalRecordRevisionHistoryService(
           fixture.store,
@@ -344,7 +344,11 @@ void main() {
           docTypeName: 'Task',
           recordId: record.recordId,
         );
-        expect(history.first.reason, 'record.lifecycle.transition');
+        expect(history.first.reason, 'record.update');
+        expect(history.first.changes, hasLength(1));
+        expect(history.first.changes.single.fieldPath, 'documentState');
+        expect(history.first.changes.single.beforeValue, 'draft');
+        expect(history.first.changes.single.afterValue, 'submitted');
 
         await expectLater(
           fixture.store.transitionDocument(
@@ -938,7 +942,7 @@ void main() {
           recordId: 'asset-locked',
         );
         expect(history.map((entry) => entry.reason), [
-          'record.lifecycle.transition',
+          'record.update',
           'record.create',
         ]);
         final events = await LocalAuditTrailService(
@@ -952,7 +956,7 @@ void main() {
           events
               .where((event) => event.targetId == 'asset-locked')
               .map((event) => event.action),
-          ['record.lifecycle.transition', 'record.create'],
+          ['record.update', 'record.create'],
         );
       } finally {
         await _closeFixture(fixture);

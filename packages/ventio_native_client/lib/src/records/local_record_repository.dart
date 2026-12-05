@@ -2320,7 +2320,7 @@ class LocalRecordRepository
         }
         await auditEvents?.appendSuccess(
           transaction,
-          action: 'record.lifecycle.transition',
+          action: 'record.update',
           targetKind: 'record',
           targetId: recordId,
           correlationId: correlationId,
@@ -2330,7 +2330,7 @@ class LocalRecordRepository
           moduleId: moduleId,
           docTypeName: docTypeName,
           recordId: recordId,
-          reason: 'record.lifecycle.transition',
+          reason: 'record.update',
           previousRevision: current.revision,
           currentRevision: nextRevision,
           beforeValues: current.values,

@@ -539,6 +539,30 @@ void main() {
         recordId: 'asset-draft',
       );
       expect(draftHistory.map((item) => item.reason), ['record.create']);
+      final lockedHistory = await LocalRecordRevisionHistoryService(
+        fixture.store,
+      ).readHistory(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        recordId: 'asset-locked',
+      );
+      expect(lockedHistory.map((item) => item.reason), [
+        'record.update',
+        'record.create',
+      ]);
+      expect(lockedHistory.first.changes, hasLength(1));
+      expect(lockedHistory.first.changes.single.fieldPath, 'documentState');
+      expect(lockedHistory.first.changes.single.beforeValue, 'draft');
+      expect(lockedHistory.first.changes.single.afterValue, 'submitted');
+      final lockedAudit = await LocalAuditTrailService(
+        fixture.store,
+      ).readRecent(limit: 100);
+      expect(
+        lockedAudit
+            .where((event) => event.targetId == 'asset-locked')
+            .map((event) => event.action),
+        ['record.update', 'record.create'],
+      );
     } finally {
       await _closeFixture(fixture);
     }
