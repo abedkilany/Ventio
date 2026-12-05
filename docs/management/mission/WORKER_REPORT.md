@@ -764,3 +764,9 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 
 - Independent review identified that deferred records use non-allowlisted `business_rule.apply` and `business_rule` values. The existing denial repository requires `authorization.denied` plus a frozen target kind; it rejects the event, and the best-effort helper swallows the rejection. S071 does not currently persist these transaction-time denials as claimed.
 - Focused source correction is required before candidate integration. Existing case source needs explicit coverage aligned with the allowed vocabulary. No checks/tests ran.
+
+
+## Independent S071 review: retry, alias and no-op findings — 2026-12-05T18:19:38+02:00
+
+- Review confirmed three further gaps in the initial adapter source: transaction callback retries can reuse a shared result list; same-record duplicate aliases lack a matching authored case; `changedRecords` may overcount semantic no-op updates. Together with the audit allowlist mismatch, these require a focused correction before integration.
+- The current source-only correction assignment covers all four findings. No tests/checks ran; all existing and new source cases stay NOT_RUN. Effective model identities remain UNVERIFIED.

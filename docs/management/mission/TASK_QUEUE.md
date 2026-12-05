@@ -367,3 +367,9 @@ Six programming deliveries remain recognized: S056, S060, S064 and S068 recogniz
 
 - Independent reviewer found deferred denial records are constructed with `action='business_rule.apply'` and, for global permission failures, `targetKind='business_rule'`. The existing audit repository accepts denials only as `authorization.denied`, with target kinds `record`, `user`, `role`, `role_assignment`, `permission`, `package`, or `workspace`. `recordDenied` rejects the proposed values; `_persistDeferredAuditDenials` swallows that rejection. Thus the trace's transaction-time denial-audit claim is not met.
 - S071 remains excluded from candidate integration pending a focused correction using the frozen audit vocabulary and a matching authored source case/trace. No tests/checks ran. S072 authoring remains independent.
+
+## Independent S071 review findings and expanded correction — 2026-12-05T18:19:38+02:00
+
+- Reviewer `/root/s070_preflight` completed at 18:17:46+02. Besides the out-of-scope helper (fixed by `a9107e1`), review found: deferred denial fields violate the audit repository's frozen allowlist; `completed` is shared outside the retrying transaction callback and may duplicate counts if the transaction callback retries; duplicate physical aliases within one invocation are rejected but not covered by the authored case; and `changedRecords` counts nonempty patches even if `updateRecord` returns an unchanged revision.
+- W02-S071-NATIVE-AUDIT-FIX/1 is assigned to `/root/s064_calendar` to correct all four areas, including a source case for persisted allowed denial events and a semantic no-op result case. Worker acknowledged the expanded scope; fresh worktree/start confirmation is pending. No product checks ran.
+- S071 remains blocked from candidate integration. S072 authoring continues separately; S075 remains held on prerequisites.
