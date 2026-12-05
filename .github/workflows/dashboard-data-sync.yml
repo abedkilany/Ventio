@@ -8,6 +8,8 @@ on:
       - 'docs/management/mission/WORKER_REPORT.md'
       - '.github/workflows/dashboard-data-sync.yml'
       - 'tools/progress/sync_report.py'
+      - 'tools/progress/active-wave.json'
+      - 'tools/progress/test_wave_transition.py'
       - 'tools/progress/interruptions.py'
       - 'tools/progress/test_sync_report.py'
       - 'tools/progress/build_dashboard.py'
@@ -48,10 +50,13 @@ jobs:
           git config user.name "Ventio Dashboard Sync"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2 3 4 5; do
-            git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main +refs/heads/reports/vads-wave-01:refs/remotes/origin/reports/vads-wave-01 +refs/heads/reports/vito-timing-history:refs/remotes/origin/reports/vito-timing-history
+            git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main +refs/heads/reports/vito-timing-history:refs/remotes/origin/reports/vito-timing-history
             git reset --hard origin/main
-            report=$(git rev-parse origin/reports/vads-wave-01)
+            report_branch=$(python3 -c 'import json,re; b=json.load(open("tools/progress/active-wave.json"))["report_branch"]; assert re.fullmatch(r"reports/vads-wave-[0-9]{2}",b); print(b)')
+            git fetch --no-tags --depth=1 origin "+refs/heads/$report_branch:refs/remotes/origin/$report_branch"
+            report=$(git rev-parse "refs/remotes/origin/$report_branch")
             python3 tools/progress/test_sync_report.py
+            python3 tools/progress/test_wave_transition.py
             python3 tools/progress/sync_report.py "$report"
             git fetch --no-tags --depth=1 origin ff05f26016d56b379de7cc1f6c048ce4f78a8a9e
             python3 tools/progress/test_vims.py

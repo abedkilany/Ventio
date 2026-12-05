@@ -19,7 +19,7 @@ URL = "https://github.com/abedkilany/Ventio/blob/"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 CENTRAL = {"AUTO-VERIFIED", "HUMAN-ACCEPTED"}
 TEAM = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN", "HOLD", "PAUSED"}
-PROJECTION_VERSION = 6
+PROJECTION_VERSION = 7
 
 
 def require(condition, message):
@@ -171,7 +171,7 @@ def runtime_view(ledger, wave_ids, markdown, previous, warnings):
         for line in section.splitlines():
             if not re.search(r"\b(?:actual active roster|actual active count|actual active developers|actual developer count|actual active concurrency|active roster|active count|active assignments|three active independent|three active assignments)\b", line, re.I):
                 continue
-            pairs = re.findall(r"`(/[^\s`]+)`\s*(?:\(|:)?\s*`?(W01-S\d{3}-[A-Z0-9-]+)", line)
+            pairs = re.findall(r"`(/[^\s`]+)`\s*(?:\(|:)?\s*`?(W\d{2}-S\d{3}-[A-Z0-9-]+)", line)
             if not pairs:
                 continue
             observations = pairs
@@ -380,7 +380,13 @@ def project(data, ledger, queue, report, markdown):
         metrics[k] = None
     data.update(updated_at=at, active_stage=active, active_task=owner["current_summary_ar"],
                 next_action=owner["next_step_ar"])
-    w = data.get("workers",{}).get("wave01_coordinator",{})
+    key = "wave"+wave.rsplit("-",1)[-1]+"_coordinator" if re.fullmatch(r"VADS-WAVE-\d{2}",wave) else "wave01_coordinator"
+    w = data.setdefault("workers",{}).setdefault(key,{})
+    w.update(name="VADS 2.0 — Cloud Coordinator · "+wave,
+             mission_id=wave,report_branch=owner.get("report_branch","reports/vads-wave-01"),
+             branch=owner.get("candidate_branch","worker/vads-wave-01"),
+             status_label={"ACTIVE":"نشط حسب آخر تقرير","UNKNOWN":"غير مؤكد","DONE":"أنهى المهمة"}.get(team["manager"]["status"],team["manager"]["status"]),
+             status_tone="good" if team["manager"]["status"]=="DONE" else "info")
     w.update(stage=active,status=team["manager"]["status"],current_task=owner["current_summary_ar"],
              commit=candidate["sha"],last_activity=at,report_commit=report,report_observed_at=at,
              report_worker_updated_at=at,report_status=owner["current_summary_ar"],
@@ -392,8 +398,47 @@ def project(data, ledger, queue, report, markdown):
     data["parallel_metrics"]["completed_local_stages"] = sum(s["scope"]=="Local" and s["status"] in CENTRAL for s in data["stages"])
     data["dashboard_sync"] = {"version":PROJECTION_VERSION,"source_report":report,"source_at":at,
                                "telemetry_at":ledger_at,"worker_report_at":report_at,
-                               "warnings":warnings,"mode":"automatic","historical_advanced_fields":True}
+                               "warnings":warnings,"mode":"automatic","historical_advanced_fields":True,
+                               "source_branch":owner.get("report_branch","reports/vads-wave-01")}
     validate(data)
+    return data
+
+
+def activate_wave(data, config, ledger):
+    """Explicit owner-authorized boundary; never infer launch from a worker report."""
+    wave, ids = config["wave_id"], config["stage_ids"]
+    require(config["schema"] == 1 and re.fullmatch(r"VADS-WAVE-\d{2}", wave), "Invalid active wave configuration")
+    require(config["report_branch"] == "reports/vads-wave-"+wave[-2:] and
+            config["candidate_branch"] == "worker/vads-wave-"+wave[-2:], "Wrong configured branch")
+    require(ledger["wave_id"] == wave and ledger.get("stage_ids", ids) == ids, "Wrong report wave or stage IDs")
+    require(ledger.get("mission_activity",{}).get("base_sha") == config["base_sha"] and
+            ledger.get("mission_activity",{}).get("base_tree") == config["base_tree"], "Wrong mission baseline")
+    owner = data["owner_view"]
+    if owner["wave_id"] == wave:
+        require(owner["stage_ids"] == ids, "Existing wave scope differs")
+        owner.update(report_branch=config["report_branch"],candidate_branch=config["candidate_branch"])
+        return data
+    require(owner["wave_id"] == config["previous_wave_id"], "Refusing unapproved wave transition")
+    closure = owner.get("telemetry",{}).get("ledger",{}).get("mission_activity",{}).get("final_closure",{})
+    require(closure.get("status") == "CENTRAL_ACCEPTANCE_AUTHORIZED" and
+            set(closure.get("stage_ids",[])) == set(owner["stage_ids"]), "Prior wave not centrally closed")
+    require(owner.get("interruptions",{}).get("open_count")==0, "Prior wave has unresolved incidents")
+    require(stamp(config["authorized_at"]) >= stamp(owner["as_of"]), "Stale launch authorization")
+    local = {s["id"]:s for s in data["stages"] if s["scope"]=="Local"}
+    require(sum(s["status"] in CENTRAL for s in local.values()) == config["accepted_baseline"], "Changed acceptance baseline")
+    require(len(ids)==20 and len(set(ids))==20 and all(i in local and local[i]["status"]=="NOT-STARTED" for i in ids), "Invalid new stage scope")
+    require(set(config["stage_labels"])==set(ids), "Missing stage labels")
+    data["owner_view"] = dict(version=1,wave_id=wave,stage_ids=ids,stage_labels=config["stage_labels"],
+        as_of=config["authorized_at"],report_commit=config["initial_report"],report_branch=config["report_branch"],
+        candidate_branch=config["candidate_branch"],goal_ar=owner.get("goal_ar",""),current_stage=ids[0],
+        current_summary_ar="موجة جديدة مصرح بها؛ بانتظار تقرير التشغيل الأول.",
+        next_step_ar="المدير يؤكد البيئة والتكليفات الفعلية.",
+        manager={"status":"UNKNOWN","task_ar":"لم يصل تقرير تشغيل المدير"},
+        developers=[dict(slot=i,id=None,status="UNKNOWN",stage=None,started_at=None,task_ar="لم يثبت التشغيل بعد") for i in (1,2,3)],
+        owner_attention={"status":"NONE","message_ar":"الإطلاق مصرح به؛ لا قرار مطلوب مسجل."},
+        metrics={"scope":wave},stage_times={},task_history=[],runtime_current=False)
+    # Old worker, stage acceptance, immutable reports and VIMS wave snapshots remain historical.
+    data["active_stage"] = ids[0]
     return data
 
 
@@ -401,12 +446,15 @@ def main():
     report = sys.argv[1]
     require(SHA.fullmatch(report), "Invalid report ref")
     data = json.loads(DATA.read_text(encoding="utf-8"))
+    config = json.loads((ROOT/"tools/progress/active-wave.json").read_text(encoding="utf-8"))
     if (data.get("dashboard_sync", {}).get("source_report") == report
-            and data.get("dashboard_sync", {}).get("version") == PROJECTION_VERSION):
+            and data.get("dashboard_sync", {}).get("version") == PROJECTION_VERSION
+            and data["owner_view"]["wave_id"] == config["wave_id"]):
         print("Already projected")
         return
     telemetry_text = read_report(report, "telemetry.json")
     ledger = json.loads(telemetry_text)
+    activate_wave(data,config,ledger)
     queue = read_report(report, "TASK_QUEUE.md")
     markdown = read_report(report, "WORKER_REPORT.md")
     result = project(data, ledger, queue, report, markdown)

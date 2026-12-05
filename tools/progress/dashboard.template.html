@@ -102,6 +102,7 @@ function chooseDecision(prior,observed){
  if(prior?.status==='REQUIRED'&&(observed.status==='UNKNOWN'||(observed.status==='NONE'&&Date.parse(observed.at)<=Date.parse(prior.at))))return prior;
  return observed;
 }
+function reportBranch(v){const b=v?.report_branch;return typeof b==='string'&&/^reports\/vads-wave-\d{2}$/.test(b)&&b.endsWith(v.wave_id.slice(-2))?b:'reports/vads-wave-'+(/VADS-WAVE-\d{2}/.test(v?.wave_id||'')?v.wave_id.slice(-2):'01');}
 function renderDecision(v,fresh){
  const ledger=v.telemetry?.ledger;
  let snapshot=readDecision(ledger?.runtime,ledger?.updated_at);
@@ -118,7 +119,7 @@ function renderDecision(v,fresh){
  const wait=required&&d.started?'مدة الانتظار حتى الرصد: '+ownerDurationText(Date.parse(d.at)-Date.parse(d.started)):'';
  const metadata=[d?.stage?'S'+d.stage:'',d?'رُصد: '+ownerTime(d.at):'',wait,!current?'الحالة غير مؤكدة الآن':'من تقرير المدير'].filter(Boolean);
  const panel=$('owner-attention');panel.className='owner-attention '+(required?'required':clear?'clear':'uncertain');
- const html=`<div class="owner-decision-icon" aria-hidden="true">${required?'!':clear?'✓':'?'}</div><div class="owner-decision-content"><b>${esc(heading)}</b><p>${esc(info)}</p>${required&&d.request?'<p><strong>المطلوب: </strong>'+esc(d.request)+'</p>':''}<div class="owner-decision-meta">${metadata.map(x=>'<span>'+esc(x)+'</span>').join('')}<a href="https://github.com/abedkilany/Ventio/blob/reports/vads-wave-01/docs/management/mission/WORKER_REPORT.md" target="_blank" rel="noopener noreferrer">تقرير المدير</a></div></div>`;
+ const html=`<div class="owner-decision-icon" aria-hidden="true">${required?'!':clear?'✓':'?'}</div><div class="owner-decision-content"><b>${esc(heading)}</b><p>${esc(info)}</p>${required&&d.request?'<p><strong>المطلوب: </strong>'+esc(d.request)+'</p>':''}<div class="owner-decision-meta">${metadata.map(x=>'<span>'+esc(x)+'</span>').join('')}<a href="${esc('https://github.com/abedkilany/Ventio/blob/'+reportBranch(v)+'/docs/management/mission/WORKER_REPORT.md')}" target="_blank" rel="noopener noreferrer">تقرير المدير</a></div></div>`;
  if(panel.dataset.rendered!==html){panel.innerHTML=html;panel.dataset.rendered=html;}
  return {required,clear,current,manager:d?.manager||'UNKNOWN'};
 }
@@ -308,9 +309,10 @@ function normalizeSnapshot(snapshot){
   projected.next_action=o.next_step_ar||projected.next_action;
  }
  // Replace stale current coordinator summary, retain historical evidence separately.
- const historical=projected.workers?.wave01_coordinator;
+ const workerKey='wave'+o.wave_id.slice(-2)+'_coordinator';
+ const historical=projected.workers?.[workerKey];
  if(historical){
-  projected.workers={...projected.workers,wave01_coordinator:{...historical,stage:o.current_stage,status:o.manager.status==='ACTIVE'?'RUNNING':o.manager.status,status_label:o.manager.status==='ACTIVE'?'نشط حسب آخر تقرير':(ownerState[o.manager.status]||'غير مؤكد'),current_task:o.manager.task_ar,commit:o.telemetry?.ledger?.candidate?.sha||null,last_activity:o.as_of,report_commit:o.report_commit,report_observed_at:o.as_of,report_worker_updated_at:o.as_of,report_status:o.current_summary_ar,report_open_issues:'راجع التقرير الحالي',report_resolved_issues:'راجع التقرير الحالي',directive_id:null,directive_ack:'غير مستخرج من اللقطة'}};
+  projected.workers={...projected.workers,[workerKey]:{...historical,stage:o.current_stage,status:o.manager.status==='ACTIVE'?'RUNNING':o.manager.status,status_label:o.manager.status==='ACTIVE'?'نشط حسب آخر تقرير':(ownerState[o.manager.status]||'غير مؤكد'),current_task:o.manager.task_ar,commit:o.telemetry?.ledger?.candidate?.sha||null,last_activity:o.as_of,report_commit:o.report_commit,report_observed_at:o.as_of,report_worker_updated_at:o.as_of,report_status:o.current_summary_ar,report_open_issues:'راجع التقرير الحالي',report_resolved_issues:'راجع التقرير الحالي',directive_id:null,directive_ack:'غير مستخرج من اللقطة'}};
  }
  return projected;
 }
@@ -333,12 +335,13 @@ async function refreshLive(){
  try{
   const url=new URL('https://raw.githubusercontent.com/abedkilany/Ventio/main/tools/progress/progress-data.json');
   url.searchParams.set('_',String(Date.now()));
-  const source=new URL('https://raw.githubusercontent.com/abedkilany/Ventio/reports/vads-wave-01/docs/management/mission/telemetry.json');
-  source.searchParams.set('_',String(Date.now()));
   const opts={cache:'no-store',credentials:'omit',signal:controller.signal};
   const response=await fetch(url,opts);
   if(!response.ok)throw Error('HTTP '+response.status);
   const next=normalizeSnapshot(await response.json());
+  const source=new URL('https://raw.githubusercontent.com/abedkilany/Ventio/'+reportBranch(next.owner_view)+'/docs/management/mission/telemetry.json');
+  source.searchParams.set('_',String(Date.now()));
+  if(next.owner_view.wave_id!==data.owner_view.wave_id)lastDecisionObservation=null;
   syncState='unchecked'; sourceAt=null;directAttention=null;
   // Publish/render independently from the optional verification of all three raw source files.
   const files=['telemetry.json','TASK_QUEUE.md','WORKER_REPORT.md'];
