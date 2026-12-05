@@ -883,3 +883,11 @@ The freed slot is assigned to W02-S073-NATIVE-LEASE-TERMINAL-API/1 (`/root/s056_
 ## S073 mutation hook integration heartbeat — 2026-12-05T21:18:27+02:00
 
 Outbox composition source now registers the table additively and wires create/update/transition plus the actual delete repository hooks in the mutation transaction. Hooks use authenticated actor, metadata-only target, stable mutation correlation ID, and S063's exact-scope trigger-ID lookup. The worker is reviewing composition/retry behavior and writing integration cases. S063 is implementing that exact-scope lookup/resolver API. S056 has a fresh terminal-API worktree based on 92fde42. No checks ran.
+
+## S073 lease-terminal API integrated; S072 coverage lane assigned — 2026-12-05T21:22:16+02:00
+
+S073 terminal API commit `3a6772e2814fa60a29236af560e0e86bf0ed2e72` / tree `e85ddc2a664768ef0bcbef5a2dc093115c62c148` is integrated at candidate `faced4db91de5fb89f1f1896ad037255cf9d638b`. It centralizes the exact-token, exact-attempt, unexpired-lease, bounded-code DEAD transition; S073-NATIVE15–17 are inventoried NOT_RUN.
+
+S063 delivered the binding resolver and unique-ID correction commits `6ff36f8` and `5873631`; resolver cases are renumbered S073-NATIVE18–23. They are not yet on the candidate; S064 is instructed to cherry-pick both into its composition branch. The resolver requires trusted S072 activation to maintain registry freshness; this remains an explicit composition dependency.
+
+Slot 3 (`/root/s056_preflight`) is assigned W02-S072-NATIVE-SECURITY-COVERAGE/1: add source-only cases for cross-user receipt isolation, create/update replay, role-denial audit and malformed/revoked package/schema in distinct test paths, identities S072-NATIVE-EXEC07+. No tests/checks are run. S064 outbox composition and S056 test source are the active implementation paths; the resolver source is delivered and awaiting integration.

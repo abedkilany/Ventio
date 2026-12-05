@@ -1250,3 +1250,7 @@ Candidate 92fde42 includes the event actor reauthorization adapter and four inve
 ### S073 hook composition progress — 2026-12-05T21:18:27+02:00
 
 Additive outbox table registration and success-path hooks for create/update/transition/delete are in source. Events are transaction-scoped and metadata-only with trusted actor/scope. Exact-scope active trigger lookup is being implemented in parallel; outbox terminal lease API task has started on a fresh path. No tests/checks executed.
+
+## S073 lease-safe terminal integration; S072 security coverage task — 2026-12-05T21:22:16+02:00
+
+Candidate faced4d adds the repository-owned lease-safe DEAD transition and three NOT_RUN identities. Resolver source is delivered with IDs corrected to S073-NATIVE18–23 and awaits integration into S064's hook branch. S056 is now authoring additional S072 source tests for the remaining replay/authorization seams; no checks run.
