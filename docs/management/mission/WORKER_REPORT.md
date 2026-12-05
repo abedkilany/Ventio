@@ -1202,3 +1202,7 @@ The completed S075 worker has begun S073 Native dispatcher/recovery implementati
 ### S073 dispatcher worktree established — 2026-12-05T20:57:32+02:00
 
 Slot 3 is active on a fresh clean branch/worktree at candidate b0705f8: `/workspace/Ventio-wave02-s073-native-dispatch` / `worker/vads-wave-02-s073-native-dispatch`. Implementation proceeds through new paths with explicit invocation and reauthorization. No checks or tests have run.
+
+## S072/S074 Native implementation heartbeat — 2026-12-05T21:00:25+02:00
+
+S072 reports three authored NOT_RUN Native cases with transaction, receipt, authorization and rollback assertions; trace/source review remains. S074 reports an isolated new executor plus five NOT_RUN identities, with security/atomicity/refresh cases; ETA to source/trace commit is about eight minutes. S073 dispatcher/recovery has a confirmed fresh worktree and is beginning its first implementation heartbeat. All automatic verification remains prohibited and unrun.

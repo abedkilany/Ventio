@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T20:57:32+02:00",
+  "updated_at": "2026-12-05T20:58:51+02:00",
   "candidate": {
     "sha": "b0705f8deaea10241a1030685d981e6caec64614",
     "tree": "f19be29046f1c3cbd0e8fa467f9a807cac1c9516"
   },
   "runtime": {
-    "as_of": "2026-12-05T20:57:32+02:00",
+    "as_of": "2026-12-05T20:58:51+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -3374,7 +3374,7 @@
       "agent_id": "/root/s064_calendar",
       "assignment_at": "2026-12-05T20:35:10+02:00",
       "start_at": "2026-12-05T20:35:10+02:00",
-      "observed_at": "2026-12-05T20:54:02+02:00",
+      "observed_at": "2026-12-05T20:58:51+02:00",
       "worktree": "/workspace/Ventio-wave02-s072-native-manual",
       "branch": "worker/vads-wave-02-s072-native-manual",
       "owned_paths": [
@@ -3383,7 +3383,7 @@
         "S072 Native source tests and trace"
       ],
       "disposition": "S072_MANUAL_NATIVE_EXECUTION_ACTIVE",
-      "latest_status": "Manual activation and transaction-backed record execution/receipts implemented in source; same-transaction graph/schema/package revalidation, replay conflict handling, ordered message response keys and deferred denial audit collection. Authorization/replay edges, NOT_RUN tests and trace in progress; no checks."
+      "latest_status": "Native execution source and test file are in progress. Implements stored installed snapshot/fingerprint revalidation, session/permission/field checks, revision-bound ordered create/update, invocation-message ordinals, post-commit receipt/replay/hash conflict, and deferred denial audit. Authored S072-NATIVE-EXEC01..03; NOT_RUN. Trace/review of source pending."
     },
     {
       "candidate_sha": "1cb8f1610a59489f98a8f71e1831bde33d78a2f8",
@@ -3499,7 +3499,7 @@
       "start_at": "2026-12-05T20:49:48+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T20:54:02+02:00",
+      "observed_at": "2026-12-05T20:58:51+02:00",
       "candidate_sha": "b0705f8deaea10241a1030685d981e6caec64614",
       "candidate_tree": "f19be29046f1c3cbd0e8fa467f9a807cac1c9516",
       "worktree": "/workspace/Ventio-wave02-s074-native-executor",
@@ -3514,7 +3514,7 @@
         "S074 acceptance trace only"
       ],
       "disposition": "S074_NATIVE_MAPPING_EXECUTOR_ACTIVE",
-      "latest_status": "Implement new Native executor via transaction-bound port without shared store/service/repository edits: authorized reference/source projections, atomic reference+copies with expected revisions, current read/write checks, snapshot/live refresh semantics. Tests authored NOT_RUN; no checks.",
+      "latest_status": "New isolated transaction-port executor and focused Native source tests are in progress; five identities S074-NATIVE01..05 cover atomic reference/copy, inaccessible/stale projections, permission rechecks, snapshot/live refresh, null propagation and alias mismatch. All NOT_RUN; source/trace review then commit. No shared paths or checks.",
       "current_paths": []
     },
     {
@@ -8227,8 +8227,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:54:02+02:00",
-        "latest_progress": "Manual activation and transaction-backed record execution/receipts implemented in source; closing auth/replay edge cases and NOT_RUN tests/trace."
+        "observed_at": "2026-12-05T20:58:51+02:00",
+        "latest_progress": "Transaction-backed activation/manual executor and test source in progress; three authored NOT_RUN cases; trace/source review remains."
       },
       {
         "slot": 2,
@@ -8245,8 +8245,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:54:02+02:00",
-        "latest_progress": "Implement transaction-bound Native mapping executor in new paths; enforce fresh read/write authorization, atomic reference/copies and expected revisions; tests NOT_RUN."
+        "observed_at": "2026-12-05T20:58:51+02:00",
+        "latest_progress": "New isolated executor and five NOT_RUN Native identities in place; closing source/trace review before commit, ETA ~8 minutes."
       },
       {
         "slot": 3,
