@@ -5658,7 +5658,7 @@ class _DynamicDocTypePageState extends State<DynamicDocTypePage> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.definition.pageLayout != null && widget.hostProfile == null) {
+    if (_definition.pageLayout != null && widget.hostProfile == null) {
       return PageLayoutRenderer(
         store: widget.store,
         applicationService: _applications,
