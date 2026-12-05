@@ -22667,5 +22667,1151 @@
       "TASK_QUEUE.md": "a6e2af90d3a2334c0f4b5d6003539325b003d8c401c2589864462ffc2e0aedb6",
       "WORKER_REPORT.md": "0f7e5ca67b4659d9cde9b7695ec5df45c02aa1680daf18734e4852852f0000a6"
     }
+  },
+  "vims": {
+    "schema": 1,
+    "baseline": {
+      "revision": "ff05f26016d56b379de7cc1f6c048ce4f78a8a9e",
+      "fingerprint": "a83c43b5cea87186b1120d93b5187f8015735501b6f7b14611dd81243ce716b3",
+      "tracked_regular_files": 2398,
+      "tracked_bytes": 32115507,
+      "categories": {
+        "documentation": {
+          "files": 248,
+          "bytes": 3249964,
+          "physical_lines": 26262
+        },
+        "manifest": {
+          "files": 9,
+          "bytes": 4704
+        },
+        "tests": {
+          "files": 220,
+          "bytes": 3847604,
+          "physical_lines": 112154,
+          "blank_lines": 4972,
+          "comment_only_lines_estimate": 635,
+          "code_lines_estimate": 106547
+        },
+        "product": {
+          "files": 288,
+          "bytes": 4317400,
+          "physical_lines": 111260,
+          "blank_lines": 4796,
+          "comment_only_lines_estimate": 1725,
+          "code_lines_estimate": 104739
+        },
+        "tools": {
+          "files": 120,
+          "bytes": 1116559,
+          "physical_lines": 18847,
+          "blank_lines": 1063,
+          "comment_only_lines_estimate": 225,
+          "code_lines_estimate": 17559
+        }
+      },
+      "languages": {
+        "C#": {
+          "files": 17,
+          "bytes": 471891,
+          "physical_lines": 7976,
+          "blank_lines": 384,
+          "comment_only_lines_estimate": 103,
+          "code_lines_estimate": 7489
+        },
+        "C++": {
+          "files": 4,
+          "bytes": 14093,
+          "physical_lines": 471,
+          "blank_lines": 87,
+          "comment_only_lines_estimate": 42,
+          "code_lines_estimate": 342
+        },
+        "C/C++": {
+          "files": 4,
+          "bytes": 5554,
+          "physical_lines": 170,
+          "blank_lines": 37,
+          "comment_only_lines_estimate": 48,
+          "code_lines_estimate": 85
+        },
+        "Dart": {
+          "files": 391,
+          "bytes": 6991625,
+          "physical_lines": 203402,
+          "blank_lines": 8813,
+          "comment_only_lines_estimate": 1879,
+          "code_lines_estimate": 192710
+        },
+        "HTML": {
+          "files": 1,
+          "bytes": 72324,
+          "physical_lines": 256,
+          "blank_lines": 15,
+          "comment_only_lines_estimate": 0,
+          "code_lines_estimate": 241
+        },
+        "Inno Setup": {
+          "files": 6,
+          "bytes": 29095,
+          "physical_lines": 744,
+          "blank_lines": 57,
+          "comment_only_lines_estimate": 3,
+          "code_lines_estimate": 684
+        },
+        "Kotlin": {
+          "files": 4,
+          "bytes": 2854,
+          "physical_lines": 100,
+          "blank_lines": 15,
+          "comment_only_lines_estimate": 6,
+          "code_lines_estimate": 79
+        },
+        "PowerShell": {
+          "files": 107,
+          "bytes": 954140,
+          "physical_lines": 16357,
+          "blank_lines": 793,
+          "comment_only_lines_estimate": 181,
+          "code_lines_estimate": 15383
+        },
+        "Python": {
+          "files": 28,
+          "bytes": 223482,
+          "physical_lines": 4262,
+          "blank_lines": 410,
+          "comment_only_lines_estimate": 73,
+          "code_lines_estimate": 3779
+        },
+        "SQL": {
+          "files": 64,
+          "bytes": 513057,
+          "physical_lines": 8432,
+          "blank_lines": 211,
+          "comment_only_lines_estimate": 243,
+          "code_lines_estimate": 7978
+        },
+        "Shell": {
+          "files": 2,
+          "bytes": 3448,
+          "physical_lines": 91,
+          "blank_lines": 9,
+          "comment_only_lines_estimate": 7,
+          "code_lines_estimate": 75
+        }
+      },
+      "package_manifests": [
+        "installer/windows/host-service.tests/HostService.Tests.csproj",
+        "installer/windows/host-service/VentioHostService.csproj",
+        "installer/windows/setup-broker.tests/VentioSetupBroker.Tests.csproj",
+        "installer/windows/setup-broker/VentioSetupBroker.csproj",
+        "packages/ventio_core/pubspec.yaml",
+        "packages/ventio_host/pubspec.yaml",
+        "packages/ventio_host_api/pubspec.yaml",
+        "packages/ventio_native_client/pubspec.yaml",
+        "packages/ventio_postgres/pubspec.yaml"
+      ],
+      "dependency_declarations": [
+        {
+          "manifest": "packages/ventio_core/pubspec.yaml",
+          "name": "cryptography",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host/pubspec.yaml",
+          "name": "ventio_core",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host/pubspec.yaml",
+          "name": "ventio_postgres",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host/pubspec.yaml",
+          "name": "postgres",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host/pubspec.yaml",
+          "name": "crypto",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host_api/pubspec.yaml",
+          "name": "ventio_core",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host_api/pubspec.yaml",
+          "name": "ventio_host",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host_api/pubspec.yaml",
+          "name": "ventio_postgres",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host_api/pubspec.yaml",
+          "name": "postgres",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host_api/pubspec.yaml",
+          "name": "crypto",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host_api/pubspec.yaml",
+          "name": "ffi",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "crypto",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "ffi",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "flutter",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "flutter_secure_storage",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "path",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "path_provider",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "pdf",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "printing",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "sqflite",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "sqflite_common",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "sqflite_common_ffi",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "win32",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "ventio_core",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "flutter_lints",
+          "kind": "dev_dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "integration_test",
+          "kind": "dev_dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "flutter_test",
+          "kind": "dev_dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "postgres",
+          "kind": "dev_dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "ventio_host",
+          "kind": "dev_dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "ventio_host_api",
+          "kind": "dev_dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "ventio_postgres",
+          "kind": "dev_dependencies"
+        },
+        {
+          "manifest": "packages/ventio_postgres/pubspec.yaml",
+          "name": "postgres",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_postgres/pubspec.yaml",
+          "name": "crypto",
+          "kind": "dependencies"
+        }
+      ],
+      "dependency_manifest_errors": [],
+      "large_product_files_count": 63,
+      "largest_product_files": [
+        {
+          "path": "packages/ventio_native_client/lib/src/application_builder/doctype_builder_page.dart",
+          "physical_lines": 5947
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
+          "physical_lines": 4897
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
+          "physical_lines": 3957
+        },
+        {
+          "path": "packages/ventio_core/lib/src/metadata.dart",
+          "physical_lines": 3483
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/application_builder/builder_studio_shell.dart",
+          "physical_lines": 2557
+        },
+        {
+          "path": "packages/ventio_host_api/lib/src/host_api.dart",
+          "physical_lines": 2498
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/identity/local_identity_repository.dart",
+          "physical_lines": 2090
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_form_page.dart",
+          "physical_lines": 2062
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/platform/workspaces/parts/workspace_home.part.dart",
+          "physical_lines": 1923
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
+          "physical_lines": 1881
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart",
+          "physical_lines": 1866
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/administration/device_management_page.dart",
+          "physical_lines": 1835
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/host/host_setup_page.dart",
+          "physical_lines": 1597
+        },
+        {
+          "path": "installer/windows/host-service/Program.cs",
+          "physical_lines": 1507
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/host/host_setup_windows.dart",
+          "physical_lines": 1490
+        },
+        {
+          "path": "installer/windows/setup-broker/Program.cs",
+          "physical_lines": 1487
+        },
+        {
+          "path": "packages/ventio_host/lib/src/durable_command_host.dart",
+          "physical_lines": 1480
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_details_page.dart",
+          "physical_lines": 1427
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_grid_page.dart",
+          "physical_lines": 1384
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/application_manager/host_extension_packages.dart",
+          "physical_lines": 1321
+        }
+      ],
+      "unreadable_text_paths": [],
+      "quality": {
+        "coverage": null,
+        "complexity": null,
+        "duplication": null,
+        "analyzer_errors": null,
+        "analyzer_warnings": null,
+        "technical_debt": null,
+        "large_functions": null,
+        "external_dependencies": null
+      }
+    },
+    "current": {
+      "revision": "7a2a54797b950aca15b98d9b48c42eb37ee95613",
+      "fingerprint": "d0fa89f47e09f5a0fce535c8d68bb83a4b715e7b146a377a4d57d0e53ff3d303",
+      "tracked_regular_files": 2402,
+      "tracked_bytes": 32145572,
+      "categories": {
+        "documentation": {
+          "files": 249,
+          "bytes": 3255295,
+          "physical_lines": 26289
+        },
+        "manifest": {
+          "files": 9,
+          "bytes": 4704
+        },
+        "tests": {
+          "files": 221,
+          "bytes": 3850827,
+          "physical_lines": 112205,
+          "blank_lines": 4974,
+          "comment_only_lines_estimate": 635,
+          "code_lines_estimate": 106596
+        },
+        "product": {
+          "files": 288,
+          "bytes": 4317400,
+          "physical_lines": 111260,
+          "blank_lines": 4796,
+          "comment_only_lines_estimate": 1725,
+          "code_lines_estimate": 104739
+        },
+        "tools": {
+          "files": 121,
+          "bytes": 1134728,
+          "physical_lines": 19200,
+          "blank_lines": 1092,
+          "comment_only_lines_estimate": 228,
+          "code_lines_estimate": 17880
+        }
+      },
+      "languages": {
+        "C#": {
+          "files": 17,
+          "bytes": 471891,
+          "physical_lines": 7976,
+          "blank_lines": 384,
+          "comment_only_lines_estimate": 103,
+          "code_lines_estimate": 7489
+        },
+        "C++": {
+          "files": 4,
+          "bytes": 14093,
+          "physical_lines": 471,
+          "blank_lines": 87,
+          "comment_only_lines_estimate": 42,
+          "code_lines_estimate": 342
+        },
+        "C/C++": {
+          "files": 4,
+          "bytes": 5554,
+          "physical_lines": 170,
+          "blank_lines": 37,
+          "comment_only_lines_estimate": 48,
+          "code_lines_estimate": 85
+        },
+        "Dart": {
+          "files": 391,
+          "bytes": 6991625,
+          "physical_lines": 203402,
+          "blank_lines": 8813,
+          "comment_only_lines_estimate": 1879,
+          "code_lines_estimate": 192710
+        },
+        "HTML": {
+          "files": 1,
+          "bytes": 76110,
+          "physical_lines": 285,
+          "blank_lines": 17,
+          "comment_only_lines_estimate": 0,
+          "code_lines_estimate": 268
+        },
+        "Inno Setup": {
+          "files": 6,
+          "bytes": 29095,
+          "physical_lines": 744,
+          "blank_lines": 57,
+          "comment_only_lines_estimate": 3,
+          "code_lines_estimate": 684
+        },
+        "Kotlin": {
+          "files": 4,
+          "bytes": 2854,
+          "physical_lines": 100,
+          "blank_lines": 15,
+          "comment_only_lines_estimate": 6,
+          "code_lines_estimate": 79
+        },
+        "PowerShell": {
+          "files": 107,
+          "bytes": 954140,
+          "physical_lines": 16357,
+          "blank_lines": 793,
+          "comment_only_lines_estimate": 181,
+          "code_lines_estimate": 15383
+        },
+        "Python": {
+          "files": 30,
+          "bytes": 241088,
+          "physical_lines": 4637,
+          "blank_lines": 439,
+          "comment_only_lines_estimate": 76,
+          "code_lines_estimate": 4122
+        },
+        "SQL": {
+          "files": 64,
+          "bytes": 513057,
+          "physical_lines": 8432,
+          "blank_lines": 211,
+          "comment_only_lines_estimate": 243,
+          "code_lines_estimate": 7978
+        },
+        "Shell": {
+          "files": 2,
+          "bytes": 3448,
+          "physical_lines": 91,
+          "blank_lines": 9,
+          "comment_only_lines_estimate": 7,
+          "code_lines_estimate": 75
+        }
+      },
+      "package_manifests": [
+        "installer/windows/host-service.tests/HostService.Tests.csproj",
+        "installer/windows/host-service/VentioHostService.csproj",
+        "installer/windows/setup-broker.tests/VentioSetupBroker.Tests.csproj",
+        "installer/windows/setup-broker/VentioSetupBroker.csproj",
+        "packages/ventio_core/pubspec.yaml",
+        "packages/ventio_host/pubspec.yaml",
+        "packages/ventio_host_api/pubspec.yaml",
+        "packages/ventio_native_client/pubspec.yaml",
+        "packages/ventio_postgres/pubspec.yaml"
+      ],
+      "dependency_declarations": [
+        {
+          "manifest": "packages/ventio_core/pubspec.yaml",
+          "name": "cryptography",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host/pubspec.yaml",
+          "name": "ventio_core",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host/pubspec.yaml",
+          "name": "ventio_postgres",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host/pubspec.yaml",
+          "name": "postgres",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host/pubspec.yaml",
+          "name": "crypto",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host_api/pubspec.yaml",
+          "name": "ventio_core",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host_api/pubspec.yaml",
+          "name": "ventio_host",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host_api/pubspec.yaml",
+          "name": "ventio_postgres",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host_api/pubspec.yaml",
+          "name": "postgres",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host_api/pubspec.yaml",
+          "name": "crypto",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_host_api/pubspec.yaml",
+          "name": "ffi",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "crypto",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "ffi",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "flutter",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "flutter_secure_storage",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "path",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "path_provider",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "pdf",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "printing",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "sqflite",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "sqflite_common",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "sqflite_common_ffi",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "win32",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "ventio_core",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "flutter_lints",
+          "kind": "dev_dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "integration_test",
+          "kind": "dev_dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "flutter_test",
+          "kind": "dev_dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "postgres",
+          "kind": "dev_dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "ventio_host",
+          "kind": "dev_dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "ventio_host_api",
+          "kind": "dev_dependencies"
+        },
+        {
+          "manifest": "packages/ventio_native_client/pubspec.yaml",
+          "name": "ventio_postgres",
+          "kind": "dev_dependencies"
+        },
+        {
+          "manifest": "packages/ventio_postgres/pubspec.yaml",
+          "name": "postgres",
+          "kind": "dependencies"
+        },
+        {
+          "manifest": "packages/ventio_postgres/pubspec.yaml",
+          "name": "crypto",
+          "kind": "dependencies"
+        }
+      ],
+      "dependency_manifest_errors": [],
+      "large_product_files_count": 63,
+      "largest_product_files": [
+        {
+          "path": "packages/ventio_native_client/lib/src/application_builder/doctype_builder_page.dart",
+          "physical_lines": 5947
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
+          "physical_lines": 4897
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/records/local_record_repository.dart",
+          "physical_lines": 3957
+        },
+        {
+          "path": "packages/ventio_core/lib/src/metadata.dart",
+          "physical_lines": 3483
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/application_builder/builder_studio_shell.dart",
+          "physical_lines": 2557
+        },
+        {
+          "path": "packages/ventio_host_api/lib/src/host_api.dart",
+          "physical_lines": 2498
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/identity/local_identity_repository.dart",
+          "physical_lines": 2090
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_form_page.dart",
+          "physical_lines": 2062
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/platform/workspaces/parts/workspace_home.part.dart",
+          "physical_lines": 1923
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart",
+          "physical_lines": 1881
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart",
+          "physical_lines": 1866
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/administration/device_management_page.dart",
+          "physical_lines": 1835
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/host/host_setup_page.dart",
+          "physical_lines": 1597
+        },
+        {
+          "path": "installer/windows/host-service/Program.cs",
+          "physical_lines": 1507
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/host/host_setup_windows.dart",
+          "physical_lines": 1490
+        },
+        {
+          "path": "installer/windows/setup-broker/Program.cs",
+          "physical_lines": 1487
+        },
+        {
+          "path": "packages/ventio_host/lib/src/durable_command_host.dart",
+          "physical_lines": 1480
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_details_page.dart",
+          "physical_lines": 1427
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/application_runtime/dynamic_record_grid_page.dart",
+          "physical_lines": 1384
+        },
+        {
+          "path": "packages/ventio_native_client/lib/src/application_manager/host_extension_packages.dart",
+          "physical_lines": 1321
+        }
+      ],
+      "unreadable_text_paths": [],
+      "quality": {
+        "coverage": null,
+        "complexity": null,
+        "duplication": null,
+        "analyzer_errors": null,
+        "analyzer_warnings": null,
+        "technical_debt": null,
+        "large_functions": null,
+        "external_dependencies": null
+      },
+      "repo_content": "d5e9eccdbea702e0eac03478a76cb07838bd6a4bb708e192f506caa82a9c325d",
+      "measured_at": "2026-12-05T07:53:11.086762+00:00",
+      "delta": {
+        "documentation": {
+          "added_files": 1,
+          "added_lines": 27,
+          "deleted_lines": 0,
+          "deleted_files": 0,
+          "modified_files": 0,
+          "binary_changes": 0
+        },
+        "manifest": {
+          "added_files": 0,
+          "deleted_files": 0,
+          "modified_files": 0,
+          "added_lines": 0,
+          "deleted_lines": 0,
+          "binary_changes": 0
+        },
+        "tests": {
+          "added_files": 1,
+          "added_lines": 51,
+          "deleted_lines": 0,
+          "deleted_files": 0,
+          "modified_files": 0,
+          "binary_changes": 0
+        },
+        "product": {
+          "added_files": 0,
+          "deleted_files": 0,
+          "modified_files": 0,
+          "added_lines": 0,
+          "deleted_lines": 0,
+          "binary_changes": 0
+        },
+        "tools": {
+          "modified_files": 1,
+          "added_files": 1,
+          "added_lines": 353,
+          "deleted_lines": 0,
+          "deleted_files": 0,
+          "binary_changes": 0
+        }
+      }
+    },
+    "progress": {
+      "local_total": 99,
+      "accepted": [
+        "001",
+        "002",
+        "003",
+        "004",
+        "005",
+        "006",
+        "007",
+        "008",
+        "009",
+        "010",
+        "011",
+        "012",
+        "013",
+        "014",
+        "015",
+        "016",
+        "017",
+        "018",
+        "019",
+        "020",
+        "021",
+        "022",
+        "023",
+        "024",
+        "025",
+        "026",
+        "027",
+        "028",
+        "029",
+        "030",
+        "031",
+        "032",
+        "033",
+        "034",
+        "035",
+        "036",
+        "037",
+        "038",
+        "039",
+        "040",
+        "041",
+        "042",
+        "043",
+        "044",
+        "045",
+        "046",
+        "047",
+        "048",
+        "049",
+        "050",
+        "051",
+        "052",
+        "053",
+        "054",
+        "055"
+      ],
+      "delivered": [
+        "001",
+        "002",
+        "003",
+        "004",
+        "005",
+        "006",
+        "007",
+        "008",
+        "009",
+        "010",
+        "011",
+        "012",
+        "013",
+        "014",
+        "015",
+        "016",
+        "017",
+        "018",
+        "019",
+        "020",
+        "021",
+        "022",
+        "023",
+        "024",
+        "025",
+        "026",
+        "027",
+        "028",
+        "029",
+        "030",
+        "031",
+        "032",
+        "033",
+        "034",
+        "035",
+        "036",
+        "037",
+        "038",
+        "039",
+        "040",
+        "041",
+        "042",
+        "043",
+        "044",
+        "045",
+        "046",
+        "047",
+        "048",
+        "049",
+        "050",
+        "051",
+        "052",
+        "053",
+        "054",
+        "055"
+      ],
+      "wave_id": "VADS-WAVE-01",
+      "test_evidence": {
+        "scope": "published standalone baseline; not a lifetime attempt count",
+        "unique_passed": 932,
+        "unresolved_failed": 0,
+        "authorized_skipped": 2,
+        "unique_total": 934,
+        "source": "RECONCILED: 47402237032 + 47407288944 + 47409494176 (not single-run PASS)",
+        "wave_written": null,
+        "wave_known_written": 253,
+        "wave_inventory_complete": false,
+        "wave_executed": null,
+        "execution_attempts": null,
+        "saved_seconds": null
+      }
+    },
+    "checkpoints": [
+      {
+        "revision": "7a2a54797b950aca15b98d9b48c42eb37ee95613",
+        "fingerprint": "d0fa89f47e09f5a0fce535c8d68bb83a4b715e7b146a377a4d57d0e53ff3d303",
+        "progress": {
+          "wave_id": "VADS-WAVE-01",
+          "accepted": [
+            "001",
+            "002",
+            "003",
+            "004",
+            "005",
+            "006",
+            "007",
+            "008",
+            "009",
+            "010",
+            "011",
+            "012",
+            "013",
+            "014",
+            "015",
+            "016",
+            "017",
+            "018",
+            "019",
+            "020",
+            "021",
+            "022",
+            "023",
+            "024",
+            "025",
+            "026",
+            "027",
+            "028",
+            "029",
+            "030",
+            "031",
+            "032",
+            "033",
+            "034",
+            "035",
+            "036",
+            "037",
+            "038",
+            "039",
+            "040",
+            "041",
+            "042",
+            "043",
+            "044",
+            "045",
+            "046",
+            "047",
+            "048",
+            "049",
+            "050",
+            "051",
+            "052",
+            "053",
+            "054",
+            "055"
+          ],
+          "delivered": [
+            "001",
+            "002",
+            "003",
+            "004",
+            "005",
+            "006",
+            "007",
+            "008",
+            "009",
+            "010",
+            "011",
+            "012",
+            "013",
+            "014",
+            "015",
+            "016",
+            "017",
+            "018",
+            "019",
+            "020",
+            "021",
+            "022",
+            "023",
+            "024",
+            "025",
+            "026",
+            "027",
+            "028",
+            "029",
+            "030",
+            "031",
+            "032",
+            "033",
+            "034",
+            "035",
+            "036",
+            "037",
+            "038",
+            "039",
+            "040",
+            "041",
+            "042",
+            "043",
+            "044",
+            "045",
+            "046",
+            "047",
+            "048",
+            "049",
+            "050",
+            "051",
+            "052",
+            "053",
+            "054",
+            "055"
+          ]
+        },
+        "categories": {
+          "documentation": {
+            "files": 249,
+            "bytes": 3255295,
+            "physical_lines": 26289
+          },
+          "manifest": {
+            "files": 9,
+            "bytes": 4704
+          },
+          "tests": {
+            "files": 221,
+            "bytes": 3850827,
+            "physical_lines": 112205,
+            "blank_lines": 4974,
+            "comment_only_lines_estimate": 635,
+            "code_lines_estimate": 106596
+          },
+          "product": {
+            "files": 288,
+            "bytes": 4317400,
+            "physical_lines": 111260,
+            "blank_lines": 4796,
+            "comment_only_lines_estimate": 1725,
+            "code_lines_estimate": 104739
+          },
+          "tools": {
+            "files": 121,
+            "bytes": 1134728,
+            "physical_lines": 19200,
+            "blank_lines": 1092,
+            "comment_only_lines_estimate": 228,
+            "code_lines_estimate": 17880
+          }
+        },
+        "measured_at": "2026-12-05T07:53:11.086762+00:00"
+      }
+    ]
   }
 }
