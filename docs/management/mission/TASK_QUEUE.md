@@ -866,3 +866,10 @@ Three workers are now active on non-overlapping S073 implementations: (1) `/root
 ### S073 outbox composition worktree correction — 2026-12-05T21:12:06+02:00
 
 The prior `/workspace/Ventio-wave02-s073-native-outbox` worktree already existed at outbox foundation commit 0aedc03 and was left untouched. The composition worker is pinned in fresh worktree `/workspace/Ventio-wave02-s073-native-outbox-compose`, branch `worker/vads-wave-02-s073-native-outbox-compose`, exact candidate base 8d233c0 / tree b0e2366. No source changes or checks reported yet.
+
+## S073 ownership/API coordination checkpoint — 2026-12-05T21:15:06+02:00
+
+- Outbox composition scope now includes `LocalRecordDeletionRepository`, the actual delete owner, so delete events can be enqueued in the same transaction. S063 is adding `listAfterCommitTriggerIdsWithin(tx, workspace/module/docType/eventKind)` on the binding repository; the hook must use real active approved afterCommit trigger IDs, never synthetic IDs.
+- Resolver adds enabled/APPROVED afterCommit filtering and malformed-entry fail-closed behavior, with an anchored-list test identity.
+- Event reauthorization adapter and four cases are drafted. Inline source review found its draft referred to moduleId/docTypeName fields absent from `LocalLifecycleActiveAutomation`; this is being corrected within the same assignment. No separate review cycle.
+- All source tests remain NOT_RUN; no tests/checks executed.

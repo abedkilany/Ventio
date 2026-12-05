@@ -1238,3 +1238,7 @@ S072 manual Native source is integrated at candidate 8d233c0 with six authored N
 ### S073 composition worktree correction — 2026-12-05T21:12:06+02:00
 
 The existing outbox foundation worktree was not reused. Composition now proceeds in the fresh `...-native-outbox-compose` worktree/branch pinned to candidate 8d233c0. No checks run.
+
+### S073 implementation boundary coordination — 2026-12-05T21:15:06+02:00
+
+The mutation hook assignment now covers the repository that actually owns delete, and the resolver exposes the transaction API needed to enumerate actual active trigger IDs for event creation. A small adapter/model mismatch was caught inline and is being corrected in the auth adapter task. Work remains source-only; no checks ran.

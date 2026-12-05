@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T21:12:06+02:00",
+  "updated_at": "2026-12-05T21:15:06+02:00",
   "candidate": {
     "sha": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
     "tree": "b0e2366e62295b6b66382c8b70df45eee08fe71f"
   },
   "runtime": {
-    "as_of": "2026-12-05T21:12:06+02:00",
+    "as_of": "2026-12-05T21:15:06+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -57,7 +57,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:12:06+02:00",
+        "observed_at": "2026-12-05T21:15:06+02:00",
         "latest_progress": "Fresh isolated compose worktree confirmed; will add table composition/hooks in owned shared storage paths; no tests/checks."
       },
       {
@@ -75,7 +75,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:11:44+02:00",
+        "observed_at": "2026-12-05T21:15:06+02:00",
         "latest_progress": "Binding repository and concrete current-automation resolver in new paths. Activated S072 graph registration from trusted activation caller remains a freshness/composition seam."
       },
       {
@@ -93,7 +93,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:11:44+02:00",
+        "observed_at": "2026-12-05T21:15:06+02:00",
         "latest_progress": "Creating independent concrete actor/session/workspace/permission reauthorization adapter and focused tests in new paths."
       }
     ],
@@ -3582,7 +3582,7 @@
       "start_at": "2026-12-05T21:07:44+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T21:11:44+02:00",
+      "observed_at": "2026-12-05T21:15:06+02:00",
       "candidate_sha": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
       "candidate_tree": "b0e2366e62295b6b66382c8b70df45eee08fe71f",
       "worktree": "/workspace/Ventio-wave02-s073-native-automation-resolver",
@@ -3597,7 +3597,7 @@
         "S073 trace"
       ],
       "disposition": "S073_NATIVE_AUTOMATION_RESOLVER_ACTIVE",
-      "latest_status": "Fresh isolated worktree at candidate 0572327. Implement enabled after-commit definitions bound to an approved S072 graph identity; active registry/trigger resolution via caller transaction. Trace retains S072 activation-to-registry freshness composition as pending; no shared store files, no checks."
+      "latest_status": "Resolver is implementing transaction-scoped binding repository and concrete current automation resolver. Added bounded listAfterCommitTriggerIdsWithin(tx, workspace/module/docType/eventKind) for mutation hooks; only enabled APPROVED afterCommit bindings, malformed entries fail closed. Will author anchored-list identity. No checks."
     },
     {
       "task_id": "W02-S073-NATIVE-EVENT-AUTHORIZATION-ADAPTER",
@@ -3608,7 +3608,7 @@
       "start_at": "2026-12-05T21:11:23+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T21:11:44+02:00",
+      "observed_at": "2026-12-05T21:15:06+02:00",
       "candidate_sha": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
       "candidate_tree": "b0e2366e62295b6b66382c8b70df45eee08fe71f",
       "worktree": "/workspace/Ventio-wave02-s073-event-auth-adapter",
@@ -3622,7 +3622,7 @@
         "New focused event actor/permission test source"
       ],
       "disposition": "S073_NATIVE_EVENT_AUTH_ADAPTER_ACTIVE",
-      "latest_status": "Fresh isolated worktree based on candidate 8d233c0. Reauthorize exact current authenticated event actor, workspace, target scope and current event-kind platform.records permission in caller transaction; no elevation. No dispatcher/resolver/store path edits; tests NOT_RUN."
+      "latest_status": "New auth adapter and focused tests drafted: current session exact event actor/workspace before permission lookup and recheck afterward; event kind maps to platform.records permission; returns event actor only. Four test identities NOT_RUN. Coordinator noted its draft references moduleId/docTypeName absent from active automation model; correcting before commit. No checks."
     },
     {
       "task_id": "W02-S073-NATIVE-OUTBOX-COMPOSITION",
@@ -3633,7 +3633,7 @@
       "start_at": "2026-12-05T21:11:44+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T21:12:06+02:00",
+      "observed_at": "2026-12-05T21:15:06+02:00",
       "candidate_sha": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
       "candidate_tree": "b0e2366e62295b6b66382c8b70df45eee08fe71f",
       "worktree": "/workspace/Ventio-wave02-s073-native-outbox-compose",
@@ -3644,11 +3644,12 @@
       "effective_effort": "UNVERIFIED",
       "owned_paths": [
         "LocalExtensionStore additive outbox table composition",
-        "LocalRecordRepository transaction-bound event enqueue hooks",
-        "New focused S073 mutation-outbox test source"
+        "LocalRecordRepository create/update/transition transaction-bound event hooks",
+        "LocalRecordDeletionRepository delete transaction-bound event hook",
+        "New S073 Native integration test source"
       ],
       "disposition": "S073_NATIVE_OUTBOX_COMPOSITION_ACTIVE",
-      "latest_status": "Fresh separate worktree confirmed at exact candidate base; the pre-existing S073 outbox worktree at 0aedc03 is untouched. Composition source work is starting.",
+      "latest_status": "Preflight found actual delete owner is LocalRecordDeletionRepository and trigger IDs must come from the active registry; assignment expanded to the delete owner, and S063 is adding bounded transaction-scoped trigger lookup. No synthetic IDs. Continue additive table and success-only metadata enqueue; no checks.",
       "started_at": "2026-12-05T21:12:06+02:00"
     }
   ],
@@ -8500,8 +8501,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:12:06+02:00",
-        "latest_progress": "Fresh isolated compose worktree confirmed; will add table composition/hooks in owned shared storage paths; no tests/checks."
+        "observed_at": "2026-12-05T21:15:06+02:00",
+        "latest_progress": "Assignment expanded to actual deletion owner LocalRecordDeletionRepository. Trigger discovery will call S063 transaction-scoped active binding lookup; do not invent IDs. Additive table + success-only hooks continue."
       },
       {
         "slot": 2,
@@ -8518,8 +8519,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:11:44+02:00",
-        "latest_progress": "Binding repository and concrete current-automation resolver in new paths. Activated S072 graph registration from trusted activation caller remains a freshness/composition seam."
+        "observed_at": "2026-12-05T21:15:06+02:00",
+        "latest_progress": "Implementing current trigger resolver plus listAfterCommitTriggerIdsWithin transaction API for hooks; enabled approved afterCommit only; malformed entries fail closed."
       },
       {
         "slot": 3,
@@ -8536,8 +8537,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:11:44+02:00",
-        "latest_progress": "Creating independent concrete actor/session/workspace/permission reauthorization adapter and focused tests in new paths."
+        "observed_at": "2026-12-05T21:15:06+02:00",
+        "latest_progress": "Auth adapter and four NOT_RUN cases drafted; current actor/workspace and permission rechecked. Inline review flagged absent module/DocType members; correcting within assignment."
       }
     ],
     "owner_attention": {
