@@ -554,3 +554,15 @@ The Core catalog/contract, focused source case and trace drafts are present. Wor
 
 - W02-S073-CORE-CONTRACT-REVIEW/1 started at 19:16:51+02 with `/root/s070_preflight`, requested gpt-6-luna/high, in fresh `/workspace/Ventio-wave02-s073-core-review` / `worker/vads-wave-02-s073-core-review`, pinned to `b6f39069d4564d473038fec68b7424ec822b833b` / tree `0a15b15ddbc69b00f1db303d69358910b8a75ebb`.
 - Read-only review checks frozen catalog/phases, idempotency and retry IDs, chain depth/cycle rules, actor/metadata envelope, five NOT_RUN identities and clear non-implementation of dispatcher/outbox/hooks/runtime. No edits or checks.
+
+
+## S073 contract review finding and S071 source heartbeat — 2026-12-05T19:18:08+02:00
+
+- W02-S073-CORE-CONTRACT-REVIEW/1 completed at 19:17:40+02 on `b6f39069d4564d473038fec68b7424ec822b833b` / `0a15b15ddbc69b00f1db303d69358910b8a75ebb`, read-only. Contract design and runtime boundary align, but CORE05 trace claims event/correlation IDs and full scope validation coverage while test assertions omit malformed logical/correlation IDs and invalid organization/company/branch IDs. Hold integration and add direct assertions; all five identities NOT_RUN.
+- W02-S071-BUILDER-RUN-UI/1 reports page, test source and trace authored in the three assigned paths, under manual source review before commit. It selects up to 100 permission-filtered rows per resource, captures revisions, builds typed cross-record assert or conditional setField, and displays per-row outcomes. Three new UI identities are NOT_RUN. No checks.
+
+
+## S071 builder/run UI source delivery and S073 review finding — 2026-12-05T19:19:16+02:00
+
+- W02-S071-BUILDER-RUN-UI/1 delivered 19:18:43+02 as `207d0b7421319986a0cc7011b5714674eebed04e` / tree `34251f107c3b5bc30e42d0e7e76dcf88b4a23d22`, clean in `/workspace/Ventio-wave02-s071-builder-run-ui` / `worker/vads-wave-02-s071-builder-run-ui`, based on candidate `3d2b00dde972a51070c94fd715938f3b7c5fdf38` / `0364fc6fb5c05de29a390033bca7beb394348002`. Only the assigned new page, UI test, and S071 trace changed. It provides a typed manual cross-record assert/conditional `setField` run, permission-filtered rows with revisions, and per-row outcomes; no persistence/activation/triggers. Cases S071-RUNUI01–03 are recorded and NOT_RUN. Route wiring remains Coordinator-owned; review pending.
+- W02-S073-CORE-CONTRACT-REVIEW/1 completed 19:17:40+02. Contract semantics align, but CORE05 must directly assert malformed logical/correlation IDs and invalid organization/company/branch IDs; trace claims are broader than assertions. Hold integration until corrected. All five cases NOT_RUN. No checks.

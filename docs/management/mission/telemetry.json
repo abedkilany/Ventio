@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T19:17:05+02:00",
+  "updated_at": "2026-12-05T19:19:16+02:00",
   "candidate": {
     "sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
     "tree": "0364fc6fb5c05de29a390033bca7beb394348002"
   },
   "runtime": {
-    "as_of": "2026-12-05T19:17:05+02:00",
+    "as_of": "2026-12-05T19:19:16+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,50 +39,15 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T19:17:05+02:00"
+      "observed_at": "2026-12-05T19:19:16+02:00"
     },
-    "developers": [
-      {
-        "slot": 1,
-        "id": "/root/s064_calendar",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S071-BUILDER-RUN-UI",
-        "attempt": 1,
-        "stage": "071",
-        "assignment_at": "2026-12-05T19:04:26+02:00",
-        "started_at": "2026-12-05T19:04:26+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-builder-run-ui",
-        "branch": "worker/vads-wave-02-s071-builder-run-ui",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:13:21+02:00"
-      },
-      {
-        "slot": 2,
-        "id": "/root/s070_preflight",
-        "status": "REVIEWING_SOURCE",
-        "task_id": "W02-S073-CORE-CONTRACT-REVIEW",
-        "attempt": 1,
-        "stage": "073",
-        "assignment_at": "2026-12-05T19:16:51+02:00",
-        "started_at": "2026-12-05T19:16:51+02:00",
-        "worktree": "/workspace/Ventio-wave02-s073-core-review",
-        "branch": "worker/vads-wave-02-s073-core-review",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:17:05+02:00"
-      }
-    ],
+    "developers": [],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة مصدرية مستقلة لعقد S073 بدأت على commit b6f39069؛ S071 UI ما زال قيد التنفيذ. الحالات الخمس NOT_RUN؛ لا فحوص.",
-    "next_step_ar": "إكمال المراجعة؛ لا دمج S073 حتى استيفاء حد العقد."
+    "current_summary_ar": "S071 manual builder/run page and three UI cases delivered source-only for review; S073 CORE05 needs direct invalid-ID/scope assertions before review can pass. All cases NOT_RUN.",
+    "next_step_ar": "Publish both checkpoints, then assign focused S073 CORE05 coverage repair and independent S071 page review."
   },
   "tasks": [
     {
@@ -2497,11 +2462,11 @@
       "agent_id": "/root/s064_calendar",
       "assignment_at": "2026-12-05T19:04:26+02:00",
       "start_at": "2026-12-05T19:04:26+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T19:18:43+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T19:13:21+02:00",
-      "candidate_sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
-      "candidate_tree": "0364fc6fb5c05de29a390033bca7beb394348002",
+      "observed_at": "2026-12-05T19:19:16+02:00",
+      "candidate_sha": "207d0b7421319986a0cc7011b5714674eebed04e",
+      "candidate_tree": "34251f107c3b5bc30e42d0e7e76dcf88b4a23d22",
       "worktree": "/workspace/Ventio-wave02-s071-builder-run-ui",
       "branch": "worker/vads-wave-02-s071-builder-run-ui",
       "requested_model": "gpt-6-luna",
@@ -2513,10 +2478,15 @@
         "new focused S071 UI test source",
         "docs/verification/STAGE071_BUSINESS_RULES_ACCEPTANCE.md"
       ],
-      "disposition": "NO_CODE_S071_MANUAL_BUILDER_RUN_SOURCE_IMPLEMENTATION_ACTIVE",
-      "latest_status": "Implementation begun. New local_business_rule_run_page.dart is present; worker reports it reads active bundle entrypoints, current schema/S043 field projections, and uses filtered LocalApplicationService.listRecords for record choices. No blocker; ETA about 15 minutes for manual source review, widget cases and trace. No checks.",
-      "current_paths": [
-        "packages/ventio_native_client/lib/src/application_builder/local_business_rule_run_page.dart"
+      "disposition": "SOURCE_DELIVERED_REVIEW_PENDING",
+      "latest_status": "Delivered clean source-only commit 207d0b7421319986a0cc7011b5714674eebed04e / tree 34251f107c3b5bc30e42d0e7e76dcf88b4a23d22 from isolated branch based on candidate 3d2b00d. New manual typed builder/run page derives active bundle/current schema, S043 readable fields, current writable fields, selects permission-filtered records with revisions, applies through existing service, shows outcomes. RUNUI01-03 authored NOT_RUN. Only assigned page/test/trace changed. Route wiring pending Coordinator; no checks.",
+      "current_paths": [],
+      "delivery_evidence": [
+        "worker/vads-wave-02-s071-builder-run-ui@207d0b7421319986a0cc7011b5714674eebed04e",
+        "tree:34251f107c3b5bc30e42d0e7e76dcf88b4a23d22",
+        "packages/ventio_native_client/lib/src/application_builder/local_business_rule_run_page.dart",
+        "packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart",
+        "docs/verification/STAGE071_BUSINESS_RULES_ACCEPTANCE.md"
       ]
     },
     {
@@ -2560,9 +2530,9 @@
       "agent_id": "/root/s070_preflight",
       "assignment_at": "2026-12-05T19:16:51+02:00",
       "start_at": "2026-12-05T19:16:51+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T19:17:40+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T19:17:05+02:00",
+      "observed_at": "2026-12-05T19:19:16+02:00",
       "candidate_sha": "b6f39069d4564d473038fec68b7424ec822b833b",
       "candidate_tree": "0a15b15ddbc69b00f1db303d69358910b8a75ebb",
       "worktree": "/workspace/Ventio-wave02-s073-core-review",
@@ -2575,8 +2545,8 @@
         "Read-only S073 Core contract/catalog source review",
         "Read-only S073 test identity/trace alignment"
       ],
-      "disposition": "INDEPENDENT_SOURCE_REVIEW_ACTIVE",
-      "latest_status": "Pinned clean isolated worktree to b6f39069d4564d473038fec68b7424ec822b833b / 0a15b15ddbc69b00f1db303d69358910b8a75ebb. Review frozen event kinds/phase semantics, idempotency/retry identity, chain bounds, actor/metadata envelope and no-runtime boundaries; no edits/checks.",
+      "disposition": "REVIEW_FIX_REQUIRED",
+      "latest_status": "Review confirms frozen event contract and runtime boundary. CORE05 coverage gap remains: direct tests for malformed logicalEventId/correlationId and invalid organization/company/branch IDs are absent despite trace claim. Hold integration; add assertions. Five identities NOT_RUN; no checks.",
       "current_paths": []
     }
   ],
@@ -2776,14 +2746,14 @@
     }
   ],
   "coverage": {
-    "task_ledger": "91 unique task IDs / 94 attempts; two active isolated source workers (S071 builder/run and S073 contract review); no product verification under D-W02-003.",
+    "task_ledger": "91 unique task IDs / 94 attempts; no active implementation workers at this checkpoint; no product verification under D-W02-003.",
     "task_count_known": 91,
     "task_attempts_known": 94,
     "task_total": null,
-    "source_inventory": "partial canonical inventory of 177 authored/materially updated cases; complete=false",
-    "known_executable_cases": 177,
+    "source_inventory": "partial canonical inventory of 180 authored/materially updated cases; complete=false",
+    "known_executable_cases": 180,
     "source_inventory_total": null,
-    "test_source_inventory": "partial canonical inventory of 177 authored/materially updated identities; complete=false"
+    "test_source_inventory": "partial canonical inventory of 180 authored/materially updated identities; complete=false"
   },
   "test_source_inventory": {
     "cases": [
@@ -4733,9 +4703,42 @@
         "source_ref": "https://github.com/abedkilany/Ventio/blob/b6f39069d4564d473038fec68b7424ec822b833b/packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
         "case_id": "S073-CORE05",
         "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart::builds a cross-record validation from current fields",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart",
+        "test_name": "builds a cross-record validation from current fields",
+        "source_sha": "207d0b7421319986a0cc7011b5714674eebed04e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/207d0b7421319986a0cc7011b5714674eebed04e/packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart",
+        "case_id": "S071-RUNUI01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart::applies a typed setField rule and shows changed outcome",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart",
+        "test_name": "applies a typed setField rule and shows changed outcome",
+        "source_sha": "207d0b7421319986a0cc7011b5714674eebed04e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/207d0b7421319986a0cc7011b5714674eebed04e/packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart",
+        "case_id": "S071-RUNUI02",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart::stale UI revisions surface the apply-time conflict",
+        "stage_id": "071",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart",
+        "test_name": "stale UI revisions surface the apply-time conflict",
+        "source_sha": "207d0b7421319986a0cc7011b5714674eebed04e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/207d0b7421319986a0cc7011b5714674eebed04e/packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart",
+        "case_id": "S071-RUNUI03",
+        "new_or_materially_updated": true
       }
     ],
-    "known_subtotal": 177,
+    "known_subtotal": 180,
     "complete": false,
     "total": null,
     "scope": "S056/S057/S060/S063/S064/S065/S066/S068/S069/S070 only; partial inventory pending remaining S057-S075 source checkpoints"
@@ -5853,11 +5856,11 @@
       "active": 0,
       "not_run": 2
     },
-    "coverage": "S056 Core 5/5, Builder 2/2, Runtime 2/2 PASS across their exact recorded candidate revisions; S060 service 5/5 and page 2/2 PASS; S068 Core 4/4 and Native 3/3 PASS; S064 11/11 canonical identities have PASS evidence across candidate revisions after two scoped widget corrections. No central stage acceptance is claimed. S073-CORE01 through S073-CORE05 are source-only NOT_RUN; no new VITO run occurred."
+    "coverage": "S056 Core 5/5, Builder 2/2, Runtime 2/2 PASS across their exact recorded candidate revisions; S060 service 5/5 and page 2/2 PASS; S068 Core 4/4 and Native 3/3 PASS; S064 11/11 canonical identities have PASS evidence across candidate revisions after two scoped widget corrections. No central stage acceptance is claimed. S073-CORE01 through S073-CORE05 are source-only NOT_RUN; no new VITO run occurred. S071-RUNUI01 through S071-RUNUI03 are source-only NOT_RUN; no VITO run."
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S071_BUILDER_RUN_ACTIVE_S073_CORE_SOURCE_REVIEW_ACTIVE_S074_BLOCKED",
+    "disposition": "S071_BUILDER_RUN_SOURCE_DELIVERED_REVIEW_PENDING_S073_CORE05_FIX_REQUIRED",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -5940,7 +5943,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T19:17:05+02:00"
+    "updated_at": "2026-12-05T19:19:16+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -6826,49 +6829,12 @@
   },
   "assignment_slots": {
     "selected_concurrency": 3,
-    "workers": [
-      {
-        "slot": 1,
-        "id": "/root/s064_calendar",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S071-BUILDER-RUN-UI",
-        "attempt": 1,
-        "stage": "071",
-        "assignment_at": "2026-12-05T19:04:26+02:00",
-        "started_at": "2026-12-05T19:04:26+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-builder-run-ui",
-        "branch": "worker/vads-wave-02-s071-builder-run-ui",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:13:21+02:00",
-        "latest_progress": "At 19:13:21+02 worker confirms new local_business_rule_run_page.dart exists; loads active bundle entrypoints/current schema/S043 field projections then selects rows through filtered listRecords. No blocker. ETA ~15 min for remaining source review/widget tests/trace. No checks."
-      },
-      {
-        "slot": 2,
-        "id": "/root/s070_preflight",
-        "status": "REVIEWING_SOURCE",
-        "task_id": "W02-S073-CORE-CONTRACT-REVIEW",
-        "attempt": 1,
-        "stage": "073",
-        "assignment_at": "2026-12-05T19:16:51+02:00",
-        "started_at": "2026-12-05T19:16:51+02:00",
-        "worktree": "/workspace/Ventio-wave02-s073-core-review",
-        "branch": "worker/vads-wave-02-s073-core-review",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:17:05+02:00",
-        "latest_progress": "Fresh isolated worktree pinned to b6f39069d4564d473038fec68b7424ec822b833b / 0a15b15ddbc69b00f1db303d69358910b8a75ebb; source-only review active, no tests/checks."
-      }
-    ],
+    "workers": [],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة مصدرية مستقلة لعقد S073 بدأت على commit b6f39069؛ S071 UI ما زال قيد التنفيذ. الحالات الخمس NOT_RUN؛ لا فحوص.",
+    "current_summary_ar": "S071 manual builder/run page and three UI cases delivered source-only for review; S073 CORE05 needs direct invalid-ID/scope assertions before review can pass. All cases NOT_RUN.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -7676,14 +7642,62 @@
         "effective_model": "UNVERIFIED",
         "attempt": 1,
         "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 2,
+        "id": "/root/s070_preflight",
+        "status": "COMPLETED_READ_ONLY",
+        "stage": "073",
+        "task_id": "W02-S073-CORE-CONTRACT-REVIEW/1",
+        "started_at": "2026-12-05T19:16:51+02:00",
+        "delivered_at": "2026-12-05T19:17:40+02:00",
+        "worktree": "/workspace/Ventio-wave02-s073-core-review",
+        "branch": "worker/vads-wave-02-s073-core-review",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "attempt": 1,
+        "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 1,
+        "id": "/root/s064_calendar",
+        "status": "COMPLETED_SOURCE_ONLY",
+        "stage": "071",
+        "task_id": "W02-S071-BUILDER-RUN-UI/1",
+        "started_at": "2026-12-05T19:04:26+02:00",
+        "delivered_at": "2026-12-05T19:18:43+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-builder-run-ui",
+        "branch": "worker/vads-wave-02-s071-builder-run-ui",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "attempt": 1,
+        "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 2,
+        "id": "/root/s070_preflight",
+        "status": "COMPLETED_READ_ONLY",
+        "stage": "073",
+        "task_id": "W02-S073-CORE-CONTRACT-REVIEW/1",
+        "started_at": "2026-12-05T19:16:51+02:00",
+        "delivered_at": "2026-12-05T19:17:40+02:00",
+        "worktree": "/workspace/Ventio-wave02-s073-core-review",
+        "branch": "worker/vads-wave-02-s073-core-review",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "attempt": 1,
+        "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "إكمال المراجعة؛ لا دمج S073 حتى استيفاء حد العقد."
+    "next_step_ar": "Publish both checkpoints, then assign focused S073 CORE05 coverage repair and independent S071 page review."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T19:17:05+02:00",
+    "checkpoint_at": "2026-12-05T19:19:16+02:00",
     "same_wave": true,
     "candidate_sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
     "candidate_tree": "0364fc6fb5c05de29a390033bca7beb394348002",
@@ -7691,7 +7705,7 @@
     "queue_status_vocabulary_valid": true,
     "active_roster_matches_unique_open_attempts": true,
     "inventory_keys_unique": true,
-    "inventory_known_subtotal": 177,
+    "inventory_known_subtotal": 180,
     "inventory_complete": false,
     "timestamps_offset_aware": true,
     "remaining_blockers": [
