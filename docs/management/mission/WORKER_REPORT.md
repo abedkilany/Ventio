@@ -924,3 +924,7 @@ The worker reports no blocker after reviewing the current API and frozen contrac
 ### S073 Core contract implementation heartbeat — 2026-12-05T19:11:18+02:00
 
 At 19:11:07+02, `/root/s063_kanban_impl` reported the new Core catalog/envelope/idempotency/chain contract drafted in its assigned file. Focused S073 Core cases and trace remain pending; ETA is about four minutes; no blocker and no checks ran.
+
+### S071 builder/run implementation heartbeat — 2026-12-05T19:13:21+02:00
+
+`/root/s064_calendar` reports the new `local_business_rule_run_page.dart` now exists. It loads active bundle entrypoints/current schema and S043 field projections, then selects rows through permission-filtered `LocalApplicationService.listRecords`. No blocker; widget cases and trace remain pending; revised ETA about 15 minutes. No checks.

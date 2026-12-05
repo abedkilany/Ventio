@@ -532,3 +532,8 @@ All three are analysis-only, have non-overlapping stage scopes, and may not edit
 ## S073 contract implementation heartbeat — 2026-12-05T19:11:18+02:00
 
 - At 19:11:07+02, W02-S073-LOCAL-EVENT-CONTRACT/1 reported the new Core catalog/envelope/idempotency/chain contract drafted. Focused tests and trace are pending; ETA about four minutes, no blocker. No checks.
+
+
+### S071 builder/run implementation heartbeat — 2026-12-05T19:13:21+02:00
+
+`/root/s064_calendar` reports the new `local_business_rule_run_page.dart` exists. It loads active bundle entrypoints/current schema and S043 field projections, then selects rows via permission-filtered `LocalApplicationService.listRecords`. No blocker. Widget cases and trace are pending; revised ETA about 15 minutes. No checks.
