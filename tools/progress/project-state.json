@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 9,
+  "revision": 10,
   "events": [
     {
       "sequence": 1,
@@ -159,25 +159,44 @@
       ],
       "decision_ref": "https://github.com/abedkilany/Ventio/commit/687557991a7a6adb9cfb711557e2f1857c196c3b",
       "reason": "Coordinator source review against roadmap criteria and authored test sources on the integrated candidate; all new cases remain NOT_RUN under D-W02-003. Programming delivery only; no central acceptance is implied."
+    },
+    {
+      "sequence": 10,
+      "event_id": "W02-S058-DELIVERY-001",
+      "wave_id": "VADS-WAVE-02",
+      "stage_id": "058",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-05T16:15:47+02:00",
+      "candidate_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
+      "candidate_tree": "19d1b26d398bb6eb3056e20090fcc8b435e474ed",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/cd9351166d63ed327735cca4657a6e91ca9b65ee/docs/verification/STAGE058_CUSTOM_INTERFACE_ACCEPTANCE.md",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/cd9351166d63ed327735cca4657a6e91ca9b65ee/packages/ventio_core/test/stage058_custom_interface_contract_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/cd9351166d63ed327735cca4657a6e91ca9b65ee/packages/ventio_native_client/test/application_builder/stage058_custom_interface_builder_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/cd9351166d63ed327735cca4657a6e91ca9b65ee/packages/ventio_native_client/test/application_runtime/stage058_custom_interface_renderer_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/cd9351166d63ed327735cca4657a6e91ca9b65ee",
+      "reason": "Coordinator source review against Stage 058 roadmap requirements and authored tests on the integrated candidate. Ten new cases remain NOT_RUN under D-W02-003; programming delivery only, no central acceptance implied."
     }
   ],
   "candidate_observation": {
     "schema": 1,
     "wave_id": "VADS-WAVE-02",
-    "candidate_sha": "167fec05d98f9ce6bde5693206536fc7bade7390",
-    "candidate_tree": "01d43ccc61c7b922d02ae753a285749d365b6efa",
-    "commit_at": "2026-12-05T13:30:50Z",
-    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...167fec05d98f9ce6bde5693206536fc7bade7390",
+    "candidate_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
+    "candidate_tree": "19d1b26d398bb6eb3056e20090fcc8b435e474ed",
+    "commit_at": "2026-12-05T16:15:17+02:00",
+    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...cd9351166d63ed327735cca4657a6e91ca9b65ee",
     "baseline_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "git_delta": {
       "product": {
-        "files": 21,
-        "added": 6519,
-        "deleted": 62
+        "files": 24,
+        "added": 7206,
+        "deleted": 91
       },
       "tests": {
-        "files": 14,
-        "added": 5237,
+        "files": 17,
+        "added": 6087,
         "deleted": 0
       }
     },
@@ -491,12 +510,113 @@
         "source_sha": "167fec05d98f9ce6bde5693206536fc7bade7390",
         "source_ref": "https://github.com/abedkilany/Ventio/blob/167fec05d98f9ce6bde5693206536fc7bade7390/packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
         "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "058",
+        "source_path": "packages/ventio_core/test/stage058_custom_interface_contract_test.dart",
+        "case_id": "S058-CONTRACT01",
+        "test_name": "S058-CONTRACT01 round-trips bounded components and reusable bindings",
+        "key": "packages/ventio_core/test/stage058_custom_interface_contract_test.dart::S058-CONTRACT01 round-trips bounded components and reusable bindings",
+        "source_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/cd9351166d63ed327735cca4657a6e91ca9b65ee/packages/ventio_core/test/stage058_custom_interface_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "058",
+        "source_path": "packages/ventio_core/test/stage058_custom_interface_contract_test.dart",
+        "case_id": "S058-CONTRACT02",
+        "test_name": "S058-CONTRACT02 rejects unknown and executable components",
+        "key": "packages/ventio_core/test/stage058_custom_interface_contract_test.dart::S058-CONTRACT02 rejects unknown and executable components",
+        "source_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/cd9351166d63ed327735cca4657a6e91ca9b65ee/packages/ventio_core/test/stage058_custom_interface_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "058",
+        "source_path": "packages/ventio_core/test/stage058_custom_interface_contract_test.dart",
+        "case_id": "S058-CONTRACT03",
+        "test_name": "S058-CONTRACT03 rejects malformed table and metric bindings",
+        "key": "packages/ventio_core/test/stage058_custom_interface_contract_test.dart::S058-CONTRACT03 rejects malformed table and metric bindings",
+        "source_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/cd9351166d63ed327735cca4657a6e91ca9b65ee/packages/ventio_core/test/stage058_custom_interface_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "058",
+        "source_path": "packages/ventio_core/test/stage058_custom_interface_contract_test.dart",
+        "case_id": "S058-CONTRACT04",
+        "test_name": "S058-CONTRACT04 sections and columns honor the layout bounds",
+        "key": "packages/ventio_core/test/stage058_custom_interface_contract_test.dart::S058-CONTRACT04 sections and columns honor the layout bounds",
+        "source_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/cd9351166d63ed327735cca4657a6e91ca9b65ee/packages/ventio_core/test/stage058_custom_interface_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "058",
+        "source_path": "packages/ventio_core/test/stage058_custom_interface_contract_test.dart",
+        "case_id": "S058-CONTRACT05",
+        "test_name": "S058-CONTRACT05 bound components remain package portable",
+        "key": "packages/ventio_core/test/stage058_custom_interface_contract_test.dart::S058-CONTRACT05 bound components remain package portable",
+        "source_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/cd9351166d63ed327735cca4657a6e91ca9b65ee/packages/ventio_core/test/stage058_custom_interface_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "058",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage058_custom_interface_builder_test.dart",
+        "case_id": "S058-BUILDER01",
+        "test_name": "S058-BUILDER01 configures reusable sections metrics and table columns",
+        "key": "packages/ventio_native_client/test/application_builder/stage058_custom_interface_builder_test.dart::S058-BUILDER01 configures reusable sections metrics and table columns",
+        "source_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/cd9351166d63ed327735cca4657a6e91ca9b65ee/packages/ventio_native_client/test/application_builder/stage058_custom_interface_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "058",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage058_custom_interface_renderer_test.dart",
+        "case_id": "S058-RUNTIME01",
+        "test_name": "S058-RUNTIME01 contrasting native pages render configured component allowlist",
+        "key": "packages/ventio_native_client/test/application_runtime/stage058_custom_interface_renderer_test.dart::S058-RUNTIME01 contrasting native pages render configured component allowlist",
+        "source_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/cd9351166d63ed327735cca4657a6e91ca9b65ee/packages/ventio_native_client/test/application_runtime/stage058_custom_interface_renderer_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "058",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage058_custom_interface_renderer_test.dart",
+        "case_id": "S058-RUNTIME02",
+        "test_name": "S058-RUNTIME02 projected tables and metrics hide unauthorized values",
+        "key": "packages/ventio_native_client/test/application_runtime/stage058_custom_interface_renderer_test.dart::S058-RUNTIME02 projected tables and metrics hide unauthorized values",
+        "source_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/cd9351166d63ed327735cca4657a6e91ca9b65ee/packages/ventio_native_client/test/application_runtime/stage058_custom_interface_renderer_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "058",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage058_custom_interface_renderer_test.dart",
+        "case_id": "S058-RUNTIME03",
+        "test_name": "S058-RUNTIME03 row layouts stack below the responsive breakpoint",
+        "key": "packages/ventio_native_client/test/application_runtime/stage058_custom_interface_renderer_test.dart::S058-RUNTIME03 row layouts stack below the responsive breakpoint",
+        "source_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/cd9351166d63ed327735cca4657a6e91ca9b65ee/packages/ventio_native_client/test/application_runtime/stage058_custom_interface_renderer_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "058",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage058_custom_interface_renderer_test.dart",
+        "case_id": "S058-RUNTIME04",
+        "test_name": "S058-RUNTIME04 bounded results show an explicit overflow notice",
+        "key": "packages/ventio_native_client/test/application_runtime/stage058_custom_interface_renderer_test.dart::S058-RUNTIME04 bounded results show an explicit overflow notice",
+        "source_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/cd9351166d63ed327735cca4657a6e91ca9b65ee/packages/ventio_native_client/test/application_runtime/stage058_custom_interface_renderer_test.dart",
+        "new_or_materially_updated": true
       }
     ],
-    "latest_commit_summary": "S066 tree restart coverage; S057 acceptance trace; S065 Gantt delivery",
+    "latest_commit_summary": "S058 custom interface implementation integrated",
     "source_only_stage_ids": [
       "056",
       "057",
+      "058",
       "060",
       "063",
       "064",
