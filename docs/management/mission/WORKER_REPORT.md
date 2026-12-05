@@ -1190,3 +1190,7 @@ S073 source adds afterCommit outbox enqueue/claim/retry primitives and five NOT_
 - `/root/s056_preflight` / S075 Core execution identity/retry: event binding and bounded retry/failure contract drafted with six NOT_RUN identities; source invariant review in progress.
 
 Candidate is `1b7fbfe446fcf7fa82c1ef24d01c2fe5b6c3d99e` / `bc67864c309eb0d97b7aa7c1c9f6e269397101f8`. All cases remain NOT_RUN. No product tests, checks, analyzers, formatter, build or CI were executed. S073 store composition/dispatch/recovery/worker reauthorization remains pending the S072-owned store seam. Dashboard publication remains reserved to the automatic projector.
+
+## S075 Core delivery checkpoint — 2026-12-05T20:54:56+02:00
+
+S075 Core source was integrated as `b0705f8deaea10241a1030685d981e6caec64614` (tree `f19be29046f1c3cbd0e8fa467f9a807cac1c9516`). Six authored cases S075-CORE01–06 remain NOT_RUN. The contract bounds graph/event binding, idempotency identity, actor scope, retry/backoff, disabled rules and safe failure. Runtime dispatch and durable Native execution remain pending. S072 Native and S074 Native continue on separate implementation worktrees. No tests/checks/build/analyzers/CI were run.
