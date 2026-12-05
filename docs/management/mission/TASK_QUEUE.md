@@ -825,8 +825,12 @@ S075 is source-only complete and integrated. Slot 3 (`/root/s056_preflight`, req
 
 `/root/s056_preflight` confirmed fresh clean worktree `/workspace/Ventio-wave02-s073-native-dispatch`, branch `worker/vads-wave-02-s073-native-dispatch`, based on candidate `b0705f8deaea10241a1030685d981e6caec64614` / tree `f19be29046f1c3cbd0e8fa467f9a807cac1c9516`. The worker is implementing new-path explicit/manual dispatch and recovery with reauthorization; no S072 shared paths or S074 files. No tests/checks have run.
 
-## S072/S074 Native source heartbeat — 2026-12-05T21:00:25+02:00
+## S072/S074 Native source heartbeat — 2026-12-05T20:59:00+02:00
 
 - S072 has activation/manual transaction execution source and three Native test identities in progress. Reported coverage includes installed snapshot/fingerprint revalidation, session/permissions/field checks, revision-bound ordered writes, post-commit receipt/replay/hash conflict, and deferred denial audit. Test IDs S072-NATIVE-EXEC01..03 remain NOT_RUN; trace/source review pending.
 - S074 has a new isolated Native executor and five test identities in place. Coverage includes atomic reference/copies, inaccessible/stale projections, permission rechecks, snapshot/live refresh, null propagation and cross-alias rejection. S074-NATIVE01..05 remain NOT_RUN; source/trace review then commit, ETA ~8 minutes.
 - S073 dispatcher worker has a fresh worktree, first implementation heartbeat requested. No checks or tests executed.
+
+## S073 Native dispatcher implementation heartbeat — 2026-12-05T20:59:00+02:00
+
+The worker is implementing new-path `events/local_lifecycle_event_dispatcher.dart` ports/orchestrator, focused Native test source and the S073 trace. Dispatch is explicit/manual; current actor/scope reauthorization, local effects and lease-token completion are scoped to a caller-owned SQLite transaction; false/stale completion rolls back the effects. A narrow conditional terminal non-retryable update is being added without touching S072 shared store/service/repository paths or S074 files. No tests/checks ran.
