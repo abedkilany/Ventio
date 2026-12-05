@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T18:31:44+02:00",
+  "updated_at": "2026-12-05T18:33:52+02:00",
   "candidate": {
-    "sha": "592e85a523756ca33150639aa58d73379e24ab54",
-    "tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+    "sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+    "tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
   },
   "runtime": {
-    "as_of": "2026-12-05T18:31:44+02:00",
+    "as_of": "2026-12-05T18:33:52+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,7 +39,7 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T18:31:44+02:00"
+      "observed_at": "2026-12-05T18:33:52+02:00"
     },
     "developers": [
       {
@@ -51,38 +51,21 @@
         "stage": "072",
         "assignment_at": "2026-12-05T18:27:39+02:00",
         "started_at": "2026-12-05T18:28:59+02:00",
-        "worktree": null,
-        "branch": null,
+        "worktree": "/workspace/Ventio-wave02-s072-draft-fix",
+        "branch": "worker/vads-wave-02-s072-draft-fix",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:31:44+02:00"
-      },
-      {
-        "slot": 3,
-        "id": "/root/s070_preflight",
-        "status": "REVIEWING",
-        "task_id": "W02-S071-NATIVE-REVIEW2",
-        "attempt": 1,
-        "stage": "071",
-        "assignment_at": "2026-12-05T18:27:39+02:00",
-        "started_at": "2026-12-05T18:27:48+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-native-review2",
-        "branch": "worker/vads-wave-02-s071-native-review2",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:31:44+02:00"
+        "observed_at": "2026-12-05T18:33:52+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة مستقلة جارية لنسخة S071 المصححة؛ إصلاح مسودات S072 حسب المستخدم/الملف قيد التنفيذ في مسار منفصل. لا فحوص أو دمج حتى المراجعة.",
-    "next_step_ar": "إكمال المراجعة والتصحيح في المسارين المعزولين، ثم دمج فقط بعد تحقق مصدر الشروط؛ جميع الحالات NOT_RUN."
+    "current_summary_ar": "دُمجت شريحة adapter معاملات S071 بعد مراجعة مستقلة؛ 15 حالة NOT_RUN ولا قبول مركزي. إصلاح مسودات S072 لتقسيم الحساب واستبدال آمن قيد التنفيذ.",
+    "next_step_ar": "استكمال تصحيح مسودات S072 ومراجعتها؛ ثم متابعة واجهة/تشغيل S071 وS073–S075 وفق التبعيات. لا فحوص دون تفويض المالك."
   },
   "tasks": [
     {
@@ -2201,10 +2184,10 @@
       "assignment_at": "2026-12-05T18:17:37+02:00",
       "start_at": "2026-12-05T18:18:25+02:00",
       "delivery_at": "2026-12-05T18:26:18+02:00",
-      "integration_at": null,
-      "observed_at": "2026-12-05T18:31:44+02:00",
-      "candidate_sha": "a9107e1ffc6b22a823b9a91f87fb89703ad6af03",
-      "candidate_tree": "41486e31cafcd7d08d2186a684497e4ba22830b5",
+      "integration_at": "2026-12-05T18:33:52+02:00",
+      "observed_at": "2026-12-05T18:33:52+02:00",
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da",
       "worktree": "/workspace/Ventio-wave02-s071-native-audit-fix",
       "branch": "worker/vads-wave-02-s071-native-audit-fix",
       "requested_model": "gpt-6-luna",
@@ -2215,8 +2198,8 @@
         "S071 deferred audit persistence and LocalRecordRepository result semantics only",
         "S071 execution test/trace alignment: retry-local result state, same-record alias binding, semantic no-op changedRecords"
       ],
-      "disposition": "SOURCE_FIX_DELIVERED_REVIEW_PENDING_D003_HOLD",
-      "latest_status": "Commit 940ff60/tree 5665cfc delivered clean atop a9107e1. Deferred audit uses allowed authorization.denied/record/null fields with dedupe; result list resets on each retry; changedRecords uses revision delta. EXEC08 covers within-invocation alias collision; EXEC13–15 cover no-op, redacted read denial and nested update denial. Trace updated; all 15 NOT_RUN; no checks.",
+      "disposition": "SOURCE_FIX_INTEGRATED_PARTIAL_S071_D003_HOLD",
+      "latest_status": "Commit 940ff60 integrated by fast-forward into worker/vads-wave-02 after independent review. 15 Native execution identities remain NOT_RUN. This is a partial S071 source slice; builder/runtime and full stage delivery remain pending.",
       "current_paths": [],
       "branch_head": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
       "branch_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
@@ -2255,11 +2238,11 @@
       "start_at": "2026-12-05T18:28:59+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T18:31:44+02:00",
+      "observed_at": "2026-12-05T18:33:52+02:00",
       "candidate_sha": "49198df0b14aaee2b95a037f8bc3adf946835716",
       "candidate_tree": "db2d2085bff0914a9cb2551bb11f633eb003428a",
-      "worktree": null,
-      "branch": null,
+      "worktree": "/workspace/Ventio-wave02-s072-draft-fix",
+      "branch": "worker/vads-wave-02-s072-draft-fix",
       "requested_model": "gpt-6-luna",
       "requested_effort": "high",
       "effective_model": "UNVERIFIED",
@@ -2269,7 +2252,7 @@
         "S072 source tests/trace; no S071 paths"
       ],
       "disposition": "FOCUSED_DRAFT_ISOLATION_FIX_ACTIVE",
-      "latest_status": "Inspecting authenticated session API; must scope drafts by immutable user/workspace identity, reject unsafe parent paths and use collision-safe atomic replacement. Tests/trace source only, NOT_RUN. No checks.",
+      "latest_status": "Started in fresh isolated worktree at source delivery 49198df/tree db2d208. Inspecting authenticated session API before enforcing immutable workspace/user draft partition. Parent symlink/canonical path and collision-safe atomic replacement plus source cases/trace remain scope. No checks.",
       "current_paths": []
     }
   ],
@@ -2277,122 +2260,122 @@
     "056": {
       "started_at": "2026-12-05T12:03:55+02:00",
       "completed_at": null,
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     "057": {
       "started_at": null,
       "completed_at": "2026-12-05T15:16:27+02:00",
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     "058": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     "059": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     "060": {
       "started_at": "2026-12-05T12:07:58+02:00",
       "completed_at": null,
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     "061": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     "062": {
       "started_at": "2026-12-05T17:04:19+02:00",
       "completed_at": null,
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     "063": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     "064": {
       "started_at": "2026-12-05T13:15:49+02:00",
       "completed_at": null,
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     "065": {
       "started_at": "2026-12-05T15:11:40+02:00",
       "completed_at": "2026-12-05T15:28:19+02:00",
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     "066": {
       "started_at": null,
       "completed_at": "2026-12-05T15:30:21+02:00",
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     "067": {
       "started_at": "2026-12-05T16:53:04+02:00",
       "completed_at": "2026-12-05T17:12:06+02:00",
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     "068": {
       "started_at": "2026-12-05T12:18:11+02:00",
       "completed_at": null,
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     "069": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     "070": {
       "started_at": "2026-12-05T15:22:06+02:00",
       "completed_at": "2026-12-05T17:41:40+02:00",
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     "071": {
       "started_at": "2026-12-05T17:04:16+02:00",
       "completed_at": null,
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     "072": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     "073": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     "074": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     },
     "075": {
       "started_at": null,
       "completed_at": null,
-      "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-      "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
+      "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+      "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da"
     }
   },
   "interruptions": [
@@ -2455,7 +2438,7 @@
     }
   ],
   "coverage": {
-    "task_ledger": "81 unique task IDs / 84 attempts; two active isolated developers (S072 draft fix and S071 independent source review); no product verification under D-W02-003.",
+    "task_ledger": "81 unique task IDs / 84 attempts; one active isolated developer (S072 draft correction); no product verification under D-W02-003.",
     "task_count_known": 81,
     "task_attempts_known": 84,
     "task_total": null,
@@ -5459,13 +5442,13 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S071_CORRECTED_SOURCE_REVIEW_ACTIVE_S072_DRAFT_ISOLATION_FIX_ACTIVE_S075_BLOCKED",
+    "disposition": "S071_NATIVE_ADAPTER_SOURCE_SLICE_INTEGRATED_S072_DRAFT_FIX_ACTIVE_S075_BLOCKED",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
     "report_branch": "reports/vads-wave-02",
-    "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-    "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57",
+    "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+    "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da",
     "assignments": [
       "W02-S057-PREFLIGHT-UPDATE/1",
       "W02-S074-PREFLIGHT/1",
@@ -5531,7 +5514,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T18:31:44+02:00"
+    "updated_at": "2026-12-05T18:33:52+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -6427,37 +6410,20 @@
         "stage": "072",
         "assignment_at": "2026-12-05T18:27:39+02:00",
         "started_at": "2026-12-05T18:28:59+02:00",
-        "worktree": null,
-        "branch": null,
+        "worktree": "/workspace/Ventio-wave02-s072-draft-fix",
+        "branch": "worker/vads-wave-02-s072-draft-fix",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:31:44+02:00"
-      },
-      {
-        "slot": 3,
-        "id": "/root/s070_preflight",
-        "status": "REVIEWING",
-        "task_id": "W02-S071-NATIVE-REVIEW2",
-        "attempt": 1,
-        "stage": "071",
-        "assignment_at": "2026-12-05T18:27:39+02:00",
-        "started_at": "2026-12-05T18:27:48+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-native-review2",
-        "branch": "worker/vads-wave-02-s071-native-review2",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:31:44+02:00"
+        "observed_at": "2026-12-05T18:33:52+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة مستقلة جارية لنسخة S071 المصححة؛ إصلاح مسودات S072 حسب المستخدم/الملف قيد التنفيذ في مسار منفصل. لا فحوص أو دمج حتى المراجعة.",
+    "current_summary_ar": "دُمجت شريحة adapter معاملات S071 بعد مراجعة مستقلة؛ 15 حالة NOT_RUN ولا قبول مركزي. إصلاح مسودات S072 لتقسيم الحساب واستبدال آمن قيد التنفيذ.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -7057,17 +7023,33 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "attempt": 1
+      },
+      {
+        "slot": 3,
+        "id": "/root/s070_preflight",
+        "status": "COMPLETED_INDEPENDENT_SOURCE_REVIEW_PASSED",
+        "stage": "071",
+        "task_id": "W02-S071-NATIVE-REVIEW2/1",
+        "started_at": "2026-12-05T18:27:48+02:00",
+        "delivered_at": "2026-12-05T18:32:09+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-native-review2",
+        "branch": "worker/vads-wave-02-s071-native-review2",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "attempt": 1
       }
     ],
-    "next_step_ar": "إكمال المراجعة والتصحيح في المسارين المعزولين، ثم دمج فقط بعد تحقق مصدر الشروط؛ جميع الحالات NOT_RUN."
+    "next_step_ar": "استكمال تصحيح مسودات S072 ومراجعتها؛ ثم متابعة واجهة/تشغيل S071 وS073–S075 وفق التبعيات. لا فحوص دون تفويض المالك."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T18:31:44+02:00",
+    "checkpoint_at": "2026-12-05T18:33:52+02:00",
     "same_wave": true,
-    "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
-    "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57",
+    "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
+    "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da",
     "queue_rows_unique_for_scope": true,
     "queue_status_vocabulary_valid": true,
     "active_roster_matches_unique_open_attempts": true,
@@ -7077,16 +7059,16 @@
     "timestamps_offset_aware": true,
     "remaining_blockers": [
       "D-W02-003 prohibits product tests, analyzers, formatters, checks, builds, CI and retries; all authored cases remain NOT_RUN.",
-      "S071 corrected source (15 adapter cases) is under independent review before candidate integration.",
-      "S072 draft fix must add immutable user/account partition and safe, collision-resistant replacement/path handling with source cases.",
-      "S075 runtime is blocked on S071-S074: no durable local event catalog/outbox, completed S071 executor, S072 activation/runtime or S074 fetch runtime is present.",
+      "S071 Native adapter source slice is integrated and independently source-reviewed, but builder/runtime integration and full S071 delivery remain pending.",
+      "S072 draft correction must add immutable user/account partition and safe parent/temp/atomic replacement with source cases; source delivery/review pending.",
+      "S075 runtime is blocked on S071-S074: no durable local event catalog/outbox, S071 completed stage executor, S072 activation/runtime or S074 fetch runtime is present.",
       "S061 whitespace-only check deviation remains disclosed."
     ],
     "dashboard_or_main_modified": true,
-    "main_change": "Main commit 2f82f40 changes only tools/progress/project-state.json candidate_observation; registry revision/event remain 17 and dashboard projector commit is separate."
+    "main_change": "Main commit 9ca61ae73f24489aee9806d3ad4dfa933c0ec5db changes only tools/progress/project-state.json candidate_observation/test_source_additions. Registry revision/event remain 17; no dashboard files were edited."
   },
   "programming_delivery_registry": {
-    "main_commit": "2f82f40",
+    "main_commit": "9ca61ae73f24489aee9806d3ad4dfa933c0ec5db",
     "revision": 17,
     "event_count": 17,
     "expected_indicator": "70/99",

@@ -805,3 +805,10 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 
 - Independent S071 review restarted against the corrected immutable commit `940ff60` / tree `5665cfc`; stale review pin was corrected before source review continued. No checks.
 - S072 draft isolation correction is active in a fresh isolated worktree, using the authenticated immutable user/workspace identity if available, with path/symlink validation and collision-safe atomic replacement. Source cases/trace only; all NOT_RUN. Worktree path confirmation pending.
+
+
+## S071 reviewed source integration and S072 draft correction — 2026-12-05T18:33:52+02:00
+
+- Independent review confirmed the S071 source corrections; the Native adapter was fast-forward integrated and pushed to candidate `940ff6084c16929a2a9803286cc9cc624e6be4f7` / tree `5665cfc20dc722a2f2c75ffa78af442756e4e0da`. The 15 Native cases remain NOT_RUN. This is a partial source slice; no central registry event or stage acceptance is claimed because builder/runtime work remains.
+- Main canonical candidate observation is refreshed at `9ca61ae73f24489aee9806d3ad4dfa933c0ec5db`; revision/event remain 17, expected 70/99, accepted 55/99. Main edit was only project-state candidate observation/source additions; no manual dashboard publication.
+- S072 draft isolation correction is active in its isolated worktree, using immutable user/workspace identity and safe path/replacement semantics. No checks ran; D-W02-003 remains binding.
