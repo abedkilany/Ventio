@@ -1,0 +1,13 @@
+{
+  "status": "D020_READY",
+  "in_flight_discovery": 0,
+  "source_sha": "fcb626d186f18ec5980c0a1328f0194b9cbcb31e",
+  "ledger_sha256": "c3aea12feef75a82dd6c3df01ca01381311f7729f86f5d18c6cb8bee781a9ea0",
+  "source_tree": "a45cac4a3798a33234be9a034d7e9d01d73ec731",
+  "completed_discovery_cases": 104,
+  "hosted_linux_candidates": 30,
+  "windows_reserved_cases": 1,
+  "exact_prior_passes": 26,
+  "repair_attempts_in_progress": 3,
+  "verification_dispatch": "OWNER_ONLY_NOT_DISPATCHED"
+}

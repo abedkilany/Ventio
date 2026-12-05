@@ -1,0 +1,6 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/integration_test/platform/record_attachments_windows_test.dart
+Building Windows application...                                    46.9s
+√ Built build\windows\x64\runner\Debug\ventio_native_client.exe
+00:00 +0: Windows standalone record attachment lifecycle works offline
+00:12 +1: (tearDownAll)
+00:12 +1: All tests passed!

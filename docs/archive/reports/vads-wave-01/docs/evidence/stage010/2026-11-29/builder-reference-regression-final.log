@@ -1,0 +1,80 @@
+00:00 +0: loading /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: Builder exports, reviews and installs a declarative package locally
+00:02 +1: Removal is blocked by unresolved extension commands
+00:02 +2: Extension Studio builds and exports a bounded report
+00:02 +3: Extension Studio builds and exports a declarative print format
+00:03 +4: Generated form round-trips long text and table rows
+00:03 +5: Typed child grid edits rows and queues the parent atomically
+00:04 +6: Generated form shows and queues provisional document names
+00:05 +7: Generated form applies defaults and enforces field precision
+00:05 +8: Generated forms display creation defaults and preserve historical omissions
+00:05 +9: Generated typed form preserves optional boolean states and explicit null defaults
+00:06 +10: Builder requires and saves decimal precision for new fields
+00:08 +11: Builder adds and reorders optional custom fields used by generated records
+00:09 +12: Builder verifies Host and saves an exact granted scope
+00:09 +13: Users administration entry depends on the Host user permission, not device mode
+00:09 +14: Host overview and role admin entries require exact scoped permissions
+00:10 +15: Host device entry follows scoped user permissions, independent of device role
+00:11 +16: local diagnostics and Host settings are available before authentication
+00:11 +17: Host Settings binds a legacy profile to the authenticated admin device
+00:11 +18: Host Settings rejects a mismatched saved device identity
+00:12 +19: Client enrollment entry is available without deriving permissions from device role
+00:12 +20: durable synchronization queue is available in the integrated app
+00:12 +21: Changed Host profile identity stops sync before queue attempts
+00:12 +22: Builder browses scoped approved packages and installs a draft
+00:13 +23: Builder creates, previews, activates and runs a generated DocType
+00:16 +24: Field editor configures Host-granted field permissions
+00:17 +25: DocType Builder authors a validated migration step
+00:17 +26: DocType Builder saves declarative numbering settings
+00:17 +27: Governed operation commands persist and recover from the local queue
+00:17 +28: DocType Builder authors a typed child DocType
+00:19 +29: Conflict review seeds a merge from the selected Host values
+00:20 +30: Dynamic records read from Host and stay branch scoped
+00:20 +31: Offline record saves enqueue a durable Host command
+00:20 +32: Host read denial hides cached records until an authorized refresh succeeds
+00:21 +33: Host field masks hide details and persist per identity
+00:21 +34: Startup recovers a saved record missing its queued command
+00:21 +35: Builder saves an explicitly selected extension dependency
+00:21 +36: Builder saves configured list columns and form order
+00:23 +37: Generated details follow the configured detail fields
+00:23 +38: Printing refreshes an accepted record from its exact Host scope
+Helvetica-Bold has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+00:23 +39: Amend queues a local draft copy for a cancelled document
+00:24 +40: The full builder setup flow fits a phone-sized viewport
+00:25 +41: Generated record list and form fit a phone-sized viewport
+00:25 +42: Generated forms follow configured order and preserve hidden values
+00:25 +43: Standalone Extension Builder creates and runs local data with networking disabled
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+pumpAndSettle timed out
+
+When the exception was thrown, this was the stack:
+#0      WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:717:11)
+<asynchronous suspension>
+#1      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+<asynchronous suspension>
+#2      _openWorkspaceSection (file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:279:3)
+<asynchronous suspension>
+#3      main.<anonymous closure> (file:///workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:5619:7)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  Standalone Extension Builder creates and runs local data with networking disabled
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:33 +43 -1: Standalone Extension Builder creates and runs local data with networking disabled [E]
+  Test failed. See exception logs above.
+  The test description was: Standalone Extension Builder creates and runs local data with networking disabled
+
+00:33 +43 -1: (tearDownAll)
+00:33 +43 -1: Some tests failed.
+
+Failing tests:
+  /workspace/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Standalone Extension Builder creates and runs local data with networking disabled

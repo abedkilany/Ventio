@@ -59,6 +59,31 @@ if (closure?.status === 'CENTRAL_ACCEPTANCE_AUTHORIZED' &&
 """
         subprocess.run(["node", "-e", js + checks, str(DATA)], check=True)
 
+    def test_browser_registry_immutable_review_document(self):
+        template = TEMPLATE.read_text(encoding="utf-8")
+        js = template[template.index("function decisionCommit("):
+                      template.index("function candidateEvidence(")]
+        checks = r"""
+const assert = require('node:assert/strict');
+const verified = s => ['AUTO-VERIFIED','HUMAN-ACCEPTED'].includes(s.status);
+const sha='a'.repeat(40),root='https://github.com/abedkilany/Ventio/',prefix=root+'blob/'+sha+'/';
+const review=prefix+'docs/evidence/mission/2026-12-05/wave02-r2-s071-source-review.md';
+const e={sequence:1,event_id:'R2-S071',wave_id:'VADS-WAVE-02',stage_id:'071',
+status:'IMPLEMENTATION_DELIVERED',authority:'COORDINATOR',recorded_at:'2026-12-05T23:42:05+02:00',
+candidate_sha:sha,candidate_tree:'b'.repeat(40),criteria_ref:prefix+'docs/verification/STAGE071_BUSINESS_RULES_ACCEPTANCE.md',
+test_source_refs:[prefix+'packages/ventio_core/test/stage071_test.dart'],decision_ref:review,reason:'Source reviewed'};
+const registry={schema_version:1,revision:1,events:[e]};
+const data={owner_view:{wave_id:e.wave_id,stage_ids:['071']},stages:[{id:'071',status:'IMPLEMENTING'}]};
+applyProjectState(data,registry,null);
+assert.equal(data.stages[0].implementation_delivery.report_commit,sha);
+assert.equal(data.project_state.events[0].decision_ref,review);
+assert.equal(decisionCommit(root+'commit/'+'c'.repeat(40),sha),'c'.repeat(40));
+for(const invalid of [review.replace(sha,'b'.repeat(40)),review.replace(sha,'main'),prefix+'README.md',root+'commit/invalid']){
+ assert.throws(()=>decisionCommit(invalid,sha));
+}
+"""
+        subprocess.run(["node", "-e", js + checks], check=True)
+
     def test_render_embeds_same_snapshot(self):
         html = render(DATA)
         start = html.index('id="progress-data"')

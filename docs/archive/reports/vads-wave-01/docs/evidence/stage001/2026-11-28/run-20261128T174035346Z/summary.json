@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "project": "Ventio",
+  "stage": "001",
+  "runId": "20261128T174035346Z",
+  "mode": "failure-propagation-probe",
+  "status": "PASS",
+  "startedAt": "2026-11-28T19:40:35.3600187+02:00",
+  "updatedAt": "2026-11-28T19:43:19.3278418+02:00",
+  "finishedAt": "2026-11-28T19:43:19.3271264+02:00",
+  "exitCode": 0,
+  "evidenceRoot": "docs/evidence/stage001/2026-11-28/run-20261128T174035346Z",
+  "toolchain": null,
+  "scope": [
+    "ventio_core contract/unit harnesses",
+    "ventio_native_client SQLite, Flutter unit and widget tests",
+    "Windows local SQLite and declarative Builder integration tests",
+    "Windows Release build and read-only payload inspection"
+  ],
+  "excludedScope": [
+    "ventio_host, ventio_host_api and ventio_postgres package suites",
+    "live Host or PostgreSQL service tests",
+    "Android and synchronization integration tests",
+    "installer execution or changes to existing installations"
+  ],
+  "commands": [
+    {
+      "id": "failure-propagation-probe",
+      "name": "Disposable worktree failure-propagation self-test",
+      "command": "Create detached Git worktree, add a deliberate failing Flutter test, run the gate, verify nonzero exit and failed test identity, remove the probe and worktree",
+      "workingDirectory": "C:\\Users\\User\\Desktop\\Ventio",
+      "status": "PASS",
+      "startedAt": "2026-11-28T19:40:35.3600187+02:00",
+      "finishedAt": "2026-11-28T19:43:19.2999275+02:00",
+      "exitCode": 0,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "total": 0,
+      "log": "docs/evidence/stage001/2026-11-28/run-20261128T174035346Z/failure-propagation-child.log",
+      "failureDetails": [],
+      "skipDetails": [],
+      "artifactDetails": [],
+      "error": null,
+      "probe": {
+        "disposableWorktree": "C:\\Users\\User\\AppData\\Local\\Temp\\vwp-78cecb23",
+        "baseCommit": "e188fbfc42a98a4f728fc269c37703e0e067c76c",
+        "injectedTest": "packages/ventio_native_client/test/stage001_failure_propagation_probe_test.dart",
+        "childEvidence": "docs/evidence/stage001/2026-11-28/run-20261128T174035346Z/failure-probe-child",
+        "childSummary": "docs/evidence/stage001/2026-11-28/run-20261128T174035346Z/failure-probe-child/run-20261128T174038103Z/summary.json",
+        "childExitCode": 1,
+        "expectedFailureObserved": true,
+        "sourceCheckoutUntouched": true,
+        "worktreeRemoved": true,
+        "outcome": "The seeded test was reported failed, the child gate exited nonzero, the active checkout remained unchanged, and the disposable worktree was removed after archiving child evidence."
+      }
+    }
+  ],
+  "plan": [
+    {
+      "id": "failure-propagation-probe",
+      "name": "Disposable worktree failure-propagation self-test",
+      "status": "PASS",
+      "updatedAt": "2026-11-28T19:43:19.3016149+02:00"
+    }
+  ],
+  "totals": {
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "total": 0,
+    "artifactChecksPassed": 0,
+    "artifactChecksFailed": 0
+  },
+  "failedTests": [],
+  "skippedTests": [],
+  "unexpectedSkips": [],
+  "tempDataRoot": null,
+  "tempDataRetained": false,
+  "tempDataCleanup": null,
+  "environmentIsolation": null,
+  "failureProbe": {
+    "disposableWorktree": "C:\\Users\\User\\AppData\\Local\\Temp\\vwp-78cecb23",
+    "baseCommit": "e188fbfc42a98a4f728fc269c37703e0e067c76c",
+    "injectedTest": "packages/ventio_native_client/test/stage001_failure_propagation_probe_test.dart",
+    "childEvidence": "docs/evidence/stage001/2026-11-28/run-20261128T174035346Z/failure-probe-child",
+    "childSummary": "docs/evidence/stage001/2026-11-28/run-20261128T174035346Z/failure-probe-child/run-20261128T174038103Z/summary.json",
+    "childExitCode": 1,
+    "expectedFailureObserved": true,
+    "sourceCheckoutUntouched": true,
+    "worktreeRemoved": true,
+    "outcome": "The seeded test was reported failed, the child gate exited nonzero, the active checkout remained unchanged, and the disposable worktree was removed after archiving child evidence."
+  },
+  "error": null
+}

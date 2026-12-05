@@ -1,0 +1,3 @@
+# D-024 S054 fixture form contract
+
+Owner exact detached `662a19421637ab8cfa8ff63e9950f638c2d4c915`, numeric eq/ne selector failed at 42s (43s total), INVALID_DOCTYPE: Required fields must appear in ui.formFields, metadata.dart:2269. Fixture preparation and cleanup succeeded; behavior assertions not reached. Reviewed parent calculation, condition and UI validation order in DocTypeDefinition.fromJson. Candidate `2bb6ea8bec65b974ebfb6cde8f19de1e617e2718` lists the amount, required factor, and read-only computedTotal alongside existing title/status/details in formFields; keeps calculation and all behavior assertions. Only test fixture changed. No production changes. Runtime unverified. Retain 13/26 PASS, 13 remaining; no broad rerun or merge.

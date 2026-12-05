@@ -1,0 +1,204 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: Builder creates, previews, activates and runs a generated DocType
+══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════
+The following ContractError was thrown building LayoutBuilder:
+INVALID_MESSAGE_KEY: native.ui.cross_field_notEquals
+
+The relevant error-causing widget was:
+  LayoutBuilder
+  LayoutBuilder:file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/lib/src/platform/navigation/unified_workspace_shell.dart:657:41
+
+When the exception was thrown, this was the stack:
+#0      EnglishCatalog._validateMessage (package:ventio_core/src/localization.dart:89:7)
+#1      EnglishCatalog.registerFallback (package:ventio_core/src/localization.dart:40:5)
+#2      VentioLocalizationController.registerEnglishFallbacks (package:ventio_native_client/src/platform/localization/app_localization.dart:33:15)
+#3      new VentioLocalizationController._fallback (package:ventio_native_client/src/platform/localization/app_localization.dart:21:5)
+#4      VentioLocalizationController.defaultInstance (package:ventio_native_client/src/platform/localization/app_localization.dart:18:63)
+#5      VentioLocalizationController.defaultInstance (package:ventio_native_client/src/platform/localization/app_localization.dart)
+#6      VentioLocalizationScope.of (package:ventio_native_client/src/platform/localization/app_localization.dart:99:60)
+#7      VentioLocalizedBuildContext.ventioText (package:ventio_native_client/src/platform/localization/app_localization.dart:105:31)
+#8      _VentioWorkspaceShellState._header (package:ventio_native_client/src/platform/navigation/unified_workspace_shell.dart:523:36)
+#9      _VentioWorkspaceShellState.build.<anonymous closure> (package:ventio_native_client/src/platform/navigation/unified_workspace_shell.dart:697:29)
+#10     _LayoutBuilderElement._rebuildWithConstraints.updateChildCallback (package:flutter/src/widgets/layout_builder.dart:232:74)
+#11     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3101:19)
+#12     _LayoutBuilderElement._rebuildWithConstraints (package:flutter/src/widgets/layout_builder.dart:270:12)
+#13     RenderAbstractLayoutBuilderMixin.layoutCallback (package:flutter/src/widgets/layout_builder.dart:333:38)
+#14     RenderObjectWithLayoutCallbackMixin.runLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:4302:33)
+#15     RenderObject.invokeLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:3026:17)
+#16     PipelineOwner._enableMutationsToDirtySubtrees (package:flutter/src/rendering/object.dart:1223:15)
+#17     RenderObject.invokeLayoutCallback (package:flutter/src/rendering/object.dart:3025:14)
+#18     RenderObjectWithLayoutCallbackMixin.runLayoutCallback (package:flutter/src/rendering/object.dart:4302:5)
+#19     _RenderLayoutBuilder.performLayout (package:flutter/src/widgets/layout_builder.dart:447:5)
+#20     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#21     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#22     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#23     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#24     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#25     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#26     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#27     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#28     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#29     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#30     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#31     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#32     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#33     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#34     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#35     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#36     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#37     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#38     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#39     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#40     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#41     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#42     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#43     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#44     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#45     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#46     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#47     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#48     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#49     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#50     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#51     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#52     RenderOffstage.performLayout (package:flutter/src/rendering/proxy_box.dart:3923:13)
+#53     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#54     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#55     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#56     _RenderTheaterMixin.layoutChild (package:flutter/src/widgets/overlay.dart:1124:13)
+#57     _RenderTheater.performLayout (package:flutter/src/widgets/overlay.dart:1481:9)
+#58     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#59     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#60     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#61     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#62     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#63     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#64     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#65     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#66     RenderCustomPaint.performLayout (package:flutter/src/rendering/custom_paint.dart:574:11)
+#67     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#68     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#69     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#70     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#71     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#72     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#73     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#74     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#75     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#76     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#77     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#78     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:118:18)
+#79     RenderObject.layout (package:flutter/src/rendering/object.dart:2907:7)
+#80     RenderView.performLayout (package:flutter/src/rendering/view.dart:292:12)
+#81     RenderObject._layoutWithoutResize (package:flutter/src/rendering/object.dart:2755:7)
+#82     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1174:18)
+#83     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1187:15)
+#84     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2433:27)
+#85     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5)
+#86     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#87     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#88     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2260:9)
+#91     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#92     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2249:27)
+#93     WidgetTester.pumpWidget.<anonymous closure> (package:flutter_test/src/widget_tester.dart:598:22)
+#96     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#97     WidgetTester.pumpWidget (package:flutter_test/src/widget_tester.dart:595:27)
+#98     main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:2720:20)
+#99     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#100    TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════
+The following ContractError was thrown building LayoutBuilder:
+INVALID_MESSAGE_KEY: native.ui.cross_field_notEquals
+
+The relevant error-causing widget was:
+  LayoutBuilder
+  LayoutBuilder:file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/lib/src/platform/navigation/unified_workspace_shell.dart:657:41
+
+When the exception was thrown, this was the stack:
+#0      EnglishCatalog._validateMessage (package:ventio_core/src/localization.dart:89:7)
+#1      EnglishCatalog.registerFallback (package:ventio_core/src/localization.dart:40:5)
+#2      VentioLocalizationController.registerEnglishFallbacks (package:ventio_native_client/src/platform/localization/app_localization.dart:33:15)
+#3      new VentioLocalizationController._fallback (package:ventio_native_client/src/platform/localization/app_localization.dart:21:5)
+#4      VentioLocalizationController.defaultInstance (package:ventio_native_client/src/platform/localization/app_localization.dart:18:63)
+#5      VentioLocalizationController.defaultInstance (package:ventio_native_client/src/platform/localization/app_localization.dart)
+#6      VentioLocalizationScope.of (package:ventio_native_client/src/platform/localization/app_localization.dart:99:60)
+#7      VentioLocalizedBuildContext.ventioText (package:ventio_native_client/src/platform/localization/app_localization.dart:105:31)
+#8      _VentioWorkspaceShellState._header (package:ventio_native_client/src/platform/navigation/unified_workspace_shell.dart:523:36)
+#9      _VentioWorkspaceShellState.build.<anonymous closure> (package:ventio_native_client/src/platform/navigation/unified_workspace_shell.dart:697:29)
+#10     _LayoutBuilderElement._rebuildWithConstraints.updateChildCallback (package:flutter/src/widgets/layout_builder.dart:232:74)
+#11     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3101:19)
+#12     _LayoutBuilderElement._rebuildWithConstraints (package:flutter/src/widgets/layout_builder.dart:270:12)
+#13     RenderAbstractLayoutBuilderMixin.layoutCallback (package:flutter/src/widgets/layout_builder.dart:333:38)
+#14     RenderObjectWithLayoutCallbackMixin.runLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:4302:33)
+#15     RenderObject.invokeLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:3026:17)
+#16     PipelineOwner._enableMutationsToDirtySubtrees (package:flutter/src/rendering/object.dart:1223:15)
+#17     RenderObject.invokeLayoutCallback (package:flutter/src/rendering/object.dart:3025:14)
+#18     RenderObjectWithLayoutCallbackMixin.runLayoutCallback (package:flutter/src/rendering/object.dart:4302:5)
+#19     _RenderLayoutBuilder.performLayout (package:flutter/src/widgets/layout_builder.dart:447:5)
+#20     RenderObject._layoutWithoutResize (package:flutter/src/rendering/object.dart:2755:7)
+#21     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1174:18)
+#22     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1187:15)
+#23     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2433:27)
+#24     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5)
+#25     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#26     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#27     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:2260:9)
+#30     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#31     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:2249:27)
+#32     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+#35     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#36     WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+#37     main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:2725:20)
+<asynchronous suspension>
+#38     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#39     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+The finder "Found 0 widgets with key [<'workspace-open-navigation'>]: []" (used in a call to
+"tap()") could not find any matching widgets.
+
+When the exception was thrown, this was the stack:
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2095:7)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      _openWorkspaceNavigation (file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:236:18)
+#4      _openWorkspaceSection (file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:266:9)
+#5      main.<anonymous closure> (file:///C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart:2727:13)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  Builder creates, previews, activates and runs a generated DocType
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (3) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +0 -1: Builder creates, previews, activates and runs a generated DocType [E]
+  Test failed. See exception logs above.
+  The test description was: Builder creates, previews, activates and runs a generated DocType
+
+00:00 +0 -1: (tearDownAll)
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder creates, previews, activates and runs a generated DocType

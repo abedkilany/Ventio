@@ -81,7 +81,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/tools/verification/vito-history.json?ref=reports/vito-timing-history" > archived-history.json
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/tools/verification/vito-history.json?ref=main" > archived-history.json
           python -c 'import json; h=json.load(open("archived-history.json")); assert h["files"]'
       - name: Plan immutable workload
         id: plan
@@ -222,7 +222,7 @@ jobs:
           retention-days: 90
 
   archive:
-    if: ${{ always() && inputs.mode != 'plan-only' && (github.ref_name == 'main' || github.ref_name == 'lead/vito-1-closure') && (needs.aggregate.result == 'success' || needs.aggregate.result == 'failure') }}
+    if: ${{ always() && inputs.mode != 'plan-only' && github.ref_name == 'main' && (needs.aggregate.result == 'success' || needs.aggregate.result == 'failure') }}
     needs: aggregate
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -246,7 +246,7 @@ jobs:
           path: vito-result
       - uses: actions/checkout@v4
         with:
-          ref: reports/vito-timing-history
+          ref: main
           path: archive
       - name: Archive immutable observations and promote only verified timing rows
         run: |
@@ -267,7 +267,7 @@ jobs:
           git -C archive add tools/verification/vito-history.json tools/verification/vito-runs/
           if ! git -C archive diff --cached --quiet; then
             git -C archive commit -m "[skip ci] VITO observations from run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
-            git -C archive push origin HEAD:refs/heads/reports/vito-timing-history
+            git -C archive push origin HEAD:refs/heads/main
           fi
       - name: Request main dashboard refresh (no product tests)
         env:

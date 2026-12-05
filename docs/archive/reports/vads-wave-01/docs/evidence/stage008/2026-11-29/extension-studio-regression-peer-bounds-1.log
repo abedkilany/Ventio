@@ -1,0 +1,14 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart
+lib/src/application_runtime/parts/dynamic_record_pages.part.dart:948:62: Error: Too few positional arguments: 3 required, 2 given.
+      if (!values.containsKey(rule.otherField) || !rule.fails(values, field)) {
+                                                             ^
+00:00 +0 -1: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart [E]
+  Failed to load "C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart":
+  Compilation failed for testPath=C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: lib/src/application_runtime/parts/dynamic_record_pages.part.dart:948:62: Error: Too few positional arguments: 3 required, 2 given.
+        if (!values.containsKey(rule.otherField) || !rule.fails(values, field)) {
+                                                               ^
+  .
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart

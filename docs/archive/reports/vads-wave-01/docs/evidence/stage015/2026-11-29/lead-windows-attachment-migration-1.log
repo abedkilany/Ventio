@@ -1,0 +1,5 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/attachments/local_attachment_store_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: upgrades version-1 storage without losing existing attachments
+00:00 +1: (tearDownAll)
+00:00 +1: All tests passed!

@@ -1,0 +1,54 @@
+{
+  "stage": "018",
+  "source_branch": "codex/cloud-s018-system-settings",
+  "source_commit": "c1505d5d82e2036a9ebf92b9a6510edaa379c9ff",
+  "integration_commit": "765f341e6b59bcbdfe0fd6f1fce1655f175187a8",
+  "assertions": {
+    "S018-AC01": "PASS",
+    "S018-AC02": "PASS",
+    "S018-AC03": "PASS",
+    "S018-AC04": "PASS",
+    "S018-AC05": "PASS",
+    "S018-AC06": "PASS",
+    "S018-AC07": "PASS"
+  },
+  "commands": [
+    {
+      "command": "flutter test --no-pub test/platform/system_settings/system_settings_test.dart --reporter expanded",
+      "working_directory": "packages/ventio_native_client",
+      "exit_code": 0,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "lead-windows-system-settings-tests-1.log"
+    },
+    {
+      "command": "flutter test --no-pub integration_test/platform/system_settings_windows_test.dart -d windows --reporter expanded",
+      "working_directory": "packages/ventio_native_client",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "lead-windows-native-integration-1.log"
+    },
+    {
+      "command": "dart format --output=none --set-exit-if-changed lib/src/platform/system_settings test/platform/system_settings integration_test/platform/system_settings_windows_test.dart",
+      "working_directory": "packages/ventio_native_client",
+      "exit_code": 0,
+      "files": 4,
+      "changed": 0,
+      "evidence": "lead-windows-format-final-1.log"
+    },
+    {
+      "command": "flutter analyze --no-pub",
+      "working_directory": "packages/ventio_native_client",
+      "exit_code": 0,
+      "result": "No issues found",
+      "evidence": "lead-windows-analyze-final-1.log"
+    }
+  ],
+  "windows_secure_storage": "FlutterSettingsSecretStore used the actual flutter_secure_storage_windows plugin in a Windows Debug integration test to write, read and delete a temporary non-secret value.",
+  "release_build": "not run; not required by the optimized stage policy",
+  "full_regression": "not run; not required by the optimized stage policy",
+  "human_acceptance": "not performed or claimed"
+}

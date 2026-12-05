@@ -23,6 +23,7 @@ import '../schema/schema_models.dart';
 import '../schema/local_schema_repository.dart';
 import '../schema/local_schema_operations_repository.dart';
 import '../records/local_record_models.dart';
+import '../records/local_business_rule_models.dart';
 import '../records/local_record_condition.dart';
 import '../records/local_record_repository.dart';
 import '../records/local_numbering_repository.dart';
@@ -30,7 +31,20 @@ import '../records/local_record_deletion_repository.dart';
 import '../records/local_record_permissions_repository.dart';
 import '../records/local_record_field_permissions_repository.dart';
 import '../records/local_record_revision_history_repository.dart';
+import '../records/local_data_mapping_executor.dart';
+import '../records/local_data_mapping_live_source_refresh.dart';
+import '../records/local_data_mapping_reference_binding_repository.dart';
 import '../records/local_grid_preferences_repository.dart';
+import '../records/local_calendar_preferences_repository.dart';
+import '../records/local_condition_action_models.dart';
+import '../records/local_condition_action_repository.dart';
+import '../events/local_lifecycle_event_outbox_repository.dart';
+import '../events/local_lifecycle_automation_binding_repository.dart';
+import '../events/local_lifecycle_action_executor.dart';
+import '../events/local_lifecycle_before_commit_handler.dart';
+import '../events/local_lifecycle_event_dispatcher.dart';
+import '../events/local_lifecycle_event_reauthorization.dart';
+import '../events/local_lifecycle_event_recovery.dart';
 import '../records/local_relationship_repository.dart';
 import '../records/local_relationship_models.dart';
 export '../records/local_relationship_models.dart'
@@ -54,7 +68,30 @@ export '../applications/local_extension.dart'
 export '../schema/schema_models.dart'
     show LocalSchemaChangePreview, LocalSchemaMigrationHistoryEntry;
 export '../records/local_record_models.dart'
-    show RecordScope, LocalExtensionRecord, LocalRecordFieldPermissions;
+    show
+        RecordScope,
+        LocalExtensionRecord,
+        LocalRecordFieldPermissions,
+        LocalBulkRecordUpdate,
+        LocalBulkRecordUpdateRequest,
+        LocalBulkRecordUpdateResult,
+        LocalBulkRecordUpdateReport;
+export '../records/local_business_rule_models.dart'
+    show
+        LocalBusinessRuleRecordBinding,
+        LocalBusinessRuleInvocation,
+        LocalBusinessRuleBatchRequest,
+        LocalBusinessRuleInvocationResult,
+        LocalBusinessRuleBatchReport;
+export '../records/local_condition_action_models.dart'
+    show
+        LocalConditionActionActivationRequest,
+        LocalConditionActionRunRequest,
+        LocalConditionActionEffectResult,
+        LocalConditionActionInvocationResult,
+        LocalConditionActionRunReport;
+export '../events/local_lifecycle_event_recovery.dart'
+    show LocalLifecycleRecoverySummary, LocalLifecycleRecoveryStopReason;
 import '../platform/backup/local_workspace_backup_service.dart';
 
 part 'parts/extension_store_models.part.dart';
@@ -251,6 +288,15 @@ class LocalExtensionStore
     );
     _identity.attachAuditEventPort(_auditEvents);
     LocalAuditEventRepository.registerForStore(this, _auditEvents);
+    _lifecycleBindings = LocalLifecycleAutomationBindingRepository(
+      transactions: _transactions,
+    );
+    _lifecycleOutbox = LocalLifecycleEventOutboxRepository(
+      transactions: _transactions,
+      identity: _identity,
+      identityIds: _identity,
+      clock: clock,
+    );
     _catalog = LocalApplicationCatalogRepository(
       transactions: _transactions,
       identity: _identity,
@@ -291,6 +337,18 @@ class LocalExtensionStore
       enforceLocalIdentity: enforceLocalIdentity,
     );
     LocalGridPreferencesRepository.registerForStore(this, _gridPreferences);
+    _calendarPreferences = LocalCalendarPreferencesRepository(
+      transactions: _transactions,
+      identity: _identity,
+      schema: _schema,
+      fieldPermissions: _recordFieldPermissions,
+      enforceLocalIdentity: enforceLocalIdentity,
+    );
+    LocalCalendarPreferencesRepository.registerForStore(
+      this,
+      _calendarPreferences,
+    );
+    _conditionActions = const LocalConditionActionRepository();
     _numbering = LocalNumberingRepository(
       transactions: _transactions,
       identity: _identity,
@@ -315,9 +373,61 @@ class LocalExtensionStore
       auditEvents: _auditEvents,
       revisionHistory: _recordRevisionHistory,
       sharedOperationPolicy: _catalog,
+      conditionActions: _conditionActions,
+      lifecycleOutbox: enforceLocalIdentity ? _lifecycleOutbox : null,
+      lifecycleBindings: enforceLocalIdentity ? _lifecycleBindings : null,
     );
     _recordData = recordRepository;
     _recordOperations = recordRepository;
+    _recordRepository = recordRepository;
+    _localDataMappingExecutor = LocalDataMappingExecutor(
+      transactions: _transactions,
+      adapter: recordRepository,
+    );
+    _localDataMappingBindings = LocalDataMappingReferenceBindingRepository(
+      transactions: _transactions,
+      identity: _identity,
+      adapter: recordRepository,
+    );
+    final lifecycleAuthorization =
+        LocalLifecycleEventReauthorizationAdapter(_identity);
+    final lifecycleActionExecutor =
+        LocalLifecycleActionExecutor(runner: recordRepository);
+    final beforeCommitLifecycleHandler = enforceLocalIdentity
+        ? LocalLifecycleBeforeCommitHandler(
+            automations: _lifecycleBindings,
+            authorization: lifecycleAuthorization,
+            actions: lifecycleActionExecutor,
+          )
+        : null;
+    if (beforeCommitLifecycleHandler != null) {
+      recordRepository.attachBeforeCommitLifecycleHandler(
+        beforeCommitLifecycleHandler,
+      );
+    }
+    if (enforceLocalIdentity) {
+      recordRepository.attachDataMappingLiveSourceRefresh(
+        LocalDataMappingLiveSourceRefresh(
+          executor: _localDataMappingExecutor,
+          resolver: _localDataMappingBindings,
+          authorization: _localDataMappingBindings,
+          bindingRevision: _localDataMappingBindings,
+        ),
+      );
+    }
+    if (enforceLocalIdentity) {
+      final dispatcher = LocalLifecycleEventDispatcher(
+        transactions: _transactions,
+        outbox: _lifecycleOutbox,
+        automationResolver: _lifecycleBindings,
+        authorization: lifecycleAuthorization,
+        executor: lifecycleActionExecutor,
+        clock: clock,
+      );
+      _lifecycleEventRecovery = LocalLifecycleEventRecovery(dispatcher);
+    } else {
+      _lifecycleEventRecovery = null;
+    }
     _relationships = LocalRelationshipRepository(
       transactions: _transactions,
       identity: _identity,
@@ -336,6 +446,9 @@ class LocalExtensionStore
       clock: clock,
       auditEvents: _auditEvents,
       revisionHistory: _recordRevisionHistory,
+      lifecycleOutbox: enforceLocalIdentity ? _lifecycleOutbox : null,
+      lifecycleBindings: enforceLocalIdentity ? _lifecycleBindings : null,
+      beforeCommitLifecycleHandler: beforeCommitLifecycleHandler,
     );
     _lifecycle = LocalApplicationLifecycleRepository(
       transactions: _transactions,
@@ -369,6 +482,9 @@ class LocalExtensionStore
   final bool enforceLocalIdentity;
   late final LocalIdentityRepository _identity;
   late final LocalAuditEventRepository _auditEvents;
+  late final LocalLifecycleEventOutboxRepository _lifecycleOutbox;
+  late final LocalLifecycleAutomationBindingRepository _lifecycleBindings;
+  late final LocalLifecycleEventRecovery? _lifecycleEventRecovery;
   late final LocalApplicationCatalogRepository _catalog;
   late final LocalApplicationLifecycleRepository _lifecycle;
   late final LocalSchemaOperationsRepository _schemaOperations;
@@ -377,10 +493,15 @@ class LocalExtensionStore
   late final LocalRecordFieldPermissionsRepository _recordFieldPermissions;
   late final LocalRecordRevisionHistoryRepository _recordRevisionHistory;
   late final LocalGridPreferencesRepository _gridPreferences;
+  late final LocalCalendarPreferencesRepository _calendarPreferences;
+  late final LocalConditionActionRepository _conditionActions;
   late final LocalSchemaReadPort _schemaReads;
   late final LocalNumberingPort _numbering;
   late final LocalRecordDataPort _recordData;
   late final LocalRecordOperationsPort _recordOperations;
+  late final LocalRecordRepository _recordRepository;
+  late final LocalDataMappingExecutor _localDataMappingExecutor;
+  late final LocalDataMappingReferenceBindingRepository _localDataMappingBindings;
   late final LocalRecordDeletionRepository _recordDeletion;
   late final LocalRelationshipPort _relationships;
   final LocalPackageMetadataRepository _packageMetadata =
@@ -701,6 +822,241 @@ class LocalExtensionStore
     creatableFields: creatableFields,
   );
 
+  Future<CsvImportApplyReport> applyLocalCsvImport({
+    required CsvImportPreview preview,
+    required RecordScope scope,
+  }) => _recordOperations.applyLocalCsvImport(preview: preview, scope: scope);
+
+  Future<LocalBulkRecordUpdateReport> applyBulkRecordUpdate({
+    required LocalBulkRecordUpdateRequest request,
+    Iterable<String>? readableFields,
+    Iterable<String>? writableFields,
+    Iterable<String>? creatableFields,
+  }) => _recordOperations.applyBulkRecordUpdate(
+    request: request,
+    readableFields: readableFields,
+    writableFields: writableFields,
+    creatableFields: creatableFields,
+  );
+
+  Future<LocalBusinessRuleBatchReport> applyBusinessRuleBatch({
+    required LocalBusinessRuleBatchRequest request,
+  }) => _recordOperations.applyBusinessRuleBatch(request: request);
+
+  /// Activates an explicitly selected mapping against current local schema and
+  /// permissions. Draft saves never activate or execute mappings.
+  Future<void> activateLocalDataMapping({
+    required DataMappingDefinition mapping,
+    required RecordScope scope,
+  }) => _transactions.runRetryingWrite(
+    (transaction) => _localDataMappingBindings.activateWithin(
+      transaction,
+      mapping: mapping,
+      scope: scope,
+    ),
+  );
+
+  /// Deactivates one exact-scope mapping and removes its saved target bindings.
+  Future<void> deactivateLocalDataMapping({
+    required String moduleId,
+    required String docTypeName,
+    required String mappingId,
+    required RecordScope scope,
+  }) => _transactions.runRetryingWrite((transaction) async {
+    await _localDataMappingBindings.deactivateWithin(
+      transaction,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      mappingId: mappingId,
+      scope: scope,
+    );
+  });
+
+  /// Lists only explicitly activated mappings for this exact target scope.
+  /// Draft definitions are never loaded by this runtime discovery API.
+  Future<List<DataMappingDefinition>> listActiveLocalDataMappings({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+  }) => _transactions.runReadTransaction((transaction) async {
+    final definitions = await _localDataMappingBindings.listActiveWithin(
+      transaction,
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      scope: scope,
+    );
+    return List.unmodifiable(definitions);
+  });
+
+  /// Explicitly selects a referenced record for an active mapping. The active
+  /// definition lookup, record update, and target binding share one transaction.
+  Future<LocalDataMappingExecutionResult> selectLocalDataMappingReference({
+    required String moduleId,
+    required String docTypeName,
+    required String mappingId,
+    required int mappingVersion,
+    required String targetRecordId,
+    required RecordScope scope,
+    required int expectedTargetRevision,
+    required int expectedSourceRevision,
+    required String selectedReferenceRecordId,
+  }) {
+    _requireSupportedDataMappingVersion(mappingVersion);
+    return _transactions.runRetryingWrite((transaction) async {
+      final mapping = await _localDataMappingBindings.activeMappingWithin(
+        transaction,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        mappingId: mappingId,
+        scope: scope,
+      );
+      _requireActiveMappingTarget(
+        mapping,
+        mappingId: mappingId,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+      );
+      final result = await _localDataMappingExecutor.executeWithin(
+        transaction,
+        LocalDataMappingExecutionRequest(
+          mapping: mapping,
+          targetRecordId: targetRecordId,
+          scope: scope,
+          expectedTargetRevision: expectedTargetRevision,
+          expectedSourceRevision: expectedSourceRevision,
+          trigger: LocalDataMappingRefreshTrigger.referenceSelection,
+          selectedReferenceRecordId: selectedReferenceRecordId,
+        ),
+      );
+      final sourceSchemaVersion = await _mappingSourceSchemaVersion(
+        transaction,
+        mapping,
+      );
+      await _localDataMappingBindings.recordReferenceSelectionWithin(
+        transaction,
+        scope: scope,
+        selection: result,
+        sourceSchemaVersion: sourceSchemaVersion,
+      );
+      return result;
+    });
+  }
+
+  /// Explicitly refreshes copied values from the currently selected reference.
+  /// This is a user action; the method does not register or dispatch triggers.
+  Future<LocalDataMappingExecutionResult> refreshLocalDataMapping({
+    required String moduleId,
+    required String docTypeName,
+    required String mappingId,
+    required int mappingVersion,
+    required String targetRecordId,
+    required RecordScope scope,
+    required int expectedTargetRevision,
+    required int expectedSourceRevision,
+    required String? selectedReferenceRecordId,
+  }) {
+    _requireSupportedDataMappingVersion(mappingVersion);
+    return _transactions.runRetryingWrite((transaction) async {
+      final mapping = await _localDataMappingBindings.activeMappingWithin(
+        transaction,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+        mappingId: mappingId,
+        scope: scope,
+      );
+      _requireActiveMappingTarget(
+        mapping,
+        mappingId: mappingId,
+        moduleId: moduleId,
+        docTypeName: docTypeName,
+      );
+      final result = await _localDataMappingExecutor.executeWithin(
+        transaction,
+        LocalDataMappingExecutionRequest(
+          mapping: mapping,
+          targetRecordId: targetRecordId,
+          scope: scope,
+          expectedTargetRevision: expectedTargetRevision,
+          expectedSourceRevision: expectedSourceRevision,
+          trigger: LocalDataMappingRefreshTrigger.manualRefresh,
+          selectedReferenceRecordId: selectedReferenceRecordId,
+        ),
+      );
+      return result;
+    });
+  }
+
+  void _requireSupportedDataMappingVersion(int mappingVersion) {
+    if (mappingVersion != 1) {
+      throw const LocalDataMappingException(
+        'DATA_MAPPING_UNAVAILABLE',
+        'The requested mapping version is unavailable.',
+      );
+    }
+  }
+
+  void _requireActiveMappingTarget(
+    DataMappingDefinition mapping, {
+    required String mappingId,
+    required String moduleId,
+    required String docTypeName,
+  }) {
+    if (mapping.id != mappingId ||
+        mapping.rules.any(
+          (rule) =>
+              rule.target.moduleId != moduleId ||
+              rule.target.docTypeName != docTypeName,
+        )) {
+      throw const LocalDataMappingException(
+        'DATA_MAPPING_UNAVAILABLE',
+        'The active mapping is unavailable for this record type.',
+      );
+    }
+  }
+
+  Future<int> _mappingSourceSchemaVersion(
+    Transaction transaction,
+    DataMappingDefinition mapping,
+  ) async {
+    final catalog = await _recordRepository.loadCurrentCatalog(
+      transaction,
+      mapping,
+    );
+    final alias = mapping.rules.first.source.recordAlias;
+    final version = catalog.schemaVersionsByAlias[alias];
+    if (version == null) {
+      throw const LocalDataMappingException(
+        'DATA_MAPPING_UNAVAILABLE',
+        'Current mapping metadata is unavailable.',
+      );
+    }
+    return version;
+  }
+
+  Future<void> activateLocalConditionActionGraph({
+    required LocalConditionActionActivationRequest request,
+  }) => _recordOperations.activateLocalConditionActionGraph(request: request);
+
+  Future<LocalConditionActionRunReport> runLocalConditionActionGraph({
+    required LocalConditionActionRunRequest request,
+  }) => _recordOperations.runLocalConditionActionGraph(request: request);
+
+  /// Manually dispatches a bounded number of durable local after-commit
+  /// lifecycle events. This method is never invoked during store open or from
+  /// a timer/background worker.
+  Future<LocalLifecycleRecoverySummary> recoverPendingLifecycleEvents({
+    required int maxDeliveries,
+  }) {
+    final recovery = _lifecycleEventRecovery;
+    if (recovery == null || _identity.authenticatedLocalSession == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_IDENTITY_REQUIRED',
+        'Lifecycle dispatch requires an authenticated local identity.',
+      );
+    }
+    return recovery.recoverPending(maxDeliveries: maxDeliveries);
+  }
+
   Future<LocalExtensionRecord> updateRecord({
     required String moduleId,
     required String docTypeName,
@@ -721,6 +1077,22 @@ class LocalExtensionStore
     readableFields: readableFields,
     writableFields: writableFields,
     creatableFields: creatableFields,
+  );
+
+  Future<LocalExtensionRecord> transitionDocument({
+    required String moduleId,
+    required String docTypeName,
+    required String recordId,
+    required RecordScope scope,
+    required String transitionId,
+    required int expectedRevision,
+  }) => _recordOperations.transitionDocument(
+    moduleId: moduleId,
+    docTypeName: docTypeName,
+    recordId: recordId,
+    scope: scope,
+    transitionId: transitionId,
+    expectedRevision: expectedRevision,
   );
 
   Future<List<LocalExtensionRecord>> getHierarchyDescendants({
@@ -1298,6 +1670,11 @@ class LocalExtensionStore
       await LocalAuditEventRepository.createTable(transaction);
       await LocalRecordRevisionHistoryRepository.createTable(transaction);
       await LocalGridPreferencesRepository.createTable(transaction);
+      await LocalCalendarPreferencesRepository.createTable(transaction);
+      await LocalConditionActionRepository.createTables(transaction);
+      await LocalLifecycleEventOutboxRepository.createTable(transaction);
+      await LocalLifecycleAutomationBindingRepository.createTables(transaction);
+      await LocalDataMappingReferenceBindingRepository.createTables(transaction);
     });
     return LocalExtensionStore._(
       database,
