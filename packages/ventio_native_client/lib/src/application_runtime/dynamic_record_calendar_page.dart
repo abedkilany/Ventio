@@ -321,20 +321,36 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
   }
 
   Future<void> _edit(LocalExtensionRecord record) async {
-    await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (context) => DynamicRecordFormPage(
-          store: widget.store,
-          applicationService: _applications,
-          moduleId: widget.moduleId,
-          definition: widget.definition,
-          scope: widget.scope,
-          record: record,
+    try {
+      await widget.store.requireLocalPermission('platform.records.read');
+      final current = await _applications.getRecord(
+        moduleId: widget.moduleId,
+        docTypeName: widget.definition.name,
+        recordId: record.recordId,
+        scope: widget.scope,
+      );
+      if (!mounted) return;
+      if (current == null) {
+        await _load();
+        return;
+      }
+      await Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (context) => DynamicRecordFormPage(
+            store: widget.store,
+            applicationService: _applications,
+            moduleId: widget.moduleId,
+            definition: widget.definition,
+            scope: widget.scope,
+            record: current,
+          ),
         ),
-      ),
-    );
-    // Returning from any nested route is an authorization boundary.
-    if (mounted) await _load();
+      );
+      // Returning from any nested route is an authorization boundary.
+      if (mounted) await _load();
+    } on Object {
+      if (mounted) await _load();
+    }
   }
 
   Future<void> _create() async {
