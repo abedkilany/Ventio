@@ -1073,3 +1073,13 @@ S064 checkpoint commit 9ac4667791575f86f043a9b7e6a2774ae8622236 is integrated as
 ## Third worker assigned to S073 manual recovery API — 2026-12-05T22:37:11+02:00
 
 S063 started a fresh isolated service worktree from exact candidate 991d42e to expose LocalExtensionStore's bounded recovery through LocalApplicationService, with diagnostics and focused source cases NATIVE36–38. It is explicitly caller-invoked; no automatic dispatch, timers, or background work. The three active lanes are now S074 record adapter/source hook, S074 active bindings/editor activation, and S073 app-service recovery. No checks ran.
+
+## Acceleration assignments — 2026-12-05T22:43:34+02:00
+
+| Task | Stage | Owner | Worktree / branch | Start | Status / scope |
+|---|---:|---|---|---|---|
+| W02-S071-ROUTE-WIRING | S071 | `/root/s063_kanban_impl` | `/workspace/Ventio-wave02-s071-route-wiring` / `worker/vads-wave-02-s071-route-wiring` | 22:42:39+02 | IMPLEMENTING; active-installed route wiring and authored route cases/trace; no verification. |
+| W02-S073-BEFORE-COMMIT-EXECUTION | S073 | `/root/s070_preflight` | `/workspace/Ventio-wave02-s073-before-commit` / `worker/vads-wave-02-s073-before-commit` | 22:42:55+02 | IMPLEMENTING; caller-transaction handler effects and atomic rollback; preserve auth/scope/recursion/idempotency; no background dispatch or verification. |
+| W02-S075-AUTOMATION-GAP-CLOSURE | S075 | `/root/s056_preflight` | `/workspace/Ventio-wave02-s075-gap-closure` / `worker/vads-wave-02-s075-gap-closure` | 22:42:46+02 | IMPLEMENTING; close concrete executor gaps and author source cases/trace; identities NOT_RUN. |
+
+S072 source implementation is present on candidate; its source identities remain NOT_RUN. S074 integration is coordinator-owned and underway. No automatic checks or dashboard edits.
