@@ -16,8 +16,8 @@
 
 - `ventio_core :: packages/ventio_core/test/stage068_local_csv_import_test.dart :: Strict UTF-8 bytes support BOM and selected delimiters` (`S068-CORE-01`)
 - `ventio_core :: packages/ventio_core/test/stage068_local_csv_import_test.dart :: Preview maps typed rows to deterministic create and update operations` (`S068-CORE-02`)
-- `ventio_core :: packages/ventio_core/test/stage068_local_csv_import_test.dart :: Duplicate IDs, malformed rows, and unsupported values are explicit errors` (`S068-CORE-03`)
-- `ventio_core :: packages/ventio_core/test/stage068_local_csv_import_test.dart :: Mapping rejects denied fields and unsupported encodings` (`S068-CORE-04`)
+- `ventio_core :: packages/ventio_core/test/stage068_local_csv_import_test.dart :: Duplicate IDs and invalid match outcomes reject every affected row` (`S068-CORE-03`)
+- `ventio_core :: packages/ventio_core/test/stage068_local_csv_import_test.dart :: Create-only matching rejects existing IDs and unauthorized mappings` (`S068-CORE-04`)
 - `ventio_native_client :: packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart :: S068-NATIVE-01 local import atomically creates and updates exact IDs`
 - `ventio_native_client :: packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart :: S068-NATIVE-02 a changed revision invalidates preview before writes`
 - `ventio_native_client :: packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart :: S068-NATIVE-03 a later unique conflict rolls back all imported rows`
