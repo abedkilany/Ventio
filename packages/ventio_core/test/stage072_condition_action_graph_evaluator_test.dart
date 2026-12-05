@@ -87,15 +87,19 @@ Map<String, dynamic> _graph() => {
   ],
 };
 
-ConditionActionGraphEvaluator _evaluator() => ConditionActionGraphEvaluator([
+List<BusinessRuleFieldDefinition> _invoiceFields() => [
+  BusinessRuleFieldDefinition(name: 'active', type: 'boolean', writable: false),
+  BusinessRuleFieldDefinition(name: 'amount', type: 'integer', writable: false),
+];
+
+ConditionActionGraphEvaluator _evaluator({
+  List<BusinessRuleFieldDefinition>? fields,
+}) => ConditionActionGraphEvaluator([
   BusinessRuleResourceDefinition(
     recordAlias: 'invoice',
     moduleId: _module,
     docTypeName: 'Invoice',
-    fields: [
-      BusinessRuleFieldDefinition(name: 'active', type: 'boolean', writable: false),
-      BusinessRuleFieldDefinition(name: 'amount', type: 'integer', writable: false),
-    ],
+    fields: fields ?? _invoiceFields(),
   ),
 ]);
 
@@ -210,6 +214,89 @@ void main() async {
           },
         ),
         code: 'INVALID_CONDITION_ACTION_EVALUATION',
+      );
+    },
+  );
+
+  await cases.run(
+    'S072-EVAL04',
+    'S072',
+    'reevaluation with changed schema rejects stale graph fields and types',
+    () {
+      final graph = _parsedGraph();
+      final snapshots = _snapshots(active: true, amount: 10);
+      final original = _evaluator().evaluate(
+        graph: graph,
+        snapshotsByAlias: snapshots,
+      );
+      w2Equal(
+        original.actionNodes.map((node) => node.id).toList(),
+        ['first', 'nested_true'],
+        'The graph evaluates against its original resource schema.',
+      );
+
+      final missingFieldSchema = _evaluator(
+        fields: [
+          BusinessRuleFieldDefinition(
+            name: 'amount',
+            type: 'integer',
+            writable: false,
+          ),
+        ],
+      );
+      w2Contract(
+        () => missingFieldSchema.evaluate(
+          graph: graph,
+          snapshotsByAlias: snapshots,
+        ),
+        code: 'INVALID_BUSINESS_RULE',
+      );
+
+      final changedTypeSchema = _evaluator(
+        fields: [
+          BusinessRuleFieldDefinition(
+            name: 'active',
+            type: 'text',
+            writable: false,
+          ),
+          BusinessRuleFieldDefinition(
+            name: 'amount',
+            type: 'integer',
+            writable: false,
+          ),
+        ],
+      );
+      w2Contract(
+        () => changedTypeSchema.evaluate(
+          graph: graph,
+          snapshotsByAlias: snapshots,
+        ),
+        code: 'INVALID_BUSINESS_RULE',
+      );
+    },
+  );
+
+  await cases.run(
+    'S072-EVAL05',
+    'S072',
+    'oversized graph is rejected before evaluator budget is reachable',
+    () {
+      final oversized = <String, dynamic>{
+        'version': 1,
+        'entry': 'end_0',
+        'nodes': [
+          for (var index = 0; index <= maxConditionActionGraphNodes; index++)
+            {'id': 'end_$index', 'kind': 'end'},
+        ],
+      };
+      // The public graph constructor enforces the same 128-node visit bound
+      // before an immutable ConditionActionGraph can reach the evaluator.
+      w2Contract(
+        () => _evaluator().evaluate(
+          graph: ConditionActionGraph.fromJson(oversized),
+          snapshotsByAlias: const {},
+        ),
+        code: 'INVALID_CONDITION_ACTION_GRAPH',
       );
     },
   );

@@ -50,9 +50,22 @@ The pure evaluator cases are in
 - `S072-EVAL02` true, false, and null values choose their declared edges.
 - `S072-EVAL03` missing, undeclared, and type-invalid snapshot data fails
   closed.
+- `S072-EVAL04` reevaluation with a changed resource schema rejects a removed
+  field and a changed branch-field type.
+- `S072-EVAL05` an oversized graph is rejected by the public graph contract
+  before the evaluator can be called.
 
-These three Core evaluator identities are also **NOT_RUN**. Evaluation returns
-an inert action plan; it does not execute any listed action.
+All five Core evaluator identities are **NOT_RUN**. Evaluation returns an inert
+action plan; it does not execute any listed action.
+
+The evaluator's node/visit bound is 128 and its expression-node bound is 256,
+matching the public `ConditionActionGraph` constructor's limits. Since graph
+instances are immutable and the constructor rejects oversized input before an
+instance exists, the evaluator's own over-budget rejection branch cannot be
+directly reached through the current public contract. `S072-EVAL05` documents
+that upstream rejection boundary; it is not a direct evaluator budget-overflow
+case. A future direct guard test needs a public construction seam that does not
+bypass the graph's validation contract.
 
 ## Deliberately pending Native integration
 
