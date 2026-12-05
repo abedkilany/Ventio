@@ -1107,3 +1107,8 @@ Preflight found no graph-connected installed message-key allowlist and no Native
 ## S072 Native contract review and message semantics follow-up — 2026-12-05T20:12:53+02:00
 
 Independent review passed contract consistency but requests an explicit post-commit message delivery rule. Manual runs will return receipt-stable message keys, with no exactly-once UI display guarantee; automatic trigger graphs must prohibit showMessage until there is a durable notification sink/ack. A docs-only refinement is active; activation/receipt storage, allowlist and update target policy remain open. No product checks.
+
+
+## S072 message semantics refinement and review — 2026-12-05T20:15:07+02:00
+
+The docs-only update defines manual message keys as ordered response data, stable receipt replay without exactly-once UI display, client dedupe by receipt/message ordinal, and prohibition of message actions in automatic graphs until a durable sink/ack exists. No code or checks. Independent source review is active; candidate remains 6f.
