@@ -916,3 +916,7 @@ All are source/roadmap analysis only with non-overlapping stage scopes. No edits
 
 - W02-S073-LOCAL-EVENT-CONTRACT/1 started 19:08:13+02 with `/root/s063_kanban_impl`, requested `gpt-6-luna/high`, in fresh clean `/workspace/Ventio-wave02-s073-local-event-contract`, detached at candidate `3d2b00dde972a51070c94fd715938f3b7c5fdf38` / tree `0364fc6fb5c05de29a390033bca7beb394348002`.
 - Contract-only new Core file/test/trace scope freezes finite record kinds (`created`, `updated`, `deleted`, `transitioned`), `beforeCommit`/`afterCommit`, deterministic vetoable pre-commit behavior, durable at-least-once post-commit delivery idempotent by logical event + trigger, stable IDs across retry callbacks, recursion depth 8/cycle rejection, authenticated actor and metadata-only payload with reauthorization for record reads. No scheduler, dispatcher, outbox implementation, Native hooks, Core export barrel or shared transaction paths. Authored cases remain NOT_RUN; no checks.
+
+### S071 builder/run design heartbeat — 2026-12-05T19:09:20+02:00
+
+The worker reports no blocker after reviewing the current API and frozen contract. The planned page derives available resources from the active installed bundle/current DocType metadata, applies S043 readable-field projection and current writable-field choices, selects records through permission-filtered local pages, constructs only typed Core assertions/`setField`, then invokes `applyBusinessRuleBatch` with current record revisions. ETA is about 15 minutes. At this observation the worktree remained clean; no checks ran.
