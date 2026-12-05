@@ -1,6 +1,6 @@
 """Only dashboard data projection; no product imports, builds, or tests."""
 import unittest
-from sync_report import runtime_view, stage_rows, normalize_ledger
+from sync_report import runtime_view, stage_rows, normalize_ledger, scoped_result_evidence
 from interruptions import summarize_interruptions
 
 AT="2026-12-02T12:15:16+02:00"
@@ -17,6 +17,33 @@ def report():
     return "## Current checkpoint — "+AT+"\n\nActual active roster is 3: "+ "; ".join("`"+a+"` "+t for a,t in zip(AGENTS,TASKS))+".\n"
 
 class DashboardProjectionTests(unittest.TestCase):
+    def test_coordinator_and_attempt_qualified_roster(self):
+        ledger=fixture()
+        ledger["runtime"]={"as_of":AT,"manager":{"status":"COORDINATING"},
+            "developers":[dict(slot=i,id=a,status="ACTIVE_IMPLEMENTATION",stage=s,task_id=t+"/1",started_at=None)
+                          for i,(a,s,t) in enumerate(zip(AGENTS,IDS,TASKS),1)],
+            "owner_attention":{"status":"NONE"}}
+        v=runtime_view(ledger,IDS,"",{},[])
+        self.assertTrue(v["runtime_current"])
+        self.assertEqual(v["manager"]["status"],"ACTIVE")
+        self.assertEqual([w["status"] for w in v["developers"]],["ACTIVE"]*3)
+        ledger["runtime"]["developers"][0]["task_id"]=TASKS[0]+"/2"
+        self.assertFalse(runtime_view(ledger,IDS,"",{},[])["runtime_current"])
+        ledger["runtime"]["developers"]=[]
+        self.assertTrue(all(w["status"]=="UNKNOWN" for w in runtime_view(ledger,IDS,"",{},[])["developers"]))
+
+    def test_scoped_evidence_unique_pass_not_compile_or_acceptance(self):
+        c=dict(key="file::name",case_id="S044-CASE01",package="ventio_core",source_path="file",test_name="name",stage_id="044")
+        r=dict(package="ventio_core",path="file",case_id=c["case_id"],full_case_name=c["case_id"]+" name",
+               wave_id="W",candidate_sha="a"*40,run_id="r1",attempt=1,outcome="NOT_RUN_COMPILE_ERROR")
+        ledger={"wave_id":"W","test_source_inventory":{"cases":[c],"known_subtotal":1},
+                "result_ledger":{"case_results":[r,dict(r,run_id="r2",attempt=2,outcome="FAIL_UI"),
+                   dict(r,run_id="r3",attempt=3,outcome="PASS"),dict(r,run_id="r3",attempt=3,outcome="PASS")]}}
+        v=scoped_result_evidence(ledger,[])
+        self.assertEqual((v["executed"],v["pass_evidence"],v["failure_evidence"],v["without_pass_after_failure"]),(1,1,1,0))
+        self.assertFalse(v["complete"])
+        self.assertEqual(v["stages"]["044"]["pass_evidence"],1)
+
     def test_stale_runtime_uses_explicit_roster_with_map_only_worker(self):
         warnings=[]
         v=runtime_view(fixture(),IDS,report(),{},warnings)
