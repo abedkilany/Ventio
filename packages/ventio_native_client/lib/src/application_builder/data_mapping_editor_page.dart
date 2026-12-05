@@ -58,6 +58,10 @@ class DataMappingEditorPage extends StatefulWidget {
     required this.moduleId,
     required this.docTypeName,
     required this.loadCatalog,
+    required this.scope,
+    required this.loadActiveMappings,
+    required this.activateMapping,
+    required this.deactivateMapping,
     required this.drafts,
     super.key,
   });
@@ -65,6 +69,15 @@ class DataMappingEditorPage extends StatefulWidget {
   final String moduleId;
   final String docTypeName;
   final Future<DataMappingEditorCatalog> Function() loadCatalog;
+  final RecordScope scope;
+  final Future<List<DataMappingDefinition>> Function(RecordScope scope)
+  loadActiveMappings;
+  final Future<void> Function(
+    DataMappingDefinition mapping,
+    RecordScope scope,
+  ) activateMapping;
+  final Future<void> Function(String mappingId, RecordScope scope)
+  deactivateMapping;
   final LocalDataMappingDraftStore drafts;
 
   static Future<void> open({
@@ -72,6 +85,15 @@ class DataMappingEditorPage extends StatefulWidget {
     required String moduleId,
     required String docTypeName,
     required Future<DataMappingEditorCatalog> Function() loadCatalog,
+    required RecordScope scope,
+    required Future<List<DataMappingDefinition>> Function(RecordScope scope)
+    loadActiveMappings,
+    required Future<void> Function(
+      DataMappingDefinition mapping,
+      RecordScope scope,
+    ) activateMapping,
+    required Future<void> Function(String mappingId, RecordScope scope)
+    deactivateMapping,
     required String workspaceId,
     required String userId,
   }) async {
@@ -83,6 +105,10 @@ class DataMappingEditorPage extends StatefulWidget {
           moduleId: moduleId,
           docTypeName: docTypeName,
           loadCatalog: loadCatalog,
+          scope: scope,
+          loadActiveMappings: loadActiveMappings,
+          activateMapping: activateMapping,
+          deactivateMapping: deactivateMapping,
           drafts: LocalDataMappingDraftStore(
             directory: Directory(
               p.join(support.path, 'ventio', 'data-mapping-drafts'),
@@ -112,6 +138,7 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
   bool _loading = true;
   bool _saving = false;
   bool _hasDraft = false;
+  Set<String> _activeMappingIds = const {};
   String? _message;
 
   DataMappingEditorReferenceChoice? get _selectedReference {
@@ -139,12 +166,14 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
   Future<void> _loadInitial() async {
     try {
       final catalog = await widget.loadCatalog();
+      final activeMappings = await widget.loadActiveMappings(widget.scope);
       final draft = await widget.drafts.load(
         moduleId: widget.moduleId,
         docTypeName: widget.docTypeName,
       );
       if (!mounted) return;
       _catalog = catalog;
+      _activeMappingIds = activeMappings.map((mapping) => mapping.id).toSet();
       if (draft != null) {
         _mappingIdController.text = draft.id;
         _rules
@@ -170,6 +199,7 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
   Future<void> _refreshCurrentCatalog() async {
     try {
       final catalog = await widget.loadCatalog();
+      final activeMappings = await widget.loadActiveMappings(widget.scope);
       if (!mounted) return;
       if (_selectedReferenceKey != null &&
           !catalog.references.any((item) => item.key == _selectedReferenceKey)) {
@@ -198,12 +228,16 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
       }
       setState(() {
         _catalog = catalog;
+        _activeMappingIds = activeMappings
+            .map((mapping) => mapping.id)
+            .toSet();
         _message = null;
       });
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
         _catalog = null;
+        _activeMappingIds = const {};
         _message = error.toString();
       });
     }
@@ -446,6 +480,48 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
     }
   }
 
+  Future<void> _activateMapping() async {
+    if (_saving || _rules.isEmpty) return;
+    setState(() => _saving = true);
+    try {
+      final catalog = await widget.loadCatalog();
+      _validateCurrentMapping(catalog);
+      final mapping = _buildDefinition();
+      await widget.activateMapping(mapping, widget.scope);
+      final active = await widget.loadActiveMappings(widget.scope);
+      if (!mounted) return;
+      setState(() {
+        _catalog = catalog;
+        _activeMappingIds = active.map((item) => item.id).toSet();
+        _message = context.ventioText('native.ui.s074_mapping_activated');
+      });
+    } on Object catch (error) {
+      if (mounted) setState(() => _message = error.toString());
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _deactivateMapping() async {
+    if (_saving) return;
+    final mappingId = _mappingIdController.text.trim();
+    if (!_activeMappingIds.contains(mappingId)) return;
+    setState(() => _saving = true);
+    try {
+      await widget.deactivateMapping(mappingId, widget.scope);
+      final active = await widget.loadActiveMappings(widget.scope);
+      if (!mounted) return;
+      setState(() {
+        _activeMappingIds = active.map((item) => item.id).toSet();
+        _message = context.ventioText('native.ui.s074_mapping_deactivated');
+      });
+    } on Object catch (error) {
+      if (mounted) setState(() => _message = error.toString());
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
@@ -494,6 +570,7 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
                       key: const ValueKey('s074-mapping-id'),
                       controller: _mappingIdController,
                       maxLength: 64,
+                      onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
                         labelText: context.ventioText('native.ui.s074_mapping_id'),
                       ),
@@ -663,6 +740,38 @@ class _DataMappingEditorPageState extends State<DataMappingEditorPage>
                               : null,
                           icon: const Icon(Icons.save_outlined),
                           label: const VentioText('native.ui.s074_save_draft'),
+                        ),
+                        FilledButton.icon(
+                          key: const ValueKey('s074-activate-mapping'),
+                          onPressed: canEdit && _rules.isNotEmpty
+                              ? _activateMapping
+                              : null,
+                          icon: const Icon(Icons.play_circle_outline),
+                          label: const VentioText(
+                            'native.ui.s074_activate_mapping',
+                          ),
+                        ),
+                        if (_activeMappingIds.contains(
+                          _mappingIdController.text.trim(),
+                        ))
+                          OutlinedButton.icon(
+                            key: const ValueKey('s074-deactivate-mapping'),
+                            onPressed: _saving ? null : _deactivateMapping,
+                            icon: const Icon(Icons.pause_circle_outline),
+                            label: const VentioText(
+                              'native.ui.s074_deactivate_mapping',
+                            ),
+                          ),
+                        Text(
+                          _activeMappingIds.contains(
+                                _mappingIdController.text.trim(),
+                              )
+                              ? context.ventioText(
+                                  'native.ui.s074_mapping_active',
+                                )
+                              : context.ventioText(
+                                  'native.ui.s074_mapping_inactive',
+                                ),
                         ),
                         if (_hasDraft)
                           OutlinedButton.icon(

@@ -1073,6 +1073,16 @@ const ventioNativeEnglishMessages = <String, String>{
   'native.ui.s074_refresh_policy': 'Live refresh policy',
   'native.ui.s074_manual_refresh': 'Manual refresh',
   'native.ui.s074_on_source_change': 'On source change',
+  'native.ui.s074_activate_mapping': 'Activate mapping',
+  'native.ui.s074_deactivate_mapping': 'Deactivate mapping',
+  'native.ui.s074_mapping_active': 'Mapping active for this scope.',
+  'native.ui.s074_mapping_inactive': 'Mapping is not active.',
+  'native.ui.s074_mapping_activated': 'Mapping activated for this scope.',
+  'native.ui.s074_mapping_deactivated': 'Mapping deactivated for this scope.',
+  'native.ui.s074_apply_mapping': 'Apply data mapping',
+  'native.ui.s074_mapping_applied': 'Data mapping applied.',
+  'native.ui.s074_mapping_unavailable':
+      'No active data mapping is available for this record.',
   'native.ui.s074_live_mapping_authoring_notice':
       'Source-change delivery is an authoring policy; automatic refresh remains pending.',
   'native.ui.s074_add_copy_rule': 'Add field copy',

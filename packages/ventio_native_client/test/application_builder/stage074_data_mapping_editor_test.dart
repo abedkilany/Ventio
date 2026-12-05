@@ -10,6 +10,11 @@ import 'package:ventio_native_client/src/application_builder/local_data_mapping_
 const _module = 'com.example.s074_editor';
 const _targetAlias = 'target_invoice';
 const _sourceAlias = 'source_customer';
+const _scope = RecordScope(
+  organizationId: 's074-editor-org',
+  companyId: 's074-editor-company',
+  branchId: 's074-editor-branch',
+);
 
 DataMappingEditorResource _target({bool summaryWritable = true}) =>
     DataMappingEditorResource(
@@ -139,17 +144,40 @@ DataMappingDefinition _mapping({
   ],
 });
 
+class _ActivationHarness {
+  final List<DataMappingDefinition> active = [];
+  final List<(DataMappingDefinition, RecordScope)> activated = [];
+  final List<(String, RecordScope)> deactivated = [];
+
+  Future<void> activate(DataMappingDefinition mapping, RecordScope scope) async {
+    activated.add((mapping, scope));
+    active.removeWhere((item) => item.id == mapping.id);
+    active.add(mapping);
+  }
+
+  Future<void> deactivate(String mappingId, RecordScope scope) async {
+    deactivated.add((mappingId, scope));
+    active.removeWhere((item) => item.id == mappingId);
+  }
+}
+
 Future<void> _open(
   WidgetTester tester,
   LocalDataMappingDraftStore drafts, {
   Future<DataMappingEditorCatalog> Function()? loadCatalog,
+  _ActivationHarness? activation,
 }) async {
+  final harness = activation ?? _ActivationHarness();
   await tester.pumpWidget(
     MaterialApp(
       home: DataMappingEditorPage(
         moduleId: _module,
         docTypeName: 'Invoice',
         loadCatalog: loadCatalog ?? () async => _catalog(),
+        scope: _scope,
+        loadActiveMappings: (_) async => List.unmodifiable(harness.active),
+        activateMapping: harness.activate,
+        deactivateMapping: harness.deactivate,
         drafts: drafts,
       ),
     ),
@@ -180,11 +208,12 @@ void main() {
         () => Directory.systemTemp.createTemp('s074_mapping_editor_'),
       ))!;
       final drafts = _draftStore(directory);
+      final activation = _ActivationHarness();
       addTearDown(() async {
         await tester.runAsync(() => directory.delete(recursive: true));
       });
 
-      await _open(tester, drafts);
+      await _open(tester, drafts, activation: activation);
       expect(find.text('Internal note'), findsNothing);
       expect(find.text('Protected summary'), findsNothing);
       await _select(tester, 's074-source-field', 'Customer name');
@@ -207,8 +236,7 @@ void main() {
         DataMappingRefresh.onReferenceSelection,
       );
       expect(find.byKey(const ValueKey('s074-save-mapping-draft')), findsOneWidget);
-      expect(find.text('Activate'), findsNothing);
-      expect(find.text('Execute'), findsNothing);
+      expect(activation.activated, isEmpty);
     },
   );
 
@@ -356,6 +384,82 @@ void main() {
         (await drafts.load(moduleId: _module, docTypeName: 'Invoice'))!.id,
         'first_mapping',
       );
+    },
+  );
+
+  testWidgets(
+    'S074-EDITOR06 saving an explicit draft never activates it',
+    (tester) async {
+      final directory = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('s074_mapping_no_activation_'),
+      ))!;
+      final drafts = _draftStore(directory);
+      final activation = _ActivationHarness();
+      addTearDown(() async {
+        await tester.runAsync(() => directory.delete(recursive: true));
+      });
+      await _open(tester, drafts, activation: activation);
+      await _select(tester, 's074-source-field', 'Customer name');
+      await _select(tester, 's074-target-field', 'Summary');
+      await tester.tap(find.byKey(const ValueKey('s074-add-mapping-rule')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('s074-save-mapping-draft')));
+      await tester.pumpAndSettle();
+      expect(activation.activated, isEmpty);
+      expect(activation.active, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'S074-EDITOR07 an explicit activate tap validates the current draft and passes the exact tenant scope',
+    (tester) async {
+      final directory = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('s074_mapping_activate_'),
+      ))!;
+      final drafts = _draftStore(directory);
+      final activation = _ActivationHarness();
+      addTearDown(() async {
+        await tester.runAsync(() => directory.delete(recursive: true));
+      });
+      await _open(tester, drafts, activation: activation);
+      await _select(tester, 's074-source-field', 'Customer name');
+      await _select(tester, 's074-target-field', 'Summary');
+      await tester.tap(find.byKey(const ValueKey('s074-add-mapping-rule')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('s074-activate-mapping')),
+      );
+      await tester.tap(find.byKey(const ValueKey('s074-activate-mapping')));
+      await tester.pumpAndSettle();
+      expect(activation.activated, hasLength(1));
+      expect(activation.activated.single.$1.id, 'mapping_invoice');
+      expect(activation.activated.single.$1.rules, hasLength(1));
+      expect(activation.activated.single.$2, _scope);
+      expect(activation.active.map((item) => item.id), contains('mapping_invoice'));
+    },
+  );
+
+  testWidgets(
+    'S074-EDITOR08 deactivate tap targets only the active mapping in this scope',
+    (tester) async {
+      final directory = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('s074_mapping_deactivate_'),
+      ))!;
+      final drafts = _draftStore(directory);
+      final activation = _ActivationHarness()
+        ..active.add(_mapping(id: 'mapping_invoice'));
+      addTearDown(() async {
+        await tester.runAsync(() => directory.delete(recursive: true));
+      });
+      await _open(tester, drafts, activation: activation);
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('s074-deactivate-mapping')),
+      );
+      await tester.tap(find.byKey(const ValueKey('s074-deactivate-mapping')));
+      await tester.pumpAndSettle();
+      expect(activation.deactivated, [( 'mapping_invoice', _scope )]);
+      expect(activation.active, isEmpty);
+      expect(find.text('Mapping is not active.'), findsOneWidget);
     },
   );
 }

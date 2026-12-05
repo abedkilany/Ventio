@@ -1,9 +1,10 @@
 # Stage 074 — Core data mapping contract
 
-Status: Core contract plus isolated Native executor/adapter-port source and
-authored cases; every Core and Native identity below is **NOT_RUN**. This
-delivery does not claim composed runtime execution, runtime acceptance, or
-stage acceptance.
+Status: Core contract plus source-only Native executor, authoring, activation,
+reference-binding and refresh-loop code with authored cases; every Core,
+Native, Editor and Form identity below is **NOT_RUN**. Store/repository
+composition remains pending integration and review. This delivery does not
+claim verified runtime execution, runtime acceptance, or stage acceptance.
 
 ## Roadmap criteria and trace
 
@@ -159,10 +160,81 @@ Authored editor/draft source identities in
 - `S074-EDITOR04` workspace/user isolation and malformed/oversized draft
   rejection.
 - `S074-EDITOR05` failed replacement preserves the last good draft.
+- `S074-EDITOR06` saving a draft does not activate it.
+- `S074-EDITOR07` an explicit activation tap validates the current draft and
+  passes the exact target tenant scope.
+- `S074-EDITOR08` deactivation removes only the mapping active in the current
+  scope.
 
-All five editor identities are **NOT_RUN**. They are authored source only and
+All eight editor identities are **NOT_RUN**. They are authored source only and
 do not establish UI execution, persistence acceptance, or S074 acceptance.
 The existing Core and Native executor identities above remain **NOT_RUN**.
+
+## Explicit activation and live reference bindings
+
+`packages/ventio_native_client/lib/src/records/local_data_mapping_reference_binding_repository.dart`
+adds separate active-definition and selected-reference tables through an
+additive `createTables(DatabaseExecutor)` hook. It does not change the SQLite
+user version or open a connection. The repository reads the workspace only
+from the current trusted identity session inside the supplied transaction;
+activation, deactivation, selection binding, refresh revision advancement,
+and resolution all share the caller's transaction. Activation validates the
+Core definition against the current authorized catalog. Draft save has no
+call to activation and remains inert. Snapshot and live/manual definitions may
+be explicitly active for selection or manual use; only a mapping whose rules
+are all live with `onSourceChange` receives a durable source-target binding.
+
+Successful reference selection replaces the prior binding for the same
+workspace, tenant scope, active mapping version and exact target row. Clearing
+the reference removes the binding only after an authorized target projection
+confirms the cleared value at the expected revision. Live resolution joins
+only active definitions and bindings for the exact source module/DocType/row
+and exact scope. It validates canonical definition JSON, mapping identity,
+current source schema, duplicate target identity, and a maximum of 100
+bindings; it confirms the target reference, current scope, schema, and stored
+revision using the existing authorized projection adapter. It reads no record
+table directly. `LocalDataMappingLiveSourceRefresh` now advances each bound
+target revision after the successful update in the same transaction; a failed
+binding update aborts the caller's write. The repository also reauthorizes the
+source-change actor against the current identity and read/update permissions
+inside that transaction.
+
+The record-form action lane is separate from the draft editor and is manual
+only; it does not execute on form save and only uses explicitly active
+definitions. S063 delivered that source lane in separate commit
+`e0d8d2c5908fe439af37d8853e334cd265ec2677`; it is still pending candidate
+integration in this worktree. Its four identities are `S074-FORM01` exact
+active mapping, `S074-FORM02` preview exclusion, `S074-FORM03` preserving
+unrelated unsaved values, and `S074-FORM04` ambiguous mapping denial. They are
+authored **NOT_RUN**. No automatic/background subscription is introduced here.
+The live refresh router runs only from a trusted mutation caller explicitly
+invoking it inside its transaction.
+
+Authored repository and revision-loop identities, all **NOT_RUN**:
+
+- `S074-NATIVE16` draft definitions stay inactive until explicit validated
+  activation.
+- `S074-NATIVE17` successful reference selection creates or replaces only the
+  exact target binding.
+- `S074-NATIVE18` workspace, tenant scope, and source identity restrict live
+  resolution.
+- `S074-NATIVE19` malformed definitions, duplicate targets, and more than 100
+  bindings fail closed.
+- `S074-NATIVE20` deactivation removes live access; stale source schema or
+  target revision fails closed.
+- `S074-NATIVE28` an unchanged target revision is accepted for a semantic
+  no-op while preserving the binding.
+- `S074-NATIVE29` multiple exact targets each advance their binding after the
+  corresponding update.
+- `S074-NATIVE30` binding revision failure aborts the enclosing transaction.
+- `S074-NATIVE35` a source event actor different from current identity is
+  denied.
+- `S074-NATIVE36` an identity switch during transaction permission checks is
+  denied.
+
+These repository, router, UI, and form cases are authored source only. They
+remain **NOT_RUN** and do not prove composed store/service behavior or stage
+acceptance.
 
 ## Prerequisites and pending Native work
 

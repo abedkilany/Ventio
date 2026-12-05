@@ -746,6 +746,24 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
           workspaceId: session.workspaceId,
           userId: session.userId,
         ),
+        scope: widget.scope,
+        loadActiveMappings: (scope) => _applications.listActiveLocalDataMappings(
+          moduleId: widget.moduleId,
+          docTypeName: targetDocTypeName,
+          scope: scope,
+        ),
+        activateMapping: (mapping, scope) =>
+            _applications.activateLocalDataMapping(
+              mapping: mapping,
+              scope: scope,
+            ),
+        deactivateMapping: (mappingId, scope) =>
+            _applications.deactivateLocalDataMapping(
+              moduleId: widget.moduleId,
+              docTypeName: targetDocTypeName,
+              mappingId: mappingId,
+              scope: scope,
+            ),
         workspaceId: session.workspaceId,
         userId: session.userId,
       );
