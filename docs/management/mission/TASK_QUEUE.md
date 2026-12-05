@@ -979,3 +979,10 @@ S064 confirmed fresh `/workspace/Ventio-wave02-s074-mapping-authoring`, branch `
 ## S074 implementation heartbeat — 2026-12-05T21:54:41+02:00
 
 S064 reports new S074 editor and bounded local draft-store files plus English labels. Drafts are workspace/user/module/DocType scoped, draft-only, and backup-recovered. Exact current schema/S043 catalog wiring, source cases and trace remain underway (ETA about 20 minutes). S070 has begun the separate live-source refresh coordinator in a new path; focused source cases are pending. No checks ran.
+
+
+## S073 and S074 source heartbeat — 2026-12-05T21:58:28+02:00
+
+S063 reports LocalExtensionStore dispatcher/recovery composition complete in its owned source path: current identity reauthorization, active binding resolver, transaction-bound S075 executor, and explicit bounded 1–100 recovery requiring a signed-in enforced identity. Store open does not dispatch. New cases S073-NATIVE32–35 are authored NOT_RUN; trace/source review pending.
+
+S070 reports the S074 live source-change component and four identities S074-NATIVE06–09, all NOT_RUN; it routes trusted exact-scope updates through the existing executor in the caller transaction. S064 has wired the editor into Extension Details and reloads current schema/S043 field permissions on resume and save. S074 authoring cases/trace remain pending. No checks ran.

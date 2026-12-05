@@ -1322,3 +1322,8 @@ S075 transaction-bound executor commit a71a140 is in candidate 73358df678d45ead2
 ### S074 editor and live-refresh heartbeat — 2026-12-05T21:54:41+02:00
 
 The editor/draft store and localization are authored in the S064 worktree; exact catalog wiring and source coverage remain in progress. The separate S070 live-source coordinator has a new source file underway. Test identities have not yet been authored for these lanes. No automated checks ran.
+
+
+### S073/S074 implementation heartbeat — 2026-12-05T21:58:28+02:00
+
+S073 now has explicit store-level bounded manual recovery source with no open-time dispatch and four new source cases. S074 live refresh has a transaction-bound coordinator and four source cases; editor entry is being wired to fresh schema and S043 permissions. All new cases remain NOT_RUN. No product checks ran.
