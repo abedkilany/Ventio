@@ -29,7 +29,7 @@
     "tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5"
   },
   "runtime": {
-    "as_of": "2026-12-05T20:42:13+02:00",
+    "as_of": "2026-12-05T20:44:03+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,7 +39,7 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T20:42:13+02:00"
+      "observed_at": "2026-12-05T20:44:03+02:00"
     },
     "developers": [
       {
@@ -78,28 +78,28 @@
       },
       {
         "slot": 3,
-        "id": "/root/s070_preflight",
-        "status": "REVIEWING",
-        "task_id": "W02-S074-CORE-MAPPING-REVIEW",
+        "id": "/root/s056_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S074-REFERENCE-OWNER-ALIAS-FIX",
         "attempt": 1,
         "stage": "074",
-        "assignment_at": "2026-12-05T20:42:13+02:00",
-        "started_at": "2026-12-05T20:42:13+02:00",
-        "worktree": "/workspace/Ventio-wave02-s074-core-mapping-review",
-        "branch": "DETACHED@6ca40313a5bfe793df758cd13f46ae626fdfe633",
+        "assignment_at": "2026-12-05T20:44:03+02:00",
+        "started_at": "2026-12-05T20:44:03+02:00",
+        "worktree": "/workspace/Ventio-wave02-s074-alias-fix",
+        "branch": "worker/vads-wave-02-s074-alias-fix",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:42:13+02:00"
+        "observed_at": "2026-12-05T20:44:03+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S074 عقد Core نقي سُلّم بست هويات NOT_RUN ومراجعته نشطة؛ S072 manual وS073 outbox مستمران بالتوازي.",
-    "next_step_ar": "مراجعة ودمج S074 إن اجتاز؛ مواصلة S072/S073 ثم إسناد S075 عند استقرار واجهات event/mapping."
+    "current_summary_ar": "S074 مراجعة اكتشفت خطر alias cross-record؛ إصلاح validation وحالة سلبية NOT_RUN بدأت. S072 manual وS073 outbox مستمران.",
+    "next_step_ar": "إغلاق gap S074 ومراجعته، ثم دمج Core contract؛ استمرار مساري S072/S073 مع الحفاظ على عدم تشغيل الاختبارات."
   },
   "tasks": [
     {
@@ -3445,9 +3445,9 @@
       "agent_id": "/root/s070_preflight",
       "assignment_at": "2026-12-05T20:42:13+02:00",
       "start_at": "2026-12-05T20:42:13+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T18:43:28Z",
       "integration_at": null,
-      "observed_at": "2026-12-05T20:42:13+02:00",
+      "observed_at": "2026-12-05T20:44:03+02:00",
       "candidate_sha": "6ca40313a5bfe793df758cd13f46ae626fdfe633",
       "candidate_tree": "4e43ce1bd4fd5c8c5e9829d6bc4a487470ba0542",
       "worktree": "/workspace/Ventio-wave02-s074-core-mapping-review",
@@ -3459,8 +3459,35 @@
       "owned_paths": [
         "Read-only S074 pure Core mapping source/export/test/trace review"
       ],
-      "disposition": "S074_CORE_MAPPING_REVIEW_ACTIVE",
-      "latest_status": "Review bounded typed contract, source/target/cardinality/access validation, refresh modes, no Native claims, identities and scope. Candidate remains 1cb. No checks.",
+      "disposition": "S074_REVIEW_BLOCK_ALIAS_OWNERSHIP",
+      "latest_status": "Review found security gap: validator verifies source DocType but not that the reference field and copy target belong to the same target alias/resource. CORE02 lacks this negative case. Hold S074 integration until alias-owner fix. Also clarify Native permission check for reference selector.",
+      "current_paths": []
+    },
+    {
+      "task_id": "W02-S074-REFERENCE-OWNER-ALIAS-FIX",
+      "attempt": 1,
+      "stage_id": "074",
+      "agent_id": "/root/s056_preflight",
+      "assignment_at": "2026-12-05T20:44:03+02:00",
+      "start_at": "2026-12-05T20:44:03+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T20:44:03+02:00",
+      "candidate_sha": "6ca40313a5bfe793df758cd13f46ae626fdfe633",
+      "candidate_tree": "4e43ce1bd4fd5c8c5e9829d6bc4a487470ba0542",
+      "worktree": "/workspace/Ventio-wave02-s074-alias-fix",
+      "branch": "worker/vads-wave-02-s074-alias-fix",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "S074 Core mapping validator only",
+        "S074 Core mapping test source only",
+        "S074 acceptance trace only"
+      ],
+      "disposition": "S074_CROSS_ALIAS_REFERENCE_SECURITY_FIX_ACTIVE",
+      "latest_status": "Prevent reference owner/declared source/target from crossing target aliases/resources; add focused NOT_RUN case and preserve prior six. Clarify Native reference selector update permission policy. Security fix; no checks.",
       "current_paths": []
     }
   ],
@@ -3660,9 +3687,9 @@
     }
   ],
   "coverage": {
-    "task_ledger": "124 unique task IDs / 127 attempts; three active isolated workers (S072 manual, S073 outbox, S074 review); no product verification under D-W02-003.",
-    "task_count_known": 124,
-    "task_attempts_known": 127,
+    "task_ledger": "125 unique task IDs / 128 attempts; three active isolated implementation workers (S072 manual, S073 outbox, S074 alias security fix); no product verification under D-W02-003.",
+    "task_count_known": 125,
+    "task_attempts_known": 128,
     "task_total": null,
     "source_inventory": "partial canonical inventory of 197 authored/materially updated cases; complete=false",
     "known_executable_cases": 197,
@@ -6961,7 +6988,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S072_S073_IMPLEMENTING_S074_REVIEW_ACTIVE",
+    "disposition": "S072_S073_ACTIVE_S074_SECURITY_FIX_ACTIVE",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -7074,11 +7101,12 @@
       "W02-S072-NATIVE-MANUAL-EXECUTION/1",
       "W02-S073-NATIVE-OUTBOX-FOUNDATION/1",
       "W02-S074-CORE-MAPPING/1",
-      "W02-S074-CORE-MAPPING-REVIEW/1"
+      "W02-S074-CORE-MAPPING-REVIEW/1",
+      "W02-S074-REFERENCE-OWNER-ALIAS-FIX/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests/analyzers/builds/CI/retries. All product identities remain NOT_RUN. One prohibited governance whitespace check (`git diff --check`) was disclosed in S072 documentation review; exit 0, no file change, exact invocation time unknown, nearest observation 20:09:04+02. No further checks are running.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T20:42:13+02:00"
+    "updated_at": "2026-12-05T20:44:03+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -7981,7 +8009,7 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-05T20:39:04+02:00",
-        "latest_progress": "S072 manual activation/run/receipt and atomic effects in progress; ETA 25–35m, no checks."
+        "latest_progress": "Implementing manual S072 activation/run/receipt with ordinary transaction effects; no checks."
       },
       {
         "slot": 2,
@@ -7999,32 +8027,32 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-05T20:39:04+02:00",
-        "latest_progress": "S073 standalone afterCommit outbox repository using transaction boundary; source tests/trace in progress; no checks."
+        "latest_progress": "Implementing standalone S073 durable afterCommit outbox repository/tests/trace in new files; no shared store edits/checks."
       },
       {
         "slot": 3,
-        "id": "/root/s070_preflight",
-        "status": "REVIEWING",
-        "task_id": "W02-S074-CORE-MAPPING-REVIEW",
+        "id": "/root/s056_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S074-REFERENCE-OWNER-ALIAS-FIX",
         "attempt": 1,
         "stage": "074",
-        "assignment_at": "2026-12-05T20:42:13+02:00",
-        "started_at": "2026-12-05T20:42:13+02:00",
-        "worktree": "/workspace/Ventio-wave02-s074-core-mapping-review",
-        "branch": "DETACHED@6ca40313a5bfe793df758cd13f46ae626fdfe633",
+        "assignment_at": "2026-12-05T20:44:03+02:00",
+        "started_at": "2026-12-05T20:44:03+02:00",
+        "worktree": "/workspace/Ventio-wave02-s074-alias-fix",
+        "branch": "worker/vads-wave-02-s074-alias-fix",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:42:13+02:00",
-        "latest_progress": "Reviewing S074 pure Core contract 6ca40313; six NOT_RUN identities; no checks."
+        "observed_at": "2026-12-05T20:44:03+02:00",
+        "latest_progress": "Fixing S074 cross-alias reference-to-target validation, negative NOT_RUN case, and Native permission requirement note."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S074 عقد Core نقي سُلّم بست هويات NOT_RUN ومراجعته نشطة؛ S072 manual وS073 outbox مستمران بالتوازي.",
+    "current_summary_ar": "S074 مراجعة اكتشفت خطر alias cross-record؛ إصلاح validation وحالة سلبية NOT_RUN بدأت. S072 manual وS073 outbox مستمران.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -9440,14 +9468,30 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 3,
+        "id": "/root/s056_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S074-REFERENCE-OWNER-ALIAS-FIX",
+        "attempt": 1,
+        "stage": "074",
+        "assignment_at": "2026-12-05T20:44:03+02:00",
+        "started_at": "2026-12-05T20:44:03+02:00",
+        "worktree": "/workspace/Ventio-wave02-s074-alias-fix",
+        "branch": "worker/vads-wave-02-s074-alias-fix",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "مراجعة ودمج S074 إن اجتاز؛ مواصلة S072/S073 ثم إسناد S075 عند استقرار واجهات event/mapping."
+    "next_step_ar": "إغلاق gap S074 ومراجعته، ثم دمج Core contract؛ استمرار مساري S072/S073 مع الحفاظ على عدم تشغيل الاختبارات."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T20:42:13+02:00",
+    "checkpoint_at": "2026-12-05T20:44:03+02:00",
     "same_wave": true,
     "candidate_sha": "1cb8f1610a59489f98a8f71e1831bde33d78a2f8",
     "candidate_tree": "7fb5bc548027f0a0369fe710543de9f3ecdb126d",

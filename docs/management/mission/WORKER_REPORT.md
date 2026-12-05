@@ -1172,3 +1172,8 @@ Three active implementation assignments remain isolated. S072 has no architectur
 ## S074 pure Core mapping source delivery and review — 2026-12-05T20:42:13+02:00
 
 S074 added a dependency-independent pure Core mapping contract with six authored NOT_RUN cases. It bounds mapping to typed one-to-one scalar copies, distinguishes snapshot and explicit live refresh, rejects unauthorized source projections, cycles and unsupported cardinality. Native fetch/auth/refresh execution and persistence remain pending. Independent review is active; no checks.
+
+
+## S074 alias-scope blocker and implementation update — 2026-12-05T20:44:03+02:00
+
+S074 source review found cross-record alias risk: a reference field on one target alias can currently drive a copy to a different alias. Integration is held pending validator+negative-case correction. S072 manual Native execution and S073 durable outbox components continue in their separate worktrees. No checks.
