@@ -35,6 +35,9 @@ concurrency:
 
 jobs:
   plan:
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -70,6 +73,12 @@ jobs:
           }
       - name: Validate orchestration only
         run: python -m unittest discover -s tools/verification -p 'test_vito*.py' -v
+      - name: Load permanent timing archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/tools/verification/vito-history.json?ref=reports/vito-timing-history" > archived-history.json
+          python -c 'import json; h=json.load(open("archived-history.json")); assert h["files"]'
       - name: Plan immutable workload
         id: plan
         env:
@@ -78,8 +87,18 @@ jobs:
           FILES: ${{ inputs.files }}
           SOURCE_RUN: ${{ inputs.source_run }}
         run: |
-          python tools/verification/vito_scoped.py plan --mode "$MODE" --files "$FILES" --source-run "$SOURCE_RUN" --runners "$RUNNERS" --output vito-plan
+          python tools/verification/vito_scoped.py plan --mode "$MODE" --files "$FILES" --source-run "$SOURCE_RUN" --runners "$RUNNERS" --history archived-history.json --output vito-plan
           python -c 'import json,os; p=json.load(open("vito-plan/plan.json")); rows=[{"id":s["id"],"operation":"native-shard"} for s in p["shards"]]; rows += [{"id":"core-quality","operation":"core-quality"},{"id":"windows-integrations","operation":"windows-integrations"}] if os.environ["MODE"]=="full-regression" else []; print("matrix="+json.dumps({"include":rows},separators=(",",":")))' >> "$GITHUB_OUTPUT"
+      - name: Verify repair provenance and scope
+        if: ${{ inputs.mode == 'repair' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" > repair-run.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > current-run.json
+          gh run download "$SOURCE_RUN" --repo "$GITHUB_REPOSITORY" --name vito-result --dir repair-source
+          PYTHONPATH=tools/verification python -c 'import vito, vito_scoped as s; s.verify_repair(vito.load("vito-plan/plan.json"),vito.load("repair-source/retry-manifest.json"),vito.load("repair-run.json"),vito.load("current-run.json")["workflow_id"])'
       - uses: actions/upload-artifact@v4
         with:
           name: vito-plan
@@ -188,3 +207,41 @@ jobs:
           path: vito-result/
           if-no-files-found: error
           retention-days: 90
+
+  archive:
+    if: ${{ inputs.mode != 'plan-only' && (github.ref_name == 'main' || github.ref_name == 'lead/vito-1-closure') }}
+    needs: aggregate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: vito-timing-archive
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: vito-result
+          path: vito-result
+      - uses: actions/checkout@v4
+        with:
+          ref: reports/vito-timing-history
+          path: archive
+      - name: Promote verified timing rows to permanent archive
+        run: |
+          python tools/verification/vito_scoped.py promote-history --baseline archive/tools/verification/vito-history.json --candidate vito-result/history-candidate.json --output archive/tools/verification/vito-history.json
+          git -C archive config user.name 'github-actions[bot]'
+          git -C archive config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C archive add tools/verification/vito-history.json
+          if ! git -C archive diff --cached --quiet; then
+            git -C archive commit -m "[skip ci] VITO timings from run $GITHUB_RUN_ID"
+            git -C archive push origin HEAD:refs/heads/reports/vito-timing-history
+          fi
