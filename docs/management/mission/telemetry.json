@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T18:14:42+02:00",
+  "updated_at": "2026-12-05T18:17:37+02:00",
   "candidate": {
     "sha": "592e85a523756ca33150639aa58d73379e24ab54",
     "tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
   },
   "runtime": {
-    "as_of": "2026-12-05T18:14:42+02:00",
+    "as_of": "2026-12-05T18:17:37+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,7 +39,7 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T18:14:42+02:00"
+      "observed_at": "2026-12-05T18:17:37+02:00"
     },
     "developers": [
       {
@@ -57,7 +57,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:14:42+02:00"
+        "observed_at": "2026-12-05T18:17:37+02:00"
       },
       {
         "slot": 3,
@@ -74,15 +74,15 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:14:42+02:00"
+        "observed_at": "2026-12-05T18:17:37+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة مستقلة أكدت أن helper صلاحية S071 كان خارج نطاقه؛ تم تسليم إصلاح معزول وننتظر مراجعة بقية المسار قبل الدمج. S072 نشط. لا فحوص منتج.",
-    "next_step_ar": "مراجعة إصلاح النطاق ومسار المعاملة بالكامل، ثم دمج المصدر وتسجيل الحدث إذا اجتاز المراجعة؛ متابعة S072. لا اختبارات دون تفويض المالك."
+    "current_summary_ar": "مراجعة S071 اكتشفت تعارضاً ثانياً مع قائمة تدقيق الرفض؛ السجل المؤجل يفشل ويُبتلع. يُطلب إصلاح المصدر قبل الدمج. S072 نشط. لا فحوص.",
+    "next_step_ar": "تصحيح action/targetKind وفق مخطط التدقيق الحالي، وتوثيق حالة مصدرية، ثم استكمال مراجعة S071. لا تشغيل اختبارات."
   },
   "tasks": [
     {
@@ -2180,7 +2180,7 @@
       "start_at": "2026-12-05T18:12:49+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T18:14:42+02:00",
+      "observed_at": "2026-12-05T18:17:37+02:00",
       "candidate_sha": "be069b451abe8ed5164e87e5f54d7052272527a8",
       "candidate_tree": "7c806cf637f762cb52b99befd06c9723f9e4474c",
       "worktree": "/workspace/Ventio-wave02-s071-native-review",
@@ -2193,7 +2193,7 @@
         "READ_ONLY source review of S071 Native adapter delivery; no edits/checks"
       ],
       "disposition": "INDEPENDENT_SOURCE_REVIEW_ACTIVE",
-      "latest_status": "Independent reviewer confirms the requireBusinessRulePermission helper at local_record_repository.dart:603 is scoped inside applyLocalCsvImport but called from applyBusinessRuleBatch at :998/:1000/:1003, a source compile blocker. Review remains active on remaining transaction/auth/audit semantics.",
+      "latest_status": "Independent reviewer confirmed the lexical-scope blocker, then found a second issue: deferred denials use action business_rule.apply and targetKind business_rule, but the frozen audit repository only allows authorization.denied and record/user/role/role_assignment/permission/package/workspace. recordDenied rejects the event; helper swallows the error. Focused audit fix required before integration. Review continues; no checks.",
       "current_paths": []
     }
   ],
@@ -5306,7 +5306,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S071_SOURCE_SCOPE_FIX_DELIVERED_REVIEW_ACTIVE_CANDIDATE_INTEGRATION_PENDING_S072_AUTHORING_ACTIVE_S075_BLOCKED",
+    "disposition": "S071_AUDIT_ALLOWLIST_BLOCKER_FIX_REQUIRED_REVIEW_ACTIVE_S072_AUTHORING_ACTIVE_S075_BLOCKED",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -5374,7 +5374,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T18:14:42+02:00"
+    "updated_at": "2026-12-05T18:17:37+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -6276,7 +6276,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:14:42+02:00"
+        "observed_at": "2026-12-05T18:17:37+02:00"
       },
       {
         "slot": 3,
@@ -6293,14 +6293,14 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:14:42+02:00"
+        "observed_at": "2026-12-05T18:17:37+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة مستقلة أكدت أن helper صلاحية S071 كان خارج نطاقه؛ تم تسليم إصلاح معزول وننتظر مراجعة بقية المسار قبل الدمج. S072 نشط. لا فحوص منتج.",
+    "current_summary_ar": "مراجعة S071 اكتشفت تعارضاً ثانياً مع قائمة تدقيق الرفض؛ السجل المؤجل يفشل ويُبتلع. يُطلب إصلاح المصدر قبل الدمج. S072 نشط. لا فحوص.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -6822,12 +6822,12 @@
         "attempt": 1
       }
     ],
-    "next_step_ar": "مراجعة إصلاح النطاق ومسار المعاملة بالكامل، ثم دمج المصدر وتسجيل الحدث إذا اجتاز المراجعة؛ متابعة S072. لا اختبارات دون تفويض المالك."
+    "next_step_ar": "تصحيح action/targetKind وفق مخطط التدقيق الحالي، وتوثيق حالة مصدرية، ثم استكمال مراجعة S071. لا تشغيل اختبارات."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T18:14:42+02:00",
+    "checkpoint_at": "2026-12-05T18:17:37+02:00",
     "same_wave": true,
     "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
     "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57",
@@ -6840,7 +6840,7 @@
     "timestamps_offset_aware": true,
     "remaining_blockers": [
       "D-W02-003 prohibits product tests, analyzers, formatters, checks, builds, CI and retries; all authored cases remain NOT_RUN.",
-      "S071 source had a confirmed lexical-scope compile blocker. Focused fix a9107e1 delivered; independent source review and candidate integration remain pending.",
+      "S071 deferred-denial event uses action/target kind rejected by the frozen audit store. A second focused fix is required; candidate integration remains blocked.",
       "S072 visual authoring UI, tests and trace remain in progress; activation/runtime depend on S071 Native.",
       "S075 runtime is blocked on S071-S074: no durable local event catalog/outbox, S071 transactional executor, S072 activation/runtime or S074 fetch runtime is present.",
       "S061 whitespace-only check deviation remains disclosed."

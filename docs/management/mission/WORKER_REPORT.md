@@ -758,3 +758,9 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - Coordinator and independent reviewer found `requireBusinessRulePermission` out of lexical scope in the first adapter delivery. The reviewer confirmed the local declaration at lines 603–624 is inside `applyLocalCsvImport`; calls at 998/1000/1003 belong to `applyBusinessRuleBatch`. This is a source-level compile blocker.
 - Focused fix commit `a9107e1ffc6b22a823b9a91f87fb89703ad6af03` / tree `41486e31cafcd7d08d2186a684497e4ba22830b5` moves the helper into the S071 callback where used and preserves deferred denial audit after rollback. All 12 cases remain NOT_RUN. Fix is not yet integrated pending remaining independent review.
 - No tests or product checks ran. S072 authoring remains active and disjoint.
+
+
+## S071 deferred denial audit allowlist finding — 2026-12-05T18:17:37+02:00
+
+- Independent review identified that deferred records use non-allowlisted `business_rule.apply` and `business_rule` values. The existing denial repository requires `authorization.denied` plus a frozen target kind; it rejects the event, and the best-effort helper swallows the rejection. S071 does not currently persist these transaction-time denials as claimed.
+- Focused source correction is required before candidate integration. Existing case source needs explicit coverage aligned with the allowed vocabulary. No checks/tests ran.
