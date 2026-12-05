@@ -21,6 +21,7 @@ the pure Core v1 contract in
 | Null values | Mapping preserves the declared source/target scalar type, which permits nullable record values; Core contains no value evaluator, so actual null propagation remains Native work. | `S074-CORE04` (schema/type boundary only) |
 | Protected/inaccessible source field cannot leak | Validator rejects a source without `readable=true` in the trusted current authorization catalog and rejects a non-writable target. Native must construct that catalog from current identity and repeat authorization in the execution transaction. | `S074-CORE05` |
 | Dependency cycles are rejected | Definition parser builds source-to-target field dependencies and rejects cycles. | `S074-CORE06` |
+| A selected reference cannot populate an unrelated record | Validator requires the target alias/module/DocType to match the record that owns the reference field. | `S074-CORE07` |
 
 ## Conservative v1 contract decisions
 
@@ -29,7 +30,9 @@ refresh event names. This contract makes those choices explicit for review:
 
 - A mapping has one reference field, one source field and one target field.
 - The reference field must identify the source module and DocType. Both source
-  and target are explicit record/module/DocType/field references.
+  and target are explicit record/module/DocType/field references. The target
+  must belong to the same record resource as the reference field, so a relation
+  selected on one record cannot write into a different record alias.
 - Only one-to-one scalar copies are supported. `many` cardinality is parsed as
   a known value but rejected by validation because no collection target type or
   aggregation semantics are specified.
@@ -45,6 +48,11 @@ refresh event names. This contract makes those choices explicit for review:
 - Core validates only the supplied trusted schema/access catalog. It does not
   establish a principal, fetch rows, evaluate values, grant permissions,
   activate mappings, or persist copied values.
+- Core does not require the reference field itself to be writable: a mapping
+  may run from an already-selected reference. Native must authorize reading
+  that field when resolving the selection, and must authorize the field-level
+  change before accepting a new reference selection. Native also rechecks
+  source reads and target writes in the same active scope/identity boundary.
 
 ## Authored case inventory
 
@@ -60,8 +68,9 @@ The cases are in
 - `S074-CORE05` inaccessible source projection and protected target rejection.
 - `S074-CORE06` dependency cycle, unknown property and duplicate-target
   rejection.
+- `S074-CORE07` cross-alias reference-owner mismatch rejection.
 
-All six identities are **NOT_RUN** under D-W02-003. No tests, analyzers,
+All seven identities are **NOT_RUN** under D-W02-003. No tests, analyzers,
 formatter, checks, builds, CI, retries, or Wave01 tests were run for this
 delivery.
 

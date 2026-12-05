@@ -55,6 +55,7 @@ DataMappingResourceDefinition _resource(
 DataMappingValidator _validator({
   bool sourceReadable = true,
   bool targetWritable = true,
+  bool includeOrder = false,
   String sourceType = 'text',
   String targetType = 'text',
   List<DataMappingFieldDefinition>? extraFields,
@@ -71,6 +72,14 @@ DataMappingValidator _validator({
     DataMappingFieldDefinition(name: 'title', type: sourceType, readable: sourceReadable, writable: false),
     DataMappingFieldDefinition(name: 'id', type: 'text', readable: true, writable: false),
   ]),
+  if (includeOrder)
+    _resource('order', 'Order', [
+      DataMappingFieldDefinition(
+        name: 'customer', type: 'reference', readable: true, writable: true,
+        relatedModuleId: _module, relatedDocTypeName: 'Customer',
+      ),
+      DataMappingFieldDefinition(name: 'customer_title', type: 'text', readable: true, writable: true),
+    ]),
 ]);
 
 void main() async {
@@ -146,5 +155,14 @@ void main() async {
     final unknown = _definition()..['script'] = 'copy anything';
     w2Contract(() => DataMappingDefinition.fromJson(unknown), code: 'INVALID_DATA_MAPPING');
     w2Contract(() => DataMappingDefinition.fromJson(_definition(rules: [_rule(), _rule()])), code: 'INVALID_DATA_MAPPING');
+  });
+
+  await cases.run('S074-CORE07', 'S074', 'a selected reference cannot copy values into an unrelated target record alias', () {
+    final crossAlias = _definition(rules: [
+      _rule(target: 'order'),
+    ]);
+    w2Contract(() => _validator(includeOrder: true).validate(
+      DataMappingDefinition.fromJson(crossAlias),
+    ), code: 'INVALID_DATA_MAPPING');
   });
 }

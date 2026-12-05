@@ -257,6 +257,11 @@ class DataMappingValidator {
           reference.relatedDocTypeName != rule.source.docTypeName) {
         _invalidMapping('Reference field does not identify the declared source resource.');
       }
+      if (rule.target.recordAlias != rule.reference.recordAlias ||
+          rule.target.moduleId != rule.reference.moduleId ||
+          rule.target.docTypeName != rule.reference.docTypeName) {
+        _invalidMapping('The copy target must belong to the record that owns the selected reference.');
+      }
       if (!source.readable) _invalidMapping('Source field is not authorized for reading.');
       if (!target.writable) _invalidMapping('Target field is protected from writing.');
       if (rule.cardinality != DataMappingCardinality.one) {
