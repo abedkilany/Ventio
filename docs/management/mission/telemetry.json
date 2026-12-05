@@ -29,7 +29,7 @@
     "tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5"
   },
   "runtime": {
-    "as_of": "2026-12-05T19:49:11+02:00",
+    "as_of": "2026-12-05T19:51:23+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,7 +39,7 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T19:49:11+02:00"
+      "observed_at": "2026-12-05T19:51:23+02:00"
     },
     "developers": [
       {
@@ -75,14 +75,31 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-05T19:49:11+02:00"
+      },
+      {
+        "slot": 3,
+        "id": "/root/s056_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S071-RUNUI-DENIAL-CASE",
+        "attempt": 1,
+        "stage": "071",
+        "assignment_at": "2026-12-05T19:51:23+02:00",
+        "started_at": "2026-12-05T19:51:23+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-runui-denial-case",
+        "branch": "worker/vads-wave-02-s071-runui-denial-case",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T19:51:23+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مصادر S071-route مدمجة؛ مقيّم S072 النقي قيد التنفيذ. فحص Native تمهيدي يرسم حدود create/update/message دون تعديل الكود.",
-    "next_step_ar": "مراجعة مقيّم Core ثم مراجعته؛ استخدام فحص Native لتحديد مهمة لاحقة آمنة بعد اعتماد S071."
+    "current_summary_ar": "ثلاثة مسارات نشطة: مقيّم Core لـS072، تخطيط Native للمرحلة نفسها، وحالة منع تحديث لـS071 runner. لا فحوص.",
+    "next_step_ar": "إنهاء المصدرين والتخطيط للمراجعة المستقلة؛ الحالات المصدرية تبقى NOT_RUN وفق حظر الفحوص."
   },
   "tasks": [
     {
@@ -2908,6 +2925,32 @@
       "disposition": "S072_NATIVE_SEAM_PREFLIGHT_ACTIVE",
       "latest_status": "Map create/update/show-message actions to Native persistence/authorization/lifecycle/transaction seams and compare S071 batch adapter limits. Read-only; no checks or code.",
       "current_paths": []
+    },
+    {
+      "task_id": "W02-S071-RUNUI-DENIAL-CASE",
+      "attempt": 1,
+      "stage_id": "071",
+      "agent_id": "/root/s056_preflight",
+      "assignment_at": "2026-12-05T19:51:23+02:00",
+      "start_at": "2026-12-05T19:51:23+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T19:51:23+02:00",
+      "candidate_sha": "ee08a0cc2293023953d24fd17d190d15e3796d39",
+      "candidate_tree": "3abc565659a70b357f2bdac5d7d94c47254b9974",
+      "worktree": "/workspace/Ventio-wave02-s071-runui-denial-case",
+      "branch": "worker/vads-wave-02-s071-runui-denial-case",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "S071 manual run UI test source only",
+        "S071 acceptance trace only"
+      ],
+      "disposition": "S071_RUNUI_UPDATE_DENIAL_CASE_ACTIVE",
+      "latest_status": "Add UI case proving a readable target row selected in UI is denied at submit under a role without target update permission and record remains unchanged. Test/trace only, new identity NOT_RUN; report fixture blockers. No checks.",
+      "current_paths": []
     }
   ],
   "stage_times": {
@@ -3106,9 +3149,9 @@
     }
   ],
   "coverage": {
-    "task_ledger": "103 unique task IDs / 106 attempts; two active isolated workers (S072 Core evaluator, S072 Native seam preflight); no product verification under D-W02-003.",
-    "task_count_known": 103,
-    "task_attempts_known": 106,
+    "task_ledger": "104 unique task IDs / 107 attempts; three active isolated workers (S072 Core evaluator, S072 Native seam preflight, S071 UI denial case); no product verification under D-W02-003.",
+    "task_count_known": 104,
+    "task_attempts_known": 107,
     "task_total": null,
     "source_inventory": "partial canonical inventory of 185 authored/materially updated cases; complete=false",
     "known_executable_cases": 185,
@@ -6275,7 +6318,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S072_CORE_EVALUATOR_AND_NATIVE_SEAM_PREFLIGHT_ACTIVE",
+    "disposition": "S072_CORE_EVALUATOR_AND_NATIVE_PREFLIGHT_PLUS_S071_UI_CASE_ACTIVE",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -6367,11 +6410,12 @@
       "W02-S072-CORE-EVALUATOR/1",
       "W02-S071-PREVIEW-EXCLUSION-REVIEW/1",
       "W02-S071-PREVIEW-EXCLUSION-REVIEW/1",
-      "W02-S072-NATIVE-SEAM-PREFLIGHT/1"
+      "W02-S072-NATIVE-SEAM-PREFLIGHT/1",
+      "W02-S071-RUNUI-DENIAL-CASE/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T19:49:11+02:00"
+    "updated_at": "2026-12-05T19:51:23+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -7293,13 +7337,31 @@
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-05T19:49:11+02:00",
         "latest_progress": "Fresh detached read-only worktree at candidate ee08a0cc2293023953d24fd17d190d15e3796d39. Mapping S072 Native action/transaction seams; no edits/checks."
+      },
+      {
+        "slot": 3,
+        "id": "/root/s056_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S071-RUNUI-DENIAL-CASE",
+        "attempt": 1,
+        "stage": "071",
+        "assignment_at": "2026-12-05T19:51:23+02:00",
+        "started_at": "2026-12-05T19:51:23+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-runui-denial-case",
+        "branch": "worker/vads-wave-02-s071-runui-denial-case",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T19:51:23+02:00",
+        "latest_progress": "Fresh clean source-only worktree at candidate ee08a0cc. Add denied update submit/no-mutation UI identity and trace; no production changes/checks."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مصادر S071-route مدمجة؛ مقيّم S072 النقي قيد التنفيذ. فحص Native تمهيدي يرسم حدود create/update/message دون تعديل الكود.",
+    "current_summary_ar": "ثلاثة مسارات نشطة: مقيّم Core لـS072، تخطيط Native للمرحلة نفسها، وحالة منع تحديث لـS071 runner. لا فحوص.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -8347,14 +8409,30 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 3,
+        "id": "/root/s056_preflight",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S071-RUNUI-DENIAL-CASE",
+        "attempt": 1,
+        "stage": "071",
+        "assignment_at": "2026-12-05T19:51:23+02:00",
+        "started_at": "2026-12-05T19:51:23+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-runui-denial-case",
+        "branch": "worker/vads-wave-02-s071-runui-denial-case",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "مراجعة مقيّم Core ثم مراجعته؛ استخدام فحص Native لتحديد مهمة لاحقة آمنة بعد اعتماد S071."
+    "next_step_ar": "إنهاء المصدرين والتخطيط للمراجعة المستقلة؛ الحالات المصدرية تبقى NOT_RUN وفق حظر الفحوص."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T19:49:11+02:00",
+    "checkpoint_at": "2026-12-05T19:51:23+02:00",
     "same_wave": true,
     "candidate_sha": "ee08a0cc2293023953d24fd17d190d15e3796d39",
     "candidate_tree": "3abc565659a70b357f2bdac5d7d94c47254b9974",

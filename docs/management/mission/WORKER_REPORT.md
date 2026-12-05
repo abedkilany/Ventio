@@ -1050,3 +1050,8 @@ Independent review passed the installed-disabled and separate uninstalled-previe
 ## S072 Native action seam preflight assignment — 2026-12-05T19:49:11+02:00
 
 - W02-S072-NATIVE-SEAM-PREFLIGHT/1 started read-only in `/workspace/Ventio-wave02-s072-native-seam-review`, detached at candidate `ee08a0cc2293023953d24fd17d190d15e3796d39` / `3abc565659a70b357f2bdac5d7d94c47254b9974`. It maps action/runtime dependencies and safe task boundaries; no edits/checks. Requested gpt-6-luna/high; effective identity UNVERIFIED.
+
+
+## S071 manual-run permission-denial case assignment — 2026-12-05T19:51:23+02:00
+
+- W02-S071-RUNUI-DENIAL-CASE/1 started in `/workspace/Ventio-wave02-s071-runui-denial-case` at candidate `ee08a0cc2293023953d24fd17d190d15e3796d39` / tree `3abc565659a70b357f2bdac5d7d94c47254b9974`. Scope is focused test/trace only: denied update role at submit and no mutation, with a new NOT_RUN identity. No production edits/checks.
