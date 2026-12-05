@@ -73,7 +73,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 1
-          persist-credentials: false
+          persist-credentials: true
       - name: Fetch immutable pre-Wave02 baseline
         run: git fetch --no-tags --depth=1 origin ff05f26016d56b379de7cc1f6c048ce4f78a8a9e
       - name: Verify VIMS and render dashboard snapshot without product tests
