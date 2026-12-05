@@ -30,3 +30,32 @@ Directive acknowledgement: D-W02-001 read and acknowledged at this checkpoint. D
 - **S070 trace:** Current local record status is fixed to 0/1/2; metadata has no general lifecycle catalog. Draft-only writes, revision checks and fixed submit/cancel behavior exist, but do not establish generic declarative state/mutability/delete policy or generic state-plus-audit atomicity. S070 requires a typed lifecycle contract plus repository/store enforcement and focused tests. `metadata.dart`, `business_operations.dart`, `local_record_repository.dart`, SQLite schema/serialization and composition are shared central seams; assign one writer and coordinate with S063's record write path.
 - **Contract/path freeze decision (Coordinator, within mission scope):** No worker begins code until the coordinator publishes the minimum page-layout, Kanban and lifecycle contracts plus single-writer path owners. S056's contract must be versioned and allowlisted, bindings must remain typed/authorized, and nesting bounded. S063 moves must use revisioned service writes and reconcile rejected moves. S070 will preserve current 0/1/2 data compatibility while declaring states/transitions, mutability, revision, cancellation/deletion, actor/audit and transactional semantics; shared lifecycle enforcement files have one writer. These are design constraints, not acceptance or evidence.
 - Suggested selector identities from reports remain proposals only. `test_source_inventory.cases=[]`, `known_subtotal=0`, `complete=false`, and all execution results remain NOT_RUN. Candidate code SHA/tree unchanged. Next: freeze the shared contract and hand out implementation with disjoint new module/test ownership; use only two slots unless a third independent assignment is ready.
+
+## Coordinator contract freeze — S056 page layout v1 — 2026-12-05T12:01:45+02:00
+
+S056 is the only implementation assignment allowed to write the shared Core DocType metadata and extension-bundle contract at this time. It may implement the following strict typed shape at `ui.pageLayout`; unknown keys/components/fields fail validation.
+
+```json
+{
+  "version": 1,
+  "root": {
+    "id": "root",
+    "type": "container",
+    "direction": "column",
+    "children": [
+      {"id":"records","type":"list","binding":{"moduleId":"sales","docType":"Order"}},
+      {"id":"edit","type":"form","binding":{"moduleId":"sales","docType":"Order"}},
+      {"id":"intro","type":"text","value":"Orders"},
+      {"id":"new","type":"action","actionId":"create-order"}
+    ]
+  }
+}
+```
+
+- Containers are ordered `row` or `column` nodes; maximum depth 8, maximum 100 nodes, IDs unique and stable. S056 components are limited to `container`, `list`, `form`, `text`, and `action`. Text is a bounded literal (maximum 1000 characters); no HTML, Dart, scripts, inline styles, arbitrary query, or dynamic execution.
+- `list` and `form` bindings identify an installed module/DocType and are resolved only through the existing authorized local application/query services. No direct DB access; hidden rows/fields remain filtered by ordinary permissions. `actionId` must resolve to an existing declared `LocalUiActionDefinition` for that DocType and execute through the existing trusted dispatcher.
+- Serialization is deterministic and preserves node order. Builder preview uses the same validated renderer as runtime. Strict package export/import/install round-trip is required. S057 may add deterministic reorder/undo over this frozen tree; S058 may extend the component allowlist under Coordinator scheduling without changing `version` incompatibly.
+- S056 owns `metadata.dart`, `extension_bundle.dart`, the current DocType builder integration, one new page-layout contract/renderer module, and its new Core/builder/runtime tests. It may not edit lifecycle/business-operation/repository/database-schema files. No other worker may write these shared files until S056 is integrated.
+- S063 contract work is deferred until S056's shared metadata changes are integrated. It must use `LocalApplicationService` revision-checked updates and existing permission-filtered projections, and will receive exclusive ownership of its new Kanban runtime and test files. S070 shared metadata/store/repository enforcement remains a separate single-writer task after explicit coordination; no concurrent writes to `metadata.dart`, `local_record_repository.dart`, or SQLite schema.
+
+This is an implementation contract only; it does not claim delivery or acceptance. S056 implementation can now begin under this boundary. S060 and S068 remain independent preflight traces until their source paths are frozen.
