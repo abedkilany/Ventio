@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T21:24:59+02:00",
+  "updated_at": "2026-12-05T21:26:28+02:00",
   "candidate": {
     "sha": "9a706120cf6495ec3d02724935807c73011a3adf",
     "tree": "3d2adbffdb041c94b809226a4c17f853ca0ef72b"
   },
   "runtime": {
-    "as_of": "2026-12-05T21:24:59+02:00",
+    "as_of": "2026-12-05T21:26:28+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -57,7 +57,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:18:27+02:00",
+        "observed_at": "2026-12-05T21:26:28+02:00",
         "latest_progress": "Outbox table composed; create/update/transition/delete hooks wired within mutation transaction; exact-scope trigger lookup and metadata-only event. Test authoring/retry review in progress."
       },
       {
@@ -75,7 +75,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:24:59+02:00",
+        "observed_at": "2026-12-05T21:26:28+02:00",
         "latest_progress": "Fresh test/trace-only worktree pinned at candidate faced4d; author S072 EXEC07+ security/replay cases, all NOT_RUN."
       }
     ],
@@ -3615,7 +3615,7 @@
       "start_at": "2026-12-05T21:11:44+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T21:22:16+02:00",
+      "observed_at": "2026-12-05T21:26:28+02:00",
       "candidate_sha": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
       "candidate_tree": "b0e2366e62295b6b66382c8b70df45eee08fe71f",
       "worktree": "/workspace/Ventio-wave02-s073-native-outbox-compose",
@@ -3631,7 +3631,7 @@
         "New S073 Native integration test source"
       ],
       "disposition": "S073_NATIVE_OUTBOX_COMPOSITION_ACTIVE",
-      "latest_status": "Implementation in progress; store table and mutation hooks started, including delete owner. Resolver commit and ID correction now available; worker directed to integrate both. Internal ancestry context must preserve chain for nested trigger actions. Tests NOT_RUN; no checks.",
+      "latest_status": "Mutation hooks now use the exact-scope S063 binding API and additive outbox table. Internal LocalLifecycleMutationContext.fromDelivery carries the current trigger ancestry (including its current trigger) through transaction-scoped repository clones; ordinary operations retain empty ancestry. Create/update/transition/delete hooks are in source; integration test exists. Reviewing and fixing assertion; no checks.",
       "started_at": "2026-12-05T21:12:06+02:00"
     },
     {
@@ -3669,7 +3669,7 @@
       "start_at": "2026-12-05T21:23:59+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T21:24:59+02:00",
+      "observed_at": "2026-12-05T21:26:28+02:00",
       "candidate_sha": "faced4db91de5fb89f1f1896ad037255cf9d638b",
       "candidate_tree": "e85ddc2a664768ef0bcbef5a2dc093115c62c148",
       "worktree": "/workspace/Ventio-wave02-s072-native-security",
@@ -3683,7 +3683,7 @@
         "S072 acceptance trace coverage update"
       ],
       "disposition": "S072_NATIVE_SECURITY_COVERAGE_ACTIVE",
-      "latest_status": "Fresh worktree confirmed at candidate faced4d. Adding separate authored cases for cross-user receipt isolation, create/update replay, role-denial audit and malformed/revoked package/schema. Test/trace source only, NOT_RUN."
+      "latest_status": "Fresh test/trace-only worktree confirmed at candidate faced4d. Authoring additional S072 cases on a distinct path for cross-user receipt isolation, create/update replay, role-denial audit, and malformed/revoked package/schema. No tests/checks executed."
     },
     {
       "task_id": "W02-S073-NATIVE-BOUNDED-RECOVERY",
@@ -3694,7 +3694,7 @@
       "start_at": null,
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T21:24:59+02:00",
+      "observed_at": "2026-12-05T21:26:28+02:00",
       "candidate_sha": "9a706120cf6495ec3d02724935807c73011a3adf",
       "candidate_tree": "3d2adbffdb041c94b809226a4c17f853ca0ef72b",
       "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
@@ -3708,7 +3708,7 @@
         "New focused recovery test source"
       ],
       "disposition": "S073_NATIVE_BOUNDED_RECOVERY_ASSIGNED",
-      "latest_status": "Implement explicit `recoverPending(maxDeliveries 1..100)` over dispatcher, stop boundedly on no-work/reentry/lease loss, return summarized outcomes. No timers/background/startup behavior. New unique S073-NATIVE24+ source identities NOT_RUN; no checks."
+      "latest_status": "Fresh clean worktree confirmed at candidate 9a70612. Explicit/manual bounded recovery facade source has started in new events/local_lifecycle_event_recovery.dart; separate test source pending. No timers/background/startup behavior; no checks."
     }
   ],
   "stage_times": {
@@ -8715,8 +8715,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:18:27+02:00",
-        "latest_progress": "Outbox table composed; create/update/transition/delete hooks wired within mutation transaction; exact-scope trigger lookup and metadata-only event. Test authoring/retry review in progress."
+        "observed_at": "2026-12-05T21:26:28+02:00",
+        "latest_progress": "Mutation hooks now use the exact-scope S063 binding API and additive outbox table. Internal LocalLifecycleMutationContext.fromDelivery carries the current trigger ancestry (including its current trigger) through transaction-scoped repository clones; ordinary operations retain empty ancestry. Create/update/transition/delete hooks are in source; integration test exists. Reviewing and fixing assertion; no checks."
       },
       {
         "slot": 3,
@@ -8733,8 +8733,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:24:59+02:00",
-        "latest_progress": "Fresh test/trace-only worktree pinned at candidate faced4d; author S072 EXEC07+ security/replay cases, all NOT_RUN."
+        "observed_at": "2026-12-05T21:26:28+02:00",
+        "latest_progress": "Fresh test/trace-only worktree confirmed at candidate faced4d. Authoring additional S072 cases on a distinct path for cross-user receipt isolation, create/update replay, role-denial audit, and malformed/revoked package/schema. No tests/checks executed."
       }
     ],
     "owner_attention": {

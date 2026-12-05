@@ -1258,3 +1258,7 @@ Candidate faced4d adds the repository-owned lease-safe DEAD transition and three
 ## S073 binding resolver integrated; bounded recovery assignment — 2026-12-05T21:24:59+02:00
 
 Candidate 9a70612 includes the corrected trigger resolver with six NOT_RUN identities S073-NATIVE18–23. A downstream manual bounded recovery facade is assigned in a new non-overlapping path. S072 security source cases and S073 outbox mutation composition continue concurrently. Automatic verification remains prohibited and unrun.
+
+### S073 ancestry and S072 supplemental coverage heartbeat — 2026-12-05T21:26:28+02:00
+
+Nested S073 writes now carry the current trigger ancestry through the private Native mutation context, while ordinary writes remain top-level. A bounded manual recovery facade is underway in a separate file; S072 supplemental authorization/replay cases are being authored separately. No checks run.
