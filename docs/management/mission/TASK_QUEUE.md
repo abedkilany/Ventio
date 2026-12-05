@@ -373,3 +373,8 @@ Six programming deliveries remain recognized: S056, S060, S064 and S068 recogniz
 - Reviewer `/root/s070_preflight` completed at 18:17:46+02. Besides the out-of-scope helper (fixed by `a9107e1`), review found: deferred denial fields violate the audit repository's frozen allowlist; `completed` is shared outside the retrying transaction callback and may duplicate counts if the transaction callback retries; duplicate physical aliases within one invocation are rejected but not covered by the authored case; and `changedRecords` counts nonempty patches even if `updateRecord` returns an unchanged revision.
 - W02-S071-NATIVE-AUDIT-FIX/1 is assigned to `/root/s064_calendar` to correct all four areas, including a source case for persisted allowed denial events and a semantic no-op result case. Worker acknowledged the expanded scope; fresh worktree/start confirmation is pending. No product checks ran.
 - S071 remains blocked from candidate integration. S072 authoring continues separately; S075 remains held on prerequisites.
+
+## S072 editor and draft flow heartbeat — 2026-12-05T18:21:16+02:00
+
+- S072 worker heartbeat at 18:21:01+02 reports the `ExtensionDetailsPage` route, editor and local draft store in place. Eligible DocTypes open the draft editor; save runs Core graph validation. Locale keys, four authored UI identities and the S072 trace are present in the isolated worktree.
+- Worker is finalizing exact case mapping and manual source review before delivery. No tests/checks ran; no blocker reported. S071 follow-up remains active for denial-audit vocabulary, retry result isolation, duplicate alias coverage and semantic no-op result counts.

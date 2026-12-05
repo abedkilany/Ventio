@@ -770,3 +770,8 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 
 - Review confirmed three further gaps in the initial adapter source: transaction callback retries can reuse a shared result list; same-record duplicate aliases lack a matching authored case; `changedRecords` may overcount semantic no-op updates. Together with the audit allowlist mismatch, these require a focused correction before integration.
 - The current source-only correction assignment covers all four findings. No tests/checks ran; all existing and new source cases stay NOT_RUN. Effective model identities remain UNVERIFIED.
+
+
+## S072 editor source heartbeat — 2026-12-05T18:21:16+02:00
+
+- The editor route, local draft store, Core validation-before-save, locale keys and four UI case identities are now present in the isolated worker tree, along with the S072 trace. Four identities are still uncommitted and NOT_RUN. Final source review/case mapping precede delivery; no checks ran.
