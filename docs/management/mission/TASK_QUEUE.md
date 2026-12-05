@@ -838,3 +838,7 @@ The worker is implementing new-path `events/local_lifecycle_event_dispatcher.dar
 ## S073 dispatcher code checkpoint — 2026-12-05T21:01:30+02:00
 
 The new dispatcher source is underway. Its current design uses a bounded explicit claim, resolves current trigger/approved graph, reauthorizes the event actor and target scope immediately before local effects, then acknowledges with lease-token validation inside the same local transaction so stale acknowledgment rolls effects back. Retry/dead-letter failure codes are being bounded before persistence. Test source and trace remain pending; no checks ran.
+
+## S074 Native executor security refinement — 2026-12-05T21:02:37+02:00
+
+Multi-rule mapping/reference contract validation now compares structures rather than object identity. The adapter contract requires current field-level write rechecks for the reference field and copied targets; S074-NATIVE03 covers a protected copied-target denial. The trace explicitly leaves event delivery/persistence pending. Final source/trace review then commit, ETA about five minutes; all five Native identities remain NOT_RUN. No checks ran.

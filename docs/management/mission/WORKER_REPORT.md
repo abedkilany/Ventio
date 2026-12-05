@@ -1214,3 +1214,7 @@ The existing outbox already has transactional claim/complete/retry lease-token g
 ### S073 dispatcher source progress — 2026-12-05T21:01:30+02:00
 
 Implementation is active in the new isolated path. Inline coordinator review requested enforcement of bounded error-code validation before outbox retry/dead-letter storage; this is being resolved in the same assignment. No separate review cycle or verification command.
+
+### S074 Native mapping refinement — 2026-12-05T21:02:37+02:00
+
+Security tightening added explicit write rechecks for all target fields and a protected copied-target case. Multi-rule contracts compare structurally. Native delivery/event persistence remains pending by design. Source/trace review is finishing; no tests or checks ran.

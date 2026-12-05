@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T21:01:30+02:00",
+  "updated_at": "2026-12-05T21:02:37+02:00",
   "candidate": {
     "sha": "b0705f8deaea10241a1030685d981e6caec64614",
     "tree": "f19be29046f1c3cbd0e8fa467f9a807cac1c9516"
   },
   "runtime": {
-    "as_of": "2026-12-05T21:01:30+02:00",
+    "as_of": "2026-12-05T21:02:37+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -74,7 +74,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:54:02+02:00"
+        "observed_at": "2026-12-05T21:02:37+02:00"
       },
       {
         "slot": 3,
@@ -3499,7 +3499,7 @@
       "start_at": "2026-12-05T20:49:48+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T20:58:51+02:00",
+      "observed_at": "2026-12-05T21:02:37+02:00",
       "candidate_sha": "b0705f8deaea10241a1030685d981e6caec64614",
       "candidate_tree": "f19be29046f1c3cbd0e8fa467f9a807cac1c9516",
       "worktree": "/workspace/Ventio-wave02-s074-native-executor",
@@ -3514,7 +3514,7 @@
         "S074 acceptance trace only"
       ],
       "disposition": "S074_NATIVE_MAPPING_EXECUTOR_ACTIVE",
-      "latest_status": "New isolated transaction-port executor and focused Native source tests are in progress; five identities S074-NATIVE01..05 cover atomic reference/copy, inaccessible/stale projections, permission rechecks, snapshot/live refresh, null propagation and alias mismatch. All NOT_RUN; source/trace review then commit. No shared paths or checks.",
+      "latest_status": "Source checkpoint: multi-rule reference contracts now compare structurally; Native adapter contract requires field-level write rechecks for reference and copied targets; NATIVE03 includes protected copied-target denial. Trace marks event delivery/persistence pending. Final source/trace review then commit ETA ~5 min; five cases NOT_RUN; no checks.",
       "current_paths": []
     },
     {
@@ -8245,8 +8245,8 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:58:51+02:00",
-        "latest_progress": "New isolated executor and five NOT_RUN Native identities in place; closing source/trace review before commit, ETA ~8 minutes."
+        "observed_at": "2026-12-05T21:02:37+02:00",
+        "latest_progress": "Structural multi-rule validation and explicit field-level write requirements added; protected copied-target denial is covered. Trace/source final review, ETA ~5 min."
       },
       {
         "slot": 3,
