@@ -1242,3 +1242,7 @@ The existing outbox foundation worktree was not reused. Composition now proceeds
 ### S073 implementation boundary coordination — 2026-12-05T21:15:06+02:00
 
 The mutation hook assignment now covers the repository that actually owns delete, and the resolver exposes the transaction API needed to enumerate actual active trigger IDs for event creation. A small adapter/model mismatch was caught inline and is being corrected in the auth adapter task. Work remains source-only; no checks ran.
+
+## S073 reauthorization adapter integrated — 2026-12-05T21:17:42+02:00
+
+Candidate 92fde42 includes the event actor reauthorization adapter and four inventoried NOT_RUN cases. The worker has moved to encapsulate lease-safe terminal updates in the existing outbox repository; outbox composition and binding resolver remain active on separate paths. No verification commands ran.

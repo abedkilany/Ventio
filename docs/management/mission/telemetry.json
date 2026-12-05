@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T21:15:06+02:00",
+  "updated_at": "2026-12-05T21:17:42+02:00",
   "candidate": {
-    "sha": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
-    "tree": "b0e2366e62295b6b66382c8b70df45eee08fe71f"
+    "sha": "92fde429e1932b829ed40cb46b680559e7baa896",
+    "tree": "554c866d0724f25cc80db373596190dc78544f37"
   },
   "runtime": {
-    "as_of": "2026-12-05T21:15:06+02:00",
+    "as_of": "2026-12-05T21:17:42+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -58,7 +58,7 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-05T21:15:06+02:00",
-        "latest_progress": "Fresh isolated compose worktree confirmed; will add table composition/hooks in owned shared storage paths; no tests/checks."
+        "latest_progress": "Assignment expanded to actual deletion owner LocalRecordDeletionRepository. Trigger discovery will call S063 transaction-scoped active binding lookup; do not invent IDs. Additive table + success-only hooks continue."
       },
       {
         "slot": 2,
@@ -76,33 +76,33 @@
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-05T21:15:06+02:00",
-        "latest_progress": "Binding repository and concrete current-automation resolver in new paths. Activated S072 graph registration from trusted activation caller remains a freshness/composition seam."
+        "latest_progress": "Implementing current trigger resolver plus listAfterCommitTriggerIdsWithin transaction API for hooks; enabled approved afterCommit only; malformed entries fail closed."
       },
       {
         "slot": 3,
         "id": "/root/s056_preflight",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S073-NATIVE-EVENT-AUTHORIZATION-ADAPTER",
+        "status": "ASSIGNED_IMPLEMENTING",
+        "task_id": "W02-S073-NATIVE-LEASE-TERMINAL-API",
         "attempt": 1,
         "stage": "073",
-        "assignment_at": "2026-12-05T21:11:23+02:00",
-        "started_at": "2026-12-05T21:11:23+02:00",
-        "worktree": "/workspace/Ventio-wave02-s073-event-auth-adapter",
-        "branch": "worker/vads-wave-02-s073-event-auth-adapter",
+        "assignment_at": "2026-12-05T21:17:42+02:00",
+        "started_at": null,
+        "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
+        "branch": "worker/vads-wave-02-s073-native-lease-terminal-api",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:15:06+02:00",
-        "latest_progress": "Creating independent concrete actor/session/workspace/permission reauthorization adapter and focused tests in new paths."
+        "observed_at": "2026-12-05T21:17:42+02:00",
+        "latest_progress": "S073 outbox terminal API follow-up assigned; fresh worktree confirmation pending."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S072 manual Native source مدمجة جزئياً؛ S073 dispatcher مدمج، وثلاثة مسارات S073 نشطة: outbox composition، trigger resolver، وevent actor reauthorization. جميع الاختبارات NOT_RUN.",
-    "next_step_ar": "إكمال مكونات S073 المتوازية مع حفظ ملكية المسارات؛ ثم ربط التنفيذ الآلي بـS072 graph activation وS073 outbox مع بقاء أي تحقق آلي متوقفاً."
+    "current_summary_ar": "S072 manual Native وS073 dispatcher/auth adapter مدمجة كمصدر جزئي؛ ثلاثة مسارات S073 نشطة: outbox composition، trigger resolver، وlease-terminal API. الاختبارات كلها NOT_RUN.",
+    "next_step_ar": "إكمال مكونات S073 المتوازية وربطها بـLocalExtensionStore ومتحكم mutations؛ كل التحقق الآلي محظور وغير منفذ."
   },
   "tasks": [
     {
@@ -3606,11 +3606,11 @@
       "agent_id": "/root/s056_preflight",
       "assignment_at": "2026-12-05T21:11:23+02:00",
       "start_at": "2026-12-05T21:11:23+02:00",
-      "delivery_at": null,
-      "integration_at": null,
-      "observed_at": "2026-12-05T21:15:06+02:00",
-      "candidate_sha": "8d233c0c10869b5a666d87a38fb0a8e369f36ba4",
-      "candidate_tree": "b0e2366e62295b6b66382c8b70df45eee08fe71f",
+      "delivery_at": "2026-12-05T21:15:51+02:00",
+      "integration_at": "2026-12-05T21:17:42+02:00",
+      "observed_at": "2026-12-05T21:17:42+02:00",
+      "candidate_sha": "92fde429e1932b829ed40cb46b680559e7baa896",
+      "candidate_tree": "554c866d0724f25cc80db373596190dc78544f37",
       "worktree": "/workspace/Ventio-wave02-s073-event-auth-adapter",
       "branch": "worker/vads-wave-02-s073-event-auth-adapter",
       "requested_model": "gpt-6-luna",
@@ -3621,8 +3621,8 @@
         "New LocalLifecycleEventReauthorizationPort implementation",
         "New focused event actor/permission test source"
       ],
-      "disposition": "S073_NATIVE_EVENT_AUTH_ADAPTER_ACTIVE",
-      "latest_status": "New auth adapter and focused tests drafted: current session exact event actor/workspace before permission lookup and recheck afterward; event kind maps to platform.records permission; returns event actor only. Four test identities NOT_RUN. Coordinator noted its draft references moduleId/docTypeName absent from active automation model; correcting before commit. No checks."
+      "disposition": "S073_NATIVE_EVENT_AUTH_ADAPTER_INTEGRATED_PARTIAL",
+      "latest_status": "Commit 0c00d75d25da069ceb92ad69368f912ba655ee0f/tree 554c866 integrated as candidate 92fde42. New adapter matches exact current actor/workspace, checks current event-kind permission in caller transaction, rechecks session after await, and returns only event actor context. Four identities S073-NATIVE11..14 NOT_RUN. Resolver owns module/DocType binding; row/field action checks remain executor-owned."
     },
     {
       "task_id": "W02-S073-NATIVE-OUTBOX-COMPOSITION",
@@ -3651,6 +3651,32 @@
       "disposition": "S073_NATIVE_OUTBOX_COMPOSITION_ACTIVE",
       "latest_status": "Preflight found actual delete owner is LocalRecordDeletionRepository and trigger IDs must come from the active registry; assignment expanded to the delete owner, and S063 is adding bounded transaction-scoped trigger lookup. No synthetic IDs. Continue additive table and success-only metadata enqueue; no checks.",
       "started_at": "2026-12-05T21:12:06+02:00"
+    },
+    {
+      "task_id": "W02-S073-NATIVE-LEASE-TERMINAL-API",
+      "attempt": 1,
+      "stage_id": "073",
+      "agent_id": "/root/s056_preflight",
+      "assignment_at": "2026-12-05T21:17:42+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T21:17:42+02:00",
+      "candidate_sha": "92fde429e1932b829ed40cb46b680559e7baa896",
+      "candidate_tree": "554c866d0724f25cc80db373596190dc78544f37",
+      "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
+      "branch": "worker/vads-wave-02-s073-native-lease-terminal-api",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "LocalLifecycleEventOutboxRepository exact-token/expiry terminal method",
+        "LocalLifecycleEventDispatcher call site",
+        "New focused S073 terminal transition source tests"
+      ],
+      "disposition": "S073_NATIVE_LEASE_TERMINAL_API_ASSIGNED",
+      "latest_status": "Encapsulate inline DEAD update as transaction-scoped outbox API requiring current lease token and unexpired lease, bounded failure codes, clear lease fields, and false for stale lease. Add new focused NOT_RUN cases. No composition/resolver/auth/trace paths."
     }
   ],
   "stage_times": {
@@ -6356,6 +6382,54 @@
         "case_id": "S073-NATIVE10",
         "new_or_materially_updated": true,
         "result": "NOT_RUN"
+      },
+      {
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart::matches the current actor and rechecks the event-kind permission in the caller transaction",
+        "stage_id": "073",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart",
+        "test_name": "matches the current actor and rechecks the event-kind permission in the caller transaction",
+        "source_sha": "7142aaff0a43b642667cdeff011dd2d44c39c0fa",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/92fde429e1932b829ed40cb46b680559e7baa896/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart",
+        "case_id": "S073-NATIVE11",
+        "new_or_materially_updated": true,
+        "result": "NOT_RUN"
+      },
+      {
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart::absent or different authenticated actor fails closed before permission lookup",
+        "stage_id": "073",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart",
+        "test_name": "absent or different authenticated actor fails closed before permission lookup",
+        "source_sha": "7142aaff0a43b642667cdeff011dd2d44c39c0fa",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/92fde429e1932b829ed40cb46b680559e7baa896/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart",
+        "case_id": "S073-NATIVE12",
+        "new_or_materially_updated": true,
+        "result": "NOT_RUN"
+      },
+      {
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart::workspace target scope and trigger mismatch are rejected",
+        "stage_id": "073",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart",
+        "test_name": "workspace target scope and trigger mismatch are rejected",
+        "source_sha": "7142aaff0a43b642667cdeff011dd2d44c39c0fa",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/92fde429e1932b829ed40cb46b680559e7baa896/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart",
+        "case_id": "S073-NATIVE13",
+        "new_or_materially_updated": true,
+        "result": "NOT_RUN"
+      },
+      {
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart::permission denial and session change after lookup return no grant",
+        "stage_id": "073",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart",
+        "test_name": "permission denial and session change after lookup return no grant",
+        "source_sha": "7142aaff0a43b642667cdeff011dd2d44c39c0fa",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/92fde429e1932b829ed40cb46b680559e7baa896/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart",
+        "case_id": "S073-NATIVE14",
+        "new_or_materially_updated": true,
+        "result": "NOT_RUN"
       }
     ],
     "known_subtotal": 203,
@@ -8525,20 +8599,20 @@
       {
         "slot": 3,
         "id": "/root/s056_preflight",
-        "status": "IMPLEMENTING",
-        "task_id": "W02-S073-NATIVE-EVENT-AUTHORIZATION-ADAPTER",
+        "status": "ASSIGNED_IMPLEMENTING",
+        "task_id": "W02-S073-NATIVE-LEASE-TERMINAL-API",
         "attempt": 1,
         "stage": "073",
-        "assignment_at": "2026-12-05T21:11:23+02:00",
-        "started_at": "2026-12-05T21:11:23+02:00",
-        "worktree": "/workspace/Ventio-wave02-s073-event-auth-adapter",
-        "branch": "worker/vads-wave-02-s073-event-auth-adapter",
+        "assignment_at": "2026-12-05T21:17:42+02:00",
+        "started_at": null,
+        "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
+        "branch": "worker/vads-wave-02-s073-native-lease-terminal-api",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:15:06+02:00",
-        "latest_progress": "Auth adapter and four NOT_RUN cases drafted; current actor/workspace and permission rechecked. Inline review flagged absent module/DocType members; correcting within assignment."
+        "observed_at": "2026-12-05T21:17:42+02:00",
+        "latest_progress": "S073 outbox terminal API follow-up assigned; fresh worktree confirmation pending."
       }
     ],
     "owner_attention": {

@@ -873,3 +873,9 @@ The prior `/workspace/Ventio-wave02-s073-native-outbox` worktree already existed
 - Resolver adds enabled/APPROVED afterCommit filtering and malformed-entry fail-closed behavior, with an anchored-list test identity.
 - Event reauthorization adapter and four cases are drafted. Inline source review found its draft referred to moduleId/docTypeName fields absent from `LocalLifecycleActiveAutomation`; this is being corrected within the same assignment. No separate review cycle.
 - All source tests remain NOT_RUN; no tests/checks executed.
+
+## S073 reauthorization integrated; terminal API assigned — 2026-12-05T21:17:42+02:00
+
+Auth adapter commit `0c00d75d25da069ceb92ad69368f912ba655ee0f` / tree `554c866d0724f25cc80db373596190dc78544f` is integrated as candidate `92fde429e1932b829ed40cb46b680559e7baa896`. Four identities S073-NATIVE11–14 are inventoried NOT_RUN. It requires the exact authenticated event actor/workspace, checks the current event-kind platform.records permission in the caller transaction, rechecks session identity after permission lookup, and returns no elevated context. Module/DocType binding belongs to the resolver; row/field effects remain executor-owned.
+
+The freed slot is assigned to W02-S073-NATIVE-LEASE-TERMINAL-API/1 (`/root/s056_preflight`) to move lease-token/expiry-guarded terminal state update into the outbox repository and add focused NOT_RUN cases. Worktree confirmation is pending. Other active lanes remain outbox/store mutation hooks and trigger binding resolver. No checks ran.
