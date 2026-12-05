@@ -222,15 +222,19 @@ void main() {
       tester,
     ) async {
       final temporary = await Directory.systemTemp.createTemp('s064-calendar-');
-      final store = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: '${temporary.path}/calendar.sqlite',
-        enforceLocalIdentity: true,
-        singleInstance: false,
-      );
+      final store = (await tester.runAsync(
+        () => LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: '${temporary.path}/calendar.sqlite',
+          enforceLocalIdentity: true,
+          singleInstance: false,
+        ),
+      ))!;
       addTearDown(() async {
-        await store.close();
-        await temporary.delete(recursive: true);
+        await tester.runAsync(() async {
+          await store.close();
+          await temporary.delete(recursive: true);
+        });
       });
 
       await tester.pumpWidget(
@@ -259,35 +263,41 @@ void main() {
       tester,
     ) async {
       final temporary = await Directory.systemTemp.createTemp('s064-calendar-');
-      final store = await LocalExtensionStore.open(
-        factory: databaseFactoryFfiNoIsolate,
-        path: '${temporary.path}/calendar.sqlite',
-        enforceLocalIdentity: true,
-        singleInstance: false,
-      );
+      final store = (await tester.runAsync(
+        () => LocalExtensionStore.open(
+          factory: databaseFactoryFfiNoIsolate,
+          path: '${temporary.path}/calendar.sqlite',
+          enforceLocalIdentity: true,
+          singleInstance: false,
+        ),
+      ))!;
       addTearDown(() async {
-        store.signOutLocalOwner();
-        await store.close();
-        await temporary.delete(recursive: true);
+        await tester.runAsync(() async {
+          store.signOutLocalOwner();
+          await store.close();
+          await temporary.delete(recursive: true);
+        });
       });
-      await store.createLocalWorkspace(
-        workspaceName: 'S064 calendar workspace',
-        ownerDisplayName: 'S064 Calendar Owner',
-        username: 's064-calendar-owner',
-        password: 'S064-Calendar-Owner-Password-2026!',
-      );
-      await store.authenticateLocalOwner(
-        username: 's064-calendar-owner',
-        password: 'S064-Calendar-Owner-Password-2026!',
-      );
-      await store.createExtension(
-        moduleId: _calendarModule,
-        displayName: 'S064 Calendar',
-        description: 'Synthetic local calendar test fixture.',
-      );
+      await tester.runAsync(() async {
+        await store.createLocalWorkspace(
+          workspaceName: 'S064 calendar workspace',
+          ownerDisplayName: 'S064 Calendar Owner',
+          username: 's064-calendar-owner',
+          password: 'S064-Calendar-Owner-Password-2026!',
+        );
+        await store.authenticateLocalOwner(
+          username: 's064-calendar-owner',
+          password: 'S064-Calendar-Owner-Password-2026!',
+        );
+        await store.createExtension(
+          moduleId: _calendarModule,
+          displayName: 'S064 Calendar',
+          description: 'Synthetic local calendar test fixture.',
+        );
+        await store.saveDocType(_calendarMetadata());
+        await store.activate(_calendarModule);
+      });
       final definition = _calendarDefinition();
-      await store.saveDocType(_calendarMetadata());
-      await store.activate(_calendarModule);
 
       await tester.pumpWidget(
         MaterialApp(
@@ -323,11 +333,13 @@ void main() {
       await tester.tap(find.text('Save changes'));
       await _pumpUntilFound(tester, find.text('Updated event'));
 
-      final records = await LocalApplicationService(store).listRecords(
-        moduleId: _calendarModule,
-        docTypeName: 'Event',
-        scope: _calendarScope,
-      );
+      final records = (await tester.runAsync(
+        () => LocalApplicationService(store).listRecords(
+          moduleId: _calendarModule,
+          docTypeName: 'Event',
+          scope: _calendarScope,
+        ),
+      ))!;
       expect(records, hasLength(1));
       expect(records.single.values['title'], 'Updated event');
     });
