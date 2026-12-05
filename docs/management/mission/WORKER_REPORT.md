@@ -529,3 +529,8 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - S059 heartbeat `2026-12-05T14:34:06Z`: candidate-based worktree remains at `cd9351166d63ed327735cca4657a6e91ca9b65ee` / `19d1b26d398bb6eb3056e20090fcc8b435e474ed`. Local route, per-user persistence, current role-authorized route filtering/revalidation, five authored identities and acceptance trace are present. The source gap is that named views currently alias routes instead of saving local filter queries; this is recorded for follow-up/review. All authored cases NOT_RUN. No checks/product commands.
 - S061 heartbeat `2026-12-05T14:33:55Z`; implementation start observed `2026-12-05T14:23:54Z`. Worktree remains at the same candidate. Main/page integration, appearance controller/model/store/theme changes and two dedicated S061 test files are in progress; acceptance trace pending. No blockers/checks/product commands.
 - Canonical inventory remains 105 unique partial identities until immutable source commits provide exact source refs; new cases remain NOT_RUN. D-W02-003 remains binding; S070 bulk lifecycle gap and S067/S071 gates remain open.
+
+
+## D-W02-003 deviation disclosure — 2026-12-05T16:37:09+02:00
+
+- S061 worker disclosed that at `2026-12-05T14:36:53Z` (`16:36:53+02`) they invoked `git diff --check --no-index /dev/null <new appearance_preferences.dart>` during source review. It was a prohibited whitespace-only check under D-W02-003. It emitted no diagnostics; no test, analyzer, formatter, build, CI or retry ran. The worker was instructed to stop all checks and include the disclosure in the S061 trace/delivery note. This remains a recorded policy deviation; it does not establish test or product verification.

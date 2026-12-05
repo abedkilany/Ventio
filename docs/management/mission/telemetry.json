@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T16:34:06+02:00",
+  "updated_at": "2026-12-05T16:37:09+02:00",
   "candidate": {
     "sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
     "tree": "19d1b26d398bb6eb3056e20090fcc8b435e474ed"
   },
   "runtime": {
-    "as_of": "2026-12-05T16:34:06+02:00",
+    "as_of": "2026-12-05T16:37:09+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -61,7 +61,7 @@
       {
         "slot": 2,
         "id": "/root/s056_preflight",
-        "status": "IMPLEMENTING",
+        "status": "IMPLEMENTING_WITH_D-W02-003_CHECK_DEVIATION_RECORDED",
         "task_id": "W02-S061-IMPLEMENTATION",
         "attempt": 1,
         "stage": "061",
@@ -73,7 +73,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T16:33:55+02:00"
+        "observed_at": "2026-12-05T16:37:09+02:00"
       }
     ],
     "owner_attention": {
@@ -1679,7 +1679,7 @@
       "start_at": "2026-12-05T16:23:54+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T16:33:55+02:00",
+      "observed_at": "2026-12-05T16:37:09+02:00",
       "candidate_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
       "candidate_tree": "19d1b26d398bb6eb3056e20090fcc8b435e474ed",
       "worktree": "/workspace/Ventio-wave02-s061",
@@ -1708,7 +1708,7 @@
         "packages/ventio_native_client/test/platform/appearance/",
         "packages/ventio_native_client/test/platform/system_settings/stage061_appearance_settings_test.dart"
       ],
-      "latest_status": "Controller/model/store/theme/page/root integration in progress; two S061 test files authored; acceptance trace pending. No blocker; no product commands/checks."
+      "latest_status": "Implementation in progress; two dedicated tests authored, trace pending. Worker disclosed one prohibited whitespace-only command `git diff --check --no-index /dev/null <new appearance_preferences.dart>` at 2026-12-05T14:36:53Z; no diagnostics; no tests or product execution. Worker instructed to stop all checks."
     }
   ],
   "stage_times": {
@@ -4234,7 +4234,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T16:34:06+02:00"
+    "updated_at": "2026-12-05T16:37:09+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -5296,7 +5296,7 @@
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T16:34:06+02:00",
+    "checkpoint_at": "2026-12-05T16:37:09+02:00",
     "same_wave": true,
     "candidate_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
     "candidate_tree": "19d1b26d398bb6eb3056e20090fcc8b435e474ed",
@@ -5308,8 +5308,8 @@
     "inventory_complete": false,
     "timestamps_offset_aware": true,
     "remaining_blockers": [
-      "D-W02-003 strictly holds product tests, analyzers, builds, CI and retries; no product command is running; all unexecuted cases remain NOT_RUN.",
-      "S059 active: local route and per-user persistence, current permission/catalog revalidation, five authored identities and trace. Named views currently alias routes rather than saving filter queries; no blocker to source delivery.",
+      "D-W02-003 holds product tests, analyzers, formatters, checks, builds, CI and retries. One prohibited whitespace-only check was reported on S061 appearance_preferences.dart at 2026-12-05T14:36:53Z; it emitted no diagnostics, ran no tests, and was disclosed. Worker instructed to stop checks.",
+      "S059 active: local route and per-user persistence, current permission/catalog revalidation, five authored identities and trace. Named views currently alias routes rather than saving/applying filter queries; coordinator requested that behavior be completed before delivery.",
       "S061 active: finite appearance tokens, theme/store/page/root integration underway; two test files authored, trace pending. Start observed at 16:23:54+02.",
       "S070 core/UI source is delivered but not integrated; lifecycle bulk-edit regression remains open pending S067. S067/S071 remain gated."
     ],
