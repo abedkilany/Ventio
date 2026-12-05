@@ -220,4 +220,48 @@ void main() async {
     (invalid['nodes'] as List<Map<String, dynamic>>)[2]['action'] = {'kind': 'showMessage', 'messageKey': 'Approval complete'};
     w2Contract(() => ConditionActionGraph.fromJson(invalid), code: 'INVALID_CONDITION_ACTION_GRAPH');
   });
+
+  await cases.run(
+    'S072-CORE06',
+    'S072',
+    'duplicate physical field targets within one record action are rejected',
+    () {
+      final duplicateTarget = ConditionActionGraph.fromJson(
+        _baseGraph(
+          nodes: [
+            {
+              'id': 'branch',
+              'kind': 'action',
+              'action': {
+                'kind': 'createRecord',
+                'target': {
+                  'record': 'customer',
+                  'moduleId': _module,
+                  'docType': 'Customer',
+                },
+                'assignments': [
+                  {
+                    'field': _field('customer', 'title'),
+                    'value': _literal('text', 'Acme'),
+                  },
+                  {
+                    'field': _field('customer', 'title'),
+                    'value': _literal('text', 'Acme Incorporated'),
+                  },
+                ],
+                'permission': _permission,
+              },
+              'next': 'end',
+            },
+            {'id': 'end', 'kind': 'end'},
+          ],
+        ),
+      );
+
+      w2Contract(
+        () => _validator().validate(duplicateTarget),
+        code: 'INVALID_CONDITION_ACTION_GRAPH',
+      );
+    },
+  );
 }

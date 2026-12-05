@@ -20,8 +20,9 @@ and the inherited 256 expression nodes at depth 16. Unknown keys and action
 kinds are rejected. Action nodes carry explicit record/module/DocType targets
 and finite set-field, create-record, update-record, or stable message-key
 payloads. Validation checks condition types, declared resource identity,
-writable field/type compatibility, assignment uniqueness, update ID reference
-type, and permission string shape. The pure evaluator in
+writable field/type compatibility, assignment uniqueness within each
+create/update action, update ID reference type, and permission string shape.
+The pure evaluator in
 `packages/ventio_core/lib/src/condition_action_graph_evaluator.dart` revalidates
 the graph against the supplied resource catalog, accepts bounded typed
 snapshots, follows true/false/null edges with deterministic path and expression
@@ -39,6 +40,10 @@ The corresponding authored cases are in
   undeclared target rejection.
 - `S072-CORE04` assignment and total operation budget rejection.
 - `S072-CORE05` stable message-key-only contract.
+- `S072-CORE06` duplicate physical field assignment within one record action is
+  rejected. The existing `_requireAssignmentsTarget` validator enforces unique
+  target field names for each create/update action; this case directly covers
+  that contract. Ordered writes in separate action nodes remain valid.
 
 Every case is **NOT_RUN** under D-W02-003. No test, analyzer, formatter,
 build, check, product command, or CI command was run for this delivery.
@@ -57,6 +62,11 @@ The pure evaluator cases are in
 
 All five Core evaluator identities are **NOT_RUN**. Evaluation returns an inert
 action plan; it does not execute any listed action.
+
+Nested branch planning is already implemented in the Core evaluator's bounded
+node walk and selected-action collection. `S072-EVAL01` and `S072-EVAL02`
+exercise nested true/false/null outcomes and verify the returned action order;
+this gap-closure task adds no evaluator behavior.
 
 The evaluator's node/visit bound is 128 and its expression-node bound is 256,
 matching the public `ConditionActionGraph` constructor's limits. Since graph
