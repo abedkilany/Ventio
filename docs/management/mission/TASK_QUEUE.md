@@ -1058,3 +1058,8 @@ S063 delivered commit e0d8d2c (tree 7b0d1e3) on its service API branch. The app 
 ## S074 live update and editor integration heartbeat — 2026-12-05T22:32:12+02:00
 
 S070 reports the onSourceChange callback now runs inside ordinary successful update transactions before commit, deriving trusted actor/scope/schema/revision and changed fields from the current mutation. Semantic no-ops and executor-owned mapped writes do not recurse; scoped update clones retain the callback. NATIVE31–34 are authored NOT_RUN. S064's repository now reauthorizes actor/session and resolves exact active targets; NATIVE35–36 cover the auth path. Explicit Activate/Deactivate UI is underway with S063 service prerequisite 3e0a33f being cherry-picked. No checks ran.
+
+ 
+## S074 source integration dependencies advanced — 2026-12-05T22:34:09+02:00
+
+S064 cherry-picked S063 activation API prerequisite 3e0a33f as local commit a6f10bc in its worktree. It reports active mapping repository, actor/revision/resolver ports, explicit editor Activate/Deactivate controls, and source identities NATIVE16–20, NATIVE28–30, NATIVE35–36 plus EDITOR06–08 drafted. S063 also delivered the separate form action commit e0d8d2c with FORM01–04; S064 has the exact trace identities and is updating acceptance evidence. S070's ordinary update callback and NATIVE31–34 are authored, waiting only for repository integration. No checks ran.

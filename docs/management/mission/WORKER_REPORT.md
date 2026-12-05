@@ -1397,3 +1397,8 @@ S074-FORM01–04 are authored and NOT_RUN in delivery e0d8d2c. Form action deliv
 ### S074 live update hookup and editor activation — 2026-12-05T22:32:12+02:00
 
 Same-transaction live source refresh is now authored in the normal local record update path with no-op and recursion suppression; actor/binding resolution and editor activation source are being integrated. Source test cases remain NOT_RUN. No product checks ran.
+
+ 
+### S074 binding and source callback checkpoint — 2026-12-05T22:34:09+02:00
+
+S064 now has S063 activation/service APIs in its isolated branch and is completing the active mapping repository/editor activation path. S070's live update callback is authored and waits for the repository ports. S063 form action source has been delivered separately. All source cases remain NOT_RUN.
