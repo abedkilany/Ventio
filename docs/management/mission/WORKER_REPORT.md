@@ -1157,3 +1157,8 @@ The docs-only correction standardizes the graph/version-scoped receipt key and r
 ## S072 storage contract review and label correction — 2026-12-05T20:30:57+02:00
 
 Independent review passed the storage semantics and found one minor wording mismatch for same-key/different-hash requests. A proposal/trace-only label normalization is active. No checks or runtime changes.
+
+
+## Acceleration directive and revised worker assignments — 2026-12-05T20:35:43+02:00
+
+Owner directive acknowledged. Three isolated implementation tracks are active on candidate `1cb8f1610a59489f98a8f71e1831bde33d78a2f8`: (1) S072 manual-only Native activation/execution/receipt transaction, (2) S073 standalone durable afterCommit outbox foundation, and (3) S074 pure Core mapping/lookup/copy/refresh contract. Shared paths are isolated by ownership; automatic triggers remain gated on S073 Native durability. Tests will be authored only and remain NOT_RUN; no checks/builds/CI. The report branch is `reports/vads-wave-02`; dashboard publishing remains projector-only.
