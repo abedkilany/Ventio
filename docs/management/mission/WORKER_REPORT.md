@@ -239,3 +239,11 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - New isolated assignment W02-S056-BUILDER-TEST-FIX/1 is active in `/workspace/Ventio-wave02-s056-testfix`, branch `worker/vads-wave-02-s056-testfix`, at the current candidate. It owns only `packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart`; it will use `tester.runAsync` for SQLite setup/reads/export and the Save tap, with no test execution. Assignment time `2026-12-05T13:30:03+02:00`; actual worker start is unexposed.
 - Candidate remains `1110a47f3f451fcb482a36fc9a54d76f4c38ff19` / tree `b70f740c8c2cc17067e8dbb189764f787729318b`, clean and pushed. Attempt 11 stays recorded exactly: BUILDER01 timeout 60s, BUILDER02 PASS. S056 Core and S068 Core results are unchanged. S064 partial page/test delivery remains unintegrated; persistence across app restart is outstanding. The current 23-case inventory is unique and partial; no invented S064 source identity is counted.
 - No Wave01 tests, automatic CI, broad regression, Windows check, dashboard write, release or main merge occurred.
+
+
+## D-W02-002 independent S064 persistence trace — 2026-12-05T13:31:27+02:00
+
+- S056-BUILDER01 remains the only observed timeout; its read-only hang trace is complete and a test-only `tester.runAsync` correction is active in `/workspace/Ventio-wave02-s056-testfix`. No new test result since attempt 11.
+- `/root/s063_preflight` accepted W02-S064-PERSISTENCE-PREFLIGHT/1 at `2026-12-05T13:31:27+02:00` in `/workspace/Ventio-wave02-s064-prefs`, branch `worker/vads-wave-02-s064-prefs-preflight`, pinned to candidate `1110a47f3f451fcb482a36fc9a54d76f4c38ff19` / `b70f740c8c2cc17067e8dbb189764f787729318b`. This is read-only analysis of safe existing persistence APIs; no code/tests are authorized. Effective model/effort remain UNVERIFIED.
+- S064 remains BLOCKED from central integration because calendar mode/date field preferences do not survive restart in the partial delivery. The trace will identify an existing per-user settings seam and a bounded test approach or confirm the needed follow-up contract.
+- Active roster now has two unique attempts in non-overlapping worktrees. Candidate and report branch remain separate; no dashboard/main changes.

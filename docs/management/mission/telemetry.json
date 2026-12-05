@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T13:30:03+02:00",
+  "updated_at": "2026-12-05T13:31:27+02:00",
   "candidate": {
     "sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
     "tree": "b70f740c8c2cc17067e8dbb189764f787729318b"
   },
   "runtime": {
-    "as_of": "2026-12-05T13:30:03+02:00",
+    "as_of": "2026-12-05T13:31:27+02:00",
     "manager": {
       "id": "UNVERIFIED",
       "status": "COORDINATING",
@@ -56,13 +56,28 @@
         "owned_paths": [
           "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart"
         ]
+      },
+      {
+        "slot": 2,
+        "id": "/root/s063_preflight",
+        "status": "ACTIVE_READ_ONLY_PERSISTENCE_TRACE",
+        "stage": "064",
+        "task_id": "W02-S064-PERSISTENCE-PREFLIGHT/1",
+        "started_at": null,
+        "worktree": "/workspace/Ventio-wave02-s064-prefs",
+        "branch": "worker/vads-wave-02-s064-prefs-preflight",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED",
+        "owned_paths": []
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار للمالك؛ لا اختبارات حالياً."
     },
-    "current_summary_ar": "أصلحت ترجمة Native S056/S068. المحاولة 11 اجتازت BUILDER02 وانتهت BUILDER01 بمهلة 60 ثانية؛ التتبع يرجح تفاعل قاعدة البيانات مع fake-async. إعدادات S064 عبر إعادة التشغيل ما زالت غير منفذة.",
+    "current_summary_ar": "اختبار S056 BUILDER01 تحت التتبع بعد مهلة 60 ثانية، وBUILDER02 ناجح. قراءة مستقلة تبحث عن مسار حفظ إعدادات تقويم محلي ومصرح به؛ لا تعديلات أو اختبارات على مهمة القراءة.",
     "next_step_ar": "تحديث اختبار BUILDER01 ليشغل عمليات SQLite عبر runAsync، ثم إعادة المحدد نفسه فقط؛ إبقاء S064 محجوباً إلى أن يوجد مسار حفظ ملائم."
   },
   "tasks": [
@@ -790,6 +805,28 @@
         "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart"
       ],
       "disposition": "ACTIVE_TEST_SOURCE_FIX",
+      "delivery_ref": null
+    },
+    {
+      "task_id": "W02-S064-PERSISTENCE-PREFLIGHT",
+      "attempt": 1,
+      "stage_id": "064",
+      "agent_id": "/root/s063_preflight",
+      "assignment_at": "2026-12-05T13:31:27+02:00",
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T13:31:27+02:00",
+      "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
+      "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
+      "worktree": "/workspace/Ventio-wave02-s064-prefs",
+      "branch": "worker/vads-wave-02-s064-prefs-preflight",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [],
+      "disposition": "ACTIVE_READ_ONLY_PERSISTENCE_TRACE",
       "delivery_ref": null
     }
   ],
@@ -1640,11 +1677,12 @@
       "W02-S056-COMPILE-FIX/1",
       "W02-S068-COMPILE-FIX/1",
       "W02-S056-TIMEOUT-TRACE/1",
-      "W02-S056-BUILDER-TEST-FIX/1"
+      "W02-S056-BUILDER-TEST-FIX/1",
+      "W02-S064-PERSISTENCE-PREFLIGHT/1"
     ],
     "verification": "ATTEMPT03_CHECKPOINTED_NOT_STARTED",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T13:30:03+02:00"
+    "updated_at": "2026-12-05T13:31:27+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S056-BUILDER-ATTEMPT11-20261205T132511+0200",
@@ -2033,7 +2071,7 @@
     ]
   },
   "assignment_slots": {
-    "selected_concurrency": 1,
+    "selected_concurrency": 2,
     "workers": [
       {
         "slot": 1,
@@ -2042,18 +2080,26 @@
         "stage": "056",
         "task_id": "W02-S056-BUILDER-TEST-FIX/1",
         "started_at": null
+      },
+      {
+        "slot": 2,
+        "id": "/root/s063_preflight",
+        "status": "ACTIVE_READ_ONLY_PERSISTENCE_TRACE",
+        "stage": "064",
+        "task_id": "W02-S064-PERSISTENCE-PREFLIGHT/1",
+        "started_at": null
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار للمالك. إصلاح مصدر اختبار S056 قيد التنفيذ في worktree منفصل."
     },
-    "current_summary_ar": "أصلحت ترجمة Native S056/S068. المحاولة 11 اجتازت BUILDER02 وانتهت BUILDER01 بمهلة 60 ثانية؛ التتبع يرجح تفاعل قاعدة البيانات مع fake-async. إعدادات S064 عبر إعادة التشغيل ما زالت غير منفذة."
+    "current_summary_ar": "اختبار S056 BUILDER01 تحت التتبع بعد مهلة 60 ثانية، وBUILDER02 ناجح. قراءة مستقلة تبحث عن مسار حفظ إعدادات تقويم محلي ومصرح به؛ لا تعديلات أو اختبارات على مهمة القراءة."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-002",
     "directive_sha": "15cd4d9971de39e6dc51d5f959208bb7f2ef8670",
-    "checkpoint_at": "2026-12-05T13:30:03+02:00",
+    "checkpoint_at": "2026-12-05T13:31:27+02:00",
     "same_wave": true,
     "candidate_sha": "1110a47f3f451fcb482a36fc9a54d76f4c38ff19",
     "candidate_tree": "b70f740c8c2cc17067e8dbb189764f787729318b",
@@ -2065,9 +2111,9 @@
     "inventory_complete": false,
     "timestamps_offset_aware": true,
     "remaining_blockers": [
-      "S056-BUILDER01 timed out after 60 seconds; read-only trace points to SQLite I/O inside widget fake-async, and a test-only fix is assigned.",
-      "S056 runtime selector; S060 service/page; S068 Native selectors remain pending.",
-      "S064 page/test partial delivery lacks restart-persisted calendar settings and is not integrated.",
+      "S056-BUILDER01 60s timeout awaits test-only correction and targeted rerun.",
+      "S064 partial delivery lacks a restart-persistent calendar preference seam; read-only trace assigned.",
+      "S056 runtime, S060 service/page, and S068 Native selectors remain pending.",
       "S071 waits for S070; S074 waits for S071; S057 waits for central S056 acceptance."
     ],
     "dashboard_or_main_modified": false
