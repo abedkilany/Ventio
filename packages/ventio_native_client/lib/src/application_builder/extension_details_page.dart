@@ -477,11 +477,20 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         _message(context.ventioText('native.ui.s072_requires_scalar_fields'));
         return;
       }
+      final session = widget.store.authenticatedLocalSession;
+      if (session == null || session.workspaceId.isEmpty || session.userId.isEmpty) {
+        throw const ContractError(
+          'LOCAL_GRAPH_DRAFT_AUTH_REQUIRED',
+          'Sign in to a local workspace before authoring a condition/action draft.',
+        );
+      }
       await ConditionActionGraphEditorPage.open(
         context: context,
         moduleId: widget.moduleId,
         docTypeName: metadata['name']! as String,
         resources: resources,
+        workspaceId: session.workspaceId,
+        userId: session.userId,
       );
     } on Object catch (error) {
       if (mounted) _message(error.toString());

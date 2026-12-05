@@ -8,6 +8,16 @@ import 'package:ventio_native_client/src/application_builder/local_condition_act
 
 const _module = 'com.example.s072_authoring';
 
+LocalConditionActionGraphDraftStore _draftStore(
+  Directory directory, {
+  String workspaceId = 'workspace_s072',
+  String userId = 'user_s072_owner',
+}) => LocalConditionActionGraphDraftStore(
+  directory: directory,
+  workspaceId: workspaceId,
+  userId: userId,
+);
+
 ConditionActionEditorResource _resource() => ConditionActionEditorResource(
   definition: BusinessRuleResourceDefinition(
     recordAlias: 'record_invoice',
@@ -116,7 +126,7 @@ void main() {
       final directory = (await tester.runAsync(
         () => Directory.systemTemp.createTemp('s072_authoring_'),
       ))!;
-      final drafts = LocalConditionActionGraphDraftStore(directory: directory);
+      final drafts = _draftStore(directory);
       addTearDown(() async {
         await tester.runAsync(() => directory.delete(recursive: true));
       });
@@ -148,7 +158,7 @@ void main() {
       final directory = (await tester.runAsync(
         () => Directory.systemTemp.createTemp('s072_create_action_'),
       ))!;
-      final drafts = LocalConditionActionGraphDraftStore(directory: directory);
+      final drafts = _draftStore(directory);
       addTearDown(() async {
         await tester.runAsync(() => directory.delete(recursive: true));
       });
@@ -185,7 +195,7 @@ void main() {
       final directory = (await tester.runAsync(
         () => Directory.systemTemp.createTemp('s072_invalid_clause_'),
       ))!;
-      final drafts = LocalConditionActionGraphDraftStore(directory: directory);
+      final drafts = _draftStore(directory);
       addTearDown(() async {
         await tester.runAsync(() => directory.delete(recursive: true));
       });
@@ -211,7 +221,7 @@ void main() {
     addTearDown(() async {
       await directory.delete(recursive: true);
     });
-    final drafts = LocalConditionActionGraphDraftStore(directory: directory);
+    final drafts = _draftStore(directory);
     await drafts.save(moduleId: _module, docTypeName: 'Invoice', graph: _graph());
     expect(
       (await drafts.load(moduleId: _module, docTypeName: 'Invoice'))?.toJson(),
@@ -220,4 +230,97 @@ void main() {
     await drafts.delete(moduleId: _module, docTypeName: 'Invoice');
     expect(await drafts.load(moduleId: _module, docTypeName: 'Invoice'), isNull);
   });
+
+  test(
+    'S072-DRAFT02 drafts are isolated by authenticated workspace and user',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        's072_draft_users_',
+      );
+      addTearDown(() async {
+        await directory.delete(recursive: true);
+      });
+      final ownerDrafts = _draftStore(directory, userId: 'immutable_user_a');
+      final otherUserDrafts = _draftStore(directory, userId: 'immutable_user_b');
+      final otherWorkspaceDrafts = _draftStore(
+        directory,
+        workspaceId: 'workspace_other',
+        userId: 'immutable_user_a',
+      );
+
+      await ownerDrafts.save(
+        moduleId: _module,
+        docTypeName: 'Invoice',
+        graph: _graph(),
+      );
+      expect(
+        await otherUserDrafts.load(moduleId: _module, docTypeName: 'Invoice'),
+        isNull,
+      );
+      expect(
+        await otherWorkspaceDrafts.load(
+          moduleId: _module,
+          docTypeName: 'Invoice',
+        ),
+        isNull,
+      );
+      expect(
+        (await ownerDrafts.load(
+          moduleId: _module,
+          docTypeName: 'Invoice',
+        ))?.toJson(),
+        _graph().toJson(),
+      );
+    },
+  );
+
+  test(
+    'S072-DRAFT03 rejects symlinked parent and preserves draft after rejected replacement',
+    () async {
+      final root = await Directory.systemTemp.createTemp('s072_draft_paths_');
+      final safeDirectory = Directory('${root.path}/safe');
+      final linkedDirectory = Directory('${root.path}/linked');
+      await safeDirectory.create();
+      await linkedDirectory.create();
+      addTearDown(() async {
+        await root.delete(recursive: true);
+      });
+
+      final drafts = _draftStore(safeDirectory);
+      await drafts.save(
+        moduleId: _module,
+        docTypeName: 'Invoice',
+        graph: _graph(),
+      );
+      try {
+        await drafts.save(
+          moduleId: _module,
+          docTypeName: 'Invoice',
+          graph: ConditionActionGraph.fromJson({'version': 999}),
+        );
+        fail(
+          'Invalid replacement should be rejected before touching the old draft.',
+        );
+      } on ContractError {
+        // The prior complete draft must remain readable after rejected input.
+      }
+      expect(
+        (await drafts.load(moduleId: _module, docTypeName: 'Invoice'))?.toJson(),
+        _graph().toJson(),
+      );
+
+      final symlink = Link('${root.path}/draft-parent-link');
+      await symlink.create(linkedDirectory.path);
+      final linkedDrafts = _draftStore(Directory(symlink.path));
+      await expectLater(
+        linkedDrafts.save(
+          moduleId: _module,
+          docTypeName: 'Invoice',
+          graph: _graph(),
+        ),
+        throwsA(isA<ContractError>()),
+      );
+      expect(await linkedDirectory.list().isEmpty, isTrue);
+    },
+  );
 }

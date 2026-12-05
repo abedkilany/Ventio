@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
@@ -8,18 +9,23 @@ import 'package:ventio_core/ventio_core.dart';
 /// Device-local authoring drafts. These files are not package metadata and are
 /// never activated or dispatched by this store.
 class LocalConditionActionGraphDraftStore {
-  LocalConditionActionGraphDraftStore({required Directory directory})
-    : _directory = directory;
+  LocalConditionActionGraphDraftStore({
+    required Directory directory,
+    required this.workspaceId,
+    required this.userId,
+  }) : _directory = directory;
 
   static const maxDraftBytes = 256 * 1024;
 
   final Directory _directory;
+  final String workspaceId;
+  final String userId;
 
   Future<ConditionActionGraph?> load({
     required String moduleId,
     required String docTypeName,
   }) async {
-    final file = File(_path(moduleId, docTypeName));
+    final file = File(await _safeTargetPath(moduleId, docTypeName));
     final type = await FileSystemEntity.type(file.path, followLinks: false);
     if (type == FileSystemEntityType.notFound) return null;
     if (type != FileSystemEntityType.file ||
@@ -36,11 +42,15 @@ class LocalConditionActionGraphDraftStore {
             'version',
             'moduleId',
             'docType',
+            'workspaceId',
+            'userId',
             'graph',
           }).isNotEmpty ||
           json['version'] != 1 ||
           json['moduleId'] != moduleId ||
-          json['docType'] != docTypeName) {
+          json['docType'] != docTypeName ||
+          json['workspaceId'] != workspaceId ||
+          json['userId'] != userId) {
         throw const ContractError(
           'INVALID_CONDITION_ACTION_DRAFT',
           'The local graph draft identity is invalid.',
@@ -69,6 +79,8 @@ class LocalConditionActionGraphDraftStore {
       'version': 1,
       'moduleId': moduleId,
       'docType': docTypeName,
+      'workspaceId': workspaceId,
+      'userId': userId,
       'graph': canonicalGraph.toJson(),
     });
     if (utf8.encode(encoded).length > maxDraftBytes) {
@@ -77,42 +89,82 @@ class LocalConditionActionGraphDraftStore {
         'The local graph draft exceeds its storage bound.',
       );
     }
-    await _directory.create(recursive: true);
-    final target = File(_path(moduleId, docTypeName));
+    final targetPath = await _safeTargetPath(
+      moduleId,
+      docTypeName,
+      create: true,
+    );
+    final target = File(targetPath);
     final targetType = await FileSystemEntity.type(
       target.path,
       followLinks: false,
     );
     if (targetType != FileSystemEntityType.notFound &&
         targetType != FileSystemEntityType.file) {
+      throw _invalidPath();
+    }
+
+    File? temporary;
+    RandomAccessFile? handle;
+    final random = Random.secure();
+    for (var attempt = 0; attempt < 8; attempt++) {
+      final nonce = List<int>.generate(16, (_) => random.nextInt(256));
+      final suffix = nonce
+          .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
+          .join();
+      final candidate = File(
+        p.join(
+          p.dirname(target.path),
+          '.${p.basename(target.path)}.$suffix.tmp',
+        ),
+      );
+      try {
+        handle = await candidate.open(mode: FileMode.writeOnlyExclusive);
+        temporary = candidate;
+        break;
+      } on FileSystemException {
+        // An existing name is never removed or reused; choose a fresh one.
+      }
+    }
+    if (temporary == null || handle == null) {
       throw const ContractError(
         'INVALID_CONDITION_ACTION_DRAFT',
-        'The local graph draft path is not a regular file.',
+        'A unique temporary graph draft could not be created.',
       );
     }
-    final temporary = File('${target.path}.tmp');
-    final temporaryType = await FileSystemEntity.type(
-      temporary.path,
-      followLinks: false,
-    );
-    if (temporaryType != FileSystemEntityType.notFound &&
-        temporaryType != FileSystemEntityType.file) {
-      throw const ContractError(
-        'INVALID_CONDITION_ACTION_DRAFT',
-        'The temporary graph draft path is not a regular file.',
+    try {
+      await handle.writeString(encoded);
+      await handle.flush();
+      await handle.close();
+      handle = null;
+      // Recheck parents and target immediately before same-directory rename.
+      final checkedTarget = await _safeTargetPath(moduleId, docTypeName);
+      if (checkedTarget != target.path) throw _invalidPath();
+      final checkedType = await FileSystemEntity.type(
+        target.path,
+        followLinks: false,
       );
+      if (checkedType != FileSystemEntityType.notFound &&
+          checkedType != FileSystemEntityType.file) {
+        throw _invalidPath();
+      }
+      await temporary.rename(target.path);
+      temporary = null;
+    } finally {
+      await handle?.close();
+      if (temporary != null &&
+          await FileSystemEntity.type(temporary.path, followLinks: false) ==
+              FileSystemEntityType.file) {
+        await temporary.delete();
+      }
     }
-    if (temporaryType == FileSystemEntityType.file) await temporary.delete();
-    await temporary.writeAsString(encoded, flush: true);
-    if (targetType == FileSystemEntityType.file) await target.delete();
-    await temporary.rename(target.path);
   }
 
   Future<void> delete({
     required String moduleId,
     required String docTypeName,
   }) async {
-    final file = File(_path(moduleId, docTypeName));
+    final file = File(await _safeTargetPath(moduleId, docTypeName));
     if (await FileSystemEntity.type(file.path, followLinks: false) ==
         FileSystemEntityType.file) {
       await file.delete();
@@ -121,13 +173,60 @@ class LocalConditionActionGraphDraftStore {
 
   String _path(String moduleId, String docTypeName) {
     if (!isValidModuleId(moduleId) ||
-        !RegExp(r'^[A-Z][A-Za-z0-9_]{0,79}$').hasMatch(docTypeName)) {
+        !RegExp(r'^[A-Z][A-Za-z0-9_]{0,79}$').hasMatch(docTypeName) ||
+        workspaceId.isEmpty ||
+        userId.isEmpty) {
       throw const ContractError(
         'INVALID_CONDITION_ACTION_DRAFT',
         'The local graph draft identity is invalid.',
       );
     }
-    final key = sha256.convert(utf8.encode('$moduleId\n$docTypeName'));
+    final key = sha256.convert(
+      utf8.encode(canonicalJson([workspaceId, userId, moduleId, docTypeName])),
+    );
     return p.join(_directory.path, '$key.json');
   }
+
+  Future<String> _safeTargetPath(
+    String moduleId,
+    String docTypeName, {
+    bool create = false,
+  }) async {
+    final target = _path(moduleId, docTypeName);
+    final absoluteDirectory = p.normalize(p.absolute(_directory.path));
+    await _ensureNoSymlinkParents(absoluteDirectory, create: create);
+    if (!await Directory(absoluteDirectory).exists()) {
+      return p.join(absoluteDirectory, p.basename(target));
+    }
+    final canonicalDirectory = await _directory.absolute.resolveSymbolicLinks();
+    if (p.normalize(canonicalDirectory) != absoluteDirectory) throw _invalidPath();
+    return p.join(absoluteDirectory, p.basename(target));
+  }
+
+  Future<void> _ensureNoSymlinkParents(
+    String absolutePath, {
+    required bool create,
+  }) async {
+    final root = p.rootPrefix(absolutePath);
+    var current = root;
+    for (final part in p.split(p.relative(absolutePath, from: root))) {
+      if (part.isEmpty || part == '.') continue;
+      current = p.join(current, part);
+      var type = await FileSystemEntity.type(current, followLinks: false);
+      if (type == FileSystemEntityType.notFound && create) {
+        await Directory(current).create();
+        type = await FileSystemEntity.type(current, followLinks: false);
+      }
+      if (type == FileSystemEntityType.link ||
+          (type != FileSystemEntityType.notFound &&
+              type != FileSystemEntityType.directory)) {
+        throw _invalidPath();
+      }
+    }
+  }
+
+  ContractError _invalidPath() => const ContractError(
+    'INVALID_CONDITION_ACTION_DRAFT',
+    'The local graph draft path is unavailable or unsafe.',
+  );
 }

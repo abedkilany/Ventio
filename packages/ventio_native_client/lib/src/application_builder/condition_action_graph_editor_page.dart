@@ -28,6 +28,8 @@ class ConditionActionGraphEditorPage extends StatefulWidget {
     required String moduleId,
     required String docTypeName,
     required List<ConditionActionEditorResource> resources,
+    required String workspaceId,
+    required String userId,
   }) async {
     final support = await ventioApplicationSupportDirectory();
     if (!context.mounted) return;
@@ -41,6 +43,8 @@ class ConditionActionGraphEditorPage extends StatefulWidget {
             directory: Directory(
               p.join(support.path, 'ventio', 'condition-action-drafts'),
             ),
+            workspaceId: workspaceId,
+            userId: userId,
           ),
         ),
       ),

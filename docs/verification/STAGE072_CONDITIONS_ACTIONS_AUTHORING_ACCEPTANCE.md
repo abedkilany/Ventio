@@ -22,10 +22,15 @@ and graph/budget errors cannot be persisted by the editor.
 
 Local drafts are stored separately from DocType/package metadata by
 `packages/ventio_native_client/lib/src/application_builder/local_condition_action_graph_draft_store.dart`.
-The device-local JSON file is identity-scoped by module and DocType, capped at
-256 KiB, parsed again through the closed Core graph parser on load, and never
-activated or executed. The editor visibly states that it is draft-only and
-exposes no activation or run action. English labels are in
+The device-local JSON file is identity-scoped by authenticated workspace ID,
+immutable local user ID, module, and DocType; entry fails closed when no
+authenticated local session is available. Draft paths reject symlinked parent
+components. Saves use exclusive unique temporary files in the same directory
+and rename without deleting the previous target first, so validation or write
+failure leaves the prior draft intact. Files are capped at 256 KiB, parsed
+again through the closed Core graph parser on load, and never activated or
+executed. The editor visibly states that it is draft-only and exposes no
+activation or run action. English labels are in
 `packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart`.
 
 Authored widget/store cases in
@@ -35,8 +40,10 @@ Authored widget/store cases in
 - `S072-AUTHOR02` explicit create-record target and declared create permission.
 - `S072-AUTHOR03` invalid typed condition value is not saved.
 - `S072-DRAFT01` local draft round-trip and delete.
+- `S072-DRAFT02` same module/DocType drafts remain isolated across authenticated workspace and user IDs.
+- `S072-DRAFT03` symlinked parent rejection and preservation of an existing draft after a rejected replacement.
 
-All four are **NOT_RUN**. The existing Core identities `S072-CORE01` through
+All six are **NOT_RUN**. The existing Core identities `S072-CORE01` through
 `S072-CORE05` remain separately NOT_RUN.
 
 ## Remaining Stage 072 work
