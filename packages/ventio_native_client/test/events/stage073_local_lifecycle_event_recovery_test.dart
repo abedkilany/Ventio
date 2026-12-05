@@ -5,7 +5,7 @@ import 'package:ventio_native_client/src/events/local_lifecycle_event_recovery.d
 
 void main() {
   test(
-    'S073-NATIVE27 recovery dispatches sequentially and stops at no work with bounded summary',
+    'S073-NATIVE28 recovery dispatches sequentially and stops at no work with bounded summary',
     () async {
       final queue = [
         LocalLifecycleDispatchResult.completed,
@@ -35,7 +35,7 @@ void main() {
   );
 
   test(
-    'S073-NATIVE28 recovery stops immediately on reentry or lease loss',
+    'S073-NATIVE29 recovery stops immediately on reentry or lease loss',
     () async {
       for (final terminal in [
         LocalLifecycleDispatchResult.alreadyRunning,
@@ -62,7 +62,7 @@ void main() {
   );
 
   test(
-    'S073-NATIVE29 recovery never exceeds requested delivery bound',
+    'S073-NATIVE30 recovery never exceeds requested delivery bound',
     () async {
       var calls = 0;
       final recovery = LocalLifecycleEventRecovery.fromDispatchNext(() async {
@@ -81,7 +81,7 @@ void main() {
   );
 
   test(
-    'S073-NATIVE30 recovery rejects bounds outside 1..100 before dispatch',
+    'S073-NATIVE31 recovery rejects bounds outside 1..100 before dispatch',
     () async {
       var calls = 0;
       final recovery = LocalLifecycleEventRecovery.fromDispatchNext(() async {
