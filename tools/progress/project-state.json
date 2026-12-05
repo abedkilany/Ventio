@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 17,
+  "revision": 18,
   "events": [
     {
       "sequence": 1,
@@ -301,6 +301,27 @@
       ],
       "decision_ref": "https://github.com/abedkilany/Ventio/commit/ae5fc1a8b63125d71dcc950d5a9d44b3f7116367",
       "reason": "Coordinator source-reviewed the repaired transition path using the existing allowed record.update audit/history vocabulary and the typed documentState before/after revision diff; success and injected rollback assertions are present in S070, and the cross-stage S067 lifecycle regression now expects the same allowed semantics. All affected cases remain NOT_RUN under D-W02-003; programming delivery only, no verification or central acceptance."
+    },
+    {
+      "sequence": 18,
+      "event_id": "W02-R2-S071-DELIVERY-001",
+      "wave_id": "VADS-WAVE-02",
+      "stage_id": "071",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-05T23:42:05+02:00",
+      "candidate_sha": "45cf0b466a9e631a5316848df3df25112d8a1dc7",
+      "candidate_tree": "f17cceafca7b3cb5a3a6f10b2e073cf26438e23d",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/45cf0b466a9e631a5316848df3df25112d8a1dc7/docs/verification/STAGE071_BUSINESS_RULES_ACCEPTANCE.md",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/45cf0b466a9e631a5316848df3df25112d8a1dc7/packages/ventio_core/test/stage071_business_rules_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/45cf0b466a9e631a5316848df3df25112d8a1dc7/packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/45cf0b466a9e631a5316848df3df25112d8a1dc7/packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/45cf0b466a9e631a5316848df3df25112d8a1dc7/packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/45cf0b466a9e631a5316848df3df25112d8a1dc7/packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/blob/45cf0b466a9e631a5316848df3df25112d8a1dc7/docs/evidence/mission/2026-12-05/wave02-r2-s071-source-review.md",
+      "reason": "One bounded Coordinator source review traced the S071 roadmap requirements to the integrated typed Core contract, bounded Native interpreter, atomic authorized batch apply, active-installed manual runner and route checks. The 39 authored case identities are present; all remain NOT_RUN under D-W02-003. Programming delivery only; no central acceptance or Owner acceptance is implied."
     }
   ],
   "candidate_observation": {
