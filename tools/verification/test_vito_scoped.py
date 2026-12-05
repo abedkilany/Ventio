@@ -89,5 +89,34 @@ class ScopedTests(unittest.TestCase):
             self.assertEqual(scoped.retry_manifest(p, root, self.history)["unresolved_files"], [f])
 
 
+
+    def test_archive_promotion_is_monotonic(self):
+        f, g = self.files[:2]
+        sha = "a" * 40
+        baseline = {"files": {f: {"cases": 1, "seconds": 2, "source_run": 100}, g: {"cases": 1, "seconds": 4}}}
+        result = {"status": "PASS", "failed": 0, "native_cases": 1, "commit": sha,
+                  "timings": {f: {"cases": 1, "seconds": 8}}}
+        candidate = scoped.timing_candidate(result, baseline, "123")
+        promoted = scoped.promote_timing(baseline, candidate)
+        self.assertEqual(promoted["files"][f]["seconds"], 8)
+        self.assertEqual(promoted["files"][g], baseline["files"][g])
+        self.assertEqual(scoped.promote_timing(promoted, candidate), promoted)
+        older = scoped.timing_candidate(result, baseline, "99")
+        self.assertEqual(scoped.promote_timing(promoted, older), promoted)
+
+    def test_repair_scope_verified_against_original_run(self):
+        f, g = self.files[:2]
+        p = scoped.scoped_plan(self.files, self.history, f, 1, "new", "repair", "123")
+        source = {"commit": "old", "unresolved_files": [f], "validated_files": [g]}
+        run = {"id": 123, "workflow_id": 42, "event": "workflow_dispatch",
+               "status": "completed", "conclusion": "failure", "head_sha": "old"}
+        scoped.verify_repair(p, source, run, 42)
+        for change in ({"conclusion": "success"}, {"head_sha": "different"}, {"workflow_id": 99}):
+            with self.assertRaises(ValueError):
+                scoped.verify_repair(p, source, {**run, **change}, 42)
+        with self.assertRaises(ValueError):
+            scoped.verify_repair({**p, "files": [g]}, source, run, 42)
+
+
 if __name__ == "__main__":
     unittest.main()
