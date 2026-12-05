@@ -19,7 +19,7 @@ URL = "https://github.com/abedkilany/Ventio/blob/"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 CENTRAL = {"AUTO-VERIFIED", "HUMAN-ACCEPTED"}
 TEAM = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN", "HOLD", "PAUSED"}
-PROJECTION_VERSION = 7
+PROJECTION_VERSION = 8
 
 
 def require(condition, message):
@@ -87,9 +87,9 @@ def stage_rows(queue, wave, wave_ids, warnings, report_at=None):
             if delivered:
                 status="TESTING"
             else:
-                status_match=re.match(r"^(NOT_STARTED|NOT-STARTED|IMPLEMENTING|AUDITING|BLOCKED|FAILED|TESTING)\b",raw)
+                status_match=re.match(r"^(NOT_STARTED|NOT-STARTED|IMPLEMENTING|AUDITING|REVIEW_BLOCKED|BLOCKED|FAILED|TESTING)\b",raw)
                 require(status_match is not None,"unknown stage status")
-                status=status_match[1].replace("_","-")
+                status="BLOCKED" if status_match[1]=="REVIEW_BLOCKED" else status_match[1].replace("_","-")
             msha=re.fullmatch(r"([0-9a-f]{40})\s*/\s*([0-9a-f]{12,40})",cells[3].replace(chr(96),""))
             require(msha is not None,"invalid candidate")
             tree=msha[2]
@@ -252,7 +252,22 @@ def normalize_ledger(raw, wave_ids, warnings):
     if not isinstance(inv,dict): inv={}
     reported=inv.get("known_subtotal")
     before=len(warnings)
-    cases=group_valid(inv.get("cases"),
+    # Explicit authored source identities from current-wave producers can be
+    # normalized without inventing execution outcomes or completed stage credit.
+    raw_cases=inv.get("cases")
+    if isinstance(raw_cases,list):
+        for c in raw_cases:
+            if not isinstance(c,dict) or c.get("key") or c.get("source_ref"):
+                continue
+            path,name,package,sha=(c.get(k) for k in ("source_path","test_name","package","source_sha"))
+            if (isinstance(package,str) and re.fullmatch(r"ventio_[a-z0-9_]+",package)
+                    and isinstance(path,str) and re.fullmatch(r"packages/"+re.escape(package)+r"/(?:test|integration_test)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.dart",path)
+                    and text_id(name) and isinstance(sha,str) and SHA.fullmatch(sha)
+                    and isinstance(c.get("case_id"),str) and re.fullmatch(r"S"+str(c.get("stage_id"))+r"-[A-Z0-9-]+",c["case_id"])
+                    and c.get("status") in {"AUTHORED_NOT_RUN","NOT_RUN_COMPILE_BLOCKER","NOT_RUN","PASS","FAIL","SKIP","FAILED","PASSED","SKIPPED"}
+                    and c.get("new_or_materially_updated") is not False):
+                c.update(key=path+"::"+name,source_ref=URL+sha+"/"+path,new_or_materially_updated=True)
+    cases=group_valid(raw_cases,
         lambda c:c["key"],
         lambda c:text_id(c.get("key")) and c.get("stage_id") in wave_ids
             and c.get("new_or_materially_updated") is True and text_id(c.get("source_ref")),
@@ -301,6 +316,25 @@ def project(data, ledger, queue, report, markdown):
     inventory = ledger["test_source_inventory"]
     evidence = URL + report + "/" + REPORT
     team = runtime_view(ledger, ids, markdown, owner, warnings)
+    # Integrated tasks are useful progress, but cannot establish complete stage
+    # delivery or acceptance without the explicit stage trace and evidence.
+    integrated_stages = set()
+    for t in ledger["tasks"]:
+        sid = t["stage_id"]
+        commit = t.get("candidate_sha")
+        if (t.get("integration_at") and t.get("delivery_at") and isinstance(commit,str)
+                and SHA.fullmatch(commit) and stamp(t["integration_at"]) <= stamp(at)):
+            integrated_stages.add(sid)
+            row = rows.get(sid)
+            if row and row["status"] in {"NOT-STARTED","IMPLEMENTING"} and stamp(row["updated_at"]) < stamp(t["integration_at"]):
+                warnings.append("stage "+sid+": task integration newer than queue row; complete stage delivery not inferred")
+    owner["report_integrity"] = dict(integrated_task_stage_ids=sorted(integrated_stages),
+        stale_stage_rows=sorted(sid for sid in integrated_stages if sid in rows and rows[sid]["status"] in {"NOT-STARTED","IMPLEMENTING"}
+            and any(t["stage_id"]==sid and t.get("integration_at") and stamp(t["integration_at"])>stamp(rows[sid]["updated_at"]) for t in ledger["tasks"])),
+        roster_current=team["runtime_current"],report_checkpoint=at,telemetry_checkpoint=ledger_at,
+        mission_candidate=ledger.get("mission_activity",{}).get("candidate_sha"))
+    if stamp(ledger_at)<stamp(at):
+        warnings.append("telemetry: checkpoint older than worker report")
     for s in data["stages"]:
         sid = s["id"]
         if sid not in rows or s["status"] in CENTRAL:

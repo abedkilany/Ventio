@@ -87,6 +87,32 @@ class DashboardProjectionTests(unittest.TestCase):
         self.assertTrue(any("subtotal" in w for w in warnings))
         self.assertEqual(len(ledger["tasks"]),4)
 
+    def test_explicit_authored_identity_normalizes_without_result_inference(self):
+        ledger=fixture()
+        c=dict(stage_id="044",case_id="S044-CASE01",package="ventio_core",
+               source_path="packages/ventio_core/test/a_test.dart",test_name="actual name",
+               source_sha="a"*40,status="NOT_RUN_COMPILE_BLOCKER")
+        ledger["test_source_inventory"]={"complete":False,"known_subtotal":1,"total":None,"cases":[c]}
+        ledger["result_ledger"]={"case_results":[]}
+        warnings=[]
+        v=normalize_ledger(ledger,IDS,warnings)
+        out=v["test_source_inventory"]["cases"][0]
+        self.assertEqual(out["key"],c["source_path"]+"::actual name")
+        self.assertTrue(out["new_or_materially_updated"])
+        self.assertEqual(out["status"],"NOT_RUN_COMPILE_BLOCKER")
+        self.assertFalse(v["result_ledger"]["case_results"])
+        self.assertFalse(warnings)
+        self.assertNotIn("key",c)
+        c["source_path"]="packages/other/test/a_test.dart"
+        v=normalize_ledger(ledger,IDS,[])
+        self.assertEqual(v["test_source_inventory"]["known_subtotal"],0)
+
+    def test_review_blocked_is_a_real_blocker(self):
+        line="| S044 Report | WAVE | REVIEW_BLOCKED | "+"a"*40+" / "+"b"*40+" | trace | proof | review correction | "+AT+" |"
+        rows=stage_rows(line,"WAVE",["044"],[])
+        self.assertEqual(rows["044"]["status"],"BLOCKED")
+        self.assertFalse(rows["044"]["delivered"])
+
     def test_conflicting_duplicate_does_not_invent_attempt(self):
         ledger=fixture()
         ledger["tasks"].append(dict(ledger["tasks"][0],agent_id="/root/other"))
