@@ -116,6 +116,47 @@ def timing_candidate(result, baseline, run_id):
             "method": "validated cumulative Native case seconds; explicit promotion required"}
 
 
+def verify_repair(p, source, run, workflow_id):
+    """Restrict repair to unresolved files from the same workflow's failed run."""
+    if p["scope"] != "repair" or str(run["id"]) != p["source_run"]:
+        raise ValueError("Wrong repair source run")
+    if str(run["workflow_id"]) != str(workflow_id) or run["event"] != "workflow_dispatch":
+        raise ValueError("Wrong repair source workflow")
+    if run["status"] != "completed" or run["conclusion"] != "failure":
+        raise ValueError("Repair source must be a completed failed run")
+    if source["commit"] != run["head_sha"]:
+        raise ValueError("Repair manifest revision mismatch")
+    unresolved = set(source["unresolved_files"])
+    if not set(p["files"]) <= unresolved or unresolved & set(source["validated_files"]):
+        raise ValueError("Repair selection includes files not unresolved in source run")
+
+
+def promote_timing(baseline, candidate):
+    """Monotonic per-file promotion; preserve unaffected/newer rows."""
+    if candidate.get("candidate") is not True:
+        raise ValueError("Expected validated timing candidate")
+    run_id = candidate["candidate_run"]
+    commit = candidate["candidate_commit"]
+    if not isinstance(run_id, int) or run_id <= 0 or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ValueError("Invalid archive provenance")
+    result = {**baseline, "files": {f: dict(row) for f, row in baseline["files"].items()}}
+    for f, row in candidate["files"].items():
+        if row.get("source_run") != run_id or row.get("source_commit") != commit:
+            continue
+        if not re.fullmatch(r"test/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+_test\\.dart", f):
+            raise ValueError("Invalid archived test path")
+        old = result["files"].get(f, {})
+        old_run = old.get("source_run", 0)
+        if old_run >= run_id:
+            continue
+        if not isinstance(row["cases"], int) or row["cases"] < max(1, old.get("cases", 0)):
+            raise ValueError("Reduced archive coverage")
+        vito.weight(row)
+        result["files"][f] = dict(row)
+    result["method"] = "validated per-file cumulative case seconds; provenance retained"
+    return result
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="command", required=True)
@@ -125,15 +166,23 @@ def main():
     q.add_argument("--source-run", default="")
     q.add_argument("--runners", type=int, default=6)
     q.add_argument("--output", type=pathlib.Path, required=True)
+    q.add_argument("--history", type=pathlib.Path, default=vito.HISTORY)
     q = sub.add_parser("aggregate")
     q.add_argument("--plan", type=pathlib.Path, required=True)
     q.add_argument("--evidence", type=pathlib.Path, required=True)
     q.add_argument("--output", type=pathlib.Path, required=True)
     q.add_argument("--run-id", required=True)
     q.add_argument("--execute-result", required=True)
+    q = sub.add_parser("promote-history")
+    q.add_argument("--baseline", type=pathlib.Path, required=True)
+    q.add_argument("--candidate", type=pathlib.Path, required=True)
+    q.add_argument("--output", type=pathlib.Path, required=True)
     args = ap.parse_args()
+    if args.command == "promote-history":
+        vito.save(args.output, promote_timing(vito.load(args.baseline), vito.load(args.candidate)))
+        return
     inventory, commit = vito.inventory(), vito.git("rev-parse", "HEAD")
-    history = vito.load(vito.HISTORY)
+    history = vito.load(args.history if args.command == "plan" else vito.HISTORY)
     if args.command == "plan":
         p = scoped_plan(inventory, history, args.files, args.runners, commit, args.mode, args.source_run)
         vito.save(args.output / "plan.json", p)
