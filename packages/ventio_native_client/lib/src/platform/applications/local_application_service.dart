@@ -17,6 +17,7 @@ import '../attachments/local_record_attachment_service.dart';
 import '../backup/local_workspace_backup_service.dart';
 import '../backup/local_workspace_restore_service.dart';
 import '../../records/local_record_condition.dart';
+import '../../records/local_data_mapping_executor.dart';
 import 'local_sample_report_service.dart';
 
 class LocalApplicationRemovalPreview {
@@ -768,6 +769,87 @@ class LocalApplicationService {
   }) => _observe(
     LocalDiagnosticOperation.recordWrite,
     () => _repository.runLocalConditionActionGraph(request: request),
+  );
+
+  /// Explicitly activates a declarative mapping for the requested local scope.
+  Future<void> activateLocalDataMapping({
+    required DataMappingDefinition mapping,
+    required RecordScope scope,
+  }) => _observe(
+    LocalDiagnosticOperation.applicationWrite,
+    () => _repository.activateLocalDataMapping(
+      mapping: mapping,
+      scope: scope,
+    ),
+  );
+
+  /// Removes the active mapping for one module, DocType, and local scope.
+  Future<void> deactivateLocalDataMapping({
+    required String moduleId,
+    required String docTypeName,
+    required String mappingId,
+    required RecordScope scope,
+  }) => _observe(
+    LocalDiagnosticOperation.applicationWrite,
+    () => _repository.deactivateLocalDataMapping(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      mappingId: mappingId,
+      scope: scope,
+    ),
+  );
+
+  /// Selects a reference using a versioned mapping resolved as active by store.
+  /// This API takes identity only; it never reads a local draft file.
+  Future<LocalDataMappingExecutionResult> selectLocalDataMappingReference({
+    required String moduleId,
+    required String docTypeName,
+    required String mappingId,
+    required int mappingVersion,
+    required String targetRecordId,
+    required RecordScope scope,
+    required int expectedTargetRevision,
+    required int expectedSourceRevision,
+    required String selectedReferenceRecordId,
+  }) => _observe(
+    LocalDiagnosticOperation.recordWrite,
+    () => _repository.selectLocalDataMappingReference(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      mappingId: mappingId,
+      mappingVersion: mappingVersion,
+      targetRecordId: targetRecordId,
+      scope: scope,
+      expectedTargetRevision: expectedTargetRevision,
+      expectedSourceRevision: expectedSourceRevision,
+      selectedReferenceRecordId: selectedReferenceRecordId,
+    ),
+  );
+
+  /// Refreshes a versioned active mapping through the authorized local store.
+  Future<LocalDataMappingExecutionResult> refreshLocalDataMapping({
+    required String moduleId,
+    required String docTypeName,
+    required String mappingId,
+    required int mappingVersion,
+    required String targetRecordId,
+    required RecordScope scope,
+    required int expectedTargetRevision,
+    required int expectedSourceRevision,
+    String? selectedReferenceRecordId,
+  }) => _observe(
+    LocalDiagnosticOperation.recordWrite,
+    () => _repository.refreshLocalDataMapping(
+      moduleId: moduleId,
+      docTypeName: docTypeName,
+      mappingId: mappingId,
+      mappingVersion: mappingVersion,
+      targetRecordId: targetRecordId,
+      scope: scope,
+      expectedTargetRevision: expectedTargetRevision,
+      expectedSourceRevision: expectedSourceRevision,
+      selectedReferenceRecordId: selectedReferenceRecordId,
+    ),
   );
 
   Future<void> deleteLocalRecord({
