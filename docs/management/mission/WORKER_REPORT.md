@@ -1001,3 +1001,8 @@ Worker reports an installed-active-only S071 runner entry with an authorization 
 
 - W02-S071-RUNNER-ROUTE-REVIEW/1 started 19:34:51+02 with `/root/s070_preflight`, requested `gpt-6-luna/high`, in fresh `/workspace/Ventio-wave02-s071-route-review` / `worker/vads-wave-02-s071-route-review`, pinned to `98f74446021b3b05ddacc7c61f8243c70a3af259` / tree `36d730233029e127a834488d350765187586adb9`.
 - Read-only scope checks active+installed gating, permission/state/version rechecks, route arguments, S072 separation, localization, and S071-ROUTE01/02 trace alignment. No edits/checks; candidate remains unchanged pending review.
+
+## S071 runner route independent review completed — 2026-12-05T19:36:36+02:00
+
+- W02-S071-RUNNER-ROUTE-REVIEW/1 completed at 19:35:59+02, read-only on `98f74446021b3b05ddacc7c61f8243c70a3af259` / tree `36d730233029e127a834488d350765187586adb9`. Review confirms active+installed UI gating, extension-read/state/version rechecks, correct store/service/module/scope source wiring, localization, S072 separation, and trace alignment. No source blocker or mutation bypass.
+- Coverage refinements are recommended: ROUTE01 asserts the runner page type but not passed module/service/store/scope; ROUTE02 does not isolate installed-but-inactive from preview/uninstalled; no direct route case exercises permission denial or bundle version mismatch. All S071 cases remain NOT_RUN. Candidate remains unchanged pending a focused source-case correction; no checks.

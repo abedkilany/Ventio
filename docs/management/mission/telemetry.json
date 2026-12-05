@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T19:35:05+02:00",
+  "updated_at": "2026-12-05T19:36:36+02:00",
   "candidate": {
     "sha": "d48bc7627fb7815dcf55f940349ec9a0e3194c7e",
     "tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5"
   },
   "runtime": {
-    "as_of": "2026-12-05T19:35:05+02:00",
+    "as_of": "2026-12-05T19:36:36+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,33 +39,15 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T19:35:05+02:00"
+      "observed_at": "2026-12-05T19:36:36+02:00"
     },
-    "developers": [
-      {
-        "slot": 3,
-        "id": "/root/s070_preflight",
-        "status": "REVIEWING_SOURCE",
-        "task_id": "W02-S071-RUNNER-ROUTE-REVIEW",
-        "attempt": 1,
-        "stage": "071",
-        "assignment_at": "2026-12-05T19:34:51+02:00",
-        "started_at": "2026-12-05T19:34:51+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-route-review",
-        "branch": "worker/vads-wave-02-s071-route-review",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:35:05+02:00"
-      }
-    ],
+    "developers": [],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة مصدرية مستقلة لمسار S071 بدأت على commit 98f7444؛ المرشح يبقى d48 حتى انتهاء المراجعة. حالات route NOT_RUN.",
-    "next_step_ar": "إكمال مراجعة route؛ إصلاح أي ملاحظات قبل إدماج المصدر."
+    "current_summary_ar": "مراجعة S071 route لم تجد خطأ مصدر، وأكدت إعادة التحقق من الإذن والحالة/النسخة. الاختبارات لا تتحقق مباشرة من معاملات الطريق أو installed-inactive/رفض الإذن/عدم تطابق النسخة.",
+    "next_step_ar": "تسجيل فجوات التغطية؛ إضافة حالات مصدرية مباشرة قبل إدماج route."
   },
   "tasks": [
     {
@@ -2694,9 +2676,9 @@
       "agent_id": "/root/s070_preflight",
       "assignment_at": "2026-12-05T19:34:51+02:00",
       "start_at": "2026-12-05T19:34:51+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T19:35:59+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T19:35:05+02:00",
+      "observed_at": "2026-12-05T19:36:36+02:00",
       "candidate_sha": "98f74446021b3b05ddacc7c61f8243c70a3af259",
       "candidate_tree": "36d730233029e127a834488d350765187586adb9",
       "worktree": "/workspace/Ventio-wave02-s071-route-review",
@@ -2709,8 +2691,8 @@
         "Read-only route visibility/gating review",
         "Read-only route tests/trace alignment"
       ],
-      "disposition": "INDEPENDENT_SOURCE_REVIEW_ACTIVE",
-      "latest_status": "Pinned fresh isolated review to 98f74446021b3b05ddacc7c61f8243c70a3af259 / 36d730233029e127a834488d350765187586adb9. Review active+installed gating, rechecks, service/scope args, S072 separation, localization and route identities. No edits/checks.",
+      "disposition": "REVIEW_PASS_COVERAGE_REFINEMENT_REQUIRED",
+      "latest_status": "Read-only review confirms installed+active UI gating, permission/state/version checks in handler, correct service/scope args by source, S072 separation, localization, and trace. Test coverage is narrower: ROUTE01 asserts page type but not passed module/service/store/scope; ROUTE02 combines inactive and preview-only/uninstalled and does not isolate installed-but-inactive; no direct route case for permission denial or bundle-version mismatch. No source blocker or bypass; route coverage refinement recommended. All cases NOT_RUN; no checks.",
       "current_paths": []
     }
   ],
@@ -2910,7 +2892,7 @@
     }
   ],
   "coverage": {
-    "task_ledger": "96 unique task IDs / 99 attempts; one active isolated reviewer (S071 route); no product verification under D-W02-003.",
+    "task_ledger": "96 unique task IDs / 99 attempts; no active developer assignments; no product verification under D-W02-003.",
     "task_count_known": 96,
     "task_attempts_known": 99,
     "task_total": null,
@@ -6046,7 +6028,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S071_RUNNER_ROUTE_SOURCE_REVIEW_ACTIVE",
+    "disposition": "S071_ROUTE_SOURCE_REVIEW_PASS_ROUTE_CASE_COVERAGE_REFINEMENT_PENDING",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -6134,7 +6116,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T19:35:05+02:00"
+    "updated_at": "2026-12-05T19:36:36+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -7020,31 +7002,12 @@
   },
   "assignment_slots": {
     "selected_concurrency": 3,
-    "workers": [
-      {
-        "slot": 3,
-        "id": "/root/s070_preflight",
-        "status": "REVIEWING_SOURCE",
-        "task_id": "W02-S071-RUNNER-ROUTE-REVIEW",
-        "attempt": 1,
-        "stage": "071",
-        "assignment_at": "2026-12-05T19:34:51+02:00",
-        "started_at": "2026-12-05T19:34:51+02:00",
-        "worktree": "/workspace/Ventio-wave02-s071-route-review",
-        "branch": "worker/vads-wave-02-s071-route-review",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:35:05+02:00",
-        "latest_progress": "Fresh isolated worktree pinned to route commit 98f74446021b3b05ddacc7c61f8243c70a3af259 / 36d730233029e127a834488d350765187586adb9; read-only route review active, no checks."
-      }
-    ],
+    "workers": [],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مراجعة مصدرية مستقلة لمسار S071 بدأت على commit 98f7444؛ المرشح يبقى d48 حتى انتهاء المراجعة. حالات route NOT_RUN.",
+    "current_summary_ar": "مراجعة S071 route لم تجد خطأ مصدر، وأكدت إعادة التحقق من الإذن والحالة/النسخة. الاختبارات لا تتحقق مباشرة من معاملات الطريق أو installed-inactive/رفض الإذن/عدم تطابق النسخة.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -7964,14 +7927,30 @@
         "effective_model": "UNVERIFIED",
         "attempt": 1,
         "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 3,
+        "id": "/root/s070_preflight",
+        "status": "COMPLETED_READ_ONLY",
+        "stage": "071",
+        "task_id": "W02-S071-RUNNER-ROUTE-REVIEW/1",
+        "started_at": "2026-12-05T19:34:51+02:00",
+        "delivered_at": "2026-12-05T19:35:59+02:00",
+        "worktree": "/workspace/Ventio-wave02-s071-route-review",
+        "branch": "worker/vads-wave-02-s071-route-review",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "attempt": 1,
+        "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "إكمال مراجعة route؛ إصلاح أي ملاحظات قبل إدماج المصدر."
+    "next_step_ar": "تسجيل فجوات التغطية؛ إضافة حالات مصدرية مباشرة قبل إدماج route."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T19:35:05+02:00",
+    "checkpoint_at": "2026-12-05T19:36:36+02:00",
     "same_wave": true,
     "candidate_sha": "d48bc7627fb7815dcf55f940349ec9a0e3194c7e",
     "candidate_tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5",
@@ -7984,10 +7963,11 @@
     "timestamps_offset_aware": true,
     "remaining_blockers": [
       "D-W02-003 holds all product checks; all authored identities remain NOT_RUN.",
-      "S071 runner page is in candidate but its ExtensionDetails route remains unwired; no persisted active-rule lifecycle is added.",
-      "S072 graph editor remains a draft-only partial slice with no activation/runtime bridge.",
-      "S073 is only a Core catalog/contract; Native hooks, durable outbox/dispatcher, and restart behavior are unimplemented.",
-      "S074 remains blocked on complete S071 and a frozen fetch mapping contract.",
+      "S071 route source passes review, but route tests do not yet directly assert passed module/service/store/scope or installed-inactive/permission/version rejection branches.",
+      "S071 route is not integrated into candidate pending focused coverage refinement.",
+      "S072 draft editor remains a partial source slice with no activation/runtime bridge.",
+      "S073 is only a Core catalog/contract; Native hooks, durable outbox/dispatcher and restart behavior remain unimplemented.",
+      "S074 remains blocked on full S071 and a frozen fetch mapping contract.",
       "S075 remains blocked on S071-S074 runtime dependencies.",
       "Disclosed reviewer git diff --check and historical S061 whitespace check deviations remain recorded."
     ],
