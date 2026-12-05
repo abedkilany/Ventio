@@ -29,7 +29,7 @@
     "tree": "9d156dd886709d3f344ca3b392c32bbc6b2a32d5"
   },
   "runtime": {
-    "as_of": "2026-12-05T20:15:07+02:00",
+    "as_of": "2026-12-05T20:16:12+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,33 +39,33 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T20:15:07+02:00"
+      "observed_at": "2026-12-05T20:16:12+02:00"
     },
     "developers": [
       {
         "slot": 1,
-        "id": "/root/s070_preflight",
-        "status": "REVIEWING",
-        "task_id": "W02-S072-MESSAGE-SEMANTICS-REVIEW",
+        "id": "/root/s064_calendar",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S072-MESSAGE-TRACE-WORDING-FIX",
         "attempt": 1,
         "stage": "072",
-        "assignment_at": "2026-12-05T20:15:07+02:00",
-        "started_at": "2026-12-05T20:15:07+02:00",
-        "worktree": "/workspace/Ventio-wave02-s072-message-semantics-review",
-        "branch": "DETACHED@c25b42af3e83fba0d007284b2b699ae7207a0e1c",
+        "assignment_at": "2026-12-05T20:16:12+02:00",
+        "started_at": "2026-12-05T20:16:12+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-message-wording-fix",
+        "branch": "worker/vads-wave-02-s072-message-wording-fix",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:15:07+02:00"
+        "observed_at": "2026-12-05T20:16:12+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "دلالات الرسائل اليدوية والآلية موضحة في مقترح S072؛ مراجعتها المستقلة نشطة. العقد لا يزال اقتراحاً؛ لا فحوص.",
-    "next_step_ar": "إكمال مراجعة دلالات الرسائل، ثم توثيق المقترح دون ادعاء تشغيل؛ تبقى المخازن والallowlist وS073 dependencies."
+    "current_summary_ar": "مراجعة دلالات الرسائل نجحت مع تصحيح صغير في trace: حظر الرسائل يجب أن يشمل كل graph آلي. إصلاح وثائقي فقط.",
+    "next_step_ar": "تصحيح trace ثم مراجعة سريعة ودمج وثائق العقد دون ادعاء تنفيذ أو قبول."
   },
   "tasks": [
     {
@@ -3128,9 +3128,9 @@
       "agent_id": "/root/s070_preflight",
       "assignment_at": "2026-12-05T20:15:07+02:00",
       "start_at": "2026-12-05T20:15:07+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T18:15:47Z",
       "integration_at": null,
-      "observed_at": "2026-12-05T20:15:07+02:00",
+      "observed_at": "2026-12-05T20:16:12+02:00",
       "candidate_sha": "c25b42af3e83fba0d007284b2b699ae7207a0e1c",
       "candidate_tree": "086fe8b9cfad976d4073d83a1fb065dbfe11dc91",
       "worktree": "/workspace/Ventio-wave02-s072-message-semantics-review",
@@ -3142,8 +3142,33 @@
       "owned_paths": [
         "Read-only S072 message semantics proposal and trace review"
       ],
-      "disposition": "S072_MESSAGE_SEMANTICS_REVIEW_ACTIVE",
-      "latest_status": "Review response/replay semantics, message ordinals and automatic graph gate; check trace and remaining open seams. Docs only, no checks, candidate stays 6f.",
+      "disposition": "REVIEW_PASS_TRACE_WORDING_FIX_REQUIRED",
+      "latest_status": "Proposal semantics are clear and no runtime overclaim; trace wording says automatic afterCommit only while proposal says all automatic graphs. Align trace to all automatic graphs before integration.",
+      "current_paths": []
+    },
+    {
+      "task_id": "W02-S072-MESSAGE-TRACE-WORDING-FIX",
+      "attempt": 1,
+      "stage_id": "072",
+      "agent_id": "/root/s064_calendar",
+      "assignment_at": "2026-12-05T20:16:12+02:00",
+      "start_at": "2026-12-05T20:16:12+02:00",
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T20:16:12+02:00",
+      "candidate_sha": "c25b42af3e83fba0d007284b2b699ae7207a0e1c",
+      "candidate_tree": "086fe8b9cfad976d4073d83a1fb065dbfe11dc91",
+      "worktree": "/workspace/Ventio-wave02-s072-message-wording-fix",
+      "branch": "worker/vads-wave-02-s072-message-wording-fix",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "S072 authoring acceptance trace wording only"
+      ],
+      "disposition": "S072_MESSAGE_TRACE_SCOPE_ALIGN_ACTIVE",
+      "latest_status": "Align trace with proposal: all automatic graphs, not only afterCommit graphs, reject showMessage until durable notification sink/ack. Trace-only; no checks.",
       "current_paths": []
     }
   ],
@@ -3343,9 +3368,9 @@
     }
   ],
   "coverage": {
-    "task_ledger": "113 unique task IDs / 116 attempts; one active isolated reviewer (S072 message semantics); no product verification under D-W02-003.",
-    "task_count_known": 113,
-    "task_attempts_known": 116,
+    "task_ledger": "114 unique task IDs / 117 attempts; one active isolated documentation worker (S072 trace wording); no product verification under D-W02-003.",
+    "task_count_known": 114,
+    "task_attempts_known": 117,
     "task_total": null,
     "source_inventory": "partial canonical inventory of 191 authored/materially updated cases; complete=false",
     "known_executable_cases": 191,
@@ -6578,7 +6603,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S072_MESSAGE_SEMANTICS_REVIEW_ACTIVE",
+    "disposition": "S072_TRACE_WORDING_FIX_ACTIVE",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -6680,11 +6705,12 @@
       "W02-S072-MESSAGE-EVENT-SEAM-PREFLIGHT/1",
       "W02-S072-NATIVE-CONTRACT-REVIEW/1",
       "W02-S072-MESSAGE-SEMANTICS-REFINEMENT/1",
-      "W02-S072-MESSAGE-SEMANTICS-REVIEW/1"
+      "W02-S072-MESSAGE-SEMANTICS-REVIEW/1",
+      "W02-S072-MESSAGE-TRACE-WORDING-FIX/1"
     ],
     "verification": "HOLD by D-W02-003; no product tests/analyzers/builds/CI/retries. All product identities remain NOT_RUN. One prohibited governance whitespace check (`git diff --check`) was disclosed in S072 documentation review; exit 0, no file change, exact invocation time unknown, nearest observation 20:09:04+02. No further checks are running.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T20:15:07+02:00"
+    "updated_at": "2026-12-05T20:16:12+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -7573,28 +7599,28 @@
     "workers": [
       {
         "slot": 1,
-        "id": "/root/s070_preflight",
-        "status": "REVIEWING",
-        "task_id": "W02-S072-MESSAGE-SEMANTICS-REVIEW",
+        "id": "/root/s064_calendar",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S072-MESSAGE-TRACE-WORDING-FIX",
         "attempt": 1,
         "stage": "072",
-        "assignment_at": "2026-12-05T20:15:07+02:00",
-        "started_at": "2026-12-05T20:15:07+02:00",
-        "worktree": "/workspace/Ventio-wave02-s072-message-semantics-review",
-        "branch": "DETACHED@c25b42af3e83fba0d007284b2b699ae7207a0e1c",
+        "assignment_at": "2026-12-05T20:16:12+02:00",
+        "started_at": "2026-12-05T20:16:12+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-message-wording-fix",
+        "branch": "worker/vads-wave-02-s072-message-wording-fix",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T20:15:07+02:00",
-        "latest_progress": "Reviewing docs-only message semantics refinement c25b42af3e83fba0d007284b2b699ae7207a0e1c; candidate remains 6f."
+        "observed_at": "2026-12-05T20:16:12+02:00",
+        "latest_progress": "Changing only the S072 authoring trace to say all automatic graphs reject showMessage pending durable sink/ack."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "دلالات الرسائل اليدوية والآلية موضحة في مقترح S072؛ مراجعتها المستقلة نشطة. العقد لا يزال اقتراحاً؛ لا فحوص.",
+    "current_summary_ar": "مراجعة دلالات الرسائل نجحت مع تصحيح صغير في trace: حظر الرسائل يجب أن يشمل كل graph آلي. إصلاح وثائقي فقط.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -8834,14 +8860,30 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 1,
+        "id": "/root/s064_calendar",
+        "status": "IMPLEMENTING",
+        "task_id": "W02-S072-MESSAGE-TRACE-WORDING-FIX",
+        "attempt": 1,
+        "stage": "072",
+        "assignment_at": "2026-12-05T20:16:12+02:00",
+        "started_at": "2026-12-05T20:16:12+02:00",
+        "worktree": "/workspace/Ventio-wave02-s072-message-wording-fix",
+        "branch": "worker/vads-wave-02-s072-message-wording-fix",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "إكمال مراجعة دلالات الرسائل، ثم توثيق المقترح دون ادعاء تشغيل؛ تبقى المخازن والallowlist وS073 dependencies."
+    "next_step_ar": "تصحيح trace ثم مراجعة سريعة ودمج وثائق العقد دون ادعاء تنفيذ أو قبول."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T20:15:07+02:00",
+    "checkpoint_at": "2026-12-05T20:16:12+02:00",
     "same_wave": true,
     "candidate_sha": "6f648a761f23b73214e48826c20ebbf29822da7f",
     "candidate_tree": "acc15648850f6c7d2e1d55e6abe5486674212cf5",

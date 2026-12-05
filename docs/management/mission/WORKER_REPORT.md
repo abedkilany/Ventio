@@ -1112,3 +1112,8 @@ Independent review passed contract consistency but requests an explicit post-com
 ## S072 message semantics refinement and review — 2026-12-05T20:15:07+02:00
 
 The docs-only update defines manual message keys as ordered response data, stable receipt replay without exactly-once UI display, client dedupe by receipt/message ordinal, and prohibition of message actions in automatic graphs until a durable sink/ack exists. No code or checks. Independent source review is active; candidate remains 6f.
+
+
+## S072 message semantics review and trace correction — 2026-12-05T20:16:12+02:00
+
+Independent review passed the message contract semantics but found the trace says only afterCommit graphs while the proposal covers all automatic graphs. A trace-only wording correction is active before documentation integration; no checks.
