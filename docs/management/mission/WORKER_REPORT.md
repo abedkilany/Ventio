@@ -615,3 +615,12 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - S062 heartbeat `2026-12-05T15:09:39Z` (`17:09:39+02`): implementation now touches `main.dart`, `system_settings_page.dart`, new `theme_mode_controller.dart`, and new `stage062_theme_mode_test.dart`; trace pending. Existing system store already covers persistence/reset for system/light/dark. No checks.
 - S071 Core heartbeat remains `2026-12-05T15:07:53Z` with only new `business_rules.dart` dirty; test/export/trace pending.
 - Candidate is `f6bc019bb2386c9321e2a30b228b4dde8cb8a7e1` / `5f99a29c6f5350e15a8d8dc030cd5988d68d2a84`; registry remains revision/events 13/13, expected delivery 68/99, accepted 55/99. The new S067 case identities await immutable worker delivery SHA before inventory inclusion.
+
+
+## Immediate coordinated runtime checkpoint — 2026-12-05T17:16:09+02:00
+
+- Current candidate is `f86ec99655d2e794a7bf182bed134d5ed9df1301` / tree `b552deb7fc194716ba0ea5438497f34b62a14bad`. Main registry is commit `436e231094828814158e191cdf82a2251a9b6602`, revision/events 14/14, expected programming-delivery indicator 69/99, central accepted remains 55/99. Registry event 14 records S067; dashboard source files remain untouched and automatic projector remains sole publisher.
+- S067 worker delivery `3f55e738bba8ee197d870744a658cf876024e558` / tree `03089223d27521d29179c9161c39b7551e28c126` integrated on candidate. Ten authored cases, including `S067-S070-LIFECYCLE01`, remain NOT_RUN.
+- S062 worker delivery `96eaa33bec60ad71af1e0bffe203fc5065650bc4` / tree `18e4d7b27c7de7ca0b5d47ddef6f4b227c4f01e4` adds root theme mode, live system settings, trace and three authored cases. Delivery observed 17:15:37+02; source review/integration pending.
+- S071 Core worker delivery `ea279ad000d2d65bb442651992d8b7f7d4f8d4fe` / tree `b3ff999f30d573a3aca3884983ff7db2b9b98443` adds a bounded pure Core contract, export, five test cases and trace. All five are NOT_RUN; Core review/integration pending, and Native executor/transaction phase remains necessary.
+- Three worker assignments are closed; no developer is active now. Partial canonical source inventory is 137 distinct identities. No product tests, analyzers, formatters, checks, builds, CI or retries ran; no product command is running. Wave01 tests were not repeated. D-W02-003 remains in force. The S061 whitespace-only check deviation remains disclosed.
