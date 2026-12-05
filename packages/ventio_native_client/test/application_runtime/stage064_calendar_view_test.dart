@@ -224,6 +224,31 @@ void main() {
       );
     });
 
+    test('calendar overflow notice follows the bounded query probe', () {
+      expect(
+        calendarHasOverflow(
+          firstPageCount: calendarRecordPageLimit,
+          overflowProbeHasRecord: true,
+        ),
+        isTrue,
+      );
+      expect(
+        calendarHasOverflow(
+          firstPageCount: calendarRecordPageLimit,
+          overflowProbeHasRecord: false,
+        ),
+        isFalse,
+      );
+      expect(
+        calendarHasOverflow(
+          firstPageCount: calendarRecordPageLimit - 1,
+          overflowProbeHasRecord: true,
+        ),
+        isFalse,
+      );
+      expect(calendarOverflowNotice, contains('1,000 events'));
+    });
+
     test('calendar date parsing rejects unsupported field types', () {
       expect(calendarCivilDate('2026-05-01', 'text'), isNull);
       expect(calendarCivilDate(null, 'date'), isNull);

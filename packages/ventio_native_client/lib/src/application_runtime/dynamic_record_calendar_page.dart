@@ -9,6 +9,13 @@ import '../platform/applications/local_calendar_preferences_service.dart';
 import '../records/local_record_models.dart';
 import 'dynamic_record_form_page.dart';
 
+@visibleForTesting
+const calendarRecordPageLimit = 1000;
+
+@visibleForTesting
+const calendarOverflowNotice =
+    'Showing the first 1,000 events. Some events are not shown.';
+
 /// Calendar for a standalone local DocType. Dates are derived only from the
 /// currently authorized record projection returned by [LocalApplicationService].
 class DynamicRecordCalendarPage extends StatefulWidget {
@@ -44,6 +51,7 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
   List<LocalExtensionRecord> _records = const [];
   Set<String> _readableFields = const {};
   List<FieldDefinition> _dateFields = const [];
+  bool _hasOverflow = false;
   String? _startField;
   String? _endField;
   bool _loading = true;
@@ -87,6 +95,7 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
       _records = const [];
       _readableFields = const {};
       _dateFields = const [];
+      _hasOverflow = false;
     });
     try {
       final preferences = await _preferences.read(
@@ -113,9 +122,19 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
         moduleId: widget.moduleId,
         docTypeName: widget.definition.name,
         scope: widget.scope,
-        limit: 1000,
+        limit: calendarRecordPageLimit,
         readableFields: readable,
       );
+      final overflowProbe = records.length == calendarRecordPageLimit
+          ? await _applications.listRecords(
+              moduleId: widget.moduleId,
+              docTypeName: widget.definition.name,
+              scope: widget.scope,
+              offset: calendarRecordPageLimit,
+              limit: 1,
+              readableFields: readable,
+            )
+          : const <LocalExtensionRecord>[];
       if (!mounted || generation != _generation) return;
       final focusDate = calendarCivilDate(preferences.anchorDate, 'date');
       if (focusDate == null ||
@@ -132,6 +151,10 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
         _records = records;
         _readableFields = readable;
         _dateFields = dateFields;
+        _hasOverflow = calendarHasOverflow(
+          firstPageCount: records.length,
+          overflowProbeHasRecord: overflowProbe.isNotEmpty,
+        );
         _mode = preferences.mode;
         _focusDate = focusDate;
         _startField = preferences.startDateField;
@@ -142,6 +165,7 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
       if (!mounted || generation != _generation) return;
       setState(() {
         _records = const [];
+        _hasOverflow = false;
         _readableFields = const {};
         _dateFields = const [];
         _startField = null;
@@ -251,6 +275,7 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
       if (!mounted) return;
       setState(() {
         _records = const [];
+        _hasOverflow = false;
         _readableFields = const {};
         _dateFields = const [];
         _startField = null;
@@ -480,6 +505,15 @@ class _DynamicRecordCalendarPageState extends State<DynamicRecordCalendarPage>
                         ],
                       ),
                     ),
+                  if (_hasOverflow)
+                    Padding(
+                      key: const ValueKey('s064-calendar-overflow-notice'),
+                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(calendarOverflowNotice),
+                      ),
+                    ),
                   Expanded(
                     child: _mode == LocalCalendarViewMode.month
                         ? _monthGrid(days)
@@ -607,6 +641,13 @@ DateTime calendarCivilDay(DateTime value) =>
 bool calendarEventCoversDay(DateTime start, DateTime end, DateTime day) =>
     _compareCalendarDays(start, day) <= 0 &&
     _compareCalendarDays(end, day) >= 0;
+
+@visibleForTesting
+bool calendarHasOverflow({
+  required int firstPageCount,
+  required bool overflowProbeHasRecord,
+}) =>
+    firstPageCount >= calendarRecordPageLimit && overflowProbeHasRecord;
 
 int _compareCalendarDays(DateTime left, DateTime right) {
   final year = left.year.compareTo(right.year);
