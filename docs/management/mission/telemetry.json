@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T21:43:35+02:00",
+  "updated_at": "2026-12-05T21:45:29+02:00",
   "candidate": {
     "sha": "fc3eb632dad41a97a1a1246e45269a46155050db",
     "tree": "92c8b918cd1a76ce790cdff6552cd1cbc84e6b36"
   },
   "runtime": {
-    "as_of": "2026-12-05T21:43:35+02:00",
+    "as_of": "2026-12-05T21:45:29+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -57,34 +57,34 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:43:35+02:00",
+        "observed_at": "2026-12-05T21:45:29+02:00",
         "latest_progress": "Transaction-scoped S075 action execution source in progress; API contract integrated as candidate ce520da."
       },
       {
         "slot": 2,
         "id": "/root/s064_calendar",
-        "status": "ASSIGNED_IMPLEMENTING",
+        "status": "IMPLEMENTING",
         "task_id": "W02-S074-MAPPING-AUTHORING",
         "attempt": 1,
         "stage": "074",
         "assignment_at": "2026-12-05T21:42:27+02:00",
-        "started_at": null,
-        "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
+        "started_at": "2026-12-05T21:42:28+02:00",
+        "worktree": "/workspace/Ventio-wave02-s074-mapping-authoring",
         "branch": "worker/vads-wave-02-s074-mapping-authoring",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:43:35+02:00",
-        "latest_progress": "Assigned independent S074 mapping authoring/editor and identity-scoped draft store; fresh worktree pending."
+        "observed_at": "2026-12-05T21:45:29+02:00",
+        "latest_progress": "Fresh clean worktree confirmed at ce520da; read existing authoring/draft patterns and S074 requirements; implementation beginning."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S072/S073 activation API integrated; four S075 binding cases integrated as NOT_RUN. S075 Native executor and S074 editor/draft store are the two active implementation paths.",
-    "next_step_ar": "استكمال S075 executor+activation test contract بالتوازي مع S074 authoring UI/drafts؛ إبقاء كل أوامر التحقق محظورة."
+    "current_summary_ar": "S075 Native executor וS074 mapping editor/draft store قيد التنفيذ على مسارين مستقلين؛ S072/S073 API واختبارات التفعيل مدمجة جزئياً، وكل الحالات NOT_RUN.",
+    "next_step_ar": "إكمال S075 معاملة تنفيذ موحدة وربط binding، وإضافة S074 محرر mapping ومسوداته؛ لا تشغيل لأي اختبارات أو تحقق."
   },
   "tasks": [
     {
@@ -3772,8 +3772,8 @@
       "assignment_at": "2026-12-05T21:35:24+02:00",
       "start_at": "2026-12-05T21:35:24+02:00",
       "delivery_at": "2026-12-05T21:42:53+02:00",
-      "integration_at": "2026-12-05T21:43:35+02:00",
-      "observed_at": "2026-12-05T21:43:35+02:00",
+      "integration_at": "2026-12-05T21:42:53+02:00",
+      "observed_at": "2026-12-05T21:45:29+02:00",
       "candidate_sha": "fc3eb632dad41a97a1a1246e45269a46155050db",
       "candidate_tree": "92c8b918cd1a76ce790cdff6552cd1cbc84e6b36",
       "worktree": "/workspace/Ventio-wave02-s075-activation-binding-tests",
@@ -3786,7 +3786,7 @@
         "New stage075_automatic_binding_activation_test.dart only"
       ],
       "disposition": "S075_ACTIVATION_BINDING_TESTS_INTEGRATED_PARTIAL",
-      "latest_status": "Commit 94799ddc7c1b1e64c600cc2d362736ae7d32bd03/tree 92c8b91 integrated at candidate fc3eb63. Four identities S075-NATIVE07–10 cover atomic graph+binding activation, mismatch/malformed/duplicate rollback, disabled rejection and exact required scope. All NOT_RUN; no checks."
+      "latest_status": "Integrated commit 94799dd at candidate fc3eb63; four S075-NATIVE07–10 authored identities NOT_RUN. Source-only; no checks."
     },
     {
       "task_id": "W02-S074-MAPPING-AUTHORING",
@@ -3794,13 +3794,13 @@
       "stage_id": "074",
       "agent_id": "/root/s064_calendar",
       "assignment_at": "2026-12-05T21:42:27+02:00",
-      "start_at": null,
+      "start_at": "2026-12-05T21:42:28+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T21:43:35+02:00",
+      "observed_at": "2026-12-05T21:45:29+02:00",
       "candidate_sha": "fc3eb632dad41a97a1a1246e45269a46155050db",
       "candidate_tree": "92c8b918cd1a76ce790cdff6552cd1cbc84e6b36",
-      "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
+      "worktree": "/workspace/Ventio-wave02-s074-mapping-authoring",
       "branch": "worker/vads-wave-02-s074-mapping-authoring",
       "requested_model": "gpt-6-luna",
       "requested_effort": "high",
@@ -3814,7 +3814,7 @@
         "S074 trace"
       ],
       "disposition": "S074_MAPPING_AUTHORING_ACTIVE",
-      "latest_status": "Implement validated user-facing mapping authoring plus identity-scoped drafts; draft save does not activate/execute. Enforce one-to-one scalar mapping and explicit snapshot/live policy, current resource/read/write metadata. S074-EDITOR01+ NOT_RUN; no checks."
+      "latest_status": "Fresh worktree confirmed on candidate ce520da. Read current AGENTS, S074 Core acceptance/mapping contract and existing editor/draft patterns; implementation now begins. Owned new mapping editor/draft store, Extension Details/Studio entry, tests/trace. No checks."
     }
   ],
   "stage_times": {
@@ -9037,26 +9037,26 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:43:35+02:00",
+        "observed_at": "2026-12-05T21:45:29+02:00",
         "latest_progress": "Transaction-scoped S075 action execution source in progress; API contract integrated as candidate ce520da."
       },
       {
         "slot": 2,
         "id": "/root/s064_calendar",
-        "status": "ASSIGNED_IMPLEMENTING",
+        "status": "IMPLEMENTING",
         "task_id": "W02-S074-MAPPING-AUTHORING",
         "attempt": 1,
         "stage": "074",
         "assignment_at": "2026-12-05T21:42:27+02:00",
-        "started_at": null,
-        "worktree": "PENDING_FRESH_WORKTREE_CONFIRMATION",
+        "started_at": "2026-12-05T21:42:28+02:00",
+        "worktree": "/workspace/Ventio-wave02-s074-mapping-authoring",
         "branch": "worker/vads-wave-02-s074-mapping-authoring",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T21:43:35+02:00",
-        "latest_progress": "Assigned independent S074 mapping authoring/editor and identity-scoped draft store; fresh worktree pending."
+        "observed_at": "2026-12-05T21:45:29+02:00",
+        "latest_progress": "Fresh clean worktree confirmed at ce520da; read existing authoring/draft patterns and S074 requirements; implementation beginning."
       }
     ],
     "owner_attention": {
