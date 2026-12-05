@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T19:05:19+02:00",
+  "updated_at": "2026-12-05T19:06:38+02:00",
   "candidate": {
     "sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
     "tree": "0364fc6fb5c05de29a390033bca7beb394348002"
   },
   "runtime": {
-    "as_of": "2026-12-05T19:05:19+02:00",
+    "as_of": "2026-12-05T19:06:38+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,7 +39,7 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T19:05:19+02:00"
+      "observed_at": "2026-12-05T19:06:38+02:00"
     },
     "developers": [
       {
@@ -57,32 +57,15 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:04:40+02:00"
-      },
-      {
-        "slot": 2,
-        "id": "/root/s063_kanban_impl",
-        "status": "REVIEWING_SOURCE",
-        "task_id": "W02-S073-POST-S071-S072-PREFLIGHT",
-        "attempt": 1,
-        "stage": "073",
-        "assignment_at": "2026-12-05T18:58:34+02:00",
-        "started_at": "2026-12-05T18:58:34+02:00",
-        "worktree": "/workspace/Ventio-wave02-s073-post-s071-s072-review",
-        "branch": "detached at candidate 3d2b00d",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:00:03+02:00"
+        "observed_at": "2026-12-05T19:05:19+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S071 منشئ وتشغيل يدوي لقواعد الأعمال بدأ في صفحة جديدة واختبارات مستقلة؛ S073 ما زال تحت preflight. المسار المشترك والاختبارات محظورة.",
-    "next_step_ar": "انتظار صفحة S071 المصدرية؛ سيقوم المنسق بتوصيل المسار بعد المراجعة."
+    "current_summary_ar": "S071 builder/run UI يبنى في مسار معزول؛ preflight S073 اكتمل ووجد أن عقد الأحداث ممكن الآن لكن التنفيذ ينتظر S071/S072. S074 لا يزال محجوباً.",
+    "next_step_ar": "استكمال S071 دون توسيع المسارات؛ بعدها مراجعة المصدر وربط الطريق من المنسق."
   },
   "tasks": [
     {
@@ -2447,9 +2430,9 @@
       "agent_id": "/root/s063_kanban_impl",
       "assignment_at": "2026-12-05T18:58:34+02:00",
       "start_at": "2026-12-05T18:58:34+02:00",
-      "delivery_at": null,
+      "delivery_at": "2026-12-05T19:00:36+02:00",
       "integration_at": null,
-      "observed_at": "2026-12-05T19:00:03+02:00",
+      "observed_at": "2026-12-05T19:06:38+02:00",
       "candidate_sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
       "candidate_tree": "0364fc6fb5c05de29a390033bca7beb394348002",
       "worktree": "/workspace/Ventio-wave02-s073-post-s071-s072-review",
@@ -2461,8 +2444,8 @@
       "owned_paths": [
         "Read-only roadmap/source/dependency trace; no writes"
       ],
-      "disposition": "READ_ONLY_CURRENT_CANDIDATE_PREFLIGHT_ACTIVE",
-      "latest_status": "Pinned clean/detached to current candidate 3d2b00dde972a51070c94fd715938f3b7c5fdf38 / 0364fc6fb5c05de29a390033bca7beb394348002; read-only S073 delta preflight active; no checks.",
+      "disposition": "READ_ONLY_DELTA_TRACE_COMPLETE",
+      "latest_status": "Current-candidate read-only delta trace complete on 3d2b00dde972a51070c94fd715938f3b7c5fdf38 / 0364fc6fb5c05de29a390033bca7beb394348002. No lifecycle event catalog, local trigger dispatcher or generic outbox exists; audit log is not an outbox. S073 event contract-only task is possible; trigger runtime remains blocked until S071/S072 activation/run contracts. External effects must be post-commit/idempotent because write callbacks retry. No checks.",
       "current_paths": []
     },
     {
@@ -5740,7 +5723,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S071_BUILDER_RUN_UI_ACTIVE_S073_DELTA_PREFLIGHT_ACTIVE_S074_BLOCKED_S072_PARTIAL",
+    "disposition": "S071_BUILDER_RUN_UI_ACTIVE_S073_EVENT_CONTRACT_ONLY_READY_S074_BLOCKED_S072_PARTIAL",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -5821,7 +5804,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T19:04:40+02:00"
+    "updated_at": "2026-12-05T19:06:38+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -6725,31 +6708,13 @@
         "effective_effort": "UNVERIFIED",
         "observed_at": "2026-12-05T19:05:19+02:00",
         "latest_progress": "Worker confirmed clean exact SHA/tree and reread current report-branch MISSION, LEAD_DIRECTIVES, DECISION_LOG; acknowledged D-W02-003/004/005/006. UI/test/trace only; no checks, shared route/service/repo/contracts untouched."
-      },
-      {
-        "slot": 2,
-        "id": "/root/s063_kanban_impl",
-        "status": "REVIEWING_SOURCE",
-        "task_id": "W02-S073-POST-S071-S072-PREFLIGHT",
-        "attempt": 1,
-        "stage": "073",
-        "assignment_at": "2026-12-05T18:58:34+02:00",
-        "started_at": "2026-12-05T18:58:34+02:00",
-        "worktree": "/workspace/Ventio-wave02-s073-post-s071-s072-review",
-        "branch": "detached at candidate 3d2b00d",
-        "requested_model": "gpt-6-luna",
-        "requested_effort": "high",
-        "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T19:00:03+02:00",
-        "latest_progress": "Pinned clean/detached to current candidate 3d2b00dde972a51070c94fd715938f3b7c5fdf38 / 0364fc6fb5c05de29a390033bca7beb394348002; read-only S073 delta preflight active; no checks."
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "S071 منشئ وتشغيل يدوي لقواعد الأعمال بدأ في صفحة جديدة واختبارات مستقلة؛ S073 ما زال تحت preflight. المسار المشترك والاختبارات محظورة.",
+    "current_summary_ar": "S071 builder/run UI يبنى في مسار معزول؛ preflight S073 اكتمل ووجد أن عقد الأحداث ممكن الآن لكن التنفيذ ينتظر S071/S072. S074 لا يزال محجوباً.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -7525,14 +7490,30 @@
         "effective_model": "UNVERIFIED",
         "attempt": 1,
         "effective_effort": "UNVERIFIED"
+      },
+      {
+        "slot": 2,
+        "id": "/root/s063_kanban_impl",
+        "status": "COMPLETED_READ_ONLY",
+        "stage": "073",
+        "task_id": "W02-S073-POST-S071-S072-PREFLIGHT/1",
+        "started_at": "2026-12-05T18:58:34+02:00",
+        "delivered_at": "2026-12-05T19:00:36+02:00",
+        "worktree": "/workspace/Ventio-wave02-s073-post-s071-s072-review",
+        "branch": "detached at candidate 3d2b00dde972a51070c94fd715938f3b7c5fdf38",
+        "requested_model": "gpt-6-luna",
+        "requested_effort": "high",
+        "effective_model": "UNVERIFIED",
+        "attempt": 1,
+        "effective_effort": "UNVERIFIED"
       }
     ],
-    "next_step_ar": "انتظار صفحة S071 المصدرية؛ سيقوم المنسق بتوصيل المسار بعد المراجعة."
+    "next_step_ar": "استكمال S071 دون توسيع المسارات؛ بعدها مراجعة المصدر وربط الطريق من المنسق."
   },
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T19:05:19+02:00",
+    "checkpoint_at": "2026-12-05T19:06:38+02:00",
     "same_wave": true,
     "candidate_sha": "3d2b00dde972a51070c94fd715938f3b7c5fdf38",
     "candidate_tree": "0364fc6fb5c05de29a390033bca7beb394348002",

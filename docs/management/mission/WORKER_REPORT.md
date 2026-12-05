@@ -906,3 +906,8 @@ All are source/roadmap analysis only with non-overlapping stage scopes. No edits
 ### S071 builder/run worker acknowledgement — 2026-12-05T19:05:19+02:00
 
 `/root/s064_calendar` confirmed a clean exact candidate pin in its isolated worktree and reread current report-branch MISSION, LEAD_DIRECTIVES and DECISION_LOG, acknowledging D-W02-003/004/005/006. It confirms only the assigned new UI/test/trace paths will be edited; no product verification is running and shared route/service/repository/contracts remain untouched.
+
+## S073 post-S071/S072 preflight completed — 2026-12-05T19:06:38+02:00
+
+- W02-S073-POST-S071-S072-PREFLIGHT/1 completed at 19:00:36+02, read-only, on exact current candidate `3d2b00dde972a51070c94fd715938f3b7c5fdf38` / tree `0364fc6fb5c05de29a390033bca7beb394348002` in `/workspace/Ventio-wave02-s073-post-s071-s072-review`.
+- S070 audit/history is repaired. No local lifecycle event catalog, generic trigger dispatcher or generic local outbox exists; the audit log is not a trigger queue. A bounded S073 event contract in new Core-only paths is now feasible. Trigger runtime remains gated by S071 manual builder/run and S072 activation/execution. External effects need durable/idempotent post-commit dispatch because retryable transaction callbacks may run up to eight times. Keep shared record/transaction/outbox seams Coordinator-owned. No edits or checks; cases remain NOT_RUN.
