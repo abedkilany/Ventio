@@ -1182,3 +1182,11 @@ S074 source review found cross-record alias risk: a reference field on one targe
 ## S073 outbox and S074 Core integrated; revised roster — 2026-12-05T20:49:48+02:00
 
 S073 source adds afterCommit outbox enqueue/claim/retry primitives and five NOT_RUN identities; Core lifecycle events are now publicly exported. It remains partial pending LocalExtensionStore composition and lifecycle dispatch/recovery. S074 Core mapping, including same-reference-owner alias security fix and CORE07, is integrated; Native execution remains pending. Candidate is 1b7fbfe. Three active implementations: S072 Native manual execution, S074 Native mapping executor on a transaction port, and S075 pure Core execution-identity/retry contract. No tests/checks executed.
+
+## Acceleration checkpoint — three implementation slots active — 2026-12-05T20:53:04+02:00
+
+- `/root/s064_calendar` / S072 Native manual execution: activation and transaction-backed record execution/receipt source is in place; closing auth/replay edges and adding NOT_RUN cases/trace.
+- `/root/s063_preflight` / S074 Native mapping executor: active on an isolated transaction-port path; no overlap with S072 store/service/repository paths.
+- `/root/s056_preflight` / S075 Core execution identity/retry: event binding and bounded retry/failure contract drafted with six NOT_RUN identities; source invariant review in progress.
+
+Candidate is `1b7fbfe446fcf7fa82c1ef24d01c2fe5b6c3d99e` / `bc67864c309eb0d97b7aa7c1c9f6e269397101f8`. All cases remain NOT_RUN. No product tests, checks, analyzers, formatter, build or CI were executed. S073 store composition/dispatch/recovery/worker reauthorization remains pending the S072-owned store seam. Dashboard publication remains reserved to the automatic projector.
