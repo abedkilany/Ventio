@@ -1,6 +1,14 @@
 # Task queue — VADS-WAVE-02
 
-Coordinator checkpoint 2026-12-05T11:50:22+02:00. Environment running/connected; candidate branch and exact baseline/tree verified. Latest directive D-W02-001 acknowledged. No worker request or assignment has yet been observed; all stages remain NOT_STARTED. Selected concurrency: two slots by default; third only after two useful independent assignments and frozen contracts are established. Coordinator effective model/effort UNVERIFIED. No Wave02 test identity exists and no product test ran. Next action: map the ordered S056–S075 dependency graph against existing code/tests, freeze shared contracts, and define disjoint ownership before worker launch. Update this ledger with actual agent IDs, task IDs, branches/worktrees, exact paths, attempts, deliveries and verification evidence; preserve the eight-column stage table.
+Coordinator checkpoint 2026-12-05T11:54:20+02:00. Environment running/connected; candidate branch and exact baseline/tree verified. D-W02-001 acknowledged. Three isolated source-trace assignments are active; all stage rows remain NOT_STARTED. Three slots are used temporarily for independent, read-only S056/S063/S070 traces; no implementation ownership yet. Coordinator effective model/effort UNVERIFIED; all developer requests explicitly requested Luna/High with `fork_turns=none`, effective runtime fields UNVERIFIED. No Wave02 test identity exists and no product test ran. Next: review traces, freeze shared contracts and disjoint implementation/test paths, then reassess concurrency.
+
+## Completed assignments (read-only preflight)
+
+| Task ID / attempt | Stage / objective | Slot / agent | Requested model | Worktree / branch | Owned paths | Status / next action |
+|---|---|---|---|---|---|---|
+| W02-S056-PREFLIGHT / 1 | S056 criteria, source/test trace and gaps | 1 / `/root/s056_preflight` | gpt-6-luna / high requested; effective UNVERIFIED | `/workspace/Ventio-wave02-s056` / `worker/vads-wave-02-s056-preflight` | Read-only | DONE; source trace reviewed; await disjoint implementation assignment |
+| W02-S063-PREFLIGHT / 1 | S063 criteria, source/test trace and gaps | 2 / `/root/s063_preflight` | gpt-6-luna / high requested; effective UNVERIFIED | `/workspace/Ventio-wave02-s063` / `worker/vads-wave-02-s063-preflight` | Read-only | DONE; source trace reviewed; await disjoint implementation assignment |
+| W02-S070-PREFLIGHT / 1 | S070 criteria, source/test trace and gaps | 3 / `/root/s070_preflight` | gpt-6-luna / high requested; effective UNVERIFIED | `/workspace/Ventio-wave02-s070` / `worker/vads-wave-02-s070-preflight` | Read-only | DONE; source trace reviewed; await disjoint implementation assignment |
 
 | Stage | Wave | Status | Candidate SHA / tree | Criteria trace | Evidence | Next action | Updated at |
 |---|---|---|---|---|---|---|---|

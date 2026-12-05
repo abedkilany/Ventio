@@ -23,44 +23,44 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T11:50:22+02:00",
+  "updated_at": "2026-12-05T11:57:39+02:00",
   "candidate": {
     "sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11"
   },
   "runtime": {
-    "as_of": "2026-12-05T11:50:22+02:00",
+    "as_of": "2026-12-05T11:57:39+02:00",
     "manager": {
       "id": null,
       "status": "ACTIVE",
-      "task_ar": "تأكيد بيئة التشغيل والفرع الأساسي وتسجيل نقطة التشغيل الأولى؛ النموذج والجهد الفعليان غير متحقق منهما."
+      "task_ar": "مراجعة تسليمات التتبع وتجميد عقود ومسارات تنفيذ مستقلة؛ النموذج والجهد الفعليان غير متحقق منهما."
     },
     "developers": [
       {
         "slot": 1,
-        "id": null,
-        "status": "UNKNOWN",
-        "stage": null,
-        "task_id": null,
-        "task_ar": "لم يُثبت تشغيل هذا العامل بعد.",
+        "id": "/root/s056_preflight",
+        "status": "DONE",
+        "stage": "056",
+        "task_id": "W02-S056-PREFLIGHT",
+        "task_ar": "تتبع معايير ومصادر المرحلة 056 للقراءة فقط؛ لا تعديل أو اختبار.",
         "started_at": null
       },
       {
         "slot": 2,
-        "id": null,
-        "status": "UNKNOWN",
-        "stage": null,
-        "task_id": null,
-        "task_ar": "لم يُثبت تشغيل هذا العامل بعد.",
+        "id": "/root/s063_preflight",
+        "status": "DONE",
+        "stage": "063",
+        "task_id": "W02-S063-PREFLIGHT",
+        "task_ar": "تتبع معايير ومصادر المرحلة 063 للقراءة فقط؛ لا تعديل أو اختبار.",
         "started_at": null
       },
       {
         "slot": 3,
-        "id": null,
-        "status": "UNKNOWN",
-        "stage": null,
-        "task_id": null,
-        "task_ar": "لم يُثبت تشغيل هذا العامل بعد.",
+        "id": "/root/s070_preflight",
+        "status": "DONE",
+        "stage": "070",
+        "task_id": "W02-S070-PREFLIGHT",
+        "task_ar": "تتبع معايير ومصادر المرحلة 070 للقراءة فقط؛ لا تعديل أو اختبار.",
         "started_at": null
       }
     ],
@@ -68,10 +68,14 @@
       "status": "NONE",
       "message_ar": "تمت موافقة المالك على الإطلاق؛ لا طلب قرار مسجل."
     },
-    "current_summary_ar": "تم التحقق من تشغيل المنسق والفرع المرشح؛ لم يبدأ أي عامل أو اختبار بعد.",
-    "next_step_ar": "استكمال تتبع التبعيات والملفات وتجميد العقود، ثم إطلاق عاملين بعقود ونطاقات منفصلة."
+    "current_summary_ar": "اكتملت ثلاثة تتبعات مستقلة للمعايير والملفات؛ التنفيذ والاختبار ما زالا لم يبدآ.",
+    "next_step_ar": "تجميد العقود وتعيين مسارات تنفيذ منفصلة؛ ثم بدء أول تسليم برمجي."
   },
-  "tasks": [],
+  "tasks": [
+    {"task_id":"W02-S056-PREFLIGHT","attempt":1,"stage_id":"056","agent_id":"/root/s056_preflight","assignment_at":null,"start_at":null,"delivery_at":"2026-12-05T11:57:39+02:00","integration_at":null,"observed_at":"2026-12-05T11:57:39+02:00","candidate_sha":"cd63ad7cde254cd5bc9b426726a176ac9eab16c7","worktree":"/workspace/Ventio-wave02-s056","branch":"worker/vads-wave-02-s056-preflight","requested_model":"gpt-6-luna","requested_effort":"high","effective_model":"UNVERIFIED","effective_effort":"UNVERIFIED","owned_paths":[],"disposition":"READ_ONLY_PREFLIGHT_DELIVERED","delivery_ref":"WORKER_REPORT.md#Preflight-deliveries-and-contract-freeze"},
+    {"task_id":"W02-S063-PREFLIGHT","attempt":1,"stage_id":"063","agent_id":"/root/s063_preflight","assignment_at":null,"start_at":null,"delivery_at":"2026-12-05T11:57:39+02:00","integration_at":null,"observed_at":"2026-12-05T11:57:39+02:00","candidate_sha":"cd63ad7cde254cd5bc9b426726a176ac9eab16c7","worktree":"/workspace/Ventio-wave02-s063","branch":"worker/vads-wave-02-s063-preflight","requested_model":"gpt-6-luna","requested_effort":"high","effective_model":"UNVERIFIED","effective_effort":"UNVERIFIED","owned_paths":[],"disposition":"READ_ONLY_PREFLIGHT_DELIVERED","delivery_ref":"WORKER_REPORT.md#Preflight-deliveries-and-contract-freeze"},
+    {"task_id":"W02-S070-PREFLIGHT","attempt":1,"stage_id":"070","agent_id":"/root/s070_preflight","assignment_at":null,"start_at":null,"delivery_at":"2026-12-05T11:57:39+02:00","integration_at":null,"observed_at":"2026-12-05T11:57:39+02:00","candidate_sha":"cd63ad7cde254cd5bc9b426726a176ac9eab16c7","worktree":"/workspace/Ventio-wave02-s070","branch":"worker/vads-wave-02-s070-preflight","requested_model":"gpt-6-luna","requested_effort":"high","effective_model":"UNVERIFIED","effective_effort":"UNVERIFIED","owned_paths":[],"disposition":"READ_ONLY_PREFLIGHT_DELIVERED","delivery_ref":"WORKER_REPORT.md#Preflight-deliveries-and-contract-freeze"}
+  ],
   "stage_times": {
     "056": {
       "started_at": null,
@@ -156,9 +160,9 @@
   },
   "interruptions": [],
   "coverage": {
-    "task_ledger": "coordinator runtime checkpoint observed; no worker assignment or stage delivery yet",
-    "task_count_known": 0,
-    "task_attempts_known": 0,
+    "task_ledger": "three read-only preflight assignments delivered and reviewed; no implementation or tests",
+    "task_count_known": 3,
+    "task_attempts_known": 3,
     "task_total": null,
     "source_inventory": "not yet inventoried; no cases claimed",
     "known_executable_cases": 0,
@@ -178,20 +182,20 @@
       "cancelled": 0,
       "active": 0
     },
-    "coverage": "no Wave02 product test execution recorded; coordinator startup checkpoint only"
+    "coverage": "no Wave02 product test execution recorded; three preflight deliveries only"
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "COORDINATOR_CHECKPOINT_RECORDED_AWAITING_ASSIGNMENT",
+    "disposition": "THREE_READ_ONLY_PREFLIGHTS_DELIVERED_CONTRACT_FREEZE_PENDING",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
     "report_branch": "reports/vads-wave-02",
     "candidate_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "candidate_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
-    "assignments": [],
+    "assignments": ["W02-S056-PREFLIGHT","W02-S063-PREFLIGHT","W02-S070-PREFLIGHT"],
     "verification": "NOT_RUN",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T11:50:22+02:00"
+    "updated_at": "2026-12-05T11:57:39+02:00"
   }
 }
