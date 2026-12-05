@@ -1053,3 +1053,8 @@ S063 disclosed an accidental git diff --check during source review in /workspace
 ## S074 form action source delivered — 2026-12-05T22:30:55+02:00
 
 S063 delivered commit e0d8d2c (tree 7b0d1e3) on its service API branch. The app service can list active mappings; DynamicRecordFormPage now offers a manual action only for an existing locally editable record, selected authorized reference, exact single active mapping, and no unrelated unsaved edits. Four source identities S074-FORM01–04 remain NOT_RUN. The commit depends on S070's LocalExtensionStore activation/list/selection APIs and is held from candidate integration until that prerequisite lands. The S063 slot is released; two implementation paths remain active. No checks ran.
+
+ 
+## S074 live update and editor integration heartbeat — 2026-12-05T22:32:12+02:00
+
+S070 reports the onSourceChange callback now runs inside ordinary successful update transactions before commit, deriving trusted actor/scope/schema/revision and changed fields from the current mutation. Semantic no-ops and executor-owned mapped writes do not recurse; scoped update clones retain the callback. NATIVE31–34 are authored NOT_RUN. S064's repository now reauthorizes actor/session and resolves exact active targets; NATIVE35–36 cover the auth path. Explicit Activate/Deactivate UI is underway with S063 service prerequisite 3e0a33f being cherry-picked. No checks ran.

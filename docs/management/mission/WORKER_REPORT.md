@@ -1392,3 +1392,8 @@ One accidental git diff --check was reported from the S074 form-action worktree.
 ### S074 form action delivered — 2026-12-05T22:30:55+02:00
 
 S074-FORM01–04 are authored and NOT_RUN in delivery e0d8d2c. Form action delivery awaits S070 store APIs before candidate integration; no tests ran.
+
+ 
+### S074 live update hookup and editor activation — 2026-12-05T22:32:12+02:00
+
+Same-transaction live source refresh is now authored in the normal local record update path with no-op and recursion suppression; actor/binding resolution and editor activation source are being integrated. Source test cases remain NOT_RUN. No product checks ran.
