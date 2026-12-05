@@ -37,6 +37,10 @@ import '../records/local_condition_action_models.dart';
 import '../records/local_condition_action_repository.dart';
 import '../events/local_lifecycle_event_outbox_repository.dart';
 import '../events/local_lifecycle_automation_binding_repository.dart';
+import '../events/local_lifecycle_action_executor.dart';
+import '../events/local_lifecycle_event_dispatcher.dart';
+import '../events/local_lifecycle_event_reauthorization.dart';
+import '../events/local_lifecycle_event_recovery.dart';
 import '../records/local_relationship_repository.dart';
 import '../records/local_relationship_models.dart';
 export '../records/local_relationship_models.dart'
@@ -82,6 +86,8 @@ export '../records/local_condition_action_models.dart'
         LocalConditionActionEffectResult,
         LocalConditionActionInvocationResult,
         LocalConditionActionRunReport;
+export '../events/local_lifecycle_event_recovery.dart'
+    show LocalLifecycleRecoverySummary, LocalLifecycleRecoveryStopReason;
 import '../platform/backup/local_workspace_backup_service.dart';
 
 part 'parts/extension_store_models.part.dart';
@@ -369,6 +375,19 @@ class LocalExtensionStore
     );
     _recordData = recordRepository;
     _recordOperations = recordRepository;
+    if (enforceLocalIdentity) {
+      final dispatcher = LocalLifecycleEventDispatcher(
+        transactions: _transactions,
+        outbox: _lifecycleOutbox,
+        automationResolver: _lifecycleBindings,
+        authorization: LocalLifecycleEventReauthorizationAdapter(_identity),
+        executor: LocalLifecycleActionExecutor(runner: recordRepository),
+        clock: clock,
+      );
+      _lifecycleEventRecovery = LocalLifecycleEventRecovery(dispatcher);
+    } else {
+      _lifecycleEventRecovery = null;
+    }
     _relationships = LocalRelationshipRepository(
       transactions: _transactions,
       identity: _identity,
@@ -424,6 +443,7 @@ class LocalExtensionStore
   late final LocalAuditEventRepository _auditEvents;
   late final LocalLifecycleEventOutboxRepository _lifecycleOutbox;
   late final LocalLifecycleAutomationBindingRepository _lifecycleBindings;
+  late final LocalLifecycleEventRecovery? _lifecycleEventRecovery;
   late final LocalApplicationCatalogRepository _catalog;
   late final LocalApplicationLifecycleRepository _lifecycle;
   late final LocalSchemaOperationsRepository _schemaOperations;
@@ -786,6 +806,22 @@ class LocalExtensionStore
   Future<LocalConditionActionRunReport> runLocalConditionActionGraph({
     required LocalConditionActionRunRequest request,
   }) => _recordOperations.runLocalConditionActionGraph(request: request);
+
+  /// Manually dispatches a bounded number of durable local after-commit
+  /// lifecycle events. This method is never invoked during store open or from
+  /// a timer/background worker.
+  Future<LocalLifecycleRecoverySummary> recoverPendingLifecycleEvents({
+    required int maxDeliveries,
+  }) {
+    final recovery = _lifecycleEventRecovery;
+    if (recovery == null || _identity.authenticatedLocalSession == null) {
+      throw const ExtensionStoreException(
+        'LOCAL_IDENTITY_REQUIRED',
+        'Lifecycle dispatch requires an authenticated local identity.',
+      );
+    }
+    return recovery.recoverPending(maxDeliveries: maxDeliveries);
+  }
 
   Future<LocalExtensionRecord> updateRecord({
     required String moduleId,

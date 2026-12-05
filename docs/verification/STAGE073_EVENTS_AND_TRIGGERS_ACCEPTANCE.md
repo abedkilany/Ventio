@@ -5,7 +5,7 @@
 **Prerequisites:** S003, S046, S070, S071, S072  
 **Work package:** W02-S073-LOCAL-EVENT-CONTRACT/1  
 **Pinned candidate:** `3d2b00dde972a51070c94fd715938f3b7c5fdf38` (tree `0364fc6fb5c05de29a390033bca7beb394348002`)  
-**Status:** Core catalog, standalone Native outbox and automation-binding repositories, and manual one-item dispatcher/recovery source authored; all S073 cases NOT_RUN. No store composition, lifecycle hooks, automatic worker, or acceptance claim.
+**Status:** Core catalog, Native outbox/binding repositories, mutation enqueue hooks, event-actor reauthorization, S075 transaction-bound executor, and explicit manual store recovery are source-composed; all S073 cases remain NOT_RUN. There is no automatic worker, timer, startup dispatch, or acceptance claim.
 
 ## Frozen local event contract
 
@@ -31,12 +31,10 @@ No clock/scheduler event type is in this slice.
   Repeated trigger IDs and attempts to exceed depth eight fail closed.
 
 The Core file does not enforce identity provenance, run handlers, persist event
-rows, schedule delivery, or provide transaction recovery. Native must enforce
-the actor/authorization boundary, invoke before-commit handlers within the
-source transaction, insert after-commit work in that transaction, and process
-it at least once with the frozen idempotency key. The Native outbox source below
-implements transaction-scoped persistence primitives only; it is not composed
-into the application store and does not dispatch or execute handlers.
+rows, or schedule delivery. Native enforces the actor/authorization boundary,
+inserts after-commit work in the source transaction, and exposes explicit
+bounded manual recovery through the composed store. Before-commit handler
+execution and automatic scheduling remain outside this slice.
 
 ## Criteria trace
 
@@ -44,12 +42,12 @@ into the application store and does not dispatch or execute handlers.
 | --- | --- | --- |
 | Finite local lifecycle event catalog | `packages/ventio_core/lib/src/local_lifecycle_events.dart`; `S073-CORE01` | Source authored; NOT_RUN. Four record lifecycle event kinds only. |
 | Deterministic before/after semantics | Phase-to-boundary mapping in Core; `S073-CORE01` | Contract only; Native transactional hooks and durable publisher remain unimplemented. |
-| Stable logical event delivery and idempotency | Metadata envelope and `LocalLifecycleEventDeliveryKey`; `S073-CORE02`, `S073-CORE03`; `packages/ventio_native_client/lib/src/events/local_lifecycle_event_outbox_repository.dart` | Repository source adds idempotent enqueue, leased claims, bounded retry, and completion over a caller transaction. No store open-time table creation or runtime caller is wired; all tests NOT_RUN. |
-| Manual after-commit dispatch and current-actor authorization | `packages/ventio_native_client/lib/src/events/local_lifecycle_event_dispatcher.dart`; `S073-NATIVE06` through `S073-NATIVE10` | Explicit one-item dispatch resolves the current trigger/scope, reauthorizes the recorded event actor, and executes effects plus lease-guarded acknowledgement in one transaction. It passes the S075 versioned event/trigger/automation/graph key to the executor; the existing outbox row retains its `(logicalEventId, triggerId)` primary key. No self-starting worker, timer, or store composition is added. |
-| Resolve approved S072 graph/version and enumerate active after-commit triggers in the current event scope | `packages/ventio_native_client/lib/src/events/local_lifecycle_automation_binding_repository.dart`; `S073-NATIVE18` through `S073-NATIVE23` | New transaction-scoped table/repository implements the dispatcher resolver port and exposes a bounded immutable trigger-ID lookup for mutation hooks. It persists enabled after-commit bindings only when the supplied approval identity matches the definition and revalidates the persisted binding/event/scope on resolution. S072 activation must call it transactionally after verifying the current installed graph; store composition remains pending. |
+| Stable logical event delivery and idempotency | Metadata envelope and `LocalLifecycleEventDeliveryKey`; `S073-CORE02`, `S073-CORE03`; `packages/ventio_native_client/lib/src/events/local_lifecycle_event_outbox_repository.dart`, `local_extension_store.dart` | Repository adds idempotent enqueue, leased claims, bounded retry, and completion over caller transactions. Store open creates the outbox table transactionally without a schema-version bump, and explicit recovery is exposed through the store; all cases remain NOT_RUN. |
+| Manual after-commit dispatch and current-actor authorization | `packages/ventio_native_client/lib/src/events/local_lifecycle_event_dispatcher.dart`, `local_lifecycle_event_reauthorization.dart`, and `local_extension_store.dart`; `S073-NATIVE06` through `S073-NATIVE14`, `S073-NATIVE32` through `S073-NATIVE34` | `LocalExtensionStore.recoverPendingLifecycleEvents(maxDeliveries:)` exposes an explicit bounded facade over one-item dispatch. Store construction composes the current binding resolver, event-actor reauthorization adapter, transaction-bound S075 executor, and recovery facade. Calls require identity enforcement and a current local session. No open-time dispatch, timer, isolate, or background worker is started. |
+| Resolve approved S072 graph/version and enumerate active after-commit triggers in the current event scope | `packages/ventio_native_client/lib/src/events/local_lifecycle_automation_binding_repository.dart`, `packages/ventio_native_client/lib/src/records/local_record_repository.dart`; `S073-NATIVE18` through `S073-NATIVE23` | Transaction-scoped binding storage implements the dispatcher resolver port and bounded immutable trigger lookup. S072 activation validates and writes approved definitions through `LocalRecordRepository.activateLocalConditionActionGraph` in the same graph transaction; each dispatch resolves the current event/scope binding. |
 | Bounded recursion and fail-closed cycle checks | `LocalLifecycleEventChain`, eight-trigger cap; `S073-CORE04` | Source authored; NOT_RUN. Runtime integration remains pending. |
 | Authenticated actor and metadata-only event payload | Validated typed envelope and target identity; `S073-CORE02`, `S073-CORE05` | Data shape authored. `S073-CORE05` directly rejects malformed logical event and correlation IDs, empty organization/company/branch scope IDs, invalid actor, invalid record identity, and invalid trigger identity. Native must take actor from the authenticated operation and reauthorize handlers before reads. |
-| Restart-safe delivery, transaction rollback and event attribution | Native outbox repository source and `S073-NATIVE01` through `S073-NATIVE04` below | FFI source cases authored, NOT_RUN. Table creation is explicit and transaction scoped; active-store composition, source-mutation enqueue, automatic worker/restart scheduling and hook attribution remain pending. |
+| Restart-safe delivery, transaction rollback and event attribution | Native outbox repository source and `S073-NATIVE01` through `S073-NATIVE05`, `S073-NATIVE24` through `S073-NATIVE27`, `S073-NATIVE35` below | FFI source cases authored, NOT_RUN. The outbox and binding tables are created transactionally on store open without a SQLite version bump. Mutation hooks enqueue only active scoped trigger IDs in the source mutation transaction. Delivery remains an explicit caller-triggered recovery operation, with durable leases surviving store reopen. |
 
 ## Authored test identities
 
@@ -68,46 +66,63 @@ into the application store and does not dispatch or execute handlers.
 - `packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart::S073-NATIVE08 expired lease cannot acknowledge or commit stale action effects` — NOT_RUN.
 - `packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart::S073-NATIVE09 unsafe port failure codes are reduced to a bounded visible code` — NOT_RUN.
 - `packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart::S073-NATIVE10 retryable action failure rolls back effects and schedules one bounded retry` — NOT_RUN.
+- `packages/ventio_native_client/test/events/stage073_local_lifecycle_event_terminal_test.dart::S073-NATIVE15 current unexpired lease transitions to DEAD and clears lease fields` — NOT_RUN.
+- `packages/ventio_native_client/test/events/stage073_local_lifecycle_event_terminal_test.dart::S073-NATIVE16 mismatched token and expired lease cannot mark delivery DEAD` — NOT_RUN.
+- `packages/ventio_native_client/test/events/stage073_local_lifecycle_event_terminal_test.dart::S073-NATIVE17 malformed terminal failure code is rejected` — NOT_RUN.
 - `packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::S073-NATIVE18 resolves the enabled approved binding for the exact event and target scope` — NOT_RUN.
 - `packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::S073-NATIVE19 disabled, missing, wrong-event, wrong-workspace, and wrong-scope bindings fail closed` — NOT_RUN.
 - `packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::S073-NATIVE20 graph approval mismatch and malformed persisted rows do not resolve` — NOT_RUN.
 - `packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::S073-NATIVE21 activation is transaction scoped and rolls back atomically` — NOT_RUN.
 - `packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::S073-NATIVE22 lists only immutable active triggers for the current scope and event kind` — NOT_RUN.
 - `packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::S073-NATIVE23 trigger lookup rejects an active binding count above its fixed bound` — NOT_RUN.
+- `packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart::S073-NATIVE28 recovery dispatches sequentially and stops at no work with bounded summary` — NOT_RUN.
+- `packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart::S073-NATIVE29 recovery stops immediately on reentry or lease loss` — NOT_RUN.
+- `packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart::S073-NATIVE30 recovery never exceeds requested delivery bound` — NOT_RUN.
+- `packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart::S073-NATIVE31 recovery rejects bounds outside 1..100 before dispatch` — NOT_RUN.
+- `packages/ventio_native_client/test/events/stage073_local_lifecycle_event_store_integration_test.dart::S073-NATIVE24` through `S073-NATIVE27` — source mutation-to-outbox composition and nested ancestry cases; NOT_RUN.
+- `packages/ventio_native_client/test/events/stage073_local_lifecycle_store_dispatch_test.dart::S073-NATIVE32 store exposes explicit bounded recovery and stops on no work` — NOT_RUN.
+- `packages/ventio_native_client/test/events/stage073_local_lifecycle_store_dispatch_test.dart::S073-NATIVE33 store recovery rejects bounds outside the dispatcher cap` — NOT_RUN.
+- `packages/ventio_native_client/test/events/stage073_local_lifecycle_store_dispatch_test.dart::S073-NATIVE34 compatibility mode cannot dispatch lifecycle work` — NOT_RUN.
+- `packages/ventio_native_client/test/events/stage073_local_lifecycle_store_dispatch_test.dart::S073-NATIVE35 store open leaves pending events untouched until explicit recovery` — NOT_RUN.
 
 ## Remaining S073 obligations
 
-The outbox, automation binding table/repository and explicit dispatcher are not yet composed through
-`packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart`.
-The Coordinator must add that table to the existing transactional open-time
-schema creation and construct/register the repository and dispatcher in the
-store composition; this task deliberately leaves those shared owner paths
-unchanged. Source mutation repositories must later enqueue with their existing
-transaction. The dispatcher remains a manually invoked one-item component;
-there is no automatic worker or timer. Before-commit hooks, automatic
-after-commit dispatch/restart recovery and full event attribution remain
-unimplemented. Required runtime evidence still needs create/update/
-transition triggers, duplicate delivery, rollback, recursive cycle, post-
-commit failure/restart recovery and event correlation. S003, S046, S070, S071
-and S072 prerequisite acceptance remains independently tracked. No tests,
-analyzers, formatter, checks, builds, CI, retries or Wave01 commands were run
-for this source slice. Because the existing outbox repository has no explicit
+The store now composes outbox and binding repositories, current event-actor
+reauthorization, the S075 transaction-bound action executor, and an explicit
+bounded recovery facade. The outbox and binding tables are added inside the
+existing post-open schema transaction without advancing SQLite's user
+version. Source mutations enqueue only active, approved after-commit trigger
+IDs in their mutation transaction. `recoverPendingLifecycleEvents` is callable
+only when identity enforcement is enabled and a local session is active; it
+dispatches sequentially up to the caller's 1..100 bound. The store never calls
+it during open and creates no timer or background worker. The authored
+`S073-NATIVE35` case seeds a pending row, reopens the store, and maps pending
+state before explicit recovery to show the open path does not claim or dispatch
+it; that case remains NOT_RUN.
+
+Before-commit handler execution remains unimplemented. No automatic dispatch
+or recovery is scheduled after restart; callers must explicitly invoke the
+bounded method. Required runtime evidence still needs create/update/transition
+dispatch through the composed graph executor, duplicate delivery, permission
+revocation, rollback, recursive-cycle rejection, post-commit failure/restart
+recovery and event correlation. S003, S046, S070, S071 and S072 prerequisite
+acceptance remains independently tracked. No tests, analyzers, formatter,
+checks, builds, CI, retries or Wave01 commands were run for this source slice.
+Because the existing outbox repository has no explicit
 non-retryable terminal method, this dispatcher uses a narrow update guarded by
 the active lease token and unexpired lease to mark such work DEAD; stale workers
 cannot apply this update. Completed and dead-row retention is intentionally not
 defined in this foundation and needs an owner-approved lifecycle policy before
 production composition. The Core lifecycle catalog is exported by
 `packages/ventio_core/lib/ventio_core.dart` as a public contract; the Native
-repository consumes that public export. This integration does not add hooks or
-dispatch behavior.
+repository consumes that public export. This composition adds no new mutation
+hooks or automatic dispatch behavior.
 
-The automation binding repository is an isolated additive seam; it is not yet
-the S072 activation source of truth. The current Native S072 graph store is
-draft-only and does not provide an approved active graph registry. A future
-S072 activation/update use case must validate the installed package snapshot,
-current graph/schema/permissions, then call `activateApprovedWithin` in that
-same transaction and remove a binding on disable, uninstall, revocation, or
-replacement. Until that writer is composed, the repository cannot independently
-prove that a previously stored approval still matches a changed installed
-package; the resolver fails closed for inconsistent persisted rows, while
-authoritative freshness remains a composition gate.
+S072 activation writes approved definitions to the binding repository in the
+same transaction as the active graph, using an explicit tenant scope.
+Reactivation clears prior rows for that graph before adding the requested
+enabled after-commit definitions, including an empty binding set. The resolver
+fails closed on inconsistent persisted rows; the S075 executor rechecks the
+current active graph, installed package/schema fingerprints, and current
+permissions before effects. Central S072/S073 acceptance and integrated
+runtime evidence remain pending.
