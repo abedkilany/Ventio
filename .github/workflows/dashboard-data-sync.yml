@@ -25,8 +25,24 @@ on:
       - 'tools/progress/test_vims.py'
       - 'tools/progress/test_dashboard_truth.py'
       - 'tools/progress/dashboard.template.html'
-  schedule:
-    - cron: '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'
+      - 'docs/archive/branch-manifest.json'
+      # Real source/evidence changes can affect VIMS even without a report edit.
+      - 'packages/**'
+      - 'contracts/**'
+      - 'installer/**'
+      - 'localization/**'
+      - 'migrations/**'
+      - 'security/**'
+      - 'spec/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'global.json'
+      - 'tools/verification/*.py'
+      - 'tools/verification/*.ps1'
+      # Never trigger from generated dashboard publications.
+      - '!tools/progress/progress-data.json'
+      - '!Progress.html'
+  # Event-driven only. Manual dispatch is the recovery path for missed events.
   workflow_dispatch:
 permissions:
   contents: write
@@ -57,20 +73,32 @@ jobs:
             report=$(python3 -c 'import json,re; c=json.load(open("tools/progress/active-wave.json")); assert c["ref_mode"]=="PINNED_CLOSED_WAVE"; b=c["report_branch"]; assert re.fullmatch(r"[0-9a-f]{40}",b); print(b)')
             candidate=$(python3 -c 'import json,re; c=json.load(open("tools/progress/active-wave.json")); assert c["ref_mode"]=="PINNED_CLOSED_WAVE"; b=c["candidate_branch"]; assert re.fullmatch(r"[0-9a-f]{40}",b); print(b)')
             git fetch --no-tags --depth=1 origin "$report" "$candidate"
-            python3 tools/progress/test_sync_report.py
-            python3 tools/progress/test_wave_transition.py
+            # Closed-wave evidence is pinned. Do not silently project an old report
+            # over new operational reports; the next wave needs explicit activation.
+            for name in telemetry.json TASK_QUEUE.md WORKER_REPORT.md; do
+              path="docs/management/mission/$name"
+              if [ "$(git rev-parse "HEAD:$path")" != "$(git rev-parse "$report:$path")" ]; then
+                echo "::error::Current mission $name differs from pinned closed-wave report. Activate the new reporting contract before publishing."
+                exit 1
+              fi
+            done
             python3 tools/progress/sync_report.py "$report"
             git fetch --no-tags --depth=1 origin ff05f26016d56b379de7cc1f6c048ce4f78a8a9e
+            python3 tools/progress/vims.py --archive-ref HEAD --candidate-ref "$candidate"
+            python3 tools/progress/build_dashboard.py
+            # The VIMS content fingerprint excludes both generated files and retains
+            # measurement timestamps for identical input. Never publish a no-op.
+            if git diff --quiet -- tools/progress/progress-data.json Progress.html; then
+              echo "Dashboard already reconciled; no publication or repeated checks"
+              exit 0
+            fi
+            # Validate only a changed publication. These are dashboard-only checks.
+            python3 tools/progress/test_sync_report.py
+            python3 tools/progress/test_wave_transition.py
             python3 tools/progress/test_vims.py
             python3 tools/progress/test_metrics_evidence.py
             python3 tools/verification/test_vito_metrics_record.py
             python3 tools/progress/test_dashboard_truth.py
-            python3 tools/progress/vims.py --archive-ref HEAD --candidate-ref "$candidate"
-            python3 tools/progress/build_dashboard.py
-            if git diff --quiet -- tools/progress/progress-data.json Progress.html; then
-              echo "Dashboard already reconciled"
-              exit 0
-            fi
             git add -- tools/progress/progress-data.json Progress.html
             test -n "$(git diff --cached --name-only)"
             test -z "$(git diff --cached --name-only | grep -vxE '(Progress\.html|tools/progress/progress-data\.json)' || true)"
