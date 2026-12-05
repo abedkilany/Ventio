@@ -341,6 +341,52 @@ class LocalLifecycleEventOutboxRepository {
     return changed == 1;
   }
 
+  /// Marks only the exact current lease DEAD. The token, attempt, and lease
+  /// expiry must still match; stale or expired workers receive `false` and
+  /// cannot terminally acknowledge work reclaimed by another dispatcher.
+  Future<bool> markDead(
+    Transaction transaction,
+    LocalLifecycleOutboxDelivery delivery, {
+    required String failureCode,
+  }) async {
+    _transactions.ensureOpen();
+    if (!_outboxFailureCode.hasMatch(failureCode)) {
+      throw const ContractError(
+        'INVALID_LOCAL_LIFECYCLE_OUTBOX_FAILURE',
+        'Outbox failure code must be a bounded uppercase identifier.',
+      );
+    }
+    final token = delivery.leaseToken;
+    final expiresAt = delivery.leaseExpiresAtUtc;
+    if (delivery.state != LocalLifecycleOutboxState.leased ||
+        token == null ||
+        expiresAt == null) {
+      return false;
+    }
+    final nowMs = _clock().toUtc().millisecondsSinceEpoch;
+    final changed = await transaction.update(
+      localLifecycleEventOutboxTableName,
+      {
+        'state': 'DEAD',
+        'lease_token': null,
+        'lease_expires_at_ms': null,
+        'last_error_code': failureCode,
+      },
+      where: "logical_event_id = ? AND trigger_id = ? AND state = 'LEASED' "
+          'AND lease_token = ? AND attempts = ? AND lease_expires_at_ms = ? '
+          'AND lease_expires_at_ms > ?',
+      whereArgs: [
+        delivery.key.logicalEventId,
+        delivery.key.triggerId,
+        token,
+        delivery.attempt,
+        expiresAt.toUtc().millisecondsSinceEpoch,
+        nowMs,
+      ],
+    );
+    return changed == 1;
+  }
+
   LocalLifecycleOutboxDelivery _deliveryFromRow(Map<String, Object?> row) {
     final payloadJson = row['payload_json']! as String;
     if (utf8.encode(payloadJson).length > maxLocalLifecycleOutboxPayloadBytes) {

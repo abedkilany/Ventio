@@ -247,27 +247,13 @@ class LocalLifecycleEventDispatcher {
           ? LocalLifecycleDispatchResult.retryScheduled
           : LocalLifecycleDispatchResult.leaseLost;
     }
-    final dead = await _transactions.runRetryingWrite((transaction) async {
-      final now = _clock().toUtc().millisecondsSinceEpoch;
-      final changed = await transaction.update(
-        localLifecycleEventOutboxTableName,
-        {
-          'state': 'DEAD',
-          'lease_token': null,
-          'lease_expires_at_ms': null,
-          'last_error_code': safeFailure.code,
-        },
-        where: "logical_event_id = ? AND trigger_id = ? AND state = 'LEASED' "
-            'AND lease_token = ? AND lease_expires_at_ms > ?',
-        whereArgs: [
-          delivery.key.logicalEventId,
-          delivery.key.triggerId,
-          delivery.leaseToken,
-          now,
-        ],
-      );
-      return changed == 1;
-    });
+    final dead = await _transactions.runRetryingWrite(
+      (transaction) => _outbox.markDead(
+        transaction,
+        delivery,
+        failureCode: safeFailure.code,
+      ),
+    );
     return dead
         ? LocalLifecycleDispatchResult.deadLettered
         : LocalLifecycleDispatchResult.leaseLost;
