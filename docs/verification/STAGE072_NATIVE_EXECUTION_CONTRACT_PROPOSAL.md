@@ -1,0 +1,218 @@
+# Stage 072 Native execution contract — proposal
+
+**Status:** review proposal only; not frozen, implemented, verified, or accepted.
+This document proposes a Native boundary for S072's existing versioned Core
+graph. It changes no runtime behavior and adds no persistence or schema.
+All existing S072 identities remain **NOT_RUN**.
+
+## Scope and compatibility
+
+S072's `ConditionActionGraph` and pure `ConditionActionGraphEvaluator` remain
+the declarative and planning contracts. The evaluator selects an ordered list
+of reached action nodes from authorized snapshots; it does not authorize,
+persist, execute, or message. Native must rebuild the resource catalog from the
+current active DocTypes and validate the complete graph before activation and
+again before every run. Caller-supplied resource catalogs, permissions,
+identity, scope, record values, and transaction handles are never authority.
+
+This proposal fits the existing S071 transaction pattern: the repository owns
+the outer write transaction, resolves records and permissions inside it, and
+invokes ordinary transaction-scoped create/update use cases. It does not widen
+S071's `BusinessRuleDefinition` or `applyBusinessRuleBatch` contract.
+
+## Invocation inputs and alias bindings
+
+An invocation has one validated `RecordScope` and an authenticated local
+principal supplied by the application service. Every graph resource alias used
+by a condition or existing-record action must have exactly one input binding:
+
+- alias, module ID, and DocType must exactly match the active resource catalog;
+- the binding contains an opaque record ID and expected revision;
+- two aliases in one invocation may not bind the same physical record;
+- every bound row is resolved inside the transaction and checked for current
+  scope, existence, deletion, row policy, and expected revision;
+- evaluation receives only an immutable projection of fields authorized by the
+  current S043 read policy. Unreadable values, guessed values, and write-only
+  prior values are absent from that snapshot.
+
+Aliases identify record types as well as invocation bindings. A create action's
+target alias identifies the DocType to create; it does not name a preexisting
+record or supply an ID. Native generates each new record ID internally.
+
+## Snapshot and action-order semantics
+
+For each invocation, Native loads all required current records and readable
+fields from one transaction snapshot, verifies their expected revisions, and
+freezes those values for the invocation. Branch conditions, action assignment
+expressions, and update record-ID expressions all evaluate against that same
+immutable snapshot. An earlier effect does not change what a later expression
+or branch reads. This keeps evaluation deterministic and prevents a rule from
+reading data introduced by its own writes.
+
+The Core evaluator determines one forward path and returns reached action
+nodes in path order. Native applies those actions in that order in the same
+transaction. Repeated writes to a prebound record are permitted and ordered;
+Native carries forward the transaction's current revision between those writes
+and still uses the ordinary update path for each one. Expressions continue to
+use the initial frozen snapshot. Each action node is visited at most once by the
+forward-only graph; existing Core bounds remain 128 nodes, 32 action nodes,
+32 action operations/assignments, and 256 expression nodes at depth 16. A
+Native request should retain S071's maximum of 100 invocations.
+
+## Action target rules
+
+**setField.** The target reference must name an input alias and a field that is
+still writable under the active DocType and current field policy. Its declared
+permission must match the active DocType operation permission. Native rechecks
+that permission as the authenticated user inside the transaction, then calls
+the normal update use case.
+
+**createRecord.** The target alias must match an active DocType that permits
+creation. Native checks `platform.records.create`, the declared action
+permission, current row/field policy, lifecycle initialization, required and
+calculated fields, references, uniqueness, and ordinary schema validation.
+The create path generates the record ID and writes audit/history in the same
+transaction. The action returns only a created-record result (action node ID,
+opaque record ID, and initial revision) after commit; it returns no record
+values. Version 1 has no expression or alias syntax for referring to a newly
+created record later in the same graph. A later action may target only a
+prebound input record. A future created-record reference feature needs an
+explicit versioned Core contract and authorization design.
+
+**updateRecord.** The action target must match a prebound input alias and its
+declared active DocType. The `recordId` expression must evaluate to a valid
+reference exactly equal to that alias binding's record ID; otherwise the run
+fails closed. Native uses the binding's expected revision for the first update
+and the transaction-returned revision for any later ordered update to that same
+binding. This proposal deliberately disallows expression-directed lookup of an
+arbitrary additional row. Native checks `platform.records.update`, the action
+permission, active schema, current row/field policy, revision, lifecycle
+mutability, pending-command/conflict state, references, and all ordinary update
+validation through `updateRecord`.
+
+**showMessage.** Only the existing stable message-key shape is accepted;
+arbitrary text is not. The complete graph must be checked against an explicit
+application localization allowlist before activation and again before
+execution. Native collects keys in action order but does not display them while
+effects are uncommitted. The inspected Core contract checks a finite key
+pattern, but this review found no Native allowlist API; defining and owning
+that catalog is an implementation prerequisite, not an existing guarantee.
+
+## Authorization, transaction, and result semantics
+
+Recheck the authenticated session, `platform.records.read` where snapshots are
+needed, the relevant `platform.records.create`/`platform.records.update`
+permission, each action's declared permission, current row and field policies,
+and current active schemas within the write transaction. A permission string
+embedded in a graph is a declaration to compare with the active schema; it is
+never itself a grant. Apply effects through the ordinary repository use cases
+so lifecycle rules, revision history, audit events, and all existing write
+validation remain authoritative.
+
+The whole submitted invocation batch is one atomic unit. False and null branch
+values select their explicit graph edges; they do not imply a failed
+condition. A path with no action nodes reports `NO_ACTIONS`. A path containing
+only `showMessage` actions is a successful invocation whose keys are emitted
+after the write transaction commits. Other valid invocations may commit. Any
+malformed graph/binding, permission or projection denial, stale revision,
+invalid target/value, lifecycle denial, or effect failure aborts the
+transaction. Earlier effects and success audit/history roll back, the failing
+invocation reports a bounded failure, prior attempted invocations report rolled
+back, and later invocations report not run. Deferred authorization-denial audit
+events may be persisted only after rollback using the frozen approved denial
+vocabulary and a safe opaque/null target ID.
+
+On commit, the bounded result preserves invocation and action order and includes
+statuses, stable error codes where applicable, revision/change metadata,
+created-record result IDs, and ordered stable message keys. It never includes
+record field values. Only after commit may the UI resolve and display the
+allowlisted message keys. If any action fails, message keys and created-record
+results from the rolled-back transaction are discarded. A retry after a
+commit-but-lost-response must return the prior committed result, not repeat
+effects; the idempotency section defines the required receipt seam.
+
+## Activation and idempotency
+
+The current S072 local draft store is explicitly not an activation or execution
+store. Before exposing activation, a trusted Native activation path must persist
+the graph version, canonical graph identity, owning workspace/user and module,
+and a fingerprint of every referenced active DocType schema. Activation must
+validate all branches/actions, all targets and types, declared operation
+permissions, and message keys against current catalogs. A removed or changed
+referenced field, permission, or DocType invalidates activation; apply-time
+validation remains mandatory. This proposal does not define a database schema
+or claim that such a persistence API exists.
+
+Each explicit manual run carries an opaque execution ID generated once before
+the repository's retryable transaction callback. A durable receipt is unique
+for workspace, authenticated user, activated graph/version, and execution ID;
+its canonical request hash prevents reuse of the key with different bindings.
+The successful result receipt and all effects commit atomically. Repeating the
+same key and request returns the prior result without effects; the same key
+with a different request fails with a bounded idempotency-key-reuse error.
+Receipt persistence must be owned and reviewed with the Native store/schema
+owner before runtime work; it is not present in the S071 batch contract.
+The stored response marks replay explicitly so the UI can show the prior
+outcome without emitting its post-commit message keys a second time.
+
+S072 does not subscribe to or dispatch automatic record triggers. Automatic
+before/after-commit behavior remains gated on S073 Native event hooks, outbox,
+and recovery. When enabled later, S073's trusted delivery supplies
+`(logicalEventId, triggerId)` as the idempotency key; the handler receipt and
+rule effects must be atomic with one another, use the authenticated event
+actor, honor the frozen event scope, and enforce S073's ancestry/cycle bounds.
+After-commit delivery is at least once, so a trigger may be delivered again but
+must not reapply committed rule effects. S072 manual execution IDs and S073
+event-delivery keys are distinct namespaces; callers cannot supply an actor or
+forge an event key through a rule graph.
+
+## Review decisions still required
+
+These are explicit implementation seams, not claims that current APIs already
+provide the behavior:
+
+- The current device-local graph store is draft-only. The owner of extension
+  activation/package persistence must choose the compatible active-graph
+  storage/fingerprint location and review any schema/version work before an
+  activation bridge is implemented.
+- The S071 record transaction API has no durable execution-receipt store. The
+  Native store owner must approve the minimal receipt persistence and replay
+  retention contract before duplicate manual-run suppression can be claimed.
+- Core validates message-key syntax, but the inspected Native code has no
+  stable key allowlist port. Assign a catalog owner and define localization
+  lookup behavior for unknown keys; unknown keys must fail closed before
+  activation and execution.
+- The existing update action permits a typed reference expression, while this
+  proposal requires it to equal a prebound alias ID. Review whether that
+  intentionally narrow v1 target rule meets the S072 authoring goal; broader
+  target lookup needs explicit row bindings, revision capture, and authorization
+  semantics before it is allowed.
+- This proposal defines created-record results as response-only. If the product
+  needs later graph actions to refer to records created earlier in the same
+  run, add a versioned result-reference type and prove its scope, projection,
+  and revision semantics before execution support.
+
+## Required Native evidence before acceptance
+
+In addition to the existing S072 Core identities, author NOT_RUN Native cases
+for input alias/schema/scope/revision binding; permitted projection and field
+denial; true, false, null, nested branches and deterministic action order;
+create result generation and the absence of created-record references in v1;
+update ID-to-binding mismatch; lifecycle and permission denial; duplicate
+manual execution ID; duplicate S073 delivery-key replay when that integration
+exists; later-action rollback of writes, revisions, success audit and messages;
+and stale schema/permission rejection before activation and at apply time.
+No source case is considered executed by this proposal.
+
+## Source references
+
+- `VENTIO_ROADMAP.md:939-959` — S072 execution and S073 trigger requirements.
+- `packages/ventio_core/lib/src/condition_action_graph.dart` — bounded graph,
+  action kinds, explicit targets, and static validator.
+- `packages/ventio_core/lib/src/condition_action_graph_evaluator.dart` — pure
+  ordered action-path planner over supplied snapshots.
+- `docs/verification/STAGE071_NATIVE_EXECUTION_CONTRACT.md` — existing S071
+  bound aliases, transaction, permission, audit/history, and result semantics.
+- `docs/verification/STAGE073_EVENTS_AND_TRIGGERS_ACCEPTANCE.md` — frozen
+  event key, actor, delivery, and recursion semantics; Native runner remains
+  pending.

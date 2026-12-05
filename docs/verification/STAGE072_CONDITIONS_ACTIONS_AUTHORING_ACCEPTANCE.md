@@ -54,15 +54,24 @@ All six are **NOT_RUN**. The existing Core identities `S072-CORE01` through
 
 ## Remaining Stage 072 work
 
-No evaluator, activation/persistence bridge into extension packages, trigger
-deduplication, Native execution adapter, live row binding, current-permission
-revalidation, transaction, rollback, or runtime effect was added. These need
-the reviewed S071 Native transaction interface and remain mandatory for the
-roadmap acceptance criteria. Specifically pending: true/false/null execution,
-nested expression runtime behavior, exact action order, reject-invalid-before-
-activation, second-action rollback, duplicate trigger handling, and permission
-denial. Authored action permissions are declarations for validation and are
-not runtime authorization grants.
+The Core evaluator is a pure action-path planner only; it does not perform
+Native authorization or effects. No activation/persistence bridge into
+extension packages, Native execution adapter, live row binding,
+current-permission revalidation, transaction, rollback, or runtime message
+effect was added. These remain mandatory for the roadmap criteria. Specifically
+pending: Native true/false/null execution, nested branch runtime, action order,
+reject-invalid-before-activation, second-action rollback, duplicate execution
+handling, and permission denial. Authored action permissions are declarations
+for validation, not runtime authorization grants.
 
-No tests, analyzers, formatter, checks, builds, CI, retries, or Wave01 cases
-were run for this slice.
+`STAGE072_NATIVE_EXECUTION_CONTRACT_PROPOSAL.md` proposes the Native request,
+binding, snapshot, action, transaction, result, activation, and idempotency
+semantics for review. It is source documentation only; it is not a frozen
+contract or runtime implementation. Automatic trigger execution remains gated
+on S073 Native event and durable delivery work.
+
+No product tests, analyzers, formatter, builds, CI, retries, or Wave01 cases
+were run for this slice. An accidental `git diff --check` was invoked during
+documentation review; its exact time is unknown, the nearest observed
+checkpoint is `2026-12-05T18:09:04Z`, and it exited 0. This was outside the
+assignment's no-check boundary.
