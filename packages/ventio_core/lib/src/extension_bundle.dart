@@ -364,29 +364,6 @@ class ExtensionBundle {
         'Local UI actions require a same-package target; record actions require the source DocType.',
       );
     }
-    if (docTypes.any((type) {
-      final layout = type.pageLayout;
-      if (layout == null) return false;
-      return _pageLayoutNodes(layout.root).any((node) {
-        final binding = node.binding;
-        if (binding == null) return false;
-        if (binding.moduleId == manifest.moduleId) {
-          final matching = docTypes.where(
-            (candidate) => candidate.name == binding.docType,
-          );
-          if (matching.isEmpty) return true;
-          final target = matching.first;
-          return (node.type == 'list' && !target.operations.contains('read')) ||
-              (node.type == 'form' && !target.operations.contains('create'));
-        }
-        return !dependencyVersions.containsKey(binding.moduleId);
-      });
-    })) {
-      throw const ContractError(
-        'INVALID_DOCTYPE',
-        'Page layout bindings must target a packaged DocType or declared dependency.',
-      );
-    }
     final rawReports = source['reports'] ?? const <Object>[];
     if (rawReports is! List ||
         rawReports.length > ReportDefinition.maxReportsPerBundle) {
@@ -665,6 +642,29 @@ class ExtensionBundle {
       }
       semverParts(minimum);
       dependencyVersions[id] = minimum;
+    }
+    if (docTypes.any((type) {
+      final layout = type.pageLayout;
+      if (layout == null) return false;
+      return _pageLayoutNodes(layout.root).any((node) {
+        final binding = node.binding;
+        if (binding == null) return false;
+        if (binding.moduleId == manifest.moduleId) {
+          final matching = docTypes.where(
+            (candidate) => candidate.name == binding.docType,
+          );
+          if (matching.isEmpty) return true;
+          final target = matching.first;
+          return (node.type == 'list' && !target.operations.contains('read')) ||
+              (node.type == 'form' && !target.operations.contains('create'));
+        }
+        return !dependencyVersions.containsKey(binding.moduleId);
+      });
+    })) {
+      throw const ContractError(
+        'INVALID_DOCTYPE',
+        'Page layout bindings must target a packaged DocType or declared dependency.',
+      );
     }
     if (dependencyVersions.keys
             .toSet()
