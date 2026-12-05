@@ -739,3 +739,9 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 
 - S071 has ten authored, currently uncommitted execution identities `S071-NATIVE-EXEC01`–`EXEC10`. All remain NOT_RUN. Scope includes cross-alias snapshots, false-condition skipping, revalidation, stale revisions, permission denial, lifecycle rollback, malformed inputs and replay. Trace is pending. Deferred audit behavior for transaction-time read/update denials is a source-review item sent to the worker before delivery.
 - S072 now includes the editor, local draft store, `ExtensionDetailsPage` and localization paths. Route is being wired outside active-extension-only controls. Test sources and trace remain pending. No checks ran; D-W02-003 remains binding.
+
+
+## S071 deferred-audit source fix — 2026-12-05T18:10:24+02:00
+
+- The S071 worker reports transaction-time read/update/setField permission failures are routed to deferred `business_rule.apply` denial persistence after rollback, resolving the earlier source-review item. The trace covers this behavior and overflow outcomes.
+- Added two authored identities: EXEC11 assertion-failure abort and EXEC12 the 101-invocation bound. Twelve execution cases are source-authored, not yet committed, and NOT_RUN. Builder/runtime integration is still pending. Final manual source/path review is underway; no checks ran.
