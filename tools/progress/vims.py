@@ -204,6 +204,10 @@ def summarize(revision, rows):
         if category in {"product","tests","tools"}:
             for k in ("blank_lines","comment_only_lines_estimate","code_lines_estimate"):
                 c.setdefault(k,0)
+    # Exact identical nonempty product blobs, not a semantic duplication score.
+    product_blobs = collections.Counter(oid for path,(oid,size) in selected.items()
+                                        if classify(path)[0]=="product" and size>0)
+    duplicate_files = sum(n for n in product_blobs.values() if n>1)
     return {"revision":revision,"fingerprint":fingerprint(rows),"tracked_regular_files":sum(p not in {"tools/progress/progress-data.json","Progress.html"} for p in rows),
             "tracked_bytes":sum(size for p,(_,size) in rows.items() if p not in {"tools/progress/progress-data.json","Progress.html"}),
             "categories":{k:dict(v) for k,v in categories.items()},
@@ -214,7 +218,9 @@ def summarize(revision, rows):
             "unreadable_text_paths":errors,
             "quality":{"coverage":None,"complexity":None,"duplication":None,
                        "analyzer_errors":None,"analyzer_warnings":None,"technical_debt":None,
-                       "large_functions":None,"external_dependencies":None}}
+                       "large_functions":None,"external_dependencies":None,
+                       "exact_duplicate_product_files":duplicate_files,
+                       "exact_duplicate_product_groups":sum(n>1 for n in product_blobs.values())}}
 
 
 def changes(base, head, before, after):
