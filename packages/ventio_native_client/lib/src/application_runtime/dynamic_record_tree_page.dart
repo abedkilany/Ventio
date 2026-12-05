@@ -7,6 +7,7 @@ import '../records/local_record_models.dart';
 import '../platform/applications/local_application_service.dart';
 
 const _treePageSize = 50;
+const _treeMaximumDepth = 32;
 
 /// Permission-filtered tree view for DocTypes with a declared hierarchy.
 /// Each expanded node queries only its direct children, with a bounded page.
@@ -75,11 +76,12 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
     }
   }
 
-  LocalRecordCondition _condition(String? parentId) => LocalRecordCondition.parse(
-    parentId == null
-        ? {'op': 'isNull', 'field': _parentField}
-        : {'op': 'eq', 'field': _parentField, 'value': parentId},
-  );
+  LocalRecordCondition _condition(String? parentId) =>
+      LocalRecordCondition.parse(
+        parentId == null
+            ? {'op': 'isNull', 'field': _parentField}
+            : {'op': 'eq', 'field': _parentField, 'value': parentId},
+      );
 
   Future<_TreeBranch> _queryBranch(String? parentId) async {
     final result = await _applications.queryRecords(
@@ -126,6 +128,7 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
   }
 
   Future<void> _toggle(LocalExtensionRecord record) async {
+    final generation = _generation;
     final id = record.recordId;
     final current = _branches[id];
     if (current?.expanded == true) {
@@ -139,7 +142,7 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
     setState(() => _branches[id] = _TreeBranch(const [])..loading = true);
     try {
       final branch = await _queryBranch(id);
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         branch.expanded = true;
         _branches[id] = branch;
@@ -274,7 +277,9 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
                     ? Icons.expand_more
                     : Icons.chevron_right,
               ),
-              onPressed: () => _toggle(record),
+              onPressed: depth >= _treeMaximumDepth
+                  ? null
+                  : () => _toggle(record),
             ),
             title: Text(_label(record)),
             selected: _selectedId == record.recordId,
@@ -288,7 +293,9 @@ class _DynamicRecordTreePageState extends State<DynamicRecordTreePage> {
         if (branch.hasMore)
           TextButton(
             key: ValueKey('tree-more-${parentId ?? 'root'}'),
-            onPressed: branch.loading ? null : () => _loadMore(parentId, branch),
+            onPressed: branch.loading
+                ? null
+                : () => _loadMore(parentId, branch),
             child: Text(branch.loading ? 'Loading…' : 'Load more'),
           ),
       ],

@@ -28,6 +28,8 @@ import 'builder_reports_and_widgets.dart'
 import 'builder_support.dart';
 import 'doctype_builder_page.dart' show DocTypeBuilderPage, DynamicDocTypePage;
 import '../application_runtime/dynamic_record_calendar_page.dart';
+import '../application_runtime/dynamic_record_kanban_page.dart';
+import '../application_runtime/dynamic_record_tree_page.dart';
 
 class LocalApplicationPreviewPage extends StatelessWidget {
   const LocalApplicationPreviewPage({
@@ -611,6 +613,67 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       }
     }
   }
+
+  Future<void> _openRecordView(
+    Map<String, dynamic> metadata, {
+    required String unavailableMessage,
+    required Widget Function(DocTypeDefinition definition) pageBuilder,
+  }) async {
+    try {
+      await widget.store.requireLocalPermission('platform.extensions.read');
+      await widget.store.requireLocalPermission('platform.records.read');
+      final extension = await _applications.getExtension(widget.moduleId);
+      if (extension == null ||
+          !extension.isInstalled ||
+          extension.state != ExtensionState.active) {
+        throw const FormatException('The record view is unavailable.');
+      }
+      final bundle = await widget.store.readInstalledBundle(widget.moduleId);
+      final name = metadata['name'];
+      if (name is! String || !bundle.manifest.entryPoints.contains(name)) {
+        throw const FormatException('The record view is unavailable.');
+      }
+      final definition = DocTypeDefinition.fromJson(metadata);
+      if (!definition.operations.contains('read')) {
+        throw const FormatException('The record view is unavailable.');
+      }
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(builder: (context) => pageBuilder(definition)),
+      );
+      if (mounted) await _reauthorizeVisibleState();
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(unavailableMessage)));
+      }
+    }
+  }
+
+  Future<void> _openKanban(Map<String, dynamic> metadata) => _openRecordView(
+    metadata,
+    unavailableMessage: 'Kanban is unavailable.',
+    pageBuilder: (definition) => DynamicRecordKanbanPage(
+      store: widget.store,
+      applicationService: _applications,
+      moduleId: widget.moduleId,
+      definition: definition,
+      scope: widget.scope,
+    ),
+  );
+
+  Future<void> _openTree(Map<String, dynamic> metadata) => _openRecordView(
+    metadata,
+    unavailableMessage: 'This tree is not available.',
+    pageBuilder: (definition) => DynamicRecordTreePage(
+      store: widget.store,
+      applicationService: _applications,
+      moduleId: widget.moduleId,
+      definition: definition,
+      scope: widget.scope,
+    ),
+  );
 
   Future<void> _previewApplication() async {
     final extension = _extension;
@@ -1430,15 +1493,41 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                             ),
                             if (extension.isInstalled &&
                                 extension.state == ExtensionState.active)
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: TextButton.icon(
-                                  onPressed: () => _openCalendar(metadata),
-                                  icon: const Icon(
-                                    Icons.calendar_month_outlined,
+                              Wrap(
+                                alignment: WrapAlignment.end,
+                                spacing: 8,
+                                children: [
+                                  TextButton.icon(
+                                    onPressed: () => _openCalendar(metadata),
+                                    icon: const Icon(
+                                      Icons.calendar_month_outlined,
+                                    ),
+                                    label: const Text('Open calendar'),
                                   ),
-                                  label: const Text('Open calendar'),
-                                ),
+                                  if (metadata['fields'] is List &&
+                                      (metadata['fields'] as List)
+                                          .whereType<Map>()
+                                          .any(
+                                            (field) => field['type'] == 'enum',
+                                          ))
+                                    TextButton.icon(
+                                      key: const ValueKey('open-kanban-view'),
+                                      onPressed: () => _openKanban(metadata),
+                                      icon: const Icon(
+                                        Icons.view_kanban_outlined,
+                                      ),
+                                      label: const Text('Open Kanban'),
+                                    ),
+                                  if (metadata['hierarchy'] != null)
+                                    TextButton.icon(
+                                      key: const ValueKey('open-tree-view'),
+                                      onPressed: () => _openTree(metadata),
+                                      icon: const Icon(
+                                        Icons.account_tree_outlined,
+                                      ),
+                                      label: const Text('Open tree'),
+                                    ),
+                                ],
                               ),
                           ],
                         ),

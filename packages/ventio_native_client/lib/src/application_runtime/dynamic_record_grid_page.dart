@@ -1,10 +1,15 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:ventio_core/ventio_core.dart';
 
 import '../application_manager/local_extension_store.dart';
 import '../records/local_record_models.dart';
 import '../platform/applications/local_application_service.dart';
+import '../platform/applications/local_csv_export_service.dart';
 import '../platform/applications/local_ui_action_dispatcher.dart';
 import '../platform/applications/local_grid_preferences_service.dart';
 import '../platform/attachments/local_record_attachment_service.dart';
@@ -62,6 +67,7 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   bool _saving = false;
   bool _hasNextPage = false;
   bool _limitReached = false;
+  bool _exporting = false;
   String? _error;
   int _pageIndex = 0;
   int _generation = 0;
@@ -888,6 +894,148 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
     if (committed == true && mounted) await _loadPage(reset: true);
   }
 
+  Future<File?> _chooseCsvDestination() async {
+    final directory = await getApplicationDocumentsDirectory();
+    if (!mounted) return null;
+    final safeName = widget.definition.name.replaceAll(
+      RegExp(r'[^A-Za-z0-9._-]'),
+      '_',
+    );
+    final controller = TextEditingController(
+      text: p.join(directory.path, '${safeName}_export.csv'),
+    );
+    final formKey = GlobalKey<FormState>();
+    final path = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Export CSV'),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            key: const ValueKey('csv-export-destination'),
+            controller: controller,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'File path',
+              helperText: 'Choose an absolute path in an existing folder.',
+            ),
+            validator: (value) {
+              final candidate = value?.trim() ?? '';
+              if (candidate.isEmpty || !p.isAbsolute(candidate)) {
+                return 'Enter an absolute file path.';
+              }
+              if (p.extension(candidate).toLowerCase() != '.csv') {
+                return 'Choose a .csv filename.';
+              }
+              return null;
+            },
+            onFieldSubmitted: (_) {
+              if (formKey.currentState?.validate() == true) {
+                Navigator.pop(context, controller.text.trim());
+              }
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            key: const ValueKey('csv-export-confirm'),
+            onPressed: () {
+              if (formKey.currentState?.validate() == true) {
+                Navigator.pop(context, controller.text.trim());
+              }
+            },
+            child: const Text('Export'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (path == null) return null;
+    return File(path);
+  }
+
+  Future<void> _exportCsv() async {
+    if (_exporting || _loading) return;
+    final selectedFields = _visibleColumns
+        .map((column) => column.fieldName)
+        .toList(growable: false);
+    if (selectedFields.isEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('No readable fields are available.')),
+        );
+      return;
+    }
+    File? destination;
+    try {
+      destination = await _chooseCsvDestination();
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(content: Text('CSV export is unavailable.')),
+          );
+      }
+      return;
+    }
+    final selectedDestination = destination;
+    if (selectedDestination == null || !mounted) return;
+    setState(() => _exporting = true);
+    try {
+      final result =
+          await LocalCsvExportService(
+            LocalApplicationCsvExportSource(_applications),
+          ).export(
+            destination: selectedDestination,
+            moduleId: widget.moduleId,
+            docTypeName: widget.definition.name,
+            scope: widget.scope,
+            selectedFields: selectedFields,
+            search: _searchController.text,
+            filterField: _filterField,
+            filterContains: _filterController.text,
+            sortTerms: [
+              for (var index = 0; index < _sortFieldSelections.length; index++)
+                if (_sortFieldSelections[index] case final fieldName?)
+                  LocalRecordSortTerm(
+                    fieldName: fieldName,
+                    ascending: index < _sortAscending.length
+                        ? _sortAscending[index]
+                        : true,
+                  ),
+            ],
+            isCancelled: () => !mounted,
+          );
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text('Exported ${result.recordCount} records.')),
+          );
+      }
+    } on LocalCsvExportCancelled {
+      // Leaving the page cancels between records and removes the partial file.
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text('CSV export failed. No file was published.'),
+            ),
+          );
+      }
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
   Widget _cell(LocalExtensionRecord record, LocalGridColumnPreference column) {
     final fieldName = column.fieldName;
     final field = _field(fieldName);
@@ -986,7 +1134,8 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
   Widget build(BuildContext context) {
     final columns = _visibleColumns;
     final canCreate = widget.definition.operations.contains('create');
-    final canImport = _writableFields.isNotEmpty &&
+    final canImport =
+        _writableFields.isNotEmpty &&
         (widget.definition.operations.contains('create') ||
             widget.definition.operations.contains('update'));
     return Scaffold(
@@ -1015,6 +1164,14 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
             icon: const Icon(Icons.file_upload_outlined),
           ),
           IconButton(
+            key: const ValueKey('s069-local-csv-export'),
+            tooltip: 'Export CSV',
+            onPressed: _loading || _exporting || _visibleColumns.isEmpty
+                ? null
+                : _exportCsv,
+            icon: const Icon(Icons.file_download_outlined),
+          ),
+          IconButton(
             tooltip: 'Refresh records',
             onPressed: _loading ? null : _loadPage,
             icon: const Icon(Icons.refresh),
@@ -1034,6 +1191,10 @@ class _DynamicRecordGridPageState extends State<DynamicRecordGridPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (_exporting)
+                const LinearProgressIndicator(
+                  key: ValueKey('s069-local-csv-export-progress'),
+                ),
               TextField(
                 controller: _searchController,
                 decoration: const InputDecoration(
