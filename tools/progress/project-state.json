@@ -306,20 +306,20 @@
   "candidate_observation": {
     "schema": 1,
     "wave_id": "VADS-WAVE-02",
-    "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
-    "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1",
-    "commit_at": "2026-12-05T17:44:21+02:00",
-    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...8f711869ffa260d5fa8a7868d33832d24d631850",
+    "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
+    "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57",
+    "commit_at": "2026-12-05T17:47:20+02:00",
+    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...592e85a523756ca33150639aa58d73379e24ab54",
     "baseline_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "git_delta": {
       "product": {
-        "files": 40,
-        "added": 11331,
+        "files": 41,
+        "added": 11762,
         "deleted": 119
       },
       "tests": {
-        "files": 25,
-        "added": 9053,
+        "files": 26,
+        "added": 9456,
         "deleted": 0
       }
     },
@@ -1103,6 +1103,60 @@
         "source_sha": "3ca5abc1f415bf1d05f5cddac6acb86cb9437ee3",
         "source_ref": "https://github.com/abedkilany/Ventio/blob/3ca5abc1f415bf1d05f5cddac6acb86cb9437ee3/packages/ventio_core/test/stage072_condition_action_graph_test.dart",
         "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "case_id": "S071-NATIVE-EVAL01",
+        "source_sha": "8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4"
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "case_id": "S071-NATIVE-EVAL02",
+        "source_sha": "8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4"
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "case_id": "S071-NATIVE-EVAL03",
+        "source_sha": "8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4"
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "case_id": "S071-NATIVE-EVAL04",
+        "source_sha": "8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4"
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "case_id": "S071-NATIVE-EVAL05",
+        "source_sha": "8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4"
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "case_id": "S071-NATIVE-EVAL06",
+        "source_sha": "8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4"
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "case_id": "S071-NATIVE-EVAL07",
+        "source_sha": "8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4"
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "case_id": "S071-NATIVE-EVAL08",
+        "source_sha": "8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4"
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_interpreter_test.dart",
+        "case_id": "S071-NATIVE-EVAL09",
+        "source_sha": "8af1164fffcdd8aa7bbadaffaa111bd75f2e6fb4"
       }
     ],
     "latest_commit_summary": "S067 bulk update implementation integrated; S070 bulk lifecycle regression authored",
