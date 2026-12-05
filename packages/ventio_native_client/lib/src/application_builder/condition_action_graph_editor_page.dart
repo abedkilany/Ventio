@@ -5,16 +5,22 @@ import 'package:path/path.dart' as p;
 import 'package:ventio_core/ventio_core.dart';
 
 import '../database/app_database.dart' show ventioApplicationSupportDirectory;
+import '../platform/applications/local_application_service.dart';
 import '../platform/localization/app_localization.dart';
+import '../records/local_business_rule_models.dart';
+import '../records/local_condition_action_models.dart';
+import '../records/local_record_models.dart';
 import 'local_condition_action_graph_draft_store.dart';
 
-/// Visual, draft-only authoring for a bounded S072 graph.
+/// Visual authoring and explicitly requested local activation/run for a bounded S072 graph.
 class ConditionActionGraphEditorPage extends StatefulWidget {
   const ConditionActionGraphEditorPage({
     required this.moduleId,
     required this.docTypeName,
     required this.resources,
     required this.drafts,
+    this.applicationService,
+    this.scope,
     super.key,
   });
 
@@ -22,6 +28,8 @@ class ConditionActionGraphEditorPage extends StatefulWidget {
   final String docTypeName;
   final List<ConditionActionEditorResource> resources;
   final LocalConditionActionGraphDraftStore drafts;
+  final LocalApplicationService? applicationService;
+  final RecordScope? scope;
 
   static Future<void> open({
     required BuildContext context,
@@ -30,6 +38,8 @@ class ConditionActionGraphEditorPage extends StatefulWidget {
     required List<ConditionActionEditorResource> resources,
     required String workspaceId,
     required String userId,
+    required LocalApplicationService applicationService,
+    required RecordScope scope,
   }) async {
     final support = await ventioApplicationSupportDirectory();
     if (!context.mounted) return;
@@ -46,6 +56,8 @@ class ConditionActionGraphEditorPage extends StatefulWidget {
             workspaceId: workspaceId,
             userId: userId,
           ),
+          applicationService: applicationService,
+          scope: scope,
         ),
       ),
     );
@@ -81,12 +93,23 @@ class _ConditionActionGraphEditorPageState
   final Map<String, _ConditionGroupDraft> _conditions = {};
   final Map<String, String> _actionValueText = {};
   final Map<String, String> _recordIdText = {};
+  final TextEditingController _graphIdController = TextEditingController();
+  final TextEditingController _graphVersionController = TextEditingController(text: '1');
+  final Map<LocalLifecycleEventKind, bool> _eventBindings = {};
+  final Map<String, List<LocalExtensionRecord>> _recordsByAlias = {};
+  final Map<String, String> _selectedRecordIdByAlias = {};
   bool _loading = true;
   bool _saving = false;
+  bool _activating = false;
+  bool _loadingRecords = false;
+  bool _running = false;
   bool _hasDraft = false;
   String? _loadError;
   int _nextNode = 1;
   int _nextClause = 1;
+  String? _executionStatus;
+  String? _executionErrorCode;
+  LocalConditionActionRunReport? _runReport;
 
   List<ConditionActionFieldChoice> get _fields => [
     for (final resource in widget.resources)
@@ -100,11 +123,271 @@ class _ConditionActionGraphEditorPageState
         ),
   ];
 
+  Set<String> _requiredRecordAliases(ConditionActionGraph graph) {
+    final aliases = <String>{};
+    void visitExpression(BusinessRuleExpression expression) {
+      switch (expression) {
+        case BusinessRuleFieldExpression(:final reference):
+          aliases.add(reference.recordAlias);
+        case BusinessRuleCallExpression(:final arguments):
+          for (final argument in arguments) {
+            visitExpression(argument);
+          }
+        case BusinessRuleLiteralExpression():
+          break;
+      }
+    }
+
+    for (final node in graph.nodes) {
+      switch (node) {
+        case ConditionActionBranchNode(:final condition):
+          visitExpression(condition);
+        case ConditionActionPerformNode(:final action):
+          switch (action) {
+            case ConditionActionSetField(:final target, :final value):
+              aliases.add(target.recordAlias);
+              visitExpression(value);
+            case ConditionActionCreateRecord(:final assignments):
+              for (final assignment in assignments) {
+                visitExpression(assignment.value);
+              }
+            case ConditionActionUpdateRecord(:final target, :final recordId, :final assignments):
+              aliases.add(target.recordAlias);
+              visitExpression(recordId);
+              for (final assignment in assignments) {
+                visitExpression(assignment.value);
+              }
+            case ConditionActionShowMessage():
+              break;
+          }
+        case ConditionActionEndNode():
+          break;
+      }
+    }
+    return aliases;
+  }
+
+  Set<String>? get _currentRequiredRecordAliases {
+    try {
+      return _requiredRecordAliases(_buildGraph());
+    } on Object {
+      return null;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _graphIdController.text = _defaultGraphId;
+    for (final kind in LocalLifecycleEventKind.values) {
+      _eventBindings[kind] = false;
+    }
     _nodes = _emptyGraphNodes();
     _loadDraft();
+  }
+
+  String get _defaultGraphId {
+    final normalized = '${widget.moduleId}_${widget.docTypeName}'
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9_-]'), '_');
+    return 's072_${normalized.length > 57 ? normalized.substring(0, 57) : normalized}';
+  }
+
+  List<AutomaticActionDefinition> _automaticActions(String graphId, int version) => [
+    for (final entry in _eventBindings.entries.where((entry) => entry.value))
+      AutomaticActionDefinition(
+        id: 's072_${entry.key.wireName.replaceAll('.', '_')}',
+        version: version,
+        triggerId: 's072_${entry.key.wireName.replaceAll('.', '_')}',
+        graph: AutomaticActionGraphIdentity(id: graphId, version: version),
+        eventKind: entry.key,
+        phase: LocalLifecycleEventPhase.afterCommit,
+        executionIdentity: AutomaticActionExecutionIdentity.eventActor,
+        enabled: true,
+        retryPolicy: const AutomaticActionRetryPolicy(
+          maxAttempts: 3,
+          initialDelaySeconds: 1,
+          maxDelaySeconds: 30,
+        ),
+      ),
+  ];
+
+  int _graphVersion() {
+    final version = int.tryParse(_graphVersionController.text.trim());
+    if (version == null || version < 1 || version > 999999) {
+      throw const ContractError(
+        'INVALID_CONDITION_ACTION_IDENTITY',
+        'The graph revision is outside the supported range.',
+      );
+    }
+    return version;
+  }
+
+  bool get _hasRunBindings {
+    final requiredAliases = _currentRequiredRecordAliases;
+    if (requiredAliases == null) return false;
+    return widget.resources
+        .where((resource) => requiredAliases.contains(resource.alias))
+        .every((resource) {
+          final selectedId = _selectedRecordIdByAlias[resource.alias];
+          return (_recordsByAlias[resource.alias] ?? const <LocalExtensionRecord>[])
+              .any((record) => record.recordId == selectedId);
+        });
+  }
+
+  Future<void> _activateGraph() async {
+    if (_activating || _saving) return;
+    setState(() => _activating = true);
+    try {
+      if (!_hasDraft) {
+        throw const FormatException('Save a valid local draft before activation.');
+      }
+      final graph = _buildGraph();
+      ConditionActionGraphValidator(
+        widget.resources.map((resource) => resource.definition),
+      ).validate(graph);
+      final graphId = _graphIdController.text.trim();
+      final version = _graphVersion();
+      final automaticActions = _automaticActions(graphId, version);
+      final service = widget.applicationService;
+      final scope = widget.scope;
+      if (service == null || scope == null) {
+        throw const FormatException('Activation is unavailable in this editor context.');
+      }
+      await widget.drafts.save(
+        moduleId: widget.moduleId,
+        docTypeName: widget.docTypeName,
+        graph: graph,
+      );
+      await service.activateLocalConditionActionGraph(
+        request: LocalConditionActionActivationRequest(
+          moduleId: widget.moduleId,
+          docTypeName: widget.docTypeName,
+          graphId: graphId,
+          graphVersion: version,
+          graph: graph,
+          automaticActions: automaticActions,
+          automaticActionScope: automaticActions.isEmpty ? null : scope,
+        ),
+      );
+      if (!mounted) return;
+      setState(() => _executionStatus = context.ventioText('native.ui.s072_activation_success'));
+    } on Object catch (error) {
+      if (!mounted) return;
+      final code = error is ContractError ? ' ${error.code}' : '';
+      setState(() => _executionStatus = '${context.ventioText('native.ui.s072_activation_failure')}$code');
+    } finally {
+      if (mounted) setState(() => _activating = false);
+    }
+  }
+
+  Future<void> _loadCurrentRecords() async {
+    if (_loadingRecords) return;
+    setState(() => _loadingRecords = true);
+    try {
+      final service = widget.applicationService;
+      final scope = widget.scope;
+      if (service == null || scope == null) {
+        throw const FormatException('Record loading is unavailable in this editor context.');
+      }
+      scope.validate();
+      final requiredAliases = _requiredRecordAliases(_buildGraph());
+      final loaded = <String, List<LocalExtensionRecord>>{};
+      for (final resource in widget.resources.where((item) => requiredAliases.contains(item.alias))) {
+        loaded[resource.alias] = await service.listRecords(
+          moduleId: resource.definition.moduleId,
+          docTypeName: resource.docTypeName,
+          scope: scope,
+          offset: 0,
+          limit: 200,
+        );
+      }
+      if (!mounted) return;
+      setState(() {
+        _recordsByAlias
+          ..clear()
+          ..addAll(loaded);
+        _selectedRecordIdByAlias.removeWhere((alias, id) =>
+            !(loaded[alias] ?? const <LocalExtensionRecord>[]).any((row) => row.recordId == id));
+        for (final resource in widget.resources.where((item) => requiredAliases.contains(item.alias))) {
+          final rows = loaded[resource.alias] ?? const <LocalExtensionRecord>[];
+          if (rows.length == 1) _selectedRecordIdByAlias[resource.alias] = rows.single.recordId;
+        }
+        _executionStatus = null;
+        _executionErrorCode = null;
+        _runReport = null;
+      });
+    } on Object catch (error) {
+      if (!mounted) return;
+      final code = error is ContractError ? ' ${error.code}' : '';
+      setState(() => _executionStatus = '${context.ventioText('native.ui.s072_run_failure')}$code');
+    } finally {
+      if (mounted) setState(() => _loadingRecords = false);
+    }
+  }
+
+  Future<void> _runGraph() async {
+    if (_running || _activating) return;
+    setState(() => _running = true);
+    try {
+      final graphId = _graphIdController.text.trim();
+      final version = _graphVersion();
+      final requiredAliases = _requiredRecordAliases(_buildGraph());
+      final bindings = <String, LocalBusinessRuleRecordBinding>{};
+      for (final resource in widget.resources.where((item) => requiredAliases.contains(item.alias))) {
+        final selectedId = _selectedRecordIdByAlias[resource.alias];
+        final rows = _recordsByAlias[resource.alias] ?? const <LocalExtensionRecord>[];
+        final selected = rows.where((record) => record.recordId == selectedId).firstOrNull;
+        if (selected == null) {
+          throw FormatException('Select a current record for ${resource.label}.');
+        }
+        bindings[resource.alias] = LocalBusinessRuleRecordBinding(
+          moduleId: resource.definition.moduleId,
+          docTypeName: resource.docTypeName,
+          recordId: selected.recordId,
+          expectedRevision: selected.revision,
+        );
+      }
+      final service = widget.applicationService;
+      final scope = widget.scope;
+      if (service == null || scope == null) {
+        throw const FormatException('Manual execution is unavailable in this editor context.');
+      }
+      final report = await service.runLocalConditionActionGraph(
+        request: LocalConditionActionRunRequest(
+          moduleId: widget.moduleId,
+          docTypeName: widget.docTypeName,
+          graphId: graphId,
+          graphVersion: version,
+          executionId: 'manual_${DateTime.now().toUtc().microsecondsSinceEpoch}',
+          scope: scope,
+          invocations: [LocalBusinessRuleInvocation(recordsByAlias: bindings)],
+        ),
+      );
+      if (!mounted) return;
+      setState(() {
+        _runReport = report;
+        _executionErrorCode = report.rows.where((row) => row.errorCode != null).map((row) => row.errorCode!).firstOrNull;
+        _executionStatus = report.committed && report.failed == 0
+          ? context.ventioText('native.ui.s072_run_success')
+            : '${context.ventioText('native.ui.s072_run_failure')} ${_executionErrorCode ?? ''}'.trim();
+      });
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _executionErrorCode = error is ContractError ? error.code : null;
+        _executionStatus = '${context.ventioText('native.ui.s072_run_failure')} ${_executionErrorCode ?? ''}'.trim();
+      });
+    } finally {
+      if (mounted) setState(() => _running = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _graphIdController.dispose();
+    _graphVersionController.dispose();
+    super.dispose();
   }
 
   List<Map<String, dynamic>> _emptyGraphNodes() => [
@@ -536,6 +819,112 @@ class _ConditionActionGraphEditorPageState
                   icon: const Icon(Icons.save_outlined),
                   label: Text(context.ventioText('native.ui.s072_save_local_draft')),
                 ),
+                if (widget.applicationService != null && widget.scope != null) ...[
+                  const SizedBox(height: 20),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(context.ventioText('native.ui.s072_graph_revision'), style: Theme.of(context).textTheme.titleMedium),
+                          const SizedBox(height: 8),
+                          TextFormField(
+                            key: const ValueKey('s072-graph-id'),
+                            controller: _graphIdController,
+                            decoration: InputDecoration(labelText: context.ventioText('native.ui.s072_graph_id')),
+                          ),
+                          TextFormField(
+                            key: const ValueKey('s072-graph-version'),
+                            controller: _graphVersionController,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(labelText: context.ventioText('native.ui.s072_graph_version')),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(context.ventioText('native.ui.s072_event_bindings'), style: Theme.of(context).textTheme.titleSmall),
+                          Text('${context.ventioText('native.ui.s072_event_phase')}: ${context.ventioText('native.ui.s072_after_commit')}'),
+                          for (final event in LocalLifecycleEventKind.values)
+                            CheckboxListTile(
+                              key: ValueKey('s072-event-${event.name}'),
+                              contentPadding: EdgeInsets.zero,
+                              title: Text('${context.ventioText('native.ui.s072_event_kind')}: ${event.wireName}'),
+                              value: _eventBindings[event] ?? false,
+                              onChanged: _activating || _running
+                                  ? null
+                                  : (value) => setState(() => _eventBindings[event] = value ?? false),
+                            ),
+                          FilledButton.icon(
+                            key: const ValueKey('s072-activate-graph'),
+                            onPressed: !_hasDraft || _activating || _saving ? null : _activateGraph,
+                            icon: _activating
+                                ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                                : const Icon(Icons.verified_outlined),
+                            label: Text(context.ventioText('native.ui.s072_activate_graph')),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(context.ventioText('native.ui.s072_run_graph'), style: Theme.of(context).textTheme.titleMedium),
+                          OutlinedButton.icon(
+                            key: const ValueKey('s072-load-current-records'),
+                            onPressed: _loadingRecords || _running ? null : _loadCurrentRecords,
+                            icon: _loadingRecords
+                                ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                                : const Icon(Icons.refresh),
+                            label: Text(context.ventioText('native.ui.refresh_records')),
+                          ),
+                          for (final resource in widget.resources.where((item) => (_currentRequiredRecordAliases ?? const <String>{}).contains(item.alias)))
+                            DropdownButtonFormField<String>(
+                              key: ValueKey('s072-record-${resource.alias}'),
+                              value: _selectedRecordIdByAlias[resource.alias],
+                              decoration: InputDecoration(labelText: resource.label),
+                              items: [
+                                for (final record in _recordsByAlias[resource.alias] ?? const <LocalExtensionRecord>[])
+                                  DropdownMenuItem(
+                                    value: record.recordId,
+                                    child: Text(context.ventioText('native.ui.s072_record_revision', params: {'value1': record.recordId, 'value2': record.revision})),
+                                  ),
+                              ],
+                              onChanged: _running
+                                  ? null
+                                  : (value) => setState(() => _selectedRecordIdByAlias[resource.alias] = value ?? ''),
+                            ),
+                          FilledButton.icon(
+                            key: const ValueKey('s072-run-graph'),
+                            onPressed: _running || _activating || !_hasRunBindings
+                                ? null
+                                : _runGraph,
+                            icon: _running
+                                ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                                : const Icon(Icons.play_arrow),
+                            label: Text(context.ventioText('native.ui.s072_run_graph')),
+                          ),
+                          if (_executionStatus != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(_executionStatus!, key: const ValueKey('s072-execution-status')),
+                            ),
+                          if (_runReport?.committed == true)
+                            for (final effect in _runReport!.rows.expand((row) => row.effects).where((effect) => effect.messageKey != null))
+                              ListTile(
+                                key: ValueKey('s072-message-${effect.messageOrdinal}'),
+                                dense: true,
+                                title: Text(context.ventioText(effect.messageKey!)),
+                              ),
+                          if (_runReport != null)
+                            Text(context.ventioText('native.ui.s072_run_receipt_summary', params: {'value1': _runReport!.receiptId, 'value2': _runReport!.succeeded, 'value3': _runReport!.failed})),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

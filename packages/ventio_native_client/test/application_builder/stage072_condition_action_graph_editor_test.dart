@@ -1,3 +1,4 @@
+// S072 authoring and UI-to-service cases are authored and NOT_RUN under D-W02-003.
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_builder/condition_action_graph_editor_page.dart';
 import 'package:ventio_native_client/src/application_builder/local_condition_action_graph_draft_store.dart';
+import 'package:ventio_native_client/src/platform/applications/local_application_service.dart';
+import 'package:ventio_native_client/src/records/local_business_rule_models.dart';
+import 'package:ventio_native_client/src/records/local_condition_action_models.dart';
+import 'package:ventio_native_client/src/records/local_record_condition.dart';
+import 'package:ventio_native_client/src/records/local_record_models.dart';
 
 const _module = 'com.example.s072_authoring';
 
@@ -75,6 +81,44 @@ ConditionActionGraph _graph({
   ],
 });
 
+ConditionActionGraph _graphWithSetField() => ConditionActionGraph.fromJson({
+  'version': 1,
+  'entry': 'branch_1',
+  'nodes': [
+    {
+      'id': 'branch_1',
+      'kind': 'branch',
+      'condition': const BusinessRuleLiteralExpression(
+        BusinessRuleValueType.boolean,
+        true,
+      ).toJson(),
+      'whenTrue': 'action_1',
+      'whenFalse': 'end_1',
+      'whenNull': 'end_1',
+    },
+    {
+      'id': 'action_1',
+      'kind': 'action',
+      'action': {
+        'kind': 'setField',
+        'target': const BusinessRuleFieldReference(
+          recordAlias: 'record_invoice',
+          moduleId: _module,
+          docTypeName: 'Invoice',
+          fieldName: 'amount',
+        ).toJson(),
+        'value': const BusinessRuleLiteralExpression(
+          BusinessRuleValueType.integer,
+          6,
+        ).toJson(),
+        'permission': 'extension.example.s072_authoring.invoice.update',
+      },
+      'next': 'end_1',
+    },
+    {'id': 'end_1', 'kind': 'end'},
+  ],
+});
+
 Future<ConditionActionGraph?> _waitForDraft(
   WidgetTester tester,
   LocalConditionActionGraphDraftStore drafts,
@@ -93,6 +137,7 @@ Future<ConditionActionGraph?> _waitForDraft(
 Future<void> _openEditor(
   WidgetTester tester,
   LocalConditionActionGraphDraftStore drafts,
+  {_RecordingApplicationService? service, RecordScope? scope}
 ) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -101,6 +146,8 @@ Future<void> _openEditor(
         docTypeName: 'Invoice',
         resources: [_resource()],
         drafts: drafts,
+        applicationService: service,
+        scope: scope,
       ),
     ),
   );
@@ -109,6 +156,89 @@ Future<void> _openEditor(
   );
   await tester.pump();
 }
+
+class _RecordingApplicationService implements LocalApplicationService {
+  _RecordingApplicationService({required this.record});
+
+  final LocalExtensionRecord record;
+  bool committed = true;
+  LocalConditionActionActivationRequest? activation;
+  LocalConditionActionRunRequest? run;
+
+  @override
+  Future<void> activateLocalConditionActionGraph({
+    required LocalConditionActionActivationRequest request,
+  }) async {
+    activation = request;
+  }
+
+  @override
+  Future<List<LocalExtensionRecord>> listRecords({
+    required String moduleId,
+    required String docTypeName,
+    required RecordScope scope,
+    String search = '',
+    String? filterField,
+    String filterContains = '',
+    String? sortField,
+    bool ascending = true,
+    int offset = 0,
+    int limit = 200,
+    Set<String>? readableFields,
+    LocalRecordCondition? condition,
+  }) async => [record];
+
+  @override
+  Future<LocalConditionActionRunReport> runLocalConditionActionGraph({
+    required LocalConditionActionRunRequest request,
+  }) async {
+    run = request;
+    return LocalConditionActionRunReport(
+      receiptId: 'receipt_s072_test',
+      attempted: 1,
+      succeeded: 1,
+      skipped: 0,
+      failed: 0,
+      committed: committed,
+      replayed: false,
+      rows: [
+        LocalConditionActionInvocationResult(
+          index: 0,
+          status: 'SUCCEEDED',
+          changedRecords: 0,
+          effects: [
+            const LocalConditionActionEffectResult(
+              actionNodeId: 'message_1',
+              kind: 'showMessage',
+              messageKey: 'native.ui.s072_condition_action_graph',
+              messageOrdinal: 0,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+const _scope = RecordScope(
+  organizationId: 'org_s072',
+  companyId: 'company_s072',
+  branchId: 'branch_s072',
+);
+
+LocalExtensionRecord _currentRecord() => LocalExtensionRecord(
+  recordId: 'invoice_current',
+  moduleId: _module,
+  docTypeName: 'Invoice',
+  scope: _scope,
+  schemaVersion: 1,
+  revision: 7,
+  values: const {'amount': 5},
+  updatedAtUtc: DateTime.utc(2026, 12, 5),
+);
 
 Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
@@ -344,6 +474,126 @@ void main() {
         throwsA(isA<ContractError>()),
       );
       expect(await linkedDirectory.list().isEmpty, isTrue);
+    },
+  );
+
+  testWidgets(
+    'S072-ACTIVATEUI01 activates only an explicitly saved graph revision in the current scope',
+    (tester) async {
+      final directory = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('s072_activate_ui_'),
+      ))!;
+      final drafts = _draftStore(directory);
+      final service = _RecordingApplicationService(record: _currentRecord());
+      addTearDown(() async {
+        await tester.runAsync(() => directory.delete(recursive: true));
+      });
+
+      await drafts.save(
+        moduleId: _module,
+        docTypeName: 'Invoice',
+        graph: _graphWithSetField(),
+      );
+      await _openEditor(tester, drafts, service: service, scope: _scope);
+      await _tapSave(tester);
+      await _waitForDraft(tester, drafts);
+      final activate = find.byKey(const ValueKey('s072-activate-graph'));
+      await tester.ensureVisible(activate);
+      await tester.tap(activate);
+      await tester.pumpAndSettle();
+
+      expect(service.activation, isNotNull);
+      expect(service.activation!.graphId, 's072_com_example_s072_authoring_invoice');
+      expect(service.activation!.graphVersion, 1);
+      expect(service.activation!.automaticActions, isEmpty);
+      expect(service.activation!.automaticActionScope, isNull);
+      expect(find.text('Graph activated.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'S072-EVENTCONFIGUI01 configures only catalogued afterCommit bindings for the approved graph revision',
+    (tester) async {
+      final directory = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('s072_event_config_ui_'),
+      ))!;
+      final drafts = _draftStore(directory);
+      final service = _RecordingApplicationService(record: _currentRecord());
+      addTearDown(() async {
+        await tester.runAsync(() => directory.delete(recursive: true));
+      });
+
+      await drafts.save(
+        moduleId: _module,
+        docTypeName: 'Invoice',
+        graph: _graphWithSetField(),
+      );
+      await _openEditor(tester, drafts, service: service, scope: _scope);
+      await _tapSave(tester);
+      await _waitForDraft(tester, drafts);
+      await _tapVisible(
+        tester,
+        find.byKey(const ValueKey('s072-event-recordUpdated')),
+      );
+      final activate = find.byKey(const ValueKey('s072-activate-graph'));
+      await tester.ensureVisible(activate);
+      await tester.tap(activate);
+      await tester.pumpAndSettle();
+
+      final binding = service.activation!.automaticActions.single;
+      expect(binding.eventKind, LocalLifecycleEventKind.recordUpdated);
+      expect(binding.phase, LocalLifecycleEventPhase.afterCommit);
+      expect(binding.enabled, isTrue);
+      expect(binding.executionIdentity, AutomaticActionExecutionIdentity.eventActor);
+      expect(binding.graph.id, service.activation!.graphId);
+      expect(binding.graph.version, service.activation!.graphVersion);
+      expect(service.activation!.automaticActionScope, _scope);
+    },
+  );
+
+  testWidgets(
+    'S072-MANUALRUNUI01 sends a fresh selected row revision and displays only committed message results',
+    (tester) async {
+      final directory = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('s072_manual_run_ui_'),
+      ))!;
+      final drafts = _draftStore(directory);
+      final service = _RecordingApplicationService(record: _currentRecord());
+      addTearDown(() async {
+        await tester.runAsync(() => directory.delete(recursive: true));
+      });
+
+      await drafts.save(
+        moduleId: _module,
+        docTypeName: 'Invoice',
+        graph: _graphWithSetField(),
+      );
+      await _openEditor(tester, drafts, service: service, scope: _scope);
+      await _tapSave(tester);
+      await _waitForDraft(tester, drafts);
+      await _tapVisible(
+        tester,
+        find.byKey(const ValueKey('s072-load-current-records')),
+      );
+      final run = find.byKey(const ValueKey('s072-run-graph'));
+      await tester.ensureVisible(run);
+      await tester.tap(run);
+      await tester.pumpAndSettle();
+
+      final invocation = service.run!.invocations.single.recordsByAlias['record_invoice']!;
+      expect(invocation.recordId, 'invoice_current');
+      expect(invocation.expectedRevision, 7);
+      expect(service.run!.scope, _scope);
+      expect(service.run!.executionId, startsWith('manual_'));
+      expect(find.text('Graph run completed.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('s072-message-0')), findsOneWidget);
+
+      service.committed = false;
+      await tester.ensureVisible(run);
+      await tester.tap(run);
+      await tester.pumpAndSettle();
+      expect(find.text('Graph run failed.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('s072-message-0')), findsNothing);
     },
   );
 }
