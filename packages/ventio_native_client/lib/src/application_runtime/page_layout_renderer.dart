@@ -309,21 +309,41 @@ class _PageLayoutRendererState extends State<PageLayoutRenderer> {
     if (definition == null || !definition.operations.contains('create')) {
       return const ListTile(title: Text('Form unavailable under current permissions.'));
     }
-    return SizedBox(
-      height: 420,
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: DynamicRecordFormPage(
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ListTile(title: Text('Create ${definition.label}')),
+            FilledButton.icon(
+              key: ValueKey('s056-form-open:${node.id}'),
+              onPressed: () => _openForm(binding, definition),
+              icon: const Icon(Icons.edit_note),
+              label: const Text('Open form'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openForm(
+    PageLayoutBinding binding,
+    DocTypeDefinition definition,
+  ) async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (context) => DynamicRecordFormPage(
           store: widget.store,
           applicationService: widget.applicationService,
           moduleId: binding.moduleId,
           definition: definition,
           scope: widget.scope,
-          previewOnly: widget.previewOnly,
-          initialValues: widget.previewValues,
         ),
       ),
     );
+    if (changed == true && mounted) await _load();
   }
 
   Widget _renderAction(PageLayoutNode node) {

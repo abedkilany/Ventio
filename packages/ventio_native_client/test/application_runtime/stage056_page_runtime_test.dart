@@ -149,4 +149,50 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'S056-FORM01 declarative form save returns to the page and refreshes its list',
+    (tester) async {
+      final fixture = await _openInstalledPage();
+      addTearDown(() async {
+        await fixture.store.close();
+        await fixture.directory.delete(recursive: true);
+      });
+      tester.view.physicalSize = const Size(1280, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PageLayoutRenderer(
+            store: fixture.store,
+            applicationService: LocalApplicationService(fixture.store),
+            moduleId: _moduleId,
+            definition: fixture.definition,
+            scope: _scope,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('s056-form-open:create-form')),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, 'Saved from page');
+      await tester.ensureVisible(find.text('Save on device'));
+      await tester.tap(find.text('Save on device'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Installed orders'), findsOneWidget);
+      expect(find.text('Saved from page'), findsOneWidget);
+      final records = await fixture.store.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Order',
+        scope: _scope,
+      );
+      expect(records.single.values['title'], 'Saved from page');
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
