@@ -341,3 +341,85 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - Reconciled source delivery timestamps from the worker commit metadata: S063 fixture-complete delivery at `14:33:36+02:00`; S066 behavior-test delivery at `14:35:45+02:00`. The S069 delivery remains `14:30:03+02:00`.
 - Corrected the queue summary to show S069 as `IMPLEMENTATION_DELIVERED` and the selector ledger to show 56 unique source identities. Telemetry now reports 43 unique task IDs across 46 attempts, zero active developers, 56 unique inventory identities, and no S063/S066/S069 test results.
 - The only candidate reference remains `c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13` / `99bd7bc8033818a50adaebe56904feb1c7a0140c`; the three delivered worker branches remain unintegrated. No product tests or analyzers ran during this report repair.
+
+
+## Candidate integration checkpoint — 2026-12-05T14:47:26+02:00
+
+- Integrated S063, S066 and S069 worker branches into `worker/vads-wave-02`. Candidate commit `e0e3d185c41a506d2511774f9d55dfd8e24ab5d4` has tree `174398b1053fa2a28b755a07a43d60201905df27` and is pushed; it descends from previously recorded candidate `c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13`. Worker branch tips remain preserved.
+- Coordinator wiring adds active-doc-type entry buttons for Kanban/tree in `extension_details_page.dart`; grid CSV export prompts for an absolute `.csv` path under the application documents default and carries the current grid's query, filter, sort and readable columns through the authorized `LocalApplicationService`. The export service rejects existing destinations and cleans failed partial output.
+- Review tightened S066 to stop expansion after depth 32 and ignore a stale branch response after scope reload. S063's board selector now seeds another branch and asserts that its card is absent. Formatting ran with pinned Dart 3.12.1; no product tests, analyzer or CI ran.
+- S063 (4 identities), S066 (10) and S069 (8) source identities remain partial inventory entries; S063 source refs now identify the coordinator-authored test update at `e0e3d185c41a506d2511774f9d55dfd8e24ab5d4`. No S063/S066/S069 result is recorded on this candidate. Candidate-scoped verification starts only after this checkpoint.
+- D-W02-002 integrity: candidate SHA/tree and 20 queue rows match; task ledger has 44 unique IDs / 47 attempts; no developer assignment is active; inventory remains 56, partial; stage statuses S063/S066/S069 are TESTING. S063 still requires the S070 lifecycle regression. No main or dashboard path was changed.
+
+
+## Report alignment checkpoint — 2026-12-05T14:49:57+02:00
+
+- Reconciled the completed-delivery table and active-assignment line with the integrated candidate checkpoint: S063/S066/S069 are integrated at `e0e3d185c41a506d2511774f9d55dfd8e24ab5d4`, while their new selectors remain NOT_RUN. The previous report head recorded before this checkpoint is `2dc957e6711743ad53826d4e1fedb2da7b2443e4`.
+- Telemetry now reflects zero active delegated slots and updated integration dispositions for the S063 fixture repair and S066 behavior-test follow-up. The candidate did not change, no product test ran during report alignment, and all 20 stage rows share candidate `e0e3d185c41a506d2511774f9d55dfd8e24ab5d4` / `174398b1053fa2a28b755a07a43d60201905df27` and this offset-aware checkpoint time.
+
+
+## Development-only checkpoint and directive acknowledgements — 2026-12-05T14:54:07+02:00
+
+- Acknowledge D-W02-003 (`33765ea38c9960f6655ff617478d316d720d46ba`) and D-W02-004 (`457a53babc4dec4db137ffc61ad471d9d2693269`). D-W02-003 supersedes mid-wave execution authority: product tests, analyzers/verification commands, builds and CI remain HOLD until explicit Owner authorization. No product command was running when the directive was observed; none was interrupted, and no test/analyzer/build has been run since observation. Existing results and failures remain historical on their exact revisions.
+- D-W02-004 source review recognizes S056 and S064 programming delivery, separate from verification or central acceptance. S056's stale trace correction is Coordinator-owned; the S064 trace and bound review are assigned below. S060/S068 require only the specific case-gap work in progress before programming delivery can be reported.
+- Three Luna/High requested source-only work packages are active in isolated worktrees: `/root/s070_preflight` on S060 reopen/current-permissions coverage, `/root/s069_export_impl` on S068 minimum CSV case coverage, and `/root/s064_calendar` on S064 acceptance trace/query-bound review. Effective model identity is UNVERIFIED; start/assignment timestamps not observed. Each worker acknowledged both directives, reports no running/interrupted product command, and was instructed not to execute tests, analyzer, formatter/check, build or CI.
+- Current candidate remains `e0e3d185c41a506d2511774f9d55dfd8e24ab5d4` / tree `174398b1053fa2a28b755a07a43d60201905df27`. No main/dashboard path is modified. The report checkpoint carries 47 unique task IDs / 50 attempts, three active developer assignments, and 56 unique canonical test identities (partial); no S060/S064/S068 new-case result is inferred.
+
+
+## Source-only delivery checkpoint — 2026-12-05T15:02:19+02:00
+
+- D-W02-003 (`33765ea38c9960f6655ff617478d316d720d46ba`) and D-W02-004 (`457a53babc4dec4db137ffc61ad471d9d2693269`) remain acknowledged. No product test, analyzer, build or CI has run since D-W02-003; product verification remains HOLD.
+- Lead-recognized source-only programming deliveries now include four stages: S056, S060, S064 and S068. Expected programming-delivery indicator is 59/99, while centrally accepted remains 55/99. S056 trace is updated; S060 has eight identities including S060-REOPEN01; S064 has twelve identities and a stage trace; S068 has twelve identities including CORE-05..08 and NATIVE-04 mapped to all D-W02-004 minimums. No new case result is inferred.
+- Candidate `worker/vads-wave-02` is `89041bc0f33c6fbc8d7a46a12f28ab717ceb1ab4` / tree `8578fa7fe84db2833362a13accee9fbf7a883c47` (pushed). It includes S063/S066/S069 integration, S056/S060/S068 trace updates, S060 reopen/current-permissions coverage, S064's authorized overflow probe + test + trace, and six added canonical test identities since the previous report checkpoint.
+- S060 delivery `64a2cb9772027c8db4068987bc2fc14923085a93` integrated at candidate merge `5dc5f04751362c5b3d9ae53dc7b310e511ccffff`; S068 delivery `a15ac6f0bd879d835762feb6a2cd7262a8af5b1f` integrated at `e199afe8e02f193072042d686feb805d47acfe7f`; S064 overflow/test commit `3d2ed2237a2e40852df35e7addb29468e421f865` and trace commit `c92c01b909d3cc730d93763b789c0069382c24a1` integrated by candidate `89041bc`. S064 review found the 1000-record query could silently truncate; it now probes offset 1000 through authorized projection and shows a no-detail overflow notice only when an additional visible record exists.
+- S064 worker disclosed one `git diff --check` run during source review; it produced no diagnostics, and no tests/analyzer/build/CI or other verification ran. This whitespace check is not a product result.
+- One Luna/High requested source-only worker remains active on S057 in `/workspace/Ventio-wave02-s057` / `worker/vads-wave-02-s057`. The worker owns only the builder tree editor and a new S057 widget test file, acknowledges both directives, and reports no product execution. Effective model identity and start time remain unverified/unknown.
+- Integrity: 50 task attempts / 49 unique IDs, one active worker, 63 unique canonical test identities (partial), all 20 stage rows current at `89041bc0f33c6fbc8d7a46a12f28ab717ceb1ab4` / `8578fa7fe84db2833362a13accee9fbf7a883c47` and this checkpoint time. No dashboard/main modifications; all four recognized deliveries remain separate from central acceptance.
+
+
+## Acceptance-trace and programming-delivery checkpoint — 2026-12-05T15:08:18+02:00
+
+- Added candidate traces `STAGE063_KANBAN_ACCEPTANCE.md`, `STAGE066_TREE_ACCEPTANCE.md` and `STAGE069_EXPORT_ACCEPTANCE.md` in commit `9b329ae998a6322176f8c4c80e7cf36ee6985daa` / tree `4c06ed3a605c772d0ca48953597618b1ffead6cc`. They map implementation paths and authored identities, record limitations, and state NOT_RUN under D-W02-003. No product test or analyzer was run.
+- Coordinator source review confirms S066's ten cases cover lazy expansion, bounded branch paging, authorized persisted moves, cycles, missing parents and inaccessible parent fields; S069's eight service cases cover CSV escaping/formulas, query fidelity, readable fields, cancellation, bounds and failed writes. Both stages now have IMPLEMENTATION_DELIVERED traces; S063 remains TESTING until the required S070 lifecycle regression source/evidence can close.
+- Current candidate is `9b329ae998a6322176f8c4c80e7cf36ee6985daa` / `4c06ed3a605c772d0ca48953597618b1ffead6cc`. Six programming deliveries are recorded (S056, S060, S064, S066, S068, S069), giving an expected 61/99 programming-delivery indicator; centrally accepted progress remains 55/99. D-W02-003 continues to block all verification.
+- S057 remains the sole active Luna/High requested source-only assignment on its own branch. Task ledger: 49 unique task IDs / 52 attempts; inventory: 63 unique identities, partial; no current main/dashboard modifications.
+
+
+## Parallel source-only assignment checkpoint — 2026-12-05T15:11:52+02:00
+
+- Latest observed report directives are D-W02-003/D-W02-004 at report head 457a53babc4dec4db137ffc61ad471d9d2693269. Candidate worker/vads-wave-02 is 9b329ae998a6322176f8c4c80e7cf36ee6985daa / tree 4c06ed3a605c772d0ca48953597618b1ffead6cc.
+- S065 implementation is active in /workspace/Ventio-wave02-s065 / worker/vads-wave-02-s065 on stable S064 contracts. S070 lifecycle regression source is active in /workspace/Ventio-wave02-s070-impl / worker/vads-wave-02-s070. S057 remains active in its isolated worktree. Exact owned paths and worker identities are in TASK_QUEUE.md and telemetry.
+- Three Luna/High requested assignments are active; effective model identity remains UNVERIFIED. S065 start observed at 2026-12-05T15:11:40+02:00; S057/S070 start times remain null. All work is source/test authoring only.
+- No product tests, analyzers, builds, CI or verification have run since D-W02-003; no tests were repeated from Wave01. All new cases are NOT_RUN. Task ledger is 51 unique IDs / 54 attempts; case inventory is 63 and partial. Six programming deliveries give an expected 61/99 programming-delivery indicator while central acceptance remains 55/99. Main and dashboard paths are untouched.
+- The automatic dashboard projector remains the sole dashboard publisher; it may consume the published report checkpoint.
+
+
+## S057 integration and active source-only work — 2026-12-05T15:17:16+02:00
+
+- S057 delivery c39f88e062d8e8b909cf515200b7c7395372d2a8 / tree 2b2cc2f431187372f34f8056cc76c2db479d6610 changed only the builder page and new Stage 057 widget test. Candidate integration commit is b4c72a9e114a0d2bdd1033b148c436bb236a8f41 / tree 98728006587a97d0d80d88c922df20d5a358be04, pushed to the candidate branch.
+- Nine authored identities cover nested component movement, keyboard controls, field movement, cancellation, invalid descendant drops, undo and deterministic reopen metadata. All are NOT_RUN; no product test, analyzer, formatter, check, build or CI command ran.
+- Two source-only workers remain active: S065 on stable S064 contracts and S070 lifecycle coverage for S063/S068. S070 preflight found local metadata-driven state transitions and deletion-policy behavior absent; the active trace/tests must preserve those as open gaps. Effective model identities remain UNVERIFIED.
+- Task ledger is 51 unique IDs / 54 attempts; partial case inventory is 72; the six previously recognized programming deliveries remain distinct from central accepted 55/99. Main/dashboard are untouched; the automatic dashboard projector remains sole publisher.
+
+
+## S070 lifecycle-source delivery and implementation follow-up — 2026-12-05T15:25:13+02:00
+
+- S070 regression delivery b693a93112d62d60dc0524f99186834b37e15df4 / tree 5e870f04ce2c41c52ce3a2b1d8620b8c2f8a8e2e adds four lifecycle integration identities and a trace, integrated at candidate 85f098fe55bbb39d42c80a37920b5d63d90f266b / tree 4a7f4ff22111cf7e016077c046fefe9e1804f6ed. All cases are NOT_RUN.
+- Source review found local metadata-driven transitions and state/audit atomicity are absent; the local delete boundary also lacks a document-status guard. The trace records these as unmet. W02-S070-IMPLEMENT/1 is active in /workspace/Ventio-wave02-s070-local / worker/vads-wave-02-s070-impl on this exact candidate.
+- S065 remains active on stable S064 contracts. S057 and S070 tests were integrated without running product commands. No tests, analyzers, formatter, checks, builds, CI or verification ran after D-W02-003.
+- Ledger: 52 unique task IDs / 55 attempts; inventory 76 unique cases, partial. The six previously recognized programming deliveries remain distinct from central accepted 55/99. Main/dashboard are untouched; the automatic dashboard projector remains sole publisher.
+
+## D-W02-006 complete status checkpoint — 2026-12-05T15:37:03+02:00
+
+- Acknowledged D-W02-003, D-W02-004, D-W02-005 and D-W02-006. No product test, analyzer, build, CI or retry has run since D-W02-003; no product command is running. No Wave01 test was repeated.
+- Current candidate is 167fec05d98f9ce6bde5693206536fc7bade7390 / tree 01d43ccc61c7b922d02ae753a285749d365b6efa. Main project-state registry commit 33eb93ab208e6de357e608707cdc8f4d4f0a29ed appended five source-reviewed delivery events for S057/S063/S065/S066/S069; existing S056/S060/S064/S068 Lead events remain. Registry revision is 9; expected programming-delivery indicator is 64/99, while central accepted remains 55/99.
+- Current task ledger is 53 unique task IDs / 56 attempts. The partial authored-case inventory is 87 canonical identities. S065 and S066 workers have completed source delivery; one worker remains active on W02-S070-IMPLEMENT/1. Coordinator ID is /root; start time UNKNOWN. Slot history and exact timestamps are in telemetry.
+- S070 runtime implementation remains open: local metadata-declared transitions, atomic state/audit/revision effects, and the lifecycle-aware delete guard are under source-only work. Its authored cases are NOT_RUN.
+- Main commit 33eb93ab208e6de357e608707cdc8f4d4f0a29ed changed only tools/progress/project-state.json under D-W02-005. Generated dashboard files were not edited; the automatic dashboard projector remains the sole dashboard publisher.
+
+## D-W02-006 material-change checkpoint — 2026-12-05T15:45:30+02:00
+
+- S070 worker delivery 24a3d3421bc652706eff99320b686cd900d2b26c / tree 896f28a5ac9cac3431b740e91ac929c45cdd8789 added core metadata states/edges, transactional transitions, mutation/deletion guards, and five new authored cases. All S070 cases remain NOT_RUN; no product command ran.
+- Source review found transition UI controls remain absent. This stage is not integrated or recorded in the project-state registry; W02-S070-IMPLEMENT/1 closed with the UI gap documented. No developer assignment is active while the D-W02-006 report checkpoint publishes.
+- Candidate remains 167fec05d98f9ce6bde5693206536fc7bade7390 / tree 01d43ccc61c7b922d02ae753a285749d365b6efa. Project-state registry revision 9 has nine delivery events, expected indicator 64/99; accepted remains 55/99.
+- The partial canonical case inventory is 92 identities. D-W02-003 continues to prohibit tests, analyzers, builds, CI and retries. No Wave01 tests were repeated. Main product files and dashboard snapshots are untouched.
