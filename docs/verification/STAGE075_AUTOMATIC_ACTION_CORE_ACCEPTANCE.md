@@ -62,8 +62,10 @@ Cases are in `packages/ventio_core/test/stage075_automatic_action_identity_test.
 - `S075-CORE05` safe visible failure status and retry exhaustion behavior.
 - `S075-CORE06` authenticated event actor identity only; elevated identity
   rejected.
+- `S075-CORE07` a before-commit failure is terminal even when the adapter
+  marks it retryable, preserving the caller transaction boundary.
 
-All six identities are **NOT_RUN** under D-W02-003. No tests, analyzers,
+All seven identities are **NOT_RUN** under D-W02-003. No tests, analyzers,
 formatter, checks, builds, CI, retries, or Wave01 tests were run for this
 delivery.
 

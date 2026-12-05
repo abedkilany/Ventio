@@ -156,4 +156,22 @@ void main() async {
     w2Contract(() => AutomaticActionDefinition.fromJson(_definition(executionIdentity: 'system')),
         code: 'INVALID_AUTOMATIC_ACTION');
   });
+
+  await cases.run('S075-CORE07', 'S075', 'before-commit failures are terminal even when the adapter marks them retryable', () {
+    final action = _validated(
+      definition: _definition(phase: 'beforeCommit', maxAttempts: 1),
+    );
+    final failure = AutomaticActionFailure.forAttempt(
+      action: action,
+      event: _event(),
+      phase: LocalLifecycleEventPhase.beforeCommit,
+      attempt: 1,
+      code: 'write_failed',
+      retryable: true,
+    );
+    w2Expect(
+      failure.status == AutomaticActionFailureStatus.failed,
+      'Before-commit work must fail terminally inside its caller transaction.',
+    );
+  });
 }
