@@ -384,3 +384,9 @@ Six programming deliveries remain recognized: S056, S060, S064 and S068 recogniz
 - `/root/s056_preflight` delivered commit `49198df0b14aaee2b95a037f8bc3adf946835716` / tree `db2d2085bff0914a9cb2551bb11f633eb003428a` at 18:21:56+02, clean in `/workspace/Ventio-wave02-s072-authoring` / `worker/vads-wave-02-s072-authoring`.
 - Authoring slice adds the graph editor entry point, bounded device-local draft JSON storage, route and English labels, acceptance trace, and four canonical test identities `S072-AUTHOR01`–`03`, `S072-DRAFT01`. All four remain NOT_RUN. Source inventory now has 167 unique partial identities.
 - This is authoring source delivery only. Activation, Native graph execution, current permissions, transaction/rollback and duplicate-trigger handling remain pending S071–S074. No product checks ran; coordinator/source review and candidate integration remain pending.
+
+## S071 correction and S072 independent review assignments — 2026-12-05T18:24:10+02:00
+
+- W02-S071-NATIVE-AUDIT-FIX/1 started 18:18:25+02 in fresh `/workspace/Ventio-wave02-s071-native-audit-fix` / `worker/vads-wave-02-s071-native-audit-fix`, based on scope fix `a9107e1`. Heartbeat reports allowed `authorization.denied`/`record` audit fields, retry-local completion state, revision-based changedRecords, same-record alias coverage, and new NOT_RUN EXEC13 no-op and EXEC14 persisted-denial cases. Trace is pending.
+- W02-S072-AUTHORING-REVIEW/1 started 18:23:41+02 in `/workspace/Ventio-wave02-s072-authoring-review` / `worker/vads-wave-02-s072-authoring-review`, reviewing S072 delivery `49198df`. Review includes local-user isolation, app-support path safety and atomic replacement. No checks or edits.
+- Current candidate remains `592e85a...`; S071 follow-up and S072 review are source-only. D-W02-003 remains binding.

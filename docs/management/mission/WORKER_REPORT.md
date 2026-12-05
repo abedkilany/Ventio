@@ -781,3 +781,9 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 
 - Commit `49198df0b14aaee2b95a037f8bc3adf946835716` / tree `db2d2085bff0914a9cb2551bb11f633eb003428a` was delivered clean at 18:21:56+02 on the isolated authoring branch. It adds a Core-validated editor, device-local bounded draft store, extension details route, English localization, source trace and four test cases.
 - Canonical case identities `S072-AUTHOR01`, `AUTHOR02`, `AUTHOR03`, `DRAFT01` are NOT_RUN. Candidate is not yet updated. Activation/Native execution/authorization/transactions remain gated on S071–S074. No tests or product checks ran; source review is pending.
+
+
+## S071 correction and S072 independent review — 2026-12-05T18:24:10+02:00
+
+- S071 focused correction is active in a fresh isolated worktree, with allowlisted deferred denials, retry-local result state, revision-based changed record counts, same-record alias coverage, and NOT_RUN no-op/denial cases. Trace update remains pending; no checks.
+- S072 independent source review started on clean worker delivery `49198df`; reviewer will examine editor/draft behavior, local-user isolation, path safety/atomic replacement, route and source-case alignment. No edits/checks.
