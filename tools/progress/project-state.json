@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 10,
+  "revision": 12,
   "events": [
     {
       "sequence": 1,
@@ -178,25 +178,60 @@
       ],
       "decision_ref": "https://github.com/abedkilany/Ventio/commit/cd9351166d63ed327735cca4657a6e91ca9b65ee",
       "reason": "Coordinator source review against Stage 058 roadmap requirements and authored tests on the integrated candidate. Ten new cases remain NOT_RUN under D-W02-003; programming delivery only, no central acceptance implied."
+    },
+    {
+      "sequence": 11,
+      "event_id": "W02-S059-DELIVERY-001",
+      "wave_id": "VADS-WAVE-02",
+      "stage_id": "059",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-05T16:44:30+02:00",
+      "candidate_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+      "candidate_tree": "33c816fed98381d1181bcd9a35c762503e77990b",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/docs/verification/STAGE059_WORKSPACE_BUILDER_ACCEPTANCE.md",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/21015315ec74c5b5c417c95ca22dc980054454db",
+      "reason": "Coordinator source-reviewed S059 workspace route, per-user persistence, permission/catalog revalidation, dashboard slots and saved-view search path on the integrated candidate. Six authored cases remain NOT_RUN under D-W02-003; programming delivery only, no verification or central acceptance."
+    },
+    {
+      "sequence": 12,
+      "event_id": "W02-S061-DELIVERY-001",
+      "wave_id": "VADS-WAVE-02",
+      "stage_id": "061",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-05T16:44:30+02:00",
+      "candidate_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+      "candidate_tree": "33c816fed98381d1181bcd9a35c762503e77990b",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/docs/verification/STAGE061_APPEARANCE_CUSTOMIZATION_ACCEPTANCE.md",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/packages/ventio_native_client/test/platform/appearance/stage061_appearance_theme_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/packages/ventio_native_client/test/platform/system_settings/stage061_appearance_settings_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/21015315ec74c5b5c417c95ca22dc980054454db",
+      "reason": "Coordinator source-reviewed finite native appearance tokens, persistence/reset, contrast checks, and root theme updates on the integrated candidate. Eight authored cases remain NOT_RUN under D-W02-003. A worker disclosed one prohibited whitespace-only check that emitted no diagnostics; the deviation is recorded in the trace and mission report. Programming delivery only; no verification or central acceptance."
     }
   ],
   "candidate_observation": {
     "schema": 1,
     "wave_id": "VADS-WAVE-02",
-    "candidate_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
-    "candidate_tree": "19d1b26d398bb6eb3056e20090fcc8b435e474ed",
-    "commit_at": "2026-12-05T16:15:17+02:00",
-    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...cd9351166d63ed327735cca4657a6e91ca9b65ee",
+    "candidate_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+    "candidate_tree": "33c816fed98381d1181bcd9a35c762503e77990b",
+    "commit_at": "2026-12-05T16:42:54+02:00",
+    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...21015315ec74c5b5c417c95ca22dc980054454db",
     "baseline_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "git_delta": {
       "product": {
-        "files": 24,
-        "added": 7206,
-        "deleted": 91
+        "files": 29,
+        "added": 8540,
+        "deleted": 107
       },
       "tests": {
-        "files": 17,
-        "added": 6087,
+        "files": 20,
+        "added": 6961,
         "deleted": 0
       }
     },
@@ -610,9 +645,149 @@
         "source_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
         "source_ref": "https://github.com/abedkilany/Ventio/blob/cd9351166d63ed327735cca4657a6e91ca9b65ee/packages/ventio_native_client/test/application_runtime/stage058_custom_interface_renderer_test.dart",
         "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "059",
+        "source_path": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "case_id": "S059-WORKSPACE01",
+        "test_name": "S059-WORKSPACE01 creates and edits a workspace and reorders shortcuts",
+        "key": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart::S059-WORKSPACE01 creates and edits a workspace and reorders shortcuts",
+        "source_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "059",
+        "source_path": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "case_id": "S059-WORKSPACE02",
+        "test_name": "S059-WORKSPACE02 preferences stay separate for two users and survive reopen",
+        "key": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart::S059-WORKSPACE02 preferences stay separate for two users and survive reopen",
+        "source_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "059",
+        "source_path": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "case_id": "S059-VIEW01",
+        "test_name": "S059-VIEW01 applies saved search state to the current authorized page",
+        "key": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart::S059-VIEW01 applies saved search state to the current authorized page",
+        "source_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "059",
+        "source_path": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "case_id": "S059-WORKSPACE03",
+        "test_name": "S059-WORKSPACE03 rejects forbidden routes and hides a missing app",
+        "key": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart::S059-WORKSPACE03 rejects forbidden routes and hides a missing app",
+        "source_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "059",
+        "source_path": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "case_id": "S059-WORKSPACE04",
+        "test_name": "S059-WORKSPACE04 denies a role without current records permission",
+        "key": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart::S059-WORKSPACE04 denies a role without current records permission",
+        "source_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "059",
+        "source_path": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "case_id": "S059-DASHBOARD01",
+        "test_name": "S059-DASHBOARD01 keeps analytics cards deferred to Stage 088",
+        "key": "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart::S059-DASHBOARD01 keeps analytics cards deferred to Stage 088",
+        "source_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "061",
+        "source_path": "packages/ventio_native_client/test/platform/appearance/stage061_appearance_theme_test.dart",
+        "case_id": "S061-THEME01",
+        "test_name": "S061-THEME01 finite accent tokens meet both theme contrast boundaries",
+        "key": "packages/ventio_native_client/test/platform/appearance/stage061_appearance_theme_test.dart::S061-THEME01 finite accent tokens meet both theme contrast boundaries",
+        "source_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/packages/ventio_native_client/test/platform/appearance/stage061_appearance_theme_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "061",
+        "source_path": "packages/ventio_native_client/test/platform/appearance/stage061_appearance_theme_test.dart",
+        "case_id": "S061-THEME02",
+        "test_name": "S061-THEME02 typography density and component tokens remain bounded",
+        "key": "packages/ventio_native_client/test/platform/appearance/stage061_appearance_theme_test.dart::S061-THEME02 typography density and component tokens remain bounded",
+        "source_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/packages/ventio_native_client/test/platform/appearance/stage061_appearance_theme_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "061",
+        "source_path": "packages/ventio_native_client/test/platform/appearance/stage061_appearance_theme_test.dart",
+        "case_id": "S061-THEME03",
+        "test_name": "S061-THEME03 applying a token updates theme without resetting page state",
+        "key": "packages/ventio_native_client/test/platform/appearance/stage061_appearance_theme_test.dart::S061-THEME03 applying a token updates theme without resetting page state",
+        "source_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/packages/ventio_native_client/test/platform/appearance/stage061_appearance_theme_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "061",
+        "source_path": "packages/ventio_native_client/test/platform/appearance/stage061_appearance_theme_test.dart",
+        "case_id": "S061-THEME04",
+        "test_name": "S061-THEME04 bounded text and density tokens fit narrow and wide layouts",
+        "key": "packages/ventio_native_client/test/platform/appearance/stage061_appearance_theme_test.dart::S061-THEME04 bounded text and density tokens fit narrow and wide layouts",
+        "source_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/packages/ventio_native_client/test/platform/appearance/stage061_appearance_theme_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "061",
+        "source_path": "packages/ventio_native_client/test/platform/system_settings/stage061_appearance_settings_test.dart",
+        "case_id": "S061-SETTINGS01",
+        "test_name": "S061-SETTINGS01 device appearance tokens persist across reopen and reset",
+        "key": "packages/ventio_native_client/test/platform/system_settings/stage061_appearance_settings_test.dart::S061-SETTINGS01 device appearance tokens persist across reopen and reset",
+        "source_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/packages/ventio_native_client/test/platform/system_settings/stage061_appearance_settings_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "061",
+        "source_path": "packages/ventio_native_client/test/platform/system_settings/stage061_appearance_settings_test.dart",
+        "case_id": "S061-SETTINGS02",
+        "test_name": "S061-SETTINGS02 unsupported tokens and arbitrary colors are rejected",
+        "key": "packages/ventio_native_client/test/platform/system_settings/stage061_appearance_settings_test.dart::S061-SETTINGS02 unsupported tokens and arbitrary colors are rejected",
+        "source_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/packages/ventio_native_client/test/platform/system_settings/stage061_appearance_settings_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "061",
+        "source_path": "packages/ventio_native_client/test/platform/system_settings/stage061_appearance_settings_test.dart",
+        "case_id": "S061-SETTINGS03",
+        "test_name": "S061-SETTINGS03 settings apply a persisted token to the live app theme",
+        "key": "packages/ventio_native_client/test/platform/system_settings/stage061_appearance_settings_test.dart::S061-SETTINGS03 settings apply a persisted token to the live app theme",
+        "source_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/packages/ventio_native_client/test/platform/system_settings/stage061_appearance_settings_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "061",
+        "source_path": "packages/ventio_native_client/test/platform/system_settings/stage061_appearance_settings_test.dart",
+        "case_id": "S061-SETTINGS04",
+        "test_name": "S061-SETTINGS04 confirmed reset restores all default appearance tokens",
+        "key": "packages/ventio_native_client/test/platform/system_settings/stage061_appearance_settings_test.dart::S061-SETTINGS04 confirmed reset restores all default appearance tokens",
+        "source_sha": "21015315ec74c5b5c417c95ca22dc980054454db",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/21015315ec74c5b5c417c95ca22dc980054454db/packages/ventio_native_client/test/platform/system_settings/stage061_appearance_settings_test.dart",
+        "new_or_materially_updated": true
       }
     ],
-    "latest_commit_summary": "S058 custom interface implementation integrated",
+    "latest_commit_summary": "S059 workspace builder and S061 appearance customization integrated",
     "source_only_stage_ids": [
       "056",
       "057",
