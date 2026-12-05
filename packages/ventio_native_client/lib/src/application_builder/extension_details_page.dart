@@ -493,6 +493,8 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
         resources: resources,
         workspaceId: session.workspaceId,
         userId: session.userId,
+        applicationService: _applications,
+        scope: widget.scope,
       );
     } on Object catch (error) {
       if (mounted) _message(error.toString());

@@ -35,9 +35,9 @@ before installing a new file, restores it when installation fails, and reads
 the recovery copy if restoration cannot complete. The prior draft remains
 available through the backup during replacement; this does not claim
 cross-platform atomic visibility or power-loss durability. Files are capped at
-256 KiB, parsed again through the closed Core graph parser on load, and never
-activated or executed. The editor visibly states that it is draft-only and
-exposes no activation or run action. English labels are in
+256 KiB, parsed again through the closed Core graph parser on load. The original
+editor was draft-only; R2 adds separate explicit activation and manual run
+controls without activating drafts implicitly. English labels are in
 `packages/ventio_native_client/lib/src/platform/localization/native_english_messages.dart`.
 
 Authored widget/store cases in
@@ -89,12 +89,11 @@ validated. Every
 definition must be enabled, use the `afterCommit` phase, have unique trigger
 and automation/version identities, and reference the graph ID/version being
 activated. Existing manual-only request call sites keep the default empty
-collection and null scope. The S072 request/port/service surface is authored;
-the Coordinator-owned Native activation repository must persist the active
-graph and all bindings using the same scope in the same SQLite transaction.
-Lifecycle mutation hooks match that exact tenant scope. This source change
-does not add an automatic dispatcher or claim that binding activation is
-runtime verified.
+collection and null scope. R2 connects the editor to the Native activation
+service; the approved graph and all bindings are persisted in the same SQLite
+transaction and exact scope. Lifecycle mutation hooks match that exact tenant
+scope. This source change does not add an automatic scheduler or claim runtime
+verification.
 
 The receipt key is workspace/user/module/DocType/graph/version/execution ID.
 The canonical request hash includes the graph payload, scope, and ordered
@@ -140,13 +139,13 @@ live session; the graph declaration itself is never a grant.
 
 `STAGE072_NATIVE_EXECUTION_CONTRACT_PROPOSAL.md` records the reviewed Native
 request, binding, snapshot, action, transaction, result, activation, and
-idempotency semantics used by this source implementation. Automatic trigger
-execution remains gated on S073 Native event and durable delivery work. Under the proposal,
+idempotency semantics used by this source implementation. S073 now provides
+the durable event outbox and bounded recovery path. Under the proposal,
 `showMessage` is ordered response data for manual runs, and receipt replay
 returns the same keys without guaranteeing exactly-once display. Clients
 should deduplicate by receipt ID and message ordinal where possible. Automatic
-graphs reject `showMessage`; automatic after-commit use remains prohibited until
-a durable notification sink and acknowledgement contract exist. Storage
+graphs reject `showMessage`; after-commit execution remains bounded to the
+approved graph and current event actor. Storage
 preflight identified `LocalExtensionStore`'s workspace SQLite v28 and its
 existing additive table-registration seam as owner for the S072 graph and
 receipt repository/tables. Only active-local, installed extensions with
@@ -157,8 +156,10 @@ the same transaction as activation and effects to prevent a TOCTOU gap.
 `local_audit_events` is unsuitable for receipts because it is pruned and has no
 request-hash/result payload. Receipts use the live
 workspace/user/module/DocType/graph ID/graph version/execution ID tuple; a
-request-hash mismatch for that key returns `IDEMPOTENCY_KEY_CONFLICT`.
-Automatic event-trigger and after-commit execution remains deferred to S073.
+request-hash mismatch for that key returns `IDEMPOTENCY_KEY_CONFLICT`. The
+editor configures only approved catalogued `afterCommit` bindings for the exact
+graph ID/version and current scope; the event path uses explicit bounded
+recovery and adds no background worker.
 Activation ownership, full fingerprint inputs beyond the current package and
 effective schemas, receipt retention/eviction, migration/version strategy,
 uninstall behavior, and backup/restore compatibility remain open. The Native
@@ -169,3 +170,26 @@ were run for the Native implementation slice. An accidental `git diff --check`
 was invoked during documentation review; its exact time is unknown, the nearest observed
 checkpoint is `2026-12-05T18:09:04Z`, and it exited 0. This was outside the
 assignment's no-check boundary.
+
+## R2 editor-to-service integration (source only, NOT_RUN)
+
+The active-installed DocType entry now passes the existing
+`LocalApplicationService` and exact current `RecordScope` to the editor. The
+editor validates and saves the current graph before explicit activation, then
+waits for the Native activation API to persist that approved graph and its
+optional event bindings in one transaction. Event configuration is no-code,
+limited to enabled catalogued `afterCommit` definitions tied to the exact graph
+ID/version and current scope. Manual runs read only the graph's referenced
+aliases, show current selected record revisions, and submit those same IDs and
+revisions with the exact scope. The UI shows stable contract error codes and
+committed results only; message keys appear only for a committed run.
+
+The integrated editor source and tests are in
+`packages/ventio_native_client/lib/src/application_builder/condition_action_graph_editor_page.dart`
+and
+`packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart`.
+`S072-ACTIVATEUI01`, `S072-EVENTCONFIGUI01`, and `S072-MANUALRUNUI01` are
+authored **NOT_RUN**. The callsite is
+`packages/ventio_native_client/lib/src/application_builder/extension_details_page.dart`.
+This is programming delivery only; central acceptance and all test execution
+remain pending.
