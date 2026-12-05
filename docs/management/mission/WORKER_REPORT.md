@@ -607,3 +607,11 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 ## S071 Core contract heartbeat — 2026-12-05T17:08:23+02:00
 
 - `/root/s063_kanban_impl` reported at `2026-12-05T15:07:53Z` (`17:07:53+02`): W02-S071-CORE-CONTRACT/1 remains at candidate `5334cbe93b71ca0e31910b5eb3d37f3b30c8e75d` / tree `816cdefb4046194d3caaecda51b55f09ed387662`; only new `packages/ventio_core/lib/src/business_rules.dart` is dirty. Bounded pure contract/interpreter source is underway; tests, export and trace pending. No checks/product commands, no blocker reported.
+
+
+## S067/S062 source progress — 2026-12-05T17:09:56+02:00
+
+- S067 heartbeat `2026-12-05T15:09:53Z` (`17:09:53+02`): shared facade export `f6bc019bb2386c9321e2a30b228b4dde8cb8a7e1` was cherry-picked as worker commit `aa2bf103081bac21a8feb211f811db36dd48331d`, tree `5f99a29c6f5350e15a8d8dc030cd5988d68d2a84`. Dirty paths include `local_record_repository.dart`, `dynamic_record_grid_page.dart`, S067 test file and acceptance trace. UI case `S067-BULK-UI01`, backend scenarios and S070 lifecycle regression are in progress. No checks.
+- S062 heartbeat `2026-12-05T15:09:39Z` (`17:09:39+02`): implementation now touches `main.dart`, `system_settings_page.dart`, new `theme_mode_controller.dart`, and new `stage062_theme_mode_test.dart`; trace pending. Existing system store already covers persistence/reset for system/light/dark. No checks.
+- S071 Core heartbeat remains `2026-12-05T15:07:53Z` with only new `business_rules.dart` dirty; test/export/trace pending.
+- Candidate is `f6bc019bb2386c9321e2a30b228b4dde8cb8a7e1` / `5f99a29c6f5350e15a8d8dc030cd5988d68d2a84`; registry remains revision/events 13/13, expected delivery 68/99, accepted 55/99. The new S067 case identities await immutable worker delivery SHA before inventory inclusion.
