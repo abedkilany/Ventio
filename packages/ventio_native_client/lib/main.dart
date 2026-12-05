@@ -9,6 +9,7 @@ import 'package:ventio_core/ventio_core.dart';
 import 'src/platform/localization/app_localization.dart';
 import 'src/platform/appearance/ventio_theme.dart';
 import 'src/platform/appearance/appearance_preferences.dart';
+import 'src/platform/appearance/theme_mode_controller.dart';
 import 'src/platform/system_settings/system_settings_store.dart';
 import 'src/database/app_database.dart';
 import 'src/diagnostics/local_diagnostics.dart';
@@ -229,6 +230,7 @@ class _VentioClientAppState extends State<VentioClientApp> {
       GlobalKey<NavigatorState>();
   final NavigatorObserver _navigatorObserver = _ProbeNavigatorObserver();
   final VentioAppearanceController _appearance = VentioAppearanceController();
+  final VentioThemeModeController _themeMode = VentioThemeModeController();
   late final VentioLocalizationController _localizations =
       widget.localizations ?? VentioLocalizationController();
   late bool _showHostSetup = widget.forceHostSetup;
@@ -260,6 +262,7 @@ class _VentioClientAppState extends State<VentioClientApp> {
       settings = await SystemSettingsStore.openDefault(
         factory: databaseFactoryForCurrentPlatform(),
       );
+      await _themeMode.load(settings);
       await _appearance.load(settings);
     } on Object {
       // A damaged optional settings database must not block application start.
@@ -520,6 +523,7 @@ class _VentioClientAppState extends State<VentioClientApp> {
   @override
   void dispose() {
     _appearance.dispose();
+    _themeMode.dispose();
     _leaseTimer?.cancel();
     _revocationTimer?.cancel();
     _enrollmentChanges?.cancel();
@@ -550,7 +554,7 @@ class _VentioClientAppState extends State<VentioClientApp> {
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: Listenable.merge([_localizations, _appearance]),
+      animation: Listenable.merge([_localizations, _appearance, _themeMode]),
       builder: (context, child) => MaterialApp(
         navigatorKey: _accountNavigatorKey,
         navigatorObservers: [_navigatorObserver],
@@ -567,14 +571,17 @@ class _VentioClientAppState extends State<VentioClientApp> {
           _appearance.preferences,
           brightness: Brightness.dark,
         ),
-        themeMode: ThemeMode.light,
-        builder: (context, child) => VentioAppearanceScope(
-          controller: _appearance,
-          child: VentioLocalizationScope(
-            controller: _localizations,
-            child: Directionality(
-              textDirection: _localizations.textDirection,
-              child: child!,
+        themeMode: _themeMode.mode,
+        builder: (context, child) => VentioThemeModeScope(
+          controller: _themeMode,
+          child: VentioAppearanceScope(
+            controller: _appearance,
+            child: VentioLocalizationScope(
+              controller: _localizations,
+              child: Directionality(
+                textDirection: _localizations.textDirection,
+                child: child!,
+              ),
             ),
           ),
         ),

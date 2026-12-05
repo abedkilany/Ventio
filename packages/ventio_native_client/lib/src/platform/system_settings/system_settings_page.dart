@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../localization/app_localization.dart';
 import '../appearance/appearance_preferences.dart';
+import '../appearance/theme_mode_controller.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 import 'system_settings_store.dart';
 
@@ -34,7 +35,9 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
       final store =
           await (widget.storeFactory?.call() ??
               SystemSettingsStore.openDefault(factory: widget.factory));
-      final value = await store.read(SettingScope.device, 'theme') as String;
+      final value = VentioThemeModeController.supportedSetting(
+        await store.read(SettingScope.device, 'theme'),
+      );
       final appearance = await AppearancePreferences.readFrom(store);
       if (!mounted) {
         await store.close();
@@ -46,6 +49,9 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
         _appearance = appearance;
         _busy = false;
       });
+      VentioThemeModeScope.maybeOf(context)?.apply(
+        VentioThemeModeController.modeForSetting(value),
+      );
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -64,15 +70,19 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
 
   Future<void> _setTheme(String? value) async {
     if (value == null || _store == null) return;
+    final themeValue = VentioThemeModeController.supportedSetting(value);
     setState(() => _busy = true);
     try {
-      await _store!.set(SettingScope.device, 'theme', value);
+      await _store!.set(SettingScope.device, 'theme', themeValue);
       if (mounted) {
         setState(() {
-          _theme = value;
+          _theme = themeValue;
           _error = null;
           _busy = false;
         });
+        VentioThemeModeScope.maybeOf(context)?.apply(
+          VentioThemeModeController.modeForSetting(themeValue),
+        );
       }
     } catch (_) {
       if (mounted) {
@@ -139,6 +149,7 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
           _appearance = appearance;
           _error = null;
         });
+        VentioThemeModeScope.maybeOf(context)?.apply(ThemeMode.system);
         VentioAppearanceScope.maybeOf(context)?.apply(appearance);
       }
     } catch (_) {
