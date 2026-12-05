@@ -225,7 +225,7 @@ function renderOwner(){
  const clockStale=!Number.isFinite(age)||age>30*60000||age< -5*60000;
  const fresh=same&&!old&&!clockStale&&v.runtime_current!==false&&!connectionFailed&&onlineMode&&syncState==='current';
  const s=data.stages.find(x=>x.id===data.active_stage);const title=id=>v.stage_labels?.[id]||ownerNames[id]||data.stages.find(x=>x.id===id)?.name||id;
- $('owner-updated').textContent='تقرير العمل: '+ownerTime(asof||data.updated_at)+' · قياس الكود: '+ownerTime(data.vims?.current?.measured_at);
+ $('owner-updated').textContent='سجل الإنجاز: '+(registryState==='current'?'متصل · '+ownerTime(registryContact):'آخر سجل محفوظ — الاتصال غير مؤكد')+' · تقرير العمل: '+ownerTime(asof||data.updated_at)+' · قياس الكود: '+ownerTime(data.vims?.current?.measured_at);
  $('owner-goal-text').textContent=local.length+' مرحلة وظيفية';$('owner-goal').title=v.goal_ar||'';
  $('owner-stage').textContent=s?'S'+s.id+' — '+title(s.id):'غير محدد';
  $('owner-task').textContent=same&&v.current_summary_ar?v.current_summary_ar:(s&&ownerComplete(s)?'تم تسليم المرحلة برمجياً.':s&&s.status==='BLOCKED'?'العمل متوقف في هذه المرحلة.':'راجع آخر تحديث للمدير؛ الوصف المبسط غير مسجل بعد.');
@@ -301,7 +301,7 @@ $('run-id').textContent=data.tests.run_id||'لا يوجد تشغيل اختبا�
 $('issues').innerHTML=data.issues.length?data.issues.map(i=>`<div class="issue"><div class="row"><b>${esc(i.title)}</b>${badge(i.status)}</div><p>${esc(i.detail)}</p><div class="small muted">${esc(i.evidence)}</div></div>`).join(''):'<p class="muted">لا عوائق مسجلة.</p>';$('events').innerHTML=data.events.length?data.events.slice(0,15).map(e=>`<div class="event"><span class="small muted">${esc(e.time||'وقت غير مسجل')} · Stage ${esc(e.stage)}</span><b>${esc(e.title)}</b><div class="small muted">${esc(e.detail)}</div></div>`).join(''):'<p class="muted">لا نشاطات مسجلة.</p>';
 const savedStatus=$('status').value,savedGroup=$('group-filter').value;$('status').options.length=1;$('group-filter').options.length=1;Object.entries(labels).filter(([k])=>data.stages.some(s=>s.status===k)||['AUDITING','IMPLEMENTING','TESTING','AUTO-VERIFIED','BLOCKED','FAILED','HUMAN-ACCEPTED'].includes(k)).forEach(([k,v])=>$('status').add(new Option(v,k)));data.groups.forEach((g,i)=>$('group-filter').add(new Option(g,i)));$('status').value=Array.from($('status').options).some(o=>o.value===savedStatus)?savedStatus:'all';$('group-filter').value=Array.from($('group-filter').options).some(o=>o.value===savedGroup)?savedGroup:'all';renderRows();renderOwner();}
 function renderRows(){const q=$('search').value.trim().toLowerCase(),sc=$('scope').value,st=$('status').value,g=$('group-filter').value;const a=data.stages.filter(s=>(sc==='all'||s.scope===sc)&&(st==='all'||s.status===st)&&(g==='all'||s.group===Number(g))&&(!q||`${s.id} ${s.reference??''} ${s.name} ${data.groups[s.group]}`.toLowerCase().includes(q))).sort((a,b)=>$('sort').value==='id'?a.id.localeCompare(b.id):((a.id==='000'?0:a.order??1000+Number(a.id))-(b.id==='000'?0:b.order??1000+Number(b.id))));$('match-count').textContent=`${a.length} من ${data.stages.length}`;$('stage-rows').innerHTML=a.length?a.map(s=>`<tr><td class="mono">${s.id}${s.order?`<div class="small muted">#${s.order}</div>`:''}</td><td><b>${esc(s.name)}</b><div class="small muted">${esc(data.groups[s.group])} · ${esc(s.classification)}</div></td><td>${scopes[s.scope]}</td><td>${badge(s.status)}${internallyAccepted(s)?'<div class="small pending-key">منفذة بانتظار التحقق — بانتظار الاعتماد</div>':''}</td><td>${value(s.score)}</td><td><button data-open="${s.id}">عرض</button></td></tr>`).join(''):'<tr><td colspan="6">لا نتائج مطابقة.</td></tr>';}
-function openDetail(id){const s=data.stages.find(x=>x.id===id);if(!s)return;detailFocus=document.activeElement;$('detail-title').textContent='Stage '+s.id+' · '+s.name;const fields=[['الحالة',badge(s.status)],['التسليم البرمجي',implementationDelivered(s)?'<span class="status info">مؤكد من المدير — بانتظار التحقق</span>':'—'],['مرجع التسليم البرمجي',implementationDelivered(s)?esc(s.implementation_delivery.criteria_ref+' · '+s.implementation_delivery.candidate_sha+' · '+s.implementation_delivery.test_source_refs.join(' · ')):'—'],['القبول الداخلي',internallyAccepted(s)?'<span class="status info">بانتظار الاعتماد الهندسي</span>':'—'],['دليل القبول الداخلي',internallyAccepted(s)?esc(s.internal_acceptance.criteria_ref+' · '+s.internal_acceptance.candidate_sha+' · '+s.internal_acceptance.evidence_refs.join(' · ')):'—'],['مرجع القدرة',value(s.reference)],['النطاق',esc(scopes[s.scope])],['التصنيف',esc(s.classification)],['ترتيب التنفيذ المحلي',value(s.order)],['الجاهزية الأساسية',value(s.baseline_score)],['الجاهزية الحالية',value(s.score)],['مرجع النتيجة',value(s.result_ref||null)],['آخر تحديث',value(s.updated_at)],['الدليل',esc(s.evidence)],['الخطوة التالية',value(s.next_action||null)]];const list=(title,items)=>`<h3>${title}</h3>${items?.length?'<ul>'+items.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'<div class="muted">غير مسجل</div>'}`;$('detail-body').innerHTML='<dl>'+fields.map(([n,v])=>`<dt>${n}</dt><dd>${v}</dd>`).join('')+'</dl>'+list('التبعيات',s.prerequisites)+list('التغييرات',s.changes)+list('معايير التحقق',s.checks?.map(c=>`${c.name} — ${labels[c.status]||c.status} — ${c.evidence}`))+list('القيود',s.limitations)+list('التزامات الانحدار اللاحقة',s.obligations);$('detail').hidden=false;$('close').focus();}function closeDetail(){$('detail').hidden=true;detailFocus?.focus();}
+function openDetail(id){const s=data.stages.find(x=>x.id===id);if(!s)return;detailFocus=document.activeElement;$('detail-title').textContent='Stage '+s.id+' · '+s.name;const fields=[['الحالة',badge(s.status)],['التسليم البرمجي',implementationDelivered(s)?'<span class="status info">مسجل في سجل الإنجاز — بانتظار التحقق</span>':'—'],['مرجع التسليم البرمجي',implementationDelivered(s)?esc(s.implementation_delivery.criteria_ref+' · '+s.implementation_delivery.candidate_sha+' · '+s.implementation_delivery.test_source_refs.join(' · ')):'—'],['القبول الداخلي',internallyAccepted(s)?'<span class="status info">بانتظار الاعتماد الهندسي</span>':'—'],['دليل القبول الداخلي',internallyAccepted(s)?esc(s.internal_acceptance.criteria_ref+' · '+s.internal_acceptance.candidate_sha+' · '+s.internal_acceptance.evidence_refs.join(' · ')):'—'],['مرجع القدرة',value(s.reference)],['النطاق',esc(scopes[s.scope])],['التصنيف',esc(s.classification)],['ترتيب التنفيذ المحلي',value(s.order)],['الجاهزية الأساسية',value(s.baseline_score)],['الجاهزية الحالية',value(s.score)],['مرجع النتيجة',value(s.result_ref||null)],['آخر تحديث',value(s.updated_at)],['الدليل',esc(s.evidence)],['الخطوة التالية',value(s.next_action||null)]];const list=(title,items)=>`<h3>${title}</h3>${items?.length?'<ul>'+items.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'<div class="muted">غير مسجل</div>'}`;$('detail-body').innerHTML='<dl>'+fields.map(([n,v])=>`<dt>${n}</dt><dd>${v}</dd>`).join('')+'</dl>'+list('التبعيات',s.prerequisites)+list('التغييرات',s.changes)+list('معايير التحقق',s.checks?.map(c=>`${c.name} — ${labels[c.status]||c.status} — ${c.evidence}`))+list('القيود',s.limitations)+list('التزامات الانحدار اللاحقة',s.obligations);$('detail').hidden=false;$('close').focus();}function closeDetail(){$('detail').hidden=true;detailFocus?.focus();}
 
 let liveBusy=false,lastContact=null,connectionFailed=false,syncState='unchecked',sourceAt=null,directAttention=null,lastDecisionObservation=null;
 // The repository is public. Try credential-free CORS reads from local file copies too.
@@ -327,6 +327,32 @@ function normalizeSnapshot(snapshot){
  }
  return projected;
 }
+// The delivery registry is read independently of report publication and remains authoritative.
+const projectStateUrl='https://raw.githubusercontent.com/abedkilany/Ventio/main/tools/progress/project-state.json';
+let registryContact=null,registryState='cached';
+function applyProjectState(snapshot,registry,previous){
+ const sha=/^[0-9a-f]{40}$/,root='https://github.com/abedkilany/Ventio/';
+ if(registry?.schema_version!==1||!Array.isArray(registry.events)||registry.revision!==registry.events.length)throw Error('سجل الإنجاز غير صالح');
+ if(previous&&(registry.revision<previous.revision||canonicalReport(registry.events.slice(0,previous.revision))!==canonicalReport(previous.events)))throw Error('سجل الإنجاز أقدم أو متعارض');
+ const seen=new Set(),latest=new Map(),v=snapshot.owner_view,ids=new Set(v.stage_ids);
+ for(const [i,e] of registry.events.entries()){
+  const prefix=root+'blob/'+e.candidate_sha+'/';
+  if(e.sequence!==i+1||typeof e.event_id!=='string'||!e.event_id||seen.has(e.event_id)||!/^VADS-WAVE-[0-9]{2}$/.test(e.wave_id)||!/^\d{3}$/.test(e.stage_id)||!['IMPLEMENTATION_DELIVERED','REOPENED'].includes(e.status)||!['LEAD','COORDINATOR'].includes(e.authority)||!sha.test(e.candidate_sha)||!sha.test(e.candidate_tree)||!Number.isFinite(Date.parse(e.recorded_at))||!/(?:Z|[+-]\d{2}:\d{2})$/.test(e.recorded_at)||typeof e.criteria_ref!=='string'||!e.criteria_ref.startsWith(prefix+'docs/verification/STAGE'+e.stage_id+'_')||!e.criteria_ref.endsWith('.md')||!Array.isArray(e.test_source_refs)||!e.test_source_refs.length||e.test_source_refs.some(x=>typeof x!=='string'||!x.startsWith(prefix+'packages/')||!x.includes('/test/'))||typeof e.decision_ref!=='string'||!e.decision_ref.startsWith(root+'commit/')||!sha.test(e.decision_ref.slice(-40))||typeof e.reason!=='string'||!e.reason)throw Error('حدث إنجاز غير صالح');
+  seen.add(e.event_id);
+  if(e.wave_id===v.wave_id){if(!ids.has(e.stage_id))throw Error('حدث خارج الموجة');latest.set(e.stage_id,e);}
+ }
+ for(const s of snapshot.stages){
+  if(!ids.has(s.id)||verified(s))continue;
+  delete s.implementation_delivery;delete s.internal_acceptance;
+  const e=latest.get(s.id);if(!e)continue;
+  if(e.status==='REOPENED'){if(s.status==='TESTING')s.status='IMPLEMENTING';if(v.stage_times?.[s.id])v.stage_times[s.id].completed_at=null;}
+  else{s.status='TESTING';s.implementation_delivery={status:e.status,wave_id:e.wave_id,candidate_sha:e.candidate_sha,candidate_tree:e.candidate_tree,report_commit:e.decision_ref.slice(-40),criteria_ref:e.criteria_ref,test_source_refs:e.test_source_refs,unresolved_delivery_items:[],updated_at:e.recorded_at};}
+  s.evidence=e.reason+' '+e.decision_ref;s.updated_at=e.recorded_at;
+ }
+ snapshot.project_state=registry;
+ return snapshot;
+}
+
 function canonicalReport(x){if(Array.isArray(x))return '['+x.map(canonicalReport).join(',')+']';if(x!==null&&typeof x==='object')return '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonicalReport(x[k])).join(',')+'}';return JSON.stringify(x);}
 function showConnection(){
  const el=$('live-status');
@@ -349,7 +375,9 @@ async function refreshLive(){
   const opts={cache:'no-store',credentials:'omit',signal:controller.signal};
   const response=await fetch(url,opts);
   if(!response.ok)throw Error('HTTP '+response.status);
-  const next=normalizeSnapshot(await response.json());
+  let next=normalizeSnapshot(await response.json());
+  const previousRegistry=data.project_state||null;
+  try{const u=new URL(projectStateUrl);u.searchParams.set('_',String(Date.now()));const r=await fetch(u,opts);if(!r.ok)throw Error('HTTP '+r.status);next=applyProjectState(next,await r.json(),previousRegistry);registryContact=new Date().toISOString();registryState='current';}catch(e){registryState='cached';const fallback=previousRegistry||next.project_state;if(fallback)next=applyProjectState(next,fallback,null);console.warn('Project state:',e.message);}
   const source=new URL('https://raw.githubusercontent.com/abedkilany/Ventio/'+reportBranch(next.owner_view)+'/docs/management/mission/telemetry.json');
   source.searchParams.set('_',String(Date.now()));
   if(next.owner_view.wave_id!==data.owner_view.wave_id)lastDecisionObservation=null;
@@ -365,7 +393,7 @@ async function refreshLive(){
  }catch(e){connectionFailed=true;syncState='unchecked';console.warn('Dashboard refresh:',e.message);renderOwner();}
  finally{clearTimeout(timeout);liveBusy=false;showConnection();}
 }
-try{render(normalizeSnapshot(JSON.parse($('progress-data').textContent)));for(const id of ['search','scope','status','group-filter','sort'])$(id).addEventListener(id==='search'?'input':'change',renderRows);$('stage-rows').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openDetail(b.dataset.open)});$('close').addEventListener('click',closeDetail);$('detail').addEventListener('click',e=>{if(e.target===$('detail'))closeDetail()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
+try{const initial=normalizeSnapshot(JSON.parse($('progress-data').textContent));render(initial.project_state?applyProjectState(initial,initial.project_state,null):initial);for(const id of ['search','scope','status','group-filter','sort'])$(id).addEventListener(id==='search'?'input':'change',renderRows);$('stage-rows').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openDetail(b.dataset.open)});$('close').addEventListener('click',closeDetail);$('detail').addEventListener('click',e=>{if(e.target===$('detail'))closeDetail()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
 $('refresh').onclick=$('owner-refresh').onclick=()=>onlineMode?refreshLive():location.reload();
 showConnection();refreshLive();
 setInterval(()=>{renderOwner();showConnection();refreshLive();},30000);

@@ -8,6 +8,8 @@ on:
       - 'docs/management/mission/WORKER_REPORT.md'
       - '.github/workflows/dashboard-data-sync.yml'
       - 'tools/progress/sync_report.py'
+      - 'tools/progress/project_state.py'
+      - 'tools/progress/project-state.json'
       - 'tools/progress/active-wave.json'
       - 'tools/progress/test_wave_transition.py'
       - 'tools/progress/interruptions.py'

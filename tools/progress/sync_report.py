@@ -11,6 +11,7 @@ from urllib.request import Request, urlopen
 import os
 from build_dashboard import validate, write_atomically
 from interruptions import summarize_interruptions
+from project_state import apply_registry, validate_registry
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "tools/progress/progress-data.json"
@@ -19,7 +20,7 @@ URL = "https://github.com/abedkilany/Ventio/blob/"
 SHA = re.compile(r"^[0-9a-f]{40}$")
 CENTRAL = {"AUTO-VERIFIED", "HUMAN-ACCEPTED"}
 TEAM = {"ACTIVE", "WAITING", "BLOCKED", "DONE", "UNKNOWN", "HOLD", "PAUSED"}
-PROJECTION_VERSION = 9
+PROJECTION_VERSION = 10
 
 
 def require(condition, message):
@@ -563,7 +564,10 @@ def main():
     require(SHA.fullmatch(report), "Invalid report ref")
     data = json.loads(DATA.read_text(encoding="utf-8"))
     config = json.loads((ROOT/"tools/progress/active-wave.json").read_text(encoding="utf-8"))
-    if (data.get("dashboard_sync", {}).get("source_report") == report
+    registry = json.loads((ROOT/"tools/progress/project-state.json").read_text(encoding="utf-8"))
+    validate_registry(registry, data.get("project_state"))
+    if (data.get("project_state") == registry
+            and data.get("dashboard_sync", {}).get("source_report") == report
             and data.get("dashboard_sync", {}).get("version") == PROJECTION_VERSION
             and data["owner_view"]["wave_id"] == config["wave_id"]):
         print("Already projected")
@@ -573,7 +577,10 @@ def main():
     activate_wave(data,config,ledger)
     queue = read_report(report, "TASK_QUEUE.md")
     markdown = read_report(report, "WORKER_REPORT.md")
+    previous_registry = data.get('project_state')
     result = project(data, ledger, queue, report, markdown)
+    apply_registry(result, registry, previous_registry)
+    validate(result)
     result["dashboard_sync"]["source_hashes"] = {name:hashlib.sha256(raw.encode("utf-8")).hexdigest() for name,raw in (("telemetry.json",telemetry_text),("TASK_QUEUE.md",queue),("WORKER_REPORT.md",markdown))}
     write_atomically(DATA, json.dumps(result, ensure_ascii=False, indent=2)+"\n")
     print("Dashboard reconciled from report "+report)
