@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 20,
+  "revision": 21,
   "events": [
     {
       "sequence": 1,
@@ -360,6 +360,28 @@
       ],
       "decision_ref": "https://github.com/abedkilany/Ventio/commit/5f236d587aee4a860336008c7c19292182b4043a",
       "reason": "Coordinator reviewed the S072 editor-to-service flow and integrated activation/run/event configuration. The editor saves the exact graph before explicit activation, binds only approved catalogued afterCommit events to the graph revision and current scope, and manually runs with current selected IDs/revisions. New UI cases ACTIVATEUI01, EVENTCONFIGUI01, and MANUALRUNUI01 are NOT_RUN under D-W02-003. Programming delivery only; no central acceptance is implied."
+    },
+    {
+      "sequence": 21,
+      "event_id": "W02-R2-S073-DELIVERY-001",
+      "wave_id": "VADS-WAVE-02",
+      "stage_id": "073",
+      "status": "IMPLEMENTATION_DELIVERED",
+      "authority": "COORDINATOR",
+      "recorded_at": "2026-12-05T23:55:11+02:00",
+      "candidate_sha": "5f236d587aee4a860336008c7c19292182b4043a",
+      "candidate_tree": "2141ee6791a1ea125d7a01652d39f444ebac256e",
+      "criteria_ref": "https://github.com/abedkilany/Ventio/blob/5f236d587aee4a860336008c7c19292182b4043a/docs/verification/STAGE073_EVENTS_AND_TRIGGERS_ACCEPTANCE.md",
+      "test_source_refs": [
+        "https://github.com/abedkilany/Ventio/blob/5f236d587aee4a860336008c7c19292182b4043a/packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/5f236d587aee4a860336008c7c19292182b4043a/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/5f236d587aee4a860336008c7c19292182b4043a/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/5f236d587aee4a860336008c7c19292182b4043a/packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/5f236d587aee4a860336008c7c19292182b4043a/packages/ventio_native_client/test/events/stage073_local_lifecycle_before_commit_test.dart",
+        "https://github.com/abedkilany/Ventio/blob/5f236d587aee4a860336008c7c19292182b4043a/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_store_integration_test.dart"
+      ],
+      "decision_ref": "https://github.com/abedkilany/Ventio/commit/5f236d587aee4a860336008c7c19292182b4043a",
+      "reason": "Coordinator reviewed the phase-aware handler and integrated Native transaction hooks, exact-scope activation/resolution, current-actor reauthorization, and durable afterCommit outbox/recovery path. beforeCommit failure rolls back source/effects; delete bindings are beforeCommit-only because afterCommit target reads fail closed. Authored NATIVE39–44 are NOT_RUN; NATIVE24 source was corrected to remove the unsupported afterCommit delete fixture. Programming delivery only; no central acceptance is implied."
     }
   ],
   "candidate_observation": {
