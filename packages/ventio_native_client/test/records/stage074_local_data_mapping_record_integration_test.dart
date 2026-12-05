@@ -836,4 +836,184 @@ void main() {
     expect(quote?.revision, 2);
     expect(quote?.values['invoiceCustomerName'], 'Northwind');
   });
+
+  test(
+    'S074-NATIVE39 selecting a missing source row leaves the target unchanged',
+    () async {
+      await openStore();
+      await store.activateLocalDataMapping(
+        mapping: _snapshotMapping(),
+        scope: _scope,
+      );
+
+      await expectLater(
+        store.selectLocalDataMappingReference(
+          moduleId: _moduleId,
+          docTypeName: 'Invoice',
+          mappingId: 'customer_snapshot',
+          mappingVersion: 1,
+          targetRecordId: _invoiceId,
+          scope: _scope,
+          expectedTargetRevision: 1,
+          expectedSourceRevision: 1,
+          selectedReferenceRecordId: 'customer-missing-runtime-01',
+        ),
+        throwsA(isA<LocalDataMappingException>()),
+      );
+
+      final invoice = await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Invoice',
+        recordId: _invoiceId,
+        scope: _scope,
+      );
+      final missingCustomer = await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Customer',
+        recordId: 'customer-missing-runtime-01',
+        scope: _scope,
+      );
+      expect(invoice?.revision, 1);
+      expect(invoice?.values, isEmpty);
+      expect(missingCustomer, isNull);
+    },
+  );
+
+  test(
+    'S074-NATIVE40 selecting a reference for a missing target row does not create it',
+    () async {
+      await openStore();
+      await store.activateLocalDataMapping(
+        mapping: _snapshotMapping(),
+        scope: _scope,
+      );
+
+      await expectLater(
+        store.selectLocalDataMappingReference(
+          moduleId: _moduleId,
+          docTypeName: 'Invoice',
+          mappingId: 'customer_snapshot',
+          mappingVersion: 1,
+          targetRecordId: 'invoice-missing-runtime-01',
+          scope: _scope,
+          expectedTargetRevision: 1,
+          expectedSourceRevision: 1,
+          selectedReferenceRecordId: _customerId,
+        ),
+        throwsA(isA<LocalDataMappingException>()),
+      );
+
+      final invoice = await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Invoice',
+        recordId: _invoiceId,
+        scope: _scope,
+      );
+      final missingInvoice = await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Invoice',
+        recordId: 'invoice-missing-runtime-01',
+        scope: _scope,
+      );
+      expect(invoice?.revision, 1);
+      expect(invoice?.values, isEmpty);
+      expect(missingInvoice, isNull);
+    },
+  );
+
+  test(
+    'S074-NATIVE41 manual and source-change refreshes use their declared store boundaries',
+    () async {
+      await openStore();
+      await store.createRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Invoice',
+        scope: _scope,
+        recordId: 'invoice-runtime-02',
+        values: const {},
+      );
+      await store.activateLocalDataMapping(
+        mapping: _sourceChangeMapping(),
+        scope: _scope,
+      );
+      await store.activateLocalDataMapping(
+        mapping: _manualMapping(),
+        scope: _scope,
+      );
+      await store.selectLocalDataMappingReference(
+        moduleId: _moduleId,
+        docTypeName: 'Invoice',
+        mappingId: 'customer_live_source_change',
+        mappingVersion: 1,
+        targetRecordId: _invoiceId,
+        scope: _scope,
+        expectedTargetRevision: 1,
+        expectedSourceRevision: 1,
+        selectedReferenceRecordId: _customerId,
+      );
+      await store.selectLocalDataMappingReference(
+        moduleId: _moduleId,
+        docTypeName: 'Invoice',
+        mappingId: 'customer_manual_refresh',
+        mappingVersion: 1,
+        targetRecordId: 'invoice-runtime-02',
+        scope: _scope,
+        expectedTargetRevision: 1,
+        expectedSourceRevision: 1,
+        selectedReferenceRecordId: _customerId,
+      );
+
+      final updatedCustomer = await store.updateRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Customer',
+        recordId: _customerId,
+        scope: _scope,
+        expectedRevision: 1,
+        values: const {'displayName': 'Northwind Trading'},
+      );
+      final liveInvoiceAfterSourceChange = await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Invoice',
+        recordId: _invoiceId,
+        scope: _scope,
+      );
+      final manualInvoiceBeforeRefresh = await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Invoice',
+        recordId: 'invoice-runtime-02',
+        scope: _scope,
+      );
+      expect(updatedCustomer.revision, 2);
+      expect(liveInvoiceAfterSourceChange?.revision, 3);
+      expect(
+        liveInvoiceAfterSourceChange?.values['customerName'],
+        'Northwind Trading',
+      );
+      expect(manualInvoiceBeforeRefresh?.revision, 2);
+      expect(manualInvoiceBeforeRefresh?.values['customerName'], 'Northwind');
+
+      await store.refreshLocalDataMapping(
+        moduleId: _moduleId,
+        docTypeName: 'Invoice',
+        mappingId: 'customer_manual_refresh',
+        mappingVersion: 1,
+        targetRecordId: 'invoice-runtime-02',
+        scope: _scope,
+        expectedTargetRevision: 2,
+        expectedSourceRevision: 2,
+        selectedReferenceRecordId: _customerId,
+      );
+      final manualInvoiceAfterRefresh = await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Invoice',
+        recordId: 'invoice-runtime-02',
+        scope: _scope,
+      );
+      expect(manualInvoiceAfterRefresh?.revision, 3);
+      expect(manualInvoiceAfterRefresh?.values, {
+        'customer': _customerId,
+        'customerName': 'Northwind Trading',
+      });
+    },
+  );
 }

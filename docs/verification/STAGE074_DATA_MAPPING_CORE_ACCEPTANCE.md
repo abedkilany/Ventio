@@ -210,7 +210,8 @@ authored **NOT_RUN**. No automatic/background subscription is introduced here.
 The live refresh router runs only from a trusted mutation caller explicitly
 invoking it inside its transaction.
 
-Authored repository and revision-loop identities, all **NOT_RUN**:
+Authored repository, revision-loop, and record-integration identities, all
+**NOT_RUN**:
 
 - `S074-NATIVE16` draft definitions stay inactive until explicit validated
   activation.
@@ -236,10 +237,18 @@ Authored repository and revision-loop identities, all **NOT_RUN**:
 - `S074-NATIVE38` revoked current record-read or record-update permission
   makes source-change refresh reauthorization fail with
   `DATA_MAPPING_EVENT_UNAUTHORIZED`.
+- `S074-NATIVE39` selecting a missing source row fails without changing the
+  existing target.
+- `S074-NATIVE40` selecting a reference for a missing target row fails without
+  creating that target.
+- `S074-NATIVE41` a source-change mapping refreshes its bound target at the
+  store record-update boundary, while a separate manual mapping stays unchanged
+  until an explicit refresh rereads the current source and updates only its
+  selected target.
 
-These repository, router, UI, and form cases are authored source only. They
-remain **NOT_RUN** and do not prove composed store/service behavior or stage
-acceptance.
+These repository, router, UI, form, and record-integration cases are authored
+source only. They remain **NOT_RUN** and do not prove composed store/service
+behavior or stage acceptance.
 
 ## Prerequisites and pending Native work
 
@@ -247,11 +256,12 @@ Roadmap prerequisites S010, S013, S042, S043, and S071 remain the governing
 stage dependencies. This source delivery does not assert that those runtime
 prerequisites are accepted or that S074 is complete. The binding repository's
 current-schema check and source-change permission reauthorization are present;
-the added NATIVE37/NATIVE38 source cases cover schema drift after selection and
-revoked read/update permission at refresh reauthorization. Real adapter
-composition, record-store atomicity, denied read/write behavior,
-selected-record/missing-row integration, and source-change/manual refresh across
-runtime boundaries remain pending Native integration and verification before
-S074 acceptance. All new identities are NOT_RUN. No tests, analyzers,
+NATIVE37/NATIVE38 cover schema drift after selection and revoked read/update
+permission at refresh reauthorization. The record-store integration cases
+NATIVE39–NATIVE41 cover selected-record/missing-row failure and distinguish
+manual from source-change refresh across actual store calls. All new identities
+are authored source and NOT_RUN. Real adapter composition review, transaction
+atomicity evidence, denied read/write integration, and verified runtime
+acceptance remain pending. No tests, analyzers,
 formatter, checks, builds, CI, retries, or Wave01 commands were run for this
 source slice.
