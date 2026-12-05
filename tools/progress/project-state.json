@@ -306,20 +306,20 @@
   "candidate_observation": {
     "schema": 1,
     "wave_id": "VADS-WAVE-02",
-    "candidate_sha": "ae5fc1a8b63125d71dcc950d5a9d44b3f7116367",
-    "candidate_tree": "cdafedd02fd4c9603539430cb355705d62e0687f",
-    "commit_at": "2026-12-05T17:41:49+02:00",
-    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...ae5fc1a8b63125d71dcc950d5a9d44b3f7116367",
+    "candidate_sha": "8f711869ffa260d5fa8a7868d33832d24d631850",
+    "candidate_tree": "39f9f04c5066fbcabf9dfb3c90abe0ca16bfa6b1",
+    "commit_at": "2026-12-05T17:44:21+02:00",
+    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...8f711869ffa260d5fa8a7868d33832d24d631850",
     "baseline_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "git_delta": {
       "product": {
-        "files": 39,
-        "added": 10664,
+        "files": 40,
+        "added": 11331,
         "deleted": 119
       },
       "tests": {
-        "files": 24,
-        "added": 8830,
+        "files": 25,
+        "added": 9053,
         "deleted": 0
       }
     },
@@ -1052,6 +1052,56 @@
         "key": "packages/ventio_core/test/stage071_business_rules_test.dart::S071-CORE05 Enum assignments must stay inside the target enum domain",
         "source_sha": "7894baddc114651503f7073854c5e4313801cba6",
         "source_ref": "https://github.com/abedkilany/Ventio/blob/7894baddc114651503f7073854c5e4313801cba6/packages/ventio_core/test/stage071_business_rules_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_core/test/stage072_condition_action_graph_test.dart",
+        "case_id": "S072-CORE01",
+        "test_name": "S072-CORE01 bounded branch graph round-trips with explicit true/false/null paths and ordered actions",
+        "key": "packages/ventio_core/test/stage072_condition_action_graph_test.dart::S072-CORE01 bounded branch graph round-trips with explicit true/false/null paths and ordered actions",
+        "source_sha": "3ca5abc1f415bf1d05f5cddac6acb86cb9437ee3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/3ca5abc1f415bf1d05f5cddac6acb86cb9437ee3/packages/ventio_core/test/stage072_condition_action_graph_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_core/test/stage072_condition_action_graph_test.dart",
+        "case_id": "S072-CORE02",
+        "test_name": "S072-CORE02 graph parser rejects cycles, unreachable nodes, unknown keys, and unsupported executable actions",
+        "key": "packages/ventio_core/test/stage072_condition_action_graph_test.dart::S072-CORE02 graph parser rejects cycles, unreachable nodes, unknown keys, and unsupported executable actions",
+        "source_sha": "3ca5abc1f415bf1d05f5cddac6acb86cb9437ee3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/3ca5abc1f415bf1d05f5cddac6acb86cb9437ee3/packages/ventio_core/test/stage072_condition_action_graph_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_core/test/stage072_condition_action_graph_test.dart",
+        "case_id": "S072-CORE03",
+        "test_name": "S072-CORE03 typed validation accepts explicit create/update targets and rejects wrong types or protected fields",
+        "key": "packages/ventio_core/test/stage072_condition_action_graph_test.dart::S072-CORE03 typed validation accepts explicit create/update targets and rejects wrong types or protected fields",
+        "source_sha": "3ca5abc1f415bf1d05f5cddac6acb86cb9437ee3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/3ca5abc1f415bf1d05f5cddac6acb86cb9437ee3/packages/ventio_core/test/stage072_condition_action_graph_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_core/test/stage072_condition_action_graph_test.dart",
+        "case_id": "S072-CORE04",
+        "test_name": "S072-CORE04 operation and assignment budgets reject oversized plans deterministically",
+        "key": "packages/ventio_core/test/stage072_condition_action_graph_test.dart::S072-CORE04 operation and assignment budgets reject oversized plans deterministically",
+        "source_sha": "3ca5abc1f415bf1d05f5cddac6acb86cb9437ee3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/3ca5abc1f415bf1d05f5cddac6acb86cb9437ee3/packages/ventio_core/test/stage072_condition_action_graph_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_core/test/stage072_condition_action_graph_test.dart",
+        "case_id": "S072-CORE05",
+        "test_name": "S072-CORE05 message actions accept stable keys only and reject arbitrary text payloads",
+        "key": "packages/ventio_core/test/stage072_condition_action_graph_test.dart::S072-CORE05 message actions accept stable keys only and reject arbitrary text payloads",
+        "source_sha": "3ca5abc1f415bf1d05f5cddac6acb86cb9437ee3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/3ca5abc1f415bf1d05f5cddac6acb86cb9437ee3/packages/ventio_core/test/stage072_condition_action_graph_test.dart",
         "new_or_materially_updated": true
       }
     ],
