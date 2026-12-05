@@ -938,3 +938,8 @@ At coordinator observation 19:14:05+02, the worker reports the Core catalog/cont
 - W02-S073-LOCAL-EVENT-CONTRACT/1 delivered at 19:14:25+02 as `b6f39069d4564d473038fec68b7424ec822b833b` / tree `0a15b15ddbc69b00f1db303d69358910b8a75ebb`, clean in `/workspace/Ventio-wave02-s073-local-event-contract`, detached at candidate `3d2b00dde972a51070c94fd715938f3b7c5fdf38` / tree `0364fc6fb5c05de29a390033bca7beb394348002`.
 - Only three assigned files changed: Core `local_lifecycle_events.dart`, `stage073_local_lifecycle_events_test.dart`, and `STAGE073_EVENTS_AND_TRIGGERS_ACCEPTANCE.md`. Canonical identities `S073-CORE01` through `S073-CORE05` were added to inventory; all remain NOT_RUN.
 - This is a pure Core catalog/contract only. Native lifecycle hooks, durable outbox/dispatcher, transaction/restart behavior, runtime authorization and full S073 acceptance remain unimplemented. No tests/analyzers/formatter/checks/builds/CI/retries/Wave01 ran. Independent source review is pending; no candidate integration or stage delivery event is claimed.
+
+## S073 Core contract independent review assignment — 2026-12-05T19:17:05+02:00
+
+- W02-S073-CORE-CONTRACT-REVIEW/1 started 19:16:51+02 with `/root/s070_preflight`, requested `gpt-6-luna/high`, in fresh `/workspace/Ventio-wave02-s073-core-review` / `worker/vads-wave-02-s073-core-review`, pinned to `b6f39069d4564d473038fec68b7424ec822b833b` / tree `0a15b15ddbc69b00f1db303d69358910b8a75ebb`.
+- Read-only review scope: frozen event kinds/phases, durable idempotency/retry identity, depth-eight/cycle rules, authenticated actor, metadata-only envelope, trace/test alignment and explicit absence of runtime/outbox/hooks. Five authored S073 identities remain NOT_RUN. No edits/checks.
