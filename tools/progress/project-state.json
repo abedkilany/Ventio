@@ -306,20 +306,20 @@
   "candidate_observation": {
     "schema": 1,
     "wave_id": "VADS-WAVE-02",
-    "candidate_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7",
-    "candidate_tree": "5665cfc20dc722a2f2c75ffa78af442756e4e0da",
-    "commit_at": "2026-12-05T18:26:18+02:00",
-    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...940ff6084c16929a2a9803286cc9cc624e6be4f7",
+    "candidate_sha": "effcb413f4fe63aea685751106108162151f21f7",
+    "candidate_tree": "45252bb5363914386deefeefd2124a7aca6e3b59",
+    "commit_at": "2026-12-05T22:48:30+02:00",
+    "source_ref": "https://github.com/abedkilany/Ventio/compare/cd63ad7cde254cd5bc9b426726a176ac9eab16c7...effcb413f4fe63aea685751106108162151f21f7",
     "baseline_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "git_delta": {
       "product": {
-        "files": 41,
-        "added": 12294,
-        "deleted": 120
+        "files": 87,
+        "added": 26757,
+        "deleted": 444
       },
       "tests": {
-        "files": 27,
-        "added": 10397,
+        "files": 54,
+        "added": 21000,
         "deleted": 0
       }
     },
@@ -1247,9 +1247,1569 @@
         "source_path": "packages/ventio_native_client/test/records/stage071_business_rule_execution_test.dart",
         "case_id": "S071-NATIVE-EXEC15",
         "source_sha": "940ff6084c16929a2a9803286cc9cc624e6be4f7"
+      },
+      {
+        "stage_id": "056",
+        "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "case_id": "S056-CONTRACT01",
+        "test_name": "Versioned layout parses and serializes deterministically",
+        "key": "packages/ventio_core/test/stage056_page_layout_contract_test.dart::Versioned layout parses and serializes deterministically",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "056",
+        "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "case_id": "S056-CONTRACT02",
+        "test_name": "Unknown component types and executable keys are rejected",
+        "key": "packages/ventio_core/test/stage056_page_layout_contract_test.dart::Unknown component types and executable keys are rejected",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "056",
+        "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "case_id": "S056-CONTRACT03",
+        "test_name": "Unique IDs and depth, node and text bounds are enforced",
+        "key": "packages/ventio_core/test/stage056_page_layout_contract_test.dart::Unique IDs and depth, node and text bounds are enforced",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "056",
+        "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "case_id": "S056-CONTRACT04",
+        "test_name": "Bindings must target package DocTypes or declared dependencies",
+        "key": "packages/ventio_core/test/stage056_page_layout_contract_test.dart::Bindings must target package DocTypes or declared dependencies",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "056",
+        "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "case_id": "S056-CONTRACT05",
+        "test_name": "Actions must resolve to declared local actions",
+        "key": "packages/ventio_core/test/stage056_page_layout_contract_test.dart::Actions must resolve to declared local actions",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "056",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
+        "case_id": "S056-BUILDER01",
+        "test_name": "S056-BUILDER01 composes previews saves reopens and packages supported components",
+        "key": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart::S056-BUILDER01 composes previews saves reopens and packages supported components",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "056",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
+        "case_id": "S056-BUILDER02",
+        "test_name": "S056-BUILDER02 legacy metadata remains without implicit page layout",
+        "key": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart::S056-BUILDER02 legacy metadata remains without implicit page layout",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "056",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
+        "case_id": "S056-RUNTIME01",
+        "test_name": "S056-RUNTIME01 installed layout responds to resizing and dispatches trusted actions",
+        "key": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart::S056-RUNTIME01 installed layout responds to resizing and dispatches trusted actions",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "056",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
+        "case_id": "S056-FORM01",
+        "test_name": "S056-FORM01 declarative form save returns to the page and refreshes its list",
+        "key": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart::S056-FORM01 declarative form save returns to the page and refreshes its list",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "060",
+        "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "case_id": "S060-CROSS01",
+        "test_name": "S060-CROSS01 searches multiple installed apps and returns stable typed identities",
+        "key": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart::S060-CROSS01 searches multiple installed apps and returns stable typed identities",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "060",
+        "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "case_id": "S060-UPDATE01",
+        "test_name": "S060-UPDATE01 current requests reflect edit and delete without a stored index",
+        "key": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart::S060-UPDATE01 current requests reflect edit and delete without a stored index",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "060",
+        "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "case_id": "S060-SEC01",
+        "test_name": "S060-SEC01 field-denied values cannot produce a global search match",
+        "key": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart::S060-SEC01 field-denied values cannot produce a global search match",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "060",
+        "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "case_id": "S060-ROLE01",
+        "test_name": "S060-ROLE01 current role without records-read permission cannot search pages",
+        "key": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart::S060-ROLE01 current role without records-read permission cannot search pages",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "060",
+        "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "case_id": "S060-BOUND01",
+        "test_name": "S060-BOUND01 query length and aggregate result count are bounded",
+        "key": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart::S060-BOUND01 query length and aggregate result count are bounded",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "060",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
+        "case_id": "S060-NAV01",
+        "test_name": "S060-NAV01 standalone workspace exposes its guarded global search entry",
+        "key": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart::S060-NAV01 standalone workspace exposes its guarded global search entry",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "060",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
+        "case_id": "S060-LINK01",
+        "test_name": "S060-LINK01 search result opens a current authorized typed record route",
+        "key": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart::S060-LINK01 search result opens a current authorized typed record route",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "068",
+        "source_path": "packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "case_id": "S068-CORE-01",
+        "test_name": "Strict UTF-8 bytes support BOM and selected delimiters",
+        "key": "packages/ventio_core/test/stage068_local_csv_import_test.dart::Strict UTF-8 bytes support BOM and selected delimiters",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "068",
+        "source_path": "packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "case_id": "S068-CORE-02",
+        "test_name": "Preview maps typed rows to deterministic create and update operations",
+        "key": "packages/ventio_core/test/stage068_local_csv_import_test.dart::Preview maps typed rows to deterministic create and update operations",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "068",
+        "source_path": "packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "case_id": "S068-CORE-03",
+        "test_name": "Duplicate IDs and invalid match outcomes reject every affected row",
+        "key": "packages/ventio_core/test/stage068_local_csv_import_test.dart::Duplicate IDs and invalid match outcomes reject every affected row",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "068",
+        "source_path": "packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "case_id": "S068-CORE-04",
+        "test_name": "Create-only matching rejects existing IDs and unauthorized mappings",
+        "key": "packages/ventio_core/test/stage068_local_csv_import_test.dart::Create-only matching rejects existing IDs and unauthorized mappings",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "068",
+        "source_path": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+        "case_id": "S068-NATIVE-01",
+        "test_name": "S068-NATIVE-01 local import atomically creates and updates exact IDs",
+        "key": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart::S068-NATIVE-01 local import atomically creates and updates exact IDs",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "068",
+        "source_path": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+        "case_id": "S068-NATIVE-02",
+        "test_name": "S068-NATIVE-02 a changed revision invalidates preview before writes",
+        "key": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart::S068-NATIVE-02 a changed revision invalidates preview before writes",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "068",
+        "source_path": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+        "case_id": "S068-NATIVE-03",
+        "test_name": "S068-NATIVE-03 a later unique conflict rolls back all imported rows",
+        "key": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart::S068-NATIVE-03 a later unique conflict rolls back all imported rows",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "064",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "case_id": "S064-CALENDAR01",
+        "test_name": "S064 calendar view date-only timezone boundaries preserve civil dates",
+        "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view date-only timezone boundaries preserve civil dates",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "064",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "case_id": "S064-CALENDAR02",
+        "test_name": "S064 calendar view date-time instants are shown on the device-local date",
+        "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view date-time instants are shown on the device-local date",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "064",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "case_id": "S064-CALENDAR03",
+        "test_name": "S064 calendar view local civil-day boundaries remain adjacent across DST",
+        "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view local civil-day boundaries remain adjacent across DST",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "064",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "case_id": "S064-CALENDAR04",
+        "test_name": "S064 calendar view multi-day events appear on each inclusive calendar day",
+        "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view multi-day events appear on each inclusive calendar day",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "064",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "case_id": "S064-CALENDAR05",
+        "test_name": "S064 calendar view empty calendar dates do not match an event interval",
+        "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view empty calendar dates do not match an event interval",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "064",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "case_id": "S064-CALENDAR06",
+        "test_name": "S064 calendar view calendar date parsing rejects unsupported field types",
+        "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view calendar date parsing rejects unsupported field types",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "064",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "case_id": "S064-CALENDAR07",
+        "test_name": "S064 calendar view role denial hides calendar records and event details",
+        "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view role denial hides calendar records and event details",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "064",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "case_id": "S064-CALENDAR08",
+        "test_name": "S064 calendar view create and update event use the validated record form",
+        "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view create and update event use the validated record form",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "064",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "case_id": "S064-CALENDAR09",
+        "test_name": "S064 calendar view calendar view settings survive authenticated store reopen",
+        "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view calendar view settings survive authenticated store reopen",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "064",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "case_id": "S064-CALENDAR10",
+        "test_name": "S064 calendar view calendar view settings are isolated by local user",
+        "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view calendar view settings are isolated by local user",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "064",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "case_id": "S064-CALENDAR11",
+        "test_name": "S064 calendar view malformed or revoked calendar preference fields fail closed",
+        "key": "packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart::S064 calendar view malformed or revoked calendar preference fields fail closed",
+        "source_sha": "c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/c13fdd5f98a1f1e3ff5c0f53fa48542a1a93da13/packages/ventio_native_client/test/application_runtime/stage064_calendar_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "063",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage063_kanban_view_test.dart",
+        "case_id": "S063-KANBAN-BOARD01",
+        "test_name": "S063 Kanban view S063-KANBAN-BOARD01 renders metadata enum columns and projected cards",
+        "key": "packages/ventio_native_client/test/application_runtime/stage063_kanban_view_test.dart::S063 Kanban view S063-KANBAN-BOARD01 renders metadata enum columns and projected cards",
+        "source_sha": "e0e3d185c41a506d2511774f9d55dfd8e24ab5d4",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/e0e3d185c41a506d2511774f9d55dfd8e24ab5d4/packages/ventio_native_client/test/application_runtime/stage063_kanban_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "063",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage063_kanban_view_test.dart",
+        "case_id": "S063-KANBAN-MOVE01",
+        "test_name": "S063 Kanban view S063-KANBAN-MOVE01 persists an allowed drag through local service",
+        "key": "packages/ventio_native_client/test/application_runtime/stage063_kanban_view_test.dart::S063 Kanban view S063-KANBAN-MOVE01 persists an allowed drag through local service",
+        "source_sha": "e0e3d185c41a506d2511774f9d55dfd8e24ab5d4",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/e0e3d185c41a506d2511774f9d55dfd8e24ab5d4/packages/ventio_native_client/test/application_runtime/stage063_kanban_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "063",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage063_kanban_view_test.dart",
+        "case_id": "S063-KANBAN-STALE01",
+        "test_name": "S063 Kanban view S063-KANBAN-STALE01 rejects stale drag and restores original column",
+        "key": "packages/ventio_native_client/test/application_runtime/stage063_kanban_view_test.dart::S063 Kanban view S063-KANBAN-STALE01 rejects stale drag and restores original column",
+        "source_sha": "e0e3d185c41a506d2511774f9d55dfd8e24ab5d4",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/e0e3d185c41a506d2511774f9d55dfd8e24ab5d4/packages/ventio_native_client/test/application_runtime/stage063_kanban_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "063",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage063_kanban_view_test.dart",
+        "case_id": "S063-KANBAN-STATUS01",
+        "test_name": "S063 Kanban view S063-KANBAN-STATUS01 hides board when status field is not readable",
+        "key": "packages/ventio_native_client/test/application_runtime/stage063_kanban_view_test.dart::S063 Kanban view S063-KANBAN-STATUS01 hides board when status field is not readable",
+        "source_sha": "e0e3d185c41a506d2511774f9d55dfd8e24ab5d4",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/e0e3d185c41a506d2511774f9d55dfd8e24ab5d4/packages/ventio_native_client/test/application_runtime/stage063_kanban_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "066",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "case_id": "S066-TREE-IDENTITY-001",
+        "test_name": "S066-TREE-IDENTITY-001 uses the declared typed hierarchy field",
+        "key": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart::S066-TREE-IDENTITY-001 uses the declared typed hierarchy field",
+        "source_sha": "729307c7906d8c96705befd3868f54beb44bcc29",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/729307c7906d8c96705befd3868f54beb44bcc29/packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "066",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "case_id": "S066-TREE-IDENTITY-002",
+        "test_name": "S066-TREE-IDENTITY-002 loads children only after expansion",
+        "key": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart::S066-TREE-IDENTITY-002 loads children only after expansion",
+        "source_sha": "729307c7906d8c96705befd3868f54beb44bcc29",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/729307c7906d8c96705befd3868f54beb44bcc29/packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "066",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "case_id": "S066-TREE-IDENTITY-003",
+        "test_name": "S066-TREE-IDENTITY-003 bounds each branch query and paginates",
+        "key": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart::S066-TREE-IDENTITY-003 bounds each branch query and paginates",
+        "source_sha": "729307c7906d8c96705befd3868f54beb44bcc29",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/729307c7906d8c96705befd3868f54beb44bcc29/packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "066",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "case_id": "S066-TREE-IDENTITY-004",
+        "test_name": "S066-TREE-IDENTITY-004 delegates move authorization and cycle checks",
+        "key": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart::S066-TREE-IDENTITY-004 delegates move authorization and cycle checks",
+        "source_sha": "729307c7906d8c96705befd3868f54beb44bcc29",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/729307c7906d8c96705befd3868f54beb44bcc29/packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "066",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "case_id": "S066-TREE-IDENTITY-005",
+        "test_name": "S066-TREE-IDENTITY-005 fails closed when parent access is unavailable",
+        "key": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart::S066-TREE-IDENTITY-005 fails closed when parent access is unavailable",
+        "source_sha": "729307c7906d8c96705befd3868f54beb44bcc29",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/729307c7906d8c96705befd3868f54beb44bcc29/packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "066",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "case_id": "S066-TREE-IDENTITY-006",
+        "test_name": "S066-TREE-IDENTITY-006 exposes stable selection and move controls",
+        "key": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart::S066-TREE-IDENTITY-006 exposes stable selection and move controls",
+        "source_sha": "729307c7906d8c96705befd3868f54beb44bcc29",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/729307c7906d8c96705befd3868f54beb44bcc29/packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "069",
+        "source_path": "packages/ventio_native_client/test/platform/local_csv_export_service_test.dart",
+        "case_id": "S069-CSV-ROUNDTRIP",
+        "test_name": "S069 local CSV export S069-CSV-ROUNDTRIP quotes Unicode, quotes, and embedded newlines",
+        "key": "packages/ventio_native_client/test/platform/local_csv_export_service_test.dart::S069 local CSV export S069-CSV-ROUNDTRIP quotes Unicode, quotes, and embedded newlines",
+        "source_sha": "772f5ce4e36fffd49ebf280aa42629fecbb8fa61",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/772f5ce4e36fffd49ebf280aa42629fecbb8fa61/packages/ventio_native_client/test/platform/local_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "069",
+        "source_path": "packages/ventio_native_client/test/platform/local_csv_export_service_test.dart",
+        "case_id": "S069-CSV-FORMULA",
+        "test_name": "S069 local CSV export S069-CSV-FORMULA neutralizes leading spreadsheet operators",
+        "key": "packages/ventio_native_client/test/platform/local_csv_export_service_test.dart::S069 local CSV export S069-CSV-FORMULA neutralizes leading spreadsheet operators",
+        "source_sha": "772f5ce4e36fffd49ebf280aa42629fecbb8fa61",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/772f5ce4e36fffd49ebf280aa42629fecbb8fa61/packages/ventio_native_client/test/platform/local_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "069",
+        "source_path": "packages/ventio_native_client/test/platform/local_csv_export_service_test.dart",
+        "case_id": "S069-CSV-PAGING",
+        "test_name": "S069 local CSV export S069-CSV-PAGING preserves filter and multi-column sort across pages",
+        "key": "packages/ventio_native_client/test/platform/local_csv_export_service_test.dart::S069 local CSV export S069-CSV-PAGING preserves filter and multi-column sort across pages",
+        "source_sha": "772f5ce4e36fffd49ebf280aa42629fecbb8fa61",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/772f5ce4e36fffd49ebf280aa42629fecbb8fa61/packages/ventio_native_client/test/platform/local_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "069",
+        "source_path": "packages/ventio_native_client/test/platform/local_csv_export_service_test.dart",
+        "case_id": "S069-CSV-DENIAL",
+        "test_name": "S069 local CSV export S069-CSV-DENIAL rejects unreadable selection, filter, and sort fields",
+        "key": "packages/ventio_native_client/test/platform/local_csv_export_service_test.dart::S069 local CSV export S069-CSV-DENIAL rejects unreadable selection, filter, and sort fields",
+        "source_sha": "772f5ce4e36fffd49ebf280aa42629fecbb8fa61",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/772f5ce4e36fffd49ebf280aa42629fecbb8fa61/packages/ventio_native_client/test/platform/local_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "069",
+        "source_path": "packages/ventio_native_client/test/platform/local_csv_export_service_test.dart",
+        "case_id": "S069-CSV-CANCEL",
+        "test_name": "S069 local CSV export S069-CSV-CANCEL removes the partial artifact and publishes no result",
+        "key": "packages/ventio_native_client/test/platform/local_csv_export_service_test.dart::S069 local CSV export S069-CSV-CANCEL removes the partial artifact and publishes no result",
+        "source_sha": "772f5ce4e36fffd49ebf280aa42629fecbb8fa61",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/772f5ce4e36fffd49ebf280aa42629fecbb8fa61/packages/ventio_native_client/test/platform/local_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "069",
+        "source_path": "packages/ventio_native_client/test/platform/local_csv_export_service_test.dart",
+        "case_id": "S069-CSV-BOUNDS",
+        "test_name": "S069 local CSV export S069-CSV-BOUNDS rejects oversized output without leaving a file",
+        "key": "packages/ventio_native_client/test/platform/local_csv_export_service_test.dart::S069 local CSV export S069-CSV-BOUNDS rejects oversized output without leaving a file",
+        "source_sha": "772f5ce4e36fffd49ebf280aa42629fecbb8fa61",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/772f5ce4e36fffd49ebf280aa42629fecbb8fa61/packages/ventio_native_client/test/platform/local_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "069",
+        "source_path": "packages/ventio_native_client/test/platform/local_csv_export_service_test.dart",
+        "case_id": "S069-CSV-DISKFAIL",
+        "test_name": "S069 local CSV export S069-CSV-DISKFAIL refuses an existing destination and preserves it",
+        "key": "packages/ventio_native_client/test/platform/local_csv_export_service_test.dart::S069 local CSV export S069-CSV-DISKFAIL refuses an existing destination and preserves it",
+        "source_sha": "772f5ce4e36fffd49ebf280aa42629fecbb8fa61",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/772f5ce4e36fffd49ebf280aa42629fecbb8fa61/packages/ventio_native_client/test/platform/local_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "069",
+        "source_path": "packages/ventio_native_client/test/platform/local_csv_export_service_test.dart",
+        "case_id": "S069-CSV-WRITEFAIL",
+        "test_name": "S069 local CSV export S069-CSV-WRITEFAIL cleans the partial file after an OS write failure",
+        "key": "packages/ventio_native_client/test/platform/local_csv_export_service_test.dart::S069 local CSV export S069-CSV-WRITEFAIL cleans the partial file after an OS write failure",
+        "source_sha": "772f5ce4e36fffd49ebf280aa42629fecbb8fa61",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/772f5ce4e36fffd49ebf280aa42629fecbb8fa61/packages/ventio_native_client/test/platform/local_csv_export_service_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "066",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "case_id": "S066-BEHAVIOR-001",
+        "test_name": "S066-BEHAVIOR-001 expands and collapses a multi-depth authorized tree",
+        "key": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart::S066-BEHAVIOR-001 expands and collapses a multi-depth authorized tree",
+        "source_sha": "729307c7906d8c96705befd3868f54beb44bcc29",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/729307c7906d8c96705befd3868f54beb44bcc29/packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "066",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "case_id": "S066-BEHAVIOR-002",
+        "test_name": "S066-BEHAVIOR-002 persists an authorized move and rejects a cycle",
+        "key": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart::S066-BEHAVIOR-002 persists an authorized move and rejects a cycle",
+        "source_sha": "729307c7906d8c96705befd3868f54beb44bcc29",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/729307c7906d8c96705befd3868f54beb44bcc29/packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "066",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "case_id": "S066-BEHAVIOR-003",
+        "test_name": "S066-BEHAVIOR-003 omits a record with a missing parent without disclosure",
+        "key": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart::S066-BEHAVIOR-003 omits a record with a missing parent without disclosure",
+        "source_sha": "729307c7906d8c96705befd3868f54beb44bcc29",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/729307c7906d8c96705befd3868f54beb44bcc29/packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "066",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "case_id": "S066-BEHAVIOR-004",
+        "test_name": "S066-BEHAVIOR-004 hides the tree when the parent field is inaccessible",
+        "key": "packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart::S066-BEHAVIOR-004 hides the tree when the parent field is inaccessible",
+        "source_sha": "729307c7906d8c96705befd3868f54beb44bcc29",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/729307c7906d8c96705befd3868f54beb44bcc29/packages/ventio_native_client/test/application_runtime/stage066_tree_view_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "070",
+        "source_path": "packages/ventio_core/test/stage070_document_lifecycle_contract_test.dart",
+        "case_id": "S070-CORE01",
+        "test_name": "S070-CORE01 Metadata parses and serializes declared states and transitions",
+        "key": "packages/ventio_core/test/stage070_document_lifecycle_contract_test.dart::S070-CORE01 Metadata parses and serializes declared states and transitions",
+        "source_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dce2efaf2efce8d2e7e8d9bbef899001c5b9b712/packages/ventio_core/test/stage070_document_lifecycle_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "070",
+        "source_path": "packages/ventio_core/test/stage070_document_lifecycle_contract_test.dart",
+        "case_id": "S070-CORE02",
+        "test_name": "S070-CORE02 Metadata rejects undeclared and ambiguous lifecycle edges",
+        "key": "packages/ventio_core/test/stage070_document_lifecycle_contract_test.dart::S070-CORE02 Metadata rejects undeclared and ambiguous lifecycle edges",
+        "source_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dce2efaf2efce8d2e7e8d9bbef899001c5b9b712/packages/ventio_core/test/stage070_document_lifecycle_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "070",
+        "source_path": "packages/ventio_core/test/stage070_document_lifecycle_contract_test.dart",
+        "case_id": "S070-CORE03",
+        "test_name": "S070-CORE03 State enum values exactly match declared lifecycle states",
+        "key": "packages/ventio_core/test/stage070_document_lifecycle_contract_test.dart::S070-CORE03 State enum values exactly match declared lifecycle states",
+        "source_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dce2efaf2efce8d2e7e8d9bbef899001c5b9b712/packages/ventio_core/test/stage070_document_lifecycle_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "070",
+        "source_path": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "case_id": "S070-PERMISSION01",
+        "test_name": "S070-PERMISSION01 transitions require the declared edge permission",
+        "key": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-PERMISSION01 transitions require the declared edge permission",
+        "source_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dce2efaf2efce8d2e7e8d9bbef899001c5b9b712/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "070",
+        "source_path": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "case_id": "S070-ROLLBACK01",
+        "test_name": "S070-ROLLBACK01 failed history append rolls back state and audit together",
+        "key": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-ROLLBACK01 failed history append rolls back state and audit together",
+        "source_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dce2efaf2efce8d2e7e8d9bbef899001c5b9b712/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "070",
+        "source_path": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "case_id": "S070-UI01",
+        "test_name": "S070-UI01 detail action applies an allowed local transition and refreshes",
+        "key": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-UI01 detail action applies an allowed local transition and refreshes",
+        "source_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dce2efaf2efce8d2e7e8d9bbef899001c5b9b712/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "070",
+        "source_path": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "case_id": "S070-UI02",
+        "test_name": "S070-UI02 detail actions hide transitions without edge permission",
+        "key": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-UI02 detail actions hide transitions without edge permission",
+        "source_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dce2efaf2efce8d2e7e8d9bbef899001c5b9b712/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "070",
+        "source_path": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "case_id": "S070-UI03",
+        "test_name": "S070-UI03 stale detail transition reloads current state safely",
+        "key": "packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart::S070-UI03 stale detail transition reloads current state safely",
+        "source_sha": "dce2efaf2efce8d2e7e8d9bbef899001c5b9b712",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dce2efaf2efce8d2e7e8d9bbef899001c5b9b712/packages/ventio_native_client/test/records/stage070_document_lifecycle_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "case_id": "S072-AUTHOR01",
+        "test_name": "S072-AUTHOR01 composes a nested typed condition with a routed action",
+        "key": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart::S072-AUTHOR01 composes a nested typed condition with a routed action",
+        "source_sha": "dbc93996aa575a6b176275c3835fd4714341f715",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dbc93996aa575a6b176275c3835fd4714341f715/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "case_id": "S072-AUTHOR02",
+        "test_name": "S072-AUTHOR02 authors an explicit permitted create-record target",
+        "key": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart::S072-AUTHOR02 authors an explicit permitted create-record target",
+        "source_sha": "dbc93996aa575a6b176275c3835fd4714341f715",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dbc93996aa575a6b176275c3835fd4714341f715/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "case_id": "S072-AUTHOR03",
+        "test_name": "S072-AUTHOR03 invalid typed clause is not persisted as a draft",
+        "key": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart::S072-AUTHOR03 invalid typed clause is not persisted as a draft",
+        "source_sha": "dbc93996aa575a6b176275c3835fd4714341f715",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dbc93996aa575a6b176275c3835fd4714341f715/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "case_id": "S072-DRAFT01",
+        "test_name": "S072-DRAFT01 local draft store round-trips and deletes only its graph",
+        "key": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart::S072-DRAFT01 local draft store round-trips and deletes only its graph",
+        "source_sha": "dbc93996aa575a6b176275c3835fd4714341f715",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dbc93996aa575a6b176275c3835fd4714341f715/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "case_id": "S072-DRAFT02",
+        "test_name": "S072-DRAFT02 drafts are isolated by authenticated workspace and user",
+        "key": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart::S072-DRAFT02 drafts are isolated by authenticated workspace and user",
+        "source_sha": "dbc93996aa575a6b176275c3835fd4714341f715",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dbc93996aa575a6b176275c3835fd4714341f715/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "case_id": "S072-DRAFT03",
+        "test_name": "S072-DRAFT03 rejects symlinked parent and preserves draft after rejected replacement",
+        "key": "packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart::S072-DRAFT03 rejects symlinked parent and preserves draft after rejected replacement",
+        "source_sha": "dbc93996aa575a6b176275c3835fd4714341f715",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/dbc93996aa575a6b176275c3835fd4714341f715/packages/ventio_native_client/test/application_builder/stage072_condition_action_graph_editor_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "case_id": "S073-CORE01",
+        "test_name": "Event catalog is finite and phases have fixed transaction semantics",
+        "key": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart::Event catalog is finite and phases have fixed transaction semantics",
+        "source_sha": "7108f09b4f8d0973450532b02a15807298995aba",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/7108f09b4f8d0973450532b02a15807298995aba/packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "case_id": "S073-CORE02",
+        "test_name": "Event envelope round-trips metadata and rejects arbitrary payloads",
+        "key": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart::Event envelope round-trips metadata and rejects arbitrary payloads",
+        "source_sha": "7108f09b4f8d0973450532b02a15807298995aba",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/7108f09b4f8d0973450532b02a15807298995aba/packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "case_id": "S073-CORE03",
+        "test_name": "Delivery identity is the logical event and trigger pair",
+        "key": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart::Delivery identity is the logical event and trigger pair",
+        "source_sha": "7108f09b4f8d0973450532b02a15807298995aba",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/7108f09b4f8d0973450532b02a15807298995aba/packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "case_id": "S073-CORE04",
+        "test_name": "Trigger ancestry rejects cycles and chains beyond depth eight",
+        "key": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart::Trigger ancestry rejects cycles and chains beyond depth eight",
+        "source_sha": "7108f09b4f8d0973450532b02a15807298995aba",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/7108f09b4f8d0973450532b02a15807298995aba/packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "case_id": "S073-CORE05",
+        "test_name": "Actor, event IDs, target scope, and trigger ancestry are bounded",
+        "key": "packages/ventio_core/test/stage073_local_lifecycle_events_test.dart::Actor, event IDs, target scope, and trigger ancestry are bounded",
+        "source_sha": "7108f09b4f8d0973450532b02a15807298995aba",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/7108f09b4f8d0973450532b02a15807298995aba/packages/ventio_core/test/stage073_local_lifecycle_events_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart",
+        "case_id": "S071-RUNUI01",
+        "test_name": "builds a cross-record validation from current fields",
+        "key": "packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart::builds a cross-record validation from current fields",
+        "source_sha": "207d0b7421319986a0cc7011b5714674eebed04e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/207d0b7421319986a0cc7011b5714674eebed04e/packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart",
+        "case_id": "S071-RUNUI02",
+        "test_name": "applies a typed setField rule and shows changed outcome",
+        "key": "packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart::applies a typed setField rule and shows changed outcome",
+        "source_sha": "207d0b7421319986a0cc7011b5714674eebed04e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/207d0b7421319986a0cc7011b5714674eebed04e/packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart",
+        "case_id": "S071-RUNUI03",
+        "test_name": "stale UI revisions surface the apply-time conflict",
+        "key": "packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart::stale UI revisions surface the apply-time conflict",
+        "source_sha": "207d0b7421319986a0cc7011b5714674eebed04e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/207d0b7421319986a0cc7011b5714674eebed04e/packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
+        "case_id": "S071-ROUTE01",
+        "test_name": "active installed extension opens the scoped manual rule page",
+        "key": "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart::active installed extension opens the scoped manual rule page",
+        "source_sha": "0803eb3a1405080a10871f05dae97772c1337211",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/0803eb3a1405080a10871f05dae97772c1337211/packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
+        "case_id": "S071-ROUTE02",
+        "test_name": "installed but disabled and preview-only applications have no run entry",
+        "key": "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart::installed but disabled and preview-only applications have no run entry",
+        "source_sha": "0803eb3a1405080a10871f05dae97772c1337211",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/0803eb3a1405080a10871f05dae97772c1337211/packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
+        "case_id": "S071-ROUTE03",
+        "test_name": "extension read denial blocks a stale runner entry",
+        "key": "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart::extension read denial blocks a stale runner entry",
+        "source_sha": "0803eb3a1405080a10871f05dae97772c1337211",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/0803eb3a1405080a10871f05dae97772c1337211/packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
+        "case_id": "S071-ROUTE04",
+        "test_name": "installed bundle version mismatch blocks runner navigation",
+        "key": "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart::installed bundle version mismatch blocks runner navigation",
+        "source_sha": "0803eb3a1405080a10871f05dae97772c1337211",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/0803eb3a1405080a10871f05dae97772c1337211/packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
+        "case_id": "S071-ROUTE05",
+        "test_name": "uninstalled preview-only application has no runner entry",
+        "key": "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart::uninstalled preview-only application has no runner entry",
+        "source_sha": "65472e67b50ad85272baa07fb33fe4c553c7343c",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/65472e67b50ad85272baa07fb33fe4c553c7343c/packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_core/test/stage072_condition_action_graph_evaluator_test.dart",
+        "case_id": "S072-EVAL01",
+        "test_name": "nested branches return only the selected action nodes in path order",
+        "key": "packages/ventio_core/test/stage072_condition_action_graph_evaluator_test.dart::nested branches return only the selected action nodes in path order",
+        "source_sha": "a0573448c0cdb4ff368d5e57c36bd01b4bbb2f36",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/a0573448c0cdb4ff368d5e57c36bd01b4bbb2f36/packages/ventio_core/test/stage072_condition_action_graph_evaluator_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_core/test/stage072_condition_action_graph_evaluator_test.dart",
+        "case_id": "S072-EVAL02",
+        "test_name": "true false and null conditions select their declared edges",
+        "key": "packages/ventio_core/test/stage072_condition_action_graph_evaluator_test.dart::true false and null conditions select their declared edges",
+        "source_sha": "a0573448c0cdb4ff368d5e57c36bd01b4bbb2f36",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/a0573448c0cdb4ff368d5e57c36bd01b4bbb2f36/packages/ventio_core/test/stage072_condition_action_graph_evaluator_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_core/test/stage072_condition_action_graph_evaluator_test.dart",
+        "case_id": "S072-EVAL03",
+        "test_name": "missing or type-invalid branch snapshot data fails closed",
+        "key": "packages/ventio_core/test/stage072_condition_action_graph_evaluator_test.dart::missing or type-invalid branch snapshot data fails closed",
+        "source_sha": "a0573448c0cdb4ff368d5e57c36bd01b4bbb2f36",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/a0573448c0cdb4ff368d5e57c36bd01b4bbb2f36/packages/ventio_core/test/stage072_condition_action_graph_evaluator_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart",
+        "case_id": "S071-RUNUI04",
+        "test_name": "selected readable rows show denied update without mutation",
+        "key": "packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart::selected readable rows show denied update without mutation",
+        "source_sha": "280ef97e83a4d9dc1719033dc4ac512f69569a5a",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/280ef97e83a4d9dc1719033dc4ac512f69569a5a/packages/ventio_native_client/test/application_builder/stage071_business_rule_run_page_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_core/test/stage072_condition_action_graph_evaluator_test.dart",
+        "case_id": "S072-EVAL04",
+        "test_name": "reevaluation with changed schema rejects stale graph fields and types",
+        "key": "packages/ventio_core/test/stage072_condition_action_graph_evaluator_test.dart::reevaluation with changed schema rejects stale graph fields and types",
+        "source_sha": "072b146d2c33ab2f56c76d503cc5b9d4e2ef5604",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/072b146d2c33ab2f56c76d503cc5b9d4e2ef5604/packages/ventio_core/test/stage072_condition_action_graph_evaluator_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_core/test/stage072_condition_action_graph_evaluator_test.dart",
+        "case_id": "S072-EVAL05",
+        "test_name": "oversized graph is rejected before evaluator budget is reachable",
+        "key": "packages/ventio_core/test/stage072_condition_action_graph_evaluator_test.dart::oversized graph is rejected before evaluator budget is reachable",
+        "source_sha": "072b146d2c33ab2f56c76d503cc5b9d4e2ef5604",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/072b146d2c33ab2f56c76d503cc5b9d4e2ef5604/packages/ventio_core/test/stage072_condition_action_graph_evaluator_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "074",
+        "source_path": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "case_id": "S074-CORE01",
+        "test_name": "selected reference resolves the declared source and typed scalar copy round-trips",
+        "key": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart::selected reference resolves the declared source and typed scalar copy round-trips",
+        "source_sha": "6ca40313a5bfe793df758cd13f46ae626fdfe633",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/6ca40313a5bfe793df758cd13f46ae626fdfe633/packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "074",
+        "source_path": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "case_id": "S074-CORE02",
+        "test_name": "missing source or target and mismatched reference target are rejected",
+        "key": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart::missing source or target and mismatched reference target are rejected",
+        "source_sha": "6ca40313a5bfe793df758cd13f46ae626fdfe633",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/6ca40313a5bfe793df758cd13f46ae626fdfe633/packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "074",
+        "source_path": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "case_id": "S074-CORE03",
+        "test_name": "changed-source policies distinguish immutable snapshots from explicitly refreshed live copies",
+        "key": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart::changed-source policies distinguish immutable snapshots from explicitly refreshed live copies",
+        "source_sha": "6ca40313a5bfe793df758cd13f46ae626fdfe633",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/6ca40313a5bfe793df758cd13f46ae626fdfe633/packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "074",
+        "source_path": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "case_id": "S074-CORE04",
+        "test_name": "null-capable scalar fields share an explicit type while incompatible types and cardinality fail closed",
+        "key": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart::null-capable scalar fields share an explicit type while incompatible types and cardinality fail closed",
+        "source_sha": "6ca40313a5bfe793df758cd13f46ae626fdfe633",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/6ca40313a5bfe793df758cd13f46ae626fdfe633/packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "074",
+        "source_path": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "case_id": "S074-CORE05",
+        "test_name": "protected source fields protected targets and unauthorized source projections cannot be copied",
+        "key": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart::protected source fields protected targets and unauthorized source projections cannot be copied",
+        "source_sha": "6ca40313a5bfe793df758cd13f46ae626fdfe633",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/6ca40313a5bfe793df758cd13f46ae626fdfe633/packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "074",
+        "source_path": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "case_id": "S074-CORE06",
+        "test_name": "dependency cycles and unknown or duplicate mapping fields are rejected",
+        "key": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart::dependency cycles and unknown or duplicate mapping fields are rejected",
+        "source_sha": "6ca40313a5bfe793df758cd13f46ae626fdfe633",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/6ca40313a5bfe793df758cd13f46ae626fdfe633/packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "074",
+        "source_path": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "case_id": "S074-CORE07",
+        "test_name": "a selected reference cannot copy values into an unrelated target record alias",
+        "key": "packages/ventio_core/test/stage074_data_mapping_contract_test.dart::a selected reference cannot copy values into an unrelated target record alias",
+        "source_sha": "f2ad266e6bd11666faf10301a1beea2ea6e18d54",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/f2ad266e6bd11666faf10301a1beea2ea6e18d54/packages/ventio_core/test/stage074_data_mapping_contract_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "case_id": "S073-NATIVE01",
+        "test_name": "enqueues metadata with authenticated actor and stable-key idempotency",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart::enqueues metadata with authenticated actor and stable-key idempotency",
+        "source_sha": "0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "case_id": "S073-NATIVE02",
+        "test_name": "expired leases retry reject stale completion and complete once",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart::expired leases retry reject stale completion and complete once",
+        "source_sha": "0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "case_id": "S073-NATIVE03",
+        "test_name": "enqueue shares caller transaction rollback and validates bounded ancestry",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart::enqueue shares caller transaction rollback and validates bounded ancestry",
+        "source_sha": "0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "case_id": "S073-NATIVE04",
+        "test_name": "pending delivery survives database close and authenticated reopen",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart::pending delivery survives database close and authenticated reopen",
+        "source_sha": "0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "case_id": "S073-NATIVE05",
+        "test_name": "exhausted delivery attempts become terminal",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart::exhausted delivery attempts become terminal",
+        "source_sha": "0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/0aedc03eb3f084c597c7a02e9af7a2ad53c7bea0/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_outbox_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "075",
+        "source_path": "packages/ventio_core/test/stage075_automatic_action_identity_test.dart",
+        "case_id": "S075-CORE01",
+        "test_name": "typed automation binds only to an approved graph revision and catalogued event phase",
+        "key": "packages/ventio_core/test/stage075_automatic_action_identity_test.dart::typed automation binds only to an approved graph revision and catalogued event phase",
+        "source_sha": "02c96c71a624dbdb832c756c3a317eea28154e4e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b0705f8deaea10241a1030685d981e6caec64614/packages/ventio_core/test/stage075_automatic_action_identity_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "075",
+        "source_path": "packages/ventio_core/test/stage075_automatic_action_identity_test.dart",
+        "case_id": "S075-CORE02",
+        "test_name": "idempotency identity includes event, trigger, automation version, and graph version",
+        "key": "packages/ventio_core/test/stage075_automatic_action_identity_test.dart::idempotency identity includes event, trigger, automation version, and graph version",
+        "source_sha": "02c96c71a624dbdb832c756c3a317eea28154e4e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b0705f8deaea10241a1030685d981e6caec64614/packages/ventio_core/test/stage075_automatic_action_identity_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "075",
+        "source_path": "packages/ventio_core/test/stage075_automatic_action_identity_test.dart",
+        "case_id": "S075-CORE03",
+        "test_name": "retry attempts and deterministic backoff stay within fixed bounds",
+        "key": "packages/ventio_core/test/stage075_automatic_action_identity_test.dart::retry attempts and deterministic backoff stay within fixed bounds",
+        "source_sha": "02c96c71a624dbdb832c756c3a317eea28154e4e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b0705f8deaea10241a1030685d981e6caec64614/packages/ventio_core/test/stage075_automatic_action_identity_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "075",
+        "source_path": "packages/ventio_core/test/stage075_automatic_action_identity_test.dart",
+        "case_id": "S075-CORE04",
+        "test_name": "disabled automation yields no dispatch identity and remains inert",
+        "key": "packages/ventio_core/test/stage075_automatic_action_identity_test.dart::disabled automation yields no dispatch identity and remains inert",
+        "source_sha": "02c96c71a624dbdb832c756c3a317eea28154e4e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b0705f8deaea10241a1030685d981e6caec64614/packages/ventio_core/test/stage075_automatic_action_identity_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "075",
+        "source_path": "packages/ventio_core/test/stage075_automatic_action_identity_test.dart",
+        "case_id": "S075-CORE05",
+        "test_name": "failures expose only bounded safe codes and distinguish retry from terminal failure",
+        "key": "packages/ventio_core/test/stage075_automatic_action_identity_test.dart::failures expose only bounded safe codes and distinguish retry from terminal failure",
+        "source_sha": "02c96c71a624dbdb832c756c3a317eea28154e4e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b0705f8deaea10241a1030685d981e6caec64614/packages/ventio_core/test/stage075_automatic_action_identity_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "075",
+        "source_path": "packages/ventio_core/test/stage075_automatic_action_identity_test.dart",
+        "case_id": "S075-CORE06",
+        "test_name": "execution identity is pinned to the authenticated event actor with no elevated mode",
+        "key": "packages/ventio_core/test/stage075_automatic_action_identity_test.dart::execution identity is pinned to the authenticated event actor with no elevated mode",
+        "source_sha": "02c96c71a624dbdb832c756c3a317eea28154e4e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/b0705f8deaea10241a1030685d981e6caec64614/packages/ventio_core/test/stage075_automatic_action_identity_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "074",
+        "source_path": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "case_id": "S074-NATIVE01",
+        "test_name": "reference selection copies source fields and writes reference atomically",
+        "key": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart::reference selection copies source fields and writes reference atomically",
+        "source_sha": "557c1ed0d993f05cd0187d0a0b2588895f2b426e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/92bcb50283f251dc7219b3599176e945cab0317c/packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "074",
+        "source_path": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "case_id": "S074-NATIVE02",
+        "test_name": "inaccessible or stale projections fail closed before update",
+        "key": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart::inaccessible or stale projections fail closed before update",
+        "source_sha": "557c1ed0d993f05cd0187d0a0b2588895f2b426e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/92bcb50283f251dc7219b3599176e945cab0317c/packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "074",
+        "source_path": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "case_id": "S074-NATIVE03",
+        "test_name": "reference field write and current field access are rechecked",
+        "key": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart::reference field write and current field access are rechecked",
+        "source_sha": "557c1ed0d993f05cd0187d0a0b2588895f2b426e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/92bcb50283f251dc7219b3599176e945cab0317c/packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "074",
+        "source_path": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "case_id": "S074-NATIVE04",
+        "test_name": "snapshot remains fixed while live manual refresh reads current values",
+        "key": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart::snapshot remains fixed while live manual refresh reads current values",
+        "source_sha": "557c1ed0d993f05cd0187d0a0b2588895f2b426e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/92bcb50283f251dc7219b3599176e945cab0317c/packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "074",
+        "source_path": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "case_id": "S074-NATIVE05",
+        "test_name": "null source values propagate and mismatched owner aliases are rejected",
+        "key": "packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart::null source values propagate and mismatched owner aliases are rejected",
+        "source_sha": "557c1ed0d993f05cd0187d0a0b2588895f2b426e",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/92bcb50283f251dc7219b3599176e945cab0317c/packages/ventio_native_client/test/records/stage074_local_data_mapping_executor_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "case_id": "S072-NATIVE-EXEC01",
+        "test_name": "activation survives store reopen and commits create plus ordered message result",
+        "key": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart::activation survives store reopen and commits create plus ordered message result",
+        "source_sha": "c1f7b186e31b8c4ae03ea0da4ac0710bfece8534",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "case_id": "S072-NATIVE-EXEC02",
+        "test_name": "same receipt replays ordered keys without another write and rejects hash conflict",
+        "key": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart::same receipt replays ordered keys without another write and rejects hash conflict",
+        "source_sha": "c1f7b186e31b8c4ae03ea0da4ac0710bfece8534",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "case_id": "S072-NATIVE-EXEC03",
+        "test_name": "later lifecycle denial rolls back earlier action and exposes no message result",
+        "key": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart::later lifecycle denial rolls back earlier action and exposes no message result",
+        "source_sha": "c1f7b186e31b8c4ae03ea0da4ac0710bfece8534",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "case_id": "S072-NATIVE-EXEC04",
+        "test_name": "one physical update target cannot repeat across batch invocations",
+        "key": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart::one physical update target cannot repeat across batch invocations",
+        "source_sha": "c1f7b186e31b8c4ae03ea0da4ac0710bfece8534",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "case_id": "S072-NATIVE-EXEC05",
+        "test_name": "true false and null branches use their explicit bounded paths",
+        "key": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart::true false and null branches use their explicit bounded paths",
+        "source_sha": "c1f7b186e31b8c4ae03ea0da4ac0710bfece8534",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "case_id": "S072-NATIVE-EXEC06",
+        "test_name": "created record aliases cannot be read or targeted later in graph v1",
+        "key": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart::created record aliases cannot be read or targeted later in graph v1",
+        "source_sha": "c1f7b186e31b8c4ae03ea0da4ac0710bfece8534",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+        "case_id": "S073-NATIVE06",
+        "test_name": "dispatches one item manually after current trigger and actor reauthorization",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart::dispatches one item manually after current trigger and actor reauthorization",
+        "source_sha": "15c33327724021ba1bbef45d1e43bda020b94677",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+        "case_id": "S073-NATIVE07",
+        "test_name": "permission revocation dead-letters before action effects",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart::permission revocation dead-letters before action effects",
+        "source_sha": "15c33327724021ba1bbef45d1e43bda020b94677",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+        "case_id": "S073-NATIVE08",
+        "test_name": "expired lease cannot acknowledge or commit stale action effects",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart::expired lease cannot acknowledge or commit stale action effects",
+        "source_sha": "15c33327724021ba1bbef45d1e43bda020b94677",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+        "case_id": "S073-NATIVE09",
+        "test_name": "unsafe port failure codes are reduced to a bounded visible code",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart::unsafe port failure codes are reduced to a bounded visible code",
+        "source_sha": "15c33327724021ba1bbef45d1e43bda020b94677",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+        "case_id": "S073-NATIVE10",
+        "test_name": "retryable action failure rolls back effects and schedules one bounded retry",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart::retryable action failure rolls back effects and schedules one bounded retry",
+        "source_sha": "15c33327724021ba1bbef45d1e43bda020b94677",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/8d233c0c10869b5a666d87a38fb0a8e369f36ba4/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_dispatcher_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart",
+        "case_id": "S073-NATIVE11",
+        "test_name": "matches the current actor and rechecks the event-kind permission in the caller transaction",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart::matches the current actor and rechecks the event-kind permission in the caller transaction",
+        "source_sha": "7142aaff0a43b642667cdeff011dd2d44c39c0fa",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/92fde429e1932b829ed40cb46b680559e7baa896/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart",
+        "case_id": "S073-NATIVE12",
+        "test_name": "absent or different authenticated actor fails closed before permission lookup",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart::absent or different authenticated actor fails closed before permission lookup",
+        "source_sha": "7142aaff0a43b642667cdeff011dd2d44c39c0fa",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/92fde429e1932b829ed40cb46b680559e7baa896/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart",
+        "case_id": "S073-NATIVE13",
+        "test_name": "workspace target scope and trigger mismatch are rejected",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart::workspace target scope and trigger mismatch are rejected",
+        "source_sha": "7142aaff0a43b642667cdeff011dd2d44c39c0fa",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/92fde429e1932b829ed40cb46b680559e7baa896/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart",
+        "case_id": "S073-NATIVE14",
+        "test_name": "permission denial and session change after lookup return no grant",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart::permission denial and session change after lookup return no grant",
+        "source_sha": "7142aaff0a43b642667cdeff011dd2d44c39c0fa",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/92fde429e1932b829ed40cb46b680559e7baa896/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_reauthorization_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_terminal_test.dart",
+        "case_id": "S073-NATIVE15",
+        "test_name": "current unexpired lease transitions to DEAD and clears lease fields",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_terminal_test.dart::current unexpired lease transitions to DEAD and clears lease fields",
+        "source_sha": "182891bf556266f866210fb00f57266b5b7c93a3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/faced4db91de5fb89f1f1896ad037255cf9d638b/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_terminal_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_terminal_test.dart",
+        "case_id": "S073-NATIVE16",
+        "test_name": "mismatched token and expired lease cannot mark delivery DEAD",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_terminal_test.dart::mismatched token and expired lease cannot mark delivery DEAD",
+        "source_sha": "182891bf556266f866210fb00f57266b5b7c93a3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/faced4db91de5fb89f1f1896ad037255cf9d638b/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_terminal_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_terminal_test.dart",
+        "case_id": "S073-NATIVE17",
+        "test_name": "malformed terminal failure code is rejected",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_terminal_test.dart::malformed terminal failure code is rejected",
+        "source_sha": "182891bf556266f866210fb00f57266b5b7c93a3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/faced4db91de5fb89f1f1896ad037255cf9d638b/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_terminal_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "case_id": "S073-NATIVE18",
+        "test_name": "resolves the enabled approved binding for the exact event and target scope",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::resolves the enabled approved binding for the exact event and target scope",
+        "source_sha": "86528e96ba5d7e678c17037b5bf6cc28090b977d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9a706120cf6495ec3d02724935807c73011a3adf/packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "case_id": "S073-NATIVE19",
+        "test_name": "disabled missing wrong-event wrong-workspace and wrong-scope bindings fail closed",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::disabled missing wrong-event wrong-workspace and wrong-scope bindings fail closed",
+        "source_sha": "86528e96ba5d7e678c17037b5bf6cc28090b977d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9a706120cf6495ec3d02724935807c73011a3adf/packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "case_id": "S073-NATIVE20",
+        "test_name": "graph approval mismatch and malformed persisted rows do not resolve",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::graph approval mismatch and malformed persisted rows do not resolve",
+        "source_sha": "86528e96ba5d7e678c17037b5bf6cc28090b977d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9a706120cf6495ec3d02724935807c73011a3adf/packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "case_id": "S073-NATIVE21",
+        "test_name": "activation is transaction scoped and rolls back atomically",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::activation is transaction scoped and rolls back atomically",
+        "source_sha": "86528e96ba5d7e678c17037b5bf6cc28090b977d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9a706120cf6495ec3d02724935807c73011a3adf/packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "case_id": "S073-NATIVE22",
+        "test_name": "lists only immutable active triggers for the current scope and event kind",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::lists only immutable active triggers for the current scope and event kind",
+        "source_sha": "86528e96ba5d7e678c17037b5bf6cc28090b977d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9a706120cf6495ec3d02724935807c73011a3adf/packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "case_id": "S073-NATIVE23",
+        "test_name": "trigger lookup rejects an active binding count above its fixed bound",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart::trigger lookup rejects an active binding count above its fixed bound",
+        "source_sha": "86528e96ba5d7e678c17037b5bf6cc28090b977d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/9a706120cf6495ec3d02724935807c73011a3adf/packages/ventio_native_client/test/events/stage073_local_lifecycle_automation_binding_repository_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "case_id": "S072-NATIVE-EXEC07",
+        "test_name": "receipt identity is isolated per authenticated user",
+        "key": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart::receipt identity is isolated per authenticated user",
+        "source_sha": "31b871a26d6823d466645eee22c93de156ba222d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/babd8a02dedee54d90703a3cbb3103b7ae2fe8ba/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "case_id": "S072-NATIVE-EXEC08",
+        "test_name": "create receipt replay returns one created record without duplicating it",
+        "key": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart::create receipt replay returns one created record without duplicating it",
+        "source_sha": "31b871a26d6823d466645eee22c93de156ba222d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/babd8a02dedee54d90703a3cbb3103b7ae2fe8ba/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "case_id": "S072-NATIVE-EXEC09",
+        "test_name": "role update denial is audited after the rejected transaction",
+        "key": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart::role update denial is audited after the rejected transaction",
+        "source_sha": "31b871a26d6823d466645eee22c93de156ba222d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/babd8a02dedee54d90703a3cbb3103b7ae2fe8ba/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "case_id": "S072-NATIVE-EXEC10",
+        "test_name": "malformed installed bundle fails closed without effects",
+        "key": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart::malformed installed bundle fails closed without effects",
+        "source_sha": "31b871a26d6823d466645eee22c93de156ba222d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/babd8a02dedee54d90703a3cbb3103b7ae2fe8ba/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "case_id": "S072-NATIVE-EXEC11",
+        "test_name": "revoked installed package blocks execution without effects",
+        "key": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart::revoked installed package blocks execution without effects",
+        "source_sha": "31b871a26d6823d466645eee22c93de156ba222d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/babd8a02dedee54d90703a3cbb3103b7ae2fe8ba/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "case_id": "S072-NATIVE-EXEC12",
+        "test_name": "installed schema mismatch blocks execution without effects",
+        "key": "packages/ventio_native_client/test/records/stage072_native_execution_test.dart::installed schema mismatch blocks execution without effects",
+        "source_sha": "31b871a26d6823d466645eee22c93de156ba222d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/babd8a02dedee54d90703a3cbb3103b7ae2fe8ba/packages/ventio_native_client/test/records/stage072_native_execution_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+        "case_id": "S073-NATIVE24",
+        "test_name": "LocalExtensionStore composes additive tables and emits one metadata-only event per successful mutation kind",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_store_integration_test.dart::LocalExtensionStore composes additive tables and emits one metadata-only event per successful mutation kind",
+        "source_sha": "e41bb1911901ca696d3f35890c8bbd5865250426",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/babd8a02dedee54d90703a3cbb3103b7ae2fe8ba/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+        "case_id": "S073-NATIVE25",
+        "test_name": "invalid denied and rolled-back record mutations enqueue no lifecycle event",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_store_integration_test.dart::invalid denied and rolled-back record mutations enqueue no lifecycle event",
+        "source_sha": "e41bb1911901ca696d3f35890c8bbd5865250426",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/babd8a02dedee54d90703a3cbb3103b7ae2fe8ba/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+        "case_id": "S073-NATIVE26",
+        "test_name": "binding overflow fails the mutation transaction with no record or outbox row",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_store_integration_test.dart::binding overflow fails the mutation transaction with no record or outbox row",
+        "source_sha": "e41bb1911901ca696d3f35890c8bbd5865250426",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/babd8a02dedee54d90703a3cbb3103b7ae2fe8ba/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+        "case_id": "S073-NATIVE27",
+        "test_name": "nested mutation context preserves the trusted delivery chain and rejects mismatched current trigger",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_store_integration_test.dart::nested mutation context preserves the trusted delivery chain and rejects mismatched current trigger",
+        "source_sha": "e41bb1911901ca696d3f35890c8bbd5865250426",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/babd8a02dedee54d90703a3cbb3103b7ae2fe8ba/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_store_integration_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart",
+        "case_id": "S073-NATIVE28",
+        "test_name": "recovery dispatches sequentially and stops at no work with bounded summary",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart::recovery dispatches sequentially and stops at no work with bounded summary",
+        "source_sha": "38a832b1277ddf3c08ceaf512b8ba31d4cc5b728",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/babd8a02dedee54d90703a3cbb3103b7ae2fe8ba/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart",
+        "case_id": "S073-NATIVE29",
+        "test_name": "recovery stops immediately on reentry or lease loss",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart::recovery stops immediately on reentry or lease loss",
+        "source_sha": "38a832b1277ddf3c08ceaf512b8ba31d4cc5b728",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/babd8a02dedee54d90703a3cbb3103b7ae2fe8ba/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart",
+        "case_id": "S073-NATIVE30",
+        "test_name": "recovery never exceeds requested delivery bound",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart::recovery never exceeds requested delivery bound",
+        "source_sha": "38a832b1277ddf3c08ceaf512b8ba31d4cc5b728",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/babd8a02dedee54d90703a3cbb3103b7ae2fe8ba/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "073",
+        "source_path": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart",
+        "case_id": "S073-NATIVE31",
+        "test_name": "recovery rejects bounds outside 1..100 before dispatch",
+        "key": "packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart::recovery rejects bounds outside 1..100 before dispatch",
+        "source_sha": "38a832b1277ddf3c08ceaf512b8ba31d4cc5b728",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/babd8a02dedee54d90703a3cbb3103b7ae2fe8ba/packages/ventio_native_client/test/events/stage073_local_lifecycle_event_recovery_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "075",
+        "source_path": "packages/ventio_native_client/test/records/stage075_automatic_binding_activation_test.dart",
+        "case_id": "S075-NATIVE07",
+        "test_name": "approved automatic binding and S072 graph commit atomically at exact scope",
+        "key": "packages/ventio_native_client/test/records/stage075_automatic_binding_activation_test.dart::approved automatic binding and S072 graph commit atomically at exact scope",
+        "source_sha": "604d0924860a04e5fcbbdaf0bb5d154dc010640d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/fc3eb632dad41a97a1a1246e45269a46155050db/packages/ventio_native_client/test/records/stage075_automatic_binding_activation_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "075",
+        "source_path": "packages/ventio_native_client/test/records/stage075_automatic_binding_activation_test.dart",
+        "case_id": "S075-NATIVE08",
+        "test_name": "mismatch malformed and duplicate bindings roll back graph and binding writes",
+        "key": "packages/ventio_native_client/test/records/stage075_automatic_binding_activation_test.dart::mismatch malformed and duplicate bindings roll back graph and binding writes",
+        "source_sha": "604d0924860a04e5fcbbdaf0bb5d154dc010640d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/fc3eb632dad41a97a1a1246e45269a46155050db/packages/ventio_native_client/test/records/stage075_automatic_binding_activation_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "075",
+        "source_path": "packages/ventio_native_client/test/records/stage075_automatic_binding_activation_test.dart",
+        "case_id": "S075-NATIVE09",
+        "test_name": "disabled automatic definitions cannot create an active binding or graph activation",
+        "key": "packages/ventio_native_client/test/records/stage075_automatic_binding_activation_test.dart::disabled automatic definitions cannot create an active binding or graph activation",
+        "source_sha": "604d0924860a04e5fcbbdaf0bb5d154dc010640d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/fc3eb632dad41a97a1a1246e45269a46155050db/packages/ventio_native_client/test/records/stage075_automatic_binding_activation_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "075",
+        "source_path": "packages/ventio_native_client/test/records/stage075_automatic_binding_activation_test.dart",
+        "case_id": "S075-NATIVE10",
+        "test_name": "nonempty automatic bindings require an explicit valid scope",
+        "key": "packages/ventio_native_client/test/records/stage075_automatic_binding_activation_test.dart::nonempty automatic bindings require an explicit valid scope",
+        "source_sha": "604d0924860a04e5fcbbdaf0bb5d154dc010640d",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/fc3eb632dad41a97a1a1246e45269a46155050db/packages/ventio_native_client/test/records/stage075_automatic_binding_activation_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "071",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
+        "case_id": "S071-ROUTE06",
+        "test_name": "S071-ROUTE06 stale active entry rechecks installation state before navigation",
+        "key": "packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart::S071-ROUTE06 stale active entry rechecks installation state before navigation",
+        "source_sha": "e93d1d0f2c5f39d3ba73620ed662ed9566ef0ef7",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/59dc190be11adc9c36e730b8f712538e54110c3f/packages/ventio_native_client/test/application_builder/stage071_business_rule_route_test.dart",
+        "new_or_materially_updated": true
+      },
+      {
+        "stage_id": "072",
+        "source_path": "packages/ventio_core/test/stage072_condition_action_graph_test.dart",
+        "case_id": "S072-CORE06",
+        "test_name": "S072-CORE06 duplicate field assignments within one create action are rejected",
+        "key": "packages/ventio_core/test/stage072_condition_action_graph_test.dart::S072-CORE06 duplicate field assignments within one create action are rejected",
+        "source_sha": "e38658cd74511ace9acbb6d6bcfcfc6d8b53bcf1",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/effcb413f4fe63aea685751106108162151f21f7/packages/ventio_core/test/stage072_condition_action_graph_test.dart",
+        "new_or_materially_updated": true
       }
     ],
-    "latest_commit_summary": "S067 bulk update implementation integrated; S070 bulk lifecycle regression authored",
+    "latest_commit_summary": "S074 authorized record adapter/store integration, S074 service/editor/form paths, S073 explicit recovery service wrapper, S071 stale-route coverage, and S072 duplicate-target coverage integrated. S073 before-commit, S074 refresh reauthorization, and S075 executor gap closure continue in parallel. Product verification is prohibited; all new source identities remain NOT_RUN.",
     "source_only_stage_ids": [
       "056",
       "057",
@@ -1261,7 +2821,12 @@
       "066",
       "068",
       "069",
-      "070"
+      "070",
+      "071",
+      "072",
+      "073",
+      "074",
+      "075"
     ]
   }
 }
