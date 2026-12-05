@@ -5,6 +5,7 @@ import 'package:ventio_core/ventio_core.dart';
 
 import '../identity/local_identity_repository.dart';
 import '../events/local_lifecycle_automation_binding_repository.dart';
+import '../events/local_lifecycle_before_commit_handler.dart';
 import '../events/local_lifecycle_event_outbox_repository.dart';
 import '../audit/local_audit_event_repository.dart';
 import '../local_data/local_store_contracts.dart';
@@ -33,6 +34,7 @@ class LocalRecordDeletionRepository {
     this.lifecycleOutbox,
     this.lifecycleBindings,
     this.lifecycleMutationContext,
+    this.beforeCommitLifecycleHandler,
   });
 
   static const _recordsTable = localRecordsTableName;
@@ -53,6 +55,7 @@ class LocalRecordDeletionRepository {
   final LocalLifecycleEventOutboxRepository? lifecycleOutbox;
   final LocalLifecycleAutomationBindingRepository? lifecycleBindings;
   final LocalLifecycleMutationContext? lifecycleMutationContext;
+  final LocalLifecycleBeforeCommitHandler? beforeCommitLifecycleHandler;
 
   Future<void> _enqueueDeletedEventWithin(
     Transaction transaction, {
@@ -147,7 +150,7 @@ class LocalRecordDeletionRepository {
           transaction,
           'platform.records.delete',
         );
-        final targetRows = await transaction.query(
+        var targetRows = await transaction.query(
           _recordsTable,
           where: '''record_id = ? AND module_id = ? AND doctype_name = ?
           AND organization_id = ? AND company_id = ? AND branch_id = ?
@@ -208,6 +211,78 @@ class LocalRecordDeletionRepository {
               'DOCUMENT_DELETE_NOT_ALLOWED',
               'The current document lifecycle state does not allow deletion.',
             );
+          }
+        }
+        final beforeCommitHandler = beforeCommitLifecycleHandler;
+        if (beforeCommitHandler != null && targetRows.isNotEmpty) {
+          final session = _identity.authenticatedLocalSession;
+          if (session == null) {
+            throw const ContractError(
+              'LOCAL_LIFECYCLE_ACTOR_REQUIRED',
+              'An authenticated local actor is required for lifecycle events.',
+            );
+          }
+          await beforeCommitHandler.runWithin(
+            transaction,
+            LocalLifecycleBeforeCommitRequest(
+              workspaceId: session.workspaceId,
+              event: LocalLifecycleEventEnvelope(
+                logicalEventId: correlationId,
+                correlationId: correlationId,
+                kind: LocalLifecycleEventKind.recordDeleted,
+                actorUserId: session.userId,
+                target: LocalLifecycleEventTarget(
+                  organizationId: scope.organizationId,
+                  companyId: scope.companyId,
+                  branchId: scope.branchId,
+                  moduleId: moduleId,
+                  docTypeName: docTypeName,
+                  recordId: recordId,
+                ),
+              ),
+              ancestry: lifecycleMutationContext?.ancestry ?? const [],
+            ),
+          );
+          targetRows = await transaction.query(
+            _recordsTable,
+            where: '''record_id = ? AND module_id = ? AND doctype_name = ?
+            AND organization_id = ? AND company_id = ? AND branch_id = ?
+            AND is_deleted = 0''',
+            whereArgs: [
+              recordId,
+              moduleId,
+              docTypeName,
+              scope.organizationId,
+              scope.companyId,
+              scope.branchId,
+            ],
+            limit: 1,
+          );
+          if (targetRows.isEmpty) {
+            throw const ExtensionStoreException(
+              'LOCAL_RECORD_PERMISSION_DENIED',
+              'The record is not available.',
+            );
+          }
+          final current = LocalExtensionRecord.fromRow(targetRows.single);
+          await _permissions?.requireRowAccess(
+            transaction,
+            moduleId: moduleId,
+            docTypeName: docTypeName,
+            operation: 'delete',
+            values: current.values,
+          );
+          if (lifecycle != null) {
+            final currentStateId = current.values[lifecycle.stateField];
+            final currentState = lifecycle.state(
+              currentStateId is String ? currentStateId : null,
+            );
+            if (currentState == null || !currentState.deletable) {
+              throw const ExtensionStoreException(
+                'DOCUMENT_DELETE_NOT_ALLOWED',
+                'The current document lifecycle state does not allow deletion.',
+              );
+            }
           }
         }
         await _relationships.applyRelationshipDeletePolicies(

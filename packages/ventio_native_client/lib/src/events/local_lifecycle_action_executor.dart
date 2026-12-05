@@ -4,16 +4,28 @@ import 'package:crypto/crypto.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 import 'package:ventio_core/ventio_core.dart';
 
+import 'local_lifecycle_before_commit_handler.dart';
 import 'local_lifecycle_event_dispatcher.dart';
 import 'local_lifecycle_event_outbox_repository.dart';
 
 /// Transaction-scoped S072 active-graph execution seam implemented by
 /// [LocalRecordRepository]. It is separate from the public manual runner so an
-/// event's effects and S073 outbox acknowledgement can share one transaction.
+/// event's effects share the transaction owned by its S073 phase boundary.
 abstract interface class LocalLifecycleConditionActionRunnerPort {
   Future<void> executeLocalLifecycleConditionActionWithin(
     Transaction transaction, {
     required LocalLifecycleOutboxDelivery delivery,
+    required LocalLifecycleActiveAutomation automation,
+    required LocalLifecycleAuthorizedExecution authorization,
+    required AutomaticActionIdempotencyKey idempotencyKey,
+  });
+
+}
+
+abstract interface class LocalLifecycleBeforeCommitConditionActionRunnerPort {
+  Future<void> executeLocalLifecycleBeforeCommitConditionActionWithin(
+    Transaction transaction,
+    LocalLifecycleBeforeCommitRequest request, {
     required LocalLifecycleActiveAutomation automation,
     required LocalLifecycleAuthorizedExecution authorization,
     required AutomaticActionIdempotencyKey idempotencyKey,
@@ -45,9 +57,12 @@ class LocalLifecycleActionReceiptIdentity {
   final String receiptId;
 }
 
-/// Concrete S075 adapter from the S073 dispatcher to transaction-bound S072
+/// Concrete S075 adapter from S073 phase handlers to transaction-bound S072
 /// graph execution. It has no queue, scheduler, network or elevated identity.
-class LocalLifecycleActionExecutor implements LocalLifecycleActionExecutorPort {
+class LocalLifecycleActionExecutor
+    implements
+        LocalLifecycleActionExecutorPort,
+        LocalLifecycleBeforeCommitActionPort {
   LocalLifecycleActionExecutor({required this.runner});
 
   final LocalLifecycleConditionActionRunnerPort runner;
@@ -90,6 +105,64 @@ class LocalLifecycleActionExecutor implements LocalLifecycleActionExecutorPort {
     await runner.executeLocalLifecycleConditionActionWithin(
       transaction,
       delivery: delivery,
+      automation: automation,
+      authorization: authorization,
+      idempotencyKey: idempotencyKey,
+    );
+  }
+
+  @override
+  Future<void> executeBeforeCommitWithin(
+    Transaction transaction,
+    LocalLifecycleBeforeCommitRequest request, {
+    required LocalLifecycleActiveAutomation automation,
+    required LocalLifecycleAuthorizedExecution authorization,
+    required AutomaticActionIdempotencyKey idempotencyKey,
+  }) async {
+    final definition = automation.definition;
+    final target = request.event.target;
+    late final ValidatedAutomaticAction validated;
+    try {
+      validated = AutomaticActionValidator().validate(
+        definition,
+        approvedGraph: automation.approvedGraph,
+      );
+    } on ContractError {
+      throw const LocalLifecycleDispatchFailure(
+        'INVALID_AUTOMATION',
+        retryable: false,
+      );
+    }
+    if (validated.keyFor(
+          event: request.event,
+          phase: LocalLifecycleEventPhase.beforeCommit,
+        ) !=
+            idempotencyKey ||
+        definition.phase != LocalLifecycleEventPhase.beforeCommit ||
+        definition.triggerId != idempotencyKey.triggerId ||
+        definition.eventKind != request.event.kind ||
+        automation.moduleId != target.moduleId ||
+        automation.docTypeName != target.docTypeName ||
+        authorization.actorUserId != request.event.actorUserId ||
+        authorization.workspaceId != request.workspaceId ||
+        !_sameScope(automation.scope, target) ||
+        !_sameScope(authorization.scope, target)) {
+      throw const LocalLifecycleDispatchFailure(
+        'AUTOMATION_BINDING_MISMATCH',
+        retryable: false,
+      );
+    }
+    final beforeCommitRunner = runner;
+    if (beforeCommitRunner
+        is! LocalLifecycleBeforeCommitConditionActionRunnerPort) {
+      throw const LocalLifecycleDispatchFailure(
+        'BEFORE_COMMIT_RUNNER_UNAVAILABLE',
+        retryable: false,
+      );
+    }
+    await beforeCommitRunner.executeLocalLifecycleBeforeCommitConditionActionWithin(
+      transaction,
+      request,
       automation: automation,
       authorization: authorization,
       idempotencyKey: idempotencyKey,
