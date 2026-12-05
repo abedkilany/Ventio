@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "wave_id": "VADS-WAVE-02",
+  "stage_ids": [
+    "056",
+    "057",
+    "058",
+    "059",
+    "060",
+    "061",
+    "062",
+    "063",
+    "064",
+    "065",
+    "066",
+    "067",
+    "068",
+    "069",
+    "070",
+    "071",
+    "072",
+    "073",
+    "074",
+    "075"
+  ],
+  "updated_at": "2026-12-05T11:42:08+02:00",
+  "candidate": {
+    "sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
+    "tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11"
+  },
+  "runtime": {
+    "as_of": "2026-12-05T11:42:08+02:00",
+    "manager": {
+      "id": null,
+      "status": "UNKNOWN",
+      "task_ar": "مصرح بالإطلاق؛ لم يصل تقرير تشغيل المدير بعد."
+    },
+    "developers": [
+      {
+        "slot": 1,
+        "id": null,
+        "status": "UNKNOWN",
+        "stage": null,
+        "task_id": null,
+        "task_ar": "لم يُثبت تشغيل هذا العامل بعد.",
+        "started_at": null
+      },
+      {
+        "slot": 2,
+        "id": null,
+        "status": "UNKNOWN",
+        "stage": null,
+        "task_id": null,
+        "task_ar": "لم يُثبت تشغيل هذا العامل بعد.",
+        "started_at": null
+      },
+      {
+        "slot": 3,
+        "id": null,
+        "status": "UNKNOWN",
+        "stage": null,
+        "task_id": null,
+        "task_ar": "لم يُثبت تشغيل هذا العامل بعد.",
+        "started_at": null
+      }
+    ],
+    "owner_attention": {
+      "status": "NONE",
+      "message_ar": "تمت موافقة المالك على الإطلاق؛ لا طلب قرار مسجل."
+    },
+    "current_summary_ar": "Wave 02 مصرح بها؛ بانتظار أول تقرير تشغيل للمدير.",
+    "next_step_ar": "يؤكد المدير بيئة التشغيل وعقود العمل ويوزع المهام الجاهزة على العمال."
+  },
+  "tasks": [],
+  "stage_times": {
+    "056": {
+      "started_at": null,
+      "completed_at": null
+    },
+    "057": {
+      "started_at": null,
+      "completed_at": null
+    },
+    "058": {
+      "started_at": null,
+      "completed_at": null
+    },
+    "059": {
+      "started_at": null,
+      "completed_at": null
+    },
+    "060": {
+      "started_at": null,
+      "completed_at": null
+    },
+    "061": {
+      "started_at": null,
+      "completed_at": null
+    },
+    "062": {
+      "started_at": null,
+      "completed_at": null
+    },
+    "063": {
+      "started_at": null,
+      "completed_at": null
+    },
+    "064": {
+      "started_at": null,
+      "completed_at": null
+    },
+    "065": {
+      "started_at": null,
+      "completed_at": null
+    },
+    "066": {
+      "started_at": null,
+      "completed_at": null
+    },
+    "067": {
+      "started_at": null,
+      "completed_at": null
+    },
+    "068": {
+      "started_at": null,
+      "completed_at": null
+    },
+    "069": {
+      "started_at": null,
+      "completed_at": null
+    },
+    "070": {
+      "started_at": null,
+      "completed_at": null
+    },
+    "071": {
+      "started_at": null,
+      "completed_at": null
+    },
+    "072": {
+      "started_at": null,
+      "completed_at": null
+    },
+    "073": {
+      "started_at": null,
+      "completed_at": null
+    },
+    "074": {
+      "started_at": null,
+      "completed_at": null
+    },
+    "075": {
+      "started_at": null,
+      "completed_at": null
+    }
+  },
+  "interruptions": [],
+  "coverage": {
+    "task_ledger": "initial empty ledger; no runtime or work claimed",
+    "task_count_known": 0,
+    "task_attempts_known": 0,
+    "task_total": null,
+    "source_inventory": "initial empty inventory; not complete",
+    "known_executable_cases": 0,
+    "source_inventory_total": null
+  },
+  "test_source_inventory": {
+    "cases": [],
+    "known_subtotal": 0,
+    "complete": false,
+    "total": null
+  },
+  "result_ledger": {
+    "case_results": [],
+    "workflow_totals_last_recorded": {
+      "success": 0,
+      "failed": 0,
+      "cancelled": 0,
+      "active": 0
+    },
+    "coverage": "no Wave02 execution recorded"
+  },
+  "mission_activity": {
+    "mission_id": "VADS-WAVE-02",
+    "disposition": "OWNER_AUTHORIZED_AWAITING_COORDINATOR_STARTUP",
+    "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
+    "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
+    "coordinator_branch": "worker/vads-wave-02",
+    "report_branch": "reports/vads-wave-02",
+    "candidate_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
+    "candidate_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
+    "assignments": [],
+    "verification": "NOT_RUN",
+    "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
+    "updated_at": "2026-12-05T11:42:08+02:00"
+  }
+}

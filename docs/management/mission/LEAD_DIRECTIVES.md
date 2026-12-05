@@ -1,0 +1,4 @@
+# Lead directives — VADS-WAVE-02
+
+## D-W02-001 — RESUME / LAUNCH — 2026-12-05T11:42:08+02:00
+Owner authorized Wave02 S056–S075 implementation and ordinary surgical verification under D-019. Supersedes the Wave02 launch HOLD only; full regression and release remain held. Read MISSION.md and decision log. Confirm baseline, access, pinned SDK, model selection and isolated branches, then publish the first real runtime checkpoint. Freeze contracts and allocate independent path ownership; do not claim worker launch until tool evidence. Keep work on candidate/worker branches and reports on reports/vads-wave-02. Preserve all 55 accepted stages; no unrelated product tests. Windows selectors go to Lead; use VITO only for separately authorized exact scope; include wave_id VADS-WAVE-02. Main projector is sole dashboard publisher. Report material blockers, timings and evidence immediately; no routine approval waits.

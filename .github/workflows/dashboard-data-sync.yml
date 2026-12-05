@@ -1,105 +1,22 @@
-name: Dashboard data sync (no product verification)
+name: Request trusted main dashboard sync (reporting only)
 on:
   push:
-    branches: [main]
+    branches: ['reports/vads-wave-02']
     paths:
       - 'docs/management/mission/telemetry.json'
       - 'docs/management/mission/TASK_QUEUE.md'
       - 'docs/management/mission/WORKER_REPORT.md'
-      - '.github/workflows/dashboard-data-sync.yml'
-      - 'tools/progress/sync_report.py'
-      - 'tools/progress/interruptions.py'
-      - 'tools/progress/test_sync_report.py'
-      - 'tools/progress/build_dashboard.py'
-      - 'tools/progress/vims.py'
-      - 'tools/progress/metrics_evidence.py'
-      - 'tools/progress/test_metrics_evidence.py'
-      - 'tools/verification/vito_metrics_record.py'
-      - 'tools/verification/test_vito_metrics_record.py'
-      - 'tools/verification/vito-history.json'
-      - 'tools/verification/vito-runs/**'
-      - 'tools/progress/test_vims.py'
-      - 'tools/progress/test_dashboard_truth.py'
-      - 'tools/progress/dashboard.template.html'
-  schedule:
-    - cron: '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'
   workflow_dispatch:
 permissions:
-  contents: write
-concurrency:
-  group: ventio-dashboard-data-sync
-  cancel-in-progress: false
+  contents: read
+  actions: write
 jobs:
-  sync:
-    if: ${{ github.ref_name == 'main' }}
+  request:
+    if: ${{ github.ref_name == 'reports/vads-wave-02' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 2
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: main
-          fetch-depth: 1
-      - name: Reconcile report data only
-        shell: bash
+      - name: Dispatch main publisher
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          git config user.name "Ventio Dashboard Sync"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for attempt in 1 2 3 4 5; do
-            git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main +refs/heads/reports/vads-wave-01:refs/remotes/origin/reports/vads-wave-01 +refs/heads/reports/vito-timing-history:refs/remotes/origin/reports/vito-timing-history
-            git reset --hard origin/main
-            report=$(git rev-parse origin/reports/vads-wave-01)
-            python3 tools/progress/test_sync_report.py
-            python3 tools/progress/sync_report.py "$report"
-            git fetch --no-tags --depth=1 origin ff05f26016d56b379de7cc1f6c048ce4f78a8a9e
-            python3 tools/progress/test_vims.py
-            python3 tools/progress/test_metrics_evidence.py
-            python3 tools/verification/test_vito_metrics_record.py
-            python3 tools/progress/test_dashboard_truth.py
-            python3 tools/progress/vims.py --archive-ref refs/remotes/origin/reports/vito-timing-history
-            python3 tools/progress/build_dashboard.py
-            if git diff --quiet -- tools/progress/progress-data.json Progress.html; then
-              echo "Dashboard already reconciled"
-              exit 0
-            fi
-            git add -- tools/progress/progress-data.json Progress.html
-            test -n "$(git diff --cached --name-only)"
-            test -z "$(git diff --cached --name-only | grep -vxE '(Progress\.html|tools/progress/progress-data\.json)' || true)"
-            git commit -m "[skip ci] Dashboard: reconcile authoritative report and VIMS metrics"
-            if git push origin HEAD:refs/heads/main; then exit 0; fi
-            sleep "$attempt"
-          done
-          echo "::error::Dashboard publication failed after safe retries"
-          exit 1
-
-  validate-vims:
-    if: ${{ github.event_name == 'workflow_dispatch' && github.ref_name != 'main' && github.ref_name != 'reports/vads-wave-01' && github.ref_name != 'reports/vito-timing-history' }}
-    permissions:
-      contents: read
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 1
-          persist-credentials: true
-      - name: Fetch immutable pre-Wave02 baseline
-        run: |
-          git fetch --no-tags --depth=1 origin ff05f26016d56b379de7cc1f6c048ce4f78a8a9e
-          git fetch --no-tags --depth=1 origin +refs/heads/reports/vito-timing-history:refs/remotes/origin/reports/vito-timing-history
-      - name: Verify VIMS and render dashboard snapshot without product tests
-        run: |
-          python3 tools/progress/test_vims.py
-          python3 tools/progress/test_metrics_evidence.py
-          python3 tools/verification/test_vito_metrics_record.py
-          python3 tools/progress/test_dashboard_truth.py
-          python3 tools/progress/vims.py --archive-ref refs/remotes/origin/reports/vito-timing-history --output /tmp/vims/progress-data.json
-          PYTHONPATH=tools/progress python3 -c 'import pathlib, build_dashboard as b; pathlib.Path("/tmp/vims/Progress.html").write_text(b.render(pathlib.Path("/tmp/vims/progress-data.json")),encoding="utf-8")'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: vims-baseline
-          path: /tmp/vims/
-          if-no-files-found: error
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run dashboard-data-sync.yml --repo "$GITHUB_REPOSITORY" --ref main

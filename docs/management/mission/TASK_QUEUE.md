@@ -1,0 +1,26 @@
+# Task queue — VADS-WAVE-02
+
+Lead initialization only, 2026-12-05T11:42:08+02:00. All stages NOT_STARTED. No actual assignment. Coordinator owns subsequent updates, records prerequisites, criterion IDs, exact paths and test identities, actual slot/agent and attempt, and preserves the eight-column stage table.
+
+| Stage | Wave | Status | Candidate SHA / tree | Criteria trace | Evidence | Next action | Updated at |
+|---|---|---|---|---|---|---|---|
+| S056 Page builder | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
+| S057 Drag-and-drop design | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
+| S058 Custom interface design | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
+| S059 Workspace builder | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
+| S060 Global search | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
+| S061 Appearance customization | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
+| S062 Dark mode | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
+| S063 Kanban view | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
+| S064 Calendar view | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
+| S065 Gantt view | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
+| S066 Tree view | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
+| S067 Bulk record edits | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
+| S068 Data import | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
+| S069 Data export | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
+| S070 Document lifecycle | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
+| S071 Business rules engine | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
+| S072 Conditions and actions | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
+| S073 Events and triggers | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
+| S074 Automatic data fetching | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
+| S075 Automatic actions | VADS-WAVE-02 | NOT_STARTED | `cd63ad7cde254cd5bc9b426726a176ac9eab16c7` / `a05e0f7afc6b7c2a38dea16ad9504972b79bda11` | pending trace | NOT_RUN | Read roadmap; plan dependency-ready task | 2026-12-05T11:42:08+02:00 |
