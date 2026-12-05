@@ -1055,3 +1055,8 @@ Independent review passed the installed-disabled and separate uninstalled-previe
 ## S071 manual-run permission-denial case assignment — 2026-12-05T19:51:23+02:00
 
 - W02-S071-RUNUI-DENIAL-CASE/1 started in `/workspace/Ventio-wave02-s071-runui-denial-case` at candidate `ee08a0cc2293023953d24fd17d190d15e3796d39` / tree `3abc565659a70b357f2bdac5d7d94c47254b9974`. Scope is focused test/trace only: denied update role at submit and no mutation, with a new NOT_RUN identity. No production edits/checks.
+
+
+## S072 Native seam preflight findings — 2026-12-05T19:53:13+02:00
+
+Read-only review of `ee08a0cc2293023953d24fd17d190d15e3796d39` / `3abc565659a70b357f2bdac5d7d94c47254b9974` found S071's one-transaction adapter is a pattern only: it supports prebound records and boolean assert/setField, not S072 graph traversal, tri-state routing, create/update, or message output. S072 requires separate bounded evaluator and typed Native request/report/transaction contracts; activation must be separate from local drafts. Ordinary create/update paths can preserve schema, authorization, lifecycle, audit/history within a transaction; trigger idempotency must coordinate with S073. Open blockers: created-record alias semantics, update target scope/revision binding, result semantics, and trigger identity. No edits or checks.
