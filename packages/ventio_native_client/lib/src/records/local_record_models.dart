@@ -2,6 +2,66 @@ import 'dart:convert';
 
 const localRecordsTableName = 'local_extension_records';
 
+/// One row in an atomic, revision-checked bulk update request.
+class LocalBulkRecordUpdate {
+  const LocalBulkRecordUpdate({
+    required this.recordId,
+    required this.expectedRevision,
+  });
+
+  final String recordId;
+  final int expectedRevision;
+}
+
+class LocalBulkRecordUpdateRequest {
+  LocalBulkRecordUpdateRequest({
+    required this.moduleId,
+    required this.docTypeName,
+    required this.scope,
+    required Iterable<LocalBulkRecordUpdate> records,
+    required Map<String, dynamic> values,
+  }) : records = List.unmodifiable(records),
+       values = Map.unmodifiable(values);
+
+  final String moduleId;
+  final String docTypeName;
+  final RecordScope scope;
+  final List<LocalBulkRecordUpdate> records;
+  final Map<String, dynamic> values;
+}
+
+class LocalBulkRecordUpdateResult {
+  const LocalBulkRecordUpdateResult({
+    required this.recordId,
+    required this.status,
+    this.errorCode,
+    this.revision,
+  });
+
+  final String recordId;
+  final String status;
+  final String? errorCode;
+  final int? revision;
+}
+
+/// Explicit all-or-nothing outcome. A failed apply never reports a partial
+/// commit; earlier tentative writes are marked ROLLED_BACK.
+class LocalBulkRecordUpdateReport {
+  const LocalBulkRecordUpdateReport({
+    required this.attempted,
+    required this.succeeded,
+    required this.failed,
+    required this.committed,
+    required this.rows,
+  });
+
+  final int attempted;
+  final int succeeded;
+  final int failed;
+  final bool committed;
+  final List<LocalBulkRecordUpdateResult> rows;
+}
+
 class RecordScope {
   const RecordScope({
     required this.organizationId,

@@ -27,6 +27,11 @@ class _LocalCsvImportAbort implements Exception {
   final CsvImportApplyReport report;
 }
 
+class _LocalBulkRecordUpdateAbort implements Exception {
+  const _LocalBulkRecordUpdateAbort(this.report);
+  final LocalBulkRecordUpdateReport report;
+}
+
 class _LocalAuditDenial {
   const _LocalAuditDenial({
     required this.action,
@@ -186,6 +191,41 @@ String _csvImportErrorCode(Object error) => switch (error) {
   FormatException() => 'INVALID_CSV',
   _ => 'IMPORT_FAILED',
 };
+
+String _bulkUpdateErrorCode(Object error) => switch (error) {
+  ExtensionStoreException(:final code) => code,
+  ContractError(:final code) => code,
+  FormatException() => 'INVALID_BULK_UPDATE',
+  ArgumentError() => 'INVALID_BULK_UPDATE',
+  _ => 'BULK_UPDATE_FAILED',
+};
+
+LocalBulkRecordUpdateReport _bulkUpdateFailureReport(
+  List<LocalBulkRecordUpdate> rows,
+  int failedIndex,
+  String errorCode,
+) => LocalBulkRecordUpdateReport(
+  attempted: rows.length,
+  succeeded: 0,
+  failed: rows.length,
+  committed: false,
+  rows: [
+    for (var index = 0; index < rows.length; index++)
+      LocalBulkRecordUpdateResult(
+        recordId: rows[index].recordId,
+        status: index == failedIndex
+            ? 'FAILED'
+            : index < failedIndex
+            ? 'ROLLED_BACK'
+            : 'NOT_ATTEMPTED',
+        errorCode: index == failedIndex
+            ? errorCode
+            : index < failedIndex
+            ? 'BULK_UPDATE_ROLLED_BACK'
+            : 'BULK_UPDATE_ABORTED',
+      ),
+  ],
+);
 
 String _csvImportScopeIdentity(RecordScope scope) => canonicalJson({
   'organizationId': scope.organizationId,
@@ -546,6 +586,93 @@ class LocalRecordRepository
     } on Object catch (error) {
       await _persistDeferredAuditDenials(auditEvents, deferredAuditDenials);
       return _csvImportFailureReport(preview.rows, _csvImportErrorCode(error));
+    }
+  }
+
+  Future<LocalBulkRecordUpdateReport> applyBulkRecordUpdate({
+    required LocalBulkRecordUpdateRequest request,
+    Iterable<String>? readableFields,
+    Iterable<String>? writableFields,
+    Iterable<String>? creatableFields,
+  }) async {
+    _transactions.ensureOpen();
+    final rows = request.records;
+    final deferredAuditDenials = <_LocalAuditDenial>[];
+    if (rows.isEmpty || rows.length > 100 || request.values.isEmpty) {
+      return _bulkUpdateFailureReport(rows, 0, 'INVALID_BULK_UPDATE');
+    }
+    try {
+      request.scope.validate();
+      if (rows.any((row) => row.recordId.trim().isEmpty || row.expectedRevision < 1) ||
+          rows.map((row) => row.recordId).toSet().length != rows.length) {
+        throw const FormatException('Bulk record selection is invalid.');
+      }
+      await _identity.requireLocalPermission('platform.records.update');
+      final updated = await _transactions.runRetryingWrite((transaction) async {
+        await _identity.requireLocalPermissionWithin(
+          transaction,
+          'platform.records.update',
+        );
+        final scopedRepository = LocalRecordRepository(
+          transactions: _LocalTransactionView(_transactions, transaction),
+          identity: _LocalTransactionAuthorizationView(_identity, transaction),
+          identityIds: _identityIds,
+          schema: _schema,
+          permissions: _permissions,
+          fieldPermissions: fieldPermissions,
+          enforceLocalIdentity: _enforceLocalIdentity,
+          numbering: _numbering,
+          clock: _clock,
+          auditEvents: auditEvents == null
+              ? null
+              : _LocalTransactionAuditView(auditEvents!, deferredAuditDenials),
+          revisionHistory: revisionHistory,
+          sharedOperationPolicy: sharedOperationPolicy,
+        );
+        final result = <LocalExtensionRecord>[];
+        for (var index = 0; index < rows.length; index++) {
+          final row = rows[index];
+          try {
+            result.add(await scopedRepository.updateRecord(
+              moduleId: request.moduleId,
+              docTypeName: request.docTypeName,
+              recordId: row.recordId,
+              scope: request.scope,
+              expectedRevision: row.expectedRevision,
+              values: request.values,
+              readableFields: readableFields,
+              writableFields: writableFields,
+              creatableFields: creatableFields,
+            ));
+          } on Object catch (error) {
+            throw _LocalBulkRecordUpdateAbort(
+              _bulkUpdateFailureReport(rows, index, _bulkUpdateErrorCode(error)),
+            );
+          }
+        }
+        return result;
+      });
+      await _persistDeferredAuditDenials(auditEvents, deferredAuditDenials);
+      return LocalBulkRecordUpdateReport(
+        attempted: rows.length,
+        succeeded: rows.length,
+        failed: 0,
+        committed: true,
+        rows: [
+          for (var index = 0; index < rows.length; index++)
+            LocalBulkRecordUpdateResult(
+              recordId: rows[index].recordId,
+              status: 'SUCCEEDED',
+              revision: updated[index].revision,
+            ),
+        ],
+      );
+    } on _LocalBulkRecordUpdateAbort catch (abort) {
+      await _persistDeferredAuditDenials(auditEvents, deferredAuditDenials);
+      return abort.report;
+    } on Object catch (error) {
+      await _persistDeferredAuditDenials(auditEvents, deferredAuditDenials);
+      return _bulkUpdateFailureReport(rows, 0, _bulkUpdateErrorCode(error));
     }
   }
 
