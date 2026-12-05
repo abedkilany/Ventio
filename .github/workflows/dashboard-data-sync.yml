@@ -13,6 +13,7 @@ on:
       - 'tools/progress/build_dashboard.py'
       - 'tools/progress/vims.py'
       - 'tools/progress/test_vims.py'
+      - 'tools/progress/test_dashboard_truth.py'
       - 'tools/progress/dashboard.template.html'
   schedule:
     - cron: '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'
@@ -48,13 +49,16 @@ jobs:
             python3 tools/progress/sync_report.py "$report"
             git fetch --no-tags --depth=1 origin ff05f26016d56b379de7cc1f6c048ce4f78a8a9e
             python3 tools/progress/test_vims.py
+            python3 tools/progress/test_dashboard_truth.py
             python3 tools/progress/vims.py
-            if git diff --quiet -- tools/progress/progress-data.json; then
+            python3 tools/progress/build_dashboard.py
+            if git diff --quiet -- tools/progress/progress-data.json Progress.html; then
               echo "Dashboard already reconciled"
               exit 0
             fi
-            git add -- tools/progress/progress-data.json
-            test "$(git diff --cached --name-only)" = "tools/progress/progress-data.json"
+            git add -- tools/progress/progress-data.json Progress.html
+            test -n "$(git diff --cached --name-only)"
+            test -z "$(git diff --cached --name-only | grep -vxE '(Progress\.html|tools/progress/progress-data\.json)' || true)"
             git commit -m "[skip ci] Dashboard: reconcile authoritative report and VIMS metrics"
             if git push origin HEAD:refs/heads/main; then exit 0; fi
             sleep "$attempt"
@@ -79,6 +83,7 @@ jobs:
       - name: Verify VIMS and render dashboard snapshot without product tests
         run: |
           python3 tools/progress/test_vims.py
+          python3 tools/progress/test_dashboard_truth.py
           python3 tools/progress/vims.py --output /tmp/vims/progress-data.json
           PYTHONPATH=tools/progress python3 -c 'import pathlib, build_dashboard as b; pathlib.Path("/tmp/vims/Progress.html").write_text(b.render(pathlib.Path("/tmp/vims/progress-data.json")),encoding="utf-8")'
       - uses: actions/upload-artifact@v4
