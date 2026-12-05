@@ -80,6 +80,22 @@ record values. It returns created IDs only in the committed result and returns
 allowlisted `showMessage` keys as ordered response data with receipt-wide
 ordinals. This source adds no UI display.
 
+The activation request also accepts an immutable snapshot of up to 64 optional
+`AutomaticActionDefinition` values in `automaticActions`. The optional
+`automaticActionScope` is an explicit `RecordScope` for every definition and
+is required when the collection is non-empty; no scope is inferred from the
+authenticated user and no wildcard binding is created. Any supplied scope is
+validated. Every
+definition must be enabled, use the `afterCommit` phase, have unique trigger
+and automation/version identities, and reference the graph ID/version being
+activated. Existing manual-only request call sites keep the default empty
+collection and null scope. The S072 request/port/service surface is authored;
+the Coordinator-owned Native activation repository must persist the active
+graph and all bindings using the same scope in the same SQLite transaction.
+Lifecycle mutation hooks match that exact tenant scope. This source change
+does not add an automatic dispatcher or claim that binding activation is
+runtime verified.
+
 The receipt key is workspace/user/module/DocType/graph/version/execution ID.
 The canonical request hash includes the graph payload, scope, and ordered
 alias bindings with expected revisions. Same-hash replay reauthorizes the

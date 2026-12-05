@@ -5,22 +5,30 @@ import 'local_record_models.dart';
 
 final _conditionActionId = RegExp(r'^[a-z][a-z0-9_-]{0,63}$');
 final _conditionActionDocType = RegExp(r'^[A-Z][A-Za-z0-9_]{0,79}$');
+const maxLocalConditionActionAutomaticActions = 64;
 
 /// Local activation input for one immutable, versioned S072 graph.
 class LocalConditionActionActivationRequest {
-  const LocalConditionActionActivationRequest({
+  LocalConditionActionActivationRequest({
     required this.moduleId,
     required this.docTypeName,
     required this.graphId,
     required this.graphVersion,
     required this.graph,
-  });
+    Iterable<AutomaticActionDefinition> automaticActions = const [],
+    this.automaticActionScope,
+  }) : automaticActions = List.unmodifiable(automaticActions);
 
   final String moduleId;
   final String docTypeName;
   final String graphId;
   final int graphVersion;
   final ConditionActionGraph graph;
+  final List<AutomaticActionDefinition> automaticActions;
+
+  /// Exact tenant scope for every S073 binding in [automaticActions]. This is
+  /// never inferred from the authenticated user or treated as a wildcard.
+  final RecordScope? automaticActionScope;
 
   void validate() {
     if (!isValidModuleId(moduleId) ||
@@ -34,6 +42,46 @@ class LocalConditionActionActivationRequest {
       );
     }
     ConditionActionGraph.fromJson(graph.toJson());
+    if (automaticActions.length > maxLocalConditionActionAutomaticActions) {
+      throw const ContractError(
+        'INVALID_CONDITION_ACTION_AUTOMATION',
+        'The activation contains more automatic bindings than the local limit.',
+      );
+    }
+    if (automaticActions.isEmpty) {
+      automaticActionScope?.validate();
+      return;
+    }
+    final scope = automaticActionScope;
+    if (scope == null) {
+      throw const ContractError(
+        'INVALID_CONDITION_ACTION_SCOPE',
+        'Automatic action bindings require an explicit tenant scope.',
+      );
+    }
+    scope.validate();
+    final triggerIds = <String>{};
+    final automationVersions = <String>{};
+    final approvedGraph = AutomaticActionGraphIdentity(
+      id: graphId,
+      version: graphVersion,
+    );
+    for (final definition in automaticActions) {
+      if (!definition.enabled ||
+          definition.phase != LocalLifecycleEventPhase.afterCommit ||
+          definition.graph != approvedGraph ||
+          !triggerIds.add(definition.triggerId) ||
+          !automationVersions.add('${definition.id}:${definition.version}')) {
+        throw const ContractError(
+          'INVALID_CONDITION_ACTION_AUTOMATION',
+          'Automatic bindings must be unique, enabled after-commit definitions of this graph revision.',
+        );
+      }
+      AutomaticActionValidator().validate(
+        definition,
+        approvedGraph: approvedGraph,
+      );
+    }
   }
 }
 

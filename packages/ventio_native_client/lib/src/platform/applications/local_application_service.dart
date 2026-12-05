@@ -754,6 +754,8 @@ class LocalApplicationService {
     () => _repository.applyBusinessRuleBatch(request: request),
   );
 
+  /// Observes one atomic S072 graph activation, including any explicitly
+  /// scoped S073 after-commit definitions in the request.
   Future<void> activateLocalConditionActionGraph({
     required LocalConditionActionActivationRequest request,
   }) => _observe(
