@@ -28,6 +28,7 @@ import 'builder_reports_and_widgets.dart'
 import 'builder_support.dart';
 import 'doctype_builder_page.dart' show DocTypeBuilderPage, DynamicDocTypePage;
 import '../application_runtime/dynamic_record_calendar_page.dart';
+import '../application_runtime/dynamic_record_gantt_page.dart';
 import '../application_runtime/dynamic_record_kanban_page.dart';
 import '../application_runtime/dynamic_record_tree_page.dart';
 
@@ -655,6 +656,18 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
     metadata,
     unavailableMessage: 'Kanban is unavailable.',
     pageBuilder: (definition) => DynamicRecordKanbanPage(
+      store: widget.store,
+      applicationService: _applications,
+      moduleId: widget.moduleId,
+      definition: definition,
+      scope: widget.scope,
+    ),
+  );
+
+  Future<void> _openGantt(Map<String, dynamic> metadata) => _openRecordView(
+    metadata,
+    unavailableMessage: 'Gantt view is unavailable.',
+    pageBuilder: (definition) => DynamicRecordGanttPage(
       store: widget.store,
       applicationService: _applications,
       moduleId: widget.moduleId,
@@ -1497,6 +1510,20 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                                 alignment: WrapAlignment.end,
                                 spacing: 8,
                                 children: [
+                                  if (metadata['fields'] is List &&
+                                      (metadata['fields'] as List)
+                                          .whereType<Map>()
+                                          .any(
+                                            (field) =>
+                                                field['type'] == 'date' ||
+                                                field['type'] == 'datetime',
+                                          ))
+                                    TextButton.icon(
+                                      key: const ValueKey('open-gantt-view'),
+                                      onPressed: () => _openGantt(metadata),
+                                      icon: const Icon(Icons.timeline_outlined),
+                                      label: const Text('Open Gantt'),
+                                    ),
                                   TextButton.icon(
                                     onPressed: () => _openCalendar(metadata),
                                     icon: const Icon(
