@@ -155,3 +155,47 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - S068 attempt 2 source delivery was reviewed at worker commit `e382bb028de03813d961dafd04fa29f0a055ff40` (tree `2dbe9cb208db6a87294f967fdf13146febe0ca70`, time `2026-12-05T12:40:34+02:00`). Review found BOM handling missing despite `S068-CORE-01` and roadmap requirements, and transaction import sets `auditEvents: null`, suppressing successful write audits. Both corrections were requested; S068 remains unintegrated. No S068 tests ran.
 - New read-only preflights are active for S057 and S063 in separate worker worktrees; no implementation work began on either dependency chain. Three concurrent developer assignments are active (two read-only preflights, one S068 correction).
 - S056/S060 selectors remain paused pending final coordinated run checkpoint; Windows, full regression, auto CI, release, and main remain excluded.
+
+
+## S056 Core attempt 2 partial result — 2026-12-05T12:44:32+02:00
+
+- Run `W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200`, attempt 2, tested candidate `4fc52cf36920db6d5e6f5b72b548d3622728e18a` / tree `5f5e0e28ec9aadee539be399d0f4619969061843`. Exact command: `flutter pub run test/stage056_page_layout_contract_test.dart` from `packages/ventio_core`; start `2026-12-05T12:44:31+02:00`, end `2026-12-05T12:44:32+02:00`, exit 255, one second. Log `/tmp/vads-wave-02-s056-core-run02.log`.
+- `S056-CONTRACT01` and `S056-CONTRACT02` passed. `S056-CONTRACT03` raised a test fixture typing exception at `stage056_page_layout_contract_test.dart:140` while adding oversized nodes (`List<dynamic>` incompatible with the destination `Iterable<Map<String,Object>>`); the intended bounds assertions did not run. `S056-CONTRACT04` and `05` did not run because the custom runner aborted. No Native S056 or S060 case ran.
+- Worker correction is limited to the S056 contract test source. S060 selectors remain paused due the separate Native constructor mismatch discovered in S068’s allowed repository/facade paths. No assertion failure is being re-labeled as pass.
+
+
+## Atomic status and selector checkpoint — 2026-12-05T12:56:32+02:00
+
+- D-W02-002 is acknowledged from fresh report head `15cd4d9971de39e6dc51d5f959208bb7f2ef8670`. TASK_QUEUE, WORKER_REPORT and telemetry are reconciled together in the next report-only commit. Candidate `worker/vads-wave-02` is `fa36f56230d337118331f9ddd715c5775e2a1c6a` / tree `7439f641fa2678f0068429fd878f5bd5e02ca739`, pushed and clean; source traces are candidate-backed at `docs/verification/STAGE056_PAGE_BUILDER_ACCEPTANCE.md`, `docs/verification/STAGE060_GLOBAL_SEARCH_ACCEPTANCE.md`, and `docs/verification/STAGE068_DATA_IMPORT_ACCEPTANCE.md`.
+- S056/S060/S068 source is integrated. S056 implementation source has been corrected; the partial attempt-2 history remains exact (two named assertions pass, CONTRACT03 test fixture error, CONTRACT04/05 not reached). No assertion outcomes are inferred for attempt 1's compile failure. S060 and S068 have no execution attempts. No source implementation is centrally accepted.
+- Canonical inventory contains 23 unique keys of the form `source_path::full test name`, with package, source SHA and GitHub source ref; inventory remains partial (`complete=false`, `total=null`) because S057–S075 sources are not all inventoried. Test outcomes/attempts live separately in `result_ledger` and `verification_plan.attempt_history`.
+- Current Linux selector run is `W02-LINUX-S056-S060-S068-ATTEMPT03-20261205T125632+0200` attempt 3 at `fa36f56230d337118331f9ddd715c5775e2a1c6a` / `7439f641fa2678f0068429fd878f5bd5e02ca739`. It is checkpointed and NOT_STARTED. Seven file-scoped commands cover only the 23 new S056/S060/S068 cases. First run S056 Core; continue to the remaining scoped files only if source/test behavior does not expose a new blocker. No tests from Wave01, no full regression, no automatic CI, Windows action, release, dashboard publication or main merge.
+- Three current read-only workers are independently assigned: `/root/s056_preflight` → `W02-S062-PREFLIGHT/1`, `/root/s063_preflight` → `W02-S067-PREFLIGHT/1`, `/root/s070_preflight` → `W02-S069-PREFLIGHT/1`. All start timestamps are unknown (`null`); effective model/effort remain UNVERIFIED.
+- Resolved interruptions remain recorded with source and resolution refs: S068 attempt-1 atomic facade boundary; S056 dependency map compile ordering; S056 CONTRACT03 fixture typing; S068 BOM/audit behavior. Current blockers are explicit: all new S056 attempt-3 assertions pending, all S060/S068 cases not run, and S057–S075 remaining scope not yet implemented.
+
+
+## D-W02-002 roster refresh — 2026-12-05T12:56:32+02:00
+
+- S062 preflight has completed and its outcomes are recorded; the currently active slot 1 task is W02-S065-PREFLIGHT/1. Slots 2 and 3 remain W02-S067-PREFLIGHT/1 and W02-S069-PREFLIGHT/1. Their start times are not exposed and remain null.
+- Reporting integrity check repeated: candidate SHA/tree agree across all three source files, stage rows are unique and use permitted status values, canonical inventory has 23 unique keys, report/runtime timestamps match this checkpoint, and all active roster entries match unique task attempts. No dashboard or main files were changed.
+
+
+## D-W02-002 roster refresh — 2026-12-05T13:00:50+02:00
+
+- S065, S067, and S069 read-only preflights are delivered. Their assignment/start/delivery timestamps were not exposed and remain null where unknown. Current slots are S059, S070 post-S068, and S071 preflights on isolated worktrees.
+- Integrity review: candidate SHA/tree agree across queue, report, and telemetry; there is one row per S056-S075 stage; stage status vocabulary is valid; the 23 canonical inventory keys are unique; telemetry and report timestamps match this checkpoint; each active runtime slot matches one open task attempt. No dashboard or main files changed.
+
+
+## D-W02-002 active roster checkpoint — 2026-12-05T13:03:31+02:00
+
+- S059 and the post-S068 S070 review preflights are delivered; exact start/delivery times were not exposed and remain null. Current active task attempts are W02-S057-PREFLIGHT-UPDATE/1, W02-S074-PREFLIGHT/1, and W02-S071-PREFLIGHT/1 in the three isolated worktrees.
+- Reporting consistency check: candidate SHA/tree match all three source files; exactly one queue row exists per scoped stage; the 23 canonical case keys are unique; report and telemetry timestamps are synchronized; each active developer slot matches one unique task attempt. Verification attempt 3 remains checkpointed and NOT_STARTED.
+
+
+## D-W02-002 preflight closeout and selector checkpoint — 2026-12-05T13:06:15+02:00
+
+- Rechecked the integrated candidate at `fa36f56230d337118331f9ddd715c5775e2a1c6a` / tree `7439f641fa2678f0068429fd878f5bd5e02ca739`. Latest main `AGENTS.md`, mission files and D-W02-002 were reviewed by the preflight workers; fresh report branch remained `15cd4d9971de39e6dc51d5f959208bb7f2ef8670`.
+- `/root/s056_preflight` completed W02-S057-PREFLIGHT-UPDATE/1. S057 remains implementation-blocked pending central S056 acceptance; it must preserve the frozen v1 layout contract and own only the builder tree-editing paths after handoff. `/root/s063_preflight` completed W02-S074-PREFLIGHT/1; S074 awaits S071 and needs an explicit authorized source-to-target refresh/snapshot contract. `/root/s070_preflight` completed W02-S071-PREFLIGHT/1; S071 awaits S070 and needs a frozen typed, bounded interpreter/transaction contract. All were read-only; no product files or tests changed. Assignment start/delivery timestamps and effective model/effort were not exposed.
+- Active developer roster is empty; all three slots are closed. Current assignment attempts are recorded as completed read-only tasks; there is no open worker attempt. Stage status remains S056/S060/S068 `TESTING`, S057/S058/S059/S061-S067/S069-S075 `NOT_STARTED`.
+- Linux selector run `W02-LINUX-S056-S060-S068-ATTEMPT03-20261205T130331+0200`, attempt 3, is still `CHECKPOINTED_NOT_STARTED` against the candidate SHA/tree above. It contains seven source-file selectors covering only the 23 new inventoried S056/S060/S068 cases. First planned command: `flutter pub run test/stage056_page_layout_contract_test.dart` from `packages/ventio_core`. Its start/end/exit are null until execution. Prior attempt results remain preserved; no Wave01 tests, automatic CI, full regression, Windows check, release, dashboard write or main merge occurred.
+- Telemetry inventory remains partial: 23 unique canonical `source_path::full case name` keys; `complete=false`, `total=null`. Runtime and queue timestamps are synchronized to this checkpoint. The next report update will capture the actual command result and exact candidate revision.

@@ -23,53 +23,29 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T12:19:52+02:00",
+  "updated_at": "2026-12-05T13:06:15+02:00",
   "candidate": {
-    "sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
-    "tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11"
+    "sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+    "tree": "7439f641fa2678f0068429fd878f5bd5e02ca739"
   },
   "runtime": {
-    "as_of": "2026-12-05T12:19:52+02:00",
+    "as_of": "2026-12-05T13:06:15+02:00",
     "manager": {
-      "id": null,
-      "status": "ACTIVE",
-      "task_ar": "تنسيق ثلاثة مسارات تنفيذ مستقلة؛ أُضيف منفذ ذري S068 بعد توقف المحاولة الأولى قبل التعديل."
+      "id": "UNVERIFIED",
+      "status": "COORDINATING",
+      "task_id": "W02-REPORT-CHECKPOINT",
+      "attempt": 1,
+      "stage": "056/060/068",
+      "started_at": null,
+      "task_ar": "مزامنة التقرير والتحقق من سجلات التنفيذ؛ لا يوجد تشغيل اختبار حالي."
     },
-    "developers": [
-      {
-        "slot": 1,
-        "id": "/root/s056_preflight",
-        "status": "ACTIVE",
-        "stage": "056",
-        "task_id": "W02-S056-IMPLEMENTATION",
-        "task_ar": "تنفيذ S056 وفق عقد pageLayout v1؛ لا تشغيل للاختبارات قبل تحقق المنسق.",
-        "started_at": null
-      },
-      {
-        "slot": 2,
-        "id": "/root/s063_preflight",
-        "status": "ACTIVE",
-        "stage": "060",
-        "task_id": "W02-S060-IMPLEMENTATION",
-        "task_ar": "تنفيذ البحث العام S060 عبر واجهات محلية مصرح بها.",
-        "started_at": null
-      },
-      {
-        "slot": 3,
-        "id": "/root/s070_preflight",
-        "status": "ACTIVE",
-        "stage": "068",
-        "task_id": "W02-S068-IMPLEMENTATION",
-        "task_ar": "إعادة تنفيذ S068 بعد تجميد منفذ محلي ذري؛ المحاولة الأولى توقفت قبل التعديل.",
-        "started_at": null
-      }
-    ],
+    "developers": [],
     "owner_attention": {
       "status": "NONE",
-      "message_ar": "تمت موافقة المالك على الإطلاق؛ لا طلب قرار مسجل."
+      "message_ar": "لا يوجد طلب قرار للمالك؛ لا اختبارات حالياً."
     },
-    "current_summary_ar": "تنفيذ S056 وS060 وS068 جارٍ؛ محاولة S068 الأولى توقفت قبل التعديل وأعيدت بإسناد موسع.",
-    "next_step_ar": "مراجعة نقاط التحقق؛ لا اختبارات حتى تفويض محددات Linux بعد التسليم."
+    "current_summary_ar": "انتهت مراجعات S057 وS071 وS074 للقراءة فقط. تنفيذ S057 ينتظر قبول S056؛ وS071 ينتظر S070؛ وS074 ينتظر S071. محاولة التحقق الثالثة مجدولة لكنها لم تبدأ.",
+    "next_step_ar": "تثبيت هذا التقرير الذري على فرع التقارير، ثم تشغيل محدد S056 Core فقط على المرشح المثبت وتسجيل نتيجته الفعلية قبل اختيار الخطوة التالية."
   },
   "tasks": [
     {
@@ -187,7 +163,7 @@
       "delivery_at": "2026-12-05T12:24:54+02:00",
       "integration_at": "2026-12-05T12:27:28+02:00",
       "observed_at": "2026-12-05T12:26:42+02:00",
-      "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+      "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
       "worktree": "/workspace/Ventio-wave02-s060",
       "branch": "worker/vads-wave-02-s060",
       "requested_model": "gpt-6-luna",
@@ -201,11 +177,11 @@
         "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
         "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart"
       ],
-      "disposition": "SOURCE_REVIEWED_INTEGRATED_TESTS_NOT_RUN",
+      "disposition": "IMPLEMENTATION_DELIVERED_TESTING_PENDING",
       "delivery_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
       "delivery_tree": "387320c0ae817107316dc5e8ceed04b4c9d81099",
-      "integrated_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-      "candidate_tree": "bd8abbb38a3ed54cd81f684d184a54f52bf923e3"
+      "integrated_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+      "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739"
     },
     {
       "task_id": "W02-S068-CONTRACT",
@@ -236,9 +212,9 @@
       "assignment_at": "2026-12-05T12:03:55+02:00",
       "start_at": null,
       "delivery_at": "2026-12-05T12:23:08+02:00",
-      "integration_at": "2026-12-05T12:29:14+02:00",
+      "integration_at": "2026-12-05T12:46:55+02:00",
       "observed_at": "2026-12-05T12:26:42+02:00",
-      "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+      "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
       "worktree": "/workspace/Ventio-wave02-s056",
       "branch": "worker/vads-wave-02-s056",
       "requested_model": "gpt-6-luna",
@@ -254,13 +230,15 @@
         "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
         "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart"
       ],
-      "disposition": "SOURCE_REVIEWED_INTEGRATED_TESTS_NOT_RUN",
+      "disposition": "IMPLEMENTATION_DELIVERED_TESTING_PENDING",
       "delivery_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
       "delivery_tree": "0c9bc409a8c16f1d59bf1cacd08ff30c5a1e119c",
       "fix_sha": "a04853fea1f4f661a5b4d9e9fc2c1d8cd69b89a9",
       "fix_tree": "2a9f65979f399511471d868162cd24126e20dcbb",
-      "integrated_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
-      "candidate_tree": "bd8abbb38a3ed54cd81f684d184a54f52bf923e3"
+      "integrated_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+      "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739",
+      "compile_fix_sha": "17e559af16702892644f2d830b06a2cd156529ef",
+      "fixture_fix_sha": "60dcc9df0abf05803acce8de3fd349777524c51b"
     },
     {
       "task_id": "W02-S068-IMPLEMENTATION",
@@ -286,8 +264,9 @@
         "one new local import service/dialog",
         "S068-only Core/native tests"
       ],
-      "disposition": "BLOCKED_BEFORE_EDITS",
-      "delivery_ref": "WORKER_REPORT.md#S068-atomic-write-boundary-resolved"
+      "disposition": "BLOCKED_BEFORE_EDITS_RESOLVED",
+      "delivery_ref": "WORKER_REPORT.md#S068-atomic-write-boundary-resolved",
+      "resolution_at": "2026-12-05T12:18:11+02:00"
     },
     {
       "task_id": "W02-S068-IMPLEMENTATION",
@@ -297,9 +276,9 @@
       "assignment_at": "2026-12-05T12:18:11+02:00",
       "start_at": null,
       "delivery_at": "2026-12-05T12:40:34+02:00",
-      "integration_at": null,
+      "integration_at": "2026-12-05T12:48:14+02:00",
       "observed_at": "2026-12-05T12:43:26+02:00",
-      "candidate_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
+      "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
       "worktree": "/workspace/Ventio-wave02-s068",
       "branch": "worker/vads-wave-02-s068-local-import",
       "requested_model": "gpt-6-luna",
@@ -316,9 +295,13 @@
         "packages/ventio_native_client/lib/src/records/local_csv_import_dialog.dart",
         "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart"
       ],
-      "disposition": "DELIVERED_REVIEW_BLOCKED_BOM_AUDIT",
+      "disposition": "IMPLEMENTATION_DELIVERED_TESTING_PENDING",
       "delivery_sha": "e382bb028de03813d961dafd04fa29f0a055ff40",
-      "delivery_tree": "2dbe9cb208db6a87294f967fdf13146febe0ca70"
+      "delivery_tree": "2dbe9cb208db6a87294f967fdf13146febe0ca70",
+      "correction_sha": "026bd41622f70714d6c2b721276302ebb2e6942f",
+      "correction_tree": "b0959c4f2b07e44f41a30125721fb2af47149891",
+      "integrated_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+      "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739"
     },
     {
       "task_id": "W02-S057-PREFLIGHT",
@@ -360,6 +343,315 @@
       "effective_effort": "UNVERIFIED",
       "owned_paths": [],
       "disposition": "READ_ONLY_PREFLIGHT_ACTIVE",
+      "delivery_ref": null
+    },
+    {
+      "task_id": "W02-S058-PREFLIGHT",
+      "attempt": 1,
+      "stage_id": "058",
+      "agent_id": "/root/s056_preflight",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "worktree": "/workspace/Ventio-wave02-s056",
+      "branch": "worker/vads-wave-02-s056",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_PREFLIGHT_DELIVERED",
+      "delivery_ref": "S058 preflight",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "observed_at": "2026-12-05T12:52:25+02:00",
+      "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+      "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739"
+    },
+    {
+      "task_id": "W02-S061-PREFLIGHT",
+      "attempt": 1,
+      "stage_id": "061",
+      "agent_id": "/root/s056_preflight",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "worktree": "/workspace/Ventio-wave02-s056",
+      "branch": "worker/vads-wave-02-s056",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_PREFLIGHT_DELIVERED",
+      "delivery_ref": "S061 preflight",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "observed_at": "2026-12-05T12:52:25+02:00",
+      "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+      "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739"
+    },
+    {
+      "task_id": "W02-S064-PREFLIGHT",
+      "attempt": 1,
+      "stage_id": "064",
+      "agent_id": "/root/s063_preflight",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "worktree": "/workspace/Ventio-wave02-s060",
+      "branch": "worker/vads-wave-02-s060",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_PREFLIGHT_DELIVERED",
+      "delivery_ref": "S064 preflight",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "observed_at": "2026-12-05T12:52:25+02:00",
+      "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+      "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739"
+    },
+    {
+      "task_id": "W02-S066-PREFLIGHT",
+      "attempt": 1,
+      "stage_id": "066",
+      "agent_id": "/root/s063_preflight",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "worktree": "/workspace/Ventio-wave02-s060",
+      "branch": "worker/vads-wave-02-s060",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_PREFLIGHT_DELIVERED",
+      "delivery_ref": "S066 preflight",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "observed_at": "2026-12-05T12:52:25+02:00",
+      "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+      "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739"
+    },
+    {
+      "task_id": "W02-S062-PREFLIGHT",
+      "attempt": 1,
+      "stage_id": "062",
+      "agent_id": "/root/s056_preflight",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "worktree": "/workspace/Ventio-wave02-s056",
+      "branch": "worker/vads-wave-02-s056",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_PREFLIGHT_DELIVERED",
+      "delivery_ref": null,
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "observed_at": "2026-12-05T13:00:50+02:00",
+      "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+      "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739"
+    },
+    {
+      "task_id": "W02-S067-PREFLIGHT",
+      "attempt": 1,
+      "stage_id": "067",
+      "agent_id": "/root/s063_preflight",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "worktree": "/workspace/Ventio-wave02-s060",
+      "branch": "worker/vads-wave-02-s060",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_PREFLIGHT_DELIVERED",
+      "delivery_ref": null,
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "observed_at": "2026-12-05T13:03:31+02:00",
+      "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+      "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739"
+    },
+    {
+      "task_id": "W02-S069-PREFLIGHT",
+      "attempt": 1,
+      "stage_id": "069",
+      "agent_id": "/root/s070_preflight",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "worktree": "/workspace/Ventio-wave02-s068",
+      "branch": "worker/vads-wave-02-s068-local-import",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_PREFLIGHT_DELIVERED",
+      "delivery_ref": null,
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "observed_at": "2026-12-05T13:03:31+02:00",
+      "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+      "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739"
+    },
+    {
+      "task_id": "W02-S056-LINUX-SELECTORS",
+      "attempt": 1,
+      "stage_id": "056",
+      "agent_id": "/root",
+      "assignment_at": "2026-12-05T12:39:37+02:00",
+      "start_at": "2026-12-05T12:39:37+02:00",
+      "delivery_at": "2026-12-05T12:39:38+02:00",
+      "integration_at": null,
+      "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+      "candidate_tree": "bd8abbb38a3ed54cd81f684d184a54f52bf923e3",
+      "worktree": "/workspace/Ventio-wave02-candidate",
+      "branch": "worker/vads-wave-02",
+      "requested_model": "UNVERIFIED",
+      "requested_effort": "UNVERIFIED",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [
+        "S056 Core contract selector"
+      ],
+      "disposition": "FAILED_COMPILE_NO_CASES",
+      "delivery_ref": "WORKER_REPORT.md#First-scoped-selector-blocked-before-assertions"
+    },
+    {
+      "task_id": "W02-S065-PREFLIGHT",
+      "attempt": 1,
+      "stage_id": "065",
+      "agent_id": "/root/s056_preflight",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T13:03:31+02:00",
+      "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+      "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739",
+      "worktree": "/workspace/Ventio-wave02-s056",
+      "branch": "worker/vads-wave-02-s056",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_PREFLIGHT_DELIVERED",
+      "delivery_ref": null
+    },
+    {
+      "task_id": "W02-S059-PREFLIGHT",
+      "attempt": 1,
+      "stage_id": "059",
+      "agent_id": "/root/s056_preflight",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T13:03:31+02:00",
+      "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+      "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739",
+      "worktree": "/workspace/Ventio-wave02-s056",
+      "branch": "worker/vads-wave-02-s056",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_PREFLIGHT_DELIVERED",
+      "delivery_ref": null
+    },
+    {
+      "task_id": "W02-S070-POST-S068-PREFLIGHT",
+      "attempt": 1,
+      "stage_id": "070",
+      "agent_id": "/root/s063_preflight",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T13:03:31+02:00",
+      "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+      "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739",
+      "worktree": "/workspace/Ventio-wave02-s060",
+      "branch": "worker/vads-wave-02-s060",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [],
+      "disposition": "READ_ONLY_PREFLIGHT_DELIVERED",
+      "delivery_ref": null
+    },
+    {
+      "task_id": "W02-S071-PREFLIGHT",
+      "attempt": 1,
+      "stage_id": "071",
+      "agent_id": "/root/s070_preflight",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T13:03:31+02:00",
+      "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+      "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739",
+      "worktree": "/workspace/Ventio-wave02-s068",
+      "branch": "worker/vads-wave-02-s068-local-import",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [],
+      "disposition": "ACTIVE_READ_ONLY_PREFLIGHT",
+      "delivery_ref": null
+    },
+    {
+      "task_id": "W02-S057-PREFLIGHT-UPDATE",
+      "attempt": 1,
+      "stage_id": "057",
+      "agent_id": "/root/s056_preflight",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T13:03:31+02:00",
+      "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+      "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739",
+      "worktree": "/workspace/Ventio-wave02-s056",
+      "branch": "worker/vads-wave-02-s056",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [],
+      "disposition": "ACTIVE_READ_ONLY_PREFLIGHT",
+      "delivery_ref": null
+    },
+    {
+      "task_id": "W02-S074-PREFLIGHT",
+      "attempt": 1,
+      "stage_id": "074",
+      "agent_id": "/root/s063_preflight",
+      "assignment_at": null,
+      "start_at": null,
+      "delivery_at": null,
+      "integration_at": null,
+      "observed_at": "2026-12-05T13:03:31+02:00",
+      "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+      "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739",
+      "worktree": "/workspace/Ventio-wave02-s060",
+      "branch": "worker/vads-wave-02-s060",
+      "requested_model": "gpt-6-luna",
+      "requested_effort": "high",
+      "effective_model": "UNVERIFIED",
+      "effective_effort": "UNVERIFIED",
+      "owned_paths": [],
+      "disposition": "ACTIVE_READ_ONLY_PREFLIGHT",
       "delivery_ref": null
     }
   ],
@@ -445,461 +737,523 @@
       "completed_at": null
     }
   },
-  "interruptions": [],
+  "interruptions": [
+    {
+      "task_id": "W02-S068-IMPLEMENTATION",
+      "attempt": 1,
+      "stage_id": "068",
+      "start_at": "2026-12-05T12:16:14+02:00",
+      "end_at": "2026-12-05T12:18:11+02:00",
+      "duration_seconds": null,
+      "state": "RESOLVED",
+      "cause": "Atomic LocalExtensionStore facade/port batch path was absent from the assigned source boundary; attempt stopped before edits.",
+      "resolution": "Exclusive LocalExtensionStore and LocalRecordOperationsPort ownership assigned for attempt 2.",
+      "evidence_refs": [
+        "WORKER_REPORT.md#S068-atomic-write-boundary-resolved"
+      ]
+    },
+    {
+      "task_id": "W02-S056-IMPLEMENTATION",
+      "attempt": 1,
+      "stage_id": "056",
+      "start_at": null,
+      "end_at": "2026-12-05T12:39:38+02:00",
+      "duration_seconds": null,
+      "state": "RESOLVED",
+      "cause": "Core page-layout validation referenced dependencyVersions before declaration; first selector failed before assertions.",
+      "resolution": "Worker moved validation after map creation; integrated at candidate 4fc52cf.",
+      "evidence_refs": [
+        "/tmp/vads-wave-02-s056-core-run01.log",
+        "WORKER_REPORT.md#Corrected-candidate-checkpoint-next-selector-attempt-planned"
+      ]
+    },
+    {
+      "task_id": "W02-S056-LINUX-SELECTORS",
+      "attempt": 2,
+      "stage_id": "056",
+      "start_at": "2026-12-05T12:44:31+02:00",
+      "end_at": "2026-12-05T12:44:32+02:00",
+      "duration_seconds": 1,
+      "state": "RESOLVED",
+      "cause": "CONTRACT03 test fixture typed addAll list as dynamic and aborted custom runner.",
+      "resolution": "Fixture typed and integrated at candidate dcea571; pending retest.",
+      "evidence_refs": [
+        "/tmp/vads-wave-02-s056-core-run02.log"
+      ]
+    },
+    {
+      "task_id": "W02-S068-IMPLEMENTATION",
+      "attempt": 2,
+      "stage_id": "068",
+      "start_at": null,
+      "end_at": "2026-12-05T12:48:14+02:00",
+      "duration_seconds": null,
+      "state": "RESOLVED",
+      "cause": "Review found BOM bytes were not stripped and successful imports disabled audit appends.",
+      "resolution": "BOM/byte bound and transaction audit/revision semantics corrected and integrated at candidate 3f2a592.",
+      "evidence_refs": [
+        "WORKER_REPORT.md#Corrected-candidate-checkpoint-next-selector-attempt-planned"
+      ]
+    }
+  ],
   "coverage": {
-    "task_ledger": "S056 compile correction reviewed/integrated; S056 and S060 selectors ready for a new attempt on candidate 4fc52cf. S068 attempt 2 source delivery reviewed with BOM and successful-audit gaps; correction requested. Read-only preflights S057/S063 active.",
-    "task_count_known": 9,
-    "task_attempts_known": 10,
+    "task_ledger": "S056/S060/S068 integrated; scoped verification pending after S056 partial attempt. Three active read-only preflights: S057 refresh, S074, and S071.",
+    "task_count_known": 26,
+    "task_attempts_known": 26,
     "task_total": null,
-    "source_inventory": "not yet inventoried; no cases claimed",
-    "known_executable_cases": 0,
+    "source_inventory": "partial canonical inventory of 23 distinct new cases for S056/S060/S068; complete=false",
+    "known_executable_cases": 23,
     "source_inventory_total": null
   },
   "test_source_inventory": {
     "cases": [
       {
+        "key": "packages/ventio_core/test/stage056_page_layout_contract_test.dart::Versioned layout parses and serializes deterministically",
         "stage_id": "056",
-        "case_id": "S056-CONTRACT01",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
         "test_name": "Versioned layout parses and serializes deterministically",
-        "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
         "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-        "status": "NOT_RUN_COMPILE_BLOCKER",
-        "run_id": null,
-        "attempt": null,
-        "tested_sha": null,
-        "package": "ventio_core",
-        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
-        "planned_attempt": 2,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200",
-        "attempted_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
-        "attempted_revision": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3"
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/be2b8f7e4738364b5bdacaa110e8aa55f9073138/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "case_id": "S056-CONTRACT01",
+        "new_or_materially_updated": true
       },
       {
+        "key": "packages/ventio_core/test/stage056_page_layout_contract_test.dart::Unknown component types and executable keys are rejected",
         "stage_id": "056",
-        "case_id": "S056-CONTRACT02",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
         "test_name": "Unknown component types and executable keys are rejected",
-        "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
         "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-        "status": "NOT_RUN_COMPILE_BLOCKER",
-        "run_id": null,
-        "attempt": null,
-        "tested_sha": null,
-        "package": "ventio_core",
-        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
-        "planned_attempt": 2,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200",
-        "attempted_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
-        "attempted_revision": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3"
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/be2b8f7e4738364b5bdacaa110e8aa55f9073138/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "case_id": "S056-CONTRACT02",
+        "new_or_materially_updated": true
       },
       {
+        "key": "packages/ventio_core/test/stage056_page_layout_contract_test.dart::Unique IDs and depth, node and text bounds are enforced",
         "stage_id": "056",
-        "case_id": "S056-CONTRACT03",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
         "test_name": "Unique IDs and depth, node and text bounds are enforced",
-        "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
-        "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-        "status": "NOT_RUN_COMPILE_BLOCKER",
-        "run_id": null,
-        "attempt": null,
-        "tested_sha": null,
-        "package": "ventio_core",
-        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
-        "planned_attempt": 2,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200",
-        "attempted_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
-        "attempted_revision": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3"
+        "source_sha": "60dcc9df0abf05803acce8de3fd349777524c51b",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/60dcc9df0abf05803acce8de3fd349777524c51b/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "case_id": "S056-CONTRACT03",
+        "new_or_materially_updated": true
       },
       {
+        "key": "packages/ventio_core/test/stage056_page_layout_contract_test.dart::Bindings must target package DocTypes or declared dependencies",
         "stage_id": "056",
-        "case_id": "S056-CONTRACT04",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
         "test_name": "Bindings must target package DocTypes or declared dependencies",
-        "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
         "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-        "status": "NOT_RUN_COMPILE_BLOCKER",
-        "run_id": null,
-        "attempt": null,
-        "tested_sha": null,
-        "package": "ventio_core",
-        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
-        "planned_attempt": 2,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200",
-        "attempted_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
-        "attempted_revision": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3"
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/be2b8f7e4738364b5bdacaa110e8aa55f9073138/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "case_id": "S056-CONTRACT04",
+        "new_or_materially_updated": true
       },
       {
+        "key": "packages/ventio_core/test/stage056_page_layout_contract_test.dart::Actions must resolve to declared local actions",
         "stage_id": "056",
-        "case_id": "S056-CONTRACT05",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
         "test_name": "Actions must resolve to declared local actions",
-        "source_path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
         "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-        "status": "NOT_RUN_COMPILE_BLOCKER",
-        "run_id": null,
-        "attempt": null,
-        "tested_sha": null,
-        "package": "ventio_core",
-        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
-        "planned_attempt": 2,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200",
-        "attempted_run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
-        "attempted_revision": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3"
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/be2b8f7e4738364b5bdacaa110e8aa55f9073138/packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "case_id": "S056-CONTRACT05",
+        "new_or_materially_updated": true
       },
       {
+        "key": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart::S056-BUILDER01 composes previews saves reopens and packages supported components",
         "stage_id": "056",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
+        "test_name": "S056-BUILDER01 composes previews saves reopens and packages supported components",
+        "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/be2b8f7e4738364b5bdacaa110e8aa55f9073138/packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
         "case_id": "S056-BUILDER01",
-        "test_name": "composes previews saves reopens and packages supported components",
-        "source_path": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
-        "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-        "status": "AUTHORED_NOT_RUN",
-        "run_id": null,
-        "attempt": null,
-        "tested_sha": null,
-        "package": "ventio_native_client",
-        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
-        "planned_attempt": 2,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
+        "new_or_materially_updated": true
       },
       {
+        "key": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart::S056-BUILDER02 legacy metadata remains without implicit page layout",
         "stage_id": "056",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
+        "test_name": "S056-BUILDER02 legacy metadata remains without implicit page layout",
+        "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/be2b8f7e4738364b5bdacaa110e8aa55f9073138/packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
         "case_id": "S056-BUILDER02",
-        "test_name": "legacy metadata remains without implicit page layout",
-        "source_path": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
-        "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-        "status": "AUTHORED_NOT_RUN",
-        "run_id": null,
-        "attempt": null,
-        "tested_sha": null,
-        "package": "ventio_native_client",
-        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
-        "planned_attempt": 2,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
+        "new_or_materially_updated": true
       },
       {
+        "key": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart::S056-RUNTIME01 installed layout responds to resizing and dispatches trusted actions",
         "stage_id": "056",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
+        "test_name": "S056-RUNTIME01 installed layout responds to resizing and dispatches trusted actions",
+        "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/be2b8f7e4738364b5bdacaa110e8aa55f9073138/packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
         "case_id": "S056-RUNTIME01",
-        "test_name": "installed layout responds to resizing and dispatches trusted actions",
-        "source_path": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
-        "source_sha": "be2b8f7e4738364b5bdacaa110e8aa55f9073138",
-        "status": "AUTHORED_NOT_RUN",
-        "run_id": null,
-        "attempt": null,
-        "tested_sha": null,
-        "package": "ventio_native_client",
-        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
-        "planned_attempt": 2,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
+        "new_or_materially_updated": true
       },
       {
-        "stage_id": "060",
-        "case_id": "S060-CROSS01",
-        "test_name": "searches multiple installed apps and returns stable typed identities",
-        "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
-        "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
-        "status": "AUTHORED_NOT_RUN",
-        "run_id": null,
-        "attempt": null,
-        "tested_sha": null,
-        "package": "ventio_native_client",
-        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
-        "planned_attempt": 2,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
-      },
-      {
-        "stage_id": "060",
-        "case_id": "S060-UPDATE01",
-        "test_name": "current requests reflect edit and delete without a stored index",
-        "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
-        "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
-        "status": "AUTHORED_NOT_RUN",
-        "run_id": null,
-        "attempt": null,
-        "tested_sha": null,
-        "package": "ventio_native_client",
-        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
-        "planned_attempt": 2,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
-      },
-      {
-        "stage_id": "060",
-        "case_id": "S060-SEC01",
-        "test_name": "field-denied values cannot produce a global search match",
-        "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
-        "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
-        "status": "AUTHORED_NOT_RUN",
-        "run_id": null,
-        "attempt": null,
-        "tested_sha": null,
-        "package": "ventio_native_client",
-        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
-        "planned_attempt": 2,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
-      },
-      {
-        "stage_id": "060",
-        "case_id": "S060-ROLE01",
-        "test_name": "current role without records-read permission cannot search pages",
-        "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
-        "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
-        "status": "AUTHORED_NOT_RUN",
-        "run_id": null,
-        "attempt": null,
-        "tested_sha": null,
-        "package": "ventio_native_client",
-        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
-        "planned_attempt": 2,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
-      },
-      {
-        "stage_id": "060",
-        "case_id": "S060-BOUND01",
-        "test_name": "query length and aggregate result count are bounded",
-        "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
-        "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
-        "status": "AUTHORED_NOT_RUN",
-        "run_id": null,
-        "attempt": null,
-        "tested_sha": null,
-        "package": "ventio_native_client",
-        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
-        "planned_attempt": 2,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
-      },
-      {
-        "stage_id": "060",
-        "case_id": "S060-NAV01",
-        "test_name": "standalone workspace exposes its guarded global search entry",
-        "source_path": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
-        "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
-        "status": "AUTHORED_NOT_RUN",
-        "run_id": null,
-        "attempt": null,
-        "tested_sha": null,
-        "package": "ventio_native_client",
-        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
-        "planned_attempt": 2,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
-      },
-      {
-        "stage_id": "060",
-        "case_id": "S060-LINK01",
-        "test_name": "search result opens a current authorized typed record route",
-        "source_path": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
-        "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
-        "status": "AUTHORED_NOT_RUN",
-        "run_id": null,
-        "attempt": null,
-        "tested_sha": null,
-        "package": "ventio_native_client",
-        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
-        "planned_attempt": 2,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
-      },
-      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart::S056-FORM01 declarative form save returns to the page and refreshes its list",
         "stage_id": "056",
-        "case_id": "S056-FORM01",
-        "test_name": "declarative form save returns to the page and refreshes its list",
-        "source_path": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
-        "source_sha": "a04853fea1f4f661a5b4d9e9fc2c1d8cd69b89a9",
-        "status": "AUTHORED_NOT_RUN",
-        "run_id": null,
-        "attempt": null,
-        "tested_sha": null,
         "package": "ventio_native_client",
-        "candidate_test_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
-        "planned_attempt": 2,
-        "planned_run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200"
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
+        "test_name": "S056-FORM01 declarative form save returns to the page and refreshes its list",
+        "source_sha": "a04853fea1f4f661a5b4d9e9fc2c1d8cd69b89a9",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/a04853fea1f4f661a5b4d9e9fc2c1d8cd69b89a9/packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
+        "case_id": "S056-FORM01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart::S060-CROSS01 searches multiple installed apps and returns stable typed identities",
+        "stage_id": "060",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "test_name": "S060-CROSS01 searches multiple installed apps and returns stable typed identities",
+        "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/ce39d690aaf3366130f1d8cff5feb02843d990f3/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "case_id": "S060-CROSS01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart::S060-UPDATE01 current requests reflect edit and delete without a stored index",
+        "stage_id": "060",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "test_name": "S060-UPDATE01 current requests reflect edit and delete without a stored index",
+        "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/ce39d690aaf3366130f1d8cff5feb02843d990f3/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "case_id": "S060-UPDATE01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart::S060-SEC01 field-denied values cannot produce a global search match",
+        "stage_id": "060",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "test_name": "S060-SEC01 field-denied values cannot produce a global search match",
+        "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/ce39d690aaf3366130f1d8cff5feb02843d990f3/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "case_id": "S060-SEC01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart::S060-ROLE01 current role without records-read permission cannot search pages",
+        "stage_id": "060",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "test_name": "S060-ROLE01 current role without records-read permission cannot search pages",
+        "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/ce39d690aaf3366130f1d8cff5feb02843d990f3/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "case_id": "S060-ROLE01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart::S060-BOUND01 query length and aggregate result count are bounded",
+        "stage_id": "060",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "test_name": "S060-BOUND01 query length and aggregate result count are bounded",
+        "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/ce39d690aaf3366130f1d8cff5feb02843d990f3/packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
+        "case_id": "S060-BOUND01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart::S060-NAV01 standalone workspace exposes its guarded global search entry",
+        "stage_id": "060",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
+        "test_name": "S060-NAV01 standalone workspace exposes its guarded global search entry",
+        "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/ce39d690aaf3366130f1d8cff5feb02843d990f3/packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
+        "case_id": "S060-NAV01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart::S060-LINK01 search result opens a current authorized typed record route",
+        "stage_id": "060",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
+        "test_name": "S060-LINK01 search result opens a current authorized typed record route",
+        "source_sha": "ce39d690aaf3366130f1d8cff5feb02843d990f3",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/ce39d690aaf3366130f1d8cff5feb02843d990f3/packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
+        "case_id": "S060-LINK01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_core/test/stage068_local_csv_import_test.dart::Strict UTF-8 bytes support BOM and selected delimiters",
+        "stage_id": "068",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "test_name": "Strict UTF-8 bytes support BOM and selected delimiters",
+        "source_sha": "026bd41622f70714d6c2b721276302ebb2e6942f",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/026bd41622f70714d6c2b721276302ebb2e6942f/packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "case_id": "S068-CORE-01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_core/test/stage068_local_csv_import_test.dart::Preview maps typed rows to deterministic create and update operations",
+        "stage_id": "068",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "test_name": "Preview maps typed rows to deterministic create and update operations",
+        "source_sha": "026bd41622f70714d6c2b721276302ebb2e6942f",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/026bd41622f70714d6c2b721276302ebb2e6942f/packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "case_id": "S068-CORE-02",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_core/test/stage068_local_csv_import_test.dart::Duplicate IDs and invalid match outcomes reject every affected row",
+        "stage_id": "068",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "test_name": "Duplicate IDs and invalid match outcomes reject every affected row",
+        "source_sha": "026bd41622f70714d6c2b721276302ebb2e6942f",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/026bd41622f70714d6c2b721276302ebb2e6942f/packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "case_id": "S068-CORE-03",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_core/test/stage068_local_csv_import_test.dart::Create-only matching rejects existing IDs and unauthorized mappings",
+        "stage_id": "068",
+        "package": "ventio_core",
+        "source_path": "packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "test_name": "Create-only matching rejects existing IDs and unauthorized mappings",
+        "source_sha": "026bd41622f70714d6c2b721276302ebb2e6942f",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/026bd41622f70714d6c2b721276302ebb2e6942f/packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "case_id": "S068-CORE-04",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart::S068-NATIVE-01 local import atomically creates and updates exact IDs",
+        "stage_id": "068",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+        "test_name": "S068-NATIVE-01 local import atomically creates and updates exact IDs",
+        "source_sha": "026bd41622f70714d6c2b721276302ebb2e6942f",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/026bd41622f70714d6c2b721276302ebb2e6942f/packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+        "case_id": "S068-NATIVE-01",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart::S068-NATIVE-02 a changed revision invalidates preview before writes",
+        "stage_id": "068",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+        "test_name": "S068-NATIVE-02 a changed revision invalidates preview before writes",
+        "source_sha": "026bd41622f70714d6c2b721276302ebb2e6942f",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/026bd41622f70714d6c2b721276302ebb2e6942f/packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+        "case_id": "S068-NATIVE-02",
+        "new_or_materially_updated": true
+      },
+      {
+        "key": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart::S068-NATIVE-03 a later unique conflict rolls back all imported rows",
+        "stage_id": "068",
+        "package": "ventio_native_client",
+        "source_path": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+        "test_name": "S068-NATIVE-03 a later unique conflict rolls back all imported rows",
+        "source_sha": "026bd41622f70714d6c2b721276302ebb2e6942f",
+        "source_ref": "https://github.com/abedkilany/Ventio/blob/026bd41622f70714d6c2b721276302ebb2e6942f/packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+        "case_id": "S068-NATIVE-03",
+        "new_or_materially_updated": true
       }
     ],
-    "known_subtotal": 16,
+    "known_subtotal": 23,
     "complete": false,
     "total": null,
-    "note": "Partial source inventory: all 9 authored S056 and 7 authored S060 cases are separately identified by package/path/full name. All AUTHORED_NOT_RUN; remaining S056-S075 source inventory is pending."
+    "scope": "S056/S060/S068 only; partial inventory pending remaining S057-S075 source checkpoints"
   },
   "result_ledger": {
     "case_results": [
       {
-        "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
-        "attempt": 1,
+        "run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200",
+        "attempt": 2,
         "wave_id": "VADS-WAVE-02",
-        "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "candidate_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
         "package": "ventio_core",
         "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
         "case_id": "S056-CONTRACT01",
         "full_case_name": "Versioned layout parses and serializes deterministically",
-        "outcome": "NOT_RUN_COMPILE_BLOCKER",
-        "command_exit_code": 1,
-        "note": "Compiler failed before assertions executed."
+        "outcome": "PASS"
       },
       {
-        "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
-        "attempt": 1,
+        "run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200",
+        "attempt": 2,
         "wave_id": "VADS-WAVE-02",
-        "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "candidate_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
         "package": "ventio_core",
         "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
         "case_id": "S056-CONTRACT02",
         "full_case_name": "Unknown component types and executable keys are rejected",
-        "outcome": "NOT_RUN_COMPILE_BLOCKER",
-        "command_exit_code": 1,
-        "note": "Compiler failed before assertions executed."
+        "outcome": "PASS"
       },
       {
-        "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
-        "attempt": 1,
+        "run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200",
+        "attempt": 2,
         "wave_id": "VADS-WAVE-02",
-        "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "candidate_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
         "package": "ventio_core",
         "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
         "case_id": "S056-CONTRACT03",
         "full_case_name": "Unique IDs and depth, node and text bounds are enforced",
-        "outcome": "NOT_RUN_COMPILE_BLOCKER",
-        "command_exit_code": 1,
-        "note": "Compiler failed before assertions executed."
+        "outcome": "ERROR_TEST_FIXTURE",
+        "note": "Runner threw during addAll fixture construction before assertion."
       },
       {
-        "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
-        "attempt": 1,
+        "run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200",
+        "attempt": 2,
         "wave_id": "VADS-WAVE-02",
-        "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "candidate_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
         "package": "ventio_core",
         "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
         "case_id": "S056-CONTRACT04",
         "full_case_name": "Bindings must target package DocTypes or declared dependencies",
-        "outcome": "NOT_RUN_COMPILE_BLOCKER",
-        "command_exit_code": 1,
-        "note": "Compiler failed before assertions executed."
+        "outcome": "NOT_RUN_RUNNER_ABORTED"
       },
       {
-        "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
-        "attempt": 1,
+        "run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200",
+        "attempt": 2,
         "wave_id": "VADS-WAVE-02",
-        "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
+        "candidate_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
         "package": "ventio_core",
         "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
         "case_id": "S056-CONTRACT05",
         "full_case_name": "Actions must resolve to declared local actions",
-        "outcome": "NOT_RUN_COMPILE_BLOCKER",
-        "command_exit_code": 1,
-        "note": "Compiler failed before assertions executed."
+        "outcome": "NOT_RUN_RUNNER_ABORTED"
       }
     ],
     "workflow_totals_last_recorded": {
-      "success": 0,
+      "success": 2,
       "failed": 1,
       "cancelled": 0,
       "active": 0,
-      "note": "one local selector command failed during compilation; zero assertions executed"
+      "not_run": 2
     },
-    "coverage": "Run attempt 1: one S056 Core command failed at compile before assertions. No S056/S060 case executed. New candidate includes compile correction; attempt 2 not started."
+    "coverage": "Two Core S056 assertions passed on attempt 2; one test fixture error, two assertions not reached. All other inventoried cases have not run."
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S056_S060_TESTING_SETUP_S068_REVIEW_BLOCKED",
+    "disposition": "S056_S060_S068_INTEGRATED_TESTING_PRECHECKPOINT",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
     "report_branch": "reports/vads-wave-02",
-    "candidate_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
-    "candidate_tree": "5f5e0e28ec9aadee539be399d0f4619969061843",
+    "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+    "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739",
     "assignments": [
-      "W02-S056-IMPLEMENTATION",
-      "W02-S060-IMPLEMENTATION",
-      "W02-S068-IMPLEMENTATION",
-      "W02-S057-PREFLIGHT",
-      "W02-S063-PREFLIGHT"
+      "W02-S057-PREFLIGHT-UPDATE/1",
+      "W02-S074-PREFLIGHT/1",
+      "W02-S071-PREFLIGHT/1"
     ],
-    "verification": "PARTIAL_BLOCKED_FIRST_COMMAND_ONLY_RETRY_READY",
+    "verification": "ATTEMPT03_CHECKPOINTED_NOT_STARTED",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T12:43:26+02:00"
+    "updated_at": "2026-12-05T13:06:15+02:00"
   },
   "verification_plan": {
-    "run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200",
-    "attempt": 2,
+    "run_id": "W02-LINUX-S056-S060-S068-ATTEMPT03-20261205T130331+0200",
+    "attempt": 3,
     "wave_id": "VADS-WAVE-02",
     "executor": "Coordinator / local Linux",
-    "candidate_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
-    "candidate_tree": "5f5e0e28ec9aadee539be399d0f4619969061843",
-    "planned_at": "2026-12-05T12:43:26+02:00",
+    "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+    "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739",
+    "planned_at": "2026-12-05T13:03:31+02:00",
     "start_at": null,
     "end_at": null,
-    "status": "RETRY_CHECKPOINT_PUBLISHED_SETUP_PENDING",
-    "environment": "Linux x86_64, Flutter 3.44.1, Dart 3.12.1; official archive SHA-256 287937458126a53284ed112c8c7dbc647bea2d09ab65d46e2d5cf94e901aac69",
+    "status": "CHECKPOINTED_NOT_STARTED",
+    "environment": "Linux x86_64; Flutter 3.44.1 / Dart 3.12.1; archive SHA-256 287937458126a53284ed112c8c7dbc647bea2d09ab65d46e2d5cf94e901aac69",
     "toolchain_path": "/workspace/.toolchains/flutter-3.44.1",
-    "logs_root": "/tmp/vads-wave-02-linux-attempt02",
+    "logs_root": "/tmp/vads-wave-02-linux-attempt03",
     "selectors": [
       {
         "package": "ventio_core",
         "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
-        "cases": [
+        "case_ids": [
           "S056-CONTRACT01",
           "S056-CONTRACT02",
           "S056-CONTRACT03",
           "S056-CONTRACT04",
           "S056-CONTRACT05"
         ],
-        "command": "dart run test/stage056_page_layout_contract_test.dart (five indivisible W2Cases assertions)"
+        "command": "flutter pub run test/stage056_page_layout_contract_test.dart"
       },
       {
         "package": "ventio_native_client",
         "path": "packages/ventio_native_client/test/application_builder/stage056_page_builder_test.dart",
-        "cases": [
+        "case_ids": [
           "S056-BUILDER01",
           "S056-BUILDER02"
         ],
-        "command": "flutter test --no-pub test/application_builder/stage056_page_builder_test.dart (only new S056 cases)"
+        "command": "flutter test --no-pub test/application_builder/stage056_page_builder_test.dart"
       },
       {
         "package": "ventio_native_client",
         "path": "packages/ventio_native_client/test/application_runtime/stage056_page_runtime_test.dart",
-        "cases": [
+        "case_ids": [
           "S056-RUNTIME01",
           "S056-FORM01"
         ],
-        "command": "flutter test --no-pub test/application_runtime/stage056_page_runtime_test.dart (only new S056 cases)"
+        "command": "flutter test --no-pub test/application_runtime/stage056_page_runtime_test.dart"
       },
       {
         "package": "ventio_native_client",
         "path": "packages/ventio_native_client/test/platform/stage060_global_search_service_test.dart",
-        "cases": [
+        "case_ids": [
           "S060-CROSS01",
           "S060-UPDATE01",
           "S060-SEC01",
           "S060-ROLE01",
           "S060-BOUND01"
         ],
-        "command": "flutter test --no-pub test/platform/stage060_global_search_service_test.dart (only new S060 cases)"
+        "command": "flutter test --no-pub test/platform/stage060_global_search_service_test.dart"
       },
       {
         "package": "ventio_native_client",
         "path": "packages/ventio_native_client/test/application_runtime/stage060_global_search_page_test.dart",
-        "cases": [
+        "case_ids": [
           "S060-NAV01",
           "S060-LINK01"
         ],
-        "command": "flutter test --no-pub test/application_runtime/stage060_global_search_page_test.dart (only new S060 cases)"
+        "command": "flutter test --no-pub test/application_runtime/stage060_global_search_page_test.dart"
+      },
+      {
+        "package": "ventio_core",
+        "path": "packages/ventio_core/test/stage068_local_csv_import_test.dart",
+        "case_ids": [
+          "S068-CORE-01",
+          "S068-CORE-02",
+          "S068-CORE-03",
+          "S068-CORE-04"
+        ],
+        "command": "flutter pub run test/stage068_local_csv_import_test.dart"
+      },
+      {
+        "package": "ventio_native_client",
+        "path": "packages/ventio_native_client/test/records/stage068_local_csv_import_test.dart",
+        "case_ids": [
+          "S068-NATIVE-01",
+          "S068-NATIVE-02",
+          "S068-NATIVE-03"
+        ],
+        "command": "flutter test --no-pub test/records/stage068_local_csv_import_test.dart"
       }
     ],
-    "exclusions": [
-      "Wave01 tests",
-      "full regression",
-      "automatic product CI",
-      "Windows selectors",
-      "release",
-      "main merge"
-    ],
-    "blocker": null,
-    "attempts": [
+    "attempt_history": [
       {
         "run_id": "W02-LINUX-S056-S060-ATTEMPT01-20261205T123706+0200",
         "attempt": 1,
         "candidate_sha": "046fa4f3f5875d1abcdc84efff60e37d55a5aab3",
         "candidate_tree": "bd8abbb38a3ed54cd81f684d184a54f52bf923e3",
-        "package": "ventio_core",
-        "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
-        "command": "flutter pub run test/stage056_page_layout_contract_test.dart",
         "start_at": "2026-12-05T12:39:37+02:00",
         "end_at": "2026-12-05T12:39:38+02:00",
         "duration_seconds": 1,
         "exit_code": 1,
-        "command_outcome": "FAILED_COMPILE_NO_ASSERTIONS",
+        "outcome": "FAILED_COMPILE_NO_ASSERTIONS",
+        "package": "ventio_core",
+        "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "command": "flutter pub run test/stage056_page_layout_contract_test.dart",
         "log_path": "/tmp/vads-wave-02-s056-core-run01.log",
         "case_ids": [
           "S056-CONTRACT01",
@@ -908,52 +1262,70 @@
           "S056-CONTRACT04",
           "S056-CONTRACT05"
         ],
-        "case_outcomes": "NOT_RUN because package compilation failed before test main started."
+        "case_outcomes": "No assertion ran."
       },
       {
         "run_id": "W02-LINUX-S056-S060-ATTEMPT02-20261205T124326+0200",
         "attempt": 2,
         "candidate_sha": "4fc52cf36920db6d5e6f5b72b548d3622728e18a",
         "candidate_tree": "5f5e0e28ec9aadee539be399d0f4619969061843",
-        "selectors_pending": true,
-        "start_at": null,
-        "end_at": null,
-        "note": "Published checkpoint after reviewed S056 compile correction; no case commands started yet."
+        "start_at": "2026-12-05T12:44:31+02:00",
+        "end_at": "2026-12-05T12:44:32+02:00",
+        "duration_seconds": 1,
+        "exit_code": 255,
+        "outcome": "PARTIAL_PASS_THEN_TEST_FIXTURE_EXCEPTION",
+        "package": "ventio_core",
+        "path": "packages/ventio_core/test/stage056_page_layout_contract_test.dart",
+        "command": "flutter pub run test/stage056_page_layout_contract_test.dart",
+        "log_path": "/tmp/vads-wave-02-s056-core-run02.log",
+        "case_outcomes": {
+          "S056-CONTRACT01": "PASS",
+          "S056-CONTRACT02": "PASS",
+          "S056-CONTRACT03": "ERROR_TEST_FIXTURE",
+          "S056-CONTRACT04": "NOT_RUN_RUNNER_ABORTED",
+          "S056-CONTRACT05": "NOT_RUN_RUNNER_ABORTED"
+        }
       }
+    ],
+    "exclusions": [
+      "Wave01 tests",
+      "all pre-existing tests",
+      "full regression",
+      "automatic product CI",
+      "Windows selectors",
+      "release",
+      "main merge"
     ]
   },
   "assignment_slots": {
-    "selected_concurrency": 3,
-    "workers": [
-      {
-        "slot": 1,
-        "id": "/root/s056_preflight",
-        "status": "ACTIVE_READ_ONLY_PREFLIGHT",
-        "stage": "057",
-        "task_id": "W02-S057-PREFLIGHT",
-        "started_at": null
-      },
-      {
-        "slot": 2,
-        "id": "/root/s063_preflight",
-        "status": "ACTIVE_READ_ONLY_PREFLIGHT",
-        "stage": "063",
-        "task_id": "W02-S063-PREFLIGHT",
-        "started_at": null
-      },
-      {
-        "slot": 3,
-        "id": "/root/s070_preflight",
-        "status": "ACTIVE_CORRECTION",
-        "stage": "068",
-        "task_id": "W02-S068-IMPLEMENTATION",
-        "started_at": null
-      }
-    ],
+    "selected_concurrency": 0,
+    "workers": [],
     "owner_attention": {
       "status": "NONE",
-      "message_ar": "لا يوجد طلب قرار للمالك. تصحيح S068 قيد المراجعة، واختبارات S056/S060 لم تبدأ بعد."
+      "message_ar": "لا يوجد طلب قرار للمالك. جميع المطورين الثلاثة أنهوا مراجعاتهم للقراءة فقط؛ اختبار S056 التالي محدد النطاق."
     },
-    "current_summary_ar": "تحديث S056 مرجّح ومندمج؛ محاولة التحقق الأولى توقفت عند خطأ ترجمة قبل تنفيذ الحالات. محاولة ثانية جاهزة على المرشح الجديد. S068 يحتاج تصحيح BOM وتسجيل التدقيق قبل الدمج. تحضير S057 وS063 للقراءة فقط جارٍ."
+    "current_summary_ar": "انتهت مراجعات S057 وS071 وS074 للقراءة فقط. تنفيذ S057 ينتظر قبول S056؛ وS071 ينتظر S070؛ وS074 ينتظر S071. محاولة التحقق الثالثة مجدولة لكنها لم تبدأ."
+  },
+  "reporting_integrity": {
+    "directive_ack": "D-W02-002",
+    "directive_sha": "15cd4d9971de39e6dc51d5f959208bb7f2ef8670",
+    "checkpoint_at": "2026-12-05T13:06:15+02:00",
+    "same_wave": true,
+    "candidate_sha": "fa36f56230d337118331f9ddd715c5775e2a1c6a",
+    "candidate_tree": "7439f641fa2678f0068429fd878f5bd5e02ca739",
+    "queue_rows_unique_for_scope": true,
+    "queue_status_vocabulary_valid": true,
+    "active_roster_matches_unique_open_attempts": true,
+    "inventory_keys_unique": 23,
+    "inventory_known_subtotal": 23,
+    "inventory_complete": false,
+    "timestamps_offset_aware": true,
+    "remaining_blockers": [
+      "S056 CONTRACT03 fixture correction is integrated; attempt 3 is checkpointed but has not started.",
+      "S060 and S068 scoped selectors have not run.",
+      "S057 implementation remains blocked pending S056 acceptance.",
+      "S071 implementation awaits S070; S074 implementation awaits S071."
+    ],
+    "dashboard_or_main_modified": false
   }
 }
