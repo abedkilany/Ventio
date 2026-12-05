@@ -716,3 +716,10 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - S075 depends on S071–S074. Current candidate has only S071 Core/Native planning contracts and pure evaluator, S072 Core graph validator, and no completed Native transactional executor, graph activation/runtime, S073 durable local event pipeline, or S074 reference fetch runtime. No S075-specific source/test exists. Hold S075 implementation until prerequisites are delivered and integrated.
 - Durable dispatch must account for `runRetryingWrite` callbacks that can rerun on SQLite BUSY/LOCKED (up to eight attempts); place external work after commit with durable idempotency/recovery. Preflight proposed case identities are planning only, NOT_RUN and excluded from the authored-source inventory.
 - W02-S071-NATIVE-ADAPTER/1 and W02-S072-AUTHORING/1 remain active. No product checks ran; D-W02-003 remains binding.
+
+
+## Adapter and authoring heartbeats — 2026-12-05T18:00:21+02:00
+
+- S071 adapter has four shared paths in progress (`local_store_contracts.dart`, `local_extension_store.dart`, `local_application_service.dart`, `local_record_repository.dart`) with a single-transaction design across aliases and normal update validation. No tests/checks run.
+- S072 authoring has one new bounded device-local draft store that parses against the Core graph contract. UI, test sources and trace remain pending. No tests/checks run.
+- Candidate remains `592e85a523756ca33150639aa58d73379e24ab54` / `f3ab87d1d03013594fb998befc67f71141fa0c57`; the S075 preflight hold remains in force. All authored cases remain NOT_RUN; D-W02-003 remains binding.
