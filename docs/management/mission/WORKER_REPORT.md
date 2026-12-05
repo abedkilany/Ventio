@@ -1294,3 +1294,7 @@ A new Native executor file is now present. The implementation will share the dis
 ## S074 mapping authoring added to parallel roster — 2026-12-05T21:42:27+02:00
 
 The S072/S073 activation request API is integrated on candidate ce520da. S075 executor and binding tests continue; a third independent lane now builds S074's user-facing mapping editor and bounded identity-scoped local drafts with source tests, without executing or activating drafts. All authored tests remain NOT_RUN.
+
+## S075 activation binding tests integrated — 2026-12-05T21:43:35+02:00
+
+Candidate fc3eb63 includes four S075 binding activation source tests, all NOT_RUN. Report telemetry now points at the exact remote candidate hash/tree. S075 Native executor and S074 mapping editor/draft work continue separately; no tests/checks executed.

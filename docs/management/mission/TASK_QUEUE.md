@@ -945,3 +945,7 @@ S063 has started `local_lifecycle_action_executor.dart`. It is adding a separate
 Candidate `ce520daae32aa1ff7a5ad38f476c0ae265ce2486` integrates the atomic activation request/API commit `671f10c`. It snapshots at most 64 definitions, requires exact `automaticActionScope` iff nonempty, and validates uniqueness, enabled afterCommit phase, graph revision and Core contract. S056 has authored four S075-NATIVE07–10 cases in a new test file; all NOT_RUN.
 
 The completed API worker `/root/s064_calendar` is now assigned W02-S074-MAPPING-AUTHORING/1 on a fresh isolated worktree (confirmation pending): build the mapping editor, identity-scoped bounded draft store, authoring entry, and focused source tests; saving drafts must not activate or execute. S063 continues the S075 transaction-bound automatic action executor. S056 continues binding activation tests. Three worker slots are active on non-overlapping paths; no checks run.
+
+## S075 activation binding tests integrated; candidate pointer corrected — 2026-12-05T21:43:35+02:00
+
+S056 test commit `94799ddc7c1b1e64c600cc2d362736ae7d32bd03` / tree `92c8b918cd1a76ce790cdff6552cd1cbc84e6b36` is integrated as candidate `fc3eb632dad41a97a1a1246e45269a46155050db` / tree `92c8b918cd1a76ce790cdff6552cd1cbc84e6b36`. Four identities S075-NATIVE07–10 are inventoried NOT_RUN. The report telemetry candidate pointer is corrected to match the remote candidate branch. S063 Native executor and S064 S074 editor/draft store are active; two independent source lanes remain.
