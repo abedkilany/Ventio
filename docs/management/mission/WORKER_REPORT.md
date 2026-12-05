@@ -728,3 +728,8 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 ## S071 transactional adapter design heartbeat — 2026-12-05T18:03:57+02:00
 
 - At 18:02:41+02, the S071 worker reported strict rule/resource/alias validation, bounded invocations and duplicate-target rejection inside one SQLite write transaction. Authorized row snapshots are evaluated per invocation; patches use the transaction-scoped normal update path. No blocker/checks. Integration cases and trace remain pending; estimated delivery ~18:20Z.
+
+
+## S072 authoring UI heartbeat — 2026-12-05T18:04:40+02:00
+
+- At 18:04:25+02, the isolated S072 authoring worker reports the editor page and draft store. Branch/action/end nodes, typed clauses and actions, validate-before-save, and a draft-only notice are represented. Route/locale wiring, nested-clause preservation, authored UI cases and trace remain in progress. No blocker or checks.

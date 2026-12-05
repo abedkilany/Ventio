@@ -334,3 +334,8 @@ Six programming deliveries remain recognized: S056, S060, S064 and S068 recogniz
 
 - Worker heartbeat at 18:02:41+02 confirms repository design now validates the rule/resource/alias catalog, invocation bounds and duplicate targets, plus active permissions and expected revisions inside one SQLite write transaction. It reads authorized projected rows, evaluates each invocation, and applies alias patches through transaction-scoped ordinary `updateRecord`.
 - No blocker or product command. Dedicated integration cases and trace remain in progress; worker estimates source delivery around 18:20Z. Candidate remains `592e85a523756ca33150639aa58d73379e24ab54` / `f3ab87d1d03013594fb998befc67f71141fa0c57`.
+
+## S072 authoring UI heartbeat — 2026-12-05T18:04:40+02:00
+
+- At 18:04:25+02, the authoring worker reports new `condition_action_graph_editor_page.dart` alongside the isolated local draft store. The editor models branch/action/end nodes, typed field/operator clauses, set/create/update/show-message actions, validate-before-save and a draft-only notice.
+- Route wiring, locale keys, nested-clause preservation refinement, UI case source and acceptance trace remain pending. No blocker/checks. Candidate is unchanged and no cases have run.
