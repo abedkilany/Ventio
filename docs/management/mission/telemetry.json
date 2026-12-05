@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T18:00:21+02:00",
+  "updated_at": "2026-12-05T18:03:57+02:00",
   "candidate": {
     "sha": "592e85a523756ca33150639aa58d73379e24ab54",
     "tree": "f3ab87d1d03013594fb998befc67f71141fa0c57"
   },
   "runtime": {
-    "as_of": "2026-12-05T18:00:21+02:00",
+    "as_of": "2026-12-05T18:03:57+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -39,7 +39,7 @@
       "started_at": null,
       "effective_model": "UNVERIFIED",
       "effective_effort": "UNVERIFIED",
-      "observed_at": "2026-12-05T18:00:21+02:00"
+      "observed_at": "2026-12-05T18:03:57+02:00"
     },
     "developers": [
       {
@@ -57,7 +57,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:00:21+02:00"
+        "observed_at": "2026-12-05T18:03:57+02:00"
       },
       {
         "slot": 2,
@@ -74,7 +74,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:00:21+02:00"
+        "observed_at": "2026-12-05T18:03:57+02:00"
       }
     ],
     "owner_attention": {
@@ -2069,7 +2069,7 @@
       "start_at": "2026-12-05T17:52:57+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T18:00:21+02:00",
+      "observed_at": "2026-12-05T18:03:57+02:00",
       "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
       "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57",
       "worktree": "/workspace/Ventio-wave02-s071-native-adapter",
@@ -2083,7 +2083,7 @@
         "S071 Native integration test source and acceptance trace; no evaluator files"
       ],
       "disposition": "ASSIGNED_SOURCE_ONLY_D003_HOLD",
-      "latest_status": "Heartbeat 18:00:05+02: shared LocalRecordOperationsPort, LocalExtensionStore, LocalApplicationService and LocalRecordRepository paths drafted. One transaction design covers alias snapshots, current schema/catalog, read/field auth, revisions, interpreter and normal update path. No checks; no blocker.",
+      "latest_status": "Heartbeat 18:02:41+02: repository design now checks strict rule/resource/alias catalog, bounds and duplicate targets, active permissions/revisions in one write transaction; reads authorized projected records, evaluates invocations, and applies patches via transaction-scoped ordinary updateRecord. No blockers or checks. Integration cases and trace remain next; expected source delivery about 18:20Z.",
       "current_paths": [
         "packages/ventio_native_client/lib/src/local_data/local_store_contracts.dart",
         "packages/ventio_native_client/lib/src/application_manager/local_extension_store.dart",
@@ -6090,7 +6090,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:00:21+02:00"
+        "observed_at": "2026-12-05T18:03:57+02:00"
       },
       {
         "slot": 2,
@@ -6107,7 +6107,7 @@
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
         "effective_effort": "UNVERIFIED",
-        "observed_at": "2026-12-05T18:00:21+02:00"
+        "observed_at": "2026-12-05T18:03:57+02:00"
       }
     ],
     "owner_attention": {
@@ -6609,7 +6609,7 @@
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T18:00:21+02:00",
+    "checkpoint_at": "2026-12-05T18:03:57+02:00",
     "same_wave": true,
     "candidate_sha": "592e85a523756ca33150639aa58d73379e24ab54",
     "candidate_tree": "f3ab87d1d03013594fb998befc67f71141fa0c57",

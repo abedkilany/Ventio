@@ -329,3 +329,8 @@ Six programming deliveries remain recognized: S056, S060, S064 and S068 recogniz
 - S071 adapter heartbeat 18:00:05+02: shared Native operation port and `LocalExtensionStore`/`LocalApplicationService` forwarding plus repository path are drafted in the isolated adapter worktree. The intended one-transaction path rechecks alias snapshots, active schema/catalog, row and field read access, expected revisions and permissions, then calls the pure interpreter and uses ordinary transactional updates. No blocker reported; no tests/checks ran.
 - S072 authoring heartbeat 18:00:11+02: one new bounded device-local JSON draft store is authored and parses through the integrated Core graph contract. Editor/route, test source and trace remain pending. No blocker reported; no tests/checks ran.
 - S075 preflight is complete and S075 runtime remains held on S071–S074. Candidate remains `592e85a523756ca33150639aa58d73379e24ab54` / `f3ab87d1d03013594fb998befc67f71141fa0c57`; no new case identity is added at a heartbeat checkpoint.
+
+## S071 Native transaction design heartbeat — 2026-12-05T18:03:57+02:00
+
+- Worker heartbeat at 18:02:41+02 confirms repository design now validates the rule/resource/alias catalog, invocation bounds and duplicate targets, plus active permissions and expected revisions inside one SQLite write transaction. It reads authorized projected rows, evaluates each invocation, and applies alias patches through transaction-scoped ordinary `updateRecord`.
+- No blocker or product command. Dedicated integration cases and trace remain in progress; worker estimates source delivery around 18:20Z. Candidate remains `592e85a523756ca33150639aa58d73379e24ab54` / `f3ab87d1d03013594fb998befc67f71141fa0c57`.

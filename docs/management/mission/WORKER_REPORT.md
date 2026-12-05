@@ -723,3 +723,8 @@ This freezes implementation scope. It does not claim S068 delivery or evidence. 
 - S071 adapter has four shared paths in progress (`local_store_contracts.dart`, `local_extension_store.dart`, `local_application_service.dart`, `local_record_repository.dart`) with a single-transaction design across aliases and normal update validation. No tests/checks run.
 - S072 authoring has one new bounded device-local draft store that parses against the Core graph contract. UI, test sources and trace remain pending. No tests/checks run.
 - Candidate remains `592e85a523756ca33150639aa58d73379e24ab54` / `f3ab87d1d03013594fb998befc67f71141fa0c57`; the S075 preflight hold remains in force. All authored cases remain NOT_RUN; D-W02-003 remains binding.
+
+
+## S071 transactional adapter design heartbeat — 2026-12-05T18:03:57+02:00
+
+- At 18:02:41+02, the S071 worker reported strict rule/resource/alias validation, bounded invocations and duplicate-target rejection inside one SQLite write transaction. Authorized row snapshots are evaluated per invocation; patches use the transaction-scoped normal update path. No blocker/checks. Integration cases and trace remain pending; estimated delivery ~18:20Z.
