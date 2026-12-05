@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ventio_core/ventio_core.dart';
@@ -26,6 +27,7 @@ import 'builder_reports_and_widgets.dart'
         BuilderStatusPill,
         builderDependencyVersionRange;
 import 'builder_support.dart';
+import 'condition_action_graph_editor_page.dart';
 import 'doctype_builder_page.dart' show DocTypeBuilderPage, DynamicDocTypePage;
 import '../application_runtime/dynamic_record_calendar_page.dart';
 import '../application_runtime/dynamic_record_gantt_page.dart';
@@ -433,6 +435,57 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
       ),
     );
     if (saved == true) await _load();
+  }
+
+  List<ConditionActionEditorResource> _conditionActionResources() {
+    final resources = <ConditionActionEditorResource>[];
+    for (final metadata in _docTypes) {
+      final definition = DocTypeDefinition.fromJson(metadata);
+      final fields = definition.fields
+          .where((field) => BusinessRuleValueType.fromFieldType(field.type) != null)
+          .map(BusinessRuleFieldDefinition.fromField)
+          .toList(growable: false);
+      if (fields.isEmpty) continue;
+      final id = sha256
+          .convert(utf8.encode(definition.name))
+          .toString()
+          .substring(0, 16);
+      resources.add(
+        ConditionActionEditorResource(
+          definition: BusinessRuleResourceDefinition(
+            recordAlias: 'record_$id',
+            moduleId: definition.moduleId,
+            docTypeName: definition.name,
+            fields: fields,
+          ),
+          label: definition.label,
+          createPermission: definition.permissions['create'],
+          updatePermission: definition.permissions['update'],
+        ),
+      );
+    }
+    return List.unmodifiable(resources);
+  }
+
+  Future<void> _openConditionActionEditor(
+    Map<String, dynamic> metadata,
+  ) async {
+    try {
+      final resources = _conditionActionResources();
+      if (resources.isEmpty ||
+          !resources.any((item) => item.docTypeName == metadata['name'])) {
+        _message(context.ventioText('native.ui.s072_requires_scalar_fields'));
+        return;
+      }
+      await ConditionActionGraphEditorPage.open(
+        context: context,
+        moduleId: widget.moduleId,
+        docTypeName: metadata['name']! as String,
+        resources: resources,
+      );
+    } on Object catch (error) {
+      if (mounted) _message(error.toString());
+    }
   }
 
   Future<void> _addReport() async {
@@ -1504,12 +1557,26 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                               onOpen: () =>
                                   _openPreview(metadata, previewOnly: false),
                             ),
-                            if (extension.isInstalled &&
-                                extension.state == ExtensionState.active)
-                              Wrap(
+                            Wrap(
                                 alignment: WrapAlignment.end,
                                 spacing: 8,
                                 children: [
+                                  TextButton.icon(
+                                    key: ValueKey(
+                                      's072-open-graph-${metadata['name']}',
+                                    ),
+                                    onPressed: _busy
+                                        ? null
+                                        : () => _openConditionActionEditor(metadata),
+                                    icon: const Icon(Icons.account_tree_outlined),
+                                    label: Text(
+                                      context.ventioText(
+                                        'native.ui.s072_condition_action_graph',
+                                      ),
+                                    ),
+                                  ),
+                                  if (extension.isInstalled &&
+                                      extension.state == ExtensionState.active) ...[
                                   if (metadata['fields'] is List &&
                                       (metadata['fields'] as List)
                                           .whereType<Map>()
@@ -1554,6 +1621,7 @@ class _ExtensionDetailsPageState extends State<ExtensionDetailsPage>
                                       ),
                                       label: const Text('Open tree'),
                                     ),
+                                  ],
                                 ],
                               ),
                           ],
