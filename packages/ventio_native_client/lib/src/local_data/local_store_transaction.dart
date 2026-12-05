@@ -93,6 +93,11 @@ class LocalStoreTransactionCoordinator
   }
 
   @override
+  Future<T> runReadTransaction<T>(
+    Future<T> Function(Transaction transaction) action,
+  ) => _database.transaction(action, exclusive: false);
+
+  @override
   Future<void> close() async {
     if (_closed) return;
     _closed = true;

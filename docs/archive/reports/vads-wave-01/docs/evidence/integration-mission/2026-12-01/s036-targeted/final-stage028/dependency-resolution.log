@@ -1,0 +1,12 @@
+Command: C:\flutter\bin\flutter.bat pub get --enforce-lockfile --offline
+Working directory: C:\Users\User\Desktop\Ventio-S036-Acceptance\packages\ventio_native_client
+Started: 2026-12-01T20:40:02.1622355+02:00
+
+Resolving dependencies...
+Downloading packages...
+  crypto 3.0.6 (3.0.8 available)
+  meta 1.18.0 (1.19.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+Got dependencies!
+3 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.

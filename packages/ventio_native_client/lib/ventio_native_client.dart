@@ -7,7 +7,8 @@ export 'src/application_manager/local_extension_store.dart'
         LocalExtensionStoreInternalAuthentication,
         LocalExtensionStoreInternalRecordPaging,
         LocalExtensionStoreInternalFieldChoices,
-        LocalExtensionStoreInternalGridFieldChoices;
+        LocalExtensionStoreInternalGridFieldChoices,
+        invokeLocalSharedOperationForTrustedPage;
 export 'src/application_manager/local_customization_package.dart';
 export 'src/application_manager/local_application_templates.dart';
 export 'src/application_manager/local_application_cloning.dart';

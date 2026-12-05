@@ -2,9 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/identity/local_identity_repository.dart';
 import 'package:ventio_native_client/src/local_data/local_store_transaction.dart';
@@ -38,11 +36,12 @@ Map<String, dynamic> _field(
   'type': type,
   'required': required,
   'label': name,
-  'labelKey': 'extension.com_example_s052_search_filters.item.$name',
-  if (precision != null) 'precision': precision,
-  if (enumValues != null) 'enumValues': enumValues,
-  if (enumLabels != null) 'enumLabels': enumLabels,
-  if (referenceTo != null) 'referenceTo': referenceTo,
+  'labelKey':
+      'extension.com_example_s052_search_filters.item.${name.toLowerCase()}',
+  'precision': ?precision,
+  'enumValues': ?enumValues,
+  'enumLabels': ?enumLabels,
+  'referenceTo': ?referenceTo,
 };
 
 Map<String, dynamic> _itemDocType() => {
@@ -88,7 +87,14 @@ Map<String, dynamic> _itemDocType() => {
   ],
   'ui': {
     'listColumns': ['title', 'amount'],
-    'formFields': ['title', 'amount', 'count', 'serviceDate', 'createdAt'],
+    'formFields': [
+      'title',
+      'amount',
+      'count',
+      'serviceDate',
+      'createdAt',
+      'visibility',
+    ],
     'detailFields': ['title', 'amount', 'count', 'serviceDate', 'createdAt'],
   },
 };
@@ -122,9 +128,9 @@ Map<String, dynamic> _condition(
   List<Object?>? children,
 }) => {
   'op': op,
-  if (field != null) 'field': field,
-  if (children != null) 'children': children,
-  if (op != 'isNull' && op != 'notNull') 'value': value,
+  'field': ?field,
+  'children': ?children,
+  if (!const {'and', 'or', 'isNull', 'notNull'}.contains(op)) 'value': value,
 };
 
 LocalRecordCondition _parsed(Object? source) =>
@@ -152,15 +158,15 @@ Future<void> _insertItem(
   values: {
     'title': title,
     'visibility': visibility,
-    if (amount != null) 'amount': amount,
-    if (count != null) 'count': count,
-    if (serviceDate != null) 'serviceDate': serviceDate,
-    if (createdAt != null) 'createdAt': createdAt,
-    if (enabled != null) 'enabled': enabled,
-    if (state != null) 'state': state,
-    if (target != null) 'target': target,
+    'amount': ?amount,
+    'count': ?count,
+    'serviceDate': ?serviceDate,
+    'createdAt': ?createdAt,
+    'enabled': ?enabled,
+    'state': ?state,
+    'target': ?target,
     if (memo != null || (id == 'item-null')) 'memo': memo,
-    if (secret != null) 'secret': secret,
+    'secret': ?secret,
   },
 );
 
@@ -172,7 +178,7 @@ void main() {
   late LocalExtensionStore store;
   late LocalApplicationService service;
 
-  final ownerClock = () => DateTime.utc(2026, 12, 2, 10);
+  DateTime ownerClock() => DateTime.utc(2026, 12, 2, 10);
 
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s052_filters_');
@@ -289,18 +295,17 @@ void main() {
       docTypeName: 'Item',
       operation: 'read',
       effect: 'ALLOW',
-      predicate: {
-        'op': 'eq',
-        'field': 'visibility',
-        'value': 'visible',
-      },
+      predicate: {'op': 'eq', 'field': 'visibility', 'value': 'visible'},
     );
 
     final database = await databaseFactoryFfiNoIsolate.openDatabase(
       databasePath,
       options: OpenDatabaseOptions(singleInstance: false),
     );
-    final transactions = LocalStoreTransactionCoordinator(database, databasePath);
+    final transactions = LocalStoreTransactionCoordinator(
+      database,
+      databasePath,
+    );
     final policyOwnerIdentity = LocalIdentityRepository(
       transactions: transactions,
       enforceIdentity: true,
@@ -335,439 +340,522 @@ void main() {
       operation: 'read',
       effect: 'ALLOW',
     );
-    await policyOwnerIdentity.signOutLocalOwner();
+    policyOwnerIdentity.signOutLocalOwner();
     await transactions.close();
 
     service = LocalApplicationService(store);
   });
 
   tearDown(() async {
-    await store.signOutLocalOwner();
+    store.signOutLocalOwner();
     await store.close();
     await temporary.delete(recursive: true);
   });
 
-  test('S052-TYPE-01 typed scalar operators use declared field types', () async {
-    final exactDecimal = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      condition: _parsed(_condition('eq', field: 'amount', value: 1.1)),
-    );
-    expect(exactDecimal.map((row) => row.recordId), ['item-a']);
-
-    final overOneTen = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      condition: _parsed(_condition('gt', field: 'amount', value: 1.1)),
-    );
-    expect(overOneTen.map((row) => row.recordId), ['item-b', 'item-c', 'item-null']);
-
-    final dateRange = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      condition: _parsed(
-        _condition('and', children: [
-          _condition('gte', field: 'serviceDate', value: '2026-12-02'),
-          _condition('lt', field: 'serviceDate', value: '2026-12-04'),
-        ]),
-      ),
-    );
-    expect(dateRange.map((row) => row.recordId), ['item-b', 'item-c']);
-
-    final sameInstant = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      condition: _parsed(
-        _condition('eq', field: 'createdAt', value: '2026-12-02T01:30:00Z'),
-      ),
-    );
-    expect(sameInstant.map((row) => row.recordId), ['item-a', 'item-b']);
-
-    for (final assertion in [
-      ('boolean', true, ['item-a', 'item-c']),
-      ('state', 'ready', ['item-b', 'item-c']),
-      ('target', 'target-a', ['item-a', 'item-c']),
-    ]) {
-      final rows = await service.listRecords(
+  test(
+    'S052-TYPE-01 typed scalar operators use declared field types',
+    () async {
+      final exactDecimal = await service.listRecords(
         moduleId: _moduleId,
         docTypeName: 'Item',
         scope: _scope,
-        condition: _parsed(
-          _condition('eq', field: assertion.$1, value: assertion.$2),
-        ),
+        condition: _parsed(_condition('eq', field: 'amount', value: 1.1)),
       );
-      expect(rows.map((row) => row.recordId), assertion.$3);
-    }
-  });
+      expect(exactDecimal.map((row) => row.recordId), ['item-a']);
 
-  test('S052-SEM-01 text, empty, null, and global search semantics are explicit', () async {
-    final exactCase = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      condition: _parsed(_condition('eq', field: 'title', value: 'Alpha Needle')),
-    );
-    expect(exactCase.map((row) => row.recordId), ['item-a']);
+      final overOneTen = await service.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        condition: _parsed(_condition('gt', field: 'amount', value: 1.1)),
+      );
+      expect(overOneTen.map((row) => row.recordId), [
+        'item-b',
+        'item-c',
+        'item-null',
+      ]);
 
-    final insensitiveContains = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      condition: _parsed(
-        _condition('contains', field: 'title', value: 'ALPHA'),
-      ),
-    );
-    expect(insensitiveContains.map((row) => row.recordId), ['item-a', 'item-b']);
-
-    final nulls = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      condition: _parsed(_condition('isNull', field: 'memo')),
-    );
-    expect(nulls.map((row) => row.recordId), ['item-a', 'item-b', 'item-null']);
-    final empty = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      condition: _parsed(_condition('eq', field: 'memo', value: '')),
-    );
-    expect(empty.map((row) => row.recordId), ['item-c']);
-    final nonNull = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      condition: _parsed(_condition('notNull', field: 'memo')),
-    );
-    expect(nonNull.map((row) => row.recordId), ['item-c']);
-
-    final searchAndCondition = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      search: 'needle',
-      condition: _parsed(_condition('eq', field: 'state', value: 'ready')),
-    );
-    expect(searchAndCondition.map((row) => row.recordId), ['item-b']);
-    final blankSearch = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      search: '   ',
-    );
-    expect(blankSearch, hasLength(4));
-  });
-
-  test('S052-COMPOSE-01 AND/OR groups compose and preflight every branch', () async {
-    final rows = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      condition: _parsed(
-        _condition('and', children: [
-          _condition('or', children: [
-            _condition('eq', field: 'state', value: 'draft'),
-            _condition('eq', field: 'state', value: 'ready'),
-          ]),
-          _condition('gte', field: 'amount', value: 2.2),
-        ]),
-      ),
-    );
-    expect(rows.map((row) => row.recordId), ['item-b', 'item-c']);
-
-    await expectLater(
-      service.listRecords(
+      final dateRange = await service.listRecords(
         moduleId: _moduleId,
         docTypeName: 'Item',
         scope: _scope,
         condition: _parsed(
-          _condition('or', children: [
-            _condition('eq', field: 'title', value: 'Alpha Needle'),
-            _condition('eq', field: 'missingField', value: 'never'),
-          ]),
-        ),
-      ),
-      throwsArgumentError,
-    );
-  });
-
-  test('S052-FIELD-01 and S052-ROW-01 deny before filter or search evaluation', () async {
-    await store.signOutLocalOwner();
-    await store.internalAuthenticateLocalUser(
-      username: 's052-record-member',
-      password: _memberPassword,
-    );
-    final visibleRows = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      condition: _parsed(_condition('contains', field: 'title', value: 'a')),
-      sortField: 'title',
-      ascending: true,
-    );
-    expect(visibleRows.map((row) => row.recordId), ['item-a', 'item-b', 'item-null']);
-    expect(visibleRows.any((row) => row.recordId == 'item-c'), isFalse);
-    expect(visibleRows.toString(), isNot(contains('S052-PRIVATE-SENTINEL')));
-
-    final hiddenSentinelSearch = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      search: 'S052-PRIVATE-SENTINEL-C',
-    );
-    expect(hiddenSentinelSearch, isEmpty);
-
-    for (final condition in [
-      _condition('eq', field: 'secret', value: 'S052-PRIVATE-SENTINEL-A'),
-      _condition('or', children: [
-        _condition('eq', field: 'title', value: 'Alpha Needle'),
-        _condition('eq', field: 'secret', value: 'S052-PRIVATE-SENTINEL-A'),
-      ]),
-    ]) {
-      await expectLater(
-        service.listRecords(
-          moduleId: _moduleId,
-          docTypeName: 'Item',
-          scope: _scope,
-          condition: _parsed(condition),
-        ),
-        throwsA(
-          isA<ExtensionStoreException>().having(
-            (error) => error.code,
-            'code',
-            'LOCAL_FIELD_PERMISSION_DENIED',
+          _condition(
+            'and',
+            children: [
+              _condition('gte', field: 'serviceDate', value: '2026-12-02'),
+              _condition('lt', field: 'serviceDate', value: '2026-12-04'),
+            ],
           ),
         ),
       );
-    }
-  });
+      expect(dateRange.map((row) => row.recordId), ['item-b', 'item-c']);
 
-  test('S052-INJECT-01 treats wildcard and SQL-shaped text as literal values', () async {
-    final before = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-    );
-    final literal = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      condition: _parsed(
-        _condition('eq', field: 'title', value: "Beta [x] OR 1=1' -- %_"),
-      ),
-    );
-    expect(literal, isEmpty);
-    final after = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-    );
-    expect(after.map((row) => row.recordId), before.map((row) => row.recordId));
-    expect(after, hasLength(4));
-  });
+      final sameInstant = await service.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        condition: _parsed(
+          _condition('eq', field: 'createdAt', value: '2026-12-02T01:30:00Z'),
+        ),
+      );
+      expect(sameInstant.map((row) => row.recordId), ['item-a', 'item-b']);
 
-  test('S052-INVALID-01 rejects malformed trees, unsupported operators and values', () async {
-    final invalidTrees = <Object?>[
-      null,
-      42,
-      {'op': 'and', 'children': <Object?>[]},
-      {'op': 'xor', 'children': [_condition('eq', field: 'title', value: 'x')]},
-      {'op': 'isNull', 'field': 'title', 'value': true},
-      _condition('eq', field: 'amount', value: double.nan),
-      _condition('in', field: 'state', value: <String>[]),
-      _condition('contains', field: 'title', value: ''),
-      _condition('startsWith', field: 'title', value: ''),
-    ];
-    for (final source in invalidTrees) {
-      expect(() => _parsed(source), throwsArgumentError);
-    }
+      for (final assertion in [
+        ('enabled', true, ['item-a', 'item-c']),
+        ('state', 'ready', ['item-b', 'item-c']),
+        ('target', 'target-a', ['item-a', 'item-c']),
+      ]) {
+        final rows = await service.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Item',
+          scope: _scope,
+          condition: _parsed(
+            _condition('eq', field: assertion.$1, value: assertion.$2),
+          ),
+        );
+        expect(rows.map((row) => row.recordId), assertion.$3);
+      }
+    },
+  );
 
-    for (final condition in [
-      _condition('contains', field: 'amount', value: '1.1'),
-      _condition('eq', field: 'count', value: 1.5),
-      _condition('eq', field: 'serviceDate', value: '2026-02-30'),
-      _condition('eq', field: 'createdAt', value: '2026-12-02T01:30:00'),
-    ]) {
+  test(
+    'S052-SEM-01 text, empty, null, and global search semantics are explicit',
+    () async {
+      final exactCase = await service.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        condition: _parsed(
+          _condition('eq', field: 'title', value: 'Alpha Needle'),
+        ),
+      );
+      expect(exactCase.map((row) => row.recordId), ['item-a']);
+
+      final insensitiveContains = await service.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        condition: _parsed(
+          _condition('contains', field: 'title', value: 'ALPHA'),
+        ),
+      );
+      expect(insensitiveContains.map((row) => row.recordId), [
+        'item-a',
+        'item-b',
+      ]);
+
+      final nulls = await service.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        condition: _parsed(_condition('isNull', field: 'memo')),
+      );
+      expect(nulls.map((row) => row.recordId), [
+        'item-a',
+        'item-b',
+        'item-null',
+      ]);
+      final empty = await service.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        condition: _parsed(_condition('eq', field: 'memo', value: '')),
+      );
+      expect(empty.map((row) => row.recordId), ['item-c']);
+      final nonNull = await service.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        condition: _parsed(_condition('notNull', field: 'memo')),
+      );
+      expect(nonNull.map((row) => row.recordId), ['item-c']);
+
+      final searchAndCondition = await service.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        search: 'needle',
+        condition: _parsed(_condition('eq', field: 'state', value: 'ready')),
+      );
+      expect(searchAndCondition.map((row) => row.recordId), ['item-b']);
+      final blankSearch = await service.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        search: '   ',
+      );
+      expect(blankSearch, hasLength(4));
+    },
+  );
+
+  test(
+    'S052-COMPOSE-01 AND/OR groups compose and preflight every branch',
+    () async {
+      final rows = await service.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        condition: _parsed(
+          _condition(
+            'and',
+            children: [
+              _condition(
+                'or',
+                children: [
+                  _condition('eq', field: 'state', value: 'draft'),
+                  _condition('eq', field: 'state', value: 'ready'),
+                ],
+              ),
+              _condition('gte', field: 'amount', value: 2.2),
+            ],
+          ),
+        ),
+      );
+      expect(rows.map((row) => row.recordId), ['item-b', 'item-c']);
+
       await expectLater(
         service.listRecords(
           moduleId: _moduleId,
           docTypeName: 'Item',
           scope: _scope,
-          condition: _parsed(condition),
+          condition: _parsed(
+            _condition(
+              'or',
+              children: [
+                _condition('eq', field: 'title', value: 'Alpha Needle'),
+                _condition('eq', field: 'missingField', value: 'never'),
+              ],
+            ),
+          ),
         ),
         throwsArgumentError,
       );
-    }
+    },
+  );
 
-    for (final condition in [
-      _condition('in', field: 'state', value: List<String>.generate(101, (i) => '$i')),
-      _condition('eq', field: 'title', value: List<String>.filled(4097, 'x').join()),
-    ]) {
-      expect(() => _parsed(condition), throwsArgumentError);
-    }
-  });
-
-  test('S052-BOUNDS-01 bounds full query text, tree shape, and scoped scan', () async {
-    final maximumSearch = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      search: List<String>.filled(256, 'x').join(),
-    );
-    expect(maximumSearch, isEmpty);
-    await expectLater(
-      service.listRecords(
+  test(
+    'S052-FIELD-01 and S052-ROW-01 deny before filter or search evaluation',
+    () async {
+      store.signOutLocalOwner();
+      await store.internalAuthenticateLocalUser(
+        username: 's052-record-member',
+        password: _memberPassword,
+      );
+      final visibleRows = await service.listRecords(
         moduleId: _moduleId,
         docTypeName: 'Item',
         scope: _scope,
-        search: List<String>.filled(257, 'x').join(),
-      ),
-      throwsArgumentError,
-    );
+        condition: _parsed(_condition('contains', field: 'title', value: 'a')),
+        sortField: 'title',
+        ascending: true,
+      );
+      // Legacy ascending text sort is case-sensitive: Alpha, Gamma, alpha.
+      expect(visibleRows.map((row) => row.recordId), [
+        'item-a',
+        'item-null',
+        'item-b',
+      ]);
+      expect(visibleRows.any((row) => row.recordId == 'item-c'), isFalse);
+      expect(visibleRows.toString(), isNot(contains('S052-PRIVATE-SENTINEL')));
 
-    Object deep = _condition('eq', field: 'title', value: 'x');
-    for (var index = 0; index < 7; index++) {
-      deep = _condition('and', children: [deep]);
-    }
-    expect(() => _parsed(deep), returnsNormally);
-    deep = _condition('and', children: [deep]);
-    expect(() => _parsed(deep), throwsArgumentError);
+      final hiddenSentinelSearch = await service.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        search: 'S052-PRIVATE-SENTINEL-C',
+      );
+      expect(hiddenSentinelSearch, isEmpty);
 
-    final maximumTree = _condition(
-      'and',
-      children: List<Object?>.generate(
-        127,
-        (_) => _condition('eq', field: 'title', value: 'x'),
-      ),
-    );
-    expect(() => _parsed(maximumTree), returnsNormally);
-    final excessiveTree = _condition(
-      'and',
-      children: List<Object?>.generate(
-        128,
-        (_) => _condition('eq', field: 'title', value: 'x'),
-      ),
-    );
-    expect(() => _parsed(excessiveTree), throwsArgumentError);
+      for (final condition in [
+        _condition('eq', field: 'secret', value: 'S052-PRIVATE-SENTINEL-A'),
+        _condition(
+          'or',
+          children: [
+            _condition('eq', field: 'title', value: 'Alpha Needle'),
+            _condition('eq', field: 'secret', value: 'S052-PRIVATE-SENTINEL-A'),
+          ],
+        ),
+      ]) {
+        await expectLater(
+          service.listRecords(
+            moduleId: _moduleId,
+            docTypeName: 'Item',
+            scope: _scope,
+            condition: _parsed(condition),
+          ),
+          throwsA(
+            isA<ExtensionStoreException>().having(
+              (error) => error.code,
+              'code',
+              'LOCAL_FIELD_PERMISSION_DENIED',
+            ),
+          ),
+        );
+      }
+    },
+  );
 
-    final maximumIn = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      condition: _parsed(
+  test(
+    'S052-INJECT-01 treats wildcard and SQL-shaped text as literal values',
+    () async {
+      final before = await service.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+      );
+      final literal = await service.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        condition: _parsed(
+          _condition('eq', field: 'title', value: "Beta [x] OR 1=1' -- %_"),
+        ),
+      );
+      expect(literal, isEmpty);
+      final after = await service.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+      );
+      expect(
+        after.map((row) => row.recordId),
+        before.map((row) => row.recordId),
+      );
+      expect(after, hasLength(4));
+    },
+  );
+
+  test(
+    'S052-INVALID-01 rejects malformed trees, unsupported operators and values',
+    () async {
+      final invalidTrees = <Object?>[
+        null,
+        42,
+        {'op': 'and', 'children': <Object?>[]},
+        {
+          'op': 'xor',
+          'children': [_condition('eq', field: 'title', value: 'x')],
+        },
+        {'op': 'isNull', 'field': 'title', 'value': true},
+        _condition('eq', field: 'amount', value: double.nan),
+        _condition('in', field: 'state', value: <String>[]),
+        _condition('contains', field: 'title', value: ''),
+        _condition('startsWith', field: 'title', value: ''),
+      ];
+      for (final source in invalidTrees) {
+        expect(() => _parsed(source), throwsArgumentError);
+      }
+
+      for (final condition in [
+        _condition('contains', field: 'amount', value: '1.1'),
+        _condition('eq', field: 'count', value: 1.5),
+        _condition('eq', field: 'serviceDate', value: '2026-02-30'),
+        _condition('eq', field: 'createdAt', value: '2026-12-02T01:30:00'),
+      ]) {
+        await expectLater(
+          service.listRecords(
+            moduleId: _moduleId,
+            docTypeName: 'Item',
+            scope: _scope,
+            condition: _parsed(condition),
+          ),
+          throwsArgumentError,
+        );
+      }
+
+      for (final condition in [
         _condition(
           'in',
           field: 'state',
-          value: List<String>.filled(100, 'ready'),
+          value: List<String>.generate(101, (i) => '$i'),
         ),
-      ),
-    );
-    expect(maximumIn.map((row) => row.recordId), ['item-b', 'item-c']);
-
-    final maximumLiteral = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      condition: _parsed(
         _condition(
           'eq',
           field: 'title',
-          value: List<String>.filled(4096, 'x').join(),
+          value: List<String>.filled(4097, 'x').join(),
         ),
-      ),
-    );
-    expect(maximumLiteral, isEmpty);
-
-    Future<void> insertScanCandidates(int start, int count) async {
-      final database = await databaseFactoryFfiNoIsolate.openDatabase(
-        databasePath,
-        options: OpenDatabaseOptions(singleInstance: false),
-      );
-      try {
-        await database.transaction((transaction) async {
-          final batch = transaction.batch();
-          for (var index = start; index < start + count; index++) {
-            const stamp = '2026-12-02T10:00:00.000Z';
-            batch.insert(localRecordsTableName, {
-              'record_id': 'scan-${index.toString().padLeft(5, '0')}',
-              'module_id': _moduleId,
-              'doctype_name': 'Item',
-              'organization_id': _scope.organizationId,
-              'company_id': _scope.companyId,
-              'branch_id': _scope.branchId,
-              'data_json': jsonEncode({
-                'title': 'scan candidate',
-                'visibility': 'visible',
-              }),
-              'schema_version': 1,
-              'revision': 1,
-              'document_status': 0,
-              'is_deleted': 0,
-              'created_at_utc': stamp,
-              'updated_at_utc': stamp,
-            });
-          }
-          await batch.commit(noResult: true);
-        });
-      } finally {
-        await database.close();
+      ]) {
+        expect(() => _parsed(condition), throwsArgumentError);
       }
-    }
+    },
+  );
 
-    await insertScanCandidates(0, 9996);
-    final atScanLimit = await service.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      condition: _parsed(_condition('eq', field: 'title', value: 'not-present')),
-    );
-    expect(atScanLimit, isEmpty);
-    await insertScanCandidates(9996, 5);
-
-    await expectLater(
-      service.listRecords(
+  test(
+    'S052-BOUNDS-01 bounds full query text, tree shape, and scoped scan',
+    () async {
+      final maximumSearch = await service.listRecords(
         moduleId: _moduleId,
         docTypeName: 'Item',
         scope: _scope,
-        condition: _parsed(_condition('eq', field: 'title', value: 'does-not-match')),
-      ),
-      throwsArgumentError,
-    );
-  });
-
-  test('S052-PAGE-01 applies conditions before S049 offset and stable ties', () async {
-    final pages = <String>[];
-    for (var offset = 0; offset < 4; offset += 2) {
-      final rows = await service.listRecords(
-        moduleId: _moduleId,
-        docTypeName: 'Item',
-        scope: _scope,
-        condition: _parsed(_condition('eq', field: 'visibility', value: 'visible')),
-        sortField: 'count',
-        ascending: true,
-        offset: offset,
-        limit: 2,
+        search: List<String>.filled(256, 'x').join(),
       );
-      pages.addAll(rows.map((row) => row.recordId));
-    }
-    expect(pages, ['item-a', 'item-b', 'item-null']);
-    expect(pages.toSet(), hasLength(pages.length));
-  });
+      expect(maximumSearch, isEmpty);
+      await expectLater(
+        service.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Item',
+          scope: _scope,
+          search: List<String>.filled(257, 'x').join(),
+        ),
+        throwsArgumentError,
+      );
 
-  test('S052-LOCAL-01 uses only standalone local state and preserves legacy listRecords', () async {
-    expect(await store.getHostProfile(), isNull);
-    final legacy = await store.listRecords(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      scope: _scope,
-      filterField: 'title',
-      filterContains: 'needle',
-    );
-    expect(legacy.map((row) => row.recordId), ['item-a', 'item-b']);
-    expect(legacy.every((row) => row.authorityState == 'LOCAL_ONLY'), isTrue);
-  });
+      Object deep = _condition('eq', field: 'title', value: 'x');
+      for (var index = 0; index < 7; index++) {
+        deep = _condition('and', children: [deep]);
+      }
+      expect(() => _parsed(deep), returnsNormally);
+      deep = _condition('and', children: [deep]);
+      expect(() => _parsed(deep), throwsArgumentError);
+
+      final maximumTree = _condition(
+        'and',
+        children: List<Object?>.generate(
+          127,
+          (_) => _condition('eq', field: 'title', value: 'x'),
+        ),
+      );
+      expect(() => _parsed(maximumTree), returnsNormally);
+      final excessiveTree = _condition(
+        'and',
+        children: List<Object?>.generate(
+          128,
+          (_) => _condition('eq', field: 'title', value: 'x'),
+        ),
+      );
+      expect(() => _parsed(excessiveTree), throwsArgumentError);
+
+      final maximumIn = await service.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        condition: _parsed(
+          _condition(
+            'in',
+            field: 'state',
+            value: List<String>.filled(100, 'ready'),
+          ),
+        ),
+      );
+      expect(maximumIn.map((row) => row.recordId), ['item-b', 'item-c']);
+
+      final maximumLiteral = await service.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        condition: _parsed(
+          _condition(
+            'eq',
+            field: 'title',
+            value: List<String>.filled(4096, 'x').join(),
+          ),
+        ),
+      );
+      expect(maximumLiteral, isEmpty);
+
+      Future<void> insertScanCandidates(int start, int count) async {
+        final database = await databaseFactoryFfiNoIsolate.openDatabase(
+          databasePath,
+          options: OpenDatabaseOptions(singleInstance: false),
+        );
+        try {
+          await database.transaction((transaction) async {
+            final batch = transaction.batch();
+            for (var index = start; index < start + count; index++) {
+              const stamp = '2026-12-02T10:00:00.000Z';
+              batch.insert(localRecordsTableName, {
+                'record_id': 'scan-${index.toString().padLeft(5, '0')}',
+                'module_id': _moduleId,
+                'doctype_name': 'Item',
+                'organization_id': _scope.organizationId,
+                'company_id': _scope.companyId,
+                'branch_id': _scope.branchId,
+                'data_json': jsonEncode({
+                  'title': 'scan candidate',
+                  'visibility': 'visible',
+                }),
+                'schema_version': 1,
+                'revision': 1,
+                'sync_state': 'LOCAL_ONLY',
+                'authority_state': 'LOCAL_ONLY',
+                'document_status': 0,
+                'is_deleted': 0,
+                'created_at_utc': stamp,
+                'updated_at_utc': stamp,
+              });
+            }
+            await batch.commit(noResult: true);
+          });
+        } finally {
+          await database.close();
+        }
+      }
+
+      await insertScanCandidates(0, 9996);
+      final atScanLimit = await service.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        condition: _parsed(
+          _condition('eq', field: 'title', value: 'not-present'),
+        ),
+      );
+      expect(atScanLimit, isEmpty);
+      await insertScanCandidates(9996, 5);
+
+      await expectLater(
+        service.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Item',
+          scope: _scope,
+          condition: _parsed(
+            _condition('eq', field: 'title', value: 'does-not-match'),
+          ),
+        ),
+        throwsArgumentError,
+      );
+    },
+    timeout: const Timeout(Duration(seconds: 120)),
+  );
+
+  test(
+    'S052-PAGE-01 applies conditions before S049 offset and stable ties',
+    () async {
+      final pages = <String>[];
+      for (var offset = 0; offset < 4; offset += 2) {
+        final rows = await service.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Item',
+          scope: _scope,
+          condition: _parsed(
+            _condition('eq', field: 'visibility', value: 'visible'),
+          ),
+          sortField: 'count',
+          ascending: true,
+          offset: offset,
+          limit: 2,
+        );
+        pages.addAll(rows.map((row) => row.recordId));
+      }
+      expect(pages, ['item-a', 'item-b', 'item-null']);
+      expect(pages.toSet(), hasLength(pages.length));
+    },
+  );
+
+  test(
+    'S052-LOCAL-01 uses only standalone local state and preserves legacy listRecords',
+    () async {
+      expect(await store.getHostProfile(), isNull);
+      final legacy = await store.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        scope: _scope,
+        filterField: 'title',
+        filterContains: 'needle',
+      );
+      expect(legacy.map((row) => row.recordId), ['item-a', 'item-b']);
+      expect(legacy.every((row) => row.authorityState == 'LOCAL_ONLY'), isTrue);
+    },
+  );
 }

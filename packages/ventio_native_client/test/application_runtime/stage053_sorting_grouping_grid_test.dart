@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common/sqlite_ffi.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/application_runtime/dynamic_record_grid_page.dart';
@@ -75,7 +75,8 @@ void main() {
 
   setUp(() async {
     temporary = await Directory.systemTemp.createTemp('ventio_s053_grid_ui_');
-    databasePath = '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
+    databasePath =
+        '${temporary.path}${Platform.pathSeparator}workspace.sqlite3';
     store = await LocalExtensionStore.open(
       factory: databaseFactoryFfiNoIsolate,
       path: databasePath,
@@ -119,7 +120,7 @@ void main() {
   });
 
   tearDown(() async {
-    await store.signOutLocalOwner();
+    store.signOutLocalOwner();
     await store.close();
     await temporary.delete(recursive: true);
   });
@@ -145,106 +146,103 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('S053-GRID01 selectors drive local multi-sort and full group chips', (
-    tester,
-  ) async {
-    await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
+  testWidgets(
+    'S053-GRID01 selectors drive local multi-sort and full group chips',
+    (tester) async {
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
 
-    await selectField(
-      tester,
-      key: 's053-sort-field:0',
-      field: 'amount',
-    );
-    await tester.tap(find.byKey(const ValueKey('s053-sort-add')));
-    await tester.pumpAndSettle();
-    await selectField(
-      tester,
-      key: 's053-sort-field:1',
-      field: 'name',
-    );
-    await tester.tap(find.byKey(const ValueKey('s053-sort-direction:1')));
-    await tester.pumpAndSettle();
+      await selectField(tester, key: 's053-sort-field:0', field: 'amount');
+      await tester.tap(find.byKey(const ValueKey('s053-sort-add')));
+      await tester.pumpAndSettle();
+      await selectField(tester, key: 's053-sort-field:1', field: 'name');
+      await tester.tap(find.byKey(const ValueKey('s053-sort-direction:1')));
+      await tester.pumpAndSettle();
 
-    final zulu = find.byKey(const ValueKey('s050-grid-cell:row-b:name'));
-    final alpha = find.byKey(const ValueKey('s050-grid-cell:row-a:name'));
-    final bravo = find.byKey(const ValueKey('s050-grid-cell:row-c:name'));
-    expect(zulu, findsOneWidget);
-    expect(alpha, findsOneWidget);
-    expect(bravo, findsOneWidget);
-    expect(tester.getTopLeft(zulu).dy, lessThan(tester.getTopLeft(alpha).dy));
-    expect(tester.getTopLeft(alpha).dy, lessThan(tester.getTopLeft(bravo).dy));
+      final zulu = find.byKey(const ValueKey('s050-grid-cell:row-b:name'));
+      final alpha = find.byKey(const ValueKey('s050-grid-cell:row-a:name'));
+      final bravo = find.byKey(const ValueKey('s050-grid-cell:row-c:name'));
+      expect(zulu, findsOneWidget);
+      expect(alpha, findsOneWidget);
+      expect(bravo, findsOneWidget);
+      expect(tester.getTopLeft(zulu).dy, lessThan(tester.getTopLeft(alpha).dy));
+      expect(
+        tester.getTopLeft(alpha).dy,
+        lessThan(tester.getTopLeft(bravo).dy),
+      );
 
-    await selectField(
-      tester,
-      key: 's053-group-field',
-      field: 'bucket',
-    );
-    final summary = find.byKey(const ValueKey('s053-group-counts'));
-    expect(summary, findsOneWidget);
-    expect(
-      find.descendant(
-        of: summary,
-        matching: find.byKey(const ValueKey('s053-group-count:0')),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: summary,
-        matching: find.byKey(const ValueKey('s053-group-count:1')),
-      ),
-      findsOneWidget,
-    );
-    expect(find.descendant(of: summary, matching: find.byType(Chip)), findsNWidgets(3));
-    expect(find.descendant(of: summary, matching: find.textContaining('blue')), findsOneWidget);
-    expect(find.descendant(of: summary, matching: find.textContaining('2 records')), findsOneWidget);
-    expect(
-      find.descendant(
-        of: summary,
-        matching: find.textContaining('Empty text value'),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: summary, matching: find.textContaining('None')),
-      findsOneWidget,
-      reason: 'the missing/null group has its own label beside empty text',
-    );
-  });
+      await selectField(tester, key: 's053-group-field', field: 'bucket');
+      final summary = find.byKey(const ValueKey('s053-group-counts'));
+      expect(summary, findsOneWidget);
+      expect(
+        find.descendant(
+          of: summary,
+          matching: find.byKey(const ValueKey('s053-group-count:0')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: summary,
+          matching: find.byKey(const ValueKey('s053-group-count:1')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: summary, matching: find.byType(Chip)),
+        findsNWidgets(3),
+      );
+      expect(
+        find.descendant(of: summary, matching: find.textContaining('blue')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: summary,
+          matching: find.textContaining('2 records'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: summary,
+          matching: find.textContaining('Empty text value'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: summary, matching: find.textContaining('None')),
+        findsOneWidget,
+        reason: 'the missing/null group has its own label beside empty text',
+      );
+    },
+  );
 
-  testWidgets('S053-GRID02 existing S050 local cell editing survives query controls', (
-    tester,
-  ) async {
-    await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
-    await selectField(
-      tester,
-      key: 's053-sort-field:0',
-      field: 'amount',
-    );
-    await selectField(
-      tester,
-      key: 's053-group-field',
-      field: 'bucket',
-    );
+  testWidgets(
+    'S053-GRID02 existing S050 local cell editing survives query controls',
+    (tester) async {
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      await selectField(tester, key: 's053-sort-field:0', field: 'amount');
+      await selectField(tester, key: 's053-group-field', field: 'bucket');
 
-    final cell = find.byKey(const ValueKey('s050-grid-cell:row-a:name'));
-    await tester.tap(cell);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-    final editor = find.byKey(const ValueKey('s050-grid-editor:row-a:name'));
-    expect(editor, findsOneWidget);
-    await tester.enterText(editor, 'Updated after sorting and grouping');
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+      final cell = find.byKey(const ValueKey('s050-grid-cell:row-a:name'));
+      await tester.tap(cell);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      final editor = find.byKey(const ValueKey('s050-grid-editor:row-a:name'));
+      expect(editor, findsOneWidget);
+      await tester.enterText(editor, 'Updated after sorting and grouping');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
 
-    final persisted = await store.getRecord(
-      moduleId: _moduleId,
-      docTypeName: 'Item',
-      recordId: 'row-a',
-      scope: _scope,
-    );
-    expect(persisted?.values['name'], 'Updated after sorting and grouping');
-  });
+      final persisted = await store.getRecord(
+        moduleId: _moduleId,
+        docTypeName: 'Item',
+        recordId: 'row-a',
+        scope: _scope,
+      );
+      expect(persisted?.values['name'], 'Updated after sorting and grouping');
+    },
+  );
 }

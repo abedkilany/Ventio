@@ -1,4 +1,5 @@
 import 'package:ventio_native_client/src/platform/attachments/local_record_attachment_service.dart';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -326,6 +327,28 @@ void main() {
     await store.close();
     await directory.delete(recursive: true);
   });
+
+  // Generated local grids require a real authenticated workspace, including
+  // per-user column preferences. Keep the legacy store fixture for tests
+  // that do not exercise this runtime boundary.
+  Future<void> openAuthenticatedGridWorkspace(WidgetTester tester) async {
+    await tester.runAsync(() async {
+      await store.close();
+      store = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: '${directory.path}${Platform.pathSeparator}extensions.sqlite3',
+        enforceLocalIdentity: true,
+      );
+      await store.createLocalWorkspace(
+        workspaceName: 'Generated grid test workspace',
+        ownerDisplayName: 'Local owner',
+        username: 'owner',
+        password: 'Generated-Grid-Fixture-Owner-2026!',
+      );
+      expect(store.authenticatedLocalSession, isNotNull);
+      await store.requireLocalPermission('platform.records.read');
+    });
+  }
 
   testWidgets(
     'Builder exports, reviews and installs a declarative package locally',
@@ -2835,6 +2858,7 @@ void main() {
   testWidgets(
     'Builder creates, previews, activates and runs a generated DocType',
     (tester) async {
+      await openAuthenticatedGridWorkspace(tester);
       tester.view.physicalSize = const Size(1000, 1800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -2982,18 +3006,24 @@ void main() {
       await tester.ensureVisible(addCrossFieldRule);
       await tester.tap(addCrossFieldRule);
       await tester.pumpAndSettle();
-      var ruleDropdowns = find.byType(DropdownButtonFormField<String>);
-      await tester.tap(ruleDropdowns.at(0));
+      final ruleDropdowns = find.descendant(
+        of: find.byType(AlertDialog).last,
+        matching: find.byType(DropdownButtonFormField<String>),
+      );
+      expect(ruleDropdowns, findsNWidgets(3));
+      await tester.ensureVisible(ruleDropdowns.at(0));
+      await tester.pumpAndSettle();
+      await tester.tap(ruleDropdowns.at(0).hitTestable());
       await tester.pumpAndSettle();
       await tester.tap(find.text('quantity').last);
       await tester.pumpAndSettle();
-      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
-      await tester.tap(ruleDropdowns.at(1));
+      await tester.ensureVisible(ruleDropdowns.at(1));
+      await tester.pumpAndSettle();
+      await tester.tap(ruleDropdowns.at(1).hitTestable());
       await tester.pumpAndSettle();
       await tester.tap(find.text('greaterThanOrEqual').last);
       await tester.pumpAndSettle();
-      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
-      await tester.tap(ruleDropdowns.at(2));
+      await tester.tap(ruleDropdowns.at(2).hitTestable());
       await tester.pumpAndSettle();
       await tester.tap(find.text('minimum').last);
       await tester.pumpAndSettle();
@@ -3009,8 +3039,7 @@ void main() {
       await tester.ensureVisible(createdRule);
       await tester.tap(createdRule);
       await tester.pumpAndSettle();
-      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
-      await tester.tap(ruleDropdowns.at(1));
+      await tester.tap(ruleDropdowns.at(1).hitTestable());
       await tester.pumpAndSettle();
       await tester.tap(find.text('greaterThan').last);
       await tester.pumpAndSettle();
@@ -3038,13 +3067,11 @@ void main() {
       await tester.ensureVisible(addCrossFieldRule);
       await tester.tap(addCrossFieldRule);
       await tester.pumpAndSettle();
-      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
-      await tester.tap(ruleDropdowns.at(0));
+      await tester.tap(ruleDropdowns.at(0).hitTestable());
       await tester.pumpAndSettle();
       await tester.tap(find.text('quantity').last);
       await tester.pumpAndSettle();
-      ruleDropdowns = find.byType(DropdownButtonFormField<String>);
-      await tester.tap(ruleDropdowns.at(1));
+      await tester.tap(ruleDropdowns.at(1).hitTestable());
       await tester.pumpAndSettle();
       await tester.tap(find.text('greaterThanOrEqual').last);
       await tester.pumpAndSettle();
@@ -3168,24 +3195,48 @@ void main() {
       expect(find.text('This value must be at least Minimum.'), findsOneWidget);
       await tester.tap(recordFields.at(2));
       await tester.enterText(recordFields.at(2), '2');
-      await tester.tap(find.text('Save on device'));
-      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => tester.tap(find.text('Save on device').hitTestable()),
+      );
+      await tester.pump();
+      final saveDeadline = Stopwatch()..start();
+      while ((find.byType(DynamicRecordFormPage).evaluate().isNotEmpty ||
+              find.text('Laptop 42').evaluate().length != 1) &&
+          saveDeadline.elapsed < const Duration(seconds: 8)) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
 
-      expect(find.text('Laptop 42'), findsOneWidget);
-      final records = await store.listRecords(
-        moduleId: 'com.example.asset_register',
-        docTypeName: 'Asset',
-        scope: const RecordScope(
-          organizationId: 'local-organization',
-          companyId: 'local-company',
-          branchId: 'local-branch',
+      final records = await tester.runAsync(
+        () => store.listRecords(
+          moduleId: 'com.example.asset_register',
+          docTypeName: 'Asset',
+          scope: const RecordScope(
+            organizationId: 'local-organization',
+            companyId: 'local-company',
+            branchId: 'local-branch',
+          ),
         ),
       );
+      expect(records, isNotNull);
+      expect(find.byType(DynamicRecordFormPage), findsNothing);
+      expect(find.byType(DynamicDocTypePage), findsOneWidget);
+      expect(
+        find.text('Laptop 42'),
+        findsOneWidget,
+        reason: tester
+            .widgetList<Text>(find.byType(Text))
+            .map((widget) => widget.data ?? widget.textSpan?.toPlainText())
+            .join(' | '),
+      );
       expect(records, hasLength(1));
-      expect(records.single.values['name'], 'Laptop 42');
-      expect(records.single.values['quantity'], 3);
-      expect(records.single.values['minimum'], 2);
-      expect(records.single.syncState, 'LOCAL_ONLY');
+      final savedRecord = records!.single;
+      expect(savedRecord.values['name'], 'Laptop 42');
+      expect(savedRecord.values['quantity'], 3);
+      expect(savedRecord.values['minimum'], 2);
+      expect(savedRecord.syncState, 'LOCAL_ONLY');
     },
   );
 
@@ -3610,11 +3661,26 @@ void main() {
       description: '',
     );
     await tester.pumpWidget(
-      MaterialApp(
-        home: DocTypeBuilderPage(store: store, moduleId: moduleId),
-      ),
+      const MaterialApp(home: Scaffold(body: Text('Child builder host'))),
     );
     await tester.pumpAndSettle();
+    Future<void> openBuilder({Map<String, dynamic>? existing}) async {
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      unawaited(
+        navigator.push<bool>(
+          MaterialPageRoute<bool>(
+            builder: (context) => DocTypeBuilderPage(
+              store: store,
+              moduleId: moduleId,
+              existing: existing,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await openBuilder();
     var inputs = find.byType(TextFormField);
     await tester.enterText(inputs.at(0), 'Order');
     await tester.enterText(inputs.at(1), 'Order');
@@ -3689,6 +3755,12 @@ void main() {
     }
 
     Future<void> selectExpressionField(String path, String field) async {
+      final fieldDropdown = find.byKey(
+        ValueKey<String>('expression-field-$path'),
+      );
+      if (fieldDropdown.evaluate().isEmpty) {
+        await selectExpressionOperator(path, 'Field');
+      }
       final dropdown = find.byKey(ValueKey<String>('expression-field-$path'));
       await tester.ensureVisible(dropdown);
       await tester.tap(dropdown);
@@ -3966,28 +4038,31 @@ void main() {
     final totalCalculation = Map<String, dynamic>.from(
       total['calculation'] as Map,
     );
-    await tester.pumpWidget(
-      MaterialApp(
-        home: DocTypeBuilderPage(
-          store: store,
-          moduleId: moduleId,
-          existing: saved,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final totalTile = find.ancestor(
-      of: find.text('total · decimal'),
+    expect(find.text('Child builder host'), findsOneWidget);
+    await openBuilder(existing: saved);
+    final totalCard = find.ancestor(
+      of: find.text('${total['label']} · ${total['name']}'),
       matching: find.byType(ListTile),
     );
-    await tester.tap(
-      find.descendant(
-        of: totalTile,
-        matching: find.byType(PopupMenuButton<String>),
-      ),
+    await tester.scrollUntilVisible(
+      totalCard,
+      240,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('doctype-builder-scroll')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
+    expect(totalCard, findsOneWidget);
+    final editTotal = find.descendant(
+      of: totalCard,
+      matching: find.byTooltip('Edit field'),
+    );
+    await tester.ensureVisible(editTotal);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit field').last);
+    expect(editTotal.hitTestable(), findsOneWidget);
+    await tester.tap(editTotal.hitTestable());
     await tester.pumpAndSettle();
     expect(
       tester
@@ -3998,10 +4073,37 @@ void main() {
       'sum',
     );
     await invokeDialogAction('Save field');
-    await invokeDialogAction('Save DocType');
-    final editedReload = DocTypeDefinition.fromJson(
-      (await store.getDocType(moduleId, 'Order'))!,
+    final saveReopenedDocType = find.text('Save DocType');
+    final reopenedBuilderScroll = find
+        .descendant(
+          of: find.byKey(const ValueKey('doctype-builder-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      saveReopenedDocType,
+      240,
+      scrollable: reopenedBuilderScroll,
     );
+    await tester.ensureVisible(saveReopenedDocType);
+    await tester.pumpAndSettle();
+    expect(saveReopenedDocType.hitTestable(), findsOneWidget);
+    await tester.runAsync(() => tester.tap(saveReopenedDocType.hitTestable()));
+    final reopenSaveDeadline = Stopwatch()..start();
+    while (find.byType(DocTypeBuilderPage).evaluate().isNotEmpty &&
+        reopenSaveDeadline.elapsed < const Duration(seconds: 8)) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(find.byType(DocTypeBuilderPage), findsNothing);
+    expect(find.text('Child builder host'), findsOneWidget);
+    final reloadedMetadata = await tester.runAsync(
+      () => store.getDocType(moduleId, 'Order'),
+    );
+    expect(reloadedMetadata, isNotNull);
+    final editedReload = DocTypeDefinition.fromJson(reloadedMetadata!);
     expect(
       editedReload.fields
           .singleWhere((field) => field.name == 'total')
@@ -5185,12 +5287,8 @@ void main() {
     await tester.pumpAndSettle();
     final builderScroll = find
         .descendant(
-          of: find.byType(DocTypeBuilderPage),
-          matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is Scrollable &&
-                widget.axisDirection == AxisDirection.down,
-          ),
+          of: find.byKey(const ValueKey('doctype-builder-scroll')),
+          matching: find.byType(Scrollable),
         )
         .first;
     fields = find.byType(TextFormField);
@@ -5283,10 +5381,11 @@ void main() {
     await tester.ensureVisible(hideNameFromDetails);
     await tester.tap(hideNameFromDetails);
     await tester.pumpAndSettle();
-    await tester.drag(builderScroll, const Offset(0, 700));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Generated page settings'));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Generated page settings'),
+      -240,
+      scrollable: builderScroll,
+    );
     final pageTitleField = find.byWidgetPredicate(
       (widget) =>
           widget is TextField && widget.decoration?.labelText == 'Page title',
@@ -6001,6 +6100,7 @@ void main() {
   testWidgets('Generated record list and form fit a phone-sized viewport', (
     tester,
   ) async {
+    await openAuthenticatedGridWorkspace(tester);
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -6056,9 +6156,20 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    final emptyState = find.text('No records are available.');
+    final gridDeadline = Stopwatch()..start();
+    while (emptyState.evaluate().isEmpty &&
+        find.byKey(const ValueKey('s050-grid-error')).evaluate().isEmpty &&
+        gridDeadline.elapsed < const Duration(seconds: 8)) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
     expect(tester.takeException(), isNull);
-    expect(find.text('No matching records'), findsOneWidget);
+    expect(find.byKey(const ValueKey('s050-grid-error')), findsNothing);
+    expect(emptyState, findsOneWidget);
 
     await tester.tap(find.text('New record'));
     await tester.pumpAndSettle();
@@ -6188,6 +6299,24 @@ void main() {
   testWidgets(
     'Standalone Extension Builder creates and runs local data with networking disabled',
     (tester) async {
+      Future<void> waitForLoaded(Finder target, String phase) async {
+        final deadline = Stopwatch()..start();
+        while (target.evaluate().isEmpty &&
+            deadline.elapsed < const Duration(seconds: 8)) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+        expect(
+          target,
+          findsWidgets,
+          reason:
+              '$phase; visible text: ${tester.widgetList<Text>(find.byType(Text)).map((widget) => widget.data ?? widget.textSpan?.toPlainText()).join(' | ')}; '
+              'loading indicators: ${find.byType(CircularProgressIndicator).evaluate().length}',
+        );
+      }
+
       final extensionDatabasePath =
           '${directory.path}${Platform.pathSeparator}extensions.sqlite3';
       await tester.runAsync(() async {
@@ -6444,13 +6573,28 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(DynamicDocTypePage), findsOneWidget);
       expect(find.text('Desk lamp').first, findsOneWidget);
-      await tester.tap(find.text('Desk lamp').first);
-      await tester.pumpAndSettle();
+      await tester.tap(
+        find
+            .byKey(
+              ValueKey<String>(
+                's050-grid-open-record:${restartCheck?['recordId']! as String}',
+              ),
+            )
+            .hitTestable(),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
+      await waitForLoaded(find.text('Desk lamp'), 'Initial record details');
       expect(find.text('Desk lamp'), findsWidgets);
 
-      await tester.tap(find.text('Edit record'));
+      final editRecord = find.text('Edit record');
+      await tester.ensureVisible(editRecord);
       await tester.pumpAndSettle();
+      await tester.tap(editRecord.hitTestable());
+      await tester.pump();
+      await waitForLoaded(find.byType(TextFormField), 'Edit form fields');
+      expect(find.byType(DynamicRecordFormPage), findsOneWidget);
       await tester.enterText(
         find.byType(TextFormField).first,
         'Updated desk lamp',
@@ -6499,18 +6643,33 @@ void main() {
       expect(find.byType(DynamicRecordFormPage), findsNothing);
       expect(find.text('Updated desk lamp'), findsOneWidget);
       await tester.ensureVisible(find.text('Updated desk lamp'));
-      await tester.tap(find.text('Updated desk lamp').hitTestable());
-      await tester.pumpAndSettle();
+      await tester.tap(
+        find
+            .byKey(
+              ValueKey<String>(
+                's050-grid-open-record:${restartCheck?['recordId']! as String}',
+              ),
+            )
+            .hitTestable(),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(DynamicRecordDetailsPage), findsOneWidget);
+      await waitForLoaded(
+        find.text('Updated desk lamp'),
+        'Reopened record details',
+      );
       expect(find.text('Updated desk lamp'), findsOneWidget);
       expect(find.byTooltip('Delete record'), findsOneWidget);
       await tester.tap(find.byTooltip('Delete record'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
-      await tester.tap(
-        find.widgetWithText(FilledButton, 'Delete record').hitTestable(),
+      await tester.runAsync(
+        () => tester.tap(
+          find.widgetWithText(FilledButton, 'Delete record').hitTestable(),
+        ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       for (var attempt = 0; attempt < 200; attempt++) {
         await tester.runAsync(

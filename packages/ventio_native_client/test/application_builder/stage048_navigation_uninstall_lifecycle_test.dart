@@ -33,12 +33,12 @@ Map<String, dynamic> _docType() => {
   'schemaVersion': 1,
   'kind': 'operational',
   'label': 'Uninstall Home',
-  'labelKey': 'extension.s048_uninstall.home.label',
+  'labelKey': 'extension.com_example_s048_uninstall_lifecycle.home.label',
   'operations': ['read', 'create', 'update'],
   'permissions': {
-    'read': 'extension.s048_uninstall.home.read',
-    'create': 'extension.s048_uninstall.home.create',
-    'update': 'extension.s048_uninstall.home.update',
+    'read': 'extension.com_example_s048_uninstall_lifecycle.home.read',
+    'create': 'extension.com_example_s048_uninstall_lifecycle.home.create',
+    'update': 'extension.com_example_s048_uninstall_lifecycle.home.update',
   },
   'fields': [
     {
@@ -47,7 +47,7 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Title',
-      'labelKey': 'extension.s048_uninstall.home.title',
+      'labelKey': 'extension.com_example_s048_uninstall_lifecycle.home.title',
     },
   ],
   'ui': {
@@ -55,7 +55,8 @@ Map<String, dynamic> _docType() => {
     'formFields': ['title'],
     'detailFields': ['title'],
     'pageTitle': 'Uninstall Home page',
-    'pageTitleKey': 'extension.s048_uninstall.home.page_title',
+    'pageTitleKey':
+        'extension.com_example_s048_uninstall_lifecycle.home.page_title',
     'pageIcon': 'folder',
     'pageOrder': 0,
   },
@@ -86,17 +87,15 @@ void main() {
     );
     await store.saveDocType(_docType());
     final exported = await store.exportLocalPackage(_moduleId);
-    final manifest = Map<String, dynamic>.from(
-      exported['manifest'] as Map,
-    )..['entryPoints'] = const [_docTypeName];
+    final manifest = Map<String, dynamic>.from(exported['manifest'] as Map)
+      ..['entryPoints'] = const [_docTypeName];
     await store.remove(_moduleId);
     await store.installLocalPackage(_seal({...exported, 'manifest': manifest}));
     await store.activate(_moduleId);
   }
 
   String appSection() => 'workspace-nav-local-application:$_moduleId';
-  String appGroupButton() =>
-      'workspace-group-local-application:$_moduleId';
+  String appGroupButton() => 'workspace-group-local-application:$_moduleId';
   String pageSection() =>
       'workspace-nav-local-application-page:$_moduleId::$_docTypeName';
 
@@ -109,13 +108,62 @@ void main() {
     ),
   );
 
+  Future<void> openNavigation(WidgetTester tester) async {
+    final header = find.byKey(const ValueKey('workspace-sidebar-header'));
+    if (header.hitTestable().evaluate().isEmpty) {
+      await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
+      await tester.pumpAndSettle();
+    }
+    expect(header.hitTestable(), findsOneWidget);
+  }
+
+  Future<void> revealNavigationItem(WidgetTester tester, Finder item) async {
+    final sidebar = find.byKey(const PageStorageKey('ventio-sidebar'));
+    expect(sidebar, findsOneWidget);
+    for (var attempt = 0; attempt < 10 && item.evaluate().isEmpty; attempt++) {
+      await tester.drag(sidebar, const Offset(0, -300));
+      await tester.pumpAndSettle();
+    }
+    expect(item, findsOneWidget);
+    await tester.ensureVisible(item);
+    await tester.pumpAndSettle();
+    expect(item.hitTestable(), findsOneWidget);
+  }
+
   Future<void> openPage(WidgetTester tester) async {
-    await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
+    await openNavigation(tester);
+    final app = find.byKey(ValueKey(appSection()));
+    await revealNavigationItem(tester, app);
+    final appGroup = find.byKey(ValueKey(appGroupButton()));
+    expect(appGroup, findsOneWidget);
+    await tester.tap(appGroup);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ValueKey(appGroupButton())));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ValueKey(pageSection())));
-    await tester.pumpAndSettle();
+    final page = find.byKey(ValueKey(pageSection()));
+    await revealNavigationItem(tester, page);
+    await tester.runAsync(() => tester.tap(page.hitTestable()));
+    await tester.pump();
+    final details = find.byType(ExtensionDetailsPage, skipOffstage: false);
+    final records = find.byType(DynamicDocTypePage);
+    final deadline = Stopwatch()..start();
+    while ((details.evaluate().length != 1 ||
+            records.evaluate().length != 1 ||
+            find.text('Uninstall Home page').evaluate().isEmpty) &&
+        deadline.elapsed < const Duration(seconds: 8)) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(
+      details,
+      findsOneWidget,
+      reason: tester
+          .widgetList<Text>(find.byType(Text))
+          .map((widget) => widget.data ?? widget.textSpan?.toPlainText())
+          .join(' | '),
+    );
+    expect(records, findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 400));
   }
 
   setUp(() async {
@@ -154,10 +202,24 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
+      expect(
+        await LocalApplicationNavigationCatalog(
+          store,
+        ).resolveTarget('$_moduleId::$_docTypeName'),
+        isNotNull,
+      );
       await tester.pumpWidget(productionStudioApp());
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await tester.pumpAndSettle();
       await openPage(tester);
-      expect(find.byType(ExtensionDetailsPage), findsOneWidget);
+      // The generated record route is on top of its extension-details
+      // route. Assert the underlying route exists even while offstage.
+      expect(
+        find.byType(ExtensionDetailsPage, skipOffstage: false),
+        findsOneWidget,
+      );
       expect(find.byType(DynamicDocTypePage), findsOneWidget);
       expect(find.text('Uninstall Home page'), findsWidgets);
       expect(
@@ -169,30 +231,50 @@ void main() {
 
       // Use the real owner-authorized lifecycle operation on the shell's
       // store. The standalone composition refreshes catalog targets on resume.
-      await store.uninstall(_moduleId);
+      await tester.runAsync(() => store.uninstall(_moduleId));
       expect(
-        await LocalApplicationNavigationCatalog(
-          store,
-        ).resolveTarget('$_moduleId::$_docTypeName'),
+        await tester.runAsync(
+          () => LocalApplicationNavigationCatalog(
+            store,
+          ).resolveTarget('$_moduleId::$_docTypeName'),
+        ),
         isNull,
       );
 
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await tester.pumpAndSettle();
-
-      expect(find.byType(ExtensionDetailsPage), findsNothing);
-      expect(find.byType(DynamicDocTypePage), findsNothing);
+      // Deliver an actual lifecycle transition, allowing the production
+      // observers to perform their SQLite-backed authorization refresh.
+      await tester.runAsync(() async {
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+      });
+      final details = find.byType(ExtensionDetailsPage, skipOffstage: false);
+      final records = find.byType(DynamicDocTypePage, skipOffstage: false);
+      final resumeDeadline = Stopwatch()..start();
+      while ((details.evaluate().isNotEmpty ||
+              records.evaluate().isNotEmpty ||
+              find.text('Your workspace').evaluate().isEmpty) &&
+          resumeDeadline.elapsed < const Duration(seconds: 8)) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(details, findsNothing);
+      expect(records, findsNothing);
       expect(find.text('Uninstall Home page'), findsNothing);
       expect(find.text('Your workspace'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('workspace-open-navigation')));
-      await tester.pumpAndSettle();
+      await openNavigation(tester);
       expect(find.byKey(ValueKey(appSection())), findsNothing);
       expect(find.byKey(ValueKey(appGroupButton())), findsNothing);
       expect(find.byKey(ValueKey(pageSection())), findsNothing);
       expect(
-        (await LocalApplicationNavigationCatalog(store).loadEntries()).any(
-          (entry) => entry.moduleId == _moduleId,
-        ),
+        (await LocalApplicationNavigationCatalog(
+          store,
+        ).loadEntries()).any((entry) => entry.moduleId == _moduleId),
         isFalse,
       );
       expect(tester.takeException(), isNull);

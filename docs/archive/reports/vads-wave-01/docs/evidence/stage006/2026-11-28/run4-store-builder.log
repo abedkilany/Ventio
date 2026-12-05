@@ -1,0 +1,136 @@
+COMMAND: flutter test --no-pub --reporter expanded test\application_manager\extension_store_test.dart test\application_builder\extension_studio_test.dart
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart
+00:00 +0: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: (setUpAll)
+00:00 +0: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Extension metadata and lifecycle survive database reopen
+00:00 +1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Supported field values and explicit null survive SQLite reopen
+00:00 +2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Official inventory package stores provisional offline creates and edits across SQLite restart
+00:00 +3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: (setUpAll)
+00:00 +3: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Saved report definitions persist and export with package labels
+00:00 +4: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:00 +5: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:00 +6: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:00 +7: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:00 +8: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:00 +9: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:00 +10: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:01 +11: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:01 +12: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:01 +13: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:01 +14: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:01 +15: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:01 +16: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:01 +17: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:01 +18: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:01 +19: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:01 +20: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:01 +21: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:01 +22: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:01 +23: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:01 +24: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:01 +25: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:01 +26: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:01 +27: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:01 +28: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:02 +29: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:02 +30: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:02 +31: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:02 +32: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder exports, reviews and installs a declarative package locally
+00:03 +33: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+00:03 +34: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+00:04 +35: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Search filters before paging when a DocType exceeds one thousand rows
+00:04 +36: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Extension Studio builds and exports a declarative print format
+00:04 +37: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Extension Studio builds and exports a declarative print format
+00:04 +38: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Extension Studio builds and exports a declarative print format
+00:04 +39: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Extension Studio builds and exports a declarative print format
+00:04 +40: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Extension Studio builds and exports a declarative print format
+00:04 +40 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Extension Studio builds and exports a declarative print format
+00:04 +40 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom fields persist in an owner-bound overlay without rewriting base metadata [E]
+  UNSUPPORTED_METADATA: DocType contains unsupported keys: customFields
+  package:ventio_core/src/extension_bundle.dart 686:5                                      _checkKeys
+  package:ventio_core/src/extension_bundle.dart 137:7                                      new ExtensionBundle.fromJson.<fn>
+  dart:_internal                                                                           ListIterable.toList
+  package:ventio_core/src/extension_bundle.dart 277:8                                      new ExtensionBundle.fromJson
+  package:ventio_native_client/src/application_manager/local_extension_store.dart 1296:28  LocalExtensionStore.exportBundle
+  
+00:05 +41 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Extension Studio builds and exports a declarative print format
+00:05 +42 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Extension Studio builds and exports a declarative print format
+00:05 +43 -1: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field removal permits unused fields and rejects stored keys
+00:05 +43 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated form round-trips long text and table rows
+00:05 +43 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field removal permits unused fields and rejects stored keys [E]
+  Expected: throws <Instance of 'ExtensionStoreException'> with `code`: 'CUSTOM_FIELD_DATA_IN_USE'
+    Actual: <Instance of 'Future<void>'>
+     Which: threw ContractError:<INVALID_DOCTYPE: ui.detailFields must contain known fields>
+            stack package:ventio_core/src/metadata.dart 837:9                                              new DocTypeDefinition.fromJson
+                  package:ventio_native_client/src/application_manager/local_extension_store.dart 1724:42  LocalExtensionStore.saveDocType
+                  test\application_manager\extension_store_test.dart 3464:15                               main.<fn>
+                  ===== asynchronous gap ===========================
+                  package:matcher                                                                          expectLater
+                  package:flutter_test/src/widget_tester.dart 507:8                                        expectLater
+                  test\application_manager\extension_store_test.dart 3463:13                               main.<fn>
+                  ===== asynchronous gap ===========================
+                  dart:async                                                                               _CustomZone.registerUnaryCallback
+                  test\application_manager\extension_store_test.dart 3434:7                                main.<fn>
+                  
+            which is not an instance of 'ExtensionStoreException'
+  
+  package:matcher                                             expectLater
+  package:flutter_test/src/widget_tester.dart 507:8           expectLater
+  test\application_manager\extension_store_test.dart 3463:13  main.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                  _CustomZone.registerUnaryCallback
+  test\application_manager\extension_store_test.dart 3434:7   main.<fn>
+  
+00:05 +44 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated form round-trips long text and table rows
+00:05 +45 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated form round-trips long text and table rows
+00:05 +46 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated form round-trips long text and table rows
+00:05 +47 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated form round-trips long text and table rows
+00:05 +48 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated form round-trips long text and table rows
+00:05 +49 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated form round-trips long text and table rows
+00:05 +50 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Removal refuses to destroy data; disable keeps it readable offline
+00:05 +51 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Typed child grid edits rows and queues the parent atomically
+00:06 +52 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated form shows and queues provisional document names
+00:06 +53 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated form applies defaults and enforces field precision
+00:07 +54 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated typed form preserves optional boolean states and explicit null defaults
+00:08 +55 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder requires and saves decimal precision for new fields
+00:09 +56 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder adds and reorders optional custom fields used by generated records
+00:10 +57 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder verifies Host and saves an exact granted scope
+00:10 +58 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Users administration entry depends on the Host user permission, not device mode
+00:11 +59 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host overview and role admin entries require exact scoped permissions
+00:11 +60 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host device entry follows scoped user permissions, independent of device role
+00:12 +61 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: local diagnostics and Host settings are available before authentication
+00:12 +62 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host Settings binds a legacy profile to the authenticated admin device
+00:12 +63 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host Settings rejects a mismatched saved device identity
+00:13 +64 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Client enrollment entry is available without deriving permissions from device role
+00:13 +65 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: durable synchronization queue is available in the integrated app
+00:13 +66 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Changed Host profile identity stops sync before queue attempts
+00:13 +67 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder browses scoped approved packages and installs a draft
+00:14 +68 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder creates, previews, activates and runs a generated DocType
+00:15 +69 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Field editor configures Host-granted field permissions
+00:17 +70 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: DocType Builder authors a validated migration step
+00:17 +71 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: DocType Builder saves declarative numbering settings
+00:17 +72 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Governed operation commands persist and recover from the local queue
+00:17 +73 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: DocType Builder authors a typed child DocType
+00:19 +74 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Conflict review seeds a merge from the selected Host values
+00:19 +75 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Dynamic records read from Host and stay branch scoped
+00:20 +76 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Offline record saves enqueue a durable Host command
+00:20 +77 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host read denial hides cached records until an authorized refresh succeeds
+00:21 +78 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Host field masks hide details and persist per identity
+00:21 +79 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Startup recovers a saved record missing its queued command
+00:21 +80 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder saves an explicitly selected extension dependency
+00:21 +81 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Builder saves configured list columns and form order
+00:23 +82 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated details follow the configured detail fields
+00:23 +83 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Printing refreshes an accepted record from its exact Host scope
+Helvetica-Bold has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+Helvetica has no Unicode support see https://github.com/DavBfr/dart_pdf/wiki/Fonts-Management
+00:23 +84 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Amend queues a local draft copy for a cancelled document
+00:23 +85 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: The full builder setup flow fits a phone-sized viewport
+00:24 +86 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated record list and form fit a phone-sized viewport
+00:24 +87 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Generated forms follow configured order and preserve hidden values
+00:24 +88 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: Standalone Extension Builder creates and runs local data with networking disabled
+00:40 +89 -2: C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_builder/extension_studio_test.dart: (tearDownAll)
+00:40 +89 -2: Some tests failed.
+
+Failing tests:
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom fields persist in an owner-bound overlay without rewriting base metadata
+  C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/application_manager/extension_store_test.dart: Custom-field removal permits unused fields and rejects stored keys
+EXIT_CODE=1

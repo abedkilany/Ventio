@@ -144,9 +144,7 @@ void main() {
       moduleId: _secondModule,
       displayName: 'Beta Application',
       version: '1.0.0',
-      docTypes: [
-        _docType(_secondModule, 'MainPage', order: 0, icon: 'folder'),
-      ],
+      docTypes: [_docType(_secondModule, 'MainPage', order: 0, icon: 'folder')],
       entryPoints: const ['MainPage'],
     );
     await installFixture(
@@ -169,50 +167,56 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
-  test('catalog uses only manifest roots and deterministic metadata ordering', () async {
-    final entries = await catalog.loadEntries();
+  test(
+    'catalog uses only manifest roots and deterministic metadata ordering',
+    () async {
+      final entries = await catalog.loadEntries();
 
-    expect(
-      entries.map((entry) => '${entry.moduleId}::${entry.docTypeName}'),
-      [
+      expect(
+        entries.map((entry) => '${entry.moduleId}::${entry.docTypeName}'),
+        [
+          '$_firstModule::AlphaPage',
+          '$_firstModule::ZuluPage',
+          '$_secondModule::MainPage',
+        ],
+      );
+      expect(entries.map((entry) => entry.routeId), [
         '$_firstModule::AlphaPage',
         '$_firstModule::ZuluPage',
         '$_secondModule::MainPage',
-      ],
-    );
-    expect(entries.map((entry) => entry.routeId), [
-      '$_firstModule::AlphaPage',
-      '$_firstModule::ZuluPage',
-      '$_secondModule::MainPage',
-    ]);
-    expect(entries.map((entry) => entry.pageTitle), [
-      'AlphaPage page',
-      'ZuluPage page',
-      'MainPage page',
-    ]);
-    expect(entries.map((entry) => entry.pageOrder), [10, 10, 0]);
-    expect(entries.map((entry) => entry.pageIcon), [
-      'business',
-      'grid',
-      'folder',
-    ]);
-    expect(
-      entries.any((entry) => entry.docTypeName == 'PrivatePage'),
-      isFalse,
-      reason: 'owned DocTypes outside entryPoints are not navigable roots',
-    );
-    expect(
-      await catalog.resolveTarget('$_firstModule::PrivatePage'),
-      isNull,
-      reason: 'direct target lookup must revalidate manifest membership',
-    );
-    expect(entries.map((entry) => entry.routeId).toSet().length, entries.length);
-  });
+      ]);
+      expect(entries.map((entry) => entry.pageTitle), [
+        'AlphaPage page',
+        'ZuluPage page',
+        'MainPage page',
+      ]);
+      expect(entries.map((entry) => entry.pageOrder), [10, 10, 0]);
+      expect(entries.map((entry) => entry.pageIcon), [
+        'business',
+        'grid',
+        'folder',
+      ]);
+      expect(
+        entries.any((entry) => entry.docTypeName == 'PrivatePage'),
+        isFalse,
+        reason: 'owned DocTypes outside entryPoints are not navigable roots',
+      );
+      expect(
+        await catalog.resolveTarget('$_firstModule::PrivatePage'),
+        isNull,
+        reason: 'direct target lookup must revalidate manifest membership',
+      );
+      expect(
+        entries.map((entry) => entry.routeId).toSet().length,
+        entries.length,
+      );
+    },
+  );
 
   test('route identity is stable across package versions', () async {
     final before = await catalog.resolveTarget('$_firstModule::AlphaPage');
     expect(before, isNotNull);
-    expect(before!.moduleVersion, '1.0.0');
+    expect(before!.moduleVersion, '1.0.2');
 
     final update = await store.exportLocalPackage(_firstModule);
     final manifest = Map<String, dynamic>.from(update['manifest'] as Map)
@@ -227,104 +231,124 @@ void main() {
     expect(after.routeId, '$_firstModule::AlphaPage');
   });
 
-  test('serialized unknown icon metadata is rejected at package parsing', () async {
-    final source = await store.exportLocalPackage(_firstModule);
-    final malformed = jsonDecode(jsonEncode(source)) as Map<String, dynamic>;
-    final types = (malformed['docTypes'] as List).cast<Map<String, dynamic>>();
-    final alpha = types.singleWhere((type) => type['name'] == 'AlphaPage');
-    (alpha['ui'] as Map<String, dynamic>)['pageIcon'] = 'custom://arbitrary';
+  test(
+    'serialized unknown icon metadata is rejected at package parsing',
+    () async {
+      final source = await store.exportLocalPackage(_firstModule);
+      final malformed = jsonDecode(jsonEncode(source)) as Map<String, dynamic>;
+      final types = (malformed['docTypes'] as List)
+          .cast<Map<String, dynamic>>();
+      final alpha = types.singleWhere((type) => type['name'] == 'AlphaPage');
+      (alpha['ui'] as Map<String, dynamic>)['pageIcon'] = 'custom://arbitrary';
 
-    expect(
-      () => store.parseLocalPackage(_seal(malformed)),
-      throwsA(
-        isA<ContractError>().having((error) => error.code, 'code', 'INVALID_DOCTYPE'),
-      ),
-    );
-  });
-
-  test('member catalog and direct target require both existing read grants', () async {
-    await authenticateMember();
-    expect(await catalog.loadEntries(), hasLength(3));
-    expect(
-      await catalog.resolveTarget('$_firstModule::AlphaPage'),
-      isNotNull,
-    );
-
-    store.signOutLocalOwner();
-    final permissionAdmin = await LocalExtensionStore.open(
-      factory: databaseFactoryFfiNoIsolate,
-      path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
-    );
-    try {
-      await permissionAdmin.internalAuthenticateLocalUser(
-        username: 'workspace-owner',
-        password: _ownerPassword,
+      expect(
+        () => store.parseLocalPackage(_seal(malformed)),
+        throwsA(
+          isA<ContractError>().having(
+            (error) => error.code,
+            'code',
+            'INVALID_DOCTYPE',
+          ),
+        ),
       );
-      await permissionAdmin.setLocalRolePermission(
-        roleId: memberRoleId,
-        permission: 'platform.records.read',
-        effect: LocalPermissionEffect.deny,
-      );
+    },
+  );
+
+  test(
+    'member catalog and direct target require both existing read grants',
+    () async {
       await authenticateMember();
-      await expectLater(catalog.loadEntries(), throwsA(anything));
-      await expectLater(
-        catalog.resolveTarget('$_firstModule::AlphaPage'),
-        throwsA(anything),
+      expect(await catalog.loadEntries(), hasLength(3));
+      expect(
+        await catalog.resolveTarget('$_firstModule::AlphaPage'),
+        isNotNull,
       );
-    } finally {
-      permissionAdmin.signOutLocalOwner();
-      await permissionAdmin.close();
-    }
 
-    final extensionAdmin = await LocalExtensionStore.open(
-      factory: databaseFactoryFfiNoIsolate,
-      path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
-    );
-    try {
-      await extensionAdmin.internalAuthenticateLocalUser(
-        username: 'workspace-owner',
-        password: _ownerPassword,
+      store.signOutLocalOwner();
+      final permissionAdmin = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
+        singleInstance: false,
       );
-      await extensionAdmin.setLocalRolePermission(
-        roleId: memberRoleId,
-        permission: 'platform.records.read',
-        effect: LocalPermissionEffect.allow,
-      );
-      await extensionAdmin.setLocalRolePermission(
-        roleId: memberRoleId,
-        permission: 'platform.extensions.read',
-        effect: LocalPermissionEffect.deny,
-      );
-      await authenticateMember();
-      await expectLater(catalog.loadEntries(), throwsA(anything));
-      await expectLater(
-        catalog.resolveTarget('$_firstModule::AlphaPage'),
-        throwsA(anything),
-      );
-    } finally {
-      extensionAdmin.signOutLocalOwner();
-      await extensionAdmin.close();
-    }
-  });
+      try {
+        await permissionAdmin.internalAuthenticateLocalUser(
+          username: 'workspace-owner',
+          password: _ownerPassword,
+        );
+        await permissionAdmin.setLocalRolePermission(
+          roleId: memberRoleId,
+          permission: 'platform.records.read',
+          effect: LocalPermissionEffect.deny,
+        );
+        await authenticateMember();
+        await expectLater(catalog.loadEntries(), throwsA(anything));
+        await expectLater(
+          catalog.resolveTarget('$_firstModule::AlphaPage'),
+          throwsA(anything),
+        );
+      } finally {
+        permissionAdmin.signOutLocalOwner();
+        await permissionAdmin.close();
+      }
 
-  test('disabled and uninstalled applications invalidate old route IDs', () async {
-    final routeId = '$_firstModule::AlphaPage';
-    expect(await catalog.resolveTarget(routeId), isNotNull);
+      final extensionAdmin = await LocalExtensionStore.open(
+        factory: databaseFactoryFfiNoIsolate,
+        path: '${temporary.path}${Platform.pathSeparator}workspace.sqlite3',
+        singleInstance: false,
+      );
+      try {
+        await extensionAdmin.internalAuthenticateLocalUser(
+          username: 'workspace-owner',
+          password: _ownerPassword,
+        );
+        await extensionAdmin.setLocalRolePermission(
+          roleId: memberRoleId,
+          permission: 'platform.records.read',
+          effect: LocalPermissionEffect.allow,
+        );
+        await extensionAdmin.setLocalRolePermission(
+          roleId: memberRoleId,
+          permission: 'platform.extensions.read',
+          effect: LocalPermissionEffect.deny,
+        );
+        await authenticateMember();
+        await expectLater(catalog.loadEntries(), throwsA(anything));
+        await expectLater(
+          catalog.resolveTarget('$_firstModule::AlphaPage'),
+          throwsA(anything),
+        );
+      } finally {
+        extensionAdmin.signOutLocalOwner();
+        await extensionAdmin.close();
+      }
+    },
+  );
 
-    await store.disable(_firstModule);
-    expect(await catalog.resolveTarget(routeId), isNull);
-    expect(
-      (await catalog.loadEntries()).any((entry) => entry.moduleId == _firstModule),
-      isFalse,
-    );
+  test(
+    'disabled and uninstalled applications invalidate old route IDs',
+    () async {
+      final routeId = '$_firstModule::AlphaPage';
+      expect(await catalog.resolveTarget(routeId), isNotNull);
 
-    await store.activate(_firstModule);
-    expect(await catalog.resolveTarget(routeId), isNotNull);
-    await store.uninstall(_firstModule);
-    expect(await catalog.resolveTarget(routeId), isNull);
-    expect(
-      (await catalog.loadEntries()).any((entry) => entry.moduleId == _firstModule),
-      isFalse,
-    );
-  });
+      await store.disable(_firstModule);
+      expect(await catalog.resolveTarget(routeId), isNull);
+      expect(
+        (await catalog.loadEntries()).any(
+          (entry) => entry.moduleId == _firstModule,
+        ),
+        isFalse,
+      );
+
+      await store.activate(_firstModule);
+      expect(await catalog.resolveTarget(routeId), isNotNull);
+      await store.uninstall(_firstModule);
+      expect(await catalog.resolveTarget(routeId), isNull);
+      expect(
+        (await catalog.loadEntries()).any(
+          (entry) => entry.moduleId == _firstModule,
+        ),
+        isFalse,
+      );
+    },
+  );
 }

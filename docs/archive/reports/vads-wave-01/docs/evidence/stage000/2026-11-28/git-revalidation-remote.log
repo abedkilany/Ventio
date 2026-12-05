@@ -1,0 +1,8 @@
+Command: git ls-remote origin refs/heads/main refs/heads/codex/stage000-control-center
+f8de7129dfb5a998d6cbcdde1b5b3d86e9482803	refs/heads/codex/stage000-control-center
+10479eb7b017b91b0952b43dc7a95bd1031457ee	refs/heads/main
+
+Command: git merge-base --is-ancestor f8de7129dfb5a998d6cbcdde1b5b3d86e9482803 f8de7129dfb5a998d6cbcdde1b5b3d86e9482803
+Exit: 0
+Local branch head at verification: f8de7129dfb5a998d6cbcdde1b5b3d86e9482803
+PR: https://github.com/abedkilany/Ventio/pull/1 (open, draft, head f8de7129dfb5a998d6cbcdde1b5b3d86e9482803)

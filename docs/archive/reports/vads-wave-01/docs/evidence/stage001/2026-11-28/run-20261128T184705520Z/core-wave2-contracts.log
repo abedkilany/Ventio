@@ -1,0 +1,35 @@
+Command: C:\flutter\bin\dart.bat --packages=C:\Users\User\Desktop\Ventio\packages\ventio_native_client\.dart_tool\package_config.json test/wave2_contracts_test.dart
+Working directory: C:\Users\User\Desktop\Ventio\packages\ventio_core
+Started: 2026-11-28T20:47:30.5501409+02:00
+
+PASS W2-C001 [A12] All seven optional scalar custom types merge without mutating package bytes
+PASS W2-C002 [A12] Required, executable, reference and table custom fields are refused
+PASS W2-C003 [A12] Twenty custom fields accepted; twenty-one and duplicate names rejected
+PASS W2-C004 [A12] ACL weakening and collisions with base fields are rejected by effective merge
+PASS W2-C005 [A12,K09] Saved custom fields cannot be removed or structurally converted
+PASS W2-C006 [A11] Presentation merge retains required fields and is deterministic
+PASS W2-C007 [A11] Duplicate/unknown layout fields, unsupported icons and out-of-range order fail
+PASS W2-C008 [A11,A12] Namespace and catalog collisions cannot overwrite labels
+PASS W2-C009 [K09,A12] Explicit newer-release rebase preserves ACLs and custom fields
+PASS W2-C010 [A12,K09] Validated overlays deep-copy caller-owned JSON
+PASS W2-C011 [J01] CSV handles BOM, CRLF, escaped quotes, empty and multiline cells
+PASS W2-C012 [J01] CSV rejects malformed quotes, NUL, duplicate and empty headers
+PASS W2-C013 [J01] CSV exact row/column/cell limits and UTF-8 byte bound are enforced
+PASS W2-C014 [J01,J03] Mixed invalid rows preserve original logical source-row numbers
+PASS W2-C015 [J01,D08] CSV cannot map record identity, duplicate targets, unknown or unwritable fields
+PASS W2-C016 [J01] Typed imports reject exponent/hex, non-boolean and excess decimal scale
+PASS W2-C017 [K08,J01] Export escapes formula strings but preserves numeric negatives and JSON
+PASS W2-C018 [B09] Saved-view filters, sorting and columns round-trip immutably
+PASS W2-C019 [B09,J04] Saved views reject nested filters, duplicate columns and executable properties
+PASS W2-C020 [C09] Preferences enforce theme, density and unique bounded module order
+PASS W2-C021 [C12,F05] Dashboard accepts twelve declarative cards and rejects thirteen or executable cards
+PASS W2-C022 [M01] Organization change has bounded identity, explicit CAS and fixed parent rules
+PASS W2-C023 [M02] Operational bounds accept maxima and reject zero, excess and wrong types
+PASS W2-C024 [M05] Backup policy bounds include retention, retries and UTC schedule
+PASS W2-C025 [M09,M05] Restore needs exact backup identity and pinned plan; arbitrary paths denied
+PASS W2-C026 [B02,J04] Unknown contract versions, kinds and executable integration keys are refused
+PASS W2-C027 [B02,K10] Existing v1 record envelope round-trips and rejects unsupported command version
+PASS W2-C028 [A12,B02,J04] Definitions enforce encoded byte ceiling and reject unknown overlay keys
+PASS W2-C029 [J01,K10] CSV date enum reference and child JSON preserve types with exact defaults and calculations
+PASS W2-C030 [J01] CSV rejects invalid calendar enum reference and malformed forbidden or imprecise child rows
+PASS W2-C031 [J01,D08,K10] CSV cannot map a calculated output or read-only field even with writable-field labels

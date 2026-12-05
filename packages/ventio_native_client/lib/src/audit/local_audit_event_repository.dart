@@ -1,5 +1,4 @@
 import 'package:sqflite_common/sqlite_api.dart';
-import 'package:ventio_core/ventio_core.dart';
 
 import '../local_data/local_store_contracts.dart';
 
@@ -64,8 +63,8 @@ String? localAuditDenialReason(Object failure) {
     'LOCAL_AUTH_REQUIRED' => 'local_identity_required',
     'LOCAL_OWNER_REQUIRED' => 'local_owner_required',
     'LOCAL_PERMISSION_DENIED' => 'local_permission_denied',
-    'LOCAL_RECORD_PERMISSION_DENIED' || 'LOCAL_FIELD_PERMISSION_DENIED' =>
-      'local_policy_unavailable',
+    'LOCAL_RECORD_PERMISSION_DENIED' ||
+    'LOCAL_FIELD_PERMISSION_DENIED' => 'local_policy_unavailable',
     _ => null,
   };
 }
@@ -364,4 +363,3 @@ class LocalAuditEventRepository implements LocalAuditEventPort {
       ? targetId
       : null;
 }
-

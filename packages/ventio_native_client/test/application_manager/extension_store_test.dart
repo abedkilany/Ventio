@@ -181,7 +181,8 @@ void main() {
   test('store construction defaults to enforced local identity', () async {
     final enforced = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
-      path: '${directory.path}${Platform.pathSeparator}default-enforcement.sqlite3',
+      path:
+          '${directory.path}${Platform.pathSeparator}default-enforcement.sqlite3',
     );
     try {
       await expectLater(
@@ -213,14 +214,12 @@ void main() {
     }
     final observer = await LocalExtensionStore.open(
       factory: databaseFactoryFfi,
-      path: '${directory.path}${Platform.pathSeparator}default-enforcement.sqlite3',
+      path:
+          '${directory.path}${Platform.pathSeparator}default-enforcement.sqlite3',
       enforceLocalIdentity: false,
     );
     try {
-      expect(
-        await observer.getExtension('com.example.s041_denied'),
-        isNull,
-      );
+      expect(await observer.getExtension('com.example.s041_denied'), isNull);
     } finally {
       await observer.close();
     }
@@ -2192,6 +2191,70 @@ void main() {
           ),
         ),
       );
+      await expectLater(
+        store.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+          sortField: 'secret',
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'PERMISSION_DENIED',
+          ),
+        ),
+      );
+      await expectLater(
+        store.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+          filterField: 'description',
+          filterContains: 'Preserve',
+          readableFields: const {'name'},
+        ),
+        throwsA(
+          isA<ExtensionStoreException>().having(
+            (error) => error.code,
+            'code',
+            'PERMISSION_DENIED',
+          ),
+        ),
+      );
+      await expectLater(
+        store.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+          filterField: 'unknown_field',
+          filterContains: 'value',
+        ),
+        throwsArgumentError,
+      );
+      await expectLater(
+        store.listRecords(
+          moduleId: _moduleId,
+          docTypeName: 'Asset',
+          scope: _scope,
+          sortField: 'unknown_field',
+        ),
+        throwsArgumentError,
+      );
+      final visible = await store.listRecords(
+        moduleId: _moduleId,
+        docTypeName: 'Asset',
+        scope: _scope,
+        filterField: 'name',
+        filterContains: 'Updated',
+        sortField: 'name',
+      );
+      expect(visible, hasLength(1));
+      expect(visible.single.values, {
+        'name': 'Updated visible value',
+        'description': 'Preserve this value',
+      });
     },
   );
 
@@ -3606,7 +3669,12 @@ void main() {
   test(
     'Custom fields persist in an owner-bound overlay without rewriting base metadata',
     () async {
-      await createActiveExtension();
+      final baseDocType = _docType();
+      baseDocType['ui'] = {
+        ...(baseDocType['ui'] as Map<String, dynamic>),
+        'detailFields': const ['name'],
+      };
+      await createActiveExtension(docType: baseDocType);
       await store.createRecord(
         moduleId: _moduleId,
         docTypeName: 'Asset',

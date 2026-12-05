@@ -1,0 +1,654 @@
+{
+  "schema": 1,
+  "source_run": 47300110873,
+  "source_job": 144929248680,
+  "source_commit": "6e9408145d86cfe0749572c84dae2380dd03a388",
+  "method": "Timestamped visible START to terminal PASS/FAIL/SKIP pairs; cumulative case seconds, not runner wall time. Failed cases retained as workload samples.",
+  "counts": {
+    "PASS": 798,
+    "FAIL": 2,
+    "SKIP": 2
+  },
+  "files": {
+    "test/administration/account_gate_test.dart": {
+      "seconds": 2.113,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/administration/durable_logout_integration_test.dart": {
+      "seconds": 2.129,
+      "cases": 7,
+      "timed": 7
+    },
+    "test/administration/durable_logout_storage_test.dart": {
+      "seconds": 0.04,
+      "cases": 5,
+      "timed": 5
+    },
+    "test/administration/maintenance_request_page_test.dart": {
+      "seconds": 1.494,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/administration/account_sign_in_test.dart": {
+      "seconds": 12.938,
+      "cases": 4,
+      "timed": 4
+    },
+    "test/administration/role_administration_page_test.dart": {
+      "seconds": 1.529,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/administration/session_race_test.dart": {
+      "seconds": 35.167,
+      "cases": 13,
+      "timed": 13
+    },
+    "test/application_builder/builder_import_compatibility_test.dart": {
+      "seconds": 0.013,
+      "cases": 2,
+      "timed": 2
+    },
+    "test/application_builder/extension_studio_test.dart": {
+      "seconds": 71.35,
+      "cases": 47,
+      "timed": 47
+    },
+    "test/application_builder/stage022_version_history_test.dart": {
+      "seconds": 1.559,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/application_builder/stage023_dependency_package_preview_test.dart": {
+      "seconds": 3.452,
+      "cases": 2,
+      "timed": 2
+    },
+    "test/application_builder/stage025_application_installation_ui_test.dart": {
+      "seconds": 4.164,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/application_builder/stage026_application_preview_test.dart": {
+      "seconds": 3.267,
+      "cases": 2,
+      "timed": 2
+    },
+    "test/application_builder/stage044_local_report_availability_boundary_test.dart": {
+      "seconds": 27.782,
+      "cases": 3,
+      "timed": 3
+    },
+    "test/application_builder/stage045_sensitive_classification_builder_test.dart": {
+      "seconds": 2.052,
+      "cases": 2,
+      "timed": 2
+    },
+    "test/application_builder/stage044_local_report_dialog_test.dart": {
+      "seconds": 52.45,
+      "cases": 3,
+      "timed": 3
+    },
+    "test/application_builder/stage048_navigation_uninstall_lifecycle_test.dart": {
+      "seconds": 8.939,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/application_builder/stage051_form_sections_test.dart": {
+      "seconds": 18.626,
+      "cases": 6,
+      "timed": 6
+    },
+    "test/application_builder/stage054_conditional_visibility_builder_test.dart": {
+      "seconds": 3.638,
+      "cases": 2,
+      "timed": 2
+    },
+    "test/application_builder/stage055_custom_actions_builder_test.dart": {
+      "seconds": 3.707,
+      "cases": 4,
+      "timed": 4
+    },
+    "test/application_manager/extension_store_test.dart": {
+      "seconds": 30.475,
+      "cases": 58,
+      "timed": 58
+    },
+    "test/application_manager/host_extension_packages_test.dart": {
+      "seconds": 0.253,
+      "cases": 14,
+      "timed": 14
+    },
+    "test/application_manager/host_extension_review_page_test.dart": {
+      "seconds": 1.123,
+      "cases": 3,
+      "timed": 3
+    },
+    "test/application_manager/s010_s014_schema_migration_test.dart": {
+      "seconds": 59.909,
+      "cases": 6,
+      "timed": 6
+    },
+    "test/application_manager/stage009_constraints_test.dart": {
+      "seconds": 7.692,
+      "cases": 7,
+      "timed": 7
+    },
+    "test/application_manager/stage010_relationships_test.dart": {
+      "seconds": 13.166,
+      "cases": 17,
+      "timed": 17
+    },
+    "test/application_manager/stage011_child_tables_test.dart": {
+      "seconds": 58.307,
+      "cases": 7,
+      "timed": 7
+    },
+    "test/application_manager/stage012_hierarchy_test.dart": {
+      "seconds": 52.261,
+      "cases": 8,
+      "timed": 8
+    },
+    "test/application_manager/stage013_calculations_test.dart": {
+      "seconds": 69.579,
+      "cases": 8,
+      "timed": 8
+    },
+    "test/application_manager/stage014_numbering_test.dart": {
+      "seconds": 127.045,
+      "cases": 18,
+      "timed": 18
+    },
+    "test/application_manager/stage021_application_creation_test.dart": {
+      "seconds": 0.522,
+      "cases": 3,
+      "timed": 3
+    },
+    "test/application_manager/stage022_application_versions_test.dart": {
+      "seconds": 1.759,
+      "cases": 5,
+      "timed": 5
+    },
+    "test/application_manager/stage023_extension_dependencies_test.dart": {
+      "seconds": 2.04,
+      "cases": 3,
+      "timed": 3
+    },
+    "test/application_manager/stage024_version_compatibility_test.dart": {
+      "seconds": 1.556,
+      "cases": 3,
+      "timed": 3
+    },
+    "test/application_manager/stage025_application_installation_test.dart": {
+      "seconds": 1.628,
+      "cases": 5,
+      "timed": 5
+    },
+    "test/application_manager/stage028_application_updates_test.dart": {
+      "seconds": 1.443,
+      "cases": 5,
+      "timed": 5
+    },
+    "test/application_manager/stage029_update_rollback_test.dart": {
+      "seconds": 2.983,
+      "cases": 5,
+      "timed": 5
+    },
+    "test/application_manager/stage030_removal_data_protection_test.dart": {
+      "seconds": 35.352,
+      "cases": 5,
+      "timed": 5
+    },
+    "test/application_manager/stage031_application_removal_test.dart": {
+      "seconds": 16.594,
+      "cases": 2,
+      "timed": 2
+    },
+    "test/application_manager/stage032_customization_package_test.dart": {
+      "seconds": 1.078,
+      "cases": 3,
+      "timed": 3
+    },
+    "test/application_manager/stage033_customization_inheritance_test.dart": {
+      "seconds": 1.717,
+      "cases": 4,
+      "timed": 4
+    },
+    "test/application_manager/stage035_application_templates_test.dart": {
+      "seconds": 2.165,
+      "cases": 4,
+      "timed": 4
+    },
+    "test/application_manager/stage036_application_cloning_test.dart": {
+      "seconds": 3.12,
+      "cases": 6,
+      "timed": 6
+    },
+    "test/application_manager/stage034_shared_operations_test.dart": {
+      "seconds": 139.151,
+      "cases": 10,
+      "timed": 10
+    },
+    "test/application_manager/stage047_record_revision_history_test.dart": {
+      "seconds": 105.565,
+      "cases": 7,
+      "timed": 7
+    },
+    "test/application_manager/stage048_navigation_metadata_test.dart": {
+      "seconds": 56.064,
+      "cases": 5,
+      "timed": 5
+    },
+    "test/application_manager/stage049_record_pagination_test.dart": {
+      "seconds": 28.239,
+      "cases": 2,
+      "timed": 2
+    },
+    "test/application_manager/stage054_conditional_visibility_test.dart": {
+      "seconds": 13.984,
+      "cases": 6,
+      "timed": 6
+    },
+    "test/application_manager/stage050_grid_preferences_test.dart": {
+      "seconds": 90.024,
+      "cases": 3,
+      "timed": 3
+    },
+    "test/application_runtime/dynamic_record_form_page_test.dart": {
+      "seconds": 2.054,
+      "cases": 4,
+      "timed": 4
+    },
+    "test/application_runtime/dynamic_record_grid_page_test.dart": {
+      "seconds": 105.458,
+      "cases": 5,
+      "timed": 5
+    },
+    "test/application_runtime/dynamic_record_revision_history_page_test.dart": {
+      "seconds": 10.215,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/application_runtime/host_backed_extension_flow_test.dart": {
+      "seconds": 0.001,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/application_runtime/print_format_renderer_test.dart": {
+      "seconds": 0.299,
+      "cases": 3,
+      "timed": 3
+    },
+    "test/application_runtime/stage049_dynamic_record_list_acceptance_test.dart": {
+      "seconds": 63.51,
+      "cases": 5,
+      "timed": 5
+    },
+    "test/application_runtime/stage049_dynamic_record_list_page_test.dart": {
+      "seconds": 18.636,
+      "cases": 2,
+      "timed": 2
+    },
+    "test/application_runtime/stage053_sorting_grouping_grid_test.dart": {
+      "seconds": 14.722,
+      "cases": 2,
+      "timed": 2
+    },
+    "test/application_runtime/stage055_custom_actions_runtime_test.dart": {
+      "seconds": 12.518,
+      "cases": 7,
+      "timed": 7
+    },
+    "test/application_runtime/stage054_conditional_visibility_page_test.dart": {
+      "seconds": 49.894,
+      "cases": 6,
+      "timed": 6
+    },
+    "test/architecture/app_composition_test.dart": {
+      "seconds": 0.023,
+      "cases": 4,
+      "timed": 4
+    },
+    "test/architecture/runtime_library_compatibility_test.dart": {
+      "seconds": 0.015,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/audit/local_audit_record_noop_test.dart": {
+      "seconds": 8.914,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/audit/local_audit_trail_test.dart": {
+      "seconds": 88.624,
+      "cases": 8,
+      "timed": 8
+    },
+    "test/database/app_database_test.dart": {
+      "seconds": 0.017,
+      "cases": 3,
+      "timed": 3
+    },
+    "test/database/local_command_queue_test.dart": {
+      "seconds": 6.278,
+      "cases": 14,
+      "timed": 14
+    },
+    "test/database/local_transaction_safety_test.dart": {
+      "seconds": 13.559,
+      "cases": 6,
+      "timed": 6
+    },
+    "test/database/official_inventory_host_sqlite_integration_test.dart": {
+      "seconds": 0.001,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/database/wave2_workspace_store_test.dart": {
+      "seconds": 3.217,
+      "cases": 23,
+      "timed": 23
+    },
+    "test/diagnostics/local_diagnostics_test.dart": {
+      "seconds": 9.815,
+      "cases": 12,
+      "timed": 12
+    },
+    "test/diagnostics/local_operation_diagnostics_test.dart": {
+      "seconds": 7.419,
+      "cases": 5,
+      "timed": 5
+    },
+    "test/host/client_credential_reissue_test.dart": {
+      "seconds": 0.207,
+      "cases": 5,
+      "timed": 5
+    },
+    "test/host/host_credentials_test.dart": {
+      "seconds": 0.059,
+      "cases": 9,
+      "timed": 9
+    },
+    "test/host/host_device_management_test.dart": {
+      "seconds": 1.983,
+      "cases": 15,
+      "timed": 15
+    },
+    "test/host/host_diagnostics_test.dart": {
+      "seconds": 1.774,
+      "cases": 10,
+      "timed": 10
+    },
+    "test/host/host_organization_initializer_test.dart": {
+      "seconds": 0.033,
+      "cases": 5,
+      "timed": 5
+    },
+    "test/host/host_readiness_test.dart": {
+      "seconds": 1.061,
+      "cases": 8,
+      "timed": 8
+    },
+    "test/host/host_settings_page_test.dart": {
+      "seconds": 1.272,
+      "cases": 4,
+      "timed": 4
+    },
+    "test/host/host_setup_draft_test.dart": {
+      "seconds": 0.648,
+      "cases": 2,
+      "timed": 2
+    },
+    "test/host/host_setup_migration_test.dart": {
+      "seconds": 0.602,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/host/host_setup_test.dart": {
+      "seconds": 3.182,
+      "cases": 29,
+      "timed": 29
+    },
+    "test/host/host_setup_windows_status_test.dart": {
+      "seconds": 0.034,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/host/host_transport_test.dart": {
+      "seconds": 0.126,
+      "cases": 6,
+      "timed": 6
+    },
+    "test/host/host_tls_probe_test.dart": {
+      "seconds": 1.973,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/host/host_user_management_test.dart": {
+      "seconds": 2.769,
+      "cases": 17,
+      "timed": 17
+    },
+    "test/identity/local_authentication_session_test.dart": {
+      "seconds": 61.856,
+      "cases": 11,
+      "timed": 11
+    },
+    "test/identity/local_operation_boundary_test.dart": {
+      "seconds": 144.317,
+      "cases": 10,
+      "timed": 10
+    },
+    "test/identity/local_password_protection_test.dart": {
+      "seconds": 124.016,
+      "cases": 6,
+      "timed": 6
+    },
+    "test/identity/local_role_administration_test.dart": {
+      "seconds": 67.085,
+      "cases": 7,
+      "timed": 7
+    },
+    "test/identity/local_user_administration_test.dart": {
+      "seconds": 43.905,
+      "cases": 5,
+      "timed": 5
+    },
+    "test/platform/app_localization_test.dart": {
+      "seconds": 0.431,
+      "cases": 2,
+      "timed": 2
+    },
+    "test/platform/attachments/local_attachment_store_test.dart": {
+      "seconds": 4.313,
+      "cases": 16,
+      "timed": 16
+    },
+    "test/platform/attachments/local_record_attachment_service_test.dart": {
+      "seconds": 47.745,
+      "cases": 7,
+      "timed": 7
+    },
+    "test/platform/backup/local_workspace_backup_service_test.dart": {
+      "seconds": 24.418,
+      "cases": 4,
+      "timed": 4
+    },
+    "test/platform/first_run_setup_page_test.dart": {
+      "seconds": 0.889,
+      "cases": 3,
+      "timed": 3
+    },
+    "test/platform/backup/local_workspace_restore_service_test.dart": {
+      "seconds": 65.852,
+      "cases": 7,
+      "timed": 7
+    },
+    "test/platform/onboarding/local_workspace_gate_page_test.dart": {
+      "seconds": 15.34,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/platform/stage048_navigation_customization_test.dart": {
+      "seconds": 81.204,
+      "cases": 6,
+      "timed": 6
+    },
+    "test/platform/stage048_navigation_lifecycle_test.dart": {
+      "seconds": 19.888,
+      "cases": 2,
+      "timed": 2
+    },
+    "test/platform/stage048_navigation_revocation_test.dart": {
+      "seconds": 22.335,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/platform/standalone_foundation_test.dart": {
+      "seconds": 41.173,
+      "cases": 7,
+      "timed": 7
+    },
+    "test/platform/stage048_navigation_target_security_test.dart": {
+      "seconds": 20.81,
+      "cases": 2,
+      "timed": 2
+    },
+    "test/platform/system_settings/system_settings_test.dart": {
+      "seconds": 1.544,
+      "cases": 7,
+      "timed": 7
+    },
+    "test/platform/unified_workspace_shell_test.dart": {
+      "seconds": 2.572,
+      "cases": 8,
+      "timed": 8
+    },
+    "test/platform/workspaces/metadata_customization_editor_test.dart": {
+      "seconds": 1.321,
+      "cases": 2,
+      "timed": 2
+    },
+    "test/platform/workspaces/stage027_sandbox_test.dart": {
+      "seconds": 79.312,
+      "cases": 6,
+      "timed": 6
+    },
+    "test/records/local_record_permissions_test.dart": {
+      "seconds": 248.908,
+      "cases": 12,
+      "timed": 12
+    },
+    "test/records/stage052_search_filters_test.dart": {
+      "seconds": 131.158,
+      "cases": 9,
+      "timed": 9
+    },
+    "test/records/stage053_sorting_grouping_test.dart": {
+      "seconds": 166.994,
+      "cases": 12,
+      "timed": 12
+    },
+    "test/security/stage043_field_permissions_test.dart": {
+      "seconds": 155.869,
+      "cases": 8,
+      "timed": 8
+    },
+    "test/security/stage044_direct_navigation_permissions_test.dart": {
+      "seconds": 100.536,
+      "cases": 9,
+      "timed": 9
+    },
+    "test/security/stage044_local_report_999_boundary_test.dart": {
+      "seconds": 23.902,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/security/stage044_local_report_bound_authorization_test.dart": {
+      "seconds": 55.254,
+      "cases": 2,
+      "timed": 2
+    },
+    "test/security/stage044_local_report_filter_edge_test.dart": {
+      "seconds": 8.609,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/security/stage044_local_report_edge_cases_test.dart": {
+      "seconds": 53.599,
+      "cases": 3,
+      "timed": 3
+    },
+    "test/security/stage044_local_report_permissions_test.dart": {
+      "seconds": 116.268,
+      "cases": 7,
+      "timed": 7
+    },
+    "test/security/stage044_local_report_projection_test.dart": {
+      "seconds": 62.189,
+      "cases": 3,
+      "timed": 3
+    },
+    "test/security/stage044_navigation_report_role_matrix_test.dart": {
+      "seconds": 82.189,
+      "cases": 4,
+      "timed": 4
+    },
+    "test/security/stage045_local_clipboard_boundary_test.dart": {
+      "seconds": 18.468,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/security/stage045_local_report_result_sensitivity_test.dart": {
+      "seconds": 23.775,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/security/stage045_log01_observe_redaction_test.dart": {
+      "seconds": 16.592,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/security/stage045_revocation_ui_boundary_test.dart": {
+      "seconds": 18.214,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/security/stage045_secret_restore_boundary_test.dart": {
+      "seconds": 39.004,
+      "cases": 2,
+      "timed": 2
+    },
+    "test/security/stage045_sensitive_copy_boundary_test.dart": {
+      "seconds": 17.251,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/security/stage045_sensitive_data_protection_test.dart": {
+      "seconds": 17.373,
+      "cases": 1,
+      "timed": 1
+    },
+    "test/security/stage054_condition_authorization_refresh_test.dart": {
+      "seconds": 123.709,
+      "cases": 22,
+      "timed": 22
+    },
+    "test/security/stage045_sensitive_display_test.dart": {
+      "seconds": 34.483,
+      "cases": 2,
+      "timed": 2
+    },
+    "test/synchronization/client_pairing_test.dart": {
+      "seconds": 1.943,
+      "cases": 8,
+      "timed": 8
+    },
+    "test/synchronization/synchronization_page_test.dart": {
+      "seconds": 2.37,
+      "cases": 4,
+      "timed": 4
+    }
+  }
+}

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ventio_core/ventio_core.dart';
+import 'package:ventio_native_client/src/audit/local_audit_event_repository.dart';
 import 'package:ventio_native_client/src/application_manager/local_extension_store.dart';
 import 'package:ventio_native_client/src/platform/audit/local_audit_trail_service.dart';
 
@@ -13,7 +14,7 @@ import 'package:ventio_native_client/src/platform/audit/local_audit_trail_servic
 const _ownerUsername = 's046-record-noop-owner';
 const _ownerPassword = 'S046-record-noop-owner-password-2026!';
 const _moduleId = 'com.example.s046_record_noop';
-const _recordId = 's046-record-noop-opaque-01';
+const _recordId = '04600000-0000-4000-8000-000000000001';
 const _scope = RecordScope(
   organizationId: 's046-record-noop-org',
   companyId: 's046-record-noop-company',
@@ -26,12 +27,12 @@ Map<String, dynamic> _docType() => {
   'schemaVersion': 1,
   'kind': 'operational',
   'label': 'Asset',
-  'labelKey': 'extension.s046_record_noop.asset.name',
+  'labelKey': 'extension.com_example_s046_record_noop.asset.name',
   'operations': ['read', 'create', 'update'],
   'permissions': {
-    'read': 'extension.s046_record_noop.asset.read',
-    'create': 'extension.s046_record_noop.asset.create',
-    'update': 'extension.s046_record_noop.asset.update',
+    'read': 'extension.com_example_s046_record_noop.asset.read',
+    'create': 'extension.com_example_s046_record_noop.asset.create',
+    'update': 'extension.com_example_s046_record_noop.asset.update',
   },
   'fields': [
     {
@@ -40,7 +41,7 @@ Map<String, dynamic> _docType() => {
       'required': true,
       'maxLength': 120,
       'label': 'Label',
-      'labelKey': 'extension.s046_record_noop.asset.label',
+      'labelKey': 'extension.com_example_s046_record_noop.asset.label',
     },
   ],
   'ui': {
@@ -76,9 +77,8 @@ void main() {
     );
     await store.saveDocType(_docType());
     final exported = await store.exportLocalPackage(_moduleId);
-    final manifest = Map<String, dynamic>.from(
-      exported['manifest'] as Map,
-    )..['entryPoints'] = const ['Asset'];
+    final manifest = Map<String, dynamic>.from(exported['manifest'] as Map)
+      ..['entryPoints'] = const ['Asset'];
     await store.remove(_moduleId);
     await store.installLocalPackage(_seal({...exported, 'manifest': manifest}));
     await store.activate(_moduleId);
@@ -171,13 +171,12 @@ void main() {
       final updateEvents = afterMeaningfulUpdate
           .where(
             (event) =>
-                event.action == 'record.update' &&
-                event.targetId == _recordId,
+                event.action == 'record.update' && event.targetId == _recordId,
           )
           .toList(growable: false);
       expect(updateEvents, hasLength(1));
       expect(updateEvents.single.actorUserId, owner!.userId);
-      expect(updateEvents.single.outcome, 'success');
+      expect(updateEvents.single.outcome, LocalAuditOutcome.success);
     },
   );
 }

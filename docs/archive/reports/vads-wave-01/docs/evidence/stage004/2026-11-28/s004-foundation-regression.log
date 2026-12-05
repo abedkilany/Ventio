@@ -1,0 +1,54 @@
+00:00 +0: loading C:/Users/User/Desktop/Ventio/packages/ventio_native_client/test/platform/standalone_foundation_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: standalone in-memory queue permits a second local SQLite file
+00:00 +1: local application service enforces owner authorization and records survive restart
+00:13 +2: cold app creates a local owner without Host or network
+00:19 +3: v14 migration preserves Host-pending data and never opens its queue
+error SqfliteFfiException(sqlite_error: 1, , SqliteException(1): while executing, table local_users already exists, SQL logic error (code 1)
+  Causing statement (at position 19):       CREATE TABLE local_users (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role = 'OWNER'),
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES local_workspace(workspace_id)
+          ON DELETE CASCADE
+      )
+    , parameters: }) DatabaseException(SqliteException(1): while executing, table local_users already exists, SQL logic error (code 1)
+  Causing statement (at position 19):       CREATE TABLE local_users (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role = 'OWNER'),
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES local_workspace(workspace_id)
+          ON DELETE CASCADE
+      )
+    , parameters: ) sql '      CREATE TABLE local_users (
+        user_id TEXT PRIMARY KEY NOT NULL,
+        workspace_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        username_key TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_verifier TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role = 'OWNER'),
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'DISABLED')),
+        created_at_utc TEXT NOT NULL,
+        updated_at_utc TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES local_workspace(workspace_id)
+          ON DELETE CASCADE
+      )
+    ' {details: {database: {path: C:\Users\User\AppData\Local\Temp\ventio_stage000_9ca439c2\extensions.sqlite3, id: 11, readOnly: false, singleInstance: true}}} during open, closing...
+00:24 +4: SQLite transaction rolls back record and schema changes on failure
+00:37 +5: (tearDownAll)
+00:37 +5: All tests passed!

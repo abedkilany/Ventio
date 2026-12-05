@@ -1,0 +1,5 @@
+Command: C:\flutter\bin\dart.bat format --output=none --set-exit-if-changed lib bin test
+Working directory: C:\Users\User\AppData\Local\Temp\vwp-78cecb23\packages\ventio_core
+Started: 2026-11-28T19:41:04.2033339+02:00
+
+Formatted 27 files (0 changed) in 0.13 seconds.

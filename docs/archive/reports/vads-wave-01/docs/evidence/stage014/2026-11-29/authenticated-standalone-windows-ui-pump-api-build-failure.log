@@ -1,0 +1,29 @@
+VENTIO_APP_SUPPORT_DIRECTORY=V:\TestData\ventio-s010-s014-ui-5c00ada7116a4aea9a7abe05c9680345
+COMMAND: flutter test --no-pub integration_test/application_builder/s010_s014_authenticated_numbering_windows_test.dart -d windows --reporter expanded --timeout 300s
+00:00 +0: loading V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/integration_test/application_builder/s010_s014_authenticated_numbering_windows_test.dart
+Building Windows application...
+integration_test/application_builder/s010_s014_authenticated_numbering_windows_test.dart(108,30): error GC6690633: No named parameter with the name 'timeout'. [V:\Projects\Ventio-integration-s010-s014\packages\ventio_native_client\build\windows\x64\flutter\flutter_assemble.vcxproj]
+C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Microsoft\VC\v170\Microsoft.CppCommon.targets(254,5): error MSB8066: Custom build for 'V:\Projects\Ventio-integration-s010-s014\packages\ventio_native_client\build\windows\x64\CMakeFiles\f266e99511f5836c23d46edaf588e409\flutter_windows.dll.rule;V:\Projects\Ventio-integration-s010-s014\packages\ventio_native_client\build\windows\x64\CMakeFiles\361b2b9bb988e91584938d09d69d1f66\flutter_assemble.rule' exited with code 1. [V:\Projects\Ventio-integration-s010-s014\packages\ventio_native_client\build\windows\x64\flutter\flutter_assemble.vcxproj]
+Building Windows application...                                    32.3s
+00:00 +0 -1: loading V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/integration_test/application_builder/s010_s014_authenticated_numbering_windows_test.dart [E]
+  Failed to load "V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/integration_test/application_builder/s010_s014_authenticated_numbering_windows_test.dart": Build process failed.
+  package:flutter_tools/src/base/common.dart 34:3                    throwToolExit
+  package:flutter_tools/src/windows/build_windows.dart 262:5         _runBuild
+  ===== asynchronous gap ===========================
+  package:flutter_tools/src/windows/build_windows.dart 118:5         buildWindows
+  ===== asynchronous gap ===========================
+  package:flutter_tools/src/windows/windows_device.dart 57:5         WindowsDevice.buildForDevice
+  ===== asynchronous gap ===========================
+  package:flutter_tools/src/desktop_device.dart 108:7                DesktopDevice.startApp
+  ===== asynchronous gap ===========================
+  package:flutter_tools/src/test/integration_test_device.dart 57:39  IntegrationTestTestDevice.start
+  ===== asynchronous gap ===========================
+  package:flutter_tools/src/test/flutter_platform.dart 680:51        FlutterPlatform._startTest.<fn>
+  ===== asynchronous gap ===========================
+  package:flutter_tools/src/base/async_guard.dart 108:24             asyncGuard.<fn>
+
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/integration_test/application_builder/s010_s014_authenticated_numbering_windows_test.dart: loading V:/Projects/Ventio-integration-s010-s014/packages/ventio_native_client/integration_test/application_builder/s010_s014_authenticated_numbering_windows_test.dart
+EXIT_CODE=1

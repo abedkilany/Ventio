@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "project": "Ventio",
+  "stage": "001",
+  "runId": "20261128T172313324Z",
+  "mode": "failure-propagation-probe",
+  "status": "FAILED",
+  "startedAt": "2026-11-28T19:23:13.3381561+02:00",
+  "updatedAt": "2026-11-28T19:23:43.1728829+02:00",
+  "finishedAt": "2026-11-28T19:23:43.1727564+02:00",
+  "exitCode": 1,
+  "evidenceRoot": "docs/evidence/stage001/2026-11-28/run-20261128T172313324Z",
+  "toolchain": null,
+  "scope": [
+    "ventio_core contract/unit harnesses",
+    "ventio_native_client SQLite, Flutter unit and widget tests",
+    "Windows local SQLite and declarative Builder integration tests",
+    "Windows Release build and read-only payload inspection"
+  ],
+  "excludedScope": [
+    "ventio_host, ventio_host_api and ventio_postgres package suites",
+    "live Host or PostgreSQL service tests",
+    "Android and synchronization integration tests",
+    "installer execution or changes to existing installations"
+  ],
+  "commands": [],
+  "plan": [
+    {
+      "id": "failure-propagation-probe",
+      "name": "Disposable worktree failure-propagation self-test",
+      "status": "FAILED",
+      "updatedAt": "2026-11-28T19:23:41.8300215+02:00"
+    }
+  ],
+  "totals": {
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "total": 0,
+    "artifactChecksPassed": 0,
+    "artifactChecksFailed": 0
+  },
+  "failedTests": [],
+  "skippedTests": [],
+  "unexpectedSkips": [],
+  "tempDataRoot": null,
+  "tempDataRetained": false,
+  "tempDataCleanup": null,
+  "environmentIsolation": null,
+  "failureProbe": {
+    "disposableWorktree": "C:\\Users\\User\\AppData\\Local\\Temp\\vwp-3580de12",
+    "baseCommit": "76ffade642ddbc90ee9fc4dba278252ec2e5e4aa",
+    "injectedTest": "packages/ventio_native_client/test/stage001_failure_propagation_probe_test.dart",
+    "childEvidence": "docs/evidence/stage001/2026-11-28/run-20261128T172313324Z/failure-probe-child",
+    "childSummary": "docs/evidence/stage001/2026-11-28/run-20261128T172313324Z/failure-probe-child/run-20261128T172315709Z/summary.json",
+    "childExitCode": 1,
+    "expectedFailureObserved": false,
+    "sourceCheckoutUntouched": true,
+    "worktreeRemoved": true,
+    "outcome": "Child passed native format/analyze, then failed Core format because Git checked out Dart files with CRLF; the seeded failing test did not execute. The active checkout stayed unchanged and the worktree was removed after evidence archival.",
+    "testSuiteReached": false
+  },
+  "error": "The child gate stopped at Core format before reaching tests: a clean Windows worktree converted 24 Dart files to CRLF under core.autocrlf=true. The seeded test and active checkout were not the cause."
+}

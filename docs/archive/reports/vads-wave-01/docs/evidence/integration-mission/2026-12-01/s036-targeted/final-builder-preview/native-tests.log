@@ -1,0 +1,17 @@
+Command: C:\flutter\bin\flutter.bat test --no-pub --reporter=json --plain-name "expression schema preview matches saved recomputation" test/application_builder/extension_studio_test.dart
+Working directory: C:\Users\User\Desktop\Ventio-S036-Acceptance\packages\ventio_native_client
+Started: 2026-12-01T20:39:29.7923104+02:00
+
+{"protocolVersion":"0.1.1","runnerVersion":null,"pid":17828,"type":"start","time":0}
+{"suite":{"id":0,"platform":"vm","path":"C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_builder/extension_studio_test.dart"},"type":"suite","time":0}
+{"test":{"id":1,"name":"loading C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_builder/extension_studio_test.dart","suiteID":0,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":1}
+{"count":1,"time":6,"type":"allSuites"}
+{"testID":1,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":3268}
+{"group":{"id":2,"suiteID":0,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":1,"line":null,"column":null,"url":null},"type":"group","time":3270}
+{"test":{"id":3,"name":"(setUpAll)","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":309,"column":3,"url":"file:///C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_builder/extension_studio_test.dart"},"type":"testStart","time":3270}
+{"testID":3,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":3309}
+{"test":{"id":4,"name":"expression schema preview matches saved recomputation","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":174,"column":5,"url":"package:flutter_test/src/widget_tester.dart","root_line":4116,"root_column":3,"root_url":"file:///C:/Users/User/Desktop/Ventio-S036-Acceptance/packages/ventio_native_client/test/application_builder/extension_studio_test.dart"},"type":"testStart","time":3310}
+{"testID":4,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":3784}
+{"test":{"id":5,"name":"(tearDownAll)","suiteID":0,"groupIDs":[2],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":3784}
+{"testID":5,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":3788}
+{"success":true,"type":"done","time":3835}
