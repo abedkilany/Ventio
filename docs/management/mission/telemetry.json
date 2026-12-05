@@ -23,13 +23,13 @@
     "074",
     "075"
   ],
-  "updated_at": "2026-12-05T16:27:23+02:00",
+  "updated_at": "2026-12-05T16:34:06+02:00",
   "candidate": {
     "sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
     "tree": "19d1b26d398bb6eb3056e20090fcc8b435e474ed"
   },
   "runtime": {
-    "as_of": "2026-12-05T16:27:23+02:00",
+    "as_of": "2026-12-05T16:34:06+02:00",
     "manager": {
       "id": "/root",
       "status": "COORDINATING",
@@ -55,7 +55,8 @@
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED"
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T16:34:06+02:00"
       },
       {
         "slot": 2,
@@ -65,21 +66,22 @@
         "attempt": 1,
         "stage": "061",
         "assignment_at": "2026-12-05T16:27:23+02:00",
-        "started_at": null,
+        "started_at": "2026-12-05T16:23:54+02:00",
         "worktree": "/workspace/Ventio-wave02-s061",
         "branch": "worker/vads-wave-02-s061",
         "requested_model": "gpt-6-luna",
         "requested_effort": "high",
         "effective_model": "UNVERIFIED",
-        "effective_effort": "UNVERIFIED"
+        "effective_effort": "UNVERIFIED",
+        "observed_at": "2026-12-05T16:33:55+02:00"
       }
     ],
     "owner_attention": {
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "مطوّران نشطان في تنفيذ S059 مساحة العمل وS061 تخصيص المظهر على مسارات منفصلة، بعد فحص S061 الذي أكد الفصل. لا تعمل أوامر تحقق منتج.",
-    "next_step_ar": "استكمال العملين واختباراتهما المصدرية دون تشغيلها، ثم مراجعة المصدر والتكامل وتسجيل الأحداث قبل العمل التابع."
+    "current_summary_ar": "مطوران نشطان على S059 وS061 بمسارات منفصلة. أضاف S059 خمسة اختبارات ومخطط قبول، مع بقاء العروض المسماة كأسماء لمسارات لا كاستعلامات مرشحات محفوظة. أنشأ S061 ملفي اختبار ويتابع تكامل المظهر.",
+    "next_step_ar": "إكمال تكامل الصفحات وتوثيق فجوة عروض S059، ثم مراجعة التسليمات المصدرية؛ لا تشغيل لأوامر المنتج والاختبارات تبقى NOT_RUN."
   },
   "tasks": [
     {
@@ -1616,7 +1618,7 @@
       "start_at": "2026-12-05T16:21:18+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T16:25:27+02:00",
+      "observed_at": "2026-12-05T16:34:06+02:00",
       "candidate_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
       "candidate_tree": "19d1b26d398bb6eb3056e20090fcc8b435e474ed",
       "worktree": "/workspace/Ventio-wave02-s059",
@@ -1636,8 +1638,14 @@
         "packages/ventio_native_client/lib/src/application_builder/builder_studio_shell.dart"
       ],
       "disposition": "IMPLEMENTING_SOURCE_ONLY_ACKNOWLEDGED_NO_PRODUCT_EXECUTION",
-      "latest_status": "Worktree clean; no code changes yet. Design uses per-user preferences because local session exposes immutable user/workspace IDs but no role IDs; every route is revalidated against current role-authorized local navigation catalog.",
-      "current_paths": []
+      "latest_status": "Local route, per-user persistence, permission/catalog revalidation and missing-route filtering implemented; five authored identities and trace, NOT_RUN. Named views are currently route aliases rather than saved filter queries; no product commands or checks.",
+      "current_paths": [
+        "packages/ventio_native_client/lib/src/application_builder/builder_studio_shell.dart",
+        "packages/ventio_native_client/lib/src/database/workspace_store.dart",
+        "packages/ventio_native_client/lib/src/platform/workspaces/local_workspace_preferences.dart",
+        "packages/ventio_native_client/test/platform/workspaces/stage059_workspace_builder_test.dart",
+        "docs/verification/STAGE059_WORKSPACE_BUILDER_ACCEPTANCE.md"
+      ]
     },
     {
       "task_id": "W02-S061-POST-S058-PREFLIGHT",
@@ -1668,10 +1676,10 @@
       "stage_id": "061",
       "agent_id": "/root/s056_preflight",
       "assignment_at": "2026-12-05T16:27:23+02:00",
-      "start_at": null,
+      "start_at": "2026-12-05T16:23:54+02:00",
       "delivery_at": null,
       "integration_at": null,
-      "observed_at": "2026-12-05T16:27:23+02:00",
+      "observed_at": "2026-12-05T16:33:55+02:00",
       "candidate_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
       "candidate_tree": "19d1b26d398bb6eb3056e20090fcc8b435e474ed",
       "worktree": "/workspace/Ventio-wave02-s061",
@@ -1689,7 +1697,18 @@
         "S061-only appearance/system settings tests",
         "docs/verification/STAGE061_APPEARANCE_CUSTOMIZATION_ACCEPTANCE.md"
       ],
-      "disposition": "IMPLEMENTING_SOURCE_ONLY_NO_PRODUCT_EXECUTION"
+      "disposition": "IMPLEMENTING_SOURCE_ONLY_NO_PRODUCT_EXECUTION",
+      "current_paths": [
+        "packages/ventio_native_client/lib/main.dart",
+        "packages/ventio_native_client/lib/src/platform/appearance/appearance_preferences.dart",
+        "packages/ventio_native_client/lib/src/platform/appearance/appearance_tokens.dart",
+        "packages/ventio_native_client/lib/src/platform/appearance/ventio_theme.dart",
+        "packages/ventio_native_client/lib/src/platform/system_settings/system_settings_page.dart",
+        "packages/ventio_native_client/lib/src/platform/system_settings/system_settings_store.dart",
+        "packages/ventio_native_client/test/platform/appearance/",
+        "packages/ventio_native_client/test/platform/system_settings/stage061_appearance_settings_test.dart"
+      ],
+      "latest_status": "Controller/model/store/theme/page/root integration in progress; two S061 test files authored; acceptance trace pending. No blocker; no product commands/checks."
     }
   ],
   "stage_times": {
@@ -4163,7 +4182,7 @@
   },
   "mission_activity": {
     "mission_id": "VADS-WAVE-02",
-    "disposition": "S059_AND_S061_IMPLEMENTATION_ACTIVE_NONOVERLAPPING",
+    "disposition": "S059_AND_S061_SOURCE_IMPLEMENTATION_ACTIVE",
     "base_sha": "cd63ad7cde254cd5bc9b426726a176ac9eab16c7",
     "base_tree": "a05e0f7afc6b7c2a38dea16ad9504972b79bda11",
     "coordinator_branch": "worker/vads-wave-02",
@@ -4215,7 +4234,7 @@
     ],
     "verification": "HOLD by D-W02-003; no product tests, analyzers, builds, CI or retries; no product command running; all unexecuted cases NOT_RUN.",
     "full_regression": "HOLD_PENDING_REVIEW_AND_EXPLICIT_AUTHORIZATION",
-    "updated_at": "2026-12-05T16:27:23+02:00"
+    "updated_at": "2026-12-05T16:34:06+02:00"
   },
   "verification_plan": {
     "run_id": "W02-LINUX-S064-FORM-ATTEMPT36-20261205T141205+0200",
@@ -5126,7 +5145,7 @@
         "attempt": 1,
         "stage": "061",
         "assignment_at": "2026-12-05T16:27:23+02:00",
-        "started_at": null,
+        "started_at": "2026-12-05T16:23:54+02:00",
         "worktree": "/workspace/Ventio-wave02-s061",
         "branch": "worker/vads-wave-02-s061",
         "requested_model": "gpt-6-luna",
@@ -5139,7 +5158,7 @@
       "status": "NONE",
       "message_ar": "لا يوجد طلب قرار أو موافقة معلّق للمالك."
     },
-    "current_summary_ar": "لا يوجد مطور نشط بعد تسليم S065 وS066 وS070. مصدر S070 الأساسي سُلّم على فرع العامل لكنه غير مدمج؛ واجهة انتقال الحالة المحلية ما زالت مطلوبة.",
+    "current_summary_ar": "مطوران نشطان على S059 وS061 بمسارات منفصلة. أضاف S059 خمسة اختبارات ومخطط قبول، مع بقاء العروض المسماة كأسماء لمسارات لا كاستعلامات مرشحات محفوظة. أنشأ S061 ملفي اختبار ويتابع تكامل المظهر.",
     "worker_slot_history": [
       {
         "slot": 1,
@@ -5277,7 +5296,7 @@
   "reporting_integrity": {
     "directive_ack": "D-W02-003 / D-W02-004 / D-W02-005 / D-W02-006",
     "directive_sha": "f7ef8f13859fec79e5a3c550b5ff36b60105a3b4",
-    "checkpoint_at": "2026-12-05T16:27:23+02:00",
+    "checkpoint_at": "2026-12-05T16:34:06+02:00",
     "same_wave": true,
     "candidate_sha": "cd9351166d63ed327735cca4657a6e91ca9b65ee",
     "candidate_tree": "19d1b26d398bb6eb3056e20090fcc8b435e474ed",
@@ -5290,9 +5309,9 @@
     "timestamps_offset_aware": true,
     "remaining_blockers": [
       "D-W02-003 strictly holds product tests, analyzers, builds, CI and retries; no product command is running; all unexecuted cases remain NOT_RUN.",
-      "S059 implementation and S061 appearance implementation are active in separate isolated worktrees with disjoint paths. S061 is device-local and keeps theme-mode changes reserved for S062.",
-      "S070 core/UI source is delivered but not integrated; lifecycle bulk-edit regression remains open pending S067. S067 and S071 remain gated by S070 integration/registry delivery.",
-      "Windows-native S056/S064/S065 obligations and wave gate remain pending; registry revision 10/ten delivery events; accepted baseline 55/99."
+      "S059 active: local route and per-user persistence, current permission/catalog revalidation, five authored identities and trace. Named views currently alias routes rather than saving filter queries; no blocker to source delivery.",
+      "S061 active: finite appearance tokens, theme/store/page/root integration underway; two test files authored, trace pending. Start observed at 16:23:54+02.",
+      "S070 core/UI source is delivered but not integrated; lifecycle bulk-edit regression remains open pending S067. S067/S071 remain gated."
     ],
     "dashboard_or_main_modified": true,
     "main_change": "Main commit 33eb93ab208e6de357e608707cdc8f4d4f0a29ed appends only tools/progress/project-state.json under D-W02-005; generated dashboard files unchanged."
