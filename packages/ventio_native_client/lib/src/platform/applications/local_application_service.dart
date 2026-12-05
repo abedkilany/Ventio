@@ -113,6 +113,18 @@ class LocalApplicationService {
     () => _repository.getExtension(moduleId),
   );
 
+  /// Explicitly recovers a bounded batch of pending local lifecycle events.
+  /// Callers decide when to invoke this; it is never run on store open or by a
+  /// background worker.
+  Future<LocalLifecycleRecoverySummary> recoverPendingLifecycleEvents({
+    required int maxDeliveries,
+  }) => _observe(
+    LocalDiagnosticOperation.recordWrite,
+    () => _repository.recoverPendingLifecycleEvents(
+      maxDeliveries: maxDeliveries,
+    ),
+  );
+
   Future<void> createExtension({
     required String moduleId,
     required String displayName,
