@@ -1372,3 +1372,8 @@ Third worker started the active-mapping form action path from a clean isolated w
 ### S074 activation/form heartbeat — 2026-12-05T22:21:09+02:00
 
 Explicit activation now covers all supported mapping semantics; automatic source-change rows are created only for live/onSourceChange mappings. The form action is user-initiated, uses active exact-scope mappings and does not execute drafts or run on ordinary save. No automated checks ran.
+
+ 
+### S074 source identity checkpoint — 2026-12-05T22:24:36+02:00
+
+Native identity ranges are coordinated and non-overlapping across the three implementation lanes. Record integration and binding/source refresh cases are authored in source; form-action and editor activation cases remain in progress. No tests/checks ran.
